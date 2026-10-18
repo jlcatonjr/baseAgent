@@ -215,7 +215,9 @@ are sequential: 4 workers per model, and 2 for llama-3.3-70b while it remained o
 7. **The retry rate.** The 5% allowance is Part C's declared guess (I9). The 0.1 screens' failure rates are quoted in
    Part B (line 139: AkashML 18 of 258, 7.0%) and Part D (lines 394 to 395: Parasail 1 of 481; AkashML 1.2% at
    temperature 0). Those figures are from endpoints that are leaving or under review. No rate is assumed for a new
-   endpoint.
+   endpoint. **Capacity caution for Gemma 4 31B at `crusoe/bf16`** (Kevin, 13 and 18 October; call accounting only):
+   in Kevin's exploratory screen of 13 October, run outside the harness at one call at a time, Crusoe refused 176
+   attempts. Capacity for the main runs is an open question, to be measured in the pilot under the 5% rule.
 8. **A stale sentence in Part A.** Part A, line 582, says "Paid runs set no per-trader budget". Under v16 they do
    (100; T5-1-c). The sentence should be amended with T5-1. It does not change any count here, because the budget
    only confirms the 3,000-success bound.

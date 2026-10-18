@@ -1,10 +1,11 @@
 # Experiment 1: amendment T5-1, the final runs on baseAgent 0.2 (v0.2.1) (DRAFT)
 
 *Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5), and 2026-10-18 with Kevin's answers of 13
-and 17 October (the roster and the A0 sentence, Section 1; Section 5, items 7 and 10). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
+and 17 October (the roster and the A0 sentence, Section 1; Section 5, items 7 and 10) and of 18 October (R2's
+precision exception, Section 1; John's files beside the analysis identity, Section 5, item 8). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
 for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
-no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.5) and Parts B to D (procedure, cost
-and time, draft v0.14). The procedure and the decision rules do not change; the code that runs them does.*
+no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.7) and Parts B to D (procedure, cost
+and time, draft v0.15). The procedure and the decision rules do not change; the code that runs them does.*
 
 ## 1. What changes
 
@@ -31,6 +32,7 @@ its place. gemma's place goes to Gemma 4 31B, `google/gemma-4-31b-it` at the end
 eight standard parameters at full precision (Kevin's answers of 13 October, item 1). The roster goes into v16 before
 the approval artifact is written, because the artifact binds v16's SHA-256 (D36). Until then the roster in v16 is
 v15's, and the paid gate refuses in any case. Gemma 4 31B's price and allocation are in the Part C addendum (Section 5).
+Gemma 4 31B at `crusoe/bf16` is the roster's one open-weights model and runs at bf16 under R2's one named exception (baseAgent 0.2.2, PR #150), agreed by Kevin on 18 October; `precision` stays outside the pinned policy blocks.
 
 **The look at the 0.1 pilots (item A0; Kevin, 17 October).** On 9 October 2026, just after 18:05 EDT, after item 24
 was pushed (`1d5bab9`), and at Kevin's decision, Kevin's Claude read the published results of the three completed 0.1
@@ -269,7 +271,11 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 7. **The roster** (Section 1): it goes into v16 before the approval artifact (D36). **Decided (Kevin, 2026-10-13):**
    llama-3.3-70b-instruct left out for now; gemma's place to Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`).
 8. **John's Bayesian plan** joins the re-freeze (Section 6, step 5) if it is ready in time; otherwise it is frozen
-   later under its own amendment (D34).
+   later under its own amendment (D34). **Decided (John, 14 October: A; binding, Kevin, 18 October; John to
+   confirm):** his two files, `plan/bayesian_analysis_plan_v1.md` and `../Statistics/bayesian_analysis.R`, are bound at
+   the re-freeze by SHA-256, recorded in the freeze marker's `secondary_analysis` field, beside the analysis identity and
+   not inside it (`analysis/freeze_analysis.py`; `analyze.analysis_files()` and `analysis_code_hash()` are unchanged),
+   so the secondary analysis can never block or change the primary one.
 9. **Cost (Part C).** The call counts for the redone screens and pilots are in
    `spec/AMENDMENT-T5-1-PART-C-ADDENDUM-draft.md` (D35). Kevin sets the dollar allocation. The addendum raises four
    points for Kevin and John: the pilot has no per-run call cap unless the operator gives one; no per-model call

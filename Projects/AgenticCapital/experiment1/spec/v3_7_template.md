@@ -4,8 +4,9 @@
 
 *Draft v3.7, 2026-10-18: v3.5 (2026-10-08) with two text corrections (below). Jim approved Parts A to D (v2.9 and
 v0.8) on 1 October, with three corrections, made in v3.0, and his approval carried over to v3.0 and v0.9 on
-2 October; John's approval is pending: from 2 October it gated the pilot rather than the screens, and since
-8 October, by Kevin's decision, the pilot goes ahead alongside his review (item 23; Part B, B1). Revised for the decisions of 2 to 8 October (items 16 to 23,
+2 October; John re-approved Part A (v3.5) and Parts B to D (v0.14) with amendment T5-1 on 14 October (before that,
+from 2 October his approval gated the pilot rather than the screens, and from 8 October, by Kevin's decision, the
+pilot went ahead alongside his review; item 23; Part B, B1). Revised for the decisions of 2 to 8 October (items 16 to 23,
 below): the screens of 2 October, and the roster that replaced the four models they excluded; the decisions for the
 harness's next tag, among them the absent-sampler rule and gemini's two recorded deviations, one seed rule for every
 chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; the re-pins to
@@ -22,13 +23,16 @@ enters a manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every 
 tuning scores, planning sizes, calibration and production-check rates) is generated from the result files by
 `spec/build_v3_7.py`; the design constants are stated in the text.*
 
-**What changed from v3.5.** For Kevin and John, these are the only changes, both in A5 and both accepted by Kevin on
-13 October with amendment T5-1 (consolidated report of 13 October, item 7): Tier B in capped cells also shows the
-trades so far this period, as the appendix and `sim/prompts.py` already do; and the sentence "Paid runs set no
+**What changed from v3.5.** For Kevin and John, these are the only changes, all three in A5. Two were accepted by
+Kevin on 13 October with amendment T5-1 (consolidated report of 13 October, item 7): Tier B in capped cells also shows
+the trades so far this period, as the appendix and `sim/prompts.py` already do; and the sentence "Paid runs set no
 per-trader budget" now gives the per-trader budget that amendment T5-1 sets for paid runs of the 0.2 driver (T5-1-c;
-Part C addendum, Section 6, item 8). Besides these, only this head note changed. No hypothesis, margin, contrast, cell,
-control or decision rule changed; the configuration (v15), the harness pin and the frozen analysis are unchanged; and
-every computed number is unchanged. v3.5 is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.5.md`. There is
+Part C addendum, Section 6, item 8). The third, asked for by Kevin on 18 October, follows "Open-weights models run at
+the same stated precision (fp8)": the sentence on R2's one named precision exception for Gemma 4 31B. Besides these,
+only this head note changed (John's re-approval of 14 October). No hypothesis, margin, contrast, cell, control or
+decision rule changed; the configuration (v15), the harness pin and the frozen analysis are unchanged by this
+revision (amendment T5-1 moves all three: configuration v16, baseAgent 0.2.2 and the re-freeze); and every computed
+number is unchanged. v3.5 is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.5.md`. There is
 no v3.6 here: that name stays with the unmerged branch `agentic-capital-experiment1-spec-v3-6`, which records item A0
 (Kevin, 17 October; amendment T5-1, Section 1).
 
@@ -700,7 +704,7 @@ independent: no memory of earlier turns, periods or quotes.
   does not pass them to that provider. The manifest keeps claude-haiku-4.5's exceptions (no seed or `min_p` on Bedrock;
   temperature 0 alone in the temperature-zero cells, with Bedrock's documented `top_p` of 0.999) for that excluded
   model only, which does not run unless Kevin's approval of R17 and R20 is recorded. Open-weights models run at the same
-  stated precision (fp8). Seeds are best-effort: OpenAI does not guarantee determinism. The decisions-only model takes
+  stated precision (fp8). Under amendment T5-1, Gemma 4 31B at `crusoe/bf16` is the roster's one open-weights model and runs at bf16 under R2's one named exception (baseAgent 0.2.2, PR #150), agreed by Kevin on 18 October; `precision` stays outside the pinned policy blocks. Seeds are best-effort: OpenAI does not guarantee determinism. The decisions-only model takes
   no sampling settings (Models, below). Sampling variation is not thirty distinct policies; reproducibility comes from
   replaying recorded replies, not from temperature or seeds.
 - **The reasoning check** (decided 3 October; in the harness from `harness-a12-v3`). Every chat reply records its
