@@ -323,6 +323,16 @@
    "id": "D64",
    "topic": "S-10 breach in the signing install",
    "choice": "Accept now (Jim, 2026-10-16): pycparser 3.11 and rpds-py 2026.9.1 were in the rc.12 signing install inside S-10's cooldown; neither loaded on the sign path. The key is not rotated. OSV and yank rechecks on 2026-10-18 and 2026-10-23 are tripwires (an advisory or a yank means rotation and re-signing), not merge preconditions. Recorded in his signed row (references/decision-specs/2026-10-16/s10-cooldown-accept.json). Future signing installs use hash-pinned, cooldown-clean dependencies."
+  },
+  {
+   "id": "D65",
+   "topic": "Pins move to agentteams rc.13 and researchteam rc.2",
+   "choice": "Jim confirmed in the baseAgent session (2026-10-17), following his ruling in the agentteams session, that baseAgent's pins move to agentteams v1.0.0-rc.13 and researchteam v1.0.0-rc.2 with mathAgents rc.1, and that Layer 2 syncs from the verified researchteam tag after .gitignore is fenced. Superseded the same day by D66 before any PR; the rc.13 branch was not opened."
+  },
+  {
+   "id": "D66",
+   "topic": "Pins move to agentteams rc.14 and researchteam rc.3",
+   "choice": "Jim confirmed in the baseAgent session (2026-10-17) that baseAgent's pins move to agentteams v1.0.0-rc.14 (peeled c22aca0e) and researchteam v1.0.0-rc.3 (peeled 3358b6c2), release-locked with .tag lines, and to mathAgents v1.0.0-rc.1 when signed; supersedes D65's pins. Delivered by #147 (baseagent-bd session; Layer 2 from the verified rc.3 tag; the sync workflow's trust-root step; the workflow stays disabled). The follow-up fences .gitignore (researchteam:managed block; baseAgent-only patterns below it) and migrates the .claude/agents and .goose/recipes decision logs."
   }
  ]
 }
