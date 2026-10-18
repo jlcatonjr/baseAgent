@@ -400,7 +400,7 @@ def test_the_planner_refuses_invalid_pilots_and_survives_impossible_ones():
 
 
 def test_the_service_rule_cohorts_and_the_required_approval():
-    """Round 6: one service-identity rule (experiments/agenticcapital_production/service.py, in the pinned harness) per
+    """Round 6: one service-identity rule (baseagent/production/service.py, in the pinned framework) per
     run and across runs, a missing report is evidence of neither agreement nor disagreement; one cohort; the approved
     plan loaded by the production entry point."""
     r = copy.deepcopy(RUNS); r[0]['served_by'] = [['host-a', 'v1'], [None, 'v1']]
@@ -767,6 +767,40 @@ def test_v31_the_argmax_check_fails_closed():
                                 'meta': {'draw': '1', 'distribution': {'0': 0.1, '1': 0.9}}}]
         res = Z.decisions_only_argmax(tmp, [journal(tmp, 'mixed.journal.jsonl', mixed)])
         assert res['replies_checked'] == 1 and res['unverifiable'] == 1, res
+
+
+def test_the_freeze_binds_the_secondary_analysis_beside_the_identity():
+    """T5-1 re-freeze (D34; Kevin, 18 October): the marker records John's secondary analysis files by SHA-256 beside
+    the analysis identity, and changing them changes neither analysis_code nor the files the identity covers."""
+    import hashlib
+    import freeze_analysis as F
+    root = os.path.dirname(HERE)
+    assert [os.path.relpath(p, root) for p in F.SECONDARY_ANALYSIS] == [
+        os.path.join('plan', 'bayesian_analysis_plan_v1.md'), os.path.join('..', 'Statistics', 'bayesian_analysis.R')]
+    assert all(os.path.isfile(p) for p in F.SECONDARY_ANALYSIS)
+    assert not set(map(os.path.abspath, F.SECONDARY_ANALYSIS)) & set(map(os.path.abspath, Z.analysis_files()))
+    real = F.secondary_analysis()
+    assert real == {os.path.relpath(p, root): hashlib.sha256(open(p, 'rb').read()).hexdigest()
+                    for p in F.SECONDARY_ANALYSIS}
+    with tempfile.TemporaryDirectory() as tmp:
+        plan, code = os.path.join(tmp, 'plan.md'), os.path.join(tmp, 'analysis.R')
+        open(plan, 'w').write('plan v1\n'); open(code, 'w').write('x <- 1\n')
+        first = F.freeze(path=os.path.join(tmp, 'm1', 'ANALYSIS_FROZEN.json'), secondary=(plan, code))
+        on_disk = _json.load(open(os.path.join(tmp, 'm1', 'ANALYSIS_FROZEN.json')))
+        assert on_disk['secondary_analysis'] == first['secondary_analysis'] and len(on_disk['secondary_analysis']) == 2
+        assert on_disk['secondary_analysis'][os.path.relpath(plan, root)] == hashlib.sha256(b'plan v1\n').hexdigest()
+        assert on_disk['analysis_code'] == Z.analysis_code_hash()
+        open(plan, 'w').write('plan v2\n')                                       # the secondary analysis changes
+        second = F.freeze(path=os.path.join(tmp, 'm2', 'ANALYSIS_FROZEN.json'), secondary=(plan, code))
+        assert second['secondary_analysis'] != first['secondary_analysis']
+        assert second['analysis_code'] == first['analysis_code'] == Z.analysis_code_hash()
+        assert second['files'] == first['files']
+        try:
+            F.freeze(path=os.path.join(tmp, 'm2', 'ANALYSIS_FROZEN.json'), secondary=(plan, code))
+            raise AssertionError('a freeze marker was overwritten')
+        except FileExistsError:
+            pass
+
 
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
