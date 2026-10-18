@@ -1,6 +1,7 @@
 # Experiment 1: amendment T5-1, the final runs on baseAgent 0.2 (v0.2.1) (DRAFT)
 
-*Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
+*Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5), and 2026-10-18 with Kevin's answers of 13
+and 17 October (the roster and the A0 sentence, Section 1; Section 5, items 7 and 10). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
 for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
 no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.5) and Parts B to D (procedure, cost
 and time, draft v0.14). The procedure and the decision rules do not change; the code that runs them does.*
@@ -25,9 +26,23 @@ the prompts (`prompts.py`, SHA-256 `ead2fbb53a499a52f0ac191602ced90e5ebecddf972f
 0.2 renderer), the decision rules (`config/analysis_v6.json`), the allocations and the call caps. The 0.1 record
 (pilot, screens, control runs) stays attached to v0.1.0 and is never relabelled (D21).
 
-**The roster changes (Kevin, 12 October).** llama is replaced, and gemma's place is still open. Kevin sends the
-roster once it is settled. It goes into v16 before the approval artifact is written, because the artifact binds v16's
-SHA-256 (D36). Until then the roster in v16 is v15's, and the paid gate refuses in any case.
+**The roster changes (Kevin, 12 and 13 October; D36).** llama-3.3-70b-instruct is left out for now, with no model in
+its place. gemma's place goes to Gemma 4 31B, `google/gemma-4-31b-it` at the endpoint `crusoe/bf16`, which takes all
+eight standard parameters at full precision (Kevin's answers of 13 October, item 1). The roster goes into v16 before
+the approval artifact is written, because the artifact binds v16's SHA-256 (D36). Until then the roster in v16 is
+v15's, and the paid gate refuses in any case. Gemma 4 31B's price and allocation are in the Part C addendum (Section 5).
+
+**The look at the 0.1 pilots (item A0; Kevin, 17 October).** On 9 October 2026, just after 18:05 EDT, after item 24
+was pushed (`1d5bab9`), and at Kevin's decision, Kevin's Claude read the published results of the three completed 0.1
+pilots (gpt-4o-mini, gemini-2.5-flash-lite and jev-1.13) and reported them to Kevin. No test was computed on them, and
+no hypothesis, margin, contrast or decision rule was changed after the look. The table was kept with the production
+records and not committed, and Jim has not seen it. The roster was changed after the look: on 12 October Kevin decided
+not to resume gemma-3-27b's pilot and to replace llama-3.3-70b-instruct; on 13 October he left llama's place empty and
+put Gemma 4 31B (crusoe/bf16) in gemma's place. Both decisions rested on the two endpoints (gemma-3-27b's failures at
+Parasail, llama-3.3-70b-instruct's slow endpoint) and on the wish for newer open-weights models, not on the look. The
+pilot results of gemma-3-27b and llama-3.3-70b-instruct have not been read. The look is recorded in item A0 of Part A
+v3.6 (branch `agentic-capital-experiment1-spec-v3-6`, commits `3dc3c37` and `9bf069c`, never merged; tag
+`exp1-spec-v3.6-a0`). The 0.2 pilots replace those runs.
 
 ## 2. The configuration: v15 to v16
 
@@ -251,7 +266,8 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    the run's call cap and the dollar allocation still bind first.
 6. **`screen.states_from`** stays `results/events_v11` (unchanged from v15), so the screen panel is the same 240
    prompts. **Confirmed (Kevin, 2026-10-13).**
-7. **The roster** (Section 1): Kevin sends it; it goes into v16 before the approval artifact (D36).
+7. **The roster** (Section 1): it goes into v16 before the approval artifact (D36). **Decided (Kevin, 2026-10-13):**
+   llama-3.3-70b-instruct left out for now; gemma's place to Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`).
 8. **John's Bayesian plan** joins the re-freeze (Section 6, step 5) if it is ready in time; otherwise it is frozen
    later under its own amendment (D34).
 9. **Cost (Part C).** The call counts for the redone screens and pilots are in
@@ -260,7 +276,8 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    ceiling is set; whether the 0.2 cohorts open in the 0.1 model directories (whose ledgers would count the 0.1
    spend) or in new ones; and the reservation per call, about four times Part C's estimate.
 10. **Part A's per-trader budget.** Part A says paid runs set no per-trader budget. T5-1-c replaces that for the runs
-    of the 0.2 driver: 100 per trader per run.
+    of the 0.2 driver: 100 per trader per run. **Accepted (Kevin, 2026-10-13, item 7):** Part A v3.7 makes the edit,
+    with a second one Kevin asked for: in capped cells Tier B also shows the trades so far this period.
 11. **numpy and scipy in `.venv-exp1` (blocker for the re-freeze and the screens).** The wheel is installed with
     `--no-deps`, but `analyze.py`, the planner, `screen02.py` and `diagnostics02.py` import numpy and scipy. Installing
     them needs a dependency check under Rule S-10, hash-pinned wheels and a `@security` verdict. The control block
@@ -276,7 +293,7 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 Nothing below has been run. Keys stay in the operator's process, and no agent reads `.env`.
 
 1. **Kevin and John:** review this amendment, the v16 diff (Section 2), the evidence (Section 3) and the gate
-   (Section 4). T5-1-a, T5-1-b, T5-1-c and item 6 are decided (Kevin, 2026-10-13); Kevin sends the roster (item 7).
+   (Section 4). T5-1-a, T5-1-b, T5-1-c and item 6 are decided (Kevin, 2026-10-13); Kevin sent the roster on 13 October (item 7).
 2. **Jim:** merge this branch after `@security`'s verdict, logged in `references/security-decisions.log.csv`. Cut the
    release that contains it (open item 1), following `docs/operator/release-0.2.0.md`: name the commit, CI green,
    build the wheel offline, record its SHA-256 and the setuptools version, tag, verify. Then put that commit and hash
