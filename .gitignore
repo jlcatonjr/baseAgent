@@ -89,6 +89,11 @@ wasm/endojs/node_modules/
 Projects/ZTreeTranslation/examples/public_goods/node_modules/
 serve/deploy/denyprobe/denyprobe-verdict.json
 .env
+.env.*
+*.env
+!.env.example
+!.env.template
+# (.env.*, *.env and the template negations follow S-1; researchteam #85 adds them to the managed block at v1.0.0, and these lines can go then)
 12e.tgz
 scratchpad/
 *.cred
