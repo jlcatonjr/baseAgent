@@ -31,7 +31,8 @@
       "additionalProperties": false,
       "properties": {
         "open_weights": {"type": "string", "minLength": 1, "not": {"const": "unknown"}},
-        "note": {"type": "string"}
+        "note": {"type": "string"},
+        "exceptions": {"type": "array", "items": {"$ref": "#/$defs/precision_exception"}}
       }
     },
     "models": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entry"}},
@@ -113,6 +114,19 @@
         "params_digest": {"$ref": "#/$defs/sha256"},
         "context_digest": {"$ref": "#/$defs/sha256"},
         "note": {"type": "string"}
+      }
+    },
+    "precision_exception": {
+      "type": "object",
+      "required": ["slug", "endpoint", "quantization", "reason", "approver", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "slug": {"type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$"},
+        "endpoint": {"$ref": "#/$defs/text"},
+        "quantization": {"type": "string", "minLength": 1, "not": {"const": "unknown"}},
+        "reason": {"$ref": "#/$defs/text"},
+        "approver": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/date"}
       }
     },
     "fixed": {

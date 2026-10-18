@@ -1016,4 +1016,8 @@ def test_the_pricing_roster_is_the_manifest_s_and_the_configuration_s():
     cfg = PPC.config_path()
     assert cfg.name == "experiment1_v15.json"
     version = json.loads(cfg.read_text())["version"]
-    assert all(n in version for n in M.PRICING_ROSTER) and "gpt-4.1-mini in reserve" in version
+    # baseAgent 0.2.2: gemma-4-31b-it (Kevin's roster decision of 13 Oct 2026) joins the manifest on release/0.2,
+    # while the configuration that names it (v16) is changed on main; v15, which ac_sim.py names here, does not.
+    not_yet_in_config = {"gemma-4-31b-it"}
+    assert not any(n in version for n in not_yet_in_config)
+    assert all(n in version for n in set(M.PRICING_ROSTER) - not_yet_in_config) and "gpt-4.1-mini in reserve" in version
