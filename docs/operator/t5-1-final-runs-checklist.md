@@ -22,7 +22,7 @@ spend nothing and call no model. Paid steps start at step 13.
 
 | # | Item | Who | Status |
 |---|---|---|---|
-| B1 | **The roster** (open item 7, D36): llama's replacement and gemma's place. It goes into v16 before step 10, so v16's SHA-256 changes once more. | Kevin | **open** |
+| B1 | **The roster** (open item 7, D36): Kevin's of 13 October, llama-3.3-70b-instruct left out for now and gemma's place to google/gemma-4-31b-it at crusoe/bf16. v16 has no separate model list: the roster lives in the uniformity manifest of the baseAgent 0.2.2 wheel that v16 pins (re-pin of 18 October, which changed v16's SHA-256). | Kevin | **done 2026-10-18** (in v16 through its pin) |
 | B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **draft, not merged** |
 | B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **drafted (#123)** |
 | B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |

@@ -29,9 +29,11 @@ the prompts (`prompts.py`, SHA-256 `ead2fbb53a499a52f0ac191602ced90e5ebecddf972f
 
 **The roster changes (Kevin, 12 and 13 October; D36).** llama-3.3-70b-instruct is left out for now, with no model in
 its place. gemma's place goes to Gemma 4 31B, `google/gemma-4-31b-it` at the endpoint `crusoe/bf16`, which takes all
-eight standard parameters at full precision (Kevin's answers of 13 October, item 1). The roster goes into v16 before
-the approval artifact is written, because the artifact binds v16's SHA-256 (D36). Until then the roster in v16 is
-v15's, and the paid gate refuses in any case. Gemma 4 31B's price and allocation are in the Part C addendum (Section 5).
+eight standard parameters at full precision (Kevin's answers of 13 October, item 1). v16 has no separate model list:
+the roster lives in the uniformity manifest of the wheel v16 pins, baseAgent 0.2.2, which carries Gemma 4 31B at
+`crusoe/bf16`. With the re-pin to v0.2.2 (18 October), Kevin's roster is in v16 before the approval artifact is
+written, as D36 requires, since the artifact binds v16's SHA-256; the paid gate refuses until that artifact exists.
+Gemma 4 31B's price and allocation are in the Part C addendum (Section 5).
 Gemma 4 31B at `crusoe/bf16` is the roster's one open-weights model and runs at bf16 under R2's one named exception (baseAgent 0.2.2, PR #150), agreed by Kevin on 18 October; `precision` stays outside the pinned policy blocks.
 
 **The look at the 0.1 pilots (item A0; Kevin, 17 October).** On 9 October 2026, just after 18:05 EDT, after item 24
@@ -276,7 +278,9 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    the run's call cap and the dollar allocation still bind first.
 6. **`screen.states_from`** stays `results/events_v11` (unchanged from v15), so the screen panel is the same 240
    prompts. **Confirmed (Kevin, 2026-10-13).**
-7. **The roster** (Section 1): it goes into v16 before the approval artifact (D36). **Decided (Kevin, 2026-10-13):**
+7. **The roster** (Section 1): it is in v16 before the approval artifact (D36), through v16's pin: the roster lives in
+   the pinned baseAgent 0.2.2 wheel's uniformity manifest, since v16 has no separate model list. **Decided (Kevin,
+   2026-10-13):**
    llama-3.3-70b-instruct left out for now; gemma's place to Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`).
 8. **John's Bayesian plan** joins the re-freeze (Section 6, step 5) if it is ready in time; otherwise it is frozen
    later under its own amendment (D34). **Decided (John, 14 October: A; binding, Kevin, 18 October; John to
@@ -312,7 +316,7 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    release that contains it (open item 1), following `docs/operator/release-0.2.0.md`: name the commit, CI green,
    build the wheel offline, record its SHA-256 and the setuptools version, tag, verify. Then put that commit and hash
    in v16's `harness` block. **Done (2026-10-13):** #115 merged, v0.2.1 tagged, v16 re-pinned. **Done (2026-10-18):** v0.2.2 tagged (signed; Gemma 4 31B's snapshot, PR #150), v16 re-pinned to it. "DRAFT" stays in the
-   `version` line until Kevin's roster is in v16 and the approvers agree.
+   `version` line until the approvers agree; Kevin's roster is in v16 through the v0.2.2 pin.
 3. **Kevin:** apply the analysis edit (open item 2) to `analysis/analyze.py` and `analysis/planner.py`. Switch the
    default configuration, so that `EXP1_CONFIG` is no longer needed, as at earlier re-pins:
    `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`. Both are drafted for Kevin in PR #123, with a planner check that
