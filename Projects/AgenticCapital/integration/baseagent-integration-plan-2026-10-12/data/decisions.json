@@ -333,6 +333,16 @@
    "id": "D66",
    "topic": "Pins move to agentteams rc.14 and researchteam rc.3",
    "choice": "Jim confirmed in the baseAgent session (2026-10-17) that baseAgent's pins move to agentteams v1.0.0-rc.14 (peeled c22aca0e) and researchteam v1.0.0-rc.3 (peeled 3358b6c2), release-locked with .tag lines, and to mathAgents v1.0.0-rc.1 when signed; supersedes D65's pins. Delivered by #147 (baseagent-bd session; Layer 2 from the verified rc.3 tag; the sync workflow's trust-root step; the workflow stays disabled). The follow-up fences .gitignore (researchteam:managed block; baseAgent-only patterns below it) and migrates the .claude/agents and .goose/recipes decision logs."
+  },
+  {
+   "id": "D67",
+   "topic": "mathagents sync surfaces without Codex for 1.0",
+   "choice": "Jim (baseAgent session, 2026-10-18): remove \"codex\" from Projects/AgenticCapital/mathagents.toml surfaces for 1.0, following D63's Codex freeze; mathagents rc.1 refuses a codex surface and writes nothing. The sync runs with claude and goose; the committed .codex files for the nine stay byte-identical; codex returns at the 1.0.x write_policy backport. Partly supersedes the three-surface signed decision of 2026-10-06."
+  },
+  {
+   "id": "D68",
+   "topic": "mathAgents rc.1's M6 write_file notes, accepted as a known limitation",
+   "choice": "Jim (baseAgent session, 2026-10-18): pin mathAgents v1.0.0-rc.1 although its sync carries mathAgents' own M6 pilot notes unconditionally into @statement-formalizer, @proof-strategist and @tactic-planner (write artifacts with agentteams_runner write_file; statement-formalizer also run_command). baseAgent grants none of those tools, so nothing writes and D39 holds: the orchestrator is the only writer. mathAgents fixed the notes on main (conditional on the instance's own runner grants) for rc.2; baseAgent moves to rc.2 or 1.0.0 when it ships."
   }
  ]
 }
