@@ -456,7 +456,7 @@ def test_r2_exception_admits_exactly_gemma4_at_crusoe_bf16(manifest):
     assert manifest["precision"]["exceptions"] == [{
         "slug": "google/gemma-4-31b-it", "endpoint": "crusoe/bf16", "quantization": "bf16",
         "reason": "Kevin's roster decision of 13 Oct; sole open-weights model",
-        "approver": "Jim Caton (operator), 18 Oct 2026; Kevin Vallier's agreement requested separately",
+        "approver": "Kevin Vallier (PI), PR #150 comment 2026-10-18 and #123 comment 6245862523; Jim Caton (operator) 2026-10-18",
         "date": "2026-10-18"}]
     assert failures(manifest) == []
     # without the exception, gemma-4's two entries fail R2 with the usual message, and nothing else does

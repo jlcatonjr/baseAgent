@@ -27,8 +27,9 @@ amendment, never through a release, and paid runs stay refused until the T5-1 ap
   snapshot quantization is the row's. Any other entry fails R2 with the same message as before. A malformed,
   duplicate, "pending" or unused row fails. The block sits beside R2 in `precision`, outside the policy pin. The
   manifest has one row: `google/gemma-4-31b-it` at `crusoe/bf16`, bf16, "Kevin's roster decision of 13 Oct; sole
-  open-weights model" (Jim Caton, operator, 18 October 2026; Kevin's agreement to the exception was requested
-  separately). The manifest schema gains `precision.exceptions`.
+  open-weights model". Its approver is Kevin Vallier (PI), who chose this option and asked to be recorded as the
+  approver (PR #150 comment of 18 October 2026; #123 comment 6245862523), with Jim Caton (operator, 18 October
+  2026). The manifest schema gains `precision.exceptions`.
 
 ### Known risks
 
