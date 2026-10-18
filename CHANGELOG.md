@@ -11,7 +11,8 @@ private and is never published.
 The coordinated 1.0 (D51, Jim, 2026-10-16; `docs/release-policy.md`): baseAgent is released with agentteams,
 researchteam and mathAgents, last in the joint cut. The package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's,
 unchanged apart from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`.
-The agent infrastructure is synced to agentteams 1.0 (Codex and AGENTS.md orchestrator-only, D52) and the `proofs`
+The agent infrastructure is synced to agentteams 1.0 for Copilot, Claude and Goose (Codex and AGENTS.md stay frozen
+for 1.0, D63, and become orchestrator-only, D52, with agentteams' 1.0.x Codex interop backport) and the `proofs`
 extra is pinned to mathAgents 1.0: during the soak to their signed release candidates, at the cut to their signed
 `v1.0.0` tags, each as the peeled commit of a verified tag. Tags are SSH-signed by Jim (D53). Kevin's sign-off on the
 Experiment 1 hand-back package (#123) is a gate; Experiment 1's final runs stay pinned to v0.2.1 (`release/0.2`). The
@@ -22,6 +23,9 @@ goose, Codex under the launcher) follow in 1.1.0.
 - `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` is cut at the first release
   candidate and takes backports only (`docs/release-policy.md`).
 - `pyproject.toml`: Development Status 5 (Production/Stable).
+- `toolchain.lock` is release-locked (`.tag=` lines): at rc.1 it pins agentteams `v1.0.0-rc.14` (`c22aca0e`) and
+  researchteam `v1.0.0-rc.3` (`3358b6c2`) (#147); the `proofs` extra moves to mathAgents `v1.0.0-rc.1` in its own PR
+  before the cut. Each pin is the peeled commit of a tag verified against the release key.
 
 ### Known issues
 - Goose-augmented runs with `confine="auto"` (`augment/backends/goose_adapter.py`) use `serve/deploy/confine-run.sh`,
