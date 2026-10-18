@@ -362,7 +362,7 @@ on a destructive or governance scope is itself a finding, not an authorization.
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-10-16T23:27:42Z`
+Generated at: `2026-10-17T23:41:21Z`
 
 **Sources:**
 
