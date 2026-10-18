@@ -53,6 +53,10 @@ silent, the shared policy governs. Decisions: D51-D53, D63
 - baseAgent's go/no-go conditions (unchanged by draft 8, which drops Experiment 1 as a v1.0.0 gate; Experiment 1 runs
   on its v0.2.1 pin under its approved test plan): Kevin's #123 merged; the full suite, conformance (all ports) and the pre-tag diff
   (`git diff v0.2.1 -- baseagent augment serve` shows only the version string) pass at rc.1.
+- Consumers may start on the RCs (draft 8, operator ruling 2026-10-17): work that needs the 1.0 agent tooling before
+  the cut pins the signed RCs (peeled SHAs, verified as above) and re-pins to `v1.0.0` at Phase T. baseAgent's
+  simulations are not such work: their code identity is the pinned baseAgent v0.2.x wheel, and the agentteams and
+  researchteam pins do not enter it, so they run independently of v1.0.0.
 - Phase T: pins to agentteams `v1.0.0` and mathAgents `v1.0.0` (each verified), suite, conformance, pre-tag diff,
   version `1.0.0`, Jim signs `v1.0.0`, `main` to `1.1.0.dev0`. If a step fails, baseAgent fixes forward; tags already
   pushed stay.
