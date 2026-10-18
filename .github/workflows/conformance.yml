@@ -9,8 +9,7 @@ name: Conformance (v15 market in every port)
 #                  (shared release policy draft 8, s6: conformance must pass on release/1.0; the nightly runs on main only).
 #
 # Security (@security conditions for T4-8): read-only token, no secrets, pull_request, schedule and push-to-release/1.0
-# triggers only;
-# actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
+# triggers only; actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
 # least 14 days old: Rust 1.98.0 via the runner's rustup (manifest-hash checked), Julia 1.12.7 (2026-08-15) and wasmtime
 # 36.0.16 (2026-09-24) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
 # ports build offline (no crates, no packages). Inputs are control arms only

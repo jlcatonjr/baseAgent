@@ -7,9 +7,7 @@ name: Tests (pytest and DAG checks)
 # files may change and the in-suite pin guards skip; this job and the 0.1 line's own tests keep the 0.1 record guarded.
 #
 # Security (@security conditions for T0-4): read-only token, no secrets, pull_request (and push to release/0.1 and
-# release/1.0 only),
-# actions pinned to commit
-# SHAs, no persisted credentials, a timeout and a concurrency group. No live or paid calls: CI has no keys, and tests
+# release/1.0 only), actions pinned to commit SHAs, no persisted credentials, a timeout and a concurrency group. No live or paid calls: CI has no keys, and tests
 # that need them skip. The private `proofs` extra (mathagents) is never installed, and MATHAGENTS_ENABLED is never set.
 # Test dependencies install only from .github/ci-requirements.txt, with --require-hashes (every transitive dependency
 # pinned and hashed; each release at least 14 days old when locked, Rule S-10).
