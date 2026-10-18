@@ -7,7 +7,7 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 ## Version policy
 
-baseAgent is at **0.x** (currently `0.2.1`, single source `baseagent/_version.py`; `0.1` is maintained on `release/0.1`). Anything may change in a minor
+baseAgent is at **0.x** (currently `0.2.2`, single source `baseagent/_version.py`; `0.1` is maintained on `release/0.1`). Anything may change in a minor
 release, and every change to the public surface below gets a `CHANGELOG.md` entry. There is no further SemVer
 commitment.
 

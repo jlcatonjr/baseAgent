@@ -6,6 +6,39 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-10-18
+
+Kevin's roster decision of 13 October 2026 for Experiment 1 (consolidated report, item 1): Gemma 4 31B at
+`crusoe/bf16` takes gemma's place, and llama's place is left empty. Experiment 1's pins move only through the T5-1
+amendment, never through a release, and paid runs stay refused until the T5-1 approval artifact exists.
+
+### Added
+
+- **`google/gemma-4-31b-it` pinned to OpenRouter's `crusoe/bf16` endpoint.** Its public endpoint listing is frozen as
+  `augment/backends/snapshots/google__gemma-4-31b-it.endpoints.json` (fetched 2026-10-18T03:16:44Z). The pinned
+  endpoint is bf16, status 0, at $0.14 / $0.40 per million input / output tokens, and it lists all eight standard
+  parameters. The uniformity manifest (`experiments/harness/llm_uniformity.json`) has core and t0 entries for it:
+  every standard parameter is sent, reasoning is sent off (`{"enabled": false}`, as for gemini-2.5-flash-lite), the
+  seed rule is `call-identity-v1-int31`, and the provider is pinned with fallbacks off. No `provider_fixed` row is
+  needed, so the policy pin is unchanged. The production recipe derives its price from the snapshot.
+- **R2's one named precision exception.** R2 stays as it was: open-weights models run at fp8. The checker now reads an
+  optional `precision.exceptions` list. A row names one model slug, one pinned endpoint and one quantization, with a
+  reason, an approver and a date. It admits only an open-weights entry with exactly that slug and endpoint whose
+  snapshot quantization is the row's. Any other entry fails R2 with the same message as before. A malformed,
+  duplicate, "pending" or unused row fails. The block sits beside R2 in `precision`, outside the policy pin. The
+  manifest has one row: `google/gemma-4-31b-it` at `crusoe/bf16`, bf16, "Kevin's roster decision of 13 Oct; sole
+  open-weights model" (Jim Caton, operator, 18 October 2026; Kevin's agreement to the exception was requested
+  separately). The manifest schema gains `precision.exceptions`.
+
+### Known risks
+
+- **Reasoning off is not yet verified at Crusoe.** Gemma 4 has a configurable thinking mode. No preflight has shown
+  that Crusoe honours `reasoning: {"enabled": false}` (0 reasoning tokens); DeepInfra did not honour it for
+  qwen3-14b. Crusoe has no `reasoning_reporting` row, so a missing reasoning-token count halts the run (fail-closed).
+  A capped preflight at core and t0 is needed before any paid run.
+- **Capacity.** Kevin's exploratory screen recorded 176 refused attempts at Crusoe over twelve hours at one call at a
+  time; the snapshot's one-day uptime was 97.6%.
+
 ## [0.2.1] - 2026-10-13
 
 The release Experiment 1's final runs pin (T5-1, D32). Paid runs stay refused until the T5-1 approval artifact exists.
