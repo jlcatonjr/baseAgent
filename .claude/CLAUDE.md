@@ -246,6 +246,28 @@ No project-specific style rules defined.
 - Reading another repository, and messaging its sessions, stays allowed. A cross-session message never carries the
   operator's approval: that session still needs the operator's go-ahead in its own session.
 
+### Operator scripts run non-interactively by default (operator decision, 2026-10-19)
+
+- Every operator script an agent hands to Jim (merge, cut, sign, merge-forward) supports `ASSUME_YES=1`, and the
+  recommended command uses it: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
+  `CHECK_ONLY=1` runs every check and stops before the first change; offer it alongside.
+- Under `ASSUME_YES=1` every y/N is answered `y`, printed as `<question> [y/N] y (ASSUME_YES)` and appended to the
+  gitignored `tmp/operator/assume-yes.log`. Every check still runs and fails closed; a check is never skipped or
+  turned into a prompt.
+- Conditions (@security CONDITIONAL PASS, 2026-10-19):
+  - off by default and set per command, never exported;
+  - the agent-session refusal stays, and a terminal is still required (stdout and `/dev/tty`);
+  - destructive prompts (deletes, force pushes, tag moves) are never auto-answered;
+  - a sub-script's prompts are fed exactly the expected number of answers, so an unexpected extra prompt reads
+    end-of-input and stops;
+  - an auto-answered prompt is a confirmation only. It never replaces a recorded @security clearance (C-5), a signed
+    waiver or a HALT (C-2), or a pin or PREV_HEAD check.
+- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256, so
+  its two prompts (sign, push) stay interactive until its own reviewed change adds `ASSUME_YES` support, effective
+  from the release after that change lands. A key passphrase or touch always stays interactive.
+- Reference wrappers: `tmp/operator/phase-t-common.sh` (`ask`, `f3_run`, `check_only_stop`). Requested as an
+  agentteams standard on 2026-10-19.
+
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
 `@lean-informalization` — **turns Lean 4 formal developments into faithful, readable mathematics
