@@ -1,3 +1,4 @@
 [researchteam]
 upstream = https://github.com/jlcatonjr/researchteam
 ref = main
+frozen_surfaces = codex
