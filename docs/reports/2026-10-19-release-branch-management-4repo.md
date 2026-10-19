@@ -27,7 +27,10 @@ instructions, and enforcement.
 1. **Branch model:** `main` stays the trunk. `release/X.Y` is cut at the line's first RC, takes backports only, and
    carries every tag. Each tag is merged forward into `main`.
 2. **Install reference:**
-   - public docs point at the branch, `@release/1.0`, which picks up patch releases;
+   - **revised later on 2026-10-19 (operator ruling in agentteams-d4's session, confirmed in this session): tag-first.**
+     Public docs install a signed tag (`@v1.0.0`, later `@v1.0.N`), with a verified install from a separate tag
+     checkout. `release/1.0` is described only as reviewed fixes queued for the next patch release, unsigned between
+     tags and not for pinning. The first ruling (install from `@release/1.0`) was superseded;
    - reproducible installs and every cross-repository pin use the signed tag, or its peeled commit (policy §3);
    - `main` stays GitHub's default branch.
 3. **Enforcement:** mathAgents and baseAgent stay private for now, with the rules procedural. They are planned to go
@@ -59,7 +62,8 @@ instructions, and enforcement.
 - agentteams `docs_src/release-and-branching.md`;
 - `docs/CONTRIBUTING.md` in the other three.
 
-They also move the public install lines to `@release/1.0`.
+They also moved the public install lines to `@release/1.0`; a follow-up PR per repository made them tag-first
+(`@v1.0.0`) under the revised ruling.
 
 1. **Public install docs pointed at `main`.** In agentteams (README, `getting-started`, `index`) and the researchteam
    README, the instructions contradicted the CHANGELOG's "never `main`".
