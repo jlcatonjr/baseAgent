@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.0.0rc14",
+  "agentteams_version": "1.0.0",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "c22aca0e507885d1e062a736af7fda80003d3151",
+    "commit": "cc5b8c9ec4efdcb479939e0c1246a0ac11913259",
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-17T23:41:57.724269+00:00",
+  "generated_at": "2026-10-19T12:33:42.450572+00:00",
   "project_name": "baseAgent",
   "framework": "claude",
   "project_type": "mixed",
@@ -569,13 +569,13 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "9d7a610cbea5e2c2",
+  "manifest_fingerprint": "76168d9a47c9cdaa",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.json": "f114fb3494fb5754",
-    "security.md": "3500f0c92c4fdb08",
+    "references/security-vulnerability-watch.reference.md": "aec2ede3acf1f9bb",
+    "references/security-vulnerability-watch.json": "24c8b5b9308cbc7e",
+    "security.md": "4bedd0a44c4a2a82",
     "../skills/tool-pandoc/SKILL.md": "334f1249b8bc816d",
-    "references/security-vulnerability-watch.reference.md": "a0442e5f3290e51e",
     "references/security-linux-hardening.reference.md": "cf234dda730f9f5e",
     "references/security-macos-hardening.reference.md": "aacb0ff67e8c9738",
     "references/security-windows-hardening.reference.md": "e144447378b1ecb2",
@@ -767,7 +767,7 @@
       "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf"
     },
     ".claude/agents/axiom-auditor.md": {
-      "*": "c8ab3c12ed3a5586fe46f768e0280a648a6d2f563e233656dec6e98e723db7b2"
+      "*": "0b4b069551eea4344902d41737dd8f8b527cadcbf96440a477a85000f0b170d3"
     },
     ".claude/agents/cleanup.md": {
       "content": "02d430c8cbcd2ee4d9442bdd25175bbe71c45fb152208e29189c3e41e4eae655"
@@ -802,7 +802,7 @@
       "content": "66ef0879472c171d029e5333470a134fc976bf17fdf5f67bec8f5d481258c80d"
     },
     ".claude/agents/counterexample-hunter.md": {
-      "*": "bac3c792643674af3b5fad6c096f7802d79dcffc831c8ad6e72ce33de268672b"
+      "*": "6160955ee8c5ad7bbc8137570077c4f4f6d1cf766d9a2cb320af886e7a1d38a0"
     },
     ".claude/agents/d3-expert.md": {
       "*": "82f5ed77fd79db2e63c540227882a7e942a193c371cd40758cad16feeb12df32"
@@ -811,10 +811,10 @@
       "*": "ba17c5e912989248c04aca3e77ca868bab810a856824e14421c5d1fe193730ac"
     },
     ".claude/agents/engine-advisor.md": {
-      "*": "89fe6671bf1219c5e8098229daff42967be0527bace20dd4d1fb4ac9687017f9"
+      "*": "dfde108e2d81da4c280f3d0333fa18f2f000cb5afa0ea6b3029e4b9819474900"
     },
     ".claude/agents/fidelity-auditor.md": {
-      "*": "9e513f829f8b4861795712cd7fd74c510561c99acb52ed96342698d1bf657603"
+      "*": "213a8542cc2c2f26d82d7eb61dcbc59d4ea461a0d34f04491f18f29cc0c93c79"
     },
     ".claude/agents/format-converter.md": {
       "content": "74e6235667e83628eed7611c75cc56bb5b9e8ef7ee4a649c95a67b23a10a679a"
@@ -829,7 +829,7 @@
       "*": "42386464cc0cf43a7644bf7dbfc811ac724bec4e04ac39c35349b3426b2136c6"
     },
     ".claude/agents/lean-prover.md": {
-      "*": "e42a3fd906bdce1248a3097356b8a5563fe0919b357a2eac2bf0ab50929c6b06"
+      "*": "62572d2cd771eaa4343e4d086a79f1d36af9451a779a9c8c882abf0f572fe5fc"
     },
     ".claude/agents/literature-review-expert.md": {
       "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e",
@@ -837,7 +837,7 @@
       "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf"
     },
     ".claude/agents/logic-articulator.md": {
-      "*": "0e7f00ae38737182fca5f0619784e22500e36d733869559769963700101ffe44"
+      "*": "76c8d22fad15133c638640dbd6734d4fc1cc48a647e31839938868dbaf746ab4"
     },
     ".claude/agents/main-analysis-expert.md": {
       "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e",
@@ -864,7 +864,7 @@
       "content": "d90c6321d556c8c986ca6aa2b97ea8042186064c7bc0a820d1b7df0818c90806"
     },
     ".claude/agents/proof-strategist.md": {
-      "*": "a66d8c0a82d2f46907d48fb51fc74bce941db8afe443b2528a6c3a2d9738488f"
+      "*": "c3bfbfb698c2461ba7ea077fa9fec69b303061b4fa189de7636191d7628ccdff"
     },
     ".claude/agents/quality-auditor.md": {
       "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e",
@@ -903,14 +903,14 @@
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
       "security_rules_invariant": "8bd67a40239bf37f836d7ad8fa7497d3fefe759048e2242f6d04f3555fd048c6",
-      "threat_intelligence": "f594582822c80df889397826dcc7e2437c232cbc82ffba68b10906d343554dd4",
+      "threat_intelligence": "20c7c39021e7f82af0fa59bd8496bd1c4d4bd82683d084280fbe94e8c056ee5c",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501"
     },
     ".claude/agents/statement-formalizer.md": {
-      "*": "91422450c3e7ac3939744803bc8337de86f92621d74aeb656c2fad6a56d6d28b"
+      "*": "4bc8749c47f721c21f915292327a1bdf74948cdc4568045720f9c2a6e7c5744e"
     },
     ".claude/agents/tactic-planner.md": {
-      "*": "b7249b255037a6558f85cd90a52aa5f8c8d99935bde9c9c8ffbc4b2b0b2fdebf"
+      "*": "424fa23175fe8aa81781810f68cdc6d60ea8718092c9015e3b661b68c3669849"
     },
     ".claude/agents/team-builder.md": {
       "content": "c0124871a5fee3352267c580db56ca22f7331107b886b7a8e9aa09f9b76234c2"
