@@ -6,7 +6,11 @@ private and is never published.
 
 ## [Unreleased]
 
-## [1.0.0rc1] - first release candidate of 1.0.0 (tagged `v1.0.0-rc.1` on `release/1.0`; the section becomes `[1.0.0]`, dated, when `v1.0.0` is cut)
+## [1.0.0] - 2026-10-19
+
+Tagged `v1.0.0` on `release/1.0`. Release candidate: `v1.0.0-rc.1` (2026-10-19, `59fbf3c3`), the shipping candidate
+under the shared release policy draft 9; this release differs from it only in the version, the pins and the
+re-rendered agent infrastructure.
 
 The coordinated 1.0 (D51, Jim, 2026-10-16; `docs/release-policy.md`): baseAgent is released with agentteams,
 researchteam and mathAgents, last in the joint cut. The package code (`baseagent/`, `augment/`, `serve/`) is `v0.2.2`'s,
@@ -14,7 +18,7 @@ unchanged apart from the version string (operator ruling 2026-10-18: the pre-tag
 `v0.2.x` tag), with a semantic-versioning promise for the public surface in `STABILITY.md`.
 The agent infrastructure is synced to agentteams 1.0 for Copilot, Claude and Goose (Codex and AGENTS.md stay frozen
 for 1.0, D63, and become orchestrator-only, D52, with agentteams' 1.0.x Codex interop backport) and the `proofs`
-extra is pinned to mathAgents 1.0: during the soak to their signed release candidates, at the cut to their signed
+extra is pinned to mathAgents 1.0: at rc.1 to their signed release candidates, at this release to their signed
 `v1.0.0` tags, each as the peeled commit of a verified tag. Tags are SSH-signed by Jim (D53). Kevin's sign-off on the
 Experiment 1 hand-back package (#123) is a gate; Experiment 1's final runs stay pinned to a v0.2.x wheel (`release/0.2`;
 v0.2.1, which amendment T5-1 moves to v0.2.2). The
@@ -25,9 +29,14 @@ goose, Codex under the launcher) follow in 1.1.0.
 - `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` is cut at the first release
   candidate and takes backports only (`docs/release-policy.md`).
 - `pyproject.toml`: Development Status 5 (Production/Stable).
-- `toolchain.lock` is release-locked (`.tag=` lines): at rc.1 it pins agentteams `v1.0.0-rc.14` (`c22aca0e`) and
-  researchteam `v1.0.0-rc.3` (`3358b6c2`) (#147), and the `proofs` extra pins mathAgents `v1.0.0-rc.1` (`e370a037`)
-  (#153). Each pin is the peeled commit of a tag verified against the release key.
+- `toolchain.lock` is release-locked (`.tag=` lines) and pins agentteams `v1.0.0` (`cc5b8c9e`) and researchteam
+  `v1.0.0` (`a21e7db7`); the `proofs` extra pins mathAgents `v1.0.0` (`04b5ec86`). At rc.1 they were agentteams
+  `v1.0.0-rc.14` (`c22aca0e`), researchteam `v1.0.0-rc.3` (`3358b6c2`) (#147) and mathAgents `v1.0.0-rc.1`
+  (`e370a037`) (#153). Each pin is the peeled commit of a tag verified against the release key
+  (`references/pin-evidence/`).
+- Layer 2 from researchteam `v1.0.0`: `scripts/check_citation_integrity.sh` (researchteam #87) now finds a repository
+  `references/*.bib`, reports a cited deliverable with no bibliography as `DEFECT[NOBIB]`, and exits 2 instead of
+  passing when it can't write its temp directory.
 
 ### Known issues
 - Goose-augmented runs with `confine="auto"` (`augment/backends/goose_adapter.py`) use `serve/deploy/confine-run.sh`,
@@ -44,6 +53,12 @@ goose, Codex under the launcher) follow in 1.1.0.
   Goose stays switched off until the path is fixed and a deny test passes (@security).
 - Experiment 1's final runs stay pinned to a v0.2.x wheel (v0.2.1; amendment T5-1 moves it to v0.2.2): the T5-1 gate
   binds that wheel's SHA-256, so a 1.0.0 wheel is refused for paid runs by design.
+- Autosync stays paused (`agentteams-sync.yml` disabled, D49): researchteam 1.0.0's autosync gate fails on
+  Codex-frozen consumers, fixed in researchteam 1.0.1. baseAgent's joint soak was waived for that reason (shared
+  release policy draft 9; Jim, 2026-10-19).
+- The citation-integrity audit (`bridge citation-audit`) does not pass on baseAgent's projects: 101 DEFECT findings
+  (38 LINK, 22 META, 37 REFURL, 4 NOBIB in `Projects/AgenticCapital` working folders). The audit gates no build or
+  test; the backlog is triaged after 1.0.
 
 ### Fixed (documentation)
 - `docs/residuals-register.md` R2: the macOS launcher's reference build passed the deny test on 2026-09-01
