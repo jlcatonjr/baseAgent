@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU estimates letter</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --rule: #e4e3df; --panel: #f3f2ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1a1a19; --ink: #f4f4f2; --ink-2: #c3c2b7; --rule: #383835; --panel: #242422;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1a19; --ink: #f4f4f2; --ink-2: #c3c2b7; --rule: #383835; --panel: #242422;
+}
+html { background: var(--bg); }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  max-width: 44rem; margin: 0 auto; padding: 2rem 16px 4rem; overflow-wrap: break-word;
+}
+.subject { font-weight: 600; font-size: 1.1rem; border-bottom: 1px solid var(--rule); padding-bottom: .75rem; margin-bottom: 1.5rem; }
+code { font-size: .88em; background: var(--panel); padding: .05em .3em; border-radius: 4px; word-break: break-all; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+.note { color: var(--ink-2); font-size: .9rem; }
+li { margin: .35rem 0; }
+</style>
+</head>
+<body>
+<p class="subject">Subject: GPU estimates for Experiment 1</p>
+
+<p>Hi Kevin and John,</p>
+
+<p>I've estimated what GPUs Experiment 1 would need and how long it would take to run. The full report is on
+<code>main</code>: <code>Projects/AgenticCapital/integration/gpu-compute-estimates-2026-10-12/gpu-compute-estimates.md</code>,
+with a self-contained <code>.html</code> beside it. In brief:</p>
+
+<ul>
+  <li><strong>The ZI traders need no GPU.</strong> The 44,000-run comparator block takes about 10 CPU-minutes.</li>
+  <li><strong>Only two roster models could run on our own GPUs:</strong> gemma-3-27b and llama-3.3-70b. gpt-4o-mini,
+    gemini-2.5-flash-lite and jev-1.13 are only available through their providers' APIs.</li>
+  <li><strong>With GPUs, those two models' runs take hours instead of weeks.</strong> One model's whole core campaign,
+    at the expected sample sizes (C1), compares as follows:</li>
+</ul>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th scope="col"></th><th scope="col">llama-3.3-70b</th><th scope="col">gemma-3-27b</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">1 H100</th><td>does not fit</td><td>about 15 h</td></tr>
+    <tr><th scope="row">2 H100s</th><td>about 23 h</td><td>about 8 h</td></tr>
+    <tr><th scope="row">8 H100s (one node)</th><td>about 6 h</td><td>about 2 h</td></tr>
+    <tr><th scope="row">Today's API endpoints, 1 run at a time</th><td>about 16–17 days</td><td>about 25 days</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">These times exclude the human steps between pilot and plan freeze. Both models together on one 8-GPU
+node take about 9 hours.</p>
+
+<p>A few points matter more than the table:</p>
+<ul>
+  <li><strong>Cost is about the same as the APIs.</strong> Rented GPUs come to about $170–$220 for both models, against
+    $178 through the APIs. With setup and the other extras, self-hosting is roughly $250–$400.</li>
+  <li><strong>How many runs go at once matters more than hardware.</strong> At 50 runs at a time, the APIs would also
+    finish a model in 4–15 hours, if the endpoints could sustain it. AkashML and Parasail failed calls even at one run
+    at a time, so what GPUs really buy is capacity we control.</li>
+  <li><strong>Self-hosting would be a protocol change.</strong> It is a new service, so it means a new harness tag and
+    a re-pin. Under Part A item 23, every model is screened again and all five pilots are redone, and the results would
+    not pool with the API runs.</li>
+  <li><strong>Two cheaper routes come first.</strong>
+    <ul>
+      <li>Raise the API-only models' runs in parallel, which D1 already allows, since their pilots showed under 2%
+        infrastructure failures.</li>
+      <li>Run the AkashML-vs-Cloudflare probe we've already agreed for llama.</li>
+    </ul>
+  </li>
+  <li><strong>The GPU efficiency figures are assumptions.</strong> An hour on a rented 8-GPU node, about $25–$30, would
+    measure them before anyone decides anything.</li>
+</ul>
+
+<p>On the exposure rule: the report uses only the pilot's call-accounting rates. It contains no settled totals,
+durations or per-run counts.</p>
+
+<p>Happy to talk it through.</p>
+
+<p>Jim</p>
+</body>
+</html>
