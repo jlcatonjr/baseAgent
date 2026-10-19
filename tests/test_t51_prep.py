@@ -1,4 +1,4 @@
-"""T5-1 preparation (draft for Kevin's and John's approval, D26): Experiment 1 re-pinned to baseAgent 0.2 (v0.2.2).
+"""T5-1 preparation (draft for Kevin's and John's approval, D26): Experiment 1 re-pinned to baseAgent 0.2 (v0.2.3).
 
 Offline; no key, no network, no model call (scripted backends only). Exposure rule (D9): only the saved control streams
 (results/events_v15/*) are read.
@@ -35,8 +35,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 EXP = ROOT / "Projects/AgenticCapital/experiment1"
 SIM = EXP / "sim"
 V15, V16 = EXP / "config/experiment1_v15.json", EXP / "config/experiment1_v16.json"
-COMMIT = "00375bbd1aed8088f06115c383cd4d68804a6653"
-WHEEL = "e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c"
+COMMIT = "3b4306df15293c85344c0e0b022741018a280a50"
+WHEEL = "366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337"
 APPROVERS = ["Kevin Vallier", "John Schuler", "James Caton"]
 
 
@@ -195,8 +195,8 @@ def test_v16_differs_from_v15_only_in_the_framework_pin_interpreter_and_budget()
     assert lb["sampling_standard"].startswith(la["sampling_standard"] + "; Crusoe (")   # one clause appended
     h = b["harness"]
     assert h["python"] == "3.11.15"                                      # T5-1-a
-    assert (h["commit"], h["tag"], h["framework_version"]) == (COMMIT, "v0.2.2", "0.2.2")
-    assert h["wheel"]["sha256"] == WHEEL and h["wheel"]["file"] == "baseagent-0.2.2-py3-none-any.whl"
+    assert (h["commit"], h["tag"], h["framework_version"]) == (COMMIT, "v0.2.3", "0.2.3")
+    assert h["wheel"]["sha256"] == WHEEL and h["wheel"]["file"] == "baseagent-0.2.3-py3-none-any.whl"
     assert h["approval"]["path"] == "plan/T5-1-APPROVED.json" and h["approval"]["required_approvers"] == APPROVERS
     assert b["version"].startswith("v16 (DRAFT")
 
@@ -293,7 +293,7 @@ def staged(tmp_path, ID, monkeypatch, operator_key):
            "driver": "d" * 64, "framework_files": {"baseagent/x.py": "e" * 64}}
     sci = types.SimpleNamespace(CONFIG_PATH=str(cfg), CODE_ID=cid, compose_identity=lambda: dict(cid),
                                 FRAMEWORK_SOURCE="installed")
-    du = {"url": "file:///w/baseagent-0.2.2-py3-none-any.whl",
+    du = {"url": "file:///w/baseagent-0.2.3-py3-none-any.whl",
           "archive_info": {"hash": f"sha256={WHEEL}", "hashes": {"sha256": WHEEL}}}
     inst = ID.V02Installed(str(tmp_path / "site"), {}, du, COMMIT)
     monkeypatch.setattr(ID, "v02_installed", lambda name="baseagent": inst)

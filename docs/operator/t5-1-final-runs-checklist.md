@@ -1,4 +1,4 @@
-# Experiment 1, T5-1: the operator checklist for the final runs on baseAgent v0.2.2 (v16 re-pinned 18 October; was v0.2.1)
+# Experiment 1, T5-1: the operator checklist for the final runs on baseAgent v0.2.3 (v16 re-pinned 19 October; before that v0.2.2 and v0.2.1)
 
 *Prepared 2026-10-13 for Jim's machine. It follows amendment T5-1, Section 6, steps 4 to 7
 (`Projects/AgenticCapital/experiment1/spec/AMENDMENT-T5-1-0.2.0-draft.md`) and `docs/operator/install-0.2.md`. Nothing
@@ -22,7 +22,7 @@ spend nothing and call no model. Paid steps start at step 13.
 
 | # | Item | Who | Status |
 |---|---|---|---|
-| B1 | **The roster** (open item 7, D36): Kevin's of 13 October, llama-3.3-70b-instruct left out for now and gemma's place to google/gemma-4-31b-it at crusoe/bf16. v16 has no separate model list: the roster lives in the uniformity manifest of the baseAgent 0.2.2 wheel that v16 pins (re-pin of 18 October, which changed v16's SHA-256). | Kevin | **done 2026-10-18** (in v16 through its pin) |
+| B1 | **The roster** (open item 7, D36): Kevin's of 13 October, llama-3.3-70b-instruct left out for now and gemma's place to google/gemma-4-31b-it at crusoe/bf16. v16 has no separate model list: the roster lives in the uniformity manifest of the baseAgent wheel that v16 pins (v0.2.3; Gemma 4 31B since v0.2.2, re-pin of 18 October, which changed v16's SHA-256). | Kevin | **done 2026-10-18** (in v16 through its pin) |
 | B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **draft, not merged** |
 | B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **drafted (#123)** |
 | B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |
@@ -67,18 +67,29 @@ against the lock; `analyze.py` records them in its output's runtime.
    PY=$(command -v python3.11); "$PY" -c 'import platform; print(platform.python_version())'   # 3.11.15
    ```
 
-3. **Jim: build the v0.2.2 wheel, or reuse the recorded build** (`install-0.2.md`, steps 1 and 2, with
-   `SHA=00375bbd1aed8088f06115c383cd4d68804a6653`). Then check its hash:
+3. **Jim: build the v0.2.3 wheel, or reuse the recorded build** (`install-0.2.md`, steps 1 and 2, with
+   `SHA=3b4306df15293c85344c0e0b022741018a280a50`). For v0.2.3, step 1's archive also takes the two preflight evidence
+   files that the wheel now ships (the uniformity manifest's `reasoning_reporting` evidence):
 
    ```bash
-   shasum -a 256 build/wheels/baseagent-0.2.2-py3-none-any.whl
-   # must be e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c
+   git -C "$REPO" archive --format=tar -o build/src.tar "$SHA" -- pyproject.toml setup.py .gitattributes \
+       README.md LICENSE NOTICE baseagent augment \
+       experiments/harness/llm_uniformity.json experiments/harness/uniformity_policy_pin.py \
+       experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz \
+       experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz
+   ```
+
+   Then check its hash:
+
+   ```bash
+   shasum -a 256 build/wheels/baseagent-0.2.3-py3-none-any.whl
+   # must be 366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337
    ```
 
 4. **Jim: install it into `.venv-exp1`, hash-checked** (`install-0.2.md`, steps 3 and 4). Use an absolute path:
 
    ```bash
-   printf 'baseagent @ file://%s/build/wheels/baseagent-0.2.2-py3-none-any.whl --hash=sha256:e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c\n' "$PWD" > requirements-baseagent.txt
+   printf 'baseagent @ file://%s/build/wheels/baseagent-0.2.3-py3-none-any.whl --hash=sha256:366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337\n' "$PWD" > requirements-baseagent.txt
    "$PY" -m venv .venv-exp1
    .venv-exp1/bin/python -m pip install --no-index --no-deps --require-hashes -r requirements-baseagent.txt
    ```
@@ -102,9 +113,9 @@ against the lock; `analyze.py` records them in its output's runtime.
    Every line must be `PASS` or `INFO`:
    - the interpreter is 3.11.15;
    - the framework source is `installed`;
-   - `harness_head` is `00375bbd…`;
-   - the wheel hash from `direct_url.json` is `e1260ab6…`;
-   - the framework version is `0.2.2`.
+   - `harness_head` is `3b4306df…`;
+   - the wheel hash from `direct_url.json` is `366a59c5…`;
+   - the framework version is `0.2.3`.
 
    The approval artifact is reported as absent; that is expected at this point. Record the printed `simulation_code`
    and `config_sha256`.

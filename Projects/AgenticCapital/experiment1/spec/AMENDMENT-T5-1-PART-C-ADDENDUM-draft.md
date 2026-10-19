@@ -1,4 +1,4 @@
-# Experiment 1: amendment T5-1, Part C addendum: the cost of the redo on baseAgent 0.2 (v0.2.2) (DRAFT)
+# Experiment 1: amendment T5-1, Part C addendum: the cost of the redo on baseAgent 0.2 (v0.2.3) (DRAFT)
 
 *Draft, 2026-10-13. Not approved and not in force. Prepared for Kevin Vallier and John Schuler under decision D35, as
 a companion to `spec/AMENDMENT-T5-1-0.2.0-draft.md` (Section 5, item 3; decision T5-1-b, D31). It adds call counts
@@ -165,13 +165,13 @@ against Part C: the same formula gives gpt-4o-mini's Part C core at ZI-C's sprea
 | gpt-4o-mini | 1.05 x (44.8 x 0.150 + 0.634 x 0.600) = $7.46 | 1.05 x (83.86 x 0.150 + 1.204 x 0.600) = $13.97 |
 | gemini-2.5-flash-lite | 1.05 x (44.8 x 0.100 + 0.634 x 0.400) = $4.97 | 1.05 x (83.86 x 0.100 + 1.204 x 0.400) = $9.31 |
 | jev-1.13 | 93.66 x 0.042 = $3.93 | 1.05 x 167.32 x 0.042 = $7.38 |
-| Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`), at Kevin's prices of 13 October (Crusoe's: 0.14 / 0.40 per million input / output tokens); endpoint snapshot in baseAgent v0.2.2 (commit `00375bbd`) | 1.05 x (44.8 x 0.14 + 0.634 x 0.40) = $6.85 | 1.05 x (83.86 x 0.14 + 1.204 x 0.40) = $12.83 |
+| Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`), at Kevin's prices of 13 October (Crusoe's: 0.14 / 0.40 per million input / output tokens); endpoint snapshot in baseAgent since v0.2.2 (commit `00375bbd`), and in the pinned v0.2.3 (commit `3b4306df`) | 1.05 x (44.8 x 0.14 + 0.634 x 0.40) = $6.85 | 1.05 x (83.86 x 0.14 + 1.204 x 0.40) = $12.83 |
 | llama-3.3-70b-instruct's place | left out for now (Kevin, 13 October): no model, no cost | none |
 
 **The allocations (Kevin, 13 October, item 2a).** Part C's existing allocations, by its rule: gpt-4o-mini $250,
 gemini-2.5-flash-lite $200, jev-1.13 $100; and Gemma 4 31B, by the same rule at Crusoe's prices ($0.14 and $0.40 per
 million tokens), $250. Kevin will top up the account once the amendment is approved. Gemma 4 31B's endpoint snapshot is
-in baseAgent v0.2.2 (commit `00375bbd`); its price is checked against that snapshot, as every price is checked again before any
+in baseAgent since v0.2.2 (commit `00375bbd`), and in the pinned v0.2.3 (commit `3b4306df`); its price is checked against that snapshot, as every price is checked again before any
 purchase (Part C, line 12).
 
 **The allocation basis (Kevin, 19 October; consolidated report item 2e: C).** In Kevin's words: "The basis is the 5%
@@ -204,7 +204,8 @@ are sequential: 4 workers per model, and 2 for llama-3.3-70b while it remained o
 
 1. **The roster.** Set by Kevin on 13 October (amendment Section 1): llama's place left empty for now, and Gemma 4
    31B (`google/gemma-4-31b-it`, `crusoe/bf16`) in gemma's place. Its price and allocation are in Section 5, at
-   Kevin's prices; its endpoint snapshot is in baseAgent v0.2.2 (commit `00375bbd`), and Part C does not yet list it.
+   Kevin's prices; its endpoint snapshot is in baseAgent since v0.2.2 (commit `00375bbd`) and in the pinned v0.2.3 (commit
+   `3b4306df`), and Part C does not yet list it.
 2. **No configured per-run cap for the pilot.** v16 has no `max_calls_per_run` key; the 3,600 cap is a code constant
    (I10). `run_pilot` defaults to no cap (I11). The bound U2 holds only if the operator passes the cap. To be decided
    with the execution configuration (Part B, B1 item 5).

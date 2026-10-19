@@ -1,6 +1,6 @@
 {
  "experiment": "Experiment 1 (pre-replication): zero-intelligence traders versus LLM traders, fixed roster",
- "version": "v16 (DRAFT, 2026-10-12; not active: for Kevin's and John's approval under D26, integration plan T5-1): the re-pin of Experiment 1's final runs to baseAgent 0.2.2 (D21; first 0.2.1 under D32, then 0.2.2, which carries Gemma 4 31B's endpoint snapshot and R2's one named precision exception, PR #150), installed as the hash-pinned wheel built from the release commit (docs/operator/install-0.2.md); the driver is sim/ac_sim02.py on baseagent.markets.cda (T3-1) with the 0.2 science scripts sim/run_controls02.py, sim/screen02.py and sim/diagnostics02.py; the framework pin ('harness', with the interpreter harness.python, T5-1-a), the per-trader budget of a run (llm.trader_budget_paid, T5-1-c), one clause of the sampling standard's description (Crusoe) and this version line differ from v15; every world, arm, cell, seed block, screen and analysis setting is v15's; the roster is the one Kevin set on 13 October (D36), set here before the approval artifact is written: llama-3.3-70b-instruct left out for now, and gemma's place to google/gemma-4-31b-it at crusoe/bf16, carried by baseAgent 0.2.2's manifest (spec amendment draft spec/AMENDMENT-T5-1-0.2.0-draft.md); paid runs refuse until plan/T5-1-APPROVED.json binds this file's SHA-256 and the 0.2 code identity (harness.approval)",
+ "version": "v16 (DRAFT, 2026-10-12; not active: for Kevin's and John's approval under D26, integration plan T5-1): the re-pin of Experiment 1's final runs to baseAgent 0.2.3 (D21; first 0.2.1 under D32; then 0.2.2, which brought Gemma 4 31B's endpoint snapshot and R2's one named precision exception, PR #150; then 0.2.3, which ships the uniformity manifest's reasoning_reporting evidence in the wheel, so the conformance gate passes on an installed wheel), installed as the hash-pinned wheel built from the release commit (docs/operator/install-0.2.md); the driver is sim/ac_sim02.py on baseagent.markets.cda (T3-1) with the 0.2 science scripts sim/run_controls02.py, sim/screen02.py and sim/diagnostics02.py; the framework pin ('harness', with the interpreter harness.python, T5-1-a), the per-trader budget of a run (llm.trader_budget_paid, T5-1-c), one clause of the sampling standard's description (Crusoe) and this version line differ from v15; every world, arm, cell, seed block, screen and analysis setting is v15's; the roster is the one Kevin set on 13 October (D36), set here before the approval artifact is written: llama-3.3-70b-instruct left out for now, and gemma's place to google/gemma-4-31b-it at crusoe/bf16, carried by the pinned baseAgent 0.2.3 package's manifest (spec amendment draft spec/AMENDMENT-T5-1-0.2.0-draft.md); paid runs refuse until plan/T5-1-APPROVED.json binds this file's SHA-256 and the 0.2 code identity (harness.approval)",
  "worlds": {
   "symmetric": {
    "values": [
@@ -334,18 +334,18 @@
  "events_sample_seeds_per_cell": 3,
  "harness": {
   "repo": "jlcatonjr/baseAgent",
-  "tag": "v0.2.2",
-  "commit": "00375bbd1aed8088f06115c383cd4d68804a6653",
-  "framework_version": "0.2.2",
+  "tag": "v0.2.3",
+  "commit": "3b4306df15293c85344c0e0b022741018a280a50",
+  "framework_version": "0.2.3",
   "install": "installed",
   "wheel": {
-   "file": "baseagent-0.2.2-py3-none-any.whl",
-   "sha256": "e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c",
+   "file": "baseagent-0.2.3-py3-none-any.whl",
+   "sha256": "366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337",
    "build": "offline, from git archive of the commit, SOURCE_DATE_EPOCH = the commit time, setuptools 75.1.0, pip wheel --no-deps --no-build-isolation --no-index (docs/operator/install-0.2.md, steps 1 and 2)",
    "check": "identity.require_verified_v02: the installed commit (commit stamp or direct_url.json vcs_info) is this commit, every framework file of the identity matches RECORD, and direct_url.json archive_info.hashes.sha256 (the hash pip checked with --require-hashes) is this sha256"
   },
   "model": "baseagent/markets/cda (CDAMarketModel, institution kevin_cda, the v15 recorder; docs/specs/cda-v15.spec.md), driven by sim/ac_sim02.py (T3-1: no constructor rebuild, no class swap, no private reads, no direct book writes); accepted on the replay oracle against the v0.1.0 record",
-  "model_access": "endowment custody (T2-5): each LLM trader holds its own ModelAccess, granted by decider.endowment_custody when the run attaches the decider; the sealed backends, snapshots, uniformity manifest and policy pin are read from the installed 0.2.2 package: v15's, plus google/gemma-4-31b-it at crusoe/bf16 under R2's one named precision exception (PR #150); the policy pin is unchanged",
+  "model_access": "endowment custody (T2-5): each LLM trader holds its own ModelAccess, granted by decider.endowment_custody when the run attaches the decider; the sealed backends, snapshots, uniformity manifest and policy pin are read from the installed 0.2.3 package: v15's, plus google/gemma-4-31b-it at crusoe/bf16 under R2's one named precision exception (in since 0.2.2, PR #150), with the manifest's reasoning_reporting evidence in the wheel (0.2.3), so the conformance gate passes on an installed wheel; the policy pin is unchanged",
   "python": "3.11.15",
   "approval": {
    "path": "plan/T5-1-APPROVED.json",

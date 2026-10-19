@@ -31,7 +31,7 @@ Part C addendum, Section 6, item 8). The third, asked for by Kevin on 18 October
 the same stated precision (fp8)": the sentence on R2's one named precision exception for Gemma 4 31B. Besides these,
 only this head note changed (John's re-approval of 14 October). No hypothesis, margin, contrast, cell, control or
 decision rule changed; the configuration (v15), the harness pin and the frozen analysis are unchanged by this
-revision (amendment T5-1 moves all three: configuration v16, baseAgent 0.2.2 and the re-freeze); and every computed
+revision (amendment T5-1 moves all three: configuration v16, baseAgent 0.2.3 and the re-freeze); and every computed
 number is unchanged. v3.5 is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.5.md`. There is
 no v3.6 here: that name stays with the unmerged branch `agentic-capital-experiment1-spec-v3-6`, which records item A0
 (Kevin, 17 October; amendment T5-1, Section 1).
