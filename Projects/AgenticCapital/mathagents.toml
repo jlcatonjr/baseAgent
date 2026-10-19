@@ -19,7 +19,7 @@ exclude = ["lean-informalization", "interpretation-advisor"]
 # v0.2.2+: mathagents derives, scopes (to tools:) and locks these surfaces; never derive them by hand.
 # All three since v0.2.5, under Jim's signed decision of 2026-10-06 (references/security-decisions.log.csv). Goose and
 # Codex are generated but not operational until their orchestrator carries the D39 duties (@security condition 3).
-# D67 (Jim, 2026-10-18): Codex is frozen for 1.0 (D63; shared policy §5), and mathagents v1.0.0-rc.1 refuses a codex
-# surface, so it is left out here. The committed .codex/ files for the nine stay as committed (not re-rendered); codex
+# D67 (Jim, 2026-10-18): Codex is frozen for 1.0 (D63; shared policy §5), and mathagents (v1.0.0-rc.1 and v1.0.0) refuses a
+# codex surface, so it is left out here. The committed .codex/ files for the nine stay as committed (not re-rendered); codex
 # returns to this list at the 1.0.x write_policy backport.
 surfaces = ["claude", "goose"]
