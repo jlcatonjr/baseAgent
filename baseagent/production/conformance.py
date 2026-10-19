@@ -35,9 +35,14 @@ POLICY_PIN = os.path.join(HARNESS_ROOT, 'experiments', 'harness', 'uniformity_po
 # T3-2: an installed wheel carries byte-identical copies of both in `_harness/` beside this module (setup.py copies them
 # at build time; a checkout has no such directory). Installed, those copies are the gate's inputs, and RECORD and the
 # 0.2 identity (keyed by the repository paths above, identity.v02_data_files) cover them.
+# The directory the manifest's `reasoning_reporting` evidence paths are relative to: the checkout's root, or (0.2.3,
+# installed) `_harness/`, where setup.py ships each evidence file the manifest names byte-identically at its repository
+# path. check_manifest still checks each one's SHA-256 against the manifest (fail-closed).
+EVIDENCE_ROOT = HARNESS_ROOT
 if os.path.isdir(os.path.join(HERE, '_harness')):
     MANIFEST = os.path.join(HERE, '_harness', 'llm_uniformity.json')
     POLICY_PIN = os.path.join(HERE, '_harness', 'uniformity_policy_pin.py')
+    EVIDENCE_ROOT = os.path.join(HERE, '_harness')
 CONDITIONS = ('core', 't0')
 # The models the manifest declares outside itself, by slug, with the conditions they may run under (core only: Jev has
 # no temperature-zero variant). Checked against the manifest's own declaration each time (`declared_outside`).
@@ -70,7 +75,17 @@ def load():
 
 def verdict():
     """check_manifest with the approved policy pin: {'ok', 'failures', 'entries'}."""
-    return U.check_manifest(MANIFEST, approved_policy_sha256=policy_pin())
+    return U.check_manifest(MANIFEST, approved_policy_sha256=policy_pin(), evidence_root=EVIDENCE_ROOT)
+
+
+def evidence_files():
+    """((repository path, absolute path), ...) of the evidence files the manifest's `reasoning_reporting` rows name,
+    sorted and unique, resolved under EVIDENCE_ROOT (identity.v02_data_files keys them by the repository path). Only
+    string paths are listed; check_manifest judges their form, existence and hash."""
+    paths = {r['evidence']['path'] for r in (load().get('reasoning_reporting') or ())
+             if isinstance(r, dict) and isinstance(r.get('evidence'), dict)
+             and isinstance(r['evidence'].get('path'), str)}
+    return tuple((p, os.path.join(EVIDENCE_ROOT, *p.split('/'))) for p in sorted(paths))
 
 
 def _models(manifest):

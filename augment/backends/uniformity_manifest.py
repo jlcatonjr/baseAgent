@@ -82,8 +82,14 @@ _BACKENDS = {"chat": ChatBackend, "jev": JevBackend}
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 # A slug rule is a vendor prefix ("anthropic/") or one exact slug ("openai/gpt-4o-mini"): never a bare wildcard.
 _SLUG_RULE = re.compile(r"^[^/\s]+/[^/\s]*$")
-# The repository root a `reasoning_reporting` evidence path is relative to (this file is augment/backends/...).
-EVIDENCE_ROOT = pathlib.Path(__file__).resolve().parents[2]
+# The directory a `reasoning_reporting` evidence path is relative to: the repository root in a checkout (this file is
+# augment/backends/...). In an installed wheel that is site-packages, so (0.2.3) the wheel's byte-identical copies are
+# used instead: setup.py ships each evidence file the manifest names at its repository path under
+# baseagent/production/_harness/, a directory a checkout does not have (baseagent.production.conformance.EVIDENCE_ROOT
+# resolves the same way and passes it explicitly). The files are still checked against the manifest's sha256.
+_ROOT = pathlib.Path(__file__).resolve().parents[2]
+_PACKAGED_EVIDENCE = _ROOT / "baseagent" / "production" / "_harness"
+EVIDENCE_ROOT = _PACKAGED_EVIDENCE if _PACKAGED_EVIDENCE.is_dir() else _ROOT
 
 
 class UniformityError(ProfileMismatch):

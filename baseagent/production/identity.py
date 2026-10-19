@@ -287,7 +287,9 @@ def v02_data_files(repo_root):
     policy pin (conformance.MANIFEST, conformance.POLICY_PIN) and every frozen endpoint snapshot
     (augment.backends.openrouter.SNAPSHOT_DIR), keyed by their path relative to `repo_root`. The manifest and the pin
     keep their repository paths as keys (V02_HARNESS_DATA) when read from an installed wheel's copies
-    (V02_PACKAGED_DATA, T3-2), so an installed identity has the checkout's keys; any other location raises."""
+    (V02_PACKAGED_DATA, T3-2), so an installed identity has the checkout's keys; any other location raises. Since 0.2.3
+    the evidence files the manifest's `reasoning_reporting` rows name (conformance.evidence_files) are keyed the same
+    way: by their repository path, read from the checkout or from the wheel's copy at V02_PACKAGED_DATA/<that path>."""
     from . import conformance as CF
     from augment.backends.openrouter import SNAPSHOT_DIR
     root = os.path.realpath(repo_root)
@@ -295,6 +297,11 @@ def v02_data_files(repo_root):
     for key, p in zip(V02_HARNESS_DATA, (CF.MANIFEST, CF.POLICY_PIN)):
         rel = _rel(p, root)
         if rel not in (key, f'{V02_PACKAGED_DATA}/{key.rpartition("/")[2]}'):
+            raise RuntimeError(f'{p} is neither the checkout\'s {key} nor the installed copy of it under {root}')
+        out.append((key, p))
+    for key, p in CF.evidence_files():        # 0.2.3: the reasoning_reporting evidence (conformance.EVIDENCE_ROOT)
+        rel = _rel(p, root)
+        if rel not in (key, f'{V02_PACKAGED_DATA}/{key}'):
             raise RuntimeError(f'{p} is neither the checkout\'s {key} nor the installed copy of it under {root}')
         out.append((key, p))
     paths = sorted(str(p) for p in SNAPSHOT_DIR.iterdir() if p.is_file())
