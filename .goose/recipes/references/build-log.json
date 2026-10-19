@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.0.0rc14",
+  "agentteams_version": "1.0.0",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "c22aca0e507885d1e062a736af7fda80003d3151",
+    "commit": "cc5b8c9ec4efdcb479939e0c1246a0ac11913259",
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-17T23:42:35.825291+00:00",
+  "generated_at": "2026-10-19T12:34:21.002654+00:00",
   "project_name": "baseAgent",
   "framework": "goose",
   "project_type": "mixed",
@@ -569,17 +569,17 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "9023cef821a7d4f1",
+  "manifest_fingerprint": "7b6d484e3e043d81",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.json": "8fd1b8b574feea73",
-    "security.yaml": "10f6c657bf138505",
+    "references/security-vulnerability-watch.reference.md": "f6638c77d2793063",
+    "references/security-vulnerability-watch.json": "d4a20f8e94a2e022",
+    "security.yaml": "cff17fc31801f1d1",
     "../../AGENTS.md": "f712a33e8997deef",
     "references/ref-pandoc-reference.md": "441afe924858a440",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
     "references/code-hygiene-rules.reference.md": "6e6215782f3c0ef3",
     "references/unix-philosophy-mapping.reference.md": "d22cf271caa52dd1",
-    "references/security-vulnerability-watch.reference.md": "24ad64b819b338f0",
     "references/security-linux-hardening.reference.md": "0c87bb8f0ab668a3",
     "references/security-macos-hardening.reference.md": "4bdbb597120dd7d0",
     "references/security-windows-hardening.reference.md": "3163dae31f352fbc",
@@ -655,7 +655,7 @@
       "review_protocol": "5dc3b5a46b2a5e82d4d313bafd9ad931635a0b28bda0e719b4163a32a5610432"
     },
     ".goose/recipes/axiom-auditor.yaml": {
-      "*": "dfa5a27f104c914a1a86e1f188f9cf98f4aba6148e1a6f4ee5030794674730df"
+      "*": "afcd6220a094513fa064838f935965aaf38777d7d38714b2b98bdc36b68e45d2"
     },
     ".goose/recipes/bridge-orchestrator.yaml": {
       "*": "2331b9046478c9b3acb42a869c27c42c53f70aa185fcc1abf035ec207a2ffaf8"
@@ -693,13 +693,13 @@
       "content": "a7884545fce69a40b48bcc4bed426682bcc45b41c091dcc64621f4f00847bacb"
     },
     ".goose/recipes/counterexample-hunter.yaml": {
-      "*": "4625c5fc580cf0e979d0c488e6b5eba983d947995898cd1b5b12c96c24c19763"
+      "*": "4768975863fc8a8e9ff51b9124ba4bf53262ab6f3bcddf0219927147318f34c9"
     },
     ".goose/recipes/engine-advisor.yaml": {
-      "*": "a50045579e2a3e77299c59ce677ac17ddc992dfbadf3bdb2a277b335837eaf32"
+      "*": "274dc9a3df40072d3690f3f1c7b46c9e52c184df912eb53228796bc90f03fd5a"
     },
     ".goose/recipes/fidelity-auditor.yaml": {
-      "*": "579ad047f6c7d5c07e5262b79dc7143d4828eac504c25476cba043a2ea4d672d"
+      "*": "2391fa93e3dddf1a1564b18c5639fa6490e20d6fd3f53759dbe84f2e00f0d092"
     },
     ".goose/recipes/format-converter.yaml": {
       "content": "f8b89b1d9b6d1b6267d8da7ab70610bf8ca76fa9d27a7357ca89547ca74d0630"
@@ -708,7 +708,7 @@
       "content": "26836129d2323d015a31abf6cf9839317f184a3528919dc6932571d23ecbf206"
     },
     ".goose/recipes/lean-prover.yaml": {
-      "*": "1c8ecdb16b52b9767991560cd32d0b734fbcab6dc3f9ac115f0949df18f07ae4"
+      "*": "48ddaed1728122ded5dcf060760fa1c60237bc0cbb61433431a82c4da53554d4"
     },
     ".goose/recipes/literature-review-expert.yaml": {
       "invariant_core": "c314ebb8c64cc1579b394588e5025eaa3416ef0519c16b08a87347eebdfc399e",
@@ -716,7 +716,7 @@
       "review_protocol": "5dc3b5a46b2a5e82d4d313bafd9ad931635a0b28bda0e719b4163a32a5610432"
     },
     ".goose/recipes/logic-articulator.yaml": {
-      "*": "c41b3a12b02aecadf3946a5dfde87d50de5e48acc37fb36d066586ff000ffc60"
+      "*": "e4ab6d2cd2452af692cb06517056c1d89e56c085c6fe5ed322036fa684f1d64c"
     },
     ".goose/recipes/main-analysis-expert.yaml": {
       "invariant_core": "c314ebb8c64cc1579b394588e5025eaa3416ef0519c16b08a87347eebdfc399e",
@@ -743,7 +743,7 @@
       "content": "60f1e01dc355fd8f41d7a21a129af74df94f7a87689acff290b74a031210e06e"
     },
     ".goose/recipes/proof-strategist.yaml": {
-      "*": "9c8b8eea3839fc57bcc436bbe24c03c81b3c592822a3c448600bf22b0c8dc00d"
+      "*": "de61c700e0f7e488e452f47293c7e25686206f17eb87c298241ebe75c6ca6503"
     },
     ".goose/recipes/quality-auditor.yaml": {
       "invariant_core": "c314ebb8c64cc1579b394588e5025eaa3416ef0519c16b08a87347eebdfc399e",
@@ -779,17 +779,17 @@
       "output_format": "a15951d79a700a498c1ce3eeda68c4c05e62937869a967a89387eda544c66474"
     },
     ".goose/recipes/security.yaml": {
-      "threat_intelligence": "481e66aa6302013039e7397f77669bcc7db6c75f7364afb4b28bae63d8d55de7",
+      "threat_intelligence": "2061acf8b6b42355f3269f9cc469aee2c5844b89f6503c8b419a4f6d6ecf93c2",
       "security_verdict_contract": "fb08967379300b925085e84ba199f412171139dc5df667b53c4783b54bb3c8e5",
       "security_authority": "f9fbea04a51c4d0a998c7817aee3b1d40d0e0b8359f687642d18400acaca675e",
       "invariant_core": "261698fd146e5c0234b49d1cdc195a7025cae1b1190fbe47cd80cc40f0492a37",
       "security_rules_invariant": "47b2f5f6f5ef3013f0dab15e134c1f18ca3920187338219adf46ddaa2d3f45e0"
     },
     ".goose/recipes/statement-formalizer.yaml": {
-      "*": "85f8519e9de59ff13f8146711a7baf6210189f0ef0e46c04893375426778f299"
+      "*": "9d6a037203e6bcccc37fc37b47786159db87a26e8936b735239b4f103f2b211a"
     },
     ".goose/recipes/tactic-planner.yaml": {
-      "*": "84fc1cccee8917472e7a918c79af7c219fae0be79bdee60ca124291b93df2f6f"
+      "*": "26c5b63dba4a75dd5909e2135aad9d7595024d88930aa8bfc3d9c6bc546fcde6"
     },
     ".goose/recipes/team-builder.yaml": {
       "content": "f11f9e3c0525a6e730cd1a197ae8b6fac41645d764713ddedf3e0be6564c3d16"
