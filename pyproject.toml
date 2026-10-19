@@ -12,7 +12,9 @@
 # T3-2 (installing Experiment 1's framework pinned to a commit, docs/operator/install-0.2.md): `setup.py` adds copies of
 # the uniformity manifest and its policy pin (`experiments/harness/llm_uniformity.json`, `uniformity_policy_pin.py`) as
 # `baseagent/production/_harness/`, and the commit stamp `baseagent/_commit_stamp.txt` (filled in by `git archive`,
-# `.gitattributes` export-subst) is package data.
+# `.gitattributes` export-subst) is package data. Since 0.2.3 `setup.py` also copies every evidence file the manifest's
+# `reasoning_reporting` rows name, at its repository path under `baseagent/production/_harness/` (the hook writes them
+# into the build directory, like the two copies above, so they need no package-data entry).
 
 [build-system]
 requires = ["setuptools>=64"]

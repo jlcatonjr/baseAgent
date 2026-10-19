@@ -50,6 +50,9 @@ V01_HARNESS = ("augment", "baseagent", "models", "experiments/agenticcapital_pro
 # what the 0.2 driver imports, in the repository's layout
 V02_PATHS = ("augment", "baseagent", "models", "experiments/agenticcapital_production",
              "experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py",
+             # 0.2.3: the manifest's reasoning_reporting evidence, which the 0.2 identity now hashes (v02_data_files)
+             "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz",
+             "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz",
              f"{KEVIN}/sim", f"{KEVIN}/config")
 DROP_KEYS = ("wall", "latency_ms")
 BIG = 10 ** 6                                    # a per-trader budget that never binds (full, stop, capped)
