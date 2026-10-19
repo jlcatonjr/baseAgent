@@ -265,6 +265,11 @@ No project-specific style rules defined.
 - The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256, so
   its two prompts (sign, push) stay interactive until its own reviewed change adds `ASSUME_YES` support, effective
   from the release after that change lands. A key passphrase or touch always stays interactive.
+- **Authentication: SSH key, never a username or password** (operator decision, 2026-10-19). Operator scripts reach
+  GitHub over SSH (`git@github.com:…`) with `GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"`
+  and `GIT_TERMINAL_PROMPT=0`, so git can never prompt for credentials; it fails instead. `gh` (its stored token) is
+  used only for the GitHub API (PR state, CI, releases). The tracked signer and agentteams' Phase T scripts still use
+  HTTPS with the `gh` credential helper (no prompt) until their reviewed change moves them to SSH.
 - Reference wrappers: `tmp/operator/phase-t-common.sh` (`ask`, `f3_run`, `check_only_stop`). Requested as an
   agentteams standard on 2026-10-19.
 

@@ -82,5 +82,6 @@ Operator scripts run non-interactively (operator decision 2026-10-19): the recom
 `ASSUME_YES=1 /bin/bash -p <script>`, which answers the script's y/N prompts with y (printed and logged) while every
 check still runs and fails closed; `CHECK_ONLY=1` stops before the first change. An auto-answer is a confirmation only,
 never a clearance, waiver or HALT override, and destructive prompts are never auto-answered. The tracked signer's own
-prompts stay interactive until its reviewed `ASSUME_YES` support lands. Details: `.claude/CLAUDE.md`, "Operator
+prompts stay interactive until its reviewed `ASSUME_YES` support lands. Git transport uses SSH keys (`BatchMode`, strict host keys,
+`GIT_TERMINAL_PROMPT=0`), never a username/password prompt; `gh`'s token serves the GitHub API only. Details: `.claude/CLAUDE.md`, "Operator
 scripts run non-interactively by default".
