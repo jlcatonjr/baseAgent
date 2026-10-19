@@ -18,6 +18,7 @@ import ast
 import base64
 import hashlib
 import importlib.util
+import json
 import os
 import pathlib
 import shutil
@@ -135,10 +136,22 @@ def test_the_harness_data_keep_their_repository_keys(ID, tmp_path, monkeypatch):
         shutil.copy(ROOT / k, d / k.rpartition("/")[2])
     monkeypatch.setattr(CF, "MANIFEST", str(d / "llm_uniformity.json"))
     monkeypatch.setattr(CF, "POLICY_PIN", str(d / "uniformity_policy_pin.py"))
+    evidence = [k for k, _ in CF.evidence_files()]                       # 0.2.3: kept at their repository paths
+    assert evidence and keys[2:2 + len(evidence)] == evidence
+    for k in evidence:
+        (d / k).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / k, d / k)
+    monkeypatch.setattr(CF, "EVIDENCE_ROOT", str(d))
     got = ID.v02_data_files(str(root))
     assert [k for k, _ in got[:2]] == list(ID.V02_HARNESS_DATA)
     assert [os.path.realpath(p) for _, p in got[:2]] == [os.path.realpath(d / "llm_uniformity.json"),
                                                          os.path.realpath(d / "uniformity_policy_pin.py")]
+    assert [k for k, _ in got[:2 + len(evidence)]] == keys[:2 + len(evidence)]   # the checkout's keys
+    assert [os.path.realpath(p) for _, p in got[2:2 + len(evidence)]] == [os.path.realpath(d / k) for k in evidence]
+    monkeypatch.setattr(CF, "EVIDENCE_ROOT", str(tmp_path))              # evidence anywhere else: refused
+    with pytest.raises(RuntimeError, match="neither the checkout"):
+        ID.v02_data_files(str(root))
+    monkeypatch.setattr(CF, "EVIDENCE_ROOT", str(d))
     monkeypatch.setattr(CF, "MANIFEST", str(tmp_path / "llm_uniformity.json"))      # anywhere else: refused
     with pytest.raises(RuntimeError, match="neither the checkout"):
         ID.v02_data_files(str(root))
@@ -225,3 +238,123 @@ def test_the_wheel_hash_check_for_t5_1(ID):
                          (None, h)):
         with pytest.raises(RuntimeError, match="not the declared one"):
             ID.check_wheel_hash(du, declared)
+
+
+# ------------------------------------------------------------------------------------------------ the evidence (0.2.3)
+# 0.2.1 and 0.2.2 shipped the manifest without the reasoning_reporting evidence files it names, so on an installed wheel
+# conformance.verdict() failed closed ("evidence: file ... not found") and every paid stage was refused. Since 0.2.3
+# setup.py ships each one byte-identically at its repository path under baseagent/production/_harness/.
+def _setup_evidence_fn():
+    """setup.py's harness_evidence (with HARNESS_DATA), read with ast and run alone: setup() is never run."""
+    tree = ast.parse((ROOT / "setup.py").read_text())
+    keep = [n for n in tree.body if (isinstance(n, ast.FunctionDef) and n.name == "harness_evidence")
+            or (isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "HARNESS_DATA"
+                                                  for t in n.targets))]
+    ns = {"json": json, "os": os}
+    exec(compile(ast.Module(body=keep, type_ignores=[]), "setup.py", "exec"), ns)
+    return ns["harness_evidence"]
+
+
+def test_the_build_hook_ships_exactly_the_manifests_evidence(ID):
+    from baseagent.production import conformance as CF
+    got = _setup_evidence_fn()(str(ROOT))
+    manifest = json.loads((ROOT / ID.V02_HARNESS_DATA[0]).read_text())
+    want = sorted({(r["evidence"]["path"], r["evidence"]["sha256"]) for r in manifest["reasoning_reporting"]})
+    assert want and list(got) == want                                     # every evidence file the manifest names
+    assert [k for k, _ in CF.evidence_files()] == [p for p, _ in want]    # the identity keys the same files
+    for path, sha in want:
+        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == sha
+
+
+def _installed_layout(tmp_path):
+    """A directory laid out as an installed wheel's site-packages (`baseagent`, `augment`, `_harness`). Built by
+    setup.py's own build_py hook from a copy of the build inputs when setuptools is importable; otherwise simulated
+    with setup.py's harness_evidence and the hook's copy rules."""
+    from baseagent.production.identity import V02_HARNESS_DATA
+    site, src = tmp_path / "site", tmp_path / "src"
+    ignore = shutil.ignore_patterns("__pycache__", "*.pyc", "_harness")
+    evidence = [p for p, _ in _setup_evidence_fn()(str(ROOT))]
+    if importlib.util.find_spec("setuptools") is not None:
+        for top in ("baseagent", "augment"):
+            shutil.copytree(ROOT / top, src / top, ignore=ignore)
+        for rel in ["pyproject.toml", "setup.py", "README.md", "LICENSE", "NOTICE", *V02_HARNESS_DATA, *evidence]:
+            (src / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / rel, src / rel)
+        r = subprocess.run([sys.executable, "setup.py", "-q", "build_py", "--build-lib", str(site)], cwd=str(src),
+                           capture_output=True, text=True, timeout=300)
+        assert r.returncode == 0, r.stderr[-3000:]
+        return site
+    for top in ("baseagent", "augment"):
+        shutil.copytree(ROOT / top, site / top, ignore=ignore)
+    h = site / "baseagent" / "production" / "_harness"
+    h.mkdir()
+    for rel in V02_HARNESS_DATA:
+        shutil.copyfile(ROOT / rel, h / rel.rpartition("/")[2])
+    for rel in evidence:
+        (h / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, h / rel)
+    return site
+
+
+_PROBE = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import baseagent.production.conformance as C
+from augment.backends import uniformity_manifest as UM
+from baseagent.production import identity as ID
+v = C.verdict()
+out = {"ok": v["ok"], "failures": v["failures"], "conformance": C.__file__, "evidence_root": C.EVIDENCE_ROOT,
+       "um_evidence_root": str(UM.EVIDENCE_ROOT)}
+try:
+    out["data"] = [list(x) for x in ID.v02_data_files(sys.argv[1])]
+except Exception as e:
+    out["data_error"] = repr(e)
+print(json.dumps(out))
+"""
+
+
+def _probe(site, cwd):
+    """conformance.verdict() and identity.v02_data_files in a fresh `python -I` that imports only from `site`."""
+    r = subprocess.run([sys.executable, "-I", "-c", _PROBE, str(site)], cwd=str(cwd), capture_output=True, text=True,
+                       timeout=300, env={"PATH": os.environ.get("PATH", "")})
+    assert r.returncode == 0, r.stderr[-3000:]
+    return json.loads(r.stdout)
+
+
+def test_the_installed_layout_passes_the_conformance_gate(ID, tmp_path):
+    """The bug of 0.2.1 and 0.2.2: installed, the gate found no evidence file and failed closed."""
+    site = _installed_layout(tmp_path)
+    h = site / "baseagent" / "production" / "_harness"
+    for rel, _ in _setup_evidence_fn()(str(ROOT)):                         # byte-identical copies at the repo path
+        assert (h / rel).read_bytes() == (ROOT / rel).read_bytes()
+    out = _probe(site, tmp_path)
+    assert out["ok"] is True, out["failures"]
+    assert os.path.realpath(out["conformance"]).startswith(os.path.realpath(site) + os.sep)
+    assert os.path.realpath(out["evidence_root"]) == os.path.realpath(h)
+    assert os.path.realpath(out["um_evidence_root"]) == os.path.realpath(h)    # the augment default agrees
+    assert "data_error" not in out, out.get("data_error")
+    assert [k for k, _ in out["data"]] == [k for k, _ in ID.v02_data_files(str(ROOT))]   # the checkout's keys
+    assert all(os.path.realpath(p).startswith(os.path.realpath(site) + os.sep) for _, p in out["data"])
+
+
+def test_the_checkout_keeps_its_evidence_root():
+    from augment.backends import uniformity_manifest as UM
+    from baseagent.production import conformance as CF
+    assert os.path.realpath(CF.EVIDENCE_ROOT) == os.path.realpath(ROOT)
+    assert os.path.realpath(UM.EVIDENCE_ROOT) == os.path.realpath(ROOT)
+    assert CF.verdict()["ok"] is True
+
+
+@pytest.mark.parametrize("how", ["missing", "tampered"])
+def test_a_missing_or_tampered_packaged_evidence_file_fails_closed(how, tmp_path):
+    site = _installed_layout(tmp_path)
+    rel = _setup_evidence_fn()(str(ROOT))[0][0]
+    f = site / "baseagent" / "production" / "_harness" / rel
+    if how == "missing":
+        f.unlink()
+    else:
+        f.write_bytes(f.read_bytes() + b"\0")
+    out = _probe(site, tmp_path)
+    assert out["ok"] is False
+    want = "not found (fail-closed)" if how == "missing" else "sha256 mismatch"
+    assert any(rel in x and want in x for x in out["failures"]), out["failures"]

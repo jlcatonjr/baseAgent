@@ -161,10 +161,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "988a9a7dad6dc00e1e907a94e5b14b79dbfe806d4798ab9c6bfea4f55d13ad8c",
+    "inputs_sha256": "ad0f0f01df3026a710148a36918d0f3412cca931796748b71d7583000d483c0a",
     "kind": "extracted"
    },
-   "sha256": "e83cf2b017741dd5793120afad3bc1dca458ce4e606b796424f9f0dff507bc7b",
+   "sha256": "0c4a9e21df3b28fb8fc493f633ea8b58c509840d7fd35c38a99da3f60e706aaa",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "d92ec73f2ef27c1bafe0ec6bc525467b852b49cee8a1a459db616fddb73aca6f",
@@ -225,10 +225,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "be45811f4ad31e02af898b41710a4e569d210a511d5c19b10084bd4c59cd7cbe",
+    "inputs_sha256": "2ef06309a13b4c48328ba0a46e668c6778e7cb9aae35b3c41e8f52c3950f77eb",
     "kind": "extracted"
    },
-   "sha256": "c197fc682f76fac22831c7490ea360696aa9908c0878b0dab30d393333e69d09",
+   "sha256": "38e3301b6bb2ae3bd72c52c69ec9d6c2a16f6a0def7f517ad26ac2d1298054ae",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "6f0b9c2b05e84f20f0866824339883d9a118cb9c31b41dd004e5ef7699821334",
@@ -434,10 +434,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "bbfa4de41b73604bb924f64c38b4ebf3aacb40157213730ec3d1eb1fec1848be",
+    "inputs_sha256": "2cd89b200664ac87117ddfdebbad2f568c7f5f2fb93c97b32b19f6d468103bd4",
     "kind": "extracted"
    },
-   "sha256": "9c9398dd7cd9bf98868292f128c31e0a897f1d3a5518e3b72e0d04392cd8327e",
+   "sha256": "68a8d892a243ce20db2af801810abdaf4d8778ac2d3f6fa6a8de7adf7d992898",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "ae39cd944e3d1f0c558cb5d7f4f60105f483f34f50e4f64c5deaa59a564f12e8",
@@ -891,7 +891,7 @@
    "sha256": "d70c8b55d3c00f4569c10e88eb59a51f251fe7f5061b7906a511f28ad645d01f",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
-   "svg_sha256": "2b9ab858f4961827364ea30ec08e358fbf51fbe422b0b4fa26634a18dab926bf",
+   "svg_sha256": "c1d8dac36344f1c18633bd727c483f645462fdc81c65cc2b8d4bfbfb552b024a",
    "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
    "warnings": []
   },
