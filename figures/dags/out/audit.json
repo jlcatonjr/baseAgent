@@ -231,7 +231,7 @@
    "sha256": "370ec094d51d9dfa2ace3772908a89a73a855292ca336e3908df9c46b53d3b8e",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
-   "svg_sha256": "22a164a78de985c963809492cf332e9217303506a07cadbb71f9163034db1275",
+   "svg_sha256": "6f0b9c2b05e84f20f0866824339883d9a118cb9c31b41dd004e5ef7699821334",
    "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)",
    "warnings": []
   },
@@ -250,7 +250,7 @@
    "sha256": "77a37fccf74090193acfec9c18261c54ef75c3e7b50a20865e3e597beeaf6ab4",
    "source": "figures/dags/specs/A3-authority-flow.json",
    "status": "ok",
-   "svg_sha256": "9cf82dcb5f14a57a9529fb328dbeb530ce111f4002f636ced37cdceaf8245f24",
+   "svg_sha256": "6a9642545889a99944807d9c50b9b8e10c1b04870271c0b942c78c93bf0df3b7",
    "title": "A3 \u00b7 Where an agent's authority comes from (curated)",
    "warnings": []
   },
@@ -269,7 +269,7 @@
    "sha256": "a98a62a35d7d23d2a41f1103c1ee73cf63d8b36fd49f54de43f098ac17d8da68",
    "source": "figures/dags/specs/A4-contracts-and-ports.json",
    "status": "ok",
-   "svg_sha256": "31cbaff5c52703acf6284d6b114d3036683a6d72b98ac515f9dde4159c8a4140",
+   "svg_sha256": "d4ea8771cd9cfc09c2e047a12a7c5fd3196db9ee0d685c51a7696a7bedca2303",
    "title": "A4 \u00b7 One contract, many implementations (curated)",
    "warnings": []
   },
@@ -440,7 +440,7 @@
    "sha256": "1dbcfbf04b2fd0f104f7578c2346beebb216f1a9e36771146228f1ec5ed9fc53",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "e4707435202f63b70c1b7ccab9951368a0d07dc807bc97ea83957e8ef90d0832",
+   "svg_sha256": "ae39cd944e3d1f0c558cb5d7f4f60105f483f34f50e4f64c5deaa59a564f12e8",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
     "49 nodes exceeds the size budget of 45; consider splitting by level"
@@ -666,7 +666,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -676,15 +676,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -714,10 +714,10 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
+   "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },
@@ -758,7 +758,7 @@
    "sha256": "1106cbd6cbcf2c3e99bf3caf7e88aab91fd440405a72af4443ef70290d85cb21",
    "source": "figures/dags/specs/M-EXP1-period.json",
    "status": "ok",
-   "svg_sha256": "03c36e8949e35713a531ce38489616cb54815563304cf83ebf8b6e5f2980b61e",
+   "svg_sha256": "e317c4c1734afee17f64111621a869e14ba212329598d845d8ad65810f508638",
    "title": "M-EXP1-period \u00b7 One period of Experiment 1's own driver, and where it uses baseAgent (curated)",
    "warnings": []
   },
@@ -968,7 +968,7 @@
    "sha256": "0e0f4379523b07f277a63644b16c936e0e00910c1989f12915aab1b3def2fc4f",
    "source": "figures/dags/specs/M-ZI-period.json",
    "status": "ok",
-   "svg_sha256": "f8876dc2cb92a7b76e232fe66ded0162595f1afbb9f09d2eced8a0f3aa2e55aa",
+   "svg_sha256": "91983987ac173cf3e982de08fb8aedd09e19ab963e184859275b8c1811c2b9cc",
    "title": "M-ZI-period \u00b7 One trading period of the ZI market, as baseAgent runs it (curated)",
    "warnings": [
     "edges implied by a longer path: ['active->stop', 'match->stop']"
