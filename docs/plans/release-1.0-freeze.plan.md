@@ -69,3 +69,19 @@ H. Close-out notes (2026-10-16): Phase R pins the then-current signed agentteams
  retraction D57) are signed after rc.11, inside Phase R. Pre-rc.11 configuration merged in #136 (D55, D56, D58); the
  Codex verify-key copy awaits Jim's own hash check (security log rows 296-299; revert #136 if it fails or is not done by
  2026-10-23). #133 is at 1.0.0rc1 (draft).
+
+I. Follow-ups after v1.0.0 (Jim, 2026-10-19):
+ - D68 / mathAgents #53: re-pin to mathAgents v1.0.1 when it ships the conditional M6 notes; re-sync, confirm the notes follow
+   `mcp_grants`, and close D68 and @security's grant condition. Until then, any write-capable grant to the nine is a HALT.
+ - Goose: fix the readfs launch path (recipes name `scripts/goose-readfs-mcp.py`; the server is at
+   `.agentteams/bin/goose-readfs-mcp.py`) and pass an outside-workspace deny test before Goose is switched on.
+ - CI hardening in 1.0.x, together with mathAgents (its 1.0.1 backlog item 6): pip takes no hashes in a constraints file,
+   so lean-gates installs the build tools (setuptools, wheel, packaging) with `pip install --require-hashes -r` from a
+   hash-pinned requirements file (the same content as `tmp/operator/build-requirements.txt`), then builds agentteams with
+   `--no-build-isolation --no-deps`. A workflow change: its own @security row.
+ - Codex: frozen for 1.0 (D63, D67); adopt the agentteams 1.0.x write_policy interop backport, then restore "codex" to the
+   mathagents surfaces.
+ - D64 tripwire: the pycparser 3.11 recheck is due 2026-10-23 (`docs/operator/recheck-s10-tripwires.sh`); @security closes it.
+ - Kevin: once baseAgent's v1.0.0 tag exists, a repository-delivered note (as #145) tells him he can begin executions,
+   with the four v1.0.0 tags and the T5-1 gate status.
+ - The .gitignore `.env.*` / `*.env` lines below the fence go when the lock moves past researchteam v1.0.0's #85 block.
