@@ -382,7 +382,8 @@ decides departures*.
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `05a7f37`, tagged `v0.2.7`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to the peeled commit of a verified mathAgents release tag; the comment above the
+  `proofs` line names the tag). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
@@ -391,10 +392,16 @@ decides departures*.
   - **Researchers (D39, v0.2.5).** None of the nine holds `edit`, on any surface, and none holds `agent`. They
     return artifacts as text with a target path, and commands as argv. Four keep `execute` for checks only:
     `@statement-formalizer`, `@lean-prover`, `@counterexample-hunter` and `@axiom-auditor`.
-  - **Surfaces.** Copilot (`.github/agents/`), Claude (`.claude/agents/`), Goose (`.goose/recipes/`) and Codex
-    (`.codex/agents/`), all rendered, scoped to each agent's `tools:`, and locked by `mathagents sync --write`
-    (`[agents] surfaces = ["claude", "goose", "codex"]`, under Jim's signed decision of 2026-10-06). Codex is
-    `read-only` for all nine. Never derive them by hand: a second writer makes them conflict.
+  - **Surfaces.** Copilot (`.github/agents/`), Claude (`.claude/agents/`) and Goose (`.goose/recipes/`) are rendered,
+    scoped to each agent's `tools:`, and locked by `mathagents sync --write` (`[agents] surfaces = ["claude", "goose"]`,
+    D67, Jim, 2026-10-18; it partly supersedes the three-surface signed decision of 2026-10-06). Codex
+    (`.codex/agents/`) is frozen for 1.0 (D63): mathagents refuses a codex surface, the committed files stay as they are,
+    and codex returns at the 1.0.x write_policy backport. Codex is `read-only` for all nine. Never derive them by hand:
+    a second writer makes them conflict.
+  - **Known limitation (D68).** mathAgents v1.0.0-rc.1 and v1.0.0 carry their own M6 pilot notes, unconditionally,
+    into `@statement-formalizer`, `@proof-strategist` and `@tactic-planner` (write with `agentteams_runner`
+    `write_file`). baseAgent grants none of those tools, so D39 holds; granting any write-capable tool, MCP server or
+    settings entry to the nine before baseAgent pins mathAgents v1.0.1 (#53) is a HALT (@security, 2026-10-18).
   - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
     orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
     - **Codex: prepared and signed, not yet operational (2026-10-07).** The duties are in

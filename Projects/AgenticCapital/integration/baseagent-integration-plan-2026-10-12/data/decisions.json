@@ -343,6 +343,26 @@
    "id": "D68",
    "topic": "mathAgents rc.1's M6 write_file notes, accepted as a known limitation",
    "choice": "Jim (baseAgent session, 2026-10-18): pin mathAgents v1.0.0-rc.1 although its sync carries mathAgents' own M6 pilot notes unconditionally into @statement-formalizer, @proof-strategist and @tactic-planner (write artifacts with agentteams_runner write_file; statement-formalizer also run_command). baseAgent grants none of those tools, so nothing writes and D39 holds: the orchestrator is the only writer. mathAgents fixed the notes on main (conditional on the instance's own runner grants) for rc.2; baseAgent moves to rc.2 or 1.0.0 when it ships."
+  },
+  {
+   "id": "D69",
+   "topic": "John's corrected Bayesian plan file is the one frozen",
+   "choice": "John (2026-10-19), with Kevin: at the T5-1 re-freeze, bind bayesian_analysis_plan_v1.md from 590a963 (origin/docs/manuscript-working-state-2026-10-10; sha256 060e3f8a...), not the copy first placed on #151. Sections 1 and 5 now state the roles as amendment A1 does (Bonferroni primary, Bayesian secondary), with a dated note; no procedure changed; bayesian_analysis.R is unchanged. Both files are bound by SHA-256 beside the analysis identity, not inside it (Kevin, 18 October)."
+  },
+  {
+   "id": "D70",
+   "topic": "Allocation basis 2e: C (the 5% rule)",
+   "choice": "Kevin (2026-10-19): each model's allocation covers its plan's expected cost x 1.15 (failed attempts charged at their full reservation at the 5% failure share) plus one in-flight reservation per worker. At each plan freeze Kevin's Claude checks the plan against this basis; an allocation it exceeds is raised then, with Kevin's approval and a recorded reason. Balance $1,426.40 against $800 of allocations."
+  },
+  {
+   "id": "D71",
+   "topic": "Who sees results, and from when",
+   "choice": "Kevin (2026-10-19), for the amendment beside the A0 sentence: from the first paid stage under T5-1, results are committed to the repository whenever a stage completes (each model's screens, pilot and plan, and each main-run cell), at least every eight hours while paid runs are in progress, and at once after any halt; from then on Jim and John may see them. Run sizes are fixed by the frozen plans; no decision rule depends on these looks. Commits go through PRs to main (docs/CONTRIBUTING.md). John's A0 statement (2026-10-19): he has seen no pilot results, including the three 0.1 pilots read on 9 October and the gemma-3-27b and llama-3.3-70b-instruct pilots. John's confirmation of this sentence is requested, since his approval of the amendment predates it."
+  },
+  {
+   "id": "D72",
+   "topic": "Main-run plans are approved by Kevin alone",
+   "choice": "Kevin (2026-10-19, decided at the meeting of 19 October): main-run plans are approved by Kevin; John's approval is not required. John's confirmation of the sentence is requested, since his approval of the amendment predates it."
   }
  ]
 }
