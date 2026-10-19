@@ -1,9 +1,9 @@
 # Release policy (coordinated v1.0.0)
 
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
-`tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 3, 2026-10-15). This file restates it for baseAgent
+`tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 8, 2026-10-17). This file restates it for baseAgent
 and adds baseAgent's own rules; an addition may tighten the shared policy, never weaken it. Wherever this file is
-silent, the shared policy governs. Decisions: D51-D53
+silent, the shared policy governs. Decisions: D51-D53, D63
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`).
 
 ## Versions and branches
@@ -39,17 +39,29 @@ silent, the shared policy governs. Decisions: D51-D53
   release-locked lock.
 
 ## Codex and AGENTS.md (#210)
-- Rendered orchestrator-only (D52). The decision is to be recorded in Jim's Ed25519-signed row in baseAgent's session
-  (pending; no agent signs). A cooperative opt-in needs a later
-  signed operator decision and is not part of 1.0.
+- Frozen for 1.0 (D63; shared policy s5, operator ruling 2026-10-16): baseAgent's roster includes adopted agents, which
+  agentteams 1.0 cannot narrow on Codex, so the sync renders Copilot, Claude and Goose only and `.codex/` and
+  `AGENTS.md` stay as committed. They become orchestrator-only (D52) with agentteams' 1.0.x Codex `write_policy`
+  interop backport. Jim's Ed25519-signed #210 row records this. A cooperative opt-in needs a later signed operator
+  decision and is not part of 1.0.
 
 ## Joint cut (baseAgent is last: agentteams -> researchteam -> mathAgents -> baseAgent)
 - Phase R: sync from a detached checkout at the signed agentteams RC; the pinned `goose-readfs-mcp.py`;
   `--verify-integrity` and the pre-upgrade HALT report; `--migrate-decision-log`; Jim's signed rows; re-render; pin
   mathAgents' signed `v1.0.0-rc.1`; full suite and conformance; cut `release/1.0` at `1.0.0rc1`; Jim signs
   `v1.0.0-rc.1`. Soak: operator-dispatched, after researchteam blocker 1 is synced; backports only.
-- baseAgent's go/no-go conditions: Kevin's #123 merged; the full suite, conformance (all ports) and the pre-tag diff
-  (`git diff v0.2.1 -- baseagent augment serve` shows only the version string) pass at rc.1.
+- baseAgent's go/no-go conditions (unchanged by draft 8, which drops Experiment 1 as a v1.0.0 gate; Experiment 1 runs
+  on its v0.2.x pin under its approved test plan): Kevin's #123 merged; the full suite, conformance (all ports) and the
+  pre-tag diff pass at rc.1.
+- The pre-tag diff (operator ruling, 2026-10-18): `git diff <latest v0.2.x tag> -- baseagent augment serve` shows only
+  the version string, measured against the newest `v0.2.x` tag (`v0.2.1` today; `v0.2.2` once the Gemma 4 patch is
+  tagged on `release/0.2`). That tag must be merged forward into `main` before the cut, so 1.0.0 ships exactly the code
+  the simulations run. The same diff gates `v1.0.0` at Phase T. A diff against `origin/main` is an extra check, not
+  the gate.
+- Consumers may start on the RCs (draft 8, operator ruling 2026-10-17): work that needs the 1.0 agent tooling before
+  the cut pins the signed RCs (peeled SHAs, verified as above) and re-pins to `v1.0.0` at Phase T. baseAgent's
+  simulations are not such work: their code identity is the pinned baseAgent v0.2.x wheel, and the agentteams and
+  researchteam pins do not enter it, so they run independently of v1.0.0.
 - Phase T: pins to agentteams `v1.0.0` and mathAgents `v1.0.0` (each verified), suite, conformance, pre-tag diff,
   version `1.0.0`, Jim signs `v1.0.0`, `main` to `1.1.0.dev0`. If a step fails, baseAgent fixes forward; tags already
   pushed stay.
