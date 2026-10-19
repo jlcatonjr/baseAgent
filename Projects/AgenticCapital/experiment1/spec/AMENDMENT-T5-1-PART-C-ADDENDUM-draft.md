@@ -174,6 +174,14 @@ million tokens), $250. Kevin will top up the account once the amendment is appro
 in baseAgent v0.2.2 (commit `00375bbd`); its price is checked against that snapshot, as every price is checked again before any
 purchase (Part C, line 12).
 
+**The allocation basis (Kevin, 19 October; consolidated report item 2e: C).** In Kevin's words: "The basis is the 5%
+rule. Each model's allocation must cover its plan's expected cost with failed attempts charged at their full
+reservation at the 5% failure share (the expected cost times 1.15), plus the reservations in flight (one per worker).
+The allocations in the Part C addendum already do so by a wide margin. At each plan freeze, Kevin's Claude checks the
+plan against this basis; if a plan exceeds it, that one allocation is raised then, with Kevin's approval and a
+recorded reason. Kevin has topped up the account: the balance is $1,426.40, above the sum of the allocations
+($800)."
+
 **The spending control's reservation (I16).** The allocation is enforced against reservations, not against Part C's
 estimate:
 * Before each request, the coordinator reserves ((bytes x copies + overhead) x p_in + max output tokens x p_out) /

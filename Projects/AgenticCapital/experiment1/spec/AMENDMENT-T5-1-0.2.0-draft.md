@@ -2,7 +2,9 @@
 
 *Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5), and 2026-10-18 with Kevin's answers of 13
 and 17 October (the roster and the A0 sentence, Section 1; Section 5, items 7 and 10) and of 18 October (R2's
-precision exception, Section 1; John's files beside the analysis identity, Section 5, item 8). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
+precision exception, Section 1; John's files beside the analysis identity, Section 5, item 8), and 2026-10-19 with
+the meeting of 19 October (John's A0 statement, who sees results and the next pin, v0.2.3, Section 1; the allocation
+basis, Section 5, item 9; plan approval, Section 6, step 7). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
 for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
 no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.7) and Parts B to D (procedure, cost
 and time, draft v0.15). The procedure and the decision rules do not change; the code that runs them does.*
@@ -36,6 +38,11 @@ written, as D36 requires, since the artifact binds v16's SHA-256; the paid gate 
 Gemma 4 31B's price and allocation are in the Part C addendum (Section 5).
 Gemma 4 31B at `crusoe/bf16` is the roster's one open-weights model and runs at bf16 under R2's one named exception (baseAgent 0.2.2, PR #150), agreed by Kevin on 18 October; `precision` stays outside the pinned policy blocks.
 
+**The next pin: v0.2.3 (pending).** v16's pin will move from v0.2.2 to v0.2.3. The operator has decided a v0.2.3 that
+ships the uniformity manifest's `reasoning_reporting` evidence files in the wheel, because on an installed wheel the
+conformance gate fails closed without them. Its tag, commit and wheel SHA-256 are pending; none is recorded here
+until the release is cut and built, and until then v16 pins v0.2.2.
+
 **The look at the 0.1 pilots (item A0; Kevin, 17 October).** On 9 October 2026, just after 18:05 EDT, after item 24
 was pushed (`1d5bab9`), and at Kevin's decision, Kevin's Claude read the published results of the three completed 0.1
 pilots (gpt-4o-mini, gemini-2.5-flash-lite and jev-1.13) and reported them to Kevin. No test was computed on them, and
@@ -47,6 +54,15 @@ Parasail, llama-3.3-70b-instruct's slow endpoint) and on the wish for newer open
 pilot results of gemma-3-27b and llama-3.3-70b-instruct have not been read. The look is recorded in item A0 of Part A
 v3.6 (branch `agentic-capital-experiment1-spec-v3-6`, commits `3dc3c37` and `9bf069c`, never merged; tag
 `exp1-spec-v3.6-a0`). The 0.2 pilots replace those runs.
+
+**John, for the A0 record (19 October):** "I have not seen any pilot results. That includes the three 0.1 pilots read
+on 9 October and the gemma-3-27b and llama-3.3-70b-instruct pilots."
+
+**Who sees results, from when (Kevin, 19 October; John to confirm):** "From the first paid stage under T5-1, results
+are committed to the repository whenever a stage completes (each model's screens, pilot and plan, and each main-run
+cell), at least every eight hours while paid runs are in progress, and at once after any halt; from then on Jim and
+John may see them. Run sizes are fixed by the frozen plans, and no decision rule depends on these looks." The commits
+go through pull requests to `main`, as `docs/CONTRIBUTING.md` sets out.
 
 ## 2. The configuration: v15 to v16
 
@@ -292,7 +308,12 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    `spec/AMENDMENT-T5-1-PART-C-ADDENDUM-draft.md` (D35). Kevin sets the dollar allocation. The addendum raises four
    points for Kevin and John: the pilot has no per-run call cap unless the operator gives one; no per-model call
    ceiling is set; whether the 0.2 cohorts open in the 0.1 model directories (whose ledgers would count the 0.1
-   spend) or in new ones; and the reservation per call, about four times Part C's estimate.
+   spend) or in new ones; and the reservation per call, about four times Part C's estimate. **The allocation basis
+   (Kevin, 19 October; consolidated report item 2e: C):** "The basis is the 5% rule. Each model's allocation must
+   cover its plan's expected cost with failed attempts charged at their full reservation at the 5% failure share (the
+   expected cost times 1.15), plus the reservations in flight (one per worker)." At each plan freeze, Kevin's Claude
+   checks the plan against this basis; an allocation a plan exceeds is raised then, with Kevin's approval and a
+   recorded reason (Part C addendum, Section 5).
 10. **Part A's per-trader budget.** Part A says paid runs set no per-trader budget. T5-1-c replaces that for the runs
     of the 0.2 driver: 100 per trader per run. **Accepted (Kevin, 2026-10-13, item 7):** Part A v3.7 makes the edit,
     with a second one Kevin asked for: in capped cells Tier B also shows the trades so far this period.
@@ -373,7 +394,8 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
 
    Then log `@security`'s verdict for execution.
 7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
-   (under decision T5-1-b). Then the confirmatory runs, and the final comparator block:
+   (under decision T5-1-b). "Main-run plans are approved by Kevin; John's approval is not required (decided at the
+   meeting of 19 October)." Then the confirmatory runs, and the final comparator block:
    `EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py --final`
    (the gate refuses a checkout framework), which writes to
    `results/final/` and never overwrites.
