@@ -45,10 +45,11 @@ goose, Codex under the launcher) follow in 1.1.0.
   it for adversarial confinement before 1.1.0, which replaces it.
 - Codex is frozen for 1.0 (D63, D67): `.codex/` and `AGENTS.md` stay as committed, and the mathAgents sync renders
   Claude and Goose only. They become orchestrator-only with agentteams' 1.0.x Codex `write_policy` interop backport.
-- mathAgents `v1.0.0-rc.1`'s sync carries its own M6 pilot notes into @statement-formalizer, @proof-strategist and
-  @tactic-planner (write artifacts with `agentteams_runner` `write_file`; @statement-formalizer also `run_command`).
-  baseAgent grants none of those tools, so nothing writes and the orchestrator stays the only writer (D39, D68).
-  mathAgents rc.2 makes the notes conditional; baseAgent moves to it, or to 1.0.0, when it ships.
+- mathAgents v1.0.0 carries its own M6 pilot notes unconditionally into @statement-formalizer, @proof-strategist and
+  @tactic-planner (instructions to write artifacts with agentteams_runner `write_file`; @statement-formalizer also
+  `run_command`). baseAgent grants none of those tools, so nothing writes and D39 holds: the orchestrator is the only
+  writer. Granting any write-capable tool, MCP server or settings entry to those agents is a HALT until mathAgents
+  makes the notes conditional on the brief's `mcp_grants` (mathAgents #53, planned for v1.0.1; D68).
 - The Goose recipes name `scripts/goose-readfs-mcp.py`, but the pinned server is at `.agentteams/bin/goose-readfs-mcp.py`.
   Goose stays switched off until the path is fixed and a deny test passes (@security).
 - Experiment 1's final runs stay pinned to a v0.2.x wheel (v0.2.1; amendment T5-1 moves it to v0.2.2): the T5-1 gate
