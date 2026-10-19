@@ -9,7 +9,7 @@ private and is never published.
 ## [1.0.1] - 2026-10-19
 
 A patch release on `release/1.0`. It fixes the 1.0.0 known issue (installed wheels refused every paid stage), moves
-researchteam to `v1.0.1`, and freezes the Codex surface through `brief.json`. The package code is `v0.2.3`'s, unchanged
+researchteam to `v1.0.2`, and freezes the Codex surface through `brief.json`. The package code is `v0.2.3`'s, unchanged
 apart from the version string (the pre-tag diff is measured against the newest `v0.2.x` tag; see `docs/release-policy.md`).
 
 ### Fixed
@@ -23,9 +23,10 @@ apart from the version string (the pre-tag diff is measured against the newest `
   Cherry-picked from `v0.2.3` (`d6c0075`); the manifest, its hashes and the policy pin are unchanged.
 
 ### Changed
-- `toolchain.lock`: researchteam `v1.0.1` (`b55e2307`), which honours `frozen_surfaces` in the autosync gate and in
-  `researchteam update`; agentteams stays `v1.0.0` (`cc5b8c9e`); mathAgents stays `v1.0.0` (`04b5ec86`). Layer 2 adds
-  researchteam's managed `.env` ignore block.
+- `toolchain.lock`: researchteam `v1.0.2` (`10a36758`), which honours `frozen_surfaces` in the autosync gate and in
+  `researchteam update` (from 1.0.1), and whose `scripts/bootstrap_toolchain.sh` installs `agentteams[signing]` under
+  S-10 pins so Ed25519 gate checks work in a derived `.venv` (#100); agentteams stays `v1.0.0` (`cc5b8c9e`); mathAgents
+  stays `v1.0.0` (`04b5ec86`). Layer 2 adds researchteam's managed `.env` ignore block.
 - `brief.json`: `"frozen_surfaces": ["codex"]` (D63, Jim 2026-10-19). researchteam never writes `.codex/`,
   `.agents/skills/` or the root `AGENTS.md`; `.researchteam` records the frozen set. Unfreezing needs a signed
   `unfreeze-codex` row and is refused until agentteams 1.0.x.
@@ -37,6 +38,10 @@ apart from the version string (the pre-tag diff is measured against the newest `
 - Goose's `AGENTS.md` content and its bridge inventory (read by `.goose/recipes/bridge-orchestrator.yaml`) no longer
   refresh. Goose stays switched off; before switching it on, refresh or retire that inventory (after the readfs path fix
   and a deny test).
+- `tests/test_installed_02.py::test_installed_round_trip` (opt-in: `BASEAGENT_WHEEL_PYTHON`) fails on the 1.0 line,
+  as it already did on 1.0.0: Experiment 1's driver defaults to `experiment1_v16.json`, which declares the 0.2 commit,
+  so it refuses a 1.x wheel by design (Experiment 1 runs on its pinned v0.2.x wheel; the round trip passes on v0.2.3).
+  The installed-layout tests of the fix pass.
 - The other 1.0.0 known issues stand (Goose launcher, Codex interop, D68, citation-audit backlog); autosync stays paused
   until it is re-enabled under its own @security row.
 
