@@ -6,6 +6,8 @@ and adds baseAgent's own rules; an addition may tighten the shared policy, never
 silent, the shared policy governs. Decisions: D51-D53, D63
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`).
 
+How collaborators work within this policy (branches, installs, contributions, backports): [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Versions and branches
 - Semantic versioning; the 1.x line supports agentteams 1.x. The PEP 440 version in `baseagent/_version.py` maps to
   the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.0.0` is `v1.0.0`.
@@ -34,7 +36,8 @@ silent, the shared policy governs. Decisions: D51-D53, D63
   not moved by any release; they change only through the T5-1 amendment process.
 
 ## Autosync
-- Paused (D49) until researchteam's blocker 1 lands and all four `v1.0.0` tags exist. Then the managed gate follows
+- Paused (D49) until researchteam's blocker 1 lands and all four `v1.0.0` tags exist. Under shared-policy draft 9 (operator ruling
+  2026-10-18) it stays paused until researchteam v1.0.1 is tagged and consumers pin it. Then the managed gate follows
   verified `v1.0.*` tags on the release line, never moves a release pin to `main`, and refuses to rewrite a
   release-locked lock.
 
@@ -71,5 +74,6 @@ silent, the shared policy governs. Decisions: D51-D53, D63
 
 ## Operator-only actions
 Signing tags; installing `allowed_signers`; the signed decision rows (HALT retractions, #210, the D48 supersession);
-merges that name the head SHA; the go/no-go. HALT retractions and #210 rows relax constraints, so they need the
+merges that name the head SHA (merges into `release/*` and the merge-forward; collaborators may merge their own pull
+requests into `main` once its checks are green, operator decision 2026-10-19, `CONTRIBUTING.md`); the go/no-go. HALT retractions and #210 rows relax constraints, so they need the
 operator's Ed25519 signature; an HMAC alone is not enough.
