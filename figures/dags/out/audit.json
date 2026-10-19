@@ -161,10 +161,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "f68bdc7f61f2f34b20c7e9c974629111ae78ce54fc4d6cf2d2ec4732e84acba0",
+    "inputs_sha256": "bbeea0761436fb397b3ec7315afbeaf4fe5999df43e29e8d6730b8f3770a1915",
     "kind": "extracted"
    },
-   "sha256": "2722f1a009735ebca0da14c0c3cf1feb5110736d044c4ae13c478c3e180b5683",
+   "sha256": "d63b8cd1a7b30478196033c4035eeea61a93efc1009499657676ed869a192a3a",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "d92ec73f2ef27c1bafe0ec6bc525467b852b49cee8a1a459db616fddb73aca6f",
@@ -225,10 +225,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "ce46a127e6745a874ef81c76c31bff5a46a4a66b369c167003c382741851caff",
+    "inputs_sha256": "ec3ca02e0d626527684f66666cec0682aa20be5914d627a6fd021c5eb438ec3e",
     "kind": "extracted"
    },
-   "sha256": "01b3b97e5c02f316d129fa951e34e3349b0fd0cd8629d7c85a831ae6cda63dd4",
+   "sha256": "370ec094d51d9dfa2ace3772908a89a73a855292ca336e3908df9c46b53d3b8e",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "6f0b9c2b05e84f20f0866824339883d9a118cb9c31b41dd004e5ef7699821334",
@@ -434,10 +434,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "3f427b0e78f190d9113f5c6978433cb4c517d385b87b4d0888c0ebb696e0b06c",
+    "inputs_sha256": "7eb7409540bcce6b86bc7874869d24d2907df9812e9d957e2ddac85cfec6d15b",
     "kind": "extracted"
    },
-   "sha256": "397824dfe2c7095541553219bde83ddcb7a94ea857abae10bb06ed84e9ddb717",
+   "sha256": "e73da314ca959de98b31070644bdc2edc02d0590f74c00832426f70a9e90200a",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "ae39cd944e3d1f0c558cb5d7f4f60105f483f34f50e4f64c5deaa59a564f12e8",
@@ -717,7 +717,7 @@
    "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
+   "svg_sha256": "bd25b90287484e8de007822a43ba6f1289f1bf9e57ff61ea1789ac1bcda66e52",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },

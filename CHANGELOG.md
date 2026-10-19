@@ -66,6 +66,40 @@ goose, Codex under the launcher) follow in 1.1.0.
   (`docs/runbooks/confine-run-macos.md`); the committed copy is older and is replaced in the next release.
 - `wasm/README.md` no longer lists the in-component SES deny-probe as open (PASS 2026-08-30,
   `serve/deploy/denyprobe/README.md`).
+## [0.2.3] - 2026-10-19
+
+A packaging fix. On an installed 0.2.1 or 0.2.2 wheel the uniformity conformance gate always failed closed, so every
+paid stage was refused. The manifest, its entries, its evidence hashes, the policy pin and every policy block are
+unchanged. Paid runs stay refused until the T5-1 approval artifact exists.
+
+### Fixed
+
+- **The installed conformance gate now finds the manifest's evidence files.** `check_manifest` reads the evidence
+  file of each `reasoning_reporting` row (two `experiments/harness/evidence/manifest_preflight_2026-10-02_*.json.gz`
+  files, four rows) relative to `augment.backends.uniformity_manifest.EVIDENCE_ROOT`. That was the repository root in
+  a checkout, but site-packages in an installed wheel, and the wheel did not carry the files. So
+  `baseagent.production.conformance.verdict()` failed with four "evidence: file ... not found (fail-closed)" failures,
+  and `llm_runner.conformance_gate` refused every paid stage (screens, pilot and the rest). Tests and the end-to-end
+  rehearsal run from the repository tree, so none of them caught it. Operator decision (Jim Caton, 19 October 2026):
+  ship the evidence inside the wheel.
+  - `setup.py` reads the list of evidence files from the manifest being packaged. It ships each one
+    byte-identically at its repository path under `baseagent/production/_harness/`, beside the manifest and policy
+    pin copies. A missing file, a path that is not plain and relative, or a SHA-256 that differs from the manifest's
+    fails the build.
+  - `conformance.EVIDENCE_ROOT` is the repository root in a checkout (unchanged) and `_harness/` in an installed
+    wheel, with the same test that already selects the manifest's copy. `verdict()` passes it to `check_manifest`
+    explicitly. `uniformity_manifest.EVIDENCE_ROOT`, the default for other callers, resolves the same way. The files
+    are still checked against the manifest's SHA-256. A missing or altered file still fails closed.
+  - The 0.2 code identity (`identity.v02_data_files`) now also lists the evidence files. Each is keyed by its
+    repository path, so an installed identity still equals a checkout's. Installed, they are verified against RECORD
+    like the manifest copy. This adds two keys to `framework_files`, in checkouts and installs alike; nothing else in
+    the identity changes.
+
+### Changed
+
+- **The documented build inputs** (`docs/operator/install-0.2.md` step 1, and its copy in
+  `docs/operator/release-0.2.0.md`) add the two evidence files to the `git archive` list. `t32_installed_identity.py`
+  and `t31_driver_acceptance.py` export them too.
 
 ## [0.2.2] - 2026-10-18
 
