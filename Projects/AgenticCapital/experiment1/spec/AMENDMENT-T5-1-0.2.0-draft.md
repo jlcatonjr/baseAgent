@@ -1,15 +1,19 @@
-# Experiment 1: amendment T5-1, the final runs on baseAgent 0.2 (v0.2.1) (DRAFT)
+# Experiment 1: amendment T5-1, the final runs on baseAgent 0.2 (v0.2.3) (DRAFT)
 
-*Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
+*Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5), and 2026-10-18 with Kevin's answers of 13
+and 17 October (the roster and the A0 sentence, Section 1; Section 5, items 7 and 10) and of 18 October (R2's
+precision exception, Section 1; John's files beside the analysis identity, Section 5, item 8), and 2026-10-19 with
+the meeting of 19 October (John's A0 statement, who sees results and the next pin, v0.2.3, Section 1; the allocation
+basis, Section 5, item 9; plan approval, Section 6, step 7). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
 for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
-no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.5) and Parts B to D (procedure, cost
-and time, draft v0.14). The procedure and the decision rules do not change; the code that runs them does.*
+no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.7) and Parts B to D (procedure, cost
+and time, draft v0.15). The procedure and the decision rules do not change; the code that runs them does.*
 
 ## 1. What changes
 
 | | v0.1 (in force) | T5-1 (proposed) |
 |---|---|---|
-| Framework pin | `harness-a12-v5`, commit `281a8def88e91143d6722989c0718cadc51548ed`, a nested checkout (`experiment1/baseAgent`) | baseAgent `v0.2.1`, commit `c420114626a2a96b83f2cbfa86d0888399293243`, installed as the hash-pinned wheel `baseagent-0.2.1-py3-none-any.whl`, SHA-256 `8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7` (offline build from `git archive`, `SOURCE_DATE_EPOCH`, setuptools 75.1.0; `docs/operator/install-0.2.md`) |
+| Framework pin | `harness-a12-v5`, commit `281a8def88e91143d6722989c0718cadc51548ed`, a nested checkout (`experiment1/baseAgent`) | baseAgent `v0.2.3` (signed tag; `release/0.2`), commit `3b4306df15293c85344c0e0b022741018a280a50`, installed as the hash-pinned wheel `baseagent-0.2.3-py3-none-any.whl`, SHA-256 `366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337` (offline build from `git archive`, `SOURCE_DATE_EPOCH`; `docs/operator/install-0.2.md`, whose step 1 for v0.2.3 also exports the two preflight evidence files the wheel ships) |
 | Driver | `sim/ac_sim.py` on `models/zi_traders.py`, with four workarounds | `sim/ac_sim02.py` on `baseagent.markets.cda` (T3-1), with none of them |
 | Science scripts | `sim/run_controls.py`, `sim/screen.py`, `sim/diagnostics.py` | `sim/run_controls02.py`, `sim/screen02.py`, `sim/diagnostics02.py`: the same functions, statement for statement (Section 3.1) |
 | Configuration | `config/experiment1_v15.json` | `config/experiment1_v16.json` (Section 2) |
@@ -25,21 +29,54 @@ the prompts (`prompts.py`, SHA-256 `ead2fbb53a499a52f0ac191602ced90e5ebecddf972f
 0.2 renderer), the decision rules (`config/analysis_v6.json`), the allocations and the call caps. The 0.1 record
 (pilot, screens, control runs) stays attached to v0.1.0 and is never relabelled (D21).
 
-**The roster changes (Kevin, 12 October).** llama is replaced, and gemma's place is still open. Kevin sends the
-roster once it is settled. It goes into v16 before the approval artifact is written, because the artifact binds v16's
-SHA-256 (D36). Until then the roster in v16 is v15's, and the paid gate refuses in any case.
+**The roster changes (Kevin, 12 and 13 October; D36).** llama-3.3-70b-instruct is left out for now, with no model in
+its place. gemma's place goes to Gemma 4 31B, `google/gemma-4-31b-it` at the endpoint `crusoe/bf16`, which takes all
+eight standard parameters at full precision (Kevin's answers of 13 October, item 1). v16 has no separate model list:
+the roster lives in the uniformity manifest of the wheel v16 pins, baseAgent 0.2.3, which carries Gemma 4 31B at
+`crusoe/bf16` (in since 0.2.2). With the re-pin to v0.2.2 (18 October), and v0.2.3 since 19 October, Kevin's roster is in v16 before the approval artifact is
+written, as D36 requires, since the artifact binds v16's SHA-256; the paid gate refuses until that artifact exists.
+Gemma 4 31B's price and allocation are in the Part C addendum (Section 5).
+Gemma 4 31B at `crusoe/bf16` is the roster's one open-weights model and runs at bf16 under R2's one named exception (baseAgent 0.2.2, PR #150), agreed by Kevin on 18 October; `precision` stays outside the pinned policy blocks.
+
+**The pin: v0.2.3 (19 October).** v16's pin moved from v0.2.2 to v0.2.3. The operator decided a v0.2.3 that ships
+the uniformity manifest's `reasoning_reporting` evidence files in the wheel, because on an installed wheel the
+conformance gate fails closed without them; with v0.2.3 it passes on an installed wheel. The signed tag `v0.2.3`
+peels to commit `3b4306df15293c85344c0e0b022741018a280a50`, and the wheel's SHA-256 is `366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337` (Section 3.3).
+
+**The look at the 0.1 pilots (item A0; Kevin, 17 October).** On 9 October 2026, just after 18:05 EDT, after item 24
+was pushed (`1d5bab9`), and at Kevin's decision, Kevin's Claude read the published results of the three completed 0.1
+pilots (gpt-4o-mini, gemini-2.5-flash-lite and jev-1.13) and reported them to Kevin. No test was computed on them, and
+no hypothesis, margin, contrast or decision rule was changed after the look. The table was kept with the production
+records and not committed, and Jim has not seen it. The roster was changed after the look: on 12 October Kevin decided
+not to resume gemma-3-27b's pilot and to replace llama-3.3-70b-instruct; on 13 October he left llama's place empty and
+put Gemma 4 31B (crusoe/bf16) in gemma's place. Both decisions rested on the two endpoints (gemma-3-27b's failures at
+Parasail, llama-3.3-70b-instruct's slow endpoint) and on the wish for newer open-weights models, not on the look. The
+pilot results of gemma-3-27b and llama-3.3-70b-instruct have not been read. The look is recorded in item A0 of Part A
+v3.6 (branch `agentic-capital-experiment1-spec-v3-6`, commits `3dc3c37` and `9bf069c`, never merged; tag
+`exp1-spec-v3.6-a0`). The 0.2 pilots replace those runs.
+
+**John, for the A0 record (19 October):** "I have not seen any pilot results. That includes the three 0.1 pilots read
+on 9 October and the gemma-3-27b and llama-3.3-70b-instruct pilots."
+
+**Who sees results, from when (Kevin, 19 October; John to confirm):** "From the first paid stage under T5-1, results
+are committed to the repository whenever a stage completes (each model's screens, pilot and plan, and each main-run
+cell), at least every eight hours while paid runs are in progress, and at once after any halt; from then on Jim and
+John may see them. Run sizes are fixed by the frozen plans, and no decision rule depends on these looks." The commits
+go through pull requests to `main`, as `docs/CONTRIBUTING.md` sets out.
 
 ## 2. The configuration: v15 to v16
 
-`config/experiment1_v16.json` (SHA-256 `2fa55210f47d4ef47d8cc4c287b2dcfdc2108d0a9c78db9562f9c33c575c4b00` as re-pinned to v0.2.1; it changes again when the roster is set, and the approval artifact binds the final value; v15 is
+`config/experiment1_v16.json` (SHA-256 `36333465549a521d4bfd0d0f101501ac4b01bac25f4193ebf4372202cb7b2df7` as re-pinned to v0.2.3; it was `c1743c171a5b28c6a01ac632a0285b68836da46282b6c21a44bbb8d00a9c7c3a` at v0.2.2 with Kevin's roster of 13 October, and `2fa55210f47d4ef47d8cc4c287b2dcfdc2108d0a9c78db9562f9c33c575c4b00` at v0.2.1; any later edit changes it again, and the approval artifact binds the final value; v15 is
 `28bc569ea3e8353d7a4480aad92668fa32c9a1ca29c9ebbea2299853b43d21f2`) has the same keys in the same order as v15.
 Exactly three values differ (checked by
 `tests/test_t51_prep.py::test_v16_differs_from_v15_only_in_the_framework_pin_interpreter_and_budget`):
 
 * `version`: the v16 line, marked DRAFT.
 * `llm`: one key added, `trader_budget_paid` (100, T5-1-c), and the `trader_budget` description says runs of the 0.2
-  driver use it.
-* `harness`: the framework pin. `repo`, `tag` (`v0.2.1`), `commit`, `framework_version` (`0.2.1`), `install`
+  driver use it; the `sampling_standard` description gains one clause (Crusoe, for google/gemma-4-31b-it, accepts all
+  eight standard parameters, so it has no provider-fixed value; reasoning off is sent and checked by the capped
+  preflight). No value that code reads changes.
+* `harness`: the framework pin. `repo`, `tag` (`v0.2.3`), `commit`, `framework_version` (`0.2.3`), `install`
   (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, `python` (`3.11.15`,
   T5-1-a), and `approval`:
   * `path`: `plan/T5-1-APPROVED.json`;
@@ -116,7 +153,21 @@ it (`harness.python`), and the paid gate refuses any other interpreter (Section 
   checkout at the same commit. Editable installs, wrong wheel hashes and modified files are refused.
 * The 0.2.0 wheel, rebuilt from `a7815c5` offline by the documented procedure (setuptools 75.1.0, Python 3.12.7):
   SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c`, equal to the declared hash.
-* The 0.2.1 wheel (the pinned release, D32), built twice from `c420114` offline by the same procedure (setuptools
+* The 0.2.3 wheel (the pinned release), built reproducibly three times from `3b4306df` by
+  `docs/operator/install-0.2.md`, steps 1 and 2, with step 1's inputs including
+  `experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz` and
+  `experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz`: SHA-256
+  `366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337`. The annotated tag `v0.2.3` (tag object
+  `0eff926f76652a789b15a0b80f080e8067101693`) peels to that commit and is signed with the release key; `release/0.2`
+  is at `3b4306df`. v0.2.3 ships the uniformity manifest's `reasoning_reporting` evidence in the wheel, so the
+  conformance gate passes on an installed wheel; Gemma 4 31B at `crusoe/bf16` came in v0.2.2.
+* The 0.2.2 wheel (pinned 18 to 19 October, before v0.2.3), built reproducibly twice from `00375bbd` by `docs/operator/install-0.2.md`,
+  steps 1 and 2 (setuptools 75.1.0, Python 3.12.7 builder): both builds SHA-256
+  `e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c`. The annotated tag `v0.2.2` (tag object
+  `cbad67c5bb433bcc46993a052a734217a75a920a`) peels to that commit and is SSH-signed with the release key;
+  `release/0.2` is at `00375bbd`. v0.2.2 carries Gemma 4 31B's endpoint snapshot at `crusoe/bf16` and R2's one named
+  precision exception (PR #150); the policy pin is unchanged.
+* The 0.2.1 wheel (pinned before v0.2.2, D32), built twice from `c420114` offline by the same procedure (setuptools
   75.1.0, Python 3.12.7): both builds SHA-256 `8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7`. The annotated tag `v0.2.1` is on that commit (CI green on
   #115, which merged it into `main`).
 * The wheel check, end to end: the T3-2 round trip (`tests/test_installed_02.py::test_installed_round_trip` with
@@ -192,7 +243,7 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 ## 5. Open items the approvers must settle before execution
 
 1. **The pinned release must contain this wiring. Resolved (2026-10-13, D32):** v0.2.1, commit `c420114`, contains
-   it, and v16 now pins it. The account below is kept as the reason for the release. The T5-1 wiring is code inside
+   it, and v16 pinned it; v16 then pinned v0.2.2 (`00375bbd`), which brought Gemma 4 31B's endpoint snapshot, and now pins v0.2.3 (`3b4306df`), which ships the manifest's `reasoning_reporting` evidence (Section 3.3). The account below is kept as the reason for the release. The T5-1 wiring is code inside
    the framework:
    * `require_paid_v02` and the extended `require_verified_v02` in `identity.py`;
    * `llm_runner.require_verified`;
@@ -239,7 +290,7 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 
    Under the 0.2 identity, every model therefore needs a new cohort, new screens at both temperatures, a new pilot,
    and a newly approved plan before its confirmatory runs. That is paid work Part C has not costed. **Decided
-   (T5-1-b; Kevin, 2026-10-13; D31):** every model gets new screens, a new pilot and a new plan on 0.2 (v0.2.1); Kevin and
+   (T5-1-b; Kevin, 2026-10-13; D31):** every model gets new screens, a new pilot and a new plan on 0.2 (v0.2.1 then, now v0.2.3); Kevin and
    John will pay for the pilots. A Part C addendum with the call counts is drafted separately (D35), and Kevin sets
    the dollar allocation.
 4. **The interpreter version** (Section 3.2). **Decided (T5-1-a):** exactly Python 3.11.15.
@@ -251,16 +302,29 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    the run's call cap and the dollar allocation still bind first.
 6. **`screen.states_from`** stays `results/events_v11` (unchanged from v15), so the screen panel is the same 240
    prompts. **Confirmed (Kevin, 2026-10-13).**
-7. **The roster** (Section 1): Kevin sends it; it goes into v16 before the approval artifact (D36).
+7. **The roster** (Section 1): it is in v16 before the approval artifact (D36), through v16's pin: the roster lives in
+   the pinned baseAgent wheel's uniformity manifest (v0.2.3; Gemma 4 31B since v0.2.2), since v16 has no separate model list. **Decided (Kevin,
+   2026-10-13):**
+   llama-3.3-70b-instruct left out for now; gemma's place to Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`).
 8. **John's Bayesian plan** joins the re-freeze (Section 6, step 5) if it is ready in time; otherwise it is frozen
-   later under its own amendment (D34).
+   later under its own amendment (D34). **Decided (John, 14 October: A; binding, Kevin, 18 October; John to
+   confirm):** his two files, `plan/bayesian_analysis_plan_v1.md` and `../Statistics/bayesian_analysis.R`, are bound at
+   the re-freeze by SHA-256, recorded in the freeze marker's `secondary_analysis` field, beside the analysis identity and
+   not inside it (`analysis/freeze_analysis.py`; `analyze.analysis_files()` and `analysis_code_hash()` are unchanged),
+   so the secondary analysis can never block or change the primary one.
 9. **Cost (Part C).** The call counts for the redone screens and pilots are in
    `spec/AMENDMENT-T5-1-PART-C-ADDENDUM-draft.md` (D35). Kevin sets the dollar allocation. The addendum raises four
    points for Kevin and John: the pilot has no per-run call cap unless the operator gives one; no per-model call
    ceiling is set; whether the 0.2 cohorts open in the 0.1 model directories (whose ledgers would count the 0.1
-   spend) or in new ones; and the reservation per call, about four times Part C's estimate.
+   spend) or in new ones; and the reservation per call, about four times Part C's estimate. **The allocation basis
+   (Kevin, 19 October; consolidated report item 2e: C):** "The basis is the 5% rule. Each model's allocation must
+   cover its plan's expected cost with failed attempts charged at their full reservation at the 5% failure share (the
+   expected cost times 1.15), plus the reservations in flight (one per worker)." At each plan freeze, Kevin's Claude
+   checks the plan against this basis; an allocation a plan exceeds is raised then, with Kevin's approval and a
+   recorded reason (Part C addendum, Section 5).
 10. **Part A's per-trader budget.** Part A says paid runs set no per-trader budget. T5-1-c replaces that for the runs
-    of the 0.2 driver: 100 per trader per run.
+    of the 0.2 driver: 100 per trader per run. **Accepted (Kevin, 2026-10-13, item 7):** Part A v3.7 makes the edit,
+    with a second one Kevin asked for: in capped cells Tier B also shows the trades so far this period.
 11. **numpy and scipy in `.venv-exp1` (blocker for the re-freeze and the screens).** The wheel is installed with
     `--no-deps`, but `analyze.py`, the planner, `screen02.py` and `diagnostics02.py` import numpy and scipy. Installing
     them needs a dependency check under Rule S-10, hash-pinned wheels and a `@security` verdict. The control block
@@ -276,12 +340,12 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 Nothing below has been run. Keys stay in the operator's process, and no agent reads `.env`.
 
 1. **Kevin and John:** review this amendment, the v16 diff (Section 2), the evidence (Section 3) and the gate
-   (Section 4). T5-1-a, T5-1-b, T5-1-c and item 6 are decided (Kevin, 2026-10-13); Kevin sends the roster (item 7).
+   (Section 4). T5-1-a, T5-1-b, T5-1-c and item 6 are decided (Kevin, 2026-10-13); Kevin sent the roster on 13 October (item 7).
 2. **Jim:** merge this branch after `@security`'s verdict, logged in `references/security-decisions.log.csv`. Cut the
    release that contains it (open item 1), following `docs/operator/release-0.2.0.md`: name the commit, CI green,
    build the wheel offline, record its SHA-256 and the setuptools version, tag, verify. Then put that commit and hash
-   in v16's `harness` block. **Done (2026-10-13):** #115 merged, v0.2.1 tagged, v16 re-pinned. "DRAFT" stays in the
-   `version` line until Kevin's roster is in v16 and the approvers agree.
+   in v16's `harness` block. **Done (2026-10-13):** #115 merged, v0.2.1 tagged, v16 re-pinned. **Done (2026-10-18):** v0.2.2 tagged (signed; Gemma 4 31B's snapshot, PR #150), v16 re-pinned to it. **Done (2026-10-19):** v0.2.3 tagged (signed; the `reasoning_reporting` evidence in the wheel), v16 re-pinned to it. "DRAFT" stays in the
+   `version` line until the approvers agree; Kevin's roster is in v16 through the pin (v0.2.3).
 3. **Kevin:** apply the analysis edit (open item 2) to `analysis/analyze.py` and `analysis/planner.py`. Switch the
    default configuration, so that `EXP1_CONFIG` is no longer needed, as at earlier re-pins:
    `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`. Both are drafted for Kevin in PR #123, with a planner check that
@@ -338,7 +402,8 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
 
    Then log `@security`'s verdict for execution.
 7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
-   (under decision T5-1-b). Then the confirmatory runs, and the final comparator block:
+   (under decision T5-1-b). "Main-run plans are approved by Kevin; John's approval is not required (decided at the
+   meeting of 19 October)." Then the confirmatory runs, and the final comparator block:
    `EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py --final`
    (the gate refuses a checkout framework), which writes to
    `results/final/` and never overwrites.

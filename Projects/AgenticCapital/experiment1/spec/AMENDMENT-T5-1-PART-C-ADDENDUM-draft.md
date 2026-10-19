@@ -1,9 +1,11 @@
-# Experiment 1: amendment T5-1, Part C addendum: the cost of the redo on baseAgent 0.2 (v0.2.1) (DRAFT)
+# Experiment 1: amendment T5-1, Part C addendum: the cost of the redo on baseAgent 0.2 (v0.2.3) (DRAFT)
 
 *Draft, 2026-10-13. Not approved and not in force. Prepared for Kevin Vallier and John Schuler under decision D35, as
 a companion to `spec/AMENDMENT-T5-1-0.2.0-draft.md` (Section 5, item 3; decision T5-1-b, D31). It adds call counts
 to Part C (`spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`, draft v0.14) for the work that T5-1-b requires again. Kevin sets
-the dollar allocation; this addendum gives no new prices. Every input is taken from the protocol, the configuration
+the dollar allocation. This addendum gave no new prices; revised 2026-10-18 with Kevin's answers of 13 October
+(items 1, 2a and 7), it adds the roster's new model, Gemma 4 31B, with the endpoint and the prices Kevin gave, and the
+allocations Kevin set (Section 5). Every input is taken from the protocol, the configuration
 or the code on branch `feat/t5-1-prep`. No result record, pilot, screen, journal, spending record or `.env` was read,
 and no paid or model call was made.*
 
@@ -39,8 +41,8 @@ run after the new pilot. It was always going to run after a pilot, and its 150 c
 **Relation to Part C's existing per-model core.** Part C, C1 already includes one screen pair and one pilot per model
 (lines 286 to 292, 296). For a model that was screened, or screened and piloted, under 0.1, the T5-1-b package is
 **additional** to Part C. Those 0.1 calls are spent and stay with the 0.1 record (D21; amendment Section 1, line 26).
-A model that is new to the roster (llama's replacement, and whoever fills gemma's place) needs this package in any
-case, as part of its Part C core. This addendum does not say which 0.1 work was carried out, because the exposure
+A model that is new to the roster (Gemma 4 31B, in gemma's place; llama's place is left empty for now) needs this
+package in any case, as part of its Part C core. This addendum does not say which 0.1 work was carried out, because the exposure
 rule keeps the 0.1 pilot and screen records closed to it. Part A, v3.5, line 241, records "the screens of 2, 5 and 6
 October; no pilot or confirmatory run" as of 8 October, and the amendment (line 26) refers to a 0.1 pilot record.
 The approvers know which applies.
@@ -140,9 +142,9 @@ Let N_c be the number of chat models and N_d the number of decisions-only models
 | U3 | no finite bound without a ceiling (Section 3.2) | none |
 
 With jev-1.13 kept, the total is about **83,243 N - 252** calls expected, and at most **181,440 N - 720** attempts
-under U2. The column "v15's shape" only illustrates the formulas. The roster is not settled: llama is replaced, and
-gemma's place is open (amendment Section 1, line 28; D36). Kevin sends the roster, and it goes into v16 before the
-approval artifact.
+under U2. The column "v15's shape" only illustrates the formulas. The roster (Kevin, 13 October; amendment Section 1;
+D36): llama-3.3-70b-instruct is left out for now, and Gemma 4 31B takes gemma's place, so with jev-1.13 kept N_c = 3
+(gpt-4o-mini, gemini-2.5-flash-lite, Gemma 4 31B) and N_d = 1. It goes into v16 before the approval artifact.
 
 ## 5. How the counts plug into Part C's dollar method
 
@@ -163,7 +165,22 @@ against Part C: the same formula gives gpt-4o-mini's Part C core at ZI-C's sprea
 | gpt-4o-mini | 1.05 x (44.8 x 0.150 + 0.634 x 0.600) = $7.46 | 1.05 x (83.86 x 0.150 + 1.204 x 0.600) = $13.97 |
 | gemini-2.5-flash-lite | 1.05 x (44.8 x 0.100 + 0.634 x 0.400) = $4.97 | 1.05 x (83.86 x 0.100 + 1.204 x 0.400) = $9.31 |
 | jev-1.13 | 93.66 x 0.042 = $3.93 | 1.05 x 167.32 x 0.042 = $7.38 |
-| llama's replacement; gemma's place | formula only: no price until the model and its pinned endpoint are named and snapshotted | formula only |
+| Gemma 4 31B (`google/gemma-4-31b-it`, `crusoe/bf16`), at Kevin's prices of 13 October (Crusoe's: 0.14 / 0.40 per million input / output tokens); endpoint snapshot in baseAgent since v0.2.2 (commit `00375bbd`), and in the pinned v0.2.3 (commit `3b4306df`) | 1.05 x (44.8 x 0.14 + 0.634 x 0.40) = $6.85 | 1.05 x (83.86 x 0.14 + 1.204 x 0.40) = $12.83 |
+| llama-3.3-70b-instruct's place | left out for now (Kevin, 13 October): no model, no cost | none |
+
+**The allocations (Kevin, 13 October, item 2a).** Part C's existing allocations, by its rule: gpt-4o-mini $250,
+gemini-2.5-flash-lite $200, jev-1.13 $100; and Gemma 4 31B, by the same rule at Crusoe's prices ($0.14 and $0.40 per
+million tokens), $250. Kevin will top up the account once the amendment is approved. Gemma 4 31B's endpoint snapshot is
+in baseAgent since v0.2.2 (commit `00375bbd`), and in the pinned v0.2.3 (commit `3b4306df`); its price is checked against that snapshot, as every price is checked again before any
+purchase (Part C, line 12).
+
+**The allocation basis (Kevin, 19 October; consolidated report item 2e: C).** In Kevin's words: "The basis is the 5%
+rule. Each model's allocation must cover its plan's expected cost with failed attempts charged at their full
+reservation at the 5% failure share (the expected cost times 1.15), plus the reservations in flight (one per worker).
+The allocations in the Part C addendum already do so by a wide margin. At each plan freeze, Kevin's Claude checks the
+plan against this basis; if a plan exceeds it, that one allocation is raised then, with Kevin's approval and a
+recorded reason. Kevin has topped up the account: the balance is $1,426.40, above the sum of the allocations
+($800)."
 
 **The spending control's reservation (I16).** The allocation is enforced against reservations, not against Part C's
 estimate:
@@ -185,9 +202,10 @@ are sequential: 4 workers per model, and 2 for llama-3.3-70b while it remained o
 
 ## 6. What this addendum could not find, or leaves open
 
-1. **The roster.** llama's replacement, and whether gemma's place is filled, are not set (amendment Section 1, line
-   28). Neither do their endpoints or their prices exist in Part C. Their counts are the per-model rows above; their
-   dollars wait for their snapshots.
+1. **The roster.** Set by Kevin on 13 October (amendment Section 1): llama's place left empty for now, and Gemma 4
+   31B (`google/gemma-4-31b-it`, `crusoe/bf16`) in gemma's place. Its price and allocation are in Section 5, at
+   Kevin's prices; its endpoint snapshot is in baseAgent since v0.2.2 (commit `00375bbd`) and in the pinned v0.2.3 (commit
+   `3b4306df`), and Part C does not yet list it.
 2. **No configured per-run cap for the pilot.** v16 has no `max_calls_per_run` key; the 3,600 cap is a code constant
    (I10). `run_pilot` defaults to no cap (I11). The bound U2 holds only if the operator passes the cap. To be decided
    with the execution configuration (Part B, B1 item 5).
@@ -206,7 +224,9 @@ are sequential: 4 workers per model, and 2 for llama-3.3-70b while it remained o
 7. **The retry rate.** The 5% allowance is Part C's declared guess (I9). The 0.1 screens' failure rates are quoted in
    Part B (line 139: AkashML 18 of 258, 7.0%) and Part D (lines 394 to 395: Parasail 1 of 481; AkashML 1.2% at
    temperature 0). Those figures are from endpoints that are leaving or under review. No rate is assumed for a new
-   endpoint.
+   endpoint. **Capacity caution for Gemma 4 31B at `crusoe/bf16`** (Kevin, 13 and 18 October; call accounting only):
+   in Kevin's exploratory screen of 13 October, run outside the harness at one call at a time, Crusoe refused 176
+   attempts. Capacity for the main runs is an open question, to be measured in the pilot under the 5% rule.
 8. **A stale sentence in Part A.** Part A, line 582, says "Paid runs set no per-trader budget". Under v16 they do
    (100; T5-1-c). The sentence should be amended with T5-1. It does not change any count here, because the budget
    only confirms the 3,000-success bound.

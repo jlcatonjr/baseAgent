@@ -1,7 +1,8 @@
 # Specification: the v15 continuous double auction (Experiment 1's market)
 
-**Status:** draft v1, 2026-10-12. Integration plan item T1-6 (decision D4). Kevin approves it in Jim's consolidated
-report (D26). **Normative source:** Experiment 1's driver `Projects/AgenticCapital/experiment1/sim/ac_sim.py` (v15) on
+**Status:** draft v1, 2026-10-12. Integration plan item T1-6 (decision D4). Kevin approved it in Jim's consolidated
+report (D26; item 5: B, 13 October) with five text corrections, made on 2026-10-18 (§1, §5, §5.1, §9, §10, §11).
+**Normative source:** Experiment 1's driver `Projects/AgenticCapital/experiment1/sim/ac_sim.py` (v15) on
 baseAgent `v0.1.0` (commit `281a8de`); where this text and that code disagree, the code and the recorded runs decide,
 and the disagreement is a defect in this text. **Vectors:** `docs/specs/cda-v15-vectors/` (§11). **Random numbers:**
 `docs/specs/rng-cpython-mt19937.spec.md` (T1-7, pull request #84).
@@ -11,7 +12,8 @@ and the disagreement is a defect in this text. **Vectors:** `docs/specs/cda-v15-
 This document defines the market Experiment 1 runs, precisely enough that an independent implementation —
 `baseagent.markets.cda` (the `models.cda` alias) on baseAgent 0.2 (plan item T2-1 to T2-3), the Wasm component (T4-2)
 and the five native ports (T4-3 to T4-7) — can reproduce Experiment 1's control runs event for event. It covers the
-parameters, the roster and its random streams, the order book, one period, the five non-LLM strategies, the event
+parameters, the roster and its random streams, the order book, one period, the four non-LLM strategies (covering
+seven arms), the event
 stream and its hash, the LLM decision seam, and the conformance levels. It does not cover the analysis (run measures and tests), the production layer (journal, call caps,
 receipts) or the prompt text, which is fixed by reference (§9).
 
@@ -98,8 +100,7 @@ For each period `p` = 0…4:
      cause `capacity`.
 3. After each turn (including the one a capacity stop ends), the tick count rises by one. If the turn had no trade, a
    counter of consecutive quiet turns rises, and the period stops with cause `quiet` once the counter is at least 8
-   **and**, at the end of that turn, the book is empty (so a later quiet turn can stop it once the book empties); a
-   turn with a trade resets the counter. The tick count and the quiet counter start at 0 each period. If no rule stops it, the period ends after turn 19 with cause
+   **and**, at the end of that turn, the book is empty; a turn with a trade resets the counter. The tick count and the quiet counter start at 0 each period. If no rule stops it, the period ends after turn 19 with cause
    `turn_limit`.
 4. **End of period.** `expired` lists the standing bid's quote id, then the standing ask's (side order, whichever
    stand); GD marks their messages rejected; ZIP gets no feed. Empty the book.
@@ -116,11 +117,12 @@ none. Trades are numbered likewise (`tid`). The market ceiling is `v_max` (110);
 id stands on each side. A buyer submits a bid, a seller an ask, through its market handle; the outcome is one of:
 
 - **trade** — the crossing trader books its fill at once (it becomes inactive); the counterparty (the standing quote's
-  owner) books later (§5 step 2 or 4). **Order of effects:** the trade records both fills first (each trader of
-  the trade now holds a fill), then GD updates its message statuses and its trade count, then the ZIP feed runs, then
-  the crossing trader books its fill, and the `opp` event is emitted last. Experiment 1's driver books the crossing
-  trader before the ZIP feed instead; the two orders give identical draws, because a trader holding an unbooked fill is
-  unavailable to the feed either way (and all five ports reproduce the record with either order). What a conforming
+  owner) books later (§5 step 2 or 4). **Order of effects (the reference: Experiment 1's driver, `ac_sim.py:641-649`):**
+  the trade records both fills first (each trader of the trade now holds a fill), then the crossing trader books its
+  fill, then the ZIP feed runs, then GD updates its message statuses and its trade count, and the `opp` event is
+  emitted last. **Permitted:** booking the crossing trader after the ZIP feed instead (GD's update, then the feed, then
+  the booking); the two orders give identical draws, because a trader holding an unbooked fill is unavailable to the
+  feed either way (and all five ports reproduce the record with either order). What a conforming
   implementation must ensure is that both fills are recorded before the feed runs. The outcome records `tr = {tid, sq, cl, buyer, seller, price, booked_now}`:
   `sq` the standing quote it crossed, `cl` the same-side standing quote the trade cleared (or null), and `booked_now`
   the crossing trader. The mirror empties.
@@ -220,14 +222,16 @@ derived hashes make streams comparable:
 
 ## 9. The LLM decision seam (`ac_sim.py:465-488`; tiers A and B)
 
-An LLM arm replaces §6 with: render a prompt from the trader's role, value, menu, the capacity, the trades so far this
-period, the turns and quiescence settings, whether the menu is unconstrained, the menu order (`descending`) and, in tier B only, the book with a flag on
-each side saying whether the standing quote is the trader's own (`sim/prompts.py`, whose SHA-256 is part of the code
+An LLM arm replaces §6 with: render a prompt from the trader's role, value, menu, the capacity, the turns and
+quiescence settings, whether the menu is unconstrained, the menu order (`descending`) and, in tier B only, the book with
+a flag on each side saying whether the standing quote is the trader's own and, in capped cells, the trades so far this
+period (`sim/prompts.py`, whose SHA-256 is part of the code
 identity); ask the model through the production layer; classify the reply with the strict index parser
 (`classify_reply`: a usable reply gives a menu index; otherwise `empty`, `out_of_range` or `unparseable`). **No
 substitution**: an unusable reply is a no-quote (`d`, `q`, `o` null; `who` `model`; `r` the reason). The `opp` event
 carries `llm = {ps, rp, ix, att, rid, meta?}`: the prompt hash, the reply, the parsed index, the attempts and the
-request id. The tier B book is the only market information tier A lacks. Implementations other than Python reproduce
+request id. Tier B shows the book, and in capped cells also the trades so far this period, which tier A does not
+(`sim/prompts.py:41`); that is the only market information tier A lacks. Implementations other than Python reproduce
 LLM runs by **replay** (§10) until the shared gateway (plan item T4-9) lets them make new calls.
 
 ## 10. Conformance levels
@@ -235,7 +239,8 @@ LLM runs by **replay** (§10) until the shared gateway (plan item T4-9) lets the
 1. **Replay.** Given a saved stream, serve each opportunity's recorded decision (`d`, `who`, `r`, and `llm`), regenerate
    every other event, and produce the same canonical hash. Test: the 132 saved streams (`vectors.json`).
 2. **Draw level.** From `(world, arm, Q, seed, grid_step)` alone, produce the stream whose recorded-identity hash equals
-   the recorded `trace_sha`. Test: all 44,000 control runs (`vectors.json`, `controls`). This needs §6 to the bit:
+   the recorded `trace_sha`. Test: all 44,000 control runs (`vectors.json`, `controls`), the development block, seeds
+   100001 to 101000 (not the comparator block, 300001 to 301000). This needs §6 to the bit:
    IEEE-754 binary64 arithmetic in the order written (no fused multiply-add, no fast-math) and the T1-7 generator.
 3. **Statistical** (for LLM arms with new calls; to be specified with T4-9): distributions of run measures, not
    identity.
@@ -246,7 +251,8 @@ version it was checked against (v15), and the highest level it meets.
 ## 11. Vectors (`docs/specs/cda-v15-vectors/`)
 
 - `vectors.json` (made by `make_vectors.py`, which runs no simulation): pins the control-run record
-  (`results/controls_v15_runs.jsonl.gz`, by sha256; 44,000 runs), gives the recorded code identity, and lists the 132
+  (`results/controls_v15_runs.jsonl.gz`, by sha256; 44,000 runs: the development block, seeds 100001 to 101000, not
+  the comparator block, 300001 to 301000), gives the recorded code identity, and lists the 132
   saved streams (three seeds per cell) with each file's sha256, its recorded trace hash and its canonical hash.
   `make_vectors.py` checks that every saved stream hashes to its recorded `trace_sha`; `--check` confirms that the file
   regenerates byte-identically.
@@ -258,5 +264,5 @@ version it was checked against (v15), and the highest level it meets.
 
 1. **GD ties.** "Ties to the price more likely to trade" is implemented by scan order with a 1e−12 margin (§6.4).
 2. **Settlement.** Fills are booked at the owner's next turn, or at period end (§5); confirm this is the v15 rule the
-   analysis assumes.
+   analysis assumes. **Confirmed (Kevin, 13 October: "Section 12: settlement, yes").**
 3. **Parameter provenance.** The configuration marks ZIP's published parameters and GD's source "[verify]".

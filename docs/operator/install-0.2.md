@@ -6,7 +6,7 @@ files. That identity equals the identity of a checkout at the same commit: the s
 same `harness_head` (the commit). The 0.1 driver (`ac_sim.py`) and its nested clone (`experiment1/baseAgent`) are
 unchanged; the records of 0.1 stay attached to v0.1.0.
 
-Paid runs on the 0.2 driver stay refused until the T5-1 approval artifact binds the declared release commit (`DECLARED_COMMIT`; v16 declares v0.2.1). Everything below is
+Paid runs on the 0.2 driver stay refused until the T5-1 approval artifact binds the declared release commit (`DECLARED_COMMIT`; v16 declares v0.2.3). Everything below is
 offline: nothing is downloaded, and no key is read.
 
 ## Why a hash-pinned wheel, not `git+https://…@<sha>`
