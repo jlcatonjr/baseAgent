@@ -11,6 +11,9 @@
 <polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-908.6 1048.6,-908.6 1048.6,21.6 -21.6,21.6"/>
 <text text-anchor="middle" x="325.5" y="-870.2" font-family="Helvetica,sans-Serif" font-size="16.00">M&#45;SUG&#45;calls · Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)</text>
 <text text-anchor="middle" x="325.5" y="-852.2" font-family="Helvetica,sans-Serif" font-size="16.00">Which classes call which while the model runs? Arrow = caller → callee.</text>
+<g id="clust3" class="cluster">
+<title>cluster_legend</title>
+</g>
 <g id="clust1" class="cluster">
 <title>cluster_model</title>
 <path fill="#fdf8ec" stroke="#c9c8c2" d="M195,-90C195,-90 780,-90 780,-90 786,-90 792,-96 792,-102 792,-102 792,-531 792,-531 792,-537 786,-543 780,-543 780,-543 195,-543 195,-543 189,-543 183,-537 183,-531 183,-531 183,-102 183,-102 183,-96 189,-90 195,-90"/>
@@ -20,9 +23,6 @@
 <title>cluster_core</title>
 <path fill="#e9f5e9" stroke="#c9c8c2" d="M20,-8C20,-8 163,-8 163,-8 169,-8 175,-14 175,-20 175,-20 175,-738 175,-738 175,-744 169,-750 163,-750 163,-750 20,-750 20,-750 14,-750 8,-744 8,-738 8,-738 8,-20 8,-20 8,-14 14,-8 20,-8"/>
 <text text-anchor="middle" x="61.5" y="-736.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">baseAgent core</text>
-</g>
-<g id="clust3" class="cluster">
-<title>cluster_legend</title>
 </g>
 <!-- sugarscape:SugarscapeModel -->
 <g id="node1" class="node">
