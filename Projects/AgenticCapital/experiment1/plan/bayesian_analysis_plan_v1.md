@@ -5,7 +5,7 @@
 **Date:** 2026-10-12  
 **Authors:** John Schuler, Jim Caton, Kevin Vallier  
 **Status:** PRE-REGISTRATION — filed before any confirmatory LLM run data are examined.
-This document is the pre-registered analysis plan for the primary (Bayesian) and
+This document is the pre-registered analysis plan for the secondary (Bayesian) and
 sensitivity analyses of Experiment 1.
 It supplements the frozen confirmatory analysis (spec Part A v3.5, commit 6e6640e,
 tag `harness-a12-v5`) without modifying it.
@@ -23,11 +23,11 @@ commit 6e6640e, tag `harness-a12-v5`, config v15) specifies eight contrasts C1�
 Bonferroni-adjusted studentized bootstrap intervals at α/8 = 0.625% per contrast.
 That analysis is unchanged and is reported in full.
 
-This document specifies a **Bayesian hierarchical model** as the paper's primary analysis.
-The Bonferroni analysis is retained as a pre-registered secondary check: it controls the
-frequentist family-wise error rate transparently and guards against the rare-failure scenarios
-calibrated in the spec, but its verdicts are binary and its power depends on sample size in
-ways the Bayesian model handles more naturally.
+This document specifies a **Bayesian hierarchical model** as a pre-registered secondary
+analysis. The Bonferroni analysis remains the paper's primary confirmatory analysis: it controls
+the frequentist family-wise error rate transparently and guards against the rare-failure
+scenarios calibrated in the spec. Its verdicts are binary, however, and its power depends on
+sample size in ways the Bayesian model handles more naturally.
 
 In the event of disagreement between the two analyses, both are reported and the disagreement
 is discussed; neither overrides the other.
@@ -96,7 +96,7 @@ selection exercise: neither prior is discarded.
 - **Cells:** the LLM model's planned cells as specified in its approved plan, plus the
   comparator ZI-C cells at the same grid spacing and cap condition.
   Pilot runs are excluded (as in the confirmatory analysis).
-  A cell with missing planned runs is excluded from the primary Bayesian analysis and
+  A cell with missing planned runs is excluded from the Bayesian analysis and
   labelled **not completed**, consistent with spec A6.
 - **Outcome variables:**
   - `eff`: market efficiency (fraction of maximum gains from trade realized), in [0, 1].
@@ -434,8 +434,8 @@ calculation are not run for Jev-1.13.
 ## 5. Role of the Bonferroni analysis
 
 The Bonferroni analysis (spec A10: studentized bootstrap, α/8 = 0.625% per contrast)
-is retained as a pre-registered secondary analysis and is reported in full alongside
-the Bayesian results.
+is the primary confirmatory analysis; the Bayesian results are reported in full
+alongside it.
 Its role is:
 
 1. **Frequentist family-wise error rate control.** It guarantees (approximately, as
@@ -533,6 +533,8 @@ analysis**, reported in full alongside the Bonferroni results.
 Section 5's description of the Bonferroni as "secondary" is superseded by this amendment.
 In the event of disagreement between the two analyses, neither overrides the other and the
 disagreement is reported and discussed.
+Sections 1 and 5 were edited on 2026-10-19, before the re-freeze, to state these roles
+directly (John Schuler); no procedure changed.
 
 **A2. Open item (b) — prior predictive check (resolves Section 7b).**
 The prior predictive check appears in an appendix, one figure per outcome per prior.
