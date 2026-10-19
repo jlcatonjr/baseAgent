@@ -398,10 +398,10 @@ decides departures*.
     (`.codex/agents/`) is frozen for 1.0 (D63): mathagents refuses a codex surface, the committed files stay as they are,
     and codex returns at the 1.0.x write_policy backport. Codex is `read-only` for all nine. Never derive them by hand:
     a second writer makes them conflict.
-  - **Known limitation (D68).** mathAgents v1.0.0-rc.1 carries its own M6 pilot notes, unconditionally, into
-    `@statement-formalizer`, `@proof-strategist` and `@tactic-planner` (write with `agentteams_runner` `write_file`).
-    baseAgent grants none of those tools, so D39 holds; granting any write-capable tool, MCP server or settings entry
-    to the nine before mathAgents removes the notes is a HALT (@security, 2026-10-18).
+  - **Known limitation (D68).** mathAgents v1.0.0-rc.1 and v1.0.0 carry their own M6 pilot notes, unconditionally,
+    into `@statement-formalizer`, `@proof-strategist` and `@tactic-planner` (write with `agentteams_runner`
+    `write_file`). baseAgent grants none of those tools, so D39 holds; granting any write-capable tool, MCP server or
+    settings entry to the nine before baseAgent pins mathAgents v1.0.1 (#53) is a HALT (@security, 2026-10-18).
   - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
     orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
     - **Codex: prepared and signed, not yet operational (2026-10-07).** The duties are in
