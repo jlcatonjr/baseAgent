@@ -20,7 +20,9 @@ release-preparation pull request. Each push of a tag needs its own `@security` v
    mkdir -p build/src
    git -C "$REPO" archive --format=tar -o build/src.tar "$SHA" -- pyproject.toml setup.py .gitattributes \
        README.md LICENSE NOTICE baseagent augment \
-       experiments/harness/llm_uniformity.json experiments/harness/uniformity_policy_pin.py
+       experiments/harness/llm_uniformity.json experiments/harness/uniformity_policy_pin.py \
+       experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz \
+       experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz
    tar -xf build/src.tar -C build/src
    grep -qx "$SHA" build/src/baseagent/_commit_stamp.txt && echo "stamp OK"
 

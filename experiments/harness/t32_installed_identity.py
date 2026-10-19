@@ -8,7 +8,8 @@ From one COMMITTED commit (default HEAD), in a scratch directory (nothing is fet
      baseagent/, augment/, experiments/harness/ and Experiment 1's sim/ and config/, detached at the commit). The
      driver composes its identity there (EXP1_FRAMEWORK=checkout): the checkout identity at the commit.
   2. wheel: `git archive <commit>` of the build inputs (pyproject.toml, setup.py, .gitattributes, README.md, LICENSE,
-     NOTICE, baseagent/, augment/, the uniformity manifest and its policy pin), extracted and built OFFLINE with the
+     NOTICE, baseagent/, augment/, the uniformity manifest and its policy pin, and since 0.2.3 the reasoning_reporting
+     evidence files the manifest names), extracted and built OFFLINE with the
      builder interpreter (`pip wheel --no-deps --no-build-isolation --no-index`). git itself writes the commit into
      `baseagent/_commit_stamp.txt` (export-subst). The wheel's SHA-256 is recorded.
   3. install: a fresh venv of the runtime interpreter; `pip install --no-index --no-deps --require-hashes -r req.txt`,
@@ -55,7 +56,10 @@ KEVIN = "Projects/AgenticCapital/experiment1"
 SPARSE = ("baseagent", "augment", "experiments/harness", f"{KEVIN}/sim", f"{KEVIN}/config")
 BUILD_INPUTS = ("pyproject.toml", "setup.py", ".gitattributes", "README.md", "LICENSE", "NOTICE", "baseagent",
                 "augment",
-                "experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py")
+                "experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py",
+                # 0.2.3: the evidence files the manifest's reasoning_reporting rows name (setup.py ships them)
+                "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz",
+                "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz")
 # The builder: any interpreter with setuptools>=64 already installed (offline: no build isolation).
 # BASEAGENT_WHEEL_PYTHON names it; otherwise the interpreter running this script.
 DEFAULT_BUILDER = os.environ.get("BASEAGENT_WHEEL_PYTHON") or sys.executable
