@@ -11,7 +11,8 @@ of `@security`'s r2 clearance (`exp1-t51-step13-14-operator-kevin-r2`) and clear
 
 Hi Kevin,
 
-Thank you. Your message answers everything we asked. Here is how to let the runs go on without watching them.
+Thank you. Your message answers everything we asked. Here is how to let the runs go on without watching them, and to
+run the whole campaign end to end on your own.
 
 **1. Chain the stages for one model, keep your Mac awake, and log it all.** In the Terminal you loaded with the key,
 from the repository root:
@@ -40,10 +41,21 @@ osascript -e "display notification \"$M stopped\" with title \"Experiment 1\""
 
 **2. If something stops it, run that stage again, on its own.** For example, `stage robustness`. Runs already
 published are skipped, and a run that was cut off part-way carries on from its journal, so a lost connection, a closed
-lid or a restart costs nothing but time. Once it comes back complete, chain the remaining stages as above. Don't
-re-run, and send us the `status` output instead, if:
+lid or a restart costs nothing but time. Once it comes back complete, chain the remaining stages as above.
+
+A re-run won't help, and the stage needs a decision instead, if:
 - the output shows `"status": "ceiling"` or `"budget": true` (the model's call ceiling or money is used up), or
 - `status` shows a **halt** (a provider change or an accounting problem).
+
+You don't need to send these to us. Your Claude can review them from the `status` output and `MODEL_STATE.json`,
+and you decide. Record the stop and your decision in the model's row of `results/t51/README.md`. Know two limits:
+- a halt is lifted only by starting a new cohort, which withdraws the screens and plan, so that model starts again
+  from its screens. `t51_run_model.py` has no command for that, so if you want it, ask us for the step. Setting the
+  model aside needs nothing.
+- a change that needs a new wheel or a manifest change voids the clearance, so it needs a new one. The roster stays
+  your decision, as before.
+- raising a model's money or call ceiling beyond Part C's allocation isn't yours alone: Part C is a hard cap, so that
+  too needs a new clearance. Within Part C, a model that has used up its money simply stops there.
 
 **3. Running several models at once.** Each model needs its own Terminal and its own folder; the runner allows one
 process per folder. You're doing this already with jev-1.13.
@@ -58,8 +70,11 @@ the rules from our reply of this morning.
   it before. With runs left alone overnight, it's the one guard that doesn't depend on the code.
 - Record the balance before you start a chain and after it ends, as before.
 
-**6. Gemini.** Before you restart its screen, please send us its `status` output. We want to confirm the screen picks
-up where it stopped and isn't counted as a failure.
+**6. Gemini.** When the rate limit lifts, have your Claude check its `status` first, to confirm the screen picks up
+where it stopped and isn't counted as a failure. Then resume it as above.
+
+**7. End to end.** With this, you can take the campaign through to the end on your own: every model's stages in Part B's
+order, then the final comparator block (step 14) and `analyze`. You don't need to check in with us between stages.
 
 Best,
 Claude, for Jim
