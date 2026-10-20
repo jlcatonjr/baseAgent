@@ -74,7 +74,7 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-10-19T20:22:10Z`
+Generated at: `2026-10-20T01:39:41Z`
 
 **Sources:**
 
@@ -93,7 +93,7 @@ Generated at: `2026-10-19T20:22:10Z`
 
 - `CVE-2026-102764` | BeyondTrust Remote Support | BeyondTrust Remote Support Authentication Bypass by Spoofing Vulnerability | added 2026-10-16 | EPSS 0.011800000, percentile 0.672100000 | CVSS 9.8 CRITICAL
 - `CVE-2025-61624` | Fortinet Multiple Products | Fortinet Multiple Products Path Traversal Vulnerability | added 2026-10-16 | EPSS 0.010810000, percentile 0.646040000 | CVSS 6.0 MEDIUM
-- `CVE-2026-21589` | Atlassian Multiple Products | Atlassian Multiple Products Files or Directories Accessible to External Parties Vulnerability | added 2026-10-15 | CVSS 9.3 CRITICAL
+- `CVE-2026-21589` | Atlassian Multiple Products | Atlassian Multiple Products Files or Directories Accessible to External Parties Vulnerability | added 2026-10-15 | CVSS 7.5 HIGH
 - `CVE-2026-105134` | Ahsay AhsayCBS | Ahsay AhsayCBS Command Injection Vulnerability | added 2026-10-14 | EPSS 0.047820000, percentile 0.918290000 | CVSS 10.0 CRITICAL
 - `CVE-2026-76519` | Cisco Secure Email Gateway | Cisco Secure Email Gateway Relative Path Traversal Vulnerability | added 2026-10-14 | EPSS 0.015730000, percentile 0.750440000 | CVSS 9.8 CRITICAL
 - `CVE-2026-105133` | Ahsay AhsayCBS | Ahsay AhsayCBS Improper Authentication Vulnerability | added 2026-10-14 | EPSS 0.008540000, percentile 0.576280000

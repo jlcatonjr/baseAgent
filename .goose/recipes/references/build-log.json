@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-19T20:24:31.383871+00:00",
+  "generated_at": "2026-10-20T01:41:36.376178+00:00",
   "project_name": "baseAgent",
   "framework": "goose",
   "project_type": "mixed",
@@ -569,12 +569,14 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "4e45fca1e7f22fc5",
+  "manifest_fingerprint": "b4c09653536564b8",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.reference.md": "c3859f7a16f1eed4",
-    "references/security-vulnerability-watch.json": "00658d4ed74daacd",
-    "security.yaml": "ede847548dbd9823",
+    "references/security-vulnerability-watch.reference.md": "b15271a5cc3808d8",
+    "references/security-vulnerability-watch.json": "f20a12103b601f86",
+    "references/retrieval-integration.reference.md": "e51eed0ad3b94b2b",
+    "references/retrieval-trigger-contract.reference.md": "118cd321bd1caf72",
+    "security.yaml": "23635ea6f24900a3",
     "../../AGENTS.md": "f712a33e8997deef",
     "references/ref-pandoc-reference.md": "441afe924858a440",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
@@ -623,8 +625,6 @@
     "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
     "references/skill-generation.reference.md": "d469b0a68c848180",
     "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
-    "references/retrieval-integration.reference.md": "0e2f90253ef5a593",
-    "references/retrieval-trigger-contract.reference.md": "3f1660b845af91e1",
     "topic-scoping-expert.yaml": "4528a7d8d3ac9c2c",
     "literature-review-expert.yaml": "c550393954ea9a7e",
     "main-analysis-expert.yaml": "d67c5c3c8f45e241",
@@ -779,7 +779,7 @@
       "output_format": "a15951d79a700a498c1ce3eeda68c4c05e62937869a967a89387eda544c66474"
     },
     ".goose/recipes/security.yaml": {
-      "threat_intelligence": "9cc612abbe2dc7bd12b2b565bf23a45f28677545b87f3abd28fe735cfe1697b4",
+      "threat_intelligence": "25baebba4f8df3a40f511e042af43d3440448d09cdc0a4562f8e10e1401dcdc7",
       "security_verdict_contract": "fb08967379300b925085e84ba199f412171139dc5df667b53c4783b54bb3c8e5",
       "security_authority": "f9fbea04a51c4d0a998c7817aee3b1d40d0e0b8359f687642d18400acaca675e",
       "invariant_core": "261698fd146e5c0234b49d1cdc195a7025cae1b1190fbe47cd80cc40f0492a37",
