@@ -195,7 +195,15 @@ against the lock; `analyze.py` records them in its output's runtime.
 
 ### Execute (paid), in the order of Part B
 
-13. **Jim, per model on the settled roster, under decision T5-1-b:**
+**Operator for steps 13 and 14: Kevin** (Jim, 2026-10-20), on his own machine, under `@security`'s re-scoped verdict
+(log scope `exp1-t51-step13-14-operator-kevin`). Before the first paid call, Kevin installs the published v0.2.3 wheel
+(the release asset, sha256 `366a59c5…`) hash-checked in `.venv-exp1`, replacing any rebuilt wheel, and runs the bound
+preflight. Kevin types every paid command himself, outside any agent session; his Claude may prepare commands and run
+no-spend checks only in a shell without keys. Jim and Kevin share one OpenRouter key and account: Jim makes no paid call
+on it from Kevin's first paid call until close-out, and Kevin records the account balance and usage before and after
+each session and stops before Part C's allocation.
+
+13. **Kevin, per model on the settled roster, under decision T5-1-b:**
     1. a new cohort;
     2. screens at both temperatures;
     3. a new pilot (Kevin and John pay for the pilots);
@@ -205,7 +213,7 @@ against the lock; `analyze.py` records them in its output's runtime.
     Then the confirmatory runs. Every entry point passes `llm_runner.require_verified` → `identity.require_paid_v02`,
     and refuses on any mismatch.
 
-14. **Jim: the final comparator block.** It writes to `results/final/` and never overwrites:
+14. **Kevin: the final comparator block.** It writes to `results/final/` and never overwrites:
 
     ```bash
     EXP1_CONFIG=experiment1_v16.json EXP1_FRAMEWORK=installed \
