@@ -33,12 +33,10 @@ Any change to the configuration, code, wheel or roster voids the clearance.
 
 ## Models
 
-Stages in Part B's order: cohort, screen core, screen t0, pilot, plan, approve, confirmatory, robustness, extensions,
-finer grid, reversed menu, analyze. Spend is the account's change over each session, from Kevin's before-and-after
-record.
+Stages in Part B's order: cohort, screen core, screen t0, pilot, plan, approve, confirmatory, robustness, extensions, finer grid, reversed menu, analyze. Spend here is the runner's recorded ledger; the account's change over each session, from Kevin's before-and-after record, is kept beside it in Part C. Updated 2026-10-20 12:01 EDT.
 
 | Model (`--model`) | Cohort | Stages done | Last stage's commit (branch / main) | Spend to date (USD) | Notes |
 |---|---|---|---|---|---|
-| gpt-4o-mini | | screen core, screen t0, pilot (50 runs), plan | | | plan approval by Kevin, 20 Oct |
-
-For Gemma 4 31B (`crusoe/bf16`), the first entry is the capped reasoning-off preflight.
+| gemini-2.5-flash-lite | 1 | screen core not passed; published runs 0; plan not approved | 8acebbe3 / (this index's pull request) | 0.00 (runner ledger) | Core screen halted twice on 20 Oct (prompts 0 and 7), calls refused upstream (HTTP 429, Google rate limit); no model halt recorded. 21 direct diagnostic calls outside the runner on 20 Oct: 1 billed (counted in Part C spend), 20 rejected with HTTP 429 (not billed). To resume when the limit lifts. |
+| gpt-4o-mini | 1 | screen core passed; screen t0 passed; published runs 81; plan approved (c451812d); robustness incomplete | 8acebbe3 / (this index's pull request) | 8.55 (runner ledger) | Plan approved by Kevin on 20 Oct (c451812d). Kevin's Claude has seen the screens' pass lines and unusable counts and the plan stage's printed summary (runs per cell, cost per run, one planner note). |
+| jev-1.13 | 1 | screen core passed; published runs 50; plan not approved | 8acebbe3 / (this index's pull request) | 4.67 (runner ledger) | Kevin's Claude has seen the screen's pass line and unusable count; from the plan on, only budget totals. |
