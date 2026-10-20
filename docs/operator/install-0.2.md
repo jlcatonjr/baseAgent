@@ -68,8 +68,16 @@ setuptools 64 or later installed. Building offline needs `--no-build-isolation`,
    Build the wheel directly from the exported tree, as here. `python -m build` (sdist, then a wheel from the sdist)
    is not supported: the sdist does not carry `experiments/harness/`, so the build fails closed.
 
-   With `SOURCE_DATE_EPOCH` set, the same setuptools gives the same wheel. Two rebuilds with setuptools 75.1.0 had
-   the same SHA-256. Record the hash, the setuptools version and the SHA together.
+   With `SOURCE_DATE_EPOCH` set, the same build tools give the same wheel. Two rebuilds with setuptools 75.1.0 had
+   the same SHA-256. Record the hash, the setuptools and `packaging` versions, and the SHA together.
+
+   The `packaging` version probably matters too (a likely cause, not yet tested). setuptools 71 and later use the build
+   environment's own `packaging` when one is installed, and its version may format the `proofs` extra's direct
+   reference differently. The published v0.2.3 wheel
+   writes `mathagents@ git+ssh://…` in `dist-info/METADATA`; a rebuild elsewhere wrote `mathagents @ git+ssh://…`
+   (Kevin Vallier, 20 October). Only METADATA and its RECORD line differed; the other 88 files were byte-identical.
+   That difference is benign, but it changes the hash. For paid runs, install only the published wheel (the release
+   asset, sha256 `366a59c5…`): the preflight and `identity.require_paid_v02` refuse any other hash.
 
 3. Write a one-line requirements file. Use an absolute `file://` URL:
 

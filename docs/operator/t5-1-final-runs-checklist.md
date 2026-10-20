@@ -196,12 +196,34 @@ against the lock; `analyze.py` records them in its output's runtime.
 ### Execute (paid), in the order of Part B
 
 **Operator for steps 13 and 14: Kevin** (Jim, 2026-10-20), on his own machine, under `@security`'s re-scoped verdict
-(log scope `exp1-t51-step13-14-operator-kevin`). Before the first paid call, Kevin installs the published v0.2.3 wheel
-(the release asset, sha256 `366a59c5…`) hash-checked in `.venv-exp1`, replacing any rebuilt wheel, and runs the bound
-preflight. Kevin types every paid command himself, outside any agent session; his Claude may prepare commands and run
-no-spend checks only in a shell without keys. Jim and Kevin share one OpenRouter key and account: Jim makes no paid call
-on it from Kevin's first paid call until close-out, and Kevin records the account balance and usage before and after
-each session and stops before Part C's allocation.
+(log scope `exp1-t51-step13-14-operator-kevin-r2`, which supersedes `exp1-t51-step13-14-operator-kevin`). Before the
+first paid call, Kevin installs the published v0.2.3 wheel (the release asset, sha256 `366a59c5…`) hash-checked in
+`.venv-exp1`, replacing any rebuilt wheel, and runs the bound preflight.
+
+- **The key is Kevin's own**, on his own OpenRouter account. It passed once through his Claude session, and he keeps it
+  for the campaign (a recorded departure). Never export, share, commit or sync that session's transcript. Rotate on
+  any further sign of exposure. Strongly recommended: an OpenRouter credit limit on the key equal to the remaining
+  Part C allocation, the only mechanical bound on spend. Kevin records the balance and usage before and after each
+  session, and stops before Part C's allocation.
+- **Who starts paid stages.** Kevin's Claude may start `t51_run_model.py` stages in a Terminal Kevin opens and loads
+  with the key himself, in Part B's order, stopping and reporting at any refusal. Kevin runs `approve` for each plan.
+  In that session Claude's settings deny reading `.env` and running `env`, `printenv`, `set`, `export -p` or an echo of
+  `$OPENROUTER*`, and it has no WebFetch or MCP. This confinement is an instruction, not enforced (a recorded
+  departure).
+- **Model folders:** one per model at `Projects/AgenticCapital/experiment1/results/t51/<model>`, named by the `--model`
+  name, with the index `results/t51/README.md` kept current after each stage.
+- **What agents read during the campaign:** only `t51_run_model.py status` output, `MODEL_STATE.json`,
+  `SCREEN_RESULT*.json` and their labels, `plan_c*.json` and `.args.json`, and the spend. Kevin's Claude settings deny
+  Read on `**/results/t51/**/*.journal.jsonl`, `*.calllog.jsonl`, `*.result.json`, `runs.jsonl` and `ANALYSIS*`. Kevin,
+  not an agent, confirms that the allowed files hold no outcome data. Outcomes open to agents after the last paid run.
+- **Commits.** Stage by explicit path, and run `python -m agentteams.scan` on the staged files before each commit.
+  Never commit `LOCK` or `.tmp-*`. Each completed stage's full records go to the branch `exp1/t51-results` (pushed, no
+  PR until after the last paid run; never force-pushed or deleted, and no agent fetches or reads it before that PR);
+  `main` takes only the accounting records above, through a PR. Journals and call
+  logs wait until their sizes are measured (`du -sh` and file counts only) and their redaction is checked.
+- **Gemma 4 31B (`crusoe/bf16`):** the first step of its turn is a capped reasoning-off preflight on Kevin's key,
+  counted in Part C. If Crusoe doesn't report a reasoning-token count, stop: a manifest change means a new wheel, which
+  voids this clearance, and the roster is Kevin's decision.
 
 13. **Kevin, per model on the settled roster, under decision T5-1-b:**
     1. a new cohort;
