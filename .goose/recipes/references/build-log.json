@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-19T12:34:21.002654+00:00",
+  "generated_at": "2026-10-19T20:24:31.383871+00:00",
   "project_name": "baseAgent",
   "framework": "goose",
   "project_type": "mixed",
@@ -569,12 +569,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "7b6d484e3e043d81",
+  "manifest_fingerprint": "4e45fca1e7f22fc5",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.reference.md": "f6638c77d2793063",
-    "references/security-vulnerability-watch.json": "d4a20f8e94a2e022",
-    "security.yaml": "cff17fc31801f1d1",
+    "references/security-vulnerability-watch.reference.md": "c3859f7a16f1eed4",
+    "references/security-vulnerability-watch.json": "00658d4ed74daacd",
+    "security.yaml": "ede847548dbd9823",
     "../../AGENTS.md": "f712a33e8997deef",
     "references/ref-pandoc-reference.md": "441afe924858a440",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
@@ -655,7 +655,7 @@
       "review_protocol": "5dc3b5a46b2a5e82d4d313bafd9ad931635a0b28bda0e719b4163a32a5610432"
     },
     ".goose/recipes/axiom-auditor.yaml": {
-      "*": "afcd6220a094513fa064838f935965aaf38777d7d38714b2b98bdc36b68e45d2"
+      "*": "4bcbb196b95fdf8ffbe8a5edea96c47d415b5983a0fef5ceb1492d2b643f32d7"
     },
     ".goose/recipes/bridge-orchestrator.yaml": {
       "*": "2331b9046478c9b3acb42a869c27c42c53f70aa185fcc1abf035ec207a2ffaf8"
@@ -693,13 +693,13 @@
       "content": "a7884545fce69a40b48bcc4bed426682bcc45b41c091dcc64621f4f00847bacb"
     },
     ".goose/recipes/counterexample-hunter.yaml": {
-      "*": "4768975863fc8a8e9ff51b9124ba4bf53262ab6f3bcddf0219927147318f34c9"
+      "*": "8a2914c97805383909bbd446c645b691e937747e10eb5f4e5df2985d332ad5d6"
     },
     ".goose/recipes/engine-advisor.yaml": {
-      "*": "274dc9a3df40072d3690f3f1c7b46c9e52c184df912eb53228796bc90f03fd5a"
+      "*": "402fc16e9789ab0d57493dedc82cce982921def1350f1042d1e44621b1ce06b5"
     },
     ".goose/recipes/fidelity-auditor.yaml": {
-      "*": "2391fa93e3dddf1a1564b18c5639fa6490e20d6fd3f53759dbe84f2e00f0d092"
+      "*": "f163a9e6d4d76217eda796b33707b5feb21bc7d6a2734c1cc447a582deb1956c"
     },
     ".goose/recipes/format-converter.yaml": {
       "content": "f8b89b1d9b6d1b6267d8da7ab70610bf8ca76fa9d27a7357ca89547ca74d0630"
@@ -708,7 +708,7 @@
       "content": "26836129d2323d015a31abf6cf9839317f184a3528919dc6932571d23ecbf206"
     },
     ".goose/recipes/lean-prover.yaml": {
-      "*": "48ddaed1728122ded5dcf060760fa1c60237bc0cbb61433431a82c4da53554d4"
+      "*": "e61a61e2a06767631d41c006c29374f7c9c9581106e6c689415bf8a1b172e3f6"
     },
     ".goose/recipes/literature-review-expert.yaml": {
       "invariant_core": "c314ebb8c64cc1579b394588e5025eaa3416ef0519c16b08a87347eebdfc399e",
@@ -716,7 +716,7 @@
       "review_protocol": "5dc3b5a46b2a5e82d4d313bafd9ad931635a0b28bda0e719b4163a32a5610432"
     },
     ".goose/recipes/logic-articulator.yaml": {
-      "*": "e4ab6d2cd2452af692cb06517056c1d89e56c085c6fe5ed322036fa684f1d64c"
+      "*": "462356de12287099b06049d115cf91326508596af45220f390ca54203f9314ce"
     },
     ".goose/recipes/main-analysis-expert.yaml": {
       "invariant_core": "c314ebb8c64cc1579b394588e5025eaa3416ef0519c16b08a87347eebdfc399e",
@@ -743,7 +743,7 @@
       "content": "60f1e01dc355fd8f41d7a21a129af74df94f7a87689acff290b74a031210e06e"
     },
     ".goose/recipes/proof-strategist.yaml": {
-      "*": "de61c700e0f7e488e452f47293c7e25686206f17eb87c298241ebe75c6ca6503"
+      "*": "184f1306be8607a10c57b4de7e09fa58b602690071740df9430884d89cd64e84"
     },
     ".goose/recipes/quality-auditor.yaml": {
       "invariant_core": "c314ebb8c64cc1579b394588e5025eaa3416ef0519c16b08a87347eebdfc399e",
@@ -779,17 +779,17 @@
       "output_format": "a15951d79a700a498c1ce3eeda68c4c05e62937869a967a89387eda544c66474"
     },
     ".goose/recipes/security.yaml": {
-      "threat_intelligence": "2061acf8b6b42355f3269f9cc469aee2c5844b89f6503c8b419a4f6d6ecf93c2",
+      "threat_intelligence": "9cc612abbe2dc7bd12b2b565bf23a45f28677545b87f3abd28fe735cfe1697b4",
       "security_verdict_contract": "fb08967379300b925085e84ba199f412171139dc5df667b53c4783b54bb3c8e5",
       "security_authority": "f9fbea04a51c4d0a998c7817aee3b1d40d0e0b8359f687642d18400acaca675e",
       "invariant_core": "261698fd146e5c0234b49d1cdc195a7025cae1b1190fbe47cd80cc40f0492a37",
       "security_rules_invariant": "47b2f5f6f5ef3013f0dab15e134c1f18ca3920187338219adf46ddaa2d3f45e0"
     },
     ".goose/recipes/statement-formalizer.yaml": {
-      "*": "9d6a037203e6bcccc37fc37b47786159db87a26e8936b735239b4f103f2b211a"
+      "*": "1e523c518e8404031c49ce39982f5aee95693e57e5e6647119c6bf9ffc9e2e47"
     },
     ".goose/recipes/tactic-planner.yaml": {
-      "*": "26c5b63dba4a75dd5909e2135aad9d7595024d88930aa8bfc3d9c6bc546fcde6"
+      "*": "a9f8d38b4cbebe9d188734885bf2348402f40f8ae1db1020952b8db56f96c85c"
     },
     ".goose/recipes/team-builder.yaml": {
       "content": "f11f9e3c0525a6e730cd1a197ae8b6fac41645d764713ddedf3e0be6564c3d16"

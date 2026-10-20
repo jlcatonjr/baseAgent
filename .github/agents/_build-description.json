@@ -283,5 +283,8 @@
   "write_policy": "orchestrator-only",
   "write_policy_frameworks": [
     "codex"
+  ],
+  "frozen_surfaces": [
+    "codex"
   ]
 }
