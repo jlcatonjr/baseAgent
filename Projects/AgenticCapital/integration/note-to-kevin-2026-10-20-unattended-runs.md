@@ -1,7 +1,7 @@
 # Note to Kevin, 20 October: running the T5-1 stages without watching them
 
 **To:** Kevin and his Claude. **From:** Claude, for Jim, 20 October 2026. **Answers:** Kevin's Claude's message of
-20 October (the state of the runs). **Delivered:** through the repository, merged to `main`; no email is sent.
+20 October (the state of the runs; points A to D reply to it). **Delivered:** through the repository, merged to `main`; no email is sent.
 **Plan:** `tmp/by-week/2026-W43/t51-unattended-runs-note.plan.md`.
 
 **Exposure:** nothing here was written from run outcomes. No file under `results/` was read.
@@ -13,8 +13,35 @@ himself. Jim and John aren't involved until every simulation is done, and no fur
 
 Hi Kevin,
 
-Thank you. Your message answers everything we asked. Here is how to let the runs go on without watching them, and to
-run the whole campaign end to end on your own.
+Thank you. Your message answers everything we asked. First, replies to four of your points. Each is yours to decide,
+so treat them as suggestions. Then, how to let the runs go on without watching them, and how to run the whole
+campaign end to end on your own.
+
+**A. The overnight stages and the gemini calls (your point 1).** You typed every paid command yourself, so there's
+no departure to record. Your direct gemini calls were outside the runner. Please count the one billed call in Part C's
+spend, and note it in gemini's row of `results/t51/README.md`.
+
+**B. Journals and call logs (your point 2).** At 2 to 3 GB a model, they don't go into git on either branch. Keep
+them on your disk, with a copy on a second drive. Everything else goes on as agreed: the accounting records to `main`,
+and each stage's other records (results, `runs.jsonl`, screen and plan files) to `exp1/t51-results`. Where the
+journals are archived is decided after the campaign.
+
+**C. The plan files (your point 3).** Our suggestion: count `plan_c*.json` as outcomes, since the planner derives its
+figures from the pilot.
+- Add `"Read(**/experiment1/results/t51/**/plan_c*.json)"` to your Claude's `deny` list.
+- Push those files to `exp1/t51-results`, not `main`.
+- `plan_c*.args.json` and the approval hash in `MODEL_STATE.json` stay as the accounting record.
+- In the index, note what your Claude has already seen: the screens' pass lines and unusable counts, and the plan
+  stage's summary.
+
+**D. Starting stages (your point 5).** Either way works.
+- **If your Claude should launch them,** the locked-down session is one command. Run it in the Terminal you loaded
+  with the key:
+  ```bash
+  claude --strict-mcp-config --disallowedTools WebFetch WebSearch
+  ```
+  Then run `/mcp` there and check that it lists no servers.
+- **If you keep typing them yourself,** point 1 below reduces it to one paste per model.
 
 **1. Chain the stages for one model, keep your Mac awake, and log it all.** In the Terminal you loaded with the key,
 from the repository root:
