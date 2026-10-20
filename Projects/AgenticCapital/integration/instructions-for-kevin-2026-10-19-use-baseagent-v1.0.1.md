@@ -8,9 +8,10 @@
 
 Hi Kevin,
 
-**First, the open item.** Jim is still waiting on you and John for step 10 of the T5-1 approval (T5-1 is the checklist
-that must be complete before Experiment 1's paid runs start). Please confirm the four values in
-`integration/letter-to-kevin-and-john-2026-10-19-t51-step10-values.md`. Nothing below changes that.
+**Step 10 first.** Thank you for confirming the four values. Step 10 also needs John's confirmation. Once John has
+confirmed, Jim commits `plan/T5-1-APPROVED.json` (step 10) and merges or signs it (step 11). T5-1 is the checklist that must be complete before
+Experiment 1's paid runs start. The exact v0.2.3 wheel you asked for is now on the v0.2.3 release (section 4). Nothing
+below changes Experiment 1.
 
 **The instruction.** Any study you start from now on should pin **baseAgent v1.0.1**. This covers new studies,
 tutorials, and anything you or your Claude build fresh on baseAgent. Each study keeps the release it started on for its
@@ -62,15 +63,16 @@ cd baseAgent-v1.0.1
 git -c gpg.format=ssh -c gpg.ssh.program=/usr/bin/ssh-keygen \
     -c gpg.ssh.allowedSignersFile=$HOME/.config/agentteams/allowed_signers \
     -c gpg.program=/usr/bin/gpg -c core.fsmonitor=false -c core.hooksPath=/dev/null \
-    tag -v v1.0.1
-test "$(git rev-parse 'v1.0.1^{commit}')" = 61526bbb15fe1e1f192959a83c2bce647a9e4505 && echo "commit OK"
-python3 -m venv .venv && source .venv/bin/activate
-pip install .
+    tag -v v1.0.1 \
+  && test "$(git rev-parse 'v1.0.1^{commit}')" = 61526bbb15fe1e1f192959a83c2bce647a9e4505 && echo "commit OK" \
+  && python3 -m venv .venv && source .venv/bin/activate \
+  && pip install .
 python3 -c "import baseagent; print(baseagent.__version__)"   # must print 1.0.1
 ```
 
 Before you install, check that the `tag -v` output shows the full fingerprint `SHA256:IPdnLwlF…TNM` (not just "Good
-signature") and that the next line printed `commit OK`. If either is missing, stop and tell Jim. The clone's notes,
+signature") and that `commit OK` was printed. The `&&` chain stops before the install if either check fails. If
+either is missing, uninstall and tell Jim. The clone's notes,
 "is not a commit!" and "detached HEAD", are normal for a signed tag.
 
 For the Lean proof tools, install with `pip install ".[proofs]"` instead of `pip install .`; this also installs
@@ -94,6 +96,20 @@ without being granted access.
 Experiment 1's paid runs don't change. They install the signed **v0.2.3** wheel that `experiment1_v16.json` pins:
 - commit `3b4306df15293c85344c0e0b022741018a280a50`;
 - wheel sha256 `366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337`.
+
+**Get the exact file from the v0.2.3 release.** A wheel rebuilt from the commit has the same files, but its zip bytes
+can differ between build machines, even with the same setuptools and `SOURCE_DATE_EPOCH`. Your rebuild's did, so its
+sha256 doesn't match the pin. Download the published file and check it:
+
+```bash
+gh release download v0.2.3 -R jlcatonjr/baseAgent -p 'baseagent-0.2.3-py3-none-any.whl' -p SHA256SUMS
+shasum -a 256 -c SHA256SUMS   # must print: baseagent-0.2.3-py3-none-any.whl: OK
+```
+
+Install it hash-checked, as in `docs/operator/install-0.2.md` steps 3 and 4, using the downloaded file's absolute
+`file://` path. Then rerun `t51_preflight.py` on it before the
+first paid stage. The sha256 shows that it is the pinned file; the preflight shows that the pinned file is the signed
+commit's code.
 
 The T5-1 gate refuses any other wheel, v1.0.1's included. Please don't change that pin. It can move only through a
 T5-1 amendment.
