@@ -272,6 +272,13 @@ No project-specific style rules defined.
   HTTPS with the `gh` credential helper (no prompt) until their reviewed change moves them to SSH.
 - Reference wrappers: `tmp/operator/phase-t-common.sh` (`ask`, `f3_run`, `check_only_stop`). Requested as an
   agentteams standard on 2026-10-19.
+- **Autosync PRs need CI before merge** (AUTOSYNC-PR-NO-CI, agentteams-d4, 2026-10-20). A PR opened by the autosync
+  workflow's `GITHUB_TOKEN` triggers no other workflow, so it shows no checks. It is never merged without either (a) the
+  test workflow run on its exact head SHA with success, or (b) branch protection's required checks passing. Until
+  `tests.yml` has a `workflow_dispatch` trigger, the way to get (a) is for the operator to close and reopen the PR, which
+  runs the `pull_request` checks on its head; the merge script then requires them green. A PR labelled
+  `security-review-required` also needs @security. #173 (2026-10-20) merged on @security's review alone, accepted once
+  for generated churn; not a precedent.
 
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
