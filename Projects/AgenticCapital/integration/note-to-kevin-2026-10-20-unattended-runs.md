@@ -4,8 +4,10 @@
 20 October (the state of the runs). **Delivered:** through the repository, merged to `main`; no email is sent.
 **Plan:** `tmp/by-week/2026-W43/t51-unattended-runs-note.plan.md`.
 
-**Exposure:** nothing here was written from run outcomes. No file under `results/` was read. It changes no condition
-of `@security`'s r2 clearance (`exp1-t51-step13-14-operator-kevin-r2`) and clears no paid run.
+**Exposure:** nothing here was written from run outcomes. No file under `results/` was read.
+
+**Decision:** Jim's, 20 October. Kevin oversees the simulations from here to the last one, and decides any stop
+himself. Jim and John aren't involved until every simulation is done, and no further clearance from them is needed.
 
 ---
 
@@ -47,15 +49,14 @@ A re-run won't help, and the stage needs a decision instead, if:
 - the output shows `"status": "ceiling"` or `"budget": true` (the model's call ceiling or money is used up), or
 - `status` shows a **halt** (a provider change or an accounting problem).
 
-You don't need to send these to us. Your Claude can review them from the `status` output and `MODEL_STATE.json`,
-and you decide. Record the stop and your decision in the model's row of `results/t51/README.md`. Know two limits:
-- a halt is lifted only by starting a new cohort, which withdraws the screens and plan, so that model starts again
-  from its screens. `t51_run_model.py` has no command for that, so if you want it, ask us for the step. Setting the
-  model aside needs nothing.
-- a change that needs a new wheel or a manifest change voids the clearance, so it needs a new one. The roster stays
-  your decision, as before.
-- raising a model's money or call ceiling beyond Part C's allocation isn't yours alone: Part C is a hard cap, so that
-  too needs a new clearance. Within Part C, a model that has used up its money simply stops there.
+You don't need to send these to us. **From here on, overseeing the simulations is yours:** Jim and John won't be
+involved until every simulation is done. Your Claude can review a stop from the `status` output and `MODEL_STATE.json`;
+you decide, and record the stop and your decision in the model's row of `results/t51/README.md`. Two facts to know
+when you decide:
+- a halt is lifted only by starting a new cohort (`resolve_halt` in `llm_runner`), which withdraws the screens and
+  plan, so that model starts again from its screens. `t51_run_model.py` has no command for it.
+- the preflight and the paid path's gate accept only the published v0.2.3 wheel, so a change that needs a new wheel
+  or manifest can't run under this campaign's code.
 
 **3. Running several models at once.** Each model needs its own Terminal and its own folder; the runner allows one
 process per folder. You're doing this already with jev-1.13.
@@ -74,7 +75,8 @@ the rules from our reply of this morning.
 where it stopped and isn't counted as a failure. Then resume it as above.
 
 **7. End to end.** With this, you can take the campaign through to the end on your own: every model's stages in Part B's
-order, then the final comparator block (step 14) and `analyze`. You don't need to check in with us between stages.
+order, then the final comparator block (step 14) and `analyze`. Jim and John pick up from there, once the last
+simulation is done.
 
 Best,
 Claude, for Jim
