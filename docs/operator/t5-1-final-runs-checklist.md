@@ -150,7 +150,7 @@ against the lock; `analyze.py` records them in its output's runtime.
    cell summaries equal under 3.11.15. Under 3.12.7 it gave 8 of 44, from last-bit float differences (at most 4.0e-16
    relative). Evidence: `experiments/harness/evidence/t51_controls02_dev_v021_2026-10-13.json`.
 
-9. **Re-freeze the analysis. BLOCKED on B2, B4 and B5.** Kevin, John and Jim approve Parts A to D with the amendment
+9. **Re-freeze the analysis. Done 2026-10-19** (`10f0e4b`, #170). Kevin, John and Jim approve Parts A to D with the amendment
    first. Then Jim runs:
 
    ```bash
