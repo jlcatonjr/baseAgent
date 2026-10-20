@@ -25,7 +25,7 @@ spend nothing and call no model. Paid steps start at step 13.
 | B1 | **The roster** (open item 7, D36): Kevin's of 13 October, llama-3.3-70b-instruct left out for now and gemma's place to google/gemma-4-31b-it at crusoe/bf16. v16 has no separate model list: the roster lives in the uniformity manifest of the baseAgent wheel that v16 pins (v0.2.3; Gemma 4 31B since v0.2.2, re-pin of 18 October, which changed v16's SHA-256). | Kevin | **done 2026-10-18** (in v16 through its pin) |
 | B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **done 2026-10-18** (#123 merged, with Kevin's five changes) |
 | B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **done 2026-10-18** (#123 merged) |
-| B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |
+| B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **done 2026-10-19** (Kevin, Jim; John by acceptance of their approval, verbal, Zoom meeting of 19 October; logged as a departure) |
 | B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **resolved 2026-10-13**: locked, cleared, checked |
 | B6 | John's Bayesian plan joins the re-freeze if it's ready in time (open item 8, D34); otherwise it is frozen later. | John | optional |
 
@@ -167,14 +167,15 @@ against the lock; `analyze.py` records them in its output's runtime.
 
 ### Approve (no spend)
 
-10. **The approval artifact. BLOCKED on B1 to B4.**
+10. **The approval artifact. Done 2026-10-20** (PR #176, merged at `a35acee`; John by acceptance, see B4).
     - **Kevin, John and Jim** each confirm the values printed in step 5: `config_sha256` (after the roster is in v16),
       `simulation_code`, the commit and the wheel hash.
     - **Jim** then writes `Projects/AgenticCapital/experiment1/plan/T5-1-APPROVED.json` in the form given in amendment
       step 6, and commits it.
     - No agent creates this file.
 
-11. **Its provenance. Jim.** Either:
+11. **Its provenance. Jim. Done 2026-10-20:** merged to `origin/main` (`a35acee`); the bound preflight passed and
+    `identity.approval_provenance` gives `origin/main`. Either:
     - merge it to `origin/main` through the reviewed path; or
     - sign it in his own shell with the `jim-operator-2026-10` key, using the snippet in amendment step 6. The private
       key never enters the repository or an agent's environment.
@@ -190,7 +191,7 @@ against the lock; `analyze.py` records them in its output's runtime.
     The preflight does not check provenance; `identity.require_paid_v02` does, on every paid entry point.
 
 12. **`@security`: the verdict for execution**, logged in `references/security-decisions.log.csv` before any paid call.
-    **BLOCKED until it is logged.**
+    **Done 2026-10-20:** CONDITIONAL PASS, under six conditions (the row scoped `exp1-t51-step12-execution`).
 
 ### Execute (paid), in the order of Part B
 
