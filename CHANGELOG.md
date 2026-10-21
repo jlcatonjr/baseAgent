@@ -6,6 +6,44 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-10-21
+
+A roster change for Experiment 1: gemini-3.1-flash-lite at Google Vertex (`google-vertex/global`) replaces
+gemini-2.5-flash-lite at Google AI Studio. No market, agent, prompt, driver or analysis code changes. The uniformity
+manifest, one endpoint snapshot, one evidence file, the policy pin and the tests that pin them change.
+
+### Why
+
+OpenRouter's upstream quota for gemini-2.5-flash-lite refused calls in waves ("temporarily rate-limited upstream").
+Experiment 1's pilot for it stalled at 12 of 50 runs. A probe from a separate account refused 164 of 529 calls (31%)
+over 30 minutes, up to 12 in a row. Google has limited access to the 2.5 models since 18 September 2026. Under the
+runner's request, gemini-3.1-flash-lite refused none of 1,159 calls, at Vertex and at AI Studio. It reported 0
+reasoning tokens with reasoning off, every reply was usable, and it honoured temperature. Operator decision: Jim
+Caton, 21 October 2026 (`Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md`).
+
+### Added
+
+- **Manifest entries** `gemini-3.1-flash-lite` core (temperature 1.0) and t0 (temperature 0.0) at
+  `google-vertex/global`. Their profile is gemini-2.5-flash-lite's with the slug and provider changed: `top_p` 1, at
+  most 8 output tokens, reasoning off, seed rule `call-identity-v1-int31`.
+- **Snapshot** `augment/backends/snapshots/google__gemini-3.1-flash-lite.endpoints.json`: OpenRouter's public endpoint
+  listing, fetched 2026-10-21.
+- **Evidence** `experiments/harness/evidence/gemini31_replacement_probe_2026-10-21.json`: aggregate counts from the
+  probe (1,984 calls, $0.31, on Jim's account rather than the T5-1 run account) and the Google documentation checked.
+- **Policy rows** for provider "Google" and the exact slug `google/gemini-3.1-flash-lite`, the same recorded
+  deviations as gemini-2.5-flash-lite's:
+  - `top_k` 64 (fixed, per Google's Gemini 3.1 Flash-Lite model page);
+  - `frequency_penalty` and `presence_penalty` undocumented;
+  - `min_p` provider-fixed at 0 under the absent-sampler rule.
+- **Policy pin** `9c2f7a7b…` (was `ae8c5070…`).
+
+### Unchanged
+
+gemini-2.5-flash-lite's entries, snapshot and policy rows stay, as the record of the model it replaces. The other
+entries, `reasoning_reporting` and the wheel's build inputs are unchanged. `simulation_code` changes, because it
+covers the manifest and the snapshots, so 0.2.4 needs its own configuration and approval. The runs pinned to 0.2.3
+are unaffected.
+
 ## [0.2.3] - 2026-10-19
 
 A packaging fix. On an installed 0.2.1 or 0.2.2 wheel the uniformity conformance gate always failed closed, so every
