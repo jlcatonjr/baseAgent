@@ -101,9 +101,10 @@ the rules from our reply of this morning.
 **6. Gemini.** When the rate limit lifts, have your Claude check its `status` first, to confirm the screen picks up
 where it stopped and isn't counted as a failure. Then resume it as above.
 
-**7. When `main` changes, pull between stages.** We'll soon merge John's written confirmation, which edits
-`plan/T5-1-APPROVED.json`. The gate starts a stage only if your checkout's copy of that file matches `origin/main`'s.
-So after a merge, run `git pull --ff-only` before your next stage starts. A `git fetch` without a pull makes the next
+**7. `main` stays still until you're done.** We won't merge anything into `main` that touches the runs until your
+simulations are complete. That includes John's written confirmation (PR #182), which edits `plan/T5-1-APPROVED.json`.
+The gate starts a stage only if your checkout's copy of that file matches `origin/main`'s. If `main` does change, run
+`git pull --ff-only` before your next stage starts. A `git fetch` without a pull makes the next
 stage refuse (safely, with no spend). Runs already going aren't affected.
 
 **8. End to end.** With this, you can take the campaign through to the end on your own: every model's stages in Part B's
