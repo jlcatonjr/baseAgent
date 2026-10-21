@@ -225,7 +225,8 @@ def test_reasoning_present_is_always_written_and_false_for_a_plain_reply():
     ({"reasoning_content": ""}, False),
     ({"reasoning_content": None}, False),
     ({"reasoning_content": 1}, True),
-    ({"reasoning_details": [{"type": "reasoning.encrypted", "data": "xyz"}]}, True),
+    # 0.2.5: an opaque signature alone, with reasoning_tokens reported as 0 (CHAT_OK reports 0), is not reasoning
+    ({"reasoning_details": [{"type": "reasoning.encrypted", "data": "xyz"}]}, False),
     ({"reasoning_details": []}, False),
     ({"reasoning_details": None}, False),
     ({"reasoning_details": {}}, False),
@@ -247,6 +248,60 @@ def test_reasoning_present_variants(msg_over, expected):
     m = _meta_with(msg_over=msg_over)
     assert m["reasoning_present"] is expected
     assert "reasoning" not in m and "reasoning_details" not in m   # the raw fields are never stored
+
+
+SIG = {"type": "reasoning.encrypted", "data": "opaque", "format": "google-gemini-v1", "index": 0, "id": "r1"}
+
+
+def _meta_rt(msg_over, reasoning_tokens="absent"):
+    """CHAT_OK with the message fields replaced and reasoning_tokens set ("absent": not reported at all)."""
+    d = copy.deepcopy(CHAT_OK)
+    d["choices"][0]["message"].update(msg_over)
+    if reasoning_tokens == "absent":
+        del d["usage"]["completion_tokens_details"]
+    else:
+        d["usage"]["completion_tokens_details"] = {"reasoning_tokens": reasoning_tokens}
+    return chat(reply=d)[0].answer(PROMPT).meta
+
+
+def test_v025_a_signature_alone_with_zero_reasoning_tokens_is_not_reasoning():
+    """Gemini 3.x at Google Vertex returns a thought signature (reasoning.encrypted) with reasoning off and 0
+    reasoning tokens (Experiment 1's halt of 21 Oct 2026). That alone is not reasoning; it is recorded."""
+    m = _meta_rt({"reasoning_details": [SIG]}, 0)
+    assert m["reasoning_present"] is False and m["reasoning_signature_only"] is True and m["reasoning_tokens"] == 0
+    m = _meta_rt({"reasoning_details": [SIG, dict(SIG, index=1)], "reasoning": None, "reasoning_content": ""}, 0)
+    assert m["reasoning_present"] is False and m["reasoning_signature_only"] is True
+    m = chat()[0].answer(PROMPT).meta                                 # a plain reply: the key is absent
+    assert m["reasoning_present"] is False and "reasoning_signature_only" not in m
+
+
+@pytest.mark.parametrize("msg_over, rt", [
+    ({"reasoning_details": [SIG]}, "absent"),                         # the count is not reported
+    ({"reasoning_details": [SIG]}, 3),                                # it reasoned
+    ({"reasoning_details": [SIG]}, True),                             # a bool is not a count
+    ({"reasoning_details": [SIG]}, -1),                               # an invalid count is dropped, so unreported
+    ({"reasoning_details": [SIG]}, "0"),                              # a string is not a count
+    ({"reasoning_details": [dict(SIG, text="t")]}, 0),                # readable text beside the signature
+    ({"reasoning_details": [dict(SIG, summary="s")]}, 0),             # a summary is reasoning content
+    ({"reasoning_details": [dict(SIG, text="")]}, 0),                 # any text key at all
+    ({"reasoning_details": [dict(SIG, content="c")]}, 0),             # any key outside the allowlist
+    ({"reasoning_details": [dict(SIG, thinking="t")]}, 0),
+    ({"reasoning_details": [dict(SIG, signature="s")]}, 0),
+    ({"reasoning_details": [SIG, {"type": "reasoning.text", "text": "t"}]}, 0),
+    ({"reasoning_details": [SIG, {"type": "reasoning.summary", "summary": "s"}]}, 0),
+    ({"reasoning_details": [SIG, "opaque"]}, 0),                      # a non-dict entry
+    ({"reasoning_details": [{"type": "reasoning.text", "text": "t"}]}, 0),
+    ({"reasoning_details": {"type": "reasoning.encrypted"}}, 0),      # not a list
+    ({"reasoning_details": "opaque"}, 0),
+    ({"reasoning_details": [SIG], "reasoning": "Let me think."}, 0),  # reasoning text beside it
+    ({"reasoning_details": [SIG], "reasoning_content": "t"}, 0),
+    ({"reasoning_details": [SIG], "content": "<think>x</think>7"}, 0),
+    ({"reasoning_details": [SIG], "content": [{"type": "text", "text": "7"}]}, 0),   # list content: no exemption
+])
+def test_v025_everything_else_still_counts_as_reasoning(msg_over, rt):
+    m = _meta_rt(msg_over, rt)
+    assert "reasoning_signature_only" not in m
+    assert m["reasoning_present"] is True
 
 
 def test_served_provider_falls_back_to_selected_endpoint_and_summary():
