@@ -94,7 +94,9 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           ("llama-3.3-70b-instruct", "akashml/fp8"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
           ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai"),
           # baseAgent 0.2.2 (Kevin's roster decision of 13 Oct 2026; R2's named bf16 exception, Jim, 18 Oct 2026)
-          ("gemma-4-31b-it", "crusoe/bf16")}
+          ("gemma-4-31b-it", "crusoe/bf16"),
+          # baseAgent 0.2.4 (Jim Caton, 21 Oct 2026): gemini-3.1-flash-lite replaces gemini-2.5-flash-lite
+          ("gemini-3.1-flash-lite", "google-vertex/global")}
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
 EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
@@ -102,12 +104,12 @@ EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "c
 def test_committed_manifest_passes():
     """The real gate: the committed manifest passes under the code-reviewed pin, with no failure at all."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
-    assert v == {"ok": True, "failures": [], "entries": 22}
+    assert v == {"ok": True, "failures": [], "entries": 24}
 
 
 def test_the_fixture_passes_as_if_the_policy_were_approved():
     v = U.check_manifest(FIXTURE, approved_policy_sha256=FIXTURE_PIN)
-    assert v == {"ok": True, "failures": [], "entries": 22}
+    assert v == {"ok": True, "failures": [], "entries": 24}
 
 
 def test_no_honoured_row_reads_pending(committed):
@@ -462,8 +464,8 @@ def test_r2_exception_admits_exactly_gemma4_at_crusoe_bf16(manifest):
     # without the exception, gemma-4's two entries fail R2 with the usual message, and nothing else does
     del manifest["precision"]["exceptions"]
     assert failures(manifest) == [
-        "models[20] (gemma-4-31b-it/core): " + R2_MSG.format("bf16"),
-        "models[21] (gemma-4-31b-it/t0): " + R2_MSG.format("bf16")]
+        "models[22] (gemma-4-31b-it/core): " + R2_MSG.format("bf16"),
+        "models[23] (gemma-4-31b-it/t0): " + R2_MSG.format("bf16")]
 
 
 @pytest.mark.parametrize("field,value", [("endpoint", "parasail/fp8"), ("endpoint", "crusoe"),
@@ -638,7 +640,7 @@ def test_without_the_exception_the_anthropic_seed_fails(manifest, tmp_path):
 @pytest.mark.parametrize("exc,why", [
     ({"parameter": "temperature", "provider_names": ["Anthropic"]}, "no policy exception is allowed for 'temperature'"),
     ({"parameter": "seed_policy", "provider_names": ["DeepInfra"]}, "subset of ['Amazon Bedrock', 'Anthropic']"),
-    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['Google AI Studio']"),
+    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['Google', 'Google AI Studio']"),
     ({"parameter": "seed_policy", "provider_names": ["Anthropic"], "approver": ""}, "'approver' is required"),
 ])
 def test_policy_exception_defects(manifest, tmp_path, exc, why):
@@ -858,9 +860,10 @@ def test_the_committed_policy_equals_the_former_framework_tables(manifest, commi
     # R18 (gpt-4o-mini top_k/min_p) is WITHDRAWN by AC-G1b (absent-sampler rule: provider_fixed rows instead); P3
     # adds gemini's three recorded deviations, exact slug only (AC-G1 item 2(a), AC-G1b option (b))
     gem = ("Google AI Studio", "google/gemini-2.5-flash-lite")
+    gem31 = ("Google", "google/gemini-3.1-flash-lite")                  # 0.2.4: the same three deviations (Jim, 21 Oct 2026)
     pol = _policy(manifest)
-    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic, "top_k": {gem},
-                              "frequency_penalty": {gem}, "presence_penalty": {gem},
+    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic, "top_k": {gem, gem31},
+                              "frequency_penalty": {gem, gem31}, "presence_penalty": {gem, gem31},
                               "top_p": {("Amazon Bedrock", "anthropic/")}}
     v3 = [r for r in committed["allowed_exceptions"]["rules"] if r["provider_name"] == "Google AI Studio"]
     assert {r["parameter"]: r["decision"] for r in v3} == {
@@ -1188,7 +1191,7 @@ def test_v3_rows_are_approved_under_ac_g1_and_ac_g1b(committed):
     assert all(f["approver"] == KEVIN_1 for f in reasoning if (f["model"], f["endpoint"]) not in V5_ENDPOINTS)
     exc = {e["parameter"]: e for e in committed["policy_exceptions"] if e["provider_names"] == ["Google AI Studio"]}
     assert set(exc) == {"top_k", "frequency_penalty", "presence_penalty"}
-    assert [e for e in committed["policy_exceptions"] if e["provider_names"] not in (["Google AI Studio"],
+    assert [e for e in committed["policy_exceptions"] if e["provider_names"] not in (["Google AI Studio"], ["Google"],
                                                                                      ["Amazon Bedrock"])] == []
     for par in ("frequency_penalty", "presence_penalty"):
         e = exc[par]
@@ -1333,3 +1336,36 @@ def test_a_pending_approver_fails_as_not_yet_approved(manifest, edit, where, cas
 def test_a_real_approver_mentioning_no_placeholder_passes(manifest):
     manifest["reasoning_reporting"][0]["approver"] = "Jim, Kevin"
     assert repinned(manifest) == []
+
+
+# ------------------------------------------------------------------------------------------ 0.2.4: gemini-3.1-flash-lite
+GEM31_DECISION = ("Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: "
+                  "Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md)")
+
+
+def test_v024_gemini31_takes_gemini25s_recorded_deviations_exactly(committed):
+    """0.2.4: gemini-3.1-flash-lite @ google-vertex/global (provider "Google") carries gemini-2.5-flash-lite's three
+    recorded deviations and its min_p row, exact slug only, under Jim's decision of 21 Oct 2026."""
+    for cond, temp in (("core", 1.0), ("t0", 0.0)):
+        e = _entry(committed, "gemini-3.1-flash-lite", cond)
+        assert e["endpoint"] == "google-vertex/global" and e["slug"] == "google/gemini-3.1-flash-lite"
+        assert e["open_weights"] is False
+        assert e["profile"] == {"provider": "google-vertex/global", "slug": "google/gemini-3.1-flash-lite",
+                                "temperature": temp, "top_p": 1, "seed_policy": {"rule": "call-identity-v1-int31"},
+                                "max_tokens": 8, "reasoning": {"enabled": False}}
+        assert e["snapshot"]["file"] == "google__gemini-3.1-flash-lite.endpoints.json"
+    rules = [r for r in committed["allowed_exceptions"]["rules"] if r["provider_name"] == "Google"]
+    assert {(r["parameter"], r["slug_rule"]) for r in rules} == {
+        (p, "google/gemini-3.1-flash-lite") for p in ("top_k", "frequency_penalty", "presence_penalty")}
+    assert all(r["decision"].startswith(GEM31_DECISION) for r in rules)
+    exc = {e["parameter"]: e for e in committed["policy_exceptions"] if e["provider_names"] == ["Google"]}
+    assert set(exc) == {"top_k", "frequency_penalty", "presence_penalty"}
+    assert exc["top_k"]["value"] == 64 and "3-1-flash-lite" in exc["top_k"]["source"]
+    assert exc["frequency_penalty"]["value"] == exc["presence_penalty"]["value"] == "undocumented"
+    assert all(e["approver"] == GEM31_DECISION and e["date"] == "2026-10-21" for e in exc.values())
+    fixed = [f for f in committed["provider_fixed"] if f["model"] == "gemini-3.1-flash-lite"]
+    assert [(f["endpoint"], f["parameter"], f["value"], f["date"]) for f in fixed] == [
+        ("google-vertex/global", "min_p", 0, "2026-10-21")]
+    assert fixed[0]["approver"].startswith(GEM31_DECISION)
+    # no reasoning_reporting row: provider "Google" is treated as reporting (fail-closed)
+    assert "Google" not in {r["provider_name"] for r in committed["reasoning_reporting"]}

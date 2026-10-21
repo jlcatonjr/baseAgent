@@ -545,6 +545,62 @@
       "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to google-ai-studio (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint. top_k is documented by Google as 64 (fixed) on Vertex, not the standard's 0: a recorded deviation (AC-G1 item 2(a), Kevin Vallier, 3 Oct 2026); the penalties have no documented default: recorded deviations (AC-G1b option (b), Jim Caton, 4 Oct 2026); min_p does not exist in Google's API: provider_fixed 0 under the absent-sampler rule (AC-G1b). Seed rule call-identity-v1-int31: Google AI Studio refused call-identity-v1 seeds >= 2^31 (HTTP 400, manifest_preflight_2026-10-02_core_probe.strings.md); the int31 re-probe (manifest_preflight_2026-10-02_core_probe_gemini-int31.strings.md) passed: provider Google AI Studio, model google/gemini-2.5-flash-lite, 0 reasoning tokens and reasoning_present false on 2 of 2 calls; the positive control (reasoning on) reported 406 reasoning tokens. Entry approved: AC-G1 items 1, 2(a) and 4 (Kevin Vallier, 3 Oct 2026) and AC-G1b option (b) (Jim Caton, 4 Oct 2026)."
     },
     {
+      "model": "gemini-3.1-flash-lite",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "google/gemini-3.1-flash-lite",
+      "endpoint": "google-vertex/global",
+      "open_weights": false,
+      "snapshot": {
+        "file": "google__gemini-3.1-flash-lite.endpoints.json",
+        "sha256": "2ba7cfc7f7715f22971f95054131bc3f326984d4c380cd4837b1fbb91d666453"
+      },
+      "profile": {
+        "provider": "google-vertex/global",
+        "slug": "google/gemini-3.1-flash-lite",
+        "temperature": 1.0,
+        "top_p": 1,
+        "seed_policy": {
+          "rule": "call-identity-v1-int31"
+        },
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "c027d943f03fc13e1be305804179c66fce2747a2d7e311684df707f9b8d5d55f",
+      "context_digest": "f40220054e3dc19a510348f8fde87bbac9275e8a5af0100052587ea26cd28262",
+      "note": "0.2.4 (Jim Caton, 21 Oct 2026: replaces gemini-2.5-flash-lite, whose OpenRouter upstream quota refused 164 of 529 calls (31%) in a 30-minute probe, up to 12 in a row; Google limits 2.5 access since 18 Sep 2026): pinned to google-vertex/global (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint, as for gemini-2.5-flash-lite: top_k is documented by Google as 64 (fixed), a recorded deviation; the penalties have no documented default, recorded deviations; min_p does not exist in Google's API: provider_fixed 0 under the absent-sampler rule (AC-G1b). Seed rule call-identity-v1-int31 (int31 seeds accepted on every probe call). Probe evidence experiments/harness/evidence/gemini31_replacement_probe_2026-10-21.json (sha256 b2c94c0821e8601c…): 0 refusals in 508 soak calls, 0 reasoning tokens on every reply, every reply usable under classify_reply; temperature honoured (one prompt: 30 of 30 identical at 0.0, seven distinct replies at 1.0). Entry: Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md)."
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "google/gemini-3.1-flash-lite",
+      "endpoint": "google-vertex/global",
+      "open_weights": false,
+      "snapshot": {
+        "file": "google__gemini-3.1-flash-lite.endpoints.json",
+        "sha256": "2ba7cfc7f7715f22971f95054131bc3f326984d4c380cd4837b1fbb91d666453"
+      },
+      "profile": {
+        "provider": "google-vertex/global",
+        "slug": "google/gemini-3.1-flash-lite",
+        "temperature": 0.0,
+        "top_p": 1,
+        "seed_policy": {
+          "rule": "call-identity-v1-int31"
+        },
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "4c08bd44509ddb5c23c505817b22d55fb2fc940f7f561d03c1bc74a66ff9c785",
+      "context_digest": "f40220054e3dc19a510348f8fde87bbac9275e8a5af0100052587ea26cd28262",
+      "note": "0.2.4 (Jim Caton, 21 Oct 2026: replaces gemini-2.5-flash-lite, whose OpenRouter upstream quota refused 164 of 529 calls (31%) in a 30-minute probe, up to 12 in a row; Google limits 2.5 access since 18 Sep 2026): pinned to google-vertex/global (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint, as for gemini-2.5-flash-lite: top_k is documented by Google as 64 (fixed), a recorded deviation; the penalties have no documented default, recorded deviations; min_p does not exist in Google's API: provider_fixed 0 under the absent-sampler rule (AC-G1b). Seed rule call-identity-v1-int31 (int31 seeds accepted on every probe call). Probe evidence experiments/harness/evidence/gemini31_replacement_probe_2026-10-21.json (sha256 b2c94c0821e8601c…): 0 refusals in 508 soak calls, 0 reasoning tokens on every reply, every reply usable under classify_reply; temperature honoured (one prompt: 30 of 30 identical at 0.0, seven distinct replies at 1.0). Entry: Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md)."
+    },
+    {
       "model": "gpt-4.1-mini",
       "condition": "core",
       "backend": "chat",
@@ -852,6 +908,15 @@
       "date": "2026-10-04"
     },
     {
+      "model": "gemini-3.1-flash-lite",
+      "endpoint": "google-vertex/global",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig): no min_p field; Google describes its sampling as top-k, then top-p, then temperature (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/content-generation-parameters) (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The google-vertex/global endpoint lists no 'min_p' (snapshot google__gemini-3.1-flash-lite.endpoints.json (sha256 2ba7cfc7f7715f22…, fetched 2026-10-21T18:13:08Z))",
+      "approver": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md); the same recorded deviation as gemini-2.5-flash-lite's (AC-G1b option (b), Jim Caton, 4 Oct 2026)",
+      "date": "2026-10-21"
+    },
+    {
       "model": "gemma-3-27b-it",
       "endpoint": "parasail/fp8",
       "parameter": "min_p",
@@ -935,12 +1000,45 @@
       "date": "2026-10-03",
       "value": 64,
       "source": "Google Cloud, Gemini 2.5 Flash-Lite model page, 'Parameter defaults': \"Temperature: 0.0-2.0 (default 1.0) topP: 0.0-1.0 (default 0.95) topK: 64 (fixed)\" (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite, checked 2026-10-02). Caveat: this is Vertex/Gemini Enterprise documentation; the Google AI Studio page (https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite) states no top_k value, so the AI Studio value is presumed the same, not verified; the same value on the Vertex AI model page (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash-lite), as cited in the note to Kevin of 3 Oct 2026"
+    },
+    {
+      "parameter": "frequency_penalty",
+      "provider_names": [
+        "Google"
+      ],
+      "reason": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md): the same recorded deviation as gemini-2.5-flash-lite's (AC-G1b option (b), Jim Caton, 4 Oct 2026). Snapshot google__gemini-3.1-flash-lite.endpoints.json (sha256 2ba7cfc7f7715f22…, fetched 2026-10-21T18:13:08Z): the google-vertex/global endpoint's supported_parameters do not list 'frequency_penalty', so it cannot be sent for google/gemini-3.1-flash-lite @ google-vertex/global, and Google documents no default for it, so the value applied is not known and is NOT presented as the standard's 0. Exact-slug rule",
+      "approver": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md)",
+      "date": "2026-10-21",
+      "value": "undocumented",
+      "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig, checked 2026-10-03): frequency_penalty is described with its range and effect but no default value (the Vertex AI reference likewise gives a range, not a default)"
+    },
+    {
+      "parameter": "presence_penalty",
+      "provider_names": [
+        "Google"
+      ],
+      "reason": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md): the same recorded deviation as gemini-2.5-flash-lite's (AC-G1b option (b), Jim Caton, 4 Oct 2026). Snapshot google__gemini-3.1-flash-lite.endpoints.json (sha256 2ba7cfc7f7715f22…, fetched 2026-10-21T18:13:08Z): the google-vertex/global endpoint's supported_parameters do not list 'presence_penalty', so it cannot be sent for google/gemini-3.1-flash-lite @ google-vertex/global, and Google documents no default for it, so the value applied is not known and is NOT presented as the standard's 0. Exact-slug rule",
+      "approver": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md)",
+      "date": "2026-10-21",
+      "value": "undocumented",
+      "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig, checked 2026-10-03): presence_penalty is described with its range and effect but no default value (the Vertex AI reference likewise gives a range, not a default)"
+    },
+    {
+      "parameter": "top_k",
+      "provider_names": [
+        "Google"
+      ],
+      "reason": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md): the same recorded deviation as gemini-2.5-flash-lite's (AC-G1 item 2(a), Kevin Vallier, 3 Oct 2026). Snapshot google__gemini-3.1-flash-lite.endpoints.json (sha256 2ba7cfc7f7715f22…, fetched 2026-10-21T18:13:08Z): the google-vertex/global endpoint's supported_parameters do not list 'top_k', so it cannot be sent. Google documents top_k as FIXED at 64, which DIFFERS from the standard's 0 (off): a deviation from A2's untruncated sampling, recorded with its value and source, not presented as conforming. Exact-slug rule",
+      "approver": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md)",
+      "date": "2026-10-21",
+      "value": 64,
+      "source": "Google Cloud, Gemini 3.1 Flash-Lite model page, technical specifications: \"Temperature: 0.0-2.0 (default 1.0) topP: 0.0-1.0 (default 0.95) topK: 64 (fixed)\" (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-1-flash-lite, checked 2026-10-21); this is the Vertex documentation, the endpoint pinned here"
     }
   ],
   "allowed_exceptions": {
     "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4 as manifest data; since the post-merge @adversarial B2 fix this block is honoured only when the sha256 of the policy blocks' canonical JSON equals APPROVED_POLICY_SHA256 in the code-reviewed experiments/harness/uniformity_policy_pin.py, so editing it here without re-approving that pin allows no exception). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11). P3 harness-a12-v3, approved: AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026) admits google/gemini-2.5-flash-lite on Google AI Studio with top_k = Google's documented fixed 64 recorded as a deviation (not the standard's 0); AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) records gemini's frequency_penalty and presence_penalty, whose Google AI Studio defaults are undocumented, as deviations the same way. AC-G1b's absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied, the standard's off) turns every setting a provider's API does not have into a provider_fixed row equal to the standard: OpenAI top_k and min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p (qwen3-30b-a3b-instruct-2507), Google min_p (gemini-2.5-flash-lite). R18 (top_k and min_p for gpt-4o-mini on OpenAI, Jim 2026-09-30) is therefore WITHDRAWN as a policy exception, so every OpenAI model rests on the same documented basis; gpt-4.1-mini's documented penalties (0, OpenAI's OpenAPI spec) are provider_fixed rows too (AC-G1 item 1).",
-    "approver": "Jim (2026-09-30: R12, R17, R20); Kevin Vallier (AC-G1 item 2(a), 3 Oct 2026, email via Jim Caton: gemini's top_k 64, a recorded deviation); Jim Caton (AC-G1b option (b), 4 Oct 2026: gemini's undocumented frequency_penalty and presence_penalty, recorded deviations, and the absent-sampler rule that retires R18; Kevin notified c1252ae, objection window to 6 Oct 2026)",
-    "date": "2026-10-04",
+    "approver": "Jim (2026-09-30: R12, R17, R20); Kevin Vallier (AC-G1 item 2(a), 3 Oct 2026, email via Jim Caton: gemini's top_k 64, a recorded deviation); Jim Caton (AC-G1b option (b), 4 Oct 2026: gemini's undocumented frequency_penalty and presence_penalty, recorded deviations, and the absent-sampler rule that retires R18; Kevin notified c1252ae, objection window to 6 Oct 2026); Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md): gemini-3.1-flash-lite @ Google (google-vertex/global) takes gemini-2.5-flash-lite's recorded deviations (top_k 64, the undocumented penalties)",
+    "date": "2026-10-21",
     "rules": [
       {
         "parameter": "seed_policy",
@@ -989,6 +1087,24 @@
         "provider_name": "Google AI Studio",
         "slug_rule": "google/gemini-2.5-flash-lite",
         "decision": "AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026)"
+      },
+      {
+        "parameter": "frequency_penalty",
+        "provider_name": "Google",
+        "slug_rule": "google/gemini-3.1-flash-lite",
+        "decision": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md); the same recorded deviation as gemini-2.5-flash-lite's"
+      },
+      {
+        "parameter": "presence_penalty",
+        "provider_name": "Google",
+        "slug_rule": "google/gemini-3.1-flash-lite",
+        "decision": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md); the same recorded deviation as gemini-2.5-flash-lite's"
+      },
+      {
+        "parameter": "top_k",
+        "provider_name": "Google",
+        "slug_rule": "google/gemini-3.1-flash-lite",
+        "decision": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md); the same recorded deviation as gemini-2.5-flash-lite's"
       }
     ],
     "condition_scoped": {
