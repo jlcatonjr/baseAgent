@@ -75,7 +75,11 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXP = os.path.join(REPO, 'Projects', 'AgenticCapital', 'experiment1')
 SIM = os.path.join(EXP, 'sim')
-CONFIG = 'experiment1_v16.json'
+# The T5-1 configurations. v16 (baseAgent 0.2.3) is the default and binds every model of the original roster; v17
+# (baseAgent 0.2.4) binds gemini-3.1-flash-lite only, the replacement for gemini-2.5-flash-lite (Jim Caton, 21 Oct
+# 2026), run in its own environment with its own approval. EXP1_CONFIG selects one; anything else is refused.
+T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json')
+CONFIG = os.environ.get('EXP1_CONFIG') or 'experiment1_v16.json'
 
 
 class StageError(RuntimeError):
@@ -84,7 +88,9 @@ class StageError(RuntimeError):
 
 # ------------------------------------------------------------------------------------------------ loading
 def load():
-    """The 0.2 driver on v16 (bound to the production layer), llm_runner, and the driver itself."""
+    """The 0.2 driver on its T5-1 configuration (bound to the production layer), llm_runner, and the driver itself."""
+    if CONFIG not in T51_CONFIGS:
+        raise StageError(f'EXP1_CONFIG={CONFIG!r} is not a T5-1 configuration {T51_CONFIGS}')
     os.environ.setdefault('EXP1_CONFIG', CONFIG)            # explicit, though the driver's default is v16 (step 3)
     if SIM not in sys.path:
         sys.path.insert(0, SIM)
