@@ -6,6 +6,42 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-10-21
+
+A fix to the reasoning check, for Experiment 1's gemini-3.1-flash-lite. The manifest, the snapshots, the policy pin and
+every policy block are unchanged.
+
+### Fixed
+
+- **A thought signature alone is no longer read as reasoning** (a deliberate narrowing of a fail-closed safety check). gemini-3.1-flash-lite at Google Vertex halted on its
+  first call of the core screen (kind reasoning-breach, "reasoning_present is True"). It reported 0 reasoning tokens,
+  1 completion token and a normal stop. Gemini 3.x attaches an opaque thought signature to its replies, and OpenRouter
+  passes it on as a `reasoning_details` entry of type `reasoning.encrypted`. The fail-closed check counted any
+  non-empty `reasoning_details` as reasoning. For gemini-2.5-flash-lite with reasoning off, Google AI Studio returned
+  no `reasoning_details` at all (`manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz`).
+
+  `augment.backends.openrouter._signature_only` exempts a reply only when every one of these holds:
+  - `reasoning_tokens` is reported, and is exactly 0;
+  - `reasoning` and `reasoning_content` are empty;
+  - every `reasoning_details` entry is a `reasoning.encrypted` dict whose keys are only `type`, `data`, `format`, `index`
+    and `id` (any other key, text or summary included, withholds the exemption);
+  - the content is a plain string without `<think`.
+
+  Such a reply has `reasoning_present` False, and its meta carries `reasoning_signature_only: true`, written only then
+  (like `usage_invalid`), so every exemption is on the record and every other reply's meta is unchanged. Anything else
+  is decided exactly as before.
+- **Every manifest entry's `context_digest` is re-recorded.** The digest binds the backend module's source, so the
+  backend change moves it for all 24 entries. `params_digest`, the snapshots and the policy blocks are unchanged.
+
+  Operator decision: Jim Caton, 21 October 2026. The reading of Part A's entry condition, "reasoning off" as 0
+  reasoning tokens and no reasoning text, is put to Kevin Vallier as PI.
+
+### Unchanged
+
+Every other check of the reasoning contract is unchanged: the halt on `reasoning_tokens` > 0, the halt on an unreported
+count, and the `<think` test. `simulation_code` changes, because it covers the backend module, so 0.2.5 needs its own
+configuration and approval.
+
 ## [0.2.4] - 2026-10-21
 
 A roster change for Experiment 1: gemini-3.1-flash-lite at Google Vertex (`google-vertex/global`) replaces
