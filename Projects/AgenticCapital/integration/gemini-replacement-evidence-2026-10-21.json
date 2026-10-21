@@ -1,0 +1,166 @@
+{
+ "account": "Jim's OpenRouter account (not the T5-1 run account)",
+ "candidates": {
+  "25fl@aistudio": {
+   "burst_4_parallel": {
+    "calls": 40,
+    "cost_usd": 0.003297,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 40,
+    "status": {
+     "200": 40
+    },
+    "usable": 40
+   },
+   "sequential": {
+    "calls": 24,
+    "cost_usd": 0.001226,
+    "longest_429_run": 6,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 15,
+    "status": {
+     "200": 15,
+     "429": 9
+    },
+    "usable": 15
+   },
+   "soak_30min_1_per_3s": {
+    "calls": 531,
+    "cost_usd": 0.030256,
+    "longest_429_run": 12,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 365,
+    "status": {
+     "200": 365,
+     "429": 164,
+     "None": 2
+    },
+    "usable": 365
+   }
+  },
+  "25fl@aistudio-prio": {
+   "burst_4_parallel": {
+    "calls": 40,
+    "cost_usd": 0.005935,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 40,
+    "status": {
+     "200": 40
+    },
+    "usable": 40
+   },
+   "sequential": {
+    "calls": 24,
+    "cost_usd": 0.00073,
+    "longest_429_run": 7,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 5,
+    "status": {
+     "200": 5,
+     "429": 19
+    },
+    "usable": 5
+   }
+  },
+  "31fl@aistudio": {
+   "burst_4_parallel": {
+    "calls": 40,
+    "cost_usd": 0.008252,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 40,
+    "status": {
+     "200": 40
+    },
+    "usable": 40
+   },
+   "sequential": {
+    "calls": 24,
+    "cost_usd": 0.004955,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 24,
+    "status": {
+     "200": 24
+    },
+    "usable": 24
+   },
+   "soak_30min_1_per_3s": {
+    "calls": 543,
+    "cost_usd": 0.112571,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 543,
+    "status": {
+     "200": 543
+    },
+    "usable": 543
+   }
+  },
+  "31fl@vertex-global": {
+   "burst_4_parallel": {
+    "calls": 40,
+    "cost_usd": 0.008247,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 40,
+    "status": {
+     "200": 40
+    },
+    "usable": 40
+   },
+   "sequential": {
+    "calls": 24,
+    "cost_usd": 0.004955,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 24,
+    "status": {
+     "200": 24
+    },
+    "usable": 24
+   },
+   "soak_30min_1_per_3s": {
+    "calls": 510,
+    "cost_usd": 0.105222,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 508,
+    "status": {
+     "200": 508,
+     "None": 2
+    },
+    "usable": 508
+   }
+  },
+  "35fl@vertex-global": {
+   "sequential": {
+    "calls": 24,
+    "cost_usd": 0,
+    "longest_429_run": 0,
+    "reasoning_tokens_nonzero": 0,
+    "replies": 0,
+    "status": {
+     "404": 24
+    },
+    "usable": 0
+   }
+  }
+ },
+ "date": "2026-10-21",
+ "labels": {
+  "25fl@aistudio": "google/gemini-2.5-flash-lite @ google-ai-studio",
+  "25fl@aistudio-prio": "google/gemini-2.5-flash-lite @ google-ai-studio/priority",
+  "31fl@aistudio": "google/gemini-3.1-flash-lite @ google-ai-studio",
+  "31fl@vertex-global": "google/gemini-3.1-flash-lite @ google-vertex/global",
+  "35fl@vertex-global": "google/gemini-3.5-flash-lite @ google-vertex/global"
+ },
+ "prompts": "14 golden prompts, Projects/AgenticCapital/experiment1/sim/golden/ (hash-pinned fixtures)",
+ "request": "the runner's body for gemini-2.5-flash-lite's manifest profile, built offline by installed baseAgent v0.2.3; only model and provider.order changed per row",
+ "schema": "baseagent.exp1-t51-gemini-probe/v1",
+ "total_calls": 1864,
+ "total_cost_usd": 0.2856,
+ "usable_rule": "augment.llm_choice.classify_reply against augment.backends.openrouter.parse_options(prompt)"
+}
