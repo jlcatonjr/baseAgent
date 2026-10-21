@@ -69,3 +69,31 @@ def test_the_planner_plans_under_v17_only_when_asked():
     assert _child(code, None) == "experiment1_v16.json"
     assert _child(code, "experiment1_v17.json") == "experiment1_v17.json"
     assert _child(code, "../config/experiment1_v16.json") == "experiment1_v16.json"   # anything else: v16, as before
+
+
+# ------------------------------------------------------------------------------------------------ v18 (baseAgent 0.2.5)
+V18 = CONFIG / "experiment1_v18.json"
+V025_COMMIT = "79e25f801cfdf450e905eceaeec38c5e070ab7e6"
+V025_WHEEL_SHA = "57fa09943cf3932c2ff9695614740a05f654a04df89dd807f52d0b61cab6fa04"
+
+
+def test_v18_is_v17_with_only_the_pin_and_its_texts_changed():
+    c17, c18 = json.loads(V17.read_text()), json.loads(V18.read_text())
+    assert list(c18) == list(c17)
+    assert [k for k in c17 if c17[k] != c18[k]] == ["version", "harness"]
+    h17, h18 = c17["harness"], c18["harness"]
+    assert [k for k in h17 if h17[k] != h18[k]] == ["tag", "commit", "framework_version", "wheel", "model_access", "approval"]
+    assert (h18["tag"], h18["commit"], h18["framework_version"]) == ("v0.2.5", V025_COMMIT, "0.2.5")
+    assert h18["wheel"]["file"] == "baseagent-0.2.5-py3-none-any.whl" and h18["wheel"]["sha256"] == V025_WHEEL_SHA
+    assert h18["approval"]["path"] == "plan/T5-1-APPROVED-v18.json"
+    assert h18["approval"]["required_approvers"] == ["Kevin Vallier", "James Caton"]
+    assert c18["version"].startswith("v18 (DRAFT") and "reasoning.encrypted" in c18["version"]
+
+
+def test_the_runner_and_planner_accept_v18():
+    code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+            " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+    assert _child(code, "experiment1_v18.json") == "experiment1_v18.json"
+    code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+            " print(os.path.basename(P.CFG_PATH))")
+    assert _child(code, "experiment1_v18.json") == "experiment1_v18.json"
