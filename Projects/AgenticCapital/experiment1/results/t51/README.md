@@ -33,7 +33,7 @@ Any change to the configuration, code, wheel or roster voids the clearance.
 
 ## Models
 
-Stages in Part B's order: cohort, screen core, screen t0, pilot, plan, approve, confirmatory, robustness, extensions, finer grid, reversed menu, analyze. Spend here is the runner's recorded ledger; the account's change over each session, from Kevin's before-and-after record, is kept beside it in Part C. Updated 2026-10-22 08:26 EDT.
+Stages in Part B's order: cohort, screen core, screen t0, pilot, plan, approve, confirmatory, robustness, extensions, finer grid, reversed menu, analyze. Spend here is the runner's recorded ledger; the account's change over each session, from Kevin's before-and-after record, is kept beside it in Part C. Updated 2026-10-22 09:13 EDT.
 
 | Model (`--model`) | Cohort | Stages done | Last stage's commit (branch / main) | Spend to date (USD) | Notes |
 |---|---|---|---|---|---|
