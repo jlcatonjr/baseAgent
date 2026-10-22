@@ -68,6 +68,22 @@ def committed():
     return json.loads(MANIFEST_PATH.read_text())
 
 
+# 0.2.6 moved gemma-4-31b-it to deepinfra/fp8 (R2's own precision), so no committed entry needs R2's named exception any
+# more. The exception MECHANISM stays tested on 0.2.5's crusoe/bf16 entries and exception (tests/fixtures).
+CRUSOE_V025 = json.loads((ROOT / "tests" / "fixtures" / "gemma4_crusoe_bf16_v025.json").read_text())
+
+
+@pytest.fixture()
+def crusoe_manifest(manifest):
+    """The fixture manifest with gemma-4-31b-it back at crusoe/bf16 and R2's named bf16 exception, as in 0.2.5."""
+    gem = [i for i, e in enumerate(manifest["models"]) if e["model"] == "gemma-4-31b-it"]
+    assert len(gem) == 2
+    for i, e in zip(gem, CRUSOE_V025["models"]):
+        manifest["models"][i] = copy.deepcopy(e)
+    manifest["precision"]["exceptions"] = copy.deepcopy(CRUSOE_V025["exceptions"])
+    return manifest
+
+
 def failures(m, **kw):
     kw.setdefault("approved_policy_sha256", FIXTURE_PIN)
     v = U.check_manifest(m, **kw)
@@ -94,7 +110,7 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           ("llama-3.3-70b-instruct", "akashml/fp8"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
           ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai"),
           # baseAgent 0.2.2 (Kevin's roster decision of 13 Oct 2026; R2's named bf16 exception, Jim, 18 Oct 2026)
-          ("gemma-4-31b-it", "crusoe/bf16"),
+          ("gemma-4-31b-it", "deepinfra/fp8"),             # 0.2.6: from crusoe/bf16 (R2's own precision; no exception)
           # baseAgent 0.2.4 (Jim Caton, 21 Oct 2026): gemini-3.1-flash-lite replaces gemini-2.5-flash-lite
           ("gemini-3.1-flash-lite", "google-vertex/global")}
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
@@ -453,45 +469,45 @@ def _requantized(manifest, tmp_path, model, src_file, tag, quantization):
     return d
 
 
-def test_r2_exception_admits_exactly_gemma4_at_crusoe_bf16(manifest):
-    assert manifest["precision"]["open_weights"] == "fp8"           # R2 itself is unchanged
-    assert manifest["precision"]["exceptions"] == [{
+def test_r2_exception_admits_exactly_gemma4_at_crusoe_bf16(crusoe_manifest):
+    assert crusoe_manifest["precision"]["open_weights"] == "fp8"           # R2 itself is unchanged
+    assert crusoe_manifest["precision"]["exceptions"] == [{
         "slug": "google/gemma-4-31b-it", "endpoint": "crusoe/bf16", "quantization": "bf16",
         "reason": "Kevin's roster decision of 13 Oct; sole open-weights model",
         "approver": "Kevin Vallier (PI), PR #150 comment 2026-10-18 and #123 comment 6245862523; Jim Caton (operator) 2026-10-18",
         "date": "2026-10-18"}]
-    assert failures(manifest) == []
+    assert failures(crusoe_manifest) == []
     # without the exception, gemma-4's two entries fail R2 with the usual message, and nothing else does
-    del manifest["precision"]["exceptions"]
-    assert failures(manifest) == [
+    del crusoe_manifest["precision"]["exceptions"]
+    assert failures(crusoe_manifest) == [
         "models[22] (gemma-4-31b-it/core): " + R2_MSG.format("bf16"),
         "models[23] (gemma-4-31b-it/t0): " + R2_MSG.format("bf16")]
 
 
 @pytest.mark.parametrize("field,value", [("endpoint", "parasail/fp8"), ("endpoint", "crusoe"),
                                          ("quantization", "fp4"), ("slug", "google/gemma-4-26b-a4b-it")])
-def test_r2_exception_naming_anything_else_does_not_admit(manifest, field, value):
-    manifest["precision"]["exceptions"][0][field] = value
-    fs = failures(manifest)
+def test_r2_exception_naming_anything_else_does_not_admit(crusoe_manifest, field, value):
+    crusoe_manifest["precision"]["exceptions"][0][field] = value
+    fs = failures(crusoe_manifest)
     assert has(fs, "gemma-4-31b-it/core", R2_MSG.format("bf16"))
     assert has(fs, "gemma-4-31b-it/t0", R2_MSG.format("bf16"))
     assert has(fs, "precision.exceptions[0]", "admits no open-weights entry")
 
 
-def test_r2_same_model_at_another_endpoint_fails(manifest):
+def test_r2_same_model_at_another_endpoint_fails(crusoe_manifest):
     """gemma-4 pinned to another endpoint (deepinfra/turbo, fp4) is not admitted by the crusoe/bf16 exception."""
-    for e in manifest["models"]:
+    for e in crusoe_manifest["models"]:
         if e["model"] == "gemma-4-31b-it":
             e["endpoint"] = e["profile"]["provider"] = "deepinfra/turbo"
-    fs = failures(manifest)
+    fs = failures(crusoe_manifest)
     assert has(fs, "gemma-4-31b-it/core", R2_MSG.format("fp4"))
     assert has(fs, "precision.exceptions[0]", "admits no open-weights entry")
 
 
-def test_r2_same_model_and_endpoint_at_another_precision_fails(manifest, tmp_path):
+def test_r2_same_model_and_endpoint_at_another_precision_fails(crusoe_manifest, tmp_path):
     """If crusoe/bf16's snapshot reported another quantization, the exception (bf16) no longer admits it."""
-    d = _requantized(manifest, tmp_path, "gemma-4-31b-it", GEMMA4_FILE, "crusoe/bf16", "fp16")
-    fs = failures(manifest, snapshots_dir=d)
+    d = _requantized(crusoe_manifest, tmp_path, "gemma-4-31b-it", GEMMA4_FILE, "crusoe/bf16", "fp16")
+    fs = failures(crusoe_manifest, snapshots_dir=d)
     assert has(fs, "gemma-4-31b-it/core", R2_MSG.format("fp16"))
     assert has(fs, "precision.exceptions[0]", "admits no open-weights entry")
 
@@ -516,19 +532,19 @@ def test_r2_another_open_weights_model_at_bf16_still_fails(manifest, tmp_path):
     (lambda x: x.update(date="18 Oct"), "ISO date"),
     (lambda x: x.update(scope="google/"), "unknown key"),
 ])
-def test_r2_malformed_exception_is_not_honoured(manifest, mutate, needle):
-    mutate(manifest["precision"]["exceptions"][0])
-    fs = failures(manifest)
+def test_r2_malformed_exception_is_not_honoured(crusoe_manifest, mutate, needle):
+    mutate(crusoe_manifest["precision"]["exceptions"][0])
+    fs = failures(crusoe_manifest)
     assert has(fs, "precision.exceptions[0]", needle)
     assert has(fs, "gemma-4-31b-it/core", "(R2)")                   # not honoured: R2 fails as usual
 
 
-def test_r2_duplicate_or_mistyped_exceptions(manifest):
-    m = copy.deepcopy(manifest)
+def test_r2_duplicate_or_mistyped_exceptions(crusoe_manifest):
+    m = copy.deepcopy(crusoe_manifest)
     m["precision"]["exceptions"].append(dict(m["precision"]["exceptions"][0]))
     assert has(failures(m), "precision.exceptions[1]", "duplicate exception")
-    manifest["precision"]["exceptions"] = {"slug": "google/gemma-4-31b-it"}
-    fs = failures(manifest)
+    crusoe_manifest["precision"]["exceptions"] = {"slug": "google/gemma-4-31b-it"}
+    fs = failures(crusoe_manifest)
     assert has(fs, "precision.exceptions: must be a list") and has(fs, "gemma-4-31b-it/core", "(R2)")
 
 
@@ -1369,3 +1385,18 @@ def test_v024_gemini31_takes_gemini25s_recorded_deviations_exactly(committed):
     assert fixed[0]["approver"].startswith(GEM31_DECISION)
     # no reasoning_reporting row: provider "Google" is treated as reporting (fail-closed)
     assert "Google" not in {r["provider_name"] for r in committed["reasoning_reporting"]}
+
+
+def test_v026_gemma4_is_at_deepinfra_fp8_with_no_precision_exception(committed):
+    """0.2.6: Gemma 4 31B runs at deepinfra/fp8, R2's stated precision, sending all eight standard parameters; the named
+    bf16 exception is gone (an exception that admits no entry fails the manifest)."""
+    assert committed["precision"] == {"open_weights": "fp8", "note": "R2: open-weights models run at the same stated quantization.",
+                                      "exceptions": []}
+    for cond, temp in (("core", 1.0), ("t0", 0.0)):
+        e = _entry(committed, "gemma-4-31b-it", cond)
+        assert e["endpoint"] == e["profile"]["provider"] == "deepinfra/fp8"
+        assert e["snapshot"] == CRUSOE_V025["models"][0]["snapshot"]          # the same frozen listing (it has deepinfra/fp8)
+        p = e["profile"]
+        assert (p["temperature"], p["top_p"], p["frequency_penalty"], p["presence_penalty"], p["top_k"], p["min_p"]) == (temp, 1, 0, 0, 0, 0)
+        assert p["reasoning"] == {"enabled": False} and p["max_tokens"] == 8
+    assert not [f for f in committed["provider_fixed"] if f["model"] == "gemma-4-31b-it"]

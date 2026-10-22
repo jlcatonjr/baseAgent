@@ -37,16 +37,7 @@
   "precision": {
     "open_weights": "fp8",
     "note": "R2: open-weights models run at the same stated quantization.",
-    "exceptions": [
-      {
-        "slug": "google/gemma-4-31b-it",
-        "endpoint": "crusoe/bf16",
-        "quantization": "bf16",
-        "reason": "Kevin's roster decision of 13 Oct; sole open-weights model",
-        "approver": "Kevin Vallier (PI), PR #150 comment 2026-10-18 and #123 comment 6245862523; Jim Caton (operator) 2026-10-18",
-        "date": "2026-10-18"
-      }
-    ]
+    "exceptions": []
   },
   "models": [
     {
@@ -655,14 +646,14 @@
       "condition": "core",
       "backend": "chat",
       "slug": "google/gemma-4-31b-it",
-      "endpoint": "crusoe/bf16",
+      "endpoint": "deepinfra/fp8",
       "open_weights": true,
       "snapshot": {
         "file": "google__gemma-4-31b-it.endpoints.json",
         "sha256": "c6fad655fc3dcb11a5aa1036025475300106461fe0a1cac271b7169be4f9cbf2"
       },
       "profile": {
-        "provider": "crusoe/bf16",
+        "provider": "deepinfra/fp8",
         "slug": "google/gemma-4-31b-it",
         "temperature": 1.0,
         "top_p": 1,
@@ -678,23 +669,23 @@
           "enabled": false
         }
       },
-      "params_digest": "c47b157c6d9e4c554207962b869853661dc019f55273aa70f7ed37697aca3580",
-      "context_digest": "70f5a663631c628670592214f8b8790ad65909b8e8876e1bf208225ff387ae1e",
-      "note": "baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (consolidated report, item 1): Gemma 4 31B at crusoe/bf16 in gemma's place, the roster's only open-weights model now that llama-3.3-70b-instruct is left out. Its bf16 is admitted by R2's one named exception (precision.exceptions; approved by Kevin Vallier, PI, PR #150 comment 2026-10-18 and #123 comment 6245862523, and Jim Caton, operator, 18 Oct 2026); R2 stays fp8 for every other open-weights model. The crusoe/bf16 endpoint lists all eight standard parameters, so every one is sent and no provider_fixed row is needed (the policy pin is unchanged); reasoning is sent off ({enabled: false}), as for gemini-2.5-flash-lite. Seed rule call-identity-v1-int31 as for every seeded chat entry. NOT YET PROBED: no preflight has shown that Crusoe honours reasoning off (0 reasoning tokens), and Crusoe has no reasoning_reporting row, so a missing reasoning-token count halts (fail-closed). Snapshot fetched 2026-10-18T03:16:44Z."
+      "params_digest": "823bd0cead90b368504089a03b7bb3467444e1f4d0d42a9c2d273bea8b1237f9",
+      "context_digest": "b5ec88f0e01bbacd4b2d796064b269fe9fac77a93ea195f5f0c0e0816b41e481",
+      "note": "0.2.6 (Jim Caton, 22 Oct 2026, for Kevin Vallier's decision as PI): Gemma 4 31B moves from crusoe/bf16 to deepinfra/fp8. Crusoe's OpenRouter capacity refused 117 of 596 calls (19.6%) in a 20-minute probe, up to 9 in a row, and Experiment 1's core screen stopped under Part A item 22 (18 of its first 80 calls refused); deepinfra/fp8 refused none of 586, with 0 reasoning tokens and no reasoning fields (Projects/AgenticCapital/integration/gemma4-endpoint-probe-2026-10-22.json). fp8 is R2's stated precision, so no precision exception applies; the endpoint lists all eight standard parameters, so every one is sent at the standard value and no provider-fixed value or deviation is recorded. Snapshot unchanged (fetched 2026-10-18; it already lists deepinfra/fp8). Reasoning off is sent and checked on every call; DeepInfra reports reasoning tokens (reasoning_reporting)."
     },
     {
       "model": "gemma-4-31b-it",
       "condition": "t0",
       "backend": "chat",
       "slug": "google/gemma-4-31b-it",
-      "endpoint": "crusoe/bf16",
+      "endpoint": "deepinfra/fp8",
       "open_weights": true,
       "snapshot": {
         "file": "google__gemma-4-31b-it.endpoints.json",
         "sha256": "c6fad655fc3dcb11a5aa1036025475300106461fe0a1cac271b7169be4f9cbf2"
       },
       "profile": {
-        "provider": "crusoe/bf16",
+        "provider": "deepinfra/fp8",
         "slug": "google/gemma-4-31b-it",
         "temperature": 0.0,
         "top_p": 1,
@@ -710,9 +701,9 @@
           "enabled": false
         }
       },
-      "params_digest": "de1c5ce06b6c4cd014efdb13a032a35e4074989359007db12ba7e2ccea99d1b2",
-      "context_digest": "70f5a663631c628670592214f8b8790ad65909b8e8876e1bf208225ff387ae1e",
-      "note": "baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (consolidated report, item 1): Gemma 4 31B at crusoe/bf16 in gemma's place, the roster's only open-weights model now that llama-3.3-70b-instruct is left out. Its bf16 is admitted by R2's one named exception (precision.exceptions; approved by Kevin Vallier, PI, PR #150 comment 2026-10-18 and #123 comment 6245862523, and Jim Caton, operator, 18 Oct 2026); R2 stays fp8 for every other open-weights model. The crusoe/bf16 endpoint lists all eight standard parameters, so every one is sent and no provider_fixed row is needed (the policy pin is unchanged); reasoning is sent off ({enabled: false}), as for gemini-2.5-flash-lite. Seed rule call-identity-v1-int31 as for every seeded chat entry. NOT YET PROBED: no preflight has shown that Crusoe honours reasoning off (0 reasoning tokens), and Crusoe has no reasoning_reporting row, so a missing reasoning-token count halts (fail-closed). Snapshot fetched 2026-10-18T03:16:44Z."
+      "params_digest": "8fadda48015da3a49cb76efde257a15bee1b5aa9f66f56f82a396309442c97de",
+      "context_digest": "b5ec88f0e01bbacd4b2d796064b269fe9fac77a93ea195f5f0c0e0816b41e481",
+      "note": "0.2.6 (Jim Caton, 22 Oct 2026, for Kevin Vallier's decision as PI): Gemma 4 31B moves from crusoe/bf16 to deepinfra/fp8. Crusoe's OpenRouter capacity refused 117 of 596 calls (19.6%) in a 20-minute probe, up to 9 in a row, and Experiment 1's core screen stopped under Part A item 22 (18 of its first 80 calls refused); deepinfra/fp8 refused none of 586, with 0 reasoning tokens and no reasoning fields (Projects/AgenticCapital/integration/gemma4-endpoint-probe-2026-10-22.json). fp8 is R2's stated precision, so no precision exception applies; the endpoint lists all eight standard parameters, so every one is sent at the standard value and no provider-fixed value or deviation is recorded. Snapshot unchanged (fetched 2026-10-18; it already lists deepinfra/fp8). Reasoning off is sent and checked on every call; DeepInfra reports reasoning tokens (reasoning_reporting)."
     }
   ],
   "provider_fixed": [
