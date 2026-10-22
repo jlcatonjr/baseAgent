@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "1bc02e365f49b00e43adf8646730c348a7091e96de494d1f6d599ece4bb33f25",
+   "dot_sha256": "469905801049c7fe790f7735c614224275195ce423ffb26e5ef1aa947fcc7d0f",
    "edges": 45,
    "errors": [],
    "level": "architecture",
@@ -134,6 +134,7 @@
      "experiments/harness/t32_installed_identity.py",
      "experiments/harness/t51_analysis_versions_check.py",
      "experiments/harness/t51_preflight.py",
+     "experiments/harness/t51_reasoning_set_asides.py",
      "experiments/harness/t51_run_model.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
@@ -161,13 +162,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "4931bf3558e4c8abb8379d49a8862a8b4f70a008700fad91a6c418f467edf5f7",
+    "inputs_sha256": "6ff2c54a22984fd9b0c9815b562cf6a87feac2ba65226e203e7718593146f1b8",
     "kind": "extracted"
    },
-   "sha256": "b81ceb47c783f0e752af04605624c41cfc0b5659cd104fb7a4b60fb9798f4122",
+   "sha256": "e3089941db9ef73eebe6a357145e046211ae3ce3b1647e0e9af922a185f7e55a",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "d92ec73f2ef27c1bafe0ec6bc525467b852b49cee8a1a459db616fddb73aca6f",
+   "svg_sha256": "ba1e3c43ab8b660164a02e125e102c1a038ec1845bb8a975a365171da17cb9ba",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -407,6 +408,7 @@
      "experiments/harness/t32_installed_identity.py",
      "experiments/harness/t51_analysis_versions_check.py",
      "experiments/harness/t51_preflight.py",
+     "experiments/harness/t51_reasoning_set_asides.py",
      "experiments/harness/t51_run_model.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
@@ -434,10 +436,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "aec76becf300d1418343230ed57ffcc3bdc1c4d36673f3a9152f94f92415b1fa",
+    "inputs_sha256": "72530b30c52b20856184afa040d24e280e2e454cfa851c3bf091d8f43ca44017",
     "kind": "extracted"
    },
-   "sha256": "803caef970751e640d033f733d19f78833ac16babe853dffec859989a0281e4e",
+   "sha256": "df97098754f32ae6d090cb5e051c9e663be58a611e39886047b7452167605e74",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "ae39cd944e3d1f0c558cb5d7f4f60105f483f34f50e4f64c5deaa59a564f12e8",
@@ -666,7 +668,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -676,15 +678,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -714,10 +716,10 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
+   "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },

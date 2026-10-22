@@ -733,7 +733,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(33 modules)"
+   "label": "experiments/harness\n(34 modules)"
   },
   {
    "cluster": "models",
@@ -920,6 +920,7 @@
    "experiments/harness/t32_installed_identity.py",
    "experiments/harness/t51_analysis_versions_check.py",
    "experiments/harness/t51_preflight.py",
+   "experiments/harness/t51_reasoning_set_asides.py",
    "experiments/harness/t51_run_model.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
@@ -947,7 +948,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "4931bf3558e4c8abb8379d49a8862a8b4f70a008700fad91a6c418f467edf5f7",
+  "inputs_sha256": "6ff2c54a22984fd9b0c9815b562cf6a87feac2ba65226e203e7718593146f1b8",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
