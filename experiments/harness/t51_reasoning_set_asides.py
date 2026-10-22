@@ -12,6 +12,10 @@ reply reports reasoning is set aside (its journal kept as `<key>.journal.jsonl.r
 
 It reads no result, no published run and no market outcome, writes nothing, and makes no call. Lifecycle: T5-1.
 
+Exposure (@security, 22 Oct 2026): a set-aside run is rerun on the same seed, so a triggering prompt shows that live
+seed's market state. Output made with --prompts stays on the operator's machine: it is never committed, posted in a PR,
+issue or chat, or sent on. Only the counts, contexts and hashes (the output without --prompts) travel.
+
     python experiments/harness/t51_reasoning_set_asides.py <model directory> [--json] [--prompts]
 """
 import argparse

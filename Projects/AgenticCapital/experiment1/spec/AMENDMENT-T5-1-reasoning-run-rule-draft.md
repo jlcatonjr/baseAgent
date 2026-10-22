@@ -28,13 +28,16 @@ would very likely meet more such replies, so the model could not finish under th
 > provider reports left unreported) never reaches the market.
 >
 > - **In a screen or a diagnostic record** it halts the model's directory (`reasoning-breach`), as before.
-> - **In a market run** (pilot, confirmatory, robustness, finer grid, extensions) under a configuration that adopts the
->   run-level rule, it stops that run only:
+> - **In a market run** (pilot, confirmatory, robustness, finer grid, extensions) under a configuration pinned to
+>   baseAgent 0.2.7 or later, it stops that run only:
 >   - the run's journal is kept, set aside and marked as reasoning, and never published or analysed;
 >   - the case is counted with its cohort, cell, phase and seed;
 >   - a fresh run is made on the **same seed**, so the pre-registered seed list is unchanged.
-> - **The cap:** the model's directory still halts when a cell's set-aside runs, in one cohort and phase, exceed **5%** of
->   that cell's planned runs.
+> - **The cap:** the whole model directory halts (`reasoning-breach`) when a cell's set-aside runs, in one cohort and
+>   phase, exceed **5%** of that cell's planned runs; the run that crosses the cap is counted and set aside first. A
+>   cell's planned runs are its seeds in the stage's seed list (for the confirmatory runs, the approved plan's, passed
+>   whole on every resume). A run made outside a stage, with no planned size known, halts the directory at its first
+>   set-aside.
 >
 > Every analysed run is therefore free of reasoning throughout.
 
@@ -45,7 +48,8 @@ would very likely meet more such replies, so the model could not finish under th
    directory.
 2. **Triggers.** For each set-aside run the same tool names the triggering call: its decision context (period, turn,
    trader, book type, number of options), its prompt, and the reported reasoning tokens. The report examines what
-   triggers reasoning.
+   triggers reasoning. The prompt text (the tool's `--prompts`) shows the market state of a live seed, so it stays on the
+   operator's machine: only counts, contexts and hashes leave it.
 3. **Sensitivity.** Setting aside whole runs selects runs on an event that may be related to the market's state, for
    example harder decisions. The confirmatory analysis is on the runs as defined above; a sensitivity analysis adds
    the set-aside runs' completed periods, so the selection's effect can be judged. At the rate observed (one reasoning reply in 117,213
