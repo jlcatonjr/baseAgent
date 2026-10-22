@@ -1,0 +1,66 @@
+{
+ "date": "2026-10-21T21:56:14.825559+00:00",
+ "endpoint": "google/gemini-3.1-flash-lite @ google-vertex/global",
+ "body": "the runner's exact core/t0 body (installed 0.2.5, identical profile to 0.2.4)",
+ "prompt": "sim/golden/A_seller.txt",
+ "calls": [
+  {
+   "condition": "core",
+   "temperature": 1.0,
+   "provider": "Google",
+   "model": "google/gemini-3.1-flash-lite",
+   "message_keys": [
+    "content",
+    "reasoning",
+    "reasoning_details",
+    "refusal",
+    "role"
+   ],
+   "reasoning": "NoneType",
+   "reasoning_details_shape": [
+    {
+     "data": "str[124]",
+     "format": "'google-gemini-v1'",
+     "index": "int",
+     "type": "'reasoning.encrypted'"
+    }
+   ],
+   "reasoning_tokens": 0,
+   "completion_tokens": 1,
+   "finish": "stop",
+   "cost": 0.00016775,
+   "generation_id": "gen-1792619773-X0Z02Gdt5bSSd6QejQux",
+   "v024_reasoning_present": true,
+   "v025_signature_only": true
+  },
+  {
+   "condition": "t0",
+   "temperature": 0.0,
+   "provider": "Google",
+   "model": "google/gemini-3.1-flash-lite",
+   "message_keys": [
+    "content",
+    "reasoning",
+    "reasoning_details",
+    "refusal",
+    "role"
+   ],
+   "reasoning": "NoneType",
+   "reasoning_details_shape": [
+    {
+     "data": "str[124]",
+     "format": "'google-gemini-v1'",
+     "index": "int",
+     "type": "'reasoning.encrypted'"
+    }
+   ],
+   "reasoning_tokens": 0,
+   "completion_tokens": 1,
+   "finish": "stop",
+   "cost": 0.00016775,
+   "generation_id": "gen-1792619774-UhT7GXgvWPDGG87GsDXp",
+   "v024_reasoning_present": true,
+   "v025_signature_only": true
+  }
+ ]
+}
