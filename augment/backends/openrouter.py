@@ -738,12 +738,18 @@ class ChatBackend(_Base):
         ch = d["choices"][0]
         for k in ("finish_reason", "native_finish_reason"):     # strings only; unreported -> omitted (v3)
             _put(meta, k, ch.get(k) if isinstance(ch.get(k), str) else None)
-        # v3 reasoning contract: ALWAYS written for a chat reply. Only this boolean is kept, never the raw reasoning
-        # fields (they may be large or encrypted); the token count is `reasoning_tokens` below.
-        meta["reasoning_present"] = _reasoning_present(msg, text)
         for k in ("prompt_tokens", "completion_tokens"):
             _usage_field(meta, invalid, k, u, k, _count_ok)
         _usage_field(meta, invalid, "reasoning_tokens", det, "reasoning_tokens", _count_ok)
+        # v3 reasoning contract: ALWAYS written for a chat reply. Only this boolean is kept, never the raw reasoning
+        # fields (they may be large or encrypted); the token count is `reasoning_tokens` above. 0.2.5: a reply whose
+        # only reasoning field is an opaque signature, with reasoning_tokens reported as exactly 0, is not reasoning;
+        # it is marked `reasoning_signature_only: True` (written only then, like `usage_invalid`, so every other reply's
+        # meta is unchanged).
+        sig_only = _signature_only(msg, meta.get("reasoning_tokens"))
+        meta["reasoning_present"] = False if sig_only else _reasoning_present(msg, text)
+        if sig_only:
+            meta["reasoning_signature_only"] = True
         _usage_field(meta, invalid, "cost", u, "cost", _cost_ok)
         if invalid:
             meta["usage_invalid"] = sorted(set(invalid))
@@ -755,6 +761,37 @@ class ChatBackend(_Base):
 def _filled(v) -> bool:
     # fail-closed: only None, "", [] and {} count as empty; any other value (a malformed int, bool or dict too) counts
     return v is not None and not (isinstance(v, (str, list, dict)) and len(v) == 0)
+
+
+# The keys OpenRouter gives a normalised reasoning.encrypted entry. Any other key (text, summary, content, thinking, a
+# new field) withholds the exemption (fail-closed).
+_SIGNATURE_KEYS = frozenset({"type", "data", "format", "index", "id"})
+
+
+def _signature_only(msg, reasoning_tokens) -> bool:
+    """0.2.5 (Experiment 1, gemini-3.1-flash-lite at Google Vertex, halt of 21 Oct 2026): True only when ALL hold,
+    otherwise False, so `_reasoning_present` decides as before:
+      * `reasoning_tokens` was reported and is exactly 0 (an int, not a bool; unreported or invalid never qualifies);
+      * `reasoning` and `reasoning_content` are empty or absent;
+      * `reasoning_details` is a non-empty list, and every entry is a dict of type "reasoning.encrypted" whose keys are
+        all in _SIGNATURE_KEYS (type, data, format, index, id): an opaque signature (Gemini 3.x's thought signature, as
+        OpenRouter normalises it), not reasoning content;
+      * the content is a plain string without `<think`.
+    The model reported no reasoning tokens and returned no reasoning text, so the reply is not reasoning; a signature
+    beside reasoning tokens, or any readable reasoning, still is."""
+    if not (isinstance(reasoning_tokens, int) and not isinstance(reasoning_tokens, bool) and reasoning_tokens == 0):
+        return False
+    if not isinstance(msg, dict):
+        return False
+    if any(_filled(msg.get(k)) for k in ("reasoning", "reasoning_content")):
+        return False
+    rd = msg.get("reasoning_details")
+    if not isinstance(rd, list) or not rd:
+        return False
+    if not all(isinstance(x, dict) and x.get("type") == "reasoning.encrypted" and set(x) <= _SIGNATURE_KEYS for x in rd):
+        return False
+    content = msg.get("content")
+    return isinstance(content, str) and "<think" not in content.lower()
 
 
 def _reasoning_present(msg, text: str) -> bool:
