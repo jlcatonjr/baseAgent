@@ -78,8 +78,9 @@ SIM = os.path.join(EXP, 'sim')
 # The T5-1 configurations. v16 (baseAgent 0.2.3) is the default and binds every model of the original roster; v17
 # (baseAgent 0.2.4) binds gemini-3.1-flash-lite only, the replacement for gemini-2.5-flash-lite (Jim Caton, 21 Oct
 # 2026), run in its own environment with its own approval; v18 (baseAgent 0.2.5, the reasoning-signature rule) supersedes
-# v17 for it after its cohort 1 halt of 21 Oct 2026. EXP1_CONFIG selects one; anything else is refused.
-T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json')
+# v17 for it after its cohort 1 halt of 21 Oct 2026; v19 (baseAgent 0.2.6) moves gemma-4-31b-it to deepinfra/fp8 (22 Oct
+# 2026). EXP1_CONFIG selects one; anything else is refused.
+T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json', 'experiment1_v19.json')
 CONFIG = os.environ.get('EXP1_CONFIG') or 'experiment1_v16.json'
 
 

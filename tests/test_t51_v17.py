@@ -97,3 +97,30 @@ def test_the_runner_and_planner_accept_v18():
     code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
             " print(os.path.basename(P.CFG_PATH))")
     assert _child(code, "experiment1_v18.json") == "experiment1_v18.json"
+
+
+# ------------------------------------------------------------------------------------------------ v19 (baseAgent 0.2.6)
+V19 = CONFIG / "experiment1_v19.json"
+
+
+def test_v19_is_v16_with_only_the_pin_approval_and_texts_changed():
+    c16, c19 = json.loads(V16.read_text()), json.loads(V19.read_text())
+    assert list(c19) == list(c16)
+    assert [k for k in c16 if c16[k] != c19[k]] == ["version", "llm", "harness"]
+    assert [k for k in c16["llm"] if c16["llm"][k] != c19["llm"][k]] == ["sampling_standard"]
+    h16, h19 = c16["harness"], c19["harness"]
+    assert [k for k in h16 if h16[k] != h19[k]] == ["tag", "commit", "framework_version", "wheel", "model_access", "approval"]
+    assert (h19["tag"], h19["commit"], h19["framework_version"]) == ("v0.2.6", "0023b79014e56d6f229486c7c2358852a0e16a5e", "0.2.6")
+    assert h19["wheel"]["sha256"] == "e66b13838e33f9d68e982036f5f60165dc352b4182cb64b3eaa3408633262c98"
+    assert h19["approval"]["path"] == "plan/T5-1-APPROVED-v19.json"
+    assert h19["approval"]["required_approvers"] == ["Kevin Vallier", "James Caton"]
+    assert "deepinfra/fp8" in c19["version"] and "deepinfra/fp8" in c19["llm"]["sampling_standard"]
+
+
+def test_the_runner_and_planner_accept_v19():
+    code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+            " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+    assert _child(code, "experiment1_v19.json") == "experiment1_v19.json"
+    code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+            " print(os.path.basename(P.CFG_PATH))")
+    assert _child(code, "experiment1_v19.json") == "experiment1_v19.json"
