@@ -105,6 +105,45 @@ goose, Codex under the launcher) follow in 1.1.0.
   (`docs/runbooks/confine-run-macos.md`); the committed copy is older and is replaced in the next release.
 - `wasm/README.md` no longer lists the in-component SES deny-probe as open (PASS 2026-08-30,
   `serve/deploy/denyprobe/README.md`).
+## [0.2.7] - 2026-10-22
+
+The run-level reasoning rule for Experiment 1, decided by Kevin Vallier as PI on 22 October 2026, with Jim Caton's
+support. The manifest, the snapshots, the policy pin and the backend are unchanged.
+
+### Why
+
+gemini-3.1-flash-lite, whose lowest thinking level is "minimal" rather than off, stopped its v18 cohort-2 confirmatory
+runs on one reply that reported 2 reasoning tokens, in 117,213 attempts. Under 0.2.6 any reasoning reply halts the whole
+model directory, and lifting a halt starts a new cohort. At that rate the remaining confirmatory runs would very likely
+meet more such replies, so gemini could not finish.
+
+### Changed
+
+- **A reasoning reply in a MARKET RUN no longer halts the model directory** (`baseagent/production/llm_runner.py`). The
+  reply never reaches the market, as before, and its receipt keeps its meta as evidence. Then:
+  1. a `set_aside` record (`why: reasoning`) is written into the run's journal and `ReasoningSetAside` stops the run;
+  2. `run_task` moves the journal aside as `<key>.journal.jsonl.reasoning-<k>`, where it is kept and never published;
+  3. it appends the case to `REASONING_SET_ASIDE.jsonl` (cohort, cell, phase, seed, run key, journal, receipt, reason);
+  4. it makes a fresh run on the **same seed**, so the pre-registered seed list is unchanged.
+
+  The ledger row is written before the move, under the name the move will give, and is never written twice, so a
+  stop at any point neither loses nor double-counts a case. A journal that carries the record, left by a process that
+  stopped before the move, is set aside on the next attempt. The retry is a loop in `run_task`, not recursion. On reopening, `_rebuild` treats a recorded set-aside as resolved, not as a new halt. `reasoning_set_asides()`
+  reads the ledger.
+- **The cap.** The directory still halts (`ReasoningBreach`) when a cell's set-asides in the current cohort and phase
+  exceed 5% (`REASONING_SET_ASIDE_SHARE`) of its planned runs, or when no planned size is known. `Coordinator.run` records
+  the planned runs per (cell, phase) from its task list, and refuses a task list that repeats a (cell, phase, seed).
+  Every stage entry point passes its stage's whole seed list, so the denominator is that cell's planned runs.
+- **Cohort rollover** now also moves set-aside journals (`*.journal.jsonl.reasoning-k`, and the existing
+  `.unstarted-k`) into `cohort<k>/`, so they never count as the new cohort's records.
+- **Standalone calls are unchanged:** a reasoning reply in a screen or a diagnostic record still halts the directory.
+
+### Unchanged
+
+The detection of reasoning is unchanged: `reasoning_tokens` above 0 or unreported, `reasoning_present`, and `<think`.
+The analysis code is unchanged: a set-aside run never publishes a result, so the analysis sees one result per seed.
+`simulation_code` changes, because it covers `llm_runner.py`, so 0.2.7 needs its own configuration (v20) and approval.
+
 ## [0.2.6] - 2026-10-22
 
 A roster change for Experiment 1, prepared for Kevin Vallier's decision as PI: Gemma 4 31B (`gemma-4-31b-it`) moves

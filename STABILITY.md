@@ -15,7 +15,7 @@ the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and ev
 release. Maintenance: `release/1.0` is cut at the first release candidate and takes backports only; `main` is the next
 release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
-v0.2.6 for the replacement and moved models, configurations v17 to v19), with fixes on `release/0.2`. The 0.1
+v0.2.7 for the replacement and moved models, configurations v17 to v20), with fixes on `release/0.2`. The 0.1
 import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0
 (D29).
 
