@@ -6,6 +6,35 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-10-22
+
+A roster change for Experiment 1, prepared for Kevin Vallier's decision as PI: Gemma 4 31B (`gemma-4-31b-it`) moves
+from Crusoe (`crusoe/bf16`) to DeepInfra's fp8 endpoint (`deepinfra/fp8`). No market, agent, prompt, driver, backend or
+analysis code changes. The manifest and the tests that pin it change; the snapshot and the policy pin don't.
+
+### Why
+
+Crusoe's capacity on OpenRouter refused 117 of 596 calls (19.6%) in a 20-minute probe, up to 9 in a row. Experiment 1's
+core screen for Gemma 4 stopped under Part A item 22 after Crusoe refused 18 of its first 80 calls. Under the runner's
+exact request, `deepinfra/fp8` refused none of 586, with 0 reasoning tokens, no reasoning fields, and every reply
+usable (`Projects/AgenticCapital/integration/gemma4-endpoint-probe-2026-10-22.json`, branch `docs/t51-battery-recommendation-2026-10-22`).
+
+### Changed
+
+- **Gemma 4's core and t0 entries** move to `deepinfra/fp8`. fp8 is R2's stated precision for open-weights models. The
+  endpoint lists all eight standard parameters, so every one is sent at the standard value, with no provider-fixed value
+  or recorded deviation. Reasoning off is sent and checked on every call. DeepInfra already has a `reasoning_reporting`
+  row.
+- **R2's named bf16 exception** for `crusoe/bf16` is removed: it admits no entry now, and the manifest refuses an
+  exception that admits nothing. R2 itself is unchanged. The exception mechanism stays tested on 0.2.5's Crusoe entries
+  (`tests/fixtures/gemma4_crusoe_bf16_v025.json`).
+
+### Unchanged
+
+The snapshot `google__gemma-4-31b-it.endpoints.json`, frozen on 18 October, already lists `deepinfra/fp8`, so it isn't
+re-fetched. The policy blocks and their pin, every other entry, and the backend's code are all unchanged.
+`simulation_code` changes, because it covers the manifest, so 0.2.6 needs its own configuration and approval.
+
 ## [0.2.5] - 2026-10-21
 
 A fix to the reasoning check, for Experiment 1's gemini-3.1-flash-lite. The manifest, the snapshots, the policy pin and
