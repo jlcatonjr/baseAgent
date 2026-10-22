@@ -124,3 +124,29 @@ def test_the_runner_and_planner_accept_v19():
     code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
             " print(os.path.basename(P.CFG_PATH))")
     assert _child(code, "experiment1_v19.json") == "experiment1_v19.json"
+
+
+# ------------------------------------------------------------------------------------------------ v20 (baseAgent 0.2.7)
+V20 = CONFIG / "experiment1_v20.json"
+
+
+def test_v20_is_v18_with_only_the_pin_approval_and_texts_changed():
+    c18, c20 = json.loads(V18.read_text()), json.loads(V20.read_text())
+    assert list(c20) == list(c18)
+    assert [k for k in c18 if c18[k] != c20[k]] == ["version", "harness"]
+    h18, h20 = c18["harness"], c20["harness"]
+    assert [k for k in h18 if h18[k] != h20[k]] == ["tag", "commit", "framework_version", "wheel", "model_access", "approval"]
+    assert (h20["tag"], h20["commit"], h20["framework_version"]) == ("v0.2.7", "c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8", "0.2.7")
+    assert h20["wheel"]["sha256"] == "0783e29c72c87b4c032146a26d2a9e6ff63cf5f4dd23f4bb34a14be0751effff"
+    assert h20["approval"]["path"] == "plan/T5-1-APPROVED-v20.json"
+    assert h20["approval"]["required_approvers"] == ["Kevin Vallier", "James Caton"]
+    assert "run-level reasoning rule" in c20["version"] and "cohort 3" in c20["version"]
+
+
+def test_the_runner_and_planner_accept_v20():
+    code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+            " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+    assert _child(code, "experiment1_v20.json") == "experiment1_v20.json"
+    code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+            " print(os.path.basename(P.CFG_PATH))")
+    assert _child(code, "experiment1_v20.json") == "experiment1_v20.json"
