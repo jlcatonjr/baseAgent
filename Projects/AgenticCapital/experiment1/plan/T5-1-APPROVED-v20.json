@@ -1,0 +1,20 @@
+{
+  "item": "T5-1",
+  "config_sha256": "c7429726e6dabc69d949bc06eee0f8407b8b99723632162ff4ec301a29aa8fd5",
+  "framework_commit": "c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8",
+  "wheel_sha256": "0783e29c72c87b4c032146a26d2a9e6ff63cf5f4dd23f4bb34a14be0751effff",
+  "simulation_code": "148991ed6498ba57e6cf3d876208441f88e00b77638aec22df665b9496ef8b78",
+  "date": "2026-10-22",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-10-22",
+      "basis": "confirmed the four values printed by kevin-setup-v20-environment.sh in his v20 environment (baseAgent 0.2.7); as PI, decided on 2026-10-22 the run-level reasoning rule for gemini-3.1-flash-lite (a market run with a reasoning reply is set aside, kept and counted, and made again on the same seed; the model directory halts if a cell's set-asides exceed 5% of its planned runs) and that Gemma 4 stays on the present rule under v19; accepts the amendment draft spec/AMENDMENT-T5-1-reasoning-run-rule-draft.md as written, including the reporting of set-asides per cell with their triggers and a sensitivity analysis, and cohort 2 kept descriptive"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-10-22",
+      "basis": "confirmed the four values with t51_preflight.py on the installed v0.2.7 wheel (a Python 3.11.15 rehearsal environment); supports Kevin Vallier's run-level reasoning rule (spec/AMENDMENT-T5-1-reasoning-run-rule-draft.md); approved Kevin Vallier's remaining work in advance (a recorded departure), in his words of 2026-10-21: \"I want to hand off to Kevin and trust/approve ahead of time of his work and development\""
+    }
+  ]
+}
