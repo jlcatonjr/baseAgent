@@ -75,28 +75,21 @@ deliberately does not expose the underlying `LocaleView` nor any neighbour objec
 kind-counts, nearby empty cells, and a move request. Reading each neighbour's public `.kind`
 happens inside this trusted, model-side capability."""
 struct NeighbourCensus <: Capability
-    locale::LocaleView
+    locale::LocaleView     # minted with expose=(:kind,) and the model's move radius (fixed at mint)
     own_kind::Int
-    move_radius::Int
 end
 
-"""Count occupied neighbours by kind, returning `(same, other)`. Only the integer counts leave
-this method; the neighbour objects do not (read only through the public `.kind` field)."""
+"""Count occupied neighbours by kind, returning `(same, other)`. Only integer counts leave this
+method: the faceted view's `tally(:kind)` counts kinds and never returns a neighbour object."""
 function same_other_counts(c::NeighbourCensus)::Tuple{Int,Int}
-    same = 0
-    other = 0
-    for nb in neighbours(c.locale)
-        if nb.kind == c.own_kind
-            same += 1
-        else
-            other += 1
-        end
-    end
-    return same, other
+    counts = tally(c.locale, :kind)
+    total = sum(values(counts); init = 0)
+    same = get(counts, c.own_kind, 0)
+    return same, total - same
 end
 
 # Extend the core capability interface (multiple dispatch) for the census's attenuated authority.
-empty_cells(c::NeighbourCensus) = empty_cells(c.locale, c.move_radius)
+empty_cells(c::NeighbourCensus) = empty_cells(c.locale, c.locale.move_radius)   # reach fixed at mint
 move_to!(c::NeighbourCensus, cell::Tuple{Int,Int}) = move_to!(c.locale, cell)
 
 """Same-kind fraction the owner would see AT an arbitrary `cell` (the option value the rich augmented
@@ -104,6 +97,12 @@ prompt lists; mirrors the WASM host's fracAt and ports/c/schelling.c::frac_at). 
 of `cell` at the locale's radius through the trusted, model-side capability (reads only `.kind`). Empty
 neighbourhood → 1.0 (content), matching the host convention."""
 function frac_at(c::NeighbourCensus, cell::Tuple{Int,Int})::Float64
+    # Bounded like the move (since 1.1): only the current cell or a cell within the move radius.
+    lv = c.locale
+    target = grid_cell(lv.grid, cell)
+    within(lv.grid, here(lv), target, lv.move_radius, lv.moore) ||
+        throw(ArgumentError("frac_at: cell $(repr(cell)) is outside the move radius $(lv.move_radius)"))
+    cell = target
     same = 0
     total = 0
     for nb in neighbourhood(c.locale.grid, cell; radius = c.locale.radius, moore = c.locale.moore)
@@ -196,9 +195,12 @@ function SchellingModel(; width::Int = 30, height::Int = 30, density::Float64 = 
         kind = num_types == 2 ? (i < n_minority ? 0 : 1) : (i % num_types)
         a = SchellingAgent(i, kind, threshold)
         place!(grid, a, cells[i + 1])                       # place first — census binds to position
-        locale = locale_for(grid, a; radius = radius, moore = true)
+        # Reach fixed at mint (since 1.1): perceive at `radius`, move within `move_radius`; the view is
+        # faceted on `:kind` so the census counts kinds and never handles a neighbour object.
+        locale = locale_for(grid, a; radius = radius, moore = true, move_radius = move_radius,
+                            expose = (:kind,))
         # POLA endowment: a narrow neighbour census (NOT the raw locale) + a private RNG stream.
-        a.endowment = endow(census = NeighbourCensus(locale, kind, move_radius),
+        a.endowment = endow(census = NeighbourCensus(locale, kind),
                             rng = rng_substream(seed, i))
         push!(agents, a)
     end
