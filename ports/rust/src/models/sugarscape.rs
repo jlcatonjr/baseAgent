@@ -28,7 +28,7 @@ use std::io::Write;
 use std::rc::Rc;
 use std::time::Instant;
 
-use crate::space::Cell;
+use crate::space::{Cell, MoveRefused};
 use crate::{Agent, Capability, Grid, RandomActivation, Rng, Scheduler, Trace};
 use crate::trace::Frame;
 
@@ -108,8 +108,26 @@ impl SugarView {
         candidates
     }
 
-    fn move_to(&mut self, cell: Cell) {
-        self.grid.borrow_mut().move_agent(self.id, cell);
+    /// Move to `cell`: the current site, or an UNOCCUPIED site on the N/S/E/W rays within `vision` (the
+    /// rule-M candidates `look()` offers; wrapped distance on the torus). Anything else is refused —
+    /// `OffGrid`, `OutOfReach` (off the rays / beyond vision) or `Occupied` — without panicking and
+    /// without moving. Bounded since 1.1 (ABM audit KF-01); mirrors `SugarView.move_to` in
+    /// models/sugarscape_agents.py.
+    fn move_to(&mut self, cell: Cell) -> Result<(), MoveRefused> {
+        let mut g = self.grid.borrow_mut();
+        let here = g.try_position_of(self.id).ok_or(MoveRefused::OffGrid)?;
+        if cell == here {
+            return Ok(()); // staying put: the common case
+        }
+        let target = g.wrap(cell.0, cell.1).ok_or(MoveRefused::OffGrid)?;
+        if target == here {
+            return Ok(());
+        }
+        let (dx, dy) = g.offset(here, target); // on a N/S/E/W ray, within vision
+        if !((dy == 0 && dx <= self.vision) || (dx == 0 && dy <= self.vision)) {
+            return Err(MoveRefused::OutOfReach);
+        }
+        g.move_agent(self.id, target)
     }
 
     fn harvest(&mut self) -> i64 {
@@ -171,7 +189,9 @@ impl Agent for SugarAgent {
         let best_cell = candidates[idx].0;
 
         if best_cell != self.view.here() {
-            self.view.move_to(best_cell);
+            // `best_cell` is an entry of `look()`'s candidate set (the seam returns an index into it), and
+            // nothing moved since `look()`, so the bounded `move_to` cannot refuse it.
+            self.view.move_to(best_cell).expect("rule-M pick comes from look()'s candidate set");
         }
         self.sugar += self.view.harvest();
         self.sugar -= self.metabolism;
@@ -229,7 +249,9 @@ impl SugarscapeModel {
             let vision = rng.randint(1, vision_max);
             let metabolism = rng.randint(1, metabolism_max);
             let sugar = rng.randint(sugar_min, sugar_max);
-            grid.borrow_mut().place(i, 1, cells[i]); // tag 1 = "an agent" (census unused here)
+            // tag 1 = "an agent" (census unused here). `cells` enumerates the grid's own distinct cells,
+            // so placement cannot be refused.
+            grid.borrow_mut().place(i, 1, cells[i]).expect("distinct on-grid cell");
             let view = SugarView {
                 grid: Rc::clone(&grid),
                 field: Rc::clone(&field),
@@ -521,4 +543,61 @@ fn main_impl(args: Vec<String>) {
 
     fs::write(&out, trace.to_json()).expect("failed to write trace");
     println!("  wrote trace: {out}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 20x20 torus; agent 0 at (5,5) with vision 2, agent 1 at (6,5).
+    fn view() -> (Rc<RefCell<Grid>>, SugarView) {
+        let grid = Rc::new(RefCell::new(Grid::new(20, 20, true)));
+        grid.borrow_mut().place(0, 1, (5, 5)).unwrap();
+        grid.borrow_mut().place(1, 1, (6, 5)).unwrap();
+        let field = Rc::new(RefCell::new(SugarField::new(1)));
+        let v = SugarView { grid: Rc::clone(&grid), field, id: 0, vision: 2 };
+        (grid, v)
+    }
+
+    #[test]
+    fn stay_is_ok() {
+        let (g, mut v) = view();
+        assert_eq!(v.move_to((5, 5)), Ok(()));
+        assert_eq!(v.move_to((25, -15)), Ok(())); // wraps to (5,5)
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+    }
+
+    #[test]
+    fn ray_within_vision_moves_and_wraps() {
+        let (g, mut v) = view();
+        assert_eq!(v.move_to((5, 3)), Ok(()));
+        assert_eq!(g.borrow().position_of(0), (5, 3));
+        assert_eq!(v.move_to((5, 21)), Ok(())); // wrapped: (5,1), 2 north on the ray
+        assert_eq!(g.borrow().position_of(0), (5, 1));
+    }
+
+    #[test]
+    fn off_ray_or_beyond_vision_refused() {
+        let (g, mut v) = view();
+        assert_eq!(v.move_to((4, 4)), Err(MoveRefused::OutOfReach)); // diagonal
+        assert_eq!(v.move_to((2, 5)), Err(MoveRefused::OutOfReach)); // 3 > vision 2
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+    }
+
+    #[test]
+    fn occupied_refused() {
+        let (g, mut v) = view();
+        assert_eq!(v.move_to((6, 5)), Err(MoveRefused::Occupied));
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+    }
+
+    #[test]
+    fn off_bounded_grid_refused() {
+        let grid = Rc::new(RefCell::new(Grid::new(20, 20, false)));
+        grid.borrow_mut().place(0, 1, (0, 0)).unwrap();
+        let field = Rc::new(RefCell::new(SugarField::new(1)));
+        let mut v = SugarView { grid: Rc::clone(&grid), field, id: 0, vision: 2 };
+        assert_eq!(v.move_to((-1, 0)), Err(MoveRefused::OffGrid));
+        assert_eq!(grid.borrow().position_of(0), (0, 0));
+    }
 }
