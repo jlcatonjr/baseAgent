@@ -6,6 +6,34 @@ private and is never published.
 
 ## [Unreleased]
 
+### Added (neighbour facets, opt-in; Jim's ruling 2026-10-22)
+- `Grid.locale_for(..., expose=(...))` (Endo.js `localeFor(agent, radius, moore, moveRadius, { expose })`): the view's
+  `neighbours()` returns read-only `Neighbour` facets (`aid` plus the exposed attributes, copied at the call; values only
+  int, float, str, bool, None or tuples of these; properties, descriptors and `_names` refused), and `tally(name)`
+  returns counts of an exposed attribute (the WIT census pattern). Every in-repository model and example uses them; the
+  Schelling census counts with `tally` (Python Schelling about 13% slower than with raw objects, median of 5 runs;
+  results byte-identical).
+- `baseagent.Augmentation`: the marker base of an augmentation capability; `augment.ModelAccess` subclasses it.
+
+### Deprecated
+- `LocaleView.neighbours()` on a view minted without `expose` (it returns agent objects): a `DeprecationWarning`, once
+  per process; facets become the default in 2.0. The test suite turns this warning into an error, so no in-repository
+  caller uses the object path.
+
+### Changed
+- An `Endowment` holding an `Augmentation` refuses a `LocaleView` minted without `expose` (`ValueError`), so a possibly
+  adversarial holder never receives neighbour objects (Jim's ruling of 2026-10-22). No in-repository code combined them.
+
+### Fixed (the WASM hosts' boundary; @security condition 6 of the KF-01 review)
+- `wasm/demo/model-hosts.mjs`: the guest-facing `View` now checks every request before it reaches the world: integer,
+  in-range cells; a move only to the current cell or a cell in the world's own candidate set (Schelling: wrapped
+  Chebyshev <= 6 and empty; Sugarscape and DGA: rays within vision, unwrapped on DGA's bounded split map); at most one
+  move per activation; no move for a dead agent; `resourceAt` only within sight; ZI posts only integers in the poster's
+  no-loss band. Refusals change nothing, never throw (a throwing import traps the guest) and are counted host-side
+  (`ctx.refusedMoves`, `ctx.refusedReads`, `rejectedPosts`). Every world's output is byte-identical on honest runs, with
+  zero refusals (33 world/seed runs). `wasm/host/host.mjs` applies the same checks to the grid and market it is given
+  (`control.stats().refused`). Tests: `tests/test_wasm_host_boundary.py`, mutation-checked.
+
 ### Fixed
 - **The spatial capability's reach is now fixed at mint** (ABM audit KF-01; a defect fix with a strict default, Jim's
   ruling of 2026-10-22). `LocaleView` docstrings promised a view scoped to the agent's neighbourhood, but a `radius`

@@ -21,7 +21,7 @@ def _grid(n_agents=2, w=10, h=10, torus=True, radius=1, move_radius=None):
     agents = [Agent(i) for i in range(n_agents)]
     for i, a in enumerate(agents):
         g.place(a, (2 + 3 * i, 2))
-    views = [g.locale_for(a, radius=radius, move_radius=move_radius) for a in agents]
+    views = [g.locale_for(a, radius=radius, move_radius=move_radius, expose=()) for a in agents]
     return g, agents, views
 
 

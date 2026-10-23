@@ -41,7 +41,7 @@ REPO_URL = "https://github.com/jlcatonjr/baseAgent"
 # for (those are shown as "exported, not covered").
 SURFACE: list[tuple[str, str, str, list[str]]] = [
     ("baseagent", "Core", "baseagent", [
-        "Agent", "Capability", "CapabilityError", "Endowment", "NO_ENDOWMENT", "Grid", "LocaleView", "Model",
+        "Agent", "Augmentation", "Capability", "CapabilityError", "Endowment", "NO_ENDOWMENT", "Grid", "LocaleView", "Model",
         "RNGStream", "Scheduler", "RandomActivation", "SimultaneousActivation", "__version__"]),
     ("baseagent-errors", "Core", "baseagent.errors", ["BaseAgentError", "SchemaError", "CheckInputError"]),
     ("baseagent-mutation", "Core", "baseagent.mutation", ["mutate_boolean"]),

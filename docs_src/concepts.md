@@ -62,20 +62,36 @@ locale = grid.locale_for(agent, radius=1, move_radius=6)   # see 1 cell around, 
 
 | Method | Reach |
 |---|---|
-| `neighbour_cells()`, `neighbours()`, `occupant(cell)` | up to `radius` |
+| `neighbour_cells()`, `neighbours()`, `tally(name)`, `occupant(cell)` | up to `radius` |
 | `empty_cells()` | up to `max(radius, move_radius)`: it says which cells are *empty* that far, not who occupies the others |
 | `move_to(cell)` | the current cell, or an empty cell within `move_radius` (distance wraps on a torus) |
 
 Anything beyond raises `ValueError`, as does a malformed cell or one off a bounded grid. `move_radius` defaults to
 `radius`; `move_radius=0` grants perception without movement.
 
-!!! warning "What a `LocaleView` still does not bound"
-    `neighbours()` returns the neighbouring **agent objects**, and an agent's `endowment` is a public attribute. So a
-    holder of a raw `LocaleView` can reach a neighbour's capabilities, use them within that neighbour's own bounds, and
-    replace its endowment. Changing that would break callers, so it is a 2.0 item. Until then, a model that needs less
-    grants a narrower, model-defined capability that keeps neighbour objects inside it, as the
-    [first example](getting-started.md#a-first-model) and the Schelling *census* do. The other language ports (C, C++,
-    Rust, Julia) and the WebAssembly demo host do not check the reach yet; see `ports/README.md`.
+### What the agent learns about its neighbours
+
+A view minted with `expose` (since 1.1) never hands out neighbour objects:
+
+```python
+locale = grid.locale_for(agent, radius=1, move_radius=6, expose=("kind",))
+locale.neighbours()        # [Neighbour(aid=7, kind=1), ...]: read-only, no reference to the agent
+locale.tally("kind")       # {0: 3, 1: 5}: counts only
+```
+
+A `Neighbour` facet carries the neighbour's `aid` and the attributes the model chose to expose, copied when
+`neighbours()` is called. Only immutable plain values pass (numbers, strings, booleans, `None`, tuples of these); a
+capability, a mutable object or a property is refused, so nothing of a neighbour's authority reaches the agent.
+`expose` is fixed by the model when it mints the view, never by the agent.
+
+!!! warning "The object default is deprecated"
+    A view minted *without* `expose` still returns the neighbouring agent **objects**, whose `endowment` is a public
+    attribute, so its holder could reach their capabilities. In 1.1 that path emits a `DeprecationWarning`, and an
+    `Endowment` refuses it outright when it also holds an `Augmentation` such as an LLM handle. In 2.0, facets become
+    the default.
+
+The other language ports enforce the same reach: C, C++, Rust and Julia check every move in their own idiom, and the
+WebAssembly hosts check every request a guest makes; see `ports/README.md`.
 
 The Endo.js Schelling model grants a *census* that answers with same-kind and other-kind **counts**, nearby empty
 cells, the same-kind share at a candidate cell, and a move. Neighbour objects never reach the agent, and its moves are

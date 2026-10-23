@@ -11,7 +11,11 @@ off a bounded grid). Before 1.1 a radius override reached the whole grid and `mo
 """
 from __future__ import annotations
 
+import inspect
 import operator
+import types
+import warnings
+from collections import namedtuple
 from typing import Iterator
 
 from .capability import Capability
@@ -110,12 +114,92 @@ class Grid:
         return (max(dx, dy) if moore else dx + dy) <= radius
 
     def locale_for(self, agent: object, radius: int = 1, moore: bool = True, *,
-                   move_radius: int | None = None) -> "LocaleView":
+                   move_radius: int | None = None, expose: tuple[str, ...] | None = None) -> "LocaleView":
         """Mint the scoped capability an agent is endowed with for spatial interaction.
 
         `radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)
-        bounds where it may move. Both are fixed here: the agent cannot widen them."""
-        return LocaleView(self, agent, radius, moore, move_radius)
+        bounds where it may move. `expose` names the neighbour attributes `neighbours()` may reveal, as read-only
+        `Neighbour` facets (since 1.1); without it `neighbours()` returns agent objects (deprecated; facets become
+        the default in 2.0). All three are fixed here: the agent cannot widen them."""
+        return LocaleView(self, agent, radius, moore, move_radius, expose=expose)
+
+
+_FACET_SCALARS = (int, float, str, bool, type(None))
+_warned_object_neighbours = False
+
+
+def _facet_value(value: object, where: str) -> object:
+    """`value` if it is immutable plain data (int, float, str, bool, None, or a tuple of these); else TypeError."""
+    if type(value) in _FACET_SCALARS:
+        return value
+    if type(value) is tuple:
+        return tuple(_facet_value(v, where) for v in value)
+    raise TypeError(f"{where} is a {type(value).__name__}; a neighbour facet carries only immutable plain data "
+                    f"(int, float, str, bool, None, or tuples of these)")
+
+
+def _check_expose(expose) -> tuple[str, ...] | None:
+    if expose is None:
+        return None
+    if isinstance(expose, str) or not all(isinstance(n, str) for n in expose):
+        raise TypeError("expose must be a tuple of attribute names, e.g. expose=('kind',)")
+    for n in expose:
+        if not n.isidentifier() or n.startswith("_"):
+            raise ValueError(f"expose: {n!r} is not a public attribute name")
+    return tuple(dict.fromkeys(("aid", *expose)))
+
+
+_FACET_TYPES: dict[tuple[str, ...], type] = {}
+_CHECKED: set[tuple[type, tuple[str, ...]]] = set()
+
+
+def _facet_type(fields: tuple[str, ...]) -> type:
+    """The read-only `Neighbour` facet type for these fields (a slotted namedtuple, cached per field set)."""
+    t = _FACET_TYPES.get(fields)
+    if t is None:
+        base = namedtuple("Neighbour", fields)
+        t = type("Neighbour", (base,), {
+            "__slots__": (), "__module__": __name__,
+            "__doc__": "A read-only facet of a neighbouring agent (since 1.1): its `aid` and the attributes the model "
+                       "exposed, copied when `neighbours()` was called. It holds no reference to the agent."})
+        _FACET_TYPES[fields] = t
+    return t
+
+
+def _check_class(cls: type, fields: tuple[str, ...]) -> None:
+    """Refuse properties and other descriptors among `fields` on `cls` (checked once per class and field set)."""
+    for name in fields:
+        static = inspect.getattr_static(cls, name, None)
+        if static is not None and not isinstance(static, types.MemberDescriptorType):
+            raise TypeError(f"neighbour attribute {name!r} is a {type(static).__name__} on {cls.__name__}; "
+                            f"a facet reads only plain data attributes")
+    _CHECKED.add((cls, fields))
+
+
+_SCALAR_TYPES = frozenset(_FACET_SCALARS)
+
+
+def _row_getter(fields: tuple[str, ...]):
+    """A function agent -> tuple of `fields` (attrgetter returns a bare value for a single name)."""
+    if len(fields) == 1:
+        get = operator.attrgetter(fields[0])
+        return lambda o: (get(o),)
+    return operator.attrgetter(*fields)
+
+
+def _facets(occupants: list, fields: tuple[str, ...], getter, facet_type: type) -> list:
+    """Facets for `occupants` (batched: one class check per class, one type check over all values)."""
+    for cls in {type(o) for o in occupants}:
+        if (cls, fields) not in _CHECKED:
+            _check_class(cls, fields)
+    try:
+        rows = [getter(o) for o in occupants]
+    except AttributeError as e:
+        raise AttributeError(f"a neighbour lacks an exposed attribute: {e}") from None
+    if not {type(v) for r in rows for v in r} <= _SCALAR_TYPES:
+        rows = [tuple(_facet_value(v, "a neighbour attribute") for v in r) for r in rows]
+    new = tuple.__new__
+    return [new(facet_type, r) for r in rows]
 
 
 class LocaleView(Capability):
@@ -128,14 +212,17 @@ class LocaleView(Capability):
       * `move_to` only to the current cell or an empty cell within `move_radius` (wrapped on a torus).
     Anything beyond raises `ValueError`. This is the agent's entire spatial authority.
 
-    Not bounded here: `neighbours()` returns the neighbouring agent OBJECTS, through which a holder can reach their
-    public attributes, including their endowments. Grant a narrower, model-defined view (a census of counts) when
-    that matters. In Python all of this is discipline, not a runtime boundary (see `capability.py`).
+    `neighbours()` returns read-only `Neighbour` facets (namedtuples) (`aid` plus the attributes named in `expose`) when the view
+    was minted with `expose`. Without it, it returns the neighbouring agent OBJECTS, through which a holder can reach
+    their public attributes, including their endowments: deprecated in 1.1 (a `DeprecationWarning`, once per
+    process), and refused in an endowment that also holds an augmentation (`Endowment`). Facets become the default in
+    2.0. In Python all of this is discipline, not a runtime boundary (see `capability.py`).
     """
 
-    __slots__ = ("_grid", "_agent", "_radius", "_moore", "_move_radius")
+    __slots__ = ("_grid", "_agent", "_radius", "_moore", "_move_radius", "_expose", "_facet")
 
-    def __init__(self, grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None = None) -> None:
+    def __init__(self, grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None = None, *,
+                 expose: tuple[str, ...] | None = None) -> None:
         radius = operator.index(radius)
         move_radius = radius if move_radius is None else operator.index(move_radius)
         if radius < 0 or move_radius < 0:
@@ -145,6 +232,8 @@ class LocaleView(Capability):
         self._radius = radius
         self._moore = moore
         self._move_radius = move_radius
+        self._expose = _check_expose(expose)
+        self._facet = None if self._expose is None else (_row_getter(self._expose), _facet_type(self._expose))
 
     def here(self) -> tuple[int, int]:
         return self._grid.position_of(self._agent)
@@ -159,6 +248,11 @@ class LocaleView(Capability):
         """The move radius fixed at mint."""
         return self._move_radius
 
+    @property
+    def expose(self) -> tuple[str, ...] | None:
+        """The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated)."""
+        return self._expose
+
     def _bounded(self, radius: int, limit: int, what: str) -> int:
         r = operator.index(radius)
         if r < 0 or r > limit:
@@ -171,7 +265,41 @@ class LocaleView(Capability):
         return list(self._grid.neighbourhood(self.here(), r, self._moore))
 
     def neighbours(self, radius: int | None = None) -> list[object]:
-        return [o for c in self.neighbour_cells(radius) if (o := self._grid.occupant(c)) is not None]
+        """The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects
+        (deprecated in 1.1; facets become the default in 2.0)."""
+        occupants = [o for c in self.neighbour_cells(radius) if (o := self._grid.occupant(c)) is not None]
+        if self._facet is not None:
+            return _facets(occupants, self._expose, *self._facet)
+        global _warned_object_neighbours
+        if not _warned_object_neighbours:
+            warnings.warn("LocaleView.neighbours() returns agent objects, through which their capabilities are "
+                          "reachable; mint the view with locale_for(..., expose=(...)) to get read-only facets. "
+                          "Facets become the default in baseAgent 2.0.", DeprecationWarning, stacklevel=2)
+            _warned_object_neighbours = True
+        return occupants
+
+    def tally(self, name: str, radius: int | None = None) -> dict:
+        """Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census
+        pattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the
+        view was minted to expose; values must be immutable plain data. Since 1.1."""
+        if self._expose is None or name not in self._expose:
+            raise ValueError(f"tally({name!r}): this view exposes {self._expose or 'nothing'}; mint it with "
+                             f"expose=({name!r},)")
+        occupant, expose, counts, seen = self._grid.occupant, self._expose, {}, None
+        for c in self.neighbour_cells(radius):
+            o = occupant(c)
+            if o is None:
+                continue
+            cls = type(o)
+            if cls is not seen:                          # re-check only when the class changes
+                if (cls, expose) not in _CHECKED:
+                    _check_class(cls, expose)
+                seen = cls
+            v = getattr(o, name)
+            if type(v) not in _SCALAR_TYPES:
+                v = _facet_value(v, f"neighbour attribute {name!r}")
+            counts[v] = counts.get(v, 0) + 1
+        return counts
 
     def empty_cells(self, radius: int | None = None) -> list[tuple[int, int]]:
         """Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in the

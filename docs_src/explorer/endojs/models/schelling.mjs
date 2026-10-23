@@ -28,13 +28,9 @@ function makeNeighbourCensus(locale, ownKind, moveRadius) {
   return maybeHarden({
     /** (same, other) integer counts over occupied neighbours — the WIT census(tag) pattern. */
     sameOtherCounts() {
-      let same = 0;
-      let other = 0;
-      for (const nb of locale.neighbours()) {
-        if (nb.kind === ownKind) same += 1;
-        else other += 1;
-      }
-      return [same, other];
+      let same = 0, total = 0;
+      for (const [kind, n] of locale.tally("kind")) { total += n; if (kind === ownKind) same += n; }
+      return [same, total - same];
     },
     emptyCells: () => locale.emptyCells(moveRadius),
     /** Same-kind fraction the owner would see AT `cell` (the rich augmented option value). ownKind stays
@@ -115,7 +111,7 @@ export class SchellingModel extends Model {
       const kind = this.numTypes === 2 ? (i < nMinority ? 0 : 1) : i % this.numTypes;
       const agent = new SchellingAgent(i, kind, threshold, undefined);
       this.grid.place(agent, cells[i]); // place first — census binds to position
-      const locale = this.grid.localeFor(agent, radius, true, moveRadius);
+      const locale = this.grid.localeFor(agent, radius, true, moveRadius, { expose: ["kind"] });
       agent.endowment = this.endow({
         census: makeNeighbourCensus(locale, kind, moveRadius),
         rng: this.rngSubstream(i),

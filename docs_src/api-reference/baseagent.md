@@ -26,6 +26,7 @@ where the runtime boundary lives; plain agents are trusted. See `capability.py` 
 | Name | Kind | Summary |
 |---|---|---|
 | [`Agent`](#agent) | class | Base agent: an identity, an endowment (grant-only capabilities), and a `step()`. |
+| [`Augmentation`](#augmentation) | class | Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly adversarial, such as `augment.ModelAccess`. An `Endowme… |
 | [`Capability`](#capability) | class | Marker base for an authority-bearing handle. |
 | [`CapabilityError`](#capabilityerror) | exception | Raised when an agent reaches for a capability it was not endowed with. |
 | [`Endowment`](#endowment) | class | The immutable set of capabilities an agent is granted at construction (its 'world'). |
@@ -58,6 +59,20 @@ Subclasses add state fields and implement `step()`. They obtain authority via `s
 
 - `cap(name: str) -> object` — Fetch a granted capability by name (raises CapabilityError if not endowed).
 - `step() -> None` — One activation. Override in subclasses. The base does nothing (a valid inert agent).
+
+---
+
+## `Augmentation` {#augmentation}
+
+*class* · bases `Capability` · defined in `baseagent.capability` · source [`baseagent/capability.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/capability.py)
+
+```python
+class Augmentation
+```
+
+Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly
+adversarial, such as `augment.ModelAccess`. An `Endowment` that holds one refuses a `LocaleView` that returns
+neighbour objects (one minted without `expose`), because those objects would carry their capabilities to it.
 
 ---
 
@@ -154,7 +169,7 @@ The model uses `place`, `move`, `remove`, and reads occupancy; it hands each age
 - `occupant(cell: tuple[int, int]) -> object | None` — The agent at `cell`, or None. Cells are looked up as stored: wrapped, in-range coordinates (every cell the grid hands out is one; normalize any other with `cell`).
 - `offset(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int]` — The per-axis distance (|dx|, |dy|) between stored cells `a` and `b`, the short way round on a torus.
 - `within(a: tuple[int, int], b: tuple[int, int], radius: int, moore: bool=True) -> bool` — Whether stored cell `b` lies in `neighbourhood(a, radius, moore)` (or is `a`): Chebyshev distance for Moore, Manhattan for von Neumann, wrapped on a torus. O(1); equals the membership test.
-- `locale_for(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None) -> 'LocaleView'` — Mint the scoped capability an agent is endowed with for spatial interaction.
+- `locale_for(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None, expose: tuple[str, ...] | None=None) -> 'LocaleView'` — Mint the scoped capability an agent is endowed with for spatial interaction.
 
 ---
 
@@ -163,7 +178,7 @@ The model uses `place`, `move`, `remove`, and reads occupancy; it hands each age
 *class* · bases `Capability` · defined in `baseagent.space` · source [`baseagent/space.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/space.py) · Endo.js: `makeLocaleView()` ([`ports/endojs/core/space.mjs`](https://github.com/jlcatonjr/baseAgent/blob/main/ports/endojs/core/space.mjs))
 
 ```python
-class LocaleView(grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None=None) -> None
+class LocaleView(grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None=None, *, expose: tuple[str, ...] | None=None) -> None
 ```
 
 A capability: read the neighbourhood of ONE agent's position, and request a move.
@@ -175,17 +190,21 @@ not who occupies the others;
   * `move_to` only to the current cell or an empty cell within `move_radius` (wrapped on a torus).
 Anything beyond raises `ValueError`. This is the agent's entire spatial authority.
 
-Not bounded here: `neighbours()` returns the neighbouring agent OBJECTS, through which a holder can reach their
-public attributes, including their endowments. Grant a narrower, model-defined view (a census of counts) when
-that matters. In Python all of this is discipline, not a runtime boundary (see `capability.py`).
+`neighbours()` returns read-only `Neighbour` facets (namedtuples) (`aid` plus the attributes named in `expose`) when the view
+was minted with `expose`. Without it, it returns the neighbouring agent OBJECTS, through which a holder can reach
+their public attributes, including their endowments: deprecated in 1.1 (a `DeprecationWarning`, once per
+process), and refused in an endowment that also holds an augmentation (`Endowment`). Facets become the default in
+2.0. In Python all of this is discipline, not a runtime boundary (see `capability.py`).
 
 **Members**
 
 - `here() -> tuple[int, int]`
 - `radius` *(property)* — The perception radius fixed at mint.
 - `move_radius` *(property)* — The move radius fixed at mint.
+- `expose` *(property)* — The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated).
 - `neighbour_cells(radius: int | None=None) -> list[tuple[int, int]]` — The cells around this agent, out to `radius` (default and maximum: the perception radius).
-- `neighbours(radius: int | None=None) -> list[object]`
+- `neighbours(radius: int | None=None) -> list[object]` — The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects (deprecated in 1.1; facets become the default in 2.0).
+- `tally(name: str, radius: int | None=None) -> dict` — Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census pattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the view was minted to expose; values must be immutable plain data. Since 1.1.
 - `empty_cells(radius: int | None=None) -> list[tuple[int, int]]` — Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in the neighbourhood's order. On a small torus a cell can appear more than once (the neighbourhood wraps).
 - `occupant(cell: tuple[int, int]) -> object | None`
 - `move_to(cell: tuple[int, int]) -> None` — Move to `cell`: the current cell (no move) or an empty cell within the move radius. Raises `ValueError` for anything else (too far, off a bounded grid, malformed, occupied).

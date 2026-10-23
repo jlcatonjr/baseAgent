@@ -51,16 +51,32 @@ export function makeHost({ backend, budget = null, world = {}, seed = 0 } = {}) 
   // ---- non-adversarial providers (locale / rng / market): scoped, host-owned state ---------------
   const g = world.grid || { here: () => ({ x: 0, y: 0 }), census: () => [0, 0], emptyCells: () => [],
     resourceAt: () => 0, moveTo: () => {} };
+  // The boundary (since 1.1; @security C3): a guest's requests are checked before they reach the supplied grid. A
+  // cell must be two non-negative integers; a move only to the current cell or a cell the grid itself offers as a
+  // move candidate (`emptyCells()`); a market price must be a finite number. Refusals change nothing, never throw (a
+  // throwing import traps the guest) and are counted host-side (control.stats().refused).
+  const refused = { moves: 0, reads: 0, posts: 0 };
+  const isCell = (c) => c !== null && typeof c === "object" && Number.isInteger(c.x) && Number.isInteger(c.y)
+    && c.x >= 0 && c.y >= 0;
   const view = {
     here: () => g.here(), census: (tag) => g.census(tag), emptyCells: () => g.emptyCells(),
-    resourceAt: (c) => g.resourceAt(c), moveTo: (c) => g.moveTo(c),
+    resourceAt: (c) => { if (!isCell(c)) { refused.reads++; return 0; } return g.resourceAt(c); },
+    moveTo: (c) => {
+      if (!isCell(c)) { refused.moves++; return; }
+      const h = g.here();
+      if (c.x === h.x && c.y === h.y) return;
+      if (!g.emptyCells().some((e) => e.x === c.x && e.y === c.y)) { refused.moves++; return; }
+      g.moveTo({ x: c.x, y: c.y });
+    },
   };
   const rnd = splitmix32(seed);
   const stream = { next: () => rnd(), intBelow: (n) => Math.floor(rnd() * n) >>> 0 };
   const mk = world.market || { postBid: () => {}, postAsk: () => {}, bestBid: () => null,
     bestAsk: () => null, myFill: () => null };
+  const price = (p) => typeof p === "number" && Number.isFinite(p);
   const handle = {
-    postBid: (p) => mk.postBid(p), postAsk: (p) => mk.postAsk(p),
+    postBid: (p) => { if (!price(p)) { refused.posts++; return; } mk.postBid(p); },
+    postAsk: (p) => { if (!price(p)) { refused.posts++; return; } mk.postAsk(p); },
     bestBid: () => mk.bestBid(), bestAsk: () => mk.bestAsk(), myFill: () => mk.myFill(),
   };
 
@@ -75,7 +91,7 @@ export function makeHost({ backend, budget = null, world = {}, seed = 0 } = {}) 
   // host-side control + observability (NOT given to the guest)
   const control = {
     revoke: () => { revoked = true; },
-    stats: () => ({ calls, denied, remaining }),
+    stats: () => ({ calls, denied, remaining, refused: { ...refused } }),
   };
   return { imports, control };
 }

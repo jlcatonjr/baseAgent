@@ -105,8 +105,10 @@ export class Grid {
   }
 
   /** Mint the scoped capability an agent is endowed with for spatial interaction. */
-  localeFor(agent, radius = 1, moore = true, moveRadius = radius) {
-    return makeLocaleView(this, agent, radius, moore, moveRadius);
+  /** Mint the scoped capability an agent is endowed with. `expose` (since 1.1) names the neighbour attributes
+   *  neighbours() reveals as read-only facets; without it neighbours() returns agent objects (deprecated). */
+  localeFor(agent, radius = 1, moore = true, moveRadius = radius, { expose } = {}) {
+    return makeLocaleView(this, agent, radius, moore, moveRadius, { expose });
   }
 }
 
@@ -121,7 +123,43 @@ export class Grid {
  * Not bounded here: neighbours() returns neighbour OBJECTS (and their public endowments). Models that need less grant
  * a narrower view, as the Schelling census does. Without SES lockdown() this is closure capture, not a hardened realm.
  */
-export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius) {
+// -- neighbour facets (since 1.1; mirrors baseagent/space.py) -----------------------------------------------------
+let warnedObjectNeighbours = false;
+const plainValue = (v, name) => {
+  if (v === null || typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
+  if (v === undefined) return null;
+  if (Array.isArray(v)) return Object.freeze(v.map((x) => plainValue(x, name)));
+  throw new TypeError(`neighbour attribute '${name}' is a ${typeof v === "object" ? v.constructor?.name ?? "object" : typeof v}; a facet carries only immutable plain data`);
+};
+const checkExpose = (expose) => {
+  if (expose === undefined || expose === null) return null;
+  if (!Array.isArray(expose)) throw new TypeError("expose must be an array of attribute names, e.g. { expose: ['kind'] }");
+  for (const n of expose) {
+    if (typeof n !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(n)) throw new TypeError(`expose: '${n}' is not a public attribute name`);
+  }
+  return Object.freeze([...new Set(["aid", ...expose])]);
+};
+/** The value of a plain data property `name` of `o` (own or inherited); refuses accessors (getters). */
+const plainProperty = (o, name) => {
+  const own = Object.getOwnPropertyDescriptor(o, name);          // fast path: an own data property (the usual case)
+  if (own && !own.get && !own.set) return own.value;
+  for (let p = o; p !== null; p = Object.getPrototypeOf(p)) {
+    const d = Object.getOwnPropertyDescriptor(p, name);
+    if (d) {
+      if (d.get || d.set) throw new TypeError(`neighbour attribute '${name}' is an accessor; a facet reads only plain data properties`);
+      return d.value;
+    }
+  }
+  throw new TypeError(`neighbour has no attribute '${name}' to expose`);
+};
+const facetOf = (o, fields) => {
+  const f = {};
+  for (const n of fields) f[n] = plainValue(plainProperty(o, n), n);
+  return maybeHarden(Object.freeze(f));
+};
+
+export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius, { expose } = {}) {
+  const fields = checkExpose(expose);
   if (!Number.isInteger(radius) || !Number.isInteger(moveRadius) || radius < 0 || moveRadius < 0) {
     throw new RangeError("radius and moveRadius must be non-negative integers");
   }
@@ -143,8 +181,34 @@ export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius) 
   return maybeHarden({
     here,
     neighbourCells,
-    /** Neighbour OBJECTS — a WIDE authority; the Schelling census narrows this to counts. */
-    neighbours: (r) => neighbourCells(r).map((c) => grid.occupant(c)).filter((o) => o !== null),
+    /** Neighbours out to `r`: read-only facets (aid + exposed names) when minted with `expose`; otherwise agent
+     *  OBJECTS, a wide authority, deprecated in 1.1 (facets become the default in 2.0). */
+    neighbours: (r) => {
+      const occ = neighbourCells(r).map((c) => grid.occupant(c)).filter((o) => o !== null);
+      if (fields) return occ.map((o) => facetOf(o, fields));
+      if (!warnedObjectNeighbours) {
+        warnedObjectNeighbours = true;
+        globalThis.process?.emitWarning?.("LocaleView.neighbours() returns agent objects; mint the view with " +
+          "{ expose: [...] } for read-only facets. Facets become the default in baseAgent 2.0.", "DeprecationWarning");
+      }
+      return occ;
+    },
+    /** Counts of the exposed attribute `name` over the neighbours: { value: count } (the WIT census pattern; no
+     *  object or facet leaves the view). Since 1.1. */
+    tally: (name, r) => {
+      if (!fields || !fields.includes(name)) throw new TypeError(`tally('${name}'): mint the view with { expose: ['${name}'] }`);
+      const counts = new Map();
+      for (const c of neighbourCells(r)) {
+        const o = grid.occupant(c);
+        if (o === null) continue;
+        let v = plainProperty(o, name);
+        if (typeof v !== "number" && typeof v !== "string" && typeof v !== "boolean" && v !== null) v = plainValue(v, name);
+        counts.set(v, (counts.get(v) ?? 0) + 1);
+      }
+      return counts;
+    },
+    /** The names neighbours() and tally() reveal, or null (agent objects; deprecated). */
+    expose: fields,
     emptyCells: (r = radius) => [...grid.neighbourhood(here(), r === radius ? r : bounded(r, Math.max(radius, moveRadius), "move-option"), moore)]
       .filter((c) => grid.occupant(c) === null),
     /**
