@@ -46,8 +46,8 @@ policy and the honest ceiling are in [Stability](stability.md); the security lim
   artifacts built before 2026-10-23 by six of them show as untracked until rebuilt, and the Julia WasmGC fallback
   (`wasm/julia/guest.wasm`) is outside the checked drop-zone (`wasm/scripts/README.md`). A record covers the sources a
   build lists, not its toolchain.
-- **The Julia reach test runs in CI only from this release on.** Until the pytest job's Julia step (added with the
-  facets work) is on `main`, `tests/test_port_reach_julia.py` skips in CI and runs on any machine with Julia.
+- **The Julia reach test runs in CI only from this release on.** Until the pytest job's Julia step (added on #217) is on
+  `main`, `tests/test_port_reach_julia.py` skips in CI and runs on any machine with Julia.
 - **The browser end-to-end test is run by the operator** before a release of the site, not in CI
   (`tests/e2e/api_site_e2e.mjs`).
 

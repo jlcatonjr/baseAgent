@@ -1,6 +1,7 @@
 # The augmented tier
 
-An agent becomes **augmented** when its endowment includes a `model` capability. Everything about the LLM lives in the
+An agent becomes **augmented** when its endowment includes a `model` capability: in Python an `Augmentation` such as
+`ModelAccess`, in Endo.js a capability marked with `markAugmentation()`. Everything about the LLM lives in the
 [`augment`](api-reference/augment.md) package, which is built on the core without modifying it.
 
 ## The pieces
