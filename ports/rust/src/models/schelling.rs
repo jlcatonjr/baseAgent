@@ -72,7 +72,9 @@ impl Agent for SchellingAgent {
             let total = same + other;
             ctx.push(if total == 0 { 1.0 } else { same as f64 / total as f64 });
             for &c in &empties {
-                ctx.push(self.locale.frac_at(c));
+                // `c` came from `empty_cells()`, which lists cells within this locale's move radius,
+                // so the bounded `frac_at` cannot refuse it.
+                ctx.push(self.locale.frac_at(c).expect("empty_cells() lists only cells within move radius"));
             }
             // PARITY: the rule moves to a RANDOM empty (never stays) — draw int_below(n) exactly as before
             // and map to option index 1..=n. The augmented seam may override to any of the n+1 options
@@ -81,7 +83,11 @@ impl Agent for SchellingAgent {
             crate::augmented::set_agent(self.id);
             let pick = crate::augmented::pick_ctx(n + 1, rule_idx, &ctx);
             if pick > 0 {
-                self.locale.move_to(empties[pick - 1]); // pick == 0 → STAY (no move)
+                // pick == 0 → STAY (no move). `empties[pick - 1]` came from `empty_cells()` (empty and
+                // within the move radius) and nothing moved since, so the bounded `move_to` cannot refuse it.
+                self.locale
+                    .move_to(empties[pick - 1])
+                    .expect("empty_cells() candidate is empty and within move radius");
             }
         }
         true // Schelling agents never die
@@ -137,7 +143,9 @@ impl SchellingModel {
             // schelling.mjs:96.
             let kind: u32 =
                 if num_types == 2 { if i < n_minority { 0 } else { 1 } } else { i as u32 % num_types };
-            grid.borrow_mut().place(i, kind, cells[i]); // place first — locale binds to position
+            // place first — locale binds to position. `cells` enumerates the grid's own distinct cells,
+            // so placement cannot be refused.
+            grid.borrow_mut().place(i, kind, cells[i]).expect("distinct on-grid cell");
             let locale = Locale::new(Rc::clone(&grid), i, kind, radius, move_radius, true);
             agents.push(SchellingAgent {
                 id: i as u32,
