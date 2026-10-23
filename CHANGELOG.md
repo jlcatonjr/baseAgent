@@ -53,6 +53,17 @@ private and is never published.
   rule, the confinement layers A to C, and what it does not cover, with Dennis and Van Horn 1966, Saltzer and
   Schroeder 1975, Hardy 1988 and Miller 2006) and **Known limitations**. The explorer's ZI view gains a table of every
   trade. The site uses system fonts (`theme.font: false`): no page requests Google Fonts.
+- The Endo.js core refuses an augmentation beside a `LocaleView` that returns neighbour objects, as the Python core
+  does: `markAugmentation(cap)` / `isAugmentation(cap)` (exported from `core/index.mjs`) mark a capability that reaches
+  a model; a view minted without `expose` is marked by `localeFor`; `makeEndowment`, `augmented()` and `replaced()`
+  refuse the pair (`TypeError`). Marks are registry-symbol own properties set before hardening, so they hold across
+  copies of the module; a mark can only add a refusal. No in-repository model combines them (Schelling mints with
+  `expose`). `tests/test_endojs_augmentation_view.py`.
+- CI's pytest job installs Julia 1.12.7 (the conformance job's release tarball, sha256 checked; `JULIA_PKG_OFFLINE`),
+  so `tests/test_port_reach_julia.py` runs there instead of skipping (@security CONDITIONAL PASS, 2026-10-23).
+- The WebAssembly builds that wrote no provenance record now write one: `build-rust.sh`, `build-ccpp.sh`,
+  `build-cxx.sh`, `build-python.sh`, `build-julia-component.sh` and `wasm/probes/inguest/build-probes.sh`, each into
+  its own directory, after clearing its transpiled output, so `check-artifacts-fresh.mjs` can check every build.
 - `.github/workflows/docs.yml` now runs when any page source changes (`models/`, the included `docs/` files, `wit/`,
   `LICENSE`, the vendored SES), checked by a test.
 

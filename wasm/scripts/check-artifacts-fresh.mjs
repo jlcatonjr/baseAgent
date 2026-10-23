@@ -54,7 +54,8 @@ const COMPOSES = { "inguest-wasmtime": ["inguest/c", "inguest/cpp", "inguest/rus
   "probes/inguest/c", "probes/inguest/cpp", "probes/inguest/rust", "probes/inguest/python"] };
 // Builds that compile hand-written copies of a port: a change to the port is an advisory, not STALE.
 const COPIES_OF = { "julia-inguest": ["ports/julia"] };
-// The script that writes artifacts no BUILD-INFO records, by path prefix (relative to the drop-zone).
+// The script that writes artifacts no BUILD-INFO records, by path prefix (relative to the drop-zone). Since 2026-10-23
+// these scripts write records too, so this names the script only for artifacts built before then.
 const UNTRACKED_BY = [["ccpp-", "wasm/scripts/build-ccpp.sh"], ["cxx-", "wasm/scripts/build-cxx.sh"],
   ["rust-augmented", "wasm/scripts/build-rust.sh"], ["python-augmented", "wasm/scripts/build-python.sh"],
   ["julia-dga-", "wasm/scripts/build-julia-component.sh"], ["endojs-probe", "wasm/endojs/BUILD.md (manual)"],
@@ -71,6 +72,12 @@ const REBUILD = {
   "inguest/endojs": "bash wasm/scripts/build-inguest-endojs.sh   (one run builds inguest/endojs and inguest/js)",
   "inguest/js": "bash wasm/scripts/build-inguest-endojs.sh   (one run builds inguest/endojs and inguest/js)",
   "inguest-wasmtime": "bash wasm/scripts/build-inguest-wasmtime.sh   (last: after the inguest builds and wasm/probes/inguest/build-probes.sh)",
+  "rust-augmented-transpiled": "bash wasm/scripts/build-rust.sh", "ccpp-augmented-transpiled": "bash wasm/scripts/build-ccpp.sh",
+  "cxx-augmented-transpiled": "bash wasm/scripts/build-cxx.sh", "python-augmented-transpiled": "bash wasm/scripts/build-python.sh",
+  "julia-dga-augmented-transpiled": "bash wasm/scripts/build-julia-component.sh",
+  "probes/inguest/c": "bash wasm/probes/inguest/build-probes.sh c", "probes/inguest/cpp": "bash wasm/probes/inguest/build-probes.sh cpp",
+  "probes/inguest/rust": "bash wasm/probes/inguest/build-probes.sh rust",
+  "probes/inguest/python": "bash wasm/probes/inguest/build-probes.sh python",
 };
 
 function usage(msg) { console.error(`check-artifacts-fresh: ${msg}`); process.exit(2); }

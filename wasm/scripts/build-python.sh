@@ -49,5 +49,14 @@ log "G3: transpile + run the REAL component through the SHARED Phase-0 harness."
 log "     The harness detects this guest's full WASI surface and feeds it real preview2-shim WASI"
 log "     automatically (Phase-0 engine-guest upgrade, main-ratified 2026-09-06 — resolves audit F4);"
 log "     light guests (Rust/C/Endo.js) keep the no-op stub unchanged."
+rm -rf "$ART/python-augmented-transpiled"   # no stale cores from an earlier build are hashed into the record
 jco transpile "$ART/python-augmented.component.wasm" --instantiation async -o "$ART/python-augmented-transpiled"
 node "$WASM_DIR/harness/run-component.mjs" "$ART/python-augmented-transpiled"
+
+# Provenance record (2026-10-23): in this build's own transpiled dir, so no record claims another build's files in the
+# shared drop-zone; root artifacts via BI_EXTRA_WASM. Checked by wasm/scripts/check-artifacts-fresh.mjs.
+BI_TOOLCHAIN="componentize-py ${CPY_VER:-?} (pin ${CPY_PIN:-?}); $(wasm-tools --version); jco $(jco --version)" \
+BI_WASM_CMD="componentize-py -w augmented-agent componentize guest -p . (wasm/python); jco transpile --instantiation async" \
+BI_SOURCES="wasm/python wit/baseagent-abm.wit wasm/scripts/build-python.sh wasm/scripts/lib.sh" \
+BI_EXTRA_WASM="$ART/python-augmented.component.wasm" \
+  write_build_info python-augmented "$ART/python-augmented-transpiled"

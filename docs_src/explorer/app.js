@@ -2,7 +2,7 @@
 // #/models/<id>[?<params>]. The views run the vendored Endo.js core and models (./endojs/, a byte-identical copy of
 // ports/endojs that scripts/build_api_site.py writes and checks), under SES lockdown() when it loads (see index.html).
 
-import { Agent, Model, Grid, CapabilityError, maybeHarden } from "./endojs/core/index.mjs";
+import { Agent, Model, Grid, CapabilityError, maybeHarden, markAugmentation } from "./endojs/core/index.mjs";
 import { ENGINES, ENGINE_ORDER, READ_ONLY } from "./endojs/engines.mjs";
 import { $, $$, esc, fmtInt, fmtRead, showTip, hideTip, strip, statusLine } from "./ui.js";
 import * as models from "./models.js";
@@ -289,7 +289,8 @@ const endowments = {
   agent: null, source: "sandbox", from: null,
 
   standIn() {   // a page-made stand-in: the Endo.js port has no CapabilityManager (the Python augment package does)
-    return maybeHarden({ ask: (prompt) => ({ ok: true, value: `stand-in reply to ${JSON.stringify(String(prompt).slice(0, 20))}` }) });
+    // marked as an augmentation (before hardening), so an endowment refuses it beside an object-returning locale
+    return maybeHarden(markAugmentation({ ask: (prompt) => ({ ok: true, value: `stand-in reply to ${JSON.stringify(String(prompt).slice(0, 20))}` }) }));
   },
 
   log(js, py, ok, result) {

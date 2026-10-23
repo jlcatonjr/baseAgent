@@ -230,3 +230,61 @@ def test_supplement_is_checked_and_labelled(repo):
 def test_usage_errors_exit_2(repo, argv):
     p = subprocess.run(["node", str(CHECKER), "--repo", str(repo), *argv], capture_output=True, text=True, timeout=60)
     assert p.returncode == 2, (p.stdout, p.stderr)
+
+
+# --- the build scripts' records -------------------------------------------------------------------------------------
+BUILD_SCRIPTS = sorted([*(ROOT / "wasm" / "scripts").glob("build-*.sh"), ROOT / "wasm/probes/inguest/build-probes.sh"])
+
+
+def _recorded_sources(script: pathlib.Path) -> list[str]:
+    import re
+    text = script.read_text(encoding="utf-8")
+    common = re.search(r'^PROBE_COMMON_SOURCES="([^"]+)"', text, re.M)
+    out = []
+    for m in re.finditer(r'BI_SOURCES="([^"]+)"', text):
+        out += m.group(1).replace("$PROBE_COMMON_SOURCES", common.group(1) if common else "").split()
+    for m in re.finditer(r'probe_record \w+ "\$out" "([^"]+)"', text):
+        out += m.group(1).split()
+    return [s for s in out if not s.startswith("$")]
+
+
+@pytest.mark.parametrize("script", BUILD_SCRIPTS, ids=lambda p: p.name)
+def test_every_recorded_build_source_exists_and_is_tracked(script):
+    sources = _recorded_sources(script)
+    if "write_build_info" not in script.read_text(encoding="utf-8"):
+        pytest.skip(f"{script.name} writes no record")
+    assert sources, f"{script.name} calls write_build_info with no recorded sources"
+    for s in sources:
+        if s == "wasm/wasm-artifacts/inguest":      # inguest-wasmtime's composed outputs: covered by COMPOSES
+            continue
+        assert (ROOT / s).exists(), f"{script.name} records a source that does not exist: {s}"
+        r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch", "--", s], capture_output=True)
+        assert r.returncode == 0, f"{script.name} records an untracked or ignored source: {s}"
+
+
+def test_write_build_info_records_in_its_own_dir_and_claims_only_its_files(tmp_path):
+    """lib.sh's writer, as the root-drop-zone builds call it: the record and its transpiled cores in a subdirectory,
+    the component in the shared root via BI_EXTRA_WASM; another build's root file stays unclaimed."""
+    repo = tmp_path / "repo"
+    (repo / "wasm" / "scripts").mkdir(parents=True)
+    shutil.copy(ROOT / "wasm" / "scripts" / "lib.sh", repo / "wasm" / "scripts" / "lib.sh")
+    (repo / "src").mkdir()
+    (repo / "src" / "guest.c").write_text("int g;\n")
+    (repo / ".gitignore").write_text("wasm/wasm-artifacts/\n")
+    sh(repo, "init", "-q")
+    commit_all(repo, "base")
+    art = repo / "wasm" / "wasm-artifacts"
+    (art / "x-augmented-transpiled").mkdir(parents=True)
+    (art / "x-augmented-transpiled" / "x.core.wasm").write_bytes(b"\0asm1")
+    (art / "x-augmented.component.wasm").write_bytes(b"\0asm2")
+    (art / "other.component.wasm").write_bytes(b"\0asm3")          # another build's root artifact
+    script = ('source wasm/scripts/lib.sh; BI_SOURCES="src/guest.c" BI_EXTRA_WASM="$ART/x-augmented.component.wasm" '
+              'write_build_info x-augmented "$ART/x-augmented-transpiled"')
+    p = subprocess.run(["bash", "-c", script], cwd=repo, capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stderr
+    info = json.loads((art / "x-augmented-transpiled" / "BUILD-INFO.json").read_text())
+    assert sorted(info["sha256"]) == ["../x-augmented.component.wasm", "x.core.wasm"]
+    assert info["sources"] == ["src/guest.c"] and info["sources_dirty"] is False
+    code, res, untracked = run(repo)
+    assert res["x-augmented-transpiled"]["state"] == "FRESH"
+    assert untracked == ["other.component.wasm"] and code == 1        # only the other build's file is unclaimed

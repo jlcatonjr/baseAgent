@@ -21,11 +21,14 @@ bash wasm/scripts/build-endojs.sh
 
 ## After a merge: are the built artifacts still current?
 
-The artifacts are gitignored and built here, so nothing else notices when a merge changes their sources. Most builds
-record their commit and source paths in `BUILD-INFO.json` (the in-guest, `cmd/`, deny-probe, `inguest-test` and
-Endo.js builds). `build-rust.sh`, `build-ccpp.sh`, `build-cxx.sh`, `build-python.sh`, `build-julia-component.sh` and
-`wasm/probes/inguest/build-probes.sh` do not, so their artifacts are reported UNTRACKED and the check cannot pass while
-they exist: rebuild them by their scripts after any change to their sources. `check-artifacts-fresh.mjs` compares those with the tree.
+The artifacts are gitignored and built here, so nothing else notices when a merge changes their sources. Every
+build records its commit and source paths in `BUILD-INFO.json`, in its own directory (a `*-transpiled/` directory for
+the builds whose components sit in the shared drop-zone root, which their record lists by `BI_EXTRA_WASM`).
+`build-rust.sh`, `build-ccpp.sh`, `build-cxx.sh`, `build-python.sh`, `build-julia-component.sh` and
+`wasm/probes/inguest/build-probes.sh` record since 2026-10-23: artifacts they built before then are reported
+UNTRACKED until rebuilt. The manually built `endojs-probe` stays UNTRACKED.
+The check reads the drop-zone only: `build-julia-wasmgc.sh`'s fallback guest (`wasm/julia/guest.wasm`) sits outside it
+and is not checked. `check-artifacts-fresh.mjs` compares those with the tree.
 It only reads (git runs with `--no-optional-locks`, so it never takes a checkout's index lock), and it builds nothing.
 
 ```bash

@@ -99,7 +99,8 @@ Epstein and Axtell (1996)<!-- cite:EpsteinAxtell1996 -->.
 restating the book's rule M, have an agent die when its sugar "is not greater than zero", that is, at zero or below.
 Every baseAgent port lets an agent with exactly zero sugar live, and kills it only below zero (Python
 `models/sugarscape_agents.py`, Endo.js `sugarscape.mjs`, C, C++, Rust and Julia alike), so the ports agree with each
-other but not with that restatement. This page has not checked the rule against the book's own text.
+other but not with that restatement. The ports keep `< 0` (the operator's decision of 2026-10-23). This page has not checked the rule against the book's own
+text.
 
 [Open Sugarscape in the explorer](../explorer/index.html#/models/sugarscape)
 
