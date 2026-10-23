@@ -21,7 +21,7 @@ terminal. `CHECK_ONLY=1` runs every check and stops before the first change.
 |---|---|---|
 | 1 | `api-stack-1-preflight.sh` | Read-only. Heads as cleared; PRs open, on `main`, CI green, mergeable; the scan; the main checkout's state. |
 | 2 | `api-stack-2-sync-and-sign.sh` | Asks you to confirm T5-1 is finished. In a temporary worktree: merges `origin/main` into #217 (the security log is the only conflict allowed, resolved as main's rows then the stack's), appends your HMAC-signed clearance row (`scripts/append_signed_decision.py --ledger references/security-decisions.log.csv`, key from the Keychain for that one command), pushes #217 (no force). |
-| 3 | `api-stack-3-merge.sh` | Re-runs the preflight, including the tree check (the new #217 is the cleared tree plus `main`, and the log only gains rows); marks each PR ready and merges 214, 215, 216, 217 with merge commits, waiting for CI green before each. Every merge prompt is asked; none is auto-answered. |
+| 3 | `api-stack-3-merge.sh <sha>` | Takes the #217 head @security re-affirmed after step 2 and merges #217 only at exactly that head. Checks each PR's head and the tree check (the cleared tree plus `main`; the log only gains rows; it does not re-scan), re-runs each PR's CI after `main` moves and counts only the new runs, shows the rows #217 adds to the log, then merges 214, 215, 216, 217 with merge commits. Every merge prompt is asked; none is auto-answered. |
 | 4 | `api-stack-4-wasm-rebuild.sh` | Only in a clean main checkout at `origin/main`: checks the toolchain, runs the freshness check, rebuilds each stale record from a fixed list of commands (wasmtime last), re-checks. |
 
 Between steps 2 and 3, @security re-affirms the clearance at the new #217 head (the agent session runs the

@@ -189,8 +189,9 @@ const recordDirs = results.map((r) => r.dir);
 const untracked = files.map(rel).filter((f) => f.endsWith(".wasm") && !claimed.has(f) && !under(f, recordDirs)).sort();
 
 const notFresh = results.filter((r) => r.state !== "FRESH");
-// the command that rebuilds each record (a script for operators runs these from the JSON); the in-guest Endo.js and
-// JS records share one build, and inguest-wasmtime must run after the builds it composes
+// the command that rebuilds each record, for a person to read. A script must NOT run commands taken from this output
+// (it is data): tmp/operator/api-stack-4-wasm-rebuild.sh keeps its own fixed list and uses this output only to learn
+// which records are stale. The in-guest Endo.js and JS records share one build; inguest-wasmtime runs last.
 for (const r of results) r.rebuild = REBUILD[r.dir] ? REBUILD[r.dir].split("   (")[0] : null;
 if (JSON_OUT) {
   console.log(JSON.stringify({ repo: REPO, artifacts: ART, target: REF ?? "working tree", results, untracked }, null, 2));
