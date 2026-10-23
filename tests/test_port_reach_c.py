@@ -77,7 +77,9 @@ EXPECTED = {
 def _run_driver(model_id: int, tmp_path: Path) -> dict:
     exe = tmp_path / f"reach_check_{model_id}"
     build = subprocess.run(
-        [CLANG, "-std=c11", "-O2", f"-I{C_DIR}", f"-DREACH_MODEL={model_id}",
+        # -D_DEFAULT_SOURCE: glibc hides clock_gettime/CLOCK_MONOTONIC under strict -std=c11 (macOS does not); the
+        # in-guest C builds pass the same macro (wasm/scripts/build-inguest-c.sh)
+        [CLANG, "-std=c11", "-D_DEFAULT_SOURCE", "-O2", f"-I{C_DIR}", f"-DREACH_MODEL={model_id}",
          str(C_DIR / "tests" / "reach_check.c"), str(C_DIR / "core" / "ba_core.c"),
          str(C_DIR / "core" / "ba_trace.c"), "-lm", "-o", str(exe)],
         capture_output=True, text=True, timeout=120)

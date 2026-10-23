@@ -1,7 +1,7 @@
 /* reach_check.c — refusal/permission checks for the C port's reach bound (since 1.1, ABM audit KF-01).
  *
  * Compiled once per model by tests/test_port_reach_c.py:
- *   clang -std=c11 -O2 -Iports/c -DREACH_MODEL=<1|2|3> ports/c/tests/reach_check.c \
+ *   clang -std=c11 -D_DEFAULT_SOURCE -O2 -Iports/c -DREACH_MODEL=<1|2|3> ports/c/tests/reach_check.c \
  *         ports/c/core/ba_core.c ports/c/core/ba_trace.c -lm
  *   REACH_MODEL 1 = schelling.c (census_move_to, census_frac_at)
  *   REACH_MODEL 2 = sugarscape.c (view_move)
