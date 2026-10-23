@@ -6,8 +6,8 @@ Thank you for putting it in writing. We've recorded your email word for word in 
 (`integration/john-email-2026-10-20-t51-step10-written-confirmation.md`). We also checked your three hashes against
 the repository, and they match.
 
-- **The approval file:** in your entry in `plan/T5-1-APPROVED.json`, "no written record" now refers to your email, as
-  you asked. Only that text changes; the four values and the list of approvers stay the same.
+- **The approval file:** in your entry in `plan/T5-1-APPROVED.json`, "no written record" is replaced by a reference to
+  your email, as you asked. Only that text changes; the four values and the list of approvers stay the same.
 - **The amendment:** it records that you compared the config hash, commit and wheel hash yourself. The only departure
   left is the preflight you didn't run, where you rely on Kevin's and my checks for `simulation_code`.
 - **Timing:** the change is in PR #182 (https://github.com/jlcatonjr/baseAgent/pull/182). We'll merge it once Kevin's
