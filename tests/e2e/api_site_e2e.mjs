@@ -7,9 +7,11 @@
 // request outside the allowlist; no declared <link rel=icon> on the explorer, or a request for /favicon.ico; quirks
 // mode, a non-UTF-8 decode, mojibake, or visible NaN / undefined / Infinity / [object; an API browser whose count
 // disagrees with its list, a filter that does nothing, no empty state, a Reset that is enabled at defaults; a symbol
-// route that does not render; an explorer link to a reference page or anchor that does not exist; an endowment
-// playground result other than the core's; a Schelling run that does not reproduce the Endo.js port's documented
-// figures (seed 42: segregation 0.496 at tick 0 and 0.917 at tick 40, ports/endojs/README.md); a control that does
+// route that does not render; an explorer link to a reference page or anchor that does not exist; an Endowments
+// result other than the core's; a realm other than SES, or no fallback notice when SES is withheld; a Models run whose
+// history differs from a Node run of the same engine, inspected or not; default runs that do not reproduce the port's
+// documented figures (Schelling seed 42: segregation 0.496 -> 0.928, quiet from tick 15; Sugarscape: 400 -> 241 agents by tick 150,
+// Gini 0.382; ports/endojs/README.md); Step left disabled on a new run after a finished one; a control that does
 // nothing; a tooltip that does not open on hover or focus or close on Esc; page-level horizontal overflow at 320, 400
 // or 1280 px (light, and dark at 400 and 1280); an axe-core violation (light and dark) when AXE_PATH is set; a broken
 // same-origin link or #anchor on any documentation page.
@@ -64,6 +66,11 @@ const ALLOW_EXTERNAL = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|a
 const PUBLIC = flag("public", false) === true;
 const GH_API = /^https:\/\/api\.github\.com\/repos\/jlcatonjr\/baseAgent/;
 const notes = new Set();
+// SES lockdown() itself prints these in Chromium (intrinsics newer than this SES build, which it removes). Exactly these
+// strings are allowed; any other warning still fails the run.
+const SES_WARNINGS = new Set(["%MapPrototype%.getOrInsert", "%MapPrototype%.getOrInsertComputed",
+  "%WeakMapPrototype%.getOrInsert", "%WeakMapPrototype%.getOrInsertComputed", "%DatePrototype%.toTemporalInstant"]
+  .map((x) => `Removing intrinsics.${x}`));
 
 const failures = [], steps = [];
 const fail = (where, msg) => failures.push({ where, msg });
@@ -75,6 +82,7 @@ async function open(browser, url, { width = 1280, scheme = "light" } = {}) {
   page.on("console", (m) => {
     if (!["error", "warning"].includes(m.type())) return;
     if (!PUBLIC && GH_API.test(m.location()?.url || "")) return;
+    if (m.type() === "warning" && SES_WARNINGS.has(m.text())) { notes.add(`SES: ${m.text()}`); return; }
     log.console.push(`${m.type()}: ${m.text()}`);
   });
   page.on("pageerror", (e) => log.pageerror.push(e.message));
@@ -133,8 +141,10 @@ const browser = await chromium.launch({ headless: flag("headed", false) !== true
 let ref = null;
 try {
   // ================================================================================== 1. load
-  const { page, log } = await open(browser, EXPLORER);
+  const { ctx: ctx0, page, log } = await open(browser, EXPLORER);
   drain("load", log); await textInvariants(page, "load");
+  const realm = await page.evaluate(() => window.__explorer?.realm());
+  if (realm !== "SES") fail("load", `explorer realm is ${realm}, not SES`);
   const icon = await page.evaluate(() => document.querySelector('link[rel~="icon"]')?.getAttribute("href") || null);
   if (!icon) fail("load", "no <link rel=icon> (a plain server 404s /favicon.ico)");
   const loadErr = await page.evaluate(() => { const e = document.getElementById("load-error"); return e && !e.hidden ? e.textContent : null; });
@@ -238,176 +248,220 @@ try {
     }
   });
 
-  // ================================================================================== 3. Endowment playground
-  await page.evaluate(() => { location.hash = "#/endowment"; });
-  await page.waitForTimeout(100);
+  // ================================================================================== 3. Endowments
+  await page.evaluate(() => { location.hash = "#/endowments"; });
+  await page.waitForTimeout(150);
   const lastRes = () => page.$eval("#log li:last-child .res", (e) => ({ ok: e.classList.contains("ok"), text: e.textContent }));
-  await step(page, log, "endowment: before construct", async () => {
-    for (const id of ["#reach", "#augment", "#peek", "#clearlog"]) if (!(await page.$eval(id, (b) => b.disabled))) fail("endowment", `${id} enabled before an agent exists`);
-    if (!(await visible(page, "#log-empty"))) fail("endowment", "no empty-log state");
+  await step(page, log, "endowments: answers the question up front", async () => {
+    const lede = await page.$eval("#endow-head .lede", (e) => e.textContent);
+    if (!lede.includes("Looking at an agent here never changes its run.") || !lede.includes("this tab only reads it")) fail("endowments", "lede does not answer the question");
+    if (!(await visible(page, "#log-empty"))) fail("endowments", "no empty-log state");
+    for (const id of ["#reach", "#augment", "#peek"]) if (!(await page.$eval(id, (b) => b.disabled))) fail("endowments", `${id} enabled before an agent exists`);
   });
-  await step(page, log, "endowment: construct default (rng, locale)", async () => {
+  await step(page, log, "endowments: sandbox construct", async () => {
     await page.click("#construct");
-    const r = await lastRes();
-    if (!r.text.includes('["locale","rng"]')) fail("endowment: construct", r.text);
+    if (!(await lastRes()).text.includes('["locale","rng"]')) fail("endowments: construct", (await lastRes()).text);
   });
-  const reach = async (name, expectOk, expectText) => step(page, log, `endowment: cap(${name})`, async () => {
-    await page.selectOption("#capname", name);
-    await page.click("#reach");
+  const reachSandbox = async (name, ok, text) => step(page, log, `endowments: sandbox cap(${name})`, async () => {
+    await page.selectOption("#capname", name); await page.click("#reach");
     const r = await lastRes();
-    if (r.ok !== expectOk || !r.text.includes(expectText)) fail(`endowment: cap(${name})`, `got ${r.ok ? "ok" : "error"}: ${r.text}`);
+    if (r.ok !== ok || !r.text.includes(text)) fail(`endowments: cap(${name})`, `got ${r.ok ? "ok" : "error"}: ${r.text}`);
   });
-  await reach("rng", true, "random");
-  await reach("locale", true, "[2,2]");
-  await reach("model", false, "CapabilityError: agent is not endowed with capability 'model' (has: locale, rng)");
-  await reach("grid", false, "CapabilityError");
-  await reach("fs", false, "CapabilityError");
-  await step(page, log, "endowment: augment", async () => {
+  await reachSandbox("rng", true, "random");
+  await reachSandbox("locale", true, "[2,2]");
+  await reachSandbox("model", false, "CapabilityError: agent is not endowed with capability 'model' (has: locale, rng)");
+  await reachSandbox("grid", false, "CapabilityError");
+  await step(page, log, "endowments: augment and look inside (hardened)", async () => {
     await page.click("#augment");
     const r = await lastRes();
-    if (!r.text.includes('["locale","model","rng"]') || !r.text.includes('unchanged: ["locale","rng"]')) fail("endowment: augment", r.text);
-    if (!(await page.$eval("#augment", (b) => b.disabled))) fail("endowment: augment", "Augment still enabled after augmenting");
-  });
-  await reach("model", true, "stand-in reply");
-  await step(page, log, "endowment: look inside", async () => {
+    if (!r.text.includes('["locale","model","rng"]') || !r.text.includes('unchanged: ["locale","rng"]')) fail("endowments: augment", r.text);
     await page.click("#peek");
+    const p = await lastRes();
+    if (!p.text.includes('["get","has","names","augmented","replaced"]')) fail("endowments: peek", p.text);
+    if (!p.text.includes("frozen (SES harden)")) fail("endowments: peek", `not reported frozen under SES: ${p.text}`);
+  });
+  await step(page, log, "endowments: a link naming another model explains the mismatch", async () => {
+    await page.evaluate(() => { location.hash = "#/models/zi"; }); await page.waitForTimeout(200);
+    await page.evaluate(() => { location.hash = "#/endowments?from=dga:3"; }); await page.waitForTimeout(200);
     const r = await lastRes();
-    if (!r.text.includes('["get","has","names","augmented","replaced"]')) fail("endowment: peek", r.text);
+    if (r.ok || !r.text.includes("The running model is Zero-intelligence traders")) fail("endowments: mismatch", r.text);
   });
-  await step(page, log, "endowment: no grants", async () => {
-    for (const v of ["rng", "locale", "model"]) await page.uncheck(`input[name=grant][value=${v}]`);
-    await page.click("#construct");
-    if (!(await lastRes()).text.includes("[]")) fail("endowment: no grants", "names not []");
-    await page.selectOption("#capname", "rng"); await page.click("#reach");
-    if (!(await lastRes()).text.includes("(has: none)")) fail("endowment: no grants", (await lastRes()).text);
-  });
-  await step(page, log, "endowment: clear log", async () => {
+  await step(page, log, "endowments: clear log", async () => {
     await page.click("#clearlog");
-    if (await page.$$eval("#log li", (l) => l.length)) fail("endowment: clear", "log not cleared");
-    if (!(await visible(page, "#log-empty"))) fail("endowment: clear", "empty state not restored");
+    if (await page.$$eval("#log li", (l) => l.length)) fail("endowments: clear", "log not cleared");
   });
 
-  // ================================================================================== 4. Schelling
-  await page.evaluate(() => { location.hash = "#/schelling"; });
-  await page.waitForFunction(() => window.__explorer?.ticks() === 0);
-  await step(page, log, "schelling: defaults", async () => {
-    if (!(await page.$eval("#sch-reset", (b) => b.disabled))) fail("schelling: defaults", "Reset enabled at defaults");
-    const cells = await page.$$eval("#gridsvg rect.cell", (r) => r.length);
-    if (cells !== 720) fail("schelling: defaults", `${cells} agent cells, expected 720 (30x30 at density 0.8)`);
+  // ================================================================================== 4. Models
+  const { pathToFileURL } = await import("node:url");
+  const { ENGINES } = await import(pathToFileURL(path.join(SITE, "explorer/endojs/engines.mjs")).href);
+  const nodeRun = (id, n, params) => {     // the same vendored engine under Node: t + values per step
+    const E = ENGINES[id]; const p = { ...Object.fromEntries(E.params.map((d) => [d.key, d.default])), ...params };
+    const r = E.create(p); const out = [{ t: r.t(), ...r.values() }];
+    for (let i = 0; i < n && !r.done(); i++) { r.step(); out.push({ t: r.t(), ...r.values() }); }
+    return JSON.stringify(out);
+  };
+  await step(page, log, "models: the defaults reproduce the port's documented runs (ports/endojs/README.md)", async () => {
+    const runTo = async (id, n) => {
+      await page.evaluate((h) => { location.hash = h; }, `#/models/${id}`);
+      await page.waitForFunction((m) => window.__explorer.models.id() === m && window.__explorer.models.t() === 0, id);
+      await page.evaluate((k) => { for (let i = 0; i < k && !window.__explorer.models.done(); i++) window.__explorer.models.step(); }, n);
+      return page.evaluate(() => window.__explorer.models.history());
+    };
+    const sch = await runTo("schelling", 40), s0 = sch[0], sN = sch.at(-1);
+    if (s0.segregation.toFixed(3) !== "0.496" || sN.segregation.toFixed(3) !== "0.928" || s0.unhappy !== 417 || sN.unhappy !== 0 || sN.t !== 15)
+      fail("models: schelling documented run", JSON.stringify({ s0, sN }));
+    if (!(await page.$eval("#models-step", (b) => b.disabled))) fail("models: schelling done", "Step still enabled after the run finished");
+    // a new run after a finished one must be steppable (a stale pause() once left Step disabled)
+    const sug = await runTo("sugarscape", 150), gN = sug.at(-1);
+    if (gN.t !== 150 || gN.population !== 241 || gN.gini.toFixed(3) !== "0.382") fail("models: sugarscape documented run", JSON.stringify(gN));
+    await runTo("schelling", 40);
+    await page.evaluate(() => { location.hash = "#/models/schelling?seed=7"; });
+    await page.waitForFunction(() => window.__explorer.models.t() === 0);
+    if (await page.$eval("#models-step", (b) => b.disabled)) fail("models: new run after a finished one", "Step disabled");
+    if (await page.$eval("#models-play", (b) => b.disabled)) fail("models: new run after a finished one", "Play disabled");
+    // a bare #/models/<id> keeps the current run (returning to the tab), so go back to the defaults with Reset
+    await page.click("#models-reset");
+    await page.waitForFunction(() => window.__explorer.models.t() === 0 && location.hash === "#/models/schelling");
   });
-  await step(page, log, "schelling: matches a Node run of the same module (defaults, seed 42)", async () => {
-    // The browser must run the port, not a look-alike: compare every tick with the vendored module run under Node.
-    const { pathToFileURL } = await import("node:url");
-    const { SchellingModel } = await import(pathToFileURL(path.join(SITE, "explorer/endojs/models/schelling.mjs")).href);
-    const m = new SchellingModel({ width: 30, height: 30, density: 0.8, threshold: 0.55, numTypes: 2, seed: 42 });
-    m.recordBaseline();
-    const want = [m.meanSameKindFraction()];
-    while (m.countUnhappy() > 0 && m.ticks < 40) { m.step(); want.push(m.meanSameKindFraction()); }
-    for (let i = 0; i < 40 && !(await page.$eval("#step", (b) => b.disabled)); i++) await page.click("#step");
-    const got = (await page.evaluate(() => window.__explorer.series())).map((p) => p.segregation);
-    if (got.length !== want.length) fail("schelling: node parity", `browser ran ${got.length - 1} ticks, Node ${want.length - 1}`);
-    want.forEach((w, i) => { if (Math.abs((got[i] ?? NaN) - w) > 1e-12) fail("schelling: node parity", `tick ${i}: browser ${got[i]}, Node ${w}`); });
-    const rows = await page.$$eval("#series-table tbody tr", (r) => r.length);
-    if (rows !== got.length) fail("schelling: node parity", `table rows ${rows} != series ${got.length}`);
-    steps.push(`schelling parity: ${want.length - 1} ticks, segregation ${want[0].toFixed(3)} -> ${want.at(-1).toFixed(3)}`);
+  await step(page, log, "models: edge settings run, and a link's out-of-range value falls back to the default", async () => {
+    await page.evaluate(() => { location.hash = "#/models/dga?basic=0"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "dga" && window.__explorer.models.t() === 0);
+    if (!(await page.$eval("#models-error", (e) => e.hidden))) fail("models: dga basic=0", await page.$eval("#models-error", (e) => e.textContent));
+    await page.evaluate(() => { for (let i = 0; i < 3; i++) window.__explorer.models.step(); });
+    const h = await page.evaluate(() => window.__explorer.models.history());
+    if (h.length !== 4 || h.some((r) => r.basic_share !== null)) fail("models: dga basic=0", JSON.stringify(h.at(-1)));
+    await page.evaluate(() => { location.hash = "#/models/axtell?n=10000000&seed=-3"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "axtell");
+    const vals = await page.$$eval("#model-params select, #model-params input[type=number]", (els) => els.map((e) => e.value));
+    if (vals.join() !== "1000,0") fail("models: out-of-range link", `settings ${vals.join()}, not the defaults 1000,0`);
   });
-  await step(page, log, "schelling: play and pause", async () => {
-    await page.fill("#seed", "7"); await page.dispatchEvent("#seed", "change");
-    await page.click("#play");
-    if ((await page.$eval("#play", (b) => b.getAttribute("aria-pressed"))) !== "true") fail("schelling: play", "aria-pressed not true");
-    await page.waitForTimeout(700);
-    const t = await page.evaluate(() => window.__explorer.ticks());
-    if (!(t >= 2)) fail("schelling: play", `only ${t} ticks after 700 ms of play`);
-    await page.click("#play");
-    const t2 = await page.evaluate(() => window.__explorer.ticks());
-    await page.waitForTimeout(400);
-    if ((await page.evaluate(() => window.__explorer.ticks())) !== t2) fail("schelling: pause", "kept running after pause");
-    if ((await page.$eval("#play", (b) => b.getAttribute("aria-pressed"))) !== "false") fail("schelling: pause", "aria-pressed not false");
+  await step(page, log, "models: the chosen model persists across tabs, and Endowments can pick one", async () => {
+    await page.evaluate(() => { location.hash = "#/models/dga"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "dga" && window.__explorer.models.t() === 0);
+    await page.click("#models-step"); await page.click("#models-step");
+    await page.click('.tabs a[data-view="endowments"]'); await page.waitForTimeout(150);
+    const label = await page.$eval("#src-model-label", (e) => e.textContent);
+    if (!label.includes("Sugarscape with trade")) fail("tabs: endowments names the running model", label);
+    if ((await page.$eval("#from-model", (e) => e.value)) !== "dga") fail("tabs: endowments model menu", "not the running model");
+    await page.click('.tabs a[data-view="models"]'); await page.waitForTimeout(150);
+    const back = await page.evaluate(() => [window.__explorer.models.id(), window.__explorer.models.t(), location.hash]);
+    if (back[0] !== "dga" || back[1] !== 2 || back[2] !== "#/models/dga") fail("tabs: the model persists", JSON.stringify(back));
+    // Endowments starts another model when asked, and Models then shows it
+    await page.click('.tabs a[data-view="endowments"]'); await page.waitForTimeout(150);
+    await page.check("#src-model"); await page.selectOption("#from-model", "zi"); await page.waitForTimeout(150);
+    const st = await page.$eval("#end-state", (e) => e.textContent);
+    if (!st.includes("of the running model")) fail("tabs: endowments picks a model", st);
+    await page.click('.tabs a[data-view="models"]'); await page.waitForTimeout(150);
+    if ((await page.evaluate(() => window.__explorer.models.id())) !== "zi") fail("tabs: endowments picks a model", "Models does not show it");
   });
-  await step(page, log, "schelling: converges and disables play", async () => {
-    await page.fill("#threshold", "0.3"); await page.dispatchEvent("#threshold", "change");
-    for (let i = 0; i < 60 && !(await page.$eval("#step", (b) => b.disabled)); i++) await page.click("#step");
-    const st = await page.$eval("#sch-status", (e) => e.textContent);
-    if (!st.includes("Converged")) fail("schelling: converge", `not converged at threshold 0.3: ${st}`);
-    if (!(await page.$eval("#play", (b) => b.disabled))) fail("schelling: converge", "Play enabled after convergence");
-  });
-  for (const [sel, vals, expectCells] of [["#size", ["20", "40", "30"], { 20: 320, 40: 1280, 30: 720 }], ["#groups", ["3", "2"], null]]) {
-    for (const v of vals) {
-      await step(page, log, `schelling: ${sel} ${v}`, async () => {
-        await page.fill("#threshold", "0.55"); await page.dispatchEvent("#threshold", "change");
-        await page.selectOption(sel, v);
-        if (await page.evaluate(() => window.__explorer.ticks()) !== 0) fail(`schelling: ${sel}`, "did not rebuild");
-        if (expectCells) {
-          const n = await page.$$eval("#gridsvg rect.cell", (r) => r.length);
-          if (n !== expectCells[v]) fail(`schelling: ${sel} ${v}`, `${n} cells, expected ${expectCells[v]}`);
-        } else {
-          const sw = await page.$$eval("#grid-legend .sw", (s) => s.length);
-          if (sw !== Number(v) + 1) fail(`schelling: groups ${v}`, `legend has ${sw - 1} groups`);
-          const kinds = await page.$$eval("#gridsvg rect.cell", (r) => new Set(r.map((x) => x.getAttribute("fill"))).size);
-          if (kinds !== Number(v)) fail(`schelling: groups ${v}`, `${kinds} fill colours drawn`);
-        }
-      });
-    }
-  }
-  await step(page, log, "schelling: density changes the population", async () => {
-    await page.fill("#density", "0.5"); await page.dispatchEvent("#density", "input"); await page.dispatchEvent("#density", "change");
-    if ((await page.$eval("#density-out", (o) => o.textContent)) !== "0.50") fail("schelling: density", "output not updated");
-    const n = await page.$$eval("#gridsvg rect.cell", (r) => r.length);
-    if (n !== 450) fail("schelling: density", `${n} cells at 0.5, expected 450`);
-    if (await page.$eval("#sch-reset", (b) => b.disabled)) fail("schelling: density", "Reset disabled while changed");
-  });
-  await step(page, log, "schelling: reset to defaults", async () => {
-    await page.click("#sch-reset");
-    const st = await page.evaluate(() => ({ d: document.getElementById("density").value, s: document.getElementById("seed").value, t: document.getElementById("threshold").value }));
-    if (st.d !== "0.8" || st.s !== "42" || st.t !== "0.55") fail("schelling: reset", JSON.stringify(st));
-    if (!(await page.$eval("#sch-reset", (b) => b.disabled))) fail("schelling: reset", "Reset still enabled at defaults");
-  });
-  await step(page, log, "schelling: grid tooltip hover and Esc", async () => {
-    const r = await page.$("#gridsvg rect.cell");
-    await r.scrollIntoViewIfNeeded(); await r.hover();
-    if (!(await page.$eval("#tooltip", (t) => !t.hidden && /Agent \d+/.test(t.textContent)))) fail("schelling: tooltip", "no tooltip on hover");
-    await page.keyboard.press("Escape");
-    if (!(await page.$eval("#tooltip", (t) => t.hidden))) fail("schelling: tooltip", "Esc did not close it");
-  });
-  await step(page, log, "schelling: click a cell inspects it", async () => {
-    const r = await page.$$("#gridsvg rect.cell");
-    const aid = await r[5].getAttribute("data-aid");
-    await r[5].click();
-    if ((await page.$eval("#aid", (i) => i.value)) !== aid) fail("schelling: click", "agent id not set");
-    const dd = await page.$eval("#inspector dd", (d) => d.textContent);
-    if (!dd.startsWith(aid + ",")) fail("schelling: click", `inspector shows ${dd}`);
-    const reachGrid = await page.$$eval("#inspector dd", (d) => d[5].textContent);
-    if (!reachGrid.includes("CapabilityError")) fail("schelling: inspector", `cap("grid") shows ${reachGrid}`);
-    const endow = await page.$$eval("#inspector dd", (d) => d[3].textContent);
-    if (endow !== '["census","rng"]') fail("schelling: inspector", `endowment ${endow}`);
-  });
-  await step(page, log, "schelling: inspector by id and invalid id", async () => {
-    await page.fill("#aid", "3"); await page.click("#inspect");
-    if (!(await page.$eval("#inspector dd", (d) => d.textContent)).startsWith("3,")) fail("schelling: inspect", "id 3 not shown");
-    await page.fill("#aid", "99999"); await page.press("#aid", "Enter");
-    if (!(await page.$eval("#inspector", (d) => d.innerText)).includes("No agent 99999")) fail("schelling: inspect", "no message for an invalid id");
-  });
-  await step(page, log, "schelling: chart keyboard and tooltip", async () => {
-    for (let i = 0; i < 5; i++) await page.click("#step");
-    await page.focus("#chartsvg");
-    if (!(await page.$eval("#tooltip", (t) => !t.hidden && t.textContent.includes("Tick 5")))) fail("schelling: chart", "focus did not show the last tick");
-    const geom = async () => page.evaluate(() => {
-      const t = document.getElementById("tooltip").getBoundingClientRect();
-      const c = document.querySelector("#chartsvg .crosshair")?.getBoundingClientRect();
-      return { overlap: !!c && c.left >= t.left && c.left <= t.right && c.bottom >= t.top && c.top <= t.bottom };
+  const STEPS = { schelling: 12, sugarscape: 10, dga: 8, zi: 6, axtell: 3 };
+  for (const id of Object.keys(STEPS)) {
+    await step(page, log, `models: ${id} matches a Node run of the same module, inspected or not`, async () => {
+      await page.evaluate((h) => { location.hash = h; }, `#/models/${id}`);
+      await page.waitForFunction((m) => window.__explorer.models.id() === m && window.__explorer.models.t() === 0, id);
+      const h1 = await page.$eval("#models-h", (e) => e.textContent);
+      if (!h1.startsWith("Models: ")) fail(`models: ${id}`, `heading ${h1}`);
+      for (const slot of ["Runs", "Hardened", "Stand-in", "Computed by this page"]) {
+        if (!(await page.$eval("#models-head .status-line", (e, s) => e.textContent.includes(s), slot))) fail(`models: ${id}`, `status line lacks ${slot}`);
+      }
+      if ((await page.$$eval("#models-head .strip dt", (d) => d.map((x) => x.textContent))).join("|") !== "Question|What runs|How to read it|Try next") fail(`models: ${id}`, "strip rows");
+      for (let i = 0; i < STEPS[id]; i++) {
+        if (await page.$eval("#models-step", (b) => b.disabled)) break;
+        await page.click("#models-step");
+        // inspect a few agents between steps (read-only by construction; the parity check below proves it)
+        const ids = await page.evaluate(() => [...document.querySelectorAll("#model-inspector code")].length);
+        const alive = await page.evaluate(() => window.__explorer.models.agentIds());
+        await page.fill("#model-aid", String(alive[i % alive.length])); await page.click("#model-inspect");
+        void ids;
+      }
+      const got = JSON.stringify(await page.evaluate(() => window.__explorer.models.history()));
+      const want = nodeRun(id, STEPS[id], {});
+      if (got !== want) fail(`models: ${id} parity`, `browser and Node series differ (browser ${got.slice(0, 160)} … Node ${want.slice(0, 160)})`);
+      const rows = await page.$$eval("#series-table tbody tr", (r) => r.length);
+      if (rows !== JSON.parse(got).length) fail(`models: ${id}`, `table rows ${rows} != series ${JSON.parse(got).length}`);
+      const charts = await page.$$eval("#model-series svg path", (p) => p.length);
+      if (charts < ENGINES[id].series.length) fail(`models: ${id}`, "not every series is drawn");
+      const insp = await page.$eval("#model-inspector", (e) => e.innerText);
+      if (!insp.includes("Endowment: what this agent was granted") || !insp.includes("CapabilityError")) fail(`models: ${id} inspector`, insp.slice(0, 160));
+      if (!insp.includes("not called: every draw would advance")) fail(`models: ${id} inspector`, "rng not explained as never called");
     });
-    if ((await geom()).overlap) fail("schelling: chart", "focus tooltip covers the crosshair");
-    const live0 = await page.$eval("#chart-live", (e) => e.textContent);
-    await page.keyboard.press("ArrowLeft");
-    if (!(await page.$eval("#tooltip", (t) => t.textContent.includes("Tick 4")))) fail("schelling: chart", "ArrowLeft did not move to tick 4");
-    const live1 = await page.$eval("#chart-live", (e) => e.textContent);
-    if (live1 === live0 || !live1.startsWith("Tick 4")) fail("schelling: chart", `live region not updated by the arrow key (${live1})`);
-    await page.keyboard.press("Home");
-    if (!(await page.$eval("#tooltip", (t) => t.textContent.includes("Tick 0")))) fail("schelling: chart", "Home did not move to tick 0");
+  }
+  await step(page, log, "models: a model agent in Endowments; reads leave the run unchanged", async () => {
+    await page.evaluate(() => { location.hash = "#/models/schelling"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "schelling" && window.__explorer.models.t() === 0);
+    for (let i = 0; i < 3; i++) await page.click("#models-step");
+    await page.fill("#model-aid", "5"); await page.click("#model-inspect");
+    await page.click('#model-inspector a[href^="#/endowments?from=schelling:5"]');
+    await page.waitForTimeout(200);
+    const r = await lastRes();
+    if (!r.text.includes('["census","rng"]') || !r.text.includes("run is not changed")) fail("models→endowments", r.text);
+    for (const name of ["census", "rng", "grid"]) { await page.selectOption("#capname", name); await page.click("#reach"); }
+    const log3 = await page.$$eval("#log li .res", (l) => l.slice(-3).map((x) => x.textContent));
+    if (!log3[0].includes("sameOtherCounts()") || !log3[1].includes("Not called") || !log3[2].includes("CapabilityError")) fail("models→endowments reads", log3.join(" || "));
+    if (!(await page.$eval("#augment", (b) => b.hidden))) fail("models→endowments", "augment offered on a model agent");
+    await page.evaluate(() => { location.hash = "#/models/schelling"; }); await page.waitForTimeout(150);
+    for (let i = 0; i < 4; i++) await page.click("#models-step");
+    const got = JSON.stringify(await page.evaluate(() => window.__explorer.models.history()));
+    if (got !== nodeRun("schelling", 7, {})) fail("models→endowments", "the run changed after Endowments reads");
+  });
+  await step(page, log, "models: controls, deep links, reset and redirects", async () => {
+    await page.evaluate(() => { location.hash = "#/models/schelling?threshold=0.3&seed=7"; });
+    await page.waitForFunction(() => window.__explorer.models.t() === 0);
+    if ((await page.$eval("#p-threshold", (e) => e.value)) !== "0.3" || (await page.$eval("#p-seed", (e) => e.value)) !== "7") fail("models: deep link", "params not applied");
+    if (await page.$eval("#models-reset", (b) => b.disabled)) fail("models: reset", "disabled while changed");
+    await page.selectOption("#p-groups", "3");
+    if (!(await page.evaluate(() => location.hash)).includes("groups=3")) fail("models: hash", "not updated after a change");
+    if ((await page.$$eval("#model-legend .sw", (s) => s.length)) !== 4) fail("models: groups", "legend not 3 groups + empty");
+    await page.click("#models-reset");
+    if (!(await page.$eval("#models-reset", (b) => b.disabled))) fail("models: reset", "enabled at defaults");
+    await page.selectOption("#model-select", "sugarscape");
+    await page.waitForFunction(() => window.__explorer.models.id() === "sugarscape");
+    await page.evaluate(() => { location.hash = "#/schelling"; }); await page.waitForTimeout(200);
+    if (!(await page.evaluate(() => location.hash)).startsWith("#/models/schelling")) fail("redirect", "#/schelling not redirected");
+    await page.evaluate(() => { location.hash = "#/endowment"; }); await page.waitForTimeout(200);
+    if ((await page.evaluate(() => location.hash)) !== "#/endowments") fail("redirect", "#/endowment not redirected");
+  });
+  await step(page, log, "models: play and pause", async () => {
+    await page.evaluate(() => { location.hash = "#/models/sugarscape"; });
+    await page.waitForFunction(() => window.__explorer.models.t() === 0);
+    await page.click("#models-play");
+    if ((await page.$eval("#models-play", (b) => b.getAttribute("aria-pressed"))) !== "true") fail("play", "aria-pressed");
+    await page.waitForTimeout(700);
+    await page.click("#models-play");
+    const t = await page.evaluate(() => window.__explorer.models.t());
+    await page.waitForTimeout(400);
+    if (!(t >= 2) || (await page.evaluate(() => window.__explorer.models.t())) !== t) fail("play/pause", `t=${t}`);
+  });
+  await step(page, log, "models: keyboard grid, tooltip, chart keys", async () => {
+    await page.evaluate(() => { location.hash = "#/models/schelling"; });
+    await page.waitForFunction(() => window.__explorer.models.t() === 0);
+    await page.focus("#world");
+    for (let i = 0; i < 40 && !(await page.$eval("#models-live", (e) => /Agent \d+/.test(e.textContent))); i++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    const live = await page.$eval("#models-live", (e) => e.textContent);
+    if (!live.startsWith("Inspecting agent")) fail("grid keyboard", `Enter did not inspect (${live})`);
+    const box = await (await page.$("#world")).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    if (!(await page.$eval("#tooltip", (t) => !t.hidden))) fail("grid tooltip", "no tooltip on hover");
     await page.keyboard.press("Escape");
-    if (!(await page.$eval("#tooltip", (t) => t.hidden))) fail("schelling: chart", "Esc did not close the tooltip");
-    const marks = await page.$$eval("#chartsvg path", (p) => p.length);
-    if (marks < 2) fail("schelling: chart", "no series lines drawn");
+    if (!(await page.$eval("#tooltip", (t) => t.hidden))) fail("grid tooltip", "Esc did not close");
+    for (let i = 0; i < 3; i++) await page.click("#models-step");
+    await page.focus("#series-0"); await page.keyboard.press("End"); await page.keyboard.press("ArrowLeft");
+    if (!(await page.$eval("#tooltip", (t) => !t.hidden && t.textContent.includes("step 2")))) fail("chart keys", "ArrowLeft did not move to step 2");
+    if (!(await page.$eval("#models-live", (e) => e.textContent.startsWith("step 2")))) fail("chart keys", "live region not updated");
+    await page.keyboard.press("Escape");
+  });
+  await step(page, log, "models: zi empty state and trades; axtell firm table", async () => {
+    await page.evaluate(() => { location.hash = "#/models/zi"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "zi" && window.__explorer.models.t() === 0);
+    if (!(await page.$eval("#trades", (s) => s.textContent.includes("No trades yet")))) fail("zi", "no empty state");
+    await page.click("#models-step");
+    if ((await page.$$eval("#trades circle", (c) => c.length)) < 1) fail("zi", "no trade dots after a period");
+    if (!(await page.$eval("#trades", (s) => s.textContent.includes("CE price")))) fail("zi", "no CE line label");
+    await page.evaluate(() => { location.hash = "#/models/axtell"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "axtell");
+    await page.click("#models-step");
+    if ((await page.$$eval("#firm-table tbody tr", (r) => r.length)) < 1) fail("axtell", "no firm rows");
   });
   await step(page, log, "theme select", async () => {
     for (const v of ["dark", "light", "auto"]) {
@@ -416,24 +470,44 @@ try {
       if ((v === "auto" ? null : v) !== attr) fail("theme", `select ${v} gave data-theme=${attr}`);
     }
   });
-  if (AXE) for (const v of ["api", "endowment", "schelling"]) {
-    await page.evaluate((h) => { location.hash = h; }, `#/${v}`); await page.waitForTimeout(150);
-    if (v === "endowment") { await page.click("#construct"); await page.click("#reach"); }
+  if (AXE) for (const v of ["api", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell"]) {
+    await page.evaluate((h) => { location.hash = h; }, `#/${v}`); await page.waitForTimeout(250);
+    if (v === "endowments") { await page.check("#src-sandbox"); await page.click("#construct"); await page.click("#reach"); }
+    if (v.startsWith("models/")) { await page.click("#models-step"); await page.waitForTimeout(150); }
     await axe(page, `axe light ${v}`);
   }
   drain("explorer end", log);
+  await ctx0.close();
+
+  // ================================================================================== 4b. unhardened fallback
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const pg = await ctx.newPage();
+    const errs = [];
+    pg.on("pageerror", (e) => errs.push(e.message));
+    await pg.route("**/explorer/ses.umd.js", (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "/* SES withheld by the test */" }));
+    await pg.goto(`${EXPLORER}#/models/schelling`, { waitUntil: "load" });
+    await pg.waitForFunction(() => window.__explorer?.models?.t() === 0, null, { timeout: 10000 }).catch(() => errs.push("models did not start"));
+    const realm = await pg.evaluate(() => window.__explorer?.realm());
+    const hardened = await pg.$eval("#models-head .status-line", (e) => e.textContent).catch(() => "");
+    if (!String(realm).startsWith("SES lockdown failed")) fail("fallback", `realm ${realm}`);
+    if (!hardened.includes("Hardened no:")) fail("fallback", "status line does not say the page is unhardened");
+    errs.forEach((m) => fail("fallback", m));
+    await ctx.close();
+    steps.push("unhardened fallback");
+  }
 
   // ================================================================================== 5. reflow, dark, axe dark
   for (const [width, scheme] of [[320, "light"], [400, "light"], [1280, "light"], [400, "dark"], [1280, "dark"]]) {
-    for (const v of ["api", "api/augment.sealed/sealed_backend", "endowment", "schelling"]) {
+    for (const v of ["api", "api/augment.sealed/sealed_backend", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell"]) {
       const o = await open(browser, `${EXPLORER}#/${v}`, { width, scheme });
-      if (v === "schelling") await o.page.waitForFunction(() => window.__explorer?.ticks() === 0);
+      if (v.startsWith("models/")) await o.page.waitForFunction(() => window.__explorer?.models?.t() === 0);
       const where = `${scheme} ${width}px #/${v}`;
       await overflow(o.page, where);
       if (scheme === "dark") {
         const bg = await o.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
         if (bg !== "rgb(18, 18, 17)") fail(where, `dark background not applied (${bg})`);
-        if (AXE && width === 1280 && !v.includes("/")) await axe(o.page, `axe dark ${v}`);
+        if (AXE && width === 1280 && !v.startsWith("api/")) await axe(o.page, `axe dark ${v}`);
       }
       drain(where, o.log); await textInvariants(o.page, where);
       await o.ctx.close();

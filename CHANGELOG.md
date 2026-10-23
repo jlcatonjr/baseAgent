@@ -29,9 +29,26 @@ private and is never published.
   by `scripts/build_api_site.py` (AST only, no imports), which also writes `docs_src/explorer/api.json` and a
   byte-identical copy of the Endo.js core for the explorer; `tests/test_api_site.py` fails while any of them is stale
   and runs the pages' examples. The explorer (`docs_src/explorer/`) searches the API and runs the Endo.js core in the
-  browser: an endowment playground and Schelling's model. `.github/workflows/docs.yml` builds with `--strict` and
+  browser: the Endowments view and the reference models (see below). `.github/workflows/docs.yml` builds with `--strict` and
   deploys to GitHub Pages only once the repository is public. `tests/e2e/api_site_e2e.mjs` is the Playwright check run
   before a launch. No package code changed.
+- The documentation site is now a full site: Get started (with the ZI-vs-LLM tutorial), How it works (a new
+  Architecture page), Models (a page per reference model, with its grants and parameters generated from the source and
+  a runnable example), Guides (writing a model, designing capabilities, adding an LLM, reproducibility, porting,
+  visualizing), Reference (API, command-line checks, trace format, JSON Schemas, WIT, glossary) and Project. The tests
+  run every Models and Guides example and check it prints the output its page shows.
+- The API explorer's Schelling tab is now **Models**: choose Schelling, Sugarscape, Sugarscape with trade, ZI traders
+  or Axtell firms, change settings, step or play, inspect any agent, and link to the run. Every view opens with what it
+  answers, what runs and how to read it. The Endowments view can now show an agent from the running model (looking never changes
+  the run), and its Model menu picks the model: choosing another starts it in Models with default settings. The
+  Models tab keeps the chosen model when you switch tabs. The explorer runs under SES `lockdown()`, as the viz app does.
+- `ports/endojs/engines.mjs`: one adapter per Endo.js model for interactive viewers, through public accessors only;
+  `SugarscapeExchangeModel.twoGoodCells()`, a read-only accessor it uses. No model's behaviour changed.
+- `wasm/scripts/check-artifacts-fresh.mjs`: a read-only check of the operator-built WASM artifacts against the tree.
+  It reads each build's `BUILD-INFO.json` (commit and source paths) and reports FRESH, STALE, DIRTY-BUILD,
+  UNKNOWN-COMMIT, UNVERIFIABLE, IMPORT-GAP or DEPENDENT-STALE, lists artifacts no build records, and names the script
+  that rebuilds each; exit 1 unless all are fresh. It uses `git --no-optional-locks`, so it never locks a checkout in
+  use. Run it at each merge that touches `ports/` or `wasm/` (`wasm/scripts/README.md`).
 
 ### Changed
 - An `Endowment` holding an `Augmentation` refuses a `LocaleView` minted without `expose` (`ValueError`), so a possibly
@@ -48,6 +65,12 @@ private and is never published.
   caller uses the object path.
 
 ### Fixed
+- viz: the Sugarscape and DGA adapters read the field through the models' public accessors (`sugarCells()`,
+  `twoGoodCells()`) instead of their private state; traces are byte-identical before and after. The README and
+  comments no longer say the native columns replay traces: they run live through `viz/live-server.mjs`. The unused
+  trace-replay engine is marked so and kept.
+- The Sugarscape documentation states one departure: the ports kill an agent only below zero sugar, where rule M as
+  restated by Izquierdo et al. (2009) kills it at zero or below.
 - The C, C++, Rust and Julia ports now enforce the `locale` reach bound as the Python and Endo.js cores do: radii fixed
   at mint (C++ and Julia gain `move_radius`), moves only to the current cell or an empty candidate cell (Schelling,
   Sugarscape rays, DGA rays unwrapped on the bounded split map), frac_at within the move radius, cells validated.

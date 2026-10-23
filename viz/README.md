@@ -55,7 +55,7 @@ full and resumes on drain), and the viewer caps its unshown-frame queue (droppin
 the renderer falls behind — the `ticks/sec` readout stays representative as an EMA of each frame's own
 `dt_us`).
 
-## The three models (each exercises a different render mode)
+## The models (each exercises a different render mode)
 
 | Model | render | live behaviour you watch |
 |---|---|---|
@@ -100,14 +100,16 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   mode). Tolerance still uses the shared threshold input; play/step/reset and speed are the shared
   controls. The canonical (non-`--stream`) trace fixtures keep the classic 2-kind palette, so
   `check_render.mjs` is unaffected; `check_stream.mjs` guards the live `--stream` data contract.
-- **DGA panel (Endo.js live only)** — selecting **Sugarscape + Exchange (DGA) + Endo.js (live)** reveals
-  two init-only knobs: **crossover** (herding rate) and **% basic** (fraction of the Basic breed). The
+- **DGA panel (every DGA column)** — selecting **Sugarscape + Exchange (DGA)** reveals
+  two init-only knobs: **crossover** (herding rate) and **% basic** (fraction of the Basic breed). % basic is exact in
+  Endo.js, the wasm columns and Python; the native C and C++ ignore it, and native Rust and Julia reduce it to
+  all-Basic (≥ 1) or evolving (< 1). The
   grid colours each cell by **blending amber (sugar) ↔ violet (spice)** in proportion to the two goods
   (each cell packs `sugar*1000 + spice`), so the anti-correlated sugar (NE/SW) and spice (NW/SE)
   mountains read as distinct warm/cool regions; hovering a cell reports `sugar S · spice P` (and `🧍
   agent` when one stands there). The two-good economics is also read from the series (price convergence,
   Gini on sugar+spice wealth, TFP, `mean_r`, capital, births). The DGA is offered as **Endo.js (live)**,
-  **Python / C / C++ / Rust / Julia (trace)**, and the live wasm-component columns **C / C++ / Rust /
+  **Python / C / C++ / Rust / Julia (native, live through `viz/live-server.mjs`)**, and the live wasm-component columns **C / C++ / Rust /
   Endo.js** (full string/resource ABI) plus **Julia** (Route-W scalar-ABI component); the Endo.js
   port's fidelity to the Python source of record is gated by `node viz/check_dga.mjs`, and
   `viz/docs/dga-integration.md` documents the operator build path for the wasm columns.
@@ -135,7 +137,8 @@ python3 -m http.server        # in the repo root
 
 Validated in-session (node): the framework **runs correctly under real `lockdown()`** (`sesActive()`
 true, `harden()` active) and the **full live pipeline** — framework drive → per-tick record →
-`baseagent-trace/v1` → render math — is clean for all three models (Schelling → 0.917 segregation;
+`baseagent-trace/v1` → render math — is clean for the three models then in the viewer (Schelling → 0.917 segregation at the time; 0.928 since `8b906111`,
+`ports/endojs/README.md`;
 Sugarscape → carrying-capacity plateau, Gini ~0.37; ZI mean price → CE 105). `index.html`'s module
 (top-level await + dynamic import), the vendored d3, and ses all parse clean; `check_render.mjs`
 replays the render math against every saved trace; `check_schelling.mjs` checks the Endo.js Schelling
@@ -150,5 +153,6 @@ and the pointer interactions — including the live Schelling parameter panel's 
 grid as painted, and the enriched hover tooltip. The canonical Endo/SES example this mirrors demonstrates d3 + SES
 coexisting in a real browser. **WASM:** Endo.js *is* the wasm-lineage anchor (Endo/SES is the JS
 subset that compiles to a WASM component), and the `LiveEngine` seam is wasm-ready — a wasm-compiled
-C/Endo engine drops in with the same interface. Compiling that component is operator-OOB: this build
-has no clang-wasm backend ("No available targets ... wasm32") and no emscripten/wasi-sdk.
+C/Endo engine drops in with the same interface. Compiling that component is operator-OOB: the authoring sandbox
+had no clang-wasm backend ("No available targets ... wasm32") and no emscripten/wasi-sdk when this was written; the
+components are now built on the operator's machine (`wasm/scripts/`) and run in the wasm columns above.

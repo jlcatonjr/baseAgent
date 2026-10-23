@@ -1,15 +1,11 @@
-// baseAgent API explorer. Three views, hash-routed: #/api[/module[/name]], #/endowment, #/schelling.
-// The playgrounds import the vendored Endo.js core (./endojs/, a byte-identical copy of ports/endojs that
-// scripts/build_api_site.py writes and checks); nothing here re-implements the core.
+// baseAgent API explorer. Three views, hash-routed: #/api[/module[/name]], #/endowments[?from=<model>:<aid>],
+// #/models/<id>[?<params>]. The views run the vendored Endo.js core and models (./endojs/, a byte-identical copy of
+// ports/endojs that scripts/build_api_site.py writes and checks), under SES lockdown() when it loads (see index.html).
 
 import { Agent, Model, Grid, CapabilityError, maybeHarden } from "./endojs/core/index.mjs";
-import { SchellingModel } from "./endojs/models/schelling.mjs";
-
-const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const fmtInt = (n) => n.toLocaleString("en-US");
-const pct = (x) => `${(100 * x).toFixed(1)}%`;
+import { ENGINES, ENGINE_ORDER, READ_ONLY } from "./endojs/engines.mjs";
+import { $, $$, esc, fmtInt, fmtRead, showTip, hideTip, strip, statusLine } from "./ui.js";
+import * as models from "./models.js";
 
 // ---------------------------------------------------------------------------------------------- theme
 const THEME_KEY = "baseagent-explorer-theme";
@@ -17,7 +13,7 @@ function applyTheme(v) {
   if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
   else document.documentElement.removeAttribute("data-theme");
   try { localStorage.setItem(THEME_KEY, v); } catch { /* storage unavailable: theme still applies */ }
-  if (schelling.model) { drawGrid(); drawChart(); }
+  if (models.state.run && !$("#view-models").hidden) models.select(models.state.id, location.hash.split("?")[1]);
 }
 {
   let saved = "auto";
@@ -25,46 +21,48 @@ function applyTheme(v) {
   $("#theme").value = ["auto", "light", "dark"].includes(saved) ? saved : "auto";
   $("#theme").addEventListener("change", (e) => applyTheme(e.target.value));
 }
-const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-// ---------------------------------------------------------------------------------------------- tooltip
-const tip = $("#tooltip");
-function showTip(html, x, y) {
-  tip.innerHTML = html;
-  tip.hidden = false;
-  const r = tip.getBoundingClientRect();
-  const px = Math.min(window.innerWidth - r.width - 8, x + 14);
-  const py = y + 14 + r.height > window.innerHeight ? y - r.height - 10 : y + 14;
-  tip.style.left = `${Math.max(8, px)}px`;
-  tip.style.top = `${Math.max(8, py)}px`;
-}
-const hideTip = () => { tip.hidden = true; };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 
 // ---------------------------------------------------------------------------------------------- routing
-const VIEWS = ["api", "endowment", "schelling"];
+const VIEWS = ["api", "endowments", "models"];
+const TITLES = { api: "API browser", endowments: "Endowments", models: "Models" };
+let lastView = null;
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, query = ""] = raw.split("?");
+  return { parts: path.split("/").map(decodeURIComponent), query };
+}
 function route() {
-  const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
+  // old links keep working
+  if (location.hash === "#/schelling" || location.hash.startsWith("#/schelling?")) { history.replaceState(null, "", "#/models/schelling"); }
+  if (location.hash === "#/endowment") { history.replaceState(null, "", "#/endowments"); }
+  const { parts, query } = parseHash();
   const view = VIEWS.includes(parts[0]) ? parts[0] : "api";
   for (const v of VIEWS) $(`#view-${v}`).hidden = v !== view;
   for (const a of $$(".tabs a")) {
-    if (a.dataset.view === view) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
+    if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
   hideTip();
-  if (view !== "schelling") pause();
+  if (view !== "models") models.pause();
   if (view === "api") api.show(parts[1] || null, parts[2] || null);
-  if (view === "schelling" && !schelling.model) rebuild();
-  document.title = `${{ api: "API browser", endowment: "Endowment playground", schelling: "Schelling model" }[view]} · baseAgent API explorer`;
+  if (view === "models" && !parts[1] && models.state.run) {
+    // the bare tab link (#/models) returns to the running model; it never restarts Schelling
+    history.replaceState(null, "", models.currentHash());
+  } else if (view === "models") {
+    const id = ENGINES[parts[1]] ? parts[1] : "schelling";
+    // keep a running model when the user comes back from another tab; rebuild only for another model or other settings
+    if (models.state.id !== id || !models.state.run || !models.sameSettings(id, query)) models.select(id, query);
+  }
+  if (view === "models") models.redraw();
+  if (view === "endowments") endowments.show(new URLSearchParams(query).get("from"));
+  document.title = `${TITLES[view]} · baseAgent API explorer`;
+  return view;
 }
-let lastView = null;
 window.addEventListener("hashchange", () => {
-  route();
-  const view = $$(".view").find((v) => !v.hidden);
-  // A symbol or module route moves focus to its detail heading; a view switch to the view's heading (UX-007).
-  const target = view?.id === "view-api" && view.id === lastView ? $("#detail h2") : view?.querySelector("h2");
-  lastView = view?.id ?? null;
-  if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: view?.id !== "view-api" }); }
+  const view = route();
+  const target = view === "api" && view === lastView ? $("#detail h2") : $(`#view-${view} h2`);
+  lastView = view;
+  if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: view !== "api" }); }
 });
 
 // ---------------------------------------------------------------------------------------------- docstring rendering
@@ -267,8 +265,8 @@ const api = {
     meta.push(`<span><a href="${this.docsHref(m.slug, s.name)}">reference page</a></span>`);
     const sig = s.kind === "module" ? "" : `<pre><code>${esc(prefix + s.name + s.signature)}</code></pre>`;
     const js = s.endojs ? `<p class="note" role="note">Endo.js counterpart: <code>${esc(s.endojs.name)}</code> in <a href="${this.srcHref(s.endojs.source)}">${esc(s.endojs.source)}</a>.${
-      ["Endowment", "CapabilityError", "Agent", "NO_ENDOWMENT"].includes(s.name) ? ` <a href="#/endowment">Try it in the endowment playground.</a>` :
-      ["Model", "Grid", "LocaleView", "RandomActivation", "RNGStream", "Scheduler"].includes(s.name) ? ` <a href="#/schelling">See it run in the Schelling model.</a>` : ""}</p>` : "";
+      ["Endowment", "CapabilityError", "Agent", "NO_ENDOWMENT"].includes(s.name) ? ` <a href="#/endowments">Try it in Endowments.</a>` :
+      ["Model", "Grid", "LocaleView", "RandomActivation", "RNGStream", "Scheduler"].includes(s.name) ? ` <a href="#/models/schelling">See it run in Models.</a>` : ""}</p>` : "";
     const members = (s.members || []).length
       ? `<h3>Members</h3><ul class="members">${s.members.map((x) => `<li><span class="sig">${esc(x.name + (x.signature || ""))}</span>${x.kind !== "method" ? ` <span class="badge">${esc(x.kind)}</span>` : ""}${x.summary ? `<div>${inline(x.summary)}</div>` : ""}</li>`).join("")}</ul>` : "";
     const doc = s.doc ? `<div class="doc">${renderDoc(s.doc)}</div>` : s.kind === "module"
@@ -277,394 +275,183 @@ const api = {
   },
 };
 
-// ---------------------------------------------------------------------------------------------- Endowment playground
+// ---------------------------------------------------------------------------------------------- Endowments
+// Two sources: a SANDBOX agent this page builds (grants chosen here; augment and peek act on it), or an agent of the
+// RUNNING model in the Models tab (its real endowment; only the read-only methods in engines.mjs READ_ONLY are called,
+// so looking never changes the run).
 const PY = {
   construct: (caps) => `agent = Agent("a1", model.endow(${caps.map((c) => `${c}=…`).join(", ")}))`,
   reach: (n) => `agent.cap(${JSON.stringify(n)})`,
   augment: () => `richer = agent.endowment.augmented(model=…)`,
   peek: () => `# Python has no closure boundary here: agent.endowment._caps is reachable (discipline, not a boundary)`,
 };
-const play = { agent: null, model: null, grid: null, standIn: null };
+const endowments = {
+  agent: null, source: "sandbox", from: null,
 
-function makeStandInModelAccess() {
-  // A page-made stand-in: the Endo.js port has no CapabilityManager (the Python `augment` package does).
-  return maybeHarden({ ask: (prompt) => ({ ok: true, value: `stand-in reply to ${JSON.stringify(String(prompt).slice(0, 20))}` }) });
-}
+  standIn() {   // a page-made stand-in: the Endo.js port has no CapabilityManager (the Python augment package does)
+    return maybeHarden({ ask: (prompt) => ({ ok: true, value: `stand-in reply to ${JSON.stringify(String(prompt).slice(0, 20))}` }) });
+  },
 
-function logEntry(js, py, ok, result) {
-  $("#log-empty").hidden = true;
-  $("#clearlog").disabled = false;
-  $("#log").insertAdjacentHTML("beforeend",
-    `<li><code>${esc(js)}</code><p class="res ${ok ? "ok" : "err"}">${result}</p><div class="py">Python: <code>${esc(py)}</code></div></li>`);
-  $("#log").lastElementChild.scrollIntoView({ block: "nearest" });
-}
+  log(js, py, ok, result) {
+    $("#log-empty").hidden = true; $("#clearlog").disabled = false;
+    $("#log").insertAdjacentHTML("beforeend",
+      `<li><code>${esc(js)}</code><p class="res ${ok ? "ok" : "err"}">${result}</p>${py ? `<div class="py">Python: <code>${esc(py)}</code></div>` : ""}</li>`);
+    $("#log").lastElementChild.scrollIntoView({ block: "nearest" });
+  },
 
-function construct() {
-  const caps = $$('input[name="grant"]:checked').map((c) => c.value);
-  play.model = new Model(7);
-  play.grid = new Grid(5, 5);
-  const agent = new Agent("a1");
-  play.grid.place(agent, [2, 2]);
-  const grant = {};
-  if (caps.includes("rng")) grant.rng = play.model.rngSubstream("a1");
-  if (caps.includes("locale")) grant.locale = play.grid.localeFor(agent);
-  if (caps.includes("model")) grant.model = makeStandInModelAccess();
-  agent.endowment = play.model.endow(grant);
-  play.agent = agent;
-  const names = agent.endowment.names();
-  $("#end-state").textContent = `Agent a1 holds ${names.length ? names.join(", ") : "no capabilities"}.`;
-  for (const id of ["#reach", "#augment", "#peek"]) $(id).disabled = false;
-  $("#augment").disabled = names.includes("model");
-  logEntry(`agent.endowment = model.endow({ ${caps.join(", ")} })`, PY.construct(caps), true,
-    `Constructed. <code>agent.endowment.names()</code> → <code>${esc(JSON.stringify(names))}</code>`);
-}
+  show(from) {
+    const run = models.state.run;
+    if (this.source === "model" && this.agent && this.run !== run) {
+      this.agent = null; this.from = null;
+      this.log("model agent", "", false, "The model in Models was restarted or changed, so that agent no longer exists. Pick an agent again.");
+    }
+    $("#src-model-label").textContent = run ? `an agent from the running model (${ENGINES[models.state.id].label})` : "an agent from a model (starts it in Models)";
+    $("#from-model").value = run ? models.state.id : "schelling";
+    if (from) {
+      const [mid, aid] = from.split(":");
+      if (run && mid === models.state.id) { $("#src-model").checked = true; $("#from-aid").value = aid; this.useModel(Number(aid)); return; }
+      const want = ENGINES[mid]?.label ?? mid;
+      this.log(`link: agent ${aid} of ${want}`, "", false, run
+        ? `The running model is ${esc(ENGINES[models.state.id].label)}, not ${esc(want)}. <a href="#/models/${encodeURIComponent(mid)}">Open ${esc(want)} in Models</a>, then use "Open this agent in Endowments".`
+        : `No model is running. <a href="#/models/${encodeURIComponent(mid)}">Open ${esc(want)} in Models</a> first.`);
+    }
+    this.render();
+  },
 
-function reach() {
-  const name = $("#capname").value;
-  try {
-    const cap = play.agent.cap(name);
-    let extra = "";
-    if (name === "rng") extra = ` A draw: <code>cap.random()</code> → <code>${cap.random().toFixed(6)}</code>.`;
-    if (name === "locale") extra = ` <code>cap.here()</code> → <code>${esc(JSON.stringify(cap.here()))}</code>; empty neighbour cells: ${cap.emptyCells().length}.`;
-    if (name === "model") extra = ` <code>cap.ask("hello")</code> → <code>${esc(cap.ask("hello").value)}</code>.`;
-    logEntry(`agent.cap(${JSON.stringify(name)})`, PY.reach(name), true,
-      `Returned a capability with methods <code>${esc(Object.keys(cap).join(", "))}</code>.${extra}`);
-  } catch (e) {
-    const kind = e instanceof CapabilityError ? "CapabilityError" : e.name;
-    logEntry(`agent.cap(${JSON.stringify(name)})`, PY.reach(name), false, `Throws <code>${esc(kind)}</code>: ${esc(e.message)}`);
-  }
-}
+  render() {
+    const model = this.source === "model";
+    $("#sandbox-panel").hidden = model;
+    $("#model-agent-panel").hidden = !model;
+    $("#augment").hidden = model;
+    $("#end-state").textContent = this.agent ? `${model ? `Agent ${this.from} of the running model` : "Agent a1"} holds ${this.agent.endowment.names().join(", ") || "no capabilities"}.` : "No agent yet. Choose its grants and construct it, or pick an agent from the running model.";
+    for (const id of ["#reach", "#peek"]) $(id).disabled = !this.agent;
+    $("#augment").disabled = !this.agent || this.agent.endowment.names().includes("model");
+    const opts = model && this.agent ? [...this.agent.endowment.names(), "grid", "fs"] : ["rng", "locale", "model", "grid", "fs"];
+    $("#capname").innerHTML = opts.map((o) => `<option value="${o}">${o}${o === "grid" ? " (the whole grid)" : o === "fs" ? " (the file system)" : ""}</option>`).join("");
+  },
 
-function augment() {
-  const before = play.agent.endowment;
-  const richer = before.augmented({ model: makeStandInModelAccess() });
-  play.agent.endowment = richer;
-  $("#augment").disabled = true;
-  $("#end-state").textContent = `Agent a1 holds ${richer.names().join(", ")}.`;
-  logEntry(`agent.endowment = agent.endowment.augmented({ model })`, PY.augment(), true,
-    `A new endowment: <code>${esc(JSON.stringify(richer.names()))}</code>. The original is unchanged: <code>${esc(JSON.stringify(before.names()))}</code>.`);
-}
+  construct() {
+    const caps = $$('input[name="grant"]:checked').map((c) => c.value);
+    const model = new Model(7), grid = new Grid(5, 5);
+    const agent = new Agent("a1");
+    grid.place(agent, [2, 2]);
+    const grant = {};
+    if (caps.includes("rng")) grant.rng = model.rngSubstream("a1");
+    if (caps.includes("locale")) grant.locale = grid.localeFor(agent, 1, true, 1, { expose: [] });
+    if (caps.includes("model")) grant.model = this.standIn();
+    agent.endowment = model.endow(grant);
+    this.agent = agent; this.source = "sandbox"; this.from = null;
+    this.render();
+    this.log(`agent.endowment = model.endow({ ${caps.join(", ")} })`, PY.construct(caps), true,
+      `Constructed a sandbox agent. <code>agent.endowment.names()</code> → <code>${esc(JSON.stringify(agent.endowment.names()))}</code>`);
+  },
 
-function peek() {
-  const keys = Object.keys(play.agent.endowment);
-  logEntry(`Object.keys(agent.endowment)`, PY.peek(), true,
-    `<code>${esc(JSON.stringify(keys))}</code>. Only ${keys.length} methods are visible. No property of the endowment exposes the granted map, which lives in a closure. This page has not called SES <code>lockdown()</code>, so code that tampers with built-ins could still observe it; <code>lockdown()</code> closes that path.`);
-}
+  // Use an agent of model `id`: the running one if it is that model, else start it (as the Models tab would). The
+  // Models tab then shows the same run, so switching tabs keeps the model.
+  pickModel(id) {
+    if (!models.state.run || models.state.id !== id) {
+      models.select(id, "");
+      history.replaceState(null, "", "#/endowments");
+      this.log(`start ${ENGINES[id].label}`, "", true, `Started ${esc(ENGINES[id].label)} with its default settings; the Models tab shows this run.`);
+    }
+    if (!models.state.run) {   // the model could not start; Models shows why
+      this.log(`start ${ENGINES[id].label}`, "", false, `${esc(ENGINES[id].label)} could not start. <a href="#/models/${encodeURIComponent(id)}">Open it in Models</a> to see why.`);
+      return;
+    }
+    $("#src-model").checked = true; this.source = "model";
+    $("#src-model-label").textContent = `an agent from the running model (${ENGINES[models.state.id].label})`;
+    const first = models.state.run.agentIds()[0];
+    if (first === undefined) { this.agent = null; this.render(); this.log("model agent", "", false, "The running model has no living agents."); return; }
+    $("#from-aid").value = first;
+    this.useModel(first);
+  },
 
-$("#construct").addEventListener("click", construct);
-$("#reach").addEventListener("click", reach);
-$("#augment").addEventListener("click", augment);
-$("#peek").addEventListener("click", peek);
-$("#clearlog").addEventListener("click", () => {
-  $("#log").innerHTML = ""; $("#log-empty").hidden = false; $("#clearlog").disabled = true; $("#construct").focus();
-});
+  useModel(aid) {
+    const run = models.state.run;
+    const info = run && run.inspect(aid);
+    if (!info) { this.log(`model agent ${aid}`, "", false, `No living agent has id ${esc(aid)} in the running model.`); return; }
+    this.agent = info.agent; this.source = "model"; this.from = aid; this.run = run;
+    this.render();
+    this.log(`agent = running model's agent ${aid}`, "", true,
+      `Its endowment, as the model granted it: <code>${esc(JSON.stringify(info.agent.endowment.names()))}</code>. Only read-only methods will be called; the run is not changed.`);
+  },
 
-// ---------------------------------------------------------------------------------------------- Schelling
-const DEFAULTS = { size: "30", density: "0.8", threshold: "0.55", groups: "2", seed: "42" };
-const MAX_TICKS = 500;
-const schelling = { model: null, rects: [], states: [], series: [], timer: null, selected: null, hoverTick: null, converged: false };
-const groupColor = (k) => cssVar(`--series-${k + 1}`);
+  reach() {
+    const name = $("#capname").value;
+    try {
+      const cap = this.agent.cap(name);
+      let extra = "";
+      if (this.source === "model") {
+        const reads = (READ_ONLY[name] ?? []).filter((m) => typeof cap[m] === "function");
+        extra = reads.length ? " Read-only now: " + reads.map((m) => `<code>${esc(m)}()</code> → ${fmtRead(cap[m]())}`).join("; ") + "."
+          : name === "rng" ? " Not called: every draw would advance this agent's random stream and change the run." : "";
+      } else {
+        if (name === "rng") extra = ` A draw: <code>cap.random()</code> → <code>${cap.random().toFixed(6)}</code>.`;
+        if (name === "locale") extra = ` <code>cap.here()</code> → <code>${esc(JSON.stringify(cap.here()))}</code>; empty neighbour cells: ${cap.emptyCells().length}.`;
+        if (name === "model") extra = ` <code>cap.ask("hello")</code> → <code>${esc(cap.ask("hello").value)}</code>.`;
+      }
+      this.log(`agent.cap(${JSON.stringify(name)})`, PY.reach(name), true, `Returned a capability with methods <code>${esc(Object.keys(cap).join(", "))}</code>.${extra}`);
+    } catch (e) {
+      const kind = e instanceof CapabilityError ? "CapabilityError" : e.name;
+      this.log(`agent.cap(${JSON.stringify(name)})`, PY.reach(name), false, `Throws <code>${esc(kind)}</code>: ${esc(e.message)}`);
+    }
+  },
 
-function params() {
-  const seed = Math.max(0, Math.min(4294967295, Math.floor(Number($("#seed").value) || 0)));
-  return {
-    width: Number($("#size").value), height: Number($("#size").value),
-    density: Number($("#density").value), threshold: Number($("#threshold").value),
-    numTypes: Number($("#groups").value), seed,
-  };
-}
+  augment() {   // sandbox only: would grant; the sandbox agent is the page's own
+    const before = this.agent.endowment;
+    const richer = before.augmented({ model: this.standIn() });
+    this.agent.endowment = richer;
+    this.render();
+    this.log(`agent.endowment = agent.endowment.augmented({ model })`, PY.augment(), true,
+      `A new endowment: <code>${esc(JSON.stringify(richer.names()))}</code>. The original is unchanged: <code>${esc(JSON.stringify(before.names()))}</code>.`);
+  },
 
-function rebuild() {
-  pause();
-  const p = params();
-  schelling.model = new SchellingModel(p);
-  schelling.series = [];
-  schelling.converged = false;
-  schelling.hoverTick = null;
-  record();
-  buildGridSVG(p.width, p.height);
-  drawLegend();
-  drawGrid();
-  drawChart();
-  inspect(Math.min(Number($("#aid").value) || 0, schelling.model.agents.length - 1), false);
-  $("#aid").max = String(schelling.model.agents.length - 1);
-  updateStatus();
-  $("#sch-reset").disabled = Object.entries(DEFAULTS).every(([k, v]) => $(`#${k}`).value === v);
-}
+  peek() {
+    const keys = Object.keys(this.agent.endowment);
+    const frozen = Object.isFrozen(this.agent.endowment);
+    this.log(`Object.keys(agent.endowment)`, PY.peek(), true,
+      `<code>${esc(JSON.stringify(keys))}</code>. Only ${keys.length} methods are visible: no property exposes the granted map, which lives in a closure. ` +
+      (frozen ? "The endowment object is frozen (SES <code>harden</code>), so it cannot be modified either." : "This page is not hardened, so the endowment object itself is not frozen; SES <code>lockdown()</code> would freeze it."));
+  },
 
-function record() {
-  const m = schelling.model;
-  schelling.states = m.agentStates();
-  const n = schelling.states.length;
-  const satisfied = schelling.states.reduce((a, s) => a + (s.satisfied ? 1 : 0), 0);
-  schelling.series.push({ t: m.ticks, segregation: m.meanSameKindFraction(), satisfied: n ? satisfied / n : 0, unhappy: n - satisfied });
-  if (n - satisfied === 0) schelling.converged = true;
-}
-
-function step() {
-  if (schelling.converged || schelling.model.ticks >= MAX_TICKS) { pause(); return; }
-  schelling.model.step();
-  record();
-  drawGrid();
-  drawChart();
-  if (schelling.selected !== null) inspect(schelling.selected, false);
-  updateStatus();
-  if (schelling.converged || schelling.model.ticks >= MAX_TICKS) pause();
-}
-
-function play_() {
-  if (schelling.timer) { pause(); return; }
-  if (schelling.converged || schelling.model.ticks >= MAX_TICKS) return;
-  schelling.timer = setInterval(step, 120);
-  $("#play").textContent = "Pause";
-  $("#play").setAttribute("aria-pressed", "true");
-}
-function pause() {
-  if (schelling.timer) clearInterval(schelling.timer);
-  schelling.timer = null;
-  const b = $("#play");
-  b.textContent = "Play";
-  b.setAttribute("aria-pressed", "false");
-  syncButtons();
-}
-function syncButtons() {
-  const done = !!schelling.model && (schelling.converged || schelling.model.ticks >= MAX_TICKS);
-  $("#play").disabled = done;
-  $("#step").disabled = done;
-}
-
-function updateStatus() {
-  const last = schelling.series[schelling.series.length - 1];
-  const n = schelling.states.length;
-  let s = `Tick ${last.t} · ${fmtInt(n)} agents · ${pct(last.satisfied)} satisfied (${fmtInt(last.unhappy)} not) · segregation ${pct(last.segregation)}`;
-  if (schelling.converged) s += ` · Converged: every agent is satisfied, so nobody moves again. Change a setting to start a new run.`;
-  else if (schelling.model.ticks >= MAX_TICKS) s += ` · Stopped at this page's ${MAX_TICKS}-tick limit; not every agent is satisfied. Change a setting to start a new run.`;
-  $("#sch-status").textContent = s;
-  syncButtons();
-}
-
-// grid -------------------------------------------------------------------------------------------
-const SVGNS = "http://www.w3.org/2000/svg";
-function buildGridSVG(w, h) {
-  const svg = $("#gridsvg");
-  svg.setAttribute("viewBox", `0 0 ${w * 10} ${h * 10}`);
-  for (const el of [...svg.children]) if (el.tagName !== "title") el.remove();
-  const bg = document.createElementNS(SVGNS, "rect");
-  bg.setAttribute("width", w * 10); bg.setAttribute("height", h * 10); bg.setAttribute("class", "bg");
-  svg.appendChild(bg);
-  const gCells = document.createElementNS(SVGNS, "g");
-  const gDots = document.createElementNS(SVGNS, "g");
-  gDots.setAttribute("pointer-events", "none");
-  schelling.rects = schelling.model.agents.map((a, i) => {
-    const r = document.createElementNS(SVGNS, "rect");
-    r.setAttribute("width", 9); r.setAttribute("height", 9); r.setAttribute("rx", 1.5);
-    r.setAttribute("class", "cell"); r.dataset.aid = String(i);
-    gCells.appendChild(r);
-    const c = document.createElementNS(SVGNS, "circle");
-    c.setAttribute("r", 1.8);
-    gDots.appendChild(c);
-    return { r, c };
-  });
-  const ring = document.createElementNS(SVGNS, "rect");
-  ring.setAttribute("width", 11); ring.setAttribute("height", 11); ring.setAttribute("rx", 2);
-  ring.setAttribute("fill", "none"); ring.setAttribute("stroke-width", 1.6); ring.setAttribute("id", "sel-ring");
-  ring.style.display = "none";
-  svg.append(gCells, gDots, ring);
-}
-
-function drawGrid() {
-  const m = schelling.model;
-  if (!m) return;
-  const svg = $("#gridsvg");
-  svg.querySelector("rect.bg").setAttribute("fill", cssVar("--empty-cell"));
-  const dot = cssVar("--mark-dot");
-  const colors = [0, 1, 2].map(groupColor);
-  schelling.states.forEach((s, i) => {
-    const { r, c } = schelling.rects[i];
-    r.setAttribute("x", s.x * 10 + 0.5); r.setAttribute("y", s.y * 10 + 0.5);
-    r.setAttribute("fill", colors[s.kind]);
-    c.setAttribute("cx", s.x * 10 + 5); c.setAttribute("cy", s.y * 10 + 5);
-    c.setAttribute("fill", dot);
-    c.style.display = s.satisfied ? "none" : "";
-  });
-  const ring = $("#sel-ring");
-  if (schelling.selected !== null && schelling.states[schelling.selected]) {
-    const s = schelling.states[schelling.selected];
-    ring.setAttribute("x", s.x * 10 - 0.5); ring.setAttribute("y", s.y * 10 - 0.5);
-    ring.setAttribute("stroke", cssVar("--text")); ring.style.display = "";
-  } else ring.style.display = "none";
-  const last = schelling.series[schelling.series.length - 1];
-  $("#grid-desc").textContent = `Schelling grid, ${m._width} by ${m._height}, tick ${last.t}: ${fmtInt(schelling.states.length)} agents in ${m.numTypes} groups; ${fmtInt(last.unhappy)} not satisfied. The agent inspector gives each agent's details.`;
-}
-
-function drawLegend() {
-  const n = schelling.model.numTypes;
-  $("#grid-legend").innerHTML = Array.from({ length: n }, (_, k) =>
-    `<span><span class="sw" style="background:var(--series-${k + 1})"></span>Group ${k + 1}</span>`).join("") +
-    `<span><span class="dot"></span>Not satisfied</span><span><span class="sw" style="background:var(--empty-cell);border:1px solid var(--border)"></span>Empty cell</span>`;
-}
-
-function cellTip(i) {
-  const s = schelling.states[i];
-  const same = s.percentSame === null ? "no occupied neighbours" : `${Math.round(100 * s.percentSame)}% of neighbours in its group`;
-  return `<strong>Agent ${i} · group ${s.kind + 1}</strong>${s.satisfied ? "Satisfied" : "Not satisfied"}, ${same}<br>Cell (${s.x}, ${s.y})`;
-}
-
-{
-  const svg = $("#gridsvg");
-  svg.addEventListener("mousemove", (e) => {
-    const r = e.target.closest("rect.cell");
-    if (r) showTip(cellTip(Number(r.dataset.aid)), e.clientX, e.clientY); else hideTip();
-  });
-  svg.addEventListener("mouseleave", hideTip);
-  svg.addEventListener("click", (e) => {
-    const r = e.target.closest("rect.cell");
-    if (r) { $("#aid").value = r.dataset.aid; inspect(Number(r.dataset.aid), true); }
-  });
-}
-
-// chart ------------------------------------------------------------------------------------------
-function drawChart() {
-  const svg = $("#chartsvg");
-  const series = schelling.series;
-  if (!series.length) return;
-  const W = Math.max(280, svg.clientWidth || 480), H = 240;
-  const M = { l: 44, r: 14, t: 10, b: 30 };
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const xMax = Math.max(10, series[series.length - 1].t);
-  const x = (t) => M.l + (t / xMax) * (W - M.l - M.r);
-  const y = (v) => M.t + (1 - v) * (H - M.t - M.b);
-  const parts = [];
-  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
-    parts.push(`<line class="gridline" x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}"/>`);
-    parts.push(`<g class="axis"><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text></g>`);
-  }
-  parts.push(`<line x1="${M.l}" x2="${W - M.r}" y1="${y(series[0].segregation)}" y2="${y(series[0].segregation)}" stroke="${cssVar("--muted")}" stroke-width="1" stroke-dasharray="2 3"/>`);   // tick-0 segregation (UX-004)
-  const step = xMax <= 10 ? 2 : xMax <= 50 ? 10 : xMax <= 200 ? 50 : 100;
-  for (let t = 0; t <= xMax; t += step) parts.push(`<g class="axis"><text x="${x(t)}" y="${H - M.b + 16}" text-anchor="middle">${t}</text></g>`);
-  parts.push(`<g class="axis"><text x="${(M.l + W - M.r) / 2}" y="${H - 2}" text-anchor="middle">tick</text></g>`);
-  const keys = [["segregation", "--text", ""], ["satisfied", "--text-2", "6 4"]];   // neutral: group colours mean groups only (UX-005)
-  for (const [k, col, dash] of keys) {
-    const d = series.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p[k]).toFixed(1)}`).join("");
-    parts.push(`<path d="${d}" fill="none" stroke="${cssVar(col)}" stroke-width="2" stroke-dasharray="${dash}" stroke-linejoin="round" stroke-linecap="round"/>`);
-    if (series.length === 1) parts.push(`<circle cx="${x(series[0].t)}" cy="${y(series[0][k])}" r="4" fill="${cssVar(col)}"/>`);
-  }
-  const ht = schelling.hoverTick;
-  if (ht !== null && series[ht]) {
-    const p = series[ht];
-    parts.push(`<line class="crosshair" x1="${x(p.t)}" x2="${x(p.t)}" y1="${M.t}" y2="${H - M.b}"/>`);
-    for (const [k, col] of keys) parts.push(`<circle cx="${x(p.t)}" cy="${y(p[k])}" r="4" fill="${cssVar(col)}" stroke="${cssVar("--surface")}" stroke-width="2"/>`);
-  }
-  for (const el of [...svg.children]) if (el.tagName !== "title") el.remove();
-  svg.insertAdjacentHTML("beforeend", parts.join(""));
-  const first = series[0], last = series[series.length - 1];
-  $("#chart-desc").textContent = `Line chart over ${last.t} ticks: segregation from ${pct(first.segregation)} to ${pct(last.segregation)}; agents satisfied from ${pct(first.satisfied)} to ${pct(last.satisfied)}. The table under the chart lists every tick.`;
-  svg._geom = { x, M, W, xMax };
-  $("#chart-legend").innerHTML =
-    `<span><span class="ln" style="background:var(--text)"></span>${pct(last.segregation)} segregation</span>` +
-    `<span><span class="ln dashed"></span>${pct(last.satisfied)} satisfied</span>` +
-    `<span><span class="ln ref"></span>tick 0 (random placement)</span>`;
-  const tb = $("#series-table tbody");
-  tb.innerHTML = series.map((p) => `<tr><td>${p.t}</td><td>${pct(p.segregation)}</td><td>${pct(p.satisfied)}</td><td>${fmtInt(p.unhappy)}</td></tr>`).join("");
-}
-
-function chartTip(i, cx, cy) {
-  const p = schelling.series[i];
-  const html = `<strong>Tick ${p.t}</strong>${pct(p.segregation)} segregation<br>${pct(p.satisfied)} satisfied (${fmtInt(p.unhappy)} not)`;
-  showTip(html, cx, cy);
-  $("#chart-live").textContent = `Tick ${p.t}: ${pct(p.segregation)} segregation, ${pct(p.satisfied)} satisfied.`;   // UX-008
-}
-{
-  const svg = $("#chartsvg");
-  svg.addEventListener("mousemove", (e) => {
-    const g = svg._geom; if (!g) return;
-    const rect = svg.getBoundingClientRect();
-    const sx = ((e.clientX - rect.left) / rect.width) * g.W;
-    const t = Math.round(((sx - g.M.l) / (g.W - g.M.l - g.M.r)) * g.xMax);
-    const i = Math.max(0, Math.min(schelling.series.length - 1, t));
-    schelling.hoverTick = i; drawChart(); chartTip(i, e.clientX, e.clientY);
-  });
-  svg.addEventListener("mouseleave", () => { schelling.hoverTick = null; drawChart(); hideTip(); });
-  svg.addEventListener("keydown", (e) => {
-    const n = schelling.series.length;
-    let i = schelling.hoverTick ?? n - 1;
-    if (e.key === "ArrowLeft") i = Math.max(0, i - 1);
-    else if (e.key === "ArrowRight") i = Math.min(n - 1, i + 1);
-    else if (e.key === "Home") i = 0;
-    else if (e.key === "End") i = n - 1;
-    else if (e.key === "Escape") { schelling.hoverTick = null; drawChart(); hideTip(); return; }
-    else return;
-    e.preventDefault();
-    schelling.hoverTick = i; drawChart();
-    const r = svg.getBoundingClientRect(), g = svg._geom;
-    chartTip(i, r.left + (g.x(schelling.series[i].t) / g.W) * r.width - 240, r.top + 20);
-  });
-  svg.addEventListener("focus", () => {
-    schelling.hoverTick = schelling.series.length - 1; drawChart();
-    const r = svg.getBoundingClientRect();
-    const g = svg._geom;
-    chartTip(schelling.hoverTick, r.left + (g.x(schelling.series[schelling.hoverTick].t) / g.W) * r.width - 240, r.top + 20);   // left of the crosshair (UX-009)
-  });
-  svg.addEventListener("blur", () => { schelling.hoverTick = null; drawChart(); hideTip(); });
-  window.addEventListener("resize", () => { if (schelling.model) drawChart(); });
-}
-
-// inspector --------------------------------------------------------------------------------------
-function inspect(i, announce) {
-  const n = schelling.model.agents.length;
-  const out = $("#inspector");
-  if (!Number.isInteger(i) || i < 0 || i >= n) {
-    out.innerHTML = `<p class="empty">No agent ${esc(String(i))}. Agent ids run from 0 to ${n - 1}.</p>`;
-    return;
-  }
-  schelling.selected = i;
-  drawGrid();
-  const agent = schelling.model.agents[i];
-  const s = schelling.states[i];
-  let reachGrid;
-  try { agent.cap("grid"); reachGrid = "returned a capability (unexpected)"; }
-  catch (e) { reachGrid = `throws ${e.name}: ${e.message}`; }
-  const [same, other] = agent.cap("census").sameOtherCounts();
-  out.innerHTML = `<dl>
-    <dt>Agent</dt><dd>${i}, group ${s.kind + 1}, cell (${s.x}, ${s.y})</dd>
-    <dt>Satisfied</dt><dd>${s.satisfied ? "yes" : "no"} (threshold ${schelling.model.threshold})</dd>
-    <dt>Neighbours</dt><dd>${same} in its group, ${other} not${same + other ? ` (${Math.round((100 * same) / (same + other))}% same)` : ""}</dd>
-    <dt>Endowment</dt><dd><code>${esc(JSON.stringify(agent.endowment.names()))}</code></dd>
-    <dt><code>census</code> methods</dt><dd><code>${esc(Object.keys(agent.cap("census")).join(", "))}</code></dd>
-    <dt><code>agent.cap("grid")</code></dt><dd>${esc(reachGrid)}</dd>
-  </dl><p class="hint">The neighbour counts come from the agent's own <code>census</code> capability, the same call it makes in <code>step()</code>. It never receives neighbour objects.</p>`;
-  if (announce) out.scrollIntoView({ block: "nearest" });
-}
-
-// controls ---------------------------------------------------------------------------------------
-for (const id of ["size", "groups", "seed"]) $(`#${id}`).addEventListener("change", rebuild);
-for (const id of ["density", "threshold"]) {
-  $(`#${id}`).addEventListener("input", (e) => { $(`#${id}-out`).textContent = Number(e.target.value).toFixed(2); });
-  $(`#${id}`).addEventListener("change", rebuild);
-}
-$("#step").addEventListener("click", step);
-$("#play").addEventListener("click", play_);
-$("#sch-reset").addEventListener("click", () => {
-  for (const [k, v] of Object.entries(DEFAULTS)) $(`#${k}`).value = v;
-  $("#density-out").textContent = "0.80"; $("#threshold-out").textContent = "0.55";
-  rebuild();
-  $("#step").focus();
-});
-$("#sch-form").addEventListener("submit", (e) => e.preventDefault());
-$("#inspect").addEventListener("click", () => inspect(Math.floor(Number($("#aid").value)), true));
-$("#aid").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#inspect").click(); } });
-
-// test hook (read-only): lets the end-to-end harness compare the page's run with the port's own figures.
-window.__explorer = Object.freeze({ series: () => schelling.series.map((p) => ({ ...p })), ticks: () => schelling.model?.ticks ?? null });
+  init() {
+    $("#construct").addEventListener("click", () => this.construct());
+    $("#reach").addEventListener("click", () => this.reach());
+    $("#augment").addEventListener("click", () => this.augment());
+    $("#peek").addEventListener("click", () => this.peek());
+    $("#use-model-agent").addEventListener("click", () => this.useModel(Number($("#from-aid").value)));
+    $("#from-aid").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#use-model-agent").click(); } });
+    for (const radio of $$('input[name="source"]')) radio.addEventListener("change", () => {
+      this.source = $("#src-model").checked ? "model" : "sandbox";
+      this.agent = null; this.from = null;
+      if (this.source === "model") { this.pickModel($("#from-model").value); return; }
+      this.render();
+    });
+    $("#from-model").innerHTML = ENGINE_ORDER.map((id) => `<option value="${id}">${esc(ENGINES[id].label)}</option>`).join("");
+    $("#from-model").addEventListener("change", () => this.pickModel($("#from-model").value));
+    $("#clearlog").addEventListener("click", () => { $("#log").innerHTML = ""; $("#log-empty").hidden = false; $("#clearlog").disabled = true; $("#construct").focus(); });
+    $("#endow-head").innerHTML = `<h2 id="end-h">Endowments</h2>
+      <p class="lede"><strong>Looking at an agent here never changes its run.</strong> The sandbox agent lives only on this tab and is placed in no model. An agent from a model belongs to the run the Models tab shows: this tab only reads it, so no step runs and no random draw is made. Picking another model here starts that model in Models. The tab shows the one rule baseAgent rests on: an agent can reach exactly what its model granted, and nothing else.</p>
+      ${strip({ question: "What can an agent reach, and what happens when it reaches further?",
+        runs: "The Endo.js core's own <code>makeEndowment</code> and <code>Agent</code>, or a real agent of the model in Models.",
+        read: "Each log line is one call, what came back, and the same call in Python.",
+        next: "Reach for <code>grid</code>: it throws, because no agent is ever granted the whole grid." })}
+      ${statusLine({ runs: "<code>ports/endojs/core/</code> (sandbox) or the running model's agent", standin: "the sandbox's <code>model</code> handle (the Endo.js port has no CapabilityManager)", computed: "nothing" })}`;
+  },
+};
 
 // ---------------------------------------------------------------------------------------------- boot
+endowments.init();
+models.init();
+// read-only test hook: lets the end-to-end harness compare the page's runs with Node runs of the same modules
+window.__explorer = Object.freeze({ realm: () => globalThis.__realm ?? null, models: models.testHook });
 fetch("api.json")
   .then((r) => { if (!r.ok) throw new Error(`api.json: HTTP ${r.status}`); return r.json(); })
-  .then((ref) => { api.init(ref); route(); })
+  .then((ref) => { api.init(ref); lastView = route(); })
   .catch((e) => {
     const el = $("#load-error");
     el.hidden = false;
-    el.textContent = `The API index could not be loaded (${e.message}). The API browser needs api.json next to this page; the playgrounds still work. Serve the site over HTTP rather than opening the file directly.`;
+    el.textContent = `The API index could not be loaded (${e.message}). The API browser needs api.json next to this page; Endowments and Models still work. Serve the site over HTTP rather than opening the file directly.`;
     $("#version").textContent = "";
-    route();
+    lastView = route();
   });

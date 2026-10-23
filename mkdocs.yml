@@ -3,7 +3,7 @@
 # scripts/build_api_site.py (tests/test_api_site.py fails while they are stale). Build: mkdocs build --strict.
 # Deployed by .github/workflows/docs.yml only once the repository is public.
 site_name: baseAgent
-site_description: A POLA-enforcing agent-based-modelling framework. API reference and interactive explorer.
+site_description: A POLA-enforcing agent-based-modelling framework. Guides, models, API reference and an interactive explorer.
 site_url: https://jlcatonjr.github.io/baseAgent/
 repo_url: https://github.com/jlcatonjr/baseAgent
 repo_name: jlcatonjr/baseAgent
@@ -15,6 +15,8 @@ site_author: jlcatonjr
 copyright: "Apache-2.0 &middot; jlcatonjr"
 exclude_docs: |
   snippets/
+  models/_generated/
+  reference/_generated/
 
 theme:
   name: material
@@ -43,44 +45,70 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Concepts: concepts.md
-  - Augmented tier: augmented-tier.md
-  - Ports: ports.md
+  - Get started:
+      - Install and first model: getting-started.md
+      - 'Tutorial: ZI vs LLM traders': tutorial.md
+  - How it works:
+      - Architecture: architecture.md
+      - Concepts: concepts.md
+      - The augmented tier: augmented-tier.md
+      - Ports: ports.md
+  - Models:
+      - Overview: models/index.md
+      - Schelling segregation: models/schelling.md
+      - Sugarscape: models/sugarscape.md
+      - Sugarscape with trade: models/sugarscape-exchange.md
+      - ZI traders: models/zi-traders.md
+      - CDA market: models/cda-market.md
+      - Axtell firms: models/axtell-firms.md
+  - Guides:
+      - Overview: guides/index.md
+      - Writing a model: guides/writing-a-model.md
+      - Designing capabilities: guides/designing-capabilities.md
+      - Adding an LLM: guides/adding-an-llm.md
+      - Reproducibility: guides/reproducibility.md
+      - Porting: guides/porting.md
+      - Visualizing: guides/visualizing.md
+  - Reference:
+      - API reference:
+          - Overview: api-reference/index.md
+          - Core:
+              - baseagent: api-reference/baseagent.md
+              - baseagent.errors: api-reference/baseagent-errors.md
+              - baseagent.mutation: api-reference/baseagent-mutation.md
+          - Augmented tier:
+              - augment: api-reference/augment.md
+              - augment.llm_choice: api-reference/augment-llm-choice.md
+              - augment.sealed: api-reference/augment-sealed.md
+              - augment.gateway_client: api-reference/augment-gateway-client.md
+          - Markets:
+              - baseagent.markets.zi_traders: api-reference/markets-zi-traders.md
+              - baseagent.markets.cda: api-reference/markets-cda.md
+              - baseagent.markets.cda.strategies: api-reference/markets-cda-strategies.md
+              - baseagent.markets.cda.institutions: api-reference/markets-cda-institutions.md
+              - baseagent.markets.cda.market: api-reference/markets-cda-market.md
+              - baseagent.markets.cda.capabilities: api-reference/markets-cda-capabilities.md
+              - baseagent.markets.cda.information: api-reference/markets-cda-information.md
+              - baseagent.markets.cda.exp1_prompt: api-reference/markets-cda-exp1-prompt.md
+              - baseagent.markets.cda.v15: api-reference/markets-cda-v15.md
+          - Production layer:
+              - baseagent.production: api-reference/production.md
+              - baseagent.production.decider: api-reference/production-decider.md
+              - baseagent.production.journal: api-reference/production-journal.md
+              - baseagent.production.identity: api-reference/production-identity.md
+              - baseagent.production.conformance: api-reference/production-conformance.md
+              - baseagent.production.calllog: api-reference/production-calllog.md
+      - Command-line checks: reference/cli.md
+      - Trace format: trace-format.md
+      - JSON Schemas: api-reference/schemas.md
+      - WIT interface: reference/wit.md
+      - Glossary: reference/glossary.md
   - API explorer: interactive-explorer.md
-  - API reference:
-      - Overview: api-reference/index.md
-      - Core:
-          - baseagent: api-reference/baseagent.md
-          - baseagent.errors: api-reference/baseagent-errors.md
-          - baseagent.mutation: api-reference/baseagent-mutation.md
-      - Augmented tier:
-          - augment: api-reference/augment.md
-          - augment.llm_choice: api-reference/augment-llm-choice.md
-          - augment.sealed: api-reference/augment-sealed.md
-          - augment.gateway_client: api-reference/augment-gateway-client.md
-      - Markets:
-          - baseagent.markets.zi_traders: api-reference/markets-zi-traders.md
-          - baseagent.markets.cda: api-reference/markets-cda.md
-          - baseagent.markets.cda.strategies: api-reference/markets-cda-strategies.md
-          - baseagent.markets.cda.institutions: api-reference/markets-cda-institutions.md
-          - baseagent.markets.cda.market: api-reference/markets-cda-market.md
-          - baseagent.markets.cda.capabilities: api-reference/markets-cda-capabilities.md
-          - baseagent.markets.cda.information: api-reference/markets-cda-information.md
-          - baseagent.markets.cda.exp1_prompt: api-reference/markets-cda-exp1-prompt.md
-          - baseagent.markets.cda.v15: api-reference/markets-cda-v15.md
-      - Production layer:
-          - baseagent.production: api-reference/production.md
-          - baseagent.production.decider: api-reference/production-decider.md
-          - baseagent.production.journal: api-reference/production-journal.md
-          - baseagent.production.identity: api-reference/production-identity.md
-          - baseagent.production.conformance: api-reference/production-conformance.md
-          - baseagent.production.calllog: api-reference/production-calllog.md
-      - Data formats:
-          - JSON Schemas: api-reference/schemas.md
-          - Trace format: trace-format.md
-  - Stability: stability.md
-  - Changelog: changelog.md
+  - Project:
+      - Stability: stability.md
+      - Changelog: changelog.md
+      - Contributing: project/contributing.md
+      - License: project/license.md
 
 markdown_extensions:
   - attr_list
