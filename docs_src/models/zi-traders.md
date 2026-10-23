@@ -47,7 +47,7 @@ statistics.
 --8<-- "docs_src/snippets/models/zi-traders.py"
 ```
 
-Output (Python 3.12 and 3.9 print the same):
+Output (Python 3.11 and 3.12 print the same):
 
 ```text
 CE price = 105.0, CE quantity = 10

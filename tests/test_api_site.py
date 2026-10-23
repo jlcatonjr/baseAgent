@@ -163,3 +163,31 @@ def test_snippet_includes_are_allowlisted():
     assert not stray, f"snippet includes outside the reviewed allowlist: {stray}"
     mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     assert "check_paths: true" in mk and "auto_append" not in mk
+
+
+def _docs_workflow_paths() -> list[str]:
+    text = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
+    block = text[text.index("  pull_request:"):text.index("  push:")]
+    return re.findall(r'^\s+- "([^"]+)"', block, re.M)
+
+
+def _covered(path: str, patterns: list[str]) -> bool:
+    return any(path == p or (p.endswith("/**") and path.startswith(p[:-2])) for p in patterns)
+
+
+def test_docs_workflow_rebuilds_when_any_page_source_changes():
+    """docs.yml runs only when a listed path changes, so every file a page includes or is generated from is listed."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import build_api_site as b
+    finally:
+        sys.path.pop(0)
+    patterns = _docs_workflow_paths()
+    push = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
+    assert all(f'      - "{p}"' in push.split("  push:")[1] for p in patterns), "push paths differ from pull_request paths"
+    sources = {s for s in SNIPPET_ALLOWLIST}
+    sources |= {py for _, py, _, _, _ in b.MODEL_PAGES} | {js for *_, js in b.MODEL_PAGES if js}
+    sources |= {b.SES[0], "scripts/build_api_site.py"}
+    sources |= {f"baseagent/checks/{name}.py" for name in b.CHECK_RUNNERS}
+    missing = sorted(s for s in sources if not _covered(s, patterns))
+    assert not missing, f"docs.yml paths do not cover these page sources: {missing}"

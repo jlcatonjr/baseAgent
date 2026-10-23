@@ -53,7 +53,7 @@ efficiency. `trace()` returns a `baseagent-trace/v1` document with one frame per
 --8<-- "docs_src/snippets/models/cda-market.py"
 ```
 
-Output (Python 3.12 and 3.9 print the same):
+Output (Python 3.11 and 3.12 print the same):
 
 ```text
 harness   ZI-C  efficiency = 0.9516

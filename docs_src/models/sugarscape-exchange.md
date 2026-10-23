@@ -57,7 +57,7 @@ Each child gets the same endowment as a first-generation agent: a `ResourceView`
 --8<-- "docs_src/snippets/models/sugarscape-exchange.py"
 ```
 
-Output (Python 3.12 and 3.9 print the same):
+Output (Python 3.11 and 3.12 print the same):
 
 ```text
 population: tick 0 = 400, tick 150 = 1875

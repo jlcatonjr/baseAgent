@@ -41,7 +41,7 @@ out), and `unhappy`, the number of unhappy agents. `run(n)` records tick 0 first
 --8<-- "docs_src/snippets/models/schelling.py"
 ```
 
-Output (Python 3.12 and 3.9 print the same):
+Output (Python 3.11 and 3.12 print the same):
 
 ```text
 agents: 720
