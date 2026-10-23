@@ -19,8 +19,8 @@ by tests/test_cda_v15_conformance.py (the 132 saved streams) and by experiments/
 | [`run`](#run) | function | One v15 run: the event stream, with `start.code` set to None. |
 | [`canonical_sha`](#canonical-sha) | function | The canonical hash (spec §8): the stream with `start.code` set to null. |
 | [`recorded_sha`](#recorded-sha) | function | The recorded-identity hash (spec §8): `start.code` set to the identity recorded with the controls. |
-| [`resolve_arm`](#resolve-arm) | function |  |
-| [`WORLDS`](#worlds) | constant |  |
+| [`resolve_arm`](#resolve-arm) | function | The control arm `label` (a key of `ARMS`) as a run records it: a fresh copy of its settings with `label` added. Raises `KeyError` for an unknown label. |
+| [`WORLDS`](#worlds) | constant | The v15 worlds (docs/specs/cda-v15.spec.md, "Worlds"): name -&gt; (15 buyer values, 15 seller costs), in that order. |
 | [`ARMS`](#arms) | constant | The control arms as resolved in the record's start events (label, policy, unconstrained, ZIP's settings). |
 
 ---
@@ -69,7 +69,8 @@ The recorded-identity hash (spec §8): `start.code` set to the identity recorded
 def resolve_arm(label: str) -> dict
 ```
 
-*No docstring in source.*
+The control arm `label` (a key of `ARMS`) as a run records it: a fresh copy of its settings with `label` added.
+Raises `KeyError` for an unknown label.
 
 ---
 
@@ -81,7 +82,7 @@ def resolve_arm(label: str) -> dict
 WORLDS = {'symmetric': ([110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12], [10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108]), 'steep': ([110, 95, 80, 65, 50, 47, 44, 41, 38, 35, 32, 29, 26, 23, 20], [10, 25, 40, 55, 70, 73 …
 ```
 
-*No docstring in source.*
+The v15 worlds (docs/specs/cda-v15.spec.md, "Worlds"): name -&gt; (15 buyer values, 15 seller costs), in that order.
 
 ---
 

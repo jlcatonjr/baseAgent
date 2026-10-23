@@ -43,7 +43,7 @@ Declared deviations from the published strategies (inherited from Kevin's design
 
 | Name | Kind | Summary |
 |---|---|---|
-| [`STRATEGY_NAMES`](#strategy-names) | constant |  |
+| [`STRATEGY_NAMES`](#strategy-names) | constant | The strategy names `CDAMarketModel(strategies=...)` and `make_strategy` accept. |
 | [`CDATrader`](#cdatrader) | class | A harness `ZITrader` whose quote comes from a `strategy`, over a model-granted private menu. |
 | [`make_strategy`](#make-strategy) | function | Build one per-trader strategy object by name. `params` (per name) is e.g. {"params": {...}, "learning": "posted"} for ZIP. |
 | [`ZIP_PUBLISHED`](#zip-published) | constant | Kevin's `zip_published` parameters (config/experiment1_v8.json, "BSE reference parameters [verify]"). |
@@ -58,7 +58,7 @@ Declared deviations from the published strategies (inherited from Kevin's design
 STRATEGY_NAMES = ('ZI-C', 'ZI-U', 'TAKE', 'ZIP', 'GD')
 ```
 
-*No docstring in source.*
+The strategy names `CDAMarketModel(strategies=...)` and `make_strategy` accept.
 
 ---
 

@@ -22,7 +22,7 @@ and settles each call's cost and checks each receipt's provider.
 
 | Name | Kind | Summary |
 |---|---|---|
-| [`CallLog`](#calllog) | class |  |
+| [`CallLog`](#calllog) | class | A durable record of standalone model calls (the module docstring gives the format and its rules). |
 
 ---
 
@@ -34,7 +34,11 @@ and settles each call's cost and checks each receipt's provider.
 class CallLog(path, header, aid='diagnostic', code_files=(), gate=None)
 ```
 
-*No docstring in source.*
+A durable record of standalone model calls (the module docstring gives the format and its rules).
+
+`CallLog(path, header, aid=..., code_files=..., gate=None)` opens or resumes the record at `path`; a different
+header is refused. `ask(client, key, ps, text)` returns `(reply or None, attempts)`, from the record when this item
+already has a reply for the same prompt; `journal()` gives the underlying journal; `close()` closes the file.
 
 **Members**
 

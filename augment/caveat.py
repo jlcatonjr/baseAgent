@@ -113,22 +113,28 @@ _CHECKS: dict[str, Callable[[dict, tuple], bool]] = {
 
 # -- ergonomic constructors (the "policy" a model writes; still just data) --------------------------
 def max_prompt_len(n: int) -> Caveat:
+    """A caveat that admits a call only while the prompt is at most `n` characters long."""
     return Caveat("max_prompt_len", n)
 
 
 def prompt_prefix(s: str) -> Caveat:
+    """A caveat that admits a call only when the prompt starts with `s`."""
     return Caveat("prompt_prefix", s)
 
 
 def deny_substring(s: str) -> Caveat:
+    """A caveat that refuses a call whose prompt contains `s`."""
     return Caveat("deny_substring", s)
 
 
 def expires_after_tick(t: int) -> Caveat:
+    """A caveat that admits a call only up to and including model tick `t` (the tick the manager was last told,
+    `CapabilityManager.set_tick`)."""
     return Caveat("expires_after_tick", t)
 
 
 def max_calls(n: int) -> Caveat:
+    """A caveat that admits a call only while the agent has made fewer than `n` calls."""
     return Caveat("max_calls", n)
 
 

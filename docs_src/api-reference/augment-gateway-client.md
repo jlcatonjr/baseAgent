@@ -39,20 +39,18 @@ The client holds no key and no backend.
 |---|---|---|
 | [`GatewayClient`](#gatewayclient) | class | A client of the gateway at the Unix-domain socket `path`, for one session. It holds the session handle only. |
 | [`GatewayProtocolError`](#gatewayprotocolerror) | exception | A request or reply that does not follow the v1 protocol. |
+| [`UnsafeSocketDirectory`](#unsafesocketdirectory) | exception | The socket's directory is not owned by the current user with mode 0700 (the client refuses to connect). |
+| [`check_socket_directory`](#check-socket-directory) | function | Before connecting: the socket's directory must exist, be a real directory (not a symbolic link), be owned by the current user and have mode 0700 (the gateway… |
 | [`validate_request`](#validate-request) | function | Check a decoded request against the closed v1 shape; return it, or raise `GatewayProtocolError`. The gateway applies the same check to every request it reads. |
 | [`encode_request`](#encode-request) | function | One request line (compact UTF-8 JSON plus "\n"), after `validate_request`; at most `MAX_REQUEST_BYTES`. |
 | [`encode_reply`](#encode-reply) | function | One reply line for an `Ask` (the gateway's side; also used by test servers). |
 | [`decode_reply`](#decode-reply) | function | The `Ask` a reply line encodes; raises `GatewayProtocolError` for anything outside the v1 reply shape. |
 | [`prompt_sha256`](#prompt-sha256) | function | The `ps` field for `prompt`: the lowercase hex SHA-256 of its UTF-8 bytes. |
-| [`PROTOCOL`](#protocol) | constant |  |
-| [`REQUEST_KEYS`](#request-keys) | constant |  |
-| [`ERROR_KINDS`](#error-kinds) | constant |  |
-| [`MAX_REQUEST_BYTES`](#max-request-bytes) | constant |  |
-| [`MAX_REPLY_BYTES`](#max-reply-bytes) | constant |  |
-
-!!! note "Exported, not covered by STABILITY.md"
-    `UnsafeSocketDirectory` (in __all__ but not listed in STABILITY.md); `check_socket_directory` (in __all__ but not listed in STABILITY.md).
-    These may change in any release.
+| [`PROTOCOL`](#protocol) | constant | The protocol name and version this client speaks (`docs/specs/gateway-client-protocol.md`). |
+| [`REQUEST_KEYS`](#request-keys) | constant | The exact keys of a request: session handle, agent id, opportunity id, prompt SHA-256, prompt text. |
+| [`ERROR_KINDS`](#error-kinds) | constant | The error kinds a reply may carry; each becomes an `Ask` error of that kind. |
+| [`MAX_REQUEST_BYTES`](#max-request-bytes) | constant | The largest request line the client sends, in bytes (262,144). The gateway may set a lower limit. |
+| [`MAX_REPLY_BYTES`](#max-reply-bytes) | constant | The largest reply line the client accepts, in bytes (1,048,576). |
 
 ---
 
@@ -81,6 +79,32 @@ class GatewayProtocolError
 ```
 
 A request or reply that does not follow the v1 protocol.
+
+---
+
+## `UnsafeSocketDirectory` {#unsafesocketdirectory}
+
+*exception* · bases `OSError` · source [`augment/gateway_client.py`](https://github.com/jlcatonjr/baseAgent/blob/main/augment/gateway_client.py)
+
+```python
+class UnsafeSocketDirectory
+```
+
+The socket's directory is not owned by the current user with mode 0700 (the client refuses to connect).
+
+---
+
+## `check_socket_directory` {#check-socket-directory}
+
+*function* · source [`augment/gateway_client.py`](https://github.com/jlcatonjr/baseAgent/blob/main/augment/gateway_client.py)
+
+```python
+def check_socket_directory(path: str) -> None
+```
+
+Before connecting: the socket's directory must exist, be a real directory (not a symbolic link), be owned by
+the current user and have mode 0700 (the gateway review's condition 1, checked from the client side; `@security`'s
+T4-9 follow-up). Raises `UnsafeSocketDirectory` otherwise.
 
 ---
 
@@ -153,7 +177,7 @@ The `ps` field for `prompt`: the lowercase hex SHA-256 of its UTF-8 bytes.
 PROTOCOL = 'baseagent-gateway/v1'
 ```
 
-*No docstring in source.*
+The protocol name and version this client speaks (`docs/specs/gateway-client-protocol.md`).
 
 ---
 
@@ -165,7 +189,7 @@ PROTOCOL = 'baseagent-gateway/v1'
 REQUEST_KEYS = ('session', 'aid', 'oid', 'ps', 'prompt')
 ```
 
-*No docstring in source.*
+The exact keys of a request: session handle, agent id, opportunity id, prompt SHA-256, prompt text.
 
 ---
 
@@ -177,7 +201,7 @@ REQUEST_KEYS = ('session', 'aid', 'oid', 'ps', 'prompt')
 ERROR_KINDS = (AskError.RATE_LIMITED, AskError.REFUSED, AskError.BACKEND_UNAVAILABLE)
 ```
 
-*No docstring in source.*
+The error kinds a reply may carry; each becomes an `Ask` error of that kind.
 
 ---
 
@@ -189,7 +213,7 @@ ERROR_KINDS = (AskError.RATE_LIMITED, AskError.REFUSED, AskError.BACKEND_UNAVAIL
 MAX_REQUEST_BYTES = 256 * 1024
 ```
 
-*No docstring in source.*
+The largest request line the client sends, in bytes (262,144). The gateway may set a lower limit.
 
 ---
 
@@ -201,6 +225,6 @@ MAX_REQUEST_BYTES = 256 * 1024
 MAX_REPLY_BYTES = 1024 * 1024
 ```
 
-*No docstring in source.*
+The largest reply line the client accepts, in bytes (1,048,576).
 
 ---

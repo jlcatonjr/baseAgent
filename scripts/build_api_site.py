@@ -58,7 +58,7 @@ SURFACE: list[tuple[str, str, str, list[str]]] = [
         "freeze_profile", "profile_sha256", "sealed_backend", "check_manifest", "assert_session", "ScriptedBackend",
         "SealedBackendRefused", "ProfileMismatch", "UniformityError", "KINDS", "is_ci_run"]),
     ("augment-gateway-client", "Augmented tier", "augment.gateway_client", [
-        "GatewayClient", "GatewayProtocolError", "validate_request", "encode_request", "encode_reply", "decode_reply",
+        "GatewayClient", "GatewayProtocolError", "UnsafeSocketDirectory", "check_socket_directory", "validate_request", "encode_request", "encode_reply", "decode_reply",
         "prompt_sha256", "PROTOCOL", "REQUEST_KEYS", "ERROR_KINDS", "MAX_REQUEST_BYTES", "MAX_REPLY_BYTES"]),
     ("markets-zi-traders", "Markets", "baseagent.markets.zi_traders", [
         "Market", "MarketHandle", "ZITrader", "LLMTrader", "ZIMarketModel", "competitive_equilibrium"]),

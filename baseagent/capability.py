@@ -37,7 +37,10 @@ class Endowment:
     POLA: `get` on an un-endowed name raises rather than silently returning None, so a capability an
     agent was not granted is unreachable *by name*, not merely 'denied'. `augmented` implements the
     augmentation seam (doc 01 §4): it returns a NEW endowment with additional capabilities (e.g. an
-    LLM capability) — a monotonic grant that never mutates the original and never removes authority.
+    LLM capability) — a monotonic grant that never mutates the original and never removes or replaces
+    authority (an existing name is refused). `replaced` is the explicit swap of capabilities already
+    held (e.g. an attenuated handle for a broader one); it can narrow or widen, so it is the authority
+    root's deliberate act, never a side effect of a grant.
     """
 
     __slots__ = ("_caps",)
@@ -62,9 +65,30 @@ class Endowment:
         return tuple(sorted(self._caps))
 
     def augmented(self, **more: object) -> "Endowment":
-        """Return a new endowment = this one plus `more` (the augmentation grant). Never mutates."""
+        """Return a new endowment = this one plus `more` (the augmentation grant). Never mutates.
+
+        Raises `ValueError` if `more` names a capability this endowment already holds: a grant only adds
+        (since 1.1; before, the new capability silently replaced the old). To swap one, use `replaced`."""
+        clash = sorted(set(more) & set(self._caps))
+        if clash:
+            raise ValueError(f"augmented() only adds capabilities; already endowed with {', '.join(map(repr, clash))} "
+                             f"(use replaced() to swap a capability)")
         merged = dict(self._caps)
         merged.update(more)
+        return Endowment(**merged)
+
+    def replaced(self, **swap: object) -> "Endowment":
+        """Return a new endowment with each named capability swapped for the one given. Never mutates.
+
+        Every name must already be held (raises `ValueError` otherwise): a swap, never a grant. The new
+        capability may be narrower (an attenuated handle) or broader, so this is the authority root's
+        explicit decision. Since 1.1."""
+        missing = sorted(set(swap) - set(self._caps))
+        if missing:
+            raise ValueError(f"replaced() only swaps capabilities already held; not endowed with "
+                             f"{', '.join(map(repr, missing))} (use augmented() to add)")
+        merged = dict(self._caps)
+        merged.update(swap)
         return Endowment(**merged)
 
     def __repr__(self) -> str:

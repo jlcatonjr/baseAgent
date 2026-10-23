@@ -51,9 +51,23 @@ export function makeEndowment(caps = {}) {
     names() {
       return Object.keys(own).sort();
     },
-    /** Monotonic augmentation grant (doc 01 §4): a NEW endowment = this ∪ more. Never mutates. */
+    /** Monotonic augmentation grant (doc 01 §4): a NEW endowment = this ∪ more. Never mutates. Throws if `more`
+     *  names a capability already held (a grant only adds; since 1.1). To swap one, use `replaced`. */
     augmented(more = {}) {
+      const clash = Object.keys(more).filter((k) => Object.prototype.hasOwnProperty.call(own, k)).sort();
+      if (clash.length) {
+        throw new TypeError(`augmented() only adds capabilities; already endowed with ${clash.map((k) => `'${k}'`).join(", ")} (use replaced() to swap a capability)`);
+      }
       return makeEndowment({ ...own, ...more });
+    },
+    /** Explicit swap of capabilities already held (e.g. an attenuated handle): a NEW endowment. Every name must
+     *  already be held. It can narrow or widen, so it is the authority root's deliberate act. Since 1.1. */
+    replaced(swap = {}) {
+      const missing = Object.keys(swap).filter((k) => !Object.prototype.hasOwnProperty.call(own, k)).sort();
+      if (missing.length) {
+        throw new TypeError(`replaced() only swaps capabilities already held; not endowed with ${missing.map((k) => `'${k}'`).join(", ")} (use augmented() to add)`);
+      }
+      return makeEndowment({ ...own, ...swap });
     },
   });
 }
