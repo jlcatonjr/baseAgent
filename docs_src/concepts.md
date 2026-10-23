@@ -19,8 +19,9 @@ construction. Three rules follow from its definition:
 - **POLA by name.** `get(name)` on a name that was not granted raises
   [`CapabilityError`](api-reference/baseagent.md#capabilityerror). The capability is unreachable, not merely denied.
 - **No mutation after the grant.** The endowment copies what it is given, so the granter cannot change it later.
-- **Augmentation is monotonic.** `augmented(**more)` returns a *new* endowment with the extra capabilities; the
-  original is unchanged and nothing is ever removed.
+- **Augmentation makes a new endowment.** `augmented(**more)` returns a *new* endowment with the extra
+  capabilities, and the original is unchanged. No name is ever removed, but passing a name the endowment already holds
+  replaces that capability in the new endowment.
 
 A [`Capability`](api-reference/baseagent.md#capability) is a handle that exposes a narrow authority through its
 methods: a neighbourhood view, an RNG stream, a market handle. Passing a capability to another holder is delegation:
@@ -62,9 +63,11 @@ raises `ValueError`.
     each with its own endowment. The same holds in the Endo.js port. A model that needs a tighter bound grants a
     narrower capability.
 
-The Endo.js Schelling model does exactly that. It grants a *census* that answers with same-kind and other-kind
-**counts**, nearby empty cells (capped), the same-kind share at a candidate cell, and a move, so neighbour objects never
-reach the agent at all. You can inspect that endowment in the
+The Endo.js Schelling model narrows the *view*. It grants a *census* that answers with same-kind and other-kind
+**counts**, nearby empty cells, the same-kind share at a candidate cell, and a move, so neighbour objects never reach
+the agent at all. It does not narrow the *move*: the census passes the move straight to the locale, so it is no more
+bounded than `move_to`, and the cap of eight candidate cells is the agent's own rule in `step()`, not the
+capability's. You can inspect that endowment in the
 [explorer](explorer/index.html#/schelling).
 
 ## The honest ceiling
