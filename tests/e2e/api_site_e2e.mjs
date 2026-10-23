@@ -62,8 +62,8 @@ const EXPLORER = BASE + "explorer/index.html";
 // The site uses system fonts (mkdocs.yml theme.font: false), so the only outside request is the repository widget's.
 const ALLOW_EXTERNAL = /^https:\/\/api\.github\.com\/repos\/jlcatonjr\/baseAgent/;
 // Material's repository widget asks the GitHub API for the repo's stars and latest release. While the repository is
-// private the API answers 404; that is expected until launch and is reported as a note, not a failure. Pass --public
-// once the repository is public, so a 404 there fails again.
+// private the API answers 404; the run answers those calls itself with that 404 (no network), and reports them as a note,
+// not a failure. Pass --public once the repository is public: the calls then go to GitHub, and a 404 fails again.
 const PUBLIC = flag("public", false) === true;
 const GH_API = /^https:\/\/api\.github\.com\/repos\/jlcatonjr\/baseAgent/;
 const notes = new Set();
@@ -78,6 +78,9 @@ const fail = (where, msg) => failures.push({ where, msg });
 
 async function open(browser, url, { width = 1280, scheme = "light" } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
+  // While private, answer the widget's GitHub API calls here with the 404 a private repository gets, so the run does
+  // not depend on GitHub's rate limit or latency (an unauthenticated 403 can take seconds and stall "networkidle").
+  if (!PUBLIC) await ctx.route(GH_API, (route) => route.fulfill({ status: 404, contentType: "application/json", body: '{"message":"Not Found"}' }));
   const page = await ctx.newPage();
   const log = { console: [], pageerror: [], requestfailed: [], badResponse: [], requests: [] };
   page.on("console", (m) => {

@@ -11,8 +11,8 @@ Every view that runs anything runs the real Endo.js port, not a re-implementatio
 copy of `ports/endojs/` (the core, five models, their `genetics.mjs` helper and the `engines.mjs` adapter), and a test fails if the copy is stale.
 The page only draws what a model reports through its public accessors.
 
-The page loads SES first and calls `lockdown()`, as the viz app does, so every capability a model mints is a frozen
-object. The status line on the Endowments and Models views says whether that happened. If SES fails to load, the page says so and runs
+The page loads SES first and calls `lockdown()`, as the viz app does, so every capability a model mints is
+`harden()`ed (frozen). The status line on the Endowments and Models views says whether that happened. If SES fails to load, the page says so and runs
 unhardened.
 
 ## API browser

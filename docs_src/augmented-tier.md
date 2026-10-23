@@ -38,6 +38,7 @@ backend, and the default decided again. In every case, the agent kept running.
 - **Call-time revocation.** `revoke(agent_id)` takes effect on that agent's next call, which then fails closed.
 - **Budgets.** Past its granted call cap, an agent's `ask` returns `rate-limited` and never reaches the backend.
 - **Confused-deputy safety.** A handle is bound to one agent id, so one agent's handle cannot spend another's budget.
+  This is one defence, a design property shown by tests, not a proof ([Security model](security-model.md)).
 - **Monotonic attenuation.** `handle.attenuate(*caveats)` returns a strictly narrower handle; nothing widens it.
 
 In Python these are enforced by the manager's logic, and a hostile agent could reach past its handle by reflection.

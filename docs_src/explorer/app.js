@@ -411,7 +411,7 @@ const endowments = {
     const frozen = Object.isFrozen(this.agent.endowment);
     this.log(`Object.keys(agent.endowment)`, PY.peek(), true,
       `<code>${esc(JSON.stringify(keys))}</code>. Only ${keys.length} methods are visible: no property exposes the granted map, which lives in a closure. ` +
-      (frozen ? "The endowment object is frozen (SES <code>harden</code>), so it cannot be modified either." : "This page is not hardened, so the endowment object itself is not frozen; SES <code>lockdown()</code> would freeze it."));
+      (frozen ? "The endowment object is frozen (SES <code>harden</code>), so it cannot be modified either." : "This page is not hardened, so the endowment object itself is not frozen; SES <code>lockdown()</code> with <code>harden()</code> would freeze it."));
   },
 
   init() {
