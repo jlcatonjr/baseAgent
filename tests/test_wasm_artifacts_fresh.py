@@ -288,3 +288,13 @@ def test_write_build_info_records_in_its_own_dir_and_claims_only_its_files(tmp_p
     code, res, untracked = run(repo)
     assert res["x-augmented-transpiled"]["state"] == "FRESH"
     assert untracked == ["other.component.wasm"] and code == 1        # only the other build's file is unclaimed
+
+
+def test_json_names_each_records_rebuild_command(repo):
+    record(repo, "cmd/c", "c", ["ports/c"])
+    record(repo, "inguest-wasmtime", "inguest-wasmtime", ["ports/c"])
+    record(repo, "elsewhere/x", "x", ["ports/c"])
+    res = run(repo)[1]
+    assert res["cmd/c"]["rebuild"] == "bash wasm/scripts/build-cmd-c.sh"
+    assert res["inguest-wasmtime"]["rebuild"] == "bash wasm/scripts/build-inguest-wasmtime.sh"   # the note is dropped
+    assert res["elsewhere/x"]["rebuild"] is None

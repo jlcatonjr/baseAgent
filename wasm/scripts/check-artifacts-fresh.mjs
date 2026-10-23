@@ -12,7 +12,7 @@
 //   --artifacts DIR  the artifacts drop-zone to read (default: <repo>/wasm/wasm-artifacts). May be another checkout's:
 //                    the BUILD-INFO files are only read, by absolute path
 //   --ref REF        compare with commit REF (default: the working tree of --repo, uncommitted changes included)
-//   --json           machine-readable output
+//   --json           machine-readable output (each record carries `rebuild`: the command that rebuilds it, or null)
 //
 // States, highest precedence first (every state but FRESH makes the exit status 1; a usage error is 2):
 //   UNREADABLE       the BUILD-INFO.json cannot be parsed
@@ -189,6 +189,9 @@ const recordDirs = results.map((r) => r.dir);
 const untracked = files.map(rel).filter((f) => f.endsWith(".wasm") && !claimed.has(f) && !under(f, recordDirs)).sort();
 
 const notFresh = results.filter((r) => r.state !== "FRESH");
+// the command that rebuilds each record (a script for operators runs these from the JSON); the in-guest Endo.js and
+// JS records share one build, and inguest-wasmtime must run after the builds it composes
+for (const r of results) r.rebuild = REBUILD[r.dir] ? REBUILD[r.dir].split("   (")[0] : null;
 if (JSON_OUT) {
   console.log(JSON.stringify({ repo: REPO, artifacts: ART, target: REF ?? "working tree", results, untracked }, null, 2));
 } else {
