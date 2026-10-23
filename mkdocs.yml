@@ -20,6 +20,7 @@ exclude_docs: |
 
 theme:
   name: material
+  font: false   # system fonts: no request to Google Fonts (privacy; and a page that loads offline)
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -53,6 +54,7 @@ nav:
       - Concepts: concepts.md
       - The augmented tier: augmented-tier.md
       - Ports: ports.md
+      - Security model: security-model.md
   - Models:
       - Overview: models/index.md
       - Schelling segregation: models/schelling.md
@@ -107,6 +109,7 @@ nav:
   - Project:
       - Stability: stability.md
       - Changelog: changelog.md
+      - Known limitations: known-limitations.md
       - Contributing: project/contributing.md
       - License: project/license.md
 

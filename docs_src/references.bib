@@ -67,3 +67,81 @@
              "If at this moment the agent's sugar wealth is not greater than zero, then the agent dies."
              (jasss.soc.surrey.ac.uk/12/1/6/appendixB/EpsteinAxtell1996.html).}
 }
+
+% source: Projects/SecurityPOLA/references/bibliography.bib
+@article{SaltzerSchroeder1975,
+  author  = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title   = {The Protection of Information in Computer Systems},
+  journal = {Proceedings of the IEEE},
+  volume  = {63},
+  number  = {9},
+  pages   = {1278--1308},
+  year    = {1975},
+  doi     = {10.1109/PROC.1975.9939},
+  url     = {https://doi.org/10.1109/PROC.1975.9939},
+  note    = {PRIMARY, VERIFIED (2026-08-27, IEEE Xplore doc 9939 + DOI resolver).
+             GROUNDS FLAGGED PLACEHOLDER #1. The protection-principle canon: economy of mechanism,
+             fail-safe defaults, complete mediation, open design, separation of privilege,
+             LEAST PRIVILEGE, least common mechanism, psychological acceptability. Also the
+             origin of the "principle of least privilege" phrasing the ocap POLA refines.
+             Full text mirror: https://www.cs.virginia.edu/~evans/cs551/saltzer/}
+}
+
+% source: Projects/SecurityPOLA/references/bibliography.bib
+@article{DennisVanHorn1966,
+  author  = {Dennis, Jack B. and Van Horn, Earl C.},
+  title   = {Programming Semantics for Multiprogrammed Computations},
+  journal = {Communications of the ACM},
+  volume  = {9},
+  number  = {3},
+  pages   = {143--155},
+  year    = {1966},
+  doi     = {10.1145/365230.365252},
+  url     = {https://doi.org/10.1145/365230.365252},
+  note    = {PRIMARY, VERIFIED. Introduces the capability as a unit of designated authority — the
+             root of the object-capability line that Endo.js/SES (Layer A) continues.}
+}
+
+% source: Projects/BoundaryRedTeamProgram/references/bibliography.bib
+@article{Hardy1988,
+  author  = {Hardy, Norm},
+  title   = {The Confused Deputy: (or why capabilities might have been invented)},
+  journal = {ACM SIGOPS Operating Systems Review},
+  volume  = {22},
+  number  = {4},
+  pages   = {36--38},
+  year    = {1988},
+  doi     = {10.1145/54289.871709},
+  url     = {https://doi.org/10.1145/54289.871709},
+  note    = {PRIMARY, VERIFIED. Names the confused deputy — a program tricked into misusing
+             ambient authority it holds by default — and argues capabilities are the structural
+             cure. Directly grounds the T2 confused-deputy threat and the Layer-A model exposure.}
+}
+
+% source: Projects/SecurityPOLA/references/bibliography.bib
+@phdthesis{Miller2006,
+  author = {Miller, Mark Samuel},
+  title  = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school = {Johns Hopkins University},
+  year   = {2006},
+  address = {Baltimore, MD},
+  url    = {https://jscholarship.library.jhu.edu/handle/1774.2/873},
+  note   = {PRIMARY, VERIFIED + READ-VERBATIM (2026-08-27). GROUNDS FLAGGED PLACEHOLDER #2 —
+             now read in the source, not merely corroborated. Full text: http://erights.org/talks/thesis/markm-thesis.pdf
+             (erights + JHU handle bot-block the automated fetcher; the identical PDF was fetched
+             and read this session via mirror https://worrydream.com/refs/Miller_2006_-_Robust_Composition.pdf).
+             Sections read: Ch.9 "The Object-Capability Paradigm" — Sec.9.3 "Selective Revocation:
+             Redell's Caretaker Pattern" (p.68, makeCaretaker returns [caretaker, gate]; the gate's
+             disable() revokes; "such access may dangerously exceed least authority. In order to
+             practice POLA, Alice might need to somehow restrict the rights she grants"); Sec.9.4
+             "Analysis and Blind Spots" (p.70; permission-vs-authority — "To render a permission-only
+             analysis useless, a threat model need not include either malice or accident; it need only
+             include subjects following security best practices"); the MEMBRANE pattern (Fig 9.3, p.71
+             — a caretaker that wraps every non-data reference crossing in either direction, "all
+             these caretakers revoke together"); Sec.9.5 "Access Abstraction" (p.72; "POLA simply
+             adds that authority should be handed out only on a need to do basis"). Also relevant:
+             Ch.2.2 "Attenuating Authority", Ch.8 "Bounding Access Rights", Ch.11 "Confinement",
+             Ch.21 "The Fractal Nature of Authority" (nested POLA multiplicatively reduces attack
+             surface). Grounds Layer-A attenuated-facet exposure, revocation, and the P2 attenuation
+             mapping in 03-architecture-spec.md.}
+}

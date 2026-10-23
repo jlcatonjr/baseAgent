@@ -49,6 +49,12 @@ private and is never published.
   UNKNOWN-COMMIT, UNVERIFIABLE, IMPORT-GAP or DEPENDENT-STALE, lists artifacts no build records, and names the script
   that rebuilds each; exit 1 unless all are fresh. It uses `git --no-optional-locks`, so it never locks a checkout in
   use. Run it at each merge that touches `ports/` or `wasm/` (`wasm/scripts/README.md`).
+- Two site pages: **Security model** (what least authority protects against, the layer and the tests behind each
+  rule, the confinement layers A to C, and what it does not cover, with Dennis and Van Horn 1966, Saltzer and
+  Schroeder 1975, Hardy 1988 and Miller 2006) and **Known limitations**. The explorer's ZI view gains a table of every
+  trade. The site uses system fonts (`theme.font: false`): no page requests Google Fonts.
+- `.github/workflows/docs.yml` now runs when any page source changes (`models/`, the included `docs/` files, `wit/`,
+  `LICENSE`, the vendored SES), checked by a test.
 
 ### Changed
 - An `Endowment` holding an `Augmentation` refuses a `LocaleView` minted without `expose` (`ValueError`), so a possibly

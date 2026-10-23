@@ -160,7 +160,12 @@ function buildMain() {
     wrap.appendChild(svg);
     wireWorld(svg);
   } else if (state.id === "zi") {
-    wrap.innerHTML = `<svg id="trades" role="img"><title>Trade prices</title></svg>`;
+    wrap.innerHTML = `<svg id="trades" role="img"><title>Trade prices</title></svg>
+      <details class="table-twin" id="trades-twin"><summary>Show every trade as a table</summary>
+        <div class="table-scroll trades-table" tabindex="0" role="region" aria-label="Every trade, scrollable">
+          <table id="trades-table"><caption id="trades-caption">Every trade</caption>
+            <thead><tr><th scope="col">Period</th><th scope="col">Trade</th><th scope="col">Price</th><th scope="col">Price − CE</th></tr></thead>
+            <tbody></tbody></table></div></details>`;
   } else {
     wrap.innerHTML = `<div class="table-scroll firms" tabindex="0" role="region" aria-label="Largest firms, scrollable"><table id="firm-table"><caption id="firm-caption">Largest firms</caption><thead><tr><th scope="col">Firm</th><th scope="col">Members</th></tr></thead><tbody></tbody></table></div>`;
   }
@@ -274,8 +279,16 @@ function drawTrades() {
   for (const v of [lo, hi]) parts.push(`<g class="axis"><text x="${M.l - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text></g>`);
   parts.push(`<g class="axis"><text x="${M.l}" y="${H - 8}">trades in order, ${trades.length ? `periods 1–${trades.at(-1).period}` : "none yet"}</text></g>`);
   svg.innerHTML = `<title>Trade prices</title>` + (trades.length ? parts.join("") : `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" class="empty-text">No trades yet. Press Step to run one period.</text>`);
-  svg.setAttribute("aria-label", trades.length ? `${trades.length} trades over ${trades.at(-1).period} periods; competitive-equilibrium price ${r.ce.price}. The table lists each period.` : "No trades yet.");
+  svg.setAttribute("aria-label", trades.length ? `${trades.length} trades over ${trades.at(-1).period} periods; competitive-equilibrium price ${r.ce.price}. The table below lists every trade.` : "No trades yet.");
+  // the chart's text twin: every trade, newest period first (a 25-period run has a few hundred rows; it scrolls)
+  $("#trades-caption").textContent = trades.length ? `All ${fmtInt(trades.length)} trades, newest first; CE price ${r.ce.price}` : "No trades yet";
+  if ($("#trades-twin").open || !trades.length) {
+    $("#trades-table tbody").innerHTML = [...trades].reverse().map((t) => `<tr><td>${t.period}</td><td>${t.k + 1}</td><td>${fmtInt(t.price)}</td><td>${t.price - r.ce.price > 0 ? "+" : t.price - r.ce.price < 0 ? "\u2212" : ""}${fmtInt(Math.abs(t.price - r.ce.price))}</td></tr>`).join("");
+  }
 }
+
+// the trade table is filled when opened (and on each draw while open), so Play does not rebuild hundreds of rows unseen
+document.addEventListener("toggle", (e) => { if (e.target.id === "trades-twin" && e.target.open && state.run && state.id === "zi") drawTrades(); }, true);
 
 function drawFirms() {
   const all = state.run.firms(), rows = all.slice(0, 20);

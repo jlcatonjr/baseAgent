@@ -1,0 +1,57 @@
+# Known limitations
+
+What baseAgent does not do yet, or does differently from what you might expect. The public surface, the version
+policy and the honest ceiling are in [Stability](stability.md); the security limits are in
+[Security model](security-model.md). This page collects the rest, with where each is tracked.
+
+## The framework
+
+- **POLA in Python is discipline, not a runtime boundary.** See [Stability](stability.md), "Honest ceiling", and
+  [Security model](security-model.md).
+- **`LocaleView.neighbours()` returns agent objects by default.** Facets (`expose=`) are opt-in in 1.1, every
+  in-repository model uses them, and the object default is deprecated; facets become the default in 2.0
+  ([Concepts](concepts.md), "Space"). In the Python core, an augmented agent is already refused an
+  object view; the Endo.js core has no augmentation marker yet, so it does not check this.
+- **The ports differ in how they refuse.** Python, Endo.js, C++ and Julia raise or throw; Rust returns a `Result`; C
+  returns a code its caller must check ([Ports](ports.md)).
+- **Not published.** The package is private and never goes to PyPI; install from a checkout
+  ([Get started](getting-started.md)).
+
+## The models
+
+- **Sugarscape's death threshold.** Every port kills an agent only when its sugar falls below zero. Rule M as
+  restated by Izquierdo et al. (2009)<!-- cite:Izquierdo2009Markov --> kills it at zero or below. Whether to align the
+  ports is an open decision; the book's own text has not been checked ([Sugarscape](models/sugarscape.md)).
+- **The ports do not match Python bit for bit.** Each port uses its own random generator, so runs agree within a port,
+  not across ports ([Models](models/index.md); [Porting](guides/porting.md)).
+- **The CDA market has no view in the explorer.** Its v15 version is ported to Endo.js, C, C++, Rust and Julia
+  (`ports/*/cda_v15/`) and checked by `experiments/harness/cda_v15_port_conformance.py`
+  ([CDA market](models/cda-market.md)).
+
+## The explorer and the viewer
+
+- **The explorer runs only the Endo.js port**, under SES `lockdown()`; the Python reference is documented, not run
+  ([API explorer](interactive-explorer.md)).
+- **The viewer's ZI column steps tick by tick through model internals**, because the model offers only whole periods
+  (`runPeriod()`); the explorer steps whole periods. Adding a tick API means editing `zi_traders.mjs`, which the
+  in-guest WebAssembly build bundles ([Visualizing](guides/visualizing.md)).
+- **The viewer cannot open a trace file.** Its trace-replay engine is kept but no menu uses it
+  ([Visualizing](guides/visualizing.md)).
+
+## Builds and checks
+
+- **The WebAssembly builds are made by the operator**, are not in the repository, and go stale when their sources
+  change. `node wasm/scripts/check-artifacts-fresh.mjs` reports which; several build scripts record no sources, so
+  their artifacts show as untracked (`wasm/scripts/README.md`).
+- **CI does not run the Julia reach test.** The pytest job (`tests.yml`) installs no Julia, so
+  `tests/test_port_reach_julia.py` skips there; Julia is installed only for the CDA conformance job
+  (`conformance.yml`). The test runs on any machine with Julia.
+- **The browser end-to-end test is run by the operator** before a release of the site, not in CI
+  (`tests/e2e/api_site_e2e.mjs`).
+
+The repository's own tooling (agent bridges, Goose, Codex) has its own known issues, listed in the
+[Changelog](changelog.md).
+
+## References
+
+--8<-- "docs_src/reference/_generated/known-limitations-references.md"

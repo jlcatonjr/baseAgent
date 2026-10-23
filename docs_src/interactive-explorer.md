@@ -66,7 +66,8 @@ Each model shows:
   page computes rather than the model (for example the Gini of Sugarscape's sugar, or ZI's per-period efficiency) is
   marked so in the status line.
 
-The [CDA market](models/cda-market.md) has no view: it runs only in Python.
+The [CDA market](models/cda-market.md) has no view here. Its v15 version has an Endo.js port (`ports/endojs/cda_v15/`),
+but the explorer does not run it yet.
 
 !!! info "Limits"
     The explorer runs only the Endo.js port. The Python reference is documented in the API browser but not executed,

@@ -59,7 +59,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 const EXPLORER = BASE + "explorer/index.html";
-const ALLOW_EXTERNAL = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|api\.github\.com\/repos\/jlcatonjr\/baseAgent)/;
+// The site uses system fonts (mkdocs.yml theme.font: false), so the only outside request is the repository widget's.
+const ALLOW_EXTERNAL = /^https:\/\/api\.github\.com\/repos\/jlcatonjr\/baseAgent/;
 // Material's repository widget asks the GitHub API for the repo's stars and latest release. While the repository is
 // private the API answers 404; that is expected until launch and is reported as a note, not a failure. Pass --public
 // once the repository is public, so a 404 there fails again.
@@ -353,6 +354,23 @@ try {
     if (!st.includes("of the running model")) fail("tabs: endowments picks a model", st);
     await page.click('.tabs a[data-view="models"]'); await page.waitForTimeout(150);
     if ((await page.evaluate(() => window.__explorer.models.id())) !== "zi") fail("tabs: endowments picks a model", "Models does not show it");
+  });
+  await step(page, log, "models: the ZI trade table lists every trade the chart draws", async () => {
+    await page.evaluate(() => { location.hash = "#/models/zi?seed=3"; });
+    await page.waitForFunction(() => window.__explorer.models.id() === "zi" && window.__explorer.models.t() === 0);
+    for (let i = 0; i < 4; i++) await page.click("#models-step");
+    await page.click("#trades-twin summary");
+    await page.waitForFunction(() => document.querySelectorAll("#trades-table tbody tr").length > 0, null, { timeout: 5000 }).catch(() => {});   // toggle fires asynchronously
+    const rows = await page.$$eval("#trades-table tbody tr", (r) => r.map((x) => [...x.cells].map((c) => c.textContent)));
+    const dots = await page.$$eval("#trades circle", (c) => c.length);
+    const trades = await page.evaluate(() => window.__explorer.models.history().slice(1).reduce((s, h) => s + h.trades, 0));
+    if (rows.length !== dots || rows.length !== trades || !rows.length) fail("models: zi trade table", `${rows.length} rows, ${dots} dots, ${trades} trades`);
+    if (rows[0][0] !== "4") fail("models: zi trade table", `newest period first, got ${rows[0][0]}`);
+    await page.click("#models-step");
+    const after = await page.$$eval("#trades-table tbody tr", (r) => r.length);
+    if (after <= rows.length) fail("models: zi trade table", "does not update while open");
+    await page.click("#models-reset");
+    await page.waitForFunction(() => window.__explorer.models.t() === 0);
   });
   const STEPS = { schelling: 12, sugarscape: 10, dga: 8, zi: 6, axtell: 3 };
   for (const id of Object.keys(STEPS)) {
