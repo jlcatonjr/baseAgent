@@ -504,7 +504,7 @@
   {
    "evidence": [
     {
-     "lines": "225",
+     "lines": "221",
      "path": "models/schelling.py"
     }
    ],
@@ -948,7 +948,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "37bf7356c540b10ef1504f9b3a8b872ccefb6b845d4db57b36de3ceec07fa1c3",
+  "inputs_sha256": "977e07cf83e66ff0238a7e2b9690af05918d4ec3d430d046344b8f70d14edca4",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

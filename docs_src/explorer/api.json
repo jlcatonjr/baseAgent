@@ -333,8 +333,8 @@
        "name": "occupant",
        "kind": "method",
        "signature": "(cell: tuple[int, int]) -> object | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with\n`expose`; otherwise the agent object (deprecated, as `neighbours()`).",
+       "summary": "The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with `expose`; otherwise the agent object (deprecated, as `neighbours()`)."
       },
       {
        "name": "move_to",

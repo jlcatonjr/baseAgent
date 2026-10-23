@@ -11,7 +11,7 @@
 //   * `census` — a NeighbourCensus (defined here): answers only "same/other neighbour-kind counts",
 //     "nearby empty cells", "move". The neighbour OBJECTS never cross into the agent; the census
 //     reads each neighbour's public `.kind` INSIDE the trusted, hardened capability and returns
-//     integer counts. This narrows the core LocaleView.neighbours() (which returns agent objects) to
+//     integer counts. This narrows the core LocaleView.neighbours() (without `expose`: agent objects, deprecated) to
 //     the WIT census contract `census(tag) -> (same, other)`. The LocaleView is captured privately.
 //   * `rng` — a private RNG substream (reproducible per-agent move choice).
 // No model back-reference, no whole-grid handle. Capabilities flow strictly downward from the model.

@@ -22,7 +22,8 @@
 //! Crucially — and matching the WIT `census(tag) -> (same, other)` signature — the grid stores each
 //! occupant only as a lightweight **`(id, tag)`** record, never the agent object. So `census` counts
 //! neighbours by a public categorical `tag` and **the neighbour objects never cross to the agent**.
-//! (This is even stricter than the Python `LocaleView.neighbours()`, which returns agent objects; it
+//! (This is even stricter than the Python `LocaleView.neighbours()` default, which returns agent objects (deprecated;
+//! facets with `expose` since 1.1); it
 //! is the narrowing the WIT contract asks for, made structural here.)
 
 use std::cell::RefCell;

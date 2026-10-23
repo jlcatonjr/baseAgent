@@ -43,7 +43,7 @@
 <!-- grid -->
 <g id="node2" class="node">
 <title>grid</title>
-<g id="a_node2"><a xlink:title="baseagent/space.py:20">
+<g id="a_node2"><a xlink:title="baseagent/space.py:24">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="541.5,-323 420.5,-323 416.5,-319 416.5,-287 537.5,-287 541.5,-291 541.5,-323"/>
 <polyline fill="none" stroke="#3a3a37" points="537.5,-319 416.5,-319 "/>
 <polyline fill="none" stroke="#3a3a37" points="537.5,-319 537.5,-287 "/>
@@ -78,7 +78,7 @@
 <!-- endow -->
 <g id="node5" class="node">
 <title>endow</title>
-<g id="a_node5"><a xlink:title="baseagent/capability.py:34">
+<g id="a_node5"><a xlink:title="baseagent/capability.py:42">
 <path fill="#cde2fb" stroke="#3a3a37" d="M622,-125C622,-125 490,-125 490,-125 484,-125 478,-119 478,-113 478,-113 478,-101 478,-101 478,-95 484,-89 490,-89 490,-89 622,-89 622,-89 628,-89 634,-95 634,-101 634,-101 634,-113 634,-113 634,-119 628,-125 622,-125"/>
 <text text-anchor="middle" x="556" y="-110.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Endowment</text>
 <text text-anchor="middle" x="556" y="-98.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(the agent&#39;s whole authority)</text>
@@ -146,7 +146,7 @@
 <!-- locale -->
 <g id="node3" class="node">
 <title>locale</title>
-<g id="a_node3"><a xlink:title="baseagent/space.py:121">
+<g id="a_node3"><a xlink:title="baseagent/space.py:211">
 <path fill="#cde2fb" stroke="#3a3a37" d="M574.5,-215C574.5,-215 389.5,-215 389.5,-215 383.5,-215 377.5,-209 377.5,-203 377.5,-203 377.5,-183 377.5,-183 377.5,-177 383.5,-171 389.5,-171 389.5,-171 574.5,-171 574.5,-171 580.5,-171 586.5,-177 586.5,-183 586.5,-183 586.5,-203 586.5,-203 586.5,-209 580.5,-215 574.5,-215"/>
 <text text-anchor="middle" x="482" y="-202.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LocaleView</text>
 <text text-anchor="middle" x="482" y="-190.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(neighbourhood + move;</text>

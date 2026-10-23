@@ -79,7 +79,7 @@ class NeighbourCensus(Capability):
 
     Reading each neighbour's public ``.kind`` happens *inside* this trusted, model-side capability;
     the raw neighbour objects are never handed back to the agent. This is the narrowing the task
-    asks for over the core's `LocaleView.neighbours()` (which returns agent objects).
+    asks for over the core's `LocaleView.neighbours()` (which, without `expose`, returns agent objects; deprecated).
     """
 
     __slots__ = ("_locale", "_own_kind", "_move_radius", "_grid", "_obs_radius")

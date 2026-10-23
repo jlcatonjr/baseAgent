@@ -6,60 +6,16 @@ private and is never published.
 
 ## [Unreleased]
 
-### Added (neighbour facets, opt-in; Jim's ruling 2026-10-22)
+### Added
 - `Grid.locale_for(..., expose=(...))` (Endo.js `localeFor(agent, radius, moore, moveRadius, { expose })`): the view's
   `neighbours()` returns read-only `Neighbour` facets (`aid` plus the exposed attributes, copied at the call; values only
   int, float, str, bool, None or tuples of these; properties, descriptors and `_names` refused), and `tally(name)`
   returns counts of an exposed attribute (the WIT census pattern). Every in-repository model and example uses them; the
-  Schelling census counts with `tally` (Python Schelling about 13% slower than with raw objects, median of 5 runs;
-  results byte-identical).
+  Schelling census counts with `tally` (Schelling about 13% slower in Python and about 20% in Endo.js than with raw
+  objects, medians of 5 interleaved runs, because every value read is checked; results byte-identical; models that do
+  not use facets are unaffected).
 - `baseagent.Augmentation`: the marker base of an augmentation capability; `augment.ModelAccess` subclasses it.
 
-### Deprecated
-- `LocaleView.neighbours()` on a view minted without `expose` (it returns agent objects): a `DeprecationWarning`, once
-  per process; facets become the default in 2.0. The test suite turns this warning into an error, so no in-repository
-  caller uses the object path.
-
-### Changed
-- An `Endowment` holding an `Augmentation` refuses a `LocaleView` minted without `expose` (`ValueError`), so a possibly
-  adversarial holder never receives neighbour objects (Jim's ruling of 2026-10-22). No in-repository code combined them.
-
-### Fixed (the WASM hosts' boundary; @security condition 6 of the KF-01 review)
-- `wasm/demo/model-hosts.mjs`: the guest-facing `View` now checks every request before it reaches the world: integer,
-  in-range cells; a move only to the current cell or a cell in the world's own candidate set (Schelling: wrapped
-  Chebyshev <= 6 and empty; Sugarscape and DGA: rays within vision, unwrapped on DGA's bounded split map); at most one
-  move per activation; no move for a dead agent; `resourceAt` only within sight; ZI posts only integers in the poster's
-  no-loss band. Refusals change nothing, never throw (a throwing import traps the guest) and are counted host-side
-  (`ctx.refusedMoves`, `ctx.refusedReads`, `rejectedPosts`). Every world's output is byte-identical on honest runs, with
-  zero refusals (33 world/seed runs). `wasm/host/host.mjs` applies the same checks to the grid and market it is given
-  (`control.stats().refused`). Tests: `tests/test_wasm_host_boundary.py`, mutation-checked.
-
-### Fixed
-- **The spatial capability's reach is now fixed at mint** (ABM audit KF-01; a defect fix with a strict default, Jim's
-  ruling of 2026-10-22). `LocaleView` docstrings promised a view scoped to the agent's neighbourhood, but a `radius`
-  argument reached the whole grid and `move_to` went anywhere, even off the grid. Now, in `baseagent/space.py` and the
-  Endo.js core: perception (`neighbour_cells`, `neighbours`, `occupant`) is capped at the minted `radius`;
-  `empty_cells` at `max(radius, move_radius)`; `move_to` accepts only the current cell or an empty cell within
-  `move_radius`; Endo.js `fracAt` only cells within `moveRadius`; `Grid.place`/`Grid.move` validate cells (wrap on a
-  torus, refuse off a bounded grid) and store wrapped plain integers. Anything else raises `ValueError` (Python) or
-  `RangeError`/`TypeError` (Endo.js). **Migration:** a model that lets agents move farther than they see passes
-  `move_radius` to `locale_for` (Endo.js: `localeFor(agent, radius, moore, moveRadius)`). The shipped models do: the
-  Schelling census, and the Sugarscape `SugarView`/`ResourceView`, whose `move_to` now accepts only rule-M candidate
-  sites (Python and Endo.js). Every committed Python and Endo.js sample trace regenerates byte for byte, and plain-run
-  timing is unchanged within noise (`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`). Still open:
-  `neighbours()` returns agent objects whose `endowment` is public (a 2.0 item; documented); the C, C++, Rust and Julia
-  ports, the WASM demo host (`wasm/demo/model-hosts.mjs`) and `wasm/host/host.mjs` do not check the reach yet.
-- `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
-  commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
-  229 -> 249); the stale test count dropped.
-
-### Changed
-- `Endowment.augmented()` (Python and Endo.js) refuses a name the endowment already holds (`ValueError`; Endo.js
-  `TypeError`) instead of silently replacing it, as its docstring always promised ("never removes authority"). Shipped
-  in 1.1 as a defect fix against that documented contract (Jim's ruling of 2026-10-22, with `replaced()` below for
-  explicit swaps). No in-repository caller relied on replacement.
-
-### Added
 - `Endowment.replaced(**caps)` (Endo.js `.replaced(caps)`): the explicit swap of capabilities already held, e.g. an
   attenuated handle for a broader one; the authority root's deliberate act.
 - `Grid.locale_for(..., move_radius=None)`, `LocaleView.radius`, `LocaleView.move_radius`, `Grid.cell(cell)`,
@@ -76,6 +32,59 @@ private and is never published.
   browser: an endowment playground and Schelling's model. `.github/workflows/docs.yml` builds with `--strict` and
   deploys to GitHub Pages only once the repository is public. `tests/e2e/api_site_e2e.mjs` is the Playwright check run
   before a launch. No package code changed.
+
+### Changed
+- An `Endowment` holding an `Augmentation` refuses a `LocaleView` minted without `expose` (`ValueError`), so a possibly
+  adversarial holder never receives neighbour objects (Jim's ruling of 2026-10-22). No in-repository code combined them.
+
+- `Endowment.augmented()` (Python and Endo.js) refuses a name the endowment already holds (`ValueError`; Endo.js
+  `TypeError`) instead of silently replacing it, as its docstring always promised ("never removes authority"). Shipped
+  in 1.1 as a defect fix against that documented contract (Jim's ruling of 2026-10-22, with `replaced()` below for
+  explicit swaps). No in-repository caller relied on replacement.
+
+### Deprecated
+- `LocaleView.neighbours()` on a view minted without `expose` (it returns agent objects): a `DeprecationWarning`, once
+  per process; facets become the default in 2.0. The test suite turns this warning into an error, so no in-repository
+  caller uses the object path.
+
+### Fixed
+- The C, C++, Rust and Julia ports now enforce the `locale` reach bound as the Python and Endo.js cores do: radii fixed
+  at mint (C++ and Julia gain `move_radius`), moves only to the current cell or an empty candidate cell (Schelling,
+  Sugarscape rays, DGA rays unwrapped on the bounded split map), frac_at within the move radius, cells validated.
+  Refusals: C return codes (an API contract only), C++ `std::out_of_range`/`std::invalid_argument`, Rust
+  `Result<(), MoveRefused>` (**port API change**: `Locale::move_to`, `SugarView::move_to`, `Grid::place`/`move_agent`,
+  `frac_at` now return `Result`), Julia `ArgumentError`. Every model's trace and stream output is byte-identical
+  before and after (seeds 1, 7, 42; C 42 pairs, C++ 80 files, Rust 74, Julia 42), each bound mutation-tested
+  (`tests/test_port_reach_{c,cpp,rust,julia}.py`). The Julia core also gains the opt-in `expose` facets and `tally`.
+
+- `wasm/demo/model-hosts.mjs`: the guest-facing `View` now checks every request before it reaches the world: integer,
+  in-range cells; a move only to the current cell or a cell in the world's own candidate set (Schelling: wrapped
+  Chebyshev <= 6 and empty; Sugarscape and DGA: rays within vision, unwrapped on DGA's bounded split map); at most one
+  move per activation; no move for a dead agent; `resourceAt` only within sight; ZI posts only integers in the poster's
+  no-loss band. Refusals change nothing, never throw (a throwing import traps the guest) and are counted host-side
+  (`ctx.refusedMoves`, `ctx.refusedReads`, `rejectedPosts`). Every world's output is byte-identical on honest runs, with
+  zero refusals (33 world/seed runs). `wasm/host/host.mjs`, which hands its guest whatever grid and market the driver
+  supplies, checks what it can without knowing them: a cell read once into two non-negative integers; a move only to
+  the current cell or a cell in the grid's own `emptyCells()`, at most one per `control.activate()`; a read only where
+  the grid's optional `canSee` allows; a finite price. The grid's extent, dead agents and the price band are the
+  supplier's (`control.stats().refused`). Tests: `tests/test_wasm_host_boundary.py`, mutation-checked.
+
+- **The spatial capability's reach is now fixed at mint** (ABM audit KF-01; a defect fix with a strict default, Jim's
+  ruling of 2026-10-22). `LocaleView` docstrings promised a view scoped to the agent's neighbourhood, but a `radius`
+  argument reached the whole grid and `move_to` went anywhere, even off the grid. Now, in `baseagent/space.py` and the
+  Endo.js core: perception (`neighbour_cells`, `neighbours`, `occupant`) is capped at the minted `radius`;
+  `empty_cells` at `max(radius, move_radius)`; `move_to` accepts only the current cell or an empty cell within
+  `move_radius`; Endo.js `fracAt` only cells within `moveRadius`; `Grid.place`/`Grid.move` validate cells (wrap on a
+  torus, refuse off a bounded grid) and store wrapped plain integers. Anything else raises `ValueError` (Python) or
+  `RangeError`/`TypeError` (Endo.js). **Migration:** a model that lets agents move farther than they see passes
+  `move_radius` to `locale_for` (Endo.js: `localeFor(agent, radius, moore, moveRadius)`). The shipped models do: the
+  Schelling census, and the Sugarscape `SugarView`/`ResourceView`, whose `move_to` now accepts only rule-M candidate
+  sites (Python and Endo.js). Every committed Python and Endo.js sample trace regenerates byte for byte, and plain-run
+  timing is unchanged within noise (`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`). Its open part, neighbour objects and the other ports, is closed by the
+  entries above (neighbour facets; the language ports' reach; the WASM hosts' boundary).
+- `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
+  commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
+  229 -> 249); the stale test count dropped.
 
 ## [1.0.1] - 2026-10-19
 

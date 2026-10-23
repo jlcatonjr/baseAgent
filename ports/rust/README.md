@@ -94,7 +94,8 @@ Concretely in this port:
   enforced*, not asserted.
 - The **census returns integer counts by tag**, never neighbour objects (the grid stores occupants as
   `(id, tag)`), so a neighbour's identity/state is unreachable by construction — matching the WIT
-  `census: func(tag) -> tuple<u32,u32>` contract more strictly than the Python `neighbours()`.
+  `census: func(tag) -> tuple<u32,u32>` contract more strictly than the Python `neighbours()` object default (deprecated;
+  facets with `expose` since 1.1).
 - The **augmentation seam** (doc 01 §4): `Endowment::augmented` *consumes `self` by move* and returns
   a strictly larger endowment — so the doc-01 invariants ("monotonic grant; never mutates the
   original; never removes authority") become compile-time facts.

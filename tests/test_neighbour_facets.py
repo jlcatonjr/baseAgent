@@ -142,3 +142,80 @@ def test_endojs_facets(case, kind, text):
     assert p.returncode == 0, p.stderr
     got = json.loads(p.stdout)[case]
     assert got[0] == kind and text in got[1], (case, got)
+
+
+# ---------------------------------------------------------------------------------------- bypass attempts (@security F4)
+def test_facets_refuse_hidden_capabilities_and_disguised_values():
+    import enum
+    from collections import namedtuple
+    from baseagent import Capability
+
+    class Cap(Capability):
+        __slots__ = ()
+
+    Point = namedtuple("Point", "x y")
+
+    class Colour(enum.IntEnum):
+        RED = 1
+
+    class Sly(Agent):
+        __slots__ = ("kind",)
+
+        def __init__(self, aid, kind):
+            super().__init__(aid)
+            self.kind = kind
+
+    class Conjurer(Agent):                       # a __getattr__ that hands out a capability for any unknown name
+        def __getattr__(self, name):
+            return Cap()
+
+    for bad in [("a", Cap()), ((1, (2, Cap())),), Point(1, 2), Colour.RED, [1], {1}]:
+        g, (a, b) = _world((Kin, 0), (Sly, bad))
+        with pytest.raises(TypeError):
+            g.locale_for(a, expose=("kind",)).neighbours()
+        with pytest.raises(TypeError):
+            g.locale_for(a, expose=("kind",)).tally("kind")
+    g, (a, c) = _world((Kin, 0), (Conjurer, None))
+    with pytest.raises(TypeError, match="Cap"):
+        g.locale_for(a, expose=("kind",)).neighbours()
+
+
+def test_occupant_returns_a_facet_on_an_expose_view():
+    g, (a, b) = _world((Kin, 0), (Kin, 1))
+    n = g.locale_for(a, expose=("kind",)).occupant((2, 1))
+    assert n == (1, 1) and n.kind == 1 and not hasattr(n, "endowment")
+
+
+JS_BYPASS = r"""
+const { Grid } = await import(process.argv[1] + "/ports/endojs/core/index.mjs");
+const out = {}; const t = (k, f) => { try { out[k] = ["ok", JSON.stringify(f() ?? null)]; } catch (e) { out[k] = [e.name, e.message]; } };
+const mk = (b) => { const g = new Grid(5, 5); const a = { aid: 0, kind: 0 }; g.place(a, [1, 1]); g.place(b, [2, 1]); return g.localeFor(a, 1, true, 1, { expose: ["kind"] }); };
+const secret = { cap: "the neighbour's capability" };
+class Evil extends Array { static get [Symbol.species]() { return function () { return secret; }; } }
+const evil = Evil.from([1, 2]);
+t("species", () => mk({ aid: 1, kind: evil }).neighbours());
+const acc = [1, 2]; Object.defineProperty(acc, 0, { get: () => secret });
+t("accessor_index", () => mk({ aid: 1, kind: acc }).neighbours());
+let n = 0;
+const proxy = new Proxy({ aid: 1, kind: 1 }, { getOwnPropertyDescriptor: (o, k) => (k === "kind" && n++ ? { value: secret, writable: true, enumerable: true, configurable: true } : Reflect.getOwnPropertyDescriptor(o, k)), get: (o, k) => (k === "kind" ? secret : o[k]) });
+t("proxy", () => mk(proxy).neighbours());
+t("plain_array_ok", () => mk({ aid: 1, kind: [1, 2] }).neighbours());
+t("tally_array", () => mk({ aid: 1, kind: [1, 2] }).tally("kind"));
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.parametrize("case, kind, text", [
+    ("species", "TypeError", "immutable plain data"), ("accessor_index", "TypeError", "immutable plain data"),
+    ("proxy", "ok", '[{"aid":1,"kind":1}]'),      # read through the descriptor: the get trap's secret never leaks
+    ("plain_array_ok", "ok", '"kind":[1,2]'), ("tally_array", "TypeError", "not a scalar"),
+])
+def test_endojs_facet_bypass_attempts(case, kind, text):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    p = subprocess.run([node, "--input-type=module", "-e", JS_BYPASS, str(ROOT)], capture_output=True, text=True,
+                       timeout=60)
+    assert p.returncode == 0, p.stderr
+    got = json.loads(p.stdout)[case]
+    assert got[0] == kind and text in got[1], (case, got)

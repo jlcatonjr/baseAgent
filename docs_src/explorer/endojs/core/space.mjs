@@ -120,15 +120,25 @@ export class Grid {
  * returns only a fraction); moveTo only to the current cell or an empty cell within `moveRadius`. Anything beyond
  * throws. The grid + agent references are captured in the closure.
  *
- * Not bounded here: neighbours() returns neighbour OBJECTS (and their public endowments). Models that need less grant
- * a narrower view, as the Schelling census does. Without SES lockdown() this is closure capture, not a hardened realm.
+ * neighbours() returns read-only facets for a view minted with { expose } (since 1.1); without it, neighbour OBJECTS
+ * (and their public endowments): deprecated, and replaced by facets in 2.0. Without SES lockdown() this is closure capture, not a hardened realm.
  */
 // -- neighbour facets (since 1.1; mirrors baseagent/space.py) -----------------------------------------------------
 let warnedObjectNeighbours = false;
+// An array whose indices are not all own data properties (accessors, or a Proxy that reports them) is refused.
+const isProxyLike = (v) => {
+  for (let k = 0; k < v.length; k++) { const d = Object.getOwnPropertyDescriptor(v, k); if (!d || d.get || d.set) return true; }
+  return false;
+};
+const isScalar = (v) => v === null || typeof v === "number" || typeof v === "string" || typeof v === "boolean";
 const plainValue = (v, name) => {
-  if (v === null || typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
+  if (isScalar(v)) return v;
   if (v === undefined) return null;
-  if (Array.isArray(v)) return Object.freeze(v.map((x) => plainValue(x, name)));
+  if (Array.isArray(v) && Object.getPrototypeOf(v) === Array.prototype && !isProxyLike(v)) {
+    const copy = [];                                   // index loop into a fresh array: no species, no callbacks
+    for (let k = 0; k < v.length; k++) copy.push(plainValue(v[k], name));
+    return Object.freeze(copy);
+  }
   throw new TypeError(`neighbour attribute '${name}' is a ${typeof v === "object" ? v.constructor?.name ?? "object" : typeof v}; a facet carries only immutable plain data`);
 };
 const checkExpose = (expose) => {
@@ -141,6 +151,8 @@ const checkExpose = (expose) => {
 };
 /** The value of a plain data property `name` of `o` (own or inherited); refuses accessors (getters). */
 const plainProperty = (o, name) => {
+  const own = Object.getOwnPropertyDescriptor(o, name);          // fast path: an own data property (the usual case)
+  if (own && !own.get && !own.set) return own.value;
   for (let p = o; p !== null; p = Object.getPrototypeOf(p)) {
     const d = Object.getOwnPropertyDescriptor(p, name);
     if (d) {
@@ -191,15 +203,17 @@ export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius, 
       }
       return occ;
     },
-    /** Counts of the exposed attribute `name` over the neighbours: { value: count } (the WIT census pattern; no
-     *  object or facet leaves the view). Since 1.1. */
+    /** Counts of the exposed attribute `name` over the neighbours, as a Map value -> count (the WIT census pattern;
+     *  no object or facet leaves the view). Values must be scalars (an array value is refused: arrays would not merge
+     *  as Python's tuples do). Since 1.1. */
     tally: (name, r) => {
       if (!fields || !fields.includes(name)) throw new TypeError(`tally('${name}'): mint the view with { expose: ['${name}'] }`);
       const counts = new Map();
       for (const c of neighbourCells(r)) {
         const o = grid.occupant(c);
         if (o === null) continue;
-        const v = plainValue(plainProperty(o, name), name);
+        const v = plainProperty(o, name);
+        if (!isScalar(v)) throw new TypeError(`tally('${name}'): neighbour value is not a scalar`);
         counts.set(v, (counts.get(v) ?? 0) + 1);
       }
       return counts;

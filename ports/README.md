@@ -62,12 +62,27 @@ is not special: it would be **one more capability** (`model-access`), which is t
 `plain-agent` vs `augmented-agent` split. Every port omits `model-access` (plain agents only, the
 build guardrail); the augmented/confined tier (Tracks C/D) is deliberately not built here.
 
-**The `locale` reach bound** (WIT: "can move within it"): from baseAgent 1.1 the Python and Endo.js cores enforce it
-in the capability itself: perception and movement radii fixed at mint, `move_to` limited to an empty cell within the
-move radius, cells validated (`baseagent/space.py`, `endojs/core/space.mjs`; ABM audit KF-01). The C, C++, Rust and
-Julia ports, the WASM hosts (`../wasm/demo/model-hosts.mjs`, `../wasm/host/host.mjs`) and the Endo.js in-guest artifacts
-built before 1.1 do not yet check it: there it holds only because their models pass cells taken from `empty_cells` (follow-up recorded in
-`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`).
+**The `locale` reach bound** (WIT: "can move within it"): from baseAgent 1.1 every port enforces it in the capability
+itself: perception and movement radii fixed at mint, a move only to the current cell or an empty candidate cell
+(Schelling: within the move radius; Sugarscape and DGA: on the N/S/E/W rays within vision, unwrapped on DGA's bounded
+split map), cells validated (ABM audit KF-01).
+
+| Where | Refusal |
+|---|---|
+| Python `baseagent/space.py`, models | `ValueError` |
+| Endo.js `endojs/core/space.mjs`, models | `RangeError` / `TypeError` |
+| C `c/schelling.c`, `sugarscape.c`, `dga.c` | return code 0 / -1 out of reach / -2 occupied / -3 off grid or malformed; an API contract only (raw handles are forgeable; Layer-C backstop) |
+| C++ `cpp/include/baseagent/space.hpp`, models | `std::out_of_range` / `std::invalid_argument` (abort under `-fno-exceptions`) |
+| Rust `rust/src/space.rs`, models | `Result<(), MoveRefused>` (`move_to` changed signature in 1.1; never panics) |
+| Julia `julia/src/BaseAgent.jl`, models | `ArgumentError` |
+| WASM hosts `../wasm/demo/model-hosts.mjs`, `../wasm/host/host.mjs` | no move, counted host-side (a guest import never throws) |
+
+Each was shown regression-identical under stated arguments (every model, seeds 1, 7, 42, trace and stream modes) and
+mutation-tested. In C, C++ and Julia the DGA agent still holds the whole grid, so there the bound is discipline on the
+view's API. The WASM in-guest artifacts (`../wasm/wasm-artifacts/inguest/*`, gitignored) embed the pre-1.1 cores
+until they are rebuilt; for Route-W guests the host is the enforcer. Python, Endo.js and Julia also offer opt-in
+neighbour facets (`expose`); Rust, C and C++ never return neighbour objects. Record:
+`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`.
 
 Where a language *enforces* that invariant differs, and the table's last column is the honest map of
 it: Rust makes it compile-time, Endo.js/SES makes it a runtime boundary, and C/C++/Julia/Python make

@@ -250,6 +250,14 @@ function scoreAccuracy(ctx, spec, choice) {
   scoreDecision(ctx, spec, choice);
 }
 
+// Whether cell c lies on one of agent a's N/S/E/W rays within its vision (or is its own cell): the sight and move
+// candidates of the Sugarscape and DGA rules. Distance wraps on a torus, not on a bounded map.
+function onVisionRay(a, c, W, H, bounded) {
+  let dx = Math.abs(c.x - a.x), dy = Math.abs(c.y - a.y);
+  if (!bounded) { dx = Math.min(dx, W - dx); dy = Math.min(dy, H - dy); }
+  return (dy === 0 && dx <= a.vision) || (dx === 0 && dy <= a.vision);
+}
+
 // -- shared capability host (the guest binds these; Model.ask is the per-model policy) ------------
 function makeImports(ctx, agents, world, policy) {
   // THE BOUNDARY (since 1.1; ABM audit KF-01; @security conditions C1-C3): a guest is possibly adversarial, so the
@@ -260,22 +268,27 @@ function makeImports(ctx, agents, world, policy) {
   let cur = ctx.cur ?? 0;
   ctx.activation = 0; ctx.refusedMoves = 0; ctx.refusedReads = 0; ctx.movedAt = -1;
   Object.defineProperty(ctx, "cur", { get: () => cur, set: (v) => { cur = v; ctx.activation++; }, enumerable: true, configurable: true });
-  const isCell = (c) => c !== null && typeof c === "object" && Number.isInteger(c.x) && Number.isInteger(c.y)
-    && c.x >= 0 && c.y >= 0 && c.x < world.W && c.y < world.H;
+  // A cell is read ONCE into plain numbers (a getter cannot pass the check and then move elsewhere); null if invalid.
+  const cellOf = (c) => {
+    if (c === null || typeof c !== "object") return null;
+    const x = c.x, y = c.y;
+    return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < world.W && y < world.H ? { x, y } : null;
+  };
   class View {
     here() { const a = agents[ctx.cur]; return { x: a.x, y: a.y }; }
     census(_t) { return world.census(agents[ctx.cur]); }
     emptyCells() { return world.emptyNear(agents[ctx.cur]); }
-    resourceAt(c) {                        // only cells the agent can see (rays within vision, or its own cell)
-      if (!isCell(c) || (world.canSee && !world.canSee(ctx.cur, c))) { ctx.refusedReads++; return 0; }
+    resourceAt(raw) {                      // only cells the agent can see (rays within vision, or its own cell)
+      const c = cellOf(raw);
+      if (!c || (world.canSee && !world.canSee(ctx.cur, c))) { ctx.refusedReads++; return 0; }
       return world.sugarAt ? world.sugarAt(c.x, c.y) : 0;
     }
-    moveTo(c) {                            // the current cell, or ONE move per activation to a candidate cell
-      const i = ctx.cur, a = agents[i];
-      if (!a || a.alive === false || !isCell(c)) { ctx.refusedMoves++; return; }
+    moveTo(raw) {                          // the current cell, or ONE move per activation to a candidate cell
+      const i = ctx.cur, a = agents[i], c = cellOf(raw);
+      if (!a || a.alive === false || !c) { ctx.refusedMoves++; return; }
       if (c.x === a.x && c.y === a.y) return;
       if (ctx.movedAt === ctx.activation || !world.moveCandidate || !world.moveCandidate(i, c)) { ctx.refusedMoves++; return; }
-      world.moveTo(i, { x: c.x, y: c.y });
+      world.moveTo(i, c);
       ctx.movedAt = ctx.activation;
     }
   }
@@ -424,10 +437,7 @@ function sugarscape({ width = 50, height = 50, seed = 42, n = 400 } = {}) {
   const ctx = { cur: 0, backendCalls: 0, params: {} };
   const wrap = (v, m) => ((v % m) + m) % m;
   const sugarAt = (x, y) => sugar[wrap(y, H) * W + wrap(x, W)];
-  // rule M's sight: the N/S/E/W rays out to vision on the torus (the policy's own candidate set below)
-  const onRay = (a, c) => { const dx = Math.abs(c.x - a.x), dy = Math.abs(c.y - a.y);
-    const wx = Math.min(dx, W - dx), wy = Math.min(dy, H - dy);
-    return (wy === 0 && wx <= a.vision) || (wx === 0 && wy <= a.vision); };
+  const onRay = (a, c) => onVisionRay(a, c, W, H, false);   // rule M's sight on the torus (the policy's candidates)
   const world = { W, H, sugarAt,
     census: () => [0, 0], emptyNear: () => [],
     moveTo(i, c) { const a = agents[i]; occ.delete(a.x + "," + a.y); a.x = c.x; a.y = c.y; occ.set(a.x + "," + a.y, i); },
@@ -1038,10 +1048,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
   }
 
   const ctx = { cur: 0, backendCalls: 0, params: {} };
-  // the policy's sight: N/S/E/W rays out to vision, wrapped on the torus, NOT wrapped on the bounded split map
-  const onRay = (a, c) => { let dx = Math.abs(c.x - a.x), dy = Math.abs(c.y - a.y);
-    if (!bounded) { dx = Math.min(dx, W - dx); dy = Math.min(dy, H - dy); }
-    return (dy === 0 && dx <= a.vision) || (dx === 0 && dy <= a.vision); };
+  const onRay = (a, c) => onVisionRay(a, c, W, H, bounded);   // the policy's sight; unwrapped on the split map
   const world = { W, H, sugarAt: (x, y) => valS[wrap(y, H) * W + wrap(x, W)],
     census: () => [0, 0], emptyNear: () => [],
     moveTo(i, c) { const a = agents[i]; occ.delete(key(a.x, a.y)); a.x = c.x; a.y = c.y; occ.set(key(c.x, c.y), a); },

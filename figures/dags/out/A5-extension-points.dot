@@ -30,10 +30,10 @@ digraph "A5-extension-points" {
     "models.axtell_firms:AxtellModel" [label="AxtellModel\nmodels.axtell_firms" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:391"];
     "models.axtell_firms:FirmView" [label="FirmView\nmodels.axtell_firms" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:234"];
     "models.axtell_firms:LLMFirmAgent" [label="LLMFirmAgent\nmodels.axtell_firms" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:332"];
-    "models.schelling:LLMSchellingAgent" [label="LLMSchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:190"];
+    "models.schelling:LLMSchellingAgent" [label="LLMSchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:186"];
     "models.schelling:NeighbourCensus" [label="NeighbourCensus\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:69"];
-    "models.schelling:SchellingAgent" [label="SchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:138"];
-    "models.schelling:SchellingModel" [label="SchellingModel\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:253"];
+    "models.schelling:SchellingAgent" [label="SchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:134"];
+    "models.schelling:SchellingModel" [label="SchellingModel\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:249"];
     "models.sugarscape:SugarscapeModel" [label="SugarscapeModel\nmodels.sugarscape" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:36"];
     "models.sugarscape_agents:BasicTwoGoodAgent" [label="BasicTwoGoodAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:747"];
     "models.sugarscape_agents:LLMSugarAgent" [label="LLMSugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:311"];
@@ -50,18 +50,20 @@ digraph "A5-extension-points" {
   }
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.agent:Agent" [label="Agent\nbaseagent.agent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:15"];
+    "baseagent.capability:Augmentation" [label="Augmentation\nbaseagent.capability" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:34"];
     "baseagent.capability:Capability" [label="Capability\nbaseagent.capability" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:22"];
     "baseagent.model:Model" [label="Model\nbaseagent.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:40"];
     "baseagent.model:RNGStream" [label="RNGStream\nbaseagent.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:18"];
     "baseagent.scheduler:RandomActivation" [label="RandomActivation\nbaseagent.scheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:27"];
     "baseagent.scheduler:Scheduler" [label="Scheduler\nbaseagent.scheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:16"];
     "baseagent.scheduler:SimultaneousActivation" [label="SimultaneousActivation\nbaseagent.scheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:36"];
-    "baseagent.space:LocaleView" [label="LocaleView\nbaseagent.space" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:121"];
+    "baseagent.space:LocaleView" [label="LocaleView\nbaseagent.space" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:211"];
     "baseagent.trace:Trace" [label="Trace\nbaseagent.trace" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/trace.py:19"];
   }
   "augment.example:AugmentedMover" -> "baseagent.agent:Agent" [style=solid color="#4a3aa7" arrowhead=empty];
   "augment.live_goose:LiveAugmentedAgent" -> "baseagent.agent:Agent" [style=solid color="#4a3aa7" arrowhead=empty];
-  "augment.manager:ModelAccess" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
+  "augment.manager:ModelAccess" -> "baseagent.capability:Augmentation" [style=solid color="#4a3aa7" arrowhead=empty];
+  "baseagent.capability:Augmentation" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.markets.cda.capabilities:ShoutFeed" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.markets.cda.information:BookView" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.markets.cda.information:HistoryView" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];

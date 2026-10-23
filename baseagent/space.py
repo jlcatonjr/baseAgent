@@ -124,18 +124,27 @@ class Grid:
         return LocaleView(self, agent, radius, moore, move_radius, expose=expose)
 
 
-_FACET_SCALARS = (int, float, str, bool, type(None))
+_SCALAR_TYPES = frozenset({int, float, str, bool, type(None)})
 _warned_object_neighbours = False
 
 
 def _facet_value(value: object, where: str) -> object:
     """`value` if it is immutable plain data (int, float, str, bool, None, or a tuple of these); else TypeError."""
-    if type(value) in _FACET_SCALARS:
+    if type(value) in _SCALAR_TYPES:
         return value
     if type(value) is tuple:
         return tuple(_facet_value(v, where) for v in value)
     raise TypeError(f"{where} is a {type(value).__name__}; a neighbour facet carries only immutable plain data "
                     f"(int, float, str, bool, None, or tuples of these)")
+
+
+def _warn_object_neighbours() -> None:
+    global _warned_object_neighbours
+    if not _warned_object_neighbours:
+        warnings.warn("LocaleView.neighbours() returns agent objects, through which their capabilities are "
+                      "reachable; mint the view with locale_for(..., expose=(...)) to get read-only facets. "
+                      "Facets become the default in baseAgent 2.0.", DeprecationWarning, stacklevel=3)
+        _warned_object_neighbours = True
 
 
 def _check_expose(expose) -> tuple[str, ...] | None:
@@ -174,9 +183,6 @@ def _check_class(cls: type, fields: tuple[str, ...]) -> None:
             raise TypeError(f"neighbour attribute {name!r} is a {type(static).__name__} on {cls.__name__}; "
                             f"a facet reads only plain data attributes")
     _CHECKED.add((cls, fields))
-
-
-_SCALAR_TYPES = frozenset(_FACET_SCALARS)
 
 
 def _row_getter(fields: tuple[str, ...]):
@@ -270,12 +276,7 @@ class LocaleView(Capability):
         occupants = [o for c in self.neighbour_cells(radius) if (o := self._grid.occupant(c)) is not None]
         if self._facet is not None:
             return _facets(occupants, self._expose, *self._facet)
-        global _warned_object_neighbours
-        if not _warned_object_neighbours:
-            warnings.warn("LocaleView.neighbours() returns agent objects, through which their capabilities are "
-                          "reachable; mint the view with locale_for(..., expose=(...)) to get read-only facets. "
-                          "Facets become the default in baseAgent 2.0.", DeprecationWarning, stacklevel=2)
-            _warned_object_neighbours = True
+        _warn_object_neighbours()
         return occupants
 
     def tally(self, name: str, radius: int | None = None) -> dict:
@@ -295,7 +296,10 @@ class LocaleView(Capability):
                 if (cls, expose) not in _CHECKED:
                     _check_class(cls, expose)
                 seen = cls
-            v = getattr(o, name)
+            try:
+                v = getattr(o, name)
+            except AttributeError:
+                raise AttributeError(f"neighbour {cls.__name__} has no exposed attribute {name!r}") from None
             if type(v) not in _SCALAR_TYPES:
                 v = _facet_value(v, f"neighbour attribute {name!r}")
             counts[v] = counts.get(v, 0) + 1
@@ -309,10 +313,18 @@ class LocaleView(Capability):
         return [c for c in self._grid.neighbourhood(self.here(), r, self._moore) if self._grid.occupant(c) is None]
 
     def occupant(self, cell: tuple[int, int]) -> object | None:
+        """The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with
+        `expose`; otherwise the agent object (deprecated, as `neighbours()`)."""
         # Only cells within this locale's reach may be inspected (POLA — no whole-grid peek).
         if cell not in set(self.neighbour_cells()) and cell != self.here():
             raise ValueError("cell outside this locale's reach")
-        return self._grid.occupant(cell)
+        o = self._grid.occupant(cell)
+        if o is None:
+            return None
+        if self._facet is not None:
+            return _facets([o], self._expose, *self._facet)[0]
+        _warn_object_neighbours()
+        return o
 
     def move_to(self, cell: tuple[int, int]) -> None:
         """Move to `cell`: the current cell (no move) or an empty cell within the move radius. Raises `ValueError`

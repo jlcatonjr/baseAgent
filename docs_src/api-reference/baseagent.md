@@ -206,7 +206,7 @@ process), and refused in an endowment that also holds an augmentation (`Endowmen
 - `neighbours(radius: int | None=None) -> list[object]` — The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects (deprecated in 1.1; facets become the default in 2.0).
 - `tally(name: str, radius: int | None=None) -> dict` — Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census pattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the view was minted to expose; values must be immutable plain data. Since 1.1.
 - `empty_cells(radius: int | None=None) -> list[tuple[int, int]]` — Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in the neighbourhood's order. On a small torus a cell can appear more than once (the neighbourhood wraps).
-- `occupant(cell: tuple[int, int]) -> object | None`
+- `occupant(cell: tuple[int, int]) -> object | None` — The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with `expose`; otherwise the agent object (deprecated, as `neighbours()`).
 - `move_to(cell: tuple[int, int]) -> None` — Move to `cell`: the current cell (no move) or an empty cell within the move radius. Raises `ValueError` for anything else (too far, off a bounded grid, malformed, occupied).
 
 ---

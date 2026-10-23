@@ -4,10 +4,10 @@ digraph "A3-authority-flow" {
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "model" [label="Model\n(the authority root)" shape=doubleoctagon style="filled" fillcolor="#e3f3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:40"];
-    "grid" [label="Grid\n(owned by the model)" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:20"];
-    "locale" [label="LocaleView\n(neighbourhood + move;\nmodels wrap it, e.g. Schelling's census)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:121"];
+    "grid" [label="Grid\n(owned by the model)" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:24"];
+    "locale" [label="LocaleView\n(neighbourhood + move;\nmodels wrap it, e.g. Schelling's census)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:211"];
     "rng" [label="RNGStream\n(private random stream)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:18"];
-    "endow" [label="Endowment\n(the agent's whole authority)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:34"];
+    "endow" [label="Endowment\n(the agent's whole authority)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:42"];
     "agent" [label="Agent\n(reaches the world only via cap(name))" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28"];
   }
   subgraph "cluster_augment" { label="baseAgent augmentation (only for LLM-augmented agents)" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;

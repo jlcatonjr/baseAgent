@@ -181,3 +181,57 @@ def test_host_mjs_wrappers_refuse_and_count():
     assert r["moves"] == [{"x": 3, "y": 2}]                  # only the grid's own candidate
     assert r["posts"] == [7]
     assert r["refused"] == {"moves": 3, "reads": 1, "posts": 2}
+
+
+GETTER_JS = r"""
+const root = process.argv[1];
+const { createWorld } = await import(root + "/wasm/demo/model-hosts.mjs");
+const { makeHost } = await import(root + "/wasm/host/host.mjs");
+const out = {};
+// model-hosts: a cell whose getters answer a legal neighbour when checked and a far cell afterwards
+{
+  const w = createWorld("schelling", { seed: 3 }); const v = w.imports["baseagent:abm/locale"].getView();
+  w.tick(() => {
+    if (w.ctx.cur !== 0 || out.mh) return;
+    const a = w.agents[0]; const occ = new Set(w.agents.map((b) => b.x + "," + b.y));
+    let near = null;
+    for (let dx = -1; dx <= 1 && !near; dx++) for (let dy = -1; dy <= 1 && !near; dy++) {
+      const x = (a.x + dx + 30) % 30, y = (a.y + dy + 30) % 30; if (!occ.has(x + "," + y)) near = { x, y };
+    }
+    let reads = 0; const far = { x: (a.x + 15) % 30, y: (a.y + 15) % 30 };
+    const sly = { get x() { return reads++ < 1 ? near.x : far.x; }, get y() { return reads++ < 2 ? near.y : far.y; } };
+    v.moveTo(sly);
+    out.mh = { at: [a.x, a.y], near: [near.x, near.y], refused: w.ctx.refusedMoves };
+  });
+}
+// host.mjs: the same trick, and one move per activation
+{
+  const here = { x: 2, y: 2 }; const moves = [];
+  const grid = { here: () => ({ ...here }), census: () => [0, 0], emptyCells: () => [{ x: 3, y: 2 }, { x: 2, y: 3 }],
+    resourceAt: () => 1, canSee: (c) => c.x === 2 || c.y === 2,
+    moveTo: (c) => { moves.push([c.x, c.y]); here.x = c.x; here.y = c.y; } };
+  const { imports, control } = makeHost({ backend: { answer: () => "0" }, world: { grid } });
+  const v = imports["baseagent:abm/locale"].getView();
+  let reads = 0;
+  v.moveTo({ get x() { return reads++ < 1 ? 3 : 9; }, get y() { return 2; } });
+  v.moveTo({ x: 2, y: 3 });                    // a second move in the same activation
+  control.activate(); v.moveTo({ x: 2, y: 3 }); // a fresh activation (the grid still offers (2,3))
+  const seen = v.resourceAt({ x: 2, y: 9 }), unseen = v.resourceAt({ x: 4, y: 4 });
+  out.host = { moves, refused: control.stats().refused, seen, unseen };
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def test_hosts_read_a_cell_once_and_limit_moves_per_activation():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    p = subprocess.run([node, "--input-type=module", "-e", GETTER_JS, str(ROOT)], capture_output=True, text=True,
+                       timeout=60)
+    assert p.returncode == 0, p.stderr
+    r = json.loads(p.stdout)
+    assert r["mh"]["at"] == r["mh"]["near"] and r["mh"]["refused"] == 0      # moved to the cell that was checked
+    assert r["host"]["moves"] == [[3, 2], [2, 3]]                             # checked value; second move refused
+    assert r["host"]["refused"] == {"moves": 1, "reads": 1, "posts": 0}
+    assert r["host"]["seen"] == 1 and r["host"]["unseen"] == 0

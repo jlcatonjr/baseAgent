@@ -189,7 +189,7 @@
    ],
    "from": "augment.example",
    "rel": "imports",
-   "to": "baseagent.capability"
+   "to": "cycle:baseagent.capability+baseagent.space"
   },
   {
    "evidence": [
@@ -277,7 +277,7 @@
    ],
    "from": "augment.live_goose",
    "rel": "imports",
-   "to": "baseagent.capability"
+   "to": "cycle:baseagent.capability+baseagent.space"
   },
   {
    "evidence": [
@@ -299,7 +299,7 @@
    ],
    "from": "augment.manager",
    "rel": "imports",
-   "to": "baseagent.capability"
+   "to": "cycle:baseagent.capability+baseagent.space"
   },
   {
    "evidence": [
@@ -370,17 +370,6 @@
   {
    "evidence": [
     {
-     "lines": "21",
-     "path": "baseagent/__init__.py"
-    }
-   ],
-   "from": "baseagent",
-   "rel": "imports",
-   "to": "baseagent.capability"
-  },
-  {
-   "evidence": [
-    {
      "lines": "22",
      "path": "baseagent/__init__.py"
     }
@@ -403,13 +392,13 @@
   {
    "evidence": [
     {
-     "lines": "24",
+     "lines": "21",
      "path": "baseagent/__init__.py"
     }
    ],
    "from": "baseagent",
    "rel": "imports",
-   "to": "baseagent.space"
+   "to": "cycle:baseagent.capability+baseagent.space"
   },
   {
    "evidence": [
@@ -420,7 +409,7 @@
    ],
    "from": "baseagent.agent",
    "rel": "imports",
-   "to": "baseagent.capability"
+   "to": "cycle:baseagent.capability+baseagent.space"
   },
   {
    "evidence": [
@@ -623,17 +612,6 @@
   {
    "evidence": [
     {
-     "lines": "14",
-     "path": "baseagent/model.py"
-    }
-   ],
-   "from": "baseagent.model",
-   "rel": "imports",
-   "to": "baseagent.capability"
-  },
-  {
-   "evidence": [
-    {
      "lines": "15",
      "path": "baseagent/model.py"
     }
@@ -645,6 +623,17 @@
   {
    "evidence": [
     {
+     "lines": "14",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "baseagent.model",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
      "lines": "13",
      "path": "baseagent/scheduler.py"
     }
@@ -652,17 +641,6 @@
    "from": "baseagent.scheduler",
    "rel": "imports",
    "to": "baseagent.agent"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "17",
-     "path": "baseagent/space.py"
-    }
-   ],
-   "from": "baseagent.space",
-   "rel": "imports",
-   "to": "baseagent.capability"
   }
  ],
  "id": "A2-core-modules",
@@ -948,17 +926,6 @@
    "label": "baseagent.agent"
   },
   {
-   "cluster": "baseagent",
-   "evidence": [
-    {
-     "path": "baseagent/capability.py"
-    }
-   ],
-   "id": "baseagent.capability",
-   "kind": "module",
-   "label": "baseagent.capability"
-  },
-  {
    "cluster": "baseagent_checks",
    "evidence": [
     {
@@ -1083,23 +1050,23 @@
    "cluster": "baseagent",
    "evidence": [
     {
-     "path": "baseagent/space.py"
-    }
-   ],
-   "id": "baseagent.space",
-   "kind": "module",
-   "label": "baseagent.space"
-  },
-  {
-   "cluster": "baseagent",
-   "evidence": [
-    {
      "path": "baseagent/trace.py"
     }
    ],
    "id": "baseagent.trace",
    "kind": "module",
    "label": "baseagent.trace"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "cycle:baseagent.capability+baseagent.space",
+   "kind": "module",
+   "label": "CYCLE:\nbaseagent.capability\nbaseagent.space"
   }
  ],
  "notes": [
@@ -1107,7 +1074,15 @@
   "Modules no other core module imports appear unconnected."
  ],
  "provenance": {
-  "findings": [],
+  "findings": [
+   {
+    "kind": "cycle",
+    "members": [
+     "baseagent.capability",
+     "baseagent.space"
+    ]
+   }
+  ],
   "generator": "figures/dags/extract/imports.py",
   "inputs": [
    "augment/__init__.py",
@@ -1152,7 +1127,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "f862a72c0f4ddad13f474b2a678fb8781e9ea131f7fc4c6278db626b52421631",
+  "inputs_sha256": "ff60a9e6adab124231f639ed5242bba42a5d3c23f52e77d51e7de31aa42a54e2",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",
