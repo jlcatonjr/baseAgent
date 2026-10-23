@@ -127,7 +127,8 @@ class SchellingModel : public Model {
       grid_.place(raw, cells[static_cast<std::size_t>(i)], /*tag=*/kind);  // place first; locale binds to position
       // POLA endowment: a scoped locale (census + move) + a private RNG substream — nothing else.
       Endowment e;
-      e.grant("locale", grid_.locale_for(raw, radius, /*moore=*/true));
+      // Reach fixed at mint (KF-01): perceive `radius`, move to an empty cell within `move_radius`.
+      e.grant("locale", grid_.locale_for(raw, radius, /*moore=*/true, move_radius));
       e.grant("rng", rng_substream(static_cast<std::uint64_t>(i)));
       raw->set_endowment(std::move(e));
       add(std::move(agent));
