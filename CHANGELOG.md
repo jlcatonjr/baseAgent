@@ -20,15 +20,16 @@ private and is never published.
   sites (Python and Endo.js). Every committed Python and Endo.js sample trace regenerates byte for byte, and plain-run
   timing is unchanged within noise (`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`). Still open:
   `neighbours()` returns agent objects whose `endowment` is public (a 2.0 item; documented); the C, C++, Rust and Julia
-  ports and the WASM demo host do not check the reach yet.
+  ports, the WASM demo host (`wasm/demo/model-hosts.mjs`) and `wasm/host/host.mjs` do not check the reach yet.
 - `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
   commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
   229 -> 249); the stale test count dropped.
 
 ### Changed
 - `Endowment.augmented()` (Python and Endo.js) refuses a name the endowment already holds (`ValueError`; Endo.js
-  `TypeError`) instead of silently replacing it, as its docstring always promised ("never removes authority"). No
-  in-repository caller relied on replacement.
+  `TypeError`) instead of silently replacing it, as its docstring always promised ("never removes authority"). Shipped
+  in 1.1 as a defect fix against that documented contract (Jim's ruling of 2026-10-22, with `replaced()` below for
+  explicit swaps). No in-repository caller relied on replacement.
 
 ### Added
 - `Endowment.replaced(**caps)` (Endo.js `.replaced(caps)`): the explicit swap of capabilities already held, e.g. an

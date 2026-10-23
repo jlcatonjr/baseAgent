@@ -139,7 +139,10 @@ no runner opens a network connection or starts a subprocess; `drift --live` make
 
 In Python, POLA here is **discipline plus trust, not a runtime boundary** (`augment/README.md`, "Honest
 ceiling"): an agent reaches only its endowment by construction of the object graph, but Python cannot stop code
-that chooses to reach around it. The runtime boundary for the augmented tier is the operator's OS/WASM confinement
+that chooses to reach around it. One known exception in the object graph itself: `LocaleView.neighbours()` returns
+neighbouring agent objects, whose `endowment` is a public attribute, so a holder of a raw `LocaleView` can reach their
+capabilities (within their own minted bounds) and replace their endowment. Models that need less grant a census-style
+view (`docs_src/concepts.md`, "Space"); a non-object `neighbours()` is a 2.0 item. The runtime boundary for the augmented tier is the operator's OS/WASM confinement
 layer. Nothing in 0.1 or 0.2 hands a backend to an agent or widens a grant. The one 0.2 constructor of a
 backend, `augment.sealed.sealed_backend`, builds it for its caller (the authority root), who gives it to one
 `CapabilityManager`; the gateway client holds only a session handle.

@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "68",
+     "lines": "69",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -292,7 +292,7 @@
   {
    "evidence": [
     {
-     "lines": "77",
+     "lines": "121",
      "path": "baseagent/space.py"
     }
    ],
@@ -435,7 +435,7 @@
   {
    "evidence": [
     {
-     "lines": "736",
+     "lines": "747",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -446,7 +446,7 @@
   {
    "evidence": [
     {
-     "lines": "300",
+     "lines": "311",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -457,7 +457,7 @@
   {
    "evidence": [
     {
-     "lines": "863",
+     "lines": "874",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -468,7 +468,7 @@
   {
    "evidence": [
     {
-     "lines": "163",
+     "lines": "174",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -479,7 +479,7 @@
   {
    "evidence": [
     {
-     "lines": "224",
+     "lines": "235",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -501,7 +501,7 @@
   {
    "evidence": [
     {
-     "lines": "387",
+     "lines": "398",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -763,7 +763,7 @@
    "evidence": [
     {
      "expect": "class CDATrader",
-     "lines": "68",
+     "lines": "69",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -893,7 +893,7 @@
    "evidence": [
     {
      "expect": "class LocaleView",
-     "lines": "77",
+     "lines": "121",
      "path": "baseagent/space.py"
     }
    ],
@@ -1075,7 +1075,7 @@
    "evidence": [
     {
      "expect": "class BasicTwoGoodAgent",
-     "lines": "736",
+     "lines": "747",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1088,7 +1088,7 @@
    "evidence": [
     {
      "expect": "class LLMSugarAgent",
-     "lines": "300",
+     "lines": "311",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1101,7 +1101,7 @@
    "evidence": [
     {
      "expect": "class PolicyTwoGoodAgent",
-     "lines": "863",
+     "lines": "874",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1114,7 +1114,7 @@
    "evidence": [
     {
      "expect": "class ResourceView",
-     "lines": "163",
+     "lines": "174",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1127,7 +1127,7 @@
    "evidence": [
     {
      "expect": "class SugarAgent",
-     "lines": "224",
+     "lines": "235",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1153,7 +1153,7 @@
    "evidence": [
     {
      "expect": "class TwoGoodSugarAgent",
-     "lines": "387",
+     "lines": "398",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1319,7 +1319,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "158e8cb0995ad0f4b7dfe968e90fc846071d81b826f9fa27b57fb4d5bf673695",
+  "inputs_sha256": "dc292dcdbb9e12767c907aac2bdbee2d56a2979c280d2483b7261da56a8eea6d",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

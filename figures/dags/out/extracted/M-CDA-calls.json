@@ -30,7 +30,7 @@
   {
    "evidence": [
     {
-     "lines": "308",
+     "lines": "309",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -42,7 +42,7 @@
   {
    "evidence": [
     {
-     "lines": "107",
+     "lines": "108",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "103",
+     "lines": "104",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -162,7 +162,7 @@
   {
    "evidence": [
     {
-     "lines": "139",
+     "lines": "140",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -174,7 +174,7 @@
   {
    "evidence": [
     {
-     "lines": "139",
+     "lines": "140",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -186,7 +186,7 @@
   {
    "evidence": [
     {
-     "lines": "65",
+     "lines": "66",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -220,7 +220,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "49-52",
+     "lines": "52-55",
      "path": "baseagent/capability.py"
     }
    ],
@@ -305,7 +305,7 @@
    "evidence": [
     {
      "expect": "def quote",
-     "lines": "137-140",
+     "lines": "138-141",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -318,7 +318,7 @@
    "evidence": [
     {
      "expect": "def settle",
-     "lines": "61-64",
+     "lines": "62-65",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -395,14 +395,14 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "0386b9a14460d0e09fcd4cf58b9acd07f667cdaaaf78e2408560420b0e68357c",
+  "inputs_sha256": "42b0e46049f0df156122d18c02bed70f4fcfec62f0bb7a4045edaa2e35ece2ce",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-CDA-calls \u00b7 CDA package (baseagent.markets.cda): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.12.7",
+  "python": "3.14.6",
   "runs": [
    "from models.cda.model import CDAMarketModel\nS=([110,103,96,89,82,75,68,61,54,47],[10,17,24,31,38,45,52,59,66,73])\nm=CDAMarketModel(S,institution='kevin_cda',strategies='GD',seed=3,c_min=10,v_max=110)\nTRACE_ON()\nm.run(2)\nTRACE_OFF()",
    "from models.cda.model import CDAMarketModel\nS=([110,103,96,89,82,75,68,61,54,47],[10,17,24,31,38,45,52,59,66,73])\nm=CDAMarketModel(S,institution='call',strategies='ZI-C',seed=4,c_min=10,v_max=110)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()"

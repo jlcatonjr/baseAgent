@@ -126,12 +126,12 @@
   {
    "evidence": [
     {
-     "lines": "93",
+     "lines": "150",
      "path": "baseagent/space.py"
     }
    ],
    "from": "space:LocaleView",
-   "label": "1,050,345",
+   "label": "1,055,970",
    "rel": "calls",
    "to": "space:Grid"
   }
@@ -160,7 +160,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "49-52",
+     "lines": "52-55",
      "path": "baseagent/capability.py"
     }
    ],
@@ -250,7 +250,7 @@
    "evidence": [
     {
      "expect": "def position_of",
-     "lines": "54-57",
+     "lines": "79-82",
      "path": "baseagent/space.py"
     }
    ],
@@ -263,7 +263,7 @@
    "evidence": [
     {
      "expect": "def neighbours",
-     "lines": "99-102",
+     "lines": "173-176",
      "path": "baseagent/space.py"
     }
    ],
@@ -274,7 +274,7 @@
  ],
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
-  "Calls between methods of the same object are not drawn (684,722 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
+  "Calls between methods of the same object are not drawn (690,347 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
   "0 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
  ],
@@ -302,14 +302,14 @@
    "figures/dags/extract/calltrace.py",
    "models/schelling.py"
   ],
-  "inputs_sha256": "758bec857981cee2194f39c19864c6f7fc373404d804e03572a3d2c24ce921af",
+  "inputs_sha256": "da733855e1388fa324ffc5c6e790b51b0e81db0c074ea72a90f2f512069e0e88",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-SCH-calls \u00b7 Schelling (models/schelling.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.12.7",
+  "python": "3.14.6",
   "runs": [
    "from models.schelling import SchellingModel\nm=SchellingModel(seed=1)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
    "from models.schelling import SchellingModel\nm=SchellingModel(seed=2)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"

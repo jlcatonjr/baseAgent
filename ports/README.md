@@ -65,8 +65,8 @@ build guardrail); the augmented/confined tier (Tracks C/D) is deliberately not b
 **The `locale` reach bound** (WIT: "can move within it"): from baseAgent 1.1 the Python and Endo.js cores enforce it
 in the capability itself: perception and movement radii fixed at mint, `move_to` limited to an empty cell within the
 move radius, cells validated (`baseagent/space.py`, `endojs/core/space.mjs`; ABM audit KF-01). The C, C++, Rust and
-Julia ports, the WASM demo host (`../wasm/demo/model-hosts.mjs`) and the Endo.js in-guest artifacts built before 1.1 do
-not yet check it: there it holds only because their models pass cells taken from `empty_cells` (follow-up recorded in
+Julia ports, the WASM hosts (`../wasm/demo/model-hosts.mjs`, `../wasm/host/host.mjs`) and the Endo.js in-guest artifacts
+built before 1.1 do not yet check it: there it holds only because their models pass cells taken from `empty_cells` (follow-up recorded in
 `Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`).
 
 Where a language *enforces* that invariant differs, and the table's last column is the honest map of
