@@ -103,8 +103,10 @@ instead)", and exit code 1.
 
 ## Parity tiers
 
-- **Within a port:** the same seed and parameters must give the same trace. That is the property the example above
-  checks.
+- **Within a port:** the same seed and parameters must give the same trace, on the same interpreter or toolchain
+  version. That is the property the example above checks. Across Python minor versions a trace can differ in the
+  last bit of a measure computed with `sum()`, because Python 3.12 made float `sum()` compensated
+  ([Porting](porting.md#proving-parity) shows an example); record the Python version with a run.
 - **Across ports:** not bit-identical. A C and a Python Schelling with the same seed and parameters need not match;
   each must be internally deterministic. The Endo.js port, for example, uses its own PRNG, so its Schelling results
   match its own runs, not Python's. `ports/README.md` compares the ports by their emergent results instead.

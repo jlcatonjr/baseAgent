@@ -23,6 +23,8 @@ policy and the honest ceiling are in [Stability](stability.md); the security lim
 - **Sugarscape's death threshold.** Every port kills an agent only when its sugar falls below zero. Rule M as
   restated by Izquierdo et al. (2009)<!-- cite:Izquierdo2009Markov --> kills it at zero or below. The ports keep `< 0`
   (operator's decision, 2026-10-23); the book's own text has not been checked ([Sugarscape](models/sugarscape.md)).
+- **Bit identity holds per Python minor version.** Python 3.12's float `sum()` is compensated, so a measure such as
+  Schelling's segregation can differ in its last bit between 3.11 and 3.12 ([Porting](guides/porting.md)).
 - **The ports do not match Python bit for bit.** Each port uses its own random generator, so runs agree within a port,
   not across ports ([Models](models/index.md); [Porting](guides/porting.md)).
 - **The CDA market has no view in the explorer.** Its v15 version is ported to Endo.js, C, C++, Rust and Julia

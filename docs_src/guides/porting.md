@@ -63,7 +63,7 @@ The reach-bound work for 1.1 is the worked example; its record is
 
 The comparison in step 2 can be scripted. This one runs the Python stream entry point twice per seed and hashes the
 frames with the timing fields removed, then regenerates a committed sample. In a real comparison, the first digest comes
-from the parent commit and the second from the branch.
+from the parent commit and the second from the branch, both run on the same Python.
 
 ```python
 --8<-- "docs_src/snippets/guides/parity_check.py"
@@ -72,10 +72,15 @@ from the parent commit and the second from the branch.
 Output:
 
 ```text
-schelling --stream --seed 1 --steps 80 1a26ae0a7bb4 1a26ae0a7bb4
-schelling --stream --seed 7 --steps 80 6bf6c28622f7 6bf6c28622f7
+schelling --stream --seed 1 --steps 80 identical: True
+schelling --stream --seed 7 --steps 80 identical: True
 python-schelling.trace.json identical: True
 ```
+
+Compare runs made on the same Python minor version. Python 3.12 changed `sum()` over floats to a compensated
+summation ([What's New in Python 3.12](https://docs.python.org/3/whatsnew/3.12.html)), so a measure computed with
+`sum()`, such as Schelling's segregation, can differ in its last bit between 3.11 and 3.12: the digest of seed 1's
+stream is `b14368ded8a6` on 3.11 and `1a26ae0a7bb4` on 3.12. Each is identical run to run on its own interpreter.
 
 Run a port's own trace through `python -m baseagent.checks.trace` too, and through the viewer's render check,
 `node viz/check_render.mjs`, which replays the render computations against every saved trace. The C and Endo.js

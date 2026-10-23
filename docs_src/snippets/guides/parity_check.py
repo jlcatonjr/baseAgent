@@ -17,9 +17,11 @@ def stream_digest(*argv: str) -> str:
     return hashlib.sha256(json.dumps(frames).encode()).hexdigest()[:12]
 
 
+# The digests themselves depend on the Python minor version (3.12's sum() over floats is compensated), so compare
+# two runs on the same interpreter and print the verdict, not the digest.
 for seed in ("1", "7"):
     argv = ("schelling", "--stream", "--seed", seed, "--steps", "80")
-    print(" ".join(argv), stream_digest(*argv), stream_digest(*argv))
+    print(" ".join(argv), "identical:", stream_digest(*argv) == stream_digest(*argv))
 
 # A committed sample regenerates byte for byte (seed 42, 40 ticks: make_schelling's defaults).
 committed = (SAMPLES / "python-schelling.trace.json").read_text()
