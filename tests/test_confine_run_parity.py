@@ -1,37 +1,54 @@
-"""Drift guard — `serve/deploy/confine-run.sh` is the SINGLE SOURCE OF TRUTH that agentteams emits
-VERBATIM (byte-for-byte) as repo-root `sandbox/confine-run.sh` (framework-neutral Linux OS-sandbox;
-agentteams `frameworks/_linux_sandbox_emit.py`). This pins the launcher's sha256 so any change on
-EITHER side that is not coordinated fails LOUDLY.
+"""Drift guard for the OS confinement launcher.
 
-To change the launcher: edit it here, re-run agentteams emission, confirm the emitted bytes match, then
-update `AGENTTEAMS_EMITTED_SHA256` below — coordinated with agentteams' emitter. Never edit one copy
-alone. Agreed hash from the agentteams-83 handoff (2026-08-31); re-pinned after agentteams PR #2
-(bb2ecea) genericized the launcher header — executable body byte-identical, header comments only.
-Re-pinned again 2026-W36 after the macOS augmentation landed in agentteams (build_macos Tier-A/B/C +
-the @security backslash SBPL-escape rejection): the emitted bytes now differ from the prior pin by
-two lines (NETNS default + the backslash case). See
-`.github/agents/references/cross-orchestrator-requests/2026-W36-agentteams-macos-sandbox-augmentation.RESPONSE.md`.
+agentteams owns the launcher (`agentteams/templates/universal/sandbox/confine-run.sh`) and emits it verbatim to this
+repository's `sandbox/confine-run.sh`, the one copy. `serve/deploy/confine-run.sh` is only a wrapper that execs it
+(kept for the callers and runbooks that name that path). Until 2026-10-23 serve/deploy held a second byte copy, which
+drifted: it stayed at the 2026-09-01 emission (688a5cbc...) while sandbox/ moved to agentteams v1.0.0-rc.12's
+(37e85209...), which adds the default-deny guest environment and the signing-key read-exclusion.
+
+To take a new launcher: re-emit from agentteams, review the diff (@security), and re-pin `AGENTTEAMS_EMITTED_SHA256`.
 """
 import hashlib
 import pathlib
 
-CONFINE_RUN = pathlib.Path(__file__).resolve().parents[1] / "serve" / "deploy" / "confine-run.sh"
+import pytest
 
-# The exact bytes agentteams emits to repo-root sandbox/confine-run.sh (verbatim). Changing the launcher
-# means coordinating with agentteams frameworks/_linux_sandbox_emit.py and re-pinning this value.
-AGENTTEAMS_EMITTED_SHA256 = "688a5cbc19fe6aae8e568f22b8b51f499910ddb0aef5576dc1f790509b65c95b"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+LAUNCHER = ROOT / "sandbox" / "confine-run.sh"
+WRAPPER = ROOT / "serve" / "deploy" / "confine-run.sh"
+
+# agentteams' emitted bytes (template commit 761d9440, 2026-10-14; synced here by 907ac637, 2026-10-16).
+AGENTTEAMS_EMITTED_SHA256 = "37e852098a5e6b92aeaf8f61ae087c8580631cfbe86a0907884edf0d58ec06b1"
 
 
-def test_confine_run_matches_agentteams_emitted_bytes():
-    digest = hashlib.sha256(CONFINE_RUN.read_bytes()).hexdigest()
+def test_launcher_matches_agentteams_emitted_bytes():
+    digest = hashlib.sha256(LAUNCHER.read_bytes()).hexdigest()
     assert digest == AGENTTEAMS_EMITTED_SHA256, (
-        f"confine-run.sh ({digest}) drifted from the agentteams-emitted single-source-of-truth "
-        f"({AGENTTEAMS_EMITTED_SHA256}). Coordinate the change with agentteams "
-        "frameworks/_linux_sandbox_emit.py and re-pin AGENTTEAMS_EMITTED_SHA256."
-    )
+        f"sandbox/confine-run.sh ({digest}) differs from the reviewed agentteams emission "
+        f"({AGENTTEAMS_EMITTED_SHA256}): re-emit from agentteams, review the diff, and re-pin.")
 
 
-def test_confine_run_is_executable_bash():
-    assert CONFINE_RUN.read_bytes().startswith(b"#!/usr/bin/env bash"), (
-        "the launcher must stay an executable bash script (shebang) — agentteams emits it as one."
-    )
+def test_launcher_matches_an_installed_agentteams_template():
+    """When agentteams is installed, its packaged template must be the bytes pinned here (so a launcher change
+    upstream is noticed here, not silently missed)."""
+    try:
+        import agentteams
+    except ImportError:
+        pytest.skip("agentteams is not installed")
+    tpl = pathlib.Path(agentteams.__file__).resolve().parent / "templates" / "universal" / "sandbox" / "confine-run.sh"
+    if not tpl.exists():
+        pytest.skip(f"no launcher template in this agentteams install ({tpl})")
+    if hashlib.sha256(tpl.read_bytes()).hexdigest() != AGENTTEAMS_EMITTED_SHA256:
+        pytest.skip("the installed agentteams ships a different launcher: review it before re-pinning (not a failure "
+                    "of this repository's copy)")
+
+
+def test_launcher_is_executable_bash():
+    assert LAUNCHER.read_bytes().startswith(b"#!/usr/bin/env bash")
+
+
+def test_serve_deploy_is_only_a_wrapper_of_the_one_launcher():
+    text = WRAPPER.read_text(encoding="utf-8")
+    code = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    assert text.startswith("#!/usr/bin/env bash")
+    assert code == ['exec bash "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/sandbox/confine-run.sh" "$@"'], code

@@ -271,8 +271,11 @@ def goose_backend_factory(confine_egress: str):
     """LIVE backend factory — imported lazily so the stub path never pulls the goose transport."""
     from augment import augmented_goose_backend
     def _factory():
+        # --egress host is the operator's explicit choice on the command line: it is the opt-in the adapter requires
+        # before it forwards the key with open egress (accept_open_egress).
         return augmented_goose_backend(confine="auto", confine_egress=confine_egress,
-                                       provider_key_env="OPENROUTER_API_KEY")
+                                       provider_key_env="OPENROUTER_API_KEY",
+                                       accept_open_egress=(confine_egress == "host"))
     return _factory
 
 

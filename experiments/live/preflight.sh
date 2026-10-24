@@ -28,10 +28,10 @@ else
 fi
 
 # 3) Confinement harness present (for confine_egress=proxy)
-if [[ -x "$ROOT/serve/deploy/confine-run.sh" ]]; then
-  say "serve/deploy/confine-run.sh" "present"
+if [[ -x "$ROOT/sandbox/confine-run.sh" ]]; then
+  say "sandbox/confine-run.sh" "present"
 else
-  say "serve/deploy/confine-run.sh" "absent — proxy-confined egress unavailable"
+  say "sandbox/confine-run.sh" "absent — proxy-confined egress unavailable"
 fi
 
 # 4) Proxy netns status (informational; run-live.sh enforces it when --egress proxy)

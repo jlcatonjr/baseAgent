@@ -13,6 +13,18 @@ researchteam to `v1.0.2`, and freezes the Codex surface through `brief.json`. Th
 apart from the version string (the pre-tag diff is measured against the newest `v0.2.x` tag; see `docs/release-policy.md`).
 
 ### Fixed
+- One confinement launcher: `serve/deploy/confine-run.sh` is now a wrapper that execs `sandbox/confine-run.sh`,
+  agentteams' emission (sha256 `37e85209…`). It had stayed a second copy of the 2026-09-01 emission (`688a5cbc…`),
+  without the default-deny guest environment and the signing-key read-exclusion, while the parity test pinned the
+  old bytes. The test now pins `sandbox/` to agentteams' emission and checks `serve/deploy` is only the wrapper.
+- The Goose adapter (`augment/backends/goose_adapter.py`), confined mode: under the launcher's default-deny
+  environment it forwards, by name, the provider key only when a credential is present, Goose's provider settings
+  (`GOOSE_PROVIDER`, `GOOSE_MODEL`, `OLLAMA_HOST`) and any `confine_env_allow` names; it sets `GOOSE_SANDBOX=1` and
+  `GOOSE_DISABLE_KEYRING=1`; it excludes `~/.config/goose/secrets.yaml`; and it refuses `egress="host"` with a
+  forwarded key unless `accept_open_egress=True` (`experiments/live/run_live.py --egress host` opts in). Residual:
+  the launcher puts a forwarded value on bwrap's or `env -i`'s command line, visible in `ps`; run keyed, confined
+  agents on a single-tenant host. @security CONDITIONAL PASS, 2026-10-23.
+
 - On an installed wheel, the uniformity conformance gate failed closed, so every paid stage was refused:
   `uniformity_manifest.EVIDENCE_ROOT` resolved to site-packages, where the manifest's reasoning_reporting evidence files
   did not exist. The wheel now ships them byte-identically under `baseagent/production/_harness/` (a `setup.py` build
