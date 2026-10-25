@@ -1,0 +1,26 @@
+{
+ "allocation_usd": 250.0,
+ "cost_per_run": {
+  "LL-B": 0.061449630000000074,
+  "LS-A": 0.13083910500000068,
+  "LS-B": 0.10410844499999974,
+  "LS-U": 0.06998907000000001,
+  "LT-B": 0.15456599999999956
+ },
+ "diagnostics_share_usd": 9.83,
+ "diagnostics_usd": 33.83930562499995,
+ "draws": null,
+ "execution_sha": "329e6de2fb682b3af0f5c0a196e7d75183b3210c06dd6e2d9cc1b84ad6054c87",
+ "expected_service": {
+  "model": "openai/gpt-4o-mini",
+  "model_aliases": [],
+  "provider": "OpenAI",
+  "provider_aliases": []
+ },
+ "pilot_rows": "<50 pilot results of this cohort>",
+ "plan": "plan_c1.json",
+ "plan_sha": "c451812d39e68db148f15c783c5eeed37b28869f480ef4e6a8b8ed15b207d98b",
+ "profile": "openai/gpt-4o-mini",
+ "screen_record_sha": "2b9d0a8c3adb348e9bafe1d78082c0e565b301a8237ae155ddbc5771238ac3c0",
+ "spent_usd": 5.259536700001055
+}

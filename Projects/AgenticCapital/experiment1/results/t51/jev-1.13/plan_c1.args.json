@@ -1,0 +1,26 @@
+{
+ "allocation_usd": 100.0,
+ "cost_per_run": {
+  "LL-B": 0.039881301599999884,
+  "LS-A": 0.1390175136000009,
+  "LS-B": 0.06550488419999961,
+  "LS-U": 0.13283129159999962,
+  "LT-B": 0.0886703328
+ },
+ "diagnostics_share_usd": 5.39,
+ "diagnostics_usd": 5.39,
+ "draws": null,
+ "execution_sha": "a48c3005d32a111d63f03e22a3203b95c028c86fbcb3c5ac035d345bd6b54d56",
+ "expected_service": {
+  "model": "typesafe/jev-1.13",
+  "model_aliases": [],
+  "provider": "TypeSafe",
+  "provider_aliases": []
+ },
+ "pilot_rows": "<50 pilot results of this cohort>",
+ "plan": "plan_c1.json",
+ "plan_sha": "47b4a94d2e1533d4f606f82da4a4d67eafe4e8df6928d0b4de524a30213cdb92",
+ "profile": "typesafe/jev-1.13",
+ "screen_record_sha": "2acb5341b2a2d32328d1c6ce318456b89f9ffcb03fd24aa71aa0a79f1425ddb5",
+ "spent_usd": 4.67403119400054
+}

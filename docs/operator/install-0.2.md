@@ -6,7 +6,7 @@ files. That identity equals the identity of a checkout at the same commit: the s
 same `harness_head` (the commit). The 0.1 driver (`ac_sim.py`) and its nested clone (`experiment1/baseAgent`) are
 unchanged; the records of 0.1 stay attached to v0.1.0.
 
-Paid runs on the 0.2 driver stay refused until the T5-1 approval artifact binds the declared release commit (`DECLARED_COMMIT`; v16 declares v0.2.1). Everything below is
+Paid runs on the 0.2 driver stay refused until the T5-1 approval artifact binds the declared release commit (`DECLARED_COMMIT`; v16 declares v0.2.3). Everything below is
 offline: nothing is downloaded, and no key is read.
 
 ## Why a hash-pinned wheel, not `git+https://…@<sha>`
@@ -39,7 +39,9 @@ setuptools 64 or later installed. Building offline needs `--no-build-isolation`,
    mkdir -p build/src
    git -C "$REPO" archive --format=tar -o build/src.tar "$SHA" -- pyproject.toml setup.py .gitattributes \
        README.md LICENSE NOTICE baseagent augment \
-       experiments/harness/llm_uniformity.json experiments/harness/uniformity_policy_pin.py
+       experiments/harness/llm_uniformity.json experiments/harness/uniformity_policy_pin.py \
+       experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz \
+       experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz
    tar -xf build/src.tar -C build/src
    grep -qx "$SHA" build/src/baseagent/_commit_stamp.txt && echo "stamp OK"
    ```
@@ -47,6 +49,13 @@ setuptools 64 or later installed. Building offline needs `--no-build-isolation`,
    `setup.py` copies the uniformity manifest and its policy pin into the wheel as
    `baseagent/production/_harness/`. These are byte-identical copies, and the identity keys them by their repository
    paths.
+
+   Since 0.2.3 the list also names the evidence files of the manifest's `reasoning_reporting` rows (the two
+   `experiments/harness/evidence/manifest_preflight_2026-10-02_*.json.gz` files). `setup.py` ships each one
+   byte-identically at its repository path under `baseagent/production/_harness/`, and the conformance gate reads
+   them there. 0.2.1 and 0.2.2 shipped none, so the gate failed closed on an installed wheel. `setup.py` reads the
+   list from the manifest itself and checks each file's SHA-256 against it, so a file missing from the export, or a
+   different one, fails the build. If a later manifest names another evidence file, add it to this list.
 
 2. Build the wheel offline, and record its hash:
 
@@ -59,13 +68,21 @@ setuptools 64 or later installed. Building offline needs `--no-build-isolation`,
    Build the wheel directly from the exported tree, as here. `python -m build` (sdist, then a wheel from the sdist)
    is not supported: the sdist does not carry `experiments/harness/`, so the build fails closed.
 
-   With `SOURCE_DATE_EPOCH` set, the same setuptools gives the same wheel. Two rebuilds with setuptools 75.1.0 had
-   the same SHA-256. Record the hash, the setuptools version and the SHA together.
+   With `SOURCE_DATE_EPOCH` set, the same build tools give the same wheel. Two rebuilds with setuptools 75.1.0 had
+   the same SHA-256. Record the hash, the setuptools and `packaging` versions, and the SHA together.
+
+   The `packaging` version probably matters too (a likely cause, not yet tested). setuptools 71 and later use the build
+   environment's own `packaging` when one is installed, and its version may format the `proofs` extra's direct
+   reference differently. The published v0.2.3 wheel
+   writes `mathagents@ git+ssh://…` in `dist-info/METADATA`; a rebuild elsewhere wrote `mathagents @ git+ssh://…`
+   (Kevin Vallier, 20 October). Only METADATA and its RECORD line differed; the other 88 files were byte-identical.
+   That difference is benign, but it changes the hash. For paid runs, install only the published wheel (the release
+   asset, sha256 `366a59c5…`): the preflight and `identity.require_paid_v02` refuse any other hash.
 
 3. Write a one-line requirements file. Use an absolute `file://` URL:
 
    ```text
-   baseagent @ file:///ABSOLUTE/PATH/build/wheels/baseagent-0.2.2-py3-none-any.whl --hash=sha256:<the recorded hash>
+   baseagent @ file:///ABSOLUTE/PATH/build/wheels/baseagent-0.2.7-py3-none-any.whl --hash=sha256:<the recorded hash>
    ```
 
 4. Install it, never as an editable install:
@@ -117,7 +134,7 @@ wrong wheel hash, and an editable install. The evidence is in
 ## Dependencies and Rule S-10
 
 The base install has no dependencies (`dependencies = []`). The wheel holds only baseAgent's own `baseagent` and
-`augment` packages, the two harness data copies and the stamp. Installing with `--no-index --no-deps` fetches no
+`augment` packages, the two harness data copies, the manifest's evidence files (since 0.2.3) and the stamp. Installing with `--no-index --no-deps` fetches no
 third-party release, so the S-10 checks (known vulnerabilities and the 14-day release cooldown) have no runtime
 package to vet.
 

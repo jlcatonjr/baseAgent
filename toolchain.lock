@@ -1,8 +1,8 @@
-# Pinned toolchain for baseAgent's coordinated v1.0.0 (shared release policy draft 9, s3 and s6): each pin is the
-# peeled commit of a release-key-signed tag, verified with repository config neutralised against allowed_signers.
-# The .tag= lines release-lock both pins: the gate follows verified v1.0.* tags and never main.
-# researchteam v1.0.0 (tag object 1c042370) pins agentteams v1.0.0 (tag object 5b0ac774) itself.
-researchteam=jlcatonjr/researchteam@a21e7db7d632664253d4796444ee8b57069c05b2
-researchteam.tag=v1.0.0
+# Toolchain pin: the researchteam / agentteams commits this repository was last synced and verified
+# against (researchteam update + validate + gates). Written by the AgentTeams Autosync after a green
+# sync (scripts/check_toolchain.py --write-lock); read by scripts/bootstrap_toolchain.sh (builds .venv)
+# and scripts/check_toolchain.py (SessionStart hook, researchteam doctor). Bump only after a green sync.
+researchteam=jlcatonjr/researchteam@10a36758d7fcbb3ccc4c8a8cf1e822c375591f7e
+researchteam.tag=v1.0.2
 agentteams=jlcatonjr/agentteams@cc5b8c9ec4efdcb479939e0c1246a0ac11913259
 agentteams.tag=v1.0.0

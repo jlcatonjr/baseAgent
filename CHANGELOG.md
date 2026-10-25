@@ -6,6 +6,45 @@ private and is never published.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-10-19
+
+A patch release on `release/1.0`. It fixes the 1.0.0 known issue (installed wheels refused every paid stage), moves
+researchteam to `v1.0.2`, and freezes the Codex surface through `brief.json`. The package code is `v0.2.3`'s, unchanged
+apart from the version string (the pre-tag diff is measured against the newest `v0.2.x` tag; see `docs/release-policy.md`).
+
+### Fixed
+- On an installed wheel, the uniformity conformance gate failed closed, so every paid stage was refused:
+  `uniformity_manifest.EVIDENCE_ROOT` resolved to site-packages, where the manifest's reasoning_reporting evidence files
+  did not exist. The wheel now ships them byte-identically under `baseagent/production/_harness/` (a `setup.py` build
+  hook, sha256-checked against the manifest at build time); `conformance` and `uniformity_manifest` resolve the evidence
+  root to that copy when installed and to the checkout otherwise, and missing or altered files still fail closed. The
+  0.2 code identity gains the two evidence files; the documented build inputs (`docs/operator/install-0.2.md` step 1,
+  `docs/operator/release-0.2.0.md`) and t31/t32 export them; `tests/test_installed_02.py` checks an installed layout.
+  Cherry-picked from `v0.2.3` (`d6c0075`); the manifest, its hashes and the policy pin are unchanged.
+
+### Changed
+- `toolchain.lock`: researchteam `v1.0.2` (`10a36758`), which honours `frozen_surfaces` in the autosync gate and in
+  `researchteam update` (from 1.0.1), and whose `scripts/bootstrap_toolchain.sh` installs `agentteams[signing]` under
+  S-10 pins so Ed25519 gate checks work in a derived `.venv` (#100); agentteams stays `v1.0.0` (`cc5b8c9e`); mathAgents
+  stays `v1.0.0` (`04b5ec86`). Layer 2 adds researchteam's managed `.env` ignore block.
+- `brief.json`: `"frozen_surfaces": ["codex"]` (D63, Jim 2026-10-19). researchteam never writes `.codex/`,
+  `.agents/skills/` or the root `AGENTS.md`; `.researchteam` records the frozen set. Unfreezing needs a signed
+  `unfreeze-codex` row and is refused until agentteams 1.0.x.
+
+### Known issues
+- With Codex frozen, every bridge refresh is skipped, so `references/bridges/copilot-vscode-to-{claude,generic,goose}`
+  stay at their last render; agentteams' drift check (`stale_detector`) reports stale-bridge findings when
+  `.github/agents` changes. Expected while Codex is frozen; retiring the bridges is a later decision.
+- Goose's `AGENTS.md` content and its bridge inventory (read by `.goose/recipes/bridge-orchestrator.yaml`) no longer
+  refresh. Goose stays switched off; before switching it on, refresh or retire that inventory (after the readfs path fix
+  and a deny test).
+- `tests/test_installed_02.py::test_installed_round_trip` (opt-in: `BASEAGENT_WHEEL_PYTHON`) fails on the 1.0 line,
+  as it already did on 1.0.0: Experiment 1's driver defaults to `experiment1_v16.json`, which declares the 0.2 commit,
+  so it refuses a 1.x wheel by design (Experiment 1 runs on its pinned v0.2.x wheel; the round trip passes on v0.2.3).
+  The installed-layout tests of the fix pass.
+- The other 1.0.0 known issues stand (Goose launcher, Codex interop, D68, citation-audit backlog); autosync stays paused
+  until it is re-enabled under its own @security row.
+
 ## [1.0.0] - 2026-10-19
 
 Tagged `v1.0.0` on `release/1.0`. Release candidate: `v1.0.0-rc.1` (2026-10-19, `59fbf3c3`), the shipping candidate
@@ -66,6 +105,182 @@ goose, Codex under the launcher) follow in 1.1.0.
   (`docs/runbooks/confine-run-macos.md`); the committed copy is older and is replaced in the next release.
 - `wasm/README.md` no longer lists the in-component SES deny-probe as open (PASS 2026-08-30,
   `serve/deploy/denyprobe/README.md`).
+## [0.2.7] - 2026-10-22
+
+The run-level reasoning rule for Experiment 1, decided by Kevin Vallier as PI on 22 October 2026, with Jim Caton's
+support. The manifest, the snapshots, the policy pin and the backend are unchanged.
+
+### Why
+
+gemini-3.1-flash-lite, whose lowest thinking level is "minimal" rather than off, stopped its v18 cohort-2 confirmatory
+runs on one reply that reported 2 reasoning tokens, in 117,213 attempts. Under 0.2.6 any reasoning reply halts the whole
+model directory, and lifting a halt starts a new cohort. At that rate the remaining confirmatory runs would very likely
+meet more such replies, so gemini could not finish.
+
+### Changed
+
+- **A reasoning reply in a MARKET RUN no longer halts the model directory** (`baseagent/production/llm_runner.py`). The
+  reply never reaches the market, as before, and its receipt keeps its meta as evidence. Then:
+  1. a `set_aside` record (`why: reasoning`) is written into the run's journal and `ReasoningSetAside` stops the run;
+  2. `run_task` moves the journal aside as `<key>.journal.jsonl.reasoning-<k>`, where it is kept and never published;
+  3. it appends the case to `REASONING_SET_ASIDE.jsonl` (cohort, cell, phase, seed, run key, journal, receipt, reason);
+  4. it makes a fresh run on the **same seed**, so the pre-registered seed list is unchanged.
+
+  The ledger row is written before the move, under the name the move will give, and is never written twice, so a
+  stop at any point neither loses nor double-counts a case. A journal that carries the record, left by a process that
+  stopped before the move, is set aside on the next attempt. The retry is a loop in `run_task`, not recursion. On reopening, `_rebuild` treats a recorded set-aside as resolved, not as a new halt. `reasoning_set_asides()`
+  reads the ledger.
+- **The cap.** The directory still halts (`ReasoningBreach`) when a cell's set-asides in the current cohort and phase
+  exceed 5% (`REASONING_SET_ASIDE_SHARE`) of its planned runs, or when no planned size is known. `Coordinator.run` records
+  the planned runs per (cell, phase) from its task list, and refuses a task list that repeats a (cell, phase, seed).
+  Every stage entry point passes its stage's whole seed list, so the denominator is that cell's planned runs.
+- **Cohort rollover** now also moves set-aside journals (`*.journal.jsonl.reasoning-k`, and the existing
+  `.unstarted-k`) into `cohort<k>/`, so they never count as the new cohort's records.
+- **Standalone calls are unchanged:** a reasoning reply in a screen or a diagnostic record still halts the directory.
+
+### Unchanged
+
+The detection of reasoning is unchanged: `reasoning_tokens` above 0 or unreported, `reasoning_present`, and `<think`.
+The analysis code is unchanged: a set-aside run never publishes a result, so the analysis sees one result per seed.
+`simulation_code` changes, because it covers `llm_runner.py`, so 0.2.7 needs its own configuration (v20) and approval.
+
+## [0.2.6] - 2026-10-22
+
+A roster change for Experiment 1, prepared for Kevin Vallier's decision as PI: Gemma 4 31B (`gemma-4-31b-it`) moves
+from Crusoe (`crusoe/bf16`) to DeepInfra's fp8 endpoint (`deepinfra/fp8`). No market, agent, prompt, driver, backend or
+analysis code changes. The manifest and the tests that pin it change; the snapshot and the policy pin don't.
+
+### Why
+
+Crusoe's capacity on OpenRouter refused 117 of 596 calls (19.6%) in a 20-minute probe, up to 9 in a row. Experiment 1's
+core screen for Gemma 4 stopped under Part A item 22 after Crusoe refused 18 of its first 80 calls. Under the runner's
+exact request, `deepinfra/fp8` refused none of 586, with 0 reasoning tokens, no reasoning fields, and every reply
+usable (`Projects/AgenticCapital/integration/gemma4-endpoint-probe-2026-10-22.json`, branch `docs/t51-battery-recommendation-2026-10-22`).
+
+### Changed
+
+- **Gemma 4's core and t0 entries** move to `deepinfra/fp8`. fp8 is R2's stated precision for open-weights models. The
+  endpoint lists all eight standard parameters, so every one is sent at the standard value, with no provider-fixed value
+  or recorded deviation. Reasoning off is sent and checked on every call. DeepInfra already has a `reasoning_reporting`
+  row.
+- **R2's named bf16 exception** for `crusoe/bf16` is removed: it admits no entry now, and the manifest refuses an
+  exception that admits nothing. R2 itself is unchanged. The exception mechanism stays tested on 0.2.5's Crusoe entries
+  (`tests/fixtures/gemma4_crusoe_bf16_v025.json`).
+
+### Unchanged
+
+The snapshot `google__gemma-4-31b-it.endpoints.json`, frozen on 18 October, already lists `deepinfra/fp8`, so it isn't
+re-fetched. The policy blocks and their pin, every other entry, and the backend's code are all unchanged.
+`simulation_code` changes, because it covers the manifest, so 0.2.6 needs its own configuration and approval.
+
+## [0.2.5] - 2026-10-21
+
+A fix to the reasoning check, for Experiment 1's gemini-3.1-flash-lite. The manifest, the snapshots, the policy pin and
+every policy block are unchanged.
+
+### Fixed
+
+- **A thought signature alone is no longer read as reasoning** (a deliberate narrowing of a fail-closed safety check). gemini-3.1-flash-lite at Google Vertex halted on its
+  first call of the core screen (kind reasoning-breach, "reasoning_present is True"). It reported 0 reasoning tokens,
+  1 completion token and a normal stop. Gemini 3.x attaches an opaque thought signature to its replies, and OpenRouter
+  passes it on as a `reasoning_details` entry of type `reasoning.encrypted`. The fail-closed check counted any
+  non-empty `reasoning_details` as reasoning. For gemini-2.5-flash-lite with reasoning off, Google AI Studio returned
+  no `reasoning_details` at all (`manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz`).
+
+  `augment.backends.openrouter._signature_only` exempts a reply only when every one of these holds:
+  - `reasoning_tokens` is reported, and is exactly 0;
+  - `reasoning` and `reasoning_content` are empty;
+  - every `reasoning_details` entry is a `reasoning.encrypted` dict whose keys are only `type`, `data`, `format`, `index`
+    and `id` (any other key, text or summary included, withholds the exemption);
+  - the content is a plain string without `<think`.
+
+  Such a reply has `reasoning_present` False, and its meta carries `reasoning_signature_only: true`, written only then
+  (like `usage_invalid`), so every exemption is on the record and every other reply's meta is unchanged. Anything else
+  is decided exactly as before.
+- **Every manifest entry's `context_digest` is re-recorded.** The digest binds the backend module's source, so the
+  backend change moves it for all 24 entries. `params_digest`, the snapshots and the policy blocks are unchanged.
+
+  Operator decision: Jim Caton, 21 October 2026. The reading of Part A's entry condition, "reasoning off" as 0
+  reasoning tokens and no reasoning text, is put to Kevin Vallier as PI.
+
+### Unchanged
+
+Every other check of the reasoning contract is unchanged: the halt on `reasoning_tokens` > 0, the halt on an unreported
+count, and the `<think` test. `simulation_code` changes, because it covers the backend module, so 0.2.5 needs its own
+configuration and approval.
+
+## [0.2.4] - 2026-10-21
+
+A roster change for Experiment 1: gemini-3.1-flash-lite at Google Vertex (`google-vertex/global`) replaces
+gemini-2.5-flash-lite at Google AI Studio. No market, agent, prompt, driver or analysis code changes. The uniformity
+manifest, one endpoint snapshot, one evidence file, the policy pin and the tests that pin them change.
+
+### Why
+
+OpenRouter's upstream quota for gemini-2.5-flash-lite refused calls in waves ("temporarily rate-limited upstream").
+Experiment 1's pilot for it stalled at 12 of 50 runs. A probe from a separate account refused 164 of 529 calls (31%)
+over 30 minutes, up to 12 in a row. Google has limited access to the 2.5 models since 18 September 2026. Under the
+runner's request, gemini-3.1-flash-lite refused none of 1,159 calls, at Vertex and at AI Studio. It reported 0
+reasoning tokens with reasoning off, every reply was usable, and it honoured temperature. Operator decision: Jim
+Caton, 21 October 2026 (`Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md`).
+
+### Added
+
+- **Manifest entries** `gemini-3.1-flash-lite` core (temperature 1.0) and t0 (temperature 0.0) at
+  `google-vertex/global`. Their profile is gemini-2.5-flash-lite's with the slug and provider changed: `top_p` 1, at
+  most 8 output tokens, reasoning off, seed rule `call-identity-v1-int31`.
+- **Snapshot** `augment/backends/snapshots/google__gemini-3.1-flash-lite.endpoints.json`: OpenRouter's public endpoint
+  listing, fetched 2026-10-21.
+- **Evidence** `experiments/harness/evidence/gemini31_replacement_probe_2026-10-21.json`: aggregate counts from the
+  probe (1,984 calls, $0.31, on Jim's account rather than the T5-1 run account) and the Google documentation checked.
+- **Policy rows** for provider "Google" and the exact slug `google/gemini-3.1-flash-lite`, the same recorded
+  deviations as gemini-2.5-flash-lite's:
+  - `top_k` 64 (fixed, per Google's Gemini 3.1 Flash-Lite model page);
+  - `frequency_penalty` and `presence_penalty` undocumented;
+  - `min_p` provider-fixed at 0 under the absent-sampler rule.
+- **Policy pin** `9c2f7a7b…` (was `ae8c5070…`).
+
+### Unchanged
+
+gemini-2.5-flash-lite's entries, snapshot and policy rows stay, as the record of the model it replaces. The other
+entries, `reasoning_reporting` and the wheel's build inputs are unchanged. `simulation_code` changes, because it
+covers the manifest and the snapshots, so 0.2.4 needs its own configuration and approval. The runs pinned to 0.2.3
+are unaffected.
+
+## [0.2.3] - 2026-10-19
+
+A packaging fix. On an installed 0.2.1 or 0.2.2 wheel the uniformity conformance gate always failed closed, so every
+paid stage was refused. The manifest, its entries, its evidence hashes, the policy pin and every policy block are
+unchanged. Paid runs stay refused until the T5-1 approval artifact exists.
+
+### Fixed
+
+- **The installed conformance gate now finds the manifest's evidence files.** `check_manifest` reads the evidence
+  file of each `reasoning_reporting` row (two `experiments/harness/evidence/manifest_preflight_2026-10-02_*.json.gz`
+  files, four rows) relative to `augment.backends.uniformity_manifest.EVIDENCE_ROOT`. That was the repository root in
+  a checkout, but site-packages in an installed wheel, and the wheel did not carry the files. So
+  `baseagent.production.conformance.verdict()` failed with four "evidence: file ... not found (fail-closed)" failures,
+  and `llm_runner.conformance_gate` refused every paid stage (screens, pilot and the rest). Tests and the end-to-end
+  rehearsal run from the repository tree, so none of them caught it. Operator decision (Jim Caton, 19 October 2026):
+  ship the evidence inside the wheel.
+  - `setup.py` reads the list of evidence files from the manifest being packaged. It ships each one
+    byte-identically at its repository path under `baseagent/production/_harness/`, beside the manifest and policy
+    pin copies. A missing file, a path that is not plain and relative, or a SHA-256 that differs from the manifest's
+    fails the build.
+  - `conformance.EVIDENCE_ROOT` is the repository root in a checkout (unchanged) and `_harness/` in an installed
+    wheel, with the same test that already selects the manifest's copy. `verdict()` passes it to `check_manifest`
+    explicitly. `uniformity_manifest.EVIDENCE_ROOT`, the default for other callers, resolves the same way. The files
+    are still checked against the manifest's SHA-256. A missing or altered file still fails closed.
+  - The 0.2 code identity (`identity.v02_data_files`) now also lists the evidence files. Each is keyed by its
+    repository path, so an installed identity still equals a checkout's. Installed, they are verified against RECORD
+    like the manifest copy. This adds two keys to `framework_files`, in checkouts and installs alike; nothing else in
+    the identity changes.
+
+### Changed
+
+- **The documented build inputs** (`docs/operator/install-0.2.md` step 1, and its copy in
+  `docs/operator/release-0.2.0.md`) add the two evidence files to the `git archive` list. `t32_installed_identity.py`
+  and `t31_driver_acceptance.py` export them too.
 
 ## [0.2.2] - 2026-10-18
 

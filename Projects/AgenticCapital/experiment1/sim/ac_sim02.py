@@ -109,7 +109,7 @@ GRID = CFG['price_grid']
 # T5-1: the framework pin, from the configuration (never written here). v15 has no wheel: nothing is declared, the HEAD
 # is recorded only, and paid runs are refused.
 _PIN = CFG['harness'] if isinstance(CFG['harness'].get('wheel'), dict) else {}
-DECLARED_COMMIT = _PIN.get('commit')                       # the 0.2.0 release SHA (v16)
+DECLARED_COMMIT = _PIN.get('commit')                       # the release commit v16 pins (harness.commit)
 DECLARED_WHEEL_SHA256 = (_PIN.get('wheel') or {}).get('sha256')   # the hash-pinned wheel's SHA-256 (v16)
 SIM_MODULES = ('screen02.py', 'diagnostics02.py', 'run_controls02.py')   # the science modules beside this driver
 SCIENCE_MODULES = {'screen': 'screen02', 'diagnostics': 'diagnostics02'}  # production.science_module: 0.1 name -> 0.2

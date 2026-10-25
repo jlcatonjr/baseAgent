@@ -73,7 +73,10 @@ CELLS = S.CFG['llm_cells']
 RESULT_VERSION = 'v11'
 MANIFEST_KEYS = ('model', 'cell', 'phase', 'seed', 'world', 'arm', 'tier', 'unconstrained', 'Q', 'grid_step', 'periods')
 STATE = 'MODEL_STATE.json'
-HANDLE_KINDS = frozenset({'market run', 'standalone'})   # K-c: ac_sim.Run.kind and calllog.CallLog.kind
+HANDLE_KINDS = frozenset({'market run', 'standalone'})
+REASONING_LEDGER = 'REASONING_SET_ASIDE.jsonl'          # 0.2.7: one line per market run set aside for reasoning
+REASONING_SET_ASIDE_SHARE = 0.05
+_RERUN = object()                                      # 0.2.7: _run_task_once's signal that the run was set aside                       # 0.2.7: halt when a cell's set-asides exceed 5% of its planned runs   # K-c: ac_sim.Run.kind and calllog.CallLog.kind
 
 
 class InvalidExecution(Exception):
@@ -100,6 +103,17 @@ class ReasoningBreach(Halted):
     """P3 deliverable 6 (harness-a12-v3): a chat reply in a cohort under the reasoning contract reported reasoning
     (reasoning_tokens > 0, reasoning_present not False, or a field the contract requires left unreported). The directory
     is halted; the receipt (an error receipt of kind reasoning-breach, its meta kept) and a halt record are on disk."""
+
+
+class ReasoningSetAside(Exception):
+    """0.2.7 (Experiment 1, Kevin Vallier's run-level rule of 22 Oct 2026): a reply in a MARKET RUN reported reasoning.
+    The run stops (the reply never reaches the market), its journal is set aside as 'reasoning' with a set_aside record,
+    the case is counted in REASONING_SET_ASIDE.jsonl, and run_task starts a fresh run on the same seed. The directory is
+    NOT halted, unless the cell's set-asides exceed REASONING_SET_ASIDE_SHARE of its planned runs. A standalone call
+    (a screen, a diagnostic record) still halts the directory (ReasoningBreach)."""
+    def __init__(self, where, reason):
+        super().__init__(f'{where}: {reason}')
+        self.where, self.reason = where, reason
 
 
 class LedgerMismatch(Exception):
@@ -320,11 +334,35 @@ def recorded_attempts(out_dir):
     return recorded_usage(out_dir)[0]
 
 
-def _set_aside(path, why):
+def _set_aside_target(path, why):
+    """The name _set_aside will give `path`: the first free `<path>.<why>-<k>`."""
     k = 1
     while os.path.exists(f'{path}.{why}-{k}'):
         k += 1
-    os.replace(path, f'{path}.{why}-{k}')
+    return f'{path}.{why}-{k}'
+
+
+def _set_aside(path, why):
+    target = _set_aside_target(path, why)
+    os.replace(path, target)
+    return target
+
+
+def reasoning_set_asides(out_dir):
+    """0.2.7: the market runs set aside for reasoning, from REASONING_SET_ASIDE.jsonl (every cohort), in order."""
+    path = os.path.join(out_dir, REASONING_LEDGER)
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def _reasoning_marker(recs):
+    """0.2.7: the set_aside record a market run's journal carries when a reply in it reported reasoning, or None."""
+    for r in recs:
+        if r.get('j') == 'set_aside' and r.get('why') == 'reasoning':
+            return r
+    return None
 
 
 def _unstarted(jpath):
@@ -502,6 +540,7 @@ class Coordinator:
         self.calls_recorded, self.usd_recorded = recorded_usage(out_dir)
         self.reserved_calls, self.inflight_usd, self.owners = 0, 0.0, set()
         self.standalone_inflight = 0
+        self.planned = {}                 # 0.2.7: {(cell, phase): planned runs}, set by run() from its task list
         self.sessions = None              # K12 (b): {condition: the conformance gate's session spec}, set by the gate
         self.secrets = set()              # K12 step 3: the keys of this coordinator's client factories (register_secrets)
 
@@ -570,6 +609,7 @@ class Coordinator:
         pairs, problems = [], []
         for p in _record_files(self.out_dir):
             recs, _, _ = J.scan_journal(p)
+            set_aside = _reasoning_marker(recs) is not None          # 0.2.7: a run set aside for reasoning is resolved
             reqs = {r['rid']: r for r in recs if r.get('j') == 'req'}
             for q in reqs.values():
                 if revs and 'pricing_rev' not in q:
@@ -593,11 +633,11 @@ class Coordinator:
                 if r.get('usage_invalid') or r.get('bound_exceeded') or r.get('usage_unreachable') or \
                         (r.get('err') or {}).get('kind') == 'invalid-usage':
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: an accounting halt")
-                if (r.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+                if (r.get('err') or {}).get('kind') == DC.REASONING_BREACH and not set_aside:
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: a reasoning breach")
                 if 'err' in r:
                     continue
-                why = self._reasoning_breach_of(r) if check_reasoning else None
+                why = self._reasoning_breach_of(r) if check_reasoning and not set_aside else None
                 if why:                                  # the second layer, on reopening: an unchecked receipt
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: a reasoning breach ({why})")
                 meta = r.get('meta') if isinstance(r.get('meta'), dict) else None
@@ -808,6 +848,18 @@ class Coordinator:
                 out['bound_exceeded'] = True
             return out
 
+    def _stop_for_reasoning(self, reason, where, run, recv):
+        """0.2.7: a reasoning breach. In a market run the run stops and is set aside (ReasoningSetAside; run_task
+        records it, checks the cap and reruns the seed): a set_aside record is written into the run's journal first, so
+        a process stopped before the move is resolved the same way. A standalone call halts the directory, as before."""
+        if run is not None and self._is_market_run(run):
+            j = _handle_journal(run)
+            if j is not None:
+                j.write({'j': 'set_aside', 'why': 'reasoning', 'rid': (recv or {}).get('rid'), 'reason': reason,
+                         'at': where, 'wall': time.time()})
+            raise ReasoningSetAside(where, reason)
+        self._halt(reason, where, ReasoningBreach, run=run, recv=recv)
+
     def _halt(self, reason, where, exc, run=None, recv=None):
         self.state['halt'] = dict(reason=reason, at=where, wall=time.time())
         if exc is ReasoningBreach:
@@ -834,8 +886,7 @@ class Coordinator:
             # never reached the simulation. The directory halts, and a halt record goes into the handle's journal.
             where = f"{(getattr(run, 'run_info', None) or {}).get('cell')} seed {getattr(run, 'seed', None)}, request {recv['rid']}"
             with self.lock:
-                self._halt(f"reasoning breach: {(recv.get('err') or {}).get('detail')}", where, ReasoningBreach,
-                           run=run, recv=recv)
+                self._stop_for_reasoning(f"reasoning breach: {(recv.get('err') or {}).get('detail')}", where, run, recv)
 
     def after_receipt(self, run, recv):
         """After a successful receipt is on disk: an accounting halt (an invalid value, a settled cost above its
@@ -859,7 +910,7 @@ class Coordinator:
             # kept, the halt raised before the reply reaches the simulation.
             why = self._reasoning_breach_of(recv) if self.reasoning_check() else None
             if why:
-                self._halt(f'reasoning breach: {why}', where, ReasoningBreach, run=run, recv=recv)
+                self._stop_for_reasoning(f'reasoning breach: {why}', where, run, recv)
             cohort = self._handle_cohort(run)
             if cohort is not None and cohort != self.state.get('cohort', 1):
                 return
@@ -951,6 +1002,7 @@ class Coordinator:
         for p in sorted(glob.glob(os.path.join(self.out_dir, '*'))):
             bn = os.path.basename(p)
             if os.path.isfile(p) and (bn.endswith(('.journal.jsonl', '.result.json', '.calllog.jsonl')) or
+                                      '.journal.jsonl.' in bn or       # 0.2.7: set-aside journals (reasoning, unstarted)
                                       '.torn-' in bn or bn.startswith('SCREEN_RESULT') or bn == 'runs.jsonl'):
                 os.replace(p, os.path.join(folder, bn)); moved.append(bn)
         self.state['resolutions'].append(dict(halt=self.state.get('halt'), reason=reason, wall=time.time(), cohort_from=k,
@@ -967,6 +1019,16 @@ class Coordinator:
     # ---------------------------------------------------------------- one run
     def run_task(self, profile, cell, phase, seed, client_factory, max_calls_per_run=J.KEEP, periods=None,
                  amend_reason=None, fixture=False):
+        """One (cell, phase, seed) task, to completion, publication or a stop. 0.2.7: a run set aside for reasoning is
+        followed by a fresh run on the same seed, in a loop (bounded by the set-aside cap, which halts)."""
+        while True:
+            st = self._run_task_once(profile, cell, phase, seed, client_factory, max_calls_per_run=max_calls_per_run,
+                                     periods=periods, amend_reason=amend_reason, fixture=fixture)
+            if st is not _RERUN:
+                return st
+
+    def _run_task_once(self, profile, cell, phase, seed, client_factory, max_calls_per_run=J.KEEP, periods=None,
+                       amend_reason=None, fixture=False):
         # Round 6: a client that is not the production builder's (client_for with the real transport) runs only as a
         # fixture, and that status is recorded when the run starts and never upgraded.
         if fixture:
@@ -1006,6 +1068,10 @@ class Coordinator:
         fresh = not (os.path.exists(jpath) and os.path.getsize(jpath) > 0)
         if not fresh and _unstarted(jpath):
             _set_aside(jpath, 'unstarted'); fresh = True            # stopped before its first model call: nothing asked
+        if not fresh and _reasoning_marker(J.scan_journal(jpath)[0]) is not None:
+            # 0.2.7: a run stopped for reasoning whose journal was not yet moved (the process ended in between)
+            self._set_aside_for_reasoning(jpath, _key(want), cell, phase, seed)
+            return _RERUN
         if not fresh:
             start, st = J.journal_header(jpath)
             if (start.get('run') or {}).get('cohort', 1) != self.state.get('cohort', 1):
@@ -1038,6 +1104,7 @@ class Coordinator:
         if not self.admit(key, remaining):
             return dict(status='ceiling', cell=cell, seed=seed, recorded=self.calls_recorded,
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
+        stopped = None
         try:
             self.register_secrets(client_factory)
             client = getattr(client_factory, 'for_run', client_factory)()   # T5-1: a run's custody (client_for)
@@ -1062,18 +1129,58 @@ class Coordinator:
             return dict(status='halted', cell=cell, seed=seed, pending_oid=stop.pending['oid'],
                         budget=bool(stop.pending.get('budget')), gate=bool(stop.pending.get('gate')),
                         attempts=stop.pending['att'])
+        except ReasoningSetAside as exc:
+            stopped = exc                                         # 0.2.7: set aside once the call count is released
         finally:
             self.release(key, remaining, jpath, before)
+        if stopped is not None:
+            self._set_aside_for_reasoning(jpath, _key(want), cell, phase, seed)
+            return _RERUN
         rec = self.publish(jpath)
         if rec['violations']:
             raise InvalidExecution(f'{_key(want)}: {rec["violation_detail"][:3]}')
         return dict(status='complete', cell=cell, seed=seed)
+
+    def _set_aside_for_reasoning(self, jpath, key, cell, phase, seed):
+        """0.2.7: move a run's journal aside as 'reasoning', append the case to REASONING_SET_ASIDE.jsonl (cohort, cell,
+        phase, seed, the set-aside journal, the receipt and reason), and halt the directory when the cell's set-asides in
+        this cohort and phase exceed REASONING_SET_ASIDE_SHARE of its planned runs (or when no plan size is known)."""
+        with self.lock:
+            marker = _reasoning_marker(J.scan_journal(jpath)[0]) or {}
+            target = _set_aside_target(jpath, 'reasoning')
+            cohort = self.state.get('cohort', 1)
+            # The ledger row is written BEFORE the move, under the name the move gives (the first free one, so a process
+            # stopped between the two finds the same name next time and writes no second row): a set-aside is never lost
+            # from the count, and never counted twice.
+            if not any(x.get('journal') == os.path.basename(target) and x.get('cohort') == cohort
+                       for x in reasoning_set_asides(self.out_dir)):
+                row = dict(cohort=cohort, cell=cell, phase=phase, seed=seed, key=key,
+                           journal=os.path.basename(target), rid=marker.get('rid'), reason=marker.get('reason'),
+                           at=marker.get('at'), wall=time.time())
+                ledger = os.path.join(self.out_dir, REASONING_LEDGER)
+                with open(ledger, 'a') as f:
+                    f.write(json.dumps(row, sort_keys=True, separators=(',', ':')) + '\n')
+                    f.flush(); os.fsync(f.fileno())
+            os.replace(jpath, target)
+            n = sum(1 for x in reasoning_set_asides(self.out_dir)
+                    if x.get('cohort') == cohort and x.get('cell') == cell and x.get('phase') == phase)
+            planned = self.planned.get((cell, phase))
+            if planned is None or n > REASONING_SET_ASIDE_SHARE * planned:
+                limit = 'no planned size is known' if planned is None else \
+                    f'{n} of {planned} planned runs exceeds {REASONING_SET_ASIDE_SHARE:.0%}'
+                self._halt(f'reasoning set-asides in {cell} ({phase}): {limit}', f'{cell} seed {seed}', ReasoningBreach)
 
     def run(self, profile, tasks, client_factory, workers=1, **kw):
         """Run (cell, phase, seed) tasks in the given order with `workers` threads; a task starts only when a worker
         is free, so the order is the order of starting. After a halt, a spent allocation or a ceiling, no further task
         starts. Returns the statuses of the tasks that ran, in task order."""
         statuses = [None] * len(tasks); stop = threading.Event(); errors = []
+        if len(set(tasks)) != len(tasks):                 # 0.2.7: one task per (cell, phase, seed), so the cap's
+            raise IdentityConflict('the task list names a (cell, phase, seed) more than once')   # count is exact
+        planned = {}
+        for cell, phase, _ in tasks:                      # 0.2.7: the denominator of the reasoning set-aside cap: every
+            planned[(cell, phase)] = planned.get((cell, phase), 0) + 1   # entry point passes its stage's whole seed list
+        self.planned = {**self.planned, **planned}
 
         def one(i):
             if stop.is_set():

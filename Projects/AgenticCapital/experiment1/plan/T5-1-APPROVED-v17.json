@@ -1,0 +1,20 @@
+{
+  "item": "T5-1",
+  "config_sha256": "9a929f75e780f7985687b26f84744b34d1811657a200123fd479925bc30344f0",
+  "framework_commit": "8ebf49aaa537e5647b744afbd959275fc2e20166",
+  "wheel_sha256": "360fb93e702690f721a3ce9d675ccf181d944f0b11ad832cebe21368c44d6d62",
+  "simulation_code": "37ed873c55307d8f8bf553ec1ef852048c53367a844dbf0bd0aeb489445ad3e3",
+  "date": "2026-10-21",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-10-21",
+      "basis": "confirmed the four values printed by kevin-setup-v17-environment.sh in his second environment (v17, baseAgent 0.2.4)"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-10-21",
+      "basis": "confirmed the four values with t51_preflight.py on the installed v0.2.4 wheel (a Python 3.11.15 rehearsal environment); approved Kevin Vallier's remaining work in advance (a recorded departure), in his words of 2026-10-21: \"i approve kevin's work ahead of time. Just let him carry out the remainder and begin execution\""
+    }
+  ]
+}
