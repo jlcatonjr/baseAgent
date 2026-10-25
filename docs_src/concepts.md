@@ -95,7 +95,7 @@ WebAssembly hosts check every request a guest makes; see `ports/README.md`.
 
 The Endo.js Schelling model grants a *census* that answers with same-kind and other-kind **counts**, nearby empty
 cells, the same-kind share at a candidate cell, and a move. Neighbour objects never reach the agent, and its moves are
-bounded by the locale it wraps. You can inspect that endowment in the [explorer](explorer/index.html#/schelling).
+bounded by the locale it wraps. You can inspect that endowment in the [explorer](explorer/index.html#/models/schelling).
 
 ## The honest ceiling
 

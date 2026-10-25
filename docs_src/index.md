@@ -11,12 +11,20 @@ through a mediated, budgeted, revocable handle.
 
 <div class="grid cards" markdown>
 
-- **[Getting started](getting-started.md)**: install from a checkout and run a first model.
+- **[Get started](getting-started.md)**: install from a checkout, run a first model, then the [tutorial](tutorial.md).
+- **[Architecture](architecture.md)**: the pieces, one step of a run, and where each rule is enforced.
 - **[Concepts](concepts.md)**: agents, endowments, the model as authority root, schedulers, space.
 - **[The augmented tier](augmented-tier.md)**: giving an agent an LLM capability, and what mediates it.
-- **[API reference](api-reference/index.md)**: every public name, generated from the source.
-- **[API explorer](interactive-explorer.md)**: search the API, and run the Endo.js core in your browser.
-- **[Stability](stability.md)**: what is public, what is not, and the version policy.
+- **[Security model](security-model.md)**: what least authority protects against, which layer enforces it, and what
+  it does not cover.
+- **[Models](models/index.md)**: the six reference models, what each agent is granted, and how to run them.
+- **[Guides](guides/index.md)**: writing a model, designing capabilities, adding an LLM, reproducibility, porting,
+  visualizing.
+- **[Reference](api-reference/index.md)**: every public name, the command-line checks, the trace format, the WIT
+  interface and a glossary.
+- **[API explorer](interactive-explorer.md)**: search the API, inspect endowments, and run five models in your browser.
+- **[Stability](stability.md)**: what is public, what is not, and the version policy; and the
+  [known limitations](known-limitations.md).
 
 </div>
 

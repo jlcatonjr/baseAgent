@@ -11,6 +11,7 @@
 // whole grid, `fracAt` read any cell and `moveTo` went anywhere.
 
 import { maybeHarden } from "./harden.mjs";
+import { markNeighbourObjects } from "./capability.mjs";
 
 const key = (x, y) => `${x},${y}`;
 
@@ -188,7 +189,7 @@ export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius, 
     if ((x === hx && y === hy) || grid.within([hx, hy], [x, y], moveRadius, moore)) return [x, y];
     throw new RangeError(`cell ${JSON.stringify(cell)} is outside this view's move radius ${moveRadius}`);
   };
-  return maybeHarden({
+  const view = {
     here,
     neighbourCells,
     /** Neighbours out to `r`: read-only facets (aid + exposed names) when minted with `expose`; otherwise agent
@@ -244,5 +245,7 @@ export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius, 
       if (c[0] === hx && c[1] === hy) return;
       grid.move(agent, c);
     },
-  });
+  };
+  if (fields === null) markNeighbourObjects(view);   // an object view: refused beside an augmentation
+  return maybeHarden(view);
 }

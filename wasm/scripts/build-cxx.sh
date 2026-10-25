@@ -45,6 +45,15 @@ wasm-tools validate --features component-model "$ART/cxx-augmented.component.was
 wasm-tools component wit "$ART/cxx-augmented.component.wasm" | grep -E "world|import|export step"
 
 log "transpile + run the REAL component through the Component-Model host (matches build-ccpp's depth)"
+rm -rf "$ART/cxx-augmented-transpiled"   # no stale cores from an earlier build are hashed into the record
 jco transpile "$ART/cxx-augmented.component.wasm" --instantiation async -o "$ART/cxx-augmented-transpiled"
 node "$WASM_DIR/harness/run-component.mjs" "$ART/cxx-augmented-transpiled"
 ok "transpiled + ran -> $ART/cxx-augmented-transpiled/"
+
+# Provenance record (2026-10-23): in this build's own transpiled dir, so no record claims another build's files in the
+# shared drop-zone; root artifacts via BI_EXTRA_WASM. Checked by wasm/scripts/check-artifacts-fresh.mjs.
+BI_TOOLCHAIN="$("$WASI_SDK/bin/clang++" --version | head -1); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version); adapter sha256 $(shasum -a 256 "$ADAPTER" | cut -d' ' -f1)" \
+BI_WASM_CMD="clang++ ${CXXFLAGS[*]:-} / clang ${CFLAGS[*]:-}; link ${LINK[*]:-}; wasm-tools component new --adapt reactor; jco transpile --instantiation async" \
+BI_SOURCES="wasm/cxx/src/guest.cpp wit/baseagent-abm.wit wasm/scripts/build-cxx.sh wasm/scripts/lib.sh" \
+BI_EXTRA_WASM="$ART/cxx-augmented.core.wasm $ART/cxx-augmented.component.wasm" \
+  write_build_info cxx-augmented "$ART/cxx-augmented-transpiled"

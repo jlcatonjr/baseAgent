@@ -6,7 +6,7 @@
 // handle) live in each model file — never here — so sibling model builders never conflict.
 
 export { Agent } from "./agent.mjs";
-export { CapabilityError, makeEndowment, NO_ENDOWMENT } from "./capability.mjs";
+export { CapabilityError, makeEndowment, NO_ENDOWMENT, markAugmentation, isAugmentation } from "./capability.mjs";
 export { Scheduler, RandomActivation, SimultaneousActivation } from "./scheduler.mjs";
 export { Model } from "./model.mjs";
 export { Grid, makeLocaleView } from "./space.mjs";

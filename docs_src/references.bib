@@ -1,0 +1,147 @@
+% docs_src/references.bib — the documentation site's references. Each entry is copied VERBATIM from the repository
+% bibliography named above it; an entry no repository bibliography holds is marked "source: verified here" and records
+% where and when it was verified. Only entries that carry a DOI or URL. The reference list
+% on the Models pages is generated from this file by scripts/build_api_site.py.
+
+% source: Projects/ABMComputation/references/bibliography.bib
+@article{Schelling1971,
+  author  = {Schelling, Thomas C.},
+  title   = {Dynamic Models of Segregation},
+  journal = {The Journal of Mathematical Sociology},
+  volume  = {1},
+  number  = {2},
+  pages   = {143--186},
+  year    = {1971},
+  doi     = {10.1080/0022250X.1971.9989794},
+  url     = {https://doi.org/10.1080/0022250X.1971.9989794},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The founding demonstration that
+             macro-level segregation EMERGES from micro-level agents with only mild same-neighbor
+             preferences — the canonical proof that aggregate pattern need not mirror individual
+             intent. Grounds baseAgent's emergence / bottom-up theme and the whole premise that a
+             modeled agent is a locally-acting, boundedly-informed unit, not a global optimizer.}
+}
+
+% source: Projects/ABMComputation/references/bibliography.bib
+@book{EpsteinAxtell1996,
+  author    = {Epstein, Joshua M. and Axtell, Robert L.},
+  title     = {Growing Artificial Societies: Social Science from the Bottom Up},
+  publisher = {Brookings Institution Press / The MIT Press},
+  address   = {Washington, DC / Cambridge, MA},
+  series    = {Complex Adaptive Systems},
+  year      = {1996},
+  isbn      = {9780262550253},
+  url       = {https://direct.mit.edu/books/monograph/2503/Growing-Artificial-SocietiesSocial-Science-from},
+  note      = {PRIMARY, VERIFIED (2026-08-27, MIT Press catalog + ISBN). The Sugarscape program:
+               a single artificial society from which trade, wealth distributions, migration,
+               combat, disease and cultural transmission are GROWN bottom-up. The paradigm statement
+               of "generative" social science and the archetypal multi-agent framework of simple,
+               trusted, homogeneous-rule agents on a spatial grid — exactly the trust model
+               baseAgent identifies as the foundational blind spot.}
+}
+
+% source: Projects/LLMAgentStrategies/references/bibliography.bib
+@article{gode1993allocative,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {PRIMARY. XREF-VERIFIED 2026-09-01 (CrossRef 10.1086/261868). The zero-intelligence (ZI) result our ZI-traders model implements.}
+}
+
+% source: verified here (no repository bibliography holds it)
+@article{Izquierdo2009Markov,
+  author  = {Izquierdo, Luis R. and Izquierdo, Segismundo S. and Gal{\'a}n, Jos{\'e} Manuel and Santos, Jos{\'e} Ignacio},
+  title   = {Techniques to Understand Computer Simulations: Markov Chain Analysis},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2009},
+  volume  = {12},
+  number  = {1},
+  pages   = {6},
+  url     = {https://www.jasss.org/12/1/6.html},
+  note    = {VERIFIED 2026-10-23 against the article page at jasss.org (title, authors, volume, issue, article number; published
+             31 January 2009; no DOI). Its Appendix B analyses Epstein and Axtell's Sugarscape and restates rule M:
+             "If at this moment the agent's sugar wealth is not greater than zero, then the agent dies."
+             (jasss.soc.surrey.ac.uk/12/1/6/appendixB/EpsteinAxtell1996.html).}
+}
+
+% source: Projects/SecurityPOLA/references/bibliography.bib
+@article{SaltzerSchroeder1975,
+  author  = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title   = {The Protection of Information in Computer Systems},
+  journal = {Proceedings of the IEEE},
+  volume  = {63},
+  number  = {9},
+  pages   = {1278--1308},
+  year    = {1975},
+  doi     = {10.1109/PROC.1975.9939},
+  url     = {https://doi.org/10.1109/PROC.1975.9939},
+  note    = {PRIMARY, VERIFIED (2026-08-27, IEEE Xplore doc 9939 + DOI resolver).
+             GROUNDS FLAGGED PLACEHOLDER #1. The protection-principle canon: economy of mechanism,
+             fail-safe defaults, complete mediation, open design, separation of privilege,
+             LEAST PRIVILEGE, least common mechanism, psychological acceptability. Also the
+             origin of the "principle of least privilege" phrasing the ocap POLA refines.
+             Full text mirror: https://www.cs.virginia.edu/~evans/cs551/saltzer/}
+}
+
+% source: Projects/SecurityPOLA/references/bibliography.bib
+@article{DennisVanHorn1966,
+  author  = {Dennis, Jack B. and Van Horn, Earl C.},
+  title   = {Programming Semantics for Multiprogrammed Computations},
+  journal = {Communications of the ACM},
+  volume  = {9},
+  number  = {3},
+  pages   = {143--155},
+  year    = {1966},
+  doi     = {10.1145/365230.365252},
+  url     = {https://doi.org/10.1145/365230.365252},
+  note    = {PRIMARY, VERIFIED. Introduces the capability as a unit of designated authority — the
+             root of the object-capability line that Endo.js/SES (Layer A) continues.}
+}
+
+% source: Projects/BoundaryRedTeamProgram/references/bibliography.bib
+@article{Hardy1988,
+  author  = {Hardy, Norm},
+  title   = {The Confused Deputy: (or why capabilities might have been invented)},
+  journal = {ACM SIGOPS Operating Systems Review},
+  volume  = {22},
+  number  = {4},
+  pages   = {36--38},
+  year    = {1988},
+  doi     = {10.1145/54289.871709},
+  url     = {https://doi.org/10.1145/54289.871709},
+  note    = {PRIMARY, VERIFIED. Names the confused deputy — a program tricked into misusing
+             ambient authority it holds by default — and argues capabilities are the structural
+             cure. Directly grounds the T2 confused-deputy threat and the Layer-A model exposure.}
+}
+
+% source: Projects/SecurityPOLA/references/bibliography.bib
+@phdthesis{Miller2006,
+  author = {Miller, Mark Samuel},
+  title  = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school = {Johns Hopkins University},
+  year   = {2006},
+  address = {Baltimore, MD},
+  url    = {https://jscholarship.library.jhu.edu/handle/1774.2/873},
+  note   = {PRIMARY, VERIFIED + READ-VERBATIM (2026-08-27). GROUNDS FLAGGED PLACEHOLDER #2 —
+             now read in the source, not merely corroborated. Full text: http://erights.org/talks/thesis/markm-thesis.pdf
+             (erights + JHU handle bot-block the automated fetcher; the identical PDF was fetched
+             and read this session via mirror https://worrydream.com/refs/Miller_2006_-_Robust_Composition.pdf).
+             Sections read: Ch.9 "The Object-Capability Paradigm" — Sec.9.3 "Selective Revocation:
+             Redell's Caretaker Pattern" (p.68, makeCaretaker returns [caretaker, gate]; the gate's
+             disable() revokes; "such access may dangerously exceed least authority. In order to
+             practice POLA, Alice might need to somehow restrict the rights she grants"); Sec.9.4
+             "Analysis and Blind Spots" (p.70; permission-vs-authority — "To render a permission-only
+             analysis useless, a threat model need not include either malice or accident; it need only
+             include subjects following security best practices"); the MEMBRANE pattern (Fig 9.3, p.71
+             — a caretaker that wraps every non-data reference crossing in either direction, "all
+             these caretakers revoke together"); Sec.9.5 "Access Abstraction" (p.72; "POLA simply
+             adds that authority should be handed out only on a need to do basis"). Also relevant:
+             Ch.2.2 "Attenuating Authority", Ch.8 "Bounding Access Rights", Ch.11 "Confinement",
+             Ch.21 "The Fractal Nature of Authority" (nested POLA multiplicatively reduces attack
+             surface). Grounds Layer-A attenuated-facet exposure, revocation, and the P2 attenuation
+             mapping in 03-architecture-spec.md.}
+}

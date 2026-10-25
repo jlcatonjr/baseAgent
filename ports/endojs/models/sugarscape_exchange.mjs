@@ -807,6 +807,18 @@ export class SugarscapeExchangeModel extends Model {
     return out;
   }
 
+  /** Two-good cells as [x, y, sugar, spice] for every cell holding either good (a read-only render accessor, added
+   *  for the API explorer so a viewer need not reach into the field or decode a packed value). */
+  twoGoodCells() {
+    const sugar = this.field.value.get("sugar"), spice = this.field.value.get("spice");
+    const out = [];
+    for (const k of new Set([...sugar.keys(), ...spice.keys()])) {
+      const s = sugar.get(k) ?? 0, t = spice.get(k) ?? 0;
+      if (s + t > 0) { const [x, y] = k.split(",").map(Number); out.push([x, y, s, t]); }
+    }
+    return out;
+  }
+
   /** Agent positions + wealth as [x, y, sugar, spice] for the agent overlay. */
   agentCells() {
     return this.agents.map((a) => {

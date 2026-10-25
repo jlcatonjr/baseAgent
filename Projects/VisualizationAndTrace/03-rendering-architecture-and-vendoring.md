@@ -87,6 +87,11 @@ the doc loads, at which point a spatial trace's `grid`/`legend` become known and
 (`viz/index.html`:349–355 `[INTERNAL]`). `reset()` fetches the file and throws a "serve from the repo
 root" error on a non-OK HTTP status (`viz/index.html`:356–361 `[INTERNAL]`).
 
+> **Update (2026-10-23).** This describes the viewer as of 2026-09-07. Since `b588b104` (2026-09-18) the native
+> columns (Python / C / C++ / Rust / Julia) no longer replay traces: they run live as OS processes through
+> `viz/live-server.mjs`, and `trc()` routes to `liveNativeEngine`. `traceReplayEngine` is kept in `viz/index.html`
+> but no menu entry uses it. See `docs/viz-execution-modes-report.md` (its native-live update) and `viz/README.md`.
+
 ### 3.2 The wasm-component engine and the model host
 
 `wasmEngine(p, kind, lang, base)` runs the agent decision inside the operator-built, jco-transpiled
@@ -117,6 +122,8 @@ runs enter as **trace replays**, so they are not keyed as live engines
 (`viz/index.html`:448–449 `[INTERNAL]`); `populateLanguages()` lists only the languages present for the
 selected model and keeps the language across a model switch when possible
 (`viz/index.html`:500–505 `[INTERNAL]`).
+
+> **Update (2026-10-23).** `trc()` now routes to `liveNativeEngine`, not `traceReplayEngine`: see the update in §3.1.
 
 ## 5. Rendering: canvas grid, agent overlay, legend, and D3 charts
 

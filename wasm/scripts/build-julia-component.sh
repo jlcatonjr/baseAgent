@@ -107,4 +107,12 @@ jco transpile "$ART/julia-dga-augmented.component.wasm" --instantiation async \
   --name julia-dga-augmented -o "$ART/julia-dga-augmented-transpiled"
 
 gate
+
+# Provenance record (2026-10-23): in this build's own transpiled dir, so no record claims another build's files in the
+# shared drop-zone; root artifacts via BI_EXTRA_WASM. Checked by wasm/scripts/check-artifacts-fresh.mjs.
+BI_TOOLCHAIN="$(julia --version); $("$WASI_SDK/bin/clang" --version | head -1); $(python3 --version); $(wasm-tools --version); jco $(jco --version)" \
+BI_WASM_CMD="code_llvm -> datalayout/export retarget -> clang -nostdlib reactor --gc-sections -O2; component embed --world dga-agent; component new; jco transpile --name julia-dga-augmented" \
+BI_SOURCES="wasm/julia/component/guest.jl wasm/julia/component/dga-agent.wit wasm/scripts/build-julia-component.sh wasm/scripts/lib.sh" \
+BI_EXTRA_WASM="$ART/julia-dga-augmented.core.wasm $ART/julia-dga-augmented.embedded.wasm $ART/julia-dga-augmented.component.wasm" \
+  write_build_info julia-dga-augmented "$ART/julia-dga-augmented-transpiled"
 say "done -- the viz julia-wasm DGA column will load the genuine component (serve from the repo root)."

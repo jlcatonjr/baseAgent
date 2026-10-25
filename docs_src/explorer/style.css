@@ -20,6 +20,8 @@
   --series-2: #eb6834;
   --series-3: #1baf7a;
   --mark-dot: #0b0b0b;
+  --sugar: #eda100;
+  --spice: #6250d6;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -43,6 +45,8 @@
     --series-2: #d95926;
     --series-3: #199e70;
     --mark-dot: #f0efec;
+    --sugar: #c98500;
+    --spice: #9085e9;
   }
 }
 :root[data-theme="dark"] {
@@ -66,6 +70,8 @@
   --series-2: #d95926;
   --series-3: #199e70;
   --mark-dot: #f0efec;
+  --sugar: #c98500;
+  --spice: #9085e9;
 }
 
 * { box-sizing: border-box; }
@@ -247,3 +253,55 @@ figcaption .hint { margin-bottom: 0.5rem; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* --- explanation blocks (strip, status line, about) --------------------------------------------- */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.5rem 1rem;
+  margin: 0.5rem 0 0.75rem; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.strip div { min-width: 0; }
+.strip dt { font-size: 0.78rem; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.03em; }
+.strip dd { margin: 0.15rem 0 0; font-size: 0.92rem; }
+.status-line { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem;
+  font-size: 0.85rem; color: var(--text-2); }
+.status-line li { min-width: 0; overflow-wrap: anywhere; }
+.status-line span { font-weight: 700; color: var(--text); margin-right: 0.25rem; }
+details.about { margin: 0 0 0.75rem; }
+details.about summary { cursor: pointer; color: var(--accent); min-height: 1.75rem; }
+.view > h2 + .lede, #endow-head .lede { margin-bottom: 0.5rem; }
+
+/* --- models view ---------------------------------------------------------------------------------- */
+.model-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 0.25rem; }
+.model-pick label { font-weight: 600; }
+.field.check label { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; }
+.params-hint { grid-column: 1 / -1; }
+.run-row { margin-bottom: 0.5rem; }
+#models-error { background: var(--surface); border: 1px solid var(--err); color: var(--err); padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 0.75rem; }
+#world { width: 100%; height: auto; display: block; touch-action: manipulation; }
+#world:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#trades { width: 100%; height: 260px; display: block; }
+.empty-text { fill: var(--muted); font-size: 13px; }
+.end-label { fill: var(--text-2); font-size: 11px; }
+.firms { max-height: 22rem; }
+.firms table, #series-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+.firms th, .firms td { text-align: right; padding: 0.2rem 0.6rem; border-bottom: 1px solid var(--surface-2); }
+.minis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0.75rem 1rem; }
+figure.mini { margin: 0; min-width: 0; }
+figure.mini figcaption { font-size: 0.9rem; font-weight: 600; }
+figure.mini .unit { font-weight: 400; color: var(--text-2); }
+figure.mini svg { width: 100%; height: 150px; display: block; }
+figure.mini svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.2rem 0.75rem; margin: 0.5rem 0; }
+.kv dt { color: var(--text-2); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+#model-inspector h4 { margin: 0.75rem 0 0.25rem; font-size: 0.95rem; }
+.caps { padding-left: 1.1rem; margin: 0.25rem 0; }
+.caps li { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.legend .sw.empty { background: var(--empty-cell); border: 1px solid var(--border); }
+.legend .dot-sw { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--text); margin-right: 0.35rem; vertical-align: 0.05em; }
+.legend .ln { background: var(--text-2); }
+#series-table th, #series-table td { padding: 0.2rem 0.5rem; text-align: right; border-bottom: 1px solid var(--surface-2); }
+#series-table thead th { position: sticky; top: 0; background: var(--surface); }
+.table-twin .table-scroll { max-height: 16rem; overflow: auto; }
+
+/* the ZI trade table: a few hundred rows, so it scrolls inside the panel */
+.trades-table { max-height: 18rem; overflow-y: auto; }
+.trades-table td { font-variant-numeric: tabular-nums; }

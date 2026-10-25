@@ -67,7 +67,7 @@ CapabilityError: agent is not endowed with capability 'model' (has: rng)
 ('model', 'rng') ('rng',)
 ```
 
-[Try this in the browser](explorer/index.html#/endowment): the explorer runs the same logic on the Endo.js core.
+[Try this in the browser](explorer/index.html#/endowments): the explorer runs the same logic on the Endo.js core.
 
 ## Next
 

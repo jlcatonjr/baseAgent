@@ -17,11 +17,11 @@ sandbox** (so a real fixture exists — no fabrication, Rule 5 / C-4):
 | Column | Type | Source | Fidelity |
 |---|---|---|---|
 | **Endo.js (live)** | live engine | `ports/endojs/models/sugarscape_exchange.mjs` (`dgaEngine`) | `viz/check_dga.mjs` |
-| **Python (trace)** | replay | `viz/samples/python-dga.trace.json` (`make_dga()`) | source of record |
-| **C (trace)** | replay | `ports/c/dga.c` → `viz/samples/c-dga.trace.json` (clang) | `viz/check_dga_native.mjs c` |
-| **C++ (trace)** | replay | `ports/cpp/src/dga.cpp` → `viz/samples/cpp-dga.trace.json` (clang++) | `viz/check_dga_native.mjs cpp` |
-| **Rust (trace)** | replay | `ports/rust/src/bin/dga.rs` → `viz/samples/rust-dga.trace.json` (cargo) | `viz/check_dga_native.mjs rust` |
-| **Julia (trace)** | replay | `ports/julia/models/dga.jl` (+ `dga.sh`) → `viz/samples/julia-dga.trace.json` | `viz/check_dga_native.mjs julia` |
+| **Python (native, live)** | `viz/live-server.mjs` process | `viz/stream_model.py` → `models/` (the fixture `viz/samples/python-dga.trace.json` is `make_dga()`'s) | source of record |
+| **C (native, live)** | `viz/live-server.mjs` process | `ports/c/dga.c` (clang; `--stream`) | `viz/check_dga_native.mjs c` |
+| **C++ (native, live)** | `viz/live-server.mjs` process | `ports/cpp/src/dga.cpp` (clang++; `--stream`) | `viz/check_dga_native.mjs cpp` |
+| **Rust (native, live)** | `viz/live-server.mjs` process | `ports/rust/src/bin/dga.rs` (cargo; `--stream`) | `viz/check_dga_native.mjs rust` |
+| **Julia (native, live)** | `viz/live-server.mjs` process | `ports/julia/models/dga.jl` (+ `dga.sh`; `--stream`) | `viz/check_dga_native.mjs julia` |
 | **C / C++ / Rust wasm (live)** | live component | `createWorld("dga")` in `wasm/demo/model-hosts.mjs` + pre-built `{ccpp,cxx,rust}-augmented` guests | node harness + `_dgaInternals` self-check |
 | **Julia wasm (live, Route W component)** | live jco Component (scalar ABI); J1b WasmGC fallback | `wasm/julia/component/guest.jl` → `julia-dga-augmented.component.wasm` (Julia IR → wasi-clang-18 → `wasm-tools component new`) under `juliaWasmEngine` + the same `createWorld("dga")` host; falls back to `wasm/julia/guest.jl` → `guest.wasm` (WasmGC) | `run-component.mjs` (component, all branches) / `run-julia.mjs` 6 checks (J1b) + **frame-equality vs c-wasm** |
 

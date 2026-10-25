@@ -138,18 +138,20 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
     <label>% vacant <input type="range" id="sch-vacant" step="0.01" min="0" max="0.9" value="0.2"><span id="sch-vacant-val" class="sub">0.20</span></label>
     <span class="sub">period <b id="sch-period">0</b></span>
   </span>
-  <!-- Continuous DGA init knobs — LIVE columns only (endojs + *-wasm): crossover (herding) rate and
-       basic-breed fraction. A trace column replays a frozen run, so a continuous value can't be honoured
-       there. Mutation scale is controller-driven (out of scope), so it is not exposed. -->
+  <!-- Continuous DGA init knobs, shown for every DGA column (every column now runs live): crossover (herding) rate
+       and basic-breed fraction. Endo.js, the wasm columns and Python honour both. The native C/C++/Rust/Julia
+       processes honour crossover; for % basic, C and C++ ignore a fraction and Rust and Julia treat any value below 1
+       as an evolving mixed start (see each port's CLI). Mutation scale is controller-driven (out of scope), so it is
+       not exposed. -->
   <span id="dga-panel" hidden>
     <label>crossover <input type="range" id="dga-cross" step="0.05" min="0" max="1" value="0.5"><span id="dga-cross-val" class="sub">0.50</span></label>
     <label>% basic <input type="range" id="dga-basic" step="0.1" min="0" max="1" value="1"><span id="dga-basic-val" class="sub">1.0</span></label>
   </span>
-  <!-- Discrete DGA toggles — EVERY column (all languages). Live columns (endojs/*-wasm) rebuild the
-       model; native trace columns replay the matching pre-built run: <lang>-dga[-split][-basic].json. -->
+  <!-- Discrete DGA toggles — EVERY column (all languages). Every column rebuilds the model with them: Endo.js and
+       the wasm columns in the page, the native columns as flags on the process viz/live-server.mjs spawns. -->
   <span id="dga-split-panel" hidden>
-    <label title="Breed determined by the distributed GA (mixed ~50/50 start, mutation at birth, market-exit selection) — overrides % basic. Live columns evolve it; native trace columns replay their GA-breed (evolve) run vs. their all-basic run."><input type="checkbox" id="dga-evolve-breed"> GA breed</label>
-    <label title="Split the map on the SW→NE diagonal into single-good regions — a supply chain. The two hills sit ON the divide so both goods are locally reachable; agents survive under the fixed Leontief rule. Live columns rebuild it; native trace columns replay their -split run. Start with agents≈2000."><input type="checkbox" id="dga-split"> split map</label>
+    <label title="Breed determined by the distributed GA (mixed ~50/50 start, mutation at birth, market-exit selection) — overrides % basic. Every column rebuilds the run with it (native columns pass --evolve-breed)."><input type="checkbox" id="dga-evolve-breed"> GA breed</label>
+    <label title="Split the map on the SW→NE diagonal into single-good regions — a supply chain. The two hills sit ON the divide so both goods are locally reachable; agents survive under the fixed Leontief rule. Every column rebuilds the run with it (native columns pass --split). Start with agents≈2000."><input type="checkbox" id="dga-split"> split map</label>
   </span>
   <label>seed <input type="number" id="seed" step="1" value="42"></label>
   <button id="play" class="primary">▶ play</button>
@@ -292,11 +294,7 @@ function schellingEngine(p) {
 function sugarscapeEngine(p) {
   const width = +p.width || 50, height = +p.height || 50, n = +p.param || 400, seed = +p.seed || 0;
   let m;
-  const sugarCells = () => {
-    const out = [];
-    for (const [k, v] of m.field.sugar) if (v > 0) { const [x, y] = k.split(",").map(Number); out.push([x, y, v]); }
-    return out;
-  };
+  const sugarCells = () => m.sugarCells();   // the model's public accessor (same cells, same order)
   // Agent positions overlay — the sugar heatmap is `cells`, so agents need their own layer to show.
   const agentCells = () => m.agents.map((a) => m.grid.positionOf(a));
   const scal = () => ({ population: m.agents.length, total_sugar: m.data("total_sugar").at(-1),
@@ -318,7 +316,8 @@ function sugarscapeEngine(p) {
 // regions and no agent renders on empty land. The two-good economics is also told through the series
 // (price convergence, Gini on sugar+spice wealth, TFP, mean_r, capital,
 // births). numTypes/percentVacant have no analogue here; the DGA panel exposes init-only crossover rate
-// + basic-breed fraction. Live only (endojs) — there is no wasm DGA host and no cross-language fixture.
+// + basic-breed fraction. This is the Endo.js column; the native columns run through viz/live-server.mjs and the
+// C/C++/Rust/Endo.js/Julia wasm columns through createWorld("dga") (wasm/demo/model-hosts.mjs).
 function dgaEngine(p) {
   const width = +p.width || 50, height = +p.height || 50, n = +p.param || 250, seed = +p.seed || 0;
   const crossoverRate = (p.crossoverRate != null && p.crossoverRate !== "") ? +p.crossoverRate : 0.5;
@@ -335,16 +334,8 @@ function dgaEngine(p) {
   // Cells carry BOTH goods packed as sugar*1000 + spice (levels are small ints), so one scalar cell
   // value differentiates sugar vs spice in drawGrid/tooltip while staying a plain 3-tuple (schema- and
   // check_render-compatible). Identical packing in the Python producer (make_dga) so trace + live match.
-  const packedCells = () => {
-    const sug = m.field.value.get("sugar"), spi = m.field.value.get("spice");
-    const keys = new Set([...sug.keys(), ...spi.keys()]);
-    const out = [];
-    for (const k of keys) {
-      const s = sug.get(k) || 0, p = spi.get(k) || 0;
-      if (s + p > 0) { const [x, y] = k.split(",").map(Number); out.push([x, y, s * 1000 + p]); }
-    }
-    return out;
-  };
+  // From the model's public accessor twoGoodCells() ([x, y, sugar, spice], same cells and order as the field).
+  const packedCells = () => m.twoGoodCells().map(([x, y, s, p]) => [x, y, s * 1000 + p]);
   const scal = () => ({ population: m.agents.length, average_price: dv("average_price"),
     gini_wealth: gini(m.agents.map((a) => a.good.sugar + a.good.spice)),           // D8: two-good wealth
     tfp: dv("tfp"), capital: dv("capital"), mean_r: dv("mean_r"), births: dv("births"),
@@ -364,6 +355,10 @@ function ziEngine(p) {
   let m, t, stale, periodTick, allPrices;
   // A period ends the way runPeriod() ends it: on quiescence (no trade for QUIESCENCE ticks AND an
   // empty book) OR at the MAX_TICKS cap — without the cap a book that never clears idles forever.
+  // Tick-level stepping has no public API (the model offers runPeriod() only), so this adapter reads m.market and
+  // m.scheduler directly, as runPeriod() does. Adding a tick API means editing zi_traders.mjs, which the in-guest
+  // Endo.js build bundles (wasm/endojs-inguest/bundle.config.mjs); left for that change. ports/endojs/engines.mjs
+  // steps whole periods through runPeriod() instead.
   function startPeriod() { m.market.resetPeriod(); for (const a of m.agents) a.resetPeriod(); stale = 0; periodTick = 0; }
   return {
     meta: () => ({ model: "zi_traders", cell_kind: "categorical" }),
@@ -513,10 +508,10 @@ function liveNativeEngine(p, lang, model, label) {
     dispose() { clearTimeout(openTimer); openTimer = null; if (src) { try { src.close(); } catch { /* ignore */ } src = null; } },
   };
 }
-// Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document from another language port
-// (Python / C / C++ / Rust / Julia) through the SAME pipeline — the concrete demonstration that
-// visualization is language-neutral (viz/trace-schema.md). Used for the native-language trace
-// instances, which do not run in-browser; it replays their recorded series (and frames/events) tick by tick.
+// Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document through the SAME pipeline — the concrete
+// demonstration that visualization is language-neutral (viz/trace-schema.md). UNUSED since the native columns moved
+// to live runs (liveNativeEngine below / trc()): no MATRIX cell calls it. Kept, not deleted, so a trace viewer can be
+// re-enabled without rewriting it; viz/check_render.mjs still checks the render math against the saved traces.
 function traceReplayEngine(p, file, modelName) {
   let doc = null, i = 0;
   // A trace may carry an EMPTY `frames: []` (the C / Rust / Endo.js emitters always include the key)
@@ -689,13 +684,14 @@ const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
 // The LIVE engines the MATRIX below references by key: the five Endo.js in-browser models, and the
 // per-language wasm-component engines (one generic augmented-agent component per language — C, C++,
 // Rust, and Endo.js JS-in-wasm — serves all five models). Native-language runs (Python/C/C++/Rust/
-// Julia) enter the MATRIX as trace replays instead, so they are NOT keyed here.
+// Julia) enter the MATRIX through trc()/trcDga(), which run them live via viz/live-server.mjs, so they are NOT keyed
+// here.
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
   axtell: axtellEngine, dga: dgaEngine,
   // C and C++ are SEPARATE wasm components: the C guest (ccpp-augmented, wasm/ccpp/src/guest.c) and
   // the C++ guest (cxx-augmented, wasm/cxx/src/guest.cpp). Both are pure actuators, so their
   // trajectories are identical — the split demonstrates that each native language compiles to its own
-  // contained Route-W component (symmetric with the separate C and C++ native trace ports).
+  // contained Route-W component (symmetric with the separate C and C++ native ports).
   "schelling-c": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-cxx": W_ENGINE("schelling", "cxx", "cxx-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
   "sugarscape-c": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-cxx": W_ENGINE("sugarscape", "cxx", "cxx-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
   "zi-c": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-cxx": W_ENGINE("zi", "cxx", "cxx-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented"),
@@ -717,8 +713,8 @@ const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (bro
 // ---- two-axis selection: a MODEL dropdown + a LANGUAGE dropdown jointly pick the engine ----------
 // Instead of one flat menu of every model/language pair, #model chooses the model and #language
 // chooses the language/variant available FOR that model. Each MATRIX cell resolves to an engine: a
-// LIVE engine (Endo.js in-browser; the C, C++ & Rust wasm components) or a TRACE replay of
-// samples/<lang>-<model>.trace.json (Python/C/C++/Rust/Julia native runs). Only cells that exist are
+// LIVE engine: Endo.js in-browser, a wasm component, or a native process (Python/C/C++/Rust/Julia) run live by
+// viz/live-server.mjs (trc(), which keys on the old samples/<lang>-<model>.trace.json names). Only cells that exist are
 // offered — an unavailable pair is never listed, so no selection can silently break.
 const MODELS = [
   { id: "schelling",  label: "Schelling segregation" },
@@ -805,7 +801,7 @@ const MATRIX = {
     "endojs-wasm": live("axtell-endojs", NAX),
   },
   // Two-good Sugarscape-with-exchange (DGA) — the COMPLETE language/type matrix (Rule 5 / C-4: real
-  // fixtures/hosts only). Endo.js live + Python/C/C++/Rust/Julia trace replays (packed sugar*1000+spice
+  // fixtures/hosts only). Endo.js live + Python/C/C++/Rust/Julia native live runs (packed sugar*1000+spice
   // cells, gated by check_dga_native.mjs) + C/C++/Rust wasm-live (jco COMPONENTS: createWorld("dga") host
   // over the pre-built generic guests) + julia-wasm (Route W — a GENUINE jco COMPONENT over a scalar-
   // decomposed world, build-julia-component.sh; falls back to the Route-J1b WasmGC guest if only that is
@@ -1109,8 +1105,8 @@ async function reset() {
     engine = null; return;
   }
   if (gen !== resetGen) return;   // superseded while loading: don't render this engine over the newer one
-  // Re-read meta AFTER the load: a trace-replay engine only knows its grid/legend once the JSON is
-  // fetched, so its first (pre-fetch) meta reported no grid. Without this, trace-backed spatial models
+  // Re-read meta AFTER the load: an engine that loads first (the live-native stream, or the unused trace-replay
+  // engine) only knows its grid/legend once it has loaded, so its first meta reported no grid. Without this, such spatial models
   // (sugarscape/schelling) stay mis-classified as non-spatial and never render — the "no updates on
   // language switch" bug. Idempotent for the live/wasm engines (their meta is stable).
   meta = engine.meta();
@@ -1190,9 +1186,10 @@ function syncSchellingPanel() {
   $("schelling-panel").hidden = $("model").value !== "schelling";
 }
 // DGA panels. Every DGA column now runs the model LIVE — endojs and *-wasm in-browser, and the native
-// columns (Python / C / C++ / Rust / Julia) as real processes via the backend — so ALL of them honour the
-// continuous knobs (crossover / % basic) and the discrete toggles (GA breed / split map), threaded either
-// into the constructor (in-browser) or the live query string (native). So the panels show for any DGA column.
+// columns (Python / C / C++ / Rust / Julia) as real processes via the backend — so all of them honour crossover
+// and the discrete toggles (GA breed / split map), threaded either into the constructor (in-browser) or the live
+// query string (native). % basic is exact in Endo.js, the wasm columns and Python; native C/C++ ignore it and native
+// Rust/Julia reduce it to all-Basic (>= 1) or evolve (< 1). So the panels show for any DGA column.
 function dgaColumnIsLive() {
   return true;
 }
@@ -1254,7 +1251,7 @@ $("download").onclick = downloadTrace;
 window.addEventListener("error", (e) => { $("err").textContent = "load error: " + e.message +
   " — serve from the repo root so ../ports modules resolve."; });
 
-// ---- "Execution modes" tab: trace / live / wasm, explained core→outward ------------------------
+// ---- "Execution modes" tab: native / live / wasm, explained core→outward ------------------------
 // Copy is sourced from docs/viz-execution-modes-report.md (§2/§3/§4), accuracy-audited, so the tab
 // and the report cannot drift. Rendering is compositional: walk L0→L4 (core first), and at each
 // layer show a row per SELECTED mode. All 7 non-empty combinations are coherent by construction.
