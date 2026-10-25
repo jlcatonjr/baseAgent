@@ -40,7 +40,7 @@ eight contrasts, the cell labels, the collapse sensitivity of every claim that u
 and the descriptive outputs: the institution interaction and each cell's lower tail. Every bootstrap-based
 classification is approximate; the sensitivity qualifier marks the claims most exposed to the specified
 unseen-collapse scenario."""
-import os, sys, json, hashlib, math, platform, statistics as st
+import os, sys, json, hashlib, math, platform, collections, statistics as st
 import numpy, scipy
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -53,6 +53,10 @@ from baseagent.production import service as SV, plans as PLANS    # noqa: E402  
 CONFIG = os.path.join(ROOT, 'config', 'experiment1_v16.json')
 CFG = json.load(open(CONFIG))
 FREEZE_MARKER = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')          # tests point this elsewhere
+# T5-1 departure of 24 Oct 2026 (plan/T5-1-DEPARTURE-jev-argmax-0.01.md): this version's own freeze. It supersedes the
+# freeze above and names the plans it accepts although they were frozen under the superseded code, each with the
+# departure that applies to it; any other plan still needs the analysis code it was frozen with. Never overwritten.
+DEPARTURE_FREEZE = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN_v7.json')    # tests point this elsewhere
 def analysis_files():
     """The files of the analysis identity (read at call time, so a test can point CONFIG elsewhere)."""
     return (os.path.join(HERE, 'analysis.py'), os.path.join(HERE, 'analyze.py'),
@@ -120,13 +124,36 @@ def confirmatory_seeds(cell, n):
     return [b['first'] + b['per_cell_offset'] * k + i for i in range(n)]
 
 
+def departure_for(plan):
+    """T5-1 departure of 24 Oct 2026: the departure under which this version accepts a plan frozen under the superseded
+    analysis code, or None. Accepted only when this version's freeze (DEPARTURE_FREEZE) records the current analysis
+    code, supersedes exactly the code of the plan's own freeze (FREEZE_MARKER), and names the plan's hash with a
+    departure record whose SHA-256 still matches; anything else is refused by verify_plan as before."""
+    if not os.path.exists(DEPARTURE_FREEZE) or not os.path.exists(FREEZE_MARKER):
+        return None
+    dep, prior = json.load(open(DEPARTURE_FREEZE)), json.load(open(FREEZE_MARKER))
+    if dep.get('analysis_code') != analysis_code_hash():
+        return None
+    sup = (dep.get('supersedes') or {}).get('analysis_code')
+    if sup is None or sup != prior.get('analysis_code') or sup != plan.get('analysis_code'):
+        return None
+    for d in dep.get('departures') or []:
+        if d.get('plan_sha') == plan.get('plan_sha'):
+            rec = os.path.join(ROOT, d.get('record') or '')
+            if not os.path.isfile(rec) or hashlib.sha256(open(rec, 'rb').read()).hexdigest() != d.get('record_sha256'):
+                raise AnalysisError(f"the departure record for plan {plan.get('plan_sha', '')[:12]} is missing or changed")
+            return d
+    return None
+
+
 def verify_plan(plan, approved_sha=None, check_code=True):
-    """The frozen plan, checked against itself, its approval, the analysis freeze and the frozen configuration."""
+    """The frozen plan, checked against itself, its approval, the analysis freeze and the frozen configuration. A plan
+    frozen under the superseded analysis code passes only under a recorded departure (departure_for)."""
     if plan.get('plan_sha') != plan_digest(plan):
         raise AnalysisError('the plan does not match its own hash: it was changed after it was frozen')
     if approved_sha is not None and plan['plan_sha'] != approved_sha:
         raise AnalysisError('the plan is not the approved plan')
-    if check_code:
+    if check_code and departure_for(plan) is None:
         if plan.get('analysis_code') != analysis_code_hash():
             raise AnalysisError('the analysis code differs from the code the plan was frozen with')
         if not os.path.exists(FREEZE_MARKER) or json.load(open(FREEZE_MARKER)).get('analysis_code') != plan['analysis_code']:
@@ -349,12 +376,17 @@ def analyze_directory(out_dir, controls, check_code=True):
             t0_status.update({k: sr.get(k) for k in ('passed', 'unusable', 'prompts', 'cutoff')})
     elif t0_status['outcome'] == 'not completed':
         t0_status['reason'] = (st.get('t0_screen_closed') or {}).get('reason')
-    argmax = decisions_only_argmax(out_dir, mine) if 'jev_instruction' in plan['model'] else None      # before inference
+    dep = departure_for(plan)                     # T5-1 departure of 24 Oct 2026 (plan/T5-1-DEPARTURE-jev-argmax-0.01.md)
+    unit = (dep or {}).get('argmax_reporting_unit', 0.0)
+    argmax = decisions_only_argmax(out_dir, mine, unit) if 'jev_instruction' in plan['model'] else None  # before inference
     out = analyze_model(core, controls, plan, approved_sha=ap['sha'], check_code=check_code, expected_service=expected,
                         side_runs=side, t0_model=_t0_model(st, plan), t0_status=t0_status)              # K13; v3.0
     out['runs_of_other_cohorts_excluded'] = len(rows) - len(mine)
     if argmax is not None:
         out['decisions_only_argmax'] = argmax
+    if dep is not None:
+        out['departure'] = dict(label=dep.get('label'), record=dep.get('record'), record_sha256=dep.get('record_sha256'),
+                                plan_frozen_under=plan.get('analysis_code'), analyzed_under=analysis_code_hash())
     return out
 
 
@@ -517,15 +549,20 @@ def robustness_report(C, side_runs, ctrl, plan, t0_status=None):
     return out
 
 
-def decisions_only_argmax(out_dir, rows):
+def decisions_only_argmax(out_dir, rows, unit=0.0):
     """Spec v3.1, A10: every usable reply of the decisions-only model in the runs' journals (each journal verified
     against the hash its result records) must return a choice with the highest recorded probability (ties allowed);
     a choice with a lower probability stops the analysis. A usable reply without a recorded choice or distribution, or
     whose choice the distribution does not list, is counted as unverifiable and reported. The check fails closed (Jim's
     note of 2 October, adopted by Kevin): a usable reply missing its recorded choice is unverifiable, never skipped, so
     a renamed field cannot pass unseen; and if the runs hold usable replies but none could be checked, the analysis
-    stops."""
+    stops.
+    T5-1 departure of 24 Oct 2026 (plan/T5-1-DEPARTURE-jev-argmax-0.01.md): with `unit` (the API's reporting unit,
+    0.01, given only under that recorded departure) a choice at most one unit below the highest probability is counted
+    per phase and cell instead of stopping, and the strict check's verdict is reported beside it; anything lower still
+    stops. Without it (unit 0) the check is the registered one."""
     checked = unverifiable = 0
+    within = collections.Counter()
     for r in rows:
         jp = os.path.join(out_dir, os.path.basename(r.get('journal') or ''))
         if not r.get('journal') or not os.path.isfile(jp):
@@ -546,15 +583,28 @@ def decisions_only_argmax(out_dir, rows):
             if 'draw' not in meta or not isinstance(dist, dict) or not dist or draw not in dist:
                 unverifiable += 1                                    # fails closed: counted, never skipped
                 continue
-            if dist[draw] < max(dist.values()) - 1e-12:
-                raise AnalysisError(f"{r.get('cell')} {r.get('seed')} request {rec.get('rid')}: the decisions-only model "
-                                    f"returned {draw!r}, which is not an argmax of its recorded probabilities")
+            top = max(dist.values())
+            if dist[draw] < top - 1e-12:
+                if not (unit and dist[draw] >= top - unit - 1e-9):
+                    raise AnalysisError(f"{r.get('cell')} {r.get('seed')} request {rec.get('rid')}: the decisions-only "
+                                        f"model returned {draw!r}, which is not an argmax of its recorded probabilities"
+                                        + (f" within {unit}" if unit else ""))
+                within[(r.get('phase'), r.get('cell'))] += 1
             checked += 1
     if unverifiable and not checked:
         raise AnalysisError(f"the decisions-only model's runs hold {unverifiable} usable replies and none could be "
                             "checked against its recorded probabilities (a missing or renamed choice or distribution)")
-    return dict(replies_checked=checked, unverifiable=unverifiable,
-                note='every checked choice is an argmax of its recorded probabilities (ties allowed)')
+    out = dict(replies_checked=checked, unverifiable=unverifiable,
+               note='every checked choice is an argmax of its recorded probabilities (ties allowed)')
+    if unit:
+        n = sum(within.values())
+        out.update(reporting_unit=unit, below_argmax_within_unit=n,
+                   below_argmax_by_phase_cell={f'{ph} {c}': v for (ph, c), v in sorted(within.items(), key=str)},
+                   strict_check=(f'stops: {n} of {checked} checked replies returned an option below the argmax'
+                                 if n else 'passes'),
+                   note=f'every checked choice is within {unit} (one reporting unit) of the highest recorded probability; '
+                        'the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026')
+    return out
 
 
 def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, exploratory=False, expected_service=None,

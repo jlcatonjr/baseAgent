@@ -769,6 +769,84 @@ def test_v31_the_argmax_check_fails_closed():
         assert res['replies_checked'] == 1 and res['unverifiable'] == 1, res
 
 
+def test_t51_departure_argmax_within_one_reporting_unit():
+    """T5-1 departure of 24 Oct 2026 (plan/T5-1-DEPARTURE-jev-argmax-0.01.md): with the reporting unit 0.01, a choice
+    exactly one unit below the highest recorded probability (also with a float artifact, 0.47000000000000003 against
+    0.46) is counted per phase and cell and the strict verdict is reported; two units below still stops; and without
+    the unit the check is the registered one, which stops on one unit."""
+    import json, hashlib
+
+    def journal(tmp, name, recs, cell='LS-A', phase='confirmatory'):
+        p = os.path.join(tmp, name)
+        open(p, 'w').write('\n'.join(json.dumps(r) for r in recs) + '\n')
+        return dict(journal=name, journal_sha=hashlib.sha256(open(p, 'rb').read()).hexdigest(), cell=cell, seed=1,
+                    phase=phase)
+    one = [{'j': 'recv', 'rid': 1, 'reply': '1', 'meta': {'draw': '1', 'distribution': {'0': 0.46, '1': 0.45, '2': 0.09}}},
+           {'j': 'recv', 'rid': 2, 'reply': '0', 'meta': {'draw': '0', 'distribution': {'0': 0.46, '1': 0.47000000000000003}}},
+           {'j': 'recv', 'rid': 3, 'reply': '2', 'meta': {'draw': '2', 'distribution': {'0': 0.2, '2': 0.8}}}]
+    two = [{'j': 'recv', 'rid': 1, 'reply': '1', 'meta': {'draw': '1', 'distribution': {'0': 0.46, '1': 0.44}}}]
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = [journal(tmp, 'one.journal.jsonl', one), journal(tmp, 'g1.journal.jsonl', one[:1], 'LL-B-g1', 'diagnostic')]
+        res = Z.decisions_only_argmax(tmp, rows, 0.01)
+        assert res['replies_checked'] == 4 and res['below_argmax_within_unit'] == 3, res
+        assert res['below_argmax_by_phase_cell'] == {'confirmatory LS-A': 2, 'diagnostic LL-B-g1': 1}, res
+        assert res['strict_check'].startswith('stops: 3 of 4') and res['reporting_unit'] == 0.01, res
+        for rws, u in ((rows, 0.0), ([journal(tmp, 'two.journal.jsonl', two)], 0.01)):
+            try:
+                Z.decisions_only_argmax(tmp, rws, u)
+                raise AssertionError(f'accepted {rws} at unit {u}')
+            except Z.AnalysisError:
+                pass
+        assert 'below_argmax_within_unit' not in Z.decisions_only_argmax(tmp, [journal(tmp, 'ok.journal.jsonl', one[2:])])
+
+
+def test_t51_departure_accepts_only_the_named_plan():
+    """T5-1 departure of 24 Oct 2026: a plan frozen under the superseded analysis code passes verify_plan only when this
+    version's freeze records the current code, supersedes exactly the plan's own freeze, and names the plan's hash with
+    an unchanged departure record; another plan from the same freeze, a changed record, or a departure freeze made with
+    other code is refused, and a plan frozen under the current code is checked as before."""
+    import json, hashlib
+    prior = 'a' * 64
+    named = seal(dict(_plan(), analysis_code=prior))
+    other = seal(dict(_plan(dict(N, **{'LS-B': 61})), analysis_code=prior))
+    saved = Z.FREEZE_MARKER, Z.DEPARTURE_FREEZE
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            rec = os.path.join(tmp, 'record.md'); open(rec, 'w').write('the departure\n')
+            Z.FREEZE_MARKER = os.path.join(tmp, 'prior.json'); json.dump({'analysis_code': prior}, open(Z.FREEZE_MARKER, 'w'))
+            Z.DEPARTURE_FREEZE = os.path.join(tmp, 'v7.json')
+
+            def write(code, sha):
+                json.dump(dict(analysis_code=code, supersedes=dict(marker='prior.json', analysis_code=prior),
+                               departures=[dict(plan_sha=named['plan_sha'], record=rec, record_sha256=sha,
+                                                argmax_reporting_unit=0.01, label='within one reporting unit')]),
+                          open(Z.DEPARTURE_FREEZE, 'w'))
+
+            def refused(plan, why):
+                try:
+                    Z.verify_plan(plan)
+                    raise AssertionError(f'accepted: {why}')
+                except Z.AnalysisError:
+                    pass
+            refused(named, 'no departure freeze')
+            good = hashlib.sha256(open(rec, 'rb').read()).hexdigest()
+            write(Z.analysis_code_hash(), good)
+            assert Z.verify_plan(named)['plan_sha'] == named['plan_sha']
+            assert Z.departure_for(named)['argmax_reporting_unit'] == 0.01 and Z.departure_for(other) is None
+            refused(other, 'a plan the departure does not name')
+            write('b' * 64, good)
+            refused(named, 'a departure freeze made with other analysis code')
+            write(Z.analysis_code_hash(), '0' * 64)
+            refused(named, 'a changed departure record')
+            write(Z.analysis_code_hash(), good)
+            current = _plan()
+            refused(current, 'a current-code plan under a prior-code freeze marker')
+            json.dump({'analysis_code': Z.analysis_code_hash()}, open(Z.FREEZE_MARKER, 'w'))
+            assert Z.verify_plan(current)['plan_sha'] == current['plan_sha'] and Z.departure_for(named) is None
+        finally:
+            Z.FREEZE_MARKER, Z.DEPARTURE_FREEZE = saved
+
+
 def test_the_freeze_binds_the_secondary_analysis_beside_the_identity():
     """T5-1 re-freeze (D34; Kevin, 18 October): the marker records John's secondary analysis files by SHA-256 beside
     the analysis identity, and changing them changes neither analysis_code nor the files the identity covers."""

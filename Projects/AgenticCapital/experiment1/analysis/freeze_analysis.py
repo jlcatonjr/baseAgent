@@ -10,13 +10,18 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import analyze as Z
 
-def freeze(path=None, secondary=None):
+def freeze(path=None, secondary=None, supersedes=None, departures=None):
+    """T5-1 departure of 24 Oct 2026: a later version's freeze (analyze.DEPARTURE_FREEZE) also records the freeze it
+    supersedes ({marker, analysis_code}) and the plans it accepts under a recorded departure (plan_sha, record,
+    record_sha256, argmax_reporting_unit, label); see analyze.departure_for."""
     path = path or os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     files = list(Z.analysis_files())
     rec = dict(analysis_code=Z.analysis_code_hash(), frozen=time.time(),
                files={os.path.relpath(p, ROOT): hashlib.sha256(open(p, 'rb').read()).hexdigest() for p in files},
                secondary_analysis=secondary_analysis(secondary))
+    if supersedes is not None:
+        rec.update(supersedes=supersedes, departures=list(departures or []))
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix='.tmp-', suffix='.json')
     with os.fdopen(fd, 'w') as f:
         json.dump(rec, f, indent=1); f.flush(); os.fsync(f.fileno())
