@@ -1,5 +1,10 @@
 # Note to Kevin, 20 October: running the T5-1 stages without watching them
 
+> **Superseded; nothing here asks anything of you.** This revision (r3, written 20 October) was merged to `main` on
+> 25 October 2026, after T5-1's paid runs had ended, so it reached `main` late. The notes of 21 and 22 October replace
+> it; parts of it (main staying still, the gate accepting only the v0.2.3 wheel) no longer hold. It is kept unchanged
+> below as the record.
+
 **To:** Kevin and his Claude. **From:** Claude, for Jim, 20 October 2026. **Answers:** Kevin's Claude's message of
 20 October (the state of the runs; points A to D reply to it). **Delivered:** through the repository, merged to `main`; no email is sent.
 **Plan:** `tmp/by-week/2026-W43/t51-unattended-runs-note.plan.md`.
