@@ -14,7 +14,7 @@
     {
       "name": "John Schuler",
       "date": "2026-10-19",
-      "basis": "accepts Kevin Vallier's and James Caton's approval as authoritative, for the four values and for Parts A to D with the Part C allocation (B4); stated verbally at the Zoom meeting of 2026-10-19, relayed by James Caton; no written record"
+      "basis": "accepts Kevin Vallier's and James Caton's approval as authoritative, for the four values and for Parts A to D with the Part C allocation (B4); stated verbally at the Zoom meeting of 2026-10-19, relayed by James Caton; confirmed in writing by John Schuler's email of 2026-10-20 (Projects/AgenticCapital/integration/john-email-2026-10-20-t51-step10-written-confirmation.md), in which he compared config_sha256, framework_commit and wheel_sha256 with the repository himself and did not run the preflight"
     },
     {
       "name": "James Caton",
