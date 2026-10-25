@@ -41,7 +41,7 @@
 <!-- strategies:ZIC -->
 <g id="node5" class="node">
 <title>strategies:ZIC</title>
-<g id="a_node5"><a xlink:title="baseagent/markets/cda/strategies.py:137&#45;140">
+<g id="a_node5"><a xlink:title="baseagent/markets/cda/strategies.py:138&#45;141">
 <polygon fill="#ffffff" stroke="#3a3a37" points="611.5,-216 544.5,-216 544.5,-180 611.5,-180 611.5,-216"/>
 <text text-anchor="middle" x="578" y="-201.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">strategies</text>
 <text text-anchor="middle" x="578" y="-189.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ZIC</text>
@@ -58,7 +58,7 @@
 <!-- strategies:settle -->
 <g id="node6" class="node">
 <title>strategies:settle</title>
-<g id="a_node6"><a xlink:title="baseagent/markets/cda/strategies.py:61&#45;64">
+<g id="a_node6"><a xlink:title="baseagent/markets/cda/strategies.py:62&#45;65">
 <polygon fill="#ffffff" stroke="#3a3a37" points="292.5,-216 225.5,-216 225.5,-180 292.5,-180 292.5,-216"/>
 <text text-anchor="middle" x="259" y="-201.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">strategies</text>
 <text text-anchor="middle" x="259" y="-189.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">settle</text>
@@ -239,7 +239,7 @@
 <!-- capability:Endowment -->
 <g id="node10" class="node">
 <title>capability:Endowment</title>
-<g id="a_node10"><a xlink:title="baseagent/capability.py:49&#45;52">
+<g id="a_node10"><a xlink:title="baseagent/capability.py:52&#45;55">
 <polygon fill="#ffffff" stroke="#3a3a37" points="797,-52 719,-52 719,-16 797,-16 797,-52"/>
 <text text-anchor="middle" x="758" y="-37.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">capability</text>
 <text text-anchor="middle" x="758" y="-25.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Endowment</text>

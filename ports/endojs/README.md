@@ -25,17 +25,21 @@ node ports/endojs/run.mjs
 Runs all three models, asserts the emergent results, prints metrics, and writes
 `viz/samples/endojs-{schelling,sugarscape,zi}.trace.json`. No dependencies — pure ES modules.
 
-**In-session validated metrics** (`node v23`, this port's PRNG):
+**In-session validated metrics** (re-measured 2026-10-22 with node v24.22.1, `node ports/endojs/run.mjs`, on
+`fix/api-remediation-2026-10-22`; this port's PRNG; the committed `viz/samples/endojs-*.trace.json` regenerate byte for
+byte):
 
 | Model | Result | Assertions |
 |---|---|---|
-| Schelling (seed 42, 40 ticks) | segregation **0.496 → 0.917**, unhappy **417 → 0** | mild preference drives high segregation |
-| Sugarscape (seed 42, 150 ticks) | population **400 → 211** plateau, surviving-wealth **Gini 0.384** | die-off to carrying capacity; skewed wealth |
+| Schelling (30×30, density 0.8, threshold 0.55, seed 42, 40 ticks) | segregation **0.496 → 0.928**, unhappy **417 → 0** (quiescent from tick 15) | mild preference drives high segregation |
+| Sugarscape (n=400, 50×50, seed 42, 150 ticks) | population **400 → 241** plateau, surviving-wealth **Gini 0.382** | die-off to carrying capacity; skewed wealth |
 | ZI-traders (seed 0, 25 periods) | efficiency **0.946**, mean price **105.98** (CE **105.0**), **11.24** trades/period | high efficiency + price convergence from zero intelligence |
 
-All 12 emergent-result assertions pass; all three traces parse and conform to `baseagent-trace/v1`
-(series aligned to frames). These track the Python anchor closely (Py: 0.502→0.910; 400→214, Gini
-0.372; eff 0.960, price 105.40).
+All 12 emergent-result assertions pass; all three traces parse and conform to `baseagent-trace/v1` (series aligned to
+frames). This table had kept earlier values: Sugarscape 211, Gini 0.384 until `fefebe62` (2026-08-28, the random rule-M
+tie-break), and Schelling 0.917 until `8b906111` (2026-09-25, the strict parser unification); both checked by running
+each commit and its parent. The Python anchor at the same settings: Schelling 0.502 → 0.907; Sugarscape 400 → 235,
+Gini 0.363; ZI efficiency 0.952, mean price 102.06 (`ports/README.md` gives the commands).
 
 ### (b) `harden.mjs` — SES-hardened entry  ⚠ OPERATOR-OOB (authored, not run in-session)
 

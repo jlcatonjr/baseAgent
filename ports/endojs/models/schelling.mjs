@@ -115,7 +115,7 @@ export class SchellingModel extends Model {
       const kind = this.numTypes === 2 ? (i < nMinority ? 0 : 1) : i % this.numTypes;
       const agent = new SchellingAgent(i, kind, threshold, undefined);
       this.grid.place(agent, cells[i]); // place first — census binds to position
-      const locale = this.grid.localeFor(agent, radius, true);
+      const locale = this.grid.localeFor(agent, radius, true, moveRadius);
       agent.endowment = this.endow({
         census: makeNeighbourCensus(locale, kind, moveRadius),
         rng: this.rngSubstream(i),

@@ -46,7 +46,7 @@ def test_excluded_and_extra_exports_are_shown_not_dropped():
 
 
 SNIPPETS = {
-    "first_model.py": ["ticks: 20", "total wealth conserved: True"],
+    "first_model.py": ["ticks: 20", "total wealth conserved: True", "trader 0 holds: Endowment(exchange)"],
     "capability_error.py": ["Endowment(rng)",
                             "CapabilityError: agent is not endowed with capability 'model' (has: rng)",
                             "('model', 'rng') ('rng',)"],

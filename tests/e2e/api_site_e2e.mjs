@@ -272,7 +272,7 @@ try {
   await step(page, log, "endowment: look inside", async () => {
     await page.click("#peek");
     const r = await lastRes();
-    if (!r.text.includes('["get","has","names","augmented"]')) fail("endowment: peek", r.text);
+    if (!r.text.includes('["get","has","names","augmented","replaced"]')) fail("endowment: peek", r.text);
   });
   await step(page, log, "endowment: no grants", async () => {
     for (const v of ["rng", "locale", "model"]) await page.uncheck(`input[name=grant][value=${v}]`);

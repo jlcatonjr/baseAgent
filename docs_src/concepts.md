@@ -19,9 +19,10 @@ construction. Three rules follow from its definition:
 - **POLA by name.** `get(name)` on a name that was not granted raises
   [`CapabilityError`](api-reference/baseagent.md#capabilityerror). The capability is unreachable, not merely denied.
 - **No mutation after the grant.** The endowment copies what it is given, so the granter cannot change it later.
-- **Augmentation makes a new endowment.** `augmented(**more)` returns a *new* endowment with the extra
-  capabilities, and the original is unchanged. No name is ever removed, but passing a name the endowment already holds
-  replaces that capability in the new endowment.
+- **Augmentation only adds.** `augmented(**more)` returns a *new* endowment with the extra capabilities; the original
+  is unchanged. A name the endowment already holds is refused with `ValueError` (since 1.1). To swap a capability, for
+  example for an attenuated handle, the authority root calls `replaced(**caps)`, which accepts only names already
+  held.
 
 A [`Capability`](api-reference/baseagent.md#capability) is a handle that exposes a narrow authority through its
 methods: a neighbourhood view, an RNG stream, a market handle. Passing a capability to another holder is delegation:
@@ -52,23 +53,33 @@ it treats a plain agent and an augmented agent identically, as objects with `ste
 ## Space
 
 A [`Grid`](api-reference/baseagent.md#grid) belongs to the model and is never handed to an agent. An agent gets a
-[`LocaleView`](api-reference/baseagent.md#localeview) bound to its own position. Through it, the agent can see its
-neighbourhood, list empty cells nearby and request a move. `occupant(cell)` is limited to its reach: outside it, it
-raises `ValueError`.
+[`LocaleView`](api-reference/baseagent.md#localeview) bound to its own position, with its reach fixed when the model
+mints it (since 1.1):
 
-!!! warning "What a `LocaleView` does not bound"
-    `neighbour_cells`, `neighbours` and `empty_cells` accept a `radius` argument that overrides the radius the view was
-    minted with, and `move_to` checks only that the target cell is empty, not that it is near. So a `LocaleView` scopes
-    an agent's view to its *position*, not to a distance. `neighbours()` also returns the neighbouring agent objects,
-    each with its own endowment. The same holds in the Endo.js port. A model that needs a tighter bound grants a
-    narrower capability.
+```python
+locale = grid.locale_for(agent, radius=1, move_radius=6)   # see 1 cell around, move up to 6 cells
+```
 
-The Endo.js Schelling model narrows the *view*. It grants a *census* that answers with same-kind and other-kind
-**counts**, nearby empty cells, the same-kind share at a candidate cell, and a move, so neighbour objects never reach
-the agent at all. It does not narrow the *move*: the census passes the move straight to the locale, so it is no more
-bounded than `move_to`, and the cap of eight candidate cells is the agent's own rule in `step()`, not the
-capability's. You can inspect that endowment in the
-[explorer](explorer/index.html#/schelling).
+| Method | Reach |
+|---|---|
+| `neighbour_cells()`, `neighbours()`, `occupant(cell)` | up to `radius` |
+| `empty_cells()` | up to `max(radius, move_radius)`: it says which cells are *empty* that far, not who occupies the others |
+| `move_to(cell)` | the current cell, or an empty cell within `move_radius` (distance wraps on a torus) |
+
+Anything beyond raises `ValueError`, as does a malformed cell or one off a bounded grid. `move_radius` defaults to
+`radius`; `move_radius=0` grants perception without movement.
+
+!!! warning "What a `LocaleView` still does not bound"
+    `neighbours()` returns the neighbouring **agent objects**, and an agent's `endowment` is a public attribute. So a
+    holder of a raw `LocaleView` can reach a neighbour's capabilities, use them within that neighbour's own bounds, and
+    replace its endowment. Changing that would break callers, so it is a 2.0 item. Until then, a model that needs less
+    grants a narrower, model-defined capability that keeps neighbour objects inside it, as the
+    [first example](getting-started.md#a-first-model) and the Schelling *census* do. The other language ports (C, C++,
+    Rust, Julia) and the WebAssembly demo host do not check the reach yet; see `ports/README.md`.
+
+The Endo.js Schelling model grants a *census* that answers with same-kind and other-kind **counts**, nearby empty
+cells, the same-kind share at a candidate cell, and a move. Neighbour objects never reach the agent, and its moves are
+bounded by the locale it wraps. You can inspect that endowment in the [explorer](explorer/index.html#/schelling).
 
 ## The honest ceiling
 

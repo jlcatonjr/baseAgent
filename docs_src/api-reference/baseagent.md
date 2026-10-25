@@ -30,7 +30,7 @@ where the runtime boundary lives; plain agents are trusted. See `capability.py` 
 | [`CapabilityError`](#capabilityerror) | exception | Raised when an agent reaches for a capability it was not endowed with. |
 | [`Endowment`](#endowment) | class | The immutable set of capabilities an agent is granted at construction (its 'world'). |
 | [`NO_ENDOWMENT`](#no-endowment) | constant | A shared empty endowment for plain agents that need no granted capabilities. |
-| [`Grid`](#grid) | class | A 2D grid of single-occupancy cells (toroidal). Owned by the model, not by agents. |
+| [`Grid`](#grid) | class | A 2D grid of single-occupancy cells, toroidal (default) or bounded. Owned by the model, not by agents. |
 | [`LocaleView`](#localeview) | class | A capability: read the neighbourhood of ONE agent's position, and request a move. |
 | [`Model`](#model) | class | Base model: population + scheduler + RNG + a step counter. |
 | [`RNGStream`](#rngstream) | class | A capability wrapping a private RNG stream, so an agent draws randomness through a granted handle rather than reaching a global RNG (POLA for stochasticity +… |
@@ -103,7 +103,10 @@ The immutable set of capabilities an agent is granted at construction (its 'worl
 POLA: `get` on an un-endowed name raises rather than silently returning None, so a capability an
 agent was not granted is unreachable *by name*, not merely 'denied'. `augmented` implements the
 augmentation seam (doc 01 §4): it returns a NEW endowment with additional capabilities (e.g. an
-LLM capability) — a monotonic grant that never mutates the original and never removes authority.
+LLM capability) — a monotonic grant that never mutates the original and never removes or replaces
+authority (an existing name is refused). `replaced` is the explicit swap of capabilities already
+held (e.g. an attenuated handle for a broader one); it can narrow or widen, so it is the authority
+root's deliberate act, never a side effect of a grant.
 
 **Members**
 
@@ -111,6 +114,7 @@ LLM capability) — a monotonic grant that never mutates the original and never 
 - `has(name: str) -> bool`
 - `names() -> tuple[str, ...]`
 - `augmented(**more: object) -> 'Endowment'` — Return a new endowment = this one plus `more` (the augmentation grant). Never mutates.
+- `replaced(**swap: object) -> 'Endowment'` — Return a new endowment with each named capability swapped for the one given. Never mutates.
 
 ---
 
@@ -134,20 +138,23 @@ A shared empty endowment for plain agents that need no granted capabilities.
 class Grid(width: int, height: int, torus: bool=True) -> None
 ```
 
-A 2D grid of single-occupancy cells (toroidal). Owned by the model, not by agents.
+A 2D grid of single-occupancy cells, toroidal (default) or bounded. Owned by the model, not by agents.
 
 The model uses `place`, `move`, `remove`, and reads occupancy; it hands each agent a `LocaleView`
 (a capability) rather than the grid.
 
 **Members**
 
+- `cell(cell) -> tuple[int, int]` — `cell` as a stored coordinate: two integers (anything `operator.index` accepts), wrapped on a torus.
 - `place(agent: object, cell: tuple[int, int]) -> None`
 - `move(agent: object, cell: tuple[int, int]) -> None`
 - `remove(agent: object) -> None`
 - `position_of(agent: object) -> tuple[int, int]`
 - `neighbourhood(cell: tuple[int, int], radius: int=1, moore: bool=True) -> Iterator[tuple[int, int]]`
-- `occupant(cell: tuple[int, int]) -> object | None`
-- `locale_for(agent: object, radius: int=1, moore: bool=True) -> 'LocaleView'` — Mint the scoped capability an agent is endowed with for spatial interaction.
+- `occupant(cell: tuple[int, int]) -> object | None` — The agent at `cell`, or None. Cells are looked up as stored: wrapped, in-range coordinates (every cell the grid hands out is one; normalize any other with `cell`).
+- `offset(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int]` — The per-axis distance (|dx|, |dy|) between stored cells `a` and `b`, the short way round on a torus.
+- `within(a: tuple[int, int], b: tuple[int, int], radius: int, moore: bool=True) -> bool` — Whether stored cell `b` lies in `neighbourhood(a, radius, moore)` (or is `a`): Chebyshev distance for Moore, Manhattan for von Neumann, wrapped on a torus. O(1); equals the membership test.
+- `locale_for(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None) -> 'LocaleView'` — Mint the scoped capability an agent is endowed with for spatial interaction.
 
 ---
 
@@ -156,22 +163,32 @@ The model uses `place`, `move`, `remove`, and reads occupancy; it hands each age
 *class* · bases `Capability` · defined in `baseagent.space` · source [`baseagent/space.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/space.py) · Endo.js: `makeLocaleView()` ([`ports/endojs/core/space.mjs`](https://github.com/jlcatonjr/baseAgent/blob/main/ports/endojs/core/space.mjs))
 
 ```python
-class LocaleView(grid: Grid, agent: object, radius: int, moore: bool) -> None
+class LocaleView(grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None=None) -> None
 ```
 
 A capability: read the neighbourhood of ONE agent's position, and request a move.
 
-Scoped to the agent it was minted for — it cannot query arbitrary cells or other agents'
-locales. This is the agent's entire spatial authority.
+Scoped to the agent it was minted for, with its reach fixed at mint (since 1.1):
+  * perception (`neighbour_cells`, `neighbours`, `occupant`) up to `radius`;
+  * move options (`empty_cells`) up to `max(radius, move_radius)`: they disclose which cells are EMPTY that far,
+not who occupies the others;
+  * `move_to` only to the current cell or an empty cell within `move_radius` (wrapped on a torus).
+Anything beyond raises `ValueError`. This is the agent's entire spatial authority.
+
+Not bounded here: `neighbours()` returns the neighbouring agent OBJECTS, through which a holder can reach their
+public attributes, including their endowments. Grant a narrower, model-defined view (a census of counts) when
+that matters. In Python all of this is discipline, not a runtime boundary (see `capability.py`).
 
 **Members**
 
 - `here() -> tuple[int, int]`
-- `neighbour_cells(radius: int | None=None) -> list[tuple[int, int]]`
+- `radius` *(property)* — The perception radius fixed at mint.
+- `move_radius` *(property)* — The move radius fixed at mint.
+- `neighbour_cells(radius: int | None=None) -> list[tuple[int, int]]` — The cells around this agent, out to `radius` (default and maximum: the perception radius).
 - `neighbours(radius: int | None=None) -> list[object]`
-- `empty_cells(radius: int | None=None) -> list[tuple[int, int]]`
+- `empty_cells(radius: int | None=None) -> list[tuple[int, int]]` — Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in the neighbourhood's order. On a small torus a cell can appear more than once (the neighbourhood wraps).
 - `occupant(cell: tuple[int, int]) -> object | None`
-- `move_to(cell: tuple[int, int]) -> None`
+- `move_to(cell: tuple[int, int]) -> None` — Move to `cell`: the current cell (no move) or an empty cell within the move radius. Raises `ValueError` for anything else (too far, off a bounded grid, malformed, occupied).
 
 ---
 

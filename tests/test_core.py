@@ -61,6 +61,29 @@ def test_augmentation_is_a_monotonic_grant():
     assert augmented.get("locale") == "L"                     # nothing removed
 
 
+def test_augmentation_refuses_an_existing_name():
+    """A grant only adds (since 1.1): re-granting a held name raises instead of silently replacing it."""
+    base = Endowment(locale="L", model="broad")
+    try:
+        base.augmented(model="other")
+        assert False, "should have raised"
+    except ValueError as e:
+        assert "'model'" in str(e) and "replaced()" in str(e)
+    assert base.get("model") == "broad"                        # untouched
+
+
+def test_replaced_swaps_only_held_names():
+    base = Endowment(locale="L", model="broad")
+    narrower = base.replaced(model="attenuated")
+    assert narrower.get("model") == "attenuated" and narrower.get("locale") == "L"
+    assert base.get("model") == "broad"                         # original untouched
+    try:
+        base.replaced(rng="R")                                  # a swap, never a grant
+        assert False, "should have raised"
+    except ValueError as e:
+        assert "'rng'" in str(e) and "augmented()" in str(e)
+
+
 def test_honest_ceiling_pola_is_discipline_not_boundary():
     """Doc 01 §2: in Python, plain-agent POLA rests on discipline+trust, NOT a runtime boundary.
     We DEMONSTRATE the non-guarantee: a hostile agent can reach past its endowment via reflection.

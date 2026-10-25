@@ -111,7 +111,17 @@ function makeResourceView(grid, field, agent, vision) {
       }
       return candidates;
     },
-    moveTo: (cell) => grid.move(agent, cell),
+    /** Move to the current site or a site on the N/S/E/W rays within vision (the rule-M candidates); throws
+     *  otherwise (bounded since 1.1, ABM audit KF-01). */
+    moveTo: (cell) => {
+      const [cx, cy] = here();
+      if (Array.isArray(cell) && cell[0] === cx && cell[1] === cy) return;   // staying put: the common case
+      const [x, y] = grid.cell(cell);
+      if (x === cx && y === cy) return;
+      const [dx, dy] = grid.offset([cx, cy], [x, y]);                       // on a N/S/E/W ray, within vision
+      if ((dy === 0 && dx <= vision) || (dx === 0 && dy <= vision)) { grid.move(agent, [x, y]); return; }
+      throw new RangeError(`cell ${JSON.stringify(cell)} is not within this agent's vision ${vision}`);
+    },
     harvestBoth() {
       const [x, y] = here();
       return { sugar: field.harvest(x, y, "sugar"), spice: field.harvest(x, y, "spice") };

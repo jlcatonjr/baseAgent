@@ -21,7 +21,7 @@ digraph "A5-extension-points" {
     "baseagent.markets.cda.information:TradeCountView" [label="TradeCountView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:279"];
     "baseagent.markets.cda.model:CDAMarketModel" [label="CDAMarketModel\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:98"];
     "baseagent.markets.cda.model:CDATrace" [label="CDATrace\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:85"];
-    "baseagent.markets.cda.strategies:CDATrader" [label="CDATrader\nbaseagent.markets.cda.strategies" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:68"];
+    "baseagent.markets.cda.strategies:CDATrader" [label="CDATrader\nbaseagent.markets.cda.strategies" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:69"];
     "baseagent.markets.zi_traders:LLMTrader" [label="LLMTrader\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:229"];
     "baseagent.markets.zi_traders:MarketHandle" [label="MarketHandle\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:123"];
     "baseagent.markets.zi_traders:ZIMarketModel" [label="ZIMarketModel\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:323"];
@@ -35,13 +35,13 @@ digraph "A5-extension-points" {
     "models.schelling:SchellingAgent" [label="SchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:138"];
     "models.schelling:SchellingModel" [label="SchellingModel\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:253"];
     "models.sugarscape:SugarscapeModel" [label="SugarscapeModel\nmodels.sugarscape" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:36"];
-    "models.sugarscape_agents:BasicTwoGoodAgent" [label="BasicTwoGoodAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:736"];
-    "models.sugarscape_agents:LLMSugarAgent" [label="LLMSugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:300"];
-    "models.sugarscape_agents:PolicyTwoGoodAgent" [label="PolicyTwoGoodAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:863"];
-    "models.sugarscape_agents:ResourceView" [label="ResourceView\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:163"];
-    "models.sugarscape_agents:SugarAgent" [label="SugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:224"];
+    "models.sugarscape_agents:BasicTwoGoodAgent" [label="BasicTwoGoodAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:747"];
+    "models.sugarscape_agents:LLMSugarAgent" [label="LLMSugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:311"];
+    "models.sugarscape_agents:PolicyTwoGoodAgent" [label="PolicyTwoGoodAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:874"];
+    "models.sugarscape_agents:ResourceView" [label="ResourceView\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:174"];
+    "models.sugarscape_agents:SugarAgent" [label="SugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:235"];
     "models.sugarscape_agents:SugarView" [label="SugarView\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:95"];
-    "models.sugarscape_agents:TwoGoodSugarAgent" [label="TwoGoodSugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:387"];
+    "models.sugarscape_agents:TwoGoodSugarAgent" [label="TwoGoodSugarAgent\nmodels.sugarscape_agents" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:398"];
   }
   subgraph "cluster_augment" { label="baseAgent augmentation" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "augment.example:AugmentedMover" [label="AugmentedMover\naugment.example" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/example.py:46"];
@@ -56,7 +56,7 @@ digraph "A5-extension-points" {
     "baseagent.scheduler:RandomActivation" [label="RandomActivation\nbaseagent.scheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:27"];
     "baseagent.scheduler:Scheduler" [label="Scheduler\nbaseagent.scheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:16"];
     "baseagent.scheduler:SimultaneousActivation" [label="SimultaneousActivation\nbaseagent.scheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:36"];
-    "baseagent.space:LocaleView" [label="LocaleView\nbaseagent.space" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:77"];
+    "baseagent.space:LocaleView" [label="LocaleView\nbaseagent.space" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:121"];
     "baseagent.trace:Trace" [label="Trace\nbaseagent.trace" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/trace.py:19"];
   }
   "augment.example:AugmentedMover" -> "baseagent.agent:Agent" [style=solid color="#4a3aa7" arrowhead=empty];

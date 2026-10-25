@@ -32,11 +32,11 @@ ceiling and `README.md`.
 | [`Decision`](#decision) | class | The result of evaluating a caveat set: `ok`, or denied with a reason. Data, fail-closed. |
 | [`NO_CAVEATS`](#no-caveats) | constant | An empty caveat set — unattenuated authority (subject still to the manager's other checks). |
 | [`PINNED_VOCABULARY`](#pinned-vocabulary) | constant | The names in the pinned vocabulary — exported so a port/test can assert the fragment is finite. |
-| [`max_prompt_len`](#max-prompt-len) | function |  |
-| [`prompt_prefix`](#prompt-prefix) | function |  |
-| [`deny_substring`](#deny-substring) | function |  |
-| [`expires_after_tick`](#expires-after-tick) | function |  |
-| [`max_calls`](#max-calls) | function |  |
+| [`max_prompt_len`](#max-prompt-len) | function | A caveat that admits a call only while the prompt is at most `n` characters long. |
+| [`prompt_prefix`](#prompt-prefix) | function | A caveat that admits a call only when the prompt starts with `s`. |
+| [`deny_substring`](#deny-substring) | function | A caveat that refuses a call whose prompt contains `s`. |
+| [`expires_after_tick`](#expires-after-tick) | function | A caveat that admits a call only up to and including model tick `t` (the tick the manager was last told, `CapabilityManager.set_tick`). |
+| [`max_calls`](#max-calls) | function | A caveat that admits a call only while the agent has made fewer than `n` calls. |
 
 !!! note "Exported, not covered by STABILITY.md"
     `augmented_goose_backend` (exported for convenience, excluded from the public surface by STABILITY.md).
@@ -345,7 +345,7 @@ The names in the pinned vocabulary — exported so a port/test can assert the fr
 def max_prompt_len(n: int) -> Caveat
 ```
 
-*No docstring in source.*
+A caveat that admits a call only while the prompt is at most `n` characters long.
 
 ---
 
@@ -357,7 +357,7 @@ def max_prompt_len(n: int) -> Caveat
 def prompt_prefix(s: str) -> Caveat
 ```
 
-*No docstring in source.*
+A caveat that admits a call only when the prompt starts with `s`.
 
 ---
 
@@ -369,7 +369,7 @@ def prompt_prefix(s: str) -> Caveat
 def deny_substring(s: str) -> Caveat
 ```
 
-*No docstring in source.*
+A caveat that refuses a call whose prompt contains `s`.
 
 ---
 
@@ -381,7 +381,8 @@ def deny_substring(s: str) -> Caveat
 def expires_after_tick(t: int) -> Caveat
 ```
 
-*No docstring in source.*
+A caveat that admits a call only up to and including model tick `t` (the tick the manager was last told,
+`CapabilityManager.set_tick`).
 
 ---
 
@@ -393,6 +394,6 @@ def expires_after_tick(t: int) -> Caveat
 def max_calls(n: int) -> Caveat
 ```
 
-*No docstring in source.*
+A caveat that admits a call only while the agent has made fewer than `n` calls.
 
 ---

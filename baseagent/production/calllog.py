@@ -40,6 +40,11 @@ def _code_identity(code_files):
 
 
 class CallLog:
+    """A durable record of standalone model calls (the module docstring gives the format and its rules).
+
+    `CallLog(path, header, aid=..., code_files=..., gate=None)` opens or resumes the record at `path`; a different
+    header is refused. `ask(client, key, ps, text)` returns `(reply or None, attempts)`, from the record when this item
+    already has a reply for the same prompt; `journal()` gives the underlying journal; `close()` closes the file."""
     kind = 'standalone'                                 # K-c: the coordinator tells a call log from a market run by kind
 
     def __init__(self, path, header, aid='diagnostic', code_files=(), gate=None):

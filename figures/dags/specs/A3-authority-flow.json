@@ -45,7 +45,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "15",
+     "lines": "20",
      "expect": "class Grid"
     }
    ],
@@ -58,7 +58,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "77",
+     "lines": "121",
      "expect": "class LocaleView(Capability)"
     }
    ],
@@ -162,7 +162,7 @@
    "evidence": [
     {
      "path": "augment/caveat.py",
-     "lines": "135",
+     "lines": "141",
      "expect": "class CaveatSet"
     }
    ],
@@ -190,7 +190,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "16",
+     "lines": "21",
      "expect": "Owned by the model"
     }
    ]
@@ -202,7 +202,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "72",
+     "lines": "112",
      "expect": "def locale_for"
     }
    ]

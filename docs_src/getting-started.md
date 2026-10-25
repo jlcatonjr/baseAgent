@@ -26,13 +26,13 @@ The install provides two packages: `baseagent` (the core, the markets and Experi
 
 ## A first model
 
-A model owns the world and endows each agent. The agent below is granted two capabilities, a view of its grid
-neighbourhood and a random-number stream, and holds no reference to the model or the grid.
+A model owns the world and endows each agent. Each agent below is granted one capability, `exchange`, which the model
+defines: give one unit of wealth to a random neighbour, or wander to a nearby empty cell. The agent holds no reference
+to the model, the grid or its neighbours.
 
-Note what `locale.neighbours()` returns: the neighbouring **agent objects** themselves, which is how this agent can
-add to a neighbour's `wealth`. Each of those objects carries its own endowment, so authority can pass from agent to
-agent this way. That is acceptable for plain agents, which are trusted code, but a model that needs a narrower view
-grants a narrower capability, as the Schelling model's *census* does (see [Concepts](concepts.md#space)).
+`Exchange` is built on a [`LocaleView`](concepts.md#space), whose reach the model fixes when it mints it, and keeps the
+neighbour objects inside itself. That is the recommended pattern: a raw `LocaleView` would hand the agent its
+neighbours as objects, and through them their capabilities.
 
 ```python
 --8<-- "docs_src/snippets/first_model.py"
@@ -44,6 +44,7 @@ Output:
 ticks: 20
 max wealth by tick: [1, 3, 4, 5, 5, 5, 5, 5, 6, 5, 4, 4, 6, 6, 5, 6, 5, 5, 5, 5, 5]
 total wealth conserved: True
+trader 0 holds: Endowment(exchange)
 ```
 
 `run(n)` records every collector once at tick 0 and once after each tick, so each series has `n + 1` values.

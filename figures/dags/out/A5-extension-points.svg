@@ -12,6 +12,14 @@
 <text text-anchor="middle" x="402.5" y="-1889.2" font-family="Helvetica,sans-Serif" font-size="16.00">A5 · What builds on baseAgent&#39;s extension points (extracted from the code)</text>
 <text text-anchor="middle" x="402.5" y="-1871.2" font-family="Helvetica,sans-Serif" font-size="16.00">Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass →</text>
 <text text-anchor="middle" x="402.5" y="-1853.2" font-family="Helvetica,sans-Serif" font-size="16.00">base.</text>
+<g id="clust4" class="cluster">
+<title>cluster_core</title>
+<path fill="#e9f5e9" stroke="#c9c8c2" d="M20,-292C20,-292 1111,-292 1111,-292 1117,-292 1123,-298 1123,-304 1123,-304 1123,-597 1123,-597 1123,-603 1117,-609 1111,-609 1111,-609 20,-609 20,-609 14,-609 8,-603 8,-597 8,-597 8,-304 8,-304 8,-298 14,-292 20,-292"/>
+<text text-anchor="middle" x="1069.5" y="-595.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">baseAgent core</text>
+</g>
+<g id="clust5" class="cluster">
+<title>cluster_legend</title>
+</g>
 <g id="clust1" class="cluster">
 <title>cluster_exp1</title>
 <path fill="#f4f3f0" stroke="#c9c8c2" d="M614.5,-150C614.5,-150 1119,-150 1119,-150 1125,-150 1131,-156 1131,-162 1131,-162 1131,-272 1131,-272 1131,-278 1125,-284 1119,-284 1119,-284 614.5,-284 614.5,-284 608.5,-284 602.5,-278 602.5,-272 602.5,-272 602.5,-162 602.5,-162 602.5,-156 608.5,-150 614.5,-150"/>
@@ -26,14 +34,6 @@
 <title>cluster_augment</title>
 <path fill="#eef4fc" stroke="#c9c8c2" d="M183,-8C183,-8 734.5,-8 734.5,-8 740.5,-8 746.5,-14 746.5,-20 746.5,-20 746.5,-130 746.5,-130 746.5,-136 740.5,-142 734.5,-142 734.5,-142 183,-142 183,-142 177,-142 171,-136 171,-130 171,-130 171,-20 171,-20 171,-14 177,-8 183,-8"/>
 <text text-anchor="middle" x="666" y="-128.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">baseAgent augmentation</text>
-</g>
-<g id="clust4" class="cluster">
-<title>cluster_core</title>
-<path fill="#e9f5e9" stroke="#c9c8c2" d="M20,-292C20,-292 1111,-292 1111,-292 1117,-292 1123,-298 1123,-304 1123,-304 1123,-597 1123,-597 1123,-603 1117,-609 1111,-609 1111,-609 20,-609 20,-609 14,-609 8,-603 8,-597 8,-597 8,-304 8,-304 8,-298 14,-292 20,-292"/>
-<text text-anchor="middle" x="1069.5" y="-595.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">baseAgent core</text>
-</g>
-<g id="clust5" class="cluster">
-<title>cluster_legend</title>
 </g>
 <!-- experiment1.sim.ac_sim02:Exp1Decision -->
 <g id="node1" class="node">
@@ -58,8 +58,8 @@
 <!-- experiment1.sim.ac_sim02:Exp1Decision&#45;&gt;baseagent.capability:Capability -->
 <g id="edge26" class="edge">
 <title>experiment1.sim.ac_sim02:Exp1Decision&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M610.33,-190.85C602.6,-194.99 595.55,-200.27 590,-207 495.06,-322.14 646.49,-428.77 547,-540 540.55,-547.21 532.16,-552.25 523.1,-555.74"/>
-<polygon fill="none" stroke="#4a3aa7" points="522.07,-553.13 515.36,-558.31 523.84,-558.44 522.07,-553.13"/>
+<path fill="none" stroke="#4a3aa7" d="M610.35,-190.05C602.62,-194.11 595.56,-199.32 590,-206 494.25,-321.03 646.76,-428.42 547,-540 540.55,-547.21 532.16,-552.25 523.1,-555.74"/>
+<polygon fill="none" stroke="#4a3aa7" points="522.07,-553.13 515.36,-558.32 523.84,-558.44 522.07,-553.13"/>
 </g>
 <!-- experiment1.sim.ac_sim02:Exp1LLMTrader -->
 <g id="node2" class="node">
@@ -107,49 +107,49 @@
 <g id="node4" class="node">
 <title>baseagent.markets.cda.capabilities:ShoutFeed</title>
 <g id="a_node4"><a xlink:title="baseagent/markets/cda/capabilities.py:20">
-<polygon fill="#ffffff" stroke="#3a3a37" points="778.5,-1088 590.5,-1088 590.5,-1052 778.5,-1052 778.5,-1088"/>
-<text text-anchor="middle" x="684.5" y="-1073.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ShoutFeed</text>
-<text text-anchor="middle" x="684.5" y="-1061.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.capabilities</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="778.5,-905 590.5,-905 590.5,-869 778.5,-869 778.5,-905"/>
+<text text-anchor="middle" x="684.5" y="-890.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ShoutFeed</text>
+<text text-anchor="middle" x="684.5" y="-878.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.capabilities</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.capabilities:ShoutFeed&#45;&gt;baseagent.capability:Capability -->
 <g id="edge4" class="edge">
 <title>baseagent.markets.cda.capabilities:ShoutFeed&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M603.15,-1051.9C598.23,-1048.57 593.75,-1044.64 590,-1040 469.49,-891.01 652.98,-770.64 547,-611 539.58,-599.83 528.74,-590.99 517.12,-584.08"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.16,-581.45 509.81,-580.02 515.44,-586.35 518.16,-581.45"/>
+<path fill="none" stroke="#4a3aa7" d="M603.96,-868.87C598.78,-865.55 594.03,-861.63 590,-857 517.09,-773.31 611.73,-701.16 547,-611 539.02,-599.89 527.71,-591.03 515.8,-584.07"/>
+<polygon fill="none" stroke="#4a3aa7" points="517.09,-581.59 508.73,-580.19 514.4,-586.5 517.09,-581.59"/>
 </g>
 <!-- baseagent.markets.cda.information:BookView -->
 <g id="node5" class="node">
 <title>baseagent.markets.cda.information:BookView</title>
 <g id="a_node5"><a xlink:title="baseagent/markets/cda/information.py:241">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1027 590,-1027 590,-991 779,-991 779,-1027"/>
-<text text-anchor="middle" x="684.5" y="-1012.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BookView</text>
-<text text-anchor="middle" x="684.5" y="-1000.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-844 590,-844 590,-808 779,-808 779,-844"/>
+<text text-anchor="middle" x="684.5" y="-829.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BookView</text>
+<text text-anchor="middle" x="684.5" y="-817.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:BookView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge5" class="edge">
 <title>baseagent.markets.cda.information:BookView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M603.24,-990.83C598.29,-987.52 593.79,-983.61 590,-979 485.4,-851.82 639.2,-747.44 547,-611 539.49,-599.89 528.61,-591.08 516.98,-584.17"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.02,-581.55 509.67,-580.11 515.31,-586.44 518.02,-581.55"/>
+<path fill="none" stroke="#4a3aa7" d="M604.68,-807.88C599.26,-804.56 594.27,-800.64 590,-796 532.81,-733.91 598.11,-678.19 547,-611 538.54,-599.87 526.79,-590.96 514.57,-583.95"/>
+<polygon fill="none" stroke="#4a3aa7" points="515.71,-581.39 507.34,-580.04 513.05,-586.31 515.71,-581.39"/>
 </g>
 <!-- baseagent.markets.cda.information:HistoryView -->
 <g id="node6" class="node">
 <title>baseagent.markets.cda.information:HistoryView</title>
 <g id="a_node6"><a xlink:title="baseagent/markets/cda/information.py:115">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-966 590,-966 590,-930 779,-930 779,-966"/>
-<text text-anchor="middle" x="684.5" y="-951.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">HistoryView</text>
-<text text-anchor="middle" x="684.5" y="-939.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-783 590,-783 590,-747 779,-747 779,-783"/>
+<text text-anchor="middle" x="684.5" y="-768.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">HistoryView</text>
+<text text-anchor="middle" x="684.5" y="-756.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:HistoryView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge6" class="edge">
 <title>baseagent.markets.cda.information:HistoryView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M603.36,-929.73C598.38,-926.44 593.84,-922.56 590,-918 501.27,-812.6 625.44,-724.27 547,-611 539.37,-599.98 528.43,-591.2 516.79,-584.3"/>
-<polygon fill="none" stroke="#4a3aa7" points="517.83,-581.67 509.48,-580.24 515.12,-586.57 517.83,-581.67"/>
+<path fill="none" stroke="#4a3aa7" d="M606.1,-746.89C600.23,-743.57 594.76,-739.65 590,-735 548.28,-694.24 584.71,-655.5 547,-611 537.77,-600.11 525.48,-591.23 512.96,-584.17"/>
+<polygon fill="none" stroke="#4a3aa7" points="513.96,-581.53 505.58,-580.23 511.32,-586.47 513.96,-581.53"/>
 </g>
 <!-- baseagent.markets.cda.information:InformedLLMTrader -->
 <g id="node7" class="node">
@@ -171,113 +171,113 @@
 <g id="node8" class="node">
 <title>baseagent.markets.cda.information:OwnQuoteFlagsView</title>
 <g id="a_node8"><a xlink:title="baseagent/markets/cda/information.py:257">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-905 590,-905 590,-869 779,-869 779,-905"/>
-<text text-anchor="middle" x="684.5" y="-890.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteFlagsView</text>
-<text text-anchor="middle" x="684.5" y="-878.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-722 590,-722 590,-686 779,-686 779,-722"/>
+<text text-anchor="middle" x="684.5" y="-707.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteFlagsView</text>
+<text text-anchor="middle" x="684.5" y="-695.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:OwnQuoteFlagsView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge8" class="edge">
 <title>baseagent.markets.cda.information:OwnQuoteFlagsView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M603.96,-868.87C598.78,-865.55 594.03,-861.63 590,-857 517.09,-773.31 611.73,-701.16 547,-611 539.02,-599.89 527.71,-591.03 515.8,-584.07"/>
-<polygon fill="none" stroke="#4a3aa7" points="517.09,-581.59 508.73,-580.19 514.4,-586.5 517.09,-581.59"/>
+<path fill="none" stroke="#4a3aa7" d="M610.18,-685.81C603.02,-682.49 596.15,-678.59 590,-674 562.83,-653.72 572.14,-633.74 547,-611 535.31,-600.43 520.94,-591.31 507.14,-583.9"/>
+<polygon fill="none" stroke="#4a3aa7" points="508.38,-581.39 499.99,-580.18 505.8,-586.36 508.38,-581.39"/>
 </g>
 <!-- baseagent.markets.cda.information:OwnQuoteView -->
 <g id="node9" class="node">
 <title>baseagent.markets.cda.information:OwnQuoteView</title>
 <g id="a_node9"><a xlink:title="baseagent/markets/cda/information.py:171">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-844 590,-844 590,-808 779,-808 779,-844"/>
-<text text-anchor="middle" x="684.5" y="-829.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteView</text>
-<text text-anchor="middle" x="684.5" y="-817.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-661 590,-661 590,-625 779,-625 779,-661"/>
+<text text-anchor="middle" x="684.5" y="-646.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteView</text>
+<text text-anchor="middle" x="684.5" y="-634.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:OwnQuoteView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge9" class="edge">
 <title>baseagent.markets.cda.information:OwnQuoteView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M604.68,-807.88C599.26,-804.56 594.27,-800.64 590,-796 532.81,-733.91 598.11,-678.19 547,-611 538.54,-599.87 526.79,-590.96 514.57,-583.95"/>
-<polygon fill="none" stroke="#4a3aa7" points="515.71,-581.39 507.34,-580.04 513.05,-586.31 515.71,-581.39"/>
+<path fill="none" stroke="#4a3aa7" d="M620.39,-624.93C610.18,-621.77 599.76,-618.4 590,-615 562.24,-605.33 531.74,-593.29 506.96,-583.12"/>
+<polygon fill="none" stroke="#4a3aa7" points="507.93,-580.49 499.47,-580.03 505.8,-585.67 507.93,-580.49"/>
 </g>
 <!-- baseagent.markets.cda.information:OwnValuationView -->
 <g id="node10" class="node">
 <title>baseagent.markets.cda.information:OwnValuationView</title>
 <g id="a_node10"><a xlink:title="baseagent/markets/cda/information.py:95">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-783 590,-783 590,-747 779,-747 779,-783"/>
-<text text-anchor="middle" x="684.5" y="-768.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnValuationView</text>
-<text text-anchor="middle" x="684.5" y="-756.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1454 590,-1454 590,-1418 779,-1418 779,-1454"/>
+<text text-anchor="middle" x="684.5" y="-1439.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnValuationView</text>
+<text text-anchor="middle" x="684.5" y="-1427.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:OwnValuationView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge10" class="edge">
 <title>baseagent.markets.cda.information:OwnValuationView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M606.1,-746.89C600.23,-743.57 594.76,-739.65 590,-735 548.28,-694.24 584.71,-655.5 547,-611 537.77,-600.11 525.48,-591.23 512.96,-584.17"/>
-<polygon fill="none" stroke="#4a3aa7" points="513.96,-581.53 505.58,-580.23 511.32,-586.47 513.96,-581.53"/>
+<path fill="none" stroke="#4a3aa7" d="M602.5,-1417.8C597.79,-1414.49 593.54,-1410.59 590,-1406 481.92,-1265.92 641.45,-760.61 547,-611 539.92,-599.79 529.34,-590.95 517.89,-584.06"/>
+<polygon fill="none" stroke="#4a3aa7" points="519.02,-581.48 510.67,-580.01 516.28,-586.37 519.02,-581.48"/>
 </g>
 <!-- baseagent.markets.cda.information:RulesView -->
 <g id="node11" class="node">
 <title>baseagent.markets.cda.information:RulesView</title>
 <g id="a_node11"><a xlink:title="baseagent/markets/cda/information.py:292">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-722 590,-722 590,-686 779,-686 779,-722"/>
-<text text-anchor="middle" x="684.5" y="-707.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">RulesView</text>
-<text text-anchor="middle" x="684.5" y="-695.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1393 590,-1393 590,-1357 779,-1357 779,-1393"/>
+<text text-anchor="middle" x="684.5" y="-1378.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">RulesView</text>
+<text text-anchor="middle" x="684.5" y="-1366.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:RulesView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge11" class="edge">
 <title>baseagent.markets.cda.information:RulesView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M610.18,-685.81C603.02,-682.49 596.15,-678.59 590,-674 562.83,-653.72 572.14,-633.74 547,-611 535.31,-600.43 520.94,-591.31 507.14,-583.9"/>
-<polygon fill="none" stroke="#4a3aa7" points="508.38,-581.39 499.99,-580.18 505.8,-586.36 508.38,-581.39"/>
+<path fill="none" stroke="#4a3aa7" d="M602.52,-1356.78C597.81,-1353.47 593.55,-1349.58 590,-1345 489.9,-1215.86 634.53,-748.97 547,-611 539.9,-599.8 529.3,-590.97 517.85,-584.08"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.98,-581.5 510.63,-580.04 516.24,-586.39 518.98,-581.5"/>
 </g>
 <!-- baseagent.markets.cda.information:ScheduleView -->
 <g id="node12" class="node">
 <title>baseagent.markets.cda.information:ScheduleView</title>
 <g id="a_node12"><a xlink:title="baseagent/markets/cda/information.py:189">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-661 590,-661 590,-625 779,-625 779,-661"/>
-<text text-anchor="middle" x="684.5" y="-646.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ScheduleView</text>
-<text text-anchor="middle" x="684.5" y="-634.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1332 590,-1332 590,-1296 779,-1296 779,-1332"/>
+<text text-anchor="middle" x="684.5" y="-1317.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ScheduleView</text>
+<text text-anchor="middle" x="684.5" y="-1305.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:ScheduleView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge12" class="edge">
 <title>baseagent.markets.cda.information:ScheduleView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M620.39,-624.93C610.18,-621.77 599.76,-618.4 590,-615 562.24,-605.33 531.74,-593.29 506.96,-583.12"/>
-<polygon fill="none" stroke="#4a3aa7" points="507.93,-580.49 499.47,-580.03 505.8,-585.67 507.93,-580.49"/>
+<path fill="none" stroke="#4a3aa7" d="M602.55,-1295.76C597.83,-1292.46 593.56,-1288.57 590,-1284 497.87,-1165.8 627.62,-737.33 547,-611 539.87,-599.82 529.26,-591 517.8,-584.11"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.93,-581.53 510.58,-580.06 516.2,-586.42 518.93,-581.53"/>
 </g>
 <!-- baseagent.markets.cda.information:ShoutView -->
 <g id="node13" class="node">
 <title>baseagent.markets.cda.information:ShoutView</title>
 <g id="a_node13"><a xlink:title="baseagent/markets/cda/information.py:157">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1454 590,-1454 590,-1418 779,-1418 779,-1454"/>
-<text text-anchor="middle" x="684.5" y="-1439.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ShoutView</text>
-<text text-anchor="middle" x="684.5" y="-1427.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1271 590,-1271 590,-1235 779,-1235 779,-1271"/>
+<text text-anchor="middle" x="684.5" y="-1256.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ShoutView</text>
+<text text-anchor="middle" x="684.5" y="-1244.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:ShoutView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge13" class="edge">
 <title>baseagent.markets.cda.information:ShoutView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M602.5,-1417.8C597.79,-1414.49 593.54,-1410.59 590,-1406 481.92,-1265.92 641.45,-760.61 547,-611 539.92,-599.79 529.34,-590.95 517.89,-584.06"/>
-<polygon fill="none" stroke="#4a3aa7" points="519.02,-581.48 510.67,-580.01 516.28,-586.37 519.02,-581.48"/>
+<path fill="none" stroke="#4a3aa7" d="M602.58,-1234.74C597.85,-1231.44 593.58,-1227.56 590,-1223 505.85,-1115.73 620.71,-725.69 547,-611 539.83,-599.85 529.21,-591.03 517.75,-584.14"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.88,-581.57 510.53,-580.1 516.14,-586.45 518.88,-581.57"/>
 </g>
 <!-- baseagent.markets.cda.information:TradeCountView -->
 <g id="node14" class="node">
 <title>baseagent.markets.cda.information:TradeCountView</title>
 <g id="a_node14"><a xlink:title="baseagent/markets/cda/information.py:279">
-<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1393 590,-1393 590,-1357 779,-1357 779,-1393"/>
-<text text-anchor="middle" x="684.5" y="-1378.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TradeCountView</text>
-<text text-anchor="middle" x="684.5" y="-1366.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="779,-1210 590,-1210 590,-1174 779,-1174 779,-1210"/>
+<text text-anchor="middle" x="684.5" y="-1195.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TradeCountView</text>
+<text text-anchor="middle" x="684.5" y="-1183.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.information:TradeCountView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge14" class="edge">
 <title>baseagent.markets.cda.information:TradeCountView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M602.52,-1356.78C597.81,-1353.47 593.55,-1349.58 590,-1345 489.9,-1215.86 634.53,-748.97 547,-611 539.9,-599.8 529.3,-590.97 517.85,-584.08"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.98,-581.5 510.63,-580.04 516.24,-586.39 518.98,-581.5"/>
+<path fill="none" stroke="#4a3aa7" d="M603.04,-1173.99C598.14,-1170.64 593.7,-1166.68 590,-1162 513.82,-1065.66 613.8,-714.06 547,-611 539.79,-599.87 529.15,-591.07 517.69,-584.19"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.81,-581.61 510.47,-580.14 516.08,-586.49 518.81,-581.61"/>
 </g>
 <!-- baseagent.markets.cda.model:CDAMarketModel -->
 <g id="node15" class="node">
@@ -293,25 +293,25 @@
 <g id="node43" class="node">
 <title>baseagent.model:Model</title>
 <g id="a_node43"><a xlink:title="baseagent/model.py:40">
-<polygon fill="#ffffff" stroke="#3a3a37" points="736,-580 633,-580 633,-544 736,-544 736,-580"/>
-<text text-anchor="middle" x="684.5" y="-565.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Model</text>
-<text text-anchor="middle" x="684.5" y="-553.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.model</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="736,-458 633,-458 633,-422 736,-422 736,-458"/>
+<text text-anchor="middle" x="684.5" y="-443.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Model</text>
+<text text-anchor="middle" x="684.5" y="-431.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.model</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.model:CDAMarketModel&#45;&gt;baseagent.model:Model -->
 <g id="edge15" class="edge">
 <title>baseagent.markets.cda.model:CDAMarketModel&#45;&gt;baseagent.model:Model</title>
-<path fill="none" stroke="#4a3aa7" d="M966.42,-775.52C916.8,-777.28 855.25,-770.57 814,-735 770.63,-697.6 815.08,-655.47 779,-611 769.65,-599.47 756.85,-590.33 743.73,-583.23"/>
-<polygon fill="none" stroke="#4a3aa7" points="744.82,-580.64 736.43,-579.49 742.27,-585.62 744.82,-580.64"/>
+<path fill="none" stroke="#4a3aa7" d="M966.28,-777.41C915.65,-780.18 853.04,-773.87 814,-735 730.13,-651.49 854.45,-562.19 779,-471 770.07,-460.21 757.28,-453.15 744.01,-448.53"/>
+<polygon fill="none" stroke="#4a3aa7" points="744.65,-445.8 736.18,-446.09 742.98,-451.15 744.65,-445.8"/>
 </g>
 <!-- baseagent.markets.cda.model:CDATrace -->
 <g id="node16" class="node">
 <title>baseagent.markets.cda.model:CDATrace</title>
 <g id="a_node16"><a xlink:title="baseagent/markets/cda/model.py:85">
-<polygon fill="#ffffff" stroke="#3a3a37" points="1131.5,-661 966.5,-661 966.5,-625 1131.5,-625 1131.5,-661"/>
-<text text-anchor="middle" x="1049" y="-646.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CDATrace</text>
-<text text-anchor="middle" x="1049" y="-634.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.model</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="1131.5,-966 966.5,-966 966.5,-930 1131.5,-930 1131.5,-966"/>
+<text text-anchor="middle" x="1049" y="-951.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CDATrace</text>
+<text text-anchor="middle" x="1049" y="-939.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.model</text>
 </a>
 </g>
 </g>
@@ -319,22 +319,22 @@
 <g id="node49" class="node">
 <title>baseagent.trace:Trace</title>
 <g id="a_node49"><a xlink:title="baseagent/trace.py:19">
-<polygon fill="#ffffff" stroke="#3a3a37" points="733.5,-458 635.5,-458 635.5,-422 733.5,-422 733.5,-458"/>
-<text text-anchor="middle" x="684.5" y="-443.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Trace</text>
-<text text-anchor="middle" x="684.5" y="-431.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.trace</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="733.5,-580 635.5,-580 635.5,-544 733.5,-544 733.5,-580"/>
+<text text-anchor="middle" x="684.5" y="-565.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Trace</text>
+<text text-anchor="middle" x="684.5" y="-553.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.trace</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.cda.model:CDATrace&#45;&gt;baseagent.trace:Trace -->
 <g id="edge16" class="edge">
 <title>baseagent.markets.cda.model:CDATrace&#45;&gt;baseagent.trace:Trace</title>
-<path fill="none" stroke="#4a3aa7" d="M966.32,-654.82C916.51,-657.29 854.78,-651.18 814,-615 764.73,-571.29 823.63,-519.44 779,-471 769.12,-460.28 755.46,-453.27 741.63,-448.67"/>
-<polygon fill="none" stroke="#4a3aa7" points="742.42,-445.99 733.95,-446.36 740.8,-451.35 742.42,-445.99"/>
+<path fill="none" stroke="#4a3aa7" d="M966.33,-960.63C915.54,-963.54 852.75,-957.3 814,-918 765.79,-869.11 817.82,-667.64 779,-611 769.82,-597.61 755.81,-587.62 741.4,-580.28"/>
+<polygon fill="none" stroke="#4a3aa7" points="742.28,-577.6 733.85,-576.68 739.86,-582.65 742.28,-577.6"/>
 </g>
 <!-- baseagent.markets.cda.strategies:CDATrader -->
 <g id="node17" class="node">
 <title>baseagent.markets.cda.strategies:CDATrader</title>
-<g id="a_node17"><a xlink:title="baseagent/markets/cda/strategies.py:68">
+<g id="a_node17"><a xlink:title="baseagent/markets/cda/strategies.py:69">
 <polygon fill="#ffffff" stroke="#3a3a37" points="547,-844 365,-844 365,-808 547,-808 547,-844"/>
 <text text-anchor="middle" x="456" y="-829.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CDATrader</text>
 <text text-anchor="middle" x="456" y="-817.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.strategies</text>
@@ -367,17 +367,17 @@
 <g id="node19" class="node">
 <title>baseagent.markets.zi_traders:MarketHandle</title>
 <g id="a_node19"><a xlink:title="baseagent/markets/zi_traders.py:123">
-<polygon fill="#ffffff" stroke="#3a3a37" points="765.5,-1332 603.5,-1332 603.5,-1296 765.5,-1296 765.5,-1332"/>
-<text text-anchor="middle" x="684.5" y="-1317.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">MarketHandle</text>
-<text text-anchor="middle" x="684.5" y="-1305.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="765.5,-1149 603.5,-1149 603.5,-1113 765.5,-1113 765.5,-1149"/>
+<text text-anchor="middle" x="684.5" y="-1134.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">MarketHandle</text>
+<text text-anchor="middle" x="684.5" y="-1122.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
 </a>
 </g>
 </g>
 <!-- baseagent.markets.zi_traders:MarketHandle&#45;&gt;baseagent.capability:Capability -->
 <g id="edge19" class="edge">
 <title>baseagent.markets.zi_traders:MarketHandle&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M603.39,-1296.34C598.33,-1292.91 593.77,-1288.84 590,-1284 497.87,-1165.8 627.62,-737.33 547,-611 539.87,-599.82 529.26,-591 517.8,-584.11"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.93,-581.53 510.58,-580.06 516.2,-586.42 518.93,-581.53"/>
+<path fill="none" stroke="#4a3aa7" d="M603.09,-1112.95C598.18,-1109.61 593.72,-1105.66 590,-1101 521.79,-1015.59 606.89,-702.44 547,-611 539.73,-599.91 529.07,-591.12 517.6,-584.24"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.73,-581.66 510.38,-580.19 516,-586.55 518.73,-581.66"/>
 </g>
 <!-- baseagent.markets.zi_traders:ZIMarketModel -->
 <g id="node20" class="node">
@@ -392,8 +392,8 @@
 <!-- baseagent.markets.zi_traders:ZIMarketModel&#45;&gt;baseagent.model:Model -->
 <g id="edge20" class="edge">
 <title>baseagent.markets.zi_traders:ZIMarketModel&#45;&gt;baseagent.model:Model</title>
-<path fill="none" stroke="#4a3aa7" d="M967.98,-711.05C919.57,-711.36 858.75,-704.33 814,-674 787.48,-656.03 801.92,-633.37 779,-611 767.83,-600.1 753.75,-591.03 739.92,-583.78"/>
-<polygon fill="none" stroke="#4a3aa7" points="741.14,-581.25 732.73,-580.15 738.62,-586.25 741.14,-581.25"/>
+<path fill="none" stroke="#4a3aa7" d="M967.91,-715.83C917.29,-718.54 854.08,-712.39 814,-674 747.88,-610.68 838.73,-540.39 779,-471 769.95,-460.49 757.26,-453.53 744.13,-448.92"/>
+<polygon fill="none" stroke="#4a3aa7" points="744.85,-446.21 736.38,-446.47 743.16,-451.55 744.85,-446.21"/>
 </g>
 <!-- baseagent.agent:Agent -->
 <g id="node41" class="node">
@@ -431,33 +431,33 @@
 <g id="node23" class="node">
 <title>models.axtell_firms:AxtellModel</title>
 <g id="a_node23"><a xlink:title="models/axtell_firms.py:391">
-<polygon fill="#ffffff" stroke="#3a3a37" points="1105,-966 993,-966 993,-930 1105,-930 1105,-966"/>
-<text text-anchor="middle" x="1049" y="-951.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">AxtellModel</text>
-<text text-anchor="middle" x="1049" y="-939.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.axtell_firms</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="1105,-661 993,-661 993,-625 1105,-625 1105,-661"/>
+<text text-anchor="middle" x="1049" y="-646.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">AxtellModel</text>
+<text text-anchor="middle" x="1049" y="-634.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.axtell_firms</text>
 </a>
 </g>
 </g>
 <!-- models.axtell_firms:AxtellModel&#45;&gt;baseagent.model:Model -->
 <g id="edge30" class="edge">
 <title>models.axtell_firms:AxtellModel&#45;&gt;baseagent.model:Model</title>
-<path fill="none" stroke="#4a3aa7" d="M992.87,-958.25C939.42,-964.71 859.87,-964.52 814,-918 765.79,-869.11 817.82,-667.64 779,-611 770.27,-598.26 757.14,-588.59 743.47,-581.36"/>
-<polygon fill="none" stroke="#4a3aa7" points="744.7,-578.84 736.29,-577.8 742.21,-583.86 744.7,-578.84"/>
+<path fill="none" stroke="#4a3aa7" d="M992.64,-652.69C940.16,-658.51 862.36,-657.9 814,-615 764.73,-571.29 823.63,-519.44 779,-471 769.7,-460.91 757.04,-454.1 744.05,-449.5"/>
+<polygon fill="none" stroke="#4a3aa7" points="744.85,-446.82 736.38,-447.04 743.14,-452.15 744.85,-446.82"/>
 </g>
 <!-- models.axtell_firms:FirmView -->
 <g id="node24" class="node">
 <title>models.axtell_firms:FirmView</title>
 <g id="a_node24"><a xlink:title="models/axtell_firms.py:234">
-<polygon fill="#ffffff" stroke="#3a3a37" points="740.5,-1271 628.5,-1271 628.5,-1235 740.5,-1235 740.5,-1271"/>
-<text text-anchor="middle" x="684.5" y="-1256.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">FirmView</text>
-<text text-anchor="middle" x="684.5" y="-1244.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.axtell_firms</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="740.5,-1088 628.5,-1088 628.5,-1052 740.5,-1052 740.5,-1088"/>
+<text text-anchor="middle" x="684.5" y="-1073.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">FirmView</text>
+<text text-anchor="middle" x="684.5" y="-1061.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.axtell_firms</text>
 </a>
 </g>
 </g>
 <!-- models.axtell_firms:FirmView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge31" class="edge">
 <title>models.axtell_firms:FirmView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M628.49,-1246.74C613.84,-1242.36 599.47,-1235.07 590,-1223 505.85,-1115.73 620.71,-725.69 547,-611 539.83,-599.85 529.21,-591.03 517.75,-584.14"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.88,-581.57 510.53,-580.1 516.14,-586.45 518.88,-581.57"/>
+<path fill="none" stroke="#4a3aa7" d="M628.23,-1063.42C613.75,-1059.02 599.54,-1051.8 590,-1040 469.49,-891.01 652.98,-770.64 547,-611 539.58,-599.83 528.74,-590.99 517.12,-584.08"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.16,-581.45 509.81,-580.02 515.44,-586.35 518.16,-581.45"/>
 </g>
 <!-- models.axtell_firms:LLMFirmAgent -->
 <g id="node25" class="node">
@@ -505,17 +505,17 @@
 <g id="node27" class="node">
 <title>models.schelling:NeighbourCensus</title>
 <g id="a_node27"><a xlink:title="models/schelling.py:69">
-<polygon fill="#ffffff" stroke="#3a3a37" points="738.5,-1210 630.5,-1210 630.5,-1174 738.5,-1174 738.5,-1210"/>
-<text text-anchor="middle" x="684.5" y="-1195.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">NeighbourCensus</text>
-<text text-anchor="middle" x="684.5" y="-1183.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.schelling</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="738.5,-1027 630.5,-1027 630.5,-991 738.5,-991 738.5,-1027"/>
+<text text-anchor="middle" x="684.5" y="-1012.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">NeighbourCensus</text>
+<text text-anchor="middle" x="684.5" y="-1000.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.schelling</text>
 </a>
 </g>
 </g>
 <!-- models.schelling:NeighbourCensus&#45;&gt;baseagent.capability:Capability -->
 <g id="edge34" class="edge">
 <title>models.schelling:NeighbourCensus&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M630.01,-1186.13C614.86,-1181.8 599.83,-1174.44 590,-1162 513.82,-1065.66 613.8,-714.06 547,-611 539.79,-599.87 529.15,-591.07 517.69,-584.19"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.81,-581.61 510.47,-580.14 516.08,-586.49 518.81,-581.61"/>
+<path fill="none" stroke="#4a3aa7" d="M630.3,-1002.89C615.16,-998.55 600.07,-991.24 590,-979 485.4,-851.82 639.2,-747.44 547,-611 539.49,-599.89 528.61,-591.08 516.98,-584.17"/>
+<polygon fill="none" stroke="#4a3aa7" points="518.02,-581.55 509.67,-580.11 515.31,-586.44 518.02,-581.55"/>
 </g>
 <!-- models.schelling:SchellingAgent&#45;&gt;baseagent.agent:Agent -->
 <g id="edge35" class="edge">
@@ -536,8 +536,8 @@
 <!-- models.schelling:SchellingModel&#45;&gt;baseagent.model:Model -->
 <g id="edge36" class="edge">
 <title>models.schelling:SchellingModel&#45;&gt;baseagent.model:Model</title>
-<path fill="none" stroke="#4a3aa7" d="M999.04,-896.25C945.92,-903.19 862.26,-904.6 814,-857 735.37,-779.45 842.69,-701.22 779,-611 770.09,-598.38 756.91,-588.76 743.23,-581.53"/>
-<polygon fill="none" stroke="#4a3aa7" points="744.47,-579.01 736.06,-577.96 741.98,-584.03 744.47,-579.01"/>
+<path fill="none" stroke="#4a3aa7" d="M999.06,-896.64C945.56,-904.04 861.18,-905.96 814,-857 754.24,-794.98 832.52,-538.48 779,-471 770.29,-460.02 757.59,-452.9 744.33,-448.28"/>
+<polygon fill="none" stroke="#4a3aa7" points="744.95,-445.54 736.48,-445.84 743.29,-450.89 744.95,-445.54"/>
 </g>
 <!-- models.sugarscape:SugarscapeModel -->
 <g id="node30" class="node">
@@ -552,23 +552,23 @@
 <!-- models.sugarscape:SugarscapeModel&#45;&gt;baseagent.model:Model -->
 <g id="edge37" class="edge">
 <title>models.sugarscape:SugarscapeModel&#45;&gt;baseagent.model:Model</title>
-<path fill="none" stroke="#4a3aa7" d="M991.83,-835.71C938.95,-841.4 861.02,-840.31 814,-796 753.1,-738.61 828.81,-678.24 779,-611 769.98,-598.82 757.03,-589.4 743.64,-582.22"/>
-<polygon fill="none" stroke="#4a3aa7" points="744.57,-579.56 736.17,-578.46 742.05,-584.56 744.57,-579.56"/>
+<path fill="none" stroke="#4a3aa7" d="M991.8,-836.44C938.31,-842.82 859.44,-842.37 814,-796 763.16,-744.12 824.62,-527.53 779,-471 770.2,-460.1 757.46,-453 744.2,-448.38"/>
+<polygon fill="none" stroke="#4a3aa7" points="744.83,-445.65 736.36,-445.94 743.16,-450.99 744.83,-445.65"/>
 </g>
 <!-- models.sugarscape_agents:BasicTwoGoodAgent -->
 <g id="node31" class="node">
 <title>models.sugarscape_agents:BasicTwoGoodAgent</title>
-<g id="a_node31"><a xlink:title="models/sugarscape_agents.py:736">
-<polygon fill="#ffffff" stroke="#3a3a37" points="760.5,-1637 608.5,-1637 608.5,-1601 760.5,-1601 760.5,-1637"/>
-<text text-anchor="middle" x="684.5" y="-1622.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BasicTwoGoodAgent</text>
-<text text-anchor="middle" x="684.5" y="-1610.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
+<g id="a_node31"><a xlink:title="models/sugarscape_agents.py:747">
+<polygon fill="#ffffff" stroke="#3a3a37" points="760.5,-1576 608.5,-1576 608.5,-1540 760.5,-1540 760.5,-1576"/>
+<text text-anchor="middle" x="684.5" y="-1561.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BasicTwoGoodAgent</text>
+<text text-anchor="middle" x="684.5" y="-1549.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
 </a>
 </g>
 </g>
 <!-- models.sugarscape_agents:TwoGoodSugarAgent -->
 <g id="node37" class="node">
 <title>models.sugarscape_agents:TwoGoodSugarAgent</title>
-<g id="a_node37"><a xlink:title="models/sugarscape_agents.py:387">
+<g id="a_node37"><a xlink:title="models/sugarscape_agents.py:398">
 <polygon fill="#ffffff" stroke="#3a3a37" points="532,-1576 380,-1576 380,-1540 532,-1540 532,-1576"/>
 <text text-anchor="middle" x="456" y="-1561.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TwoGoodSugarAgent</text>
 <text text-anchor="middle" x="456" y="-1549.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
@@ -578,13 +578,13 @@
 <!-- models.sugarscape_agents:BasicTwoGoodAgent&#45;&gt;models.sugarscape_agents:TwoGoodSugarAgent -->
 <g id="edge38" class="edge">
 <title>models.sugarscape_agents:BasicTwoGoodAgent&#45;&gt;models.sugarscape_agents:TwoGoodSugarAgent</title>
-<path fill="none" stroke="#4a3aa7" d="M616.46,-1600.95C589.87,-1593.78 559.17,-1585.52 531.85,-1578.16"/>
-<polygon fill="none" stroke="#4a3aa7" points="532.32,-1575.38 523.87,-1576.01 530.86,-1580.79 532.32,-1575.38"/>
+<path fill="none" stroke="#4a3aa7" d="M608.39,-1558C586.6,-1558 562.68,-1558 540.41,-1558"/>
+<polygon fill="none" stroke="#4a3aa7" points="540.29,-1555.2 532.29,-1558 540.29,-1560.8 540.29,-1555.2"/>
 </g>
 <!-- models.sugarscape_agents:LLMSugarAgent -->
 <g id="node32" class="node">
 <title>models.sugarscape_agents:LLMSugarAgent</title>
-<g id="a_node32"><a xlink:title="models/sugarscape_agents.py:300">
+<g id="a_node32"><a xlink:title="models/sugarscape_agents.py:311">
 <polygon fill="#ffffff" stroke="#3a3a37" points="532,-1210 380,-1210 380,-1174 532,-1174 532,-1210"/>
 <text text-anchor="middle" x="456" y="-1195.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMSugarAgent</text>
 <text text-anchor="middle" x="456" y="-1183.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
@@ -594,7 +594,7 @@
 <!-- models.sugarscape_agents:SugarAgent -->
 <g id="node35" class="node">
 <title>models.sugarscape_agents:SugarAgent</title>
-<g id="a_node35"><a xlink:title="models/sugarscape_agents.py:224">
+<g id="a_node35"><a xlink:title="models/sugarscape_agents.py:235">
 <polygon fill="#ffffff" stroke="#3a3a37" points="317,-1210 165,-1210 165,-1174 317,-1174 317,-1210"/>
 <text text-anchor="middle" x="241" y="-1195.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">SugarAgent</text>
 <text text-anchor="middle" x="241" y="-1183.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
@@ -610,26 +610,26 @@
 <!-- models.sugarscape_agents:PolicyTwoGoodAgent -->
 <g id="node33" class="node">
 <title>models.sugarscape_agents:PolicyTwoGoodAgent</title>
-<g id="a_node33"><a xlink:title="models/sugarscape_agents.py:863">
-<polygon fill="#ffffff" stroke="#3a3a37" points="760.5,-1576 608.5,-1576 608.5,-1540 760.5,-1540 760.5,-1576"/>
-<text text-anchor="middle" x="684.5" y="-1561.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">PolicyTwoGoodAgent</text>
-<text text-anchor="middle" x="684.5" y="-1549.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
+<g id="a_node33"><a xlink:title="models/sugarscape_agents.py:874">
+<polygon fill="#ffffff" stroke="#3a3a37" points="760.5,-1637 608.5,-1637 608.5,-1601 760.5,-1601 760.5,-1637"/>
+<text text-anchor="middle" x="684.5" y="-1622.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">PolicyTwoGoodAgent</text>
+<text text-anchor="middle" x="684.5" y="-1610.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
 </a>
 </g>
 </g>
 <!-- models.sugarscape_agents:PolicyTwoGoodAgent&#45;&gt;models.sugarscape_agents:TwoGoodSugarAgent -->
 <g id="edge40" class="edge">
 <title>models.sugarscape_agents:PolicyTwoGoodAgent&#45;&gt;models.sugarscape_agents:TwoGoodSugarAgent</title>
-<path fill="none" stroke="#4a3aa7" d="M608.39,-1558C586.6,-1558 562.68,-1558 540.41,-1558"/>
-<polygon fill="none" stroke="#4a3aa7" points="540.29,-1555.2 532.29,-1558 540.29,-1560.8 540.29,-1555.2"/>
+<path fill="none" stroke="#4a3aa7" d="M616.46,-1600.95C589.87,-1593.78 559.17,-1585.52 531.85,-1578.16"/>
+<polygon fill="none" stroke="#4a3aa7" points="532.32,-1575.38 523.87,-1576.01 530.86,-1580.79 532.32,-1575.38"/>
 </g>
 <!-- models.sugarscape_agents:ResourceView -->
 <g id="node34" class="node">
 <title>models.sugarscape_agents:ResourceView</title>
-<g id="a_node34"><a xlink:title="models/sugarscape_agents.py:163">
-<polygon fill="#ffffff" stroke="#3a3a37" points="1125,-1149 973,-1149 973,-1113 1125,-1113 1125,-1149"/>
-<text text-anchor="middle" x="1049" y="-1134.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ResourceView</text>
-<text text-anchor="middle" x="1049" y="-1122.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
+<g id="a_node34"><a xlink:title="models/sugarscape_agents.py:174">
+<polygon fill="#ffffff" stroke="#3a3a37" points="1125,-1027 973,-1027 973,-991 1125,-991 1125,-1027"/>
+<text text-anchor="middle" x="1049" y="-1012.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ResourceView</text>
+<text text-anchor="middle" x="1049" y="-1000.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
 </a>
 </g>
 </g>
@@ -637,17 +637,17 @@
 <g id="node36" class="node">
 <title>models.sugarscape_agents:SugarView</title>
 <g id="a_node36"><a xlink:title="models/sugarscape_agents.py:95">
-<polygon fill="#ffffff" stroke="#3a3a37" points="760.5,-1149 608.5,-1149 608.5,-1113 760.5,-1113 760.5,-1149"/>
-<text text-anchor="middle" x="684.5" y="-1134.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">SugarView</text>
-<text text-anchor="middle" x="684.5" y="-1122.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
+<polygon fill="#ffffff" stroke="#3a3a37" points="760.5,-966 608.5,-966 608.5,-930 760.5,-930 760.5,-966"/>
+<text text-anchor="middle" x="684.5" y="-951.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">SugarView</text>
+<text text-anchor="middle" x="684.5" y="-939.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
 </a>
 </g>
 </g>
 <!-- models.sugarscape_agents:ResourceView&#45;&gt;models.sugarscape_agents:SugarView -->
 <g id="edge41" class="edge">
 <title>models.sugarscape_agents:ResourceView&#45;&gt;models.sugarscape_agents:SugarView</title>
-<path fill="none" stroke="#4a3aa7" d="M972.89,-1131C913.35,-1131 830.21,-1131 768.67,-1131"/>
-<polygon fill="none" stroke="#4a3aa7" points="768.51,-1128.2 760.51,-1131 768.51,-1133.8 768.51,-1128.2"/>
+<path fill="none" stroke="#4a3aa7" d="M972.85,-1001.48C926.8,-996.35 866.77,-988.72 814,-979 797.22,-975.91 779.35,-972 762.44,-968.01"/>
+<polygon fill="none" stroke="#4a3aa7" points="762.66,-965.18 754.23,-966.05 761.36,-970.63 762.66,-965.18"/>
 </g>
 <!-- models.sugarscape_agents:SugarAgent&#45;&gt;baseagent.agent:Agent -->
 <g id="edge42" class="edge">
@@ -658,8 +658,8 @@
 <!-- models.sugarscape_agents:SugarView&#45;&gt;baseagent.capability:Capability -->
 <g id="edge43" class="edge">
 <title>models.sugarscape_agents:SugarView&#45;&gt;baseagent.capability:Capability</title>
-<path fill="none" stroke="#4a3aa7" d="M608.3,-1116.18C601.32,-1112.23 595,-1107.26 590,-1101 521.79,-1015.59 606.89,-702.44 547,-611 539.73,-599.91 529.07,-591.12 517.6,-584.24"/>
-<polygon fill="none" stroke="#4a3aa7" points="518.73,-581.66 510.38,-580.19 516,-586.55 518.73,-581.66"/>
+<path fill="none" stroke="#4a3aa7" d="M608.17,-932.67C601.3,-928.81 595.05,-924 590,-918 501.27,-812.6 625.44,-724.27 547,-611 539.37,-599.98 528.43,-591.2 516.79,-584.3"/>
+<polygon fill="none" stroke="#4a3aa7" points="517.83,-581.67 509.48,-580.24 515.12,-586.57 517.83,-581.67"/>
 </g>
 <!-- models.sugarscape_agents:TwoGoodSugarAgent&#45;&gt;models.sugarscape_agents:SugarAgent -->
 <g id="edge44" class="edge">
@@ -776,7 +776,7 @@
 <!-- baseagent.space:LocaleView -->
 <g id="node48" class="node">
 <title>baseagent.space:LocaleView</title>
-<g id="a_node48"><a xlink:title="baseagent/space.py:77">
+<g id="a_node48"><a xlink:title="baseagent/space.py:121">
 <polygon fill="#ffffff" stroke="#3a3a37" points="735.5,-397 633.5,-397 633.5,-361 735.5,-361 735.5,-397"/>
 <text text-anchor="middle" x="684.5" y="-382.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LocaleView</text>
 <text text-anchor="middle" x="684.5" y="-370.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.space</text>

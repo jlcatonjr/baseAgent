@@ -43,7 +43,7 @@
 <!-- grid -->
 <g id="node2" class="node">
 <title>grid</title>
-<g id="a_node2"><a xlink:title="baseagent/space.py:15">
+<g id="a_node2"><a xlink:title="baseagent/space.py:20">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="541.5,-323 420.5,-323 416.5,-319 416.5,-287 537.5,-287 541.5,-291 541.5,-323"/>
 <polyline fill="none" stroke="#3a3a37" points="537.5,-319 416.5,-319 "/>
 <polyline fill="none" stroke="#3a3a37" points="537.5,-319 537.5,-287 "/>
@@ -146,7 +146,7 @@
 <!-- locale -->
 <g id="node3" class="node">
 <title>locale</title>
-<g id="a_node3"><a xlink:title="baseagent/space.py:77">
+<g id="a_node3"><a xlink:title="baseagent/space.py:121">
 <path fill="#cde2fb" stroke="#3a3a37" d="M574.5,-215C574.5,-215 389.5,-215 389.5,-215 383.5,-215 377.5,-209 377.5,-203 377.5,-203 377.5,-183 377.5,-183 377.5,-177 383.5,-171 389.5,-171 389.5,-171 574.5,-171 574.5,-171 580.5,-171 586.5,-177 586.5,-183 586.5,-183 586.5,-203 586.5,-203 586.5,-209 580.5,-215 574.5,-215"/>
 <text text-anchor="middle" x="482" y="-202.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LocaleView</text>
 <text text-anchor="middle" x="482" y="-190.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(neighbourhood + move;</text>
@@ -226,7 +226,7 @@
 <!-- caveat -->
 <g id="node9" class="node">
 <title>caveat</title>
-<g id="a_node9"><a xlink:title="augment/caveat.py:135">
+<g id="a_node9"><a xlink:title="augment/caveat.py:141">
 <polygon fill="#ffffff" stroke="#3a3a37" points="160,-598 40,-598 40,-562 160,-562 160,-598"/>
 <text text-anchor="middle" x="100" y="-583.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CaveatSet</text>
 <text text-anchor="middle" x="100" y="-571.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(attenuation as data)</text>

@@ -6,7 +6,40 @@ private and is never published.
 
 ## [Unreleased]
 
+### Fixed
+- **The spatial capability's reach is now fixed at mint** (ABM audit KF-01; a defect fix with a strict default, Jim's
+  ruling of 2026-10-22). `LocaleView` docstrings promised a view scoped to the agent's neighbourhood, but a `radius`
+  argument reached the whole grid and `move_to` went anywhere, even off the grid. Now, in `baseagent/space.py` and the
+  Endo.js core: perception (`neighbour_cells`, `neighbours`, `occupant`) is capped at the minted `radius`;
+  `empty_cells` at `max(radius, move_radius)`; `move_to` accepts only the current cell or an empty cell within
+  `move_radius`; Endo.js `fracAt` only cells within `moveRadius`; `Grid.place`/`Grid.move` validate cells (wrap on a
+  torus, refuse off a bounded grid) and store wrapped plain integers. Anything else raises `ValueError` (Python) or
+  `RangeError`/`TypeError` (Endo.js). **Migration:** a model that lets agents move farther than they see passes
+  `move_radius` to `locale_for` (Endo.js: `localeFor(agent, radius, moore, moveRadius)`). The shipped models do: the
+  Schelling census, and the Sugarscape `SugarView`/`ResourceView`, whose `move_to` now accepts only rule-M candidate
+  sites (Python and Endo.js). Every committed Python and Endo.js sample trace regenerates byte for byte, and plain-run
+  timing is unchanged within noise (`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`). Still open:
+  `neighbours()` returns agent objects whose `endowment` is public (a 2.0 item; documented); the C, C++, Rust and Julia
+  ports, the WASM demo host (`wasm/demo/model-hosts.mjs`) and `wasm/host/host.mjs` do not check the reach yet.
+- `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
+  commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
+  229 -> 249); the stale test count dropped.
+
+### Changed
+- `Endowment.augmented()` (Python and Endo.js) refuses a name the endowment already holds (`ValueError`; Endo.js
+  `TypeError`) instead of silently replacing it, as its docstring always promised ("never removes authority"). Shipped
+  in 1.1 as a defect fix against that documented contract (Jim's ruling of 2026-10-22, with `replaced()` below for
+  explicit swaps). No in-repository caller relied on replacement.
+
 ### Added
+- `Endowment.replaced(**caps)` (Endo.js `.replaced(caps)`): the explicit swap of capabilities already held, e.g. an
+  attenuated handle for a broader one; the authority root's deliberate act.
+- `Grid.locale_for(..., move_radius=None)`, `LocaleView.radius`, `LocaleView.move_radius`, `Grid.cell(cell)`,
+  `Grid.offset(a, b)`, `Grid.within(a, b, radius, moore)` (Endo.js: `grid.cell`, `grid.offset`, `grid.within`).
+- STABILITY.md lists `augment.gateway_client.UnsafeSocketDirectory` and `check_socket_directory`, which the module has
+  exported and the public protocol spec has named since 2026-10-12 (`9d684445`).
+- Docstrings for 16 public names that had none (the caveat constructors, `augment.sealed.KINDS`, the gateway client's
+  constants, `STRATEGY_NAMES`, `INSTITUTIONS`, `v15.WORLDS`, `v15.resolve_arm`, `CallLog`). No behaviour change.
 - Documentation site and interactive API explorer, modelled on agentteams' (MkDocs Material; `mkdocs.yml`,
   `docs_src/`). The API reference covers exactly the public surface in `STABILITY.md` and is generated from the source
   by `scripts/build_api_site.py` (AST only, no imports), which also writes `docs_src/explorer/api.json` and a

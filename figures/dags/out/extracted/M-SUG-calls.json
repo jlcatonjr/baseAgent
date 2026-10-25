@@ -186,7 +186,7 @@
   {
    "evidence": [
     {
-     "lines": "935",
+     "lines": "946",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -198,7 +198,7 @@
   {
    "evidence": [
     {
-     "lines": "980",
+     "lines": "991",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -210,7 +210,7 @@
   {
    "evidence": [
     {
-     "lines": "179",
+     "lines": "190",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -222,7 +222,7 @@
   {
    "evidence": [
     {
-     "lines": "176",
+     "lines": "187",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -239,14 +239,14 @@
     }
    ],
    "from": "sugarscape_agents:SugarView",
-   "label": "9,737",
+   "label": "15,344",
    "rel": "calls",
    "to": "space:Grid"
   },
   {
    "evidence": [
     {
-     "lines": "725",
+     "lines": "736",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -258,7 +258,7 @@
   {
    "evidence": [
     {
-     "lines": "520",
+     "lines": "531",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -270,7 +270,7 @@
   {
    "evidence": [
     {
-     "lines": "511",
+     "lines": "522",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -282,7 +282,7 @@
   {
    "evidence": [
     {
-     "lines": "494",
+     "lines": "505",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -294,7 +294,7 @@
   {
    "evidence": [
     {
-     "lines": "496",
+     "lines": "507",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -306,7 +306,7 @@
   {
    "evidence": [
     {
-     "lines": "713",
+     "lines": "724",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -318,7 +318,7 @@
   {
    "evidence": [
     {
-     "lines": "715",
+     "lines": "726",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -388,7 +388,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "49-52",
+     "lines": "52-55",
      "path": "baseagent/capability.py"
     }
    ],
@@ -440,7 +440,7 @@
    "evidence": [
     {
      "expect": "def position_of",
-     "lines": "54-57",
+     "lines": "79-82",
      "path": "baseagent/space.py"
     }
    ],
@@ -489,7 +489,7 @@
    "evidence": [
     {
      "expect": "def run",
-     "lines": "943-946",
+     "lines": "954-957",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -502,7 +502,7 @@
    "evidence": [
     {
      "expect": "def look",
-     "lines": "173-176",
+     "lines": "184-187",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -541,7 +541,7 @@
    "evidence": [
     {
      "expect": "def step",
-     "lines": "490-493",
+     "lines": "501-504",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -591,7 +591,7 @@
  ],
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
-  "Calls between methods of the same object are not drawn (176,860 calls; class pairs: Model\u2192SugarscapeModel, ResourceView\u2192SugarView, Scheduler\u2192RandomActivation, SugarAgent\u2192Agent, SugarAgent\u2192TwoGoodSugarAgent, SugarscapeModel\u2192Model, TwoGoodSugarAgent\u2192Agent, TwoGoodSugarAgent\u2192SugarAgent).",
+  "Calls between methods of the same object are not drawn (180,611 calls; class pairs: Model\u2192SugarscapeModel, ResourceView\u2192SugarView, Scheduler\u2192RandomActivation, SugarAgent\u2192Agent, SugarAgent\u2192TwoGoodSugarAgent, SugarscapeModel\u2192Model, TwoGoodSugarAgent\u2192Agent, TwoGoodSugarAgent\u2192SugarAgent).",
   "1 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
  ],
@@ -625,14 +625,14 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "eaa7568becd9002dc5defcacb30da773e7d97de74794e676dedfc31ba9e2bf46",
+  "inputs_sha256": "711b3d15aa040873e1267064916bef0c21bcdf49a79b6c32014743a9b0cdf043",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.12.7",
+  "python": "3.14.6",
   "runs": [
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=120,seed=1,exchange=True)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=150,seed=2,exchange=True,reproduction=True)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"

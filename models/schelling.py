@@ -324,7 +324,7 @@ class SchellingModel(Model):
                 agent.uses_harness = assign_uses_harness(
                     self._agentic_harness, self._harness_prob, self.rng_substream(("harness", i)))
             self.grid.place(agent, cells[i])                 # place first — census binds to position
-            locale = self.grid.locale_for(agent, radius=radius, moore=True)
+            locale = self.grid.locale_for(agent, radius=radius, moore=True, move_radius=move_radius)
             # POLA endowment: a narrow neighbour census (NOT the raw locale) + a private RNG stream
             # (+ a mediated model handle for LLM agents — their ONLY added authority). The census also
             # carries a counts-only, move-radius-bounded grid read for candidate_social_counts (informed
