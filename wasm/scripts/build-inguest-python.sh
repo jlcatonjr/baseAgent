@@ -30,11 +30,13 @@ componentize_py_resolve                         # lib.sh: exact pin 0.25.1 (shar
 
 OUT="$ART/inguest/python"
 SRC="$OUT/src"
-rm -rf "$SRC"; mkdir -p "$SRC/baseagent" "$SRC/augment/backends" "$SRC/models"
+rm -rf "$SRC"; mkdir -p "$SRC/baseagent/markets" "$SRC/augment/backends" "$SRC/models"
 
-# Stage exactly the module closure python-askline needs (no tests, no checks/, no data, no __pycache__).
+# Stage exactly the module closure python-askline needs (no tests, no checks/, no data, no __pycache__; from
+# baseagent/markets only zi_traders, which models/zi_traders.py aliases since T2-8 -- cda is not in the closure).
 MODELS="ask_entry schelling sugarscape sugarscape_agents sugarscape_genetics sugarscape_control zi_traders"
 cp "$REPO_ROOT"/baseagent/*.py "$SRC/baseagent/"
+cp "$REPO_ROOT"/baseagent/markets/__init__.py "$REPO_ROOT"/baseagent/markets/zi_traders.py "$SRC/baseagent/markets/"
 cp "$REPO_ROOT"/augment/*.py "$SRC/augment/"
 cp "$REPO_ROOT"/augment/backends/*.py "$SRC/augment/backends/"
 for m in $MODELS; do cp "$REPO_ROOT/models/$m.py" "$SRC/models/"; done
