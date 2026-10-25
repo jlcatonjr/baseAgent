@@ -40,7 +40,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "158",
+     "lines": "154",
      "expect": "def happy"
     }
    ],
@@ -53,7 +53,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "179",
+     "lines": "175",
      "expect": "empties = census.empty_cells()"
     }
    ],
@@ -66,7 +66,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "182",
+     "lines": "178",
      "expect": "rng.choice(empties)"
     }
    ],
@@ -79,7 +79,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "187",
+     "lines": "183",
      "expect": "census.move_to(rule())"
     }
    ],
@@ -132,7 +132,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "176",
+     "lines": "172",
      "expect": "if self.happy():"
     }
    ],
@@ -145,7 +145,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "176-177",
+     "lines": "172-173",
      "expect": "if self.happy():"
     }
    ],
@@ -158,7 +158,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "180",
+     "lines": "176",
      "expect": "if empties:"
     }
    ],
@@ -171,7 +171,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "180",
+     "lines": "176",
      "expect": "if empties:"
     }
    ],
@@ -184,7 +184,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "184-187",
+     "lines": "180-183",
      "expect": "census.move_to"
     }
    ]
@@ -196,7 +196,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "187",
+     "lines": "183",
      "expect": "census.move_to(rule())"
     }
    ]

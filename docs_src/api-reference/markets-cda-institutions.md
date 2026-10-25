@@ -37,7 +37,7 @@ can differ from the Lean ledger.
 
 | Name | Kind | Summary |
 |---|---|---|
-| [`INSTITUTIONS`](#institutions) | constant |  |
+| [`INSTITUTIONS`](#institutions) | constant | The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market. |
 | [`clear_call`](#clear-call) | function | Clear one call-market round. |
 | [`CallResult`](#callresult) | class | Outcome of one call-market clearing. Owners are the caller's owner keys (population indices). |
 
@@ -51,7 +51,7 @@ can differ from the Lean ledger.
 INSTITUTIONS = ('harness', 'kevin_cda', 'call')
 ```
 
-*No docstring in source.*
+The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market.
 
 ---
 

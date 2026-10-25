@@ -1,8 +1,11 @@
 // baseagent/invariant.hpp — the invariant-failure macro (plan wasm-in-guest-models, decision D13).
 //
 // The port's few `throw` sites are INVARIANT GUARDS (an un-endowed capability, a wrong-typed
-// capability, an occupied cell, more agents than cells). None is caught anywhere in the port: each is
-// a fatal programming/configuration error, never control flow. So:
+// capability, an occupied cell, more agents than cells) and, since 1.1, the reach refusals of the spatial
+// views (space.hpp: std::out_of_range / std::invalid_argument, ABM audit KF-01). The models never catch
+// them: an honest model only asks for cells from its candidate set, so a refusal is a programming error;
+// a caller MAY catch a reach refusal (ports/cpp/tests/reach_check.cpp does), and state is unchanged when it
+// fires. So:
 //   * NATIVE (exceptions enabled, not WASI): `BA_INVARIANT_FAIL(E, msg)` expands to exactly
 //     `throw E(msg)` — the same token sequence the sites had before, so native behaviour (an uncaught
 //     exception -> std::terminate) is unchanged.

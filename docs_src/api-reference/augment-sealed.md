@@ -49,7 +49,7 @@ non-empty value other than "0"/"false"), `sealed_backend` refuses to build a bac
 | [`SealedBackendRefused`](#sealedbackendrefused) | exception | `sealed_backend` refused to build a network backend (a CI run, or an unknown kind). |
 | [`ProfileMismatch`](#profilemismatch) | exception | The frozen profile, the serialized request and the pinned endpoint's snapshot disagree (or the profile carries an unknown key). Raised before any call is made. |
 | [`UniformityError`](#uniformityerror) | exception | A backend or a manifest does not conform to the uniformity manifest (fail-closed). |
-| [`KINDS`](#kinds) | constant |  |
+| [`KINDS`](#kinds) | constant | The backend kinds `sealed_backend` can build: "chat" (`ChatBackend`) and "jev" (`JevBackend`). |
 | [`is_ci_run`](#is-ci-run) | function | Whether the environment marks a CI run: `CI` set to a non-empty value other than "0", "false" or "no". A CI run never builds a network backend (`sealed_backe… |
 
 ---
@@ -188,7 +188,7 @@ A backend or a manifest does not conform to the uniformity manifest (fail-closed
 KINDS = {'chat': _OR.ChatBackend, 'jev': _OR.JevBackend}
 ```
 
-*No docstring in source.*
+The backend kinds `sealed_backend` can build: "chat" (`ChatBackend`) and "jev" (`JevBackend`).
 
 ---
 

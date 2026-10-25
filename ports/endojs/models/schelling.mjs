@@ -11,7 +11,7 @@
 //   * `census` — a NeighbourCensus (defined here): answers only "same/other neighbour-kind counts",
 //     "nearby empty cells", "move". The neighbour OBJECTS never cross into the agent; the census
 //     reads each neighbour's public `.kind` INSIDE the trusted, hardened capability and returns
-//     integer counts. This narrows the core LocaleView.neighbours() (which returns agent objects) to
+//     integer counts. This narrows the core LocaleView.neighbours() (without `expose`: agent objects, deprecated) to
 //     the WIT census contract `census(tag) -> (same, other)`. The LocaleView is captured privately.
 //   * `rng` — a private RNG substream (reproducible per-agent move choice).
 // No model back-reference, no whole-grid handle. Capabilities flow strictly downward from the model.
@@ -28,13 +28,9 @@ function makeNeighbourCensus(locale, ownKind, moveRadius) {
   return maybeHarden({
     /** (same, other) integer counts over occupied neighbours — the WIT census(tag) pattern. */
     sameOtherCounts() {
-      let same = 0;
-      let other = 0;
-      for (const nb of locale.neighbours()) {
-        if (nb.kind === ownKind) same += 1;
-        else other += 1;
-      }
-      return [same, other];
+      let same = 0, total = 0;
+      for (const [kind, n] of locale.tally("kind")) { total += n; if (kind === ownKind) same += n; }
+      return [same, total - same];
     },
     emptyCells: () => locale.emptyCells(moveRadius),
     /** Same-kind fraction the owner would see AT `cell` (the rich augmented option value). ownKind stays
@@ -115,7 +111,7 @@ export class SchellingModel extends Model {
       const kind = this.numTypes === 2 ? (i < nMinority ? 0 : 1) : i % this.numTypes;
       const agent = new SchellingAgent(i, kind, threshold, undefined);
       this.grid.place(agent, cells[i]); // place first — census binds to position
-      const locale = this.grid.localeFor(agent, radius, true);
+      const locale = this.grid.localeFor(agent, radius, true, moveRadius, { expose: ["kind"] });
       agent.endowment = this.endow({
         census: makeNeighbourCensus(locale, kind, moveRadius),
         rng: this.rngSubstream(i),

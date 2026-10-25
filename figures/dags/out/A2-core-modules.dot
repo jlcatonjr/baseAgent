@@ -7,13 +7,12 @@ digraph "A2-core-modules" {
     "baseagent._alias" [label="baseagent._alias" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/_alias.py:"];
     "baseagent._version" [label="baseagent._version" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/_version.py:"];
     "baseagent.agent" [label="baseagent.agent" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:"];
-    "baseagent.capability" [label="baseagent.capability" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:"];
     "baseagent.errors" [label="baseagent.errors" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/errors.py:"];
     "baseagent.model" [label="baseagent.model" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:"];
     "baseagent.mutation" [label="baseagent.mutation" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/mutation.py:"];
     "baseagent.scheduler" [label="baseagent.scheduler" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:"];
-    "baseagent.space" [label="baseagent.space" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:"];
     "baseagent.trace" [label="baseagent.trace" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/trace.py:"];
+    "cycle:baseagent.capability+baseagent.space" [label="CYCLE:\nbaseagent.capability\nbaseagent.space" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:"];
   }
   subgraph "cluster_baseagent_checks" { label="baseagent.checks" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.checks" [label="baseagent.checks" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/__init__.py:"];
@@ -63,7 +62,7 @@ digraph "A2-core-modules" {
   "augment.example" -> "augment.caveat" [style=dotted color="#8a8984" arrowhead=normal];
   "augment.example" -> "augment.manager" [style=solid color="#52514e" arrowhead=normal];
   "augment.example" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
-  "augment.example" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
+  "augment.example" -> "cycle:baseagent.capability+baseagent.space" [style=solid color="#52514e" arrowhead=normal];
   "augment.gateway_client" -> "augment.manager" [style=solid color="#52514e" arrowhead=normal];
   "augment.harness" -> "baseagent.mutation" [style=solid color="#52514e" arrowhead=normal];
   "augment.live_goose" -> "augment.backends.goose_adapter" [style=solid color="#52514e" arrowhead=normal];
@@ -71,20 +70,19 @@ digraph "A2-core-modules" {
   "augment.live_goose" -> "augment.caveat" [style=solid color="#52514e" arrowhead=normal];
   "augment.live_goose" -> "augment.manager" [style=solid color="#52514e" arrowhead=normal];
   "augment.live_goose" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
-  "augment.live_goose" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
+  "augment.live_goose" -> "cycle:baseagent.capability+baseagent.space" [style=solid color="#52514e" arrowhead=normal];
   "augment.manager" -> "augment.caveat" [style=solid color="#52514e" arrowhead=normal];
-  "augment.manager" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
+  "augment.manager" -> "cycle:baseagent.capability+baseagent.space" [style=solid color="#52514e" arrowhead=normal];
   "augment.sealed" -> "augment.backends.openrouter" [style=solid color="#52514e" arrowhead=normal];
   "augment.sealed" -> "augment.backends.reply" [style=solid color="#52514e" arrowhead=normal];
   "augment.sealed" -> "augment.backends.uniformity_manifest" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent._alias" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent._version" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
-  "baseagent" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent.model" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent.scheduler" [style=solid color="#52514e" arrowhead=normal];
-  "baseagent" -> "baseagent.space" [style=solid color="#52514e" arrowhead=normal];
-  "baseagent.agent" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent" -> "cycle:baseagent.capability+baseagent.space" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.agent" -> "cycle:baseagent.capability+baseagent.space" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks" -> "baseagent.checks._report" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks._repo" -> "baseagent.errors" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks._report" -> "baseagent._version" [style=solid color="#52514e" arrowhead=normal];
@@ -103,10 +101,9 @@ digraph "A2-core-modules" {
   "baseagent.checks.trace" -> "baseagent.checks._schema" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks.trace" -> "baseagent.errors" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.model" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
-  "baseagent.model" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.model" -> "baseagent.scheduler" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.model" -> "cycle:baseagent.capability+baseagent.space" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.scheduler" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
-  "baseagent.space" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
   subgraph cluster_legend { label="" style=invis;
     legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>imports</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#8a8984'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>imports inside a function</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>module (note)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Names imported from a package (`from baseagent import Agent`) are resolved to the module<BR ALIGN='LEFT'/>that defines them.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Modules no other core module imports appear unconnected.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: A2-core-modules.json</FONT></TD></TR></TABLE>>];
   }

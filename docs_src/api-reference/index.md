@@ -11,7 +11,7 @@ The plain agent-based-modelling core: agents, endowments, the model as authority
 
 | Module | Public names | Summary |
 |---|---|---|
-| [`baseagent`](baseagent.md) | 13 | baseAgent — a POLA-enforcing agent-based-modeling framework (runnable Python reference core). |
+| [`baseagent`](baseagent.md) | 14 | baseAgent — a POLA-enforcing agent-based-modeling framework (runnable Python reference core). |
 | [`baseagent.errors`](baseagent-errors.md) | 3 | baseagent.errors — the exception hierarchy for the code added in v0.1 (the schemas and the check runners). |
 | [`baseagent.mutation`](baseagent-mutation.md) | 1 | Trait mutation shared by the framework and its models. |
 
@@ -24,7 +24,7 @@ The optional LLM capability an agent may be endowed with, its caveats, the decis
 | [`augment`](augment.md) | 22 | augment — the Track C augmented-agent tier (Capability-Manager + `ask-the-model` augmentation). |
 | [`augment.llm_choice`](augment-llm-choice.md) | 11 | augment/llm_choice.py — a durable, model-agnostic protocol for requesting a CHOICE from an LLM (or LLM+harness) capability, usable by EVERY baseAgent ABM mod… |
 | [`augment.sealed`](augment-sealed.md) | 11 | augment.sealed — the sealed-backend recipe (baseAgent 0.2, plan item T2-8; API request §2 row 3). |
-| [`augment.gateway_client`](augment-gateway-client.md) | 12 | augment.gateway_client — the client side of the shared LLM gateway protocol, v1 (baseAgent 0.2, plan item T2-8). |
+| [`augment.gateway_client`](augment-gateway-client.md) | 14 | augment.gateway_client — the client side of the shared LLM gateway protocol, v1 (baseAgent 0.2, plan item T2-8). |
 
 ## Markets
 

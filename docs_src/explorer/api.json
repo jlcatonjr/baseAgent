@@ -61,6 +61,20 @@
      }
     },
     {
+     "name": "Augmentation",
+     "defined_in": "baseagent.capability",
+     "source": "baseagent/capability.py",
+     "kind": "class",
+     "signature": "",
+     "bases": [
+      "Capability"
+     ],
+     "decorators": [],
+     "doc": "Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly\nadversarial, such as `augment.ModelAccess`. An `Endowment` that holds one refuses a `LocaleView` that returns\nneighbour objects (one minted without `expose`), because those objects would carry their capabilities to it.",
+     "summary": "Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly adversarial, such as `augment.ModelAccess`. An `Endowment` that holds one refuses a `LocaleView` that returns neighbour objects (one minted without `expose`), because those objects would carry their capabilities to it.",
+     "members": []
+    },
+    {
      "name": "Capability",
      "defined_in": "baseagent.capability",
      "source": "baseagent/capability.py",
@@ -102,7 +116,7 @@
      "signature": "(**caps: object) -> None",
      "bases": [],
      "decorators": [],
-     "doc": "The immutable set of capabilities an agent is granted at construction (its 'world').\n\nPOLA: `get` on an un-endowed name raises rather than silently returning None, so a capability an\nagent was not granted is unreachable *by name*, not merely 'denied'. `augmented` implements the\naugmentation seam (doc 01 §4): it returns a NEW endowment with additional capabilities (e.g. an\nLLM capability) — a monotonic grant that never mutates the original and never removes authority.",
+     "doc": "The immutable set of capabilities an agent is granted at construction (its 'world').\n\nPOLA: `get` on an un-endowed name raises rather than silently returning None, so a capability an\nagent was not granted is unreachable *by name*, not merely 'denied'. `augmented` implements the\naugmentation seam (doc 01 §4): it returns a NEW endowment with additional capabilities (e.g. an\nLLM capability) — a monotonic grant that never mutates the original and never removes or replaces\nauthority (an existing name is refused). `replaced` is the explicit swap of capabilities already\nheld (e.g. an attenuated handle for a broader one); it can narrow or widen, so it is the authority\nroot's deliberate act, never a side effect of a grant.",
      "summary": "The immutable set of capabilities an agent is granted at construction (its 'world').",
      "members": [
       {
@@ -130,8 +144,15 @@
        "name": "augmented",
        "kind": "method",
        "signature": "(**more: object) -> 'Endowment'",
-       "doc": "Return a new endowment = this one plus `more` (the augmentation grant). Never mutates.",
+       "doc": "Return a new endowment = this one plus `more` (the augmentation grant). Never mutates.\n\nRaises `ValueError` if `more` names a capability this endowment already holds: a grant only adds\n(since 1.1; before, the new capability silently replaced the old). To swap one, use `replaced`.",
        "summary": "Return a new endowment = this one plus `more` (the augmentation grant). Never mutates."
+      },
+      {
+       "name": "replaced",
+       "kind": "method",
+       "signature": "(**swap: object) -> 'Endowment'",
+       "doc": "Return a new endowment with each named capability swapped for the one given. Never mutates.\n\nEvery name must already be held (raises `ValueError` otherwise): a swap, never a grant. The new\ncapability may be narrower (an attenuated handle) or broader, so this is the authority root's\nexplicit decision. Since 1.1.",
+       "summary": "Return a new endowment with each named capability swapped for the one given. Never mutates."
       }
      ],
      "endojs": {
@@ -160,9 +181,16 @@
      "signature": "(width: int, height: int, torus: bool=True) -> None",
      "bases": [],
      "decorators": [],
-     "doc": "A 2D grid of single-occupancy cells (toroidal). Owned by the model, not by agents.\n\nThe model uses `place`, `move`, `remove`, and reads occupancy; it hands each agent a `LocaleView`\n(a capability) rather than the grid.",
-     "summary": "A 2D grid of single-occupancy cells (toroidal). Owned by the model, not by agents.",
+     "doc": "A 2D grid of single-occupancy cells, toroidal (default) or bounded. Owned by the model, not by agents.\n\nThe model uses `place`, `move`, `remove`, and reads occupancy; it hands each agent a `LocaleView`\n(a capability) rather than the grid.",
+     "summary": "A 2D grid of single-occupancy cells, toroidal (default) or bounded. Owned by the model, not by agents.",
      "members": [
+      {
+       "name": "cell",
+       "kind": "method",
+       "signature": "(cell) -> tuple[int, int]",
+       "doc": "`cell` as a stored coordinate: two integers (anything `operator.index` accepts), wrapped on a torus.\n\nRaises `ValueError` for a malformed cell, or one off a bounded grid.",
+       "summary": "`cell` as a stored coordinate: two integers (anything `operator.index` accepts), wrapped on a torus."
+      },
       {
        "name": "place",
        "kind": "method",
@@ -202,14 +230,28 @@
        "name": "occupant",
        "kind": "method",
        "signature": "(cell: tuple[int, int]) -> object | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The agent at `cell`, or None. Cells are looked up as stored: wrapped, in-range coordinates (every cell the\ngrid hands out is one; normalize any other with `cell`).",
+       "summary": "The agent at `cell`, or None. Cells are looked up as stored: wrapped, in-range coordinates (every cell the grid hands out is one; normalize any other with `cell`)."
+      },
+      {
+       "name": "offset",
+       "kind": "method",
+       "signature": "(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int]",
+       "doc": "The per-axis distance (|dx|, |dy|) between stored cells `a` and `b`, the short way round on a torus.",
+       "summary": "The per-axis distance (|dx|, |dy|) between stored cells `a` and `b`, the short way round on a torus."
+      },
+      {
+       "name": "within",
+       "kind": "method",
+       "signature": "(a: tuple[int, int], b: tuple[int, int], radius: int, moore: bool=True) -> bool",
+       "doc": "Whether stored cell `b` lies in `neighbourhood(a, radius, moore)` (or is `a`): Chebyshev distance for Moore,\nManhattan for von Neumann, wrapped on a torus. O(1); equals the membership test.",
+       "summary": "Whether stored cell `b` lies in `neighbourhood(a, radius, moore)` (or is `a`): Chebyshev distance for Moore, Manhattan for von Neumann, wrapped on a torus. O(1); equals the membership test."
       },
       {
        "name": "locale_for",
        "kind": "method",
-       "signature": "(agent: object, radius: int=1, moore: bool=True) -> 'LocaleView'",
-       "doc": "Mint the scoped capability an agent is endowed with for spatial interaction.",
+       "signature": "(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None, expose: tuple[str, ...] | None=None) -> 'LocaleView'",
+       "doc": "Mint the scoped capability an agent is endowed with for spatial interaction.\n\n`radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)\nbounds where it may move. `expose` names the neighbour attributes `neighbours()` may reveal, as read-only\n`Neighbour` facets (since 1.1); without it `neighbours()` returns agent objects (deprecated; facets become\nthe default in 2.0). All three are fixed here: the agent cannot widen them.",
        "summary": "Mint the scoped capability an agent is endowed with for spatial interaction."
       }
      ],
@@ -223,12 +265,12 @@
      "defined_in": "baseagent.space",
      "source": "baseagent/space.py",
      "kind": "class",
-     "signature": "(grid: Grid, agent: object, radius: int, moore: bool) -> None",
+     "signature": "(grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None=None, *, expose: tuple[str, ...] | None=None) -> None",
      "bases": [
       "Capability"
      ],
      "decorators": [],
-     "doc": "A capability: read the neighbourhood of ONE agent's position, and request a move.\n\nScoped to the agent it was minted for — it cannot query arbitrary cells or other agents'\nlocales. This is the agent's entire spatial authority.",
+     "doc": "A capability: read the neighbourhood of ONE agent's position, and request a move.\n\nScoped to the agent it was minted for, with its reach fixed at mint (since 1.1):\n  * perception (`neighbour_cells`, `neighbours`, `occupant`) up to `radius`;\n  * move options (`empty_cells`) up to `max(radius, move_radius)`: they disclose which cells are EMPTY that far,\n    not who occupies the others;\n  * `move_to` only to the current cell or an empty cell within `move_radius` (wrapped on a torus).\nAnything beyond raises `ValueError`. This is the agent's entire spatial authority.\n\n`neighbours()` returns read-only `Neighbour` facets (namedtuples) (`aid` plus the attributes named in `expose`) when the view\nwas minted with `expose`. Without it, it returns the neighbouring agent OBJECTS, through which a holder can reach\ntheir public attributes, including their endowments: deprecated in 1.1 (a `DeprecationWarning`, once per\nprocess), and refused in an endowment that also holds an augmentation (`Endowment`). Facets become the default in\n2.0. In Python all of this is discipline, not a runtime boundary (see `capability.py`).",
      "summary": "A capability: read the neighbourhood of ONE agent's position, and request a move.",
      "members": [
       {
@@ -239,39 +281,67 @@
        "summary": ""
       },
       {
+       "name": "radius",
+       "kind": "property",
+       "signature": "",
+       "doc": "The perception radius fixed at mint.",
+       "summary": "The perception radius fixed at mint."
+      },
+      {
+       "name": "move_radius",
+       "kind": "property",
+       "signature": "",
+       "doc": "The move radius fixed at mint.",
+       "summary": "The move radius fixed at mint."
+      },
+      {
+       "name": "expose",
+       "kind": "property",
+       "signature": "",
+       "doc": "The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated).",
+       "summary": "The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated)."
+      },
+      {
        "name": "neighbour_cells",
        "kind": "method",
        "signature": "(radius: int | None=None) -> list[tuple[int, int]]",
-       "doc": "",
-       "summary": ""
+       "doc": "The cells around this agent, out to `radius` (default and maximum: the perception radius).",
+       "summary": "The cells around this agent, out to `radius` (default and maximum: the perception radius)."
       },
       {
        "name": "neighbours",
        "kind": "method",
        "signature": "(radius: int | None=None) -> list[object]",
-       "doc": "",
-       "summary": ""
+       "doc": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects\n(deprecated in 1.1; facets become the default in 2.0).",
+       "summary": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects (deprecated in 1.1; facets become the default in 2.0)."
+      },
+      {
+       "name": "tally",
+       "kind": "method",
+       "signature": "(name: str, radius: int | None=None) -> dict",
+       "doc": "Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census\npattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the\nview was minted to expose; values must be immutable plain data. Since 1.1.",
+       "summary": "Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census pattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the view was minted to expose; values must be immutable plain data. Since 1.1."
       },
       {
        "name": "empty_cells",
        "kind": "method",
        "signature": "(radius: int | None=None) -> list[tuple[int, int]]",
-       "doc": "",
-       "summary": ""
+       "doc": "Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in the\nneighbourhood's order. On a small torus a cell can appear more than once (the neighbourhood wraps).",
+       "summary": "Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in the neighbourhood's order. On a small torus a cell can appear more than once (the neighbourhood wraps)."
       },
       {
        "name": "occupant",
        "kind": "method",
        "signature": "(cell: tuple[int, int]) -> object | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with\n`expose`; otherwise the agent object (deprecated, as `neighbours()`).",
+       "summary": "The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with `expose`; otherwise the agent object (deprecated, as `neighbours()`)."
       },
       {
        "name": "move_to",
        "kind": "method",
        "signature": "(cell: tuple[int, int]) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Move to `cell`: the current cell (no move) or an empty cell within the move radius. Raises `ValueError`\nfor anything else (too far, off a bounded grid, malformed, occupied).",
+       "summary": "Move to `cell`: the current cell (no move) or an empty cell within the move radius. Raises `ValueError` for anything else (too far, off a bounded grid, malformed, occupied)."
       }
      ],
      "endojs": {
@@ -740,7 +810,7 @@
      "kind": "class",
      "signature": "(manager: 'CapabilityManager', agent_id: object, caveats: CaveatSet=NO_CAVEATS, token_id: object=None, sampling: object=None) -> None",
      "bases": [
-      "Capability"
+      "Augmentation"
      ],
      "decorators": [],
      "doc": "The `ask-the-model` capability (WIT `resource model`): an unforgeable, attenuated handle.\n\nIt exposes exactly one method — `ask(prompt) -> Ask` — and holds NO reference to the backend and\nNO authority over any other agent. It is bound to its owner's `agent_id`, so it cannot be used to\nact on another agent's behalf (confused-deputy safety). It is the ONLY new thing an augmented\nagent's endowment gains over a plain agent's (doc 01 §4).",
@@ -970,8 +1040,8 @@
      "source": "augment/caveat.py",
      "kind": "function",
      "signature": "(n: int) -> Caveat",
-     "doc": "",
-     "summary": ""
+     "doc": "A caveat that admits a call only while the prompt is at most `n` characters long.",
+     "summary": "A caveat that admits a call only while the prompt is at most `n` characters long."
     },
     {
      "name": "prompt_prefix",
@@ -979,8 +1049,8 @@
      "source": "augment/caveat.py",
      "kind": "function",
      "signature": "(s: str) -> Caveat",
-     "doc": "",
-     "summary": ""
+     "doc": "A caveat that admits a call only when the prompt starts with `s`.",
+     "summary": "A caveat that admits a call only when the prompt starts with `s`."
     },
     {
      "name": "deny_substring",
@@ -988,8 +1058,8 @@
      "source": "augment/caveat.py",
      "kind": "function",
      "signature": "(s: str) -> Caveat",
-     "doc": "",
-     "summary": ""
+     "doc": "A caveat that refuses a call whose prompt contains `s`.",
+     "summary": "A caveat that refuses a call whose prompt contains `s`."
     },
     {
      "name": "expires_after_tick",
@@ -997,8 +1067,8 @@
      "source": "augment/caveat.py",
      "kind": "function",
      "signature": "(t: int) -> Caveat",
-     "doc": "",
-     "summary": ""
+     "doc": "A caveat that admits a call only up to and including model tick `t` (the tick the manager was last told,\n`CapabilityManager.set_tick`).",
+     "summary": "A caveat that admits a call only up to and including model tick `t` (the tick the manager was last told, `CapabilityManager.set_tick`)."
     },
     {
      "name": "max_calls",
@@ -1006,8 +1076,8 @@
      "source": "augment/caveat.py",
      "kind": "function",
      "signature": "(n: int) -> Caveat",
-     "doc": "",
-     "summary": ""
+     "doc": "A caveat that admits a call only while the agent has made fewer than `n` calls.",
+     "summary": "A caveat that admits a call only while the agent has made fewer than `n` calls."
     }
    ],
    "not_covered": [
@@ -1262,8 +1332,8 @@
      "source": "augment/sealed.py",
      "kind": "constant",
      "signature": " = {'chat': _OR.ChatBackend, 'jev': _OR.JevBackend}",
-     "doc": "",
-     "summary": ""
+     "doc": "The backend kinds `sealed_backend` can build: \"chat\" (`ChatBackend`) and \"jev\" (`JevBackend`).",
+     "summary": "The backend kinds `sealed_backend` can build: \"chat\" (`ChatBackend`) and \"jev\" (`JevBackend`)."
     },
     {
      "name": "is_ci_run",
@@ -1320,6 +1390,29 @@
      "members": []
     },
     {
+     "name": "UnsafeSocketDirectory",
+     "defined_in": "augment.gateway_client",
+     "source": "augment/gateway_client.py",
+     "kind": "exception",
+     "signature": "",
+     "bases": [
+      "OSError"
+     ],
+     "decorators": [],
+     "doc": "The socket's directory is not owned by the current user with mode 0700 (the client refuses to connect).",
+     "summary": "The socket's directory is not owned by the current user with mode 0700 (the client refuses to connect).",
+     "members": []
+    },
+    {
+     "name": "check_socket_directory",
+     "defined_in": "augment.gateway_client",
+     "source": "augment/gateway_client.py",
+     "kind": "function",
+     "signature": "(path: str) -> None",
+     "doc": "Before connecting: the socket's directory must exist, be a real directory (not a symbolic link), be owned by\nthe current user and have mode 0700 (the gateway review's condition 1, checked from the client side; `@security`'s\nT4-9 follow-up). Raises `UnsafeSocketDirectory` otherwise.",
+     "summary": "Before connecting: the socket's directory must exist, be a real directory (not a symbolic link), be owned by the current user and have mode 0700 (the gateway review's condition 1, checked from the client side; `@security`'s T4-9 follow-up). Raises `UnsafeSocketDirectory` otherwise."
+    },
+    {
      "name": "validate_request",
      "defined_in": "augment.gateway_client",
      "source": "augment/gateway_client.py",
@@ -1370,8 +1463,8 @@
      "source": "augment/gateway_client.py",
      "kind": "constant",
      "signature": " = 'baseagent-gateway/v1'",
-     "doc": "",
-     "summary": ""
+     "doc": "The protocol name and version this client speaks (`docs/specs/gateway-client-protocol.md`).",
+     "summary": "The protocol name and version this client speaks (`docs/specs/gateway-client-protocol.md`)."
     },
     {
      "name": "REQUEST_KEYS",
@@ -1379,8 +1472,8 @@
      "source": "augment/gateway_client.py",
      "kind": "constant",
      "signature": " = ('session', 'aid', 'oid', 'ps', 'prompt')",
-     "doc": "",
-     "summary": ""
+     "doc": "The exact keys of a request: session handle, agent id, opportunity id, prompt SHA-256, prompt text.",
+     "summary": "The exact keys of a request: session handle, agent id, opportunity id, prompt SHA-256, prompt text."
     },
     {
      "name": "ERROR_KINDS",
@@ -1388,8 +1481,8 @@
      "source": "augment/gateway_client.py",
      "kind": "constant",
      "signature": " = (AskError.RATE_LIMITED, AskError.REFUSED, AskError.BACKEND_UNAVAILABLE)",
-     "doc": "",
-     "summary": ""
+     "doc": "The error kinds a reply may carry; each becomes an `Ask` error of that kind.",
+     "summary": "The error kinds a reply may carry; each becomes an `Ask` error of that kind."
     },
     {
      "name": "MAX_REQUEST_BYTES",
@@ -1397,8 +1490,8 @@
      "source": "augment/gateway_client.py",
      "kind": "constant",
      "signature": " = 256 * 1024",
-     "doc": "",
-     "summary": ""
+     "doc": "The largest request line the client sends, in bytes (262,144). The gateway may set a lower limit.",
+     "summary": "The largest request line the client sends, in bytes (262,144). The gateway may set a lower limit."
     },
     {
      "name": "MAX_REPLY_BYTES",
@@ -1406,20 +1499,11 @@
      "source": "augment/gateway_client.py",
      "kind": "constant",
      "signature": " = 1024 * 1024",
-     "doc": "",
-     "summary": ""
+     "doc": "The largest reply line the client accepts, in bytes (1,048,576).",
+     "summary": "The largest reply line the client accepts, in bytes (1,048,576)."
     }
    ],
-   "not_covered": [
-    {
-     "name": "UnsafeSocketDirectory",
-     "reason": "in __all__ but not listed in STABILITY.md"
-    },
-    {
-     "name": "check_socket_directory",
-     "reason": "in __all__ but not listed in STABILITY.md"
-    }
-   ]
+   "not_covered": []
   },
   {
    "slug": "markets-zi-traders",
@@ -1750,8 +1834,8 @@
      "source": "baseagent/markets/cda/strategies.py",
      "kind": "constant",
      "signature": " = ('ZI-C', 'ZI-U', 'TAKE', 'ZIP', 'GD')",
-     "doc": "",
-     "summary": ""
+     "doc": "The strategy names `CDAMarketModel(strategies=...)` and `make_strategy` accept.",
+     "summary": "The strategy names `CDAMarketModel(strategies=...)` and `make_strategy` accept."
     },
     {
      "name": "CDATrader",
@@ -1831,8 +1915,8 @@
      "source": "baseagent/markets/cda/institutions.py",
      "kind": "constant",
      "signature": " = ('harness', 'kevin_cda', 'call')",
-     "doc": "",
-     "summary": ""
+     "doc": "The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market.",
+     "summary": "The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market."
     },
     {
      "name": "clear_call",
@@ -2164,8 +2248,8 @@
      "source": "baseagent/markets/cda/v15.py",
      "kind": "function",
      "signature": "(label: str) -> dict",
-     "doc": "",
-     "summary": ""
+     "doc": "The control arm `label` (a key of `ARMS`) as a run records it: a fresh copy of its settings with `label` added.\nRaises `KeyError` for an unknown label.",
+     "summary": "The control arm `label` (a key of `ARMS`) as a run records it: a fresh copy of its settings with `label` added. Raises `KeyError` for an unknown label."
     },
     {
      "name": "WORLDS",
@@ -2173,8 +2257,8 @@
      "source": "baseagent/markets/cda/v15.py",
      "kind": "constant",
      "signature": " = {'symmetric': ([110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12], [10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108]), 'steep': ([110, 95, 80, 65, 50, 47, 44, 41, 38, 35, 32, 29, 26, 23, 20], [10, 25, 40, 55, 70, 73 …",
-     "doc": "",
-     "summary": ""
+     "doc": "The v15 worlds (docs/specs/cda-v15.spec.md, \"Worlds\"): name -> (15 buyer values, 15 seller costs), in that order.",
+     "summary": "The v15 worlds (docs/specs/cda-v15.spec.md, \"Worlds\"): name -> (15 buyer values, 15 seller costs), in that order."
     },
     {
      "name": "ARMS",
@@ -2688,8 +2772,8 @@
      "signature": "(path, header, aid='diagnostic', code_files=(), gate=None)",
      "bases": [],
      "decorators": [],
-     "doc": "",
-     "summary": "",
+     "doc": "A durable record of standalone model calls (the module docstring gives the format and its rules).\n\n`CallLog(path, header, aid=..., code_files=..., gate=None)` opens or resumes the record at `path`; a different\nheader is refused. `ask(client, key, ps, text)` returns `(reply or None, attempts)`, from the record when this item\nalready has a reply for the same prompt; `journal()` gives the underlying journal; `close()` closes the file.",
+     "summary": "A durable record of standalone model calls (the module docstring gives the format and its rules).",
      "members": [
       {
        "name": "ask",

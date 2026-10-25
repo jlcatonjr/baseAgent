@@ -22,7 +22,8 @@
 //! Crucially — and matching the WIT `census(tag) -> (same, other)` signature — the grid stores each
 //! occupant only as a lightweight **`(id, tag)`** record, never the agent object. So `census` counts
 //! neighbours by a public categorical `tag` and **the neighbour objects never cross to the agent**.
-//! (This is even stricter than the Python `LocaleView.neighbours()`, which returns agent objects; it
+//! (This is even stricter than the Python `LocaleView.neighbours()` default, which returns agent objects (deprecated;
+//! facets with `expose` since 1.1); it
 //! is the narrowing the WIT contract asks for, made structural here.)
 
 use std::cell::RefCell;
@@ -33,6 +34,30 @@ use crate::capability::Capability;
 
 /// A cell coordinate. WIT `cell { x: u32, y: u32 }`; stored as i64 for wrap arithmetic.
 pub type Cell = (i64, i64);
+
+/// Why a move (or a placement, or a `frac_at` query) was refused. Every refusal leaves the grid
+/// unchanged; no refusal path panics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MoveRefused {
+    /// The cell is on the grid but outside the capability's reach (move radius, or a model view's rays).
+    OutOfReach,
+    /// Another occupant holds the cell.
+    Occupied,
+    /// The cell is off a bounded grid (or the mover is not on the grid).
+    OffGrid,
+}
+
+impl std::fmt::Display for MoveRefused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            MoveRefused::OutOfReach => "move refused: cell outside this capability's reach",
+            MoveRefused::Occupied => "move refused: cell occupied",
+            MoveRefused::OffGrid => "move refused: cell off the grid",
+        })
+    }
+}
+
+impl std::error::Error for MoveRefused {}
 
 /// What the grid records at an occupied cell: a stable id + a public categorical tag. NOT the agent.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -77,20 +102,56 @@ impl Grid {
         }
     }
 
-    pub fn place(&mut self, id: usize, tag: u32, cell: Cell) {
-        assert!(!self.occupant.contains_key(&cell), "cell {cell:?} already occupied");
+    /// Place a new occupant. The cell is validated and wrapped exactly as [`Grid::wrap`]: refused with
+    /// `OffGrid` off a bounded grid and `Occupied` when taken. Never panics; nothing changes on refusal.
+    pub fn place(&mut self, id: usize, tag: u32, cell: Cell) -> Result<(), MoveRefused> {
+        let cell = self.wrap(cell.0, cell.1).ok_or(MoveRefused::OffGrid)?;
+        if self.occupant.contains_key(&cell) {
+            return Err(MoveRefused::Occupied);
+        }
         self.occupant.insert(cell, Occupant { id, tag });
         self.pos.insert(id, cell);
+        Ok(())
     }
 
-    pub fn move_agent(&mut self, id: usize, cell: Cell) {
-        let old = self.pos[&id];
-        if cell != old {
-            assert!(!self.occupant.contains_key(&cell), "cell {cell:?} already occupied");
+    /// Relocate a placed occupant (the model's full-authority move: no reach bound here — reach is the
+    /// `Locale`'s attenuation). The cell is validated and wrapped: `OffGrid` off a bounded grid (or for an
+    /// id that is not on the grid), `Occupied` when another occupant holds it. Never panics; nothing
+    /// changes on refusal.
+    pub fn move_agent(&mut self, id: usize, cell: Cell) -> Result<(), MoveRefused> {
+        let cell = self.wrap(cell.0, cell.1).ok_or(MoveRefused::OffGrid)?;
+        let old = *self.pos.get(&id).ok_or(MoveRefused::OffGrid)?;
+        if cell == old {
+            return Ok(());
         }
-        let occ = self.occupant.remove(&old).expect("mover was not placed");
+        if self.occupant.contains_key(&cell) {
+            return Err(MoveRefused::Occupied);
+        }
+        let occ = match self.occupant.remove(&old) {
+            Some(o) => o,
+            None => return Err(MoveRefused::OffGrid), // unreachable while `pos`/`occupant` agree
+        };
         self.occupant.insert(cell, occ);
         self.pos.insert(id, cell);
+        Ok(())
+    }
+
+    /// The per-axis distance `(|dx|, |dy|)` between stored cells `a` and `b`, the short way round on a
+    /// torus. Mirrors `Grid.offset` in `baseagent/space.py`.
+    pub fn offset(&self, a: Cell, b: Cell) -> (i64, i64) {
+        let (mut dx, mut dy) = ((b.0 - a.0).abs(), (b.1 - a.1).abs());
+        if self.torus {
+            dx = dx.min(self.width - dx);
+            dy = dy.min(self.height - dy);
+        }
+        (dx, dy)
+    }
+
+    /// Whether stored cell `b` lies within `radius` of `a`: wrapped Chebyshev distance for Moore,
+    /// wrapped Manhattan for von Neumann. Mirrors `Grid.within` in `baseagent/space.py`.
+    pub fn within(&self, a: Cell, b: Cell, radius: i64, moore: bool) -> bool {
+        let (dx, dy) = self.offset(a, b);
+        (if moore { dx.max(dy) } else { dx + dy }) <= radius
     }
 
     pub fn remove(&mut self, id: usize) {
@@ -100,6 +161,11 @@ impl Grid {
 
     pub fn position_of(&self, id: usize) -> Cell {
         self.pos[&id]
+    }
+
+    /// `position_of` without the panic: `None` for an id that is not on the grid.
+    pub fn try_position_of(&self, id: usize) -> Option<Cell> {
+        self.pos.get(&id).copied()
     }
 
     pub fn occupant(&self, cell: Cell) -> Option<Occupant> {
@@ -213,19 +279,182 @@ impl Locale {
         g.empty_cells_at(g.position_of(self.id), self.move_radius, self.moore)
     }
 
-    /// Same-kind fraction the owner would see AT an arbitrary `cell` (the option value the rich augmented
-    /// prompt lists; mirrors the WASM host's fracAt and ports/c/schelling.c::frac_at). Uses this locale's
-    /// census radius + own tag. Empty neighbourhood → 1.0 (content), matching the host convention.
-    pub fn frac_at(&self, cell: Cell) -> f64 {
+    /// Same-kind fraction the owner would see AT `cell` (the option value the rich augmented prompt
+    /// lists; mirrors the WASM host's fracAt and ports/c/schelling.c::frac_at). Uses this locale's census
+    /// radius + own tag. Empty neighbourhood → 1.0 (content), matching the host convention.
+    ///
+    /// Bounded (since 1.1, ABM audit KF-01): only the current cell or a cell within `move_radius`
+    /// (wrapped distance) may be queried — the option values of moves this locale could make, never an
+    /// arbitrary cell's census. `OffGrid` off a bounded grid, `OutOfReach` beyond the move radius.
+    pub fn frac_at(&self, cell: Cell) -> Result<f64, MoveRefused> {
         let g = self.grid.borrow();
-        let (same, other) = g.census_at(cell, self.own_tag, self.radius, self.moore);
+        let here = g.try_position_of(self.id).ok_or(MoveRefused::OffGrid)?;
+        let target = g.wrap(cell.0, cell.1).ok_or(MoveRefused::OffGrid)?;
+        if !g.within(here, target, self.move_radius, self.moore) {
+            return Err(MoveRefused::OutOfReach);
+        }
+        let (same, other) = g.census_at(target, self.own_tag, self.radius, self.moore);
         let total = same + other;
-        if total == 0 { 1.0 } else { same as f64 / total as f64 }
+        Ok(if total == 0 { 1.0 } else { same as f64 / total as f64 })
     }
 
     /// WIT `move-to`. Requires `&mut self`: relocating mutates shared world state, so the borrow
     /// checker serializes it through this single owner (the endowment discipline, mechanically).
-    pub fn move_to(&mut self, cell: Cell) {
-        self.grid.borrow_mut().move_agent(self.id, cell);
+    ///
+    /// Bounded (since 1.1, ABM audit KF-01; mirrors `LocaleView.move_to` in `baseagent/space.py`): the
+    /// target is the current cell (`Ok`, no move) or an EMPTY cell within `move_radius` — wrapped
+    /// Chebyshev distance for Moore, wrapped Manhattan otherwise. Anything else is refused with
+    /// `OffGrid`, `OutOfReach` or `Occupied`; a refusal never panics and leaves the grid unchanged.
+    pub fn move_to(&mut self, cell: Cell) -> Result<(), MoveRefused> {
+        let mut g = self.grid.borrow_mut();
+        let here = g.try_position_of(self.id).ok_or(MoveRefused::OffGrid)?;
+        if cell == here {
+            return Ok(()); // staying put
+        }
+        let target = g.wrap(cell.0, cell.1).ok_or(MoveRefused::OffGrid)?;
+        if target == here {
+            return Ok(());
+        }
+        if !g.within(here, target, self.move_radius, self.moore) {
+            return Err(MoveRefused::OutOfReach);
+        }
+        g.move_agent(self.id, target)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A 10x10 grid (torus or bounded) with agent 0 at (5,5) and agent 1 at (6,5).
+    fn setup(torus: bool, move_radius: i64, moore: bool) -> (Rc<RefCell<Grid>>, Locale) {
+        let grid = Rc::new(RefCell::new(Grid::new(10, 10, torus)));
+        grid.borrow_mut().place(0, 0, (5, 5)).unwrap();
+        grid.borrow_mut().place(1, 1, (6, 5)).unwrap();
+        let loc = Locale::new(Rc::clone(&grid), 0, 0, 1, move_radius, moore);
+        (grid, loc)
+    }
+
+    #[test]
+    fn move_to_current_cell_is_ok_and_no_move() {
+        let (g, mut loc) = setup(true, 1, true);
+        assert_eq!(loc.move_to((5, 5)), Ok(()));
+        assert_eq!(loc.move_to((15, -5)), Ok(())); // wraps to (5,5) on the torus
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+    }
+
+    #[test]
+    fn move_to_empty_cell_within_radius_moves() {
+        let (g, mut loc) = setup(true, 2, true);
+        assert_eq!(loc.move_to((7, 7)), Ok(())); // Chebyshev 2
+        assert_eq!(g.borrow().position_of(0), (7, 7));
+        assert!(g.borrow().is_empty((5, 5)));
+    }
+
+    #[test]
+    fn move_to_wraps_on_torus_within_radius() {
+        let grid = Rc::new(RefCell::new(Grid::new(10, 10, true)));
+        grid.borrow_mut().place(0, 0, (0, 0)).unwrap();
+        let mut loc = Locale::new(Rc::clone(&grid), 0, 0, 1, 1, true);
+        assert_eq!(loc.move_to((-1, -1)), Ok(())); // wrapped Chebyshev 1
+        assert_eq!(grid.borrow().position_of(0), (9, 9));
+        assert_eq!(loc.move_to((0, 9)), Ok(())); // (9,9)->(0,9): wrapped dx 1
+        assert_eq!(grid.borrow().position_of(0), (0, 9));
+    }
+
+    #[test]
+    fn move_to_out_of_reach_refused() {
+        let (g, mut loc) = setup(true, 1, true);
+        assert_eq!(loc.move_to((7, 5)), Err(MoveRefused::OutOfReach));
+        assert_eq!(loc.move_to((0, 0)), Err(MoveRefused::OutOfReach));
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+    }
+
+    #[test]
+    fn move_to_von_neumann_uses_manhattan() {
+        let (g, mut loc) = setup(true, 1, false);
+        assert_eq!(loc.move_to((4, 4)), Err(MoveRefused::OutOfReach)); // Manhattan 2 > 1
+        assert_eq!(loc.move_to((4, 5)), Ok(()));
+        assert_eq!(g.borrow().position_of(0), (4, 5));
+    }
+
+    #[test]
+    fn move_to_occupied_refused() {
+        let (g, mut loc) = setup(true, 1, true);
+        assert_eq!(loc.move_to((6, 5)), Err(MoveRefused::Occupied));
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+        assert_eq!(g.borrow().position_of(1), (6, 5));
+    }
+
+    #[test]
+    fn move_to_off_bounded_grid_refused() {
+        let grid = Rc::new(RefCell::new(Grid::new(10, 10, false)));
+        grid.borrow_mut().place(0, 0, (0, 0)).unwrap();
+        let mut loc = Locale::new(Rc::clone(&grid), 0, 0, 1, 3, true);
+        assert_eq!(loc.move_to((-1, 0)), Err(MoveRefused::OffGrid));
+        assert_eq!(loc.move_to((i64::MIN, i64::MAX)), Err(MoveRefused::OffGrid));
+        assert_eq!(grid.borrow().position_of(0), (0, 0));
+    }
+
+    #[test]
+    fn move_radius_zero_never_moves() {
+        let (g, mut loc) = setup(true, 0, true);
+        assert_eq!(loc.move_to((4, 5)), Err(MoveRefused::OutOfReach));
+        assert_eq!(loc.move_to((5, 5)), Ok(()));
+        assert_eq!(g.borrow().position_of(0), (5, 5));
+    }
+
+    #[test]
+    fn move_to_unplaced_mover_refused_not_panic() {
+        let (g, mut loc) = setup(true, 1, true);
+        g.borrow_mut().remove(0);
+        assert_eq!(loc.move_to((4, 5)), Err(MoveRefused::OffGrid));
+        assert_eq!(loc.frac_at((4, 5)), Err(MoveRefused::OffGrid));
+    }
+
+    #[test]
+    fn frac_at_within_move_radius() {
+        let (_g, loc) = setup(true, 1, true);
+        // (5,4) sees (6,5) [tag 1] and (5,5) [own, tag 0] → 1 same, 1 other.
+        assert_eq!(loc.frac_at((5, 4)), Ok(0.5));
+        assert_eq!(loc.frac_at((5, 5)), Ok(0.0)); // here: only (6,5), tag 1
+    }
+
+    #[test]
+    fn frac_at_out_of_reach_and_off_grid_refused() {
+        let (_g, loc) = setup(true, 1, true);
+        assert_eq!(loc.frac_at((8, 8)), Err(MoveRefused::OutOfReach));
+        let grid = Rc::new(RefCell::new(Grid::new(10, 10, false)));
+        grid.borrow_mut().place(0, 0, (0, 0)).unwrap();
+        let b = Locale::new(Rc::clone(&grid), 0, 0, 1, 1, true);
+        assert_eq!(b.frac_at((-1, 0)), Err(MoveRefused::OffGrid));
+    }
+
+    #[test]
+    fn grid_place_validates_and_wraps() {
+        let mut t = Grid::new(10, 10, true);
+        assert_eq!(t.place(0, 0, (12, -1)), Ok(()));
+        assert_eq!(t.position_of(0), (2, 9));
+        assert_eq!(t.place(1, 0, (2, 9)), Err(MoveRefused::Occupied));
+        let mut b = Grid::new(10, 10, false);
+        assert_eq!(b.place(0, 0, (10, 0)), Err(MoveRefused::OffGrid));
+        assert_eq!(b.place(0, 0, (0, -1)), Err(MoveRefused::OffGrid));
+        assert!(b.occupied().is_empty());
+    }
+
+    #[test]
+    fn grid_move_validates_and_wraps() {
+        let mut t = Grid::new(10, 10, true);
+        t.place(0, 0, (0, 0)).unwrap();
+        t.place(1, 0, (1, 1)).unwrap();
+        assert_eq!(t.move_agent(0, (-1, 11)), Ok(()));
+        assert_eq!(t.position_of(0), (9, 1));
+        assert_eq!(t.move_agent(0, (1, 1)), Err(MoveRefused::Occupied));
+        assert_eq!(t.move_agent(7, (3, 3)), Err(MoveRefused::OffGrid)); // not placed
+        let mut b = Grid::new(10, 10, false);
+        b.place(0, 0, (0, 0)).unwrap();
+        assert_eq!(b.move_agent(0, (-1, 0)), Err(MoveRefused::OffGrid));
+        assert_eq!(b.position_of(0), (0, 0));
+        assert_eq!(b.occupied().len(), 1);
     }
 }

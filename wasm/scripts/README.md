@@ -19,6 +19,32 @@ bash wasm/scripts/build-cxx.sh                      # C++
 bash wasm/scripts/build-endojs.sh
 ```
 
+## After a merge: are the built artifacts still current?
+
+The artifacts are gitignored and built here, so nothing else notices when a merge changes their sources. Every
+build records its commit and source paths in `BUILD-INFO.json`, in its own directory (a `*-transpiled/` directory for
+the builds whose components sit in the shared drop-zone root, which their record lists by `BI_EXTRA_WASM`).
+`build-rust.sh`, `build-ccpp.sh`, `build-cxx.sh`, `build-python.sh`, `build-julia-component.sh` and
+`wasm/probes/inguest/build-probes.sh` record since 2026-10-23: artifacts they built before then are reported
+UNTRACKED until rebuilt. The manually built `endojs-probe` stays UNTRACKED.
+The check reads the drop-zone only: `build-julia-wasmgc.sh`'s fallback guest (`wasm/julia/guest.wasm`) sits outside it
+and is not checked. `check-artifacts-fresh.mjs` compares those with the tree.
+It only reads (git runs with `--no-optional-locks`, so it never takes a checkout's index lock), and it builds nothing.
+
+```bash
+node wasm/scripts/check-artifacts-fresh.mjs                    # this checkout's artifacts vs its working tree
+node wasm/scripts/check-artifacts-fresh.mjs --ref origin/main  # ... vs a commit instead
+node wasm/scripts/check-artifacts-fresh.mjs --artifacts /path/to/other/checkout/wasm/wasm-artifacts   # read another drop-zone
+```
+
+It prints each record's state (FRESH, STALE, DIRTY-BUILD, UNKNOWN-COMMIT, UNVERIFIABLE, IMPORT-GAP, DEPENDENT-STALE),
+the artifacts no record claims (UNTRACKED), and the script that rebuilds each one that is not FRESH; it exits 1 unless
+every record is FRESH and nothing is untracked. FRESH means no *recorded* source changed: a build's list does not
+cover its toolchain, and the checker adds the inputs found missing from some lists (`wasm/endojs/package.json`,
+`wasm/rust-inguest/Cargo.lock`) and checks that the Endo.js builds' imports stay inside their lists. Its output is a
+snapshot of one tree, so run it again at the moment of a merge. Rebuild `inguest-wasmtime` last, after the in-guest
+builds and `wasm/probes/inguest/build-probes.sh`. Tests: `tests/test_wasm_artifacts_fresh.py`.
+
 ## What each does
 
 | Script | Clears | Produces / proves |

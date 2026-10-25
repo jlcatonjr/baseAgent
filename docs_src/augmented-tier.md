@@ -1,6 +1,7 @@
 # The augmented tier
 
-An agent becomes **augmented** when its endowment includes a `model` capability. Everything about the LLM lives in the
+An agent becomes **augmented** when its endowment includes a `model` capability: in Python an `Augmentation` such as
+`ModelAccess`, in Endo.js a capability marked with `markAugmentation()`. Everything about the LLM lives in the
 [`augment`](api-reference/augment.md) package, which is built on the core without modifying it.
 
 ## The pieces
@@ -38,6 +39,7 @@ backend, and the default decided again. In every case, the agent kept running.
 - **Call-time revocation.** `revoke(agent_id)` takes effect on that agent's next call, which then fails closed.
 - **Budgets.** Past its granted call cap, an agent's `ask` returns `rate-limited` and never reaches the backend.
 - **Confused-deputy safety.** A handle is bound to one agent id, so one agent's handle cannot spend another's budget.
+  This is one defence, a design property shown by tests, not a proof ([Security model](security-model.md)).
 - **Monotonic attenuation.** `handle.attenuate(*caveats)` returns a strictly narrower handle; nothing widens it.
 
 In Python these are enforced by the manager's logic, and a hostile agent could reach past its handle by reflection.

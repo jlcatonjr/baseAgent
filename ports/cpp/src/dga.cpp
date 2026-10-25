@@ -42,10 +42,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <cstring>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
+#include "baseagent/invariant.hpp"
 #include "baseagent/trace.hpp"
 #include "baseagent/augmented.hpp"   // Route-C native-LLM decision seam
 
@@ -280,8 +283,27 @@ static int view_look(const DgaAgent *a, Cand *out, int max, bool bounded) {
     }
   return n;
 }
-static void view_move(DgaAgent *a, int nx, int ny) {
+// Move to (nx, ny): the current site, or an unoccupied site on the N/S/E/W rays within vision — the
+// view_look candidate set (wrapped on the torus; on --split the map is bounded, so off-map is refused
+// and a ray never wraps). Throws std::out_of_range (off the rays / beyond vision / off-map) or
+// std::invalid_argument (occupied), BEFORE any state changes. Agents hold the grid pointer here, so this
+// is a guard on the view's API (discipline), not confinement.
+static void view_move(DgaAgent *a, int nx, int ny, bool bounded) {
   Grid *g = a->grid;
+  if (nx == a->x && ny == a->y) return;                     // staying put
+  if (bounded) {
+    if (nx < 0 || nx >= g->w || ny < 0 || ny >= g->h)
+      BA_INVARIANT_FAIL(std::out_of_range, "view_move: cell is off the bounded map");
+  } else {
+    nx = wrap(nx, g->w); ny = wrap(ny, g->h);
+    if (nx == a->x && ny == a->y) return;
+  }
+  int dx = std::abs(nx - a->x), dy = std::abs(ny - a->y);
+  if (!bounded) { dx = std::min(dx, g->w - dx); dy = std::min(dy, g->h - dy); }
+  if (!((dy == 0 && dx <= a->vision) || (dx == 0 && dy <= a->vision)))
+    BA_INVARIANT_FAIL(std::out_of_range, "view_move: cell is not on a N/S/E/W ray within vision");
+  if (g->occ[ny * g->w + nx] != nullptr)
+    BA_INVARIANT_FAIL(std::invalid_argument, "view_move: cell already occupied");
   g->occ[a->y * g->w + a->x] = nullptr;
   a->x = nx; a->y = ny;
   g->occ[ny * g->w + nx] = a;
@@ -328,7 +350,7 @@ static bool dga_move_step(DgaAgent *a, bool bounded) {
   int feats[64 * 3];
   for (i = 0; i < n; ++i) { feats[i * 3] = cand[i].sugar; feats[i * 3 + 1] = cand[i].spice; feats[i * 3 + 2] = cand[i].dist; }
   Cand pick = cand[ba_augmented::pick_desc(n, rule_idx, "dgadesc", feats, 3)];
-  if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y);
+  if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y, bounded);
   view_harvest_both(a);
   return true;
 }

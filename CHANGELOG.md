@@ -7,14 +7,124 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- `Grid.locale_for(..., expose=(...))` (Endo.js `localeFor(agent, radius, moore, moveRadius, { expose })`): the view's
+  `neighbours()` returns read-only `Neighbour` facets (`aid` plus the exposed attributes, copied at the call; values only
+  int, float, str, bool, None or tuples of these; properties, descriptors and `_names` refused), and `tally(name)`
+  returns counts of an exposed attribute (the WIT census pattern). Every in-repository model and example uses them; the
+  Schelling census counts with `tally` (Schelling about 13% slower in Python and about 20% in Endo.js than with raw
+  objects, medians of 5 interleaved runs, because every value read is checked; results byte-identical; models that do
+  not use facets are unaffected).
+- `baseagent.Augmentation`: the marker base of an augmentation capability; `augment.ModelAccess` subclasses it.
+
+- `Endowment.replaced(**caps)` (Endo.js `.replaced(caps)`): the explicit swap of capabilities already held, e.g. an
+  attenuated handle for a broader one; the authority root's deliberate act.
+- `Grid.locale_for(..., move_radius=None)`, `LocaleView.radius`, `LocaleView.move_radius`, `Grid.cell(cell)`,
+  `Grid.offset(a, b)`, `Grid.within(a, b, radius, moore)` (Endo.js: `grid.cell`, `grid.offset`, `grid.within`).
+- STABILITY.md lists `augment.gateway_client.UnsafeSocketDirectory` and `check_socket_directory`, which the module has
+  exported and the public protocol spec has named since 2026-10-12 (`9d684445`).
+- Docstrings for 16 public names that had none (the caveat constructors, `augment.sealed.KINDS`, the gateway client's
+  constants, `STRATEGY_NAMES`, `INSTITUTIONS`, `v15.WORLDS`, `v15.resolve_arm`, `CallLog`). No behaviour change.
 - Documentation site and interactive API explorer, modelled on agentteams' (MkDocs Material; `mkdocs.yml`,
   `docs_src/`). The API reference covers exactly the public surface in `STABILITY.md` and is generated from the source
   by `scripts/build_api_site.py` (AST only, no imports), which also writes `docs_src/explorer/api.json` and a
   byte-identical copy of the Endo.js core for the explorer; `tests/test_api_site.py` fails while any of them is stale
   and runs the pages' examples. The explorer (`docs_src/explorer/`) searches the API and runs the Endo.js core in the
-  browser: an endowment playground and Schelling's model. `.github/workflows/docs.yml` builds with `--strict` and
+  browser: the Endowments view and the reference models (see below). `.github/workflows/docs.yml` builds with `--strict` and
   deploys to GitHub Pages only once the repository is public. `tests/e2e/api_site_e2e.mjs` is the Playwright check run
   before a launch. No package code changed.
+- The documentation site is now a full site: Get started (with the ZI-vs-LLM tutorial), How it works (a new
+  Architecture page), Models (a page per reference model, with its grants and parameters generated from the source and
+  a runnable example), Guides (writing a model, designing capabilities, adding an LLM, reproducibility, porting,
+  visualizing), Reference (API, command-line checks, trace format, JSON Schemas, WIT, glossary) and Project. The tests
+  run every Models and Guides example and check it prints the output its page shows.
+- The API explorer's Schelling tab is now **Models**: choose Schelling, Sugarscape, Sugarscape with trade, ZI traders
+  or Axtell firms, change settings, step or play, inspect any agent, and link to the run. Every view opens with what it
+  answers, what runs and how to read it. The Endowments view can now show an agent from the running model (looking never changes
+  the run), and its Model menu picks the model: choosing another starts it in Models with default settings. The
+  Models tab keeps the chosen model when you switch tabs. The explorer runs under SES `lockdown()`, as the viz app does.
+- `ports/endojs/engines.mjs`: one adapter per Endo.js model for interactive viewers, through public accessors only;
+  `SugarscapeExchangeModel.twoGoodCells()`, a read-only accessor it uses. No model's behaviour changed.
+- `wasm/scripts/check-artifacts-fresh.mjs`: a read-only check of the operator-built WASM artifacts against the tree.
+  It reads each build's `BUILD-INFO.json` (commit and source paths) and reports FRESH, STALE, DIRTY-BUILD,
+  UNKNOWN-COMMIT, UNVERIFIABLE, IMPORT-GAP or DEPENDENT-STALE, lists artifacts no build records, and names the script
+  that rebuilds each; exit 1 unless all are fresh. It uses `git --no-optional-locks`, so it never locks a checkout in
+  use. Run it at each merge that touches `ports/` or `wasm/` (`wasm/scripts/README.md`).
+- Two site pages: **Security model** (what least authority protects against, the layer and the tests behind each
+  rule, the confinement layers A to C, and what it does not cover, with Dennis and Van Horn 1966, Saltzer and
+  Schroeder 1975, Hardy 1988 and Miller 2006) and **Known limitations**. The explorer's ZI view gains a table of every
+  trade. The site uses system fonts (`theme.font: false`): no page requests Google Fonts.
+- The Endo.js core refuses an augmentation beside a `LocaleView` that returns neighbour objects, as the Python core
+  does: `markAugmentation(cap)` / `isAugmentation(cap)` (exported from `core/index.mjs`) mark a capability that reaches
+  a model; a view minted without `expose` is marked by `localeFor`; `makeEndowment`, `augmented()` and `replaced()`
+  refuse the pair (`TypeError`). Marks are registry-symbol own properties set before hardening, so they hold across
+  copies of the module; a mark can only add a refusal. No in-repository model combines them (Schelling mints with
+  `expose`). `tests/test_endojs_augmentation_view.py`.
+- CI's pytest job installs Julia 1.12.7 (the conformance job's release tarball, sha256 checked; `JULIA_PKG_OFFLINE`),
+  so `tests/test_port_reach_julia.py` runs there instead of skipping (@security CONDITIONAL PASS, 2026-10-23).
+- The WebAssembly builds that wrote no provenance record now write one: `build-rust.sh`, `build-ccpp.sh`,
+  `build-cxx.sh`, `build-python.sh`, `build-julia-component.sh` and `wasm/probes/inguest/build-probes.sh`, each into
+  its own directory, after clearing its transpiled output, so `check-artifacts-fresh.mjs` can check every build.
+- `.github/workflows/docs.yml` now runs when any page source changes (`models/`, the included `docs/` files, `wit/`,
+  `LICENSE`, the vendored SES), checked by a test.
+
+### Changed
+- An `Endowment` holding an `Augmentation` refuses a `LocaleView` minted without `expose` (`ValueError`), so a possibly
+  adversarial holder never receives neighbour objects (Jim's ruling of 2026-10-22). No in-repository code combined them.
+
+- `Endowment.augmented()` (Python and Endo.js) refuses a name the endowment already holds (`ValueError`; Endo.js
+  `TypeError`) instead of silently replacing it, as its docstring always promised ("never removes authority"). Shipped
+  in 1.1 as a defect fix against that documented contract (Jim's ruling of 2026-10-22, with `replaced()` below for
+  explicit swaps). No in-repository caller relied on replacement.
+
+### Deprecated
+- `LocaleView.neighbours()` on a view minted without `expose` (it returns agent objects): a `DeprecationWarning`, once
+  per process; facets become the default in 2.0. The test suite turns this warning into an error, so no in-repository
+  caller uses the object path.
+
+### Fixed
+- viz: the Sugarscape and DGA adapters read the field through the models' public accessors (`sugarCells()`,
+  `twoGoodCells()`) instead of their private state; traces are byte-identical before and after. The README and
+  comments no longer say the native columns replay traces: they run live through `viz/live-server.mjs`. The unused
+  trace-replay engine is marked so and kept.
+- The Sugarscape documentation states one departure: the ports kill an agent only below zero sugar, where rule M as
+  restated by Izquierdo et al. (2009) kills it at zero or below.
+- The C, C++, Rust and Julia ports now enforce the `locale` reach bound as the Python and Endo.js cores do: radii fixed
+  at mint (C++ and Julia gain `move_radius`), moves only to the current cell or an empty candidate cell (Schelling,
+  Sugarscape rays, DGA rays unwrapped on the bounded split map), frac_at within the move radius, cells validated.
+  Refusals: C return codes (an API contract only), C++ `std::out_of_range`/`std::invalid_argument`, Rust
+  `Result<(), MoveRefused>` (**port API change**: `Locale::move_to`, `SugarView::move_to`, `Grid::place`/`move_agent`,
+  `frac_at` now return `Result`), Julia `ArgumentError`. Every model's trace and stream output is byte-identical
+  before and after (seeds 1, 7, 42; C 42 pairs, C++ 80 files, Rust 74, Julia 42), each bound mutation-tested
+  (`tests/test_port_reach_{c,cpp,rust,julia}.py`). The Julia core also gains the opt-in `expose` facets and `tally`.
+
+- `wasm/demo/model-hosts.mjs`: the guest-facing `View` now checks every request before it reaches the world: integer,
+  in-range cells; a move only to the current cell or a cell in the world's own candidate set (Schelling: wrapped
+  Chebyshev <= 6 and empty; Sugarscape and DGA: rays within vision, unwrapped on DGA's bounded split map); at most one
+  move per activation; no move for a dead agent; `resourceAt` only within sight; ZI posts only integers in the poster's
+  no-loss band. Refusals change nothing, never throw (a throwing import traps the guest) and are counted host-side
+  (`ctx.refusedMoves`, `ctx.refusedReads`, `rejectedPosts`). Every world's output is byte-identical on honest runs, with
+  zero refusals (33 world/seed runs). `wasm/host/host.mjs`, which hands its guest whatever grid and market the driver
+  supplies, checks what it can without knowing them: a cell read once into two non-negative integers; a move only to
+  the current cell or a cell in the grid's own `emptyCells()`, at most one per `control.activate()`; a read only where
+  the grid's optional `canSee` allows; a finite price. The grid's extent, dead agents and the price band are the
+  supplier's (`control.stats().refused`). Tests: `tests/test_wasm_host_boundary.py`, mutation-checked.
+
+- **The spatial capability's reach is now fixed at mint** (ABM audit KF-01; a defect fix with a strict default, Jim's
+  ruling of 2026-10-22). `LocaleView` docstrings promised a view scoped to the agent's neighbourhood, but a `radius`
+  argument reached the whole grid and `move_to` went anywhere, even off the grid. Now, in `baseagent/space.py` and the
+  Endo.js core: perception (`neighbour_cells`, `neighbours`, `occupant`) is capped at the minted `radius`;
+  `empty_cells` at `max(radius, move_radius)`; `move_to` accepts only the current cell or an empty cell within
+  `move_radius`; Endo.js `fracAt` only cells within `moveRadius`; `Grid.place`/`Grid.move` validate cells (wrap on a
+  torus, refuse off a bounded grid) and store wrapped plain integers. Anything else raises `ValueError` (Python) or
+  `RangeError`/`TypeError` (Endo.js). **Migration:** a model that lets agents move farther than they see passes
+  `move_radius` to `locale_for` (Endo.js: `localeFor(agent, radius, moore, moveRadius)`). The shipped models do: the
+  Schelling census, and the Sugarscape `SugarView`/`ResourceView`, whose `move_to` now accepts only rule-M candidate
+  sites (Python and Endo.js). Every committed Python and Endo.js sample trace regenerates byte for byte, and plain-run
+  timing is unchanged within noise (`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`). Its open part, neighbour objects and the other ports, is closed by the
+  entries above (neighbour facets; the language ports' reach; the WASM hosts' boundary).
+- `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
+  commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
+  229 -> 249); the stale test count dropped.
 
 ## [1.0.1] - 2026-10-19
 

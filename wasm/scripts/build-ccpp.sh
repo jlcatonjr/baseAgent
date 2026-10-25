@@ -32,6 +32,7 @@ log "compile containment probe -> STANDALONE core module (-O1 preserves the deli
 # The probe is standalone (its own exports; NOT the augmented-agent world) — do NOT link the generated
 # bindings (they demand the honest `step` export). Its one forged capability call is left as an
 # undefined wasm import (--allow-undefined); the point is that the boundary denies it, not that it links.
+rm -f "$ART/ccpp-probe.core.wasm"   # the probe may fail to build (non-fatal): never record an old one
 PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 -Wl,--allow-undefined containment-probe.c -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
 
 log "core -> component (adapt wasi_snapshot_preview1 with the reactor adapter)"
@@ -41,8 +42,18 @@ wasm-tools validate --features component-model "$ART/ccpp-augmented.component.wa
 wasm-tools component wit "$ART/ccpp-augmented.component.wasm" | grep -E "world|import|export step"
 
 log "transpile + run the REAL component through the Component-Model host (validated in-session)"
+rm -rf "$ART/ccpp-augmented-transpiled"   # no stale cores from an earlier build are hashed into the record
 jco transpile "$ART/ccpp-augmented.component.wasm" --instantiation async -o "$ART/ccpp-augmented-transpiled"
 node "$WASM_DIR/harness/run-component.mjs" "$ART/ccpp-augmented-transpiled"
+
+# Provenance record (2026-10-23): in this build's own transpiled dir, so no record claims another build's files in the
+# shared drop-zone; root artifacts via BI_EXTRA_WASM. Checked by wasm/scripts/check-artifacts-fresh.mjs.
+CCPP_EXTRA="$ART/ccpp-augmented.core.wasm $ART/ccpp-augmented.component.wasm"; [ -f "$ART/ccpp-probe.core.wasm" ] && CCPP_EXTRA="$CCPP_EXTRA $ART/ccpp-probe.core.wasm"
+BI_TOOLCHAIN="$("$WASI_SDK/bin/clang" --version | head -1); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version); adapter sha256 $(shasum -a 256 "$ADAPTER" | cut -d' ' -f1)" \
+BI_WASM_CMD="clang ${CFLAGS[*]} -O2 (guest), -O1 --allow-undefined (containment probe); wasm-tools component new --adapt reactor; jco transpile --instantiation async" \
+BI_SOURCES="wasm/ccpp/src/guest.c wasm/ccpp/containment-probe.c wit/baseagent-abm.wit wasm/scripts/build-ccpp.sh wasm/scripts/lib.sh" \
+BI_EXTRA_WASM="$CCPP_EXTRA" \
+  write_build_info ccpp-augmented "$ART/ccpp-augmented-transpiled"
 
 echo
 log "containment: the wasm sandbox CONTAINS memory-unsafety (blast radius = the guest's linear memory);"

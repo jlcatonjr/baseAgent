@@ -26,13 +26,17 @@ The install provides two packages: `baseagent` (the core, the markets and Experi
 
 ## A first model
 
-A model owns the world and endows each agent. The agent below is granted two capabilities, a view of its grid
-neighbourhood and a random-number stream, and holds no reference to the model or the grid.
+A model owns the world and endows each agent. Each agent below is granted one capability, `exchange`, which the model
+defines: give one unit of wealth to a random neighbour, or wander to a nearby empty cell. The agent holds no reference
+to the model, the grid or its neighbours.
 
-Note what `locale.neighbours()` returns: the neighbouring **agent objects** themselves, which is how this agent can
-add to a neighbour's `wealth`. Each of those objects carries its own endowment, so authority can pass from agent to
-agent this way. That is acceptable for plain agents, which are trusted code, but a model that needs a narrower view
-grants a narrower capability, as the Schelling model's *census* does (see [Concepts](concepts.md#space)).
+`Exchange` is built on a [`LocaleView`](concepts.md#space) whose reach the model fixes when it mints it. Minted with
+`expose=()`, the view returns neighbours as read-only facets carrying only an id, never agent objects, so nothing of a
+neighbour's authority reaches the agent.
+
+**The model keeps the books.** Paying a neighbour changes two agents' wealth, which no agent may touch directly. So the
+model hands each agent a `pay` function bound to that agent (its ledger), which moves one unit from the payer to an
+agent named by id. Interaction goes through the model, the authority root, rather than from agent to agent.
 
 ```python
 --8<-- "docs_src/snippets/first_model.py"
@@ -42,8 +46,9 @@ Output:
 
 ```text
 ticks: 20
-max wealth by tick: [1, 3, 4, 5, 5, 5, 5, 5, 6, 5, 4, 4, 6, 6, 5, 6, 5, 5, 5, 5, 5]
+max wealth by tick: [1, 3, 3, 4, 5, 4, 4, 5, 5, 4, 3, 4, 3, 4, 4, 4, 5, 5, 5, 5, 5]
 total wealth conserved: True
+trader 0 holds: Endowment(exchange)
 ```
 
 `run(n)` records every collector once at tick 0 and once after each tick, so each series has `n + 1` values.
@@ -62,7 +67,7 @@ CapabilityError: agent is not endowed with capability 'model' (has: rng)
 ('model', 'rng') ('rng',)
 ```
 
-[Try this in the browser](explorer/index.html#/endowment): the explorer runs the same logic on the Endo.js core.
+[Try this in the browser](explorer/index.html#/endowments): the explorer runs the same logic on the Endo.js core.
 
 ## Next
 

@@ -94,6 +94,11 @@ every engine is one of three kinds (`docs/viz-execution-modes-report.md`:15–26
   Layer-B wasm sandbox, while a JS host owns the model policy and mediates every capability call;
   requires the built `.wasm` artifacts (`docs/viz-execution-modes-report.md`:21 `[INTERNAL]`).
 
+> **Update (2026-10-23).** This describes the viewer as of 2026-09-07. Since `b588b104` (2026-09-18) the native
+> columns (Python / C / C++ / Rust / Julia) no longer replay traces: they run live as OS processes through
+> `viz/live-server.mjs`, and `trc()` routes to `liveNativeEngine`. `traceReplayEngine` is kept in `viz/index.html`
+> but no menu entry uses it. See `docs/viz-execution-modes-report.md` (its native-live update) and `viz/README.md`.
+
 These are not arbitrary categories — they are the three engine constructors that exist in the app;
 "trace" is replay of a past run, "live" and "wasm" are live computation differing in *where the code
 runs and what confines it* (`docs/viz-execution-modes-report.md`:23–26 `[INTERNAL]`).
