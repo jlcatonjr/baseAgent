@@ -1,0 +1,26 @@
+{
+ "allocation_usd": 250.0,
+ "cost_per_run": {
+  "LL-B": 0.10637075999999998,
+  "LS-A": 0.24357311000000165,
+  "LS-B": 0.1742529000000011,
+  "LS-U": 0.2664509299999994,
+  "LT-B": 0.24153973000000453
+ },
+ "diagnostics_share_usd": 12.97,
+ "diagnostics_usd": 52.132254250000415,
+ "draws": null,
+ "execution_sha": "ee0349837d89128733deb3790aa2368a4300e40cc2e02615f47c13ebb30117f8",
+ "expected_service": {
+  "model": "google/gemma-4-31b-it",
+  "model_aliases": [],
+  "provider": "DeepInfra",
+  "provider_aliases": []
+ },
+ "pilot_rows": "<50 pilot results of this cohort>",
+ "plan": "plan_c1.json",
+ "plan_sha": "01d931e1f23357b6d7f18b39f7b786b798b4da7aaeeae0ef5134e3ccab064801",
+ "profile": "google/gemma-4-31b-it",
+ "screen_record_sha": "e698db63f6a7a655526bc368f56d942242248f632b42349e8535f5215a91600d",
+ "spent_usd": 10.394670800007251
+}
