@@ -6,6 +6,16 @@ private and is never published.
 
 ## [Unreleased]
 
+### Added
+- Documentation site and interactive API explorer, modelled on agentteams' (MkDocs Material; `mkdocs.yml`,
+  `docs_src/`). The API reference covers exactly the public surface in `STABILITY.md` and is generated from the source
+  by `scripts/build_api_site.py` (AST only, no imports), which also writes `docs_src/explorer/api.json` and a
+  byte-identical copy of the Endo.js core for the explorer; `tests/test_api_site.py` fails while any of them is stale
+  and runs the pages' examples. The explorer (`docs_src/explorer/`) searches the API and runs the Endo.js core in the
+  browser: an endowment playground and Schelling's model. `.github/workflows/docs.yml` builds with `--strict` and
+  deploys to GitHub Pages only once the repository is public. `tests/e2e/api_site_e2e.mjs` is the Playwright check run
+  before a launch. No package code changed.
+
 ## [1.0.1] - 2026-10-19
 
 A patch release on `release/1.0`. It fixes the 1.0.0 known issue (installed wheels refused every paid stage), moves

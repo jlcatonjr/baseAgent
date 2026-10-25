@@ -1,0 +1,115 @@
+"""The documentation site's generated parts stay current, cover exactly STABILITY.md's surface, and its examples run.
+
+- `scripts/build_api_site.py --check`: the API reference pages, `docs_src/explorer/api.json` and the explorer's copy of
+  the Endo.js core match what the source would generate now, and mkdocs.yml's nav lists every reference page.
+- Every name the generator documents as public is named in STABILITY.md, and every name a documented module exports in
+  `__all__` is either documented or shown as "exported, not covered" (never silently dropped).
+- Each example under `docs_src/snippets/` runs and prints the output the pages show.
+
+Stdlib only; nothing here builds the site (that needs mkdocs, see .github/workflows/docs.yml).
+"""
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "build_api_site.py"
+API = ROOT / "docs_src" / "explorer" / "api.json"
+
+
+def test_generated_site_files_are_current():
+    r = subprocess.run([sys.executable, str(SCRIPT), "--check"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr
+
+
+def test_documented_names_are_stability_md_public_names():
+    stability = (ROOT / "STABILITY.md").read_text(encoding="utf-8")
+    public = stability.split("## Public (documented) surface", 1)[1].split("\n## ", 1)[0]
+    ref = json.loads(API.read_text(encoding="utf-8"))
+    missing = [f"{m['module']}.{s['name']}" for m in ref["modules"] for s in m["symbols"]
+               if not re.search(rf"[`.]{re.escape(s['name'])}`", public)]
+    assert not missing, f"documented as public but not named in STABILITY.md's public surface: {missing}"
+    for m in ref["modules"]:
+        for s in m["symbols"]:
+            assert s["kind"] in {"class", "exception", "function", "constant", "module"}, (m["module"], s["name"])
+
+
+def test_excluded_and_extra_exports_are_shown_not_dropped():
+    ref = json.loads(API.read_text(encoding="utf-8"))
+    by_mod = {m["module"]: m for m in ref["modules"]}
+    assert "augmented_goose_backend" in {n["name"] for n in by_mod["augment"]["not_covered"]}
+    assert "augmented_goose_backend" not in {s["name"] for s in by_mod["augment"]["symbols"]}
+
+
+SNIPPETS = {
+    "first_model.py": ["ticks: 20", "total wealth conserved: True"],
+    "capability_error.py": ["Endowment(rng)",
+                            "CapabilityError: agent is not endowed with capability 'model' (has: rng)",
+                            "('model', 'rng') ('rng',)"],
+    "augmented_agent.py": ["[('cheese', 'llm'), ('bread', 'default'), ('bread', 'default')]",
+                           "calls: 2 remaining budget: 0"],
+}
+
+
+@pytest.mark.parametrize("name", sorted(SNIPPETS))
+def test_snippet_runs_and_prints_what_the_page_shows(name):
+    r = subprocess.run([sys.executable, str(ROOT / "docs_src" / "snippets" / name)], capture_output=True, text=True,
+                       cwd=ROOT, env={"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin"}, timeout=60)
+    assert r.returncode == 0, r.stderr
+    for line in SNIPPETS[name]:
+        assert line in r.stdout, f"{name}: expected {line!r} in output:\n{r.stdout}"
+    for line in SNIPPETS[name]:
+        assert any(line in p.read_text(encoding="utf-8") for p in (ROOT / "docs_src").glob("*.md")), \
+            f"{name}: the output line {line!r} is not shown on any page"
+
+
+# Named in STABILITY.md's public section but deliberately not documented as public, each for the reason given there.
+NOT_PUBLIC_BY_STABILITY = {
+    "__all__": "a module attribute, not an API name",
+    "augmented_goose_backend": "exported for convenience, excluded from the public surface",
+    "compose_v02": "STABILITY.md: 'identity.compose_v02, not a public name'",
+}
+
+
+def test_every_stability_md_public_name_is_documented():
+    """The reverse direction: a name STABILITY.md makes public, defined in a documented module, is on the site."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import build_api_site as b
+    finally:
+        sys.path.pop(0)
+    stability = (ROOT / "STABILITY.md").read_text(encoding="utf-8")
+    public = stability.split("## Public (documented) surface", 1)[1].split("\n## ", 1)[0]
+    tokens = {t.split(".")[-1] for t in re.findall(r"`([A-Za-z_][\w.]*)`", public)}
+    documented = {n for _, _, _, names in b.SURFACE for n in names}
+    missing = []
+    for t in sorted(tokens - documented - set(NOT_PUBLIC_BY_STABILITY)):
+        defined_in = [mod for _, _, mod, _ in b.SURFACE if (f := b.find(mod, t)) is not None and f.node is not None]
+        if defined_in:
+            missing.append(f"{t} (defined in {', '.join(defined_in)})")
+    assert not missing, f"public in STABILITY.md but missing from scripts/build_api_site.py SURFACE: {missing}"
+
+
+# Files the site may include verbatim with pymdownx.snippets (`--8<--`). Snippets resolve from the repository root, so
+# without this list any page could publish any tracked file (@security, 2026-10-22). Add a file only after review.
+SNIPPET_ALLOWLIST = {
+    "STABILITY.md", "CHANGELOG.md", "viz/trace-schema.md",
+    "docs_src/snippets/first_model.py", "docs_src/snippets/capability_error.py",
+    "docs_src/snippets/augmented_agent.py",
+}
+
+
+def test_snippet_includes_are_allowlisted():
+    found = {}
+    for p in (ROOT / "docs_src").rglob("*.md"):
+        for m in re.finditer(r"""-{1,}8<-{1,}\s*["']?([^"'\s]+)""", p.read_text(encoding="utf-8")):
+            found.setdefault(m.group(1), []).append(str(p.relative_to(ROOT)))
+    assert found, "no snippet includes found: the pattern is broken"
+    stray = {k: v for k, v in found.items() if k not in SNIPPET_ALLOWLIST}
+    assert not stray, f"snippet includes outside the reviewed allowlist: {stray}"
+    mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "check_paths: true" in mk and "auto_append" not in mk
