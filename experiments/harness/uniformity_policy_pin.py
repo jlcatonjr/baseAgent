@@ -59,10 +59,23 @@ Kevin Vallier approved the endpoint move (kevin-status-and-questions-2026-10-06.
 gemma's basis. Previous pin: 67183e9d827ab2e208d977ee3170626390693803b02bfadae0afb21ac5a0e632. @security review of all
 three blocks: see references/security-decisions.log.csv (harness-a12-v5 policy-pin row), recorded before the commit.
 
+0.2.4 (21 Oct 2026): `allowed_exceptions` and `provider_fixed` change; `reasoning_reporting` is unchanged.
+gemini-3.1-flash-lite at google-vertex/global replaces gemini-2.5-flash-lite (OpenRouter's upstream quota for 2.5
+refused 164 of 529 calls in a 30-minute probe; experiments/harness/evidence/gemini31_replacement_probe_2026-10-21.json).
+It takes 2.5's recorded deviations unchanged in kind: three `allowed_exceptions` rules (top_k, frequency_penalty,
+presence_penalty) for provider "Google" and the exact slug google/gemini-3.1-flash-lite (top_k documented as 64,
+fixed, on the Gemini 3.1 Flash-Lite model page; the penalties undocumented), and one `provider_fixed` min_p row under
+the absent-sampler rule. The approver line of `allowed_exceptions` gains the new decision and its date moves to
+2026-10-21. No `reasoning_reporting` row: provider "Google" is treated as reporting (fail-closed), and it reported
+reasoning_tokens (0) on every probe call. Operator approval: Jim Caton, 21 Oct 2026 (the replacement, this pin change;
+report-to-kevin-2026-10-21-gemini-replacement.md). Previous pin:
+ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc. @security review of all three blocks: see
+references/security-decisions.log.csv (0.2.4 policy-pin row), recorded before the commit.
+
 RULE: changing APPROVED_POLICY_SHA256 is a policy change. It needs the operator's explicit approval AND an
 `@security` review of ALL THREE policy blocks (`allowed_exceptions`, `reasoning_reporting` and `provider_fixed`),
 recorded before the commit. Never re-pin merely to make a failing check pass. (Rewording any block's `note`, or any
 row's approver or source, also changes the hash and needs the same review.)
 """
 
-APPROVED_POLICY_SHA256 = "ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc"
+APPROVED_POLICY_SHA256 = "9c2f7a7bb178c25f2dc8fd82fdd9edb34f953f2c7603ae718796dd9a2b221925"

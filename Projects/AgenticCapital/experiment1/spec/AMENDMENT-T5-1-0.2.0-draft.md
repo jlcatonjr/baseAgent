@@ -401,6 +401,28 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    ```
 
    Then log `@security`'s verdict for execution.
+**Recorded departures (2026-10-20, `references/security-decisions.log.csv`):**
+- Step 6: John Schuler approved by accepting Kevin Vallier's and James Caton's approval as authoritative, verbally at
+  the meeting of 19 October, rather than confirming the four values himself with the preflight (recorded in
+  `T5-1-APPROVED.json`). He confirmed this in writing by email of 20 October
+  (`integration/john-email-2026-10-20-t51-step10-written-confirmation.md`). In it he compared `config_sha256`, the
+  commit and the wheel hash with the repository himself; he did not run the preflight, so for `simulation_code` he
+  relies on Kevin Vallier's and James Caton's checks. The departure now covers only that.
+- Step 7: Kevin Vallier, not the operator named elsewhere in this amendment, runs the paid runs on his own machine,
+  using his own OpenRouter key and account. (Corrected 20 October: an earlier version of this line said one key and
+  account shared with James Caton.) Conditions: log scope `exp1-t51-step13-14-operator-kevin-r2`, which supersedes
+  `exp1-t51-step13-14-operator-kevin`.
+- Step 7, the key: it passed once through Kevin's own Claude session while he set up the first run. Kevin keeps it
+  for the campaign rather than rotating it (James Caton's decision, 20 October).
+- Step 7, who starts the paid stages: Kevin's Claude may start them in a Terminal that Kevin opens and loads with the
+  key himself, in Part B's order, stopping at any refusal. Kevin approves each plan. The bar on reading the key there
+  is an instruction, not enforced.
+- Section 1, who sees results: each stage's full records are committed to the branch `exp1/t51-results` when the
+  stage completes, where James Caton and John Schuler may see them. `main` takes only the accounting records (each
+  model's state, screen results and plans) until the last paid run; one pull request then merges the outcomes into
+  `main`. During the campaign, agents read only those accounting records (a partial release of D9 asked for by Kevin;
+  John's concurrence to be recorded).
+
 7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
    (under decision T5-1-b). "Main-run plans are approved by Kevin; John's approval is not required (decided at the
    meeting of 19 October)." Then the confirmatory runs, and the final comparator block:

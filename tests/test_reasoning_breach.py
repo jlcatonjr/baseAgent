@@ -4,8 +4,9 @@ key; a stand-in simulation module is bound for the production modules and unboun
   * detection in `MediatedClient.ask` (decider.py), only inside a reasoning scope the coordinator opens for a cohort whose
     recorded execution identity names harness contract >= REASONING_CHECK_FROM; Jev is exempt by kind;
   * disposition: an error receipt of kind `reasoning-breach` that keeps the reply's meta, settled like a billed reply;
-    `after_error` raises `ReasoningBreach` through `_halt`, which names the kind in MODEL_STATE and writes a halt record
-    into the handle's journal; `after_receipt` and `_rebuild` re-check (the second layer);
+    for a standalone call `after_error` raises `ReasoningBreach` through `_halt`, which names the kind in MODEL_STATE and
+    writes a halt record into the handle's journal; for a market run (0.2.7) it writes a set_aside record and raises
+    `ReasoningSetAside` (tests/test_reasoning_set_aside.py); `after_receipt` and `_rebuild` re-check (the second layer);
   * a v2/legacy cohort (an execution identity without the contract) is never judged; clean replies are unchanged;
   * `analyze.analysis_code_hash()` is unchanged (service.py is untouched).
 """
@@ -309,7 +310,9 @@ class FakeRun:
         self.run_info = {'cell': 'LS-B', 'phase': 'pilot', 'cohort': 1}; self.seed = 7; self.calls_committed = 0
 
 
-def test_the_decider_records_the_breach_and_halts_the_run(M, tmp_path):
+def test_the_decider_records_the_breach_and_sets_the_run_aside(M, tmp_path):
+    """0.2.7: in a market run the breach stops the run (ReasoningSetAside: run_task sets it aside and reruns the seed;
+    tests/test_reasoning_set_aside.py); the receipt keeps its meta and a set_aside record replaces the halt record."""
     with coordinator(M, tmp_path) as co:
         jpath = str(tmp_path / 'run.journal.jsonl')
         j = M.J.Journal(jpath)
@@ -317,14 +320,16 @@ def test_the_decider_records_the_breach_and_halts_the_run(M, tmp_path):
         d = M.DC.make(client=qwen_client(M, [chat_response(9)]), journal=j, gate=co)
         d.attach(run); run.decider = d
         ctx = {'oid': 0, 'p': 1, 't': 0, 's': 0, 'a': 3, 'bk': 'b', 'n': 3, 'st': 0}
-        with pytest.raises(M.R.ReasoningBreach, match='LS-B seed 7, request 1: reasoning breach'):
+        with pytest.raises(M.R.ReasoningSetAside, match='LS-B seed 7, request 1: reasoning breach'):
             d.decide(ctx, PROMPT, PS)
         j.close()
+        assert not co.halted()                                                         # the directory is not halted
         recs = records(jpath)
         recv = [r for r in recs if r.get('j') == 'recv']
         assert recv[0]['err'] == {'kind': 'reasoning-breach', 'detail': 'reasoning_tokens 9 > 0', 'rid': 1}
         assert recv[0]['meta']['reasoning_tokens'] == 9
-        assert [r['kind'] for r in recs if r.get('j') == 'halt'] == ['reasoning-breach']
+        assert [r for r in recs if r.get('j') == 'halt'] == []
+        assert [(r['why'], r['rid']) for r in recs if r.get('j') == 'set_aside'] == [('reasoning', 1)]
         st = M.J.journal_state(recs, jpath)                                            # the journal stays well formed
         assert st['pending']['att'] == [recv[0]['err']] and st['pending']['reply'] is None
         assert st['raw_accounting']['successes'] == 0                                  # the reply never entered

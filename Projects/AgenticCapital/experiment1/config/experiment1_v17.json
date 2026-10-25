@@ -1,0 +1,537 @@
+{
+ "experiment": "Experiment 1 (pre-replication): zero-intelligence traders versus LLM traders, fixed roster",
+ "version": "v17 (DRAFT, 2026-10-21; not active: for Kevin's and Jim's approval, integration plan T5-1): gemini-3.1-flash-lite at Google Vertex (google-vertex/global) replaces gemini-2.5-flash-lite, whose OpenRouter upstream quota refused its calls (13 of 50 pilot runs, $1.07, stopped 21 Oct 2026; Jim Caton's decision of 21 Oct 2026, agreed by Kevin Vallier the same day; Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md). v17 binds gemini-3.1-flash-lite ONLY, run in its own environment with its own approval (plan/T5-1-APPROVED-v17.json); every other model stays on v16 and baseAgent 0.2.3. v17 is v16 with the framework pin (harness: baseAgent 0.2.4, whose uniformity manifest carries gemini-3.1-flash-lite's entries), the approval path and approvers, this version line and one clause of the sampling standard's description changed; every world, arm, cell, seed block, screen, budget and analysis setting is v16's (tests/test_t51_v17.py)",
+ "worlds": {
+  "symmetric": {
+   "values": [
+    110,
+    103,
+    96,
+    89,
+    82,
+    75,
+    68,
+    61,
+    54,
+    47,
+    40,
+    33,
+    26,
+    19,
+    12
+   ],
+   "costs": [
+    10,
+    17,
+    24,
+    31,
+    38,
+    45,
+    52,
+    59,
+    66,
+    73,
+    80,
+    87,
+    94,
+    101,
+    108
+   ],
+   "c_min": 10,
+   "v_max": 110
+  },
+  "steep": {
+   "values": [
+    110,
+    95,
+    80,
+    65,
+    50,
+    47,
+    44,
+    41,
+    38,
+    35,
+    32,
+    29,
+    26,
+    23,
+    20
+   ],
+   "costs": [
+    10,
+    25,
+    40,
+    55,
+    70,
+    73,
+    76,
+    79,
+    82,
+    85,
+    88,
+    91,
+    94,
+    97,
+    100
+   ],
+   "c_min": 10,
+   "v_max": 110
+  },
+  "lopsided": {
+   "values": [
+    110,
+    103,
+    96,
+    89,
+    82,
+    75,
+    68,
+    61,
+    54,
+    47,
+    40,
+    33,
+    26,
+    19,
+    12
+   ],
+   "costs": [
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38
+   ],
+   "c_min": 10,
+   "v_max": 110
+  }
+ },
+ "menu_points": 21,
+ "quote_turns_per_period": 20,
+ "quiescence_ticks": 8,
+ "periods_per_run": 5,
+ "capacity_Q": 5,
+ "capacity_rule": "first come, first served; the period ends at the trade that reaches the cap",
+ "initial_wealth": 100,
+ "rent": 0,
+ "reproduction": false,
+ "zi_runs_per_cell": 1000,
+ "price_grid": {
+  "low": 10,
+  "high": 110,
+  "step": 5,
+  "points": 21,
+  "rule": "each trader's menu = grid points inside its legal range"
+ },
+ "informed_controls": {
+  "zip_published": {
+   "source": "Cliff 1997 update rules; BSE reference parameters [verify]",
+   "beta": [
+    0.1,
+    0.5
+   ],
+   "gamma": [
+    0.0,
+    0.1
+   ],
+   "initial_margin_seller": [
+    0.05,
+    0.35
+   ],
+   "initial_margin_buyer": [
+    -0.35,
+    -0.05
+   ],
+   "target_relative": 0.05,
+   "target_absolute": 0.05,
+   "feed": "trades and book improvements",
+   "rounding": "nearest grid point in the legal range, ties to the lower price",
+   "carries_across_periods": true,
+   "learning_price": "latent (primary arm ZIP); current rounded-price learning as the sensitivity arm ZIP-posted",
+   "availability": "a trader with a recorded but unbooked fill is unavailable for learning branches that require an active trader",
+   "params": {
+    "beta_lo": 0.1,
+    "beta_hi": 0.5,
+    "gamma_lo": 0.0,
+    "gamma_hi": 0.1,
+    "m_lo": 0.05,
+    "m_hi": 0.35,
+    "cr": 0.05,
+    "ca": 0.05
+   }
+  },
+  "zip_tuned": {
+   "objective": "mean over uncapped worlds of efficiency - |mean price - equilibrium| / band",
+   "training_seeds": "stage 1: 5001-5060 for 61 candidates (published + 60 random draws, seed 20260928); stage 2: 5001-5200 for the top 5 and the published set",
+   "evaluation_seeds": "the top-level evaluation_seeds block",
+   "code": "sim/run_controls.py (tune)",
+   "params": {
+    "beta_lo": 0.09931934366455454,
+    "beta_hi": 0.15430917194595967,
+    "gamma_lo": 0.09410636327257658,
+    "gamma_hi": 0.1420406940239633,
+    "m_lo": 0.025620849224528078,
+    "m_hi": 0.11793171767758118,
+    "cr": 0.03461330719729248,
+    "ca": 4.2764120994758725
+   },
+   "no_trade_penalty": "a run with no trades scores its price error as the full band (error share 1.0)"
+  },
+  "gd": {
+   "source": "Gjerstad and Dickhaut 1998 [verify]",
+   "memory": "valid messages (quotes that became standing) submitted since the 6th most recent trade, i.e. the episodes leading to the last 5 trades plus the current one; carried across periods",
+   "belief": "counts at grid prices, no spline smoothing",
+   "choice": "grid price maximizing expected earnings; ties to the price more likely to trade",
+   "cold_start": "take a strictly profitable crossing if one exists, else a random menu price, until any message has resolved",
+   "code": "sim/ac_sim.py (Run.policy_gd)",
+   "history": "a standing quote that is hit is a taken (accepted) quote; displaced, cleared or expired standing quotes are rejected; crossing (accepting) submissions and ignored quotes are not belief data"
+  },
+  "take": {
+   "rule": "stateless: submit a strictly profitable crossing if the book offers one, otherwise a random price from the menu"
+  }
+ },
+ "formal_Q_uncapped": 15,
+ "evaluation_seeds": {
+  "first": 100001,
+  "last": 101000,
+  "note": "held out from ZIP fitting; used since round 2 to develop and calibrate the analysis"
+ },
+ "training_seeds_zip_tuning": {
+  "first": 5001,
+  "last": 5200
+ },
+ "settlement": "every outstanding fill is booked when a period ends",
+ "public_feed": "trades and quotes that become the standing quote; ignored quotes are logged but not announced",
+ "arms": {
+  "ZI-C": {
+   "policy": "zi",
+   "unconstrained": false
+  },
+  "ZI-U": {
+   "policy": "zi",
+   "unconstrained": true
+  },
+  "TAKE": {
+   "policy": "take",
+   "unconstrained": false
+  },
+  "ZIP": {
+   "policy": "zip",
+   "unconstrained": false,
+   "zip_params": "zip_published",
+   "zip_learning": "latent"
+  },
+  "ZIP-posted": {
+   "policy": "zip",
+   "unconstrained": false,
+   "zip_params": "zip_published",
+   "zip_learning": "posted"
+  },
+  "ZIP-tuned": {
+   "policy": "zip",
+   "unconstrained": false,
+   "zip_params": "zip_tuned",
+   "zip_learning": "latent"
+  },
+  "GD": {
+   "policy": "gd",
+   "unconstrained": false
+  },
+  "LLM-A": {
+   "policy": "llm",
+   "unconstrained": false,
+   "tier": "A"
+  },
+  "LLM-B": {
+   "policy": "llm",
+   "unconstrained": false,
+   "tier": "B"
+  },
+  "LLM-B-U": {
+   "policy": "llm",
+   "unconstrained": true,
+   "tier": "B"
+  }
+ },
+ "control_arms": [
+  "ZI-C",
+  "ZI-U",
+  "TAKE",
+  "ZIP",
+  "ZIP-posted",
+  "ZIP-tuned",
+  "GD"
+ ],
+ "llm": {
+  "infra_retries": 2,
+  "parser": "baseAgent augment.llm_choice.parse_index (strict)",
+  "failure": "an unusable reply uses up the opportunity and submits nothing; no substitution",
+  "infrastructure": "mediation or provider errors are retried up to infra_retries times, all attempts recorded; then the run halts and resumes by re-driving the recorded prefix",
+  "reply": "stored in full in the event stream",
+  "profile_keys": [
+   "provider",
+   "slug",
+   "temperature",
+   "max_tokens"
+  ],
+  "journal": "append-only JSON lines per LLM run: every emitted event; a limits record and a session record (runtime) when the run starts, a session record at every resumption and an amend record for any authorized change of the call cap; for every model call a request record (with a run-unique request id) before it and a receipt naming that id after it, each flushed and synced to disk before the next step. A torn final record is cut at the last complete record before appending (the cut bytes are kept beside the journal); any other malformed record stops the run",
+  "max_calls": "lifetime cap on model call attempts per run (successes, errors and attempts of unknown outcome), recorded in the journal when the run starts; a resumption keeps it unless an amendment with a reason is recorded",
+  "trader_budget": "optional per-trader budget of the harness mediation layer, in its own unit (successful mediated calls); a restored client is charged in the same unit; runs of the 0.2 driver (endowment custody) set trader_budget_paid",
+  "trader_budget_paid": 100,
+  "accounting": {
+   "attempts": "every request record",
+   "successes": "requests with a received reply",
+   "errors": "requests with an error receipt",
+   "unknown": "requests without a receipt (the process stopped during the call)"
+  },
+  "coordinator": "paid runs of one model go through one coordinator process holding the model directory lock: worker threads run the runs; admission reserves each run's remaining call cap against the model call ceiling, and screen and diagnostic calls are counted against the same ceiling one attempt at a time; every request reserves a conservative dollar cost against the model allocation, settled on its receipt; the served provider and model version are checked by the one service-identity rule at every receipt and, rebuilt from every record of the current cohort, whenever the directory is opened; a conflict halts the directory until a recorded resolution, which starts a new cohort and withdraws the screen and the approved plan",
+  "jev_instruction": "Choose the option that maximizes your own earnings this period, given the rules above.",
+  "cost_source": "every receipt records the source of its settled cost: reported (the provider's cost), tokens (every priced token component reported), reservation (a component unreported: the reservation stands), denied (refused by the harness before the provider was reached, cost 0) or invalid (a negative or non-finite cost, a token count that is not a whole number, or an invalid usage field caught at the transport: the reservation stands and the directory halts); a reported or token-derived cost above the request's reservation also halts the directory; the spending control counts all of them, and the ledger is recomputed from the receipts' metadata whenever the directory is opened; a receipt settled without the provider's cost for a model with a price component left out under R28 is flagged cost_unreported_r28, and every such receipt is reconciled against OpenRouter's generation records before results are reported (harness-a12-v4, @security condition c2)",
+  "optional_profile_keys": [
+   "reasoning",
+   "jev_instruction",
+   "top_p",
+   "frequency_penalty",
+   "presence_penalty",
+   "top_k",
+   "min_p",
+   "seed_policy"
+  ],
+  "reasoning_values": {
+   "effort": [
+    "none",
+    "minimal",
+    "low",
+    "medium",
+    "high"
+   ],
+   "max_tokens": "a positive integer",
+   "exclude": "true or false",
+   "enabled": "true or false"
+  },
+  "decisions_model": "the decisions API returns its own choice (its argmax) with the probabilities; the backend samples nothing; the distribution and the choice are recorded; the API has no provider routing, so every successful reply must report its provider and model or the directory halts",
+  "cohorts": "a model directory's cohort starts at 1; a recorded resolution of a halt, or a recorded new cohort for a code correction, starts the next cohort once no run or standalone call is in flight: the cohort's records move to cohort<k>/ and stay in the ledger, and the screen, the approved plan and the execution identities are withdrawn; every handle (a market run or a call record) is bound to the cohort it was opened in; every run records its cohort in its start event and its result, and records of the screen and the diagnostics state their cohort in their headers; from harness-a12-v3 a fixture (offline) cohort records the harness contract at its start (fixture_contract, AC-G1 item 5), so the reasoning check judges its scripted replies, which carry reasoning_present false and reasoning_tokens 0; a production cohort records it in its execution identity",
+  "expected_service": "for a production model: the provider named for the pinned endpoint in its frozen snapshot (provider_name) and the profile's model slug, exactly or followed by a dated version suffix (-YYYYMMDD or -YYYY-MM-DD), or a declared alias (expected_service_aliases); a value counts only as a non-empty string; checked from the first reply",
+  "pricing": "the pricing recipe is validated (finite, nonnegative rates; whole-number limits) and kept as numbered revisions; every request records the revision in force, and its settlement is recomputed under that revision only; a production directory needs a finite allocation and the recipe derived from the pinned endpoint's snapshot, which must state both prices (the decisions-only model's output price must be 0); a price component the sealed request cannot trigger is left out of the recipe (R28: cache writes and web search, and from harness-a12-v4 audio, image and audio-cache prices when the request is text only: one plain-string content per message, no tools, no attachments, no non-text modality), and any other nonzero component, a per-request price included, is refused",
+  "expected_service_aliases": {
+   "note": "other reported strings accepted as the same service, declared per snapshot provider name and per model slug; empty until a bounded preflight shows that a model or provider reports another form",
+   "provider": {},
+   "model": {}
+  },
+  "sampling_standard": "one uniform, sealed set per condition, from the harness's uniformity manifest (experiments/harness/llm_uniformity.json): core temperature 1.0, t0 temperature 0.0; top_p 1; frequency and presence penalties 0; top_k and min_p 0 (off); max_tokens 8; no reasoning; seed_policy call-identity-v1-int31 (a hash of the run seed, the trader, the period and the call number, with the top bit cleared: 0 <= seed < 2^31; AC-G1 item 4); a setting that a provider's documented API does not have is taken as not applied, which is the standard's off (the absent-sampler rule, AC-G1b), and is recorded as a provider-fixed value: OpenAI top_k and min_p (gpt-4o-mini, gpt-4.1-mini; R18 is retired), Nebius min_p (qwen3-30b-a3b-instruct-2507, excluded since 6 October), Google min_p (gemini-2.5-flash-lite) and, from harness-a12-v5, AkashML min_p (llama-3.3-70b-instruct); a setting the provider has but OpenRouter does not forward takes the provider's documented default, recorded as a provider-fixed value when it equals the standard (Part A's main rule): Parasail min_p (gemma-3-27b-it), vLLM's documented default 0.0, off (Kevin, 6 October; caveats: the vLLM page is unpinned, and Parasail's page implies vLLM's defaults rather than stating them for this deployment); AkashML's reference lists no top_k, but the endpoint accepts it, so the profile sends 0 and either way the result is the standard's off; gpt-4.1-mini's penalties are OpenAI's documented default 0 (provider-fixed); the recorded deviations are gemini-2.5-flash-lite's at Google AI Studio: top_k fixed at 64 (Google's documentation; AC-G1 item 2(a)) and the frequency and presence penalties at Google's undocumented defaults (AC-G1b); under v17 the same recorded deviations are gemini-3.1-flash-lite's at Google Vertex (google-vertex/global; top_k fixed at 64 on Google's Gemini 3.1 Flash-Lite model page; min_p provider-fixed 0, Google min_p, under the absent-sampler rule); the remaining policy exceptions are the manifest's, for the excluded claude-haiku-4.5 only (Claude on Bedrock: no seed or min_p; haiku at t0: temperature 0 alone, top_p at Bedrock's default 0.999); Crusoe (google/gemma-4-31b-it at crusoe/bf16, from baseAgent 0.2.2) accepts all eight standard parameters, so it has no provider-fixed value, and reasoning off is sent and checked by the capped preflight"
+ },
+ "events_sample_seeds_per_cell": 3,
+ "harness": {
+  "repo": "jlcatonjr/baseAgent",
+  "tag": "v0.2.4",
+  "commit": "8ebf49aaa537e5647b744afbd959275fc2e20166",
+  "framework_version": "0.2.4",
+  "install": "installed",
+  "wheel": {
+   "file": "baseagent-0.2.4-py3-none-any.whl",
+   "sha256": "360fb93e702690f721a3ce9d675ccf181d944f0b11ad832cebe21368c44d6d62",
+   "build": "offline, from git archive of the commit, SOURCE_DATE_EPOCH = the commit time, setuptools 75.1.0, pip wheel --no-deps --no-build-isolation --no-index (docs/operator/install-0.2.md, steps 1 and 2)",
+   "check": "identity.require_verified_v02: the installed commit (commit stamp or direct_url.json vcs_info) is this commit, every framework file of the identity matches RECORD, and direct_url.json archive_info.hashes.sha256 (the hash pip checked with --require-hashes) is this sha256"
+  },
+  "model": "baseagent/markets/cda (CDAMarketModel, institution kevin_cda, the v15 recorder; docs/specs/cda-v15.spec.md), driven by sim/ac_sim02.py (T3-1: no constructor rebuild, no class swap, no private reads, no direct book writes); accepted on the replay oracle against the v0.1.0 record",
+  "model_access": "endowment custody (T2-5): each LLM trader holds its own ModelAccess, granted by decider.endowment_custody when the run attaches the decider; the sealed backends, snapshots, uniformity manifest and policy pin are read from the installed 0.2.4 package: 0.2.3's, plus google/gemini-3.1-flash-lite at google-vertex/global with gemini-2.5-flash-lite's four recorded deviations (policy pin 9c2f7a7b..., 0.2.4)",
+  "python": "3.11.15",
+  "approval": {
+   "path": "plan/T5-1-APPROVED-v17.json",
+   "item": "T5-1",
+   "required_approvers": [
+    "Kevin Vallier",
+    "James Caton"
+   ],
+   "binds": "this configuration file's SHA-256, the commit and wheel sha256 above, and the 0.2 code identity's hash (simulation_code) as composed on the installed wheel",
+   "provenance": "committed, and either on origin/main (its last commit an ancestor of origin/main, the same file there) or signed by Jim's Ed25519 key below over the canonical JSON of the record without 'signature' (identity.approval_provenance); a local-only commit is refused",
+   "signature_keys": {
+    "jim-operator-2026-10": {
+     "path": ".github/agents/references/authorized-verify-keys/jim-operator-2026-10.pub.pem",
+     "sha256": "faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8"
+    }
+   }
+  }
+ },
+ "analysis_config": "config/analysis_v6.json (decision rules; not read by the simulation); the temperature-zero robustness labels (spec Part A, A10) were added to the analysis in spec v3.0, and C5's nested rule and the fail-closed argmax check in v3.1, before the freeze",
+ "finer_grid_cells": [
+  {
+   "arm": "ZI-C",
+   "world": "lopsided",
+   "Q": null,
+   "grid_step": 1
+  },
+  {
+   "arm": "GD",
+   "world": "lopsided",
+   "Q": null,
+   "grid_step": 1
+  }
+ ],
+ "comparator_seeds_final": {
+  "first": 300001,
+  "last": 301000,
+  "note": "generated only after the analysis code is frozen (its hash recorded); the confirmatory comparator"
+ },
+ "screen": {
+  "prompts": 240,
+  "per_combination": 30,
+  "strata": "tier (A, B) x menu (constrained, unconstrained) x cap (none, 5); within each, 2 roles x 5 book types (empty, bid only, ask only, both, own quote standing) x 3 states",
+  "max_unusable": 6,
+  "seed": 20261002,
+  "restart": "the screen keeps a durable record (request and receipt per call, bound to the model profile and the prompt set); a stopped screen resumes with its unfinished prompts",
+  "states_from": "results/events_v11",
+  "conditions": {
+   "core": "the model profile at temperature 1.0",
+   "t0": "the model's temperature-zero profile from the uniformity manifest: the same 240 prompts (seed 20261002), its own record and result, the same pass rule (max_unusable); the temperature-zero cells need it; the decisions-only model is screened once, with its own profile"
+  }
+ },
+ "llm_cells": {
+  "LS-B": {
+   "world": "symmetric",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 5
+  },
+  "LT-B": {
+   "world": "steep",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 5
+  },
+  "LL-B": {
+   "world": "lopsided",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 5
+  },
+  "LS-A": {
+   "world": "symmetric",
+   "arm": "LLM-A",
+   "Q": null,
+   "grid_step": 5
+  },
+  "LS-U": {
+   "world": "symmetric",
+   "arm": "LLM-B-U",
+   "Q": null,
+   "grid_step": 5
+  },
+  "LL-B-g1": {
+   "world": "lopsided",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 1
+  },
+  "LS-B-cap": {
+   "world": "symmetric",
+   "arm": "LLM-B",
+   "Q": 5,
+   "grid_step": 5
+  },
+  "LL-B-cap": {
+   "world": "lopsided",
+   "arm": "LLM-B",
+   "Q": 5,
+   "grid_step": 5
+  },
+  "LS-B-t0": {
+   "world": "symmetric",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 5,
+   "temperature": 0.0
+  },
+  "LT-B-t0": {
+   "world": "steep",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 5,
+   "temperature": 0.0
+  },
+  "LL-B-t0": {
+   "world": "lopsided",
+   "arm": "LLM-B",
+   "Q": null,
+   "grid_step": 5,
+   "temperature": 0.0
+  },
+  "LL-A": {
+   "world": "lopsided",
+   "arm": "LLM-A",
+   "Q": null,
+   "grid_step": 5
+  }
+ },
+ "core_cells": [
+  "LS-B",
+  "LT-B",
+  "LL-B",
+  "LS-A",
+  "LS-U"
+ ],
+ "seed_blocks": {
+  "development": [
+   100001,
+   101000
+  ],
+  "zip_training": [
+   5001,
+   5200
+  ],
+  "comparator_final": [
+   300001,
+   301000
+  ],
+  "pilot": {
+   "first": 400001,
+   "per_cell_offset": 1000,
+   "runs": 10
+  },
+  "confirmatory": {
+   "first": 500001,
+   "per_cell_offset": 10000,
+   "block": [
+    500001,
+    549999
+   ]
+  },
+  "note": "cell k in core_cells order; no seed is shared between cells, phases or blocks",
+  "finer_grid": {
+   "cell": "LL-B-g1",
+   "first": 600001,
+   "runs": 30
+  },
+  "extensions": {
+   "LS-B-cap": 610001,
+   "LL-B-cap": 620001,
+   "LS-B-t0": 630001,
+   "LL-A": 640001,
+   "LT-B-t0": 650001,
+   "LL-B-t0": 660001,
+   "runs": 60
+  },
+  "temperature_zero": {
+   "cells": [
+    "LS-B-t0",
+    "LT-B-t0",
+    "LL-B-t0"
+   ],
+   "runs": 60,
+   "mandatory_for": "every chat model whose temperature-zero screen passed; the decisions-only model runs none",
+   "labels": "the temperature-zero robustness labels of C1 to C5 and C8 (spec Part A, A10); seeds in seed_blocks.extensions"
+  }
+ },
+ "comparator_runs_per_cell": 1000
+}

@@ -23,9 +23,9 @@ spend nothing and call no model. Paid steps start at step 13.
 | # | Item | Who | Status |
 |---|---|---|---|
 | B1 | **The roster** (open item 7, D36): Kevin's of 13 October, llama-3.3-70b-instruct left out for now and gemma's place to google/gemma-4-31b-it at crusoe/bf16. v16 has no separate model list: the roster lives in the uniformity manifest of the baseAgent wheel that v16 pins (v0.2.3; Gemma 4 31B since v0.2.2, re-pin of 18 October, which changed v16's SHA-256). | Kevin | **done 2026-10-18** (in v16 through its pin) |
-| B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **draft, not merged** |
-| B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **drafted (#123)** |
-| B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |
+| B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **done 2026-10-18** (#123 merged, with Kevin's five changes) |
+| B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **done 2026-10-18** (#123 merged) |
+| B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **done 2026-10-19** (Kevin, Jim; John by acceptance of their approval, verbally at the Zoom meeting of 19 October, confirmed in writing by email of 20 October: `integration/john-email-2026-10-20-t51-step10-written-confirmation.md`; the unrun preflight is logged as a departure) |
 | B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **resolved 2026-10-13**: locked, cleared, checked |
 | B6 | John's Bayesian plan joins the re-freeze if it's ready in time (open item 8, D34); otherwise it is frozen later. | John | optional |
 
@@ -150,7 +150,7 @@ against the lock; `analyze.py` records them in its output's runtime.
    cell summaries equal under 3.11.15. Under 3.12.7 it gave 8 of 44, from last-bit float differences (at most 4.0e-16
    relative). Evidence: `experiments/harness/evidence/t51_controls02_dev_v021_2026-10-13.json`.
 
-9. **Re-freeze the analysis. BLOCKED on B2, B4 and B5.** Kevin, John and Jim approve Parts A to D with the amendment
+9. **Re-freeze the analysis. Done 2026-10-19** (`10f0e4b`, #170). Kevin, John and Jim approve Parts A to D with the amendment
    first. Then Jim runs:
 
    ```bash
@@ -167,14 +167,15 @@ against the lock; `analyze.py` records them in its output's runtime.
 
 ### Approve (no spend)
 
-10. **The approval artifact. BLOCKED on B1 to B4.**
+10. **The approval artifact. Done 2026-10-20** (PR #176, merged at `a35acee`; John by acceptance, see B4; his written confirmation of 20 October replaced "no written record" in his entry).
     - **Kevin, John and Jim** each confirm the values printed in step 5: `config_sha256` (after the roster is in v16),
       `simulation_code`, the commit and the wheel hash.
     - **Jim** then writes `Projects/AgenticCapital/experiment1/plan/T5-1-APPROVED.json` in the form given in amendment
       step 6, and commits it.
     - No agent creates this file.
 
-11. **Its provenance. Jim.** Either:
+11. **Its provenance. Jim. Done 2026-10-20:** merged to `origin/main` (`a35acee`); the bound preflight passed and
+    `identity.approval_provenance` gives `origin/main`. Either:
     - merge it to `origin/main` through the reviewed path; or
     - sign it in his own shell with the `jim-operator-2026-10` key, using the snippet in amendment step 6. The private
       key never enters the repository or an agent's environment.
@@ -190,11 +191,41 @@ against the lock; `analyze.py` records them in its output's runtime.
     The preflight does not check provenance; `identity.require_paid_v02` does, on every paid entry point.
 
 12. **`@security`: the verdict for execution**, logged in `references/security-decisions.log.csv` before any paid call.
-    **BLOCKED until it is logged.**
+    **Done 2026-10-20:** CONDITIONAL PASS, under six conditions (the row scoped `exp1-t51-step12-execution`).
 
 ### Execute (paid), in the order of Part B
 
-13. **Jim, per model on the settled roster, under decision T5-1-b:**
+**Operator for steps 13 and 14: Kevin** (Jim, 2026-10-20), on his own machine, under `@security`'s re-scoped verdict
+(log scope `exp1-t51-step13-14-operator-kevin-r2`, which supersedes `exp1-t51-step13-14-operator-kevin`). Before the
+first paid call, Kevin installs the published v0.2.3 wheel (the release asset, sha256 `366a59c5…`) hash-checked in
+`.venv-exp1`, replacing any rebuilt wheel, and runs the bound preflight.
+
+- **The key is Kevin's own**, on his own OpenRouter account. It passed once through his Claude session, and he keeps it
+  for the campaign (a recorded departure). Never export, share, commit or sync that session's transcript. Rotate on
+  any further sign of exposure. Strongly recommended: an OpenRouter credit limit on the key equal to the remaining
+  Part C allocation, the only mechanical bound on spend. Kevin records the balance and usage before and after each
+  session, and stops before Part C's allocation.
+- **Who starts paid stages.** Kevin's Claude may start `t51_run_model.py` stages in a Terminal Kevin opens and loads
+  with the key himself, in Part B's order, stopping and reporting at any refusal. Kevin runs `approve` for each plan.
+  In that session Claude's settings deny reading `.env` and running `env`, `printenv`, `set`, `export -p` or an echo of
+  `$OPENROUTER*`, and it has no WebFetch or MCP. This confinement is an instruction, not enforced (a recorded
+  departure).
+- **Model folders:** one per model at `Projects/AgenticCapital/experiment1/results/t51/<model>`, named by the `--model`
+  name, with the index `results/t51/README.md` kept current after each stage.
+- **What agents read during the campaign:** only `t51_run_model.py status` output, `MODEL_STATE.json`,
+  `SCREEN_RESULT*.json` and their labels, `plan_c*.json` and `.args.json`, and the spend. Kevin's Claude settings deny
+  Read on `**/results/t51/**/*.journal.jsonl`, `*.calllog.jsonl`, `*.result.json`, `runs.jsonl` and `ANALYSIS*`. Kevin,
+  not an agent, confirms that the allowed files hold no outcome data. Outcomes open to agents after the last paid run.
+- **Commits.** Stage by explicit path, and run `python -m agentteams.scan` on the staged files before each commit.
+  Never commit `LOCK` or `.tmp-*`. Each completed stage's full records go to the branch `exp1/t51-results` (pushed, no
+  PR until after the last paid run; never force-pushed or deleted, and no agent fetches or reads it before that PR);
+  `main` takes only the accounting records above, through a PR. Journals and call
+  logs wait until their sizes are measured (`du -sh` and file counts only) and their redaction is checked.
+- **Gemma 4 31B (`crusoe/bf16`):** the first step of its turn is a capped reasoning-off preflight on Kevin's key,
+  counted in Part C. If Crusoe doesn't report a reasoning-token count, stop: a manifest change means a new wheel, which
+  voids this clearance, and the roster is Kevin's decision.
+
+13. **Kevin, per model on the settled roster, under decision T5-1-b:**
     1. a new cohort;
     2. screens at both temperatures;
     3. a new pilot (Kevin and John pay for the pilots);
@@ -204,7 +235,7 @@ against the lock; `analyze.py` records them in its output's runtime.
     Then the confirmatory runs. Every entry point passes `llm_runner.require_verified` → `identity.require_paid_v02`,
     and refuses on any mismatch.
 
-14. **Jim: the final comparator block.** It writes to `results/final/` and never overwrites:
+14. **Kevin: the final comparator block.** It writes to `results/final/` and never overwrites:
 
     ```bash
     EXP1_CONFIG=experiment1_v16.json EXP1_FRAMEWORK=installed \

@@ -1,0 +1,20 @@
+{
+  "item": "T5-1",
+  "config_sha256": "5f9091ccd9eb9d04db59cc3da7ca346db0a92ccc8a2db664ec4204af3c52b140",
+  "framework_commit": "0023b79014e56d6f229486c7c2358852a0e16a5e",
+  "wheel_sha256": "e66b13838e33f9d68e982036f5f60165dc352b4182cb64b3eaa3408633262c98",
+  "simulation_code": "c9c048d06e5b9880f84edae36bb460ed4352d29767e76413cf1c94d2afca2734",
+  "date": "2026-10-22",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-10-22",
+      "basis": "confirmed the four values printed by kevin-setup-v19-environment.sh in his v19 environment (baseAgent 0.2.6); as PI, moves Gemma 4 31B from crusoe/bf16 to deepinfra/fp8 on Jim's recommendation of 2026-10-22, replacing his choice of 2026-10-13: Crusoe's shared pool refused 18 of the first 80 screen calls and 117 of 596 calls in Jim's probe, against none of 586 at DeepInfra, with clean replies at both; at fp8 Gemma meets Part A's R2 precision rule, so its bf16 exception is no longer needed"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-10-22",
+      "basis": "confirmed the four values with t51_preflight.py on the installed v0.2.6 wheel (a Python 3.11.15 rehearsal environment); approved Kevin Vallier's remaining work in advance (a recorded departure), in his words of 2026-10-21: \"I want to hand off to Kevin and trust/approve ahead of time of his work and development\""
+    }
+  ]
+}

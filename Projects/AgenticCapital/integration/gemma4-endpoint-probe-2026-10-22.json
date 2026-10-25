@@ -1,0 +1,73 @@
+{
+ "account": "Jim's OpenRouter account (not the T5-1 run account)",
+ "byok_docs_checked": "https://openrouter.ai/docs/use-cases/byok: Crusoe not documented as a BYOK provider; default fallback to shared capacity on rate limits; 5% fee; usage.cost under BYOK not documented",
+ "date": "2026-10-22",
+ "endpoints_listing_2026_10_22": "https://openrouter.ai/api/v1/models/google/gemma-4-31b-it/endpoints: deepinfra/fp8 quantization fp8, all 8 standard parameters, uptime 1d 98.8%; crusoe/bf16 bf16, all 8, uptime 1d 98.8%",
+ "prompts": "14 golden prompts, Projects/AgenticCapital/experiment1/sim/golden/",
+ "quick_60_calls_each_30_sequential_30_at_4_parallel": {
+  "crusoe/bf16": {
+   "calls": 60,
+   "cost_usd": 0.007006,
+   "harness_reasoning_present": 0,
+   "longest_refusal_run": 0,
+   "reasoning_tokens_nonzero": 0,
+   "reasoning_tokens_unreported": 0,
+   "status": {
+    "200": 60
+   },
+   "unusable": 0
+  },
+  "deepinfra/fp8": {
+   "calls": 60,
+   "cost_usd": 0.009982,
+   "harness_reasoning_present": 0,
+   "longest_refusal_run": 0,
+   "reasoning_tokens_nonzero": 0,
+   "reasoning_tokens_unreported": 0,
+   "status": {
+    "200": 60
+   },
+   "unusable": 0
+  }
+ },
+ "reasoning_test": "augment.backends.openrouter._reasoning_present and reported reasoning_tokens (the harness's own test)",
+ "request": "the runner's exact gemma-4-31b-it core body (built offline by installed baseAgent 0.2.5 from the manifest's crusoe/bf16 profile); only provider.order changed for deepinfra/fp8",
+ "schema": "baseagent.exp1-t51-gemma4-endpoint-probe/v1",
+ "soak_20_min_one_call_per_2_s_each": {
+  "crusoe/bf16": {
+   "calls": 596,
+   "cost_usd": 0.056353,
+   "harness_reasoning_present": 0,
+   "longest_refusal_run": 9,
+   "reasoning_tokens_nonzero": 0,
+   "reasoning_tokens_unreported": 0,
+   "refusals_per_5_min": [
+    47,
+    25,
+    12,
+    33
+   ],
+   "status": {
+    "200": 479,
+    "429": 117
+   }
+  },
+  "deepinfra/fp8": {
+   "calls": 586,
+   "cost_usd": 0.098174,
+   "harness_reasoning_present": 0,
+   "longest_refusal_run": 0,
+   "reasoning_tokens_nonzero": 0,
+   "reasoning_tokens_unreported": 0,
+   "refusals_per_5_min": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "status": {
+    "200": 586
+   }
+  }
+ }
+}

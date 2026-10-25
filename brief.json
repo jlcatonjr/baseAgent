@@ -289,5 +289,8 @@
         "architecture-specification"
       ]
     }
-  ]
+  ],
+  "vulnerability_scanning": {
+    "level": "scan"
+  }
 }

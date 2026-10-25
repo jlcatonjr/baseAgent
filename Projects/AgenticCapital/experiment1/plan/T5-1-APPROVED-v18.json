@@ -1,0 +1,20 @@
+{
+  "item": "T5-1",
+  "config_sha256": "8d857ba109f121c941e646557e0375ed87d3abe3ae209e63e36712b581a72591",
+  "framework_commit": "79e25f801cfdf450e905eceaeec38c5e070ab7e6",
+  "wheel_sha256": "57fa09943cf3932c2ff9695614740a05f654a04df89dd807f52d0b61cab6fa04",
+  "simulation_code": "e0abd5982590503514baa25c800cc020e601c37259ac3dc36e334c5f47027a24",
+  "date": "2026-10-21",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-10-21",
+      "basis": "confirmed the four values printed by kevin-setup-v18-environment.sh in his second environment (v18, baseAgent 0.2.5); as PI, accepts the reading of 'reasoning off' in Jim's note of 2026-10-21: a reply is reasoning-free only when reasoning_tokens is reported and exactly 0, there is no reasoning text, every reasoning_details entry is an encrypted signature, and there is no <think, each such reply marked reasoning_signature_only; the reasoning-field diagnostic ran on Jim's account, and Kevin's own run of the same diagnostic on 2026-10-21 gave the same shapes"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-10-21",
+      "basis": "confirmed the four values with t51_preflight.py on the installed v0.2.5 wheel (a Python 3.11.15 rehearsal environment); ran the reasoning-field diagnostic on his own account (generations gen-1792619773-X0Z02Gdt5bSSd6QejQux and gen-1792619774-UhT7GXgvWPDGG87GsDXp); approved Kevin Vallier's remaining work in advance (a recorded departure), in his words of 2026-10-21: \"I want to hand off to Kevin and trust/approve ahead of time of his work and development\""
+    }
+  ]
+}

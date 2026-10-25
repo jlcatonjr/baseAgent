@@ -1,0 +1,18 @@
+# Output of: python experiments/harness/t51_jev_argmax_census.py <jev-1.13 model directory> (run 2026-10-24 22:13 EDT, on the directory as published; journals verified against their results' hashes)
+(1, 'confirmatory', 'LL-B') {'checked': 43968, 'unverifiable': 0, 'non_argmax': 17, 'runs': 60, 'runs_with_defect': 14}
+(1, 'confirmatory', 'LS-A') {'checked': 470498, 'unverifiable': 0, 'non_argmax': 784, 'runs': 160, 'runs_with_defect': 159}
+(1, 'confirmatory', 'LS-B') {'checked': 239514, 'unverifiable': 0, 'non_argmax': 83, 'runs': 160, 'runs_with_defect': 64}
+(1, 'confirmatory', 'LS-U') {'checked': 387323, 'unverifiable': 0, 'non_argmax': 312, 'runs': 240, 'runs_with_defect': 172}
+(1, 'confirmatory', 'LT-B') {'checked': 518599, 'unverifiable': 0, 'non_argmax': 65, 'runs': 240, 'runs_with_defect': 61}
+(1, 'diagnostic', 'LL-B-g1') {'checked': 23100, 'unverifiable': 0, 'non_argmax': 4, 'runs': 30, 'runs_with_defect': 4}
+(1, 'pilot', 'LL-B') {'checked': 7181, 'unverifiable': 0, 'non_argmax': 3, 'runs': 10, 'runs_with_defect': 3}
+(1, 'pilot', 'LS-A') {'checked': 29298, 'unverifiable': 0, 'non_argmax': 43, 'runs': 10, 'runs_with_defect': 10}
+(1, 'pilot', 'LS-B') {'checked': 14973, 'unverifiable': 0, 'non_argmax': 12, 'runs': 10, 'runs_with_defect': 5}
+(1, 'pilot', 'LS-U') {'checked': 16241, 'unverifiable': 0, 'non_argmax': 13, 'runs': 10, 'runs_with_defect': 7}
+(1, 'pilot', 'LT-B') {'checked': 21547, 'unverifiable': 0, 'non_argmax': 3, 'runs': 10, 'runs_with_defect': 3}
+TOTAL {'checked': 1772242, 'unverifiable': 0, 'non_argmax': 1339, 'runs': 940, 'runs_with_defect': 502}
+gap (max prob minus returned prob): min 0.01, median 0.01, max 0.01; under 1e-6: 0, under 1e-3: 0, under 0.01: 0
+rank of the returned option among the probabilities: {2: 1338, 3: 1}
+options in the menu at those replies: {4: 32, 5: 3, 6: 4, 7: 19, 8: 11, 9: 58, 10: 3, 11: 66, 12: 162, 14: 238, 15: 243, 16: 31, 17: 2, 18: 59, 19: 52, 21: 355, 24: 1}
+first examples: [{"cell": "LL-B-g1", "seed": 600006, "rid": 300, "draw": "4", "p_draw": 0.45, "p_max": 0.46, "n_options": 10}, {"cell": "LL-B-g1", "seed": 600016, "rid": 375, "draw": "1", "p_draw": 0.46, "p_max": 0.47000000000000003, "n_options": 24}, {"cell": "LL-B-g1", "seed": 600020, "rid": 420, "draw": "6", "p_draw": 0.44, "p_max": 0.45, "n_options": 10}, {"cell": "LL-B-g1", "seed": 600029, "rid": 738, "draw": "5", "p_draw": 0.42, "p_max": 0.43, "n_options": 10}, {"cell": "LL-B", "seed": 520004, "rid": 498, "draw": "13", "p_draw": 0.39, "p_max": 0.4, "n_options": 15}]
+decimal places seen in recorded probabilities (all checked replies): {1: 9793817, 2: 10662889, 16: 49064, 17: 122364, 18: 16155}
