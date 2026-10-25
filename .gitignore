@@ -140,3 +140,6 @@ baseagent/production/_harness/
 # wheel requirement line, which holds an absolute file:// path to the operator's checkout
 .venv-exp1/
 requirements-baseagent.txt
+
+# Built documentation site (mkdocs build; scripts/build_api_site.py generates the sources)
+_site/
