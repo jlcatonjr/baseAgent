@@ -1,0 +1,26 @@
+{
+ "allocation_usd": 250.0,
+ "cost_per_run": {
+  "LL-B": 0.12377009999999941,
+  "LS-A": 0.28948267499999886,
+  "LS-B": 0.1941993999999992,
+  "LS-U": 0.30656207499999966,
+  "LT-B": 0.2768959
+ },
+ "diagnostics_share_usd": 16.55,
+ "diagnostics_usd": 61.16490499999989,
+ "draws": null,
+ "execution_sha": "9b2a5a6ebe357e8a7fb55e28314306e442a38ffed7ffaaaa84c0eb763b06be69",
+ "expected_service": {
+  "model": "google/gemini-3.1-flash-lite",
+  "model_aliases": [],
+  "provider": "Google",
+  "provider_aliases": []
+ },
+ "pilot_rows": "<50 pilot results of this cohort>",
+ "plan": "plan_c3.json",
+ "plan_sha": "7e2a632b00843caef3d3df0c0ed431961abf54eabbde0467b120967e9d1a2800",
+ "profile": "google/gemini-3.1-flash-lite",
+ "screen_record_sha": "39eb7015d2987a7ee9e9353910aee3bf213f3745ac892495d8f620477bb1e367",
+ "spent_usd": 42.35459325000714
+}
