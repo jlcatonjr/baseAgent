@@ -388,7 +388,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "52-55",
+     "lines": "66-69",
      "path": "baseagent/capability.py"
     }
    ],
@@ -440,7 +440,7 @@
    "evidence": [
     {
      "expect": "def position_of",
-     "lines": "79-82",
+     "lines": "83-86",
      "path": "baseagent/space.py"
     }
    ],
@@ -625,7 +625,7 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "711b3d15aa040873e1267064916bef0c21bcdf49a79b6c32014743a9b0cdf043",
+  "inputs_sha256": "3473af44c67ab05a6a9835e521c26810bae1740eaea4a355fe08407b6fbcfc48",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

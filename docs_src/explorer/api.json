@@ -61,6 +61,20 @@
      }
     },
     {
+     "name": "Augmentation",
+     "defined_in": "baseagent.capability",
+     "source": "baseagent/capability.py",
+     "kind": "class",
+     "signature": "",
+     "bases": [
+      "Capability"
+     ],
+     "decorators": [],
+     "doc": "Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly\nadversarial, such as `augment.ModelAccess`. An `Endowment` that holds one refuses a `LocaleView` that returns\nneighbour objects (one minted without `expose`), because those objects would carry their capabilities to it.",
+     "summary": "Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly adversarial, such as `augment.ModelAccess`. An `Endowment` that holds one refuses a `LocaleView` that returns neighbour objects (one minted without `expose`), because those objects would carry their capabilities to it.",
+     "members": []
+    },
+    {
      "name": "Capability",
      "defined_in": "baseagent.capability",
      "source": "baseagent/capability.py",
@@ -236,8 +250,8 @@
       {
        "name": "locale_for",
        "kind": "method",
-       "signature": "(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None) -> 'LocaleView'",
-       "doc": "Mint the scoped capability an agent is endowed with for spatial interaction.\n\n`radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)\nbounds where it may move. Both are fixed here: the agent cannot widen them.",
+       "signature": "(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None, expose: tuple[str, ...] | None=None) -> 'LocaleView'",
+       "doc": "Mint the scoped capability an agent is endowed with for spatial interaction.\n\n`radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)\nbounds where it may move. `expose` names the neighbour attributes `neighbours()` may reveal, as read-only\n`Neighbour` facets (since 1.1); without it `neighbours()` returns agent objects (deprecated; facets become\nthe default in 2.0). All three are fixed here: the agent cannot widen them.",
        "summary": "Mint the scoped capability an agent is endowed with for spatial interaction."
       }
      ],
@@ -251,12 +265,12 @@
      "defined_in": "baseagent.space",
      "source": "baseagent/space.py",
      "kind": "class",
-     "signature": "(grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None=None) -> None",
+     "signature": "(grid: Grid, agent: object, radius: int, moore: bool, move_radius: int | None=None, *, expose: tuple[str, ...] | None=None) -> None",
      "bases": [
       "Capability"
      ],
      "decorators": [],
-     "doc": "A capability: read the neighbourhood of ONE agent's position, and request a move.\n\nScoped to the agent it was minted for, with its reach fixed at mint (since 1.1):\n  * perception (`neighbour_cells`, `neighbours`, `occupant`) up to `radius`;\n  * move options (`empty_cells`) up to `max(radius, move_radius)`: they disclose which cells are EMPTY that far,\n    not who occupies the others;\n  * `move_to` only to the current cell or an empty cell within `move_radius` (wrapped on a torus).\nAnything beyond raises `ValueError`. This is the agent's entire spatial authority.\n\nNot bounded here: `neighbours()` returns the neighbouring agent OBJECTS, through which a holder can reach their\npublic attributes, including their endowments. Grant a narrower, model-defined view (a census of counts) when\nthat matters. In Python all of this is discipline, not a runtime boundary (see `capability.py`).",
+     "doc": "A capability: read the neighbourhood of ONE agent's position, and request a move.\n\nScoped to the agent it was minted for, with its reach fixed at mint (since 1.1):\n  * perception (`neighbour_cells`, `neighbours`, `occupant`) up to `radius`;\n  * move options (`empty_cells`) up to `max(radius, move_radius)`: they disclose which cells are EMPTY that far,\n    not who occupies the others;\n  * `move_to` only to the current cell or an empty cell within `move_radius` (wrapped on a torus).\nAnything beyond raises `ValueError`. This is the agent's entire spatial authority.\n\n`neighbours()` returns read-only `Neighbour` facets (namedtuples) (`aid` plus the attributes named in `expose`) when the view\nwas minted with `expose`. Without it, it returns the neighbouring agent OBJECTS, through which a holder can reach\ntheir public attributes, including their endowments: deprecated in 1.1 (a `DeprecationWarning`, once per\nprocess), and refused in an endowment that also holds an augmentation (`Endowment`). Facets become the default in\n2.0. In Python all of this is discipline, not a runtime boundary (see `capability.py`).",
      "summary": "A capability: read the neighbourhood of ONE agent's position, and request a move.",
      "members": [
       {
@@ -281,6 +295,13 @@
        "summary": "The move radius fixed at mint."
       },
       {
+       "name": "expose",
+       "kind": "property",
+       "signature": "",
+       "doc": "The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated).",
+       "summary": "The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated)."
+      },
+      {
        "name": "neighbour_cells",
        "kind": "method",
        "signature": "(radius: int | None=None) -> list[tuple[int, int]]",
@@ -291,8 +312,15 @@
        "name": "neighbours",
        "kind": "method",
        "signature": "(radius: int | None=None) -> list[object]",
-       "doc": "",
-       "summary": ""
+       "doc": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects\n(deprecated in 1.1; facets become the default in 2.0).",
+       "summary": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects (deprecated in 1.1; facets become the default in 2.0)."
+      },
+      {
+       "name": "tally",
+       "kind": "method",
+       "signature": "(name: str, radius: int | None=None) -> dict",
+       "doc": "Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census\npattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the\nview was minted to expose; values must be immutable plain data. Since 1.1.",
+       "summary": "Counts of the exposed attribute `name` over the neighbours out to `radius`: {value: count}. The census pattern (WIT `census`): no neighbour object or facet leaves the view, only counts. `name` must be one the view was minted to expose; values must be immutable plain data. Since 1.1."
       },
       {
        "name": "empty_cells",
@@ -305,8 +333,8 @@
        "name": "occupant",
        "kind": "method",
        "signature": "(cell: tuple[int, int]) -> object | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with\n`expose`; otherwise the agent object (deprecated, as `neighbours()`).",
+       "summary": "The neighbour at `cell` (within perception reach), or None: a `Neighbour` facet when the view was minted with `expose`; otherwise the agent object (deprecated, as `neighbours()`)."
       },
       {
        "name": "move_to",
@@ -782,7 +810,7 @@
      "kind": "class",
      "signature": "(manager: 'CapabilityManager', agent_id: object, caveats: CaveatSet=NO_CAVEATS, token_id: object=None, sampling: object=None) -> None",
      "bases": [
-      "Capability"
+      "Augmentation"
      ],
      "decorators": [],
      "doc": "The `ask-the-model` capability (WIT `resource model`): an unforgeable, attenuated handle.\n\nIt exposes exactly one method — `ask(prompt) -> Ask` — and holds NO reference to the backend and\nNO authority over any other agent. It is bound to its owner's `agent_id`, so it cannot be used to\nact on another agent's behalf (confused-deputy safety). It is the ONLY new thing an augmented\nagent's endowment gains over a plain agent's (doc 01 §4).",

@@ -94,10 +94,31 @@ Concretely in this port:
   enforced*, not asserted.
 - The **census returns integer counts by tag**, never neighbour objects (the grid stores occupants as
   `(id, tag)`), so a neighbour's identity/state is unreachable by construction — matching the WIT
-  `census: func(tag) -> tuple<u32,u32>` contract more strictly than the Python `neighbours()`.
+  `census: func(tag) -> tuple<u32,u32>` contract more strictly than the Python `neighbours()` object default (deprecated;
+  facets with `expose` since 1.1).
 - The **augmentation seam** (doc 01 §4): `Endowment::augmented` *consumes `self` by move* and returns
   a strictly larger endowment — so the doc-01 invariants ("monotonic grant; never mutates the
   original; never removes authority") become compile-time facts.
+
+## API change (1.1): moves are bounded and return `Result`
+
+Since 1.1 (ABM audit KF-01, mirroring `LocaleView.move_to` / `SugarView.move_to` in the Python core),
+a move is checked against the capability's reach and can be refused. `Locale::move_to`,
+`SugarView::move_to`, `Grid::move_agent` and `Grid::place` now return `Result<(), MoveRefused>`, and
+`Locale::frac_at` returns `Result<f64, MoveRefused>`, where `MoveRefused` is `OutOfReach`, `Occupied` or
+`OffGrid`. A refusal leaves the grid unchanged and never panics.
+
+- `Locale::move_to`: the current cell (no move) or an EMPTY cell within the minted `move_radius`
+  (wrapped Chebyshev distance for Moore, wrapped Manhattan otherwise). `frac_at` answers only for cells
+  within `move_radius`.
+- `Grid::place` / `Grid::move_agent`: the cell is wrapped on a torus and refused off a bounded grid.
+- Sugarscape's `SugarView::move_to`: the current site or an unoccupied site on the N/S/E/W rays within
+  `vision`. The DGA's `Model::relocate`: the same rays; on the bounded `--split` map an off-map cell is
+  refused, not wrapped.
+
+Callers handle the `Result`. The in-crate models call `expect` only where the cell came from the
+capability's own candidate set (`empty_cells()`, `look()`, the DGA ray scan), so honest runs are
+byte-identical to 1.0 (same RNG draws, same traces).
 
 ## Honest ceilings
 

@@ -31,6 +31,14 @@ class Capability:
     __slots__ = ()
 
 
+class Augmentation(Capability):
+    """Marker base for an augmentation capability (since 1.1): authority whose holder is treated as possibly
+    adversarial, such as `augment.ModelAccess`. An `Endowment` that holds one refuses a `LocaleView` that returns
+    neighbour objects (one minted without `expose`), because those objects would carry their capabilities to it."""
+
+    __slots__ = ()
+
+
 class Endowment:
     """The immutable set of capabilities an agent is granted at construction (its 'world').
 
@@ -48,6 +56,12 @@ class Endowment:
     def __init__(self, **caps: object) -> None:
         # Copy so the caller cannot mutate our grant after the fact.
         self._caps = dict(caps)
+        if any(isinstance(c, Augmentation) for c in self._caps.values()):
+            from .space import LocaleView      # deferred: space imports this module
+            raw = sorted(n for n, c in self._caps.items() if isinstance(c, LocaleView) and c.expose is None)
+            if raw:
+                raise ValueError(f"an endowment holding an augmentation cannot hold a LocaleView that returns "
+                                 f"neighbour objects ({', '.join(map(repr, raw))}); mint it with expose=(...)")
 
     def get(self, name: str) -> object:
         try:

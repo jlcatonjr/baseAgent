@@ -127,7 +127,20 @@ class SugarView : public Capability {
     return out;
   }
 
-  void move_to(const Cell& c) { grid_->move(agent_, c); }
+  /// Move to `c`: the current site, or an unoccupied site on the N/S/E/W rays within vision (the
+  /// rule-M candidate set; wrapped on the torus). Throws `std::out_of_range` (off the rays / beyond
+  /// vision / off a bounded grid) or `std::invalid_argument` (occupied); nothing changes on a refusal.
+  void move_to(const Cell& c) {
+    Cell h = here();
+    if (c == h) return;
+    Cell target = grid_->cell(c);
+    if (target == h) return;
+    auto d = grid_->offset(h, target);
+    if (!((d.second == 0 && d.first <= vision_) || (d.first == 0 && d.second <= vision_))) {
+      BA_INVARIANT_FAIL(std::out_of_range, "move_to: cell is not on a N/S/E/W ray within vision");
+    }
+    grid_->move(agent_, target);
+  }
   int harvest() { return field_->harvest(here()); }
 
  private:

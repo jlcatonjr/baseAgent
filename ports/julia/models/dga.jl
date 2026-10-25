@@ -289,12 +289,35 @@ function view_look(a::DgaAgent, bounded::Bool = false)::Vector{NTuple{5,Int}}
     end
     return out
 end
-function view_move!(a::DgaAgent, nx::Int, ny::Int)
+"""Move to (nx, ny): only the current cell (no move) or an UNOCCUPIED cell on one of the four axis
+rays within `vision` — the `view_look` candidate set (wrapped on the torus; on a bounded --split map an
+off-grid ray cell does not exist). Anything else throws `ArgumentError` and changes nothing (since 1.1,
+KF-01). Births are placed model-side, not through this view."""
+function view_move!(a::DgaAgent, nx::Int, ny::Int, bounded::Bool = false)
     g = a.grid::Grid
+    (nx == a.x && ny == a.y) && return nothing
+    (0 <= nx < g.w && 0 <= ny < g.h) ||
+        throw(ArgumentError("cell ($nx, $ny) is off the $(g.w)x$(g.h) grid"))
+    _on_ray(a, g, nx, ny, bounded) ||
+        throw(ArgumentError("cell ($nx, $ny) is not on an axis ray within vision $(a.vision)"))
+    g.occ[gidx(g.w, nx, ny)] === nothing || throw(ArgumentError("cell ($nx, $ny) already occupied"))
     g.occ[gidx(g.w, a.x, a.y)] = nothing
     a.x = nx
     a.y = ny
     g.occ[gidx(g.w, nx, ny)] = a
+end
+function _on_ray(a::DgaAgent, g::Grid, nx::Int, ny::Int, bounded::Bool)::Bool
+    for d in 1:a.vision, (ddx, ddy) in DIRS
+        rx = a.x + ddx * d
+        ry = a.y + ddy * d
+        if bounded
+            (rx < 0 || rx >= g.w || ry < 0 || ry >= g.h) && continue
+        else
+            rx = wrap(rx, g.w); ry = wrap(ry, g.h)
+        end
+        (rx == nx && ry == ny) && return true
+    end
+    return false
 end
 function view_harvest_both!(a::DgaAgent)
     f = a.field::Field
@@ -350,7 +373,7 @@ function dga_move_step!(a::DgaAgent, bounded::Bool = false)
     for c in cand; push!(feats, c[3], c[4], c[5]); end
     idx = ba_augmented_pick_desc(n, rule_idx - 1, "dgadesc", feats)
     pick = cand[idx + 1]
-    (pick[1] != a.x || pick[2] != a.y) && view_move!(a, pick[1], pick[2])
+    (pick[1] != a.x || pick[2] != a.y) && view_move!(a, pick[1], pick[2], bounded)
     view_harvest_both!(a)
     return true
 end

@@ -220,7 +220,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "52-55",
+     "lines": "66-69",
      "path": "baseagent/capability.py"
     }
    ],
@@ -395,7 +395,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "42b0e46049f0df156122d18c02bed70f4fcfec62f0bb7a4045edaa2e35ece2ce",
+  "inputs_sha256": "a3d3d89cff8737bf32f9e6cd83d50237e83ab24749465cb2c5663d5863e31aed",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

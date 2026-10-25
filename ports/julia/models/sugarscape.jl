@@ -151,7 +151,19 @@ function look(v::SugarView)::Vector{Tuple{Cell,Int,Int}}
     return candidates
 end
 
-move_to!(v::SugarView, cell::Cell) = move_agent!(v.grid, v.agent, cell)
+"""Move to `cell`: only the current cell (no move) or an UNOCCUPIED cell on one of the four N/S/E/W
+rays within `vision` (wrapped on the torus) — the rule-M candidate set. Anything else throws
+`ArgumentError` and changes nothing (since 1.1, KF-01)."""
+function move_to!(v::SugarView, cell)
+    h = here(v)
+    cell == h && return nothing
+    target = grid_cell(v.grid, cell)
+    target == h && return nothing
+    any(cd -> cd[1] == target, _visible_axis_cells(v)) ||
+        throw(ArgumentError("cell $(repr(cell)) is not on a N/S/E/W ray within vision $(v.vision)"))
+    occupant(v.grid, target) === nothing || throw(ArgumentError("cell $target already occupied"))
+    return move_agent!(v.grid, v.agent, target)
+end
 harvest!(v::SugarView)::Int = harvest_at!(v.field, here(v))
 
 # -------------------------------------------------------------------------------------------------

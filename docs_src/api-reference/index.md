@@ -11,7 +11,7 @@ The plain agent-based-modelling core: agents, endowments, the model as authority
 
 | Module | Public names | Summary |
 |---|---|---|
-| [`baseagent`](baseagent.md) | 13 | baseAgent — a POLA-enforcing agent-based-modeling framework (runnable Python reference core). |
+| [`baseagent`](baseagent.md) | 14 | baseAgent — a POLA-enforcing agent-based-modeling framework (runnable Python reference core). |
 | [`baseagent.errors`](baseagent-errors.md) | 3 | baseagent.errors — the exception hierarchy for the code added in v0.1 (the schemas and the check runners). |
 | [`baseagent.mutation`](baseagent-mutation.md) | 1 | Trait mutation shared by the framework and its models. |
 

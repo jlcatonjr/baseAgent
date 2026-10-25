@@ -45,7 +45,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "20",
+     "lines": "24",
      "expect": "class Grid"
     }
    ],
@@ -58,7 +58,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "121",
+     "lines": "211",
      "expect": "class LocaleView(Capability)"
     }
    ],
@@ -84,7 +84,7 @@
    "evidence": [
     {
      "path": "baseagent/capability.py",
-     "lines": "34",
+     "lines": "42",
      "expect": "class Endowment"
     }
    ],
@@ -190,7 +190,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "21",
+     "lines": "25",
      "expect": "Owned by the model"
     }
    ]
@@ -202,7 +202,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "112",
+     "lines": "116",
      "expect": "def locale_for"
     }
    ]
@@ -325,7 +325,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "333",
+     "lines": "330",
      "expect": "census=NeighbourCensus(locale"
     }
    ],

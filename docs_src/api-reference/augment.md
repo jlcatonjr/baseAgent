@@ -117,7 +117,7 @@ a `ModelAccess` into each augmented agent's endowment. The manager holds all pol
 
 ## `ModelAccess` {#modelaccess}
 
-*class* · bases `Capability` · defined in `augment.manager` · source [`augment/manager.py`](https://github.com/jlcatonjr/baseAgent/blob/main/augment/manager.py)
+*class* · bases `Augmentation` · defined in `augment.manager` · source [`augment/manager.py`](https://github.com/jlcatonjr/baseAgent/blob/main/augment/manager.py)
 
 ```python
 class ModelAccess(manager: 'CapabilityManager', agent_id: object, caveats: CaveatSet=NO_CAVEATS, token_id: object=None, sampling: object=None) -> None

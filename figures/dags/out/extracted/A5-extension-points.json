@@ -56,6 +56,17 @@
    ],
    "from": "augment.manager:ModelAccess",
    "rel": "subclasses",
+   "to": "baseagent.capability:Augmentation"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "from": "baseagent.capability:Augmentation",
+   "rel": "subclasses",
    "to": "baseagent.capability:Capability"
   },
   {
@@ -292,7 +303,7 @@
   {
    "evidence": [
     {
-     "lines": "121",
+     "lines": "211",
      "path": "baseagent/space.py"
     }
    ],
@@ -380,7 +391,7 @@
   {
    "evidence": [
     {
-     "lines": "190",
+     "lines": "186",
      "path": "models/schelling.py"
     }
    ],
@@ -402,7 +413,7 @@
   {
    "evidence": [
     {
-     "lines": "138",
+     "lines": "134",
      "path": "models/schelling.py"
     }
    ],
@@ -413,7 +424,7 @@
   {
    "evidence": [
     {
-     "lines": "253",
+     "lines": "249",
      "path": "models/schelling.py"
     }
    ],
@@ -575,6 +586,19 @@
    "id": "baseagent.agent:Agent",
    "kind": "class",
    "label": "Agent\nbaseagent.agent"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "class Augmentation",
+     "lines": "34",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "baseagent.capability:Augmentation",
+   "kind": "class",
+   "label": "Augmentation\nbaseagent.capability"
   },
   {
    "cluster": "core",
@@ -893,7 +917,7 @@
    "evidence": [
     {
      "expect": "class LocaleView",
-     "lines": "121",
+     "lines": "211",
      "path": "baseagent/space.py"
     }
    ],
@@ -1010,7 +1034,7 @@
    "evidence": [
     {
      "expect": "class LLMSchellingAgent",
-     "lines": "190",
+     "lines": "186",
      "path": "models/schelling.py"
     }
    ],
@@ -1036,7 +1060,7 @@
    "evidence": [
     {
      "expect": "class SchellingAgent",
-     "lines": "138",
+     "lines": "134",
      "path": "models/schelling.py"
     }
    ],
@@ -1049,7 +1073,7 @@
    "evidence": [
     {
      "expect": "class SchellingModel",
-     "lines": "253",
+     "lines": "249",
      "path": "models/schelling.py"
     }
    ],
@@ -1319,7 +1343,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "dc292dcdbb9e12767c907aac2bdbee2d56a2979c280d2483b7261da56a8eea6d",
+  "inputs_sha256": "7ea71b4cae9c52c9176243f88eca00b43fa25da78f83c692e49f935596de384a",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

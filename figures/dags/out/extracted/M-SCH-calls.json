@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "123",
+     "lines": "122",
      "path": "models/schelling.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "182",
+     "lines": "178",
      "path": "models/schelling.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "163",
+     "lines": "159",
      "path": "models/schelling.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "374",
+     "lines": "371",
      "path": "models/schelling.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "361",
+     "lines": "358",
      "path": "models/schelling.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "150",
+     "lines": "245",
      "path": "baseagent/space.py"
     }
    ],
@@ -134,6 +134,18 @@
    "label": "1,055,970",
    "rel": "calls",
    "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "297",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "from": "space:LocaleView",
+   "label": "2",
+   "rel": "calls",
+   "to": "space:_check_class"
   }
  ],
  "id": "M-SCH-calls",
@@ -160,7 +172,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "52-55",
+     "lines": "66-69",
      "path": "baseagent/capability.py"
     }
    ],
@@ -225,7 +237,7 @@
    "evidence": [
     {
      "expect": "def happy",
-     "lines": "158-161",
+     "lines": "154-157",
      "path": "models/schelling.py"
     }
    ],
@@ -237,7 +249,7 @@
    "cluster": "model",
    "evidence": [
     {
-     "lines": "344",
+     "lines": "341",
      "path": "models/schelling.py"
     }
    ],
@@ -250,7 +262,7 @@
    "evidence": [
     {
      "expect": "def position_of",
-     "lines": "79-82",
+     "lines": "83-86",
      "path": "baseagent/space.py"
     }
    ],
@@ -262,14 +274,27 @@
    "cluster": "core",
    "evidence": [
     {
-     "expect": "def neighbours",
-     "lines": "173-176",
+     "expect": "def tally",
+     "lines": "282-285",
      "path": "baseagent/space.py"
     }
    ],
    "id": "space:LocaleView",
    "kind": "class",
    "label": "space\nLocaleView"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def _check_class",
+     "lines": "178-181",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "id": "space:_check_class",
+   "kind": "class",
+   "label": "space\n_check_class"
   }
  ],
  "notes": [
@@ -302,7 +327,7 @@
    "figures/dags/extract/calltrace.py",
    "models/schelling.py"
   ],
-  "inputs_sha256": "da733855e1388fa324ffc5c6e790b51b0e81db0c074ea72a90f2f512069e0e88",
+  "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

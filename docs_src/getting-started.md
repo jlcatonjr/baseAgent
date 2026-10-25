@@ -30,9 +30,13 @@ A model owns the world and endows each agent. Each agent below is granted one ca
 defines: give one unit of wealth to a random neighbour, or wander to a nearby empty cell. The agent holds no reference
 to the model, the grid or its neighbours.
 
-`Exchange` is built on a [`LocaleView`](concepts.md#space), whose reach the model fixes when it mints it, and keeps the
-neighbour objects inside itself. That is the recommended pattern: a raw `LocaleView` would hand the agent its
-neighbours as objects, and through them their capabilities.
+`Exchange` is built on a [`LocaleView`](concepts.md#space) whose reach the model fixes when it mints it. Minted with
+`expose=()`, the view returns neighbours as read-only facets carrying only an id, never agent objects, so nothing of a
+neighbour's authority reaches the agent.
+
+**The model keeps the books.** Paying a neighbour changes two agents' wealth, which no agent may touch directly. So the
+model hands each agent a `pay` function bound to that agent (its ledger), which moves one unit from the payer to an
+agent named by id. Interaction goes through the model, the authority root, rather than from agent to agent.
 
 ```python
 --8<-- "docs_src/snippets/first_model.py"
@@ -42,7 +46,7 @@ Output:
 
 ```text
 ticks: 20
-max wealth by tick: [1, 3, 4, 5, 5, 5, 5, 5, 6, 5, 4, 4, 6, 6, 5, 6, 5, 5, 5, 5, 5]
+max wealth by tick: [1, 3, 3, 4, 5, 4, 4, 5, 5, 4, 3, 4, 3, 4, 4, 4, 5, 5, 5, 5, 5]
 total wealth conserved: True
 trader 0 holds: Endowment(exchange)
 ```
