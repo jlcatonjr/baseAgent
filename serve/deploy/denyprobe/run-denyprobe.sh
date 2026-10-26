@@ -79,10 +79,16 @@ mkdir -p "${ARTDIR}"
 COMPONENT="${ARTDIR}/endojs-probe.component.wasm"
 TRANSPILED_DIR="${ENDOJS}/probe-transpiled"
 
+# jco 1.36.1 rewrites --wit (@security 2026-10-26): build from a scratch copy; fail closed if wit/ changed.
+# shellcheck source=../../../wasm/scripts/wit-guard.sh
+source "${REPO}/wasm/scripts/wit-guard.sh"
+wit_guard_begin "${REPO}/wit"
+WIT_ABM="$(wit_scratch_copy "${REPO}/wit/baseagent-abm.wit")"
 # shellcheck disable=SC2086  -- JCO may be "npx --prefix ... jco" (intended word-splitting)
 ${JCO} componentize "${ENDOJS}/probe-entry.mjs" \
-    --wit "${REPO}/wit/baseagent-abm.wit" --world-name augmented-agent --bundle \
+    --wit "${WIT_ABM}" --world-name augmented-agent --bundle \
     --out "${COMPONENT}"
+wit_after_build "${WIT_ABM}" "${REPO}/wit"
 
 if [[ -n "${WASMTOOLS}" ]]; then
   "${WASMTOOLS}" validate "${COMPONENT}" && echo "  wasm-tools validate: ok"

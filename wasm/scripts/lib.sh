@@ -39,6 +39,10 @@ die()  { printf '%s err%s %s\n' "$c_err" "$c_reset" "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 need() { have "$1" || die "missing '$1' — run wasm/scripts/00-install-toolchain.sh first"; }
 
+# Tracked-WIT guard for `jco componentize` (jco 1.36.1 rewrites --wit; @security 2026-10-26): wit_guard_begin,
+# wit_scratch_copy, wit_intact_or_die. See wit-guard.sh.
+source "$(dirname "${BASH_SOURCE[0]}")/wit-guard.sh"
+
 # print "name version" if present, else "name ABSENT"
 ver() {
   local bin="$1"; shift

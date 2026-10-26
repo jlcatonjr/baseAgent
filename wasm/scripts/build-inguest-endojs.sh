@@ -44,16 +44,21 @@ JCO_HAVE="$(jco --version 2>/dev/null || true)"
 # Path hygiene (lib.sh componentize_js_tmpdir): componentize-js snapshots its work-dir path (under os.tmpdir()) into
 # the component; keep the machine-specific macOS /var/folders/... out of it.
 CJS_TMP="$(componentize_js_tmpdir)"
+# jco 1.36.1 rewrites --wit (@security 2026-10-26): each build gets a fresh scratch copy of wit-model/; the tracked
+# dir is checked after every componentize and again on exit (wit-guard.sh).
+wit_guard_begin "$REPO_ROOT/wit-model"
 
 log "typed mirror: wasm/endojs-inguest/typed.mjs == native_augmented_host.mjs (parseAskLine, askLineToTyped)"
 node "$SRC/check-typed-mirror.mjs"
 
 build_one() {   # <mode> <out> <name> <entry>
-  local mode="$1" out="$2" name="$3" entry="$4" comp="$2/$3.component.wasm" imports policy_lang
+  local mode="$1" out="$2" name="$3" entry="$4" comp="$2/$3.component.wasm" imports policy_lang wit
   case "$mode" in js) policy_lang=js-guest;; endojs) policy_lang=endojs;; *) die "unknown mode '$mode'";; esac
   log "[$mode/$name] jco componentize --bundle -d all"
-  TMPDIR="$CJS_TMP" INGUEST_MODE="$mode" jco componentize "$entry" --wit "$WIT" --world-name model-guest \
+  wit="$(wit_scratch_copy "$WIT")"
+  TMPDIR="$CJS_TMP" INGUEST_MODE="$mode" jco componentize "$entry" --wit "$wit" --world-name model-guest \
     --bundle --bundle-config "$SRC/bundle.config.mjs" -d all -o "$comp" >/dev/null
+  wit_after_build "${wit}" "$REPO_ROOT/wit-model"
   wasm-tools validate --features component-model "$comp" || die "[$mode/$name] component does not validate"
   ok "[$mode/$name] component validates"
   wasm-tools component wit "$comp" > "$out/IMPORTS.$name.wit"
@@ -74,9 +79,9 @@ for mode in "${MODES[@]}"; do
   done
   build_one "$mode" "$OUT" probe "$SRC/probe.mjs"
   BI_TOOLCHAIN="jco $(jco --version) (componentize-js via jco, StarlingMonkey); $(wasm-tools --version); ses $SES_HAVE (wasm/endojs/package-lock.json); node $(node --version)" \
-  BI_WASM_CMD="INGUEST_MODE=$mode jco componentize wasm/endojs-inguest/<seam>.mjs --wit wit-model/baseagent-model.wit --world-name model-guest --bundle --bundle-config wasm/endojs-inguest/bundle.config.mjs -d all; jco transpile --instantiation async" \
+  BI_WASM_CMD="INGUEST_MODE=$mode jco componentize wasm/endojs-inguest/<seam>.mjs --wit wit-model/baseagent-model.wit --world-name model-guest --bundle --bundle-config wasm/endojs-inguest/bundle.config.mjs -d all; jco transpile --instantiation async  # --wit given a scratch copy; tracked wit-model/ checked unchanged" \
   BI_NATIVE_CMD="node ports/endojs/augmented.mjs --seam <seam> (interpreted; nothing to build)" \
-  BI_SOURCES="wasm/endojs-inguest ports/endojs/core ports/endojs/models wit-model/baseagent-model.wit wasm/endojs/package-lock.json wasm/scripts/build-inguest-endojs.sh wasm/scripts/lib.sh wasm/scripts/inguest-common.sh wasm/allowlists/component-model-guest.json" \
+  BI_SOURCES="wasm/endojs-inguest ports/endojs/core ports/endojs/models wit-model/baseagent-model.wit wasm/endojs/package-lock.json wasm/scripts/build-inguest-endojs.sh wasm/scripts/lib.sh wasm/scripts/wit-guard.sh wasm/scripts/inguest-common.sh wasm/allowlists/component-model-guest.json" \
     write_build_info "endojs-inguest-$mode" "$OUT"
   ok "$mode -> ${OUT#$REPO_ROOT/}"
 done
