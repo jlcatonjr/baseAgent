@@ -1,7 +1,7 @@
 # Working with baseAgent: branches, releases and contributions
 
 **For:** collaborators: Kevin Vallier (`@selfreferencing`), John Schuler (`@jsschuler`) and anyone else contributing.
-The binding rules are in [`docs/release-policy.md`](release-policy.md); this guide explains how to work within them. agentteams, researchteam, mathAgents
+The binding rules are in [`docs/release-policy.md`](https://github.com/jlcatonjr/baseAgent/blob/main/docs/release-policy.md); this guide explains how to work within them. agentteams, researchteam, mathAgents
 and baseAgent all follow the same model, so what you learn here applies to all four.
 
 ## The model in brief
@@ -55,7 +55,7 @@ Both forms need an SSH key with read access to this private repository. Until Ji
 
 **Don't create a local `release/1.0` branch in the clone you develop in.** You have write access and nothing on GitHub blocks a push, so a habitual `git push` from that branch would change the release line. To read the release code, use `git switch --detach origin/release/1.0`.
 
-**Experiment 1 doesn't follow releases.** Its runs use a v0.2.x wheel pinned by SHA-256 ([`operator/install-0.2.md`](operator/install-0.2.md)). That pin changes only through the T5-1 amendment process, never through a release.
+**Experiment 1 doesn't follow releases.** Its runs use a v0.2.x wheel pinned by SHA-256 ([`operator/install-0.2.md`](https://github.com/jlcatonjr/baseAgent/blob/main/docs/operator/install-0.2.md)). That pin changes only through the T5-1 amendment process, never through a release.
 
 **`release/1.0` is not an install source.** It holds reviewed fixes queued for the next patch release. Those commits are unsigned between tags, so don't install from the branch or pin it.
 

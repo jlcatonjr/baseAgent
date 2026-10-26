@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>baseAgent API explorer</title>
+<meta name="description" content="Search baseAgent's public API, see what an agent is granted, and run baseAgent's models in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a78d6'/%3E%3Cpath d='M4 4h4.5a2 2 0 0 1 0 4H4zm0 4h5a2 2 0 0 1 0 4H4z' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<!-- SES first, as in the viz app: lockdown() freezes the realm's shared objects before any framework code loads, so
+     every capability the models mint is hardened (a frozen object). If SES fails to load, the page says so and runs
+     unhardened. The same vendored build as viz/vendor/ses.umd.js (byte-identical, checked by the generator). -->
+<script src="ses.umd.js"></script>
+<script>
+  try { lockdown({ errorTaming: "unsafe", consoleTaming: "unsafe" }); globalThis.__realm = "SES"; }
+  catch (e) { globalThis.__realm = "SES lockdown failed (" + (e && e.message) + ")"; }
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <h1>baseAgent API explorer</h1>
+    <span class="version" id="version">loading…</span>
+    <p class="lede top-lede">Three views: look up a public name, test what an agent may reach, and run a model. <a href="../reference/glossary/">Terms</a></p>
+  </div>
+  <nav aria-label="Explorer views" class="tabs">
+    <a href="#/api" data-view="api">API browser</a>
+    <a href="#/endowments" data-view="endowments">Endowments</a>
+    <a href="#/models" data-view="models">Models</a>
+  </nav>
+  <div class="top-right">
+    <a href="../" class="doclink">Documentation</a>
+    <label class="theme"><span>Theme</span>
+      <select id="theme">
+        <option value="auto">Auto</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div id="load-error" role="alert" hidden></div>
+
+  <!-- ===================================================================== API browser -->
+  <section id="view-api" class="view" aria-labelledby="api-h" hidden>
+    <h2 id="api-h" class="visually-hidden">API browser</h2>
+    <details class="about" open>
+      <summary>About this view</summary>
+      <dl class="strip">
+        <div><dt>Question</dt><dd>What does baseAgent's public API offer, and how is each name used?</dd></div>
+        <div><dt>What runs</dt><dd>Nothing: a searchable index of every public name, generated from the source.</dd></div>
+        <div><dt>How to read it</dt><dd>Pick a name on the left; its signature, documentation and source appear on the right.</dd></div>
+        <div><dt>Try next</dt><dd>Search <code>endowment</code>, then follow "Try it in Endowments".</dd></div>
+      </dl>
+      <p class="hint">The index lists exactly the names the stability policy makes public (the same data as the
+        documentation's API reference). A name a module exports but the policy does not cover is marked so.</p>
+    </details>
+    <div class="api-layout">
+      <div class="api-side">
+        <div class="field">
+          <label for="q">Search names and descriptions</label>
+          <input id="q" type="search" autocomplete="off" placeholder="e.g. endowment, budget, CDA">
+        </div>
+        <div class="field">
+          <label for="grp">Package</label>
+          <select id="grp"><option value="">All packages</option></select>
+        </div>
+        <fieldset class="kinds">
+          <legend>Kind</legend>
+          <label><input type="checkbox" name="kind" value="class" checked> Class</label>
+          <label><input type="checkbox" name="kind" value="exception" checked> Exception</label>
+          <label><input type="checkbox" name="kind" value="function" checked> Function</label>
+          <label><input type="checkbox" name="kind" value="constant" checked> Constant</label>
+          <label><input type="checkbox" name="kind" value="module" checked> Module</label>
+        </fieldset>
+        <div class="count-row">
+          <p id="count" role="status" aria-live="polite"></p>
+          <button type="button" id="reset" disabled>Reset filters</button>
+        </div>
+        <nav aria-label="Public names" class="results-wrap">
+          <ul id="results" class="results"></ul>
+        </nav>
+      </div>
+      <article id="detail" class="api-detail" tabindex="-1" aria-live="off"></article>
+    </div>
+  </section>
+
+  <!-- ===================================================================== Endowments -->
+  <section id="view-endowments" class="view" aria-labelledby="end-h" hidden>
+    <div id="endow-head"></div>
+    <div class="end-grid">
+      <div class="panel">
+        <h3>1. Choose the agent</h3>
+        <fieldset class="grants">
+          <legend>Whose endowment?</legend>
+          <label><input type="radio" name="source" value="sandbox" id="src-sandbox" checked> a sandbox agent this page builds</label>
+          <label><input type="radio" name="source" value="model" id="src-model"> <span id="src-model-label">an agent from the running model</span></label>
+        </fieldset>
+        <div id="sandbox-panel">
+          <fieldset class="grants">
+            <legend>Grant the sandbox agent <code>a1</code></legend>
+            <label><input type="checkbox" name="grant" value="rng" checked> <code>rng</code>: a private random-number stream</label>
+            <label><input type="checkbox" name="grant" value="locale" checked> <code>locale</code>: a view of its own grid neighbourhood</label>
+            <label><input type="checkbox" name="grant" value="model"> <code>model</code>: an LLM handle (a stand-in made by this page)</label>
+          </fieldset>
+          <button type="button" id="construct" class="primary">Construct agent</button>
+        </div>
+        <div id="model-agent-panel" hidden>
+          <div class="inline-field">
+            <label for="from-model">Model</label>
+            <select id="from-model"></select>
+          </div>
+          <div class="inline-field">
+            <label for="from-aid">Agent id</label>
+            <input id="from-aid" type="number" min="0" step="1" value="0" inputmode="numeric">
+            <button type="button" id="use-model-agent" class="primary">Use this agent</button>
+          </div>
+          <p class="hint">This is the run the Models tab shows. Picking another model here starts that model there (with its
+            default settings). Only read-only methods are called on a model's agent, so looking never changes its run.
+            Augmenting is shown on sandbox agents only.</p>
+        </div>
+        <p class="hint" id="end-state" role="status" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <h3>2. Reach for a capability</h3>
+        <div class="field">
+          <label for="capname">Capability name</label>
+          <select id="capname"></select>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="reach" disabled>Call <code>agent.cap(name)</code></button>
+          <button type="button" id="augment" disabled>Augment with <code>model</code></button>
+          <button type="button" id="peek" disabled>Look inside the endowment</button>
+        </div>
+        <p class="hint"><code>cap(name)</code> returns a granted capability or throws <code>CapabilityError</code>. Augmenting
+          returns a new, larger endowment and leaves the original unchanged.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="log-head">
+        <h3>Log</h3>
+        <button type="button" id="clearlog" disabled>Clear log</button>
+      </div>
+      <ol id="log" class="log" aria-live="polite"></ol>
+      <p id="log-empty" class="empty">Nothing has run yet. Construct a sandbox agent, or use an agent from the running model.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== Models -->
+  <section id="view-models" class="view" aria-labelledby="models-h" hidden>
+    <div class="model-pick">
+      <label for="model-select">Model</label>
+      <select id="model-select"></select>
+      <button type="button" id="models-copy">Copy link to this run</button>
+    </div>
+    <div id="models-head"></div>
+    <div id="models-error" role="alert" hidden></div>
+    <form class="controls" id="model-params" aria-label="Model settings"></form>
+    <div class="btn-row run-row">
+      <button type="button" id="models-step"><span id="step-label">Step</span></button>
+      <button type="button" id="models-play" class="primary" aria-pressed="false">Play</button>
+      <button type="button" id="models-reset" disabled>Reset to defaults</button>
+    </div>
+    <p id="models-status" class="status" role="status" aria-live="polite"></p>
+    <p id="models-live" class="visually-hidden" aria-live="polite"></p>
+    <div class="sch-grid">
+      <figure class="panel grid-panel">
+        <figcaption><h3 id="model-main-h">The world</h3></figcaption>
+        <div class="legend" id="model-legend"></div>
+        <div id="model-main"></div>
+        <details class="about"><summary>How this works</summary>
+          <p class="hint">Each press of Step calls the model's own <code>step()</code> (or, for the markets and firms, one
+            period). Nothing on this page decides what an agent does: the page only draws what the model reports through its
+            public accessors, and reads agents through the read-only methods of their own capabilities.</p>
+        </details>
+      </figure>
+      <section class="panel" aria-labelledby="insp-h">
+        <h3 id="insp-h">Agent inspector</h3>
+        <p class="hint">Click an agent, or move the cursor with the arrow keys on the world and press Enter, or enter an id.</p>
+        <div class="inline-field">
+          <label for="model-aid">Agent id</label>
+          <input id="model-aid" type="number" min="0" step="1" value="0" inputmode="numeric">
+          <button type="button" id="model-inspect">Inspect</button>
+        </div>
+        <div id="model-inspector"></div>
+      </section>
+    </div>
+    <section class="panel" aria-labelledby="series-h">
+      <h3 id="series-h">Series</h3>
+      <p class="hint">One chart per measure, each with its own y-axis and unit (the scales differ); all share the x-axis.
+        Use the arrow keys on a chart to move along it.</p>
+      <div id="model-series" class="minis"></div>
+      <details class="table-twin">
+        <summary>Show the series as a table</summary>
+        <div class="table-scroll">
+          <table id="series-table"><caption class="visually-hidden">Series by step</caption><thead></thead><tbody></tbody></table>
+        </div>
+      </details>
+    </section>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+<footer class="foot">
+  <p>Generated from baseAgent <span id="foot-version">…</span> by <code>scripts/build_api_site.py</code>. The views run a
+    byte-identical copy of <code>ports/endojs/</code> (core, models, engines). For every port and the trace recorder, use
+    the viz app (<code>viz/</code>). Apache-2.0.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

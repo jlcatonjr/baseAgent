@@ -16,6 +16,7 @@ from .model import CDAMarketModel
 from .strategies import ZIP_PUBLISHED
 
 PERIODS, TURNS, QUIESCENCE, GRID_LOW, INITIAL_WEALTH = 5, 20, 8, 10, 100
+#: The v15 worlds (docs/specs/cda-v15.spec.md, "Worlds"): name -> (15 buyer values, 15 seller costs), in that order.
 WORLDS = {
     "symmetric": ([110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12],
                   [10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108]),
@@ -42,6 +43,8 @@ _ENC = json.JSONEncoder(sort_keys=True, separators=(",", ":"))
 
 
 def resolve_arm(label: str) -> dict:
+    """The control arm `label` (a key of `ARMS`) as a run records it: a fresh copy of its settings with `label` added.
+    Raises `KeyError` for an unknown label."""
     spec = dict(ARMS[label], label=label)
     if "zip_params" in spec:
         spec["zip_params"] = dict(spec["zip_params"])

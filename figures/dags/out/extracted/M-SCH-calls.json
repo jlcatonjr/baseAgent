@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "123",
+     "lines": "122",
      "path": "models/schelling.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "182",
+     "lines": "178",
      "path": "models/schelling.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "163",
+     "lines": "159",
      "path": "models/schelling.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "374",
+     "lines": "371",
      "path": "models/schelling.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "361",
+     "lines": "358",
      "path": "models/schelling.py"
     }
    ],
@@ -126,14 +126,26 @@
   {
    "evidence": [
     {
-     "lines": "93",
+     "lines": "245",
      "path": "baseagent/space.py"
     }
    ],
    "from": "space:LocaleView",
-   "label": "1,050,345",
+   "label": "1,055,970",
    "rel": "calls",
    "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "297",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "from": "space:LocaleView",
+   "label": "2",
+   "rel": "calls",
+   "to": "space:_check_class"
   }
  ],
  "id": "M-SCH-calls",
@@ -160,7 +172,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "49-52",
+     "lines": "66-69",
      "path": "baseagent/capability.py"
     }
    ],
@@ -225,7 +237,7 @@
    "evidence": [
     {
      "expect": "def happy",
-     "lines": "158-161",
+     "lines": "154-157",
      "path": "models/schelling.py"
     }
    ],
@@ -237,7 +249,7 @@
    "cluster": "model",
    "evidence": [
     {
-     "lines": "344",
+     "lines": "341",
      "path": "models/schelling.py"
     }
    ],
@@ -250,7 +262,7 @@
    "evidence": [
     {
      "expect": "def position_of",
-     "lines": "54-57",
+     "lines": "83-86",
      "path": "baseagent/space.py"
     }
    ],
@@ -262,19 +274,32 @@
    "cluster": "core",
    "evidence": [
     {
-     "expect": "def neighbours",
-     "lines": "99-102",
+     "expect": "def tally",
+     "lines": "282-285",
      "path": "baseagent/space.py"
     }
    ],
    "id": "space:LocaleView",
    "kind": "class",
    "label": "space\nLocaleView"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def _check_class",
+     "lines": "178-181",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "id": "space:_check_class",
+   "kind": "class",
+   "label": "space\n_check_class"
   }
  ],
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
-  "Calls between methods of the same object are not drawn (684,722 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
+  "Calls between methods of the same object are not drawn (690,347 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
   "0 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
  ],
@@ -302,14 +327,14 @@
    "figures/dags/extract/calltrace.py",
    "models/schelling.py"
   ],
-  "inputs_sha256": "758bec857981cee2194f39c19864c6f7fc373404d804e03572a3d2c24ce921af",
+  "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-SCH-calls \u00b7 Schelling (models/schelling.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.12.7",
+  "python": "3.14.6",
   "runs": [
    "from models.schelling import SchellingModel\nm=SchellingModel(seed=1)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
    "from models.schelling import SchellingModel\nm=SchellingModel(seed=2)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"

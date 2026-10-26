@@ -34,7 +34,7 @@ from __future__ import annotations
 import json
 from typing import Protocol
 
-from baseagent.capability import Capability
+from baseagent.capability import Augmentation
 from augment.caveat import Caveat, CaveatSet, NO_CAVEATS
 
 
@@ -100,7 +100,7 @@ class ModelBackend(Protocol):
 
 
 # -- the attenuated capability an augmented agent actually holds ------------------------------------
-class ModelAccess(Capability):
+class ModelAccess(Augmentation):
     """The `ask-the-model` capability (WIT `resource model`): an unforgeable, attenuated handle.
 
     It exposes exactly one method — `ask(prompt) -> Ask` — and holds NO reference to the backend and

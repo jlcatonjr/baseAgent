@@ -90,6 +90,21 @@ capability struct implements via **multiple dispatch** — the model-side attenu
 position + vision; `MarketHandle` exposes post/observe-my-fill but never the order book) are the
 POLA narrowings, exactly as in the Python reference.
 
+**Reach fixed at mint (since 1.1, KF-01).** `locale_for(grid, agent; radius, moore, move_radius,
+expose)` fixes both radii: perception (`neighbour_cells`, `neighbours`, `tally`) up to `radius`, move
+options (`empty_cells`) up to `max(radius, move_radius)`, and `move_to!` only to the current cell or an
+empty cell within `move_radius` (wrapped Chebyshev for Moore, Manhattan for von Neumann). `place!` and
+`move_agent!` validate and wrap every cell (refused off a bounded grid). The model views are bounded to
+their own candidate sets: `SugarView` moves only along the N/S/E/W rays within vision, and DGA's
+`view_move!` only along its rays (no wrap on `--split`). Every refusal throws `ArgumentError` and
+changes nothing; honest callers behave identically and draw no extra randomness (checked: all model
+outputs byte-identical to 7da089dc, timing fields removed). **Facets (opt-in):** with
+`expose = (:field, ...)`, `neighbours` returns `NamedTuple`s of `aid` plus those fields (values only
+Int/Float/String/Bool/`nothing` or tuples of these), never the agent, and `tally(view, :field)` returns
+counts only; the Schelling census uses `tally(:kind)`. Without `expose`, `neighbours` still returns the
+agent objects but warns once (deprecated; the default flips in 2.0). Tests:
+`julia --project=ports/julia ports/julia/test/reach_facets.jl`.
+
 ### Honest ceilings (doc 09 — `Projects/CapabilityArchitecture/09-julia-port-investigation.md`)
 
 - **Julia is Route-C-ONLY.** There is **no native WASM component-model path for Julia today**

@@ -33,6 +33,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+#: The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market.
 INSTITUTIONS = ("harness", "kevin_cda", "call")
 DEFERRED_INSTITUTIONS = ("posted_offer",)
 

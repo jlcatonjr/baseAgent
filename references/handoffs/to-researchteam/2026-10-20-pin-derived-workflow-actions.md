@@ -17,3 +17,15 @@ Layer-2 synced), so the fix belongs in the template.
 
 **Requested:** pin the same (or researchteam-vetted) SHAs in the scaffold and note in the derived-repo docs that
 copies should be re-pinned on adoption. Check the S-10 age rule for any SHA you choose.
+
+## Addendum (2026-10-20): autosync PRs get no CI (AUTOSYNC-PR-NO-CI)
+
+A pull request opened by the scaffold's `peter-evans/create-pull-request` step with the workflow's `GITHUB_TOKEN`
+triggers no other workflow, so derived repositories see autosync PRs with no checks (baseAgent #173). agentteams-d4
+logged AUTOSYNC-PR-NO-CI. Requested for the scaffold and the derived-repo docs:
+
+- the rule: an autosync PR is never merged without (a) the test workflow run on its exact head SHA with success, or
+  (b) branch protection's required checks passing; a `security-review-required` PR also needs @security;
+- a fix so CI runs by itself: open the PR with a GitHub App or fine-grained token (its events do trigger workflows), or
+  have the workflow dispatch the derived repo's test workflow on the PR head and wait for it; meanwhile document
+  close-and-reopen as the operator's way to trigger the checks.
