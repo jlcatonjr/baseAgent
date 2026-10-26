@@ -847,6 +847,67 @@ def test_t51_departure_accepts_only_the_named_plan():
             Z.FREEZE_MARKER, Z.DEPARTURE_FREEZE = saved
 
 
+def test_t51_departure_unit_reaches_the_argmax_check_only_for_the_named_plan():
+    """T5-1 departure of 24 Oct 2026, end to end: analyze_directory passes the reporting unit (0.01) to the argmax check
+    only for the plan the departure freeze names, and reports the departure; with no departure freeze, with a freeze
+    naming another plan, or for a plan frozen under the current code, the check gets no unit (the registered, strict
+    check). Review of #229: without this test, a unit applied without the departure passed every test."""
+    import json, hashlib
+    jev = dict(PROFILE, jev_instruction='the fixed sentence')
+    runs = [dict(copy.deepcopy(x), model=jev) for x in RUNS]
+    prior = 'a' * 64
+    named = seal(dict(PLAN, model=jev, analysis_code=prior))
+    current = seal(dict(PLAN, model=jev))
+    units = []
+
+    def stub(out_dir, rows, unit=0.0):                  # records the unit; the check itself is tested above
+        units.append(unit)
+        return dict(replies_checked=0, unverifiable=0, note='stub')
+
+    def directory(tmp, plan):
+        pp = os.path.join(tmp, 'plan.json'); json.dump(plan, open(pp, 'w'))
+        json.dump(dict(approved_plan=dict(sha=plan['plan_sha'], path=pp, cohort=1), cohort=1, execution=EXEC),
+                  open(os.path.join(tmp, 'MODEL_STATE.json'), 'w'))
+        for i, x in enumerate(runs):
+            json.dump(x, open(os.path.join(tmp, f'{i}.result.json'), 'w'))
+
+    saved = Z.FREEZE_MARKER, Z.DEPARTURE_FREEZE, Z.decisions_only_argmax
+    with tempfile.TemporaryDirectory() as fz:
+        rec = os.path.join(fz, 'record.md'); open(rec, 'w').write('the departure\n')
+        good = hashlib.sha256(open(rec, 'rb').read()).hexdigest()
+
+        def depfreeze(plan_sha):
+            json.dump(dict(analysis_code=Z.analysis_code_hash(), supersedes=dict(marker='prior.json', analysis_code=prior),
+                           departures=[dict(plan_sha=plan_sha, record=rec, record_sha256=good,
+                                            argmax_reporting_unit=0.01, label='within one reporting unit')]),
+                      open(Z.DEPARTURE_FREEZE, 'w'))
+        try:
+            Z.decisions_only_argmax = stub
+            Z.DEPARTURE_FREEZE = os.path.join(fz, 'v7.json')            # absent: no departure
+            with tempfile.TemporaryDirectory() as tmp:                 # a plan frozen under the current code
+                directory(tmp, current)
+                out = Z.analyze_directory(tmp, CTRL)
+                assert units == [0.0] and 'departure' not in out, (units, out.get('departure'))
+            Z.FREEZE_MARKER = os.path.join(fz, 'prior.json'); json.dump({'analysis_code': prior}, open(Z.FREEZE_MARKER, 'w'))
+            depfreeze('0' * 64)                                         # a departure naming another plan
+            with tempfile.TemporaryDirectory() as tmp:
+                directory(tmp, named)
+                try:
+                    Z.analyze_directory(tmp, CTRL)
+                    raise AssertionError('a plan the departure does not name was accepted under superseded code')
+                except Z.AnalysisError:
+                    pass
+                assert units == [0.0, 0.0], units
+            depfreeze(named['plan_sha'])                                # the named plan
+            with tempfile.TemporaryDirectory() as tmp:
+                directory(tmp, named)
+                out = Z.analyze_directory(tmp, CTRL)
+                assert units == [0.0, 0.0, 0.01], units
+                assert out['departure']['record_sha256'] == good and out['departure']['plan_frozen_under'] == prior, out['departure']
+        finally:
+            Z.FREEZE_MARKER, Z.DEPARTURE_FREEZE, Z.decisions_only_argmax = saved
+
+
 def test_the_freeze_binds_the_secondary_analysis_beside_the_identity():
     """T5-1 re-freeze (D34; Kevin, 18 October): the marker records John's secondary analysis files by SHA-256 beside
     the analysis identity, and changing them changes neither analysis_code nor the files the identity covers."""
