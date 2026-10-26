@@ -86,13 +86,13 @@ WIT_COPY="$(wit_scratch_copy "$here/wit/caveat-policy.wit")"   # fresh copy per 
 jco componentize "$here/consumer-mediated/consumer.js" \
   --wit "$WIT_COPY" --world-name consumer-mediated \
   --out "$out/consumer-mediated.wasm"
-wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
+wit_after_build "${WIT_COPY}" "$here/wit"
 echo "== step 3b: build consumer-miswired (JS -> wasm; NEGATIVE CONTROL) =="
 WIT_COPY="$(wit_scratch_copy "$here/wit/caveat-policy.wit")"   # fresh copy per build
 jco componentize "$here/consumer-miswired/consumer.js" \
   --wit "$WIT_COPY" --world-name consumer-miswired \
   --out "$out/consumer-miswired.wasm"
-wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
+wit_after_build "${WIT_COPY}" "$here/wit"
 
 # =============================================================================================
 # STEP 4 (A) — COMPOSE the MEDIATED wiring:  consumer-mediated -> manager -> raw-backend

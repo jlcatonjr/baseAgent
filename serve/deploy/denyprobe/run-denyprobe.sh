@@ -88,7 +88,7 @@ WIT_ABM="$(wit_scratch_copy "${REPO}/wit/baseagent-abm.wit")"
 ${JCO} componentize "${ENDOJS}/probe-entry.mjs" \
     --wit "${WIT_ABM}" --world-name augmented-agent --bundle \
     --out "${COMPONENT}"
-wit_intact_or_die "${REPO}/wit" "${WIT_GUARD_BEFORE}"
+wit_after_build "${WIT_ABM}" "${REPO}/wit"
 
 if [[ -n "${WASMTOOLS}" ]]; then
   "${WASMTOOLS}" validate "${COMPONENT}" && echo "  wasm-tools validate: ok"

@@ -46,7 +46,7 @@ jco componentize \
   --wit "$WIT_COPY" \
   --world-name ses-lockdown \
   --out "$out/ses-lockdown.eval.wasm"
-wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
+wit_after_build "${WIT_COPY}" "$here/wit"
 
 echo "== ROUTE A: run under wasm host (jco run) =="
 # `run` returns a bool; the interesting diagnostics are on stderr (see the JS `log`).
@@ -77,7 +77,7 @@ jco componentize \
   --disable http,random,clocks,stdio \
   --out "$out/ses-lockdown.noeval.wasm" || \
   echo "(if this route errors on your jco version, consult 'jco componentize --help' for the eval toggle)"
-wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
+wit_after_build "${WIT_COPY}" "$here/wit"
 
 echo "== ROUTE B: run under wasm host (jco run) =="
 [ -f "$out/ses-lockdown.noeval.wasm" ] && { jco run "$out/ses-lockdown.noeval.wasm" run || true; }

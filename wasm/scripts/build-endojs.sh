@@ -86,7 +86,7 @@ TMPDIR="$(componentize_js_tmpdir)" jco componentize "$EJS/entry.mjs" \
     warn "deny-probe above). Record the verdict in Projects/CapabilityArchitecture/development/G-validation-evidence.md."
     exit 1
   }
-wit_intact_or_die "$REPO_ROOT/wit" "$WIT_GUARD_BEFORE"
+wit_after_build "${WIT_ABM}" "$REPO_ROOT/wit"
 ok "component -> $ART/endojs-augmented.component.wasm (tracked wit/ unchanged)"
 if have wasm-tools; then
   log "GATE (Level-2): world-binding via wasm-tools"

@@ -58,7 +58,7 @@ build_one() {   # <mode> <out> <name> <entry>
   wit="$(wit_scratch_copy "$WIT")"
   TMPDIR="$CJS_TMP" INGUEST_MODE="$mode" jco componentize "$entry" --wit "$wit" --world-name model-guest \
     --bundle --bundle-config "$SRC/bundle.config.mjs" -d all -o "$comp" >/dev/null
-  wit_intact_or_die "$REPO_ROOT/wit-model" "$WIT_GUARD_BEFORE"
+  wit_after_build "${wit}" "$REPO_ROOT/wit-model"
   wasm-tools validate --features component-model "$comp" || die "[$mode/$name] component does not validate"
   ok "[$mode/$name] component validates"
   wasm-tools component wit "$comp" > "$out/IMPORTS.$name.wit"

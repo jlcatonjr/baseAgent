@@ -19,6 +19,11 @@
 #                                      into the tracked tree. Use one fresh copy per componentize call.
 #   wit_tree_digest <dir>              sha256 over every dir/file/symlink path under <dir> and every file's sha256.
 #   wit_intact_or_die <dir> <before>   exit 1 unless wit_tree_digest <dir> == <before>.
+#   wit_after_build <copy> <dir>       after each componentize: wit_intact_or_die <dir>, AND the scratch copy must still
+#                                      equal <dir> (diff -r). jco 1.36.1 widens the world it was given (e.g. a guest
+#                                      that names `process` gets an injected node:process shim and jco:node/tty import,
+#                                      baseagent-33, 2026-10-26); the scratch copy hides that from the tracked check,
+#                                      so a widened copy fails the build too.
 # Tools: /usr/bin/shasum (macOS) or sha256sum, find, sort. No set -e/-u changes here; callers keep their own.
 
 _wit_guard_fail() { printf '%s err%s %s\n' "${c_err:-$'\033[31m'}" "${c_reset:-$'\033[0m'}" "$*" >&2; exit 1; }   # lib.sh's colours when loaded
@@ -100,4 +105,14 @@ wit_scratch_copy() {
     cp -RL "$src/." "$dst/" || _wit_guard_fail "wit_scratch_copy: copy of $src failed"
     printf '%s\n' "$dst"
   else _wit_guard_fail "wit_scratch_copy: no such WIT file or dir: $src"; fi
+}
+
+wit_after_build() {
+  local copy="$1" d="$2" cdir
+  wit_intact_or_die "$d" "$WIT_GUARD_BEFORE"
+  if [ -f "$copy" ]; then cdir="$(dirname "$copy")"; else cdir="$copy"; fi
+  if ! diff -r -q "$d" "$cdir" >/dev/null 2>&1; then
+    diff -r "$d" "$cdir" 2>&1 | head -20 | sed 's/^/       /' >&2
+    _wit_guard_fail "jco changed the WIT it was given (world widened, e.g. an injected jco:node import); the component is not built from $d. Remove the Node global from the guest source; never widen the world (@security 2026-10-26)"
+  fi
 }

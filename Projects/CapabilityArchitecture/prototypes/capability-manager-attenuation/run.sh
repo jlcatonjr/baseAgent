@@ -58,7 +58,7 @@ jco componentize \
   --wit "$WIT_COPY" \
   --world-name manager \
   --out "$out/manager.wasm"
-wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
+wit_after_build "${WIT_COPY}" "$here/wit"
 
 # =============================================================================================
 # COMPOSE (A) MEDIATED wiring:  consumer-mediated -> manager -> raw-backend
