@@ -175,7 +175,7 @@
    "evidence": [
     {
      "path": "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
-     "lines": "14",
+     "lines": "17",
      "expect": "ANALYSIS_FROZEN.json"
     }
    ],
@@ -338,7 +338,7 @@
    "evidence": [
     {
      "path": "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
-     "lines": "18",
+     "lines": "21",
      "expect": "sha256"
     }
    ],
