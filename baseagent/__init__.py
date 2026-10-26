@@ -18,7 +18,7 @@ where the runtime boundary lives; plain agents are trusted. See `capability.py` 
 """
 from ._version import __version__
 from .agent import Agent
-from .capability import Capability, CapabilityError, Endowment, NO_ENDOWMENT
+from .capability import Augmentation, Capability, CapabilityError, Endowment, NO_ENDOWMENT
 from .model import Model, RNGStream
 from .scheduler import RandomActivation, Scheduler, SimultaneousActivation
 from .space import Grid, LocaleView
@@ -28,6 +28,7 @@ from . import _alias  # noqa: F401
 
 __all__ = [
     "Agent",
+    "Augmentation",
     "Capability",
     "CapabilityError",
     "Endowment",

@@ -77,3 +77,15 @@ Signing tags; installing `allowed_signers`; the signed decision rows (HALT retra
 merges that name the head SHA (merges into `release/*` and the merge-forward; collaborators may merge their own pull
 requests into `main` once its checks are green, operator decision 2026-10-19, `CONTRIBUTING.md`); the go/no-go. HALT retractions and #210 rows relax constraints, so they need the
 operator's Ed25519 signature; an HMAC alone is not enough.
+
+Operator scripts run non-interactively (operator decision 2026-10-19): the recommended command is
+`ASSUME_YES=1 /bin/bash -p <script>`, which answers the script's y/N prompts with y (printed and logged) while every
+check still runs and fails closed; `CHECK_ONLY=1` stops before the first change. An auto-answer is a confirmation only,
+never a clearance, waiver or HALT override, and destructive prompts are never auto-answered. The tracked signer's own
+prompts stay interactive until its reviewed `ASSUME_YES` support lands. Git transport uses SSH keys (`BatchMode`, strict host keys,
+`GIT_TERMINAL_PROMPT=0`), never a username/password prompt; `gh`'s token serves the GitHub API only.
+
+Autosync pull requests show no checks (a `GITHUB_TOKEN`-opened PR triggers no workflow). None is merged without the
+test workflow passing on its exact head SHA (close and reopen it as the operator to run the `pull_request` checks) or
+branch protection's required checks passing; one labelled `security-review-required` also needs @security. Details: `.claude/CLAUDE.md`, "Operator
+scripts run non-interactively by default".

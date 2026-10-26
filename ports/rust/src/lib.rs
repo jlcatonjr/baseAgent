@@ -62,5 +62,5 @@ pub use agent::Agent;
 pub use capability::{Capability, Endowment, NoEndowment};
 pub use rng::Rng;
 pub use scheduler::{RandomActivation, Scheduler, SequentialActivation};
-pub use space::{Cell, Grid, Locale, Occupant};
+pub use space::{Cell, Grid, Locale, MoveRefused, Occupant};
 pub use trace::{Event, Frame, Trace};

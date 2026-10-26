@@ -54,7 +54,7 @@
 <!-- sugarscape_agents:Market -->
 <g id="node4" class="node">
 <title>sugarscape_agents:Market</title>
-<g id="a_node4"><a xlink:title="models/sugarscape_agents.py:943&#45;946">
+<g id="a_node4"><a xlink:title="models/sugarscape_agents.py:954&#45;957">
 <polygon fill="#ffffff" stroke="#3a3a37" points="619,-432 505,-432 505,-396 619,-396 619,-432"/>
 <text text-anchor="middle" x="562" y="-417.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">sugarscape_agents</text>
 <text text-anchor="middle" x="562" y="-405.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Market</text>
@@ -105,7 +105,7 @@
 <!-- sugarscape_agents:TwoGoodSugarAgent -->
 <g id="node8" class="node">
 <title>sugarscape_agents:TwoGoodSugarAgent</title>
-<g id="a_node8"><a xlink:title="models/sugarscape_agents.py:490&#45;493">
+<g id="a_node8"><a xlink:title="models/sugarscape_agents.py:501&#45;504">
 <polygon fill="#ffffff" stroke="#3a3a37" points="576.5,-324 451.5,-324 451.5,-288 576.5,-288 576.5,-324"/>
 <text text-anchor="middle" x="514" y="-309.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">sugarscape_agents</text>
 <text text-anchor="middle" x="514" y="-297.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TwoGoodSugarAgent</text>
@@ -139,7 +139,7 @@
 <!-- capability:Endowment -->
 <g id="node13" class="node">
 <title>capability:Endowment</title>
-<g id="a_node13"><a xlink:title="baseagent/capability.py:49&#45;52">
+<g id="a_node13"><a xlink:title="baseagent/capability.py:66&#45;69">
 <polygon fill="#ffffff" stroke="#3a3a37" points="166,-242 88,-242 88,-206 166,-206 166,-242"/>
 <text text-anchor="middle" x="127" y="-227.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">capability</text>
 <text text-anchor="middle" x="127" y="-215.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Endowment</text>
@@ -190,7 +190,7 @@
 <!-- space:Grid -->
 <g id="node17" class="node">
 <title>space:Grid</title>
-<g id="a_node17"><a xlink:title="baseagent/space.py:54&#45;57">
+<g id="a_node17"><a xlink:title="baseagent/space.py:83&#45;86">
 <polygon fill="#ffffff" stroke="#3a3a37" points="167,-134 113,-134 113,-98 167,-98 167,-134"/>
 <text text-anchor="middle" x="140" y="-119.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">space</text>
 <text text-anchor="middle" x="140" y="-107.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Grid</text>
@@ -231,7 +231,7 @@
 <!-- sugarscape_agents:ResourceView -->
 <g id="node5" class="node">
 <title>sugarscape_agents:ResourceView</title>
-<g id="a_node5"><a xlink:title="models/sugarscape_agents.py:173&#45;176">
+<g id="a_node5"><a xlink:title="models/sugarscape_agents.py:184&#45;187">
 <polygon fill="#ffffff" stroke="#3a3a37" points="583,-242 469,-242 469,-206 583,-206 583,-242"/>
 <text text-anchor="middle" x="526" y="-227.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">sugarscape_agents</text>
 <text text-anchor="middle" x="526" y="-215.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ResourceView</text>
@@ -257,7 +257,7 @@
 <title>sugarscape_agents:SugarView&#45;&gt;space:Grid</title>
 <path fill="none" stroke="#52514e" d="M230.65,-205.97C212.41,-188.07 183.62,-159.81 163.39,-139.96"/>
 <polygon fill="#52514e" stroke="#52514e" points="165.34,-137.95 157.67,-134.34 161.42,-141.94 165.34,-137.95"/>
-<text text-anchor="middle" x="221" y="-167.8" font-family="Helvetica,sans-Serif" font-size="9.00">9,737</text>
+<text text-anchor="middle" x="223.5" y="-167.8" font-family="Helvetica,sans-Serif" font-size="9.00">15,344</text>
 </g>
 <!-- sugarscape_agents:TwoGoodSugarAgent&#45;&gt;sugarscape_agents:(helpers) -->
 <g id="edge22" class="edge">
@@ -410,7 +410,7 @@
 <text text-anchor="start" x="264" y="-754.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">What this graph leaves out or transforms</text>
 <text text-anchor="start" x="264" y="-735.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these</text>
 <text text-anchor="start" x="297.5" y="-723.2" font-family="Helvetica,sans-Serif" font-size="11.00">runs did not take is absent. Edge label = calls; &#39;(k/2 runs)&#39; = seen in only k runs.</text>
-<text text-anchor="start" x="264" y="-705.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Calls between methods of the same object are not drawn (176,860 calls; class pairs:</text>
+<text text-anchor="start" x="264" y="-705.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Calls between methods of the same object are not drawn (180,611 calls; class pairs:</text>
 <text text-anchor="start" x="264" y="-693.2" font-family="Helvetica,sans-Serif" font-size="11.00">Model→SugarscapeModel, ResourceView→SugarView, Scheduler→RandomActivation,</text>
 <text text-anchor="start" x="264" y="-681.2" font-family="Helvetica,sans-Serif" font-size="11.00">SugarAgent→Agent, SugarAgent→TwoGoodSugarAgent, SugarscapeModel→Model,</text>
 <text text-anchor="start" x="311.5" y="-669.2" font-family="Helvetica,sans-Serif" font-size="11.00">TwoGoodSugarAgent→Agent, TwoGoodSugarAgent→SugarAgent).</text>

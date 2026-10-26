@@ -111,7 +111,17 @@ function makeResourceView(grid, field, agent, vision) {
       }
       return candidates;
     },
-    moveTo: (cell) => grid.move(agent, cell),
+    /** Move to the current site or a site on the N/S/E/W rays within vision (the rule-M candidates); throws
+     *  otherwise (bounded since 1.1, ABM audit KF-01). */
+    moveTo: (cell) => {
+      const [cx, cy] = here();
+      if (Array.isArray(cell) && cell[0] === cx && cell[1] === cy) return;   // staying put: the common case
+      const [x, y] = grid.cell(cell);
+      if (x === cx && y === cy) return;
+      const [dx, dy] = grid.offset([cx, cy], [x, y]);                       // on a N/S/E/W ray, within vision
+      if ((dy === 0 && dx <= vision) || (dx === 0 && dy <= vision)) { grid.move(agent, [x, y]); return; }
+      throw new RangeError(`cell ${JSON.stringify(cell)} is not within this agent's vision ${vision}`);
+    },
     harvestBoth() {
       const [x, y] = here();
       return { sugar: field.harvest(x, y, "sugar"), spice: field.harvest(x, y, "spice") };
@@ -793,6 +803,18 @@ export class SugarscapeExchangeModel extends Model {
         const [x, y] = k.split(",").map(Number);
         out.push([x, y, level]);
       }
+    }
+    return out;
+  }
+
+  /** Two-good cells as [x, y, sugar, spice] for every cell holding either good (a read-only render accessor, added
+   *  for the API explorer so a viewer need not reach into the field or decode a packed value). */
+  twoGoodCells() {
+    const sugar = this.field.value.get("sugar"), spice = this.field.value.get("spice");
+    const out = [];
+    for (const k of new Set([...sugar.keys(), ...spice.keys()])) {
+      const s = sugar.get(k) ?? 0, t = spice.get(k) ?? 0;
+      if (s + t > 0) { const [x, y] = k.split(",").map(Number); out.push([x, y, s, t]); }
     }
     return out;
   }

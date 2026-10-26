@@ -7,14 +7,14 @@ digraph "M-CDA-calls" {
     "institutions:(helpers)" [label="institutions\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/institutions.py:"];
     "model:(helpers)" [label="model\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:"];
     "model:CDAMarketModel" [label="model\nCDAMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:311-314"];
-    "strategies:ZIC" [label="strategies\nZIC" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:137-140"];
-    "strategies:settle" [label="strategies\nsettle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:61-64"];
+    "strategies:ZIC" [label="strategies\nZIC" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:138-141"];
+    "strategies:settle" [label="strategies\nsettle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:62-65"];
     "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:86-89"];
     "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:183-186"];
   }
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];
-    "capability:Endowment" [label="capability\nEndowment" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:49-52"];
+    "capability:Endowment" [label="capability\nEndowment" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:66-69"];
     "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:30-33"];
     "scheduler:RandomActivation" [label="scheduler\nRandomActivation" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:30-33"];
   }

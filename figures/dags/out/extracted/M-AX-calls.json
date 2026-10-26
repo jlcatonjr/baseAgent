@@ -262,7 +262,7 @@
    "evidence": [
     {
      "expect": "def get",
-     "lines": "49-52",
+     "lines": "66-69",
      "path": "baseagent/capability.py"
     }
    ],
@@ -309,14 +309,14 @@
    "figures/dags/extract/calltrace.py",
    "models/axtell_firms.py"
   ],
-  "inputs_sha256": "db72b18f3fee2c6f5c8dde1fa4f26819c46d94fd61d69bfe6fbf09f1316b58f4",
+  "inputs_sha256": "f25dfbc6cfeae5037c263c29d8fd41d75b3a72697a9077125ac5e624373fd3ec",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-AX-calls \u00b7 Axtell firms (models/axtell_firms.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.12.7",
+  "python": "3.14.6",
   "runs": [
    "from models.axtell_firms import AxtellModel, ModelParams\nm=AxtellModel(seed=1,params=ModelParams(n_max=200))\nTRACE_ON()\nm.run_period()\nTRACE_OFF()",
    "from models.axtell_firms import AxtellModel, ModelParams\nm=AxtellModel(seed=2,params=ModelParams(n_max=300))\nTRACE_ON()\nm.run_period()\nm.run_period()\nm.run_period()\nTRACE_OFF()"

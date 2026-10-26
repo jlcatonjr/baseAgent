@@ -24,7 +24,7 @@ need wasm-tools; need wit-bindgen; need jco
 OUTROOT="$REPO_ROOT/wasm/wasm-artifacts/probes/inguest"
 CLEAN_PATH="$(wasm_opt_free_path)"
 
-fresh() { rm -rf "$1/probe.core.wasm" "$1/probe.component.wasm" "$1/IMPORTS.probe.wit" "$1/transpiled"; }  # never test a stale probe
+fresh() { rm -rf "$1/probe.core.wasm" "$1/probe.component.wasm" "$1/IMPORTS.probe.wit" "$1/transpiled" "$1/SHA256SUMS" "$1/BUILD-INFO.json"; }  # never test a stale probe
 
 probe_component() {                      # <outdir>: core -> component (+ reactor adapter) -> probe_finish
   local out="$1" core="$1/probe.core.wasm" comp="$1/probe.component.wasm" ad
@@ -49,6 +49,15 @@ probe_finish() {                         # <outdir>: validate the component -> I
   ok "$out: component validates; imports recorded; transpiled"
 }
 
+# Provenance record per language (2026-10-23), in probes/inguest/<lang>/ (transpiled/ is under it), written after
+# the probe is built and checked; read by wasm/scripts/check-artifacts-fresh.mjs (inguest-wasmtime composes these).
+PROBE_COMMON_SOURCES="wit-model/baseagent-model.wit wasm/probes/inguest/build-probes.sh wasm/scripts/inguest-common.sh wasm/scripts/lib.sh"
+probe_record() {                         # <lang> <outdir> <sources...> <toolchain>
+  local lang="$1" out="$2" sources="$3" tc="$4"
+  BI_TOOLCHAIN="$tc" BI_WASM_CMD="wasm/probes/inguest/build-probes.sh $lang" \
+  BI_SOURCES="$sources $PROBE_COMMON_SOURCES" write_build_info "probe-inguest-$lang" "$out"
+}
+
 build_c() {                              # flags = wasm/scripts/build-inguest-c.sh CFLAGS, minus the port includes
   local out="$OUTROOT/c"; mkdir -p "$out"; fresh "$out"
   inguest_bindings "$out"
@@ -58,6 +67,8 @@ build_c() {                              # flags = wasm/scripts/build-inguest-c.
     "$out/generated/model_guest.c" \
     "$out/generated/model_guest_component_type.o" -o "$out/probe.core.wasm"
   probe_component "$out"
+  probe_record c "$out" "wasm/probes/inguest-c/probe.c wasm/probes/inguest-common/probe_common.c" \
+    "$("$WASI_SDK/bin/clang" --version | head -1); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version)"
 }
 
 build_cpp() {                            # flags = wasm/scripts/build-inguest-cpp.sh CXXFLAGS (C TUs with the C flags)
@@ -71,6 +82,8 @@ build_cpp() {                            # flags = wasm/scripts/build-inguest-cp
     -mexec-model=reactor "$REPO_ROOT/wasm/probes/inguest-cpp/probe.cpp" "$out/probe_common.o" "$out/model_guest.o" \
     "$out/generated/model_guest_component_type.o" -o "$out/probe.core.wasm"
   probe_component "$out"
+  probe_record cpp "$out" "wasm/probes/inguest-cpp/probe.cpp wasm/probes/inguest-common/probe_common.c" \
+    "$("$WASI_SDK/bin/clang++" --version | head -1); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version)"
 }
 
 # The certified Rust crate's rt.rs, included read-only by the probe (#[path]); the probe is only valid against the
@@ -88,6 +101,8 @@ build_rust() {                           # = wasm/scripts/build-inguest-rust.sh:
   ( cd "$crate" && repro_rustflags_export && PATH="$CLEAN_PATH" cargo build --release --offline --target wasm32-wasip1 --quiet )
   cp "$crate/target/wasm32-wasip1/release/rust_inguest_probe.wasm" "$out/probe.core.wasm"
   probe_component "$out"
+  probe_record rust "$out" "wasm/probes/inguest-rust wasm/rust-inguest/src/rt.rs" \
+    "$(rustc --version); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version); rt.rs $RT_RS_SHA256"
 }
 
 build_python() {                         # = wasm/scripts/build-inguest-python.sh: componentize-py (pinned), world model-guest
@@ -100,6 +115,7 @@ build_python() {                         # = wasm/scripts/build-inguest-python.s
       "$CPY" -d "$REPO_ROOT/wit-model" -w model-guest componentize probe_app -p . -o "$comp" )
   find "$REPO_ROOT/wasm/probes/inguest-python" -name __pycache__ -type d -prune -exec rm -rf {} +
   probe_finish "$out"
+  probe_record python "$out" "wasm/probes/inguest-python" "componentize-py ${CPY_VER:-?}; $(wasm-tools --version); jco $(jco --version)"
 }
 
 for lang in ${*:-c cpp rust python}; do

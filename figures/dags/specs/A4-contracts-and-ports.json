@@ -304,6 +304,6 @@
   "source": "figures/dags/specs_source.py"
  },
  "notes": [
-  "The Python core realizes the WIT capabilities' semantics but not their signatures: WIT's locale offers a census and WIT's market posts f64 prices and returns nothing, while Python's LocaleView returns neighbour objects and post_bid returns the execution price."
+  "The Python core realizes the WIT capabilities' semantics but not their signatures: WIT's locale offers a census and WIT's market posts f64 prices and returns nothing, while Python's LocaleView returns neighbour facets and a tally (with expose; agent objects without it, deprecated) and post_bid returns the execution price."
  ]
 }

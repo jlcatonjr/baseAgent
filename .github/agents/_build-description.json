@@ -286,5 +286,8 @@
   ],
   "frozen_surfaces": [
     "codex"
-  ]
+  ],
+  "vulnerability_scanning": {
+    "level": "scan"
+  }
 }

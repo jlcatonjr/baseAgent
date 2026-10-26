@@ -44,6 +44,7 @@ from .backends.reply import Reply
 
 ProfileMismatch = _OR.ProfileMismatch
 UniformityError = _UM.UniformityError
+#: The backend kinds `sealed_backend` can build: "chat" (`ChatBackend`) and "jev" (`JevBackend`).
 KINDS = {"chat": _OR.ChatBackend, "jev": _OR.JevBackend}
 
 __all__ = ["freeze_profile", "profile_sha256", "sealed_backend", "check_manifest", "assert_session",
