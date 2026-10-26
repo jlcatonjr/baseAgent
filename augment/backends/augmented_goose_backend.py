@@ -29,7 +29,7 @@ never hidden. T6 and host-as-TCB stay bounded, never closed.
 from __future__ import annotations
 
 import os
-from typing import Mapping, Optional
+from typing import Mapping, Optional, Sequence
 
 from augment.backends.goose_adapter import GooseBackendTransport, subprocess_runner, GooseRunner
 from augment.backends.reference_adapter import ReferenceBackendAdapter
@@ -44,6 +44,8 @@ def augmented_goose_backend(
     confine_scratch: Optional[str] = None,
     confine_wrapper: Optional[str] = None,
     confine_netns: str = "baseagent-egress",
+    confine_env_allow: Sequence[str] = (),
+    accept_open_egress: bool = False,
     provider_key_env: Optional[str] = None,
     timeout: float = 120.0,
     max_turns: Optional[int] = 3,
@@ -77,6 +79,8 @@ def augmented_goose_backend(
         confine_scratch=confine_scratch,
         confine_wrapper=confine_wrapper,
         confine_netns=confine_netns,
+        confine_env_allow=confine_env_allow,
+        accept_open_egress=accept_open_egress,
     )
     # endpoint carries the recipe for the agentteams harness; None for the blank harness.
     return ReferenceBackendAdapter(endpoint=recipe, transport=transport)

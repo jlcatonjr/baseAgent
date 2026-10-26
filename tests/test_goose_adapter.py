@@ -271,3 +271,80 @@ def test_augmented_goose_backend_answers(tmp_path):
                                       confine_egress="host")
     assert backend.answer("q") == "hello"
     assert runner.calls[0][0][0].endswith("confine-run.sh")
+
+
+# --- the launcher's default-deny guest environment (2026-10-23) ------------------------------------------------------
+def _allowed(cmd):
+    return [cmd[i + 1] for i, a in enumerate(cmd[:cmd.index("--")]) if a == "--env-allow"]
+
+
+def _setenvs(cmd):
+    return [cmd[i + 1] for i, a in enumerate(cmd[:cmd.index("--")]) if a == "--setenv"]
+
+
+def test_default_launcher_is_the_one_sandbox_copy():
+    from augment.backends import goose_adapter
+    assert goose_adapter._DEFAULT_CONFINE_WRAPPER.endswith("/sandbox/confine-run.sh")
+
+
+def test_confined_guest_gets_the_sandbox_markers_explicitly(tmp_path):
+    runner = FakeRunner(stdout="ok")
+    GooseBackendTransport(runner=runner, base_env={}, confine="auto", confine_scratch=str(tmp_path),
+                          confine_egress="deny").request(None, "q", None)
+    s = _setenvs(runner.calls[0][0])
+    assert "GOOSE_SANDBOX=1" in s and "GOOSE_DISABLE_KEYRING=1" in s
+
+
+def test_keyless_provider_gets_no_key_but_keeps_its_settings(tmp_path):
+    """Local Ollama: no credential, so the OpenRouter key in the process env is NOT forwarded; the provider settings
+    are, so the chosen provider is the one that answers."""
+    runner = FakeRunner(stdout="ok")
+    base = {"GOOSE_PROVIDER": "ollama", "GOOSE_MODEL": "qwen3:8b", "OLLAMA_HOST": "127.0.0.1:11434",
+            "OPENROUTER_API_KEY": "sk-should-not-travel"}
+    GooseBackendTransport(runner=runner, base_env=base, confine="auto", confine_scratch=str(tmp_path),
+                          confine_egress="deny").request(None, "q", None)
+    allowed = _allowed(runner.calls[0][0])
+    assert allowed == ["GOOSE_PROVIDER", "GOOSE_MODEL", "OLLAMA_HOST"]
+    assert not any("sk-should-not-travel" in a for a in runner.calls[0][0])   # never on the argv
+
+
+def test_keyed_provider_forwards_its_key_by_name_only(tmp_path):
+    runner = FakeRunner(stdout="ok")
+    GooseBackendTransport(runner=runner, base_env={}, provider_key_env="OPENROUTER_API_KEY", confine="auto",
+                          confine_scratch=str(tmp_path)).request(None, "q", "sk-test-credential")
+    cmd, env = runner.calls[0][0], runner.calls[0][1]
+    assert _allowed(cmd) == ["OPENROUTER_API_KEY"]
+    assert not any("sk-test-credential" in a for a in cmd)      # the launcher reads the value from the env
+    assert env["OPENROUTER_API_KEY"] == "sk-test-credential"
+
+
+def test_host_egress_with_a_key_is_refused_unless_opted_in(tmp_path):
+    kw = dict(base_env={}, provider_key_env="OPENROUTER_API_KEY", confine="auto", confine_scratch=str(tmp_path),
+              confine_egress="host")
+    with pytest.raises(GooseBackendError, match="egress='host'"):
+        GooseBackendTransport(runner=FakeRunner(), **kw).request(None, "q", "sk-x")
+    runner = FakeRunner(stdout="ok")
+    assert GooseBackendTransport(runner=runner, accept_open_egress=True, **kw).request(None, "q", "sk-x") == "ok"
+    runner2 = FakeRunner(stdout="ok")   # no key: open egress is not refused (nothing to exfiltrate by this path)
+    GooseBackendTransport(runner=runner2, base_env={}, confine="auto", confine_scratch=str(tmp_path),
+                          confine_egress="host").request(None, "q", None)
+
+
+@pytest.mark.parametrize("bad", ["", "A-B", "1X", "X=1", "a b", "$X"])
+def test_env_allow_names_are_validated(bad):
+    with pytest.raises(ValueError):
+        GooseBackendTransport(runner=FakeRunner(), base_env={}, confine="auto", confine_env_allow=[bad])
+    with pytest.raises(ValueError):
+        GooseBackendTransport(runner=FakeRunner(), base_env={}, provider_key_env=bad or "-")
+
+
+def test_goose_secrets_file_is_excluded_when_present(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    (home / ".config" / "goose").mkdir(parents=True)
+    (home / ".config" / "goose" / "secrets.yaml").write_text("k: v\n")
+    monkeypatch.setenv("HOME", str(home))
+    runner = FakeRunner(stdout="ok")
+    GooseBackendTransport(runner=runner, base_env={}, confine="auto", confine_scratch=str(tmp_path / "s"),
+                          confine_egress="deny").request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert cmd[cmd.index("--exclude") + 1] == str(home / ".config" / "goose" / "secrets.yaml")

@@ -47,13 +47,19 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import re
 import tempfile
 from pathlib import Path
 from typing import Callable, Mapping, Optional, Protocol, Sequence, runtime_checkable
 
-# Default location of the provider-agnostic Linux confinement launcher (serve/deploy/confine-run.sh),
-# resolved relative to this file (…/augment/backends/goose_adapter.py -> repo root -> serve/deploy/…).
-_DEFAULT_CONFINE_WRAPPER = str(Path(__file__).resolve().parents[2] / "serve" / "deploy" / "confine-run.sh")
+# Default location of the provider-agnostic confinement launcher: agentteams' emission at sandbox/confine-run.sh, the
+# one copy (serve/deploy/confine-run.sh only execs it). Resolved relative to this file (…/augment/backends/ -> root).
+_DEFAULT_CONFINE_WRAPPER = str(Path(__file__).resolve().parents[2] / "sandbox" / "confine-run.sh")
+# The launcher gives the guest a DEFAULT-DENY environment (PATH, HOME, USER, locale, TZ, TMPDIR, SHELL only). Goose's
+# non-secret provider settings are forwarded by name when present, so the provider the caller chose is the one that
+# answers (without them goose would silently fall back to ~/.config/goose/config.yaml).
+_GOOSE_SETTINGS = ("GOOSE_PROVIDER", "GOOSE_MODEL", "OLLAMA_HOST")
+_ENV_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 
 class GooseBackendError(RuntimeError):
@@ -104,7 +110,7 @@ class GooseBackendTransport:
     __slots__ = ("_goose_bin", "_recipe", "_timeout", "_provider_key_env", "_sandbox",
                  "_max_turns", "_no_profile", "_runner", "_base_env",
                  "_goose_infra", "_confine", "_confine_wrapper", "_confine_scratch",
-                 "_confine_egress", "_confine_netns")
+                 "_confine_egress", "_confine_netns", "_confine_env_allow", "_accept_open_egress")
 
     def __init__(
         self,
@@ -133,6 +139,12 @@ class GooseBackendTransport:
         confine_scratch: Optional[str] = None,
         confine_egress: str = "proxy",   # production posture: sole-proxy egress (root+applied netns, OOB)
         confine_netns: str = "baseagent-egress",
+        # Confined mode only. Extra environment NAMES (not values) the guest may see, beyond the provider key (forwarded
+        # only when a credential is present) and Goose's provider settings. Each must be a bare variable name.
+        confine_env_allow: Sequence[str] = (),
+        # Confined mode only. egress="host" with a forwarded provider key is the exfiltration shape (any host is
+        # reachable while the key is in the guest), so it is refused unless the caller opts in explicitly.
+        accept_open_egress: bool = False,
     ) -> None:
         if goose_infra not in ("blank", "agentteams"):
             raise ValueError(f"goose_infra must be 'blank' or 'agentteams' (got {goose_infra!r})")
@@ -146,6 +158,13 @@ class GooseBackendTransport:
         self._confine_scratch = confine_scratch
         self._confine_egress = confine_egress
         self._confine_netns = confine_netns
+        bad = [n for n in confine_env_allow if not isinstance(n, str) or not _ENV_NAME.match(n)]
+        if bad:
+            raise ValueError(f"confine_env_allow takes bare environment variable names (got {bad!r})")
+        if provider_key_env is not None and not _ENV_NAME.match(provider_key_env):
+            raise ValueError(f"provider_key_env must be a bare environment variable name (got {provider_key_env!r})")
+        self._confine_env_allow = tuple(confine_env_allow)
+        self._accept_open_egress = bool(accept_open_egress)
         self._goose_bin = goose_bin
         self._recipe = recipe
         self._timeout = timeout
@@ -200,7 +219,8 @@ class GooseBackendTransport:
         # confinement axis (orthogonal to the harness): wrap the command in the OS boundary when on.
         cleanup: Callable[[], None] = lambda: None
         if self._confine != "off":
-            cmd, cleanup = self._confined_cmd(cmd)
+            key_forwarded = bool(self._provider_key_env and env.get(self._provider_key_env))
+            cmd, cleanup = self._confined_cmd(cmd, env, key_forwarded)
         try:
             returncode, stdout, stderr = self._runner(cmd, env, self._timeout)
         finally:
@@ -215,7 +235,8 @@ class GooseBackendTransport:
             raise GooseBackendError("goose run produced empty output (fail-closed)")
         return text
 
-    def _confined_cmd(self, cmd: Sequence[str]) -> tuple[list[str], Callable[[], None]]:
+    def _confined_cmd(self, cmd: Sequence[str], env: Optional[Mapping[str, str]] = None,
+                      key_forwarded: bool = False) -> tuple[list[str], Callable[[], None]]:
         """Wrap `cmd` in the provider-agnostic confinement launcher (serve/deploy/confine-run.sh).
 
         Returns the wrapped command and a cleanup callable (removes a per-call scratch dir if we created
@@ -228,6 +249,11 @@ class GooseBackendTransport:
         wrapper = self._confine_wrapper
         if not wrapper or not os.path.exists(wrapper):
             raise GooseBackendError(f"confinement launcher not found: {wrapper!r} (fail-closed)")
+        if key_forwarded and self._confine_egress == "host" and not self._accept_open_egress:
+            raise GooseBackendError(
+                "refusing a confined run with egress='host' while a provider key is forwarded: every host is "
+                "reachable with the key in the guest. Use egress='proxy' (or 'deny'), or pass "
+                "accept_open_egress=True to accept it (fail-closed).")
 
         created: Optional[str] = None
         scratch = self._confine_scratch
@@ -244,7 +270,25 @@ class GooseBackendTransport:
             "--setenv", f"XDG_STATE_HOME={xs}",
             "--setenv", f"XDG_DATA_HOME={xd}",
             "--setenv", f"XDG_CACHE_HOME={xc}",
+            # The launcher drops the inherited environment, so these are set explicitly in the guest.
+            "--setenv", "GOOSE_DISABLE_KEYRING=1",   # the keyring is unreachable in the sandbox; the key comes in by env
         ]
+        if self._sandbox:
+            wrapped += ["--setenv", "GOOSE_SANDBOX=1"]
+        # Names only: the launcher reads the values from this process's environment. The provider key goes in only when
+        # a credential is present (a keyless provider such as local Ollama gets none). RESIDUAL: the launcher passes the
+        # value on to bwrap (--setenv) or env -i on their command lines, so it is visible in `ps` to other users of the
+        # host: run confined, keyed agents on a single-tenant host.
+        env = env or {}
+        allow = [n for n in _GOOSE_SETTINGS if env.get(n)] + list(self._confine_env_allow)
+        if key_forwarded:
+            allow.append(self._provider_key_env)
+        for n in dict.fromkeys(allow):
+            wrapped += ["--env-allow", n]
+        # Goose stores secrets in plain text here when the keyring is off: keep the file out of the guest's view.
+        secrets = os.path.expanduser("~/.config/goose/secrets.yaml")
+        if os.path.exists(secrets):
+            wrapped += ["--exclude", secrets]
         if self._confine_egress == "proxy":
             wrapped += ["--netns", self._confine_netns]
         wrapped += ["--", *cmd]
