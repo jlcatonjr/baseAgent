@@ -72,9 +72,12 @@ case " $* ${JCO_COMPONENTIZE_FLAGS:-} ${JCO_FLAGS:-} " in
   *" --aot"*|*"--enable-aot"*|*enableAot*) die "AOT componentize is forbidden here (@security C2)";;
 esac
 log "componentize the SES agent with jco's built-in bundler (--bundle), -d all (no WASI imports)"
+# jco 1.36.1 rewrites --wit (@security 2026-10-26): build from a scratch copy; fail closed if wit/ changed (wit-guard.sh).
+wit_guard_begin "$REPO_ROOT/wit"
+WIT_ABM="$(wit_scratch_copy "$REPO_ROOT/wit/baseagent-abm.wit")"
 # Path hygiene (lib.sh componentize_js_tmpdir): the componentize-js work dir path is snapshotted into the component.
 TMPDIR="$(componentize_js_tmpdir)" jco componentize "$EJS/entry.mjs" \
-  --wit wit/baseagent-abm.wit --world-name augmented-agent \
+  --wit "$WIT_ABM" --world-name augmented-agent \
   --bundle -d all \
   --out "$ART/endojs-augmented.component.wasm" || {
     warn "componentize failed — this is the genuine SES-on-StarlingMonkey frontier (doc 05 §F3)."
@@ -83,7 +86,8 @@ TMPDIR="$(componentize_js_tmpdir)" jco componentize "$EJS/entry.mjs" \
     warn "deny-probe above). Record the verdict in Projects/CapabilityArchitecture/development/G-validation-evidence.md."
     exit 1
   }
-ok "component -> $ART/endojs-augmented.component.wasm"
+wit_after_build "${WIT_ABM}" "$REPO_ROOT/wit"
+ok "component -> $ART/endojs-augmented.component.wasm (tracked wit/ unchanged)"
 if have wasm-tools; then
   log "GATE (Level-2): world-binding via wasm-tools"
   wasm-tools validate --features component-model "$ART/endojs-augmented.component.wasm" || die "component does not validate"
@@ -103,9 +107,9 @@ node "$WASM_DIR/harness/run-component.mjs" "$ART/endojs-augmented-transpiled"
 # record sits in the transpiled dir (the shared drop-zone holds other builds' components); the component itself is
 # hashed via BI_EXTRA_WASM (listed as ../endojs-augmented.component.wasm).
 BI_TOOLCHAIN="jco $(jco --version) (componentize-js via jco, StarlingMonkey); $(have wasm-tools && wasm-tools --version || echo 'wasm-tools absent'); ses $SES_PIN (wasm/endojs/package-lock.json); node $(node --version)" \
-BI_WASM_CMD="jco componentize wasm/endojs/entry.mjs --wit wit/baseagent-abm.wit --world-name augmented-agent --bundle -d all; jco transpile --instantiation async" \
+BI_WASM_CMD="jco componentize wasm/endojs/entry.mjs --wit wit/baseagent-abm.wit --world-name augmented-agent --bundle -d all; jco transpile --instantiation async  # --wit given a scratch copy; tracked wit/ checked unchanged" \
 BI_NATIVE_CMD="none (actuator component; the native Endo.js anchor is wasm/endojs/run-conformance.mjs under node SES)" \
-BI_SOURCES="wasm/endojs/entry.mjs wasm/endojs/guest.mjs ports/endojs/core wit/baseagent-abm.wit wasm/endojs/package-lock.json wasm/scripts/build-endojs.sh wasm/scripts/lib.sh" \
+BI_SOURCES="wasm/endojs/entry.mjs wasm/endojs/guest.mjs ports/endojs/core wit/baseagent-abm.wit wasm/endojs/package-lock.json wasm/scripts/build-endojs.sh wasm/scripts/lib.sh wasm/scripts/wit-guard.sh" \
 BI_EXTRA_WASM="$ART/endojs-augmented.component.wasm" \
   write_build_info endojs-augmented "$ART/endojs-augmented-transpiled"
 

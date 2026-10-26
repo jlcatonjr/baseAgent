@@ -45,12 +45,20 @@ CMED=$(find "$here/consumer-mediated/target"     -name 'consumer_mediated*.wasm'
 CMIS=$(find "$here/consumer-miswired/target"     -name 'consumer_miswired*.wasm' | head -n1)
 
 # --- build the JS manager component (jco componentize) ----------------------------------------
+# jco 1.36.1 rewrites --wit (@security 2026-10-26): build from a scratch copy; fail closed if wit/ changed.
+WIT_GUARD="$here/../../../../wasm/scripts/wit-guard.sh"   # repo-shared helper (baseAgent wasm/scripts)
+[ -f "$WIT_GUARD" ] || { echo "wit-guard.sh not found at $WIT_GUARD — run from the baseAgent checkout" >&2; exit 2; }
+# shellcheck source=../../../../wasm/scripts/wit-guard.sh
+source "$WIT_GUARD"
+wit_guard_begin "$here/wit"
 echo "== build: manager (JS via componentize-js) =="
+WIT_COPY="$(wit_scratch_copy "$here/wit/capability-manager.wit")"   # fresh copy per build (a var, so a failed $(...) trips set -e)
 jco componentize \
   "$here/manager/manager.js" \
-  --wit "$here/wit/capability-manager.wit" \
+  --wit "$WIT_COPY" \
   --world-name manager \
   --out "$out/manager.wasm"
+wit_after_build "${WIT_COPY}" "$here/wit"
 
 # =============================================================================================
 # COMPOSE (A) MEDIATED wiring:  consumer-mediated -> manager -> raw-backend

@@ -268,6 +268,7 @@ def test_write_build_info_records_in_its_own_dir_and_claims_only_its_files(tmp_p
     repo = tmp_path / "repo"
     (repo / "wasm" / "scripts").mkdir(parents=True)
     shutil.copy(ROOT / "wasm" / "scripts" / "lib.sh", repo / "wasm" / "scripts" / "lib.sh")
+    shutil.copy(ROOT / "wasm" / "scripts" / "wit-guard.sh", repo / "wasm" / "scripts" / "wit-guard.sh")   # sourced by lib.sh
     (repo / "src").mkdir()
     (repo / "src" / "guest.c").write_text("int g;\n")
     (repo / ".gitignore").write_text("wasm/wasm-artifacts/\n")

@@ -75,14 +75,24 @@ RAW=$(find "$here/raw-backend/target" -name 'raw_backend*.wasm' | head -n1)
 MGR=$(find "$here/manager/target"     -name 'manager*.wasm'     | head -n1)
 
 # --- STEP 3 — build the JS consumer components (jco componentize) ------------------------------
+# jco 1.36.1 rewrites --wit (@security 2026-10-26): build from a scratch copy; fail closed if wit/ changed.
+WIT_GUARD="$here/../../../../wasm/scripts/wit-guard.sh"   # repo-shared helper (baseAgent wasm/scripts)
+[ -f "$WIT_GUARD" ] || { echo "wit-guard.sh not found at $WIT_GUARD — run from the baseAgent checkout" >&2; exit 2; }
+# shellcheck source=../../../../wasm/scripts/wit-guard.sh
+source "$WIT_GUARD"
+wit_guard_begin "$here/wit"
 echo "== step 3a: build consumer-mediated (JS -> wasm; CROSS-LANGUAGE holder of token bytes) =="
+WIT_COPY="$(wit_scratch_copy "$here/wit/caveat-policy.wit")"   # fresh copy per build (a var, so a failed $(...) trips set -e)
 jco componentize "$here/consumer-mediated/consumer.js" \
-  --wit "$here/wit/caveat-policy.wit" --world-name consumer-mediated \
+  --wit "$WIT_COPY" --world-name consumer-mediated \
   --out "$out/consumer-mediated.wasm"
+wit_after_build "${WIT_COPY}" "$here/wit"
 echo "== step 3b: build consumer-miswired (JS -> wasm; NEGATIVE CONTROL) =="
+WIT_COPY="$(wit_scratch_copy "$here/wit/caveat-policy.wit")"   # fresh copy per build
 jco componentize "$here/consumer-miswired/consumer.js" \
-  --wit "$here/wit/caveat-policy.wit" --world-name consumer-miswired \
+  --wit "$WIT_COPY" --world-name consumer-miswired \
   --out "$out/consumer-miswired.wasm"
+wit_after_build "${WIT_COPY}" "$here/wit"
 
 # =============================================================================================
 # STEP 4 (A) — COMPOSE the MEDIATED wiring:  consumer-mediated -> manager -> raw-backend
