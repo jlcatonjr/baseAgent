@@ -33,12 +33,20 @@ command -v jco  >/dev/null || { echo "jco not found — 'npm i -g @bytecodeallia
 #   If it forbids eval, lockdown()/harden() STILL succeed (they do not need eval); only the
 #   Compartment probe reports unavailable -> that is the signal to use ROUTE B for submodules.
 # =============================================================================================
+# jco 1.36.1 rewrites --wit (@security 2026-10-26): build from a scratch copy; fail closed if wit/ changed.
+WIT_GUARD="$here/../../../../wasm/scripts/wit-guard.sh"   # repo-shared helper (baseAgent wasm/scripts)
+[ -f "$WIT_GUARD" ] || { echo "wit-guard.sh not found at $WIT_GUARD — run from the baseAgent checkout" >&2; exit 2; }
+# shellcheck source=../../../../wasm/scripts/wit-guard.sh
+source "$WIT_GUARD"
+wit_guard_begin "$here/wit"
 echo "== ROUTE A: componentize (eval path) =="
+WIT_COPY="$(wit_scratch_copy "$here/wit/ses-lockdown.wit")"   # fresh copy per build (a var, so a failed $(...) trips set -e)
 jco componentize \
   "$here/src/ses-lockdown.js" \
-  --wit "$here/wit/ses-lockdown.wit" \
+  --wit "$WIT_COPY" \
   --world-name ses-lockdown \
   --out "$out/ses-lockdown.eval.wasm"
+wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
 
 echo "== ROUTE A: run under wasm host (jco run) =="
 # `run` returns a bool; the interesting diagnostics are on stderr (see the JS `log`).
@@ -61,13 +69,15 @@ jco run "$out/ses-lockdown.eval.wasm" run || true
 echo "== ROUTE B: componentize with fewer host features (NOTE: does NOT truly disable eval) =="
 # NOTE: componentize-js's actual eval toggle is engine-version-specific and unconfirmed; see
 # `jco componentize --help`. To genuinely exercise no-eval, AOT-bundle submodules first (above).
+WIT_COPY="$(wit_scratch_copy "$here/wit/ses-lockdown.wit")"   # fresh copy per build
 jco componentize \
   "$here/src/ses-lockdown.js" \
-  --wit "$here/wit/ses-lockdown.wit" \
+  --wit "$WIT_COPY" \
   --world-name ses-lockdown \
   --disable http,random,clocks,stdio \
   --out "$out/ses-lockdown.noeval.wasm" || \
   echo "(if this route errors on your jco version, consult 'jco componentize --help' for the eval toggle)"
+wit_intact_or_die "$here/wit" "$WIT_GUARD_BEFORE"
 
 echo "== ROUTE B: run under wasm host (jco run) =="
 [ -f "$out/ses-lockdown.noeval.wasm" ] && { jco run "$out/ses-lockdown.noeval.wasm" run || true; }
