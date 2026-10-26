@@ -40,10 +40,15 @@ from typing import Optional
 
 from .manager import Ask, AskError
 
+#: The protocol name and version this client speaks (`docs/specs/gateway-client-protocol.md`).
 PROTOCOL = "baseagent-gateway/v1"
+#: The exact keys of a request: session handle, agent id, opportunity id, prompt SHA-256, prompt text.
 REQUEST_KEYS = ("session", "aid", "oid", "ps", "prompt")
+#: The error kinds a reply may carry; each becomes an `Ask` error of that kind.
 ERROR_KINDS = (AskError.RATE_LIMITED, AskError.REFUSED, AskError.BACKEND_UNAVAILABLE)
+#: The largest request line the client sends, in bytes (262,144). The gateway may set a lower limit.
 MAX_REQUEST_BYTES = 256 * 1024
+#: The largest reply line the client accepts, in bytes (1,048,576).
 MAX_REPLY_BYTES = 1024 * 1024
 MAX_ID_CHARS = 128
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")

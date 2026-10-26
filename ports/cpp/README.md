@@ -36,6 +36,8 @@ ports/cpp/
     sugarscape.cpp             # Sugarscape carrying-capacity model (Epstein & Axtell 1996)
     zi_traders.cpp             # Zero-Intelligence-Constrained traders in a CDA (Gode & Sunder 1993)
     axtell_firms.cpp           # Axtell firm formation (1999/2018; Schuler continuous-effort baseline)
+  tests/
+    reach_check.cpp            # reach refusal/permitted-path driver (run by tests/test_port_reach_cpp.py)
   CMakeLists.txt
   README.md                    # this file
 ```
@@ -107,6 +109,17 @@ schema explicitly allows, rule 5. The *qualitative* emergent result is the invar
   occupied neighbours — the WIT `locale.census` pattern. Neighbour *objects* never cross to the
   agent. The market handle exposes best-quote *prices* and the trader's *own* fill, never the order
   book or another trader's private valuation. This is authority attenuation by construction.
+- **Reach fixed at mint (since 1.1, KF-01).** `Grid::place`/`move` validate every cell (wrapped on
+  a torus, refused off a bounded grid). `locale_for(agent, radius, moore, move_radius)` fixes both
+  radii (`move_radius` defaults to `radius`): `neighbour_cells` is capped at `radius`, `empty_cells`
+  at max(radius, move_radius), `frac_at` and `move_to` at `move_radius` (wrapped Chebyshev for Moore,
+  Manhattan for von Neumann; `move_to` only to the current cell or an empty one). Sugarscape's
+  `SugarView::move_to` and DGA's `view_move` accept only the current site or an unoccupied site on
+  the N/S/E/W rays within vision (DGA: no wrap on the bounded `--split` map). A refusal throws
+  `std::out_of_range` (reach, off-grid) or `std::invalid_argument` (occupied) before any state
+  changes (via `BA_INVARIANT_FAIL`, so a no-exceptions/WASI build aborts instead). DGA agents still
+  hold the grid pointer, so its guard is API discipline, not confinement. Honest runs are
+  byte-identical to 7da089dc.
 - **Per-model WIT mapping.** Schelling realizes the `plain-agent` world's `locale` + `rng` imports;
   ZI traders realize `market` + `rng`; Sugarscape realizes the `locale.resource-at` / `move-to`
   spatial pattern via its own scoped `SugarView` (+ `rng`, for the rule-M random tie-break). None

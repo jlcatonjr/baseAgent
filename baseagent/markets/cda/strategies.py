@@ -41,6 +41,7 @@ import math
 
 from ..zi_traders import ZITrader  # noqa: E402  (reused, unmodified)
 
+#: The strategy names `CDAMarketModel(strategies=...)` and `make_strategy` accept.
 STRATEGY_NAMES = ("ZI-C", "ZI-U", "TAKE", "ZIP", "GD")
 
 #: Kevin's `zip_published` parameters (config/experiment1_v8.json, "BSE reference parameters [verify]").

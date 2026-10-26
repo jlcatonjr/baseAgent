@@ -34,7 +34,7 @@ set, do not mix eras):
 cargo-component  0.21.1      # exact, --locked; knows the wasm32-wasip1/wasip2 target names
 wit-bindgen-rt   0.24.0      # Cargo.toml pins =0.24.0 (runtime shim for the generated bindings)
 wasm-tools       1.220.0     # `wasm-tools validate` = the world-binding check (NOT node)
-jco              1.34.0      # transpile component -> JS+core for node (with componentize-js 0.22.0, preview2-shim 0.25.0)
+jco              1.36.1      # transpile component -> JS+core for node (with componentize-js 0.23.0, preview2-shim 0.27.1)
 wasi adapter     wasmtime v26.0.0 wasi_snapshot_preview1.reactor.wasm   # ONLY for the wasip1 path (§3B); sha256-pinned
 ```
 
@@ -43,8 +43,8 @@ bash wasm/scripts/00-install-toolchain.sh --check   # read-only: shows what is i
 # the installer runs (user-owned paths, no sudo):
 #   cargo install cargo-component --version 0.21.1 --locked
 #   cargo install wasm-tools --version 1.220.0 --locked
-#   npm install -g --prefix "$HOME/.local" --ignore-scripts --before=2026-09-15 \
-#     @bytecodealliance/jco@1.34.0 @bytecodealliance/componentize-js@0.22.0 @bytecodealliance/preview2-shim@0.25.0
+#   npm install -g --prefix "$HOME/.local" --ignore-scripts --before=2026-10-12 \
+#     @bytecodealliance/jco@1.36.1 @bytecodealliance/componentize-js@0.23.0 @bytecodealliance/preview2-shim@0.27.1
 rustup target add wasm32-wasip2 wasm32-wasip1   # wasip2 primary (§3A), wasip1 fallback (§3B)
 ```
 

@@ -23,9 +23,13 @@ import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they
 
 What is documented here is public; anything undocumented, and every `_name`, is internal.
 
-- `baseagent.__all__`: `Agent`, `Capability`, `CapabilityError`, `Endowment`, `NO_ENDOWMENT`, `Grid`,
-  `LocaleView`, `Model`, `RNGStream`, `Scheduler`, `RandomActivation`, `SimultaneousActivation`; and
-  `baseagent.__version__`.
+- `baseagent.__all__`: `Agent`, `Augmentation` (since 1.1), `Capability`, `CapabilityError`, `Endowment`,
+  `NO_ENDOWMENT`, `Grid`, `LocaleView`, `Model`, `RNGStream`, `Scheduler`, `RandomActivation`,
+  `SimultaneousActivation`; and `baseagent.__version__`. Since 1.1, `Grid.locale_for(..., move_radius=, expose=)`,
+  `LocaleView.tally` and the `Neighbour` facets `neighbours()` returns for a view minted with `expose`.
+- **Deprecated in 1.1, changed in 2.0:** `LocaleView.neighbours()` on a view minted without `expose` returns agent
+  objects and warns (`DeprecationWarning`, once per process); in 2.0 it returns facets. Already in 1.1, an `Endowment`
+  refuses an `Augmentation` together with such a view (Jim's ruling of 2026-10-22).
 - `augment.__all__`, **except** `augmented_goose_backend`: `Ask`, `AskError`, `CapabilityManager`, `ModelAccess`,
   `ModelBackend`, `assert_tier_ran`, `fallback_share`, `outcome_shift`, `exceeds_noise`, `two_control`,
   `mechanism_report`, `MechanismReport`, `Caveat`, `CaveatSet`, `Decision`, `NO_CAVEATS`, `PINNED_VOCABULARY`,
@@ -41,7 +45,7 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   `SealedBackendRefused`, `ProfileMismatch`, `UniformityError`, `KINDS`, `is_ci_run` (since T4-9). Only these entry
   points are public; what the backends they return do inside (`augment.backends.*`) stays not covered.
 - **The gateway client protocol v1** (0.2): `docs/specs/gateway-client-protocol.md`, and `augment.gateway_client.__all__`:
-  `GatewayClient`, `GatewayProtocolError`, `validate_request`, `encode_request`, `encode_reply`, `decode_reply`,
+  `GatewayClient`, `GatewayProtocolError`, `UnsafeSocketDirectory` (since 1.1), `check_socket_directory` (since 1.1), `validate_request`, `encode_request`, `encode_reply`, `decode_reply`,
   `prompt_sha256`, `PROTOCOL`, `REQUEST_KEYS`, `ERROR_KINDS`, `MAX_REQUEST_BYTES`, `MAX_REPLY_BYTES`. The gateway
   itself (plan item T4-9) is `serve/llm_gateway.py`, run from a checkout (`docs/operator/gateway-0.2.md`); like the
   rest of `serve/` it is not packaged and not covered.
@@ -139,7 +143,11 @@ no runner opens a network connection or starts a subprocess; `drift --live` make
 
 In Python, POLA here is **discipline plus trust, not a runtime boundary** (`augment/README.md`, "Honest
 ceiling"): an agent reaches only its endowment by construction of the object graph, but Python cannot stop code
-that chooses to reach around it. The runtime boundary for the augmented tier is the operator's OS/WASM confinement
+that chooses to reach around it. One known exception in the object graph itself: `LocaleView.neighbours()` returns
+neighbouring agent objects, whose `endowment` is a public attribute, so a holder of a raw `LocaleView` can reach their
+capabilities (within their own minted bounds) and replace their endowment. A view minted with `expose` (1.1) returns
+read-only facets instead, and every in-repository model uses it; the object default is deprecated, refused for an
+augmented holder, and replaced by facets in 2.0 (`docs_src/concepts.md`, "Space"). The runtime boundary for the augmented tier is the operator's OS/WASM confinement
 layer. Nothing in 0.1 or 0.2 hands a backend to an agent or widens a grant. The one 0.2 constructor of a
 backend, `augment.sealed.sealed_backend`, builds it for its caller (the authority root), who gives it to one
 `CapabilityManager`; the gateway client holds only a session handle.

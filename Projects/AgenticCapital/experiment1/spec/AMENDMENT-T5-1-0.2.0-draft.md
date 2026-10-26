@@ -403,7 +403,11 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    Then log `@security`'s verdict for execution.
 **Recorded departures (2026-10-20, `references/security-decisions.log.csv`):**
 - Step 6: John Schuler approved by accepting Kevin Vallier's and James Caton's approval as authoritative, verbally at
-  the meeting of 19 October, rather than confirming the four values himself (recorded in `T5-1-APPROVED.json`).
+  the meeting of 19 October, rather than confirming the four values himself with the preflight (recorded in
+  `T5-1-APPROVED.json`). He confirmed this in writing by email of 20 October
+  (`integration/john-email-2026-10-20-t51-step10-written-confirmation.md`). In it he compared `config_sha256`, the
+  commit and the wheel hash with the repository himself; he did not run the preflight, so for `simulation_code` he
+  relies on Kevin Vallier's and James Caton's checks. The departure now covers only that.
 - Step 7: Kevin Vallier, not the operator named elsewhere in this amendment, runs the paid runs on his own machine,
   using his own OpenRouter key and account. (Corrected 20 October: an earlier version of this line said one key and
   account shared with James Caton.) Conditions: log scope `exp1-t51-step13-14-operator-kevin-r2`, which supersedes

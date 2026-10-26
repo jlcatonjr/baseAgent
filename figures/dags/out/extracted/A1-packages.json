@@ -504,7 +504,7 @@
   {
    "evidence": [
     {
-     "lines": "225",
+     "lines": "221",
      "path": "models/schelling.py"
     }
    ],
@@ -733,7 +733,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(34 modules)"
+   "label": "experiments/harness\n(35 modules)"
   },
   {
    "cluster": "models",
@@ -919,6 +919,7 @@
    "experiments/harness/t31_driver_acceptance.py",
    "experiments/harness/t32_installed_identity.py",
    "experiments/harness/t51_analysis_versions_check.py",
+   "experiments/harness/t51_jev_argmax_census.py",
    "experiments/harness/t51_preflight.py",
    "experiments/harness/t51_reasoning_set_asides.py",
    "experiments/harness/t51_run_model.py",
@@ -948,7 +949,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "e90f6e5c0eae86c14d6919929341487e77a57bf5d3fa27752f56d59f5bb401e1",
+  "inputs_sha256": "cad14869c538e748d660ec070887ad0b6b76e622aac741fe7a84785937b2a42c",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

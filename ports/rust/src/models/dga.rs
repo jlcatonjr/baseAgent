@@ -50,6 +50,7 @@ use std::fs;
 use std::io::Write;
 use std::time::Instant;
 
+use crate::space::MoveRefused;
 use crate::trace::Frame;
 use crate::{Rng, Trace};
 
@@ -593,6 +594,46 @@ impl Model {
         }
     }
 
+    /// The agent's bounded move (since 1.1, ABM audit KF-01; the DGA counterpart of `SugarView.move_to`):
+    /// to its current cell (`Ok`, no move) or an UNOCCUPIED cell on its N/S/E/W rays within `vision` —
+    /// exactly the candidate set `move_one` builds. On the bounded `--split` map an off-map cell is
+    /// refused (`OffGrid`), never wrapped; on the torus raw coordinates wrap and distance is the short way
+    /// round. Off the rays / beyond vision → `OutOfReach`; taken → `Occupied`. A refusal changes nothing
+    /// and never panics.
+    fn relocate(&mut self, i: usize, x: i64, y: i64) -> Result<(), MoveRefused> {
+        let (cx, cy) = (self.agents[i].x, self.agents[i].y);
+        let (nx, ny) = if self.bounded {
+            if x < 0 || x >= self.w || y < 0 || y >= self.h {
+                return Err(MoveRefused::OffGrid);
+            }
+            (x, y)
+        } else {
+            (wrap(x, self.w), wrap(y, self.h))
+        };
+        if nx == cx && ny == cy {
+            return Ok(());
+        }
+        let (mut dx, mut dy) = ((nx - cx).abs(), (ny - cy).abs());
+        if !self.bounded {
+            dx = dx.min(self.w - dx);
+            dy = dy.min(self.h - dy);
+        }
+        let vision = self.agents[i].vision;
+        if !((dy == 0 && dx <= vision) || (dx == 0 && dy <= vision)) {
+            return Err(MoveRefused::OutOfReach);
+        }
+        let new = self.idx(nx, ny);
+        if self.occ[new] >= 0 {
+            return Err(MoveRefused::Occupied);
+        }
+        let old = self.idx(cx, cy);
+        self.occ[old] = -1;
+        self.occ[new] = i as i64;
+        self.agents[i].x = nx;
+        self.agents[i].y = ny;
+        Ok(())
+    }
+
     /// Movement — the welfare/gamma-weighted generalization of Rule M, then harvest. No metabolism here.
     fn move_one(&mut self, i: usize) {
         let (cx, cy) = (self.agents[i].x, self.agents[i].y);
@@ -693,12 +734,9 @@ impl Model {
         let pick = cand[idx];
 
         if pick.0 != cx || pick.1 != cy {
-            let old = self.idx(cx, cy);
-            let new = self.idx(pick.0, pick.1);
-            self.occ[old] = -1;
-            self.occ[new] = i as i64;
-            self.agents[i].x = pick.0;
-            self.agents[i].y = pick.1;
+            // `pick` is an entry of `cand` (the seam returns an index into it) and nothing moved since
+            // `cand` was built, so the bounded `relocate` cannot refuse it.
+            self.relocate(i, pick.0, pick.1).expect("move pick comes from the ray candidate set");
         }
         // harvest both goods from the (new) own site
         let hidx = self.idx(self.agents[i].x, self.agents[i].y);
@@ -1501,4 +1539,85 @@ pub fn main_with_args(args: Vec<String>) -> i32 {
         p
     });
     run_emit(&out, split, basic)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two agents on a 50x50 map (torus, or bounded under `split`): agent 0 at `a` with vision 3,
+    /// agent 1 at `b`.
+    fn two(split: bool, a: (i64, i64), b: (i64, i64)) -> Model {
+        let mut m = Model::new(2, 50, 50, 1, 6, 4, 4, 5, 25, 5, 25, 0.5, 7, split, false);
+        for v in m.occ.iter_mut() {
+            *v = -1;
+        }
+        for (k, &(x, y)) in [a, b].iter().enumerate() {
+            m.agents[k].x = x;
+            m.agents[k].y = y;
+            let j = m.idx(x, y);
+            m.occ[j] = k as i64;
+        }
+        m.agents[0].vision = 3;
+        m
+    }
+
+    fn at(m: &Model, k: usize) -> (i64, i64) {
+        (m.agents[k].x, m.agents[k].y)
+    }
+
+    #[test]
+    fn relocate_stay_is_ok() {
+        let mut m = two(false, (10, 10), (20, 20));
+        assert_eq!(m.relocate(0, 10, 10), Ok(()));
+        assert_eq!(m.relocate(0, 60, -40), Ok(())); // wraps to (10,10) on the torus
+        assert_eq!(at(&m, 0), (10, 10));
+    }
+
+    #[test]
+    fn relocate_on_ray_within_vision_moves() {
+        let mut m = two(false, (10, 10), (20, 20));
+        assert_eq!(m.relocate(0, 13, 10), Ok(()));
+        assert_eq!(at(&m, 0), (13, 10));
+        assert_eq!(m.occ[m.idx(10, 10)], -1);
+        assert_eq!(m.occ[m.idx(13, 10)], 0);
+    }
+
+    #[test]
+    fn relocate_wraps_on_torus() {
+        let mut m = two(false, (0, 0), (20, 20));
+        assert_eq!(m.relocate(0, -2, 0), Ok(()));
+        assert_eq!(at(&m, 0), (48, 0));
+        assert_eq!(m.relocate(0, 48, 51), Ok(())); // wrapped dy 1
+        assert_eq!(at(&m, 0), (48, 1));
+    }
+
+    #[test]
+    fn relocate_off_ray_or_beyond_vision_refused() {
+        let mut m = two(false, (10, 10), (20, 20));
+        assert_eq!(m.relocate(0, 11, 11), Err(MoveRefused::OutOfReach)); // diagonal
+        assert_eq!(m.relocate(0, 14, 10), Err(MoveRefused::OutOfReach)); // beyond vision 3
+        assert_eq!(m.relocate(0, 10, 30), Err(MoveRefused::OutOfReach));
+        assert_eq!(at(&m, 0), (10, 10));
+    }
+
+    #[test]
+    fn relocate_occupied_refused() {
+        let mut m = two(false, (10, 10), (12, 10));
+        assert_eq!(m.relocate(0, 12, 10), Err(MoveRefused::Occupied));
+        assert_eq!(at(&m, 0), (10, 10));
+        assert_eq!(m.occ[m.idx(12, 10)], 1);
+    }
+
+    #[test]
+    fn relocate_bounded_split_refuses_off_map_no_wrap() {
+        let mut m = two(true, (0, 0), (20, 20));
+        assert_eq!(m.relocate(0, -1, 0), Err(MoveRefused::OffGrid));
+        assert_eq!(m.relocate(0, 0, 50), Err(MoveRefused::OffGrid));
+        // On the bounded map (49,0) is 49 away, not 1: no wrap.
+        assert_eq!(m.relocate(0, 49, 0), Err(MoveRefused::OutOfReach));
+        assert_eq!(at(&m, 0), (0, 0));
+        assert_eq!(m.relocate(0, 0, 3), Ok(()));
+        assert_eq!(at(&m, 0), (0, 3));
+    }
 }

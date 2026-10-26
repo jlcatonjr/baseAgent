@@ -250,15 +250,47 @@ function scoreAccuracy(ctx, spec, choice) {
   scoreDecision(ctx, spec, choice);
 }
 
+// Whether cell c lies on one of agent a's N/S/E/W rays within its vision (or is its own cell): the sight and move
+// candidates of the Sugarscape and DGA rules. Distance wraps on a torus, not on a bounded map.
+function onVisionRay(a, c, W, H, bounded) {
+  let dx = Math.abs(c.x - a.x), dy = Math.abs(c.y - a.y);
+  if (!bounded) { dx = Math.min(dx, W - dx); dy = Math.min(dy, H - dy); }
+  return (dy === 0 && dx <= a.vision) || (dx === 0 && dy <= a.vision);
+}
+
 // -- shared capability host (the guest binds these; Model.ask is the per-model policy) ------------
 function makeImports(ctx, agents, world, policy) {
-  const wrap = (v, n) => ((v % n) + n) % n;
+  // THE BOUNDARY (since 1.1; ABM audit KF-01; @security conditions C1-C3): a guest is possibly adversarial, so the
+  // View checks every request before anything reaches the world. Activations are counted at every `ctx.cur`
+  // assignment (one per stepFn call in every tick loop), so "at most one move per activation" holds even where agents
+  // are activated with replacement. A refusal changes nothing, draws no RNG, never throws (a throwing jco import
+  // traps the whole guest) and is counted host-side only (ctx.refusedMoves / ctx.refusedReads; not in frames).
+  let cur = ctx.cur ?? 0;
+  ctx.activation = 0; ctx.refusedMoves = 0; ctx.refusedReads = 0; ctx.movedAt = -1;
+  Object.defineProperty(ctx, "cur", { get: () => cur, set: (v) => { cur = v; ctx.activation++; }, enumerable: true, configurable: true });
+  // A cell is read ONCE into plain numbers (a getter cannot pass the check and then move elsewhere); null if invalid.
+  const cellOf = (c) => {
+    if (c === null || typeof c !== "object") return null;
+    const x = c.x, y = c.y;
+    return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < world.W && y < world.H ? { x, y } : null;
+  };
   class View {
     here() { const a = agents[ctx.cur]; return { x: a.x, y: a.y }; }
     census(_t) { return world.census(agents[ctx.cur]); }
     emptyCells() { return world.emptyNear(agents[ctx.cur]); }
-    resourceAt(c) { return world.sugarAt ? world.sugarAt(c.x, c.y) : 0; }
-    moveTo(c) { world.moveTo(ctx.cur, { x: wrap(c.x, world.W), y: wrap(c.y, world.H) }); }
+    resourceAt(raw) {                      // only cells the agent can see (rays within vision, or its own cell)
+      const c = cellOf(raw);
+      if (!c || (world.canSee && !world.canSee(ctx.cur, c))) { ctx.refusedReads++; return 0; }
+      return world.sugarAt ? world.sugarAt(c.x, c.y) : 0;
+    }
+    moveTo(raw) {                          // the current cell, or ONE move per activation to a candidate cell
+      const i = ctx.cur, a = agents[i], c = cellOf(raw);
+      if (!a || a.alive === false || !c) { ctx.refusedMoves++; return; }
+      if (c.x === a.x && c.y === a.y) return;
+      if (ctx.movedAt === ctx.activation || !world.moveCandidate || !world.moveCandidate(i, c)) { ctx.refusedMoves++; return; }
+      world.moveTo(i, c);
+      ctx.movedAt = ctx.activation;
+    }
   }
   class StreamHandle { next() { return agents[ctx.cur].rng(); } intBelow(n) { return Math.floor(agents[ctx.cur].rng() * n) >>> 0; } }
   class Handle {
@@ -344,7 +376,10 @@ function schelling({ width = 30, height = 30, seed = 42, density = 0.80, thresho
   const world = { W, H,
     census(a) { let s = 0, o = 0; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { if (!dx && !dy) continue; const j = occ.get(wrap(a.x + dx, W) + "," + wrap(a.y + dy, H)); if (j === undefined) continue; if (agents[j].kind === a.kind) s++; else o++; } return [s, o]; },
     emptyNear(a, r = 6) { const out = []; for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) { const x = wrap(a.x + dx, W), y = wrap(a.y + dy, H); if (!occ.has(x + "," + y)) out.push({ x, y }); } return out; },
-    moveTo(i, c) { const a = agents[i]; occ.delete(a.x + "," + a.y); a.x = c.x; a.y = c.y; occ.set(a.x + "," + a.y, i); } };
+    moveTo(i, c) { const a = agents[i]; occ.delete(a.x + "," + a.y); a.x = c.x; a.y = c.y; occ.set(a.x + "," + a.y, i); },
+    // the policy's own candidate set (emptyNear, r = 6): wrapped Chebyshev distance <= 6 and empty. O(1).
+    moveCandidate(i, c) { const a = agents[i], dx = Math.abs(c.x - a.x), dy = Math.abs(c.y - a.y);
+      return Math.max(Math.min(dx, W - dx), Math.min(dy, H - dy)) <= 6 && !occ.has(c.x + "," + c.y); } };
   const policy = (i) => {                       // Schelling rule M with the LIVE tolerance
     const a = agents[i], [s, o] = world.census(a), tot = s + o;
     const happy = tot === 0 || s / tot >= ctx.params.threshold;
@@ -402,9 +437,12 @@ function sugarscape({ width = 50, height = 50, seed = 42, n = 400 } = {}) {
   const ctx = { cur: 0, backendCalls: 0, params: {} };
   const wrap = (v, m) => ((v % m) + m) % m;
   const sugarAt = (x, y) => sugar[wrap(y, H) * W + wrap(x, W)];
+  const onRay = (a, c) => onVisionRay(a, c, W, H, false);   // rule M's sight on the torus (the policy's candidates)
   const world = { W, H, sugarAt,
     census: () => [0, 0], emptyNear: () => [],
-    moveTo(i, c) { const a = agents[i]; occ.delete(a.x + "," + a.y); a.x = c.x; a.y = c.y; occ.set(a.x + "," + a.y, i); } };
+    moveTo(i, c) { const a = agents[i]; occ.delete(a.x + "," + a.y); a.x = c.x; a.y = c.y; occ.set(a.x + "," + a.y, i); },
+    moveCandidate(i, c) { const a = agents[i]; return onRay(a, c) && !occ.has(c.x + "," + c.y); },
+    canSee(i, c) { return onRay(agents[i], c); } };
   const policy = (i) => {                       // Rule M (Epstein & Axtell): most sugar, nearest, RANDOM tie-break
     // Collect the current cell (stay) plus every unoccupied visible site along the 4 axes out to
     // vision, then choose the MAX sugar, NEAREST among those, and — critically — a RANDOM cell among
@@ -458,9 +496,13 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
   costs.forEach((c, k) => agents.push({ role: "seller", val: c, rng: mulberry32((seed ^ ((100 + k) * 2654435761)) >>> 0) }));
   const ctx = { cur: 0, backendCalls: 0, params: {} };
   const book = { bid: null, ask: null }, transactions = [], events = []; let t = 0, stale = 0, ptick = 0, allPrices = [];
+  // A post must be an integer in the poster's no-loss band (buyer bids [1, val]; seller asks [val, ceiling]), the
+  // only prices the rule or the LLM seam produce; anything else is refused and counted (the boundary, as View).
+  let rejectedPosts = 0;
+  const legal = (i, p, role, lo, hi) => { const a = agents[i]; if (!a || a.role !== role || !Number.isInteger(p) || p < lo(a) || p > hi(a)) { rejectedPosts++; return false; } return true; };
   const market = {
-    postBid(i, p) { if (book.ask !== null && p >= book.ask.p) { rec(book.ask.p); book.ask = null; return; } if (book.bid === null || p > book.bid.p) book.bid = { i, p }; },
-    postAsk(i, p) { if (book.bid !== null && p <= book.bid.p) { rec(book.bid.p); book.bid = null; return; } if (book.ask === null || p < book.ask.p) book.ask = { i, p }; },
+    postBid(i, p) { if (!legal(i, p, "buyer", () => 1, (a) => a.val)) return; if (book.ask !== null && p >= book.ask.p) { rec(book.ask.p); book.ask = null; return; } if (book.bid === null || p > book.bid.p) book.bid = { i, p }; },
+    postAsk(i, p) { if (!legal(i, p, "seller", (a) => a.val, () => ceiling)) return; if (book.bid !== null && p <= book.bid.p) { rec(book.bid.p); book.bid = null; return; } if (book.ask === null || p < book.ask.p) book.ask = { i, p }; },
     bestBid() { return book.bid ? book.bid.p : undefined; }, bestAsk() { return book.ask ? book.ask.p : undefined; } };
   function rec(price) { transactions.push(price); allPrices.push(price); events.push({ t, kind: "trade", price }); book.bid = null; book.ask = null; }
   function startPeriod() { book.bid = null; book.ask = null; stale = 0; ptick = 0; }
@@ -487,6 +529,7 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
   const mean = (arr) => (arr.length ? arr.reduce((p, q) => p + q, 0) / arr.length : NaN);
   return {
     kind: "zi", spatial: false, agents, ctx, imports: makeImports(ctx, agents, world, policy),
+    rejectedPosts: () => rejectedPosts,
     meta: () => ({ model: "zi_traders", cell_kind: "categorical" }),
     tick(stepFn) {
       const before = transactions.length;
@@ -1005,9 +1048,12 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
   }
 
   const ctx = { cur: 0, backendCalls: 0, params: {} };
+  const onRay = (a, c) => onVisionRay(a, c, W, H, bounded);   // the policy's sight; unwrapped on the split map
   const world = { W, H, sugarAt: (x, y) => valS[wrap(y, H) * W + wrap(x, W)],
     census: () => [0, 0], emptyNear: () => [],
-    moveTo(i, c) { const a = agents[i]; occ.delete(key(a.x, a.y)); a.x = c.x; a.y = c.y; occ.set(key(c.x, c.y), a); } };
+    moveTo(i, c) { const a = agents[i]; occ.delete(key(a.x, a.y)); a.x = c.x; a.y = c.y; occ.set(key(c.x, c.y), a); },
+    moveCandidate(i, c) { const a = agents[i]; return onRay(a, c) && !occ.has(key(c.x, c.y)); },
+    canSee(i, c) { return onRay(agents[i], c); } };
 
   // policy(i) = Rule-M generalization: score reachable sites, take MAX → NEAREST → the agent's own rng
   //   tie-break. Per breed (as in dga_move_step): OPTIMIZER scores prospective Cobb-Douglas welfare;

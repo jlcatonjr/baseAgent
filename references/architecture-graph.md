@@ -5,7 +5,7 @@
 
 - Modules mapped: **39**
 - Packages: **5**
-- Internal import edges: **67**
+- Internal import edges: **68**
 - Distinct external dependencies: **1**
 
 ---
@@ -46,7 +46,7 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent._alias` | — | `baseagent` |
 | `baseagent._version` | — | `baseagent`, `baseagent.checks._report` |
 | `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
-| `baseagent.capability` | — | `baseagent`, `baseagent.agent`, `baseagent.model`, `baseagent.space` |
+| `baseagent.capability` | `baseagent.space` | `baseagent`, `baseagent.agent`, `baseagent.model`, `baseagent.space` |
 | `baseagent.checks` | `baseagent.checks._report` | — |
 | `baseagent.checks._repo` | `baseagent.errors` | `baseagent.checks.drift`, `baseagent.checks.manifest` |
 | `baseagent.checks._report` | `baseagent._version` | `baseagent.checks`, `baseagent.checks.drift`, `baseagent.checks.manifest`, `baseagent.checks.trace` |
@@ -79,7 +79,7 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.production.plans` | — | `baseagent.production.llm_runner` |
 | `baseagent.production.service` | — | `baseagent.production.llm_runner` |
 | `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
-| `baseagent.space` | `baseagent.capability` | `baseagent` |
+| `baseagent.space` | `baseagent.capability` | `baseagent`, `baseagent.capability` |
 | `baseagent.trace` | — | `baseagent.markets.cda.model` |
 
 ---
@@ -200,7 +200,9 @@ digraph "baseagent architecture" {
       "package": "baseagent",
       "path": "baseagent/capability.py",
       "is_package": false,
-      "imports_internal": [],
+      "imports_internal": [
+        "baseagent.space"
+      ],
       "external": [],
       "repo_local": []
     },
@@ -648,6 +650,10 @@ digraph "baseagent architecture" {
     {
       "source": "baseagent.agent",
       "target": "baseagent.capability"
+    },
+    {
+      "source": "baseagent.capability",
+      "target": "baseagent.space"
     },
     {
       "source": "baseagent.checks",

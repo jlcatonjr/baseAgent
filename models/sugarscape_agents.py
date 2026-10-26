@@ -149,7 +149,18 @@ class SugarView(Capability):
         return candidates
 
     def move_to(self, cell: tuple[int, int]) -> None:
-        self._grid.move(self._agent, cell)
+        """Move to `cell`: the current site, or an unoccupied site on the N/S/E/W rays within vision (the rule-M
+        candidates `look()` offers). Anything else raises `ValueError` (bounded since 1.1, ABM audit KF-01)."""
+        here = self.here()
+        if cell == here:                                                   # staying put: the common case
+            return
+        target = self._grid.cell(cell)
+        if target == here:
+            return
+        dx, dy = self._grid.offset(here, target)                           # on a N/S/E/W ray, within vision
+        if not ((dy == 0 and dx <= self._vision) or (dx == 0 and dy <= self._vision)):
+            raise ValueError(f"cell {cell!r} is not within this agent's vision {self._vision}")
+        self._grid.move(self._agent, target)
 
     def harvest(self) -> int:
         """Collect ALL sugar at the agent's current site."""

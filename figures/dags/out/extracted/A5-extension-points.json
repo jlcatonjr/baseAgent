@@ -56,6 +56,17 @@
    ],
    "from": "augment.manager:ModelAccess",
    "rel": "subclasses",
+   "to": "baseagent.capability:Augmentation"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "from": "baseagent.capability:Augmentation",
+   "rel": "subclasses",
    "to": "baseagent.capability:Capability"
   },
   {
@@ -204,7 +215,7 @@
   {
    "evidence": [
     {
-     "lines": "68",
+     "lines": "69",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -292,7 +303,7 @@
   {
    "evidence": [
     {
-     "lines": "77",
+     "lines": "211",
      "path": "baseagent/space.py"
     }
    ],
@@ -380,7 +391,7 @@
   {
    "evidence": [
     {
-     "lines": "190",
+     "lines": "186",
      "path": "models/schelling.py"
     }
    ],
@@ -402,7 +413,7 @@
   {
    "evidence": [
     {
-     "lines": "138",
+     "lines": "134",
      "path": "models/schelling.py"
     }
    ],
@@ -413,7 +424,7 @@
   {
    "evidence": [
     {
-     "lines": "253",
+     "lines": "249",
      "path": "models/schelling.py"
     }
    ],
@@ -435,7 +446,7 @@
   {
    "evidence": [
     {
-     "lines": "736",
+     "lines": "747",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -446,7 +457,7 @@
   {
    "evidence": [
     {
-     "lines": "300",
+     "lines": "311",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -457,7 +468,7 @@
   {
    "evidence": [
     {
-     "lines": "863",
+     "lines": "874",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -468,7 +479,7 @@
   {
    "evidence": [
     {
-     "lines": "163",
+     "lines": "174",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -479,7 +490,7 @@
   {
    "evidence": [
     {
-     "lines": "224",
+     "lines": "235",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -501,7 +512,7 @@
   {
    "evidence": [
     {
-     "lines": "387",
+     "lines": "398",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -575,6 +586,19 @@
    "id": "baseagent.agent:Agent",
    "kind": "class",
    "label": "Agent\nbaseagent.agent"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "class Augmentation",
+     "lines": "34",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "baseagent.capability:Augmentation",
+   "kind": "class",
+   "label": "Augmentation\nbaseagent.capability"
   },
   {
    "cluster": "core",
@@ -763,7 +787,7 @@
    "evidence": [
     {
      "expect": "class CDATrader",
-     "lines": "68",
+     "lines": "69",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -893,7 +917,7 @@
    "evidence": [
     {
      "expect": "class LocaleView",
-     "lines": "77",
+     "lines": "211",
      "path": "baseagent/space.py"
     }
    ],
@@ -1010,7 +1034,7 @@
    "evidence": [
     {
      "expect": "class LLMSchellingAgent",
-     "lines": "190",
+     "lines": "186",
      "path": "models/schelling.py"
     }
    ],
@@ -1036,7 +1060,7 @@
    "evidence": [
     {
      "expect": "class SchellingAgent",
-     "lines": "138",
+     "lines": "134",
      "path": "models/schelling.py"
     }
    ],
@@ -1049,7 +1073,7 @@
    "evidence": [
     {
      "expect": "class SchellingModel",
-     "lines": "253",
+     "lines": "249",
      "path": "models/schelling.py"
     }
    ],
@@ -1075,7 +1099,7 @@
    "evidence": [
     {
      "expect": "class BasicTwoGoodAgent",
-     "lines": "736",
+     "lines": "747",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1088,7 +1112,7 @@
    "evidence": [
     {
      "expect": "class LLMSugarAgent",
-     "lines": "300",
+     "lines": "311",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1101,7 +1125,7 @@
    "evidence": [
     {
      "expect": "class PolicyTwoGoodAgent",
-     "lines": "863",
+     "lines": "874",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1114,7 +1138,7 @@
    "evidence": [
     {
      "expect": "class ResourceView",
-     "lines": "163",
+     "lines": "174",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1127,7 +1151,7 @@
    "evidence": [
     {
      "expect": "class SugarAgent",
-     "lines": "224",
+     "lines": "235",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1153,7 +1177,7 @@
    "evidence": [
     {
      "expect": "class TwoGoodSugarAgent",
-     "lines": "387",
+     "lines": "398",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1290,6 +1314,7 @@
    "experiments/harness/t31_driver_acceptance.py",
    "experiments/harness/t32_installed_identity.py",
    "experiments/harness/t51_analysis_versions_check.py",
+   "experiments/harness/t51_jev_argmax_census.py",
    "experiments/harness/t51_preflight.py",
    "experiments/harness/t51_reasoning_set_asides.py",
    "experiments/harness/t51_run_model.py",
@@ -1319,7 +1344,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "b6f449b8e3fb86347eb288cdc67d87a4e2504d40c7662e60885b0412755ba92c",
+  "inputs_sha256": "22ad5012028dc1c20661574c2fbf778d181acab361a217ae7520fd28c6b159f8",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
