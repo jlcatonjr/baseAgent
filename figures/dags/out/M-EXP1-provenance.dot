@@ -18,7 +18,7 @@ digraph "M-EXP1-provenance" {
     "summ" [label="controls_v15.json + runs.jsonl.gz" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:102"];
     "acode" [label="registered analysis code\n(analyze.py)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:55"];
     "analysis" [label="confirmatory analysis\nof the final block" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:9"];
-    "freeze" [label="analysis freeze\nplan/ANALYSIS_FROZEN.json" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py:14"];
+    "freeze" [label="analysis freeze\nplan/ANALYSIS_FROZEN.json" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py:17"];
     "final" [label="final comparator block\n(results/final/)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:9"];
   }
   "cfg" -> "seeds" [style=solid color="#0b6e4f" arrowhead=normal];
