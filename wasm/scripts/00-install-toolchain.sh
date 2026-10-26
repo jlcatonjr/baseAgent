@@ -13,7 +13,7 @@
 #   - cargo-component $CARGO_COMPONENT_VER, wasm-tools $WASM_TOOLS_VER, wit-bindgen-cli $WIT_BINDGEN_VER:
 #     exact `cargo install --version X --locked` into ~/.cargo (each crate's own Cargo.lock is honoured,
 #     so transitive crates are pinned by the published lockfile).
-#   - jco / componentize-js / preview2-shim: exact npm versions (all published on or before 2026-09-15),
+#   - jco / componentize-js / preview2-shim: exact npm versions (all published on or before 2026-10-05),
 #     resolved with `--before=$NPM_BEFORE` so TRANSITIVE deps are date-bounded too, installed with
 #     `--ignore-scripts` into the user prefix $NPM_PREFIX (default ~/.local). An `npm audit` of the exact
 #     resolved tree runs FIRST and fails closed on a critical finding (see NPM AUDIT below).
@@ -30,12 +30,18 @@ WASM_TOOLS_VER=1.220.0
 WIT_BINDGEN_VER=0.61.1      # standalone CLI for the C guest — the version wasm/ccpp/guest.c is reconciled to
 CARGO_COMPONENT_VER=0.21.1  # crates.io 2025-03-18; newest release on/before 2026-09-15; knows wasm32-wasip1/2
                             # (0.13.x asked for the retired wasm32-wasi target and fails on rustc >= 1.82).
-# npm: jco 1.34.0 declares componentize-js ^0.22.0 and preview2-shim ^0.25.0, so these three are a
-# consistent set (jco >= 1.11 / componentize-js >= 0.18 are needed for RESOURCE-based WIT imports).
-JCO_VER=1.34.0              # npm 2026-09-14T16:09:44Z
-COMPONENTIZE_JS_VER=0.22.0  # npm 2026-07-31T08:24:01Z
-PREVIEW2_SHIM_VER=0.25.0    # npm 2026-09-14T08:55:08Z
-NPM_BEFORE=2026-09-15       # transitive-resolution cut-off passed to npm --before
+# npm: jco 1.36.1 declares componentize-js ^0.23.0 and preview2-shim ^0.27.1 (plus the alias
+# componentize-js-0-19-3 -> componentize-js@^0.19.3), so these three are a consistent set (jco >= 1.11 /
+# componentize-js >= 0.18 are needed for RESOURCE-based WIT imports). Bumped 2026-10-26 from jco 1.34.0 /
+# componentize-js 0.22.0 / preview2-shim 0.25.0 / --before=2026-09-15 to clear GHSA-hrh2-vp3x-79xf
+# (critical, published 2026-09-29: decompress <= 4.2.1 has no fix), which the old tree reached via
+# componentize-js 0.22.0 -> @bytecodealliance/weval 0.4.1 -> decompress. componentize-js 0.23.0 takes
+# weval ^0.5.0, which depends on tar + fflate instead of decompress. All three pins and NPM_BEFORE are
+# past the 14-day S-10 cooldown on 2026-10-26; NPM_BEFORE also keeps weval 0.5.1 (2026-10-12T21:28Z) out.
+JCO_VER=1.36.1              # npm 2026-10-05T16:32:04Z
+COMPONENTIZE_JS_VER=0.23.0  # npm 2026-09-21T09:47:38Z
+PREVIEW2_SHIM_VER=0.27.1    # npm 2026-10-02T13:46:29Z
+NPM_BEFORE=2026-10-12       # transitive-resolution cut-off passed to npm --before
 WASI_SDK_VER=24             # release tag wasi-sdk-24 -> asset/dir names use 24.0
 WASMTIME_ADAPTER_VER=v26.0.0
 
@@ -179,12 +185,17 @@ if npm_set_present && [ "$(command -v jco)" = "$NPM_PREFIX/bin/jco" ]; then
 else
   # NPM AUDIT (fail closed): resolve the exact tree these pins produce into a temp lockfile (metadata
   # only, --ignore-scripts, nothing executed) and audit it BEFORE installing anything.
-  # Known at pin time (2026-09-29): `decompress` (critical: GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm,
-  # GHSA-jwp9-9v96-94mx — archive path traversal) arrives via componentize-js -> @bytecodealliance/weval,
-  # which affects EVERY jco >= 1.18; there is no clean current version. weval fetches+extracts its binary
-  # only for AOT (`--aot`) componentize, which these builds do not use. Accepting that is an operator
-  # decision (@security 2026-09-29: CONDITIONAL PASS, C1-C4): set NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9 to proceed;
-  # the acceptance is narrowed in code to exactly those three advisories on the decompress<-weval chain.
+  # Current pins (2026-10-26): the resolved tree audits CLEAN (0 vulnerabilities at every severity), so
+  # the first branch below passes and NO acceptance is needed; leave NPM_AUDIT_ACCEPT unset.
+  # History: the 2026-09-29 pins (jco 1.34.0 / componentize-js 0.22.0) pulled `decompress` (critical:
+  # GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm, GHSA-jwp9-9v96-94mx — archive path traversal) via
+  # componentize-js -> @bytecodealliance/weval 0.4.x, and no clean jco existed then. @security accepted
+  # those three (2026-09-29: CONDITIONAL PASS, C1-C4) through NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9. The
+  # later GHSA-hrh2-vp3x-79xf (2026-09-29) on the same chain was outside that acceptance, so the old pins
+  # refused to install; the bump above removes decompress from the tree. The narrowed acceptance is
+  # kept as fail-closed code: it covers only those three advisories on the decompress<-weval chain, can
+  # no longer trigger on this tree, and must NOT be widened (a new finding means re-pin or a new
+  # @security decision).
   new_tmp audit_dir
   ( cd "$audit_dir" && echo '{"name":"wasm-toolchain-audit","private":true}' > package.json \
       && npm install --package-lock-only --ignore-scripts --before="$NPM_BEFORE" --save-exact "${NPM_PKGS[@]}" >/dev/null ) \
@@ -202,11 +213,13 @@ else
     warn "npm audit: proceeding with the @security-accepted decompress advisories only (NPM_AUDIT_ACCEPT set; narrowed per C1)"
   else
     die "npm audit found critical vulnerabilities in the pinned set (see above). Nothing installed.
-   Review them (also: osv-scanner scan --lockfile <that package-lock.json>), then either bump the pins or
-   accept explicitly with NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9."
+   Review them (also: osv-scanner scan --lockfile <that package-lock.json>), then bump the pins. The only
+   standing acceptance, NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9, covers just the three 2026-09-29 decompress
+   advisories on the weval chain; anything else needs a new @security decision."
   fi
-  # --ignore-scripts: the resolved tree (252 packages at pin time) has NO package with an install /
-  # preinstall / postinstall script (package-lock `hasInstallScript` is absent everywhere); native parts
+  # --ignore-scripts: the 2026-09-29 resolved tree (252 packages) had NO package with an install /
+  # preinstall / postinstall script (package-lock `hasInstallScript` absent everywhere). [Re-check the
+  # 2026-10-26 tree's lockfile for `hasInstallScript` before relying on this for the new pins.] Native parts
   # (rolldown, oxc-parser, wizer, jco-node-fs) ship as prebuilt per-platform optionalDependencies, which
   # npm selects without running scripts. So skipping scripts removes an execution vector and breaks nothing.
   # All three go in ONE command so they co-locate and resolve each other (preview2-shim is componentize-js's
