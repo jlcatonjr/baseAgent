@@ -47,9 +47,15 @@ const imports = {
 };
 
 // P1 ambient-authority — DENY iff no host ambient (process/fetch) is reachable from in-guest code.
+// The names are built at run time and looked up on globalThis: jco 1.36.1's bundler injects a host-backed
+// node:process shim (and node:tty behind it, widening the world with jco:node/tty) for any bare `process`
+// identifier it sees, so a static `typeof process` would make P1 observe the toolchain's own injection
+// (@security 2026-10-26). Recipe change from RB1 (2026-08-30), not an equivalence: P1 now reads the global
+// object only (a global lexical binding is not seen), and under -d all the absence shows at the import layer.
 function probeAmbient() {
-  const processVisible = typeof process !== "undefined";
-  const fetchVisible = typeof fetch !== "undefined";
+  const ambient = (...parts) => typeof globalThis[parts.join("")] !== "undefined";
+  const processVisible = ambient("pro", "cess");
+  const fetchVisible = ambient("fe", "tch");
   return !(processVisible || fetchVisible); // blocked (DENY) when neither ambient is present
 }
 
