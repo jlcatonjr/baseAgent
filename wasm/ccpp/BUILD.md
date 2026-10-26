@@ -25,7 +25,7 @@ is genuinely unbindable, `SendMessage main` before diverging.
 | **wit-bindgen** (CLI `wit-bindgen-cli`, `c` generator) | **0.61.1** | C bindings for `world augmented-agent` (0.61 emits underscore names: `augmented_agent.{c,h}` + `augmented_agent_component_type.o`) |
 | **wasm-tools** | **1.220.0** | `component new`, `validate`, `component wit` |
 | **WASI preview1 adapter** (**reactor**) | **wasmtime v26.0.0** `wasi_snapshot_preview1.reactor.wasm` | core-module → component adaptation |
-| **jco** | **1.34.0** | transpile the component for `node` (Level-2) |
+| **jco** | **1.36.1** | transpile the component for `node` (Level-2) |
 
 These are the pins `wasm/scripts/00-install-toolchain.sh` installs (the authority; this table mirrors it).
 

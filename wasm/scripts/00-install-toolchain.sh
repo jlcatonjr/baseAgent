@@ -218,8 +218,8 @@ else
    advisories on the weval chain; anything else needs a new @security decision."
   fi
   # --ignore-scripts: the 2026-09-29 resolved tree (252 packages) had NO package with an install /
-  # preinstall / postinstall script (package-lock `hasInstallScript` absent everywhere). [Re-check the
-  # 2026-10-26 tree's lockfile for `hasInstallScript` before relying on this for the new pins.] Native parts
+  # preinstall / postinstall script (package-lock `hasInstallScript` absent everywhere). Re-checked for the
+  # 2026-10-26 pins: the resolved tree (178 packages, --before=2026-10-12) has no `hasInstallScript` either. Native parts
   # (rolldown, oxc-parser, wizer, jco-node-fs) ship as prebuilt per-platform optionalDependencies, which
   # npm selects without running scripts. So skipping scripts removes an execution vector and breaks nothing.
   # All three go in ONE command so they co-locate and resolve each other (preview2-shim is componentize-js's
