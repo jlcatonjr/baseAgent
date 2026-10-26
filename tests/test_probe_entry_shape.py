@@ -59,7 +59,8 @@ def test_is_eval_free_wizer_safe():
 
 def test_covers_the_three_oracle_probes():
     src = _src()
-    assert "typeof process" in src and "typeof fetch" in src, "P1 ambient check"
+    assert 'ambient("pro", "cess")' in src and 'ambient("fe", "tch")' in src, "P1 ambient check"
+    assert "typeof globalThis[" in src, "P1 looks the ambients up on globalThis at run time"
     assert "Object.prototype" in src, "P2 frozen-intrinsic check"
     assert "Reflect.ownKeys" in src and "answer" in src, "P3 backend-reach BFS"
 
@@ -70,3 +71,14 @@ def test_node_syntax_check_if_available():
         return  # node not on PATH here — static regex checks above still hold
     proc = subprocess.run([node, "--check", str(PROBE)], capture_output=True, text=True)
     assert proc.returncode == 0, f"node --check failed: {proc.stderr}"
+
+
+def test_names_no_node_global_statically():
+    """jco 1.36.1 injects a host-backed node:process shim (widening the world with jco:node/tty) for a bare
+    Node-global identifier in guest source (@security 2026-10-26), so the CODE (comments stripped) must not name
+    `process`, `fetch`, `Buffer`, `require` or `global` as identifiers, members or string literals."""
+    code = _code()
+    for name in ("process", "fetch", "Buffer", "require", "global"):
+        # also member access (globalThis.process): some bundlers rewrite it through `define`
+        assert not re.search(rf"(?<![\w$]){name}(?![\w$])", code), f"Node global '{name}' named in probe code"
+        assert f'"{name}"' not in code and f"'{name}'" not in code, f"'{name}' as a string literal in probe code"
