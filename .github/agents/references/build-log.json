@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.0.0",
+  "agentteams_version": "1.0.1",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "cc5b8c9ec4efdcb479939e0c1246a0ac11913259",
+    "commit": "f6181d1db2f75b3be269662217ebc95ad8821ed1",
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-20T01:40:18.073699+00:00",
+  "generated_at": "2026-10-26T06:33:17.853070+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -532,12 +532,14 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "0f86ffd0e12d178b",
+  "manifest_fingerprint": "004e672d5fb5c336",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "ebd68be6e965552a",
-    "references/security-vulnerability-watch.reference.md": "b15271a5cc3808d8",
-    "references/security-vulnerability-watch.json": "96117b9453f05e87",
+    "security.agent.md": "6beb321aba46d31e",
+    "references/security-vulnerability-watch.reference.md": "7f20c887b984a085",
+    "references/security-vulnerability-watch.json": "ce499f86e06b6658",
+    "references/pipeline-graph.md": "0070fae6d1eb2609",
+    "references/pipeline-graph.svg": "995312860952c32f",
     "orchestrator.agent.md": "96f30fdcd40ecbbe",
     "navigator.agent.md": "ec41b004d2b282b9",
     "code-hygiene.agent.md": "aa89618289b0fc55",
@@ -591,8 +593,7 @@
     "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
     "references/skill-generation.reference.md": "d469b0a68c848180",
     "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
-    "references/authorized-verify-keys/README.md": "badf32b421079acf",
-    "references/pipeline-graph.md": "b1234e7cada60149"
+    "references/authorized-verify-keys/README.md": "badf32b421079acf"
   },
   "front_matter_baseline": {
     "security.agent.md": {
@@ -918,7 +919,7 @@
       "output_format": "e4df9c1a28d1b6e98e6b5f32314f029582dbc702862314bac792b4a4b998dfab"
     },
     ".github/agents/security.agent.md": {
-      "threat_intelligence": "87ca0193db8656cf4fb8709ffd2e2ee4302e74e937bde541d7a5191ae865e920",
+      "threat_intelligence": "de7830b8812d6a843654c6087cbcffb15616f916c04968a7ba5ab8455c5b057e",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501",
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",

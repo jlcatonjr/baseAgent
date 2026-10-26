@@ -89,11 +89,38 @@ static int view_look(SugarView *v, Candidate *out, int max) {
         }
     return n;
 }
-static void view_move(SugarView *v, int nx, int ny) {
+/* ---- Reach bound (since 1.1, ABM audit KF-01; mirrors SugarView.move_to in models/sugarscape_agents.py) ----
+ * view_move returns a refusal code (the C port's refusal API):
+ *     BA_REACH_OK          0   accepted (including "stay": the current cell)
+ *     BA_REACH_FAR        -1   not on a N/S/E/W ray within the agent's vision (wrapped offset on the torus)
+ *     BA_REACH_OCCUPIED   -2   target cell holds another agent
+ *     BA_REACH_MALFORMED  -3   off grid or malformed (NULL handle, degenerate grid)
+ * On every refusal NOTHING is changed. Coordinates are wrapped onto the torus with ((v % n) + n) % n (as
+ * Grid.cell does in Python) before any index, so no array is indexed before the bounds check (CWE-787).
+ * The accepted set is exactly view_look's candidate set (own site + unoccupied ray cells within vision).
+ * Scope of the claim: an API CONTRACT, not confinement — the SugarView is a raw pointer an agent could
+ * forge or reach past; the runtime backstop for an untrusted agent is Layer C (process/Wasm isolation). */
+#define BA_REACH_OK         0
+#define BA_REACH_FAR       -1
+#define BA_REACH_OCCUPIED  -2
+#define BA_REACH_MALFORMED -3
+
+static inline int wrap_coord(int v, int n) { return ((v % n) + n) % n; }   /* no overflow for any int v */
+static inline int torus_off(int a, int b, int n) { int d = a > b ? a - b : b - a; return d < n - d ? d : n - d; }
+
+static int view_move(SugarView *v, int nx, int ny) {
+    if (v == NULL || v->grid == NULL || v->owner == NULL || v->grid->w <= 0 || v->grid->h <= 0)
+        return BA_REACH_MALFORMED;
     Grid *g = v->grid; SugarAgent *a = v->owner;
+    int x = wrap_coord(nx, g->w), y = wrap_coord(ny, g->h);
+    if (x == a->x && y == a->y) return BA_REACH_OK;                          /* staying put */
+    int dx = torus_off(a->x, x, g->w), dy = torus_off(a->y, y, g->h);
+    if (!((dy == 0 && dx <= v->vision) || (dx == 0 && dy <= v->vision))) return BA_REACH_FAR;
+    if (g->occ[y * g->w + x] != NULL) return BA_REACH_OCCUPIED;
     g->occ[a->y * g->w + a->x] = NULL;
-    a->x = nx; a->y = ny;
-    g->occ[ny * g->w + nx] = &a->base;
+    a->x = x; a->y = y;
+    g->occ[y * g->w + x] = &a->base;
+    return BA_REACH_OK;
 }
 static int view_harvest(SugarView *v) {              /* collect ALL sugar at own site */
     SugarField *f = v->field; int idx = v->owner->y * f->w + v->owner->x;
@@ -131,7 +158,8 @@ static bool sugar_step(ba_agent *self) {
     int feats[64 * 2];
     for (int i = 0; i < n; ++i) { feats[i * 2] = cand[i].sugar; feats[i * 2 + 1] = cand[i].dist; }
     Candidate best = cand[ba_augmented_pick_desc(n, rule_idx, "sugdesc", feats, 2)];
-    if (best.x != a->x || best.y != a->y) view_move(view, best.x, best.y);
+    /* a candidate cell: always BA_REACH_OK; a refusal would leave the agent in place (then it harvests there) */
+    if (best.x != a->x || best.y != a->y) (void)view_move(view, best.x, best.y);
     a->sugar += view_harvest(view);
     a->sugar -= a->metabolism;
     return a->sugar >= 0;   /* still-alive; the model reaps a dead agent from the grid */

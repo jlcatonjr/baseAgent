@@ -219,11 +219,45 @@ static int view_look(const DgaAgent *a, Cand *out, int max) {
         }
     return n;
 }
-static void view_move(DgaAgent *a, int nx, int ny) {
+/* ---- Reach bound (since 1.1, ABM audit KF-01; mirrors ResourceView/SugarView.move_to in Python) ----
+ * view_move returns a refusal code (the C port's refusal API):
+ *     BA_REACH_OK          0   accepted (including "stay": the current cell)
+ *     BA_REACH_FAR        -1   not on a N/S/E/W ray within the agent's vision
+ *     BA_REACH_OCCUPIED   -2   target cell holds another agent
+ *     BA_REACH_MALFORMED  -3   off grid or malformed (NULL agent/grid, degenerate grid)
+ * On the toroidal peaks map coordinates are wrapped with ((v % n) + n) % n and distance is the wrapped
+ * offset; on the bounded --split map an off-grid cell is refused (-3), never wrapped, and distance is the
+ * plain offset. Either way the bounds check precedes any array index (CWE-787), and on every refusal
+ * NOTHING is changed. The accepted set is exactly view_look's candidate set.
+ * Scope of the claim: an API CONTRACT, not confinement — in C a DgaAgent holds the whole grid pointer
+ * itself (discipline, ba_core.h "honest ceiling"); the runtime backstop is Layer C (process/Wasm isolation). */
+#define BA_REACH_OK         0
+#define BA_REACH_FAR       -1
+#define BA_REACH_OCCUPIED  -2
+#define BA_REACH_MALFORMED -3
+
+static inline int wrap_coord(int v, int n) { return ((v % n) + n) % n; }   /* no overflow for any int v */
+static inline int torus_off(int a, int b, int n) { int d = a > b ? a - b : b - a; return d < n - d ? d : n - d; }
+
+static int view_move(DgaAgent *a, int nx, int ny) {
+    if (a == NULL || a->grid == NULL || a->grid->w <= 0 || a->grid->h <= 0) return BA_REACH_MALFORMED;
     Grid *g = a->grid;
+    int x, y, dx, dy;
+    if (a->bounded) {                                            /* split: non-toroidal — refuse, don't wrap */
+        if (nx < 0 || nx >= g->w || ny < 0 || ny >= g->h) return BA_REACH_MALFORMED;
+        x = nx; y = ny;
+        dx = x > a->x ? x - a->x : a->x - x; dy = y > a->y ? y - a->y : a->y - y;
+    } else {
+        x = wrap_coord(nx, g->w); y = wrap_coord(ny, g->h);
+        dx = torus_off(a->x, x, g->w); dy = torus_off(a->y, y, g->h);
+    }
+    if (x == a->x && y == a->y) return BA_REACH_OK;                          /* staying put */
+    if (!((dy == 0 && dx <= a->vision) || (dx == 0 && dy <= a->vision))) return BA_REACH_FAR;
+    if (g->occ[y * g->w + x] != NULL) return BA_REACH_OCCUPIED;
     g->occ[a->y * g->w + a->x] = NULL;
-    a->x = nx; a->y = ny;
-    g->occ[ny * g->w + nx] = a;
+    a->x = x; a->y = y;
+    g->occ[y * g->w + x] = a;
+    return BA_REACH_OK;
 }
 static void view_harvest_both(DgaAgent *a) {
     Field *f = a->field; int idx = a->y * f->w + a->x;
@@ -272,7 +306,8 @@ static bool dga_move_step(ba_agent *self) {
     int feats[64 * 3];
     for (i = 0; i < n; ++i) { feats[i * 3] = cand[i].sugar; feats[i * 3 + 1] = cand[i].spice; feats[i * 3 + 2] = cand[i].dist; }
     Cand pick = cand[ba_augmented_pick_desc(n, rule_idx, "dgadesc", feats, 3)];
-    if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y);
+    /* a candidate cell: always BA_REACH_OK; a refusal would leave the agent in place (then it harvests there) */
+    if (pick.x != a->x || pick.y != a->y) (void)view_move(a, pick.x, pick.y);
     view_harvest_both(a);
     return true;
 }

@@ -79,7 +79,7 @@ class NeighbourCensus(Capability):
 
     Reading each neighbour's public ``.kind`` happens *inside* this trusted, model-side capability;
     the raw neighbour objects are never handed back to the agent. This is the narrowing the task
-    asks for over the core's `LocaleView.neighbours()` (which returns agent objects).
+    asks for over the core's `LocaleView.neighbours()` (which, without `expose`, returns agent objects; deprecated).
     """
 
     __slots__ = ("_locale", "_own_kind", "_move_radius", "_grid", "_obs_radius")
@@ -119,13 +119,9 @@ class NeighbourCensus(Capability):
 
         Only the integer counts leave this method; the neighbour objects do not. We read a neighbour
         only through its public ``.kind`` — the single field the observation contract exposes."""
-        same = other = 0
-        for neighbour in self._locale.neighbours():
-            if neighbour.kind == self._own_kind:
-                same += 1
-            else:
-                other += 1
-        return same, other
+        counts = self._locale.tally("kind")         # counts only: no neighbour object or facet reaches here
+        same = counts.get(self._own_kind, 0)
+        return same, sum(counts.values()) - same
 
     def empty_cells(self) -> list:
         """Nearby empty cells (within the move radius) this agent may relocate into."""
@@ -324,7 +320,8 @@ class SchellingModel(Model):
                 agent.uses_harness = assign_uses_harness(
                     self._agentic_harness, self._harness_prob, self.rng_substream(("harness", i)))
             self.grid.place(agent, cells[i])                 # place first — census binds to position
-            locale = self.grid.locale_for(agent, radius=radius, moore=True)
+            locale = self.grid.locale_for(agent, radius=radius, moore=True, move_radius=move_radius,
+                                          expose=("kind",))   # neighbours() -> read-only facets (aid, kind)
             # POLA endowment: a narrow neighbour census (NOT the raw locale) + a private RNG stream
             # (+ a mediated model handle for LLM agents — their ONLY added authority). The census also
             # carries a counts-only, move-radius-bounded grid read for candidate_social_counts (informed

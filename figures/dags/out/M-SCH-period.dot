@@ -7,10 +7,10 @@ digraph "M-SCH-period" {
     "rec" [label="once per tick, after every agent:\nModel._record() (segregation, unhappy)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:88"];
   }
   subgraph "cluster_agent" { label="Each agent's step()" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "happy" [label="happy()? share of like neighbours\n≥ threshold (via the census capability)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:158"];
-    "empt" [label="census.empty_cells()" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:179"];
-    "pick" [label="pick a target with cap('rng')\n(or the LLM tier)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:182"];
-    "move" [label="census.move_to(target)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:187"];
+    "happy" [label="happy()? share of like neighbours\n≥ threshold (via the census capability)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:154"];
+    "empt" [label="census.empty_cells()" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:175"];
+    "pick" [label="pick a target with cap('rng')\n(or the LLM tier)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:178"];
+    "move" [label="census.move_to(target)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:183"];
     "next" [label="next agent; after the last:" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:23"];
   }
   "order" -> "happy" [style=solid color="#0b0b0b" arrowhead=normal];

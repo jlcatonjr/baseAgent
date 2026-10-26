@@ -342,7 +342,7 @@
   {
    "id": "D68",
    "topic": "mathAgents rc.1's M6 write_file notes, accepted as a known limitation",
-   "choice": "Jim (baseAgent session, 2026-10-18): pin mathAgents v1.0.0-rc.1 although its sync carries mathAgents' own M6 pilot notes unconditionally into @statement-formalizer, @proof-strategist and @tactic-planner (write artifacts with agentteams_runner write_file; statement-formalizer also run_command). baseAgent grants none of those tools, so nothing writes and D39 holds: the orchestrator is the only writer. mathAgents fixed the notes on main (conditional on the instance's own runner grants) for rc.2; baseAgent moves to rc.2 or 1.0.0 when it ships."
+   "choice": "Jim (baseAgent session, 2026-10-18): pin mathAgents v1.0.0-rc.1 although its sync carries mathAgents' own M6 pilot notes unconditionally into @statement-formalizer, @proof-strategist and @tactic-planner (write artifacts with agentteams_runner write_file; statement-formalizer also run_command). baseAgent grants none of those tools, so nothing writes and D39 holds: the orchestrator is the only writer. mathAgents fixed the notes on main (conditional on the instance's own runner grants) for rc.2; baseAgent moves to rc.2 or 1.0.0 when it ships. Note (2026-10-19): the fix did not reach rc.2 or v1.0.0. mathAgents v1.0.0 still carries the notes; the fix is mathAgents #53, open, planned for v1.0.1. baseAgent pins v1.0.0 with this limitation carried, and the HALT on write-capable grants to the nine holds until baseAgent pins mathAgents v1.0.1."
   },
   {
    "id": "D69",

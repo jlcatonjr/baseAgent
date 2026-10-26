@@ -95,28 +95,75 @@ static int census_empty_cells(NeighbourCensus *c, int *out /*pairs x,y*/, int ma
     return n;
 }
 
-/* Same-kind fraction the owner would see AT an arbitrary cell (cx,cy) — the option value the rich prompt
- * lists (mirrors the WASM host's fracAt). Empty neighbourhood → 1.0 (content), matching the host. */
-static double frac_at(NeighbourCensus *c, int cx, int cy) {
+/* ---- Reach bound (since 1.1, ABM audit KF-01; mirrors LocaleView.move_to / fracAt in Python + Endo.js) ----
+ * Refusal codes shared by census_move_to and census_frac_at (the C port's refusal API):
+ *     BA_REACH_OK          0   accepted
+ *     BA_REACH_FAR        -1   outside the census move_radius (wrapped Chebyshev distance on the torus)
+ *     BA_REACH_OCCUPIED   -2   target cell holds another agent (moves only)
+ *     BA_REACH_MALFORMED  -3   off grid or malformed (NULL handle, degenerate grid)
+ * On every refusal NOTHING is changed: no grid write, no position write. Coordinates are wrapped onto the
+ * torus with ((v % n) + n) % n (as Grid.cell does in Python) and only then used as an index, so no array
+ * is indexed before the bounds check (CWE-787).
+ * Scope of the claim: this is an API CONTRACT, not confinement. In C the census is a raw pointer an agent
+ * could forge or reach past (and its struct holds the grid pointer); the runtime backstop for an untrusted
+ * agent is Layer C (process/Wasm isolation), not this check. */
+#define BA_REACH_OK         0
+#define BA_REACH_FAR       -1
+#define BA_REACH_OCCUPIED  -2
+#define BA_REACH_MALFORMED -3
+/* Sentinel written to *out by census_frac_at on refusal: an impossible fraction (valid values are [0,1]). */
+#define BA_FRAC_REFUSED    (-1.0)
+
+static inline int wrap_coord(int v, int n) { return ((v % n) + n) % n; }   /* no overflow for any int v */
+/* Wrapped per-axis distance on the torus (0 <= result <= n/2); a, b already in [0,n). */
+static inline int torus_off(int a, int b, int n) { int d = a > b ? a - b : b - a; return d < n - d ? d : n - d; }
+
+/* Validate (cx,cy) against the census reach; writes the wrapped cell to (*wx,*wy) unless malformed. */
+static int census_reach(const NeighbourCensus *c, int cx, int cy, int *wx, int *wy) {
+    if (c == NULL || c->grid == NULL || c->owner == NULL || c->grid->w <= 0 || c->grid->h <= 0)
+        return BA_REACH_MALFORMED;
+    const Grid *g = c->grid;
+    int x = wrap_coord(cx, g->w), y = wrap_coord(cy, g->h);
+    int dx = torus_off(c->owner->x, x, g->w), dy = torus_off(c->owner->y, y, g->h);
+    *wx = x; *wy = y;                       /* the wrapped cell (callers use it only on BA_REACH_OK) */
+    if ((dx > dy ? dx : dy) > c->move_radius) return BA_REACH_FAR;            /* Chebyshev (Moore) */
+    return BA_REACH_OK;
+}
+
+/* Same-kind fraction the owner would see AT cell (cx,cy) — the option value the rich prompt lists (mirrors
+ * the WASM host's fracAt). Empty neighbourhood → 1.0 (content), matching the host. Bounded since 1.1: only
+ * the current cell or a cell within move_radius; on refusal returns the code, writes BA_FRAC_REFUSED to *out
+ * and changes no state. */
+static int census_frac_at(NeighbourCensus *c, int cx, int cy, double *out) {
+    int x, y, rc = census_reach(c, cx, cy, &x, &y);
+    if (rc != BA_REACH_OK) { if (out) *out = BA_FRAC_REFUSED; return rc; }
     Grid *g = c->grid; int same = 0, other = 0;
     for (int dy = -c->radius; dy <= c->radius; ++dy)
         for (int dx = -c->radius; dx <= c->radius; ++dx) {
             if (dx == 0 && dy == 0) continue;
-            int nx = wrap(cx + dx, g->w), ny = wrap(cy + dy, g->h);
+            int nx = wrap(x + dx, g->w), ny = wrap(y + dy, g->h);
             ba_agent *o = g->occ[ny * g->w + nx];
             if (!o) continue;
             if (((SchellingAgent *)o)->kind == c->owner->kind) same++; else other++;
         }
     int t = same + other;
-    return t ? (double)same / t : 1.0;
+    if (out) *out = t ? (double)same / t : 1.0;
+    return BA_REACH_OK;
 }
 
-static void census_move_to(NeighbourCensus *c, int nx, int ny) {
+/* Move the owner to (nx,ny): the current cell (no move) or an EMPTY cell within move_radius. Returns a
+ * BA_REACH_* code; on refusal nothing is changed. */
+static int census_move_to(NeighbourCensus *c, int nx, int ny) {
+    int x, y, rc = census_reach(c, nx, ny, &x, &y);
+    if (rc != BA_REACH_OK) return rc;
     Grid *g = c->grid;
     SchellingAgent *a = c->owner;
+    if (x == a->x && y == a->y) return BA_REACH_OK;                          /* staying put */
+    if (g->occ[y * g->w + x] != NULL) return BA_REACH_OCCUPIED;
     g->occ[a->y * g->w + a->x] = NULL;
-    a->x = nx; a->y = ny;
-    g->occ[ny * g->w + nx] = &a->base;
+    a->x = x; a->y = y;
+    g->occ[y * g->w + x] = &a->base;
+    return BA_REACH_OK;
 }
 
 /* The endowment bundle: EXACTLY the two capabilities this agent is granted. */
@@ -148,13 +195,15 @@ static bool schelling_step(ba_agent *self) {
     if (n > 0) {
         double ctx[9];                                             /* option 0 = STAY, 1..n = moves */
         { int s, o; census_counts(e->census, &s, &o); int t = s + o; ctx[0] = t ? (double)s / t : 1.0; }
-        for (int k = 0; k < n; ++k) ctx[k + 1] = frac_at(e->census, empties[2 * k], empties[2 * k + 1]);
+        for (int k = 0; k < n; ++k)                               /* candidates: always BA_REACH_OK */
+            (void)census_frac_at(e->census, empties[2 * k], empties[2 * k + 1], &ctx[k + 1]);
         /* PARITY: the deterministic rule moves to a RANDOM empty (never stays) — draw it exactly as before
          * (ba_rng_int_below over n) and map to option index 1..n. The augmented seam may override to any
          * of the n+1 options (incl. STAY), fail-closed to this rule when the host is absent. */
         int rule_idx = 1 + (int)ba_rng_int_below(e->rng, (uint32_t)n);
         int pick = ba_augmented_pick_ctx(n + 1, rule_idx, ctx);
-        if (pick > 0) census_move_to(e->census, empties[2 * (pick - 1)], empties[2 * (pick - 1) + 1]);
+        if (pick > 0)   /* a candidate cell: always BA_REACH_OK; a refusal would leave the agent in place */
+            (void)census_move_to(e->census, empties[2 * (pick - 1)], empties[2 * (pick - 1) + 1]);
         /* pick == 0 → STAY (no move) */
     }
     return true; /* Schelling agents never die */

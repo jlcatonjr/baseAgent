@@ -41,6 +41,7 @@ export
     # spatial capability
     Grid, LocaleView, place!, move_agent!, remove_agent!, position_of, occupant,
     neighbourhood, locale_for, here, neighbour_cells, neighbours, empty_cells, move_to!,
+    grid_cell, within, tally,
     # schedulers
     Scheduler, RandomActivation, SimultaneousActivation, schedule_step!,
     # trace emitter (baseagent-trace/v1)
@@ -198,14 +199,28 @@ function _wrap(g::Grid, x::Int, y::Int)::Union{Cell,Nothing}
     (0 <= x < g.width && 0 <= y < g.height) ? (x, y) : nothing
 end
 
-function place!(g::Grid, agent, cell::Cell)
+"""`cell` as a stored coordinate: a pair of integers, wrapped on a torus. Throws `ArgumentError` for a
+malformed cell or one off a bounded grid (since 1.1; KF-01: the grid never stores an unvalidated cell)."""
+function grid_cell(g::Grid, cell)::Cell
+    (cell isa Tuple && length(cell) == 2 && cell[1] isa Integer && cell[2] isa Integer &&
+     !(cell[1] isa Bool) && !(cell[2] isa Bool)) ||
+        throw(ArgumentError("not a cell: $(repr(cell)) (expected two integers)"))
+    x, y = Int(cell[1]), Int(cell[2])
+    w = _wrap(g, x, y)
+    w === nothing && throw(ArgumentError("cell $(repr(cell)) is off the $(g.width)x$(g.height) grid"))
+    return w
+end
+
+function place!(g::Grid, agent, cell)
+    cell = grid_cell(g, cell)
     haskey(g.occ, cell) && throw(ArgumentError("cell $cell already occupied"))
     g.occ[cell] = agent
     g.pos[agent] = cell
     return nothing
 end
 
-function move_agent!(g::Grid, agent, cell::Cell)
+function move_agent!(g::Grid, agent, cell)
+    cell = grid_cell(g, cell)
     old = g.pos[agent]
     (cell != old && haskey(g.occ, cell)) && throw(ArgumentError("cell $cell already occupied"))
     delete!(g.occ, old)
@@ -237,39 +252,160 @@ function neighbourhood(g::Grid, cell::Cell; radius::Int = 1, moore::Bool = true)
     return out
 end
 
-"""Mint the scoped spatial capability an agent is endowed with (`locale` in the WIT)."""
-locale_for(g::Grid, agent; radius::Int = 1, moore::Bool = true) = LocaleView(g, agent, radius, moore)
+"""Whether stored cell `b` lies in `neighbourhood(a; radius, moore)` (or is `a`): Chebyshev distance for
+Moore, Manhattan for von Neumann, the short way round on a torus. O(1)."""
+function within(g::Grid, a::Cell, b::Cell, radius::Int, moore::Bool = true)::Bool
+    dx, dy = abs(b[1] - a[1]), abs(b[2] - a[2])
+    if g.torus
+        dx, dy = min(dx, g.width - dx), min(dy, g.height - dy)
+    end
+    return (moore ? max(dx, dy) : dx + dy) <= radius
+end
+
+"""Mint the scoped spatial capability an agent is endowed with (`locale` in the WIT).
+
+`radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)
+bounds where it may move. Both are fixed here: the holder cannot widen them (since 1.1, KF-01).
+
+`expose` (opt-in facets, since 1.1): `nothing` (default, DEPRECATED — `neighbours` returns agent objects
+and warns once) or a tuple of field `Symbol`s; then `neighbours` returns `NamedTuple`s of `aid` plus those
+fields (a value snapshot, never the agent), and `tally` counts a field's values."""
+function locale_for(g::Grid, agent; radius::Int = 1, moore::Bool = true,
+                    move_radius::Union{Nothing,Int} = nothing, expose = nothing)
+    return LocaleView(g, agent, radius, moore, move_radius === nothing ? radius : move_radius,
+                      _check_expose(expose))
+end
+
+function _check_expose(expose)
+    expose === nothing && return nothing
+    (expose isa Tuple && all(e -> e isa Symbol, expose)) ||
+        throw(ArgumentError("expose must be `nothing` or a tuple of Symbols, got $(repr(expose))"))
+    length(unique(expose)) == length(expose) || throw(ArgumentError("expose has duplicate names: $(expose)"))
+    for e in expose
+        e === :aid && throw(ArgumentError("expose: :aid is always included; do not list it"))
+        startswith(String(e), "_") && throw(ArgumentError("expose: private name :$e refused"))
+        e === :endowment && throw(ArgumentError("expose: :endowment is authority, not a value"))
+    end
+    return expose
+end
 
 """A capability: read the neighbourhood of ONE agent's position and request a move — scoped to
-the agent it was minted for. This is the agent's entire spatial authority; it cannot query
-arbitrary cells or other agents' locales."""
+the agent it was minted for, with its reach fixed at mint (since 1.1):
+  * perception (`neighbour_cells`, `neighbours`, `tally`) up to `radius`;
+  * move options (`empty_cells`) up to `max(radius, move_radius)`;
+  * `move_to!` only to the current cell or an EMPTY cell within `move_radius` (wrapped on a torus).
+Anything beyond throws `ArgumentError` and changes nothing. This is the agent's entire spatial
+authority; it cannot query arbitrary cells or other agents' locales. (Julia: discipline, not a
+runtime boundary — the fields are reachable by reflection; see the module docstring.)"""
 struct LocaleView <: Capability
     grid::Grid
     agent::Any
     radius::Int
     moore::Bool
+    move_radius::Int
+    expose::Union{Nothing,Tuple{Vararg{Symbol}}}
+    function LocaleView(grid::Grid, agent, radius::Int, moore::Bool, move_radius::Int = radius,
+                        expose = nothing)
+        (radius < 0 || move_radius < 0) &&
+            throw(ArgumentError("radius and move_radius must be non-negative"))
+        new(grid, agent, radius, moore, move_radius, _check_expose(expose))
+    end
 end
 
 here(lv::LocaleView)::Cell = position_of(lv.grid, lv.agent)
 
-neighbour_cells(lv::LocaleView, radius::Int = lv.radius)::Vector{Cell} =
-    neighbourhood(lv.grid, here(lv); radius = radius, moore = lv.moore)
+function _bounded(radius::Integer, limit::Int, what::String)::Int
+    (radius < 0 || radius > limit) &&
+        throw(ArgumentError("$what radius $radius is outside this view's reach (0..$limit, fixed at mint)"))
+    return Int(radius)
+end
 
-"""Occupant OBJECTS in reach. Model capabilities usually attenuate this further (e.g. Schelling's
-census returns kind-*counts*, never the neighbour objects)."""
-function neighbours(lv::LocaleView, radius::Int = lv.radius)
-    out = Any[]
+"""The cells around this agent, out to `radius` (default and maximum: the perception radius)."""
+neighbour_cells(lv::LocaleView, radius::Integer = lv.radius)::Vector{Cell} =
+    neighbourhood(lv.grid, here(lv); radius = _bounded(radius, lv.radius, "perception"), moore = lv.moore)
+
+const _FacetScalar = Union{Base.BitInteger,Bool,Float16,Float32,Float64,String,Nothing}
+_facet_value_ok(v) = v isa _FacetScalar || (v isa Tuple && all(_facet_value_ok, v))
+
+function _facet_field(o, name::Symbol)
+    hasfield(typeof(o), name) ||
+        throw(ArgumentError("neighbour of type $(typeof(o)) has no field :$name to expose"))
+    v = getfield(o, name)                       # the field itself, never an overloaded getproperty
+    _facet_value_ok(v) ||
+        throw(ArgumentError("field :$name holds a $(typeof(v)); facets carry only Int/Float/String/Bool/nothing (or tuples of these)"))
+    return v
+end
+
+function _facet(o, expose::Tuple{Vararg{Symbol}})
+    names = (:aid, expose...)
+    return NamedTuple{names}(Tuple(_facet_field(o, n) for n in names))
+end
+
+"""Set by the first object-returning `neighbours` call (the one-time deprecation warning); tests reset it."""
+const _warned_object_neighbours = Ref(false)
+
+"""Occupants in reach. On a faceted view (`expose` set at mint) each is a `NamedTuple` of `aid` plus the
+exposed fields — a value snapshot, never the agent. On an un-faceted view (DEPRECATED since 1.1; the
+default flips in 2.0) the occupant OBJECTS are returned and a one-time warning is emitted."""
+function neighbours(lv::LocaleView, radius::Integer = lv.radius)
+    if lv.expose === nothing
+        if !_warned_object_neighbours[]
+            _warned_object_neighbours[] = true
+            @warn "LocaleView.neighbours() returns agent objects: this is deprecated since 1.1 and the default " *
+                  "changes in 2.0; mint the view with locale_for(...; expose=(:field, ...)) for facets, or use tally"
+        end
+        out = Any[]
+        for c in neighbour_cells(lv, radius)
+            o = occupant(lv.grid, c)
+            o !== nothing && push!(out, o)
+        end
+        return out
+    end
+    out = NamedTuple[]
     for c in neighbour_cells(lv, radius)
         o = occupant(lv.grid, c)
-        o !== nothing && push!(out, o)
+        o !== nothing && push!(out, _facet(o, lv.expose))
     end
     return out
 end
 
-empty_cells(lv::LocaleView, radius::Int = lv.radius)::Vector{Cell} =
-    [c for c in neighbour_cells(lv, radius) if occupant(lv.grid, c) === nothing]
+"""Counts of the values of exposed field `name` among the occupants in reach: `Dict(value => count)`.
+Counts only — no agent and no aid leaves. `name` must be in the view's `expose` (an un-faceted view
+refuses)."""
+function tally(lv::LocaleView, name::Symbol, radius::Integer = lv.radius)
+    (lv.expose !== nothing && name in lv.expose) ||
+        throw(ArgumentError("tally(:$name): not an exposed field of this view (expose = $(repr(lv.expose)))"))
+    counts = Dict{Any,Int}()
+    for c in neighbour_cells(lv, radius)
+        o = occupant(lv.grid, c)
+        if o !== nothing
+            v = _facet_field(o, name)
+            counts[v] = get(counts, v, 0) + 1
+        end
+    end
+    return counts
+end
 
-move_to!(lv::LocaleView, cell::Cell) = move_agent!(lv.grid, lv.agent, cell)
+"""Empty cells out to `radius` (default: the perception radius; maximum: max(radius, move_radius)), in
+the neighbourhood's order. They disclose which cells are EMPTY that far, not who occupies the others."""
+function empty_cells(lv::LocaleView, radius::Integer = lv.radius)::Vector{Cell}
+    r = _bounded(radius, max(lv.radius, lv.move_radius), "move-option")
+    return [c for c in neighbourhood(lv.grid, here(lv); radius = r, moore = lv.moore)
+            if occupant(lv.grid, c) === nothing]
+end
+
+"""Move to `cell`: the current cell (no move) or an EMPTY cell within the move radius (wrapped on a
+torus). Throws `ArgumentError` for anything else (too far, off a bounded grid, malformed, occupied);
+state is unchanged on refusal."""
+function move_to!(lv::LocaleView, cell)
+    h = here(lv)
+    cell == h && return nothing
+    target = grid_cell(lv.grid, cell)
+    target == h && return nothing
+    within(lv.grid, h, target, lv.move_radius, lv.moore) ||
+        throw(ArgumentError("cell $(repr(cell)) is outside this view's move radius $(lv.move_radius)"))
+    return move_agent!(lv.grid, lv.agent, target)
+end
 
 # =================================================================================================
 # Schedulers — capability-blind activation (doc 01 §6; scheduler.py). Deliberately blind to what
