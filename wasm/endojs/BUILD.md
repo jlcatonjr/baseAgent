@@ -22,9 +22,9 @@ directory's `package.json` + committed `package-lock.json`:
 | Tool | Version (pin) | Role |
 |---|---|---|
 | Node.js | ≥ 20 LTS | host runtime for jco/transpiled bundle |
-| `@bytecodealliance/jco` | `1.34.0` | `jco componentize --bundle` / `jco transpile` |
-| `@bytecodealliance/componentize-js` | `0.22.0` (jco 1.34 declares `^0.22.0`) | JS → wasm Component (StarlingMonkey); resource-import support |
-| `@bytecodealliance/preview2-shim` | `0.25.0` | componentize-js's runtime WASI dependency |
+| `@bytecodealliance/jco` | `1.36.1` (verified build: `1.32.1`; see `build-endojs.sh`) | `jco componentize --bundle` / `jco transpile` |
+| `@bytecodealliance/componentize-js` | `0.23.0` (jco 1.36.1 declares `^0.23.0`) | JS → wasm Component (StarlingMonkey); resource-import support |
+| `@bytecodealliance/preview2-shim` | `0.27.1` | componentize-js's runtime WASI dependency |
 | `ses` | `1.15.0` exact, locked (sha512 integrity) in `package-lock.json` | `lockdown()` / `harden()` (bundled into the component) |
 | `wasm-tools` | `1.220.0` | `wasm-tools validate` (world-binding check) |
 
@@ -33,9 +33,9 @@ bash wasm/scripts/00-install-toolchain.sh --check        # read-only: installed 
 (cd wasm/endojs && npm ci --ignore-scripts)              # lockfile-exact ses; build-endojs.sh does this
 ```
 
-Never pass `--aot` / enable AOT to `jco componentize`: the AOT path downloads weval through
-`decompress` (accepted-but-unfixed advisories; see `wasm/scripts/README.md`), and `build-endojs.sh`
-refuses it.
+Never pass `--aot` / enable AOT to `jco componentize`: the AOT path downloads and extracts a weval
+binary at build time (under the pre-2026-10-26 pins, through `decompress` and its path-traversal
+advisories; see `wasm/scripts/README.md`), and `build-endojs.sh` refuses it (@security C2).
 
 > `entry.mjs` does `import "ses"` — componentize-js **bundles** ses into the component, so `lockdown()`
 > runs inside StarlingMonkey at instantiation. If the bundler cannot resolve the bare specifier, point

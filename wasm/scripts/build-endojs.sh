@@ -23,13 +23,16 @@ if ! have jco; then warn "jco absent — skipping the componentize build (run 00
 # standalone `componentize-js` CLI: componentize-js 0.22.0's src/cli.js does `import { program } from
 # 'commander'` without declaring commander as a dependency, so it resolves a transitive CJS commander
 # 2.20.3 and dies at load ("Named export 'program' not found"). That is an upstream packaging defect, not
-# a toolchain-install problem, and it does not affect jco.
-# Version drift is reported, not fatal: the installer pins jco 1.34.0, but jco 1.32.1 (componentize-js
-# 0.22.0) was verified on 2026-10-02 to rebuild this component with the same world and identical
-# behaviour (40/40 offline stub cells vs the certified artifact). The output is NOT bit-reproducible:
+# a toolchain-install problem, and it does not affect jco. componentize-js 0.23.0's npm metadata still
+# declares no commander dependency, so assume the defect persists (not runtime-checked).
+# Version drift is reported, not fatal: the installer pins jco 1.36.1 (componentize-js 0.23.0, bumped
+# 2026-10-26 for GHSA-hrh2-vp3x-79xf). The VERIFIED version is still jco 1.32.1 (componentize-js 0.22.0):
+# on 2026-10-02 it rebuilt this component with the same world and identical behaviour (40/40 offline stub
+# cells vs the certified artifact). 1.36.1 has NOT yet been certified for this build: re-run the 40-cell
+# comparison and the harness before treating it as verified. The output is NOT bit-reproducible:
 # two consecutive builds from the same tree differ by a few hundred bytes (Wizer snapshot), so record the
 # sha256 below and certify by behaviour rather than by hash.
-JCO_PIN="${JCO_PIN:-1.34.0}"
+JCO_PIN="${JCO_PIN:-1.36.1}"
 JCO_HAVE="$(jco --version 2>/dev/null || true)"
 [ "$JCO_HAVE" = "$JCO_PIN" ] && ok "jco $JCO_HAVE ($(command -v jco))" \
   || warn "jco $JCO_HAVE at $(command -v jco) (installer pin $JCO_PIN) — 1.32.1 is verified to work; anything else: re-certify"
@@ -59,8 +62,10 @@ if [ "$have_ses" != "$SES_PIN" ]; then
   ( cd "$EJS" && npm ci --ignore-scripts ) || die "npm ci failed (is wasm/endojs/package-lock.json in sync with package.json?)"
 else ok "ses $SES_PIN present in wasm/endojs/node_modules"; fi
 # @security C2 (2026-09-29): NEVER pass --aot / --enable-aot, or set enableAot. componentize-js's AOT
-# path fetches and extracts a weval binary through `decompress`, which carries accepted-but-unfixed
-# path-traversal advisories (GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm, GHSA-jwp9-9v96-94mx).
+# path fetches and extracts a weval binary at build time. Under the 2026-09-29 pins that went through
+# `decompress` (path-traversal advisories GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm, GHSA-jwp9-9v96-94mx,
+# later GHSA-hrh2-vp3x-79xf). The 2026-10-26 pins take weval 0.5.x (tar + fflate, no decompress), but
+# C2 stands unchanged: AOT is still a build-time network fetch + extract, and it is not part of these builds.
 # Defense in depth: the componentize call below passes NO user flags today, so this guard cannot fire
 # on the current build; it exists so a future change that forwards "$@" / JCO_*_FLAGS stays AOT-free.
 case " $* ${JCO_COMPONENTIZE_FLAGS:-} ${JCO_FLAGS:-} " in
