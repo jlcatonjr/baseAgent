@@ -63,8 +63,10 @@ Each write to `.git/` (the hook) and the new CI workflow is cleared by `@securit
    CLAUDE.md note, the merge guard workflow and the hook script (step 6). Jim merges it with the usual operator script.
 2. **Worktree and branch.** From the main checkout, without switching it:
    `git worktree add -b dev/agenticcapital-alignment ~/githubrepositories/baseAgent-alignment main`.
-3. **Its own environment.** A venv for the worktree, with an editable install of the worktree. Every test run begins
-   by asserting that `baseagent.__file__` and `augment.__file__` are inside the worktree.
+3. **Its own environment.** A venv **outside** the worktree (`~/githubrepositories/.venvs/baseAgent-alignment`), with
+   `.github/ci-requirements.txt` and an editable install of the worktree. Inside the worktree, its site-packages would
+   be counted as repository files by Experiment 1's code-identity test. Every test run begins by asserting that
+   `baseagent.__file__` and `augment.__file__` are inside the worktree, and runs `tests` with `tests.yml`'s deselects.
 4. **Tracked plan files.** The branch's plans and step CSVs go in
    `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/plans/` on the branch. A copy also goes in
    `tmp/by-week/`, as Rule 9 requires.

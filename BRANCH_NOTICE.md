@@ -18,6 +18,8 @@ Full rule: `.claude/CLAUDE.md`, "The AgenticCapital alignment branch". Plan:
    a checkout that other sessions share.
 2. `bash scripts/hooks/install-alignment-pre-push.sh`. It installs a pre-push hook that refuses pushing this branch's
    commits to `main` or `release/*`. It refuses to replace a different pre-push hook; merge the two by hand if so.
-3. Create a venv for the worktree (`python -m venv .venv && .venv/bin/pip install -e ".[dev]"`), and check that
-   `baseagent.__file__` is inside the worktree before running tests.
+3. Create a venv **outside** the worktree (inside it, Experiment 1's code-identity test counts its files), install
+   `.github/ci-requirements.txt` with `--require-hashes` and then `pip install --no-deps -e .` from the worktree, and
+   check that `baseagent.__file__` is inside the worktree. Run `pytest tests` with the deselects listed in
+   `.github/workflows/tests.yml`.
 4. `git pull` before starting work. If a push is rejected, pull, merge, re-test and push again.
