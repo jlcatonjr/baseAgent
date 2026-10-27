@@ -1,0 +1,28 @@
+{
+ "analysis_code": "c19e049412fb8e5bb7bbe35fb207f8b1f2c609130ff6fa79fdb7dfebe71ac780",
+ "frozen": 1793069116.328958,
+ "files": {
+  "analysis/analysis.py": "8c2e93dac26f43d061d813da3cb76614650cde09a51e2475ca6fb51219cea2d1",
+  "analysis/analyze.py": "3490893ed3ee991b35ea5c0cf998d01177a878d3b6e9e04907b3d484d9a40e1b",
+  "config/analysis_v6.json": "29cc195c11a0104ef730f8357f926ff69c8d2b09ce689bfe936412369572f0da",
+  "config/experiment1_v16.json": "36333465549a521d4bfd0d0f101501ac4b01bac25f4193ebf4372202cb7b2df7",
+  "../../../.venv-exp1/lib/python3.11/site-packages/baseagent/production/service.py": "809d3e442ffd1b078829d47f69bc8946300660930b8fff318baeac6cf72efe84"
+ },
+ "secondary_analysis": {
+  "plan/bayesian_analysis_plan_v1.md": "060e3f8a0113fcb1444a012505fd5a9877944d3867e396764046682dbec8285d",
+  "../Statistics/bayesian_analysis.R": "24af7b3f405d3e20cb2dc0d7ff2e66879f40dbff209eda617c3f4ba399080ff8"
+ },
+ "supersedes": {
+  "marker": "plan/ANALYSIS_FROZEN.json",
+  "analysis_code": "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368"
+ },
+ "departures": [
+  {
+   "plan_sha": "47b4a94d2e1533d4f606f82da4a4d67eafe4e8df6928d0b4de524a30213cdb92",
+   "record": "plan/T5-1-DEPARTURE-jev-argmax-0.01.md",
+   "record_sha256": "8938eb51f2ff2dc0cc6b001a94ac11ddeb188d065136b438e2f5fe2ab453d75e",
+   "argmax_reporting_unit": 0.01,
+   "label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026"
+  }
+ ]
+}
