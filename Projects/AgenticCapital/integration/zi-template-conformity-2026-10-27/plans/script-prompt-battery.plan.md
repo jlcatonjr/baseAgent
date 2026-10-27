@@ -3,7 +3,8 @@
 Jim's decisions: both gpt-4o-mini and gemini-3.1-flash-lite (frozen core profiles from experiments/harness/llm_uniformity.json),
 small size, $5 hard cap; the model runs the script (draw unchanged), reply = a menu price; RNG tool switchable.
 
-Scope of this step: the tool-OFF arm only. The frozen ChatBackend seals every request, so native tool calling needs a
+Scope of this step: the tool-OFF arm only. (Superseded in part: the RNG-tool arm was then built on the branch,
+`tool_chat.py` and `battery.py --tool`, and has not been run.) The frozen ChatBackend seals every request, so native tool calling needs a
 sealed multi-turn extension to the production backend: a separate framework step with @security and @code-hygiene.
 
 Parts (symmetric world, configs v15-v20 parameters):

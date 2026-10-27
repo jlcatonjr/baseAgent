@@ -1,6 +1,8 @@
 # Design: sealed tool calling for the script-prompt battery's RNG-tool arm
 
-*27 October 2026, alignment branch. Status: design for `@security` review; nothing implemented yet. Jim's decisions: the
+*27 October 2026, alignment branch. Status: implemented in `augment/backends/tool_chat.py` (`ToolChat`, `OfferBackend` for S1, `FinishBackend` for S2)
+with `tool_max_tokens` = 48; this note is the design record. `ToolChatBackend.answer_with_tools` below was implemented
+as `ToolChat.offer`/`finish`, with the caller running the tool between them. Jim's decisions: the
 model runs the ZI rule's script; an RNG tool, switchable on and off, that is the non-LLM agents' own tool (imported,
 not reimplemented); build native tool calling next on the branch.*
 

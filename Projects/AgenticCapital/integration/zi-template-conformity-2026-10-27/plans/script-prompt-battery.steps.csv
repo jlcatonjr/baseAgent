@@ -7,3 +7,5 @@ step,agent,action,inputs,outputs,status,notes,depends_on
 6,jim,Go for the paid run,step 5,decision,done,,5
 7,orchestrator,Paid run under $5 cap; summary; comparison with ZI controls,step 6,records + summary,done,paid,6
 8,conflict-auditor,Close-out,all,verdict,pending,read-only,7
+9,orchestrator,Build RNG-tool arm (augment/backends/tool_chat.py; battery --tool),tool-arm-design.md,tool_chat.py; tests/test_tool_chat.py,done,@security C1-C5 verified; PASS for one paid run under its own cap,7
+10,jim,Go for the paid tool-on run,step 9,decision,pending,,9

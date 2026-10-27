@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""battery.py: the script-prompt battery, tool-off arm (exploratory; never pooled with Experiment 1).
+"""battery.py: the script-prompt battery, tool-off and RNG-tool arms (exploratory; never pooled with Experiment 1).
 Lifecycle: EXPLORATORY (alignment branch, 2026-10-27). Retire or promote with the next experiment's design.
 
 The model gets the code a ZI trader runs (script_prompt.render) and is asked for the price that code returns. Calls go
