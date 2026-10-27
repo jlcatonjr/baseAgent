@@ -46,8 +46,8 @@ API reports probabilities to two decimals); the returned option is the second-ra
 one.
 
 Rounding cannot reverse an order, and a choice sampled from the reported distribution would often fall more than one
-unit below the top, not always exactly 0.01 under it. So at near-ties jev's choice and its reported probabilities come
-from slightly different numbers. The adapter copies the choice and the probabilities exactly as the API returns them,
+unit below the top, not always exactly 0.01 under it. So at near-ties the counts are consistent with jev's choice and its
+reported probabilities coming from slightly different numbers. The adapter copies the choice and the probabilities exactly as the API returns them,
 so this is a property of the API, not a defect of the harness or the recording. The check, which fails closed (Jim's
 note of 2 October), worked as written: it was meant to catch defects on our side, such as a renamed field, and what it
 found is that jev's argmax holds to within one reporting unit rather than exactly.
