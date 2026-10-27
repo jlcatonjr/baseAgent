@@ -68,10 +68,11 @@ def code_blocks():
     return quote, settle
 
 
-def rng_tool(trader, a, b):
+def rng_tool(trader, a, b, menu=None):
     """The RNG tool: the trader's own `rng` capability, called exactly as the rule calls it. Bounds outside the menu's
-    index range are refused (ValueError), so the tool can only draw an index the rule could draw."""
-    n = len(trader.menu)
+    index range are refused (ValueError), so the tool can only draw an index the rule could draw. `menu` defaults to
+    the trader's own; a caller showing another menu passes it."""
+    n = len(menu if menu is not None else trader.menu)
     if not (isinstance(a, int) and isinstance(b, int) and 0 <= a <= b <= n - 1):
         raise ValueError(f"rng_randint({a!r}, {b!r}) outside the menu's index range [0, {n - 1}]")
     return trader.cap("rng").randint(a, b)

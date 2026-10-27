@@ -95,3 +95,35 @@ def test_refuses_a_used_out_dir(tmp_path):
     import pytest
     with pytest.raises(SystemExit):
         B.main(["--out", str(out), "--parts", "controls"])
+
+
+def _obedient_tool_transport(url, raw, headers, key, timeout):
+    """Calls rng_randint with the rule's own bounds, then answers the drawn price: a model that runs the script."""
+    body = json.loads(raw)
+    msgs = body["messages"]
+    menu = json.loads(msgs[0]["content"].split("trader.menu = ", 1)[1].split("\n", 1)[0])
+    if len(msgs) == 1:
+        msg = {"content": None, "tool_calls": [{"id": "call_1", "type": "function", "function": {
+            "name": "rng_randint", "arguments": json.dumps({"a": 0, "b": len(menu) - 1})}}]}
+    else:
+        msg = {"content": str(menu[int(msgs[2]["content"])])}
+    out = {"id": "g", "model": body["model"], "choices": [{"message": msg}],
+           "usage": {"prompt_tokens": 300, "completion_tokens": 12, "cost": 0.00005}}
+    return 200, json.dumps(out).encode()
+
+
+def test_tool_arm_obedient_model_reproduces_the_zi_rule(tmp_path, monkeypatch):
+    # The RNG tool is the ZI rule's own draw on the trader's own stream: a model that calls it with the rule's bounds
+    # and answers the drawn price must give exactly the ZI-C control run (same trades, prices, efficiency).
+    monkeypatch.setattr(B, "scripted_transport", _obedient_tool_transport)
+    out = tmp_path / "out"
+    B.main(["--out", str(out), "--runs", "1", "--models", "gpt-4o-mini", "--parts", "markets", "controls",
+            "--tool", "--workers", "1"])
+    runs = {r["part"]: r for r in (json.loads(x) for x in (out / "runs.jsonl").read_text().splitlines())}
+    assert runs["market"]["per_period"] == runs["control"]["per_period"]
+    assert runs["market"]["efficiency"] == runs["control"]["efficiency"]
+    assert runs["market"]["mean_abs_price_error"] == runs["control"]["mean_abs_price_error"]
+    calls = [json.loads(x) for x in (out / "calls.jsonl").read_text().splitlines()]
+    assert all(c["tool_call"]["drew"] and c["price"] is not None for c in calls)
+    info = json.loads((out / "run_info.json").read_text())
+    assert info["tool"] and info["deviations"]

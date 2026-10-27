@@ -16,3 +16,13 @@ keeps the prose design, and the script design is for the next experiment and the
 alignment branch (`BRANCH_PLAN.md`). Jim's decisions: both gpt-4o-mini and gemini-3.1-flash-lite, the small size, a $5
 cap. It is built and tested offline first; the paid run waits for Jim's go, with the D9 question (integration plan,
 `PLAN.md:23`) put to him at that point. See `integration/zi-template-conformity-2026-10-27/CONFORMITY_PLAN.md`.
+
+## D9 ruling (Jim, 27 October 2026, in session)
+
+The script-prompt battery is new exploratory data outside Experiment 1's LLM-arm records. D9 does not cover it. It is
+never pooled with Experiment 1 or used in its analysis.
+
+## Runs
+
+- `records/2026-10-27-tool-off/`: the tool-off arm, gpt-4o-mini and gemini-3.1-flash-lite (frozen core profiles),
+  600 decision calls and 5 market runs per model, cap $5, on Jim's go of 27 October 2026.

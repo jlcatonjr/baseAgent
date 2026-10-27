@@ -12,8 +12,13 @@ Parts (symmetric world; the grid, worlds and period rules of Experiment 1's conf
   markets    `--runs` kevin_cda market runs (periods, turns and quiescence from experiment1_v20.json; ZI-C menus),
              every trader the model;
   controls   the same seeds with the ZI-C rule (offline, free).
-An unusable reply is no quote (never the ZI draw). The RNG tool arm is not here: the sealed backend has no tool
-calling yet (see the plan in Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/plans/).
+An unusable reply is no quote (never the ZI draw).
+
+`--tool` runs the RNG-tool arm: the prompt offers `rng_randint(a, b)` and the request goes through
+augment/backends/tool_chat.py's two sealed shapes (S1 offers the tool with max_tokens = TOOL_MAX_TOKENS, a recorded
+deviation from the 8-token standard; S2 returns the tool's result for the final answer with the profile's 8). The tool
+runs `trader.cap('rng').randint(a, b)` on the trader's own substream (script_prompt.rng_tool); the arguments are parsed
+strictly and re-serialized canonically; one tool call per decision; a bad call is no quote and sends no S2.
 
 Spend: before every call a reservation, (request bytes + 64) x the prompt price + max_tokens x the completion price
 (the frozen endpoint snapshot's prices), is recorded in the run's ledger; a call that would take the committed spend
@@ -43,6 +48,7 @@ sys.path[:0] = [str(ROOT), str(HERE)]
 
 import script_prompt as SP                                                  # noqa: E402
 from augment.backends import openrouter as OR                                # noqa: E402
+from augment.backends import tool_chat as TC                                 # noqa: E402
 from baseagent.markets.cda.model import CDAMarketModel                       # noqa: E402
 from baseagent.markets.cda.strategies import Strategy, grid_menu             # noqa: E402
 from baseagent.markets.zi_traders import competitive_equilibrium            # noqa: E402
@@ -53,6 +59,18 @@ MANIFEST = ROOT / "experiments/harness/llm_uniformity.json"
 WORLD = "symmetric"
 DECISION_SEED = 900001
 MARKET_SEEDS = tuple(range(910001, 910011))
+
+
+TOOL_MAX_TOKENS = 48
+RNG_TOOL = {"type": "function", "function": {
+    "name": "rng_randint",
+    "description": "Runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the integer drawn.",
+    "parameters": {"type": "object", "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}},
+                   "required": ["a", "b"], "additionalProperties": False}}}
+
+
+def tool_profile(model: str) -> dict:
+    return dict(core_profile(model), tools=[RNG_TOOL], tool_choice="auto", tool_max_tokens=TOOL_MAX_TOKENS)
 
 
 class CapReached(RuntimeError):
@@ -116,10 +134,15 @@ class Caller:
     META = ("provider", "model", "finish_reason", "prompt_tokens", "completion_tokens", "reasoning_tokens",
             "reasoning_present", "cost", "usage_invalid")
 
-    def __init__(self, model, run_seed, ledger, record, key=None, transport=None):
-        self.model, self.ledger, self.record = model, ledger, record
-        self.backend = OR.ChatBackend(core_profile(model), key=key, transport=transport)
-        self.backend.bind_run(run_seed)
+    def __init__(self, model, run_seed, ledger, record, key=None, transport=None, tool=False):
+        self.model, self.ledger, self.record, self.tool = model, ledger, record, tool
+        if tool:
+            self.tc = TC.ToolChat(tool_profile(model), key=key, transport=transport)
+            self.tc.bind_run(run_seed)
+            self.backend = self.tc.offer_backend
+        else:
+            self.backend = OR.ChatBackend(core_profile(model), key=key, transport=transport)
+            self.backend.bind_run(run_seed)
         snap = OR.load_snapshot(self.backend.profile["slug"])
         pp, cp = OR.endpoint_prices(snap, self.backend.profile["provider"])        # USD per million tokens
         if not (pp > 0 and cp > 0):
@@ -128,31 +151,71 @@ class Caller:
         self.key = key
         self.halt = None                                  # a threading.Event set on any unexpected error
 
-    def ask(self, text, menu, ident, tags):
-        """One call: (price or None, reason). The call identity (agent, period, call number) seeds the request."""
+    def _send(self, backend, payload, what):
+        """Reserve from the exact body, send, settle. Returns (reply or None, meta, error)."""
+        body = backend.build_request(payload)
+        nbytes = len(json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode())
+        usd = (nbytes + 64) * self.pp + body["max_tokens"] * self.cp
+        rid = self.ledger.reserve(usd, what)
+        reply, meta, err = None, {}, None
+        try:
+            reply = backend.answer(payload)
+            meta = dict(reply.meta)
+        except Exception as exc:                                              # noqa: BLE001 - recorded, no quote
+            err = f"{type(exc).__name__}: {str(exc)[:160]}"
+        cost = meta.get("cost")
+        if cost is None and isinstance(meta.get("prompt_tokens"), int) and isinstance(meta.get("completion_tokens"), int):
+            cost = meta["prompt_tokens"] * self.pp + meta["completion_tokens"] * self.cp   # tokens at frozen prices
+        return reply, meta, err, self.ledger.settle(rid, cost)
+
+    def ask(self, text, menu, ident, tags, trader=None):
+        """One decision: (price or None, reason). The call identity (agent, period, call number) seeds the request(s)."""
         if self.halt is not None and self.halt.is_set():
             raise CapReached("halted after an unexpected error; no further calls")
+        what = f"{self.model} {tags.get('part')} {ident}"
+        tool_rec, usd = None, 0.0
         with self.backend.call_identity(*ident):
-            body = self.backend.build_request(text)
-            nbytes = len(json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode())
-            usd = (nbytes + 64) * self.pp + self.backend.profile["max_tokens"] * self.cp
-            rid = self.ledger.reserve(usd, f"{self.model} {tags.get('part')} {ident}")
-            err, reply, meta = None, "", {}
-            try:
-                r = self.backend.answer(text)
-                reply, meta = str(r), dict(r.meta)
-            except Exception as exc:                                          # noqa: BLE001 - recorded, no quote
-                err = f"{type(exc).__name__}: {str(exc)[:160]}"
-            cost = meta.get("cost")
-            if cost is None and isinstance(meta.get("prompt_tokens"), int) and isinstance(meta.get("completion_tokens"), int):
-                cost = meta["prompt_tokens"] * self.pp + meta["completion_tokens"] * self.cp   # tokens at frozen prices
-            settled = self.ledger.settle(rid, cost)
+            if not self.tool:
+                reply, meta, err, usd = self._send(self.backend, text, what)
+            else:
+                with self.tc.finish_backend.call_identity(*ident):
+                    reply, meta, err, usd = self._send(self.tc.offer_backend, text, what + " S1")
+                    if err is None:
+                        try:
+                            call = self.tc.call(reply)
+                        except TC.ToolCallError as exc:
+                            call, err = None, f"ToolCallError: {exc}"
+                        if call is not None:
+                            tool_rec = {"arguments": str(call.get("arguments"))[:128], "drew": False}
+                            try:
+                                args = TC.parse_int_args(call.get("arguments"))
+                                if trader is None:
+                                    raise TC.ToolCallError("no trader stream for the tool")
+                                result = SP.rng_tool(trader, args["a"], args["b"], menu)
+                                tool_rec.update(a=args["a"], b=args["b"], result=result, drew=True)
+                                bundle = TC.ToolChat.finish_bundle(text, call["id"], args, result)
+                                try:
+                                    reply, meta2, err, usd2 = self._send(self.tc.finish_backend, bundle, what + " S2")
+                                except CapReached:                # the draw happened: record it before stopping
+                                    self.record(dict(tags, model=self.model, ident=list(ident), price=None,
+                                                     reason="cap", err="cap reached before S2", usd=usd, tool=True,
+                                                     tool_call=tool_rec, drew_no_quote=True, meta={}))
+                                    raise
+                                usd += usd2
+                                meta = dict(meta2, s1_prompt_tokens=meta.get("prompt_tokens"),
+                                            s1_completion_tokens=meta.get("completion_tokens"))
+                            except (TC.ToolCallError, ValueError) as exc:
+                                reply, err = None, f"ToolCallError: {exc}"[:200]
+        reply = str(reply) if reply is not None else ""
         price, reason = (None, "error") if err else SP.classify_price(reply, menu)
         if self.key:                                      # defence in depth: never record the key, wherever it came from
             err = err.replace(self.key, "***") if err else err
             reply = reply.replace(self.key, "***")
+            if tool_rec:
+                tool_rec = json.loads(json.dumps(tool_rec).replace(self.key, "***"))
         rec = dict(tags, model=self.model, ident=list(ident), ps=hashlib.sha256(text.encode()).hexdigest()[:16],
-                   reply=reply[:64], price=price, reason=reason, err=err, usd=settled,
+                   reply=reply[:64], price=price, reason=reason, err=err, usd=usd, tool=self.tool,
+                   tool_call=tool_rec, drew_no_quote=bool(tool_rec and tool_rec.get("drew") and price is None),
                    meta={k: meta[k] for k in self.META if k in meta})
         self.record(rec)
         return price, reason
@@ -168,10 +231,10 @@ class ScriptLLM(Strategy):
 
     def quote(self, trader):
         self.n += 1
-        text, menu = SP.render(trader.role, trader.valuation, trader.menu)
+        text, menu = SP.render(trader.role, trader.valuation, trader.menu, tool=self.caller.tool)
         period = max(self.model_ref.period, 0)
         price, _ = self.caller.ask(text, menu, (trader.aid, period, self.n),
-                                   dict(self.tags, aid=trader.aid, role=trader.role, value=trader.valuation))
+                                   dict(self.tags, aid=trader.aid, role=trader.role, value=trader.valuation), trader)
         return price
 
 
@@ -214,6 +277,7 @@ def main(argv=None):
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--cap-usd", type=float, default=5.0)
     ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--tool", action="store_true", help="the RNG-tool arm (tool_chat's sealed tool calling)")
     a = ap.parse_args(argv)
     if a.runs > len(MARKET_SEEDS):
         raise SystemExit(f"--runs at most {len(MARKET_SEEDS)}")
@@ -243,32 +307,39 @@ def main(argv=None):
     w, g, cfg = world()
     (out / "run_info.json").write_text(json.dumps(dict(
         live=a.live, models=a.models, parts=a.parts, reps=a.reps, runs=a.runs, cap_usd=a.cap_usd, world=WORLD,
-        config=CONFIG.name, profiles={m: core_profile(m) for m in a.models}, started=time.time()), indent=1))
+        config=CONFIG.name, tool=a.tool, started=time.time(),
+        profiles={m: (tool_profile(m) if a.tool else core_profile(m)) for m in a.models},
+        deviations=(["tool arm: S1 max_tokens = %d (standard 8) to leave room for a tool call" % TOOL_MAX_TOKENS]
+                    if a.tool else [])), indent=1))
     stopped = []
     halt = threading.Event()
 
     def decisions(model):
-        caller = Caller(model, DECISION_SEED, ledger, record, key, transport)
+        caller = Caller(model, DECISION_SEED, ledger, record, key, transport, tool=a.tool)
+        # each (arm, rep) gets its own market's traders, so each trader's rng stream serves one decision only and the
+        # draws do not depend on the order the worker threads run in
+        streams = {(arm, rep): market(DECISION_SEED + rep, w, g, cfg, arm).agents
+                   for arm in ("ZI-C", "ZI-U") for rep in range(a.reps)}
         full = grid_menu(w["c_min"], w["v_max"], g["low"], g["step"])
         jobs = []
         for aid, (role, v) in enumerate([("buyer", x) for x in w["values"]] + [("seller", x) for x in w["costs"]]):
             zic = grid_menu(w["c_min"], v, g["low"], g["step"]) if role == "buyer" else \
                 grid_menu(v, w["v_max"], g["low"], g["step"])
             for arm, menu in (("ZI-C", zic), ("ZI-U", full)):
-                text, _ = SP.render(role, v, menu)
+                text, _ = SP.render(role, v, menu, tool=a.tool)
                 zi = sum((v - x) if role == "buyer" else (x - v) for x in menu) / len(menu)
                 for rep in range(a.reps):
                     jobs.append((text, menu, (aid, rep, 1 if arm == "ZI-C" else 2),
                                  dict(part="decision", arm=arm, aid=aid, role=role, value=v, rep=rep,
                                       menu_lo=menu[0], menu_hi=menu[-1], menu_n=len(menu),
-                                      zi_expected_surplus=zi)))
+                                      zi_expected_surplus=zi), streams[(arm, rep)][aid]))
         return caller, jobs
 
     def market_run(model, seed):
-        caller = Caller(model, seed, ledger, record, key, transport)
+        caller = Caller(model, seed, ledger, record, key, transport, tool=a.tool)
         caller.halt = halt
         m = market(seed, w, g, cfg)
-        tags = dict(part="market", arm="ZI-C", seed=seed)
+        tags = dict(part="market", arm="ZI-C", seed=seed, tool=a.tool)
         strategies = [ScriptLLM(caller, m, tags) for _ in m.agents]
         for t, st in zip(m.agents, strategies):
             t.strategy = st              # driver-side swap: the model's strategy_names still say ZI-C (its menus)
@@ -284,7 +355,7 @@ def main(argv=None):
 
     def one_call(caller, job):
         try:
-            caller.ask(*job)
+            caller.ask(*job[:4], trader=job[4])
         except Exception as exc:         # noqa: BLE001
             if not isinstance(exc, CapReached):
                 halt.set()
