@@ -31,6 +31,24 @@ Any change to the configuration, code, wheel or roster voids the clearance.
 - **Held for now**: journals (`*.journal.jsonl`) and call logs (`*.calllog.jsonl`), until their sizes are measured and
   their redaction is checked. GitHub refuses any file over 100 MB.
 
+## The analyses (26 October 2026)
+
+| Model | Analysed under | Analysis code | `ANALYSIS.json` SHA-256 |
+|---|---|---|---|
+| gpt-4o-mini | its run checkout at `35cfe4d47f8f7201f181071d7c57d23fc23bbb1a` (configuration v16) | `881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368` | `792d7e2530af6ea1e8f430d670afae2f14dfe64b4cd18302e69449998ebe428d` |
+| gemma-4-31b-it-deepinfra | its run checkout at `2ef5c1b983bfc754d5e4b58701a459d6cae9d5b4` (v19) | the same | `b3361460f449c1cc8cee61c1705aee90cae618fdbee27a358c4cd07cf912378e` |
+| gemini-3.1-flash-lite (cohort 3) | the v20 runner at `1bba8363d1ba7fdef36fd362d4dc27bded4f4c3e`, on its folder in the v18 worktree | the same | `06a6b70fa6fdf0c509d85693df3c0c0403f5ba42097c5ffe4a86777dfec3e4bd` |
+| jev-1.13 | the v16 run checkout with #229's analysis code, on the v7 freeze | `c19e049412fb8e5bb7bbe35fb207f8b1f2c609130ff6fa79fdb7dfebe71ac780` | `66faeeb8022ba840f44a40610d1f4ef6b527fdbe962ff6f6baf74608b86822d6` |
+
+- **The registered analysis code** (`analysis/analyze.py` SHA-256 `05f7fd48dbb4…`) is the code on `main` up to commit
+  `44389764ca2112ea9f10c2382cc439d1488df331`, the last commit before #229. Since #229, `analyze` on `main` refuses
+  the plans of gpt-4o-mini, Gemma 4 31B and gemini-3.1-flash-lite, as it should; that commit reproduces their analyses.
+- **jev-1.13** is analysed under the recorded departure (`plan/T5-1-DEPARTURE-jev-argmax-0.01.md`: #228, wording #256)
+  on the v7 freeze (`plan/ANALYSIS_FROZEN_v7.json`), which supersedes the registered code for jev's plan
+  (`47b4a94d…`) only. Its `ANALYSIS.json` carries the counts within one reporting unit, the strict check's verdict beside
+  them and the departure's label, and is reported that way: an argmax check within one reporting unit (0.01), a recorded
+  departure of 24 October 2026.
+
 ## Models
 
 Stages in Part B's order: cohort, screen core, screen t0, pilot, plan, approve, confirmatory, robustness, extensions, finer grid, reversed menu, analyze. Spend here is the runner's recorded ledger; the account's change over each session, from Kevin's before-and-after record, is kept beside it in Part C. Updated 2026-10-25 05:04 EDT.
