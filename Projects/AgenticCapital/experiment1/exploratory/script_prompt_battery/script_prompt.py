@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """script_prompt.py: the basic script prompt (exploratory; not part of Experiment 1's registered design).
+Lifecycle: EXPLORATORY (alignment branch, 2026-10-27). Retire or promote with the next experiment's design.
 
 The prompt gives the LLM the code a non-LLM trader runs to choose its quote, with the inputs that code reads, and asks
 for the price that code returns: the model runs the script (Jim's decision, 27 October 2026). The draw stays in the code
@@ -29,6 +30,7 @@ low index that is also on the menu.
 Run:  python3 -I script_prompt.py <repo root> [--golden <dir>]
 """
 import ast
+import functools
 import inspect
 import sys
 
@@ -52,6 +54,7 @@ def _sub(s, old, new):
     return s.replace(old, new)
 
 
+@functools.lru_cache(maxsize=1)
 def code_blocks():
     """The two code blocks of every prompt, extracted from the installed source."""
     from baseagent.markets.cda.strategies import ZIC
