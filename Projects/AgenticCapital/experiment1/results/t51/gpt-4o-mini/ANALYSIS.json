@@ -1,0 +1,516 @@
+{
+ "analysis_code": "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368",
+ "cohort": 1,
+ "collapse_sensitivity": {
+  "C7": {
+   "LS-A": {
+    "probability_unseen": 0.12983192822763717,
+    "sensitive": "True",
+    "tipping_share": 0.012678408910076086
+   },
+   "LS-B": {
+    "probability_unseen": 0.10527653550379147,
+    "sensitive": "True",
+    "tipping_share": 0.013971262726315246
+   },
+   "sensitive": true
+  }
+ },
+ "contrasts": {
+  "C1": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.060837132352941165,
+   "directional_interval": [
+    -0.0672425558904822,
+    -0.05422956245837508
+   ],
+   "equivalence_interval": [
+    -0.06655731055808446,
+    -0.054904258525224424
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.002321749873793666,
+   "welch_directional_interval": [
+    -0.06725936088916766,
+    -0.05441490381671473
+   ]
+  },
+  "C2": {
+   "classification": "materially higher",
+   "delta": 2.0,
+   "diff": 5.109003913521288,
+   "directional_interval": [
+    4.734763716481211,
+    5.471179866147887
+   ],
+   "equivalence_interval": [
+    4.768777308062956,
+    5.444578258098318
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.13402717978405648,
+   "welch_directional_interval": [
+    4.7382433507815165,
+    5.47976447626106
+   ]
+  },
+  "C3": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.08236532467532467,
+   "directional_interval": [
+    -0.10205091779153304,
+    -0.06405942282941275
+   ],
+   "equivalence_interval": [
+    -0.1004440097478438,
+    -0.06566927932049102
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 70,
+   "n_llm_undefined": 0,
+   "se": 0.006762060566389848,
+   "welch_directional_interval": [
+    -0.10139936487471758,
+    -0.06333128447593193
+   ]
+  },
+  "C4": {
+   "classification": "unresolved",
+   "delta": 2.0,
+   "diff": 2.1406878439540358,
+   "directional_interval": [
+    1.525598253689437,
+    2.8164350263990894
+   ],
+   "equivalence_interval": [
+    1.5854739157900322,
+    2.7581537593348817
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 70,
+   "n_llm_undefined": 0,
+   "se": 0.2266964356852066,
+   "welch_directional_interval": [
+    1.5027735883533633,
+    2.778602099554709
+   ]
+  },
+  "C5": {
+   "activity_safeguard": true,
+   "classification": "adds materially",
+   "diff": -10.73065131746051,
+   "dispersion_safeguard": true,
+   "interval": [
+    -11.058445640107166,
+    -10.345205987069443
+   ],
+   "kind": "directional",
+   "level": 0.00625,
+   "material": 5.0,
+   "method": "bootstrap-t",
+   "runs": 60,
+   "runs_trading": 60,
+   "se": 0.12357214123486505
+  },
+  "C6": {
+   "classification": "not shown",
+   "kind": "bounds",
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.13845287687200397,
+     "llm_n": 60,
+     "llm_ucb": 0.329718086892067,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.19817375795392522,
+     "ziu_mean": 0.2420950824799657
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.5578838838838839,
+     "llm_n": 60,
+     "llm_ucb": 0.7586525250804739,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.7676581949162188,
+     "ziu_mean": 0.8119333333333333
+    }
+   },
+   "runs": 60,
+   "runs_trading": 60,
+   "tau": 0.1
+  },
+  "C7": {
+   "classification": "equivalent",
+   "delta": 0.02,
+   "diff": 0.00037990196078431515,
+   "direction": "Tier B minus Tier A",
+   "directional_interval": [
+    -0.008406415291266407,
+    0.009410961657977716
+   ],
+   "equivalence_interval": [
+    -0.007544302529048247,
+    0.008701727569654042
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 160,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.003219110307715628,
+   "welch_directional_interval": [
+    -0.008481429709823305,
+    0.009241233631391907
+   ]
+  },
+  "C8": {
+   "classification": "not shown",
+   "kind": "all_controls",
+   "level": 0.00625,
+   "per_control": {
+    "GD": {
+     "diff": -0.08840085784313725,
+     "lower": -0.09461765552423675,
+     "method": "bootstrap-t"
+    },
+    "TAKE": {
+     "diff": 0.008471200980392158,
+     "lower": 0.0017364414478251216,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": -0.007604779411764698,
+     "lower": -0.016564164190369275,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.02539375,
+     "lower": 0.01648071953387968,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": -0.054073897058823525,
+     "lower": -0.06105371362228229,
+     "method": "bootstrap-t"
+    }
+   }
+  }
+ },
+ "expected_service": {
+  "model": "openai/gpt-4o-mini",
+  "model_aliases": [],
+  "provider": "OpenAI",
+  "provider_aliases": []
+ },
+ "exploratory": false,
+ "final_comparator_block": {
+  "code_sha": "a16da698a40d1425864e909e3a192e138498cb897e825240f40c14e85fa55128",
+  "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16_runs.jsonl.gz",
+  "runs_per_cell": 1000,
+  "runs_sha256": "898df7902085094873ff048d05bbe61f3b711f6db14db3d233ed7e1eddd0ba13",
+  "seeds": "300001-301000",
+  "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16.json",
+  "summary_sha256": "fc62fa64437a1685f5804b500dd311e03c13c75d9e7f1175e1c8abc1a8a9c7b2"
+ },
+ "incomplete_cells": {},
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "interaction": {
+  "ci95": [
+   -0.07105928581792045,
+   -0.05893197235201428
+  ],
+  "estimate": -0.06499562908496737,
+  "note": "descriptive; outside the family"
+ },
+ "labels": {
+  "LL-B": "price: adds materially",
+  "LS-B": "subtracts",
+  "LS-B against the informed controls": "not shown",
+  "LS-U": "discipline: not shown",
+  "LT-B": "subtracts on efficiency; price unresolved",
+  "Tier B minus Tier A (LS-B against LS-A)": "equivalent [sensitive to the specified unseen-collapse scenario]"
+ },
+ "lower_tail": {
+  "LL-B": {
+   "mean": 0.9741474147414741,
+   "minimum": 0.9557755775577558,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 1
+  },
+  "LS-A": {
+   "mean": 0.8911427696078431,
+   "minimum": 0.7892156862745098,
+   "n": 160,
+   "runs_below_comparator_1st_percentile": 100
+  },
+  "LS-B": {
+   "mean": 0.8915226715686274,
+   "minimum": 0.8240196078431372,
+   "n": 160,
+   "runs_below_comparator_1st_percentile": 103
+  },
+  "LS-U": {
+   "mean": 0.07768790849673203,
+   "minimum": 0.07352941176470588,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 60
+  },
+  "LT-B": {
+   "mean": 0.8115974025974025,
+   "minimum": 0.6772727272727272,
+   "n": 70,
+   "runs_below_comparator_1st_percentile": 23
+  }
+ },
+ "model": {
+  "frequency_penalty": 0,
+  "max_tokens": 8,
+  "presence_penalty": 0,
+  "provider": "openai",
+  "seed_policy": {
+   "rule": "call-identity-v1-int31"
+  },
+  "slug": "openai/gpt-4o-mini",
+  "temperature": 1.0,
+  "top_p": 1
+ },
+ "pilot_runs_excluded": 50,
+ "plan_sha": "c451812d39e68db148f15c783c5eeed37b28869f480ef4e6a8b8ed15b207d98b",
+ "robustness": {
+  "cells": {
+   "LL-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   },
+   "LS-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   },
+   "LT-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   }
+  },
+  "labels": {
+   "C1": "agrees at T=0",
+   "C2": "agrees at T=0",
+   "C3": "agrees at T=0",
+   "C4": "no T=1 claim to qualify; the T=0 result is description",
+   "C5": "agrees at T=0",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell",
+   "C8": "no T=1 claim to qualify; the T=0 result is description"
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+  "t0_classifications": {
+   "C1": {
+    "classification": "materially lower",
+    "delta": 0.02,
+    "diff": -0.05927973856209148,
+    "directional_interval": [
+     -0.06861494536494395,
+     -0.05051665299928643
+    ],
+    "equivalence_interval": [
+     -0.06765925442442389,
+     -0.05123127483977886
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.003231377463549241,
+    "welch_directional_interval": [
+     -0.06841907659119202,
+     -0.05014040053299089
+    ]
+   },
+   "C2": {
+    "classification": "materially higher",
+    "delta": 2.0,
+    "diff": 6.337690240339602,
+    "directional_interval": [
+     5.796829672932163,
+     6.885117395553055
+    ],
+    "equivalence_interval": [
+     5.845691957442927,
+     6.833928263448234
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.19392903866801584,
+    "welch_directional_interval": [
+     5.7890373491752625,
+     6.886343131503941
+    ]
+   },
+   "C3": {
+    "classification": "materially lower",
+    "delta": 0.02,
+    "diff": -0.08700818181818182,
+    "directional_interval": [
+     -0.10410979175370988,
+     -0.070923658322205
+    ],
+    "equivalence_interval": [
+     -0.10266595696769093,
+     -0.07210818397305521
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.006042822884858932,
+    "welch_directional_interval": [
+     -0.10409222832163775,
+     -0.06992413531472588
+    ]
+   },
+   "C4": {
+    "classification": "unresolved",
+    "delta": 2.0,
+    "diff": 2.275613177241438,
+    "directional_interval": [
+     1.6106668984644181,
+     2.913169368455559
+    ],
+    "equivalence_interval": [
+     1.685949190381731,
+     2.8671150805962204
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.224643945969877,
+    "welch_directional_interval": [
+     1.6403817515175332,
+     2.9108446029653425
+    ]
+   },
+   "C5": {
+    "activity_safeguard": true,
+    "classification": "adds materially",
+    "diff": -10.722068420231517,
+    "dispersion_safeguard": true,
+    "interval": [
+     -11.021126799135256,
+     -10.409744382306329
+    ],
+    "kind": "directional",
+    "level": 0.00625,
+    "material": 5.0,
+    "method": "bootstrap-t",
+    "runs": 60,
+    "runs_trading": 60,
+    "se": 0.1092997960233566
+   },
+   "C8": {
+    "classification": "not shown",
+    "kind": "all_controls",
+    "level": 0.00625,
+    "per_control": {
+     "GD": {
+      "diff": -0.08684346405228761,
+      "lower": -0.09618043132923085,
+      "method": "bootstrap-t"
+     },
+     "TAKE": {
+      "diff": 0.010028594771241826,
+      "lower": 0.0004538951519736361,
+      "method": "bootstrap-t"
+     },
+     "ZIP": {
+      "diff": -0.006047385620915016,
+      "lower": -0.017537516970821645,
+      "method": "bootstrap-t"
+     },
+     "ZIP-posted": {
+      "diff": 0.026951143790849667,
+      "lower": 0.015829932407221976,
+      "method": "bootstrap-t"
+     },
+     "ZIP-tuned": {
+      "diff": -0.052516503267973885,
+      "lower": -0.06225496543278003,
+      "method": "bootstrap-t"
+     }
+    }
+   }
+  },
+  "t0_screen": {
+   "cutoff": 6,
+   "outcome": "passed",
+   "passed": true,
+   "prompts": 240,
+   "unusable": 1
+  }
+ },
+ "runs_of_other_cohorts_excluded": 0,
+ "runtime": {
+  "numpy": "2.4.6",
+  "python": "3.11.15",
+  "scipy": "1.17.1"
+ },
+ "side_runs": {
+  "extensions": {},
+  "finer_grid": {
+   "agree": true,
+   "d_spacing_1": -8.803946723747092,
+   "d_spacing_5": -10.730651317460511,
+   "note": "point-estimate agreement, not an independent replication",
+   "planned": 30,
+   "runs": 30
+  },
+  "note": "reported beside the family, never inside it",
+  "robustness": {
+   "LL-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   },
+   "LS-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   },
+   "LT-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   }
+  }
+ }
+}
