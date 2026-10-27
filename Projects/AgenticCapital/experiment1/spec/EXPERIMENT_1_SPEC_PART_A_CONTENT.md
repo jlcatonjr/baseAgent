@@ -2,10 +2,11 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v3.5, 2026-10-08. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
-v3.0, and his approval carried over to v3.0 and v0.9 on 2 October; John's approval is pending: from 2 October it
-gated the pilot rather than the screens, and since 8 October, by Kevin's decision, the pilot goes ahead alongside his
-review (item 23; Part B, B1). Revised for the decisions of 2 to 8 October (items 16 to 23,
+*Draft v3.7, 2026-10-18: v3.5 (2026-10-08) with two text corrections (below). Jim approved Parts A to D (v2.9 and
+v0.8) on 1 October, with three corrections, made in v3.0, and his approval carried over to v3.0 and v0.9 on
+2 October; John re-approved Part A (v3.5) and Parts B to D (v0.14) with amendment T5-1 on 14 October (before that,
+from 2 October his approval gated the pilot rather than the screens, and from 8 October, by Kevin's decision, the
+pilot went ahead alongside his review; item 23; Part B, B1). Revised for the decisions of 2 to 8 October (items 16 to 23,
 below): the screens of 2 October, and the roster that replaced the four models they excluded; the decisions for the
 harness's next tag, among them the absent-sampler rule and gemini's two recorded deviations, one seed rule for every
 chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; the re-pins to
@@ -20,16 +21,20 @@ with Kevin Vallier (simulation), for James Caton (harness) and John Schuler (dra
 D (time) are drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything
 enters a manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes,
 tuning scores, planning sizes, calibration and production-check rates) is generated from the result files by
-`spec/build_v3_5.py`; the design constants are stated in the text.*
+`spec/build_v3_7.py`; the design constants are stated in the text.*
 
-**What changed from v3.4.** For John, these are the only changes: item 23, new (the screens at `harness-a12-v5`,
-which every roster model passed; AkashML's report under the 5% rule, with llama-3.3-70b-instruct staying there and
-Cloudflare's fp8 endpoint agreed as its fallback; Jim's setting for runs in parallel; and Kevin's decision that the
-pilot goes ahead alongside John's review); this head note, the lead-in to the list of decisions and a pointer in item
-15; in A0, the study calls (the screens at `harness-a12-v5`); and in A8, a pointer to item 23 beside the 5% rule, and
-the screens at `harness-a12-v5`. No hypothesis, margin, contrast, cell, control or decision rule changed; the
-configuration (v15), the harness pin and the frozen analysis are unchanged; and every computed number is unchanged.
-v3.4 is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.4.md`.
+**What changed from v3.5.** For Kevin and John, these are the only changes, all three in A5. Two were accepted by
+Kevin on 13 October with amendment T5-1 (consolidated report of 13 October, item 7): Tier B in capped cells also shows
+the trades so far this period, as the appendix and `sim/prompts.py` already do; and the sentence "Paid runs set no
+per-trader budget" now gives the per-trader budget that amendment T5-1 sets for paid runs of the 0.2 driver (T5-1-c;
+Part C addendum, Section 6, item 8). The third, asked for by Kevin on 18 October, follows "Open-weights models run at
+the same stated precision (fp8)": the sentence on R2's one named precision exception for Gemma 4 31B. Besides these,
+only this head note changed (John's re-approval of 14 October). No hypothesis, margin, contrast, cell, control or
+decision rule changed; the configuration (v15), the harness pin and the frozen analysis are unchanged by this
+revision (amendment T5-1 moves all three: configuration v16, baseAgent 0.2.3 and the re-freeze); and every computed
+number is unchanged. v3.5 is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.5.md`. There is
+no v3.6 here: that name stays with the unmerged branch `agentic-capital-experiment1-spec-v3-6`, which records item A0
+(Kevin, 17 October; amendment T5-1, Section 1).
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
 auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
@@ -224,7 +229,7 @@ robustness rule adds a label beside the confirmatory results and never a claim.
   are here too. The production layer the paid runs use (the journal with its resumption, reconciliation and
   finalization; the decider; the paid-run coordinator and writer; the durable call records; the service-identity
   rule; the code identity) moved into the harness on 30 September (`experiments/agenticcapital_production/`) and
-  converged with the harness's own parts on 1 October (A12). 169 (57 simulation, 79 pipeline, 33 analysis) tests, all passing at `harness-a12-v5`.
+  converged with the harness's own parts on 1 October (A12). 173 (57 simulation, 79 pipeline, 37 analysis) tests, all passing at `harness-a12-v5`.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
   (`results/controls_v15.json`; every run's record, with the simulation identity it was made with, in
   `results/controls_v15_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
@@ -502,7 +507,8 @@ independent: no memory of earlier turns, periods or quotes.
   turns, no countdown, another turn not guaranteed), and the menu with each option's earnings if it trades,
   labelled as conditional, not expected.
 - **Tier B, book plus computed consequences.** The same rules, then the current best bid and best ask, whether
-  either is the trader's own, and, in place of Tier A's list, each option's consequence computed on the book the
+  either is the trader's own, in capped cells the trades so far this period (which Tier A does not show), and, in
+  place of Tier A's list, each option's consequence computed on the book the
   decision will meet: trades now at a stated price and earns a stated amount; becomes the standing quote and
   earns a stated amount if accepted; or changes nothing. Every prompt has one option list and one reply
   instruction. The exact text of every variant is rendered by `sim/prompts.py` and fixed by golden files
@@ -579,8 +585,11 @@ independent: no memory of earlier turns, periods or quotes.
   usable or not), attempts the mediation layer denied before the provider was reached (rate limit, refusal),
   provider or transport errors, and attempts of unknown outcome. The run's call cap counts attempts. A per-trader
   budget, if one is set, is the harness's own and counts successful mediated calls (the harness does not charge a
-  failed call); a resumed client is charged in that same unit. Paid runs set no per-trader budget: the run's call
-  cap, the model's call ceiling and its dollar allocation (below) are the cost controls.
+  failed call); a resumed client is charged in that same unit. Paid runs of the 0.1 driver set no per-trader budget;
+  under amendment T5-1, paid runs of the 0.2 driver set one of 100 successful calls per trader per run (configuration
+  v16, `llm.trader_budget_paid`; T5-1-c), the most opportunities a trader can have, so it never stops a legitimate
+  run. The run's call cap, the model's call ceiling and its dollar allocation (below) are the cost controls, and the
+  call cap and the allocation bind first.
 - **The paid-run coordinator and writer** (`llm_runner.py` in the production package; rounds 5 to 7). All runs of a model go through one
   coordinator, which holds an exclusive lock on the model's directory, so no second process can run, count or
   publish there; worker threads run the runs, one worker per run, in the order they are given. Under one lock it
@@ -695,7 +704,7 @@ independent: no memory of earlier turns, periods or quotes.
   does not pass them to that provider. The manifest keeps claude-haiku-4.5's exceptions (no seed or `min_p` on Bedrock;
   temperature 0 alone in the temperature-zero cells, with Bedrock's documented `top_p` of 0.999) for that excluded
   model only, which does not run unless Kevin's approval of R17 and R20 is recorded. Open-weights models run at the same
-  stated precision (fp8). Seeds are best-effort: OpenAI does not guarantee determinism. The decisions-only model takes
+  stated precision (fp8). Under amendment T5-1, Gemma 4 31B at `crusoe/bf16` is the roster's one open-weights model and runs at bf16 under R2's one named exception (baseAgent 0.2.2, PR #150), agreed by Kevin on 18 October; `precision` stays outside the pinned policy blocks. Seeds are best-effort: OpenAI does not guarantee determinism. The decisions-only model takes
   no sampling settings (Models, below). Sampling variation is not thirty distinct policies; reproducibility comes from
   replaying recorded replies, not from temperature or seeds.
 - **The reasoning check** (decided 3 October; in the harness from `harness-a12-v3`). Every chat reply records its
