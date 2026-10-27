@@ -387,8 +387,17 @@ def main(argv=None):
     return 0
 
 
+def _lines(path: pathlib.Path) -> list:
+    """A records file's lines, from the plain file or its committed gzip copy."""
+    if path.exists():
+        return path.read_text().splitlines()
+    gz = path.with_name(path.name + ".gz")
+    import gzip
+    return gzip.open(gz, "rt").read().splitlines() if gz.exists() else []
+
+
 def summarize(out: pathlib.Path) -> dict:
-    calls = [json.loads(x) for x in (out / "calls.jsonl").read_text().splitlines() if x.strip()]
+    calls = [json.loads(x) for x in _lines(out / "calls.jsonl") if x.strip()]
     runs = [json.loads(x) for x in (out / "runs.jsonl").read_text().splitlines() if x.strip()]
     s = {"spend": json.loads((out / "spend.json").read_text()) if (out / "spend.json").exists() else None}
     dec = defaultdict(list)
