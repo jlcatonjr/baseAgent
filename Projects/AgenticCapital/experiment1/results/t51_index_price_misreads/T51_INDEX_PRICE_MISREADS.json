@@ -1,0 +1,269 @@
+{
+ "what": "T5-1: menu prices read as option numbers (script proposal, section 4.4)",
+ "configuration": "experiment1_v20.json",
+ "models": [
+  {
+   "directory": "gpt-4o-mini",
+   "cohort": 1,
+   "confirmatory_runs": 510,
+   "total": {
+    "calls": 721794,
+    "long_menu_calls": 173519,
+    "usable": 718988,
+    "short_menu_calls": 548275,
+    "caught_price_short_menu_10_to_20": 1793,
+    "usable_equal_to_a_menu_price": 10673,
+    "unusable_other_integer": 972,
+    "caught_price_long_menu": 24,
+    "caught_price_short_menu_25_up": 10,
+    "unusable_not_an_integer": 7
+   },
+   "upper_bound_share_of_usable": 0.01484447584660662,
+   "estimated_misreads": {
+    "rate_based": 571,
+    "ratio_based": 4303
+   },
+   "by_cell": {
+    "LL-B": {
+     "calls": 39525,
+     "long_menu_calls": 23493,
+     "usable": 38611,
+     "short_menu_calls": 16032,
+     "caught_price_short_menu_10_to_20": 911,
+     "usable_equal_to_a_menu_price": 116,
+     "unusable_other_integer": 3
+    },
+    "LS-A": {
+     "calls": 290778,
+     "short_menu_calls": 211327,
+     "usable": 290748,
+     "long_menu_calls": 79451,
+     "usable_equal_to_a_menu_price": 4205,
+     "caught_price_long_menu": 20,
+     "caught_price_short_menu_25_up": 8,
+     "unusable_other_integer": 2
+    },
+    "LS-B": {
+     "calls": 214468,
+     "long_menu_calls": 32399,
+     "usable": 213098,
+     "short_menu_calls": 182069,
+     "usable_equal_to_a_menu_price": 1936,
+     "caught_price_short_menu_10_to_20": 882,
+     "unusable_other_integer": 479,
+     "caught_price_short_menu_25_up": 2,
+     "caught_price_long_menu": 4,
+     "unusable_not_an_integer": 3
+    },
+    "LS-U": {
+     "calls": 30107,
+     "long_menu_calls": 30107,
+     "usable": 30107,
+     "usable_equal_to_a_menu_price": 4048
+    },
+    "LT-B": {
+     "calls": 146916,
+     "short_menu_calls": 138847,
+     "usable": 146424,
+     "long_menu_calls": 8069,
+     "unusable_other_integer": 488,
+     "usable_equal_to_a_menu_price": 368,
+     "unusable_not_an_integer": 4
+    }
+   }
+  },
+  {
+   "directory": "gemma-4-31b-it-deepinfra",
+   "cohort": 1,
+   "confirmatory_runs": 412,
+   "total": {
+    "calls": 720873,
+    "long_menu_calls": 242813,
+    "usable": 720773,
+    "short_menu_calls": 478060,
+    "usable_equal_to_a_menu_price": 19800,
+    "unusable_other_integer": 10,
+    "unusable_not_an_integer": 79,
+    "caught_price_long_menu": 11
+   },
+   "upper_bound_share_of_usable": 0.027470507358072514,
+   "estimated_misreads": {
+    "rate_based": 0
+   },
+   "by_cell": {
+    "LL-B": {
+     "calls": 47993,
+     "long_menu_calls": 27723,
+     "usable": 47980,
+     "short_menu_calls": 20270,
+     "usable_equal_to_a_menu_price": 363,
+     "unusable_other_integer": 6,
+     "unusable_not_an_integer": 6,
+     "caught_price_long_menu": 1
+    },
+    "LS-A": {
+     "calls": 223561,
+     "short_menu_calls": 139831,
+     "usable": 223558,
+     "long_menu_calls": 83730,
+     "usable_equal_to_a_menu_price": 471,
+     "unusable_not_an_integer": 2,
+     "caught_price_long_menu": 1
+    },
+    "LS-B": {
+     "calls": 156215,
+     "long_menu_calls": 27558,
+     "usable": 156207,
+     "short_menu_calls": 128657,
+     "usable_equal_to_a_menu_price": 1238,
+     "caught_price_long_menu": 4,
+     "unusable_not_an_integer": 3,
+     "unusable_other_integer": 1
+    },
+    "LS-U": {
+     "calls": 89827,
+     "long_menu_calls": 89827,
+     "usable": 89756,
+     "usable_equal_to_a_menu_price": 17222,
+     "unusable_not_an_integer": 67,
+     "caught_price_long_menu": 3,
+     "unusable_other_integer": 1
+    },
+    "LT-B": {
+     "calls": 203277,
+     "short_menu_calls": 189302,
+     "usable": 203272,
+     "long_menu_calls": 13975,
+     "usable_equal_to_a_menu_price": 506,
+     "unusable_not_an_integer": 1,
+     "unusable_other_integer": 2,
+     "caught_price_long_menu": 2
+    }
+   }
+  },
+  {
+   "directory": "gemini-3.1-flash-lite",
+   "cohort": 3,
+   "confirmatory_runs": 541,
+   "total": {
+    "calls": 920717,
+    "long_menu_calls": 312784,
+    "usable": 919498,
+    "short_menu_calls": 607933,
+    "usable_equal_to_a_menu_price": 42317,
+    "unusable_other_integer": 1171,
+    "caught_price_short_menu_10_to_20": 14,
+    "unusable_not_an_integer": 10,
+    "caught_price_short_menu_25_up": 24
+   },
+   "upper_bound_share_of_usable": 0.04602185105350963,
+   "estimated_misreads": {
+    "rate_based": 20,
+    "ratio_based": 0
+   },
+   "by_cell": {
+    "LL-B": {
+     "calls": 44366,
+     "long_menu_calls": 25994,
+     "usable": 44021,
+     "short_menu_calls": 18372,
+     "usable_equal_to_a_menu_price": 526,
+     "unusable_other_integer": 333,
+     "caught_price_short_menu_10_to_20": 8,
+     "unusable_not_an_integer": 2,
+     "caught_price_short_menu_25_up": 2
+    },
+    "LS-A": {
+     "calls": 150299,
+     "short_menu_calls": 95243,
+     "usable": 150291,
+     "long_menu_calls": 55056,
+     "usable_equal_to_a_menu_price": 1040,
+     "unusable_other_integer": 6,
+     "unusable_not_an_integer": 2
+    },
+    "LS-B": {
+     "calls": 101458,
+     "long_menu_calls": 15918,
+     "usable": 101032,
+     "short_menu_calls": 85540,
+     "unusable_other_integer": 399,
+     "usable_equal_to_a_menu_price": 1393,
+     "caught_price_short_menu_25_up": 20,
+     "caught_price_short_menu_10_to_20": 6,
+     "unusable_not_an_integer": 1
+    },
+    "LS-U": {
+     "calls": 191422,
+     "long_menu_calls": 191422,
+     "usable": 191412,
+     "usable_equal_to_a_menu_price": 37859,
+     "unusable_not_an_integer": 2,
+     "unusable_other_integer": 8
+    },
+    "LT-B": {
+     "calls": 433172,
+     "short_menu_calls": 408778,
+     "usable": 432742,
+     "long_menu_calls": 24394,
+     "usable_equal_to_a_menu_price": 1499,
+     "unusable_other_integer": 425,
+     "unusable_not_an_integer": 3,
+     "caught_price_short_menu_25_up": 2
+    }
+   }
+  },
+  {
+   "directory": "jev-1.13",
+   "cohort": 1,
+   "confirmatory_runs": 860,
+   "total": {
+    "calls": 1659902,
+    "long_menu_calls": 748882,
+    "usable": 1659902,
+    "short_menu_calls": 911020,
+    "usable_equal_to_a_menu_price": 135438
+   },
+   "upper_bound_share_of_usable": 0.08159397362012938,
+   "estimated_misreads": {
+    "rate_based": 0
+   },
+   "by_cell": {
+    "LL-B": {
+     "calls": 43968,
+     "long_menu_calls": 26884,
+     "usable": 43968,
+     "short_menu_calls": 17084,
+     "usable_equal_to_a_menu_price": 67
+    },
+    "LS-A": {
+     "calls": 470498,
+     "short_menu_calls": 221778,
+     "usable": 470498,
+     "long_menu_calls": 248720,
+     "usable_equal_to_a_menu_price": 10923
+    },
+    "LS-B": {
+     "calls": 239514,
+     "long_menu_calls": 48225,
+     "usable": 239514,
+     "short_menu_calls": 191289,
+     "usable_equal_to_a_menu_price": 4044
+    },
+    "LS-U": {
+     "calls": 387323,
+     "long_menu_calls": 387323,
+     "usable": 387323,
+     "usable_equal_to_a_menu_price": 113671
+    },
+    "LT-B": {
+     "calls": 518599,
+     "short_menu_calls": 480869,
+     "usable": 518599,
+     "long_menu_calls": 37730,
+     "usable_equal_to_a_menu_price": 6733
+    }
+   }
+  }
+ ]
+}
