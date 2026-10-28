@@ -76,7 +76,8 @@ uniform draw in different ways:
   the same way.
 - **The tool-off arm only.** The model was asked for the script's output with no random-number tool, so it could only
   imitate the draw. The RNG-tool arm (built and tested; `@security` PASS for one paid run, logged 27 October 2026 in the main
-  checkout's `references/security-decisions.log.csv`, pending its log PR) has not been run.
+  checkout's `references/security-decisions.log.csv`, pending its log PR) was run the same day: see
+  `../2026-10-27-tool-on/RESULTS.md`.
 - **Temperature 1, frozen profiles, no reasoning:** the uniformity standard, not each model's best configuration.
 - **No retries.** The 9 transport failures (timeouts and one connection reset) count as no quote. Experiment 1's
   decider retries infrastructure failures; this battery does not. At 9 in 14,692 market calls, the effect is negligible.
