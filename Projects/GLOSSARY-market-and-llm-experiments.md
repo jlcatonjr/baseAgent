@@ -83,6 +83,25 @@ run: **extinction** (`c > Q·(vMax−cMin)` ⇒ everyone dies on schedule), **co
 cleared `value − cost`; wealth changes by exactly realized surplus − `n·c`), **ceiling** (long-run average
 population ≤ the bound), **fidelity tables** (kernel-checked wave-1 trade counts reproduced at fixed seeds).
 
+**Experiment 1: answers (Follow / Add / Subtract) and cell labels.** Definitions only, quoted from
+AgenticCapital's Experiment 1 specification, Part A, draft v3.7
+(`Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`). The three possible answers
+(v3.7, lines 354–357):
+- **Follow.** "LLM traders reproduce the outcomes random traders produce under the same rules."
+- **Add.** "LLM traders produce better outcomes than the rules supply, for example prices nearer the
+  competitive benchmark where random traders' prices drift away from it."
+- **Subtract.** "LLM traders produce worse outcomes, for example by holding out and trading too little."
+
+The cell labels (v3.7, lines 1324–1332), quoted whole: "LS-B (from C1 and C2) and LT-B (from C3 and C4) are
+labelled **follows** (efficiency and price both equivalent), **adds** (one materially better, and the other
+equivalent or also better), **subtracts** (one materially worse, and the other equivalent or also worse), or
+**mixed** (one better, one worse). When the companion outcome is unresolved or unassessable, the label names it:
+'adds on efficiency; price unresolved', 'subtracts on efficiency; price unassessable', 'follows on efficiency;
+price unresolved'. Otherwise **unresolved**. LL-B is labelled by C5, LS-U by C6, and C7 is reported as the Tier B
+minus Tier A difference. A label resting on a claim with collapse sensitivity carries the sensitivity qualifier; a
+cell with missing planned runs is labelled **not completed**. Every label rests on approximate inference. Labels
+are functions of controlled claims and add no error." This entry gives no outcomes.
+
 ---
 
 ## Decisions (dated; the single registry both projects cite)

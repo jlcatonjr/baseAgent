@@ -36,7 +36,7 @@ extra key — the ability to "ask an AI advisor" — is exactly how an AI-driven
 
 ## Three famous examples {#S4}
 
-The system comes with three classic simulations, each a well-known result that appears just from
+The system comes with six simulations (corrected 2026-10-28). Here are three classic ones, each a well-known result that appears just from
 characters following narrow rules:
 
 - **Neighbourhoods that sort themselves (Schelling).** People prefer that *some* of their neighbours are

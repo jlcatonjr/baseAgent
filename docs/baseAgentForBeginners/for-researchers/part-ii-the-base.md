@@ -43,7 +43,11 @@ mints these channels and hands them down; agents never create authority or pass 
 Adding the "ask a model" channel to an endowment is the LLM *augmentation* (S6.6). Detail:
 [Reference S3](../reference/part-ii-the-base.md#S3).
 
-## The three canonical models {#S4}
+## Three canonical models {#S4}
+
+> Corrected 2026-10-28: baseAgent now ships six models (Schelling segregation, Sugarscape, Sugarscape
+> with exchange (DGA), zero-intelligence traders, the CDA market and Axtell firms). This section covers
+> the original three (Schelling, Sugarscape, ZI traders); the site's [Models page](../../../docs_src/models/index.md) is authoritative.
 
 These are the evidence that the capability discipline **reproduces textbook science** — each is a
 classic result, produced by agents endowed only with narrow channels.

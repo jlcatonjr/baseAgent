@@ -44,11 +44,21 @@ theme:
     - search.highlight
     - content.code.copy
 
+hooks:
+  - docs_hooks/strip_source_comments.py
+
+extra_css:
+  - stylesheets/a11y.css
+extra_javascript:
+  - javascripts/a11y.js
+
 nav:
   - Home: index.md
   - Get started:
+      - Who is baseAgent for: who-is-it-for.md
       - Install and first model: getting-started.md
       - 'Tutorial: ZI vs LLM traders': tutorial.md
+      - FAQ: faq.md
   - How it works:
       - Architecture: architecture.md
       - Concepts: concepts.md
