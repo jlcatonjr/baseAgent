@@ -15,6 +15,9 @@ files only after John and Kevin release the results (D9 / T5-2), in a session th
 | `render_guide.py` | The renderer: checks each input's path, SHA-256 and analysis code against the hash table, refuses unmapped strings (labels and classifications through `map_label`; methods, notes, the direction and the strict check through `map_other`). Per model it renders every `ANALYSIS.json` key path STRUCTURE.md §0 and §3–§9 lists: the banner (incl. `exploratory`, `expected_service`), each contrast with its scope line, both intervals, margin, n and method, C5's interval and safeguards, C6's rates, C8's per-control rows, collapse sensitivity beside the labels it qualifies, denominators, lower tails, robustness (labels, T=0 classifications, cells, screen), side runs, the interaction and the decisions-only block. Spec sentences it prints beside values are quoted in `label_map.json` (`renderer_sentences`) |
 | `build_synthetic.py` | Writes four synthetic `ANALYSIS.json` fixtures from the code's schema (`fixtures/synthetic/`, each marked `"synthetic": true`); together they carry every key path above, `interaction` null in one, the finer grid agreeing in one and not in another; all values invented |
 | `tests/test_render_guide.py` | 26 tests (below) |
+| `examples/controls_example.py`, `examples/CONTROLS_EXAMPLE.md` | An example on Jim's zero-cost control runs (configuration v16, `results/controls_v16.json` and `_runs.jsonl.gz` only, path-allowlisted and SHA-256-pinned): per arm, world, Q and grid step, n, efficiency mean and minimum, runs below ZI-C's 1st percentile, price-error means and trading share; no contrast, classification or label; tested by `tests/test_controls_example.py` (15 tests) |
+
+The example shows the guide's descriptive blocks on real numbers without touching Experiment 1's LLM results: controls have no registered verdicts, so it prints descriptions only, each cell on its own.
 
 ## Tests
 
