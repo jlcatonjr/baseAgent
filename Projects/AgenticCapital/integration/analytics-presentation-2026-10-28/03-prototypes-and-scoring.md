@@ -2,6 +2,9 @@
 
 Plan: `tmp/by-week/2026-W44/exp1-analytics-presentation-research.plan.md` (Plan B2, steps 9–13). For Jim, Kevin and John.
 
+**Review status (2026-10-28):** Jim has not yet reviewed these prototypes in depth. They passed their Playwright,
+axe and mutation checks and a UX audit; please treat them as drafts.
+
 **None of these pages shows an Experiment 1 result.** Prototypes 1 and 2 run on invented data (Plan B1's synthetic
 fixtures). Prototype 3 runs on Jim's LLM reliability battery, which is a different study. Each page says which, in a banner
 that stays on screen.
