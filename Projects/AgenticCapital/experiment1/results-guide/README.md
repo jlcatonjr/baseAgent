@@ -4,6 +4,9 @@ A reader's guide to Experiment 1's registered results, as a companion to Kevin's
 renders each model's `ANALYSIS.json` in the registered vocabulary: every classification and label string is printed with
 the spec's own rule text and line, and nothing is computed across models. Plan: `tmp/by-week/2026-W44/exp1-results-guide.plan.md`.
 
+**Review status (2026-10-28):** Jim has not yet reviewed this folder in depth; it passed its tests and the agent
+reviews in the plan, and awaits Kevin's review of `label_map.json`.
+
 **Status (2026-10-28): no values.** This folder holds the structure, the closed vocabulary, the renderer and its tests,
 all built from the analysis code and the spec. No real `ANALYSIS.json` has been read. The guide is rendered from real
 files only after John and Kevin release the results (D9 / T5-2), in a session their release covers.
