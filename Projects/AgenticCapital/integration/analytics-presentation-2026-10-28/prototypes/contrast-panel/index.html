@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per-model contrast panel (synthetic data; not Experiment 1 results)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314171a'/%3E%3Cpath d='M3 12h2V7H3zm4 0h2V4H7zm4 0h2V9h-2z' fill='%23fcfcfb'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+<aside id="banner" aria-label="Data source"><span id="banner-text">Synthetic data: Plan B1 fixtures, values invented; not Experiment 1 results</span></aside>
+<header>
+<h1>Per-model contrast panel <span class="muted">(Plan B2, prototype 1)</span></h1>
+<p class="lede">One panel per model, in the file's order; nothing is computed across models. A drawn row shows a three-way
+contrast's two intervals, the equivalence interval and the directional interval, against its margin band; the label beside
+it is printed verbatim from the file. These fixtures' interval values are invented placeholders, and rows flag where they
+contradict their label.</p>
+</header>
+<main>
+<p id="load-error" class="load-error" role="alert" hidden></p>
+<section class="filters" aria-label="Filters">
+  <div class="ctl" role="group" aria-labelledby="lab-models"><span class="ctl-label" id="lab-models">Models</span><span id="f-models"></span></div>
+  <fieldset class="ctl" id="f-contrasts"><legend>Contrasts</legend></fieldset>
+  <div class="ctl"><label for="f-group">Group by</label>
+    <select id="f-group"><option value="model">Model: one panel per model</option><option value="contrast">Contrast: models in the file's order</option></select></div>
+  <div class="ctl"><button id="f-reset" type="button" disabled>Reset</button><button id="f-export" type="button">Download CSV</button></div>
+  <p id="live" aria-live="polite"></p>
+</section>
+<section id="legend" aria-labelledby="h-legend"><h2 id="h-legend">How to read a row</h2></section>
+<div id="panels"></div>
+<section aria-labelledby="h-table">
+  <h2 id="h-table">Table of every drawn value</h2>
+  <p id="tbl-count"></p>
+  <div class="tbl-wrap" role="region" aria-label="Table of contrasts, scrolls sideways" tabindex="0"><table id="t-contrasts"></table></div>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
