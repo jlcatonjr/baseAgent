@@ -1,0 +1,3 @@
+_mutants/
+tests/e2e-report*.json
+tests/_mutants-*.json

@@ -1,0 +1,15 @@
+{
+ "built_by": "scripts/build.py",
+ "build_sha256": "4ad6bab45b261107dd31bdff357255319066bfb677ce22e0d3ccd76af0569ca3",
+ "inputs": {
+  "Projects/AgenticCapital/experiment1/results-guide/label_map.json": "c3867ae704449d782f8ababe9f3b5dbbc5d27476f61fd7229d03c4559807b5d6",
+  "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md": "6250e4a9c9142e92de590e46845d500408e32de1eff9dcaf12c4395152dfbc9f",
+  "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/HASHES.md": "e51301534f2020d2b5d4fd07b289a6319477d6ab73a202a8b9c27bcfdb480453",
+  "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/decisions_only/ANALYSIS.json": "b782342ee5b5ab2d191a4839340997b77b8904ceb9f0095c084d492d9daafbbc",
+  "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/incomplete/ANALYSIS.json": "59a23737ac86942f912ef149fa95c3363e06f3421c70f853c949d374fd1ff80e",
+  "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/qualified/ANALYSIS.json": "9705daace88c2888e391369aa6b2c8cc240fa98aa18b1b3c04c31db917e77f24",
+  "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/resolved/ANALYSIS.json": "2bc4516b6e6d3078058cba5bb4f75cb20fcfb52fce82119cb26507f8fd46a71c"
+ },
+ "fixture_source": "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic",
+ "exposure": "synthetic fixtures only; each hash-checked against HASHES.md; the spec hash-checked against label_map.json"
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unusable replies per cell (example data; not Experiment 1 results)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314171a'/%3E%3Ccircle cx='5' cy='5' r='2' fill='%23fcfcfb'/%3E%3Ccircle cx='10' cy='8' r='2' fill='%23fcfcfb'/%3E%3Ccircle cx='7' cy='12' r='2' fill='%23fcfcfb'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+<aside id="banner" aria-label="Data source"><span id="banner-text">Example data: Jim's LLM reliability battery runs; not Experiment 1 results</span></aside>
+<header>
+<h1>Unusable replies and failures per cell <span class="muted">(Plan B2, prototype 3)</span></h1>
+<p class="lede">Descriptive rates, produced before any outcome; not a test. One facet per model, in the file's model order.
+Each row is one battery cell of that model: a block (task and prompt regime) on one substrate. It shows the share of
+answered calls whose reply could not be used, its 95% interval (calls treated as independent, so too narrow) and its n,
+the kinds of unusable reply, the estimated share of opportunities the default rule decided, and the runs that ended
+without a result. Every number is computed from one model's runs; no number combines models.</p>
+</header>
+<main>
+<p id="load-error" class="load-error" role="alert" hidden></p>
+<section class="filters" id="filters" aria-label="Filters">
+  <fieldset class="ctl" id="f-blocks"><legend>Battery cell: block</legend></fieldset>
+  <fieldset class="ctl" id="f-substrates"><legend>Substrate</legend></fieldset>
+  <fieldset class="ctl" id="f-waves"><legend>Wave</legend></fieldset>
+  <div class="ctl"><button id="f-reset" type="button" disabled>Reset</button></div>
+  <p id="live" aria-live="polite"></p>
+</section>
+<section id="legend" aria-labelledby="h-legend"><h2 id="h-legend">How to read a facet</h2></section>
+<div id="facets"></div>
+<p class="confound" id="confound-facets"></p>
+<section aria-labelledby="h-table">
+  <h2 id="h-table">Table of every drawn value</h2>
+  <p id="tbl-count"></p>
+  <div class="tbl-wrap" role="region" aria-label="Table of cells, scrolls sideways" tabindex="0"><table id="t-cells"></table></div>
+  <p class="confound" id="confound-table"></p>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

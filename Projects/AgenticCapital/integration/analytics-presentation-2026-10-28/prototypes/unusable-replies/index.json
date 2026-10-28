@@ -1,0 +1,80 @@
+{
+ "schema": "explorer-index/v1",
+ "page": "index.html",
+ "regenerate": "python3 -I scripts/extract.py --explorer <abs path to Projects/AgenticCapital/integration/failure-explorer-2026-10-11>",
+ "datasets": [
+  {
+   "file": "data/runs.json",
+   "sha256": "277f2c4db6e28e44eed7de330753b24e63b620d44d826d184d8917ff4adfedb9",
+   "owner": "jlcatonjr (battery wave lean-2026-10 and its zi rerun)",
+   "unit": "one battery run (runs.jsonl line), grouped by model",
+   "rows": {
+    "gpt-5-nano": 267,
+    "qwen-2.5-7b": 2009,
+    "llama-3.1-8b": 2009,
+    "mistral-nemo": 2011,
+    "jev-1.13": 2778
+   },
+   "sources": [
+    {
+     "path": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/index.json",
+     "sha256": "b2adee85ab171e4876781474f66f006d2b8db8a6100dea6c1272a95d00ff70fa"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/_provenance.json",
+     "sha256": "0390d3325296eccb7b5a03e4cca3f19bfac7c9a60700be925736f9d3af8f2a24"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/models.json",
+     "sha256": "7b9ba408bf98c2c420509584ca99d63524f8210b0657303e721fff48cdf066fa"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/battery_cells.jsonl",
+     "sha256": "7549dd9614c069b82d76509fb79129606582c4ce1c07cb1b64d6b5b8845a43da"
+    }
+   ],
+   "whitelist": "IN_KEYS / LABELS / FINISH / ERRORS in scripts/extract.py"
+  },
+  {
+   "file": "data/_provenance.json",
+   "sha256": "3d3b32ab14b95308e756bb270e09b927835464c1bf6e250bf0eba6bb540a9932",
+   "owner": "scripts/extract.py",
+   "unit": "build record"
+  }
+ ],
+ "reports": [],
+ "scripts": [
+  {
+   "file": "index.html",
+   "sha256": "b5e082b234cb7e8c0207e72f7b5b31e9e229a9692e7525d27992ae129ea0d9c5"
+  },
+  {
+   "file": "css/page.css",
+   "sha256": "31a388ecaa0a62c38d6846f81300396da9c63cf064e20014192bba56fd0a0762"
+  },
+  {
+   "file": "js/load.js",
+   "sha256": "bb73dec3312041844a1fa39e437471bda955ab891c3ed1f8de2a3aadaee4044f"
+  },
+  {
+   "file": "js/beta.js",
+   "sha256": "b3ea63981bea7709923a4baa10a783a76ff3999dadb1e018f1bc2c296006a097"
+  },
+  {
+   "file": "js/cells.js",
+   "sha256": "326c053214f36e3b26991049b2139b29585ebeb21d6aa4d328ed2584103c19c7"
+  },
+  {
+   "file": "js/charts.js",
+   "sha256": "8f80bd8cfc30e9984b60ca4819b92d578fa9d57def370061087a96309ff3ee39"
+  },
+  {
+   "file": "js/app.js",
+   "sha256": "b5ba9a179c54466ecf0048b0decec1901012d126967557384badae5143d9cca6"
+  },
+  {
+   "file": "scripts/extract.py",
+   "sha256": "551458e2d5f6076d49316e843e343d55b3d544b5918ff07e3818a0de7b7b83f2"
+  }
+ ]
+}
