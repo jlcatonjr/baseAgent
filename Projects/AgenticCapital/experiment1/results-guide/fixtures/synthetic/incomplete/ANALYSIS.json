@@ -1,0 +1,234 @@
+{
+ "synthetic": true,
+ "model": "synthetic-c",
+ "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "exploratory": false,
+ "cohort": 1,
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "contrasts": {
+  "C1": {
+   "classification": "not completed: LS-B has 30 of 40 planned runs"
+  },
+  "C2": {
+   "classification": "not completed: LS-B has 30 of 40 planned runs"
+  },
+  "C3": {
+   "kind": "three_way",
+   "classification": "unassessable: fewer than two defined observations",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 1,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000
+  },
+  "C4": {
+   "kind": "three_way",
+   "classification": "equivalent",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.0,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.01,
+    0.01
+   ],
+   "directional_interval": [
+    -0.013,
+    0.013
+   ],
+   "welch_directional_interval": [
+    -0.012,
+    0.012
+   ]
+  },
+  "C5": {
+   "classification": "not completed: LL-B has 10 of 40 planned runs"
+  },
+  "C6": {
+   "kind": "bounds",
+   "classification": "unassessable: no defined exposure_share",
+   "runs": 40,
+   "runs_trading": 40,
+   "tau": 0.1,
+   "level": 0.00625
+  },
+  "C7": {
+   "classification": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+   "direction": "Tier B minus Tier A"
+  },
+  "C8": {
+   "classification": "not completed: LS-B has 30 of 40 planned runs"
+  }
+ },
+ "labels": {
+  "LS-B": "not completed",
+  "LT-B": "follows on price; efficiency unassessable",
+  "LL-B": "price: not completed: LL-B has 10 of 40 planned runs",
+  "LS-U": "discipline: unassessable: no defined exposure_share",
+  "Tier B minus Tier A (LS-B against LS-A)": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+  "LS-B against the informed controls": "not completed: LS-B has 30 of 40 planned runs"
+ },
+ "collapse_sensitivity": {},
+ "interaction": null,
+ "lower_tail": {
+  "LS-B": {
+   "n": 40,
+   "mean": 0.9,
+   "minimum": 0.5,
+   "runs_below_comparator_1st_percentile": 1
+  }
+ },
+ "incomplete_cells": {
+  "LS-B": {
+   "present": 30,
+   "planned": 40,
+   "missing": [
+    500031,
+    500032,
+    500033,
+    500034,
+    500035,
+    500036,
+    500037,
+    500038,
+    500039,
+    500040
+   ],
+   "eff_mean": 0.9,
+   "note": "descriptive only"
+  },
+  "LL-B": {
+   "present": 10,
+   "planned": 40,
+   "missing": [
+    520011,
+    520012,
+    520013,
+    520014,
+    520015,
+    520016,
+    520017,
+    520018,
+    520019,
+    520020,
+    520021,
+    520022,
+    520023,
+    520024,
+    520025,
+    520026,
+    520027,
+    520028,
+    520029,
+    520030,
+    520031,
+    520032,
+    520033,
+    520034,
+    520035,
+    520036,
+    520037,
+    520038,
+    520039,
+    520040
+   ],
+   "eff_mean": 0.8,
+   "note": "descriptive only"
+  },
+  "LS-A": {
+   "present": 0,
+   "planned": 40,
+   "missing": [
+    530001,
+    530002,
+    530003,
+    530004,
+    530005,
+    530006,
+    530007,
+    530008,
+    530009,
+    530010,
+    530011,
+    530012,
+    530013,
+    530014,
+    530015,
+    530016,
+    530017,
+    530018,
+    530019,
+    530020,
+    530021,
+    530022,
+    530023,
+    530024,
+    530025,
+    530026,
+    530027,
+    530028,
+    530029,
+    530030,
+    530031,
+    530032,
+    530033,
+    530034,
+    530035,
+    530036,
+    530037,
+    530038,
+    530039,
+    530040
+   ],
+   "eff_mean": null,
+   "note": "no runs"
+  }
+ },
+ "pilot_runs_excluded": 50,
+ "runs_of_other_cohorts_excluded": 0,
+ "expected_service": "synthetic",
+ "side_runs": {
+  "finer_grid": {
+   "runs": 30,
+   "planned": 30,
+   "agree": null,
+   "note": "unavailable: no defined price errors in a required sample"
+  },
+  "extensions": {},
+  "robustness": {},
+  "note": "reported beside the family, never inside it"
+ },
+ "robustness": {
+  "labels": {
+   "C1": "T=1 not completed",
+   "C2": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "C3": "not checked at T=0: LT-B-t0 is not declared in the configuration",
+   "C4": "not checked at T=0: LT-B-t0 has 12 of 60 runs",
+   "C5": "not checked at T=0: the temperature-zero screen was not completed: synthetic closure",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell",
+   "C8": "T=1 not completed"
+  },
+  "t0_classifications": {},
+  "cells": {
+   "LT-B-t0": {
+    "runs": 12,
+    "required": 60,
+    "declared": true
+   }
+  },
+  "t0_screen": {
+   "outcome": "not completed",
+   "reason": "synthetic closure"
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim"
+ },
+ "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+ "runtime": {
+  "python": "synthetic"
+ }
+}

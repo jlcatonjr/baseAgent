@@ -1,0 +1,603 @@
+{
+ "schema": "results-guide-label-map/v1",
+ "status": "draft 2026-10-28; for Kevin's review (Plan B1 step 11)",
+ "derived_from": {
+  "worktree_head": "9edc4b7f",
+  "spec": "experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md (Draft v3.7)",
+  "code": [
+   "experiment1/analysis/analysis.py",
+   "experiment1/analysis/analyze.py",
+   "experiment1/config/analysis_v6.json"
+  ],
+  "method": "read the code; no ANALYSIS.json read",
+  "spec_sha256": "6250e4a9c9142e92de590e46845d500408e32de1eff9dcaf12c4395152dfbc9f",
+  "binding": "spec_ref line numbers hold only for this spec hash; tests fail if the spec changes, and the map is re-derived and re-reviewed"
+ },
+ "analysis_codes": {
+  "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368": {
+   "freeze": "plan/ANALYSIS_FROZEN.json",
+   "models": [
+    "gpt-4o-mini",
+    "gemma-4-31b-it-deepinfra",
+    "gemini-3.1-flash-lite (cohort 3)"
+   ],
+   "analyze_py": "sha256 05f7fd48... = git blob at commit 5b9fb873",
+   "vocabulary_status": "verified 2026-10-28: git diff 5b9fb873..e10701b5 of analyze.py changes only the departure block, the argmax check's unit, strict_check and the departure note; no classification or label string differs. analysis.py and analysis_v6.json are identical in both freezes."
+  },
+  "c19e049412fb8e5bb7bbe35fb207f8b1f2c609130ff6fa79fdb7dfebe71ac780": {
+   "freeze": "plan/ANALYSIS_FROZEN_v7.json (supersedes 881628d9 for plan 47b4a94d only)",
+   "models": [
+    "jev-1.13"
+   ],
+   "analyze_py": "sha256 3490893e... = commit e10701b5 = the file at 9edc4b7f",
+   "vocabulary_status": "read"
+  }
+ },
+ "approximate_sentence": {
+  "string": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+  "emitted_by": "analyze.py:741 (A.AN['inference']); config/analysis_v6.json:66",
+  "spec_rule_text": "First, every conclusion from a bootstrap interval is approximate, and the report says so for all of them.",
+  "spec_ref": "spec:1294"
+ },
+ "qualifier": {
+  "string": " [sensitive to the specified unseen-collapse scenario]",
+  "constructed": "suffix appended by qualify(label, *cs) when collapse_sensitivity[c].sensitive; checked: LS-B label on C1, LT-B label on C3, C7 label, C8 label",
+  "emitted_by": "analyze.py:95, :710-719",
+  "can_attach_to": "labels['LS-B'|'LT-B'] only when C1/C3 is 'equivalent' or 'materially higher'; C7 when resolved; C8 'outperforms all informed controls'. Never LL-B or LS-U, never contrasts.Cn.classification.",
+  "spec_rule_text": "When it is at least 5% the claim carries a separate qualifier (\"equivalent [sensitive to the specified unseen-collapse scenario]\"); a claim without the qualifier is still approximate.",
+  "spec_ref": "spec:1303-1304; :1329-1330"
+ },
+ "scope_fields_default": [
+  "model",
+  "plan_sha",
+  "cohort",
+  "analysis_code",
+  "cell",
+  "world",
+  "comparator",
+  "tier",
+  "temperature (1.0 core; 0 robustness)",
+  "n_llm|runs",
+  "runs_trading",
+  "method",
+  "level",
+  "approximate"
+ ],
+ "contrast_classifications": [
+  {
+   "string": "equivalent",
+   "applies_to": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C7"
+   ],
+   "emitted_by": "analysis.py:198-199",
+   "spec_rule_text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+   "spec_ref": "spec:1141; claim :1135-1136"
+  },
+  {
+   "string": "materially higher",
+   "applies_to": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C7"
+   ],
+   "emitted_by": "analysis.py:194-195",
+   "spec_rule_text": "materially higher if the 99.375% interval lies wholly above +margin",
+   "spec_ref": "spec:1141-1142",
+   "note": "For C2/C4 this means worse (spec:1126)."
+  },
+  {
+   "string": "materially lower",
+   "applies_to": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C7"
+   ],
+   "emitted_by": "analysis.py:196-197",
+   "spec_rule_text": "materially lower if wholly below -margin",
+   "spec_ref": "spec:1142",
+   "note": "For C2/C4 this means better."
+  },
+  {
+   "string": "unresolved",
+   "applies_to": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C7"
+   ],
+   "emitted_by": "analysis.py:200-201, :228-229",
+   "spec_rule_text": "otherwise unresolved",
+   "spec_ref": "spec:1142; C5 :1148"
+  },
+  {
+   "string": "unassessable: fewer than two defined observations",
+   "applies_to": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C7",
+    "C8"
+   ],
+   "emitted_by": "analysis.py:192, :219, :278",
+   "spec_rule_text": "A contrast with fewer than two defined observations on either side is unassessable.",
+   "spec_ref": "spec:1169"
+  },
+  {
+   "string": "unassessable: fewer than 80% of runs traded",
+   "applies_to": [
+    "C2",
+    "C4",
+    "C5",
+    "C6"
+   ],
+   "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+   "spec_rule_text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+   "spec_ref": "spec:1152-1154; C6 :1161-1162",
+   "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it"
+  },
+  {
+   "string": "adds materially",
+   "applies_to": [
+    "C5"
+   ],
+   "emitted_by": "analysis.py:222-223",
+   "spec_rule_text": "With the 99.375% interval of (LLM error minus ZI-C error): adds materially if its upper end is below -5",
+   "spec_ref": "spec:1147-1148; :1136-1137"
+  },
+  {
+   "string": "adds",
+   "applies_to": [
+    "C5"
+   ],
+   "emitted_by": "analysis.py:224-225",
+   "spec_rule_text": "adds if below 0",
+   "spec_ref": "spec:1148; :1137"
+  },
+  {
+   "string": "subtracts",
+   "applies_to": [
+    "C5"
+   ],
+   "emitted_by": "analysis.py:226-227",
+   "spec_rule_text": "subtracts if its lower end is above 0",
+   "spec_ref": "spec:1148"
+  },
+  {
+   "pattern": "^(adds materially|adds) \\(centering only\\)$",
+   "applies_to": [
+    "C5"
+   ],
+   "emitted_by": "analysis.py:232-233",
+   "spec_rule_text": "An \"adds\" result is labelled \"centering only\" unless both safeguards hold: the LLM cell trades at least half as often per period as ZI-C, and its transaction root-mean-square error is no larger than ZI-C's.",
+   "spec_ref": "spec:1149-1151"
+  },
+  {
+   "string": "disciplined",
+   "applies_to": [
+    "C6"
+   ],
+   "emitted_by": "analysis.py:256-257",
+   "spec_rule_text": "Disciplined: both LLM upper bounds below the smaller of 10% and ZI-U's lower bound.",
+   "spec_ref": "spec:1158"
+  },
+  {
+   "string": "partly disciplined",
+   "applies_to": [
+    "C6"
+   ],
+   "emitted_by": "analysis.py:258-259",
+   "spec_rule_text": "Partly disciplined: both below ZI-U's lower bounds (an improvement on random traders is established; the tolerance is not).",
+   "spec_ref": "spec:1158-1160"
+  },
+  {
+   "string": "not shown",
+   "applies_to": [
+    "C6",
+    "C8"
+   ],
+   "emitted_by": "analysis.py:260-261, :285",
+   "spec_rule_text": "Otherwise not shown. (C6) | C8 is not powered: failing to establish it is not evidence of conformity or of inferiority. (C8)",
+   "spec_ref": "spec:1160; :1167-1168"
+  },
+  {
+   "pattern": "^unassessable: no defined (exposure_share|realized_loss_share)$",
+   "applies_to": [
+    "C6"
+   ],
+   "emitted_by": "analysis.py:252-253",
+   "spec_rule_text": "Runs with no quotes, or no trades, are excluded from that rate and counted",
+   "spec_ref": "spec:1160-1161",
+   "open_for_kevin": "no spec string for an all-undefined rate"
+  },
+  {
+   "string": "outperforms all informed controls",
+   "applies_to": [
+    "C8"
+   ],
+   "emitted_by": "analysis.py:283-285",
+   "spec_rule_text": "All five declared informed controls must be present; outperforms all of them if, for every one, the lower end of the 99.375% interval of (LLM minus control) is above zero.",
+   "spec_ref": "spec:1163-1164"
+  },
+  {
+   "pattern": "^unassessable: controls missing \\[.*\\] or unexpected \\[.*\\]$",
+   "applies_to": [
+    "C8"
+   ],
+   "emitted_by": "analysis.py:269-272",
+   "spec_rule_text": "All five declared informed controls must be present",
+   "spec_ref": "spec:1163",
+   "note": "unreachable from analyze_model; kept so the map is closed"
+  },
+  {
+   "pattern": "^not completed: (LS-B|LT-B|LL-B|LS-A|LS-U) has \\d+ of \\d+ planned runs(; (LS-A) has \\d+ of \\d+ planned runs)?$",
+   "applies_to": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "emitted_by": "analyze.py:658-660, :670-683",
+   "spec_rule_text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+   "spec_ref": "spec:831-834; :1111-1113"
+  }
+ ],
+ "contrast_other_strings": [
+  {
+   "key": "contrasts.C7.direction",
+   "string": "Tier B minus Tier A",
+   "emitted_by": "analyze.py:681",
+   "spec_ref": "spec:1131, :1328-1329"
+  },
+  {
+   "key": "contrasts.*.method",
+   "string": "bootstrap-t",
+   "emitted_by": "analysis.py:180",
+   "spec_ref": "spec:1171-1172"
+  },
+  {
+   "key": "contrasts.*.method",
+   "string": "distribution-free (degenerate sample)",
+   "emitted_by": "analysis.py:179",
+   "spec_rule_text": "Degenerate samples (fewer than two distinct values, or more than 1% of bootstrap resamples with zero spread) use distribution-free Chernoff-Hoeffding bounds on that range instead, which are conservative",
+   "spec_ref": "spec:1175-1177"
+  },
+  {
+   "key": "contrasts.*.kind",
+   "values": [
+    "three_way",
+    "directional",
+    "bounds",
+    "all_controls"
+   ],
+   "emitted_by": "analysis.py:189, :213, :245, :272, :284; analyze.py:665, :488"
+  }
+ ],
+ "cell_labels": [
+  {
+   "key": "labels['LS-B'] (C1,C2) / labels['LT-B'] (C3,C4)",
+   "string": "follows",
+   "emitted_by": "analysis.py:298-299",
+   "spec_rule_text": "follows (efficiency and price both equivalent)",
+   "spec_ref": "spec:1324-1325"
+  },
+  {
+   "key": "same",
+   "string": "adds",
+   "emitted_by": "analysis.py:302-304",
+   "spec_rule_text": "adds (one materially better, and the other equivalent or also better)",
+   "spec_ref": "spec:1325"
+  },
+  {
+   "key": "same",
+   "string": "subtracts",
+   "emitted_by": "analysis.py:306-308",
+   "spec_rule_text": "subtracts (one materially worse, and the other equivalent or also worse)",
+   "spec_ref": "spec:1325-1326"
+  },
+  {
+   "key": "same",
+   "string": "mixed",
+   "emitted_by": "analysis.py:300-301",
+   "spec_rule_text": "mixed (one better, one worse)",
+   "spec_ref": "spec:1326"
+  },
+  {
+   "key": "same",
+   "pattern": "^(adds|subtracts|follows) on efficiency; price (unresolved|unassessable)$",
+   "emitted_by": "analysis.py:305, :309, :312",
+   "spec_rule_text": "When the companion outcome is unresolved or unassessable, the label names it: \"adds on efficiency; price unresolved\", \"subtracts on efficiency; price unassessable\", \"follows on efficiency; price unresolved\".",
+   "spec_ref": "spec:1326-1328"
+  },
+  {
+   "key": "same",
+   "pattern": "^(adds|subtracts|follows) on price; efficiency (unresolved|unassessable)$",
+   "emitted_by": "analysis.py:305, :310, :314",
+   "spec_rule_text": "When the companion outcome is unresolved or unassessable, the label names it",
+   "spec_ref": "spec:1326-1328",
+   "note": "the spec's examples are efficiency-led; price-led forms follow from the same sentence"
+  },
+  {
+   "key": "same",
+   "string": "unresolved",
+   "emitted_by": "analysis.py:315",
+   "spec_rule_text": "Otherwise unresolved.",
+   "spec_ref": "spec:1328"
+  },
+  {
+   "key": "labels['LS-B'] / labels['LT-B']",
+   "string": "not completed",
+   "emitted_by": "analyze.py:713, :715",
+   "spec_rule_text": "a cell with missing planned runs is labelled not completed",
+   "spec_ref": "spec:1330-1331"
+  },
+  {
+   "key": "labels['LL-B']",
+   "pattern": "^price: <any C5 classification string>$",
+   "emitted_by": "analyze.py:716",
+   "spec_rule_text": "LL-B is labelled by C5",
+   "spec_ref": "spec:1328-1329",
+   "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'"
+  },
+  {
+   "key": "labels['LS-U']",
+   "pattern": "^discipline: <any C6 classification string>$",
+   "emitted_by": "analyze.py:717",
+   "spec_rule_text": "LS-U by C6",
+   "spec_ref": "spec:1329"
+  },
+  {
+   "key": "labels['Tier B minus Tier A (LS-B against LS-A)']",
+   "pattern": "^<C7 classification>( \\[sensitive to the specified unseen-collapse scenario\\])?$",
+   "emitted_by": "analyze.py:718",
+   "spec_rule_text": "C7 is reported as the Tier B minus Tier A difference",
+   "spec_ref": "spec:1329"
+  },
+  {
+   "key": "labels['LS-B against the informed controls']",
+   "pattern": "^<C8 classification>( \\[sensitive to the specified unseen-collapse scenario\\])?$",
+   "emitted_by": "analyze.py:719",
+   "spec_rule_text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+   "spec_ref": "spec:1167-1168"
+  }
+ ],
+ "robustness_labels": [
+  {
+   "string": "agrees at T=0",
+   "emitted_by": "analyze.py:478-479",
+   "spec_rule_text": "A contrast agrees at T=0 if both classifications are resolved and the same, or if the temperature-zero class implies the temperature-1 class",
+   "spec_ref": "spec:1364-1366"
+  },
+  {
+   "string": "not contradicted at T=0",
+   "emitted_by": "analyze.py:474-475, :480-481",
+   "spec_rule_text": "it is not contradicted at T=0 if the temperature-zero classification is unresolved (or unassessable, or, for C8, not shown), since with 60 runs an unresolved result does not count against the headline, or if it points the same way more weakly (a temperature-zero \"adds\" beside a temperature-1 \"adds materially\")",
+   "spec_ref": "spec:1366-1368"
+  },
+  {
+   "string": "temperature-dependent",
+   "emitted_by": "analyze.py:482",
+   "spec_rule_text": "it is temperature-dependent if both are resolved and neither is or implies the other (for C5, opposite directions), and it is reported as such beside its confirmatory result",
+   "spec_ref": "spec:1368-1370"
+  },
+  {
+   "string": "no T=1 claim to qualify; the T=0 result is description",
+   "emitted_by": "analyze.py:472-473",
+   "spec_rule_text": "A temperature-1 contrast that is unresolved has no claim to qualify: it stays as it is, and the temperature-zero classification is reported beside it as description.",
+   "spec_ref": "spec:1371-1372"
+  },
+  {
+   "string": "T=1 not completed",
+   "emitted_by": "analyze.py:470-471",
+   "spec_rule_text": null,
+   "spec_ref": null,
+   "open_for_kevin": "no spec text"
+  },
+  {
+   "string": "no temperature-zero cell",
+   "applies_to": [
+    "C6",
+    "C7"
+   ],
+   "emitted_by": "analyze.py:505-506",
+   "spec_rule_text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+   "spec_ref": "spec:1373"
+  },
+  {
+   "string": "no T=0 variant",
+   "emitted_by": "analyze.py:502-504",
+   "spec_rule_text": "Its temperature-zero entries read \"no T=0 variant\".",
+   "spec_ref": "spec:1383",
+   "scope": "decisions-only model only"
+  },
+  {
+   "pattern": "^not checked at T=0: the temperature-zero screen failed: \\S+ unusable replies in \\S+ \\(the pass rule allows at most \\S+\\)$",
+   "emitted_by": "analyze.py:508-511, :519-520",
+   "spec_rule_text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+   "spec_ref": "spec:1373-1375"
+  },
+  {
+   "pattern": "^not checked at T=0: the temperature-zero screen was not completed: .*$",
+   "emitted_by": "analyze.py:512-513",
+   "spec_rule_text": "of a model whose screen was closed as not completed, with the closure's reason",
+   "spec_ref": "spec:1375-1376"
+  },
+  {
+   "string": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "emitted_by": "analyze.py:514-515",
+   "spec_rule_text": null,
+   "spec_ref": null,
+   "open_for_kevin": "no spec text"
+  },
+  {
+   "pattern": "^not checked at T=0: (LS-B-t0|LT-B-t0|LL-B-t0) is not declared in the configuration$",
+   "emitted_by": "analyze.py:530-531",
+   "spec_rule_text": null,
+   "spec_ref": null,
+   "open_for_kevin": "no spec text"
+  },
+  {
+   "pattern": "^not checked at T=0: (LS-B-t0|LT-B-t0|LL-B-t0) has \\d+ of \\d+ runs$",
+   "emitted_by": "analyze.py:534-535",
+   "spec_rule_text": "of a model whose temperature-zero cell is incomplete, with its count of runs",
+   "spec_ref": "spec:1376"
+  }
+ ],
+ "side_and_descriptive_strings": [
+  {
+   "key": "side_runs.finer_grid.status",
+   "string": "not run",
+   "emitted_by": "analyze.py:400-401"
+  },
+  {
+   "key": "side_runs.finer_grid.note",
+   "string": "unavailable: no defined price errors in a required sample",
+   "emitted_by": "analyze.py:410-411"
+  },
+  {
+   "key": "side_runs.finer_grid.note",
+   "string": "point-estimate agreement, not an independent replication",
+   "emitted_by": "analyze.py:415-416",
+   "spec_rule_text": "Agreement means the spacing-1 estimate of (LLM price error minus ZI-C price error) lies on the same side of 0 and of -5 as the confirmatory estimate: point-estimate agreement, not an independent replication. A \"strong price-discovery\" statement requires agreement; otherwise any price-discovery claim is stated as holding on the spacing-5 grid only.",
+   "spec_ref": "spec:772-776"
+  },
+  {
+   "key": "side_runs.extensions.<cell>.note",
+   "string": "descriptive; outside the family",
+   "emitted_by": "analyze.py:427",
+   "spec_ref": "spec:1360"
+  },
+  {
+   "key": "side_runs.robustness.<cell>.note",
+   "string": "for the temperature-zero robustness labels of A10; not classified here",
+   "emitted_by": "analyze.py:435"
+  },
+  {
+   "key": "side_runs.note",
+   "string": "reported beside the family, never inside it",
+   "emitted_by": "analyze.py:746",
+   "spec_ref": "spec:1105-1106"
+  },
+  {
+   "key": "robustness.note",
+   "string": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+   "emitted_by": "analyze.py:501",
+   "spec_ref": "spec:1376-1377"
+  },
+  {
+   "key": "interaction.note",
+   "string": "descriptive; outside the family",
+   "emitted_by": "analyze.py:726",
+   "spec_ref": "spec:1354-1357"
+  },
+  {
+   "key": "incomplete_cells.<cell>.note",
+   "values": [
+    "descriptive only",
+    "no runs"
+   ],
+   "emitted_by": "analyze.py:737, :739",
+   "spec_ref": "spec:833-834"
+  },
+  {
+   "key": "robustness.t0_screen.outcome",
+   "values": [
+    "passed",
+    "failed",
+    "not completed",
+    "<other or null>"
+   ],
+   "emitted_by": "analyze.py:371-378"
+  }
+ ],
+ "decisions_only_strings": [
+  {
+   "key": "decisions_only_argmax.note",
+   "string": "every checked choice is an argmax of its recorded probabilities (ties allowed)",
+   "emitted_by": "analyze.py:597-598",
+   "spec_rule_text": "the returned choice must have the highest recorded probability (ties allowed)",
+   "spec_ref": "spec:1384-1385",
+   "codes": "both"
+  },
+  {
+   "key": "decisions_only_argmax.strict_check",
+   "values": [
+    "passes",
+    "^stops: \\d+ of \\d+ checked replies returned an option below the argmax$"
+   ],
+   "emitted_by": "analyze.py:603-604",
+   "codes": "c19e0494 only (verified by diff)",
+   "spec_rule_text": "a lower one stops the analysis as an execution defect",
+   "spec_ref": "spec:1385-1386; departure record :21-24"
+  },
+  {
+   "key": "decisions_only_argmax.note (departure)",
+   "pattern": "^every checked choice is within 0.01 \\(one reporting unit\\) of the highest recorded probability; the registered check is strict \\(see strict_check\\); T5-1 departure of 24 Oct 2026$",
+   "emitted_by": "analyze.py:605-606",
+   "codes": "c19e0494 only (verified by diff)"
+  },
+  {
+   "key": "departure.label",
+   "string": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+   "emitted_by": "analyze.py:388, from plan/ANALYSIS_FROZEN_v7.json:25",
+   "codes": "c19e0494 only",
+   "spec_rule_text": "The only change: A10's argmax check for the decisions-only model accepts a returned option whose recorded probability is at most one reporting unit (0.01) below the highest recorded probability, rather than none.",
+   "spec_ref": "not in spec v3.7; plan/T5-1-DEPARTURE-jev-argmax-0.01.md:15-17"
+  },
+  {
+   "key": "[text]",
+   "string": "argmax policy over whole options (decisions-only model)",
+   "emitted_by": "renderer text",
+   "spec_rule_text": "Its results are labelled \"argmax policy over whole options (decisions-only model)\" and reported on their own, never pooled with the chat models' results",
+   "spec_ref": "spec:1380-1382"
+  }
+ ],
+ "renderer_sentences": {
+  "c8_not_powered": {
+   "string": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+   "spec_rule_text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+   "spec_ref": "spec:1167-1168",
+   "printed_beside": "contrasts.C8 and robustness.t0_classifications.C8"
+  },
+  "interaction_reading": {
+   "spec_rule_text": "A negative value means imposing the no-loss menu changes LLM efficiency less than it changes ZI efficiency; since the contrast equals (LLM minus ZI-C, constrained) minus (LLM minus ZI-U, unconstrained), it can be negative because constrained LLM trading is poor, because unconstrained LLM trading is good, or both. The four cell means and C6 carry the interpretation.",
+   "spec_ref": "spec:1354-1357",
+   "printed_beside": "interaction, every time it is set"
+  },
+  "spacing_5_only": {
+   "spec_rule_text": "otherwise any price-discovery claim is stated as holding on the spacing-5 grid only.",
+   "spec_ref": "spec:775-776",
+   "printed_beside": "side_runs.finer_grid when agree is not true"
+  },
+  "welch_description": {
+   "spec_rule_text": "Welch t intervals are reported beside the bootstrap ones, as description",
+   "spec_ref": "spec:1177-1178",
+   "printed_beside": "contrasts.*.welch_directional_interval"
+  },
+  "collapse_no_error_control": {
+   "spec_rule_text": "a descriptive calculation that adds no error control",
+   "spec_ref": "spec:1298-1299",
+   "printed_beside": "collapse_sensitivity.<Cn>"
+  },
+  "activity_gate": {
+   "spec_rule_text": "are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported)",
+   "spec_ref": "spec:1152-1153",
+   "printed_beside": "contrasts.<C2|C4|C5|C6>.runs_trading / runs"
+  }
+ }
+}
