@@ -53,7 +53,11 @@ Design rules you'll follow when writing capabilities:
 (LLM) tier gets the real boundary (S6). Full detail:
 [Reference S3](../reference/part-ii-the-base.md#S3).
 
-## The three canonical models {#S4}
+## Three canonical models {#S4}
+
+> Corrected 2026-10-28: baseAgent now ships six models (Schelling segregation, Sugarscape, Sugarscape
+> with exchange (DGA), zero-intelligence traders, the CDA market and Axtell firms). This section covers
+> the original three (Schelling, Sugarscape, ZI traders); the site's [Models page](../../../docs_src/models/index.md) is authoritative.
 
 Read these as worked examples of endowment design — each is a POLA endowment reproducing a textbook
 result:
@@ -71,8 +75,9 @@ More: [Reference S4](../reference/part-ii-the-base.md#S4).
 
 Two contracts make the ports one framework:
 
-- **`wit/baseagent-abm.wit`** — the interface: `step`, capabilities (`locale`/`rng`/`market`),
-  `model-access`, and two **worlds** — `plain-agent` vs `augmented-agent`.
+- **`wit/baseagent-abm.wit`** — the interface: `step`, five interfaces (capabilities
+  `locale`/`rng`/`market`/`firm`, plus `model-access`), and three **worlds** — `plain-agent`,
+  `firm-agent` (Axtell firms) and `augmented-agent`.
 - **`viz/trace-schema.md`** — the `baseagent-trace/v1` data format every port emits, so one D3 viewer
   renders any of them.
 

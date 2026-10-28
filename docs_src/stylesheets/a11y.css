@@ -1,0 +1,12 @@
+/* Accessibility fixes for the Material theme, found by axe in tests/e2e/api_site_e2e.mjs (WCAG 2.2 AA).
+   link-in-text-block: a link in running text must not be told apart by colour alone, so body-text links are underlined.
+   color-contrast: the header tabs are drawn at reduced opacity, below 4.5:1 on the indigo header, and the footer's
+   copyright line is too light; draw both at full strength. */
+.md-typeset a { text-decoration: underline; text-underline-offset: 0.15em; }
+.md-typeset a.md-button, .md-typeset .headerlink { text-decoration: none; }
+.md-tabs__link { opacity: 1; }
+.md-copyright { color: var(--md-footer-fg-color); }
+/* Focus: a 2px outline on the skip link and on focused links and controls (the theme's default is thinner). */
+.md-skip:focus, .md-typeset a:focus-visible, .md-header__button:focus-visible, .md-tabs__link:focus-visible {
+  outline: 2px solid currentColor; outline-offset: 2px;
+}

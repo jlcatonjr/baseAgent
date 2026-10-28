@@ -1,10 +1,19 @@
 # Tutorial: a ZI-versus-LLM double-auction study on baseAgent
 
-Status: 2026-10-12, for baseAgent 0.1 (Route A) and 0.2.0 (Route B; names updated by plan item T2-8). Integration plan item T1-5.
-It follows the pathway in the integration review of 2026-10-12, and it will be revised at the 0.2.0 release.
+Status: written 2026-10-12 for baseAgent 0.1 (Route A) and 0.2 (Route B); see the version note. Integration plan
+item T1-5. It follows the pathway in the integration review of 2026-10-12.
+
+!!! note "Versions (2026-10-28, baseAgent 1.0.1)"
+    **Route A** does not run on the baseAgent you install. It clones the repository at `v0.1.0` (commit `281a8de`,
+    the harness that made configuration v15's control record) and replays `results/controls_v15_runs.jsonl.gz`, so it
+    reproduces Experiment 1's control runs whatever 1.x is installed. **Route B**'s 0.2 API names still work in 1.x.
+    Don't import 0.1 and 1.x `models` in the same Python process (`STABILITY.md`). Experiment 1's final runs pin the
+    0.2.x wheel named in their configuration, by SHA-256 (v16 on 0.2.3, v19 on 0.2.6, v20 on 0.2.7); new baseAgent
+    releases don't move that pin, and this tutorial does not cover those runs.
+<!-- source: config/experiment1_v15.json harness.commit (step 1); results/t51/README.md:15-18 (v16, 0.2.3, wheel SHA-256); STABILITY.md:6-7, :17-18 -->
 
 This tutorial has two routes:
-- **Route A** reproduces AgenticCapital's Experiment 1 at the code that made its record.
+- **Route A** reproduces Experiment 1's control runs at the code that made their record.
 - **Route B** starts a new double-auction study on baseAgent's reusable market, `baseagent.markets.cda`.
 
 Both need Python 3.11 or later, git, and access to this repository (it is private). Route A's pipeline tests and
@@ -16,9 +25,12 @@ Route B ran.
 
 ## Route A: reproduce Experiment 1's control runs
 
-Experiment 1 compares zero-intelligence (ZI) traders with LLM traders in a continuous double auction. Its control arms
-are non-LLM traders: ZI-C, ZI-U, TAKE, ZIP and GD. Every control run is recorded with a **trace hash**, the SHA-256 of
-its whole event stream. Reproducing a run means re-running it from its seed and getting the same hash.
+Experiment 1 is described on the site's "Who is baseAgent for" page. The control arms in configuration v15's record
+are non-LLM traders: ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, tuned ZIP (`ZIP-tuned`) and GD. Every control run is
+recorded with a **trace hash**, the SHA-256 of its whole event stream. Reproducing a run means re-running it from its
+seed and getting the same hash.
+<!-- source: config/experiment1_v15.json "control_arms" (:267-275); spec EXPERIMENT_1_SPEC_PART_A_CONTENT.md v3.7 :740 -->
+
 
 ### 1. Get the code at the commit that made the record
 
@@ -71,18 +83,23 @@ pinned files unmodified and the nested checkout at `v0.1.0`.
 ### 4. Check every control run (optional)
 
 baseAgent's replay oracle builds the same code in a scratch directory and checks the whole record: all 44,000 control
-runs from their seeds, and the 132 saved event streams by replay. Run it from the repository root, with a work
-directory outside the repository. The oracle comes with plan item T0-3 (pull request #89).
+runs from their seeds, and the 132 saved event streams by replay. Run it from the root of the outer clone (step 1's
+`baseAgent/`, so `cd ../../..` from the experiment directory), with a work directory outside the repository. The
+oracle comes with plan item T0-3 (pull request #89).
 
 ```bash
+cd ../../..                                         # from Projects/AgenticCapital/experiment1
 python3 experiments/harness/exp1_replay_oracle.py --workdir /tmp/exp1-oracle --all --replay
 ```
 
 ### What Route A does not cover
 
 - The LLM arms need API keys and paid calls, and run through Experiment 1's production layer under its runbook
-  (README, Parts B to D). Until John and Kevin release the results, LLM-arm records are not part of this tutorial.
-- Running Experiment 1 on baseAgent 0.2 is integration plan item T3-1. Its final runs move to 0.2.0 (T5-1).
+  (README, Parts B to D). They can be re-run under that runbook, but not reproduced to a trace hash as the control
+  runs are: a model's replies are not reproduced from a seed. Until John and Kevin release the results, LLM-arm
+  records are not part of this tutorial.
+- Running Experiment 1 on baseAgent 0.2 was integration plan item T3-1. Its final runs (T5-1) each pinned the 0.2.x
+  wheel named in their configuration: v16 on baseAgent 0.2.3, v19 on 0.2.6 and v20 on 0.2.7 (see the version note).
 
 ## Route B: a new double-auction study on `baseagent.markets.cda`
 
@@ -115,8 +132,8 @@ at commit `da59d8f`
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T2-10-cda-reproduces-record.json`).
 T2-8 then packaged that code as `baseagent.markets.cda` (`models.cda` is now its alias); the test suite's 132 saved
 streams re-check it on every run.
-A Route B study can therefore use the v15 market as Experiment 1's market. Experiment 1's own runs still follow Route A
-until its 0.2 driver is adopted (plan item T5-1).
+A Route B study can therefore use the v15 market as Experiment 1's market. Experiment 1's v15 control record was made
+by Route A's code; its final runs used its 0.2 driver on pinned 0.2.x wheels (plan item T5-1; see the version note).
 
 **Adding LLM traders.** The LLM tier is off by default, and it fails closed: `llm_agents` without an injected backend
 is refused. For tests, inject `augment.sealed.ScriptedBackend`; for real calls, follow the sealed-backend recipe in

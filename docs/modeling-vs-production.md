@@ -17,7 +17,8 @@ the other.
 ## Modeling medium — the safe, finished use
 
 This is what the framework **is, today, in full**: a POLA-structured ABM engine. An agent is a plain
-object that reaches the world only through its endowment (`baseagent/`), the three canonical models
+object that reaches the world only through its endowment (`baseagent/`), six models ship
+on the core (`docs_src/models/index.md`), the original three of which (Schelling, Sugarscape, ZI traders)
 reproduce their textbook results (`models/`), six language ports share one contract (`ports/`,
 `wit/`), and a live viewer renders any run (`viz/`).
 

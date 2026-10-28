@@ -1,5 +1,9 @@
 # baseAgent Handbook — Everyone Edition (E)
 
+> **Dated companion (banner added 2026-10-28).** Written August–September 2026; stale facts corrected
+> 2026-10-28. The documentation site (`docs_src/`) is authoritative for current versions. See the
+> [handbook README](../README.md).
+
 A plain-language tour of what baseAgent is and why it's safe — no code, no jargon you won't be given.
 If you can picture **keys and rooms**, you can follow the whole thing. It's a projection of
 [`../SKELETON.md`](../SKELETON.md); if you later want the technical version, the
