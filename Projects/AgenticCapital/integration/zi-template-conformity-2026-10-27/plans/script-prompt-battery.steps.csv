@@ -6,6 +6,6 @@ step,agent,action,inputs,outputs,status,notes,depends_on
 5,orchestrator,Offline dry run (scripted) end to end; cost estimate,battery.py,dry-run records,done,no network,3;4
 6,jim,Go for the paid run,step 5,decision,done,,5
 7,orchestrator,Paid run under $5 cap; summary; comparison with ZI controls,step 6,records + summary,done,paid,6
-8,conflict-auditor,Close-out,all,verdict,pending,read-only,7
+8,conflict-auditor,Close-out,all,verdict,done,ran after the tool-off results (6 findings applied in e3773374); the tool-on RESULTS.md was then verified by @technical-validator,7
 9,orchestrator,Build RNG-tool arm (augment/backends/tool_chat.py; battery --tool),tool-arm-design.md,tool_chat.py; tests/test_tool_chat.py,done,@security C1-C5 verified; PASS for one paid run under its own cap,7
 10,jim,Go for the paid tool-on run,step 9,decision,done,Jim: proceed (27 Oct); smoke test then full run; $2.55,9
