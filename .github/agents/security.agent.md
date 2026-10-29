@@ -74,11 +74,11 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-10-26T17:08:04Z`
+Generated at: `2026-10-29T12:31:50Z`
 
 **Sources:**
 
-- CISA KEV: ok (catalog 2026.10.23, items 1756) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+- CISA KEV: ok (catalog 2026.10.28, items 1762) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 - MITRE CVE: metadata_only — https://cveawg.mitre.org/api/cve/
 - FIRST EPSS: ok (items 15) — https://api.first.org/data/v1/epss
 - NVD (NIST): ok (items 5) — https://services.nvd.nist.gov/rest/json/cves/2.0
@@ -91,21 +91,21 @@ Generated at: `2026-10-26T17:08:04Z`
 
 **Current major vulnerabilities:**
 
-- `CVE-2026-114625` | Arista VeloCloud Orchestrator | Arista VeloCloud Orchestrator SQL Injection Vulnerability | added 2026-10-23 | EPSS 0.010250000, percentile 0.633350000 | CVSS 9.9 CRITICAL
-- `CVE-2026-110447` | Collabora Collabora Online – Built-in CODE Server | Collabora Online – Built-in CODE Server OS Command Injection Vulnerability | added 2026-10-23 | EPSS 0.123280000, percentile 0.961650000 | CVSS 9.8 CRITICAL
-- `CVE-2026-106931` | EG Secure Solutions SiteGuard Server Edition | EG Secure Solutions SiteGuard Server Edition OS Command Injection Vulnerability | added 2026-10-20 | EPSS 0.025280000, percentile 0.847830000 | CVSS 7.8 HIGH
-- `CVE-2026-96656` | Plex Media Server | Plex Media Server External Control of File Name or Path Vulnerability | added 2026-10-20 | EPSS 0.017850000, percentile 0.781510000 | CVSS 7.2 HIGH
-- `CVE-2026-96655` | Plex Media Server | Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability | added 2026-10-20 | EPSS 0.016370000, percentile 0.761690000 | CVSS 4.3 MEDIUM
-- `CVE-2026-96654` | Plex Media Server | Plex Media Server Improper Neutralization of Encoded URI Schemes in a Web Page Vulnerability | added 2026-10-20 | EPSS 0.019490000, percentile 0.800790000
-- `CVE-2026-96652` | Plex Media Server | Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability | added 2026-10-20 | EPSS 0.018210000, percentile 0.786060000
-- `CVE-2026-110936` | Siemens Software Center | Siemens Software Center Uncontrolled Search Path Element Vulnerability | added 2026-10-20 | EPSS 0.009670000, percentile 0.615000000
-- `CVE-2026-102764` | BeyondTrust Remote Support | BeyondTrust Remote Support Authentication Bypass by Spoofing Vulnerability | added 2026-10-16 | EPSS 0.203410000, percentile 0.974620000
-- `CVE-2025-61624` | Fortinet Multiple Products | Fortinet Multiple Products Path Traversal Vulnerability | added 2026-10-16 | EPSS 0.013430000, percentile 0.711620000
-- `CVE-2026-21589` | Atlassian Multiple Products | Atlassian Multiple Products Files or Directories Accessible to External Parties Vulnerability | added 2026-10-15 | EPSS 0.994770000, percentile 0.999430000
-- `CVE-2026-105134` | Ahsay AhsayCBS | Ahsay AhsayCBS Command Injection Vulnerability | added 2026-10-14 | EPSS 0.862660000, percentile 0.997310000
-- `CVE-2026-76519` | Cisco Secure Email Gateway | Cisco Secure Email Gateway Relative Path Traversal Vulnerability | added 2026-10-14 | EPSS 0.021520000, percentile 0.820220000
-- `CVE-2026-105133` | Ahsay AhsayCBS | Ahsay AhsayCBS Improper Authentication Vulnerability | added 2026-10-14 | EPSS 0.792360000, percentile 0.995960000
-- `CVE-2026-0322` | Palo Alto Networks PAN-OS | Palo Alto Networks PAN-OS Code Injection Vulnerability | added 2026-10-14 | EPSS 0.017400000, percentile 0.775660000
+- `CVE-2026-41709` | Broadcom VMware ESX | Broadcom VMWare ESX Insufficient Logging Vulnerability | added 2026-10-28 | EPSS 0.002970000, percentile 0.222910000 | CVSS 2.7 LOW
+- `CVE-2026-46300` | Linux Kernel | Linux Kernel Missing Initialization of a Variable Vulnerability | added 2026-10-28 | EPSS 0.101920000, percentile 0.956510000 | CVSS 7.8 HIGH
+- `CVE-2026-48356` | Adobe Commerce and Magento | Adobe Commerce and Magento Unrestricted Upload of File with Dangerous Type Vulnerability | added 2026-10-27 | EPSS 0.590780000, percentile 0.991100000 | CVSS 9.3 CRITICAL
+- `CVE-2026-111497` | Google Brotli | Google Brotli Unchecked Return Value Vulnerability | added 2026-10-27 | EPSS 0.879880000, percentile 0.997630000 | CVSS 9.8 CRITICAL
+- `CVE-2026-109618` | PHP Group PHP | PHP Memory Corruption Vulnerability | added 2026-10-26 | EPSS 0.999990000, percentile 0.999980000 | CVSS 9.8 CRITICAL
+- `CVE-2026-109619` | PHP Group PHP | PHP Stale Internal Request-State Vulnerability | added 2026-10-26 | EPSS 0.999990000, percentile 0.999990000
+- `CVE-2026-114625` | Arista VeloCloud Orchestrator | Arista VeloCloud Orchestrator SQL Injection Vulnerability | added 2026-10-23 | EPSS 0.010250000, percentile 0.634540000
+- `CVE-2026-110447` | Collabora Collabora Online – Built-in CODE Server | Collabora Online – Built-in CODE Server OS Command Injection Vulnerability | added 2026-10-23 | EPSS 0.116340000, percentile 0.960340000
+- `CVE-2026-106931` | EG Secure Solutions SiteGuard Server Edition | EG Secure Solutions SiteGuard Server Edition OS Command Injection Vulnerability | added 2026-10-20 | EPSS 0.025280000, percentile 0.848350000
+- `CVE-2026-96656` | Plex Media Server | Plex Media Server External Control of File Name or Path Vulnerability | added 2026-10-20 | EPSS 0.017850000, percentile 0.782210000
+- `CVE-2026-96655` | Plex Media Server | Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability | added 2026-10-20 | EPSS 0.016370000, percentile 0.762470000
+- `CVE-2026-96654` | Plex Media Server | Plex Media Server Improper Neutralization of Encoded URI Schemes in a Web Page Vulnerability | added 2026-10-20 | EPSS 0.019490000, percentile 0.801430000
+- `CVE-2026-96652` | Plex Media Server | Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability | added 2026-10-20 | EPSS 0.018210000, percentile 0.786740000
+- `CVE-2026-110936` | Siemens Software Center | Siemens Software Center Uncontrolled Search Path Element Vulnerability | added 2026-10-20 | EPSS 0.009670000, percentile 0.616230000
+- `CVE-2026-102764` | BeyondTrust Remote Support | BeyondTrust Remote Support Authentication Bypass by Spoofing Vulnerability | added 2026-10-16 | EPSS 0.189500000, percentile 0.972900000
 
 **Prevention and mitigation playbook:**
 
