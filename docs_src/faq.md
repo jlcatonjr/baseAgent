@@ -12,15 +12,18 @@ an ordinary ABM agent; an LLM or a Goose harness is an optional capability a mod
 
 baseAgent needs Python 3.11 or later and has no runtime dependencies. It is not on PyPI. Install from a checkout with
 `pip install -e .`, or install the signed release tag `v1.0.1`. Both need collaborator access while the repository is
-private. [Install and first model](getting-started.md) gives the commands.
-<!-- source: docs_src/getting-started.md:5-22 -->
+private. The first model in [Install and first model](getting-started.md) uses `expose`, which is new in 1.1 and on
+`main` only, so install from `main` or a checkout of it to run that page until 1.1 is released.
+<!-- source: docs_src/getting-started.md:5-22, :33-35 (expose=()); CHANGELOG.md [Unreleased] (expose; absent from [1.0.1]) -->
 
 ## Which version should I use?
 
 `1.0.1` is the latest release, on `release/1.0`; `main` is `1.1.0.dev0`. Install a signed tag, never the `release/1.0`
-branch. From 1.0.0 baseAgent follows Semantic Versioning for its public surface. See [Stability](stability.md) and the
-[Changelog](changelog.md).
-<!-- source: STABILITY.md:3-5, :11-14; baseagent/_version.py:5 -->
+branch. From 1.0.0 baseAgent follows Semantic Versioning for its public surface. The two differ on neighbours: in
+1.0.1, `LocaleView.neighbours()` returns agent objects and an augmented agent may hold such a view; from 1.1 (on
+`main`), `expose` returns read-only facets and an endowment refuses an augmentation together with a raw view. See
+[Stability](stability.md) and the [Changelog](changelog.md).
+<!-- source: STABILITY.md:3-5, :11-14, :26-32; baseagent/_version.py:5; CHANGELOG.md [Unreleased] (expose, Endowment refusal; absent from [1.0.1]) -->
 
 ## Does it need an LLM or an API key?
 
@@ -33,8 +36,9 @@ the handles. See [The augmented tier](augmented-tier.md).
 
 ## Do plain agents pay for the security machinery?
 
-No. A plain agent holds no LLM capability, so it pays no LLM mediation or confinement cost, provided its interactions
-stay off the mediated boundary; the same capability-blind scheduler runs plain and augmented agents. Its limit is its
+Plain agents pay no LLM-mediation or confinement cost, provided their interactions stay off the mediated boundary,
+because they hold no LLM capability. They still go through endowment lookups and capability checks, which have not
+been benchmarked. The same capability-blind scheduler runs plain and augmented agents. Its limit is its
 endowment, not a sandbox. Mediation, budgets and caveats (restrictions added to a handle) apply only to agents that hold
 the `model` capability. See [Security model](security-model.md).
 <!-- source: CLAUDE.md Project Purpose ("given their interactions stay off the mediated boundary"); docs_src/security-model.md:47, :55-56; docs_src/index.md "Three properties" table -->
@@ -81,9 +85,9 @@ report says not to deploy the reference implementation as-is as the safety bound
 
 In `Projects/AgenticCapital/experiment1/`. Its design, its control arms and the baseAgent versions its runs pin are
 described under [Economists running LLM-trader experiments](who-is-it-for.md#llm-experiments). In short: its v15
-control record was made at baseAgent v0.1.0 (`281a8de`), its final runs pin v0.2.3 (configuration v16), v0.2.6
-(configuration v19) and v0.2.7 (configuration v20) by SHA-256, new releases don't move those pins, and this site
-documents 1.x. Route A of the
+control record was made at baseAgent v0.1.0 (`281a8de`); its final runs pin the 0.2.x wheel their configuration
+names, by SHA-256: v16 on 0.2.3, v17 to v20 on 0.2.4 to 0.2.7 (the four analysed models ran under v16, v19 and v20);
+new releases don't move those pins, and this site documents 1.x. Route A of the
 [tutorial](tutorial.md) reproduces its control runs. Its results are not reported here.
 <!-- source: docs_src/who-is-it-for.md "Experiment 1 as a case study" (and the sources cited there); docs/tutorials/zi-vs-llm-on-baseagent.md:6-13 (version note); STABILITY.md:6-7, :17-18 -->
 

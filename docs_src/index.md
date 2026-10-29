@@ -42,12 +42,17 @@ agent by agent, what each one may do:
 - **Least authority.** Under the Principle of Least Authority (POLA), an agent can affect only what is reachable from
   its endowment. Asking for anything not granted raises `CapabilityError`, and a grant grows only by an explicit act of
   the model, the *authority root* that owns the world and mints every capability. In 1.x there are two limits: in
-  Python the rule is enforced by the object graph, which reflection can reach around; and a `LocaleView` minted without
-  `expose` still hands an agent its neighbours' objects (deprecated; read-only facets become the default in 2.0).
-  <!-- source: docs_src/security-model.md:17-18, :25, :27-28; docs_src/reference/glossary.md:12; STABILITY.md:146-150 -->
+  Python the rule is enforced by the object graph, which reflection can reach around; and a `LocaleView` can hand an
+  agent its neighbours' objects. In the 1.0.1 release, `LocaleView.neighbours()` returns agent objects, and an augmented
+  agent may hold such a view. From 1.1 (now on `main`, not yet released), a view minted with `expose` returns read-only
+  facets, the object default warns as deprecated, and an endowment refuses an augmentation together with a raw view;
+  facets become the default in 2.0.
+  <!-- source: docs_src/security-model.md:17-18, :25, :27-28, :32; docs_src/reference/glossary.md:12; STABILITY.md:26-32, :146-150; CHANGELOG.md [Unreleased] (expose, DeprecationWarning, Endowment refusal; absent from [1.0.1]) -->
 - **No confused deputy.** An agent cannot borrow the model's authority to do what it could not do itself. An augmented
   agent never holds the LLM backend, only a `ModelAccess` handle bound to its own agent id and budget, so one agent's
-  handle cannot spend another's. <!-- source: docs_src/security-model.md:14-15, :29-30; docs_src/augmented-tier.md:41-42 -->
+  handle cannot spend another's. In a model that mixes plain and augmented agents, every view must be minted with
+  `expose`: otherwise a plain agent holding a raw `LocaleView` can reach an augmented neighbour's endowment, and so its
+  handle. <!-- source: docs_src/security-model.md:14-15, :29-30; docs_src/augmented-tier.md:41-42; STABILITY.md:146-148 -->
 - **Narrowing and revoking.** Caveats (restrictions added to a handle) only narrow it; revocation takes effect on the
   next call and fails closed. <!-- source: docs_src/security-model.md:31; docs_src/augmented-tier.md:14, :39, :43 -->
 - **Confinement where it is needed, and only there.** An augmented agent whose model may be adversarial needs at least
@@ -55,8 +60,9 @@ agent by agent, what each one may do:
   OS launcher's enforcement is verified on Linux only. A plain agent needs none of them.
   <!-- source: docs_src/security-model.md:38-47, :60-64 -->
 
-For the modelling itself, plain agents pay for none of this. They hold no LLM capability, so there is no LLM mediation
-on them, and one capability-blind scheduler runs plain and augmented agents alike, provided the plain agents'
+For the modelling itself, plain agents pay no LLM-mediation or confinement cost. They still go through endowment
+lookups and capability checks, which have not been benchmarked. They hold no LLM capability, so there is no LLM
+mediation on them, and one capability-blind scheduler runs plain and augmented agents alike, provided the plain agents'
 interactions stay off the mediated boundary (the common ABM case of many cheap agents). Because each agent's reach is
 written in its endowment, the model's code shows what each agent can see and do,
 within the two 1.x limits under *Least authority*.

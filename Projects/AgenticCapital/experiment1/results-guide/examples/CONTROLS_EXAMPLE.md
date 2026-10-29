@@ -1,6 +1,6 @@
 # Results guide: an example on the control runs
 
-> **Example data: Experiment 1's zero-cost control runs (configuration v16); not Experiment 1's LLM results. Descriptive only; no contrast or label is computed.**
+> **Example data: Experiment 1's zero-cost control runs (configuration v16); not Experiment 1's LLM results. Descriptive only; no contrast or label is computed. Development block (seeds 100001–101000), not the C1–C8 comparator block (300001–301000).**
 
 Source: `results/controls_v16.json` and `results/controls_v16_runs.jsonl.gz` (configuration v16, mode development, seeds 100001-101000, 1000 runs per cell). Each cell is reported on its own; nothing here is computed across arms. The ZI-C 1st percentile is the only number one cell takes from another (ZI-C's own runs in the same world, Q and grid step), as in the guide's lower tail. Controls have no registered verdicts.
 

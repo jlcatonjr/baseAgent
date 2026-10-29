@@ -69,7 +69,7 @@ nav:
       - Overview: models/index.md
       - Schelling segregation: models/schelling.md
       - Sugarscape: models/sugarscape.md
-      - Sugarscape with trade: models/sugarscape-exchange.md
+      - Sugarscape with exchange (DGA): models/sugarscape-exchange.md
       - ZI traders: models/zi-traders.md
       - CDA market: models/cda-market.md
       - Axtell firms: models/axtell-firms.md

@@ -28,7 +28,8 @@ ALLOWED = {                                       # published path -> pinned SHA
 ARMS = ('ZI-C', 'ZI-U', 'TAKE', 'ZIP', 'ZIP-posted', 'ZIP-tuned', 'GD')
 WORLDS = ('symmetric', 'steep', 'lopsided')
 BANNER = ('> **Example data: Experiment 1\'s zero-cost control runs (configuration v16); not Experiment 1\'s LLM '
-          'results. Descriptive only; no contrast or label is computed.**')
+          'results. Descriptive only; no contrast or label is computed. Development block (seeds 100001–101000), '
+          'not the C1–C8 comparator block (300001–301000).**')
 PRICE = ('abs_err', 'signed_err', 'rms_err')
 
 

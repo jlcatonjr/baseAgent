@@ -81,8 +81,8 @@ authoritative for the full set.)
 3. **Zero-intelligence traders (Gode–Sunder ZI-C)** — agents post random *budget-bounded* bids/asks;
    prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.95).
 4. The three **validate the core in-session** and each reproduces its **textbook emergent result** —
-   evidence the POLA structure does not distort the science. (The full suite — core + the three models
-   + the augmentation and caveat layers — is the **46-test modeling-core subset, all passing** (a bare `pytest tests/` now collects the whole ~600+ repo suite, not just these 46), run this session.
+   consistent with the textbook results at seed 42. (The full suite — core + the three models
+   + the augmentation and caveat layers — is the **46-test modeling-core subset, all passing** (a bare `pytest tests/` now collects the whole ~600+ repo suite, not just these 46), run 2026-08-28.
    Seed-42 reference figures: Schelling 0.50 → 0.91 (unhappy 407 → 0); Sugarscape 400 → 235, Gini 0.363;
    ZI efficiency 0.95, price → CE 105. A stale "21 passed" was corrected to 46 across `baseagent/README.md`,
    `ports/README.md`, and doc 15 this session.)

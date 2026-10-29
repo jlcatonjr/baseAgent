@@ -6,8 +6,9 @@ of its own.
 
 Spec: `experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`, Draft v3.7 (2026-10-18). Line numbers are from `main` at
 `9edc4b7f`. Key paths come from `analysis/analyze.py`, `analysis/analysis.py` and `config/analysis_v6.json`; they were
-read in the code, never in an `ANALYSIS.json`. `[text]` marks an item that `ANALYSIS.json` does not fill. The closed
-vocabulary is `label_map.json`. No sentence in the guide goes beyond the rule quoted beside it.
+read in the code. Only the top-level keys of one real `ANALYSIS.json` were listed (they are unconditional); no sub-key
+or value has been read. `[text]` marks an item that `ANALYSIS.json` does not fill. The closed vocabulary is
+`label_map.json`. No sentence in the guide goes beyond the rule quoted beside it.
 
 ## 0. Banner and identity (one per model; models are never pooled)
 
@@ -114,7 +115,8 @@ For each Cn, from `contrasts.Cn`:
 
 - jev-1.13's departure (section 9).
 - gemini-2.5-flash-lite withdrawn and gemma-4-31b-it (Crusoe) stopped, with their counts: from those two rows of
-  `results/t51/README.md`'s models table only (accounting, README :9); the allowlist names them.
+  `results/t51/README.md`'s models table only; the allowlist names them. Source of the withdrawal and the move:
+  config v17 :3, config v19 :3 and `plan/T5-1-APPROVED-v19.json` :12 (as the explainer's Appendix).
 - The #231 errata and the trigger-prompts exception: open until Kevin confirms them.
 - The Bayesian plan's §4.3 reweighted sensitivity analysis (`plan/bayesian_analysis_plan_v1.md:334`): not yet run.
 - The scope of the guarantee (:1390-1392): any statement across models is description.
@@ -123,7 +125,7 @@ For each Cn, from `contrasts.Cn`:
 
 1. The 80% trading string: the spec says "unassessable: the market did not function"; the code emits "unassessable:
    fewer than 80% of runs traded". Proposed: render the code's string with the spec's sentence beside it.
-2. Four robustness strings with no spec text: "T=1 not completed"; "not checked at T=0: the temperature-zero screen
+2. Three temperature-zero strings and one C6 string with no spec text: "T=1 not completed"; "not checked at T=0: the temperature-zero screen
    has no recorded outcome"; "… is not declared in the configuration"; and the C6 all-undefined rate string. Proposed:
    render each with "(code text; no spec sentence)".
 3. An incomplete LL-B renders "price: not completed: LL-B has n of N planned runs", not the bare "not completed" that

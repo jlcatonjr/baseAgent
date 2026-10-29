@@ -1,7 +1,7 @@
 # Stability
 
 **The repository is private; this package is never published.** `pyproject.toml` carries the trove classifier
-`Private :: Do Not Upload`, which makes PyPI reject an upload. Install a signed release tag (`v1.0.0`, later
+`Private :: Do Not Upload`, which makes PyPI reject an upload. Install a signed release tag (currently `v1.0.1`; later
 `v1.0.N`), never the `release/1.0` branch, or develop from a checkout of `main` (`pip install -e .`); see `docs/CONTRIBUTING.md`.
 Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built from a commit and pinned by its SHA-256
 (`docs/operator/install-0.2.md`, plan item T3-2).
@@ -73,7 +73,7 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   anywhere but the pinned checkout (`identity.compose`), so Experiment 1's 0.1 paid runs still need a checkout. The 0.2
   driver's identity (`identity.compose_v02`, not a public name) also accepts a non-editable installed distribution
   pinned to a commit, with the same keys and values as a checkout at that commit (T3-2). Paid runs on it stay refused
-  until the T5-1 approval artifact binds the declared 0.2 release commit (v0.2.1) and the wheel's SHA-256, which is then checked against the installation's
+  until a T5-1 approval artifact binds the 0.2.x release commit its configuration names (v0.2.3 to v0.2.7) and the wheel's SHA-256, which is then checked against the installation's
   `direct_url.json` (`archive_info.hashes`).
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
