@@ -102,9 +102,9 @@ enforcing it — a theme that runs through all of Part III.
 > with exchange (DGA), zero-intelligence traders, the CDA market and Axtell firms). This section covers
 > the original three (Schelling, Sugarscape, ZI traders); the site's [Models page](../../../docs_src/models/index.md) is authoritative.
 
-Three classic ABMs are built on the core. They exist to prove two things at once: that the capability
-structure is **expressive enough** to write real models, and that it **does not distort the science** —
-each reproduces its textbook emergent result.
+Three classic ABMs are built on the core. They exist to show two things at once: that the capability
+structure is **expressive enough** to write real models, and that their results are **consistent with the
+textbook results at seed 42** — each reproduces its textbook emergent result.
 
 | Model | Mechanism | Emergent result | POLA endowment |
 |---|---|---|---|

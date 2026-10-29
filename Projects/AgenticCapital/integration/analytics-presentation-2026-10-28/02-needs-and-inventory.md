@@ -1,7 +1,7 @@
 # B2 · 02 · Reader needs, and what already exists (2026-10-28)
 
-Plan: `tmp/by-week/2026-W44/exp1-analytics-presentation-research.plan.md` (Plan B2, steps 4, 5 and 7). Draft; the
-recommendation (04) comes after the prototypes are scored.
+Plan: `tmp/by-week/2026-W44/exp1-analytics-presentation-research.plan.md` (Plan B2, steps 4, 5 and 7). Draft; a
+provisional recommendation is in 04, and the final one follows the scoring in 03.
 
 **Exposure.** Every input was screened for Experiment 1 outcomes before use (step 4); all were clear except
 `experiment1/results/t51_index_price_misreads/T51_INDEX_PRICE_MISREADS.json`, which is refused until John and Kevin
@@ -22,7 +22,7 @@ CON = `integration/consolidated-report-2026-10-13/REPORT-draft.md`; CFP and BRP 
 | 2 | John, reviewer | Per model × contrast × prior: posterior summaries and the joint equivalence probability | the secondary report | model | Priors A and B always both shown; in-between labelled unresolved; prior disagreement reported as a data-sparsity finding | BAP:87-91, 236-260, 542-544 |
 | 3 | External reader | Where the two analyses disagree, what each says | how to read the results | model | both shown; neither overrides | BAP:32-33, 452-454, 534-535 |
 | 4 | Kevin | How C5, C6 and C8 are decided | their verdict wording | model | C5 one-sided; C6 bounds vs 10% and ZI-U; C8 all five controls | BAP:561-569 |
-| 5 | Kevin, reviewer | Which price contrasts were assessable; share of runs with no trades | whether to read C2, C4, C5 | cell | different denominators for efficiency and price error; below 80% trading "unassessable" | BAP:102-113, 546-551 |
+| 5 | Kevin, reviewer | Which price contrasts were assessable; share of runs with no trades | whether to read C2, C4, C5 | cell | different denominators for efficiency and price error; below 80% trading: BAP's "not assessed", printed by the prototypes' label map as "unassessable: fewer than 80% of runs traded" | BAP:102-113, 546-551 |
 | 6 | Kevin, reviewer | Does a result hold at temperature zero? | robustness statement | cell → model | the three T=0 labels; the screen count; jev "no T=0 variant" | `int/message-to-kevin-2026-10-01-v2-9.md`:15-28 |
 | 7 | Kevin | How jev-1.13 is reported under its departure | departure vs descriptive-only | model | departure label and counts; never pooled with the chat models | `int/message-to-kevin-2026-10-24-…`:14, 18-27; BAP:553-559 |
 
@@ -58,7 +58,9 @@ CON = `integration/consolidated-report-2026-10-13/REPORT-draft.md`; CFP and BRP 
 
 - **Interactive** fits the many-slice, per-cell analyses: rows 8, 10, 12, 13 and 16 (the failure explorer is the
   precedent). **Static** fits the registered verdicts, the two-analysis comparison, diagnostics, appendix figures and
-  the conformance claims: rows 1–7 and 17–21.
+  the conformance claims: rows 1–7 and 17–21. For rows 1–7 this means the published form is static; an interactive
+  page (prototypes 1 and 2) may serve as the source those figures are generated from, and as a checking tool for
+  collaborators, unless the scores (03) say otherwise (04).
 - **Conflicts to design for:** John's hierarchical sketch pools across models (PHA:36-40, 62-70) while the registered
   plan never pools (BAP:40), so any cross-model view is descriptive and shows no pooled aggregate; Bonferroni was chosen
   to be checkable by hand (PHA:81-82) while posteriors need the model to be trusted; efficiency and price error rest on
@@ -68,6 +70,8 @@ CON = `integration/consolidated-report-2026-10-13/REPORT-draft.md`; CFP and BRP 
 
 Scope (Jim, D-B6): `viz/` and the docs site's explorer, with the failure explorer as the template. The battery
 dashboard and the manuscript are listed for completeness only, as places the chosen presentations might also feed.
+The three prototypes (03) are standalone pages in this folder, not yet part of `viz/` or `docs_src/explorer/`; 04's
+build plan says where each would live. Prototype 3's use of the battery and in-loop runs is an extension of scope.
 
 | Presentation | Tech | Shows | Models side by side, unpooled | Uncertainty | Accessibility | Tests | Reuse |
 |---|---|---|---|---|---|---|---|
@@ -79,10 +83,11 @@ dashboard and the manuscript are listed for completeness only, as places the cho
 | Manuscript (`paper/manuscript.Rmd`) | knitr | no figure chunks yet | — | — | — | — | **S** to start from `results/final/*.json`; nothing to reuse |
 
 **No existing presentation draws the two interval levels** a three-way contrast needs (98.75% for "equivalent",
-99.375% for "materially higher/lower"); that is new work in any option.
+99.375% for "materially higher/lower"; registered spec, `experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`:1141-1146);
+that is new work in any option.
 
 ## 3. Sources
 
 Verified bibliography: `references/bibliography.bib` (19 entries; 18 checked against Crossref on 2026-10-28,
-Kornhauser 2009, which has no DOI, against its JASSS page). The literature section (01) is written with the prototypes, citing them where
-a design choice rests on one.
+Kornhauser 2009, which has no DOI, against its JASSS page). The literature section (01) was written with the prototypes, citing a source where
+a design choice rested on one.

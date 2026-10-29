@@ -8,8 +8,9 @@ the spec's own rule text and line, and nothing is computed across models. Plan: 
 reviews in the plan, and awaits Kevin's review of `label_map.json`.
 
 **Status (2026-10-28): no values.** This folder holds the structure, the closed vocabulary, the renderer and its tests,
-all built from the analysis code and the spec. No real `ANALYSIS.json` has been read. The guide is rendered from real
-files only after John and Kevin release the results (D9 / T5-2), in a session their release covers.
+all built from the analysis code and the spec. Only the top-level keys of one real `ANALYSIS.json` were listed (they
+are unconditional); no sub-key or value has been read. The guide is rendered from real files only after John and
+Kevin release the results (D9 / T5-2), in a session their release covers.
 
 | File | What it is |
 |---|---|
@@ -39,7 +40,7 @@ They check that:
 - every fixture renders with its SYNTHETIC banner, the departure label and the open-for-Kevin marks;
 - rendering several models together equals rendering each alone (no cross-model aggregate);
 - a file whose hash doesn't match, and any results file other than `ANALYSIS.json` (run results, journals, call logs,
-  `T51_INDEX_PRICE_MISREADS.json`), are refused;
+  other results files), are refused;
 - only lines 36–41 of `results/t51/README.md` are read, and rows that say "the same" take the code from the row above;
 - the registered `analyze.py` (`05f7fd48…`, commit `5b9fb873`) emits no label string the current one lacks.
 - every key path STRUCTURE.md §0 and §3–§9 lists (parsed from its backticks) is read by the renderer for at least one

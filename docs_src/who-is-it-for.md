@@ -18,11 +18,13 @@ schedulers, grids, seeded random streams, per-tick metrics (`Model.collect`) and
 Schelling segregation, Sugarscape, Sugarscape with exchange, zero-intelligence traders, a CDA market and Axtell firms.
 What changes is the Principle of Least Authority (POLA): each agent reaches the world only through the capabilities the
 model granted it, its endowment. That makes an agent's influence on the model explicit in its endowment, with two
-exceptions in 1.x: a `LocaleView` minted without `expose` still hands an agent its neighbours' objects, and so their
-endowments ([facets](security-model.md#what-each-layer-enforces) are opt-in in 1.1 and the default in 2.0); and in
-Python, code can reach around the object graph by reflection. Plain agents hold no LLM capability, so there is no LLM
-mediation on them.
-<!-- source: docs_src/concepts.md:40 (collect), "Agent", "Schedulers", "Space"; docs_src/models/index.md:3-14; docs/modeling-vs-production.md:24-26; docs_src/security-model.md:25, :27, :55-56; STABILITY.md:146-150 -->
+exceptions in 1.x. First, a `LocaleView` can hand an agent its neighbours' objects, and so their endowments: in the
+1.0.1 release `LocaleView.neighbours()` returns agent objects and an augmented agent may hold such a view; from 1.1
+(now on `main`, not yet released) a view minted with `expose` returns read-only
+[facets](security-model.md#what-each-layer-enforces) and an endowment refuses an augmentation together with a raw view
+(facets become the default in 2.0). Second, in Python, code can reach around the object graph by reflection. Plain
+agents hold no LLM capability, so there is no LLM mediation on them.
+<!-- source: docs_src/concepts.md:40 (collect), "Agent", "Schedulers", "Space"; docs_src/models/index.md:3-14; docs/modeling-vs-production.md:24-26; docs_src/security-model.md:25, :27, :32, :55-56; STABILITY.md:26-32, :146-150; CHANGELOG.md [Unreleased] (expose and the Endowment refusal; absent from [1.0.1]) -->
 
 **Choose your path:**
 
@@ -50,13 +52,14 @@ no decision if you ask it to. `ScriptedBackend` lets you test without a network 
 
 **Experiment 1 as a case study.** AgenticCapital's Experiment 1 compares zero-intelligence (ZI) traders with LLM
 traders in a continuous double auction. Its control arms are non-LLM traders: ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, tuned
-ZIP and GD. Each run is identified by its world, arm, capacity `Q`, seed and grid step, and recorded with a trace hash,
-the SHA-256 of its whole event stream. The control runs reproduce exactly from their seeds (the tutorial's Route A);
-the LLM arms can be re-run under Experiment 1's runbook, not reproduced to a trace hash. Its v15 control record was made
-at baseAgent v0.1.0 (commit `281a8de`); its final runs pin baseAgent v0.2.3 (configuration v16), v0.2.6 (configuration v19) and
-v0.2.7 (configuration v20), each as a wheel pinned by SHA-256. New baseAgent releases don't move those pins; this site documents 1.x.
-These pages describe the experiment's design only; they do not report its results.
-<!-- source: Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md v3.7 :740; config/experiment1_v15.json "control_arms" and harness.commit; config/experiment1_v19.json:337, experiment1_v20.json:337 (tags); results/t51/README.md:15-18 (v16, 0.2.3, wheel SHA-256); docs/tutorials/zi-vs-llm-on-baseagent.md:6-13 (version note), :28-32, :58-60, :95-103 ("What Route A does not cover"); STABILITY.md:6-7, :17-18 -->
+ZIP and GD. Each control run is identified by its world, arm, capacity `Q`, seed and grid step, and recorded with a
+trace hash, the SHA-256 of its whole event stream. The control runs reproduce exactly from their seeds (the tutorial's
+Route A); the LLM arms can be re-run under Experiment 1's runbook, not reproduced to a trace hash. Its v15 control
+record was made at baseAgent v0.1.0 (commit `281a8de`). Its final runs pin the 0.2.x wheel their configuration names,
+by SHA-256: v16 on 0.2.3; v17 to v20 on 0.2.4 to 0.2.7 (the four analysed models ran under v16, v19 and v20). New
+baseAgent releases don't move those pins; this site documents 1.x. These pages describe the experiment's design only;
+they do not report its results.
+<!-- source: Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md v3.7 :740; config/experiment1_v15.json "control_arms" and harness.commit; config/experiment1_v16.json … experiment1_v20.json:337 (tags v0.2.3 … v0.2.7); results/t51/README.md:15-18 (v16, 0.2.3, wheel SHA-256), :36-41 (the four analysed models: v16, v19, v20); docs/tutorials/zi-vs-llm-on-baseagent.md:6-13 (version note), :28-32, :58-60, :95-103 ("What Route A does not cover"); STABILITY.md:6-7, :17-18 -->
 
 **Choose your path:**
 
@@ -131,8 +134,8 @@ baseAgent has two uses, and the safety properties of one do not carry over to th
 | The agents are | Trusted: you wrote them | Untrusted, and assumed adversarial |
 | What least authority gives you | Clean structure, explicit influence (within the 1.x exceptions above), reproducibility | Containment of an adversarial agent |
 | Enforcement needed | None beyond the code's own discipline | A runtime boundary (SES, WebAssembly or the OS) |
-| Status | Built and tested | Built: the logic tier (`augment/`: mediation, caveats) and the application tier (`serve/`: persistence, egress mediation, budgets, an audit ledger). The enforcing runtime is the operator's build |
-<!-- source: docs/modeling-vs-production.md:14, :41-45 -->
+| Status | Built and tested | Built: the logic tier (`augment/`: mediation, caveats) and the application tier (`serve/`: persistence, egress mediation, budgets, an audit ledger; from a checkout only, not covered by the public surface). The enforcing runtime is the operator's build |
+<!-- source: docs/modeling-vs-production.md:14, :41-45; STABILITY.md:100 (serve/ not packaged, not covered) -->
 
 **For modelling with trusted agents,** use it as it is. The honest ceiling does not matter there: "in Python, POLA here
 is **discipline plus trust, not a runtime boundary**", and that is acceptable when you wrote the agents.

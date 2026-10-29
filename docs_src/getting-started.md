@@ -21,6 +21,12 @@ pip install "git+https://github.com/jlcatonjr/baseAgent.git@v1.0.1"
 !!! note "Private for now"
     The repository is private, so both commands need collaborator access until it is made public.
 
+!!! note "Version (2026-10-28)"
+    The first model below uses `expose`, which is new in 1.1 and on `main` only; `v1.0.1` does not have it. Until 1.1
+    is released, install from a checkout of `main` (above) or with
+    `pip install "git+https://github.com/jlcatonjr/baseAgent.git@main"`.
+<!-- source: CHANGELOG.md [Unreleased] (Grid.locale_for(..., expose=); absent from [1.0.1]); STABILITY.md:11, :28-29 -->
+
 The install provides two packages: `baseagent` (the core, the markets and Experiment 1's production layer) and
 `augment` (the optional LLM tier).
 

@@ -9,16 +9,19 @@ Experiment 1. Citations are Chicago author-date.
 
 Cleveland and McGill (1984) ranked elementary perceptual tasks by how accurately people decode them and found that
 judging position along a common scale is more accurate than judging length, angle or area. Heer and Bostock (2010)
-reproduced the core of these rankings with crowdsourced participants. Both prototypes that carry numbers follow this:
+reproduced the core of these rankings with crowdsourced participants. The prototypes' charted numbers follow this:
 the contrast panel draws each estimate and its intervals as positions on one axis against the margin band, and the
 unusable-replies view draws each cell's rate as a dot on a common rate axis within its facet, not as bars or areas.
+The tiered view also shows numbers, mostly as text: among them, in its descriptive band, the institution interaction's
+estimate and 95% interval, which are registered but outside the confirmatory family.
 
 ## Uncertainty display
 
 Surveys of uncertainty-visualisation evaluation show that the way uncertainty is drawn changes what readers infer, and
 that evaluations differ widely in what they measure (Hullman et al. 2019). Correll and Gleicher (2014) showed that
 conventional error bars invite systematic misreadings of mean-and-error data, for example reading values inside the
-bar as more likely than they are. Padilla et al. (2018) argue that a visualisation shapes the decision a reader makes
+bar as more likely than they are, and they favoured encodings such as gradient and violin plots. The contrast panel
+still draws its intervals as bars; the encodings Correll and Gleicher favour are untested here. Padilla et al. (2018) argue that a visualisation shapes the decision a reader makes
 with it, so a display should be designed around the decision it informs.
 
 For Experiment 1 the decision is the registered three-way rule, which uses two intervals. A single interval would
@@ -38,18 +41,19 @@ exploratory analysis (Buja, Cook and Swayne 1996; Roberts 2007), and filtering a
 interactions in visual analysis (Shneiderman 1996; Heer and Shneiderman 2012). Here the linking is deliberately
 confined: in the unusable-replies view a timeline brush filters only its own model's facet. A brush that crossed facets
 would place several models' runs in one selection and invite exactly the pooled comparison the registered plan rules
-out. Linking is allowed within a model's facet and between the contrast panel and the tiered view for the same model.
+out. Linking would be allowed within a model's facet and between the contrast panel and the tiered view for the same
+model; the second is proposed (04), not built: the two prototypes are separate pages today.
 
 ## Multiverse and explorable analyses, and pre-registration
 
 Multiverse analysis reports results across the set of defensible analytic choices to show how much a conclusion depends
 on them (Steegen et al. 2016); explorable multiverse papers let readers move through those choices interactively
 (Dragicevic et al. 2019), and tools such as Boba support authoring and visualising them (Liu et al. 2021).
-Pre-registration takes a different stance: it separates confirmatory analyses fixed in advance from exploratory ones,
-and holds that the two must be distinguishable when results are reported (Nosek et al. 2018).
+Pre-registration is complementary, with a different emphasis: it separates confirmatory analyses fixed in advance from
+exploratory ones, and holds that the two must be distinguishable when results are reported (Nosek et al. 2018).
 
-Experiment 1 is pre-registered, so the tiered view does not present robustness checks and diagnostics as equal
-alternatives to the registered result, as a multiverse display would. The confirmatory band is fixed in place, can't be
+Experiment 1 is pre-registered, so the tiered view keeps the registered result apart and does not present robustness
+checks and diagnostics as equal alternatives to it. The confirmatory band is fixed in place, can't be
 hidden or reordered, and holds nothing else; the temperature-zero, diagnostic, side-run and descriptive bands qualify or
 describe it. The multiverse literature informs the lower bands (show what else was run, and how it came out) without
 granting them confirmatory standing.
@@ -67,16 +71,18 @@ possible addition if collaborators want to probe an apparent pattern.
 Lee et al. (2015) review the difficulties of analysing ABM output, including the need for enough replications, for
 attention to variation across runs rather than single trajectories, and for clear reporting. Kornhauser, Wilensky and
 Rand (2009) give design guidelines for ABM visualisation, for example simplifying the display and using colour and shape
-deliberately so the model's behaviour is legible. These motivated two decisions: a CDA trace replay was not built,
-because one replayed run reads as an anecdote (E-OUT-03), and the `viz/` reuse path requires a several-seed strip.
+deliberately so the model's behaviour is legible; they inform how any future trace view is drawn. The decision not to
+build a CDA trace replay rests instead on the catalogue's E-OUT-03 (one replayed run reads as an anecdote) and on Lee
+et al.'s point about variation across runs, which is also why the `viz/` reuse path requires a several-seed strip.
 
 ## Design validation
 
 Munzner (2009) describes visualisation design as nested levels (domain problem, data and task abstraction, encoding and
 interaction, algorithm), each with its own threats and validation methods. The B2 method follows that nesting: the
-needs matrix characterises the domain problem; the honesty constraints fix the abstraction; the prototypes test
-encodings; and the Playwright, mutation and UX checks validate the implementation. Scoring by the intended readers
-(03) is the downstream validation the nested model asks for, and it is still to come.
+needs matrix characterises the domain problem; the honesty constraints fix the abstraction; the prototypes instantiate
+candidate encodings, and no reader has yet tested them; and the Playwright, mutation and UX checks validate the
+implementation. Munzner places encoding validation in studies with users. Scoring by the intended readers (03) is a
+first, informal step toward that, and it is still to come.
 
 Reference metadata verified 2026-10-28 against Crossref and JASSS; the entries are in `references/bibliography.bib`.
 

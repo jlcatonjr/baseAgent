@@ -6,11 +6,13 @@ item T1-5. It follows the pathway in the integration review of 2026-10-12.
 !!! note "Versions (2026-10-28, baseAgent 1.0.1)"
     **Route A** does not run on the baseAgent you install. It clones the repository at `v0.1.0` (commit `281a8de`,
     the harness that made configuration v15's control record) and replays `results/controls_v15_runs.jsonl.gz`, so it
-    reproduces Experiment 1's control runs whatever 1.x is installed. **Route B**'s 0.2 API names still work in 1.x.
-    Don't import 0.1 and 1.x `models` in the same Python process (`STABILITY.md`). Experiment 1's final runs pin the
-    0.2.x wheel named in their configuration, by SHA-256 (v16 on 0.2.3, v19 on 0.2.6, v20 on 0.2.7); new baseAgent
-    releases don't move that pin, and this tutorial does not cover those runs.
-<!-- source: config/experiment1_v15.json harness.commit (step 1); results/t51/README.md:15-18 (v16, 0.2.3, wheel SHA-256); STABILITY.md:6-7, :17-18 -->
+    reproduces Experiment 1's control runs whatever 1.x is installed. **Route B** uses 0.2 names that are public names
+    covered by SemVer (`STABILITY.md`); Route B was last run on 0.2 (2026-10-12), not re-run on 1.x. Never mix 0.1 and
+    0.2 `models` in one process (`STABILITY.md`); 1.x keeps the 0.2 `models` shims, so run Route A's 0.1 code and a 1.x
+    install in separate processes. Experiment 1's final runs pin the 0.2.x wheel their configuration names, by SHA-256:
+    v16 on 0.2.3; v17 to v20 on 0.2.4 to 0.2.7 (the four analysed models ran under v16, v19 and v20). New baseAgent
+    releases don't move those pins, and this tutorial does not cover those runs.
+<!-- source: config/experiment1_v15.json harness.commit (step 1); config/experiment1_v16.json … v20.json:337 (tags v0.2.3 … v0.2.7); results/t51/README.md:15-18 (v16, 0.2.3, wheel SHA-256), :36-41 (analysed models); STABILITY.md:6-7, :11-14, :17-20, :104-112 -->
 
 This tutorial has two routes:
 - **Route A** reproduces Experiment 1's control runs at the code that made their record.
@@ -99,7 +101,8 @@ python3 experiments/harness/exp1_replay_oracle.py --workdir /tmp/exp1-oracle --a
   runs are: a model's replies are not reproduced from a seed. Until John and Kevin release the results, LLM-arm
   records are not part of this tutorial.
 - Running Experiment 1 on baseAgent 0.2 was integration plan item T3-1. Its final runs (T5-1) each pinned the 0.2.x
-  wheel named in their configuration: v16 on baseAgent 0.2.3, v19 on 0.2.6 and v20 on 0.2.7 (see the version note).
+  wheel their configuration names: v16 on baseAgent 0.2.3; v17 to v20 on 0.2.4 to 0.2.7 (the four analysed models
+  ran under v16, v19 and v20; see the version note).
 
 ## Route B: a new double-auction study on `baseagent.markets.cda`
 

@@ -56,7 +56,10 @@ diagnostic LL-B-g1 uses steps of 1 (config :432–437). A trader's menu is the g
 - **No-loss menu** (every cell except LS-U). A buyer's menu runs from 10 up to its value. A seller's runs from its
   cost up to 110. A trader therefore cannot quote at a loss.
 - **Unconstrained menu** (LS-U). Every trader sees the whole band, so a buyer can bid above its value. The payoff line
-  then adds "which is negative if the price is above [value]".
+  then adds "which is negative if the price is above [value]". LS-U is a Tier B cell, so each losing option also
+  states its negative earnings, for example "0: ask 10, sells now at 25; you earn -6"
+  (`sim/golden/B_seller_unconstrained_bid_only.txt` :18). C6 therefore tests whether a model declines a labelled
+  loss, not whether it can work one out.
 
 **An example prompt.** The text below was produced by the code, not by any LLM run. It is a reference file kept with
 the tests (a "golden" file, against which the code's output is checked): `sim/golden/B_buyer_bid_and_ask.txt`,
@@ -105,10 +108,12 @@ most 8 output tokens, and reasoning off. Each call's seed is derived from the ru
 call number (config :332). Where a provider's API lacks a setting, the deviation is recorded for that model. For the
 models on v16 these are listed at config :332. For gemini-3.1-flash-lite, `top_k` is fixed by Google at 64, and the
 frequency and presence penalties run at Google's defaults, which Google does not document (`llm_uniformity.json`
-:564).
+:564). gemma-4-31b-it at DeepInfra (fp8) accepts all eight standard parameters, so every one is sent at the standard
+value and it has no provider-fixed value or recorded deviation (config v19 :3 and its sampling standard, :332;
+`llm_uniformity.json` :674).
 
-**Reasoning replies.** A reply that shows reasoning never reaches the market (amendment :28–31). In a screen it
-halts the model. For gemini-3.1-flash-lite under v20, a market run that receives such a reply is set aside, counted,
+**Reasoning replies.** A reply that shows reasoning never reaches the market (amendment :28–31). In a screen or a
+diagnostic record it halts the model (amendment :33). For gemini-3.1-flash-lite under v20, a market run that receives such a reply is set aside, counted,
 and run again on the same seed; the model halts if a cell's set-aside runs exceed 5% of its planned runs (amendment
 :34–43; config v20 :3; plan v20 :12). Kevin decided this rule as PI on 22 October, and Gemma 4 stays on the earlier
 rule (plan v20 :12). Here "amendment" is `spec/AMENDMENT-T5-1-reasoning-run-rule-draft.md`, "config v20" is
@@ -142,7 +147,7 @@ Code: `augment/backends/openrouter.py:619,707-710` (one user message), `:821-833
 (role, one unit, objective, market rules); `prompts.py:41,81-117,119` (tiers, reply instruction); `prompts.py:52,57`
 and `sim/golden/B_buyer_unconstrained.txt` :2 (unconstrained payoff line); `strategies.py:52-56` and
 `model.py:202-207` (grid and menus); `augment/llm_choice.py:105-115,122-148` (parser);
-`experiments/harness/llm_uniformity.json:9-34,564` (sampling); `sim/ac_sim02.py:337-339,504-510` (unusable replies);
+`experiments/harness/llm_uniformity.json:9-34,564,674` (sampling); `sim/ac_sim02.py:337-339,504-510` (unusable replies);
 `baseagent/production/decider.py:120-121,126-174` (retries and resume).
 
 ## 2. What the market does
@@ -306,7 +311,7 @@ model has its own family of eight contrasts (spec :1117; on pooling, see Section
 | C4 | LT-B | ZI-C, steep | price error | 2 | higher = worse |
 | C5 | LL-B | ZI-C, lopsided | price error | materiality 5 | negative = LLM nearer the midpoint (better) |
 | C6 | LS-U | 10% tolerance, and ZI-U symmetric | exposure share; realized loss share | bounds | lower = more disciplined |
-| C7 | LS-B (Tier B) | LS-A (Tier A) | efficiency, Tier B minus Tier A | 0.02 | positive = the book and computed consequences help |
+| C7 | LS-B (Tier B) | LS-A (Tier A) | efficiency, Tier B minus Tier A | 0.02 | positive = the Tier B package (book, computed consequences, exact payoffs) helps, taken together |
 | C8 | LS-B | each of TAKE, ZIP, ZIP-posted, ZIP-tuned, GD | efficiency | none | positive against all five = outperforms all |
 
 (spec :1123–1132)
@@ -404,8 +409,8 @@ calculation, not the probability that the conclusion is wrong, and it adds no er
 same procedure, and then labelled in one of three ways:
 
 - **agrees at T=0**: both classifications are resolved and the same, or the T0 class implies the T1 class;
-- **not contradicted at T=0**: the T0 classification is unresolved or unassessable, or it points the same way more
-  weakly;
+- **not contradicted at T=0**: the T0 classification is unresolved or unassessable (or, for C8, not shown), or it
+  points the same way more weakly;
 - **temperature-dependent**: both are resolved, and neither is or implies the other.
 
 C6 and C7 read "no temperature-zero cell", and jev-1.13 reads "no T=0 variant". These labels qualify the
@@ -474,7 +479,8 @@ approval, and every other model keeps its configuration:
   its version line and the model access text changed (config v20 :3).
 
 So the worlds, menus, cells, market rules and seeds described above are the same for every model. What differs is the
-provider and model, the framework pin, each model's recorded sampling deviations (Section 1), and, for
+provider and model, the framework pin, each model's recorded sampling deviations (Section 1; none for
+gemma-4-31b-it at DeepInfra), and, for
 gemini-3.1-flash-lite, the reasoning rule.
 
 **jev-1.13's departure.** It postdates v3.7. On 24 October you decided, as PI, that the analysis check that jev-1.13's
@@ -496,7 +502,7 @@ reach the other models (`plan/T5-1-DEPARTURE-jev-argmax-0.01.md` :3, :15–17, :
 - `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md` (Part A v3.7); `spec/AMENDMENT-T5-1-reasoning-run-rule-draft.md` (the
   rule, lines 28–43 only).
 - `config/experiment1_v15.json` (golden prompts), `experiment1_v16.json`, and the version lines of
-  `experiment1_v17.json` to `experiment1_v20.json`; `plan/T5-1-APPROVED-v19.json`, `plan/T5-1-APPROVED-v20.json`.
+  `experiment1_v17.json` to `experiment1_v20.json`, and v19's sampling standard (:332); `plan/T5-1-APPROVED-v19.json`, `plan/T5-1-APPROVED-v20.json`.
 - `sim/ac_sim02.py`, `sim/prompts.py`, `sim/make_golden.py`, `sim/golden/*.txt` (rendered prompts, no replies).
 - At the repository root: `baseagent/markets/cda/{model,strategies,information,exp1_prompt}.py`,
   `baseagent/markets/zi_traders.py`, `baseagent/production/decider.py`, `augment/llm_choice.py`,
