@@ -96,6 +96,7 @@ SECTION MANIFEST — copilot-instructions.template.md
 - `@module-doc-author` — specialized domain agent
 - `@module-doc-validator` — specialized domain agent
 - `@post-production-auditor` — specialized domain agent
+- `@retrieval-integrator` — validates retrieval query, maintenance, and trigger contracts
 - `@research-analyst` — specialized domain agent
 
 ### Workstream Experts

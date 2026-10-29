@@ -291,6 +291,8 @@
     }
   ],
   "vulnerability_scanning": {
-    "level": "scan"
-  }
+    "level": "remediate",
+    "delivery": "handoff"
+  },
+  "authorized_managers": ["ops-team"]
 }
