@@ -1,6 +1,6 @@
 // Shared page plumbing: theme, status line, tooltip, table twins with CSV export, the "open data" panel, and a
 // resize hook. Text from data files is always set with textContent, never as HTML.
-import { FileSource, LoadError, UrlSource, queryParam } from "./load.js";
+import { experimentName, FileSource, LoadError, UrlSource, queryParam } from "./load.js";
 
 export function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -76,10 +76,12 @@ export function bindTip(sel, lines) {
 
 // -- table twin -------------------------------------------------------------------------------------------------
 const fmtCell = (v) => (v === null || v === undefined ? "" : typeof v === "number" ? fmt(v) : String(v));
-export function fmt(v, digits = 4) {
+// `group`: integers with thousands separators ("44,000"), for counts in prose and on cards (UX-113). Table cells stay
+// ungrouped, so they read back as numbers.
+export function fmt(v, digits = 4, group = false) {
   if (v === null || v === undefined || (typeof v === "number" && !Number.isFinite(v))) return "–";
   if (typeof v !== "number") return String(v);
-  if (Number.isInteger(v)) return String(v);
+  if (Number.isInteger(v)) return group ? v.toLocaleString("en-US") : String(v);
   return Number(v.toPrecision(digits)).toString();
 }
 function csvCell(v) {
@@ -106,13 +108,14 @@ export function tableTwin({ caption, columns, rows, numeric = [], filename, maxR
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  const note = rows.length > maxRows ? el("p", { class: "lede", text: `Showing the first ${maxRows} of ${rows.length} rows; the CSV has every row.` }) : null;
+  const note = rows.length > maxRows ? el("p", { class: "lede", text: `Showing the first ${fmt(maxRows, 4, true)} of ${fmt(rows.length, 4, true)} rows; the CSV has every row.` }) : null;
   return el("details", { class: "twin" }, el("summary", { text: `Table: ${caption} (${plural(rows.length, "row")})` }),
     note, el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": `table: ${caption}` }, table), btn);
 }
 
 // -- the "open data" panel --------------------------------------------------------------------------------------
-// kinds: "folder" (a batch directory), "file" (one JSON file). Calls onOpen({source, rel, label}).
+// kinds: "folder" (a batch directory), "file" (one JSON file). Calls onOpen({source, rel, label, name}): `label` is
+// what was opened as given (a path, for the status line), `name` the batch's or file's name, for the Data line (UX-107).
 export function openPanel(container, { kinds, params = [], onOpen, statusNode, accept = ".json" }) {
   const row = el("div", { class: "controls" });
   if (kinds.includes("folder")) {
@@ -120,7 +123,7 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
     inp.addEventListener("change", () => inp.files.length && go(() => {
       const s = new FileSource(inp.files);
       if (!s.has("manifest.json")) throw new LoadError("that folder has no manifest.json at its top level");
-      return { source: s, rel: "manifest.json", label: s.label };
+      return { source: s, rel: "manifest.json", label: s.label, name: s.label };
     }));
     row.append(el("label", { for: "open-folder" }, "Open a batch folder", inp));
   }
@@ -144,12 +147,12 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
   container.append(...[row, hint, drop].filter(Boolean));
   function fileOpen(f) {
     const s = new FileSource([f]);
-    return { source: s, rel: f.name, label: f.name };
+    return { source: s, rel: f.name, label: f.name, name: f.name };
   }
   async function go(make) {
     try {
       status(statusNode, "Loading…");
-      const opened = make();
+      const opened = await make();
       clearReleases();   // a new file: the releases shown are only those of what it opens
       await onOpen(opened);
       if (hint) hint.hidden = true;
@@ -161,10 +164,33 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
   // ?<param>=relative/path opens a same-origin file at load time (the first of `params` present wins).
   try {
     const p = params.map(queryParam).find((v) => v !== null) ?? null;
-    if (p) go(() => { const s = new UrlSource(p); return { source: s, rel: s.first, label: p }; });
+    if (p) go(async () => { const s = new UrlSource(p); return { source: s, rel: s.first, label: p, name: await nameOf(p) }; });
   } catch (e) {
     status(statusNode, e.message, "error");
   }
+}
+
+// A path's name for the Data line: a manifest's experiment name (the results server's, else its folder's name), or
+// the file's own name. Never the path itself (UX-107).
+export async function nameOf(p) {
+  const clean = String(p).split(/[?#]/)[0];
+  if (/(^|\/)manifest\.json$/.test(clean)) return (await experimentName(clean)).name;
+  return clean.split("/").filter(Boolean).pop() ?? clean;
+}
+
+// A select with fewer than two options offers no choice (UX-101): it is hidden, and its one option, if any, is shown
+// as text in its label instead. With no option at all the whole label is hidden (and shown again once it has some).
+export function fitChoice(sel) {
+  const label = sel.closest("label");
+  const n = sel.options.length;
+  sel.hidden = n < 2;
+  if (!label) return;
+  let only = label.querySelector(":scope > .only-choice");
+  if (!only) { only = el("span", { class: "only-choice" }); sel.after(only); }
+  only.hidden = n !== 1;
+  only.textContent = n === 1 ? sel.options[0].textContent : "";
+  if (n === 0) { label.hidden = true; label.dataset.empty = "1"; }
+  else if (label.dataset.empty) { label.hidden = false; delete label.dataset.empty; }
 }
 
 // Re-render on width changes (debounced), and on theme changes. A redraw replaces the marks, so keyboard focus on a
@@ -190,17 +216,18 @@ export function onResize(node, fn) {
   document.addEventListener("themechange", redraw);
 }
 
-// "1 run", "2 runs".
+// "1 run", "2 runs", "44,000 runs".
 export function plural(n, one, many = `${one}s`) {
-  return `${n} ${n === 1 ? one : many}`;
+  return `${typeof n === "number" ? fmt(n, 4, true) : n} ${n === 1 ? one : many}`;
 }
 
 // The release banner (metaplan C2/C4): shown on every page that displays data a release governs, at the top of <main>.
 // It names EVERY release behind the data on the page (UX-001), each with its own publication terms as the release
-// states them, or "collaborators only; not for publication" when it states none; no terms are merged or guessed.
+// states them. A release that states none is said to state none, with the default to follow (UX-104); the default is
+// never presented as the release's own terms, and no terms are merged or guessed.
 // showRelease(m) adds m's release to the page's set; clearReleases() empties it when the page opens other data.
 const releases = new Map();   // release id -> its publication terms, or null when it states none
-const DEFAULT_TERMS = "collaborators only; not for publication";
+const NO_TERMS = "states no terms; treat it as collaborators only, not for publication.";
 export function clearReleases() {
   releases.clear();
   drawRelease();
@@ -219,14 +246,16 @@ function drawRelease() {
   if (!releases.size) return;
   const ids = [...releases.keys()];
   const stop = (t) => (/[.!?]$/.test(t) ? t : `${t}.`);
-  const text = ids.length === 1
-    ? `Release ${ids[0]}. Terms: ${stop(releases.get(ids[0]) ?? DEFAULT_TERMS)}`
-    : `Releases ${ids.join(", ")}. Terms: ${stop(ids.map((id) => `${id}: ${(releases.get(id) ?? DEFAULT_TERMS).replace(/[.]$/, "")}`).join("; "))}`;
+  // One sentence per release: its own terms as stated, or that it states none.
+  const one = (id, lead) => (releases.get(id) === null ? `${lead} ${NO_TERMS}` : `${lead}. Terms: ${stop(releases.get(id))}`);
+  const text = ids.length === 1 ? one(ids[0], `Release ${ids[0]}`)
+    : `Releases ${ids.join(", ")}. ${ids.map((id) => one(id, `Release ${id}`)).join(" ")}`;
   document.querySelector("main")?.prepend(el("p", { id: "release-banner", class: "notice", role: "note" },
     el("strong", { text: "Released data. " }), text));
 }
 
-// The "Data:" line under the h1 (UX-015): what is open, the releases behind it, and the code it came from.
+// The "Data:" line under the h1 (UX-015): the NAME of what is open (UX-107: never a path), the releases behind it, and
+// the code it came from, said as what it is: "code identity <short>", "commit <short>" or "code unknown" (UX-103).
 const dataInfo = { what: null, code: null };
 export function dataLine(what, code) {
   dataInfo.what = what;
@@ -240,15 +269,15 @@ function drawDataLine() {
   if (node.hidden) return;
   const ids = [...releases.keys()];
   const rel = ids.length ? `${ids.length === 1 ? "release" : "releases"} ${ids.join(", ")}` : "no release";
-  node.textContent = `Data: ${dataInfo.what} · ${rel} · code ${dataInfo.code || "unknown"}`;
+  node.textContent = `Data: ${dataInfo.what} · ${rel} · ${dataInfo.code || "code unknown"}`;
 }
-// A manifest's code, short: the runs' code identities when recorded, else their commits, else "unknown".
+// A manifest's code, short: the runs' code identities when recorded, else their commits, else "code unknown".
 export function codeOf(...ms) {
   const runs = ms.flatMap((m) => m?.runs ?? []);
   const ids = [...new Set(runs.map((r) => r.code_identity).filter(Boolean))];
-  if (ids.length) return `identity ${ids.map((h) => h.slice(0, 12)).join(", ")}`;
+  if (ids.length) return `code identity ${ids.map((h) => h.slice(0, 12)).join(", ")}`;
   const commits = [...new Set(runs.map((r) => r.commit).filter(Boolean))];
-  return commits.length ? `commit ${commits.map((c) => c.slice(0, 10)).join(", ")}` : "unknown";
+  return commits.length ? `commit ${commits.map((c) => c.slice(0, 10)).join(", ")}` : "code unknown";
 }
 
 // Wall time as a reader would say it: "<1 ms", "340 ms", "2.31 s" (never a bare "0").

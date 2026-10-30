@@ -8,7 +8,10 @@ import { dotInterval } from "../lib/charts.js";
 import { bindTip, cssVar, dataLine, el, fmt, initTheme, onResize, openPanel, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
-const BANDS = { primary: "Primary", secondary: "Secondary", none: "Comparisons the file gives no band for" };
+// Headings by the file's `band` field. A comparison with none is described by what the file does not say (UX-106):
+// the word "band" is kept out of the panel for it, since the charts' bands mean something else.
+const BANDS = { primary: "Primary", secondary: "Secondary", none: "Comparisons the file does not rank as primary or secondary" };
+const CAPTIONS = { primary: "Primary comparisons", secondary: "Secondary comparisons", none: BANDS.none };
 const DATE = /^\d{4}-\d{2}-\d{2}/;
 let doc = null;
 
@@ -72,12 +75,12 @@ function project(raw) {
     comps, ignored };
 }
 
-async function onOpen({ source, rel, label }) {
+async function onOpen({ source, rel, label, name }) {
   doc = project(parseJSON(await source.bytes(rel), rel));
   $("header-panel").hidden = false;
   // A source that names a release puts it in the banner (UX-001); the file states no terms, so none are assumed here.
   for (const s of doc.sources) if (s.release) showRelease({ release: { id: s.release, publication: null } });
-  dataLine(label, "unknown");
+  dataLine(name, "code unknown");
   $("title").textContent = doc.synthetic && !/synthetic/i.test(doc.title) ? `${doc.title} (synthetic)` : doc.title;
   const notes = [];
   if (doc.synthetic) notes.push(["warn", `Synthetic: this file says its numbers are invented.${doc.note ? ` Its note: ${doc.note}` : ""}`]);
@@ -143,7 +146,7 @@ function drawBands() {
       const levels = new Set(group.filter((c) => c.interval).map((c) => c.level ?? doc.level));
       if (levels.size > 1) parts.push("Their interval levels differ (see the table), so the lines are not equally wide by construction.");
       fig.append(el("figcaption", { text: parts.join(" ") }));
-      fig.append(tableTwin({ caption: `${BANDS[band]} comparisons${unit ? `, ${unit}` : ""}`,
+      fig.append(tableTwin({ caption: `${CAPTIONS[band]}${unit ? `, ${unit}` : ""}`,
         columns: ["id", "comparison", "estimate", "low", "high", "level", "method", "n", "margin low", "margin high", "label in the file", "declared", "note"],
         rows: group.map((c) => [c.id, c.label, c.estimate, c.interval?.[0] ?? null, c.interval?.[1] ?? null, c.level ?? doc.level,
           c.method ?? doc.interval, c.n, c.margin?.[0] ?? null, c.margin?.[1] ?? null, c.verdict, c.declared_at ?? doc.declared_at, c.note]),
@@ -213,8 +216,8 @@ function multiInterval(node, rows, { margin, reference, xLabel, styles }) {
   node.replaceChildren();
   const vals = rows.flatMap((c) => [c.estimate, ...c.ivs.flatMap((v) => [v.lo, v.hi])]).concat(margin ?? []).concat(reference ?? []).filter(isNum);
   if (!vals.length) {
-    node.append(el("p", { class: "empty-state", text: `The file reports no estimate and no interval for ${rows.map((c) => c.label).join(", ")}; its fields are listed below.` }));
-    return;
+    node.append(el("p", { class: "empty-state", text: `The file reports no estimate and no interval for ${rows.map((c) => c.label).join(", ")}.` }));
+    return false;
   }
   const top = 24, bottom = 36;
   const heights = rows.map((c) => Math.max(34, 16 + GAP * c.ivs.length));
@@ -297,7 +300,7 @@ function drawBandsV2() {
       const chart = el("div", { class: "chart" });
       fig.append(chart);
       sec.append(fig);
-      multiInterval(chart, group, { margin: margins.length === 1 ? group[0].margin : null, reference: refs.length === 1 ? group[0].reference : null,
+      const drawn = multiInterval(chart, group, { margin: margins.length === 1 ? group[0].margin : null, reference: refs.length === 1 ? group[0].reference : null,
         xLabel: unit || "value", styles });
       const nIv = group.reduce((a, c) => a + c.ivs.length, 0);
       const parts = [`${group.length === 1 ? `${group[0].label}` : `${group.length} comparisons`}${unit ? ` in ${unit}` : ", no unit given"}: ` +
@@ -308,11 +311,12 @@ function drawBandsV2() {
       if (group.some(afterData)) parts.push("Hollow: declared after the data.");
       if (group.some((c) => c.ivs.some((v) => v.level === null))) parts.push("Where the file states no level for an interval, none is assumed.");
       if (new Set(group.flatMap((c) => c.ivs.map((v) => v.level))).size > 1) parts.push("The intervals' levels differ, so their widths are not comparable by construction.");
-      fig.append(el("figcaption", { text: parts.join(" ") }));
+      // Nothing drawn (no estimate, no interval: UX-108): no caption about lines and dots, only the chart's own message.
+      if (drawn !== false) fig.append(el("figcaption", { text: parts.join(" ") }));
       const rows = group.flatMap((c) => (c.ivs.length ? c.ivs : [null]).map((v) => [c.id, c.label, c.estimate, v?.kind ?? null,
         v ? (v.level === null ? "not stated" : v.level) : null, v?.lo ?? null, v?.hi ?? null, v?.method ?? null, c.n, c.verdict,
         v && outside(c, v) ? "outside, as written" : ""]));
-      fig.append(tableTwin({ caption: `${BANDS[band]} comparisons${unit ? `, ${unit}` : ""}${group.length === 1 ? `, ${group[0].label}` : ""}`,
+      fig.append(tableTwin({ caption: `${CAPTIONS[band]}${unit ? `, ${unit}` : ""}${group.length === 1 ? `, ${group[0].label}` : ""}`,
         columns: ["id", "comparison", "estimate", "interval kind", "level", "low", "high", "method", "n", "label in the file", "estimate outside the interval"],
         rows, numeric: [2, 5, 6, 8], filename: `comparisons-${band}${unit ? `-${unit}` : ""}${group.length === 1 ? `-${group[0].id}` : ""}.csv` }));
       const list = el("ul", { class: "labels" });

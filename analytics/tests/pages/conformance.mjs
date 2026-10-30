@@ -14,7 +14,9 @@ export function register({ check, fs, path, ROOT }) {
           const verdict = await card.locator(".verdict-text").textContent();
           check("conformance", `${p.port}: the verdict is the file's own`, verdict === p.verdict, `${verdict} vs ${p.verdict}`);
           const text = await card.textContent();
-          const counts = `${p.draw_level.mismatches} mismatches in ${p.draw_level.runs} runs` + "|" + `${p.replay.mismatches} mismatches in ${p.replay.streams} streams`;
+          // UX-113: counts carry thousands separators ("44,000"), through the shared formatter.
+          const g = (n) => n.toLocaleString("en-US");
+          const counts = `${g(p.draw_level.mismatches)} mismatches in ${g(p.draw_level.runs)} runs` + "|" + `${g(p.replay.mismatches)} mismatches in ${g(p.replay.streams)} streams`;
           check("conformance", `${p.port}: draw-level and replay counts match the file`, counts.split("|").every((c) => text.includes(c)), counts);
           check("conformance", `${p.port}: commit, date and source hash are shown`, [p.commit, p.date, p.source.sha256, p.source.path].every((v) => text.includes(v)));
           check("conformance", `${p.port}: the rng check is shown`, text.includes(p.rng_check.summary));

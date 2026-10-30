@@ -8,8 +8,9 @@
 //                    controls in fixtures/results-exp1) says period, never tick, and doesn't claim a t = 0 sample.
 //   ux-replay-period UX-005: the replay of the market (period data) words its controls in periods.
 //   ux-families      UX-008: the bands caption, and "n = 0 (k censored)" for a family whose runs were all censored.
-//   ux-running       UX-007: the mean against the number of runs fits its y-axis to the means from k = 3 and clips the band.
-//   ux-compare-none  UX-009: comparisons with no band are headed as such.
+//   ux-running       UX-007, UX-102: the mean against the number of runs fits its y-axis to the means and their bands from
+//                    k = 3, keeps the mean line inside the plot, and counts the runs whose band is clipped.
+//   ux-compare-none  UX-009, UX-106: comparisons the file ranks neither primary nor secondary are headed as such.
 //   ux-book          UX-010: the market's book chart has its own bid/ask legend and labelled lines.
 const AUG = "../fixtures/augmented-synthetic/manifest.json";
 const MAN = "../fixtures/schelling-sweep/manifest.json";
@@ -48,7 +49,7 @@ export function register({ check, fs, path, ROOT }) {
         const P = "ux-period";
         check(P, "the warm-up is set in periods", (await page.textContent("#warmup-unit")) === "period");
         const summary = await page.textContent("#summary");
-        check(P, "says period data start at period 1", summary.includes("Period data start at period 1"), summary);
+        check(P, "says period data start at period 1, lowercase after the semicolon", summary.includes("; period data start at period 1"), summary);
         check(P, "doesn't claim a t = 0 sample", !summary.includes("t = 0 is before"), summary);
         const cap = await page.textContent("#traj-cap");
         check(P, "the trajectories caption says period, not tick", cap.includes("by period") && !/\btick/.test(cap), cap);
@@ -76,21 +77,25 @@ export function register({ check, fs, path, ROOT }) {
         const P = "ux-running";
         const clip = await page.locator("#running svg clipPath").count();
         check(P, "the band is clipped at the axis", clip === 1, `${clip}`);
-        const ticks = await page.$$eval("#running .axis:not([transform]) .tick text", (ts) => ts.map((t) => Number(t.textContent.replace("−", "-"))));
-        const rows = await page.$$eval("#running-twin tbody tr", (rs) => rs.map((r) => [...r.children].map((c) => Number(c.textContent.replace("−", "-")))));
-        const settled = rows.filter((r) => r[0] >= 3).map((r) => r[1]);
-        const lo = Math.min(...ticks), hi = Math.max(...ticks);
-        const span = Math.max(...settled) - Math.min(...settled);
-        const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : 0;   // tick labels need not reach the domain's ends
-        check(P, "the y-axis is fitted to the means from the third run on", settled.every((v) => v >= lo - step - 1e-9 && v <= hi + step + 1e-9) &&
-          (hi - lo) <= Math.max(4 * span, 0.2), `${lo}..${hi} for ${settled}`);
+        // the y-axis domain as drawn (lineChart records it), and the running mean as the table gives it
+        const dom = JSON.parse((await page.getAttribute("#running svg", "data-y-domain")) ?? "null");
+        const num = (t) => (t === "–" ? null : Number(t.replace("−", "-")));
+        const rows = await page.$$eval("#running-twin tbody tr", (rs) => rs.map((r) => [...r.children].map((c) => c.textContent)));
+        const rm = rows.map((r) => r.map(num));
+        const tol = (v) => 1e-3 * Math.max(1, Math.abs(v));   // the table shows 4 significant digits
+        const inside = (v) => v === null || (v >= dom[0] - tol(v) && v <= dom[1] + tol(v));
+        check(P, "the y-axis holds the means and bands from the third run on", Array.isArray(dom) &&
+          rm.filter((r) => r[0] >= 3).every((r) => inside(r[1]) && inside(r[2]) && inside(r[3])), `${JSON.stringify(dom)} vs ${JSON.stringify(rm.slice(2, 6))}`);
+        check(P, "the mean line stays inside the plot", Array.isArray(dom) && rm.every((r) => inside(r[1])), JSON.stringify(dom));
+        const clipped = rm.filter((r) => [r[2], r[3]].some((v) => v !== null && !inside(v))).map((r) => r[0]);
         const cap = await page.textContent("#running-cap");
-        const off = rows.some((r) => [r[1], r[2], r[3]].some((v) => Number.isFinite(v) && (v < Math.min(...settled) || v > Math.max(...settled))));
-        check(P, "says when the band runs off the chart", !off || cap.includes("runs off the chart; see the table"), cap);
+        const want = clipped.length ? `The band for the first ${clipped[clipped.length - 1]} run${clipped[clipped.length - 1] === 1 ? "" : "s"} is wider than the axis; see the table.` : null;
+        check(P, "the caption counts the runs whose band is clipped, or says nothing", want ? cap.includes(want) : !cap.includes("wider than the axis"), `${cap} | ${clipped}`);
       },
       async "ux-compare-none"(page) {
         const heads = await page.$$eval("#bands h2", (hs) => hs.map((h) => h.textContent));
-        check("ux-compare-none", "comparisons with no band are headed as such", heads.includes("Comparisons the file gives no band for"), JSON.stringify(heads));
+        check("ux-compare-none", "comparisons the file ranks neither primary nor secondary are headed as such",
+          heads.includes("Comparisons the file does not rank as primary or secondary"), JSON.stringify(heads));
       },
       async "ux-book"(page) {
         const P = "ux-book";

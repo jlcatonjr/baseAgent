@@ -3,7 +3,7 @@
 // manifest records, shown verbatim. Needs the read-only results server (python -m baseagent.analytics.results serve).
 // The page compares code identities for equality only; it runs no check and computes no verdict.
 import { queryParam } from "../lib/load.js";
-import { dataLine, el, initTheme, plural, status, tableTwin, utcDate } from "../lib/ui.js";
+import { dataLine, el, fitChoice, initTheme, plural, status, tableTwin, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT_KEY = "baseagent-analytics-root";   // shared with the results page: one remembered folder per viewer
@@ -33,6 +33,7 @@ async function start() {
       return;
     }
     $("root").replaceChildren(...roots.map((r) => el("option", { value: r.id, text: `${r.label}${r.available ? "" : " (missing)"}` })));
+    fitChoice($("root"));
     let want = null;
     try { want = queryParam("root"); } catch { /* an absolute ?root= is ignored */ }
     const byParam = roots.find((r) => r.id === want || r.label === want);
@@ -59,7 +60,7 @@ async function selectRoot(id) {
   state.exps = experiments;
   state.code = new Map(experiments.filter((e) => e.finished).map((e) => [e.rel, codeOf(e)]));
   draw();
-  dataLine(`folder ${state.root.label}`, "per experiment, below");
+  dataLine(`folder ${state.root.label}`, "code identity per experiment (see Studies and their lineage)");
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
   status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`);
 }

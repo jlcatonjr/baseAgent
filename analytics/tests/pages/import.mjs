@@ -143,7 +143,7 @@ export async function register({ check, ROOT, fs, path }) {
             text = await tab.textContent("#status");
             await tab.close();
           }
-          check(P, `${pg}: opens the 44,000-run experiment`, text.includes(`${made.runs} runs`), text);
+          check(P, `${pg}: opens the 44,000-run experiment`, text.includes(`${made.runs.toLocaleString("en-US")} runs`), text);
           check(P, `${pg}: in under ${PERF_LIMIT_MS / 1000} s`, best < PERF_LIMIT_MS, `${best} ms (best of up to two)`);
           console.error(`import-perf: ${pg} opened ${made.runs} runs in ${best} ms`);
         }

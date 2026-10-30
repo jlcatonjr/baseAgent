@@ -141,10 +141,20 @@ async function common(name, page) {
   check(name, "one nav, with one current page", (await page.locator("nav").count()) === 1 &&
     (await page.locator('header.app nav a[aria-current="page"]').count()) === 1);
   // UX-015: a data page says what is open, its releases and its code. Results shows it once an experiment is open.
+  // UX-103: the code is said as what it is (a code identity, a commit, or unknown); UX-107: the data is named, never
+  // given as a path.
   if (name !== "hub" && !PAGES[name].url.startsWith("results/")) {
     const line = (await page.locator("#data-line").isVisible()) ? (await page.textContent("#data-line")) : "";
-    check(name, "the Data line names the data, its releases and its code", /^Data: .+ · (no release|releases? .+) · code .+$/.test(line), line);
+    check(name, "the Data line names the data, its releases and its code", /^Data: .+ · (no release|releases? .+) · (code identity|commit|code unknown)( .+)?$/.test(line), line);
+    const what = line.replace(/^Data: /, "").split(" · ")[0];
+    check(name, "the Data line names the data, not its path", what !== "" && !what.includes("/") && !/manifest\.json$/.test(what), what);
   }
+  // UX-101: the hidden attribute always hides (no CSS rule shows a hidden control as a dead one), and no visible select
+  // offers nothing to choose.
+  const shown = await page.$$eval("[hidden]", (es) => es.filter((e) => getComputedStyle(e).display !== "none").map((e) => e.id || e.tagName));
+  check(name, "every element with the hidden attribute is not displayed", shown.length === 0, JSON.stringify(shown));
+  const empty = await page.$$eval("select", (ss) => ss.filter((s) => s.offsetParent !== null && s.options.length === 0).map((s) => s.id));
+  check(name, "no visible select is empty", empty.length === 0, JSON.stringify(empty));
 }
 
 async function tooltipWorks(name, page, selector) {
@@ -201,6 +211,14 @@ async function overflow(name) {
     const { ctx, page, errors } = await openPage(name, w);
     const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(name, `no horizontal overflow at ${w}px`, o <= 0, `${o}px`);
+    if (w === 400) {
+      // UX-105: the tick labels of every dot-and-interval chart stay apart at a phone's width.
+      const clash = await page.$$eval("svg.dot-interval", (svgs) => svgs.filter((s) => s.getBoundingClientRect().width > 0).flatMap((s, si) => {
+        const r = [...s.querySelectorAll(".axis .tick text")].map((t) => t.getBoundingClientRect()).filter((b) => b.width > 0).sort((a, b) => a.left - b.left);
+        return r.slice(1).flatMap((b, i) => (b.left < r[i].right ? [`chart ${si}: ${Math.round(r[i].right - b.left)}px`] : []));
+      }));
+      check(name, "dot-and-interval tick labels don't overlap at 400px", clash.length === 0, clash.join("; "));
+    }
     check(name, `no errors at ${w}px`, errors.length === 0, errors.join(" | "));
     await ctx.close();
   }
@@ -294,7 +312,7 @@ const TESTS = {
     const labels = await page.$$eval("#family-list tbody tr td:first-child", (t) => t.map((x) => x.textContent));
     check("results", "a cross-experiment comparison says the code can't be confirmed identical", (await page.textContent("#notices")).includes("can't be confirmed identical"));
     const csv = await page.$$eval("#est-twin thead th", (h) => h.map((x) => x.textContent));
-    check("results", "exported means name their experiment folder, setting id and code", ["experiment folder", "setting id", "code"].every((c) => csv.includes(c)), JSON.stringify(csv));
+    check("results", "exported means name their experiment folder, setting id and commit", ["experiment folder", "setting id", "commit"].every((c) => csv.includes(c)), JSON.stringify(csv));
     check("results", "cross-experiment labels name every parameter that differs", labels.every((l) => /threshold=/.test(l) && /density=/.test(l)), JSON.stringify(labels));
     await page.goBack();
     await page.waitForTimeout(500);

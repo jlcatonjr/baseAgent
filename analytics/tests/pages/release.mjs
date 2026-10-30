@@ -1,6 +1,6 @@
 // Release banner (plan P2, lane L-B; metaplan C2/C4): a page opened on a manifest with a `release` field names the
-// release id and its publication terms at the top of <main>, and falls back to "collaborators only; not for
-// publication" when the manifest states no terms. A manifest without `release` shows no banner. UX-001: a page showing
+// release id and its publication terms at the top of <main>. A release that states no terms is said to state none,
+// "treat it as collaborators only, not for publication" (UX-104), and the default is never shown as its terms. A manifest without `release` shows no banner. UX-001: a page showing
 // data of two releases names both, each with its own terms (families from each fixture), and the comparison panel shows
 // the banner when a source names a release. Fixtures: analytics/fixtures_gen/release_banner.py (synthetic; no release
 // record exists for these ids).
@@ -43,9 +43,10 @@ export function register({ check, fs, path, ROOT }) {
       async "release-default"(page) {
         const text = await banner("release-default", page);
         if (text === null) return;
-        check("release-default", "names the release id", text.includes(`Release ${noTerms.id}.`), text);
-        check("release-default", "falls back to collaborators only, not for publication",
-          text.includes("Terms: collaborators only; not for publication."), text);
+        check("release-default", "names the release id", text.includes(`Release ${noTerms.id} `), text);
+        check("release-default", "says the release states no terms, and how to treat it",
+          text.includes(`Release ${noTerms.id} states no terms; treat it as collaborators only, not for publication.`), text);
+        check("release-default", "never presents the default as the release's own terms", !text.includes("Terms:"), text);
       },
       async "release-none"(page) {
         check("release-none", "no banner without a release", (await page.locator("#release-banner").count()) === 0);
@@ -55,8 +56,9 @@ export function register({ check, fs, path, ROOT }) {
         const text = await banner("release-families", page);
         if (text === null) return;
         check("release-families", "names every release on the page", text.includes(`Releases ${withTerms.id}, ${noTerms.id}.`), text);
-        check("release-families", "gives each release its own terms", text.includes(`${withTerms.id}: ${withTerms.publication.replace(/[.]$/, "")}`) &&
-          text.includes(`${noTerms.id}: collaborators only; not for publication`), text);
+        check("release-families", "gives each release its own terms", text.includes(`Release ${withTerms.id}. Terms: ${withTerms.publication}`) &&
+          text.includes(`Release ${noTerms.id} states no terms; treat it as collaborators only, not for publication.`), text);
+        check("release-families", "the default is never shown as a release's terms", (text.match(/Terms:/g) ?? []).length === 1, text);
         const line = await page.textContent("#data-line");
         check("release-families", "the Data line names both releases", line.includes(`releases ${withTerms.id}, ${noTerms.id}`), line);
       },
@@ -64,8 +66,9 @@ export function register({ check, fs, path, ROOT }) {
         const ids = [...new Set(analysis.sources.map((x) => x.release).filter(Boolean))];
         const text = await banner("release-compare", page);
         if (text === null) return;
-        check("release-compare", "a source naming a release puts it in the banner", ids.length === 1 && text.includes(`Release ${ids[0]}.`), text);
-        check("release-compare", "no terms are invented for it", text.includes("Terms: collaborators only; not for publication."), text);
+        check("release-compare", "a source naming a release puts it in the banner", ids.length === 1 && text.includes(`Release ${ids[0]} `), text);
+        check("release-compare", "no terms are invented for it", text.includes(`Release ${ids[0]} states no terms; treat it as collaborators only, not for publication.`) &&
+          !text.includes("Terms:"), text);
       },
     },
   };

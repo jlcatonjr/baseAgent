@@ -1,7 +1,7 @@
 // Results browser: registered results folders -> experiments -> families and runs, with a basket of families to
 // compare across experiments. Needs the read-only results server (python -m baseagent.analytics.results serve).
 import { configLabels, openManifest, UrlSource } from "../lib/load.js";
-import { badge, clearReleases, codeOf, dataLine, el, initTheme, plural, showRelease, status, utcDate } from "../lib/ui.js";
+import { badge, clearReleases, codeOf, dataLine, el, fitChoice, initTheme, plural, showRelease, status, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT_KEY = "baseagent-analytics-root";
@@ -37,6 +37,7 @@ async function start() {
       return;
     }
     $("root").replaceChildren(...roots.map((r) => el("option", { value: r.id, text: `${r.label}${r.available ? "" : " (missing)"}` })));
+    fitChoice($("root"));
     const saved = read(ROOT_KEY);
     state.registrySelected = selected;
     await selectRoot(roots.some((r) => r.id === saved) ? saved : roots.some((r) => r.id === selected) ? selected : roots[0].id);
@@ -106,7 +107,7 @@ async function openExperiment(e) {
   $("detail-notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
   const kv = [["Folder", `${state.root.label} / ${e.rel}`], ["Question", e.question ?? "not recorded"], ["Notes", e.notes ?? "none"],
     ["Model", e.model ?? "–"], ["Design", e.design_kind ? `${e.design_kind}: ${plural(e.configs, "setting")} × ${plural(e.seeds, "seed")}` : "–"],
-    ["Runs", `${e.runs ?? 0} (completed / censored / failed: ${counts(e.counts)})`], ["Code", e.commit ?? "unknown"], ["Tags", (e.tags ?? []).join(", ") || "none"],
+    ["Runs", `${e.runs ?? 0} (completed / censored / failed: ${counts(e.counts)})`], ["Commit", e.commit ?? "unknown"], ["Tags", (e.tags ?? []).join(", ") || "none"],
     ...(e.study ? [["Study", e.study]] : []), ...(e.supersedes ? [["Supersedes", e.supersedes]] : [])];
   $("detail-meta").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   $("families").replaceChildren();
@@ -119,11 +120,14 @@ async function openExperiment(e) {
   state.manUrl = url;
   state.man = await openManifest(new UrlSource(url), "manifest.json");
   showRelease(state.man);
-  dataLine(`${e.name} (folder ${state.root.label} / ${e.rel})`, codeOf(state.man));
+  dataLine(e.name, codeOf(state.man));   // the name only (UX-107); the folder is in the Folder row
   const runs = state.man.runs;
   const extra = [["Phase", e.phase ?? state.man.phase ?? (tally(runs, "phase") || "not recorded")]];
   if (runs.some((r) => r.tier !== null)) extra.push(["Tier", tally(runs, "tier")]);
   if (runs.some((r) => r.cohort !== null)) extra.push(["Cohort", tally(runs, "cohort")]);
+  // The Data line names a code identity when the runs record one (UX-103), so the details give it too.
+  const ids = [...new Set(runs.map((r) => r.code_identity).filter(Boolean))];
+  if (ids.length) extra.push(["Code identity", ids.map((h) => h.slice(0, 12)).join(", ")]);
   const ex = runs.filter((r) => r.excluded).length;
   if (ex) extra.push(["Excluded by a rule", `${plural(ex, "run")} (see run accounting)`]);
   $("detail-meta").append(...extra.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
@@ -156,7 +160,7 @@ function drawFamilies() {
       drawBasket();
       const n = state.basket.length;
       $("basket-status").textContent = `${box.checked ? "Added" : "Removed"} ${labels.get(c.config_id)}. ${plural(n, "family", "families")} chosen` +
-        (n === 1 ? "; choose at least one more to compare." : n > 1 ? "; see \"Families to compare\" below." : ".");
+        (n === 1 ? "; choose at least one more to compare." : n > 1 ? "; see \"Families to compare\"." : ".");
     });
     return el("tr", {}, el("td", { text: labels.get(c.config_id) }), el("td", { class: "num", text: String(runs.length) }),
       el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }), ...opt.map(([key]) => el("td", { text: tally(runs, key) || "–" })),
@@ -167,6 +171,8 @@ function drawFamilies() {
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
   $("run-family").replaceChildren(el("option", { value: "", text: "all families" }),
     ...m.configs.map((c) => el("option", { value: c.config_id, text: labels.get(c.config_id) })));
+  // One family: "all families" is that family, so there is nothing to choose (UX-101).
+  $("run-family").closest("label").hidden = m.configs.length < 2;
   drawRuns();
 }
 

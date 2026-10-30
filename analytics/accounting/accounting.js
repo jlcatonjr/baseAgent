@@ -6,7 +6,7 @@
 import { configLabels, openManifest } from "../lib/load.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
-import { badge, codeOf, dataLine, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { badge, codeOf, dataLine, el, fitChoice, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 
 const d3 = window.d3;
 
@@ -38,16 +38,18 @@ $("llm-field").addEventListener("change", () => state.m && drawLLM());
 onResize($("rates"), () => state.m && drawRates());
 onResize($("llm-chart"), () => state.m && state.hasLLM && drawLLM());
 
-async function onOpen({ source, rel, label }) {
+async function onOpen({ source, rel, label, name }) {
   state.m = await openManifest(source, rel);
   const m = state.m;
   showRelease(m);
-  dataLine(label, codeOf(m));
+  dataLine(name, codeOf(m));
   const cl = configLabels(m.configs);
   state.labels = cl.labels;
   for (const id of ["overview", "rates-panel", "reasons-panel", "excluded-panel", "runs-panel", "augmented-panel"]) $(id).hidden = false;
   state.phases = [...new Set(m.runs.map(phaseOf))].sort();
-  $("phase").replaceChildren(...state.phases.map((p) => el("option", { value: p, text: `${p} (${plural(m.runs.filter((r) => phaseOf(r) === p).length, "run")})` })));
+  // "pilot, 4 runs"; one set of brackets at most (UX-111): "no phase recorded, 2 runs".
+  $("phase").replaceChildren(...state.phases.map((p) => el("option", { value: p,
+    text: `${p === NO_PHASE ? "no phase recorded" : p}, ${plural(m.runs.filter((r) => phaseOf(r) === p).length, "run")}` })));
   $("phase-wrap").hidden = state.phases.length < 2;
   const excluded = m.runs.filter((r) => r.excluded);
   const actual = { completed: 0, censored: 0, failed: 0 };
@@ -59,22 +61,25 @@ async function onOpen({ source, rel, label }) {
   if (m.commits.length > 1) notes.push(["warn", `The runs come from ${m.commits.length} code commits.`]);
   if (m.hosts.length > 1) notes.push(["info", `The runs ran on ${m.hosts.length} kinds of host.`]);
   if (state.phases.length > 1) notes.push(["warn", `This batch holds runs of ${state.phases.length} phases (${state.phases.join(", ")}). ` +
-    "Runs of different phases are never counted together: the rates and call shares below are computed within the phase " +
-    "chosen here. The lists of runs show every phase."]);
+    "Runs of different phases are never counted together: the rates and call shares are computed within the phase " +
+    "chosen under Batch. The lists of runs show every phase."]);
   $("notices").replaceChildren(...notes.map(([k, t]) => el("p", { class: `notice${k === "info" ? " info" : ""}`, text: t })));
   const kv = [["Model", m.model], ["Design", `${m.design.kind}: ${plural(m.configs.length, "setting")} × ${plural(m.design.seeds.length, "seed")}`],
     ["Runs", `${m.runs.length}`], ["Completed", String(actual.completed)], ["Censored", String(actual.censored)],
     ["Failed", String(actual.failed)], ["Steps requested", String(m.design.steps)],
     ["Fixed parameters", cl.fixed.join(", ") || "none"], ["Time limit", m.design.max_wall_s ? `${m.design.max_wall_s} s per run` : "none"],
-    ["Code", m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ")],
+    ["Commit", m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ")],
+    // The Data line names a code identity when the runs record one (UX-103), so the summary gives it too.
+    ...(m.runs.some((r) => r.code_identity) ? [["Code identity", [...new Set(m.runs.map((r) => (r.code_identity ? r.code_identity.slice(0, 12) : "not recorded")))].join(", ")]] : []),
     ["Phases", m.phase ?? (state.phases.length === 1 && state.phases[0] === NO_PHASE ? "not recorded" : state.phases.join(", "))],
-    ["Excluded by a rule", excluded.length ? `${plural(excluded.length, "run")} (listed below)` : "none"]];
+    ["Excluded by a rule", excluded.length ? `${plural(excluded.length, "run")} (see Runs excluded by a rule)` : "none"]];
   $("summary").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   state.hasLLM = m.runs.some((r) => r.llm);
   $("aug-h").textContent = state.hasLLM ? "LLM calls" : "LLM-augmented runs";
   $("llm").hidden = !state.hasLLM;
   if (state.hasLLM) {
     $("llm-field").replaceChildren(...LLM_FIELDS.map((f) => el("option", { value: f.field, text: `${f.field} (${GROUP_NAMES[f.group]})` })));
+    fitChoice($("llm-field"));
   }
   drawRates();
   drawReasons();
@@ -90,7 +95,7 @@ async function onOpen({ source, rel, label }) {
       "Nothing about those calls is shown."
     : "No agent in this batch holds the LLM capability, so there are no LLM calls to account for.";
   if (state.hasLLM) drawLLM();
-  status($("status"), `Opened the batch ${label}: ${m.runs.length} runs of ${m.model}.`);
+  status($("status"), `Opened the batch ${label}: ${plural(m.runs.length, "run")} of ${m.model}.`);
 }
 
 function cfgLabel(c) {
@@ -278,7 +283,10 @@ function drawLLM() {
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
   const total = stats.reduce((a, s) => a + s.cost, 0), costRuns = stats.reduce((a, s) => a + s.costRuns, 0);
   const counted = stats.reduce((a, s) => a + s.runs.length, 0);
-  // Cost is shown per setting above; a total is only an accounting sum, never a comparison of settings (UX-003).
-  $("llm-cost-total").textContent = `${COST_SUM_LABEL}: ${costRuns ? `$${total.toFixed(4)}` : "none recorded"} over ` +
-    `${plural(costRuns, "run")} with a cost, of ${counted}. A run without a recorded cost adds nothing; it is not counted as zero cost.`;
+  // Cost is shown per setting in its table; a total is only an accounting sum, never a comparison of settings (UX-003).
+  // One sentence (UX-109): "...: $0.1284, from the 6 of 6 runs with a recorded cost."
+  $("llm-cost-total").textContent = (costRuns
+    ? `${COST_SUM_LABEL}: $${total.toFixed(4)}, from the ${costRuns} of ${plural(counted, "run")} with a recorded cost.`
+    : `${COST_SUM_LABEL}: none recorded in the ${plural(counted, "run")} counted here.`) +
+    " A run without a recorded cost adds nothing; it is not counted as zero cost.";
 }

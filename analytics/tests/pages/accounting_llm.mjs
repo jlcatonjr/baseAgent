@@ -82,6 +82,10 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
         const cost = runsMain.reduce((a, r) => a + r.llm.cost_usd, 0);
         const total = await page.textContent("#llm-cost-total");
         check(P, "the cost total matches the runs counted", total.includes(`$${cost.toFixed(4)}`));
+        // UX-109: one sentence, "...: $0.1284, from the 6 of 6 runs with a recorded cost."
+        const costed = runsMain.filter((r) => typeof r.llm?.cost_usd === "number").length;
+        check(P, "the cost sentence says how many of the counted runs have a cost",
+          total.includes(`: $${cost.toFixed(4)}, from the ${costed} of ${runsMain.length} runs with a recorded cost.`), total);
         // UX-003: cost is shown per setting, and a total is labelled an accounting sum, not a comparison.
         check(P, "the cost total is labelled an accounting sum, not a comparison",
           total.includes("accounting sum across the settings counted here (not a comparison)"), total);

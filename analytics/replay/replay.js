@@ -2,7 +2,7 @@
 // A strip shows only runs that the manifest says share a configuration; nothing is averaged here.
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, codeOf, cssVar, dataLine, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -13,7 +13,7 @@ const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, 
 initTheme($("theme"));
 openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen });
 
-async function onOpen({ source, rel, label }) {
+async function onOpen({ source, rel, label, name }) {
   stop();
   const doc = parseJSON(await source.bytes(rel), rel);
   state.source = source;
@@ -21,7 +21,7 @@ async function onOpen({ source, rel, label }) {
     state.market = isMarketPortrayal(doc);   // the declaration's portrayal (metaplan C1)
     state.manifest = await openManifest(source, rel);
     showRelease(state.manifest);
-    dataLine(label, codeOf(state.manifest));
+    dataLine(name, codeOf(state.manifest));
     // The model's own time unit (UX-005): a market, or runs that say "period", step by period.
     state.unit = state.market || state.manifest.runs.some((r) => r.time_unit === "period") ? "period" : "tick";
     fillConfigs();
@@ -37,7 +37,7 @@ async function onOpen({ source, rel, label }) {
     const tr = prep(projectTrace(doc, label));
     state.market = isMarketTrace(tr);
     state.unit = state.market ? "period" : "tick";
-    dataLine(label, "unknown (a lone trace has no run record)");
+    dataLine(name, "code unknown (a lone trace has no run record)");
     state.runs = [{ label: label, seed: null, status: null, trace: tr, reference: referenceOf(null, doc) }];
     notices([["warn", "One trace file, opened on its own: it has no run record, so its setting, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
@@ -64,6 +64,7 @@ function fillConfigs() {
     return el("option", { value: c.config_id, text: `${labels.get(c.config_id)} (${plural(runs.length, "run")})` });
   }));
   $("config-wrap").hidden = false;
+  fitChoice(sel);
   sel.onchange = () => loadConfig(sel.value).catch((e) => status($("status"), e.message, "error"));
 }
 
@@ -117,6 +118,7 @@ function start() {
   const names = [...new Set(state.runs.flatMap((r) => Object.keys(r.trace.frames[0]?.scalars ?? {}).concat(
     r.trace.frames.flatMap((f) => Object.keys(f.scalars)))))];
   $("series").replaceChildren(...(names.length ? names : ["(none)"]).map((n) => el("option", { value: n, text: n })));
+  fitChoice($("series"));
   state.series = names[0] ?? null;
   $("series").onchange = () => { state.series = $("series").value; drawSeries(); };
   const tick = $("tick");

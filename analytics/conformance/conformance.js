@@ -2,7 +2,7 @@
 // It computes no verdict and no count: every value is read from the file, which copies it from the committed
 // evidence (experiments/harness/evidence/cda_v15_port_*.json). Text from the file is set with textContent only.
 import { LoadError, parseJSON } from "../lib/load.js";
-import { dataLine, el, initTheme, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+import { dataLine, el, fmt, initTheme, openPanel, plural, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -33,7 +33,8 @@ function project(raw) {
   return { spec: str(raw.spec), note: str(raw.note), tool: str(raw.produced_by?.tool), ports };
 }
 
-const said = (v) => (v === null ? "not stated" : String(v));
+// Counts with thousands separators ("44,000"), through the shared formatter (UX-113); text as the file writes it.
+const said = (v) => (v === null ? "not stated" : typeof v === "number" ? fmt(v, 4, true) : String(v));
 const count = (k, n, what) => (k === null && n === null ? "not stated" : `${said(k)} mismatches in ${said(n)} ${what}`);
 const firsts = (xs) => (xs.length ? el("pre", {}, el("code", { text: xs.slice(0, 5).map((x) => JSON.stringify(x)).join("\n") + (xs.length > 5 ? `\n… ${xs.length - 5} more` : "") }))
   : document.createTextNode("none listed"));
@@ -41,7 +42,7 @@ const firsts = (xs) => (xs.length ? el("pre", {}, el("code", { text: xs.slice(0,
 function card(p) {
   const kv = [["Draw level", count(p.draw.mismatches, p.draw.runs, "runs")], ["First draw mismatches", firsts(p.draw.first)],
     ["Replay", count(p.replay.mismatches, p.replay.streams, "streams")], ["First replay mismatches", firsts(p.replay.first)],
-    ["RNG check", p.rng.exit === null && p.rng.summary === null ? "not stated" : `exit ${said(p.rng.exit)}: ${said(p.rng.summary)}`],
+    ["RNG check", p.rng.exit === null && p.rng.summary === null ? "not stated" : `exit ${p.rng.exit === null ? "not stated" : String(p.rng.exit)}: ${said(p.rng.summary)}`],
     ["Errors", p.errors.length ? p.errors.map((e) => (typeof e === "string" ? e : JSON.stringify(e))).join("; ") : "none listed"],
     ["Commit", said(p.commit)], ["Date (UTC)", said(p.date)], ["Spec", said(p.spec)], ["Harness Python", said(p.python)],
     ["Source", p.source.path], ["Source sha256", said(p.source.sha256)]];
@@ -51,11 +52,11 @@ function card(p) {
     el("dl", { class: "kv" }, ...kv.flatMap(([k, v]) => [el("dt", { text: k }), typeof v === "string" ? el("dd", { text: v }) : el("dd", {}, v)])));
 }
 
-async function onOpen({ source, rel, label }) {
+async function onOpen({ source, rel, label, name }) {
   const doc = project(parseJSON(await source.bytes(rel), rel));
   $("summary-panel").hidden = false;
   const commits = [...new Set(doc.ports.map((p) => p.commit).filter(Boolean))].map((c) => c.slice(0, 10));
-  dataLine(label, commits.length ? `commit ${commits.join(", ")} (per port, below)` : "unknown");
+  dataLine(name, commits.length ? `commit ${commits.join(", ")} (per port; see Ports)` : "code unknown");
   const notes = [["info", "Verdicts and counts are the evidence files' own; this page computes none. To check a row, hash its source file (shasum -a 256 PATH) and compare."]];
   if (!doc.ports.length) notes.push(["warn", "The file lists no ports."]);
   const missingHash = doc.ports.filter((p) => !p.source.sha256);

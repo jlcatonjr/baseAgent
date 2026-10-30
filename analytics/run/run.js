@@ -2,7 +2,7 @@
 // one axis), the final outputs and the files, with links to the run's family and its trace replay.
 import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, codeOf, dataLine, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { badge, codeOf, dataLine, el, fitChoice, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,7 +15,7 @@ onResize($("series"), () => state.table && drawSeries());
 onResize($("market"), () => state.market && state.trace &&
   renderMarket($("market"), { label: `Run ${state.run.run_id}`, trace: state.trace, reference: state.reference, file: state.run.run_id }));
 
-async function onOpen({ source, rel, label }) {
+async function onOpen({ source, rel, label, name }) {
   state.source = source;
   state.url = queryParam("manifest");
   state.market = isMarketPortrayal(parseJSON(await source.bytes(rel), rel));   // the declaration's portrayal (C1)
@@ -25,7 +25,8 @@ async function onOpen({ source, rel, label }) {
   showRelease(state.m);
   $("run").replaceChildren(...state.m.runs.map((r) => el("option", { value: r.run_id, text: `${r.run_id}: ${labels.get(r.config_id)}, seed ${r.seed} (${r.status})` })));
   const want = queryParam("run");
-  state.exp = state.url ? (await experimentName(state.url)).name : label;
+  fitChoice($("run"));
+  state.exp = state.url ? (await experimentName(state.url)).name : name;
   await showRun(state.m.runs.some((r) => r.run_id === want) ? want : state.m.runs[0].run_id);
   dataLine(state.exp, codeOf(state.m));
   status($("status"), `Opened ${state.exp}: ${plural(state.m.runs.length, "run")} of ${state.m.model}.`);
@@ -48,7 +49,10 @@ async function showRun(id) {
   const st = el("dd", {}, badge(r.status), ` ${r.reason}`);
   const kv = [["Model", state.m.model], ["Setting", Object.entries(r.params).map(([k, v]) => `${k} = ${v}`).join(", ") || "defaults"],
     ["Seed", String(r.seed)], [r.time_unit === "period" || state.market ? "Periods" : "Steps", `${r.steps_done} of ${r.steps_requested}`], ["Wall time", wallTime(r.wall_s)],
-    ["Port", r.port], ["Code", r.commit ?? "unknown"], ["Kind of host (hashed)", r.host_id ?? "unknown"]];
+    ["Port", r.port], ["Commit", r.commit ?? "unknown"],
+    // The Data line names a code identity when the runs record one (UX-103), so the record gives it too.
+    ...(state.m.runs.some((x) => x.code_identity) ? [["Code identity", r.code_identity ?? "not recorded"]] : []),
+    ["Host (hashed id)", r.host_id ?? "unknown"]];
   $("record").replaceChildren(el("dt", { text: "Status" }), st, ...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   const q = state.url ? `manifest=${encodeURIComponent(state.url)}&config=${r.config_id}` : null;
   const links = [];
@@ -75,8 +79,12 @@ function drawSeries() {
   }
   const t = tab.rows.map((r) => r[0]);
   const period = state.run.time_unit === "period" || tab.time_unit === "period" || state.market;
-  // t = 0 is described only when the table has it: period data imported from a study start at period 1 (UX-006).
-  const start = t[0] === 0 ? `(t = 0 is before the first ${period ? "period" : "step"})` : `(${period ? "Period" : "Tick"} data start at ${period ? "period" : "tick"} ${t[0]})`;
+  // t = 0 is described only when the table has it: period data imported from a study start at period 1 (UX-006). A
+  // t = 0 row with no values (a market's period 0) is said to have none, not described as a sample (UX-110).
+  const U = period ? "period" : "tick";
+  const empty0 = t[0] === 0 && tab.rows[0].slice(1).every((v) => !Number.isFinite(v));
+  const start = t[0] !== 0 ? `(${U} data start at ${U} ${t[0]})`
+    : empty0 ? `(${U} 0 has no values; it is before the first ${period ? "period" : "step"})` : `(t = 0 is before the first ${period ? "period" : "step"})`;
   $("series-cap").textContent = period
     ? `${plural(t.length, "sample")} from ${period ? "period" : "t ="} ${t[0]} to ${t[t.length - 1]}, taken at the end of each period ` +
       `${start}. One chart per reporter, each on its own scale.`
@@ -94,6 +102,7 @@ function drawSeries() {
   for (const { fig, name, y, unit } of figs) {
     lineChart(fig.firstChild, { lines: [{ name, t, y }], yLabel: unit ? `${name} (${unit})` : name, height: 200, xLabel: period ? "period" : "tick",
       tip: (l, j) => [name, period ? `period ${l.t[j]}` : `t = ${l.t[j]}`, fmt(l.y[j])] });
+    if (t[0] === 0 && y[0] === null) fig.append(el("figcaption", { text: `${period ? "Period" : "Tick"} 0 has no value for this reporter.` }));
     fig.append(tableTwin({ caption: `${name} by ${period ? "period" : "tick"}`, columns: [period ? "period" : "t", name], rows: t.map((v, j) => [v, y[j]]), numeric: [0, 1], filename: `${state.run.run_id}-${name}.csv` }));
   }
 }

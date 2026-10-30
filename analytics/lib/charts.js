@@ -48,6 +48,7 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
   const y = d3.scaleLinear().domain(yDomain ?? d3.extent(allY)).nice().range([ih, 0]);
   if (y.domain()[0] === y.domain()[1]) y.domain([y.domain()[0] - 1, y.domain()[0] + 1]);
+  svg.attr("data-y-domain", JSON.stringify(y.domain()));   // the y-axis as drawn, for checks that read it back
   if (warmup && warmup[1] > warmup[0]) {
     const x0 = x(Math.max(warmup[0], x.domain()[0])), x1 = x(Math.min(warmup[1], x.domain()[1]));
     if (x1 > x0) {
@@ -103,22 +104,51 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
 // rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings]}]; margin: [lo, hi]
 // shaded in neutral grey; reference: a value drawn as a line; note: text at the row's right end (e.g. "3 of 4");
 // xFormat: a tick format. Horizontal dot-and-interval, one row per item, one shared x-axis.
+// Narrow (under NARROW px, UX-105): each row's label goes on its own line(s) above its row, in full; three ticks; the
+// axis caption wraps. Each mark's aria-label starts with the row's full label, at every width.
+const NARROW = 480;
+const CHAR_W = 6.6;   // the average width of a 12px label character, for wrapping SVG text (which doesn't wrap)
+function wrapText(text, maxChars) {
+  const lines = [];
+  let cur = "";
+  for (const w of String(text).split(/\s+/).filter(Boolean)) {
+    if (cur && (cur + " " + w).length > maxChars) { lines.push(cur); cur = w; } else cur = cur ? `${cur} ${w}` : w;
+  }
+  if (cur) lines.push(cur);
+  // a word longer than a line is cut into pieces rather than left to run off the chart
+  return lines.flatMap((l) => (l.length <= maxChars ? [l] : l.match(new RegExp(`.{1,${maxChars}}`, "g"))));
+}
+function wrapInto(textSel, lines, x, lineH = 14) {
+  lines.forEach((l, i) => textSel.append("tspan").attr("x", x).attr("dy", i ? lineH : 0).text(l));
+}
 export function dotInterval(node, { rows, margin = null, reference = null, xLabel = "", rowHeight = 34, xFormat = null }) {
-  const height = M.top + M.bottom + rowHeight * rows.length;
-  const labelW = Math.min(240, Math.max(90, (node.clientWidth || 600) * 0.38));
   node.replaceChildren();
   const width = Math.max(200, node.clientWidth || 600);
-  const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
+  const narrow = width < NARROW;
+  const LINE = 14;
   const noteW = rows.some((r) => r.note) ? Math.min(150, Math.max(64, 14 + 6.5 * Math.max(...rows.map((r) => (r.note ?? "").length)))) : 0;
-  const iw = width - labelW - 24 - noteW, ih = rowHeight * rows.length;
+  const labelW = narrow ? 8 : Math.min(240, Math.max(90, width * 0.38));
+  const iw = width - labelW - 24 - noteW;
+  // Narrow: each row is its wrapped label's lines, then the dot-and-interval line.
+  const labelLines = rows.map((r) => (narrow ? wrapText(r.label, Math.max(12, Math.floor((width - 16) / CHAR_W))) : []));
+  const heights = rows.map((r, i) => (narrow ? labelLines[i].length * LINE + 22 : rowHeight));
+  const ih = heights.reduce((a, b) => a + b, 0);
+  const capLines = narrow && xLabel ? wrapText(xLabel, Math.max(12, Math.floor((width - 16) / CHAR_W))) : [xLabel];
+  const bottom = narrow ? 24 + capLines.length * LINE : M.bottom;
+  const height = M.top + bottom + ih;
+  const svg = d3.select(node).append("svg").attr("class", "dot-interval").attr("viewBox", `0 0 ${width} ${height}`)
+    .attr("width", width).attr("height", height);
   const g = svg.append("g").attr("transform", `translate(${labelW},${M.top})`);
   const vals = rows.flatMap((r) => [r.estimate, r.lo, r.hi]).concat(margin ?? []).concat(reference ?? [])
     .filter(Number.isFinite);
   const x = d3.scaleLinear().domain(vals.length ? d3.extent(vals) : [0, 1]).nice().range([0, iw]);
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
-  const y = d3.scaleBand().domain(rows.map((r) => r.key)).range([0, ih]).padding(0.3);
+  const ticks = narrow ? 3 : 5;
+  // Each row's centre line (where its dot sits): under its label lines when narrow, mid-row otherwise.
+  const tops = heights.map((_, i) => heights.slice(0, i).reduce((a, b) => a + b, 0));
+  const mid = rows.map((r, i) => (narrow ? tops[i] + labelLines[i].length * LINE + 9 : tops[i] + heights[i] / 2));
   g.append("g").attr("class", "grid").attr("transform", `translate(0,${ih})`)
-    .call(d3.axisBottom(x).ticks(5).tickSize(-ih).tickFormat("")).call((s) => s.select(".domain").remove());
+    .call(d3.axisBottom(x).ticks(ticks).tickSize(-ih).tickFormat("")).call((s) => s.select(".domain").remove());
   if (margin) {
     g.append("rect").attr("x", x(margin[0])).attr("width", Math.max(1, x(margin[1]) - x(margin[0]))).attr("y", 0)
       .attr("height", ih).attr("fill", cssVar("--margin-band")).attr("stroke", cssVar("--border")).attr("stroke-dasharray", "4 3");
@@ -127,19 +157,28 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
     g.append("line").attr("x1", x(reference)).attr("x2", x(reference)).attr("y1", 0).attr("y2", ih)
       .attr("stroke", cssVar("--text-muted")).attr("stroke-width", 1);
   }
-  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5).tickFormat(xFormat));
-  if (xLabel) g.append("text").attr("x", iw).attr("y", ih + 30).attr("text-anchor", "end").text(xLabel);
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(ticks).tickFormat(xFormat));
+  if (xLabel) {
+    const cap = g.append("text").attr("class", "x-caption").attr("y", ih + 30);
+    if (narrow) { cap.attr("text-anchor", "start"); wrapInto(cap, capLines, 0, LINE); } else cap.attr("x", iw).attr("text-anchor", "end").text(xLabel);
+  }
   const row = g.selectAll("g.row").data(rows).join("g").attr("class", "row")
-    .attr("transform", (r) => `translate(0,${y(r.key) + y.bandwidth() / 2})`);
-  row.append("text").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
-    .text((r) => (r.label.length > 38 ? r.label.slice(0, 37) + "…" : r.label));
+    .attr("transform", (r, i) => `translate(0,${mid[i]})`);
+  if (narrow) {
+    row.append("text").attr("class", "row-label").attr("text-anchor", "start").attr("y", (r, i) => -(labelLines[i].length * LINE) + 2)
+      .each(function (r, i) { wrapInto(d3.select(this), labelLines[i], 0, LINE); });
+  } else {
+    row.append("text").attr("class", "row-label").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
+      .text((r) => (r.label.length > 38 ? r.label.slice(0, 37) + "…" : r.label));
+  }
   row.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi)).append("line")
     .attr("x1", (r) => x(r.lo)).attr("x2", (r) => x(r.hi)).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
     .attr("stroke-linecap", "round");
+  const full = (r) => (r.tip[0] === r.label ? r.tip : [r.label, ...r.tip]);   // the full label first, never cut
   const dots = row.filter((r) => Number.isFinite(r.estimate)).append("circle").attr("cx", (r) => x(r.estimate))
     .attr("r", 5).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
     .attr("fill", (r) => (r.mark === "hollow" ? cssVar("--surface-1") : cssVar("--series-1")))
-    .attr("aria-label", (r) => r.tip.join(", "));
+    .attr("aria-label", (r) => full(r).join(", "));
   bindTip(dots, (r) => r.tip);
   row.filter((r) => r.note).append("text").attr("x", iw + 14).attr("dy", "0.32em").text((r) => r.note);
   return { x };

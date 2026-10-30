@@ -8,7 +8,7 @@
 import { experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { codeOf, cssVar, dataLine, el, fmt, initTheme, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { codeOf, cssVar, dataLine, el, fitChoice, fmt, initTheme, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -71,6 +71,7 @@ async function load() {
     .reduce((a, b) => a.filter((x) => b.includes(x)));
   if (!common.length) throw new LoadError("these families share no model-level reporter, so there is nothing to compare");
   $("reporter").replaceChildren(...common.map((n) => el("option", { value: n, text: n })));
+  fitChoice($("reporter"));
   $("ref").replaceChildren(...state.fams.map((f, i) => el("option", { value: String(i), text: f.label })));
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   state.phases = [...new Set(state.fams.flatMap((f) => f.all.map(phaseOf)))].sort();
@@ -102,7 +103,7 @@ function drawList() {
   const notes = [];
   if (state.phases.length > 1) {
     notes.push(`These families' runs come from ${state.phases.length} phases (${state.phases.join(", ")}). Runs of different phases are ` +
-      `never compared: everything below uses phase ${state.phase} only. Choose another phase above.`);
+      `never compared: every chart and table on this page uses phase ${state.phase} only. Choose another phase under Families.`);
     const none = state.fams.filter((f) => !f.runs.length).map((f) => f.label);
     if (none.length) notes.push(`No runs in phase ${state.phase}: ${none.join("; ")}.`);
   }
@@ -115,7 +116,7 @@ function drawList() {
   differ("start date (UTC)", (f) => (f.m.started ?? "unknown").slice(0, 10));
   if (manifests.size > 1) notes.push("These families come from different experiments, so their code can't be confirmed identical: " +
     "uncommitted changes aren't recorded, and a setting's id doesn't cover the model's declaration or its factory's defaults. " +
-    "A difference below may be a difference in code, host or time, not only in setting.");
+    "A difference between them may be a difference in code, host or time, not only in setting.");
   const cens = state.fams.map((f) => f.used.filter((r) => r.status !== "completed").length / Math.max(1, f.used.length));
   if (Math.max(...cens) - Math.min(...cens) > 0) notes.push("The families lose different shares of their runs to censoring or failure, " +
     "and the means use completed runs only, so they may describe differently selected runs (see the table).");
@@ -124,7 +125,7 @@ function drawList() {
   const excl = state.fams.reduce((a, f) => a + f.runs.length - f.used.length, 0);
   if (excl) notes.push(`${plural(excl, "run")} excluded by a rule ${excl === 1 ? "is" : "are"} left out of the trajectories and means (see the "excluded" column).`);
   state.notes = notes;
-  const head = el("tr", {}, ...["family", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "code"].map((c) => el("th", { scope: "col", text: c })));
+  const head = el("tr", {}, ...["family", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "commit"].map((c) => el("th", { scope: "col", text: c })));
   const body = state.fams.map((f) => {
     const k = { completed: 0, censored: 0, failed: 0 };
     f.runs.forEach((r) => k[r.status]++);
@@ -143,7 +144,7 @@ function drawList() {
 }
 
 // Every exported row says where its numbers came from (Working Rule 1: traceable to the runs).
-const ID_COLS = ["family", "experiment", "experiment folder", "setting id", "full setting", "code"];
+const ID_COLS = ["family", "experiment", "experiment folder", "setting id", "full setting", "commit"];
 const ids = (f) => [f.label, f.name, f.folder, f.config, f.setting, f.m.commits.map((c) => c ?? "unknown").join(" ")];
 const phaseCol = () => state.phase ?? "";
 
@@ -217,7 +218,7 @@ function render() {
   $("traj-cap").textContent = `Each family's median ${rep} (line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
     `Each stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs. ` +
     "Bands include censored runs up to where each was cut off; the means use completed runs only. " +
-    (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend above.") +
+    (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +
     (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "");
   $("traj-twin").replaceChildren(tableTwin({ caption: `median and band by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9"],
     rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"]])), numeric: [6, 7, 8, 9, 10], filename: "families-band.csv" }));
@@ -246,7 +247,7 @@ function render() {
     tip: [`${d.s.p.f.label} minus the reference`, `difference ${fmt(d.w.diff)}`, d.w.lo === null ? "no interval (too few runs or no spread)" : `${fmt(d.w.lo)} to ${fmt(d.w.hi)}`, `${d.w.na} vs ${d.w.nb} completed runs`] })) });
   $("diff-cap").textContent = `Each family's mean minus the reference family's (${r0.p.f.label}), with ${WELCH_METHOD}. Descriptive: ` +
     `${plural(diffs.length, "interval")} at 95% each, with no correction for making several comparisons, and no test or verdict. ` +
-    "Families from different experiments may also differ in code or host (see the notes above)." + (state.phase !== null ? ` Phase ${state.phase} only.` : "");
+    "Families from different experiments may also differ in code or host (see the notes under Families)." + (state.phase !== null ? ` Phase ${state.phase} only.` : "");
   $("diff-twin").replaceChildren(tableTwin({ caption: "differences from the reference", columns: [...ID_COLS, "minus (reference)", "reference experiment folder", "reference setting id", "statistic", "difference", "low", "high", "Welch df", "n", "n reference", "phase"],
     rows: diffs.map((d) => [...ids(d.s.p.f), r0.p.f.label, r0.p.f.folder, r0.p.f.config, what, d.w.diff, d.w.lo, d.w.hi, d.w.df, d.w.na, d.w.nb, phaseCol()]), numeric: [10, 11, 12, 13, 14, 15], filename: "families-differences.csv" }));
 }
