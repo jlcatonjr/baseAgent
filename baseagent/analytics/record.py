@@ -13,6 +13,15 @@ step that never returns is not cut off.
 Code identity is read from the checkout's `.git` directory without starting a process (the runners hold no process
 authority in v1). Whether the working tree has uncommitted changes cannot be known that way, so `dirty` is recorded
 as null ("unknown"), never as false.
+
+Code files (P7, metaplan C1). A spec may list the files that make up its model (`code_files`, repository-relative
+paths, e.g. the model module and its spec). Each is hashed into `code.files` {path: sha256}, and `code.identity` is the
+sha256 of that map as canonical JSON (keys sorted, no spaces), so two runs with the same identity ran the same bytes of
+those files, whatever the commit says and whether or not the tree was dirty. Only the listed files are covered: an
+unlisted import can still differ. With no list, neither field is written and the record is as before. A listed path
+must be plain names inside the checkout, reached through no symbolic link, and a regular file; anything else is
+refused (ValueError), never skipped. The hashes do not depend on the time or the host, so they are kept under
+`BASEAGENT_FIXED_TIME`.
 """
 from __future__ import annotations
 
@@ -65,9 +74,42 @@ def fixed_time() -> Optional[str]:
     return os.environ.get("BASEAGENT_FIXED_TIME") or None
 
 
-def code_identity(repo: pathlib.Path = _REPO) -> dict:
-    """{"package": "baseagent", "version": ..., "commit": sha | None, "ref": name | None, "dirty": None}."""
+# plain names joined by "/": no empty part and no part starting with "." (so no "..", and no hidden name)
+_PLAIN_REL = re.compile(r"^[A-Za-z0-9_\-][A-Za-z0-9_.\-]*(?:/[A-Za-z0-9_\-][A-Za-z0-9_.\-]*)*$")
+
+
+def hash_code_files(files, repo: pathlib.Path = _REPO) -> dict:
+    """{path: sha256} for each listed repository-relative file, sorted by path. Refuses (ValueError) a path that is
+    not plain names, passes through a symbolic link, or is not a regular file in `repo`."""
+    if isinstance(files, (str, bytes)):
+        raise ValueError("code_files is a list of paths, not one string")
+    out = {}
+    for rel in files:
+        if not isinstance(rel, str) or not _PLAIN_REL.match(rel):
+            raise ValueError(f"code file {rel!r}: a repository-relative path of plain names")
+        p = pathlib.Path(repo)
+        for name in rel.split("/"):
+            p = p / name
+            if p.is_symlink():
+                raise ValueError(f"code file {rel!r}: passes through a symbolic link")
+        if not p.is_file():
+            raise ValueError(f"code file {rel!r}: not a regular file in the checkout")
+        out[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return dict(sorted(out.items()))
+
+
+def files_identity(files: dict) -> str:
+    """sha256 of the {path: sha256} map as canonical JSON (keys sorted, no spaces)."""
+    return hashlib.sha256(json.dumps(files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def code_identity(repo: pathlib.Path = _REPO, files=()) -> dict:
+    """{"package": "baseagent", "version": ..., "commit": sha | None, "ref": name | None, "dirty": None}, plus
+    "files" and "identity" when `files` lists code files (see the module's docstring)."""
     out = {"package": "baseagent", "version": __version__, "commit": None, "ref": None, "dirty": None}
+    if files:
+        out["files"] = hash_code_files(files, repo)
+        out["identity"] = files_identity(out["files"])
     if fixed_time():
         return out
     try:
@@ -151,13 +193,20 @@ def _first_line(exc: BaseException) -> str:
 
 def run_one(factory: Callable, declaration: Declaration, *, params: dict, seed: int, steps: int, every: int = 1,
             max_wall_s: Optional[float] = None, levels=("model", "agent"), run_id: str = "run", out: Optional[OutputDir] = None,
-            prefix: str = "", code: Optional[dict] = None, host: Optional[dict] = None) -> dict:
+            prefix: str = "", code: Optional[dict] = None, host: Optional[dict] = None, code_files=()) -> dict:
     """Build the model with `factory(params, seed)`, drive it, and return its `baseagent-run/v1` record.
+
+    `code_files` lists the repository-relative files whose hashes go into `code.files` and `code.identity`; it is used
+    only when `code` is not given (a batch computes the code identity once and passes it as `code`).
 
     With `out`, the tables (JSON and CSV), the trace (when declared) and `run.json` are written there and listed in
     `files` with their paths prefixed by `prefix` (the run directory's path relative to the manifest). Any exception
     from the factory or the model is caught and recorded as a failed run; the samples taken before it are kept."""
     params = check_params(params)
+    if code is not None and code_files:
+        raise ValueError("pass code (already computed) or code_files, not both")
+    if code is None:
+        code = code_identity(files=code_files)
     if not isinstance(seed, int) or isinstance(seed, bool):
         raise TypeError("seed must be an int")
     started = time.time()
@@ -186,7 +235,7 @@ def run_one(factory: Callable, declaration: Declaration, *, params: dict, seed: 
         "steps_requested": steps, "steps_done": steps_done, "every": every, "max_wall_s": max_wall_s,
         "status": status, "reason": reason, "error": error,
         "started": fixed_time() or _utc(started), "wall_s": 0.0 if fixed_time() else round(wall, 6),
-        "code": code if code is not None else code_identity(), "host": host if host is not None else host_identity(),
+        "code": code, "host": host if host is not None else host_identity(),
         "augmented": bool(declaration.augmented), "outputs": collector.last(), "files": {},
     }
     if out is not None:

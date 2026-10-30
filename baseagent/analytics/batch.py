@@ -18,8 +18,9 @@ parameter.
 
 Authority (report 06 §6.1, F3). The runner holds one `OutputDir` on `--out` (a new or empty directory; create-only
 writes inside it) and runs Python models IN PROCESS: it starts no process, makes no network call and reads only the
-design and rows files it is given and the checkout's `.git` metadata (for the commit). The spec (`module:NAME`, an object with `.factory(params, seed)` and
-`.declaration`) is imported as Python, so it is code the user chose to run, as with `python -m`.
+design and rows files it is given, the checkout's `.git` metadata (for the commit) and the files the spec lists in
+an optional `code_files` attribute (hashed into `code.files` and `code.identity`; see `record`). The spec
+(`module:NAME`, an object with `.factory(params, seed)` and `.declaration`) is imported as Python, so it is code the user chose to run, as with `python -m`.
 
 Augmented models are refused in v1. Report 06 asks for a refusal "unless the user sets an explicit spending budget";
 a budget can't be enforced until the runner can meter spending, which needs F7's call record. Until then the runner
@@ -160,7 +161,7 @@ def run_batch(spec, design: dict, out: OutputDir, *, rows: Optional[list] = None
     seeds = seeds_of(design)
     if len(configs) * len(seeds) > MAX_RUNS:
         raise DesignError(f"{len(configs) * len(seeds)} runs exceed the limit of {MAX_RUNS}")
-    code, host = code_identity(), host_identity()
+    code, host = code_identity(files=tuple(getattr(spec, "code_files", None) or ())), host_identity()
     width = len(str(len(configs) * len(seeds)))
     records = []
     for ci, params in enumerate(configs):
