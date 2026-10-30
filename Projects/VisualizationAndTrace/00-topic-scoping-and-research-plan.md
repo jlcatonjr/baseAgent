@@ -58,6 +58,11 @@ The deliverable is a source-grounded description of three things and how they fi
   (`viz/README.md`:77–91 `[INTERNAL]`); anything that can only be confirmed by a real browser render is
   marked as such and is not claimed as validated.
 
+**Amendment (2026-10-30).** At Jim's request the scope is extended to analytics in general: which standard
+interactive applications baseAgent should provide for analysing any results (component 06). For 06, external
+sources may also be new entries checked against Crossref or the documentation page, not only pool copies (§4, rule 3);
+each new entry's note records the check.
+
 ## 3. Research questions
 
 - **RQ1 — Data contract.** What exactly is a `baseagent-trace/v1` document, which fields are required
@@ -70,6 +75,9 @@ The deliverable is a source-grounded description of three things and how they fi
 - **RQ4 — Rendering architecture.** How does the viewer construct, step, render, and record a model
   live in the browser; how are the two heavy dependencies (D3, SES) vendored; and how are the shipped
   sample traces produced?
+- **RQ5 — Analytics (added 2026-10-30, component 06).** Which standard interactive applications should
+  baseAgent provide for analysing any model's results, what data and declarations do they need, and which of
+  the existing applications can each grow from?
 
 ## 4. Method
 
@@ -94,7 +102,8 @@ The deliverable is a source-grounded description of three things and how they fi
 | 02 | `02-trace-schema-and-execution-modes.md` | `[INTERNAL]` | `viz/trace-schema.md`, `docs/viz-execution-modes-report.md`, `viz/check_render.mjs` |
 | 03 | `03-rendering-architecture-and-vendoring.md` | `[INTERNAL]` | `viz/index.html`, `viz/vendor/`, `viz/make_samples.py`, `viz/samples/` |
 | 04 | `04-conclusion-and-executive-summary.md` | synthesis | 00–03 |
-| — | `references/bibliography.bib` | refs | verbatim pool entries actually cited |
+| 06 | `06-analytics-applications-for-baseagent.md` | synthesis and recommendation (added 2026-10-30) | the code and schemas on disk; framework documentation; the methods literature |
+| — | `references/bibliography.bib` | refs | verbatim pool entries actually cited; checked new entries for 06 |
 | — | `STATUS.md` | status | phase table + binding discipline |
 
 The audit ledger (05) is produced by the orchestrator, not here; this project is left audit-ready.
