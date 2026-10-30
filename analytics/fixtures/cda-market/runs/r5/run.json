@@ -1,0 +1,78 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r5",
+ "model": "cda-market",
+ "port": "python",
+ "config_id": "0735cac3b68cdc5e",
+ "params": {
+  "world": "symmetric",
+  "strategy": "ZI-U"
+ },
+ "seed": 2,
+ "steps_requested": 3,
+ "steps_done": 3,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "ran the 3 requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "eff": 0.07352941176470588,
+  "trades": 15,
+  "stop": "quiet",
+  "ticks": 14,
+  "mean_price": 69.66666666666667,
+  "spread": null,
+  "quotes": 59,
+  "opportunities": 59,
+  "loss_trades": 12
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r5/model.table.json",
+   "sha256": "b92495d07d853856993d686e7ee9e6d1d442e323c3519fec1d898f251c0082a0",
+   "bytes": 2232
+  },
+  "model_table_csv": {
+   "path": "runs/r5/model.table.csv",
+   "sha256": "e9d9a35d1dd850dea63168d0f4477d2e21598e5ff54d86ef0c5203d0b352df8c",
+   "bytes": 259
+  },
+  "trace": {
+   "path": "runs/r5/trace.json",
+   "sha256": "a185fa23eaddca162afa60c27840e02ca00d2ee0cc3ddb31fb099372abbf3a52",
+   "bytes": 26892
+  }
+ },
+ "time_unit": "period",
+ "reference": {
+  "ce_price": 60.0,
+  "ce_quantity": 8,
+  "price_band": [
+   59,
+   61
+  ],
+  "c_min": 10,
+  "v_max": 110,
+  "max_surplus": 408
+ }
+}

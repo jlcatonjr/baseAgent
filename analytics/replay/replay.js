@@ -3,11 +3,12 @@
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
 import { badge, bindTip, cssVar, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
 const MAX_STRIP = 8;
-const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, series: null, timer: null };
+const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, series: null, timer: null, market: false, mrun: 0 };
 
 initTheme($("theme"));
 openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen });
@@ -17,6 +18,7 @@ async function onOpen({ source, rel, label }) {
   const doc = parseJSON(await source.bytes(rel), rel);
   state.source = source;
   if (doc && doc.schema === "baseagent-manifest/v1") {
+    state.market = isMarketPortrayal(doc);   // the declaration's portrayal (metaplan C1)
     state.manifest = await openManifest(source, rel);
     showRelease(state.manifest);
     fillConfigs();
@@ -29,7 +31,9 @@ async function onOpen({ source, rel, label }) {
   } else if (doc && doc.schema === "baseagent-trace/v1") {
     state.manifest = null;
     $("config-wrap").hidden = true;
-    state.runs = [{ label: label, seed: null, status: null, trace: prep(projectTrace(doc, label)) }];
+    const tr = prep(projectTrace(doc, label));
+    state.market = isMarketTrace(tr);
+    state.runs = [{ label: label, seed: null, status: null, trace: tr, reference: referenceOf(null, doc) }];
     notices([["warn", "One trace file, opened on its own: it has no run record, so its configuration, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
     start();
@@ -66,8 +70,10 @@ async function loadConfig(configId) {
   const shown = withTrace.slice(0, MAX_STRIP);
   state.runs = [];
   for (const r of shown) {
-    const tr = prep(projectTrace(await readListed(state.source, r.files.trace, r.run_id), r.files.trace.path));
-    state.runs.push({ label: `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, trace: tr });
+    const raw = await readListed(state.source, r.files.trace, r.run_id);
+    const tr = prep(projectTrace(raw, r.files.trace.path));
+    state.runs.push({ label: `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, trace: tr,
+      reference: state.market ? referenceOf(r.reference, raw) : null });
   }
   const n = [];
   const noTrace = runs.filter((r) => !r.files.trace);
@@ -84,6 +90,8 @@ async function loadConfig(configId) {
     $("series-chart").replaceChildren();
     $("series-twin").replaceChildren();
     $("events-fig").hidden = true;
+    $("market").hidden = true;
+    $("mrun-wrap").hidden = true;
     return;
   }
   start();
@@ -98,7 +106,7 @@ function start() {
   const all = state.runs.flatMap((r) => r.trace.ts);
   state.tMin = Math.min(...all);
   state.tMax = Math.max(...all);
-  state.T = state.tMin;
+  state.T = state.market ? state.tMax : state.tMin;   // a market opens on the whole run; step back to see it unfold
   // one colour scale across the strip, so the seeds' grids can be compared
   state.scalarMax = Math.max(...state.runs.map((r) => r.trace.scalarMax));
   const names = [...new Set(state.runs.flatMap((r) => Object.keys(r.trace.frames[0]?.scalars ?? {}).concat(
@@ -111,6 +119,14 @@ function start() {
   tick.max = state.tMax;
   tick.value = state.T;
   buildGrids();
+  $("tick-word").textContent = state.market ? "Period" : "Tick";
+  $("back").setAttribute("aria-label", state.market ? "Previous period" : "Previous tick");
+  $("fwd").setAttribute("aria-label", state.market ? "Next period" : "Next tick");
+  $("mrun-wrap").hidden = !state.market || state.runs.length < 2;
+  $("market").hidden = !state.market;
+  state.mrun = 0;
+  $("mrun").replaceChildren(...state.runs.map((r, i) => el("option", { value: String(i), text: r.label })));
+  $("mrun").onchange = () => { state.mrun = Number($("mrun").value); drawMarket(); };
   render();
 }
 
@@ -195,12 +211,23 @@ function drawGrid(r) {
 
 function render() {
   $("tick").value = state.T;
-  $("tick-label").textContent = `Tick ${state.T} of ${state.tMin}–${state.tMax}.`;
+  $("tick-label").textContent = state.market
+    ? `Period ${state.T} of ${state.tMin}–${state.tMax} (0 is before the first period).`
+    : `Tick ${state.T} of ${state.tMin}–${state.tMax}.`;
   $("back").disabled = state.T <= state.tMin;
   $("fwd").disabled = state.T >= state.tMax;
   for (const r of state.runs) if (r.canvas) drawGrid(r);
   drawSeries();
-  drawEvents();
+  if (state.market) drawMarket();
+  else drawEvents();
+}
+
+// Market portrayal (metaplan P6): one run's prices, quotes, trades and book, chosen with "Market of".
+function drawMarket() {
+  $("events-fig").hidden = true;
+  const r = state.runs[state.mrun] ?? state.runs[0];
+  renderMarket($("market"), { label: state.runs.length > 1 ? `Market of ${r.label}` : "Market", trace: r.trace,
+    reference: r.reference, upTo: state.T, file: r.run_id ?? "market" });
 }
 
 function seriesOf(r) {
@@ -218,15 +245,16 @@ function drawSeries() {
   const multi = state.runs.length > 1;
   const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null,
     color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 }));
-  lineChart($("series-chart"), { lines, cursor: state.T, yLabel: state.series,
+  const unit = state.market ? "period" : "tick";
+  lineChart($("series-chart"), { lines, cursor: state.T, yLabel: state.series, xLabel: unit,
     tip: (l, i) => [l.name, `t = ${l.t[i]}`, `${state.series} = ${fmt(l.y[i])}`] });
   $("series-cap").textContent = multi
     ? `${state.series} for each seed of this configuration (one line per run; the dashed line is the current tick). ` +
       "Runs end at different ticks when the model's stop condition holds."
-    : `${state.series} by tick (the dashed line is the current tick).`;
+    : `${state.series} by ${unit} (the dashed line is the current ${unit}).`;
   const ts = [...new Set(lines.flatMap((l) => l.t))].sort((a, b) => a - b);
   const rows = ts.map((t) => [t, ...lines.map((l) => { const i = l.t.indexOf(t); return i < 0 ? null : l.y[i]; })]);
-  $("series-twin").replaceChildren(tableTwin({ caption: `${state.series} by tick`, columns: ["t", ...lines.map((l) => l.name)],
+  $("series-twin").replaceChildren(tableTwin({ caption: `${state.series} by ${unit}`, columns: [state.market ? "period" : "t", ...lines.map((l) => l.name)],
     rows, numeric: lines.map((_, i) => i + 1).concat(0), filename: `${state.series}.csv` }));
 }
 

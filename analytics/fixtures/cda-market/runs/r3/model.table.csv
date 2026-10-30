@@ -1,0 +1,5 @@
+t,eff,trades,stop,ticks,mean_price,spread,quotes,opportunities,loss_trades
+0,,,,,,,,,
+1,1.0,8,turn_limit,20,66.25,30,330,330,0
+2,0.9828431372549019,8,turn_limit,20,65.625,25,346,346,0
+3,0.9705882352941176,9,turn_limit,20,60.0,40,304,304,0

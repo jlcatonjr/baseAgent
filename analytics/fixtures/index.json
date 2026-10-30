@@ -93,6 +93,131 @@
    "bytes": 1360
   },
   {
+   "path": "cda-market/manifest.json",
+   "sha256": "5fac3b8d493fa163d86af4fd15b3ebaf1c5b0e6a7484003ce63c223b4e472fad",
+   "bytes": 13945
+  },
+  {
+   "path": "cda-market/runs/r1/model.table.csv",
+   "sha256": "65c48131bd213efce1ff9e06a99b72a08d45aad1d6d04159614fb7df46186570",
+   "bytes": 250
+  },
+  {
+   "path": "cda-market/runs/r1/model.table.json",
+   "sha256": "40fcc3be6e855b38b51920dc7dd3260f7123b84ad2a52cdd07b826568da8be56",
+   "bytes": 2211
+  },
+  {
+   "path": "cda-market/runs/r1/run.json",
+   "sha256": "7ac2b57576d76359a72160673382b34f688a1abd10fb49672a9a62bda577b882",
+   "bytes": 1574
+  },
+  {
+   "path": "cda-market/runs/r1/trace.json",
+   "sha256": "a3b45469562d56b0d95ed9b7505bb7d2914c5ed7871efae0edbb350940f5755d",
+   "bytes": 128284
+  },
+  {
+   "path": "cda-market/runs/r2/model.table.csv",
+   "sha256": "45462d77d389fe1a9913e76c25ba544c8506f62caa6dd6b0a1ca7e415ea96d4a",
+   "bytes": 291
+  },
+  {
+   "path": "cda-market/runs/r2/model.table.json",
+   "sha256": "daa6d8bb3a1117c71f562e6b5cb6db43a3e8c3bbddda513f239ed71fafb9f0ad",
+   "bytes": 2252
+  },
+  {
+   "path": "cda-market/runs/r2/run.json",
+   "sha256": "123c713ea4dbf9aa8bc390aac52b49b7b0ef15191822130b39b889e0528ed6c5",
+   "bytes": 1602
+  },
+  {
+   "path": "cda-market/runs/r2/trace.json",
+   "sha256": "cf04fcaec95f5f874b3e09a3eadd342f667576108346538329d9b025c73f27af",
+   "bytes": 123923
+  },
+  {
+   "path": "cda-market/runs/r3/model.table.csv",
+   "sha256": "e96814c171cdf06c6611269a93e7df034f72cb08ba2dee5ffeefb4957ca89005",
+   "bytes": 239
+  },
+  {
+   "path": "cda-market/runs/r3/model.table.json",
+   "sha256": "6bbce758ea855ca6a9767026d38e637f11b77751c227eec0cc1469fc2020eee9",
+   "bytes": 2200
+  },
+  {
+   "path": "cda-market/runs/r3/run.json",
+   "sha256": "69821e8faa4bf0bd84b122201cbebbc05862bd662cf479ef36926f964c601422",
+   "bytes": 1588
+  },
+  {
+   "path": "cda-market/runs/r3/trace.json",
+   "sha256": "047ddc3ff5155f2b062d592e4c150e6f1f474f1de8278685b597e3e81240e868",
+   "bytes": 133306
+  },
+  {
+   "path": "cda-market/runs/r4/model.table.csv",
+   "sha256": "6627ca50f8ba700ac56887aad6005079a4fdbedc5c8da6e5d39c76fc4b45609a",
+   "bytes": 260
+  },
+  {
+   "path": "cda-market/runs/r4/model.table.json",
+   "sha256": "6abb7ffacb2dec394fe10545a00ee292b5849883c71aa122416b01af5279f4f1",
+   "bytes": 2233
+  },
+  {
+   "path": "cda-market/runs/r4/run.json",
+   "sha256": "675e3ad002fe984d01c29c5314c06ddc637d1a78d480174b1ffba0e3f0af25a2",
+   "bytes": 1585
+  },
+  {
+   "path": "cda-market/runs/r4/trace.json",
+   "sha256": "25b2a898e328965836a9c0c2b57f5cd20bcf9cb201ac1e9ba9028ebcf4304e71",
+   "bytes": 25148
+  },
+  {
+   "path": "cda-market/runs/r5/model.table.csv",
+   "sha256": "e9d9a35d1dd850dea63168d0f4477d2e21598e5ff54d86ef0c5203d0b352df8c",
+   "bytes": 259
+  },
+  {
+   "path": "cda-market/runs/r5/model.table.json",
+   "sha256": "b92495d07d853856993d686e7ee9e6d1d442e323c3519fec1d898f251c0082a0",
+   "bytes": 2232
+  },
+  {
+   "path": "cda-market/runs/r5/run.json",
+   "sha256": "15398a78f8adb5930454ac0a6870fd2eb971bcf3e3c9c2327d4326d8b6a6f2d8",
+   "bytes": 1598
+  },
+  {
+   "path": "cda-market/runs/r5/trace.json",
+   "sha256": "a185fa23eaddca162afa60c27840e02ca00d2ee0cc3ddb31fb099372abbf3a52",
+   "bytes": 26892
+  },
+  {
+   "path": "cda-market/runs/r6/model.table.csv",
+   "sha256": "46b8205e2da80538ea091dc1444bf7da9375b3f130e482644c27607112209827",
+   "bytes": 261
+  },
+  {
+   "path": "cda-market/runs/r6/model.table.json",
+   "sha256": "f54e5b54da751e96a287a98cd045a07d55b718795afddab6139012b79dd2b8c4",
+   "bytes": 2234
+  },
+  {
+   "path": "cda-market/runs/r6/run.json",
+   "sha256": "7d34ab86e5399443bc43bedb0f9f6b413f6ac2cab04527dbc0dbc4ee372621c3",
+   "bytes": 1585
+  },
+  {
+   "path": "cda-market/runs/r6/trace.json",
+   "sha256": "9bc12242a9c4694b3ea0747cd93372e0821688fc046676cfa51000664235be29",
+   "bytes": 27007
+  },
+  {
    "path": "conformance.json",
    "sha256": "d425096277a84da4250e53b8ecbed2dc7e3ce76e31997029683bb077a8431588",
    "bytes": 5937

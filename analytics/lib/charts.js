@@ -136,3 +136,60 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
   return { x };
 }
 
+
+// Market view (metaplan P6). Quotes and trades in the order they happened, on one price axis, over the competitive
+// interval (a shaded band) and the CE price (a dashed line). quotes: [{x, price, side: "bid"|"ask", t}];
+// trades: [{x, price, t, tip: [strings]}]; periods: [{t, x0, x1}] (a rule and a label at each period's start);
+// reference: {ce_price, lo, hi} (any may be null); upTo: a period after which marks are drawn faded.
+// Quotes are many, so they are drawn without focus or tooltips (their table twin lists them); trades are marks.
+export function marketScatter(node, { quotes, trades, periods = [], reference = null, upTo = null, height = 300,
+  xLabel = "quote order (periods marked)", yLabel = "price" }) {
+  if (!quotes.length && !trades.length) {
+    node.replaceChildren();
+    const p = document.createElement("p");
+    p.className = "empty-state";
+    p.textContent = "No quotes or trades to draw.";
+    node.append(p);
+    return null;
+  }
+  const { svg, iw, ih } = svgFor(node, height);
+  const g = svg.append("g").attr("transform", `translate(${M.left},${M.top})`);
+  const ref = reference ?? {};
+  const fin = (v) => typeof v === "number" && Number.isFinite(v);
+  const xs = quotes.map((q) => q.x).concat(trades.map((t) => t.x));
+  const ys = quotes.map((q) => q.price).concat(trades.map((t) => t.price), [ref.ce_price, ref.lo, ref.hi]).filter(fin);
+  const x = d3.scaleLinear().domain([Math.min(0, ...xs), Math.max(1, ...xs)]).range([0, iw]);
+  const y = d3.scaleLinear().domain(d3.extent(ys)).nice().range([ih, 0]);
+  if (y.domain()[0] === y.domain()[1]) y.domain([y.domain()[0] - 1, y.domain()[0] + 1]);
+  if (fin(ref.lo) && fin(ref.hi)) {
+    g.append("rect").attr("class", "ce-band").attr("x", 0).attr("width", iw).attr("y", y(Math.max(ref.lo, ref.hi)))
+      .attr("height", Math.max(1, Math.abs(y(ref.lo) - y(ref.hi)))).attr("fill", cssVar("--band-strong"));
+  }
+  axes(g, x, y, iw, ih, { xLabel, yLabel, xInteger: true });
+  for (const p of periods) {
+    if (!fin(p.x0)) continue;
+    g.append("line").attr("class", "period-rule").attr("x1", x(p.x0)).attr("x2", x(p.x0)).attr("y1", 0).attr("y2", ih)
+      .attr("stroke", cssVar("--border")).attr("stroke-width", 1);
+    g.append("text").attr("x", x(p.x0) + 3).attr("y", 10).text(`P${p.t}`);
+  }
+  const faded = (t) => upTo !== null && t > upTo;
+  const qg = g.append("g").attr("aria-hidden", "true");
+  qg.selectAll("circle").data(quotes).join("circle").attr("class", (q) => `quote ${q.side}`)
+    .attr("cx", (q) => x(q.x)).attr("cy", (q) => y(q.price)).attr("r", 2.5).attr("fill", "none")
+    .attr("stroke", (q) => cssVar(q.side === "bid" ? "--series-1" : "--series-2")).attr("stroke-width", 1)
+    .attr("opacity", (q) => (faded(q.t) ? 0.2 : 0.7));
+  if (fin(ref.ce_price)) {
+    g.append("line").attr("class", "ce-line").attr("data-ref", "ce_price").attr("x1", 0).attr("x2", iw)
+      .attr("y1", y(ref.ce_price)).attr("y2", y(ref.ce_price)).attr("stroke", cssVar("--text-primary"))
+      .attr("stroke-width", 1.5).attr("stroke-dasharray", "6 4").attr("pointer-events", "none");
+    g.append("text").attr("x", iw + 4).attr("y", y(ref.ce_price)).attr("dy", "0.32em").text("CE");
+  }
+  const marks = g.append("g").selectAll("circle").data(trades).join("circle").attr("class", "trade mark")
+    .attr("cx", (t) => x(t.x)).attr("cy", (t) => y(t.price)).attr("r", 4.5).attr("fill", cssVar("--series-3"))
+    .attr("stroke", cssVar("--surface-1")).attr("stroke-width", 1).attr("opacity", (t) => (faded(t.t) ? 0.25 : 1))
+    .attr("aria-label", (t) => t.tip.join(", "));
+  bindTip(marks, (t) => t.tip);
+  marks.on("focus.ring", function () { d3.select(this).attr("stroke", cssVar("--focus")).attr("stroke-width", 2); })
+    .on("blur.ring", function () { d3.select(this).attr("stroke", cssVar("--surface-1")).attr("stroke-width", 1); });
+  return { x, y };
+}
