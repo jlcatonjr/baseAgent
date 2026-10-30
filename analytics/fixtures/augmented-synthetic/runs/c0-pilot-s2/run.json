@@ -1,0 +1,90 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "c0-pilot-s2",
+ "model": "synthetic-augmented",
+ "port": "synthetic",
+ "config_id": "121cbb862cd69b87",
+ "params": {
+  "arm": "llm-a"
+ },
+ "seed": 2,
+ "steps_requested": 5,
+ "steps_done": 5,
+ "every": 1,
+ "max_wall_s": 60.0,
+ "status": "completed",
+ "reason": "ran the requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0,
+ "code": {
+  "package": "baseagent",
+  "version": "synthetic",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "id": "synthetic-host",
+  "system": "synthetic",
+  "machine": "synthetic"
+ },
+ "augmented": true,
+ "outputs": {
+  "efficiency": 0.7215,
+  "trades": 7
+ },
+ "files": {},
+ "phase": "pilot",
+ "tier": "pilot",
+ "cohort": null,
+ "excluded": null,
+ "time_unit": "period",
+ "periods": {
+  "columns": [
+   "efficiency",
+   "trades"
+  ],
+  "rows": [
+   [
+    0.7414,
+    3
+   ],
+   [
+    0.8984,
+    3
+   ],
+   [
+    0.7886,
+    3
+   ],
+   [
+    0.7672,
+    5
+   ],
+   [
+    0.7215,
+    7
+   ]
+  ]
+ },
+ "llm": {
+  "attempts": 40,
+  "denied_before_provider": 1,
+  "provider_or_transport_errors": 3,
+  "successes": 36,
+  "unknown": 0,
+  "usable": 36,
+  "no_quote": 3,
+  "model_calls": 36,
+  "cost_usd": 0.0483,
+  "cost_source": "reported",
+  "served_by": [
+   [
+    "synthetic-provider",
+    "synthetic-model"
+   ]
+  ],
+  "unreported": {}
+ }
+}

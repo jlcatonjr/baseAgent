@@ -1,0 +1,79 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "c1-pilot-s2",
+ "model": "synthetic-augmented",
+ "port": "synthetic",
+ "config_id": "275981c59c5725e8",
+ "params": {
+  "arm": "llm-b"
+ },
+ "seed": 2,
+ "steps_requested": 5,
+ "steps_done": 2,
+ "every": 1,
+ "max_wall_s": 60.0,
+ "status": "failed",
+ "reason": "the model raised SyntheticError",
+ "error": {
+  "type": "SyntheticError",
+  "message": "invented failure for testing",
+  "where": null
+ },
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0,
+ "code": {
+  "package": "baseagent",
+  "version": "synthetic",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "id": "synthetic-host",
+  "system": "synthetic",
+  "machine": "synthetic"
+ },
+ "augmented": true,
+ "outputs": {},
+ "files": {},
+ "phase": "pilot",
+ "tier": "pilot",
+ "cohort": null,
+ "excluded": null,
+ "time_unit": "period",
+ "periods": {
+  "columns": [
+   "efficiency",
+   "trades"
+  ],
+  "rows": [
+   [
+    0.7135,
+    3
+   ],
+   [
+    0.7013,
+    10
+   ]
+  ]
+ },
+ "llm": {
+  "attempts": 40,
+  "denied_before_provider": 0,
+  "provider_or_transport_errors": 4,
+  "successes": 35,
+  "unknown": 1,
+  "usable": 34,
+  "no_quote": 2,
+  "model_calls": 35,
+  "cost_usd": 0.043,
+  "cost_source": "reported",
+  "served_by": [
+   [
+    "synthetic-provider",
+    "synthetic-model"
+   ]
+  ],
+  "unreported": {}
+ }
+}
