@@ -146,18 +146,18 @@
  "code": {
   "package": "baseagent",
   "version": "1.1.0.dev0",
-  "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-  "ref": "refs/heads/feat/analytics-v1",
+  "commit": null,
+  "ref": null,
   "dirty": null
  },
  "host": {
-  "system": "Darwin",
-  "machine": "arm64",
-  "processor": "arm",
-  "cpu_count": 16,
-  "python": "3.14.6",
-  "implementation": "CPython",
-  "id": "bc79ddaba56d"
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
  },
  "counts": {
   "completed": 8,
@@ -185,23 +185,23 @@
    "status": "completed",
    "reason": "stop condition held at t=7",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.054928,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -249,23 +249,23 @@
    "status": "completed",
    "reason": "stop condition held at t=6",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.030061,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -313,23 +313,23 @@
    "status": "completed",
    "reason": "stop condition held at t=8",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.038995,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -377,23 +377,23 @@
    "status": "completed",
    "reason": "stop condition held at t=8",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.039265,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -441,23 +441,23 @@
    "status": "completed",
    "reason": "stop condition held at t=14",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.066919,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -505,23 +505,23 @@
    "status": "completed",
    "reason": "stop condition held at t=8",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.040374,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -569,23 +569,23 @@
    "status": "completed",
    "reason": "stop condition held at t=11",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.053526,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -633,23 +633,23 @@
    "status": "completed",
    "reason": "stop condition held at t=9",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.045955,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -697,23 +697,23 @@
    "status": "censored",
    "reason": "step limit of 30 reached before the stop condition held",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.159732,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -761,23 +761,23 @@
    "status": "censored",
    "reason": "step limit of 30 reached before the stop condition held",
    "error": null,
-   "started": "2026-10-30T17:16:26Z",
-   "wall_s": 0.16596,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -825,23 +825,23 @@
    "status": "censored",
    "reason": "step limit of 30 reached before the stop condition held",
    "error": null,
-   "started": "2026-10-30T17:16:27Z",
-   "wall_s": 0.158617,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -889,23 +889,23 @@
    "status": "censored",
    "reason": "step limit of 30 reached before the stop condition held",
    "error": null,
-   "started": "2026-10-30T17:16:27Z",
-   "wall_s": 0.158772,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {
@@ -957,23 +957,23 @@
     "message": "list index out of range",
     "where": "schelling.py:322"
    },
-   "started": "2026-10-30T17:16:27Z",
-   "wall_s": 0.003696,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {},
@@ -1015,23 +1015,23 @@
     "message": "list index out of range",
     "where": "schelling.py:322"
    },
-   "started": "2026-10-30T17:16:27Z",
-   "wall_s": 0.003496,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {},
@@ -1073,23 +1073,23 @@
     "message": "list index out of range",
     "where": "schelling.py:322"
    },
-   "started": "2026-10-30T17:16:27Z",
-   "wall_s": 0.002554,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {},
@@ -1131,23 +1131,23 @@
     "message": "list index out of range",
     "where": "schelling.py:322"
    },
-   "started": "2026-10-30T17:16:27Z",
-   "wall_s": 0.002716,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
    "code": {
     "package": "baseagent",
     "version": "1.1.0.dev0",
-    "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-    "ref": "refs/heads/feat/analytics-v1",
+    "commit": null,
+    "ref": null,
     "dirty": null
    },
    "host": {
-    "system": "Darwin",
-    "machine": "arm64",
-    "processor": "arm",
-    "cpu_count": 16,
-    "python": "3.14.6",
-    "implementation": "CPython",
-    "id": "bc79ddaba56d"
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
    },
    "augmented": false,
    "outputs": {},

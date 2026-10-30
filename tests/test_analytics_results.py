@@ -231,3 +231,45 @@ def test_server_serves_only_an_experiments_own_files(server, tmp_path):
     code, _, _ = _get(server["port"], f"/api/file/{server['rid']}/{server['rel']}/extra.json")
     assert code == 403
     assert _get(server["port"], f"/api/file/{server['rid']}/{server['rel']}/experiment.json")[0] == 200
+
+
+def test_runs_table_is_served_and_imported_experiment1_data_is_withheld_without_a_release(registry, tmp_path):
+    """W0 (metaplan C2, C4): a runs.jsonl.gz is an experiment's own file; an experiment imported from Experiment 1 is
+    served only while its release verifies, and the wave-0 release interface verifies nothing."""
+    import gzip
+    root = tmp_path / "root"
+    for name, adapter in (("plain", None), ("imported", "exp1")):
+        d = root / name
+        (d / "runs").mkdir(parents=True)
+        man = {"schema": "baseagent-manifest/v1", "model": "m", "runs": [], "configs": [],
+               "runs_table": {"path": "runs.jsonl.gz", "sha256": "0" * 64, "bytes": 0, "rows": 3}}
+        if adapter:
+            man["source"] = {"adapter": adapter}
+            man["release"] = {"id": "r1", "publication": "collaborators only"}
+        (d / "manifest.json").write_text(json.dumps(man))
+        (d / "runs.jsonl.gz").write_bytes(gzip.compress(b"{}\n"))
+    rid = results.add_root(str(root), "r")["id"]
+    found = {e["rel"]: e for e in results.discover(str(root))}
+    assert found["imported"]["source_adapter"] == "exp1" and found["imported"]["release"]["id"] == "r1"
+    assert found["plain"]["runs"] == 3
+    holder = {}
+    t = threading.Thread(target=results.serve, kwargs={"port": 0, "ready": lambda h: holder.update(h=h)}, daemon=True)
+    t.start()
+    for _ in range(100):
+        if "h" in holder:
+            break
+        threading.Event().wait(0.02)
+    port = holder["h"].server_address[1]
+    try:
+        code, body, headers = _get(port, f"/api/file/{rid}/plain/runs.jsonl.gz")
+        assert code == 200 and headers["Content-Type"] == "application/gzip"
+        code, body, _ = _get(port, f"/api/file/{rid}/imported/manifest.json")
+        assert code == 403 and b"withheld" in body
+    finally:
+        holder["h"].shutdown()
+
+
+def test_the_wave0_release_interface_refuses_everything():
+    from baseagent.analytics import releases
+    assert not releases.check("anything").ok and releases.covers("x", "0" * 64) is None
+    assert not releases.verify({"schema": "baseagent-release/v1"}).ok

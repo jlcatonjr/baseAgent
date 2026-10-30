@@ -187,6 +187,15 @@ export function plural(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+// The release banner (metaplan C2/C4): shown on every page that displays data a release governs. Inserted once, at
+// the top of <main>. Lane L-B owns its wording.
+export function showRelease(m) {
+  document.getElementById("release-banner")?.remove();
+  if (!m || !m.release) return;
+  const text = `Released data (release ${m.release.id}). ${m.release.publication ?? "Collaborators only; not for publication."}`;
+  document.querySelector("main")?.prepend(el("p", { id: "release-banner", class: "notice", role: "note", text }));
+}
+
 export function badge(statusName) {
   const icon = { completed: "✓", censored: "◐", failed: "✕" }[statusName] ?? "?";
   return el("span", { class: "badge", "data-status": statusName }, el("span", { "aria-hidden": "true", text: icon }), statusName);

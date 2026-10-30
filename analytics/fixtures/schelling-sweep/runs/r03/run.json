@@ -18,23 +18,23 @@
  "status": "completed",
  "reason": "stop condition held at t=8",
  "error": null,
- "started": "2026-10-30T17:16:26Z",
- "wall_s": 0.038995,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
  "code": {
   "package": "baseagent",
   "version": "1.1.0.dev0",
-  "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
-  "ref": "refs/heads/feat/analytics-v1",
+  "commit": null,
+  "ref": null,
   "dirty": null
  },
  "host": {
-  "system": "Darwin",
-  "machine": "arm64",
-  "processor": "arm",
-  "cpu_count": 16,
-  "python": "3.14.6",
-  "implementation": "CPython",
-  "id": "bc79ddaba56d"
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
  },
  "augmented": false,
  "outputs": {

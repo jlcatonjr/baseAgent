@@ -47,6 +47,16 @@ const MUTATIONS = [
     apply: (r) => edit(r, "lib/theme.css", (s) => s + "\nmain { min-width: 700px; }\n") },
 ];
 
+// Mutation modules (metaplan W0): each file in tests/mutations.d/ exports `register({ edit, editJSON, fs, path })`
+// returning an array of mutations shaped like the ones above.
+const MDIR = path.join(HERE, "mutations.d");
+if (fs.existsSync(MDIR)) {
+  for (const f of fs.readdirSync(MDIR).filter((x) => x.endsWith(".mjs")).sort()) {
+    const mod = await import(new URL(`mutations.d/${f}`, import.meta.url));
+    MUTATIONS.push(...mod.register({ edit, editJSON, fs, path }));
+  }
+}
+
 let bad = 0;
 for (const m of MUTATIONS) {
   if (m.needsAxe && !process.env.AXE_PATH) { console.log(`SKIP  ${m.name} (AXE_PATH not set)`); continue; }

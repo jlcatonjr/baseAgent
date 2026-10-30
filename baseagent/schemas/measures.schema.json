@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/measures.schema.json",
+  "title": "baseagent-measures/v1",
+  "description": "A dictionary of a model's measures (metaplan C5): name, unit, level, definition and the spec line it comes from. Written from specifications only, never from data. EXPERIMENTAL (STABILITY.md).",
+  "type": "object",
+  "required": [
+    "schema",
+    "model",
+    "measures"
+  ],
+  "properties": {
+    "schema": {
+      "const": "baseagent-measures/v1"
+    },
+    "model": {
+      "type": "string"
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "level",
+          "definition",
+          "source"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "level": {
+            "enum": [
+              "run",
+              "period"
+            ]
+          },
+          "definition": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "spec file:line, or 'undefined in spec'"
+          }
+        }
+      }
+    }
+  }
+}

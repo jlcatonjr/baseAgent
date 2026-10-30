@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/conformance.schema.json",
+  "title": "baseagent-conformance/v1",
+  "description": "Cross-language conformance evidence summarised for display (metaplan C6), built only from experiments/harness/evidence/cda_v15_port_*.json. EXPERIMENTAL (STABILITY.md).",
+  "type": "object",
+  "required": [
+    "schema",
+    "spec",
+    "ports"
+  ],
+  "properties": {
+    "schema": {
+      "const": "baseagent-conformance/v1"
+    },
+    "spec": {
+      "type": "string"
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "port",
+          "verdict",
+          "source"
+        ],
+        "properties": {
+          "port": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "draw_level": {
+            "type": "object"
+          },
+          "replay": {
+            "type": "object"
+          },
+          "rng_check": {
+            "type": "object"
+          },
+          "errors": {
+            "type": "array"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

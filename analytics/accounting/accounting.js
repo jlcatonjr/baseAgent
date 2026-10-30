@@ -3,7 +3,7 @@
 import { configLabels, openManifest } from "../lib/load.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
-import { badge, el, fmt, initTheme, onResize, openPanel, status, tableTwin } from "../lib/ui.js";
+import { badge, el, fmt, initTheme, onResize, openPanel, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 
@@ -19,6 +19,7 @@ onResize($("rates"), () => state.m && drawRates());
 async function onOpen({ source, rel, label }) {
   state.m = await openManifest(source, rel);
   const m = state.m;
+  showRelease(m);
   const cl = configLabels(m.configs);
   state.labels = cl.labels;
   for (const id of ["overview", "rates-panel", "reasons-panel", "runs-panel", "augmented-panel"]) $(id).hidden = false;

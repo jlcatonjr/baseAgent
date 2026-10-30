@@ -87,6 +87,33 @@
         "null"
       ],
       "description": "the id of an experiment this one reruns or replaces"
+    },
+    "release": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "publication": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object"
     }
   }
 }

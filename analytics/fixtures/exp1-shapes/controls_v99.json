@@ -1,0 +1,81 @@
+{
+ "version": "v99-synthetic",
+ "mode": "synthetic",
+ "seeds": "100001..",
+ "runs_per_cell": 25,
+ "code": {
+  "driver": "0000000000000000000000000000000000000000000000000000000000000000",
+  "prompts": "1111111111111111111111111111111111111111111111111111111111111111",
+  "config": "2222222222222222222222222222222222222222222222222222222222222222",
+  "sim_modules": {
+   "screen02.py": "3333333333333333333333333333333333333333333333333333333333333333",
+   "diagnostics02.py": "4444444444444444444444444444444444444444444444444444444444444444",
+   "run_controls02.py": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "identity": "6666666666666666666666666666666666666666666666666666666666666666",
+  "framework_version": "synthetic",
+  "framework_files": {
+   "baseagent/model.py": "7777777777777777777777777777777777777777777777777777777777777777"
+  },
+  "harness_head": "8888888888888888888888888888888888888888"
+ },
+ "runtime": {
+  "python": "synthetic",
+  "platform": "synthetic"
+ },
+ "tuning": null,
+ "analysis_frozen": null,
+ "determinism": {
+  "sampled_runs": 10,
+  "replay_mismatches": 0,
+  "record_vs_evaluation_mismatches": 0,
+  "rerun_mismatches": 0
+ },
+ "violations_total": 0,
+ "cells": {
+  "symmetric|ZI-C|Q5": {
+   "summary": {
+    "eff": 0.3238,
+    "eff_first": 0.1508,
+    "eff_later": 0.6509,
+    "eff_cap": 0.0724,
+    "trades": 0.5359,
+    "zero_trade_share": 0.3657
+   },
+   "runs": 25
+  },
+  "symmetric|ZIP|Q5": {
+   "summary": {
+    "eff": 0.8653,
+    "eff_first": 0.5304,
+    "eff_later": 0.6337,
+    "eff_cap": 0.8481,
+    "trades": 0.2225,
+    "zero_trade_share": 0.7397
+   },
+   "runs": 25
+  },
+  "lopsided|ZI-C|Qnone": {
+   "summary": {
+    "eff": 0.3243,
+    "eff_first": 0.9099,
+    "eff_later": 0.7062,
+    "eff_cap": 0.4288,
+    "trades": 0.166,
+    "zero_trade_share": 0.0454
+   },
+   "runs": 25
+  },
+  "lopsided|ZI-C|Qnone|g1": {
+   "summary": {
+    "eff": 0.6366,
+    "eff_first": 0.1062,
+    "eff_later": 0.095,
+    "eff_cap": 0.149,
+    "trades": 0.9979,
+    "zero_trade_share": 0.3207
+   },
+   "runs": 25
+  }
+ }
+}

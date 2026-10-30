@@ -7,13 +7,13 @@ Shipped in `baseagent/schemas/` (Draft 2020-12). Those that [Stability](../stabi
 
 source [`baseagent/schemas/analysis.schema.json`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/schemas/analysis.schema.json) · `$id` `baseagent/schemas/analysis.schema.json`
 
-**baseagent-analysis/v1 (DRAFT)**
+**baseagent-analysis/v1 and v2 (DRAFT)**
 
-DRAFT, not yet agreed: who owns this format is report 06 §10 question 4. An analysis-output file that a separate analysis tool writes and the comparison panel (analytics/compare/) only displays. It must allow simple analyses: no margin, no band, no pre-registration, no interval are all valid. declared_at (file-wide, or per comparison) set against data_at lets the panel show a comparison declared after its data. EXPERIMENTAL (STABILITY.md).
+DRAFT, not yet agreed: who owns this format is report 06 §10 question 4. An analysis-output file that a separate analysis tool writes and the comparison panel (analytics/compare/) only displays. It must allow simple analyses: no margin, no band, no pre-registration, no interval are all valid. declared_at (file-wide, or per comparison) set against data_at lets the panel show a comparison declared after its data. EXPERIMENTAL (STABILITY.md). v2 (DRAFT, 2026-10-30): several intervals per comparison (`intervals`, each with its own kind and level, level null when the source does not state it), kind-specific `details` and analysis-wide `details` shown verbatim, and `qualifiers`. Shaped by Experiment 1's ANALYSIS.json key set (keys only).
 
 | Property | Required | Type | Description |
 |---|---|---|---|
-| `schema` | yes | `const "baseagent-analysis/v1"` |  |
+| `schema` | yes | `enum "baseagent-analysis/v1" \| "baseagent-analysis/v2"` |  |
 | `title` | yes | `string` |  |
 | `synthetic` |  | `boolean` | true: invented numbers (a fixture); the panel says so on every view |
 | `note` |  | `string \| null` |  |
@@ -24,6 +24,7 @@ DRAFT, not yet agreed: who owns this format is report 06 §10 question 4. An ana
 | `method` |  | `object` |  |
 | `sources` |  | `array` |  |
 | `comparisons` | yes | `array` |  |
+| `details` |  | `object` | v2: analysis-wide blocks shown verbatim (any JSON) |
 
 ## `check-report.schema.json`
 
@@ -41,6 +42,20 @@ The one JSON document each `python -m baseagent.checks.*` runner prints on stdou
 | `verdict` | yes | `enum "PASS" \| "CONDITIONAL_PASS" \| "HALT"` |  |
 | `findings` | yes | `array` |  |
 | `details` | yes | `object` |  |
+
+## `conformance.schema.json`
+
+source [`baseagent/schemas/conformance.schema.json`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/schemas/conformance.schema.json) · `$id` `baseagent/schemas/conformance.schema.json`
+
+**baseagent-conformance/v1**
+
+Cross-language conformance evidence summarised for display (metaplan C6), built only from experiments/harness/evidence/cda_v15_port_*.json. EXPERIMENTAL (STABILITY.md).
+
+| Property | Required | Type | Description |
+|---|---|---|---|
+| `schema` | yes | `const "baseagent-conformance/v1"` |  |
+| `spec` | yes | `string` |  |
+| `ports` | yes | `array` |  |
 
 ## `experiment.schema.json`
 
@@ -66,6 +81,8 @@ What was run as one named experiment (report 06 §12; writer baseagent/analytics
 | `host` |  | `object` |  |
 | `study` |  | `string \| null` | a name grouping experiments of one study |
 | `supersedes` |  | `string \| null` | the id of an experiment this one reruns or replaces |
+| `release` |  | `any` |  |
+| `source` |  | `object` |  |
 
 ## `llm-uniformity-manifest.schema.json`
 
@@ -108,6 +125,47 @@ A batch of runs (report 06, F3; writer baseagent/analytics/batch.py): the design
 | `host` | yes | `#/$defs/host` |  |
 | `counts` | yes | `object` |  |
 | `runs` | yes | `array` |  |
+| `runs_table` |  | `object` | runs.jsonl.gz of run records; read eagerly into runs by the pages |
+| `release` |  | `any` |  |
+| `checks` |  | `any` |  |
+| `phase` |  | `string \| null` |  |
+| `source` |  | `object` |  |
+
+## `measures.schema.json`
+
+source [`baseagent/schemas/measures.schema.json`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/schemas/measures.schema.json) · `$id` `baseagent/schemas/measures.schema.json`
+
+**baseagent-measures/v1**
+
+A dictionary of a model's measures (metaplan C5): name, unit, level, definition and the spec line it comes from. Written from specifications only, never from data. EXPERIMENTAL (STABILITY.md).
+
+| Property | Required | Type | Description |
+|---|---|---|---|
+| `schema` | yes | `const "baseagent-measures/v1"` |  |
+| `model` | yes | `string` |  |
+| `measures` | yes | `array` |  |
+
+## `release.schema.json`
+
+source [`baseagent/schemas/release.schema.json`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/schemas/release.schema.json) · `$id` `baseagent/schemas/release.schema.json`
+
+**baseagent-release/v1**
+
+A release of exposure-restricted data to named recipients (metaplan C4). Valid only when its Ed25519 signature verifies against the pinned operator key (.github/agents/references/authorized-verify-keys/); unsigned, test-key and template records are refused. Written and signed by the operator only. EXPERIMENTAL (STABILITY.md).
+
+| Property | Required | Type | Description |
+|---|---|---|---|
+| `schema` | yes | `const "baseagent-release/v1"` |  |
+| `id` | yes | `string` |  |
+| `released_by` | yes | `array` |  |
+| `recorded_by` | yes | `string` |  |
+| `recipients` | yes | `array` |  |
+| `publication` | yes | `string` |  |
+| `expires` |  | `string \| null` |  |
+| `revoked` |  | `boolean \| null` |  |
+| `files` | yes | `array` |  |
+| `excluded` |  | `array` |  |
+| `signature` | yes | `object` |  |
 
 ## `run.schema.json`
 
@@ -131,17 +189,18 @@ source [`baseagent/schemas/table.schema.json`](https://github.com/jlcatonjr/base
 
 **baseagent-table/v1**
 
-A tidy table of one run's samples at one level (report 06, F1; writer baseagent/analytics/collect.py). point 'after_step': a sample at tick t is taken after the t-th model.step() returned (t=0: before the first step); every: the sampling interval in ticks (the last tick is always sampled). Model tables have the key column t; agent tables t and agent. Each row lists values in column order. EXPERIMENTAL (STABILITY.md).
+A tidy table of one run's samples at one level (report 06, F1; writer baseagent/analytics/collect.py). point 'after_step': a sample at tick t is taken after the t-th model.step() returned (t=0: before the first step); every: the sampling interval in ticks (the last tick is always sampled). Model tables have the key column t; agent tables t and agent. Each row lists values in column order. point 'end_of_period' (time_unit period): a sample at the end of each period. EXPERIMENTAL (STABILITY.md).
 
 | Property | Required | Type | Description |
 |---|---|---|---|
 | `schema` | yes | `const "baseagent-table/v1"` |  |
 | `model` | yes | `string` |  |
 | `level` | yes | `enum "model" \| "agent"` |  |
-| `point` | yes | `const "after_step"` |  |
+| `point` | yes | `enum "after_step" \| "end_of_period"` |  |
 | `every` | yes | `integer` |  |
 | `columns` | yes | `array` |  |
 | `rows` | yes | `array` |  |
+| `time_unit` |  | `enum "tick" \| "period"` |  |
 
 ## `trace.schema.json`
 

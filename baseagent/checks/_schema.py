@@ -19,7 +19,7 @@ from baseagent.errors import SchemaError
 __all__ = ["SCHEMA_DIR", "SCHEMAS", "load_schema", "iter_errors", "check_supported"]
 
 SCHEMA_DIR = pathlib.Path(__file__).resolve().parent.parent / "schemas"
-SCHEMAS = ("trace", "check-report", "llm-uniformity-manifest", "stream", "table", "run", "manifest", "analysis", "experiment")
+SCHEMAS = ("trace", "check-report", "llm-uniformity-manifest", "stream", "table", "run", "manifest", "analysis", "experiment", "release", "measures", "conformance")
 
 # Annotation keywords carry no assertion; the rest are the assertions implemented below.
 _ANNOTATIONS = frozenset({"$schema", "$id", "$comment", "title", "description", "examples", "default", "$defs",

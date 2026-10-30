@@ -17,7 +17,9 @@
   results page and its tests serve it through `results serve` with a temporary registry.
 * `index.json`: every fixture file with its sha256 and size, written last (the tests check it).
 
-The batch output differs on each run (timestamps, wall time, commit), so regenerate only when the formats change.
+Run with BASEAGENT_FIXED_TIME set (main() sets 2026-10-30T00:00:00Z when it is unset), so every record carries a fixed
+time, zero wall time, no commit and a fixed host: the fixtures regenerate byte-identically on any branch and machine.
+Lanes add generators in analytics/fixtures_gen/ (metaplan W0).
 """
 from __future__ import annotations
 
@@ -83,11 +85,27 @@ HOSTILE = {"schema": "baseagent-trace/v1", "model": "hostile-legend", "seed": 0,
                       {"t": 1, "cells": [[1, 0, 1]], "scalars": {"x": 2}}]}
 
 
+def plugins() -> list:
+    """The generator modules in analytics/fixtures_gen/ (each has generate(fixtures_dir)), in name order."""
+    import importlib.util
+    mods = []
+    for f in sorted((HERE / "fixtures_gen").glob("*.py")):
+        if f.name.startswith("_"):
+            continue
+        spec = importlib.util.spec_from_file_location(f"fixtures_gen_{f.stem}", f)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mods.append(mod)
+    return mods
+
+
 def _sha(p: pathlib.Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def main() -> int:
+    import os
+    os.environ.setdefault("BASEAGENT_FIXED_TIME", "2026-10-30T00:00:00Z")
     if FIX.exists():
         shutil.rmtree(FIX)
     FIX.mkdir()
@@ -111,6 +129,8 @@ def main() -> int:
         "name": "Interrupted example", "question": None, "tags": ["example"], "notes": "No manifest: never finished.",
         "started": "2026-10-30T00:00:00Z", "spec": {"target": "models.analytics_specs:SCHELLING", "model": "schelling"}},
         indent=1) + "\n")
+    for gen in plugins():   # metaplan W0: each lane adds a generator module instead of editing this file
+        gen.generate(FIX)
     files = sorted(p for p in FIX.rglob("*") if p.is_file())
     index = {"schema": "baseagent-fixture-index/v1", "generated_by": "analytics/make_fixtures.py",
              "files": [{"path": p.relative_to(FIX).as_posix(), "sha256": _sha(p), "bytes": p.stat().st_size}

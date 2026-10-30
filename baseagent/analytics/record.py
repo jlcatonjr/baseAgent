@@ -58,9 +58,18 @@ def _common_dir(gd: pathlib.Path) -> pathlib.Path:
     return gd
 
 
+def fixed_time() -> Optional[str]:
+    """`$BASEAGENT_FIXED_TIME` (an ISO UTC time such as 2026-10-30T00:00:00Z), set only when generating fixtures. With it
+    set, records carry that time, zero wall time, no commit and a fixed host, so fixtures regenerate byte-identically on
+    any branch and machine. Never set it for real runs."""
+    return os.environ.get("BASEAGENT_FIXED_TIME") or None
+
+
 def code_identity(repo: pathlib.Path = _REPO) -> dict:
     """{"package": "baseagent", "version": ..., "commit": sha | None, "ref": name | None, "dirty": None}."""
     out = {"package": "baseagent", "version": __version__, "commit": None, "ref": None, "dirty": None}
+    if fixed_time():
+        return out
     try:
         gd = _git_dir(repo)
         if gd is None:
@@ -92,6 +101,9 @@ def host_identity() -> dict:
     """The host, coarsely, so that compute times are compared only within one kind of host (B4). The machine's name
     is never recorded or hashed (a hash of a guessable name can be reversed; @security, 2026-10-30): `id` is a short
     hash of the hardware and platform fields, so two machines of the same kind share it."""
+    if fixed_time():
+        return {"system": "fixture", "machine": "fixture", "processor": None, "cpu_count": None, "python": "fixture",
+                "implementation": "fixture", "id": "fixture"}
     fields = {"system": platform.system(), "machine": platform.machine(), "processor": platform.processor() or None,
               "cpu_count": os.cpu_count(), "python": platform.python_version(),
               "implementation": platform.python_implementation()}
@@ -173,7 +185,7 @@ def run_one(factory: Callable, declaration: Declaration, *, params: dict, seed: 
         "config_id": config_id(declaration.model, params, steps, every, max_wall_s), "params": params, "seed": seed,
         "steps_requested": steps, "steps_done": steps_done, "every": every, "max_wall_s": max_wall_s,
         "status": status, "reason": reason, "error": error,
-        "started": _utc(started), "wall_s": round(wall, 6),
+        "started": fixed_time() or _utc(started), "wall_s": 0.0 if fixed_time() else round(wall, 6),
         "code": code if code is not None else code_identity(), "host": host if host is not None else host_identity(),
         "augmented": bool(declaration.augmented), "outputs": collector.last(), "files": {},
     }

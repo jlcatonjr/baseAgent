@@ -385,6 +385,20 @@ const TESTS = {
   },
 };
 
+// Page modules (metaplan W0): each file in tests/pages/ exports `register(ctx)` returning {pages, tests}, so lanes add
+// their pages' checks without editing this file. ctx gives the shared helpers and fixtures.
+const PAGE_DIR = path.join(HERE, "pages");
+if (fs.existsSync(PAGE_DIR)) {
+  const ctx = { check, tooltipWorks, csvWorks, fixture, MAN, ROOT, fs, path };
+  for (const f of fs.readdirSync(PAGE_DIR).filter((x) => x.endsWith(".mjs")).sort()) {
+    const mod = await import(new URL(`pages/${f}`, import.meta.url));
+    const { pages = {}, tests = {} } = await mod.register(ctx);
+    for (const k of Object.keys(pages)) if (PAGES[k]) { console.error(`page ${k} defined twice (${f})`); process.exit(2); }
+    Object.assign(PAGES, pages);
+    Object.assign(TESTS, tests);
+  }
+}
+
 for (const name of Object.keys(PAGES)) {
   if (ONLY && !ONLY.includes(name)) continue;
   const { ctx, page, errors } = await openPage(name);

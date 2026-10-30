@@ -2,7 +2,7 @@
 // A strip shows only runs that the manifest says share a configuration; nothing is averaged here.
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, cssVar, el, fmt, initTheme, onResize, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+import { badge, bindTip, cssVar, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -18,6 +18,7 @@ async function onOpen({ source, rel, label }) {
   state.source = source;
   if (doc && doc.schema === "baseagent-manifest/v1") {
     state.manifest = await openManifest(source, rel);
+    showRelease(state.manifest);
     fillConfigs();
     const want = queryParam("config");   // a family chosen on the Results page
     const first = state.manifest.configs.some((c) => c.config_id === want) ? want : state.manifest.configs[0].config_id;

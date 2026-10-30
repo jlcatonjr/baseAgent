@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "baseagent/schemas/table.schema.json",
   "title": "baseagent-table/v1",
-  "description": "A tidy table of one run's samples at one level (report 06, F1; writer baseagent/analytics/collect.py). point 'after_step': a sample at tick t is taken after the t-th model.step() returned (t=0: before the first step); every: the sampling interval in ticks (the last tick is always sampled). Model tables have the key column t; agent tables t and agent. Each row lists values in column order. EXPERIMENTAL (STABILITY.md).",
+  "description": "A tidy table of one run's samples at one level (report 06, F1; writer baseagent/analytics/collect.py). point 'after_step': a sample at tick t is taken after the t-th model.step() returned (t=0: before the first step); every: the sampling interval in ticks (the last tick is always sampled). Model tables have the key column t; agent tables t and agent. Each row lists values in column order. point 'end_of_period' (time_unit period): a sample at the end of each period. EXPERIMENTAL (STABILITY.md).",
   "type": "object",
   "required": [
     "schema",
@@ -29,7 +29,10 @@
       ]
     },
     "point": {
-      "const": "after_step"
+      "enum": [
+        "after_step",
+        "end_of_period"
+      ]
     },
     "every": {
       "type": "integer",
@@ -55,6 +58,12 @@
           ]
         }
       }
+    },
+    "time_unit": {
+      "enum": [
+        "tick",
+        "period"
+      ]
     }
   },
   "$defs": {

@@ -1,9 +1,9 @@
 // M1 replication and ensemble explorer (report 06 §6.2): per-seed trajectories with a quantile band, one value per
 // run, and the mean against the number of runs. One configuration at a time: nothing is pooled across them.
-import { configLabels, openManifest, projectTable, queryParam, readListed } from "../lib/load.js";
+import { configLabels, openManifest, queryParam, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, cssVar, el, fmt, initTheme, keepFocus, onResize, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+import { bindTip, cssVar, el, fmt, initTheme, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -19,9 +19,10 @@ async function onOpen({ source, rel, label }) {
   const reps = state.m.reporters.filter((r) => r.level === "model");
   if (!reps.length) throw new Error("this batch declares no model-level reporters");
   for (const r of state.m.runs) {
-    if (!r.files.model_table_json) continue;
-    state.tables.set(r.run_id, projectTable(await readListed(source, r.files.model_table_json, r.run_id), r.files.model_table_json.path));
+    const tab = await runTable(source, r);
+    if (tab) state.tables.set(r.run_id, tab);
   }
+  showRelease(state.m);
   const { labels } = configLabels(state.m.configs);
   $("config").replaceChildren(...state.m.configs.map((c) => el("option", { value: c.config_id, text: labels.get(c.config_id) })));
   $("reporter").replaceChildren(...reps.map((r) => el("option", { value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })));

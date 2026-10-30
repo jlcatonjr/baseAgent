@@ -101,6 +101,16 @@ export function projectManifest(m) {
       steps_requested: r.steps_requested, steps_done: r.steps_done, wall_s: r.wall_s, params: isObj(r.params) ? r.params : {},
       port: String(r.port ?? ""), commit: r.code?.commit ?? null, host_id: r.host?.id ?? null,
       augmented: r.augmented === true, files: isObj(r.files) ? r.files : {}, outputs: isObj(r.outputs) ? r.outputs : {},
+      // metaplan C1 (all optional)
+      phase: typeof r.phase === "string" ? r.phase : null, tier: typeof r.tier === "string" ? r.tier : null,
+      cohort: Number.isInteger(r.cohort) ? r.cohort : null,
+      excluded: isObj(r.excluded) ? { rule: String(r.excluded.rule ?? ""), reason: r.excluded.reason == null ? null : String(r.excluded.reason) } : null,
+      time_unit: r.time_unit === "period" ? "period" : "tick",
+      periods: isObj(r.periods) && Array.isArray(r.periods.columns) && Array.isArray(r.periods.rows) ? { columns: r.periods.columns.map(String), rows: r.periods.rows } : null,
+      reference: isObj(r.reference) ? r.reference : {},
+      llm: isObj(r.llm) ? r.llm : null,
+      code_identity: typeof r.code?.identity === "string" ? r.code.identity : null,
+      source: isObj(r.source) ? { adapter: String(r.source.adapter ?? ""), path: String(r.source.path ?? ""), sha256: String(r.source.sha256 ?? "") } : null,
     };
   });
   const reporters = (m.declaration.reporters ?? []).filter(isObj).map((x) => ({
@@ -115,6 +125,10 @@ export function projectManifest(m) {
       seeds: Array.isArray(m.design.seeds) ? m.design.seeds : [], max_wall_s: m.design.max_wall_s ?? null } : {},
     counts: isObj(m.counts) ? m.counts : {},
     commits: [...new Set(runs.map((r) => r.commit))],
+    phase: typeof m.phase === "string" ? m.phase : null,
+    release: isObj(m.release) ? { id: String(m.release.id ?? ""), publication: m.release.publication == null ? null : String(m.release.publication) } : null,
+    checks: isObj(m.checks) ? m.checks : null,
+    source: isObj(m.source) ? m.source : null,
     started: m.runs.map((r) => r.started).filter((v) => typeof v === "string").sort()[0] ?? null,
     hosts: [...new Set(runs.map((r) => r.host_id))],
   };
@@ -123,8 +137,8 @@ export function projectManifest(m) {
 // baseagent-table/v1 -> {columns: [names], units, rows, level, point, every}.
 export function projectTable(t, path) {
   need(isObj(t) && t.schema === "baseagent-table/v1", `${path}: not a baseagent-table/v1 file`);
-  need(t.point === "after_step" && Array.isArray(t.columns) && Array.isArray(t.rows), `${path}: unexpected table layout`);
-  return { level: t.level, point: t.point, every: t.every, columns: t.columns.map((c) => String(c.name)),
+  need((t.point === "after_step" || t.point === "end_of_period") && Array.isArray(t.columns) && Array.isArray(t.rows), `${path}: unexpected table layout`);
+  return { level: t.level, point: t.point, every: t.every, time_unit: t.time_unit === "period" ? "period" : "tick", columns: t.columns.map((c) => String(c.name)),
     units: t.columns.map((c) => c.unit ?? null), rows: t.rows };
 }
 
@@ -179,7 +193,39 @@ export async function experimentName(url) {
   }
 }
 
-// Load a manifest from either source: the manifest file itself, then nothing else until a page asks.
+// Gunzip bytes in the browser (DecompressionStream; every current browser has it).
+export async function gunzip(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Load a manifest from either source. When the manifest keeps its runs in a runs table (metaplan C2), the table is
+// read EAGERLY, checked against its sha256 and size, and its records become the manifest's runs, so every page sees
+// the same `runs` whether a batch has 16 runs or 44,000.
 export async function openManifest(source, rel = "manifest.json") {
-  return projectManifest(parseJSON(await source.bytes(rel), rel));
+  const raw = parseJSON(await source.bytes(rel), rel);
+  const t = isObj(raw) ? raw.runs_table : null;
+  if (isObj(t) && (!Array.isArray(raw.runs) || raw.runs.length === 0)) {
+    if (!SAFE_REL.test(t.path) || !HEX64.test(t.sha256)) throw new LoadError("the manifest's runs table entry is malformed");
+    const gz = await source.bytes(t.path);
+    if (gz.length !== t.bytes || (await sha256(gz)) !== t.sha256) throw new LoadError(`${t.path} differs from the sha256 the manifest records; it was not used`);
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(await gunzip(gz));
+    raw.runs = text.split("\n").filter((l) => l.trim()).map((l, i) => {
+      try { return JSON.parse(l); } catch { throw new LoadError(`${t.path}: line ${i + 1} is not JSON`); }
+    });
+    if (raw.runs.length !== t.rows) throw new LoadError(`${t.path} has ${raw.runs.length} rows; the manifest says ${t.rows}`);
+  }
+  return projectManifest(raw);
+}
+
+// One run's time table: its table file when it has one (checked against its sha256), else its inline periods
+// (metaplan C1), else null. Pages use this instead of reading table files themselves.
+export async function runTable(source, run) {
+  const f = run.files.model_table_json;
+  if (f) return projectTable(await readListed(source, f, run.run_id), f.path);
+  if (run.periods) {
+    return { level: "model", point: "end_of_period", every: 1, time_unit: "period", columns: ["t", ...run.periods.columns],
+      units: [null, ...run.periods.columns.map(() => null)], rows: run.periods.rows.map((r, i) => [i + 1, ...r]) };
+  }
+  return null;
 }

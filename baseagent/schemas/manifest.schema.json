@@ -148,6 +148,84 @@
       "items": {
         "$ref": "#/$defs/run"
       }
+    },
+    "runs_table": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "rows"
+      ],
+      "description": "runs.jsonl.gz of run records; read eagerly into runs by the pages",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "release": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "publication": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "checks": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "determinism": {
+              "type": "object"
+            },
+            "regression": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "phase": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "object"
     }
   },
   "$defs": {
@@ -308,6 +386,200 @@
           "additionalProperties": {
             "$ref": "#/$defs/file"
           }
+        },
+        "phase": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cohort": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "excluded": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "rule"
+              ],
+              "properties": {
+                "rule": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "time_unit": {
+          "enum": [
+            "tick",
+            "period"
+          ]
+        },
+        "periods": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "columns",
+                "rows"
+              ],
+              "description": "inline per-period rows, laid out like a table (time_unit period)",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "reference": {
+          "type": "object",
+          "description": "run-level reference values by name (e.g. ce_price, ce_quantity, price_band)"
+        },
+        "llm": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "description": "per-run LLM call accounting (F7; the study's own fields)",
+              "properties": {
+                "attempts": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "denied_before_provider": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "provider_or_transport_errors": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "successes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "unknown": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "usable": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "no_quote": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "model_calls": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "cost_usd": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "cost_source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "served_by": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "unreported": {
+                  "type": "object"
+                }
+              }
+            }
+          ]
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "adapter",
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "adapter": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
         }
       }
     },
@@ -346,6 +618,19 @@
             "null"
           ],
           "description": "null: unknown (the runner reads .git without starting git)"
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "identity": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },

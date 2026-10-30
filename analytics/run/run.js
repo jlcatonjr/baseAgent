@@ -1,8 +1,8 @@
 // One execution: the run record, every model-level reporter over time (one small chart each, never two measures on
 // one axis), the final outputs and the files, with links to the run's family and its trace replay.
-import { configLabels, experimentName, openManifest, projectTable, queryParam, readListed } from "../lib/load.js";
+import { configLabels, experimentName, openManifest, queryParam, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, el, fmt, initTheme, onResize, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+import { badge, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { m: null, source: null, url: null, run: null, table: null };
@@ -18,6 +18,7 @@ async function onOpen({ source, rel, label }) {
   state.m = await openManifest(source, rel);
   const { labels } = configLabels(state.m.configs);
   state.labels = labels;
+  showRelease(state.m);
   $("run").replaceChildren(...state.m.runs.map((r) => el("option", { value: r.run_id, text: `${r.run_id}: ${labels.get(r.config_id)}, seed ${r.seed} (${r.status})` })));
   const want = queryParam("run");
   state.exp = state.url ? (await experimentName(state.url)).name : label;
@@ -52,8 +53,7 @@ async function showRun(id) {
     links.push(el("a", { href: `../replay/index.html?trace=${encodeURIComponent(dir + r.files.trace.path)}`, text: "replay its trace" }));
   }
   $("links").replaceChildren(...links.flatMap((a, i) => (i ? [" · ", a] : [a])));
-  state.table = r.files.model_table_json
-    ? projectTable(await readListed(state.source, r.files.model_table_json, r.run_id), r.files.model_table_json.path) : null;
+  state.table = await runTable(state.source, r);
   drawSeries();
   drawOutputs();
 }

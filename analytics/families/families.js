@@ -2,10 +2,10 @@
 // family is summarised on its own (median and band; mean of its completed runs with a Student-t interval); the
 // differences from a chosen reference family carry Welch intervals. Descriptive only: no test, no correction for
 // multiple comparisons, no verdict. Families are loaded from ?f=<manifest URL>|<config_id>, repeated.
-import { experimentName, LoadError, openManifest, projectTable, readListed, UrlSource } from "../lib/load.js";
+import { experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { cssVar, el, fmt, initTheme, keepFocus, onResize, plural, status, tableTwin } from "../lib/ui.js";
+import { cssVar, el, fmt, initTheme, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -42,9 +42,11 @@ async function load() {
     const runs = m.runs.filter((r) => r.config_id === config);
     const tables = new Map();
     for (const r of runs) {
-      if (r.files.model_table_json) tables.set(r.run_id, projectTable(await readListed(source, r.files.model_table_json, r.run_id), r.files.model_table_json.path));
+      const tab = await runTable(source, r);
+      if (tab) tables.set(r.run_id, tab);
     }
     state.fams.push({ key: `${url}|${config}`, url, config, m, name, folder, cfg, runs, tables });
+    if (m.release) showRelease(m);
   }
   // Label each family by the parameters that differ AMONG THE COMPARED FAMILIES (not within its own experiment), so a
   // setting that differs in a parameter its own experiment held fixed is never hidden.

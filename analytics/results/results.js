@@ -1,7 +1,7 @@
 // Results browser: registered results folders -> experiments -> families and runs, with a basket of families to
 // compare across experiments. Needs the read-only results server (python -m baseagent.analytics.results serve).
 import { configLabels, openManifest, UrlSource } from "../lib/load.js";
-import { badge, el, initTheme, plural, status } from "../lib/ui.js";
+import { badge, el, initTheme, plural, showRelease, status } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT_KEY = "baseagent-analytics-root";
@@ -107,6 +107,7 @@ async function openExperiment(e) {
   const url = manifestUrl(state.root.id, e.rel);
   state.manUrl = url;
   state.man = await openManifest(new UrlSource(url), "manifest.json");
+  showRelease(state.man);
   $("detail-links").replaceChildren(el("a", { href: `../accounting/index.html?manifest=${encodeURIComponent(url)}`, text: "Run accounting for this experiment" }));
   drawFamilies();
   $("detail").scrollIntoView({ block: "start" });

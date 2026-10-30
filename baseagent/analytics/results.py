@@ -57,7 +57,8 @@ from .record import code_identity, host_identity
 REGISTRY_SCHEMA = "baseagent-results-roots/v1"
 EXPERIMENT_SCHEMA = "baseagent-experiment/v1"
 MAX_DEPTH = 4
-SERVED_EXT = (".json", ".csv")
+SERVED_EXT = (".json", ".csv", ".jsonl.gz")
+OWN_FILES = ("manifest.json", "experiment.json", "runs.jsonl.gz")   # plus everything under runs/
 APP_DIR = pathlib.Path(__file__).resolve().parents[2] / "analytics"
 
 
@@ -212,11 +213,18 @@ def summarise(base: pathlib.Path, d: pathlib.Path) -> dict:
          "recorded": bool(exp), "started": exp.get("started"), "finished": man is not None}
     if isinstance(man, dict) and man.get("schema") == "baseagent-manifest/v1":
         runs = man.get("runs") or []
+        rel_info = man.get("release") or exp.get("release")
+        s.update(phase=man.get("phase"), checks=man.get("checks"), release=rel_info,
+                 source_adapter=(man.get("source") or exp.get("source") or {}).get("adapter"))
+        if not isinstance(man.get("runs"), list) or not man.get("runs"):
+            s["runs_in_table"] = (man.get("runs_table") or {}).get("rows")
         s.update(model=man.get("model"), counts=man.get("counts"), configs=len(man.get("configs") or []),
                  runs=len(runs), seeds=len((man.get("design") or {}).get("seeds") or []),
                  design_kind=(man.get("design") or {}).get("kind"),
                  commit=(man.get("code") or {}).get("commit"),
                  started=s["started"] or (min((r.get("started") for r in runs if r.get("started")), default=None)))
+        if s.get("runs_in_table") is not None:
+            s["runs"] = s["runs_in_table"]
         s["status"] = "finished"
     elif man is not None:
         s["status"] = "unreadable manifest"
@@ -244,7 +252,10 @@ def record(root_path: str, *, name: str, spec_target: str, design: dict, questio
     if restricted(root_path):
         raise ResultsError("refused: Experiment 1's data is exposure-restricted; record elsewhere")
     spec = load_spec(spec_target)
-    now = datetime.datetime.now(datetime.timezone.utc)
+    from .record import fixed_time
+    ft = fixed_time()
+    now = (datetime.datetime.fromisoformat(ft.replace("Z", "+00:00")) if ft
+           else datetime.datetime.now(datetime.timezone.utc))
     exp_id = f"{now.strftime('%Y%m%d-%H%M%S')}-{slug(name)}"
     root = pathlib.Path(root_path)
     if not _is_plain_dir(root):
@@ -269,7 +280,7 @@ MAX_FILE_BYTES = 256 * 1024 * 1024
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; "
        "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-         ".json": "application/json", ".csv": "text/csv; charset=utf-8", ".svg": "image/svg+xml"}
+         ".json": "application/json", ".csv": "text/csv; charset=utf-8", ".svg": "image/svg+xml", ".gz": "application/gzip"}
 
 
 def confined_file(base: pathlib.Path, rel: str) -> Optional[pathlib.Path]:
@@ -396,12 +407,21 @@ def make_handler(port_ref: dict, registry: Optional[pathlib.Path] = None, app_di
                     # only an experiment's own files: its manifest and record, and what is under its runs/ folder
                     exps = [e["rel"] for e in disc.get(r["path"])]
                     inner = [rel if e == "." else rel[len(e) + 1:] for e in exps if e == "." or rel.startswith(e + "/")]
-                    if not any(i in ("manifest.json", "experiment.json") or i.startswith("runs/") for i in inner):
+                    if not any(i in OWN_FILES or i.startswith("runs/") for i in inner):
                         return self._refuse(403, "not an experiment's own file")
+                    # Imported Experiment 1 data is served only while its release verifies (metaplan C4, A4).
+                    owner = max((e for e in disc.get(r["path"]) if e["rel"] == "." or rel.startswith(e["rel"] + "/")),
+                                key=lambda e: len(e["rel"]), default=None)
+                    if owner and owner.get("source_adapter") == "exp1":
+                        from . import releases
+                        rid = (owner.get("release") or {}).get("id")
+                        v = releases.check(rid) if rid else releases.Verdict(False, "no release named")
+                        if not v.ok:
+                            return self._refuse(403, f"withheld: {v.reason}")
                     data = read_confined(pathlib.Path(r["path"]), rel)
                     if data is None:
                         return self._refuse(404, "no such plain file")
-                    return self._send(200, data, TYPES[pathlib.PurePosixPath(rel).suffix])
+                    return self._send(200, data, TYPES[".gz" if rel.endswith(".gz") else pathlib.PurePosixPath(rel).suffix])
                 if path.startswith("/api/"):
                     return self._refuse(404, "unknown API path")
                 rel = path.lstrip("/") or "index.html"
