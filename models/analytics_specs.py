@@ -262,7 +262,8 @@ def _cda_declaration() -> Declaration:
     return Declaration(
         model="cda-market", reporters=tuple(reps), model_facet=_cda_model_facet, stop=None,
         trace_start=_cda_trace_start, trace_frame=_cda_trace_frame,
-        portrayal={"kind": "market", "time_unit": "period", "institution": "kevin_cda"})
+        portrayal={"kind": "market", "time_unit": "period", "institution": "kevin_cda"},
+        time_unit="period", run_meta=lambda drv: {"reference": cda_reference(drv)})
 
 
 CDA = Spec(_cda, _cda_declaration())

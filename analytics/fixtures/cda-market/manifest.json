@@ -67,7 +67,8 @@
    "institution": "kevin_cda"
   },
   "has_stop": false,
-  "has_trace": true
+  "has_trace": true,
+  "time_unit": "period"
  },
  "design": {
   "steps": 3,
@@ -185,8 +186,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r1/model.table.json",
-     "sha256": "40fcc3be6e855b38b51920dc7dd3260f7123b84ad2a52cdd07b826568da8be56",
-     "bytes": 2211
+     "sha256": "af85612d3a6c29b1d0c633ebf1c89150359c05194a96107f95e726ccbe48b4b4",
+     "bytes": 2235
     },
     "model_table_csv": {
      "path": "runs/r1/model.table.csv",
@@ -199,7 +200,6 @@
      "bytes": 128284
     }
    },
-   "config_index": 0,
    "time_unit": "period",
    "reference": {
     "ce_price": 60.0,
@@ -211,7 +211,8 @@
     "c_min": 10,
     "v_max": 110,
     "max_surplus": 408
-   }
+   },
+   "config_index": 0
   },
   {
    "schema": "baseagent-run/v1",
@@ -264,8 +265,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r2/model.table.json",
-     "sha256": "daa6d8bb3a1117c71f562e6b5cb6db43a3e8c3bbddda513f239ed71fafb9f0ad",
-     "bytes": 2252
+     "sha256": "a64c0a306f4dfaafb1832a318a4acafbe8200216329ceb0d1781d92f6d8cf622",
+     "bytes": 2276
     },
     "model_table_csv": {
      "path": "runs/r2/model.table.csv",
@@ -278,7 +279,6 @@
      "bytes": 123923
     }
    },
-   "config_index": 0,
    "time_unit": "period",
    "reference": {
     "ce_price": 60.0,
@@ -290,7 +290,8 @@
     "c_min": 10,
     "v_max": 110,
     "max_surplus": 408
-   }
+   },
+   "config_index": 0
   },
   {
    "schema": "baseagent-run/v1",
@@ -343,8 +344,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r3/model.table.json",
-     "sha256": "6bbce758ea855ca6a9767026d38e637f11b77751c227eec0cc1469fc2020eee9",
-     "bytes": 2200
+     "sha256": "74aa3b2a5547939b514aef05f93836783a54c49b2cb09454109c10850fc7acfd",
+     "bytes": 2224
     },
     "model_table_csv": {
      "path": "runs/r3/model.table.csv",
@@ -357,7 +358,6 @@
      "bytes": 133306
     }
    },
-   "config_index": 0,
    "time_unit": "period",
    "reference": {
     "ce_price": 60.0,
@@ -369,7 +369,8 @@
     "c_min": 10,
     "v_max": 110,
     "max_surplus": 408
-   }
+   },
+   "config_index": 0
   },
   {
    "schema": "baseagent-run/v1",
@@ -422,8 +423,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r4/model.table.json",
-     "sha256": "6abb7ffacb2dec394fe10545a00ee292b5849883c71aa122416b01af5279f4f1",
-     "bytes": 2233
+     "sha256": "eddb64dd012a42c41e6732a8cda1ff4282486c96f6fd810a4f9df5c95360722f",
+     "bytes": 2257
     },
     "model_table_csv": {
      "path": "runs/r4/model.table.csv",
@@ -436,7 +437,6 @@
      "bytes": 25148
     }
    },
-   "config_index": 1,
    "time_unit": "period",
    "reference": {
     "ce_price": 60.0,
@@ -448,7 +448,8 @@
     "c_min": 10,
     "v_max": 110,
     "max_surplus": 408
-   }
+   },
+   "config_index": 1
   },
   {
    "schema": "baseagent-run/v1",
@@ -501,8 +502,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r5/model.table.json",
-     "sha256": "b92495d07d853856993d686e7ee9e6d1d442e323c3519fec1d898f251c0082a0",
-     "bytes": 2232
+     "sha256": "c1254068f7fcd602b7036cffab626b9627bf1fc0e1a60269c8b7e04984f69fe8",
+     "bytes": 2256
     },
     "model_table_csv": {
      "path": "runs/r5/model.table.csv",
@@ -515,7 +516,6 @@
      "bytes": 26892
     }
    },
-   "config_index": 1,
    "time_unit": "period",
    "reference": {
     "ce_price": 60.0,
@@ -527,7 +527,8 @@
     "c_min": 10,
     "v_max": 110,
     "max_surplus": 408
-   }
+   },
+   "config_index": 1
   },
   {
    "schema": "baseagent-run/v1",
@@ -580,8 +581,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r6/model.table.json",
-     "sha256": "f54e5b54da751e96a287a98cd045a07d55b718795afddab6139012b79dd2b8c4",
-     "bytes": 2234
+     "sha256": "91f68d6d1bb0870ed5ddb98520a52257c5c2f69d8e27d2ec31f4271b09d480ec",
+     "bytes": 2258
     },
     "model_table_csv": {
      "path": "runs/r6/model.table.csv",
@@ -594,7 +595,6 @@
      "bytes": 27007
     }
    },
-   "config_index": 1,
    "time_unit": "period",
    "reference": {
     "ce_price": 60.0,
@@ -606,7 +606,8 @@
     "c_min": 10,
     "v_max": 110,
     "max_surplus": 408
-   }
+   },
+   "config_index": 1
   }
  ]
 }

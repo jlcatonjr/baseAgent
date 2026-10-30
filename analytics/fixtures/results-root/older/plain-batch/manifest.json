@@ -60,7 +60,8 @@
    "cell_kind": "categorical"
   },
   "has_stop": true,
-  "has_trace": true
+  "has_trace": true,
+  "time_unit": "tick"
  },
  "design": {
   "steps": 20,
@@ -160,8 +161,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r1/model.table.json",
-     "sha256": "bc5f8f54362e853960c03a120b950b299548c3984a0c8ae4711d071766891ffd",
-     "bytes": 1290
+     "sha256": "fe5f0045f9f42951ed68347d903649370ef85d7c246c5837177b6f5b6900b693",
+     "bytes": 1309
     },
     "model_table_csv": {
      "path": "runs/r1/model.table.csv",
@@ -174,6 +175,7 @@
      "bytes": 18422
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   },
   {
@@ -222,8 +224,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r2/model.table.json",
-     "sha256": "1b459f6516da890f57379002cf870666eb7f6cdb5f66330fd38ad7c2869bde38",
-     "bytes": 1188
+     "sha256": "4afb95c7c54eb9addcd2cf507a4c8a42d8da52662a1e188caaefdf9fc58975cf",
+     "bytes": 1207
     },
     "model_table_csv": {
      "path": "runs/r2/model.table.csv",
@@ -236,6 +238,7 @@
      "bytes": 15616
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   },
   {
@@ -284,8 +287,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r3/model.table.json",
-     "sha256": "4a48347d28e44956dc572c33e9b3ca6dc02fc5f8efa41f58bc249bfd15a9f718",
-     "bytes": 1420
+     "sha256": "79f5444c3400acb4e39b9806e37229085fdba2df3949562cdf9d5f07e8e02657",
+     "bytes": 1439
     },
     "model_table_csv": {
      "path": "runs/r3/model.table.csv",
@@ -298,6 +301,7 @@
      "bytes": 22589
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   }
  ]

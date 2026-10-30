@@ -45,13 +45,14 @@
  "files": {
   "model_table_json": {
    "path": "runs/r13/model.table.json",
-   "sha256": "8215f8f89bf4e28f9d22e44b03440d514a197a096187d7ff91b869d78bbd1e84",
-   "bytes": 659
+   "sha256": "5d46a252d28cad307e35fdf609e2918c3b8900d757795bf8e4823f7a899d5826",
+   "bytes": 678
   },
   "model_table_csv": {
    "path": "runs/r13/model.table.csv",
    "sha256": "e4ab8352df22a87979a04f4e68c00ed0460d95a1edd0d5ef1fd7f21c95a2eb49",
    "bytes": 43
   }
- }
+ },
+ "time_unit": "tick"
 }

@@ -30,7 +30,8 @@ POINT = "after_step"
 class Table:
     """One tidy table. `columns` are dicts (name, unit, description, role: "key" or "value")."""
 
-    def __init__(self, model: str, level: str, columns: list, every: int) -> None:
+    def __init__(self, model: str, level: str, columns: list, every: int, time_unit: str = "tick") -> None:
+        self.time_unit = time_unit
         self.model = model
         self.level = level
         self.columns = columns
@@ -38,7 +39,8 @@ class Table:
         self.rows: list = []
 
     def to_dict(self) -> dict:
-        return {"schema": TABLE_SCHEMA, "model": self.model, "level": self.level, "point": POINT,
+        return {"schema": TABLE_SCHEMA, "model": self.model, "level": self.level,
+                "point": "end_of_period" if self.time_unit == "period" else POINT, "time_unit": self.time_unit,
                 "every": self.every, "columns": self.columns, "rows": self.rows}
 
     def to_json(self) -> str:
@@ -72,7 +74,7 @@ class Collector:
                 cols = keys + [{**r.to_dict(), "role": "value"} for r in reps]
                 for c in cols:
                     c.pop("level", None)
-                self.tables[level] = Table(declaration.model, level, cols, every)
+                self.tables[level] = Table(declaration.model, level, cols, every, declaration.time_unit)
         self._last_t: Optional[int] = None
         self.trace = None             # the run's Trace, when the declaration has trace hooks
 

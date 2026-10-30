@@ -38,7 +38,6 @@ import os
 import pathlib
 import re
 import stat
-import sys
 from typing import NamedTuple, Optional
 
 REPO = pathlib.Path(__file__).resolve().parents[2]

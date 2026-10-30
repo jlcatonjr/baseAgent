@@ -237,7 +237,13 @@ def run_one(factory: Callable, declaration: Declaration, *, params: dict, seed: 
         "started": fixed_time() or _utc(started), "wall_s": 0.0 if fixed_time() else round(wall, 6),
         "code": code, "host": host if host is not None else host_identity(),
         "augmented": bool(declaration.augmented), "outputs": collector.last(), "files": {},
+        "time_unit": declaration.time_unit,
     }
+    if declaration.run_meta is not None and model is not None and status != "failed":
+        meta = declaration.run_meta(model)
+        ref = meta.get("reference") if isinstance(meta, dict) else None
+        if isinstance(ref, dict):
+            rec["reference"] = {k: v for k, v in ref.items() if isinstance(k, str)}
     if out is not None:
         for level, table in collector.tables.items():
             for ext, text in (("json", table.to_json()), ("csv", table.to_csv())):

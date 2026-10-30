@@ -5,15 +5,10 @@ symmetric world) run for 3 periods, strategies ZI-C and ZI-U by seeds 1 to 3, wi
 (quotes, trades and the end-of-period book). Every number comes from running the model here; no Experiment 1 file is
 read.
 
-Run-level `time_unit` and `reference` (contract C1). `record.run_one` has no hook for them yet, so this generator
-adds them to each run record after the batch, from the model itself (`cda_reference`: `metadata()`'s CE price and
-quantity, and the schedule's competitive interval), to `manifest.json` and to each `run.json` alike, so the runs check
-still passes. The trace carries the same values in `metadata.reference`. Once the record writer takes a run-meta
-hook from the spec, this step goes.
+Run-level `time_unit` and `reference` (contract C1) come from the CDA declaration (`time_unit`, `run_meta`).
 """
 from __future__ import annotations
 
-import json
 import pathlib
 import sys
 
@@ -28,13 +23,6 @@ DESIGN = {"steps": 3, "every": 1, "levels": ["model"], "seeds": {"base": 1, "rep
 def generate(fix: pathlib.Path) -> None:
     from baseagent.analytics import OutputDir
     from baseagent.analytics.batch import run_batch
-    from models.analytics_specs import CDA, cda_reference
+    from models.analytics_specs import CDA
 
-    out = fix / "cda-market"
-    m = run_batch(CDA, DESIGN, OutputDir(out))
-    for rec in m["runs"]:
-        rec["time_unit"] = "period"
-        rec["reference"] = cda_reference(CDA.factory(dict(rec["params"]), rec["seed"]))
-        own = {k: v for k, v in rec.items() if k != "config_index"}
-        (out / "runs" / rec["run_id"] / "run.json").write_text(json.dumps(own, indent=1, allow_nan=False))
-    (out / "manifest.json").write_text(json.dumps(m, indent=1, allow_nan=False))
+    run_batch(CDA, DESIGN, OutputDir(fix / "cda-market"))   # time_unit and reference come from the declaration

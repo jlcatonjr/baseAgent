@@ -157,12 +157,12 @@ def test_the_committed_market_fixture_passes_its_checks(capsys):
 
 
 def test_the_market_model_module_is_unchanged_by_this_lane():
-    """The lane reads `baseagent/markets/**` through its public API only (metaplan rule). Checked against the
-    analytics-v2 base commit; skipped where that commit is not in the history."""
-    base = "454df0f2720dc575386a113ae73ef0ff9085496a"
-    ok = subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], cwd=ROOT, capture_output=True)
-    if ok.returncode != 0:
-        pytest.skip("the analytics-v2 base commit is not an ancestor here")
+    """The analytics work reads `baseagent/markets/**` through its public API only (metaplan rule): this branch makes
+    no change there since it left main. Skipped where origin/main is not available (e.g. a shallow CI clone)."""
+    mb = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, capture_output=True, text=True)
+    if mb.returncode != 0:
+        pytest.skip("origin/main is not available here")
+    base = mb.stdout.strip()
     diff = subprocess.run(["git", "diff", "--name-only", base, "--", "baseagent/markets/"], cwd=ROOT,
                           capture_output=True, text=True)
     assert diff.returncode == 0 and diff.stdout.strip() == ""

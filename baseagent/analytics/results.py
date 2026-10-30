@@ -207,7 +207,8 @@ def summarise(base: pathlib.Path, d: pathlib.Path) -> dict:
     rel = d.relative_to(base).as_posix() or "."
     exp = _read_json(d / "experiment.json") or {}
     man = _read_json(d / "manifest.json")
-    s = {"rel": rel, "name": exp.get("name") or (d.name if rel != "." else base.name),
+    s = {"rel": rel, "id": exp.get("id") or (d.name if rel != "." else base.name),
+         "name": exp.get("name") or (d.name if rel != "." else base.name),
          "question": exp.get("question"), "tags": exp.get("tags") or [], "notes": exp.get("notes"),
          "study": exp.get("study"), "supersedes": exp.get("supersedes"),
          "recorded": bool(exp), "started": exp.get("started"), "finished": man is not None}
@@ -222,6 +223,8 @@ def summarise(base: pathlib.Path, d: pathlib.Path) -> dict:
                  runs=len(runs), seeds=len((man.get("design") or {}).get("seeds") or []),
                  design_kind=(man.get("design") or {}).get("kind"),
                  commit=(man.get("code") or {}).get("commit"),
+                 code_identity=(man.get("code") or {}).get("identity"),
+                 code_files=len((man.get("code") or {}).get("files") or {}),
                  started=s["started"] or (min((r.get("started") for r in runs if r.get("started")), default=None)))
         if s.get("runs_in_table") is not None:
             s["runs"] = s["runs_in_table"]

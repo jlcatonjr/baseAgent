@@ -127,7 +127,9 @@ async function common(name, page) {
     check(name, "status is not an error", kind !== "error", await page.textContent("#status"));
   }
   const text = await page.evaluate(() => document.body.innerText);
-  for (const bad of ["NaN", "undefined", "Infinity", "[object"]) check(name, `no visible "${bad}"`, !text.includes(bad));
+  // whole words, so a real field name such as n_llm_undefined is not mistaken for a rendering fault
+  for (const bad of ["NaN", "undefined", "Infinity"]) check(name, `no visible "${bad}"`, !new RegExp(`(^|[^A-Za-z0-9_])${bad}([^A-Za-z0-9_]|$)`).test(text));
+  check(name, 'no visible "[object"', !text.includes("[object"));
   const charts = await page.$$eval(".chart", (cs) => cs.filter((c) => c.offsetParent !== null).map((c) => ({
     marks: c.querySelectorAll("path, circle, rect, line").length, empty: !!c.querySelector(".empty-state") })));
   check(name, "every visible chart has marks or an empty state", charts.every((c) => c.marks > 0 || c.empty), JSON.stringify(charts));
@@ -389,7 +391,7 @@ const TESTS = {
 // their pages' checks without editing this file. ctx gives the shared helpers and fixtures.
 const PAGE_DIR = path.join(HERE, "pages");
 if (fs.existsSync(PAGE_DIR)) {
-  const ctx = { check, tooltipWorks, csvWorks, fixture, MAN, ROOT, fs, path };
+  const ctx = { check, tooltipWorks, csvWorks, fixture, MAN, ROOT, fs, path, registry: REG, PY, REPO };
   for (const f of fs.readdirSync(PAGE_DIR).filter((x) => x.endsWith(".mjs")).sort()) {
     const mod = await import(new URL(`pages/${f}`, import.meta.url));
     const { pages = {}, tests = {} } = await mod.register(ctx);

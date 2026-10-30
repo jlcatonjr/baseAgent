@@ -120,6 +120,7 @@ export function projectManifest(m) {
     model: String(m.model), runs, reporters,
     configs: m.configs.map((c) => ({ config_index: c.config_index, config_id: String(c.config_id), params: isObj(c.params) ? c.params : {} })),
     warmup: Number.isInteger(m.declaration.warmup) ? m.declaration.warmup : null,
+    portrayal: isObj(m.declaration.portrayal) ? m.declaration.portrayal : null,
     augmented: m.declaration.augmented === true,
     design: isObj(m.design) ? { steps: m.design.steps, every: m.design.every, kind: String(m.design.kind ?? ""),
       seeds: Array.isArray(m.design.seeds) ? m.design.seeds : [], max_wall_s: m.design.max_wall_s ?? null } : {},

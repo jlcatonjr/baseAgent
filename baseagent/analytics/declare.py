@@ -90,6 +90,10 @@ class Declaration:
                  without a budget, until it can meter spending (report 06 §6.1, F3, and §12).
     warmup       a display hint, in ticks: the window M1 marks as warm-up. Not used in any computation here.
     portrayal    a display hint for viewers (free-form JSON, e.g. {"kind": "grid"}); not interpreted here.
+    time_unit    "tick" (default) or "period": what one `model.step()` advances (contract C1). Tables then record the
+                 point "end_of_period" instead of "after_step".
+    run_meta     model -> {"reference": {name: scalar}}: run-level reference values (e.g. a market's competitive price)
+                 written into the run record once the run ends. Model-side code, like the facets.
     """
     model: str
     reporters: tuple = ()
@@ -102,6 +106,8 @@ class Declaration:
     augmented: bool = False
     warmup: Optional[int] = None
     portrayal: Optional[Mapping] = field(default=None)
+    time_unit: str = "tick"
+    run_meta: Optional[Callable] = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "reporters", tuple(self.reporters))
@@ -124,6 +130,8 @@ class Declaration:
             raise DeclarationError("a stop condition reads the model facet; declare a model_facet")
         if (self.trace_start is None) != (self.trace_frame is None):
             raise DeclarationError("declare both trace_start and trace_frame, or neither")
+        if self.time_unit not in ("tick", "period"):
+            raise DeclarationError("time_unit is 'tick' or 'period'")
         if self.warmup is not None and (not isinstance(self.warmup, int) or self.warmup < 0):
             raise DeclarationError("warmup is a non-negative number of ticks")
 
@@ -147,4 +155,5 @@ class Declaration:
         return {"model": self.model, "reporters": [r.to_dict() for r in self.reporters],
                 "augmented": bool(self.augmented), "warmup": self.warmup,
                 "portrayal": dict(self.portrayal) if self.portrayal is not None else None,
-                "has_stop": self.stop is not None, "has_trace": self.trace_start is not None}
+                "has_stop": self.stop is not None, "has_trace": self.trace_start is not None,
+                "time_unit": self.time_unit}

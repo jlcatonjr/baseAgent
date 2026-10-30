@@ -64,6 +64,18 @@ python -m baseagent.analytics.results serve      # then open http://127.0.0.1:87
         reference, all descriptive.</p>
       <p><a id="fam-example" href="families/index.html?f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C26424a9dceadbcb0&amp;f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C2163c3ec4097060d&amp;f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C7d2196a0d122b488">Compare the example's three settings</a></p>
     </section>
+    <section class="panel" aria-labelledby="ver-h">
+      <h2 id="ver-h"><a href="versions/index.html">Versions</a></h2>
+      <p>How a study's experiments follow one another (<code>--study</code>, <code>--supersedes</code>), whether the code
+        changed between them, and their recorded checks. Needs the results server.</p>
+    </section>
+    <section class="panel" aria-labelledby="mkt-h">
+      <h2 id="mkt-h">A market run</h2>
+      <p>The double-auction market (plain ZI traders), one period per step: prices against the competitive price, every
+        quote and trade, and the book.</p>
+      <p><a href="run/index.html?manifest=../fixtures/cda-market/manifest.json&amp;run=r1">Open an example market run</a> ·
+        <a href="replay/index.html?manifest=../fixtures/cda-market/manifest.json">replay its seeds</a></p>
+    </section>
     <section class="panel" aria-labelledby="s3-h">
       <h2 id="s3-h"><a href="replay/index.html">Trace replay</a></h2>
       <p>Scrub through one saved trace, or the seeds of one setting side by side.</p>
@@ -78,7 +90,14 @@ python -m baseagent.analytics.results serve      # then open http://127.0.0.1:87
       <h2 id="r1-h"><a href="compare/index.html">Comparison panel</a></h2>
       <p>Draws the comparisons an analysis file reports, as the file states them. It computes nothing. Its file format is
         a draft.</p>
-      <p><a href="compare/index.html?analysis=../fixtures/example.analysis.json">Open the synthetic example</a></p>
+      <p><a href="compare/index.html?analysis=../fixtures/example.analysis.json">Open the synthetic example</a> ·
+        <a href="compare/index.html?analysis=../fixtures/example.analysis.v2.json">a synthetic version-2 file</a></p>
+    </section>
+    <section class="panel" aria-labelledby="conf-h">
+      <h2 id="conf-h"><a href="conformance/index.html">Conformance</a></h2>
+      <p>Whether each language port reproduces the reference market, from the committed conformance evidence. Shows each
+        port's own verdict and counts; computes none.</p>
+      <p><a href="conformance/index.html?summary=../fixtures/conformance.json">Open the conformance evidence</a></p>
     </section>
   </div>
   <p class="notice info">The example batch is a real run of the plain Schelling model with one configuration that fails on

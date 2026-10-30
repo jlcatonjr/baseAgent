@@ -46,7 +46,8 @@ async function start() {
 }
 
 // An experiment's id is its folder's name (what `record` writes as `id` and what `supersedes` names).
-const expId = (e) => (e.rel === "." ? "." : e.rel.split("/").pop());
+// The recorded experiment id (the results server returns it; the folder name for older batches).
+const expId = (e) => (typeof e.id === "string" ? e.id : e.rel === "." ? "." : e.rel.split("/").pop());
 
 async function selectRoot(id) {
   state.root = state.roots.find((r) => r.id === id);
@@ -56,24 +57,16 @@ async function selectRoot(id) {
   status($("status"), "Reading the experiments…");
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);
   state.exps = experiments;
-  state.code = new Map(await Promise.all(experiments.filter((e) => e.finished).map(async (e) => [e.rel, await codeOf(e)])));
+  state.code = new Map(experiments.filter((e) => e.finished).map((e) => [e.rel, codeOf(e)]));
   draw();
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
   status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`);
 }
 
-// The manifest's code block: {identity, files} when the spec listed its code files, else identity null.
-async function codeOf(e) {
-  try {
-    const r = await fetch(`../api/file/${state.root.id}/${e.rel === "." ? "" : `${e.rel}/`}manifest.json`, { cache: "no-store" });
-    if (!r.ok) return { identity: null, files: 0, error: `HTTP ${r.status}` };
-    const m = await r.json();
-    const c = m && typeof m.code === "object" && m.code ? m.code : {};
-    return { identity: typeof c.identity === "string" ? c.identity : null,
-      files: c.files && typeof c.files === "object" ? Object.keys(c.files).length : 0 };
-  } catch (err) {
-    return { identity: null, files: 0, error: err.message };
-  }
+// The manifest's code block, from the experiment list (the results server summarises it): identity and file count.
+function codeOf(e) {
+  return { identity: typeof e.code_identity === "string" ? e.code_identity : null,
+    files: Number.isInteger(e.code_files) ? e.code_files : 0 };
 }
 
 // Chains, oldest first. A chain ends at an experiment no other supersedes; it is followed back through `supersedes`

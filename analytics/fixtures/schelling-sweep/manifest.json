@@ -60,7 +60,8 @@
    "cell_kind": "categorical"
   },
   "has_stop": true,
-  "has_trace": true
+  "has_trace": true,
+  "time_unit": "tick"
  },
  "design": {
   "steps": 30,
@@ -213,8 +214,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r01/model.table.json",
-     "sha256": "08faa3d281002a6090f61ded0068340a506cbda211b507f9df16f939ade5964f",
-     "bytes": 1025
+     "sha256": "be743c88dcea14a52db4c6dff9f6e6d63b30e58620fda0659b837825ace0df30",
+     "bytes": 1044
     },
     "model_table_csv": {
      "path": "runs/r01/model.table.csv",
@@ -227,6 +228,7 @@
      "bytes": 20291
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   },
   {
@@ -277,8 +279,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r02/model.table.json",
-     "sha256": "da53439a7b5370997da4b5d19a96ec1100a7ee2d8a0c597c077b1b2da448efb7",
-     "bytes": 988
+     "sha256": "bd67ed16278aaa40f013da1a53e8df569dd4c867dcede4b57358095beb60f09e",
+     "bytes": 1007
     },
     "model_table_csv": {
      "path": "runs/r02/model.table.csv",
@@ -291,6 +293,7 @@
      "bytes": 17727
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   },
   {
@@ -341,8 +344,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r03/model.table.json",
-     "sha256": "3d7fb66806ad43e2d0de3bd55c87c8a5ad156ab1dbd82f7bc769d3dfc41f3fe5",
-     "bytes": 1088
+     "sha256": "f0c0aaa132387e7259ffaa50443b2baf070a657d2a14f393ec0720607ccff66d",
+     "bytes": 1107
     },
     "model_table_csv": {
      "path": "runs/r03/model.table.csv",
@@ -355,6 +358,7 @@
      "bytes": 22783
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   },
   {
@@ -405,8 +409,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r04/model.table.json",
-     "sha256": "f90baadd23fd1741c00c00a67a4cad07438febdac89b3da808fae2a4dfd15219",
-     "bytes": 1088
+     "sha256": "9b47d63d3bf30027cbdc872c3e008b1473151c5421674d9655835a32cb45c478",
+     "bytes": 1107
     },
     "model_table_csv": {
      "path": "runs/r04/model.table.csv",
@@ -419,6 +423,7 @@
      "bytes": 22811
     }
    },
+   "time_unit": "tick",
    "config_index": 0
   },
   {
@@ -469,8 +474,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r05/model.table.json",
-     "sha256": "7d5b39e092996291f732bb143491264ae1717baeb53793ae80b8253c10696176",
-     "bytes": 1385
+     "sha256": "e4b9a21046d860b13a4526b1d4912112ca161c6282c85fe4b7f39a095214c931",
+     "bytes": 1404
     },
     "model_table_csv": {
      "path": "runs/r05/model.table.csv",
@@ -483,6 +488,7 @@
      "bytes": 37758
     }
    },
+   "time_unit": "tick",
    "config_index": 1
   },
   {
@@ -533,8 +539,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r06/model.table.json",
-     "sha256": "4d58b25cecbc519f3c0fa27638d4f7ec39edcdf96c1f97907a0bfc457f8d27d2",
-     "bytes": 1088
+     "sha256": "dd067afb74ca90cc052d30289017736dc4eaa0cab2e9b111348a31f6f0c4b049",
+     "bytes": 1107
     },
     "model_table_csv": {
      "path": "runs/r06/model.table.csv",
@@ -547,6 +553,7 @@
      "bytes": 22746
     }
    },
+   "time_unit": "tick",
    "config_index": 1
   },
   {
@@ -597,8 +604,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r07/model.table.json",
-     "sha256": "33f47890533a2ab601aa95838f1161faa681199519757158ed766aeef9fd0480",
-     "bytes": 1236
+     "sha256": "167695ec36ef1b9161e016a113bca47cee36a9e45083726560c49b5ffa327a02",
+     "bytes": 1255
     },
     "model_table_csv": {
      "path": "runs/r07/model.table.csv",
@@ -611,6 +618,7 @@
      "bytes": 30303
     }
    },
+   "time_unit": "tick",
    "config_index": 1
   },
   {
@@ -661,8 +669,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r08/model.table.json",
-     "sha256": "6290a1d8affb247442659cb19e036b64d42f32e7a0e9905b1ca7216f037d4471",
-     "bytes": 1136
+     "sha256": "c911bd7ef16ad01fdd1909fcfd3d175d903a54a516c79357782ab96863a16adf",
+     "bytes": 1155
     },
     "model_table_csv": {
      "path": "runs/r08/model.table.csv",
@@ -675,6 +683,7 @@
      "bytes": 25301
     }
    },
+   "time_unit": "tick",
    "config_index": 1
   },
   {
@@ -725,8 +734,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r09/model.table.json",
-     "sha256": "b0f85c4f7c88b97fa5a244baafecf398e467a1e9c6d9b702f1c585782a241b59",
-     "bytes": 2215
+     "sha256": "a97eb7bc03c489e71dc23126f6c5ac441a910548949977272b864d02b33f33a7",
+     "bytes": 2234
     },
     "model_table_csv": {
      "path": "runs/r09/model.table.csv",
@@ -739,6 +748,7 @@
      "bytes": 77898
     }
    },
+   "time_unit": "tick",
    "config_index": 2
   },
   {
@@ -789,8 +799,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r10/model.table.json",
-     "sha256": "787c4b191e1683c03649c46b774335141da286c4a3a1cb63de8ded3df4aa8acd",
-     "bytes": 2190
+     "sha256": "4af986fb7e2d6cdb8b7127e0cee285201836c2cc8d074c29bc6baf1b398c9b87",
+     "bytes": 2209
     },
     "model_table_csv": {
      "path": "runs/r10/model.table.csv",
@@ -803,6 +813,7 @@
      "bytes": 77835
     }
    },
+   "time_unit": "tick",
    "config_index": 2
   },
   {
@@ -853,8 +864,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r11/model.table.json",
-     "sha256": "0e1fd2e492a6eb19fba5c1ba0af86f056a3af28a40bed26f923ecd7c8284f2b9",
-     "bytes": 2205
+     "sha256": "801b9a8dc5178c24b308b82ecd4f3e4830fc381dbefdc96b7416e538dd049e82",
+     "bytes": 2224
     },
     "model_table_csv": {
      "path": "runs/r11/model.table.csv",
@@ -867,6 +878,7 @@
      "bytes": 77667
     }
    },
+   "time_unit": "tick",
    "config_index": 2
   },
   {
@@ -917,8 +929,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r12/model.table.json",
-     "sha256": "17824cbb3ee850212dd1296439d3934686011ff65b2cd63911b6f35fa505bd98",
-     "bytes": 2221
+     "sha256": "9d97c0a0596dffd1cb35561b0ff8035d737ad9aed3c36639ddc150f5adbc3004",
+     "bytes": 2240
     },
     "model_table_csv": {
      "path": "runs/r12/model.table.csv",
@@ -931,6 +943,7 @@
      "bytes": 77643
     }
    },
+   "time_unit": "tick",
    "config_index": 2
   },
   {
@@ -980,8 +993,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r13/model.table.json",
-     "sha256": "8215f8f89bf4e28f9d22e44b03440d514a197a096187d7ff91b869d78bbd1e84",
-     "bytes": 659
+     "sha256": "5d46a252d28cad307e35fdf609e2918c3b8900d757795bf8e4823f7a899d5826",
+     "bytes": 678
     },
     "model_table_csv": {
      "path": "runs/r13/model.table.csv",
@@ -989,6 +1002,7 @@
      "bytes": 43
     }
    },
+   "time_unit": "tick",
    "config_index": 3
   },
   {
@@ -1038,8 +1052,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r14/model.table.json",
-     "sha256": "8215f8f89bf4e28f9d22e44b03440d514a197a096187d7ff91b869d78bbd1e84",
-     "bytes": 659
+     "sha256": "5d46a252d28cad307e35fdf609e2918c3b8900d757795bf8e4823f7a899d5826",
+     "bytes": 678
     },
     "model_table_csv": {
      "path": "runs/r14/model.table.csv",
@@ -1047,6 +1061,7 @@
      "bytes": 43
     }
    },
+   "time_unit": "tick",
    "config_index": 3
   },
   {
@@ -1096,8 +1111,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r15/model.table.json",
-     "sha256": "8215f8f89bf4e28f9d22e44b03440d514a197a096187d7ff91b869d78bbd1e84",
-     "bytes": 659
+     "sha256": "5d46a252d28cad307e35fdf609e2918c3b8900d757795bf8e4823f7a899d5826",
+     "bytes": 678
     },
     "model_table_csv": {
      "path": "runs/r15/model.table.csv",
@@ -1105,6 +1120,7 @@
      "bytes": 43
     }
    },
+   "time_unit": "tick",
    "config_index": 3
   },
   {
@@ -1154,8 +1170,8 @@
    "files": {
     "model_table_json": {
      "path": "runs/r16/model.table.json",
-     "sha256": "8215f8f89bf4e28f9d22e44b03440d514a197a096187d7ff91b869d78bbd1e84",
-     "bytes": 659
+     "sha256": "5d46a252d28cad307e35fdf609e2918c3b8900d757795bf8e4823f7a899d5826",
+     "bytes": 678
     },
     "model_table_csv": {
      "path": "runs/r16/model.table.csv",
@@ -1163,6 +1179,7 @@
      "bytes": 43
     }
    },
+   "time_unit": "tick",
    "config_index": 3
   }
  ]

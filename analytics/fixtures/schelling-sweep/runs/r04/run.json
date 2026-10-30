@@ -46,8 +46,8 @@
  "files": {
   "model_table_json": {
    "path": "runs/r04/model.table.json",
-   "sha256": "f90baadd23fd1741c00c00a67a4cad07438febdac89b3da808fae2a4dfd15219",
-   "bytes": 1088
+   "sha256": "9b47d63d3bf30027cbdc872c3e008b1473151c5421674d9655835a32cb45c478",
+   "bytes": 1107
   },
   "model_table_csv": {
    "path": "runs/r04/model.table.csv",
@@ -59,5 +59,6 @@
    "sha256": "3c98daf8e0320df980ffa0703fbeaa74db913f2b086cba4f9b48a0e89e9b82f6",
    "bytes": 22811
   }
- }
+ },
+ "time_unit": "tick"
 }
