@@ -20,6 +20,8 @@ import json
 import pathlib
 import shutil
 
+AFTER = ("exp1_shapes",)   # make_fixtures runs exp1_shapes first; the fallback below covers a lone run
+
 HERE = pathlib.Path(__file__).resolve().parent
 ANALYSIS = pathlib.Path("exp1-shapes") / "t51" / "synthetic-model" / "ANALYSIS.json"
 

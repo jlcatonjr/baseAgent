@@ -86,7 +86,8 @@ HOSTILE = {"schema": "baseagent-trace/v1", "model": "hostile-legend", "seed": 0,
 
 
 def plugins() -> list:
-    """The generator modules in analytics/fixtures_gen/ (each has generate(fixtures_dir)), in name order."""
+    """The generator modules in analytics/fixtures_gen/ (each has generate(fixtures_dir)): in name order, except that a
+    module declaring AFTER = ("other", ...) runs after those modules (an unknown name or a cycle is an error)."""
     import importlib.util
     mods = []
     for f in sorted((HERE / "fixtures_gen").glob("*.py")):
@@ -96,7 +97,23 @@ def plugins() -> list:
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         mods.append(mod)
-    return mods
+    by = {m.__name__.removeprefix("fixtures_gen_"): m for m in mods}
+    order, seen = [], set()
+
+    def visit(name, path=()):
+        if name in seen:
+            return
+        if name in path:
+            raise SystemExit(f"fixture plugins: a cycle through {name}")
+        for dep in getattr(by[name], "AFTER", ()):
+            if dep not in by:
+                raise SystemExit(f"fixture plugin {name}: unknown AFTER {dep!r}")
+            visit(dep, path + (name,))
+        seen.add(name)
+        order.append(by[name])
+    for name in by:
+        visit(name)
+    return order
 
 
 def _sha(p: pathlib.Path) -> str:

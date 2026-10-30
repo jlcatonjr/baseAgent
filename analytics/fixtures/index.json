@@ -488,6 +488,61 @@
    "bytes": 3566
   },
   {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/experiment.json",
+   "sha256": "831964284b2b66517dd8cfec64dc87667601e6f1b8fde78d9053c637313ae133",
+   "bytes": 3265
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/manifest.json",
+   "sha256": "8d45b3654a22f79b6b691d3155d1f6c0e1b6e7c31de8caab34903101929d179b",
+   "bytes": 12736
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/runs/r00001/events.jsonl.gz",
+   "sha256": "585cdeb04b4ba11af03914246681d0898f2f809c39330e06211534f3221f2240",
+   "bytes": 1390
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/runs/r00026/events.jsonl.gz",
+   "sha256": "bbb99f4f5faf3672e6219c7a2381a7b9aa5544288d6744d0bd62c9ec3fb07c47",
+   "bytes": 1602
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/runs.jsonl.gz",
+   "sha256": "bc9016f642cce443afbf5c851aa5a3c86f1d18116856900e850bc7a0920b4e80",
+   "bytes": 35769
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory/experiment.json",
+   "sha256": "ac5e620d071c47fa77da449f479e3b7b106816988db09aaa5f9bfe00a67164d9",
+   "bytes": 3943
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory/manifest.json",
+   "sha256": "6842ef998de44fd4e9ac730b0c2cde00a1bd251816633d4f801b5c920ae36c15",
+   "bytes": 11694
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory/runs.jsonl.gz",
+   "sha256": "133df73a2e86958b0a41873f77d3ec6d9f2832911214f9b83c63db685ef88828",
+   "bytes": 4382
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-pilot/experiment.json",
+   "sha256": "245447f715553f55f457eeffd4e0064c1050d2d0399e41b07c27597ad07b0047",
+   "bytes": 3831
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-pilot/manifest.json",
+   "sha256": "270ec6499b4c6ba77e845818e11a13a9dbcf9b63d9f01e618fdf39825cbe577f",
+   "bytes": 11589
+  },
+  {
+   "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-pilot/runs.jsonl.gz",
+   "sha256": "5021f5f59f1ab28b5978473de89b44d2eb751b5b28f30c0ce7f6227c1aabcee8",
+   "bytes": 4418
+  },
+  {
    "path": "results-root/experiments/20261030-000000-density-sweep/experiment.json",
    "sha256": "6cbb2a46310ed484988aedce59d19e5da99cf09ad717f5c7e98522d1dcd9cca0",
    "bytes": 992
