@@ -23,8 +23,8 @@ or value has been read. `[text]` marks an item that `ANALYSIS.json` does not fil
 
 ## 1. What was asked [text]
 
-- A1 purpose and the follow / add / subtract answers: :347-363. `[verify: Gode and Sunder 1993]` (:352) resolved
-  before publication (proposed to Kevin: `(Gode and Sunder 1993, 119)`, key `GodeSunder1993`).
+- A1 purpose and the follow / add / subtract answers: :347-363. `(Gode and Sunder 1993, 119)` (:352), key `GodeSunder1993`;
+  the `[verify: ...]` placeholder resolved as proposed (Kevin, 29 October 2026).
 - Q1-Q6: :365-376. Estimand (temperature 1.0, `top_p` 1): :378-381.
 
 ## 2. Design at a glance [text]

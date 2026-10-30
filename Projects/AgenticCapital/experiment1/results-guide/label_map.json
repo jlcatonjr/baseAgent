@@ -10,7 +10,7 @@
    "experiment1/config/analysis_v6.json"
   ],
   "method": "read the code; no ANALYSIS.json read",
-  "spec_sha256": "6250e4a9c9142e92de590e46845d500408e32de1eff9dcaf12c4395152dfbc9f",
+  "spec_sha256": "299b01364739a3eb6530a6e59363ab23d76efdfe00c0effe680b3b8c4bcaae70",
   "binding": "spec_ref line numbers hold only for this spec hash; tests fail if the spec changes, and the map is re-derived and re-reviewed"
  },
  "analysis_codes": {
