@@ -8,8 +8,8 @@
 //   import-llm         a T51 tier (augmented runs with `llm`) in run accounting
 //   import-perf        a 44,000-run synthetic control record, built on the fly in a temporary folder (never in the
 //                      tree) and served through a route on the page's own origin: the loader (runs table and period
-//                      tables) and the run and accounting pages must each open it in under 5 s. The ensemble page is
-//                      not timed: it draws all 11,000 runs of a family and takes minutes at this size.
+//                      tables) and the run, accounting and one-family pages must each open it in under 5 s (each the
+//                      faster of two attempts, so load from the rest of the suite does not fail it).
 import os from "node:os";
 import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
@@ -128,20 +128,24 @@ export async function register({ check, ROOT, fs, path }) {
         await lt.close();
         check(P, `the loader reads ${n} runs and their period tables in under ${PERF_LIMIT_MS / 1000} s`, n === made.runs && lms < PERF_LIMIT_MS, `${lms} ms`);
         console.error(`import-perf: loader read ${n} runs in ${lms} ms`);
-        // whole pages, to their "Opened" status (rendering included). The ensemble page is not timed here: it draws
-        // every run of a family (11,000 here) and takes minutes at this size; see the lane L-A report.
-        for (const pg of ["run", "accounting"]) {
-          const tab = await ctx.newPage();
-          const t0 = Date.now();
-          await tab.goto(`${origin}/${pg}/index.html?manifest=${encodeURIComponent(url)}`, { waitUntil: "commit" });
-          await tab.waitForFunction(() => /^Opened/.test(document.getElementById("status")?.textContent ?? "") ||
-            document.getElementById("status")?.dataset.kind === "error", null, { timeout: 120000, polling: 100 });
-          const ms = Date.now() - t0;
-          const text = await tab.textContent("#status");
-          await tab.close();
+        // whole pages, to their "Opened" status (rendering included), each the faster of two attempts, so a check that
+        // runs alongside the rest of the suite is not failed by machine load alone. The one-family page is timed too:
+        // it draws at most 200 run lines and a histogram above 400 values, so 11,000 runs per family are quick.
+        for (const pg of ["run", "accounting", "ensemble"]) {
+          let best = Infinity, text = "";
+          for (let attempt = 0; attempt < 2 && best >= PERF_LIMIT_MS; attempt++) {
+            const tab = await ctx.newPage();
+            const t0 = Date.now();
+            await tab.goto(`${origin}/${pg}/index.html?manifest=${encodeURIComponent(url)}`, { waitUntil: "commit" });
+            await tab.waitForFunction(() => /^Opened/.test(document.getElementById("status")?.textContent ?? "") ||
+              document.getElementById("status")?.dataset.kind === "error", null, { timeout: 120000, polling: 100 });
+            best = Math.min(best, Date.now() - t0);
+            text = await tab.textContent("#status");
+            await tab.close();
+          }
           check(P, `${pg}: opens the 44,000-run experiment`, text.includes(`${made.runs} runs`), text);
-          check(P, `${pg}: in under ${PERF_LIMIT_MS / 1000} s`, ms < PERF_LIMIT_MS, `${ms} ms`);
-          console.error(`import-perf: ${pg} opened ${made.runs} runs in ${ms} ms`);
+          check(P, `${pg}: in under ${PERF_LIMIT_MS / 1000} s`, best < PERF_LIMIT_MS, `${best} ms (best of up to two)`);
+          console.error(`import-perf: ${pg} opened ${made.runs} runs in ${best} ms`);
         }
         await ctx.unroute("**/__perf__/**");
       } finally {
