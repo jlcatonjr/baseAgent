@@ -5,7 +5,7 @@
 
 - Modules mapped: **50**
 - Packages: **6**
-- Internal import edges: **94**
+- Internal import edges: **95**
 - Distinct external dependencies: **1**
 
 ---
@@ -23,7 +23,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 | Package | Modules | Depends on |
 | --- | --- | --- |
 | `baseagent` | 15 | `baseagent.analytics`, `baseagent.checks`, `baseagent.production` |
-| `baseagent.analytics` | 7 | `baseagent` |
+| `baseagent.analytics` | 7 | `baseagent`, `baseagent.checks` |
 | `baseagent.checks` | 9 | `baseagent`, `baseagent.analytics` |
 | `baseagent.markets` | 2 | `baseagent`, `baseagent.markets.cda` |
 | `baseagent.markets.cda` | 8 | `baseagent`, `baseagent.markets` |
@@ -53,14 +53,14 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.analytics.declare` | — | `baseagent.analytics`, `baseagent.analytics.collect`, `baseagent.analytics.record` |
 | `baseagent.analytics.outdir` | `baseagent.capability` | `baseagent.analytics`, `baseagent.analytics.batch`, `baseagent.analytics.record`, `baseagent.analytics.results` |
 | `baseagent.analytics.record` | `baseagent._version`, `baseagent.analytics.collect`, `baseagent.analytics.declare`, `baseagent.analytics.outdir` | `baseagent.analytics`, `baseagent.analytics.batch`, `baseagent.analytics.results`, `baseagent.checks.runs` |
-| `baseagent.analytics.releases` | — | `baseagent.analytics.results` |
+| `baseagent.analytics.releases` | `baseagent.checks._schema` | `baseagent.analytics.results` |
 | `baseagent.analytics.results` | `baseagent.analytics.batch`, `baseagent.analytics.outdir`, `baseagent.analytics.record`, `baseagent.analytics.releases` | — |
 | `baseagent.capability` | `baseagent.space` | `baseagent`, `baseagent.agent`, `baseagent.analytics.outdir`, `baseagent.model`, `baseagent.space` |
 | `baseagent.checks` | `baseagent.checks._report` | — |
 | `baseagent.checks._json` | — | `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
 | `baseagent.checks._repo` | `baseagent.errors` | `baseagent.checks.drift`, `baseagent.checks.manifest` |
 | `baseagent.checks._report` | `baseagent._version` | `baseagent.checks`, `baseagent.checks.drift`, `baseagent.checks.manifest`, `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
-| `baseagent.checks._schema` | `baseagent.errors` | `baseagent.checks.manifest`, `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
+| `baseagent.checks._schema` | `baseagent.errors` | `baseagent.analytics.releases`, `baseagent.checks.manifest`, `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
 | `baseagent.checks.drift` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.errors` | — |
 | `baseagent.checks.manifest` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
 | `baseagent.checks.runs` | `baseagent.analytics.record`, `baseagent.checks._json`, `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
@@ -131,6 +131,7 @@ flowchart LR
     baseagent --> baseagent_checks
     baseagent --> baseagent_production
     baseagent_analytics --> baseagent
+    baseagent_analytics --> baseagent_checks
     baseagent_checks --> baseagent
     baseagent_checks --> baseagent_analytics
     baseagent_markets --> baseagent
@@ -155,6 +156,7 @@ digraph "baseagent architecture" {
     "baseagent" -> "baseagent.checks";
     "baseagent" -> "baseagent.production";
     "baseagent.analytics" -> "baseagent";
+    "baseagent.analytics" -> "baseagent.checks";
     "baseagent.checks" -> "baseagent";
     "baseagent.checks" -> "baseagent.analytics";
     "baseagent.markets" -> "baseagent";
@@ -286,8 +288,12 @@ digraph "baseagent architecture" {
       "package": "baseagent.analytics",
       "path": "baseagent/analytics/releases.py",
       "is_package": false,
-      "imports_internal": [],
-      "external": [],
+      "imports_internal": [
+        "baseagent.checks._schema"
+      ],
+      "external": [
+        "cryptography"
+      ],
       "repo_local": []
     },
     "baseagent.analytics.results": {
@@ -745,6 +751,10 @@ digraph "baseagent architecture" {
       "target": "baseagent"
     },
     {
+      "source": "baseagent.analytics",
+      "target": "baseagent.checks"
+    },
+    {
       "source": "baseagent.checks",
       "target": "baseagent"
     },
@@ -853,6 +863,10 @@ digraph "baseagent architecture" {
     {
       "source": "baseagent.analytics.record",
       "target": "baseagent.analytics.outdir"
+    },
+    {
+      "source": "baseagent.analytics.releases",
+      "target": "baseagent.checks._schema"
     },
     {
       "source": "baseagent.analytics.results",

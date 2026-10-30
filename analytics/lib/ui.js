@@ -188,12 +188,15 @@ export function plural(n, one, many = `${one}s`) {
 }
 
 // The release banner (metaplan C2/C4): shown on every page that displays data a release governs. Inserted once, at
-// the top of <main>. Lane L-B owns its wording.
+// the top of <main>. Lane L-B owns its wording: the release id and its publication terms, and the strictest terms
+// ("collaborators only; not for publication") when the manifest states none.
 export function showRelease(m) {
   document.getElementById("release-banner")?.remove();
   if (!m || !m.release) return;
-  const text = `Released data (release ${m.release.id}). ${m.release.publication ?? "Collaborators only; not for publication."}`;
-  document.querySelector("main")?.prepend(el("p", { id: "release-banner", class: "notice", role: "note", text }));
+  const id = String(m.release.id ?? "").trim() || "unnamed";
+  const terms = String(m.release.publication ?? "").trim() || "collaborators only; not for publication";
+  document.querySelector("main")?.prepend(el("p", { id: "release-banner", class: "notice", role: "note" },
+    el("strong", { text: "Released data. " }), `Release ${id}. Terms: ${terms}${/[.!?]$/.test(terms) ? "" : "."}`));
 }
 
 export function badge(statusName) {
