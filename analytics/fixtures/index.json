@@ -8,6 +8,16 @@
    "bytes": 1908
   },
   {
+   "path": "example.analysis.v2-levels.json",
+   "sha256": "b537b2df6cecb1edbf5831dd05d8e1a77efbf854f0831c2470c500f23c450c5e",
+   "bytes": 1554
+  },
+  {
+   "path": "example.analysis.v2.json",
+   "sha256": "0195fca6aba0105de457078e5035ef421532d09151cd24aab5c634c085109083",
+   "bytes": 7774
+  },
+  {
    "path": "exp1-shapes/README.md",
    "sha256": "0abbca9bd9c0a498f357bff326dde62ffbd2f30bbd0c117460ec8d49524e9f4d",
    "bytes": 134

@@ -31,8 +31,8 @@
 <main id="main">
   <p class="lede">Draws the comparisons an analysis file reports, with their intervals, n and labels as the file
     states them. It computes nothing: no interval, no verdict and no pooled result comes from this page.</p>
-  <p class="notice info">The file format, <code>baseagent-analysis/v1</code>, is a draft. Who decides it is still
-    open.</p>
+  <p class="notice info">The file formats, <code>baseagent-analysis/v1</code> and <code>v2</code>, are drafts. Who
+    decides them is still open.</p>
   <section class="panel" aria-labelledby="open-h">
     <h2 id="open-h">Open data</h2>
     <div id="open"></div>
@@ -44,6 +44,11 @@
     <dl class="kv" id="meta"></dl>
   </section>
   <div id="bands"></div>
+  <section class="panel" id="file-details" hidden aria-labelledby="file-details-h">
+    <h2 id="file-details-h">File-wide fields, as written</h2>
+    <p class="lede">The analysis file's own blocks, copied as they are. Nested values are shown as JSON.</p>
+    <div id="file-details-body"></div>
+  </section>
 </main>
 </body>
 </html>

@@ -3,9 +3,9 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **50**
-- Packages: **6**
-- Internal import edges: **94**
+- Modules mapped: **52**
+- Packages: **7**
+- Internal import edges: **96**
 - Distinct external dependencies: **1**
 
 ---
@@ -23,7 +23,8 @@ Inter-package import dependencies (module-level detail in the tables below).
 | Package | Modules | Depends on |
 | --- | --- | --- |
 | `baseagent` | 15 | `baseagent.analytics`, `baseagent.checks`, `baseagent.production` |
-| `baseagent.analytics` | 7 | `baseagent` |
+| `baseagent.analytics` | 8 | `baseagent` |
+| `baseagent.analytics.adapters` | 1 | `baseagent.analytics`, `baseagent.checks` |
 | `baseagent.checks` | 9 | `baseagent`, `baseagent.analytics` |
 | `baseagent.markets` | 2 | `baseagent`, `baseagent.markets.cda` |
 | `baseagent.markets.cda` | 8 | `baseagent`, `baseagent.markets` |
@@ -48,19 +49,21 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent._version` | — | `baseagent`, `baseagent.analytics.record`, `baseagent.checks._report` |
 | `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
 | `baseagent.analytics` | `baseagent.analytics.collect`, `baseagent.analytics.declare`, `baseagent.analytics.outdir`, `baseagent.analytics.record` | — |
+| `baseagent.analytics.adapters` | — | — |
+| `baseagent.analytics.adapters.exp1_analysis` | `baseagent.analytics.releases`, `baseagent.checks._schema` | — |
 | `baseagent.analytics.batch` | `baseagent.analytics.outdir`, `baseagent.analytics.record` | `baseagent.analytics.results` |
 | `baseagent.analytics.collect` | `baseagent.analytics.declare` | `baseagent.analytics`, `baseagent.analytics.record` |
 | `baseagent.analytics.declare` | — | `baseagent.analytics`, `baseagent.analytics.collect`, `baseagent.analytics.record` |
 | `baseagent.analytics.outdir` | `baseagent.capability` | `baseagent.analytics`, `baseagent.analytics.batch`, `baseagent.analytics.record`, `baseagent.analytics.results` |
 | `baseagent.analytics.record` | `baseagent._version`, `baseagent.analytics.collect`, `baseagent.analytics.declare`, `baseagent.analytics.outdir` | `baseagent.analytics`, `baseagent.analytics.batch`, `baseagent.analytics.results`, `baseagent.checks.runs` |
-| `baseagent.analytics.releases` | — | `baseagent.analytics.results` |
+| `baseagent.analytics.releases` | — | `baseagent.analytics.adapters.exp1_analysis`, `baseagent.analytics.results` |
 | `baseagent.analytics.results` | `baseagent.analytics.batch`, `baseagent.analytics.outdir`, `baseagent.analytics.record`, `baseagent.analytics.releases` | — |
 | `baseagent.capability` | `baseagent.space` | `baseagent`, `baseagent.agent`, `baseagent.analytics.outdir`, `baseagent.model`, `baseagent.space` |
 | `baseagent.checks` | `baseagent.checks._report` | — |
 | `baseagent.checks._json` | — | `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
 | `baseagent.checks._repo` | `baseagent.errors` | `baseagent.checks.drift`, `baseagent.checks.manifest` |
 | `baseagent.checks._report` | `baseagent._version` | `baseagent.checks`, `baseagent.checks.drift`, `baseagent.checks.manifest`, `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
-| `baseagent.checks._schema` | `baseagent.errors` | `baseagent.checks.manifest`, `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
+| `baseagent.checks._schema` | `baseagent.errors` | `baseagent.analytics.adapters.exp1_analysis`, `baseagent.checks.manifest`, `baseagent.checks.runs`, `baseagent.checks.stream`, `baseagent.checks.trace` |
 | `baseagent.checks.drift` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.errors` | — |
 | `baseagent.checks.manifest` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
 | `baseagent.checks.runs` | `baseagent.analytics.record`, `baseagent.checks._json`, `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
@@ -119,6 +122,8 @@ flowchart LR
     class baseagent root
     baseagent_analytics["baseagent.analytics"]
     class baseagent_analytics sub
+    baseagent_analytics_adapters["baseagent.analytics.adapters"]
+    class baseagent_analytics_adapters sub
     baseagent_checks["baseagent.checks"]
     class baseagent_checks sub
     baseagent_markets["baseagent.markets"]
@@ -131,6 +136,8 @@ flowchart LR
     baseagent --> baseagent_checks
     baseagent --> baseagent_production
     baseagent_analytics --> baseagent
+    baseagent_analytics_adapters --> baseagent_analytics
+    baseagent_analytics_adapters --> baseagent_checks
     baseagent_checks --> baseagent
     baseagent_checks --> baseagent_analytics
     baseagent_markets --> baseagent
@@ -147,6 +154,7 @@ digraph "baseagent architecture" {
     edge [fontsize=9];
     "baseagent" [fillcolor="#e8eefb"];
     "baseagent.analytics" [fillcolor="#eef6ee"];
+    "baseagent.analytics.adapters" [fillcolor="#eef6ee"];
     "baseagent.checks" [fillcolor="#eef6ee"];
     "baseagent.markets" [fillcolor="#eef6ee"];
     "baseagent.markets.cda" [fillcolor="#eef6ee"];
@@ -155,6 +163,8 @@ digraph "baseagent architecture" {
     "baseagent" -> "baseagent.checks";
     "baseagent" -> "baseagent.production";
     "baseagent.analytics" -> "baseagent";
+    "baseagent.analytics.adapters" -> "baseagent.analytics";
+    "baseagent.analytics.adapters" -> "baseagent.checks";
     "baseagent.checks" -> "baseagent";
     "baseagent.checks" -> "baseagent.analytics";
     "baseagent.markets" -> "baseagent";
@@ -226,6 +236,25 @@ digraph "baseagent architecture" {
         "baseagent.analytics.declare",
         "baseagent.analytics.outdir",
         "baseagent.analytics.record"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.analytics.adapters": {
+      "package": "baseagent.analytics",
+      "path": "baseagent/analytics/adapters/__init__.py",
+      "is_package": true,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.analytics.adapters.exp1_analysis": {
+      "package": "baseagent.analytics.adapters",
+      "path": "baseagent/analytics/adapters/exp1_analysis.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.analytics.releases",
+        "baseagent.checks._schema"
       ],
       "external": [],
       "repo_local": []
@@ -745,6 +774,14 @@ digraph "baseagent architecture" {
       "target": "baseagent"
     },
     {
+      "source": "baseagent.analytics.adapters",
+      "target": "baseagent.analytics"
+    },
+    {
+      "source": "baseagent.analytics.adapters",
+      "target": "baseagent.checks"
+    },
+    {
       "source": "baseagent.checks",
       "target": "baseagent"
     },
@@ -821,6 +858,14 @@ digraph "baseagent architecture" {
     {
       "source": "baseagent.analytics",
       "target": "baseagent.analytics.record"
+    },
+    {
+      "source": "baseagent.analytics.adapters.exp1_analysis",
+      "target": "baseagent.analytics.releases"
+    },
+    {
+      "source": "baseagent.analytics.adapters.exp1_analysis",
+      "target": "baseagent.checks._schema"
     },
     {
       "source": "baseagent.analytics.batch",
