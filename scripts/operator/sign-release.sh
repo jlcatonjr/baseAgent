@@ -7,7 +7,8 @@
 #
 # Run it in your own Terminal, never in an agent session (it refuses). It:
 #   1. checks the record: a regular file at references/releases/<id>.json, not TEMPLATE or test*, unsigned, no
-#      template keys; prints its terms (paths and hashes only, never a released file's contents);
+#      template keys; prints its terms (paths and hashes only, never a released file's contents) and its payload
+#      sha256, which step 3 passes to the helper: a record changed after this summary is refused, not signed;
 #   2. checks the pinned public key file's sha256 and the helper's sha256 (it runs a private copy of the helper with
 #      `python -I`, so no repository code runs in the process that holds the key);
 #   3. reads the Ed25519 private key for this one command from the macOS Keychain (service
@@ -53,7 +54,7 @@ KEYCHAIN_SERVICE=baseagent-release-signing-key
 PUB="$REPO/.github/agents/references/authorized-verify-keys/$KEY_ID.pub.pem"
 PUB_SHA256=faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8   # = PINNED_KEYS in releases.py
 HELPER="$REPO/scripts/operator/sign_release.py"
-HELPER_SHA256=3929004496dbf5da3f88bf1651a6fbba23a366c02f2cf210aac86f1b3a118c75
+HELPER_SHA256=9fd7123fbdbb2ae96712c4aee8cfc0f4dc19034c9644cc716968de9e7a574a67
 # The root-owned signing install (tmp/operator/01-signing-env.sh): it has `cryptography`; macOS LibreSSL can't read
 # Ed25519 keys.
 PY=/opt/agentteams-signing/pipx/venvs/agentteams/bin/python
@@ -78,7 +79,11 @@ WORK="$(/usr/bin/mktemp -d)"; trap '/bin/rm -rf "$WORK"' EXIT
 [[ "$(/usr/bin/shasum -a 256 < "$WORK/sign_release.py" | /usr/bin/cut -d' ' -f1)" == "$HELPER_SHA256" ]] \
   || die "scripts/operator/sign_release.py differs from its pinned sha256 (review the change, then update HELPER_SHA256)"
 H="$WORK/sign_release.py"
-( cd "$WORK" && "$PY" -I "$H" summary "$FILE" ) || die "the record is not signable"
+SUMMARY="$( cd "$WORK" && "$PY" -I "$H" summary "$FILE" )" || die "the record is not signable"
+printf '%s\n' "$SUMMARY"
+# the payload hash shown here is the one signed: the helper refuses a record whose payload differs from it
+PAYLOAD_SHA256="$(printf '%s\n' "$SUMMARY" | /usr/bin/sed -n 's/^payload  *sha256 \([0-9a-f]\{64\}\)$/\1/p')"
+[[ "$PAYLOAD_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "the summary printed no payload sha256"
 /usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" >/dev/null 2>&1 \
   || die "no Keychain item (service $KEYCHAIN_SERVICE, account $KEY_ID); see the set-up note at the top of this script"
 echo "checks OK: record, pinned public key, helper and Keychain item"
@@ -88,7 +93,7 @@ check_only_stop "signing $ARG"
 echo "Check the terms above: John and Kevin named with date and channel, recipients, publication, expiry, every file."
 ask "Sign release $ID with $KEY_ID?" || die "not signed"
 /usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" -w \
-  | ( cd "$WORK" && "$PY" -I "$H" sign "$FILE" "$PUB" ) || die "signing failed; the record is unchanged"
+  | ( cd "$WORK" && "$PY" -I "$H" sign "$FILE" "$PUB" "$PAYLOAD_SHA256" ) || die "signing failed; the record is unchanged"
 
 # ---- 4. verify with the repository's checker, in a process without the key ----------------------------------------
 "$PY" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from baseagent.analytics import releases; raise SystemExit(releases.main(["check", sys.argv[2]]))' "$REPO" "$ID" \

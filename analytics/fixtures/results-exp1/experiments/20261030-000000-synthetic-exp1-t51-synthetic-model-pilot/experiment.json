@@ -66,6 +66,7 @@
   },
   "phase": "pilot",
   "tier": "pilot",
+  "cohort": 1,
   "synthetic": true,
   "files": [
    {
@@ -142,6 +143,7 @@
    "wealth"
   ],
   "nonfinite_to_null": 0,
-  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0"
+  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
+  "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
  }
 }

@@ -48,7 +48,7 @@
           },
           "source": {
             "type": "string",
-            "description": "spec file:line, or 'undefined in spec'"
+            "description": "spec file:line or file:first-last (a range of lines), or 'undefined in spec'"
           }
         }
       }

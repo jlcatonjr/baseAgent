@@ -65,7 +65,8 @@ class Collector:
             raise ValueError("levels are 'model' and/or 'agent'")
         self.decl = declaration
         self.every = every
-        key_t = {"name": "t", "unit": "tick", "description": "tick at which the sample was taken", "role": "key"}
+        unit = "period" if declaration.time_unit == "period" else "tick"     # the key's unit is the model's time unit
+        key_t = {"name": "t", "unit": unit, "description": f"{unit} at which the sample was taken", "role": "key"}
         key_a = {"name": "agent", "unit": None, "description": "agent id (aid)", "role": "key"}
         self.tables: dict = {}
         for level, keys in (("model", [key_t]), ("agent", [key_t, key_a])):

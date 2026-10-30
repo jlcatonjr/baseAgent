@@ -8,21 +8,17 @@ Writes fixtures/:
     example.analysis.v2-levels.json  a small hand-written file whose intervals DO state levels (two levels, and one
                                      not stated), so the panel's level labels are exercised. Invented values.
 
-Plugins run in name order, so this one runs before exp1_shapes.py has written ANALYSIS.json. It therefore writes the
-exp1-shapes folder itself (exp1_shapes.generate, seeded, so the bytes are the ones exp1_shapes writes next), converts
-it, and removes the folder again for exp1_shapes' own run. tests/test_analytics_analysis_v2.py checks that the
-committed v2 file equals the adapter's output on the committed ANALYSIS.json.
+AFTER = ("exp1_shapes",): make_fixtures runs exp1_shapes first and rewrites fixtures/index.json after each plugin, so
+the adapter finds ANALYSIS.json written and listed there (its synthetic exemption needs that listing).
+tests/test_analytics_analysis_v2.py checks that the committed v2 file equals the adapter's output on the committed
+ANALYSIS.json.
 """
 from __future__ import annotations
 
-import importlib.util
 import json
 import pathlib
-import shutil
 
-AFTER = ("exp1_shapes",)   # make_fixtures runs exp1_shapes first; the fallback below covers a lone run
-
-HERE = pathlib.Path(__file__).resolve().parent
+AFTER = ("exp1_shapes",)
 ANALYSIS = pathlib.Path("exp1-shapes") / "t51" / "synthetic-model" / "ANALYSIS.json"
 
 LEVELS = {
@@ -48,23 +44,8 @@ LEVELS = {
 }
 
 
-def _load(name: str):
-    spec = importlib.util.spec_from_file_location(f"fixtures_gen_{name}_for_analysis_v2", HERE / f"{name}.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def generate(fix: pathlib.Path) -> None:
     from baseagent.analytics.adapters.exp1_analysis import convert_file
-    src = fix / ANALYSIS
-    made = not (fix / "exp1-shapes").exists()
-    if made:
-        _load("exp1_shapes").generate(fix)
-    try:
-        doc = convert_file(src)
-    finally:
-        if made:
-            shutil.rmtree(fix / "exp1-shapes")
+    doc = convert_file(fix / ANALYSIS)
     (fix / "example.analysis.v2.json").write_text(json.dumps(doc, indent=1) + "\n")
     (fix / "example.analysis.v2-levels.json").write_text(json.dumps(LEVELS, indent=1) + "\n")

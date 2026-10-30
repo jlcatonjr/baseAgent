@@ -330,8 +330,19 @@ def test_server_withholds_an_imported_experiment_without_a_valid_release_and_ser
         for name, why in (("unreleased", b"no release record"), ("expired", b"expired")):
             code, text = _get(port, f"/api/file/{rid}/{name}/manifest.json")
             assert code == 403 and b"withheld" in text and why in text, text
+        # /api/experiments (S1): a withheld experiment is listed with its name, folder and reason only
+        VALUE_FIELDS = {"counts", "checks", "runs", "runs_in_table", "phase", "configs", "seeds", "model"}
+        code, text = _get(port, f"/api/experiments?root={rid}")
+        exps = {e["rel"]: e for e in json.loads(text)["experiments"]}
+        assert code == 200 and exps["released"]["runs"] == 1 and exps["released"]["counts"] is None
+        for name, why in (("unreleased", "no release record"), ("expired", "expired")):
+            e = exps[name]
+            assert set(e) == {"rel", "name", "recorded", "status", "finished", "status_note"}, e
+            assert e["status"].startswith("withheld: ") and why in e["status"] and not VALUE_FIELDS & set(e)
         (keys["rel"] / "r1.json").unlink()                       # the gate is re-checked on every request
         assert _get(port, f"/api/file/{rid}/released/manifest.json")[0] == 403
+        e = {e["rel"]: e for e in json.loads(_get(port, f"/api/experiments?root={rid}")[1])["experiments"]}["released"]
+        assert e["status"].startswith("withheld: ") and not VALUE_FIELDS & set(e)
     finally:
         holder["h"].shutdown()
 
@@ -354,11 +365,24 @@ def test_the_helper_signs_what_releases_verifies(keys, encode, monkeypatch):
     p = save(keys, body())
     s = _helper(["summary", str(p)])
     assert s.returncode == 0 and b"released by  John" in s.stdout and b"payload      sha256" in s.stdout
-    r = _helper(["sign", str(p), str(keys["pub"])], stdin=encode(keys["priv_pem"]))
+    shown = next(x.split()[-1] for x in s.stdout.decode().splitlines() if x.startswith("payload"))
+    assert shown == hashlib.sha256(releases.canonical(body())).hexdigest()
+    r = _helper(["sign", str(p), str(keys["pub"]), shown], stdin=encode(keys["priv_pem"]))
     assert r.returncode == 0, r.stderr
     assert keys["priv_pem"] not in r.stdout + r.stderr and b"PRIVATE" not in r.stdout + r.stderr
     assert releases.check("r1").ok
-    assert _helper(["sign", str(p), str(keys["pub"])], stdin=keys["priv_pem"]).returncode == 1   # already signed
+    assert _helper(["sign", str(p), str(keys["pub"]), shown], stdin=keys["priv_pem"]).returncode == 1   # already signed
+
+
+def test_the_helper_signs_only_the_payload_the_summary_showed(keys):
+    p = save(keys, body())
+    shown = next(x.split()[-1] for x in _helper(["summary", str(p)]).stdout.decode().splitlines() if x.startswith("payload"))
+    save(keys, body(publication="Edited after review."))
+    r = _helper(["sign", str(p), str(keys["pub"]), shown], stdin=keys["priv_pem"])
+    assert r.returncode == 1 and b"changed after review" in r.stderr and "signature" not in json.loads(p.read_text())
+    assert _helper(["sign", str(p), str(keys["pub"])], stdin=keys["priv_pem"]).returncode == 2       # no hash: usage
+    r = _helper(["sign", str(p), str(keys["pub"]), "not-a-hash"], stdin=keys["priv_pem"])
+    assert r.returncode == 1 and b"not a sha256" in r.stderr
 
 
 def test_the_helper_refuses_a_key_that_is_not_the_pinned_one_and_templates(keys):
@@ -367,9 +391,10 @@ def test_the_helper_refuses_a_key_that_is_not_the_pinned_one_and_templates(keys)
     other = Ed25519PrivateKey.generate().private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
                                                        serialization.NoEncryption())
     p = save(keys, body())
-    r = _helper(["sign", str(p), str(keys["pub"])], stdin=other)
+    shown = hashlib.sha256(releases.canonical(body())).hexdigest()
+    r = _helper(["sign", str(p), str(keys["pub"]), shown], stdin=other)
     assert r.returncode == 1 and b"not the private half" in r.stderr and "signature" not in json.loads(p.read_text())
-    assert _helper(["sign", str(p), str(keys["pub"])], stdin=b"").returncode == 1
+    assert _helper(["sign", str(p), str(keys["pub"]), shown], stdin=b"").returncode == 1
     t = save(keys, {**body(id="TEMPLATE")})
     assert _helper(["summary", str(t)]).returncode == 1
     tpl = save(keys, {**body(id="r5"), "_about": "x"})
@@ -381,6 +406,7 @@ def test_the_signing_script_pins_the_helper_and_refuses_agent_sessions():
     pin = next(line.split("=", 1)[1].split()[0] for line in text.splitlines() if line.startswith("HELPER_SHA256="))
     assert pin == hashlib.sha256(HELPER.read_bytes()).hexdigest()
     assert f"PUB_SHA256={releases.PINNED_KEYS['jim-operator-2026-10']}" in text
+    assert 'sign "$FILE" "$PUB" "$PAYLOAD_SHA256"' in text          # the summary's payload hash is what is signed
     env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "CLAUDECODE": "1"}
     r = subprocess.run(["/bin/bash", "-p", str(SHELL), "references/releases/x.json"], env=env, capture_output=True,
                        text=True, timeout=30)

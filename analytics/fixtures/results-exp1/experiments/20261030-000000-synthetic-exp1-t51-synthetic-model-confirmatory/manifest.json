@@ -10,7 +10,7 @@
     "name": "eff",
     "level": "model",
     "unit": "fraction",
-    "description": "The period's gains over the maximum (M1)."
+    "description": "Efficiency: gains over the maximum per period, averaged over the run's periods (M1)."
    },
    {
     "name": "eff_first",
@@ -28,13 +28,13 @@
     "name": "eff_cap",
     "level": "model",
     "unit": "fraction",
-    "description": "In capped cells, the period's gains against the best five trades could earn (M1)."
+    "description": "In capped cells, efficiency against the best five trades could earn (M1)."
    },
    {
     "name": "trades",
     "level": "model",
-    "unit": "trades",
-    "description": "Trades in the period (M2)."
+    "unit": "trades per period",
+    "description": "Volume: trades per period (M2)."
    },
    {
     "name": "zero_trade_share",
@@ -160,7 +160,7 @@
     "name": "ticks",
     "level": "model",
     "unit": "turns",
-    "description": "The turns the period used (M10); the tick count rises by one after each turn."
+    "description": "The turns used (M10)."
    },
    {
     "name": "resid_continuous",
@@ -178,13 +178,13 @@
     "name": "opportunities",
     "level": "model",
     "unit": "opportunities",
-    "description": "Decision opportunities in the period: turns at which an active trader holding no unbooked fill chooses a price or none."
+    "description": "Decision opportunities: turns at which an active trader holding no unbooked fill chooses a price or none."
    },
    {
     "name": "quotes",
     "level": "model",
     "unit": "quotes",
-    "description": "Quotes submitted in the period: every submitted price, ignored quotes included."
+    "description": "Submitted quotes: every submitted price, ignored quotes included; a no-quote is not counted."
    },
    {
     "name": "no_quote_share",
@@ -238,7 +238,7 @@
     "name": "late_bookings",
     "level": "model",
     "unit": "bookings",
-    "description": "Fills booked at period end by the settlement rule."
+    "description": "Fills booked at period end by the settlement rule: every outstanding fill is booked when a period ends."
    }
   ]
  },
@@ -307,8 +307,8 @@
  "runs": [],
  "runs_table": {
   "path": "runs.jsonl.gz",
-  "sha256": "133df73a2e86958b0a41873f77d3ec6d9f2832911214f9b83c63db685ef88828",
-  "bytes": 4382,
+  "sha256": "3317ba3ea40f764311c8492fc4d530e2f9739842f3f892ade55ac57cc13c4c99",
+  "bytes": 4469,
   "rows": 12
  },
  "release": null,
@@ -331,67 +331,68 @@
   },
   "phase": "confirmatory",
   "tier": "confirmatory",
+  "cohort": 1,
   "synthetic": true,
   "files": [
    {
     "path": "synthetic-model/LS-A_confirmatory_500001.result.json",
-    "sha256": "edda3f434a380d6d5a27fde4b77a76e83b9ca04c52900ac58de214d1ecff7ecc",
+    "sha256": "d65a8d9a9ebd1f04602933e5f384df394957c0ae0cbd93fda517d1f6151b6c68",
     "bytes": 2944
    },
    {
     "path": "synthetic-model/LS-A_confirmatory_500002.result.json",
-    "sha256": "8fe785af883810211c5a379a9125ee6ec9dc6b157df2bfba762eacdb4d4a784d",
+    "sha256": "dfc8b4538f9b43e4b187179f48aea8c6454ad439e91803a3231e0e6874500ee1",
     "bytes": 2939
    },
    {
     "path": "synthetic-model/LS-A_confirmatory_500003.result.json",
-    "sha256": "ccd53c9f0012dc79ac8c2147b24356d2cce27a0fe9327b05cce38082ef9dd55f",
+    "sha256": "a1df82681f4b7aeee957bcafc193ec1f3ee19aa0336267dc8a7831b95af675cd",
     "bytes": 2939
    },
    {
     "path": "synthetic-model/LS-A_confirmatory_500004.result.json",
-    "sha256": "9fd5957b1bbeabe2c6995d82bd5060d3f3713a0fc8edd4e77ceae3f1983c6791",
+    "sha256": "0118c9066f40fed06b0e8e6830898fd07c58ff7e4ccd01543a69d052538ee452",
     "bytes": 2930
    },
    {
     "path": "synthetic-model/LS-A_confirmatory_500005.result.json",
-    "sha256": "7e92980ceea228d88abdbac2e07201a1049f3de845f64e1030a96ece598a7da3",
+    "sha256": "6499237dacb734001a8ff6aa6002847dac710ace1e2b0adbea0dd764e1a24291",
     "bytes": 2939
    },
    {
     "path": "synthetic-model/LS-A_confirmatory_500006.result.json",
-    "sha256": "3f972eb4b7fa31eb1b965268ef2588c9cb21c0284e4944d5c9603bb3f6d2f78c",
-    "bytes": 2941
+    "sha256": "415c49ef8056b46a56ee592b9b4ed12dacf1978a63f3fd7292ab9170caf40a93",
+    "bytes": 2943
    },
    {
     "path": "synthetic-model/LS-B_confirmatory_500001.result.json",
-    "sha256": "916edaec54937e1ac8fb80dc7ca81667cebc3a28204642f4b4eb8f2eaacc0e82",
+    "sha256": "d12f6f06c2fdeae2f5c083f75e02978cc5c81f435c9ea3843326de962b947c8c",
     "bytes": 2932
    },
    {
     "path": "synthetic-model/LS-B_confirmatory_500002.result.json",
-    "sha256": "a6122a3ad5748a1ceead708cdebf8c8d28928ee3f64b4f06fd21b3b72e9ae6df",
+    "sha256": "3d1df3c5aff92663064297b62ff6b3568fbba8476de2385769f7dbbab17b629d",
     "bytes": 2940
    },
    {
     "path": "synthetic-model/LS-B_confirmatory_500003.result.json",
-    "sha256": "4245ae15581ce06b05f0bbfc3d3b42eac1e45c17f470332d41f880c10615ff59",
+    "sha256": "51e75f87c4fd1a19d40700842ce503cf061d06e2c84d56ee74472e185afc0ae1",
     "bytes": 2937
    },
    {
     "path": "synthetic-model/LS-B_confirmatory_500004.result.json",
-    "sha256": "6df481de8cdddaed21247237d2030b81b3acb5fcdab22e6d32027ef367d725d9",
+    "sha256": "cd0d7ee028cbd66270bc1f38c2d1969df4d047a24a82f8549eaabb32ae8a6b88",
     "bytes": 2935
    },
    {
     "path": "synthetic-model/LS-B_confirmatory_500005.result.json",
-    "sha256": "0e86b6c25e756158ad0be4563bd1829efe3f090fa36c53a1c1a32b41c1a292ae",
+    "sha256": "3c5c21d1de487a4dbf38d74c3f3fb4351a9fb6134e5b836936e73183dae2b75e",
     "bytes": 2938
    },
    {
     "path": "synthetic-model/LS-B_confirmatory_500006.result.json",
-    "sha256": "1ca8a823a50dbe4fb079ce590e99ef7480d7bba6ba2cf7aa27562f790fe3cd2d",
-    "bytes": 2939
+    "sha256": "7848f9846d0ffbd7ac90f73b86231a537c698cd5193da896f0a9080b0c878a30",
+    "bytes": 2941
    }
   ],
   "dropped": [
@@ -407,6 +408,7 @@
    "wealth"
   ],
   "nonfinite_to_null": 0,
-  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0"
+  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
+  "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
  }
 }

@@ -2,13 +2,14 @@
 
 SYNTHETIC data only: analytics/fixtures/exp1-shapes/ (exp1_shapes.py, key names only, invented values) and records
 built on the fly from it. Nothing here reads Experiment 1's files. Release verification is stubbed with monkeypatch
-where a test needs a release to verify (lane L-B implements `releases`); the real stub refuses everything.
+where a test needs a release to verify, except `test_the_real_release_check_covers_both_adapters`, which signs a
+record with a THROWAWAY key (KEY_DIR, RELEASE_DIR and PINNED_KEYS monkeypatched, as tests/test_analytics_release.py
+does). No real release record or key is written or used.
 """
 from __future__ import annotations
 
 import gzip
 import hashlib
-import importlib.util
 import json
 import pathlib
 import shutil
@@ -21,7 +22,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from baseagent.analytics import releases, results  # noqa: E402
-from baseagent.analytics.adapters import exp1  # noqa: E402
+from analytics.fixtures_gen import shapes as _shared_shapes  # noqa: E402
+from baseagent.analytics.adapters import _gate, exp1, exp1_analysis, exp1_t51  # noqa: E402
 from baseagent.checks import _schema  # noqa: E402
 from baseagent.checks import runs as runs_check  # noqa: E402
 
@@ -30,14 +32,7 @@ CONTROLS = SHAPES / "controls_v99.json"
 T51 = SHAPES / "t51" / "synthetic-model"
 
 
-def _shapes_module():
-    spec = importlib.util.spec_from_file_location("exp1_shapes_t", ROOT / "analytics" / "fixtures_gen" / "exp1_shapes.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-shapes = _shapes_module()
+shapes = _shared_shapes()
 
 
 def _runs(exp_dir: pathlib.Path) -> list:
@@ -155,7 +150,7 @@ def test_the_runs_check_catches_a_tampered_runs_table(root):
 
 # -- T51 round trip -----------------------------------------------------------------------------------------------
 def test_t51_round_trip(root):
-    made = exp1.import_t51(T51, root)
+    made = exp1_t51.import_t51(T51, root)
     assert [(m["phase"], m["tier"], m["runs"]) for m in made] == [("confirmatory", "confirmatory", 12), ("pilot", "pilot", 12)]
     for m in made:
         d = root / m["experiment"]
@@ -179,10 +174,10 @@ def test_t51_round_trip(root):
 # -- gates --------------------------------------------------------------------------------------------------------
 def test_a_source_outside_the_synthetic_fixtures_needs_a_release(tmp_path, root):
     d = _copy_shapes(tmp_path)
-    with pytest.raises(exp1.ImportRefused, match="no verified release covers"):
+    with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
         exp1.import_controls(d / "controls_v99.json", root)            # the W0 stub verifies nothing
-    with pytest.raises(exp1.ImportRefused, match="no verified release covers"):
-        exp1.import_t51(d / "t51" / "synthetic-model", root)
+    with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
+        exp1_t51.import_t51(d / "t51" / "synthetic-model", root)
     assert not (root / "experiments").exists()
 
 
@@ -196,19 +191,19 @@ def test_a_verified_release_is_recorded_and_must_cover_every_file(tmp_path, root
     assert names == sorted(["controls_v99.json", "controls_v99_runs.jsonl.gz", "regression_v98_v99.json",
                             *(p.name for p in (d / "events_v99").iterdir())])
     assert all(sha == hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p, sha in calls)
-    with pytest.raises(exp1.ImportRefused, match="does not verify"):
+    with pytest.raises(exp1.AdapterRefused, match="does not verify"):
         exp1.import_controls(d / "controls_v99.json", root, release="other-release")
 
 
 def test_release_refusals(tmp_path, root, monkeypatch):
     d = _copy_shapes(tmp_path)
     _release(monkeypatch, ok=False)
-    with pytest.raises(exp1.ImportRefused, match="no verified release"):
+    with pytest.raises(exp1.AdapterRefused, match="no verified release"):
         exp1.import_controls(d / "controls_v99.json", root)
     _release(monkeypatch, per_file=lambda p: "a" if p.endswith("runs.jsonl.gz") else "b")
-    with pytest.raises(exp1.ImportRefused, match="different releases"):
+    with pytest.raises(exp1.AdapterRefused, match="different releases"):
         exp1.import_controls(d / "controls_v99.json", root)
-    with pytest.raises(exp1.ImportRefused, match="carry no release"):
+    with pytest.raises(exp1.AdapterRefused, match="carry no release"):
         exp1.import_controls(CONTROLS, root, release="test-release")
     assert not (root / "experiments").exists()
 
@@ -219,19 +214,21 @@ def test_a_root_inside_a_git_tree_must_be_gitignored(tmp_path):
     (repo / "ignored").mkdir()
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / ".gitignore").write_text("ignored/\n")
-    with pytest.raises(exp1.ImportRefused, match="not gitignored"):
+    with pytest.raises(exp1.AdapterRefused, match="not gitignored"):
         exp1.import_controls(CONTROLS, repo / "kept")
     assert exp1.import_controls(CONTROLS, repo / "ignored")["runs"] == 100
     # this repository's own tree: a folder that is not ignored is refused, analytics/fixtures/ is allowed
-    assert exp1.check_root(ROOT / "analytics" / "fixtures") == (ROOT / "analytics" / "fixtures").resolve()
-    with pytest.raises(exp1.ImportRefused, match="not gitignored"):
-        exp1.check_root(ROOT / "baseagent")
+    assert exp1.check_root(ROOT / "analytics" / "fixtures", synthetic=True) == (ROOT / "analytics" / "fixtures").resolve()
+    with pytest.raises(exp1.AdapterRefused, match="synthetic sources only"):     # S3: released data never goes there
+        exp1.check_root(ROOT / "analytics" / "fixtures", synthetic=False)
+    with pytest.raises(exp1.AdapterRefused, match="not gitignored"):
+        exp1.check_root(ROOT / "baseagent", synthetic=True)
 
 
 def test_never_written_inside_experiment1(tmp_path):
     r = tmp_path / "Projects" / "AgenticCapital" / "experiment1" / "out"
     r.mkdir(parents=True)
-    with pytest.raises(exp1.ImportRefused, match="experiment1"):
+    with pytest.raises(exp1.AdapterRefused, match="experiment1"):
         exp1.import_controls(CONTROLS, r)
     assert not any(r.iterdir())
 
@@ -239,7 +236,7 @@ def test_never_written_inside_experiment1(tmp_path):
 def test_a_linked_root_is_refused(tmp_path, root):
     link = tmp_path / "link"
     link.symlink_to(root)
-    with pytest.raises(exp1.ImportRefused, match="not a plain folder"):
+    with pytest.raises(exp1.AdapterRefused, match="not a plain folder"):
         exp1.import_controls(CONTROLS, link)
 
 
@@ -260,7 +257,7 @@ def test_an_unknown_key_halts_and_writes_nothing(tmp_path, root, monkeypatch, ch
     d = _copy_shapes(tmp_path)
     _rewrite_runs(d, change)
     _release(monkeypatch)
-    with pytest.raises(exp1.ImportRefused, match=f"unknown key.*{key}"):
+    with pytest.raises(exp1.AdapterRefused, match=f"unknown key.*{key}"):
         exp1.import_controls(d / "controls_v99.json", root)
     assert not (root / "experiments").exists() or not any((root / "experiments").iterdir())
 
@@ -271,14 +268,14 @@ def test_unknown_keys_in_a_summary_or_a_t51_result_halt(tmp_path, root, monkeypa
     s = json.loads((d / "controls_v99.json").read_text())
     s["code"]["extra_hash"] = "0" * 64
     (d / "controls_v99.json").write_text(json.dumps(s))
-    with pytest.raises(exp1.ImportRefused, match="extra_hash"):
+    with pytest.raises(exp1.AdapterRefused, match="extra_hash"):
         exp1.import_controls(d / "controls_v99.json", root)
     f = sorted((d / "t51" / "synthetic-model").glob("*.result.json"))[0]
     r = json.loads(f.read_text())
     r["call_accounting"]["retries"] = 2
     f.write_text(json.dumps(r))
-    with pytest.raises(exp1.ImportRefused, match="retries"):
-        exp1.import_t51(d / "t51" / "synthetic-model", root)
+    with pytest.raises(exp1.AdapterRefused, match="retries"):
+        exp1_t51.import_t51(d / "t51" / "synthetic-model", root)
 
 
 def test_status_and_reference_are_taken_as_the_data_says(tmp_path, root, monkeypatch):
@@ -337,3 +334,139 @@ def test_a_44000_run_record_imports_and_reads_back(tmp_path, root, monkeypatch):
     man = json.loads((d / "manifest.json").read_text())
     assert man["runs"] == [] and man["runs_table"]["rows"] == 44000 and len(man["configs"]) == 4
     assert results.summarise(root, d)["runs"] == 44000
+
+
+# -- wave-3 review fixes ------------------------------------------------------------------------------------------
+def test_the_dictionary_is_looked_up_by_name_and_level():
+    """A1: eight names are both a run-level measure and a per-period field; each reporter takes its own level's entry."""
+    d = json.loads(exp1.DICTIONARY.read_text())
+    by = {(m["name"], m["level"]): m for m in d["measures"]}
+    reps = {r["name"]: r for r in exp1.declaration(False, exp1.PERIOD_ONLY)["reporters"]}
+    for name in exp1.MEASURES:
+        m = by[(name, "run")]
+        assert reps[name]["unit"] == m["unit"] and reps[name].get("description") == m["definition"], name
+    assert reps["eff"]["description"].startswith("Efficiency: gains over the maximum per period, averaged")
+    assert reps["trades"]["unit"] == by[("trades", "run")]["unit"] != by[("trades", "period")]["unit"]
+    for name in exp1.PERIOD_ONLY:
+        assert reps[name]["description"].startswith(by[(name, "period")]["definition"]), name
+        assert reps[name]["description"].endswith("(a per-period field: no run-level value)")
+
+
+def _t51_copy(tmp_path, change) -> pathlib.Path:
+    d = _copy_shapes(tmp_path) / "t51" / "synthetic-model"
+    for f in sorted(d.glob("*.result.json")):
+        r = json.loads(f.read_text())
+        change(f.name, r)
+        f.write_text(json.dumps(r))
+    return d
+
+
+def test_t51_groups_by_phase_tier_and_cohort_and_carries_the_records_own_flags(tmp_path, root, monkeypatch):
+    """A2: one experiment per (phase, tier, cohort); `excluded` from the record's own fixture / harness_verified flags
+    only; the manifest says what "completed" means for an imported run."""
+    def change(name, r):
+        if name.startswith("LS-A_confirmatory"):
+            r["cohort"] = 2
+    d = _t51_copy(tmp_path, change)
+    _release(monkeypatch)
+    made = exp1_t51.import_t51(d, root)
+    assert [(m["phase"], m["tier"], m["cohort"], m["runs"]) for m in made] == [
+        ("confirmatory", "confirmatory", 1, 6), ("confirmatory", "confirmatory", 2, 6), ("pilot", "pilot", 1, 12)]
+    assert made[0]["experiment"] != made[1]["experiment"] and "cohort-2" in made[1]["experiment"]
+    for m in made:
+        man = json.loads((root / m["experiment"] / "manifest.json").read_text())
+        assert man["source"]["cohort"] == m["cohort"]
+        assert "a result file exists" in man["source"]["note"] and "ANALYSIS.json" in man["source"]["note"]
+        assert _check(root / m["experiment"])[0] == []
+        for r in _runs(root / m["experiment"]):
+            src = json.loads((d / f"{r['run_id']}.result.json").read_text())
+            assert r["cohort"] == src["cohort"] and r["status"] == "completed"
+            if src["fixture"]:
+                assert r["excluded"]["rule"] == "fixture run (the record's own flag)"
+                assert "harness_verified: false" in r["excluded"]["reason"]
+            elif src["harness_verified"] is False:
+                assert r["excluded"] == {"rule": "harness not verified (the record's own flag)",
+                                         "reason": "The result file sets harness_verified: false."}
+            else:
+                assert r["excluded"] is None
+    kinds = {json.dumps(r["excluded"], sort_keys=True) for m in made for r in _runs(root / m["experiment"])}
+    assert len(kinds) == 3                                      # the fixture covers all three cases
+
+
+def test_controls_halt_when_no_declared_cell_key_matches_the_runs(tmp_path, root, monkeypatch):
+    """A6: the summary's cell keys in another format would make the runs-per-cell check compare nothing."""
+    d = _copy_shapes(tmp_path)
+    s = json.loads((d / "controls_v99.json").read_text())
+    s["cells"] = {k.replace("|", "/"): v for k, v in s["cells"].items()}
+    (d / "controls_v99.json").write_text(json.dumps(s))
+    _release(monkeypatch)
+    with pytest.raises(exp1.AdapterRefused, match="none of its 4 cell keys"):
+        exp1.import_controls(d / "controls_v99.json", root)
+    assert not (root / "experiments").exists()
+
+
+def test_a_shapes_file_not_listed_in_the_fixture_index_is_not_synthetic(tmp_path, root, monkeypatch):
+    """A8: lying under exp1-shapes/ is not enough; the path and sha256 must be in analytics/fixtures/index.json."""
+    idx = json.loads(_gate.INDEX.read_text())
+    idx["files"] = [f for f in idx["files"] if f["path"] != "exp1-shapes/controls_v99_runs.jsonl.gz"]
+    fake = tmp_path / "index.json"
+    fake.write_text(json.dumps(idx))
+    monkeypatch.setattr(_gate, "INDEX", fake)
+    with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
+        exp1.import_controls(CONTROLS, root)
+    for f in idx["files"]:                                      # a listed path with another sha256 does not count
+        if f["path"] == "exp1-shapes/controls_v99.json":
+            f["sha256"] = "0" * 64
+    fake.write_text(json.dumps(idx))
+    with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
+        exp1.import_controls(CONTROLS, root)
+    assert not (root / "experiments").exists()
+
+
+def test_the_real_release_check_covers_both_adapters(tmp_path, root, monkeypatch):
+    """H1: the REAL `releases.covers` (signature, pinned key, coverage by repository-relative path and sha256) over a
+    record signed with a throwaway key, for the controls import and for exp1_analysis. Sources sit in a temporary git
+    working tree, so the paths asked about are relative to it."""
+    pytest.importorskip("cryptography")
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    key = Ed25519PrivateKey.generate()
+    kd, rd = tmp_path / "keys", tmp_path / "releases"
+    kd.mkdir()
+    rd.mkdir()
+    pem = key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    (kd / "operator-k1.pub.pem").write_bytes(pem)
+    monkeypatch.setattr(releases, "KEY_DIR", kd)
+    monkeypatch.setattr(releases, "RELEASE_DIR", rd)
+    monkeypatch.setattr(releases, "PINNED_KEYS", {"operator-k1": hashlib.sha256(pem).hexdigest()})
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    shutil.copytree(SHAPES, repo / "data")
+    src = repo / "data"
+    names = ["controls_v99.json", "controls_v99_runs.jsonl.gz", "regression_v98_v99.json",
+             "t51/synthetic-model/ANALYSIS.json"]
+    files = [{"path": f"data/{n}", "sha256": hashlib.sha256((src / n).read_bytes()).hexdigest()} for n in names]
+
+    def publish(rid, listed):
+        rec = {"schema": "baseagent-release/v1", "id": rid,
+               "released_by": [{"name": "John", "date": "2026-10-29", "channel": "e-mail"},
+                               {"name": "Kevin", "date": "2026-10-29", "channel": "meeting"}],
+               "recorded_by": "operator", "recipients": ["collaborators"], "publication": "Collaborators only.",
+               "expires": None, "revoked": False, "files": listed, "excluded": ["*journal*"]}
+        rec["signature"] = {"scheme": "ed25519", "key_id": "operator-k1", "sig": key.sign(releases.canonical(rec)).hex()}
+        (rd / f"{rid}.json").write_text(json.dumps(rec))
+
+    publish("r1", files)
+    made = exp1.import_controls(src / "controls_v99.json", root, release="r1")
+    man = json.loads((root / made["experiment"] / "manifest.json").read_text())
+    assert man["release"] == {"id": "r1", "publication": "Collaborators only."} and man["source"]["synthetic"] is False
+    doc = exp1_analysis.convert_file(src / "t51" / "synthetic-model" / "ANALYSIS.json", release="r1")
+    assert doc["synthetic"] is False and doc["sources"][0]["release"] == "r1"
+    # the same bytes under a path the record does not list, or a listed path with other bytes, are not covered
+    (rd / "r1.json").unlink()
+    publish("r2", [dict(f, path=f["path"].replace("data/", "elsewhere/")) for f in files])
+    with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
+        exp1.import_controls(src / "controls_v99.json", root)
+    with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
+        exp1_analysis.convert_file(src / "t51" / "synthetic-model" / "ANALYSIS.json")

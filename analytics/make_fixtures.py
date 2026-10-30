@@ -15,7 +15,8 @@
   `record` (a threshold sweep and a density sweep, small), a plain batch folder with no `experiment.json` (found by
   discovery), and an experiment that has an `experiment.json` but no manifest (as an interrupted one would). The
   results page and its tests serve it through `results serve` with a temporary registry.
-* `index.json`: every fixture file with its sha256 and size, written last (the tests check it).
+* `index.json`: every fixture file with its sha256 and size, rewritten after each plugin and last (the tests check it;
+  the Experiment 1 adapters exempt a synthetic shapes file only when it is listed there).
 
 Run with BASEAGENT_FIXED_TIME set (main() sets 2026-10-30T00:00:00Z when it is unset), so every record carries a fixed
 time, zero wall time, no commit and a fixed host: the fixtures regenerate byte-identically on any branch and machine.
@@ -120,6 +121,16 @@ def _sha(p: pathlib.Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def write_index() -> list:
+    """Write fixtures/index.json (every fixture file but the index itself, with its sha256 and size); return the files."""
+    files = sorted(p for p in FIX.rglob("*") if p.is_file() and p != FIX / "index.json")
+    index = {"schema": "baseagent-fixture-index/v1", "generated_by": "analytics/make_fixtures.py",
+             "files": [{"path": p.relative_to(FIX).as_posix(), "sha256": _sha(p), "bytes": p.stat().st_size}
+                       for p in files]}
+    (FIX / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    return files
+
+
 def main() -> int:
     import os
     os.environ.setdefault("BASEAGENT_FIXED_TIME", "2026-10-30T00:00:00Z")
@@ -146,13 +157,11 @@ def main() -> int:
         "name": "Interrupted example", "question": None, "tags": ["example"], "notes": "No manifest: never finished.",
         "started": "2026-10-30T00:00:00Z", "spec": {"target": "models.analytics_specs:SCHELLING", "model": "schelling"}},
         indent=1) + "\n")
+    write_index()
     for gen in plugins():   # metaplan W0: each lane adds a generator module instead of editing this file
         gen.generate(FIX)
-    files = sorted(p for p in FIX.rglob("*") if p.is_file())
-    index = {"schema": "baseagent-fixture-index/v1", "generated_by": "analytics/make_fixtures.py",
-             "files": [{"path": p.relative_to(FIX).as_posix(), "sha256": _sha(p), "bytes": p.stat().st_size}
-                       for p in files]}
-    (FIX / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+        write_index()       # after each plugin, so a later one finds the earlier ones' files listed (exp1 adapters)
+    files = write_index()
     print(json.dumps({"counts": m["counts"], "files": len(files),
                       "bytes": sum(p.stat().st_size for p in files)}))
     return 0

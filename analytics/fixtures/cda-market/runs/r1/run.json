@@ -49,8 +49,8 @@
  "files": {
   "model_table_json": {
    "path": "runs/r1/model.table.json",
-   "sha256": "af85612d3a6c29b1d0c633ebf1c89150359c05194a96107f95e726ccbe48b4b4",
-   "bytes": 2235
+   "sha256": "3e17a8dc4e863ae454c295ef71c7bc7da7f8168b950ace1ed78a94f3ab555964",
+   "bytes": 2239
   },
   "model_table_csv": {
    "path": "runs/r1/model.table.csv",

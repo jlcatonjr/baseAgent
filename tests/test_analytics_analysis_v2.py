@@ -6,7 +6,7 @@ the key shape of Experiment 1's ANALYSIS.json) or a copy of it. No Experiment 1 
 from __future__ import annotations
 
 import copy
-import importlib.util
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -17,6 +17,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from baseagent.analytics.adapters import _gate  # noqa: E402
 from baseagent.analytics.adapters import exp1_analysis as ad  # noqa: E402
 from baseagent.checks import _schema  # noqa: E402
 
@@ -25,10 +26,8 @@ V2 = ROOT / "analytics" / "fixtures" / "example.analysis.v2.json"
 
 
 def _shapes():
-    spec = importlib.util.spec_from_file_location("exp1_shapes_for_test", ROOT / "analytics" / "fixtures_gen" / "exp1_shapes.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    from analytics.fixtures_gen import shapes
+    return shapes()
 
 
 @pytest.fixture(scope="module")
@@ -111,21 +110,21 @@ def test_an_unknown_key_halts_naming_it(src, where):
         bad["contrasts"]["C2"]["surprise_block"] = 1
     else:
         bad["collapse_sensitivity"]["C1"]["surprise_block"] = 1
-    with pytest.raises(ad.AdapterError, match="unknown key 'surprise_block'"):
+    with pytest.raises(ad.AdapterRefused, match="unknown key 'surprise_block'"):
         _convert(bad)
 
 
 def test_an_unknown_contrast_halts(src):
     bad = copy.deepcopy(src)
     bad["contrasts"]["C9"] = bad["contrasts"]["C1"]
-    with pytest.raises(ad.AdapterError, match="unknown key 'C9' in contrasts"):
+    with pytest.raises(ad.AdapterRefused, match="unknown key 'C9' in contrasts"):
         _convert(bad)
 
 
 def test_a_malformed_interval_halts(src):
     bad = copy.deepcopy(src)
     bad["contrasts"]["C1"]["directional_interval"] = [0.1]
-    with pytest.raises(ad.AdapterError, match="C1.directional_interval"):
+    with pytest.raises(ad.AdapterRefused, match="C1.directional_interval"):
         _convert(bad)
 
 
@@ -140,11 +139,19 @@ def test_the_allowlist_covers_the_synthetic_key_set():
 def test_the_gate_refuses_a_file_outside_the_fixtures(tmp_path):
     copy_ = tmp_path / "ANALYSIS.json"
     copy_.write_bytes(SRC.read_bytes())
-    with pytest.raises(ad.AdapterError, match="refused"):
+    with pytest.raises(ad.AdapterRefused, match="refused"):
         ad.convert_file(copy_)
     # also through a path that only looks like it is inside the fixture folder
-    with pytest.raises(ad.AdapterError, match="refused"):
-        ad.convert_file(ad.FIXTURE_ROOT / "t51" / ".." / ".." / "example.analysis.json")
+    with pytest.raises(ad.AdapterRefused, match="refused"):
+        ad.convert_file(_gate.SYNTHETIC / "t51" / ".." / ".." / "example.analysis.json")
+    # a file copied INTO the synthetic folder is not exempt: its path and sha256 must be listed in fixtures/index.json
+    planted = _gate.SYNTHETIC / "t51" / "synthetic-model" / "planted-test.json"
+    try:
+        planted.write_bytes(SRC.read_bytes())
+        with pytest.raises(ad.AdapterRefused, match="no verified release covers"):
+            ad.convert_file(planted)
+    finally:
+        planted.unlink(missing_ok=True)
     out = tmp_path / "out.json"
     r = subprocess.run([sys.executable, "-m", "baseagent.analytics.adapters.exp1_analysis", str(copy_), "--out", str(out)],
                        cwd=ROOT, capture_output=True, text=True)
@@ -156,13 +163,67 @@ def test_the_gate_accepts_a_verified_release_only(tmp_path, monkeypatch):
     p = tmp_path / "ANALYSIS.json"
     p.write_bytes(SRC.read_bytes())
     monkeypatch.setattr(releases, "covers", lambda path, sha: releases.Verdict(False, "expired"))
-    with pytest.raises(ad.AdapterError, match="expired"):
+    with pytest.raises(ad.AdapterRefused, match="expired"):
         ad.convert_file(p)
-    monkeypatch.setattr(releases, "covers", lambda path, sha: releases.Verdict(True, "ok", {"id": "R1"}))
+    seen = []
+    monkeypatch.setattr(releases, "covers", lambda path, sha: seen.append((path, sha)) or releases.Verdict(True, "ok", {"id": "R1"}))
     d = ad.convert_file(p)
     assert d["synthetic"] is False and d["sources"][0]["release"] == "R1"
-    with pytest.raises(ad.AdapterError, match="not 'R2'"):
+    assert seen == [(str(p.resolve()), hashlib.sha256(p.read_bytes()).hexdigest())]   # outside a git tree: absolute
+    monkeypatch.setattr(releases, "check", lambda rid: releases.Verdict(True, "ok", {"id": rid}))
+    with pytest.raises(ad.AdapterRefused, match="not by --release 'R2'"):
         ad.convert_file(p, release="R2")
+
+
+def test_a_source_in_the_repository_is_asked_about_by_its_repository_relative_path(monkeypatch):
+    from baseagent.analytics import releases
+    seen = []
+    monkeypatch.setattr(releases, "covers", lambda path, sha: seen.append(path) or None)
+    with pytest.raises(ad.AdapterRefused, match="refused"):
+        ad.convert_file(V2)
+    assert seen == ["analytics/fixtures/example.analysis.v2.json"]
+
+
+def test_the_source_is_read_once(monkeypatch):
+    reads = []
+    orig = _gate.Source.__init__
+
+    def spy(self, path, base):
+        reads.append(pathlib.Path(path).name)
+        orig(self, path, base)
+    monkeypatch.setattr(_gate.Source, "__init__", spy)
+    rb, rt = pathlib.Path.read_bytes, pathlib.Path.read_text
+
+    def once(orig):
+        def f(self, *a, **k):
+            assert self.resolve() != SRC.resolve(), "the source was read a second time"
+            return orig(self, *a, **k)
+        return f
+    monkeypatch.setattr(pathlib.Path, "read_bytes", once(rb))
+    monkeypatch.setattr(pathlib.Path, "read_text", once(rt))
+    assert ad.convert_file(SRC)["synthetic"] is True and reads == ["ANALYSIS.json"]
+
+
+@pytest.mark.parametrize("where", ["repo", "experiment1"])
+def test_the_out_folder_follows_the_root_rule(tmp_path, where):
+    """--out: never inside an experiment1 folder; inside the repository only when gitignored (the synthetic source
+    here may not be written outside analytics/fixtures/ in the repository either)."""
+    if where == "repo":
+        out = ROOT / "baseagent" / "analytics" / "never-written.json"
+    else:
+        (tmp_path / "Projects" / "AgenticCapital" / "experiment1").mkdir(parents=True)
+        out = tmp_path / "Projects" / "AgenticCapital" / "experiment1" / "v2.json"
+    assert ad.main([str(SRC), "--out", str(out)]) == 2 and not out.exists()
+
+
+def test_a_released_source_may_not_be_written_into_the_fixtures(tmp_path, monkeypatch, capsys):
+    from baseagent.analytics import releases
+    p = tmp_path / "ANALYSIS.json"
+    p.write_bytes(SRC.read_bytes())
+    monkeypatch.setattr(releases, "covers", lambda path, sha: releases.Verdict(True, "ok", {"id": "R1"}))
+    out = ROOT / "analytics" / "fixtures" / "never-written.v2.json"
+    assert ad.main([str(p), "--out", str(out)]) == 2 and not out.exists()
+    assert "synthetic sources only" in capsys.readouterr().err
 
 
 def test_cli_writes_create_only(tmp_path):

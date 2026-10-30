@@ -18,7 +18,6 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "analytics" / "fixtures_gen"))
 
 from baseagent.analytics import Collector, OutputDir  # noqa: E402
 from baseagent.analytics import batch  # noqa: E402
@@ -29,10 +28,12 @@ from baseagent.markets.cda.model import CDAMarketModel  # noqa: E402
 from baseagent.markets.cda.v15 import WORLDS  # noqa: E402
 from models.analytics_specs import CDA, CDA_DICTIONARY, CDAPeriods, ce_band, cda_reference  # noqa: E402
 
-import exp1_shapes  # noqa: E402  (synthetic key names only)
+from analytics.fixtures_gen import shapes  # noqa: E402
+
+exp1_shapes = shapes()   # synthetic key names only
 
 DICT = json.loads(CDA_DICTIONARY.read_text(encoding="utf-8"))
-SOURCE = re.compile(r"^[A-Za-z0-9_./-]+\.md:[1-9][0-9]*$")
+SOURCE = re.compile(r"^[A-Za-z0-9_./-]+\.md:[1-9][0-9]*(-[1-9][0-9]*)?$")   # a line, or a range of lines
 UNDEFINED = "undefined in spec"
 
 
@@ -54,10 +55,12 @@ def test_every_source_is_a_spec_line_or_undefined():
         assert m["source"] == UNDEFINED or SOURCE.match(m["source"]), m
         assert (m["definition"] == UNDEFINED) == (m["source"] == UNDEFINED), m
         if m["source"] != UNDEFINED:
-            path, line = m["source"].rsplit(":", 1)
+            path, span = m["source"].rsplit(":", 1)
             assert path.startswith(("docs/specs/", "Projects/AgenticCapital/experiment1/spec/")), m   # specs only
             lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-            assert int(line) <= len(lines) and lines[int(line) - 1].strip(), m
+            lo, _, hi = span.partition("-")
+            lo, hi = int(lo), int(hi or lo)
+            assert lo <= hi <= len(lines) and all(lines[i - 1].strip() for i in range(lo, hi + 1)), m
             assert m["definition"].strip() and len(m["definition"]) < 400, m
 
 
@@ -71,19 +74,28 @@ def test_one_step_is_one_period():
     assert drv.ticks == 2 and drv.market.period == 1
 
 
+@pytest.mark.parametrize("seed", [1, 7, 2026])
 @pytest.mark.parametrize("strategy", ["ZI-C", "ZI-U", "TAKE", "ZIP", "GD"])
-def test_collecting_does_not_change_the_market(strategy):
-    """The driver with its recorder gives the same periods as the model run plainly (no recorder)."""
+def test_collecting_does_not_change_the_market(strategy, seed):
+    """The driver with its recorder gives the same periods as the model run plainly (no recorder): every plain
+    strategy, three seeds, `period_records` compared whole."""
     c = Collector(CDA.declaration, levels=("model",))
-    drv = CDA.factory({"strategy": strategy}, 7)
+    drv = CDA.factory({"strategy": strategy}, seed)
     c.drive(drv, 3)
-    plain = CDAMarketModel(WORLDS["symmetric"], institution="kevin_cda", strategies=strategy, seed=7, grid_low=10,
+    plain = CDAMarketModel(WORLDS["symmetric"], institution="kevin_cda", strategies=strategy, seed=seed, grid_low=10,
                            initial_wealth=100)
     assert drv.market.period_records == plain.run(3)
     rows = c.tables["model"].rows
     assert [r[0] for r in rows] == [0, 1, 2, 3]
     cols = [x["name"] for x in c.tables["model"].columns]
     assert [r[cols.index("trades")] for r in rows[1:]] == [p["trades"] for p in plain.period_records]
+
+
+def test_the_time_key_takes_the_declarations_time_unit():
+    """A9: a period model's key column `t` is in periods, not ticks."""
+    c = Collector(CDA.declaration, levels=("model",))
+    t = c.tables["model"].columns[0]
+    assert (t["name"], t["unit"], t["role"]) == ("t", "period", "key") and t["description"].startswith("period")
 
 
 @pytest.mark.parametrize("params", [{"llm_agents": True}, {"llm_agents": 1, "strategy": "ZI-C"}, {"backend": "x"},

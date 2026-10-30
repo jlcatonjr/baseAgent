@@ -45,31 +45,61 @@ def test_verdicts_and_counts_are_carried_verbatim_with_each_source_hash():
     "/etc/passwd",
 ])
 def test_any_other_path_is_refused(bad):
-    with pytest.raises(conf.ConformanceError, match="refused"):
+    with pytest.raises(conf.AdapterRefused, match="refused"):
         conf.summarise([ROOT / bad if not bad.startswith("/") else bad])
 
 
 def test_a_port_file_elsewhere_is_refused(tmp_path):
     copy = tmp_path / PORTS[0].name
     copy.write_bytes(PORTS[0].read_bytes())
-    with pytest.raises(conf.ConformanceError, match="not in experiments/harness/evidence"):
+    with pytest.raises(conf.AdapterRefused, match="not in experiments/harness/evidence"):
         conf.summarise([copy])
 
 
-def test_a_file_of_another_schema_is_refused(tmp_path):
+def test_only_the_seven_cleared_files_are_pinned_and_they_match():
+    assert sorted(conf.PINNED) == sorted(f.name for f in PORTS if f.name.endswith("_2026-10-13.json"))
+    assert len(conf.PINNED) == 7
+    for f in PORTS:
+        if f.name in conf.PINNED:
+            assert hashlib.sha256(f.read_bytes()).hexdigest() == conf.PINNED[f.name], f.name
+
+
+def test_an_uncleared_port_file_is_refused(tmp_path):
     d = tmp_path.joinpath(*conf.EVIDENCE_DIR)
     d.mkdir(parents=True)
     (d / "cda_v15_port_x_2026-10-13.json").write_text(json.dumps({"schema": "other/v1", "port": "x", "verdict": "PASS"}))
-    with pytest.raises(conf.ConformanceError, match="not a cda-v15-port-conformance/v1"):
-        conf.summarise(repo=tmp_path)
+    with pytest.raises(conf.AdapterRefused, match="not one of the 7 evidence files cleared"):
+        conf.summarise([d / "cda_v15_port_x_2026-10-13.json"], repo=tmp_path)
+    for name in conf.PINNED:                      # an uncleared file beside the cleared ones is not read by default
+        (d / name).write_bytes((EVIDENCE / name).read_bytes())
+    assert len(conf.summarise(repo=tmp_path)["ports"]) == 7
+
+
+def test_an_edited_cleared_file_is_refused(tmp_path):
+    d = tmp_path.joinpath(*conf.EVIDENCE_DIR)
+    d.mkdir(parents=True)
+    name = sorted(conf.PINNED)[0]
+    doc = json.loads((EVIDENCE / name).read_bytes())
+    doc["verdict"] = "PASS (edited)"
+    (d / name).write_text(json.dumps(doc))
+    with pytest.raises(conf.AdapterRefused, match="does not match its pinned sha256"):
+        conf.summarise([d / name], repo=tmp_path)
+
+
+def test_a_summary_off_the_schema_is_not_written(tmp_path):
+    s = conf.summarise()
+    del s["ports"][0]["verdict"]
+    with pytest.raises(conf.AdapterRefused, match="conformance.schema.json"):
+        conf.write(s, tmp_path / "bad.json")
+    assert not (tmp_path / "bad.json").exists()
 
 
 def test_a_symbolic_link_is_refused(tmp_path):
     d = tmp_path.joinpath(*conf.EVIDENCE_DIR)
     d.mkdir(parents=True)
-    (d / "cda_v15_port_x_2026-10-13.json").symlink_to(PORTS[0])
-    with pytest.raises(conf.ConformanceError, match="symbolic link"):
-        conf.summarise(repo=tmp_path)
+    (d / PORTS[0].name).symlink_to(PORTS[0])
+    with pytest.raises(conf.AdapterRefused, match="symbolic link"):
+        conf.summarise([d / PORTS[0].name], repo=tmp_path)
 
 
 def test_the_cli_writes_create_only_and_refuses_other_paths(tmp_path, capsys):

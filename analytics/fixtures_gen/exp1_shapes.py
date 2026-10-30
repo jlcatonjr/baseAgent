@@ -120,13 +120,17 @@ def _events(rng: random.Random, world: str, arm: str, q: str, g: int, seed: int)
 
 
 def _result(rng: random.Random, cell: str, tier: str, seed: int) -> dict:
+    # the record's own flags, varied so the importer's `excluded` mapping meets each case: pilot runs are fixtures (and
+    # unverified); confirmatory runs are not, and one of them is unverified
+    fixture = tier == "pilot"
+    verified = not fixture and seed != 500006
     return {"Q": None, "amendments": [], "arm": cell.split("-")[0], "cell": cell, "code_sha": "9" * 64, "cohort": 1,
             "call_accounting": {"attempts": 160, "denied_before_provider": 0, "provider_or_transport_errors": rng.randint(0, 4),
                                 "successes": 150 + rng.randint(0, 10), "unknown": 0},
             "cost_by_source": {"reported": {"receipts": 150, "usd": round(rng.uniform(0.01, 0.2), 4)}},
-            "fingerprints": [f"fp{i}" for i in range(3)], "fixture": True, "grid_step": 5, "harness_verified": False,
+            "fingerprints": [f"fp{i}" for i in range(3)], "fixture": fixture, "grid_step": 5, "harness_verified": verified,
             "journal": "synthetic.journal", "journal_sha": "a" * 64,
-            "limits": {"fixture": True, "harness_verified": False, "max_calls": 400, "trader_budget": 20},
+            "limits": {"fixture": fixture, "harness_verified": verified, "max_calls": 400, "trader_budget": 20},
             "manifest": {"Q": None, "arm": cell.split("-")[0], "cell": cell, "grid_step": 5,
                          "model": {"slug": MODEL, "provider": "synthetic", "temperature": 1.0, "top_p": 1,
                                    "max_tokens": 16, "frequency_penalty": 0, "presence_penalty": 0,

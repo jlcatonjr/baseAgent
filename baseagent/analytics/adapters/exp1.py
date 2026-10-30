@@ -3,6 +3,7 @@
     python -m baseagent.analytics.adapters.exp1 controls --source controls_vN.json --root ROOT_REF
                                                          [--release ID] [--events]
     python -m baseagent.analytics.adapters.exp1 t51 --source T51_MODEL_FOLDER --root ROOT_REF [--release ID]
+                                                         (the T51 import lives in exp1_t51.py)
 
 ROOT_REF is a registered results root (its id, label or path; see `python -m baseagent.analytics.results roots`).
 
@@ -19,11 +20,9 @@ and its `runs_table` names the runs file (metaplan C2), which the pages read eag
     `regression_vX_vN.json` beside it. With `--events`, each run's `events_vN/<world>_<arm>_<Q>_g<grid>_<seed>.jsonl.gz`
     is copied into `runs/<run_id>/events.jsonl.gz` and listed in the run's `files` with its sha256; without it, event
     files are not read at all.
-  * t51: one experiment per (phase, tier) in a model's folder of `<cell>_<tier>_<seed>.result.json` files. A family is
-    a cell; a run is one result file, with `phase`, `tier` and `cohort`, the 39 measures as outputs, and `llm` (F7) from
-    the study's call accounting: attempts, denied_before_provider, provider_or_transport_errors, successes and unknown;
-    usable, no_quote and model_calls; cost_usd (the sum over cost_by_source) and cost_source; served_by; unreported.
-    The folder's ANALYSIS.json is not read here (lane L-C's adapter imports analyses).
+    The summary's cell keys must include at least one key built from the runs (world|arm|Q[|gN]), else the import halts.
+  * t51 (`exp1_t51.py`): one experiment per (phase, tier, cohort) in a model's folder of
+    `<cell>_<tier>_<seed>.result.json` files; see that module.
 
 Every run carries `source` {adapter "exp1", path, sha256} naming the file it came from. Fields the run record has no
 place for (wealth paths, violation details, sessions, fingerprints, amendments) are left out and listed in the
@@ -31,14 +30,17 @@ manifest's `source.dropped`; non-finite numbers become null and are counted in `
 records no start or wall time, so a run's `started` is the source file's modification time (the fixture time when
 `$BASEAGENT_FIXED_TIME` is set) and its `wall_s` is 0; the manifest's `source.timing` says so.
 
-Gates (enforced here, fail-closed; metaplan P1 and P2):
+Gates (`_gate.py`, shared with exp1_t51 and exp1_analysis; fail-closed; metaplan P1 and P2):
   * Every source file read must be covered by a verified release: `releases.covers(path, sha256)` must return a
     verdict that is ok, for the exact bytes read (each file is read once, and those bytes are both hashed and parsed),
     and all files must be covered by one release (`--release ID`, when given, must be that release and must verify).
     The one exception is the synthetic fixtures: when every source file is inside this repository's
-    analytics/fixtures/exp1-shapes/, no release is needed and the experiment is marked synthetic (release null).
-  * The results root may not sit inside a git working tree unless the root is gitignored there, or is under this
-    repository's analytics/fixtures/. It may never be inside an `AgenticCapital/experiment1` folder.
+    analytics/fixtures/exp1-shapes/ AND listed (path and sha256) in analytics/fixtures/index.json, no release is needed
+    and the experiment is marked synthetic (release null). The results server withholds such an experiment all the
+    same (it names no release).
+  * The results root may not sit inside a git working tree unless the root is gitignored there, or, for synthetic
+    sources only, is under this repository's analytics/fixtures/. It may never be inside an `AgenticCapital/experiment1`
+    folder.
   * Unknown keys in a source record halt the import with the key and the record named (an allowlist).
 Journals are never read.
 """
@@ -54,21 +56,18 @@ import math
 import os
 import pathlib
 import re
-import subprocess
 import sys
 from typing import Optional
 
-from .. import releases
+from baseagent.checks._json import NonFinite, strict_loads
 from ..outdir import OutputDir
 from ..record import RUN_SCHEMA, STATUSES, config_id, fixed_time
 from ..results import EXPERIMENT_SCHEMA, ResultsError, find_root, load_registry, restricted
+from ._gate import REPO, AdapterRefused, Source, check_root, gate_sources, release_path  # noqa: F401 (re-exported)
 
 ADAPTER = "exp1"
 MODEL = "exp1-cda"
 MANIFEST_SCHEMA = "baseagent-manifest/v1"
-REPO = pathlib.Path(__file__).resolve().parents[3]
-FIXTURES = REPO / "analytics" / "fixtures"
-SYNTHETIC = FIXTURES / "exp1-shapes"
 DICTIONARY = REPO / "baseagent" / "analytics" / "dictionaries" / "cda-measures.json"
 
 # -- the allowlists (key names as listed on 2026-10-30 under the exposure rule; see analytics/fixtures_gen/exp1_shapes) --
@@ -92,41 +91,22 @@ LINE_KEYS = {"world", "arm", "Q", "seed", "grid_step", "code_sha", "trace_sha", 
              "violation_detail", "wealth", "measures", "periods"}
 LINE_OPTIONAL = {"status", "reason", "reference"}          # mapped when a record has them ("as the data says")
 LINE_DROPPED = ("wealth", "violation_detail")
-RESULT_KEYS = {"Q", "amendments", "arm", "cell", "code_sha", "cohort", "call_accounting", "cost_by_source",
-               "fingerprints", "fixture", "grid_step", "harness_verified", "journal", "journal_sha", "limits",
-               "manifest", "measures", "model", "model_calls", "n_events", "no_quote", "opportunities", "periods",
-               "phase", "published", "replay", "seed", "served_by", "sessions", "tier", "trace_sha", "unreported",
-               "usable", "version", "violation_detail", "violations", "wealth", "world", "writer_sha"}
-RESULT_DROPPED = ("amendments", "fingerprints", "journal", "limits", "manifest", "published", "replay", "sessions",
-                  "violation_detail", "wealth")
-CALL_KEYS = {"attempts", "denied_before_provider", "provider_or_transport_errors", "successes", "unknown"}
-UNREPORTED_KEYS = {"identity_missing", "model", "provider", "receipts_with_meta", "successful_receipts"}
-COST_KEYS = {"receipts", "usd"}
-LLM_MODEL_KEYS = {"slug", "provider", "temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty",
-                  "seed_policy"}
-LIMIT_KEYS = {"fixture", "harness_verified", "max_calls", "trader_budget"}
-RESULT_MANIFEST_KEYS = {"Q", "arm", "cell", "grid_step", "model", "periods", "phase", "seed"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 CONTROLS_NAME = re.compile(r"^controls(_final)?_(v[A-Za-z0-9]+)\.json$")
-RESULT_NAME = re.compile(r"^[A-Za-z0-9_.\-]+\.result\.json$")
-
-
-class ImportRefused(ValueError):
-    """An import the adapter refuses: a gate failed, or a source record has a key or value it does not know."""
 
 
 # -- small helpers ------------------------------------------------------------------------------------------------
 def _keys(obj, allowed: set, where: str, required: tuple = ()) -> dict:
     if not isinstance(obj, dict):
-        raise ImportRefused(f"{where}: expected an object, found {type(obj).__name__}")
+        raise AdapterRefused(f"{where}: expected an object, found {type(obj).__name__}")
     unknown = sorted(set(obj) - set(allowed))
     if unknown:
-        raise ImportRefused(f"{where}: unknown key(s) {unknown}. The adapter maps only the keys it knows (an "
+        raise AdapterRefused(f"{where}: unknown key(s) {unknown}. The adapter maps only the keys it knows (an "
                             "allowlist); extend it in baseagent/analytics/adapters/exp1.py before importing this record")
     missing = [k for k in required if k not in obj]
     if missing:
-        raise ImportRefused(f"{where}: missing key(s) {missing}")
+        raise AdapterRefused(f"{where}: missing key(s) {missing}")
     return obj
 
 
@@ -141,7 +121,7 @@ class _Counter:
             return None
         if v is None or isinstance(v, (str, int, float, bool)):
             return v
-        raise ImportRefused(f"{where}: expected a scalar, found {type(v).__name__}")
+        raise AdapterRefused(f"{where}: expected a scalar, found {type(v).__name__}")
 
     def clean(self, v):
         """`v` with every non-finite float replaced by null (counted)."""
@@ -153,21 +133,6 @@ class _Counter:
         if isinstance(v, list):
             return [self.clean(x) for x in v]
         return v
-
-
-def _inside(p: pathlib.Path, base: pathlib.Path) -> bool:
-    try:
-        p.relative_to(base)
-        return True
-    except ValueError:
-        return False
-
-
-def _git_top(p: pathlib.Path) -> Optional[pathlib.Path]:
-    for d in (p, *p.parents):
-        if os.path.lexists(d / ".git"):
-            return d
-    return None
 
 
 def _utc(ts: float) -> str:
@@ -187,121 +152,53 @@ def _now() -> datetime.datetime:
 
 
 def _loads(data: bytes, where: str):
+    """`strict_loads`, with one departure: a bare NaN/Infinity token (Python's json.dumps writes them) is parsed as a
+    float, which the mapping then turns into null and counts (`_Counter`, the manifest's `source.nonfinite_to_null`)."""
+    try:
+        return strict_loads(data)
+    except NonFinite:
+        pass
+    except ValueError:
+        raise AdapterRefused(f"{where} is not JSON") from None
     try:
         return json.loads(data)
     except ValueError:
-        raise ImportRefused(f"{where} is not JSON") from None
-
-
-class Source:
-    """One source file, read ONCE: the bytes that are hashed for the gate are the bytes that are parsed."""
-
-    def __init__(self, path: pathlib.Path, base: pathlib.Path) -> None:
-        if path.is_symlink() or not path.is_file():
-            raise ImportRefused(f"{path.name}: not a plain file (a link, a folder or missing)")
-        self.path = path.resolve()
-        self.rel = path.relative_to(base).as_posix() if _inside(path, base) else path.name
-        self.data = self.path.read_bytes()
-        self.sha256 = hashlib.sha256(self.data).hexdigest()
-        self.mtime = self.path.stat().st_mtime
-
-    def entry(self) -> dict:
-        return {"path": self.rel, "sha256": self.sha256, "bytes": len(self.data)}
-
-
-# -- the gates ----------------------------------------------------------------------------------------------------
-def release_path(p: pathlib.Path) -> str:
-    """The path a release lists for `p`: relative to its git working tree when it is in one, else absolute."""
-    top = _git_top(p)
-    return p.relative_to(top).as_posix() if top else str(p)
-
-
-def gate_sources(sources: list, release: Optional[str]) -> Optional[dict]:
-    """None when every source file is a synthetic fixture (analytics/fixtures/exp1-shapes/); otherwise the one verified
-    release that covers every file's exact bytes, as {id, publication}. Raises ImportRefused on anything else."""
-    syn = SYNTHETIC.resolve()
-    if sources and all(_inside(s.path, syn) for s in sources):
-        if release:
-            raise ImportRefused("the synthetic fixtures carry no release; drop --release")
-        return None
-    if release:
-        v = releases.check(release)
-        if not getattr(v, "ok", False):
-            raise ImportRefused(f"release {release!r} does not verify: {getattr(v, 'reason', 'no verdict')}")
-    found = {}
-    for s in sources:
-        v = releases.covers(release_path(s.path), s.sha256)
-        if v is None or not getattr(v, "ok", False):
-            raise ImportRefused(f"{s.rel}: no verified release covers this file with sha256 {s.sha256[:16]}… "
-                                "(metaplan C4: only released files are imported)")
-        rec = v.record if isinstance(getattr(v, "record", None), dict) else {}
-        rid = rec.get("id")
-        if not isinstance(rid, str) or not rid:
-            raise ImportRefused(f"{s.rel}: the covering release has no id")
-        if release and rid != release:
-            raise ImportRefused(f"{s.rel}: covered by release {rid!r}, not by --release {release!r}")
-        found[rid] = rec
-    if len(found) != 1:
-        raise ImportRefused(f"the source files are covered by {len(found)} different releases {sorted(found)}; "
-                            "import them under one release")
-    rid, rec = next(iter(found.items()))
-    pub = rec.get("publication")
-    return {"id": rid, "publication": pub if isinstance(pub, str) else None}
-
-
-def check_root(root: pathlib.Path) -> pathlib.Path:
-    """The results root, resolved, if imports may be written there; else ImportRefused."""
-    if root.is_symlink() or not root.is_dir():
-        raise ImportRefused(f"the results root is not a plain folder: {root}")
-    root = root.resolve()
-    if restricted(root):
-        raise ImportRefused("refused: nothing is written inside an AgenticCapital/experiment1 folder")
-    top = _git_top(root)
-    if top is None or _inside(root, FIXTURES.resolve()):
-        return root
-    try:
-        r = subprocess.run(["git", "-C", str(top), "check-ignore", "-q", "--", str(root)],
-                           capture_output=True, timeout=30)
-        ignored = r.returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        ignored = False
-    if not ignored:
-        raise ImportRefused(f"the results root is inside the git working tree {top.name}/ and is not gitignored there; "
-                            "imported results must stay out of version control (choose a root outside the repository "
-                            "or in a gitignored folder)")
-    return root
+        raise AdapterRefused(f"{where} is not JSON") from None
 
 
 def _experiment_dir(root: pathlib.Path, exp_id: str) -> OutputDir:
     exps = root / "experiments"
     if os.path.lexists(exps) and (exps.is_symlink() or not exps.is_dir()):
-        raise ImportRefused(f"{exps} is not a plain folder (a link or a file)")
+        raise AdapterRefused(f"{exps} is not a plain folder (a link or a file)")
     target = exps / exp_id
     if os.path.lexists(target):
-        raise ImportRefused(f"the experiment folder {exp_id} exists already; nothing is overwritten")
+        raise AdapterRefused(f"the experiment folder {exp_id} exists already; nothing is overwritten")
     if restricted(target):
-        raise ImportRefused("refused: nothing is written inside an AgenticCapital/experiment1 folder")
+        raise AdapterRefused("refused: nothing is written inside an AgenticCapital/experiment1 folder")
     return OutputDir(target)
 
 
 # -- declaration (the measure dictionary when lane L-E's file exists) --------------------------------------------
 def _dictionary() -> dict:
+    """The measure dictionary keyed by (name, level): eight names (eff, trades, ...) are both a run-level measure and a
+    per-period field, with different units and definitions, so the name alone is not a key."""
     try:
-        doc = json.loads(DICTIONARY.read_text(encoding="utf-8"))
+        doc = strict_loads(DICTIONARY.read_bytes())
     except (OSError, ValueError):
         return {}
     if not isinstance(doc, dict) or doc.get("schema") != "baseagent-measures/v1":
         return {}
-    return {m["name"]: m for m in doc.get("measures", []) if isinstance(m, dict) and isinstance(m.get("name"), str)}
+    return {(m["name"], m.get("level")): m for m in doc.get("measures", [])
+            if isinstance(m, dict) and isinstance(m.get("name"), str)}
 
 
 def declaration(augmented: bool, period_only: tuple = ()) -> dict:
-    """The 39 measures as model-level reporters (unit and definition from the measure dictionary when it exists, the
-    name alone otherwise), then any per-period field that is not a measure."""
+    """The 39 measures as model-level reporters (unit and definition from the measure dictionary's RUN-level entry when
+    it exists, the name alone otherwise), then any per-period field that is not a measure (its PERIOD-level entry)."""
     d = _dictionary()
     reps = []
     for name in MEASURES + tuple(period_only):
-        m = d.get(name, {})
+        m = d.get((name, "run" if name in MEASURES else "period"), {})
         rep = {"name": name, "level": "model", "unit": m.get("unit") if isinstance(m.get("unit"), str) else None}
         desc = m.get("definition") if isinstance(m.get("definition"), str) else None
         if name not in MEASURES:
@@ -329,11 +226,11 @@ def _code(raw: dict, where: str) -> dict:
     for k in ("sim_modules", "framework_files"):
         sub = raw.get(k) or {}
         if not isinstance(sub, dict):
-            raise ImportRefused(f"{where}.{k}: expected an object of file hashes")
+            raise AdapterRefused(f"{where}.{k}: expected an object of file hashes")
         files.update(sub)
     bad = [k for k, v in files.items() if not isinstance(v, str) or not HEX64.match(v)]
     if bad:
-        raise ImportRefused(f"{where}: not sha256 hashes: {sorted(bad)}")
+        raise AdapterRefused(f"{where}: not sha256 hashes: {sorted(bad)}")
     head = raw.get("harness_head")
     ident = raw.get("identity")
     return {"package": "exp1-harness", "version": str(raw.get("framework_version") or "unknown"),
@@ -399,7 +296,7 @@ def _gunzip_lines(src: Source) -> tuple:
     try:
         text = gzip.decompress(src.data).decode("utf-8")
     except (OSError, EOFError, UnicodeDecodeError):
-        raise ImportRefused(f"{src.rel} is not gzip-compressed UTF-8") from None
+        raise AdapterRefused(f"{src.rel} is not gzip-compressed UTF-8") from None
     lines = text.splitlines()
     n = sum(1 for x in lines if x.strip())
 
@@ -414,7 +311,7 @@ def _gunzip_lines(src: Source) -> tuple:
 def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
     m = CONTROLS_NAME.match(summary_path.name)
     if not m:
-        raise ImportRefused(f"{summary_path.name}: expected controls_vN.json or controls_final_vN.json")
+        raise AdapterRefused(f"{summary_path.name}: expected controls_vN.json or controls_final_vN.json")
     folder = summary_path.parent
     version = m.group(2)
     stem = summary_path.name[:-len(".json")]
@@ -431,16 +328,16 @@ def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
 
 def import_controls(source, root, *, release: Optional[str] = None, events: bool = False) -> dict:
     """Gate, then import one control record into a new experiment under `root`. Returns the experiment's summary."""
-    root = check_root(pathlib.Path(root))
     version, summary, runs, regs, evs = _controls_sources(pathlib.Path(source), events)
     rel = gate_sources([summary, runs, *regs, *evs.values()], release)
+    root = check_root(pathlib.Path(root), synthetic=rel is None)
     return _build_controls(version, summary, runs, regs, evs, root, rel)
 
 
 def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dict, root: pathlib.Path,
                     release) -> dict:
     """Write the experiment (no gate here: `import_controls` gates; this is its second half)."""
-    synthetic = release is None and all(_inside(s.path, SYNTHETIC.resolve()) for s in (summary, runs))
+    synthetic = release is None          # gate_sources returns no release only when every source is synthetic
     c = _Counter()
     doc = _keys(_loads(summary.data, summary.rel), SUMMARY_KEYS, summary.rel, required=("code", "cells"))
     code = _code(doc["code"], f"{summary.rel}.code")
@@ -480,14 +377,14 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
             c.scalar(v, f"{where}.{k}")
         prows = line.get("periods") or []
         if not isinstance(prows, list):
-            raise ImportRefused(f"{where}.periods: expected a list of period rows")
+            raise AdapterRefused(f"{where}.periods: expected a list of period rows")
         if steps is None:
             steps = len(prows)
         cid = config_id(MODEL, params, steps, 1, None)
         configs.setdefault(cid, params)
         seed = line["seed"]
         if not isinstance(seed, int) or isinstance(seed, bool):
-            raise ImportRefused(f"{where}.seed: expected an integer")
+            raise AdapterRefused(f"{where}.seed: expected an integer")
         seeds.add(seed)
         rows = []
         for j, p in enumerate(prows):
@@ -495,7 +392,7 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
             rows.append([c.scalar(p.get(f), f"{where}.periods[{j}].{f}") for f in PERIOD_FIELDS])
         status = line.get("status", "completed")
         if status not in STATUSES:
-            raise ImportRefused(f"{where}.status: {status!r} is not one of {list(STATUSES)}")
+            raise AdapterRefused(f"{where}.status: {status!r} is not one of {list(STATUSES)}")
         reason = line.get("reason")
         run_id = f"r{n:0{width}d}"
         src = {"adapter": ADAPTER, "path": runs.rel, "sha256": runs.sha256, "line": i}
@@ -522,12 +419,18 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
             used_events[run_id] = ev
         writer.add(rec)
     if not writer.rows:
-        raise ImportRefused(f"{runs.rel} has no runs")
+        raise AdapterRefused(f"{runs.rel} has no runs")
+    # The summary's cell keys are the study's; the run keys are built here (world|arm|Q[|gN], a guessed format). When
+    # none matches, the runs-per-cell check would compare nothing with nothing, so the import halts instead.
+    declared = {k: v.get("runs") for k, v in cells.items()}
+    if declared and not set(declared) & set(found):
+        raise AdapterRefused(f"{summary.rel}: none of its {len(declared)} cell keys (e.g. {sorted(declared)[0]!r}) matches a "
+                             f"cell key built from the runs (e.g. {sorted(found)[0]!r}, world|arm|Q[|gN]); the cell-key "
+                             "format has changed, so nothing was written")
     out = _experiment_dir(root, exp_id)
     for run_id, ev in used_events.items():
         out.write_bytes(f"runs/{run_id}/events.jsonl.gz", ev.data)
     table = writer.finish(out)
-    declared = {k: v.get("runs") for k, v in cells.items()}
     checks["runs_per_cell"] = {k: {"declared": declared.get(k), "found": found.get(k, 0)}
                                for k in sorted(set(declared) | set(found))}
     files = [summary.entry(), runs.entry(), *(s.entry() for s in regs),
@@ -550,139 +453,6 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
     return {"experiment": f"experiments/{exp_id}", "runs": writer.rows, "counts": writer.counts}
 
 
-# -- T51 ----------------------------------------------------------------------------------------------------------
-def _t51_sources(folder: pathlib.Path) -> list:
-    if folder.is_symlink() or not folder.is_dir():
-        raise ImportRefused(f"{folder.name}: not a plain folder")
-    files = sorted(p for p in folder.iterdir() if RESULT_NAME.match(p.name))
-    if not files:
-        raise ImportRefused(f"{folder.name}: no <cell>_<tier>_<seed>.result.json files")
-    return [Source(p, folder.parent) for p in files]
-
-
-def import_t51(source, root, *, release: Optional[str] = None) -> list:
-    """Gate, then import a T51 model folder as one experiment per (phase, tier). Returns the experiments' summaries."""
-    root = check_root(pathlib.Path(root))
-    srcs = _t51_sources(pathlib.Path(source))
-    rel = gate_sources(srcs, release)
-    return _build_t51(srcs, root, rel)
-
-
-def _llm(r: dict, where: str, c: _Counter) -> dict:
-    calls = _keys(r.get("call_accounting") or {}, CALL_KEYS, f"{where}.call_accounting")
-    unrep = _keys(r.get("unreported") or {}, UNREPORTED_KEYS, f"{where}.unreported")
-    costs = r.get("cost_by_source") or {}
-    if not isinstance(costs, dict):
-        raise ImportRefused(f"{where}.cost_by_source: expected an object")
-    usd = []
-    for k, v in costs.items():
-        _keys(v, COST_KEYS, f"{where}.cost_by_source[{k!r}]")
-        x = c.scalar(v.get("usd"), f"{where}.cost_by_source[{k!r}].usd")
-        if isinstance(x, (int, float)) and not isinstance(x, bool):
-            usd.append(x)
-    served = r.get("served_by") or []
-    if not isinstance(served, list) or not all(isinstance(s, list) and all(isinstance(x, str) for x in s) for s in served):
-        raise ImportRefused(f"{where}.served_by: expected a list of lists of names")
-
-    def count(v, k):
-        v = c.scalar(v, f"{where}.{k}")
-        if v is None or (isinstance(v, int) and not isinstance(v, bool) and v >= 0):
-            return v
-        raise ImportRefused(f"{where}.{k}: expected a count (a non-negative integer or null)")
-    out = {k: count(calls.get(k), f"call_accounting.{k}") for k in sorted(CALL_KEYS)}
-    out.update({k: count(r.get(k), k) for k in ("usable", "no_quote", "model_calls")})
-    out.update(cost_usd=round(sum(usd), 10) if usd else None, cost_source="+".join(sorted(costs)) or None,
-               served_by=served, unreported=c.clean(dict(unrep)))
-    return out
-
-
-def _build_t51(srcs: list, root: pathlib.Path, release) -> list:
-    """Write one experiment per (phase, tier) (no gate here: `import_t51` gates; this is its second half)."""
-    synthetic = release is None and all(_inside(s.path, SYNTHETIC.resolve()) for s in srcs)
-    c = _Counter()
-    groups = {}
-    for s in srcs:
-        r = _keys(_loads(s.data, s.rel), RESULT_KEYS, s.rel, required=("cell", "seed", "measures"))
-        for k, allowed in (("limits", LIMIT_KEYS), ("manifest", RESULT_MANIFEST_KEYS), ("model", LLM_MODEL_KEYS)):
-            if r.get(k) is not None:
-                _keys(r[k], allowed, f"{s.rel}.{k}")
-        if isinstance((r.get("manifest") or {}).get("model"), dict):
-            _keys(r["manifest"]["model"], LLM_MODEL_KEYS, f"{s.rel}.manifest.model")
-        phase = r.get("phase") if isinstance(r.get("phase"), str) else None
-        tier = r.get("tier") if isinstance(r.get("tier"), str) else None
-        groups.setdefault((phase, tier), []).append((s, r))
-    made = []
-    for (phase, tier), items in sorted(groups.items(), key=lambda kv: (str(kv[0][0]), str(kv[0][1]))):
-        made.append(_t51_experiment(phase, tier, items, root, release, synthetic, c))
-    return made
-
-
-def _t51_experiment(phase, tier, items, root, release, synthetic, c: _Counter) -> dict:
-    first = items[0][1]
-    llm_model = first.get("model") or {}
-    slug_model = str(llm_model.get("slug") or "unknown-model")
-    ident = {r.get("code_sha") for _, r in items}
-    code = {"package": "exp1-harness", "version": str(first.get("version") or "unknown"), "commit": None,
-            "ref": None, "dirty": None, "identity": next(iter(ident)) if len(ident) == 1 else None}
-    host = {"id": "unknown", "system": "unknown", "machine": "unknown"}
-    label = phase if phase == tier or tier is None else f"{phase}-{tier}"
-    exp_id = f"{_now().strftime('%Y%m%d-%H%M%S')}-{_slug(('synthetic ' if synthetic else '') + f'exp1 t51 {slug_model} {label}')}"
-    writer = _RunsWriter()
-    configs, seeds, steps = {}, set(), None
-    ft = fixed_time()
-    for s, r in sorted(items, key=lambda x: x[0].rel):
-        where = s.rel
-        q, grid = r.get("Q"), r.get("grid_step")
-        params = {"cell": str(r["cell"]), "world": r.get("world"), "arm": r.get("arm"), "Q": q, "grid_step": grid,
-                  "llm_model": slug_model}
-        for k, v in params.items():
-            c.scalar(v, f"{where}.{k}")
-        n_periods = r.get("periods") if isinstance(r.get("periods"), int) else 0
-        if steps is None:
-            steps = n_periods
-        cid = config_id(MODEL, params, steps, 1, None)
-        configs.setdefault(cid, params)
-        if not isinstance(r["seed"], int) or isinstance(r["seed"], bool):
-            raise ImportRefused(f"{where}.seed: expected an integer")
-        seeds.add(r["seed"])
-        cohort = r.get("cohort")
-        src = {"adapter": ADAPTER, "path": s.rel, "sha256": s.sha256, "model": c.clean(llm_model)}
-        for k in ("trace_sha", "journal_sha", "writer_sha", "n_events", "opportunities", "fixture", "harness_verified",
-                  "violations"):
-            if r.get(k) is not None:
-                src[k] = c.scalar(r[k], f"{where}.{k}")
-        run_id = s.path.name[:-len(".result.json")]
-        if not re.match(r"^[A-Za-z0-9_.\-]+$", run_id):
-            raise ImportRefused(f"{where}: the file name is not a usable run id")
-        rec = {"schema": RUN_SCHEMA, "run_id": run_id, "model": MODEL, "port": "python", "config_id": cid,
-               "config_index": list(configs).index(cid), "params": params, "seed": r["seed"],
-               "steps_requested": steps, "steps_done": n_periods, "every": 1, "max_wall_s": None,
-               "status": "completed", "reason": "", "error": None, "started": ft or _utc(s.mtime), "wall_s": 0.0,
-               "code": _run_code(code, r.get("code_sha")), "host": host, "augmented": True,
-               "outputs": _outputs(r["measures"], f"{where}.measures", c), "files": {},
-               "phase": phase, "tier": tier,
-               "cohort": cohort if isinstance(cohort, int) and not isinstance(cohort, bool) else None,
-               "time_unit": "period", "periods": None, "llm": _llm(r, where, c), "source": src}
-        writer.add(rec)
-    out = _experiment_dir(root, exp_id)
-    table = writer.finish(out)
-    source = {"adapter": ADAPTER, "kind": "t51", "model": c.clean(llm_model), "phase": phase, "tier": tier,
-              "synthetic": synthetic, "files": [s.entry() for s, _ in sorted(items, key=lambda x: x[0].rel)],
-              "dropped": list(RESULT_DROPPED), "nonfinite_to_null": c.nonfinite,
-              "timing": "the source records no start or wall time: started is each result file's modification time, "
-                        "wall_s is 0"}
-    man = _manifest(decl=declaration(True), steps=steps or 0, seeds=seeds, configs=configs, code=code, host=host,
-                    counts=writer.counts, table=table, rows=writer.rows, release=release, checks=None, phase=phase,
-                    source=source)
-    exp = _experiment(exp_id, f"{'SYNTHETIC ' if synthetic else ''}Experiment 1 T51 {slug_model} {label}",
-                      kind="t51", release=release, source=source, code=code, host=host, design=man["design"],
-                      synthetic=synthetic)
-    out.write_text("experiment.json", json.dumps(exp, indent=1, allow_nan=False))
-    out.write_text("manifest.json", json.dumps(man, indent=1, allow_nan=False))
-    return {"experiment": f"experiments/{exp_id}", "runs": writer.rows, "counts": writer.counts, "phase": phase,
-            "tier": tier}
-
-
 # -- CLI ----------------------------------------------------------------------------------------------------------
 def main(argv: Optional[list] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m baseagent.analytics.adapters.exp1",
@@ -702,8 +472,9 @@ def main(argv: Optional[list] = None) -> int:
         if a.kind == "controls":
             made = [import_controls(a.source, r["path"], release=a.release, events=a.events)]
         else:
+            from .exp1_t51 import import_t51      # here, not at the top: exp1_t51 imports this module
             made = import_t51(a.source, r["path"], release=a.release)
-    except (ImportRefused, ResultsError, OSError) as exc:
+    except (AdapterRefused, ResultsError, OSError) as exc:
         print(f"import refused: {exc}", file=sys.stderr)
         return 1
     print(json.dumps({"root": r["id"], "experiments": made}))

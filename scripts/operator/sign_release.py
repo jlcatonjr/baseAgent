@@ -1,13 +1,16 @@
 """Helper for scripts/operator/sign-release.sh (OPERATOR-ONLY): show a draft release record, or sign it.
 
     python -I sign_release.py summary RECORD                  print the record's terms and payload hash (no key)
-    python -I sign_release.py sign RECORD PUBKEY_PEM < key    sign RECORD in place with the private key on stdin
+    python -I sign_release.py sign RECORD PUBKEY_PEM PAYLOAD_SHA256 < key
+                                                              sign RECORD in place with the private key on stdin
 
 Run only by sign-release.sh, which checks this file's sha256 and runs a private copy with `-I` (no repository code is
 imported in the process that holds the key). The key arrives on stdin, piped from the macOS Keychain; it is never
 taken from argv or the environment and never printed. stdin may hold the PEM itself, the PEM base64-encoded (the
 recommended Keychain form: one line), the hex the `security` tool prints for multi-line data, or a 32-byte raw seed in
-hex. Before signing, the key's public half must equal PUBKEY_PEM (the pinned operator key); after signing, the
+hex. Before the key is read, the record's payload sha256 must equal PAYLOAD_SHA256, the hash the summary step printed
+and the operator reviewed (sign-release.sh passes it), so a record edited between the summary and the signature is
+refused. Before signing, the key's public half must equal PUBKEY_PEM (the pinned operator key); after signing, the
 signature is verified against PUBKEY_PEM before the record is replaced (atomically). The signature covers the canonical
 JSON of the record without `signature`, the same bytes baseagent.analytics.releases.canonical() produces.
 """
@@ -102,10 +105,14 @@ def _private_key(raw: bytes):
     die("the Keychain item holds no readable Ed25519 private key (PEM, base64 PEM, hex PEM or 32-byte hex seed)")
 
 
-def sign(path: pathlib.Path, pub_path: pathlib.Path) -> None:
+def sign(path: pathlib.Path, pub_path: pathlib.Path, expected: str) -> None:
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    if not re.fullmatch(r"[0-9a-f]{64}", expected):
+        die("PAYLOAD_SHA256 is not a sha256 (64 lower-case hex digits)")
     rec = load_record(path)
+    if hashlib.sha256(canonical(rec)).hexdigest() != expected:
+        die("the record's payload is not the one the summary showed (it changed after review); nothing was signed")
     pinned = serialization.load_pem_public_key(pub_path.read_bytes())
     if not isinstance(pinned, Ed25519PublicKey):
         die("the pinned public key is not Ed25519")
@@ -138,8 +145,8 @@ def sign(path: pathlib.Path, pub_path: pathlib.Path) -> None:
 def main(argv: list) -> int:
     if len(argv) == 2 and argv[0] == "summary":
         summary(pathlib.Path(argv[1]))
-    elif len(argv) == 3 and argv[0] == "sign":
-        sign(pathlib.Path(argv[1]), pathlib.Path(argv[2]))
+    elif len(argv) == 4 and argv[0] == "sign":
+        sign(pathlib.Path(argv[1]), pathlib.Path(argv[2]), argv[3])
     else:
         print(__doc__, file=sys.stderr)
         return 2

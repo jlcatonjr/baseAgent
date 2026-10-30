@@ -28,9 +28,13 @@ Authority. `record` writes only inside its root: `experiments/` and a new experi
 create-only). No folder inside an `AgenticCapital/experiment1` folder may be registered, recorded into, listed or
 served (Experiment 1's exposure rule; a path-name guard, see `restricted`). `serve` binds
 127.0.0.1 only, answers GET only, checks the Host header (against DNS rebinding), reads the registry on each request,
-and serves only: the files of `analytics/` (pages, scripts, styles, fixtures), and an experiment's own `.json`/`.csv`
-files (its `manifest.json`, `experiment.json` and what is under its `runs/`) in a registered root, reached without passing through a symbolic link or a hidden name, opened without following links,
-and at most 256 MB. It refuses cross-site requests. It writes nothing and starts no process. It is not per-user: any
+and serves only: the files of `analytics/` (pages, scripts, styles, fixtures), and an experiment's own `.json`, `.csv`
+and `.jsonl.gz` files (its `manifest.json`, `experiment.json`, `runs.jsonl.gz` and what is under its `runs/`) in a
+registered root, reached without passing through a symbolic link or a hidden name, opened without following links, and
+at most 256 MB. An experiment imported from Experiment 1 (`source.adapter` "exp1") is withheld unless the release it
+names verifies, re-checked on every request: its files are refused, and `/api/experiments` lists it with its name,
+folder and the reason only, no counts, checks, phase, configurations, seeds or model (so a synthetic import, which
+names no release, is withheld too). It refuses cross-site requests. It writes nothing and starts no process. It is not per-user: any
 local process or user on this machine can reach 127.0.0.1, so serve only on a machine whose users may read your
 results.
 """
@@ -353,6 +357,27 @@ class _Discovery:
         return exps
 
 
+def withheld(e: dict) -> Optional[str]:
+    """Why an experiment's data may not be served now (its release is re-checked on every call), or None. Only
+    experiments imported from Experiment 1 (`source_adapter` "exp1") are gated."""
+    if e.get("source_adapter") != "exp1":
+        return None
+    from . import releases
+    rid = (e.get("release") or {}).get("id") if isinstance(e.get("release"), dict) else None
+    v = releases.check(rid) if isinstance(rid, str) and rid else releases.Verdict(False, "no release named")
+    return None if v.ok else v.reason
+
+
+def listed(e: dict) -> dict:
+    """An experiment as `/api/experiments` lists it: whole, or, when withheld, its name and folder and the reason only
+    (no value-bearing field: counts, checks, runs, phase, configurations, seeds, model)."""
+    why = withheld(e)
+    if why is None:
+        return e
+    return {"rel": e["rel"], "name": e.get("name"), "recorded": e.get("recorded"), "status": f"withheld: {why}",
+            "finished": False, "status_note": "Experiment 1 data is served only while the release it names verifies"}
+
+
 def make_handler(port_ref: dict, registry: Optional[pathlib.Path] = None, app_dir: pathlib.Path = APP_DIR):
     disc = _Discovery()
 
@@ -401,12 +426,12 @@ def make_handler(port_ref: dict, registry: Optional[pathlib.Path] = None, app_di
                     return self._json(200, {"roots": roots, "selected": reg.get("selected")})
                 if path == "/api/experiments":
                     r = find_root(load_registry(registry), (q.get("root") or [""])[0])
-                    return self._json(200, {"root": r["id"], "experiments": disc.get(r["path"])})
+                    return self._json(200, {"root": r["id"], "experiments": [listed(e) for e in disc.get(r["path"])]})
                 if path.startswith("/api/file/"):
                     rid, _, rel = path[len("/api/file/"):].partition("/")
                     r = find_root(load_registry(registry), rid)
                     if not rel.endswith(SERVED_EXT):
-                        return self._refuse(403, "only .json and .csv files are served")
+                        return self._refuse(403, "only .json, .csv and .jsonl.gz files are served")
                     # only an experiment's own files: its manifest and record, and what is under its runs/ folder
                     exps = [e["rel"] for e in disc.get(r["path"])]
                     inner = [rel if e == "." else rel[len(e) + 1:] for e in exps if e == "." or rel.startswith(e + "/")]
@@ -415,12 +440,9 @@ def make_handler(port_ref: dict, registry: Optional[pathlib.Path] = None, app_di
                     # Imported Experiment 1 data is served only while its release verifies (metaplan C4, A4).
                     owner = max((e for e in disc.get(r["path"]) if e["rel"] == "." or rel.startswith(e["rel"] + "/")),
                                 key=lambda e: len(e["rel"]), default=None)
-                    if owner and owner.get("source_adapter") == "exp1":
-                        from . import releases
-                        rid = (owner.get("release") or {}).get("id")
-                        v = releases.check(rid) if rid else releases.Verdict(False, "no release named")
-                        if not v.ok:
-                            return self._refuse(403, f"withheld: {v.reason}")
+                    why = withheld(owner) if owner else None
+                    if why is not None:
+                        return self._refuse(403, f"withheld: {why}")
                     data = read_confined(pathlib.Path(r["path"]), rel)
                     if data is None:
                         return self._refuse(404, "no such plain file")

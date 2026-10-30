@@ -10,7 +10,7 @@
     "name": "eff",
     "level": "model",
     "unit": "fraction",
-    "description": "The period's gains over the maximum (M1)."
+    "description": "Efficiency: gains over the maximum per period, averaged over the run's periods (M1)."
    },
    {
     "name": "eff_first",
@@ -28,13 +28,13 @@
     "name": "eff_cap",
     "level": "model",
     "unit": "fraction",
-    "description": "In capped cells, the period's gains against the best five trades could earn (M1)."
+    "description": "In capped cells, efficiency against the best five trades could earn (M1)."
    },
    {
     "name": "trades",
     "level": "model",
-    "unit": "trades",
-    "description": "Trades in the period (M2)."
+    "unit": "trades per period",
+    "description": "Volume: trades per period (M2)."
    },
    {
     "name": "zero_trade_share",
@@ -160,7 +160,7 @@
     "name": "ticks",
     "level": "model",
     "unit": "turns",
-    "description": "The turns the period used (M10); the tick count rises by one after each turn."
+    "description": "The turns used (M10)."
    },
    {
     "name": "resid_continuous",
@@ -178,13 +178,13 @@
     "name": "opportunities",
     "level": "model",
     "unit": "opportunities",
-    "description": "Decision opportunities in the period: turns at which an active trader holding no unbooked fill chooses a price or none."
+    "description": "Decision opportunities: turns at which an active trader holding no unbooked fill chooses a price or none."
    },
    {
     "name": "quotes",
     "level": "model",
     "unit": "quotes",
-    "description": "Quotes submitted in the period: every submitted price, ignored quotes included."
+    "description": "Submitted quotes: every submitted price, ignored quotes included; a no-quote is not counted."
    },
    {
     "name": "no_quote_share",
@@ -238,7 +238,7 @@
     "name": "late_bookings",
     "level": "model",
     "unit": "bookings",
-    "description": "Fills booked at period end by the settlement rule."
+    "description": "Fills booked at period end by the settlement rule: every outstanding fill is booked when a period ends."
    }
   ]
  },
@@ -307,8 +307,8 @@
  "runs": [],
  "runs_table": {
   "path": "runs.jsonl.gz",
-  "sha256": "5021f5f59f1ab28b5978473de89b44d2eb751b5b28f30c0ce7f6227c1aabcee8",
-  "bytes": 4418,
+  "sha256": "ecbdd07635b8eb4569c669c3d004ddc54118f2804964948323c4f9385a338180",
+  "bytes": 4523,
   "rows": 12
  },
  "release": null,
@@ -331,6 +331,7 @@
   },
   "phase": "pilot",
   "tier": "pilot",
+  "cohort": 1,
   "synthetic": true,
   "files": [
    {
@@ -407,6 +408,7 @@
    "wealth"
   ],
   "nonfinite_to_null": 0,
-  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0"
+  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
+  "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
  }
 }
