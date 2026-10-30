@@ -11,6 +11,8 @@ export function register({ edit }) {
       apply: (r) => edit(r, "compare/compare.js", (s) => s.replace("if (c.details) sec.append(", "if (false) sec.append(")) },
     { name: "a nested detail is flattened instead of shown as JSON", only: "compare-v2-levels", expect: "every field and value as written",
       apply: (r) => edit(r, "compare/compare.js", (s) => s.replace("JSON.stringify(v, null, 1) }))", "String(v) }))")) },
+    { name: "the outside flag on every interval kind", only: "compare-v2", expect: "never flags an equivalence or a generic interval",
+      apply: (r) => edit(r, "compare/compare.js", (s) => s.replace('const directional = (v) => typeof v.kind === "string" && v.kind.includes("directional");', "const directional = () => true;")) },
     { name: "the v2 panel invents a label", only: "compare-v2-levels", expect: "prints no label the file lacks",
       apply: (r) => edit(r, "compare/compare.js", (s) => s.replace('"no label in the file"}; estimate', '"“equivalent”"}; estimate')) },
   ];

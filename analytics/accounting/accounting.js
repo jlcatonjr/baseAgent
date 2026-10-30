@@ -17,14 +17,16 @@ const phaseOf = (r) => r.phase ?? NO_PHASE;
 
 // The study's call-accounting fields, each shown under its own name. Infrastructure failures (no reply came back) are
 // a group of their own, never counted with the replies. This page doesn't derive "unusable replies" (successes minus
-// usable): nothing in the record says every success that isn't usable is an unusable reply.
+// usable): nothing in the record says every success that isn't usable is an unusable reply. `usable` and `no_quote`
+// are shown as counts only (countOnly): no field states what they are counted out of (attempts, successes or
+// decisions), so the page gives them no share, no interval and no chart.
 const LLM_FIELDS = [
   { field: "provider_or_transport_errors", group: "infra" },
   { field: "denied_before_provider", group: "infra" },
   { field: "unknown", group: "unknown" },
   { field: "successes", group: "replies" },
-  { field: "usable", group: "replies" },
-  { field: "no_quote", group: "replies" },
+  { field: "usable", group: "replies", countOnly: true },
+  { field: "no_quote", group: "replies", countOnly: true },
 ];
 const COST_SUM_LABEL = "Recorded cost, accounting sum across the settings counted here (not a comparison)";
 const GROUP_NAMES = { infra: "infrastructure failure", unknown: "outcome unknown", replies: "reply (as recorded)" };
@@ -78,7 +80,7 @@ async function onOpen({ source, rel, label, name }) {
   $("aug-h").textContent = state.hasLLM ? "LLM calls" : "LLM-augmented runs";
   $("llm").hidden = !state.hasLLM;
   if (state.hasLLM) {
-    $("llm-field").replaceChildren(...LLM_FIELDS.map((f) => el("option", { value: f.field, text: `${f.field} (${GROUP_NAMES[f.group]})` })));
+    $("llm-field").replaceChildren(...LLM_FIELDS.filter((f) => !f.countOnly).map((f) => el("option", { value: f.field, text: `${f.field} (${GROUP_NAMES[f.group]})` })));
     fitChoice($("llm-field"));
   }
   drawRates();
@@ -214,8 +216,8 @@ function llmStats() {
     const fields = LLM_FIELDS.map((f) => {
       const k = rec.reduce((a, r) => a + (isCount(r.llm[f.field]) ? r.llm[f.field] : 0), 0);
       const missing = rec.filter((r) => !isCount(r.llm[f.field])).length;
-      const w = k <= n ? wilson(k, n) : { p: null, lo: null, hi: null };
-      return { ...f, k, n, p: w.p, lo: w.lo, hi: w.hi, missing, over: k > n };
+      const w = !f.countOnly && k <= n ? wilson(k, n) : { p: null, lo: null, hi: null };
+      return { ...f, k, n, p: w.p, lo: w.lo, hi: w.hi, missing, over: !f.countOnly && k > n };
     });
     const sum = (key) => rec.reduce((a, r) => a + (isCount(r.llm[key]) ? r.llm[key] : 0), 0);
     const costRuns = runs.filter((r) => r.llm && typeof r.llm.cost_usd === "number" && Number.isFinite(r.llm.cost_usd));
@@ -236,7 +238,8 @@ function llmTable(stats, group, label) {
   const body = stats.flatMap((s) => s.fields.filter((f) => f.group === group).map((f) => el("tr", { "data-field": f.field, "data-setting": s.c.config_id },
     el("td", { text: s.label }), el("td", {}, el("code", { text: f.field })), el("td", { class: "num", text: String(f.k) }),
     el("td", { class: "num", "data-col": "runs", text: f.missing ? `${s.rec.length} (${f.missing} without this field)` : String(s.rec.length) }),
-    el("td", { class: "num", text: String(f.n) }), el("td", { class: "num", text: f.over ? "exceeds the attempts" : pct(f.p) }),
+    el("td", { class: "num", text: f.countOnly ? "–" : String(f.n) }),
+    el("td", { class: "num", text: f.countOnly ? "count only" : f.over ? "exceeds the attempts" : pct(f.p) }),
     el("td", { class: "num", text: pct(f.lo) }), el("td", { class: "num", text: pct(f.hi) }))));
   return el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": `table: ${label}` },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
@@ -258,7 +261,7 @@ function drawLLM() {
   $("llm-unknown").replaceChildren(llmTable(stats, "unknown", "outcome unknown"));
   $("llm-replies").replaceChildren(llmTable(stats, "replies", "replies as recorded"));
 
-  const field = $("llm-field").value || LLM_FIELDS[0].field;
+  const field = $("llm-field").value || LLM_FIELDS[0].field;   // a count-only field is never offered for the chart
   const spec = LLM_FIELDS.find((f) => f.field === field);
   const rows = stats.map((s) => {
     const f = s.fields.find((x) => x.field === field);
@@ -271,7 +274,8 @@ function drawLLM() {
     "table gives the runs behind each count. Settings are never added together." + scope;
   $("llm-twin").replaceChildren(tableTwin({ caption: "LLM call accounting by setting and field",
     columns: ["setting", "setting id", "group", "field", "count", "runs with a call record", "attempts", "share", "low", "high"],
-    rows: stats.flatMap((s) => s.fields.map((f) => [s.label, s.c.config_id, GROUP_NAMES[f.group], f.field, f.k, s.rec.length, f.n, f.p, f.lo, f.hi])),
+    rows: stats.flatMap((s) => s.fields.map((f) => [s.label, s.c.config_id, GROUP_NAMES[f.group], f.field, f.k, s.rec.length, f.n,
+      f.countOnly ? "count only" : f.p, f.lo, f.hi])),
     numeric: [4, 5, 6, 7, 8, 9], filename: "llm-calls.csv" }));
 
   const cols = ["setting", "runs with a call record", "model_calls", "cost (USD)", "runs with a cost", "cost source", "served by"];

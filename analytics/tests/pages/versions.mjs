@@ -1,9 +1,6 @@
 // e2e checks of the versions page (lane L-F, P7). It needs a results root holding the synthetic lineage fixture
-// (fixtures/results-versions/). e2e.mjs registers only "examples" and "sweep", and doesn't pass its registry to page
-// modules, so until it does (change request: ctx.registry) this module finds that run's temporary registry by the
-// results-root path it lists (ROOT is unique to the run), adds the versions root for the length of this test, and
-// removes it afterwards. Before that, the page is checked on the registered "examples" root as well.
-import os from "node:os";
+// (fixtures/results-versions/): the check first reads the registered "examples" root, then adds the versions root to
+// the run's temporary registry (ctx.registry) for the length of this test and removes it afterwards.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -12,16 +9,6 @@ const MISSING = "20261001-000000-density-probe-draft";
 export function register({ check, fs, path, ROOT, registry }) {
   const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
   const PY = process.env.PYTHON || "python3";
-  function findRegistry() {
-    if (registry) return registry;
-    const want = fs.realpathSync(path.join(ROOT, "fixtures/results-root"));
-    const tmp = os.tmpdir();
-    const found = fs.readdirSync(tmp).filter((n) => n.startsWith("analytics-reg-"))
-      .map((n) => path.join(tmp, n, "roots.json")).filter((p) => fs.existsSync(p))
-      .filter((p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")).roots.some((r) => r.path === want); } catch { return false; } })
-      .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
-    return found[0] ?? null;
-  }
   const roots = (reg, ...a) => spawnSync(PY, ["-m", "baseagent.analytics.results", "roots", ...a], { cwd: REPO, encoding: "utf8",
     env: { ...process.env, BASEAGENT_RESULTS_REGISTRY: reg } });
   return {
@@ -32,9 +19,7 @@ export function register({ check, fs, path, ROOT, registry }) {
         const n0 = await page.locator("#studies ol.lineage > li[data-id]").count();
         check("versions", "on a folder with no studies, every experiment is listed", n0 === 4, `${n0}`);
         check("versions", "an experiment with no study is grouped as such", (await page.textContent("#studies")).includes("No study recorded"));
-        const reg = findRegistry();
-        check("versions", "the e2e run's registry was found", reg !== null);
-        if (!reg) return;
+        const reg = registry;
         const add = roots(reg, "add", fs.realpathSync(path.join(ROOT, "fixtures/results-versions")), "--label", "versions");
         check("versions", "the versions fixture root registers", add.status === 0, add.stderr);
         try {

@@ -62,6 +62,14 @@ export function queryParam(name) {
   return v;
 }
 
+// The results server's JSON API (python -m baseagent.analytics.results serve), from a page one folder below analytics/.
+// A 404 on "roots" means no server answered (the page was opened from a static server): Error("no-server").
+export async function api(path) {
+  const r = await fetch(`../api/${path}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(r.status === 404 && path === "roots" ? "no-server" : `the server answered ${r.status}`);
+  return r.json();
+}
+
 export async function sha256(bytes) {
   const d = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");

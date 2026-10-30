@@ -15,16 +15,21 @@
 //   ux2-phase-option  UX-111: phase options read "pilot, 4 runs", one set of brackets at most.
 //   ux2-market-run    UX-110: a market's period 0 (a row with no values) is said to have none, per reporter.
 //   ux2-market-family UX-110: the same on One family's "When sampled".
+//   ux2-families-identity  D5: Several families gives each family's code identity and notes when the identities
+//                     differ (two synthetic versions experiments with different identities and no commit).
 //   ux2-words         UX-113: no position words ("below", "above") in the pages' own sentences.
 const MAN = "../fixtures/schelling-sweep/manifest.json";
 const IDENT = "../fixtures/results-versions/experiments/20261030-000000-baseline-rerun/manifest.json";
 const CDA = "../fixtures/cda-market/manifest.json";
+const VX = "../fixtures/results-versions/experiments";
+const IDFAMS = ["20261030-000000-baseline", "20261030-000000-baseline-revision"];
 
 export function register({ check, fs, path, ROOT }) {
   const sweep = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/schelling-sweep/manifest.json"), "utf8"));
   const aug = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/augmented-synthetic/manifest.json"), "utf8"));
   const v2 = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/example.analysis.v2.json"), "utf8"));
   const fams = sweep.configs.slice(0, 3).map((c) => `f=${encodeURIComponent(`${MAN}|${c.config_id}`)}`).join("&");
+  const idMan = (e) => JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/results-versions/experiments", e, "manifest.json"), "utf8"));
   const displayed = (page, sel) => page.$eval(sel, (e) => getComputedStyle(e).display !== "none" && e.offsetParent !== null);
 
   // The pages' own sentences: notices, captions, ledes, summaries and statuses (not tables of the file's data).
@@ -47,6 +52,7 @@ export function register({ check, fs, path, ROOT }) {
       "ux2-market-run": { url: `run/index.html?manifest=${CDA}&run=r1` },
       "ux2-market-family": { url: `ensemble/index.html?manifest=${CDA}` },
       "ux2-words": { url: `families/index.html?${fams}` },
+      "ux2-families-identity": { url: `families/index.html?${IDFAMS.map((e) => `f=${encodeURIComponent(`${VX}/${e}/manifest.json|${idMan(e).configs[0].config_id}`)}`).join("&")}` },
     },
     tests: {
       async "ux2-phase-hidden"(page) {
@@ -136,6 +142,16 @@ export function register({ check, fs, path, ROOT }) {
         const P = "ux2-market-family";
         const sum = await page.textContent("#summary");
         check(P, "\"When sampled\" says period 0 has no value for this reporter", sum.includes("Period 0 has no value for this reporter.") && !sum.includes("t = 0 is before"), sum);
+      },
+      async "ux2-families-identity"(page) {
+        const P = "ux2-families-identity";
+        const want = IDFAMS.map((e) => idMan(e).code.identity.slice(0, 12));
+        const heads = await page.$$eval("#family-list thead th", (h) => h.map((x) => x.textContent));
+        const col = heads.indexOf("code identity");
+        const cells = await page.$$eval("#family-list tbody tr", (rs, c) => rs.map((r) => r.children[c]?.textContent), col);
+        check(P, "each family has a code identity column", col >= 0 && JSON.stringify(cells) === JSON.stringify(want), `${JSON.stringify(cells)} vs ${JSON.stringify(want)}`);
+        const notes = await page.textContent("#notices");
+        check(P, "the mismatch note compares code identities, not only commits", notes.includes(`The families differ in code identity: ${want.join(", ")}.`), notes);
       },
       async "ux2-words"(page) {
         await ownWords("ux2-words", page);

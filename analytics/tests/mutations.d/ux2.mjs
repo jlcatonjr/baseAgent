@@ -2,6 +2,8 @@
 // checks in e2e.mjs): each breaks one revision in a copy of analytics/, and the e2e harness must catch it.
 export function register({ edit }) {
   return [
+    { name: "Several families compares commits only", only: "ux2-families-identity", expect: "the mismatch note compares code identities",
+      apply: (r) => edit(r, "families/families.js", (s) => s.replace('  differ("code identity",', '  if (false) differ("code identity",')) },
     { name: "the [hidden] rule is removed", only: "ensemble", expect: "every element with the hidden attribute is not displayed",
       apply: (r) => edit(r, "lib/theme.css", (s) => s.replace("[hidden] { display: none !important; }", "")) },
     { name: "the running mean's y-axis fits the means only", only: "ux-running", expect: "the y-axis holds the means and bands",

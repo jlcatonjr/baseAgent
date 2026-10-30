@@ -6,6 +6,7 @@ const AUG = "../fixtures/augmented-synthetic/manifest.json";
 const INFRA = ["provider_or_transport_errors", "denied_before_provider"];
 const REPLIES = ["successes", "usable", "no_quote"];
 const FIELDS = [...INFRA, "unknown", ...REPLIES];
+const COUNT_ONLY = ["usable", "no_quote"];   // no field states their denominator: counts only (A3)
 
 export function register({ check, tooltipWorks, ROOT, fs, path }) {
   const fx = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/augmented-synthetic/manifest.json"), "utf8"));
@@ -51,9 +52,17 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
           `infra ${infra}; replies ${replies}; groups ${groupsOk}`);
         check(P, "no derived 'unusable' count is shown", !rows.some((r) => /unusable/i.test(r[3])));
 
-        // Wilson shares: the share is count / attempts
-        const shareOk = rows.every((r) => Number(r[6]) === 0 || Math.abs(Number(r[7]) - Number(r[4]) / Number(r[6])) < 1e-3);
+        // Wilson shares: the share is count / attempts, for the fields whose denominator is attempts
+        const shareOk = rows.filter((r) => !COUNT_ONLY.includes(r[3])).every((r) => Number(r[6]) === 0 || Math.abs(Number(r[7]) - Number(r[4]) / Number(r[6])) < 1e-3);
         check(P, "each share is its count over the attempts", shareOk);
+        // usable and no_quote: counts only (no field states their denominator), in the twin, the table and the chart choice
+        const co = rows.filter((r) => COUNT_ONLY.includes(r[3]));
+        const coCells = await page.$$eval("#llm-replies tbody tr", (rs) => rs.filter((r) => ["usable", "no_quote"].includes(r.dataset.field)).map((r) => [...r.children].slice(4).map((c) => c.textContent)));
+        const opts = await page.$$eval("#llm-field option", (os) => os.map((o) => o.value));
+        check(P, "usable and no_quote are shown as counts only, never as shares of attempts",
+          co.length === fx.configs.length * 2 && co.every((r) => r[7] === "count only" && r[8] === "" && r[9] === "") &&
+          coCells.every((c) => c[0] === "–" && c[1] === "count only" && c[2] === "–") && !opts.some((o) => COUNT_ONLY.includes(o)) &&
+          (await page.isVisible("#llm-count-only")), JSON.stringify([co[0], coCells[0], opts]));
 
         for (const p of phases) {
           await page.selectOption("#phase", p);

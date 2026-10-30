@@ -2,11 +2,10 @@
 // `supersedes` (experiment ids), each experiment's code identity, and the determinism and regression checks its
 // manifest records, shown verbatim. Needs the read-only results server (python -m baseagent.analytics.results serve).
 // The page compares code identities for equality only; it runs no check and computes no verdict.
-import { queryParam } from "../lib/load.js";
-import { dataLine, el, fitChoice, initTheme, plural, status, tableTwin, utcDate } from "../lib/ui.js";
+import { api, queryParam } from "../lib/load.js";
+import { dataLine, el, fitChoice, initTheme, plural, read, ROOT_KEY, status, store, tableTwin, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
-const ROOT_KEY = "baseagent-analytics-root";   // shared with the results page: one remembered folder per viewer
 const NO_STUDY = "No study recorded";
 const state = { roots: [], root: null, exps: [], code: new Map() };
 
@@ -14,15 +13,7 @@ initTheme($("theme"));
 $("root").addEventListener("change", () => selectRoot($("root").value).catch(fail));
 start();
 
-function store(v) { try { localStorage.setItem(ROOT_KEY, v); } catch { /* per-viewer only */ } }
-function read() { try { return localStorage.getItem(ROOT_KEY); } catch { return null; } }
 function fail(e) { status($("status"), `Could not read the folder: ${e.message}`, "error"); }
-
-async function api(path) {
-  const r = await fetch(`../api/${path}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(r.status === 404 && path === "roots" ? "no-server" : `the server answered ${r.status}`);
-  return r.json();
-}
 
 async function start() {
   try {
@@ -37,7 +28,7 @@ async function start() {
     let want = null;
     try { want = queryParam("root"); } catch { /* an absolute ?root= is ignored */ }
     const byParam = roots.find((r) => r.id === want || r.label === want);
-    const saved = read();
+    const saved = read(ROOT_KEY);
     await selectRoot(byParam ? byParam.id : roots.some((r) => r.id === saved) ? saved : roots.some((r) => r.id === selected) ? selected : roots[0].id);
   } catch (e) {
     status($("status"), e.message === "no-server"
@@ -53,7 +44,7 @@ const expId = (e) => (typeof e.id === "string" ? e.id : e.rel === "." ? "." : e.
 async function selectRoot(id) {
   state.root = state.roots.find((r) => r.id === id);
   $("root").value = id;
-  store(id);
+  store(ROOT_KEY, id);
   $("root-path").textContent = `${state.root.path}${state.root.available ? "" : " (this folder is missing)"}`;
   status($("status"), "Reading the experiments…");
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);

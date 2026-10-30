@@ -169,7 +169,8 @@ function render() {
   const noValue = per.filter((d) => !Number.isFinite(d.value)).length;
   const lastTs = completed.map((d) => d.t).filter(Number.isFinite);
   $("dist-cap").textContent = (valued.length > MAX_DOTS
-    ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each). `
+    ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each): each bar is ` +
+      "stacked, filled for completed runs, then outlined for censored runs and runs excluded by a rule. "
     : `${statLabel}, one dot per run: filled, completed; hollow, censored (the value at the cut-off). `) +
     `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
     (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
@@ -259,17 +260,23 @@ function drawDist(valued, label) {
   }
 }
 
-// Many runs: a histogram of the values (completed, censored and excluded runs counted together, as the dots would
-// show them), with the mean of completed runs and its interval below. Bars carry tooltips and keyboard focus.
+// Many runs: a histogram of the values, each bar stacked: completed runs filled at the bottom, censored runs and runs
+// excluded by a rule outlined above them (hollow, as the dots draw them), so no bar reads as all completed. The mean of
+// completed runs and its interval below. Bars carry tooltips and keyboard focus.
 function drawHistogram(g, x, valued, iw, ih, ci) {
-  const bins = d3.bin().domain(x.domain()).thresholds(x.ticks(30))(valued.map((d) => d.value));
+  const bins = d3.bin().value((d) => d.value).domain(x.domain()).thresholds(x.ticks(30))(valued).filter((b) => b.length);
   const top = ih * 0.7;
   const y = d3.scaleLinear().domain([0, d3.max(bins, (b) => b.length) || 1]).range([top, 0]);
-  const bars = g.selectAll("rect.bin").data(bins.filter((b) => b.length)).join("rect").attr("class", "bin")
-    .attr("x", (b) => x(b.x0) + 0.5).attr("width", (b) => Math.max(1, x(b.x1) - x(b.x0) - 1))
-    .attr("y", (b) => y(b.length)).attr("height", (b) => top - y(b.length)).attr("fill", cssVar("--series-1"))
-    .attr("aria-label", (b) => `${b.length} runs from ${fmt(b.x0)} to ${fmt(b.x1)}`);
-  bindTip(bars, (b) => [`${fmt(b.x0)} to ${fmt(b.x1)}`, plural(b.length, "run")]);
+  const full = (d) => d.run.status === "completed" && !d.run.excluded;
+  const parts = bins.flatMap((b) => { const k = b.filter(full).length;
+    return [{ b, k, part: "completed", lo: 0, hi: k }, { b, k, part: "censored or excluded", lo: k, hi: b.length }].filter((q) => q.hi > q.lo); });
+  const bars = g.selectAll("rect.bin").data(parts).join("rect").attr("class", "bin").attr("data-part", (q) => q.part)
+    .attr("x", (q) => x(q.b.x0) + 0.5).attr("width", (q) => Math.max(1, x(q.b.x1) - x(q.b.x0) - 1))
+    .attr("y", (q) => y(q.hi)).attr("height", (q) => y(q.lo) - y(q.hi))
+    .attr("fill", (q) => (q.part === "completed" ? cssVar("--series-1") : cssVar("--surface-1")))
+    .attr("stroke", (q) => (q.part === "completed" ? null : cssVar("--series-1"))).attr("stroke-width", (q) => (q.part === "completed" ? null : 1.5))
+    .attr("aria-label", (q) => `${plural(q.hi - q.lo, `${q.part} run`)} from ${fmt(q.b.x0)} to ${fmt(q.b.x1)}`);
+  bindTip(bars, (q) => [`${fmt(q.b.x0)} to ${fmt(q.b.x1)}`, plural(q.b.length, "run"), `${q.k} completed`, `${q.b.length - q.k} censored or excluded by a rule`]);
   if (ci.lo !== null) {
     const yb = ih * 0.88;
     g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);

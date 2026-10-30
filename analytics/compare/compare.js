@@ -201,9 +201,12 @@ function legend(kinds, styles) {
 
 // The kind in plain words beside its code name: "welch_directional_interval" -> "welch directional interval".
 const plainKind = (k) => k.replace(/[_-]+/g, " ").trim();
-// A display of the file, not a verdict (UX-009): the estimate the file gives lies outside the interval it gives.
+// A display of the file, not a verdict (UX-009): the estimate the file gives lies outside the interval it gives. Only
+// for a kind whose name contains "directional" (directional_interval, welch_directional_interval): an equivalence or a
+// generic interval is not one the estimate is expected to fall in, so "outside" would read as a finding it is not.
 const OUTSIDE = "As written: the estimate lies outside this interval.";
-const outside = (c, v) => isNum(c.estimate) && (c.estimate < Math.min(v.lo, v.hi) || c.estimate > Math.max(v.lo, v.hi));
+const directional = (v) => typeof v.kind === "string" && v.kind.includes("directional");
+const outside = (c, v) => directional(v) && isNum(c.estimate) && (c.estimate < Math.min(v.lo, v.hi) || c.estimate > Math.max(v.lo, v.hi));
 
 function ivTip(c, v) {
   return [`${c.label}: ${v.kind}`, lvlText(v.level), `${exact(v.lo)} to ${exact(v.hi)}`, `method: ${v.method ?? "not stated"}`,

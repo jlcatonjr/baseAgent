@@ -112,6 +112,9 @@ function drawList() {
   differ("steps requested", (f) => f.m.design.steps);
   differ("sampling interval", (f) => f.m.design.every);
   differ("code commit", (f) => (f.m.commits.length === 1 ? (f.m.commits[0] ?? "unknown").slice(0, 10) : "mixed"));
+  // the code identity (a hash of the code's files, when recorded) is compared too: it changes with code a commit doesn't
+  // name (uncommitted edits, a study's own harness), and an imported study records an identity and no commit
+  differ("code identity", (f) => { const v = identities(f); return v.length === 1 ? (v[0] ?? "not recorded").slice(0, 12) : "mixed"; });
   differ("kind of host", (f) => f.m.hosts.join("+"));
   differ("start date (UTC)", (f) => (f.m.started ?? "unknown").slice(0, 10));
   if (manifests.size > 1) notes.push("These families come from different experiments, so their code can't be confirmed identical: " +
@@ -125,7 +128,7 @@ function drawList() {
   const excl = state.fams.reduce((a, f) => a + f.runs.length - f.used.length, 0);
   if (excl) notes.push(`${plural(excl, "run")} excluded by a rule ${excl === 1 ? "is" : "are"} left out of the trajectories and means (see the "excluded" column).`);
   state.notes = notes;
-  const head = el("tr", {}, ...["family", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "commit"].map((c) => el("th", { scope: "col", text: c })));
+  const head = el("tr", {}, ...["family", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "commit", "code identity"].map((c) => el("th", { scope: "col", text: c })));
   const body = state.fams.map((f) => {
     const k = { completed: 0, censored: 0, failed: 0 };
     f.runs.forEach((r) => k[r.status]++);
@@ -137,11 +140,15 @@ function drawList() {
       el("td", { text: ex.length ? ex.map((r) => `${r.run_id}: excluded by rule: ${r.excluded.rule}`).join("; ") : "none" }),
       el("td", { text: f.runs.map((r) => r.seed).join(", ") }),
       el("td", { text: (f.m.started ?? "unknown").replace("T", " ").replace("Z", "") }),
-      el("td", { text: f.m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ") }));
+      el("td", { text: f.m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ") }),
+      el("td", { text: identities(f).map((c) => (c ? c.slice(0, 12) : "not recorded")).join(", ") }));
   });
   $("family-list").replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of families" },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
 }
+
+// The code identities its experiment's runs record (null where a run records none), like `commits`.
+const identities = (f) => [...new Set(f.m.runs.map((r) => (typeof r.code_identity === "string" ? r.code_identity : null)))];
 
 // Every exported row says where its numbers came from (Working Rule 1: traceable to the runs).
 const ID_COLS = ["family", "experiment", "experiment folder", "setting id", "full setting", "commit"];

@@ -14,6 +14,11 @@ export function el(tag, attrs = {}, ...kids) {
   return e;
 }
 
+// -- per-viewer storage (a convenience only: unavailable storage reads as null and writes nothing) ----------------
+export const ROOT_KEY = "baseagent-analytics-root";   // the remembered results folder, shared by the results and versions pages
+export function store(key, value) { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* per-viewer only */ } }
+export function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
+
 // -- theme ------------------------------------------------------------------------------------------------------
 const THEME_KEY = "baseagent-analytics-theme";
 export function initTheme(button) {

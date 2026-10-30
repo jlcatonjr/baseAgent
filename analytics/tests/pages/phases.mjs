@@ -25,6 +25,7 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
       "families-phases": { url: `families/index.html?${fam}` },
       "ensemble-phases": { url: `ensemble/index.html?manifest=${AUG}` },
       "results-phases": { url: "results/index.html", results: true },
+      "ensemble-histogram": { url: `ensemble/index.html?manifest=${AUG}` },
     },
     tests: {
       async "families-phases"(page) {
@@ -84,6 +85,34 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
           fx.runs.findIndex((r) => r.config_id === c.config_id && r.phase === b)).map((p) => `${p} (${inPhase(c.config_id, p).length})`).join(", "));
         check("results-phases", "the families table shows each setting's phases", heads[3] === "phase" && JSON.stringify(cells) === JSON.stringify(want),
           `${JSON.stringify(cells)} vs ${JSON.stringify(want)}`);
+      },
+      // A5: above 400 values the one-family page draws a histogram; its bars must keep censored and excluded runs apart
+      // from completed ones. The augmented batch's first setting, phase main (completed, censored and excluded runs),
+      // repeated to 600 runs and served from a test route; nothing is written to the fixtures.
+      async "ensemble-histogram"(page) {
+        const P = "ensemble-histogram";
+        const c0 = fx.configs[0].config_id;
+        const base = fx.runs.filter((r) => r.config_id === c0 && r.phase === "main");
+        const runs = Array.from({ length: Math.ceil(600 / base.length) }, (_, i) => base.map((r) => ({ ...r, run_id: `${r.run_id}-x${i}`, seed: r.seed + 1000 * i }))).flat();
+        const counts = { completed: 0, censored: 0, failed: 0 };
+        runs.forEach((r) => counts[r.status]++);
+        const big = { ...fx, configs: [fx.configs[0]], runs, counts };
+        // matched on the path only: the page's own URL names this path in its query
+        await page.context().route((u) => u.pathname.endsWith("/__hist__/manifest.json"), (route) => route.fulfill({ status: 200, body: JSON.stringify(big), contentType: "application/json" }));
+        await page.goto(new URL("../ensemble/index.html?manifest=../__hist__/manifest.json", page.url()).href);
+        await page.waitForFunction(() => /^Opened/.test(document.getElementById("status")?.textContent ?? "") ||
+          document.getElementById("status")?.dataset.kind === "error", null, { timeout: 30000 });
+        const st = await page.textContent("#status");
+        check(P, "the 600-run batch opens", /^Opened/.test(st), st);
+        await page.waitForTimeout(300);
+        const valued = runs.filter((r) => r.status !== "failed" && Number.isFinite(r.outputs[Object.keys(r.outputs)[0]]));
+        const parts = await page.$$eval("#dist rect.bin", (rs) => rs.map((r) => [r.dataset.part, Number(r.getAttribute("aria-label").split(" ")[0]), r.getAttribute("stroke")]));
+        const sum = (part) => parts.filter((x) => x[0] === part).reduce((a, x) => a + x[1], 0);
+        const want = [valued.filter((r) => r.status === "completed" && !r.excluded).length, valued.filter((r) => r.status === "censored" || r.excluded).length];
+        check(P, "the histogram stacks completed runs apart from censored and excluded ones", JSON.stringify([sum("completed"), sum("censored or excluded")]) === JSON.stringify(want) &&
+          want[1] > 0 && parts.every((x) => (x[0] === "completed") === (x[2] === null)), `${JSON.stringify([sum("completed"), sum("censored or excluded")])} vs ${JSON.stringify(want)}`);
+        check(P, "the caption says how the histogram tells them apart", (await page.textContent("#dist-cap")).includes("filled for completed runs, then outlined for censored runs and runs excluded by a rule"));
+        await tooltipWorks(P, page, "#dist rect.bin");
       },
     },
   };

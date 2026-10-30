@@ -1,10 +1,9 @@
 // Results browser: registered results folders -> experiments -> families and runs, with a basket of families to
 // compare across experiments. Needs the read-only results server (python -m baseagent.analytics.results serve).
-import { configLabels, openManifest, UrlSource } from "../lib/load.js";
-import { badge, clearReleases, codeOf, dataLine, el, fitChoice, initTheme, plural, showRelease, status, utcDate } from "../lib/ui.js";
+import { api, configLabels, openManifest, UrlSource } from "../lib/load.js";
+import { badge, clearReleases, codeOf, dataLine, el, fitChoice, initTheme, plural, read, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
-const ROOT_KEY = "baseagent-analytics-root";
 const BASKET_KEY = "baseagent-analytics-basket";
 const state = { roots: [], root: null, exps: [], exp: null, man: null, basket: loadBasket() };
 
@@ -16,16 +15,8 @@ $("clear-basket").addEventListener("click", () => { state.basket = []; saveBaske
 drawBasket();
 start();
 
-function store(key, value) { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* per-viewer only */ } }
-function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function loadBasket() { try { const b = JSON.parse(read(BASKET_KEY) ?? "[]"); return Array.isArray(b) ? b.filter((x) => x && x.manifest && x.config) : []; } catch { return []; } }
 function saveBasket() { store(BASKET_KEY, JSON.stringify(state.basket)); }
-
-async function api(path) {
-  const r = await fetch(`../api/${path}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(r.status === 404 && path === "roots" ? "no-server" : `the server answered ${r.status}`);
-  return r.json();
-}
 
 async function start() {
   try {
