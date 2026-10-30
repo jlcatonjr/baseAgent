@@ -180,17 +180,81 @@ A quantile band stops where the first runs stop. Every chart has a table and a C
 its method. The hub links to examples: a real Schelling batch with one configuration that fails on purpose, and a synthetic analysis
 file whose numbers are invented.
 
-## 7. Check the applications
+## 7. Studies, releases, markets and conformance (analytics v2)
+
+**Importing Experiment 1's results.** `python -m baseagent.analytics.adapters.exp1 controls --source controls_vN.json
+--root ROOT --release ID [--events]`, or `... t51 --source T51_MODEL_FOLDER --root ROOT --release ID`, writes new
+experiments into a registered results root.
+- **Controls:** a family is a cell (world, arm, capacity, grid) and a run is one line of the runs file. Each run carries
+  the study's 39 measures and its five periods inline, and the manifest keeps the runs in one `runs.jsonl.gz`. The pages
+  read that table in one go and open a 44,000-run experiment in under a second.
+- **T51:** one experiment per phase and tier, and each run carries its LLM call accounting.
+- **What it refuses:**
+  - any source file that a verified release doesn't cover;
+  - a results root inside the repository, unless gitignored;
+  - any key it doesn't know. Nothing is written in that case.
+
+**Releases.** Imported Experiment 1 data is usable only while a release record in `references/releases/<id>.json` is in
+force. The operator writes the record, naming John and Kevin as releasers with date and channel, every file with its
+sha256, and the terms, and signs it with the pinned key. The record must also be unexpired and unrevoked.
+- An agent can neither write nor sign one.
+- Check a record with `python -m baseagent.analytics.releases check <id>`.
+- The server re-checks the release on every request for imported files.
+- Every page showing released data carries a banner with the release id and its terms. With no terms stated, it reads
+  "collaborators only; not for publication".
+- `references/releases/README.md` describes the operator's steps.
+
+**Phases, exclusions and LLM calls.**
+- **Phases.** When runs span several phases (pilot, confirmatory, ...), the family pages compare or pool runs only within
+  one chosen phase, and say so.
+- **Exclusions.** Runs excluded by a rule are listed with the rule and reason. They are left out of means and rates
+  unless you choose to count them.
+- **LLM calls.** When runs carry LLM call accounting, Run accounting shows each of the study's fields under its own name,
+  as a share of attempts, with n and a Wilson interval. Infrastructure failures are kept apart from replies, and
+  "unusable replies" is never derived.
+
+**Markets.** `--spec models.analytics_specs:CDA` runs the double-auction market (plain ZI-C, ZI-U, TAKE, ZIP, GD),
+one period per step. Replay and One run then show:
+- prices by period against the competitive price and interval;
+- every quote and trade;
+- the book (at most one quote per side in this market).
+
+Each has a table. The 39 run measures and 13 period fields are defined in
+`baseagent/analytics/dictionaries/cda-measures.json`, from the specifications only. Four are marked "undefined in spec"
+rather than guessed.
+
+**Provenance and versions.** A spec may list its code files (`code_files`). Each run then records `code.files`
+{path: sha256} and `code.identity`. The Versions page (served by `results serve`):
+- groups a folder's experiments by `--study`;
+- follows `--supersedes` from oldest to newest, and says whether the code identity changed;
+- shows recorded determinism and regression checks verbatim;
+- flags links to experiments missing from the folder.
+
+**Comparison panel, version 2 (DRAFT).** The panel also opens `baseagent-analysis/v2`:
+- each comparison may list several intervals, each with its kind and level ("level not stated" when the file gives none);
+- `details` and `qualifiers` are shown as written.
+
+`python -m baseagent.analytics.adapters.exp1_analysis FILE --out OUT.json --release ID` converts an
+`ANALYSIS.json`-shaped file. It halts on any key it doesn't know.
+
+**Conformance.** `python -m baseagent.analytics.adapters.conformance --out FILE` summarises
+`experiments/harness/evidence/cda_v15_port_*.json`, and nothing else, for the Conformance page. The page shows each
+language port's own verdict and counts and computes none.
+
+**Large families.** The one-family page draws at most 200 run lines, evenly spaced in seed order. The band, median
+and means use every run, and the caption says so. Above 400 runs, one value per run becomes a histogram. On screen,
+tables show their first 1,000 rows; their CSV has every row.
+
+## 8. Check the applications
 
 ```bash
 node analytics/tests/check_data.mjs                               # statistics vs numpy/scipy; fixture hashes
 AXE_PATH=/path/to/axe.min.js node analytics/tests/e2e.mjs        # Playwright over HTTP, both themes, 320–1280 px
-AXE_PATH=/path/to/axe.min.js node analytics/tests/mutations.mjs  # the e2e harness must catch fifteen known breakages
+AXE_PATH=/path/to/axe.min.js node analytics/tests/mutations.mjs  # the e2e harness must catch every listed breakage (34)
 python3 analytics/make_fixtures.py                                # regenerate the examples after a format change
 ```
 
 ## Not in version 1
 
-LLM call accounting (the augmented call record), the authority view, parameter-sweep and sensitivity views,
-cross-port comparison, the performance view, and runs of the native ports through the batch runner. Report 06 §9
-gives the order.
+The authority view, parameter-sweep and sensitivity views, the performance view, and runs of the native ports through
+the batch runner. Report 06 §9 and §12 give the order and what is built.

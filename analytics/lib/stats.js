@@ -87,8 +87,19 @@ export function welch(a, b) {
 // The mean and its interval after the first 1, 2, ..., n values, in the order given (E-OUT-11: a statistic against
 // the number of runs).
 export function runningMean(xs) {
+  // One pass (Welford's update), so 40,000 runs take milliseconds; the same values as meanCI on each prefix.
   const v = values(xs);
-  return v.map((_, i) => ({ k: i + 1, ...meanCI(v.slice(0, i + 1)) }));
+  const out = [];
+  let m = 0, s2 = 0;
+  v.forEach((x, i) => {
+    const n = i + 1, d = x - m;
+    m += d / n;
+    s2 += d * (x - m);
+    if (n < 2) { out.push({ k: n, n, mean: m, lo: null, hi: null, method: MEAN_CI_METHOD }); return; }
+    const half = t975(n - 1) * Math.sqrt(s2 / (n - 1)) / Math.sqrt(n);
+    out.push({ k: n, n, mean: m, lo: m - half, hi: m + half, df: n - 1, method: MEAN_CI_METHOD });
+  });
+  return out;
 }
 
 // Wilson score interval for k successes in n trials (z = 1.96). n = 0 gives nulls.

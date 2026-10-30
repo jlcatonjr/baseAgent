@@ -9,6 +9,8 @@ import { bindTip, cssVar, el, fmt, initTheme, keepFocus, onResize, openPanel, pl
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
+const MAX_LINES = 200;   // thin run lines drawn at most (band and median always use every run)
+const MAX_DOTS = 400;    // above this many runs, one value per run is a histogram instead of dots
 const state = { m: null, source: null, tables: new Map(), config: null, reporter: null, phase: null };
 const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
@@ -21,10 +23,14 @@ async function onOpen({ source, rel, label }) {
   state.m = await openManifest(source, rel);
   state.tables.clear();
   const reps = state.m.reporters.filter((r) => r.level === "model");
+  // Runs measured by period (a study's import, a market) carry their own run-level measures: start from those.
+  if (state.m.runs.some((r) => r.time_unit === "period" && Object.keys(r.outputs).length)) $("stat").value = "recorded";
   if (!reps.length) throw new Error("this batch declares no model-level reporters");
+  let fromFiles = 0;
   for (const r of state.m.runs) {
     const tab = await runTable(source, r);
     if (tab) state.tables.set(r.run_id, tab);
+    if (tab && r.files.model_table_json) fromFiles++;
   }
   showRelease(state.m);
   const { labels } = configLabels(state.m.configs);
@@ -37,7 +43,9 @@ async function onOpen({ source, rel, label }) {
   state.reporter = reps[0].name;
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   status($("status"), `Opened the batch ${label}: ${state.m.runs.length} runs of ${state.m.model}, ` +
-    `${state.tables.size} model tables read and their hashes checked.`);
+    (fromFiles ? `${fromFiles} table files read and their hashes checked` : "") +
+    (fromFiles && state.tables.size > fromFiles ? "; " : "") +
+    (state.tables.size > fromFiles ? `${state.tables.size - fromFiles} runs' periods read from the hash-checked runs table` : "") + ".");
   render();
 }
 
@@ -114,7 +122,10 @@ function render() {
   const N = kept.filter((s) => s.y.some(Number.isFinite)).length;
   const firstDrop = allBand.find((b) => b.n < N);
   const band = firstDrop ? allBand.filter((b) => b.t < firstDrop.t) : allBand;
-  const lines = series.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false }));
+  // At most MAX_LINES thin lines, evenly spaced through the runs in seed order (the band and median use every run).
+  const step = Math.max(1, Math.ceil(series.length / MAX_LINES));
+  const drawn = [...series].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0);
+  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false }));
   lines.push({ name: "median", t: band.map((b) => b.t), y: band.map((b) => b["q0.5"]), color: cssVar("--series-1"), width: 2.5 });
   const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
   lineChart($("traj"), { lines, band: bandRows, warmup: warmup > 0 ? [0, warmup] : null, yLabel: state.reporter, height: 300,
@@ -126,23 +137,31 @@ function render() {
     "interpolation). " + (firstDrop
       ? `Both end at t = ${band.length ? band[band.length - 1].t : firstDrop.t}, the last tick every run reached; from t = ` +
         `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones. The thin lines go on.`
-      : "Every run is sampled at every tick shown.") + (warmup ? ` Shaded: the warm-up, ticks 0–${warmup}.` : "");
+      : "Every run is sampled at every tick shown.") + (warmup ? ` Shaded: the warm-up, ticks 0–${warmup}.` : "") +
+    (drawn.length < series.length ? ` Thin lines: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
   $("traj-twin").replaceChildren(tableTwin({ caption: "runs sampled, median and band by tick", columns: ["t", "runs sampled", `q${p}`, "median", `q${1 - p}`],
     rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`]]), numeric: [0, 1, 2, 3, 4], filename: "band.csv" }));
 
   // one value per run
   const kind = $("stat").value;
-  const per = series.filter((s) => s.run.status !== "failed").map((s) => ({ run: s.run, ...runStatistic(s.t, s.y, kind, warmup) }));
+  // "recorded": the value the run record itself carries (`outputs`), e.g. a study's run-level measure; else a value
+  // computed from the run's samples.
+  const per = kind === "recorded"
+    ? runs.filter((r) => r.status !== "failed").map((r) => ({ run: r, value: Number.isFinite(r.outputs[state.reporter]) ? r.outputs[state.reporter] : null, t: null }))
+    : series.filter((s) => s.run.status !== "failed").map((s) => ({ run: s.run, ...runStatistic(s.t, s.y, kind, warmup) }));
   const valued = per.filter((d) => Number.isFinite(d.value));
   const completed = valued.filter((d) => d.run.status === "completed" && !d.run.excluded);
-  const statLabel = kind === "final" ? `${state.reporter} at the run's last sample` : `mean ${state.reporter} from tick ${warmup}`;
+  const statLabel = kind === "final" ? `${state.reporter} at the run's last sample`
+    : kind === "recorded" ? `${state.reporter} as the run record states it` : `mean ${state.reporter} from tick ${warmup}`;
   drawDist(valued, statLabel);
   const ci = meanCI(completed.map((d) => d.value));
   const exclValued = valued.filter((d) => d.run.excluded).length;
   const cens = valued.filter((d) => d.run.status === "censored" && !d.run.excluded).length;
   const noValue = per.filter((d) => !Number.isFinite(d.value)).length;
   const lastTs = completed.map((d) => d.t).filter(Number.isFinite);
-  $("dist-cap").textContent = `${statLabel}, one dot per run: filled, completed; hollow, censored (the value at the cut-off). ` +
+  $("dist-cap").textContent = (valued.length > MAX_DOTS
+    ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each). `
+    : `${statLabel}, one dot per run: filled, completed; hollow, censored (the value at the cut-off). `) +
     `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
     (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
     (exclValued ? ` ${plural(exclValued, "run")} excluded by a rule left out of the mean (drawn hollow).` : "") +
@@ -158,9 +177,11 @@ function render() {
   // mean against the number of completed runs, in seed order
   const ordered = [...completed].sort((a, b) => a.run.seed - b.run.seed);
   const rm = runningMean(ordered.map((d) => d.value));
-  lineChart($("running"), { lines: [{ name: "mean", t: rm.map((r) => r.k), y: rm.map((r) => r.mean) }],
-    band: rm.map((r) => ({ t: r.k, lo: r.lo, hi: r.hi })), xLabel: "completed runs (in seed order)", yLabel: `mean ${state.reporter}`,
-    tip: (l, i) => [`first ${rm[i].k} runs`, `mean ${fmt(rm[i].mean)}`, rm[i].lo === null ? "no interval below two runs" : `${fmt(rm[i].lo)} to ${fmt(rm[i].hi)}`],
+  const every = Math.max(1, Math.ceil(rm.length / 200));      // at most ~200 drawn points; the table has every k
+  const rmDrawn = rm.filter((r, i) => i % every === 0 || i === rm.length - 1);
+  lineChart($("running"), { lines: [{ name: "mean", t: rmDrawn.map((r) => r.k), y: rmDrawn.map((r) => r.mean) }],
+    band: rmDrawn.map((r) => ({ t: r.k, lo: r.lo, hi: r.hi })), xLabel: "completed runs (in seed order)", yLabel: `mean ${state.reporter}`,
+    tip: (l, i) => [`first ${rmDrawn[i].k} runs`, `mean ${fmt(rmDrawn[i].mean)}`, rmDrawn[i].lo === null ? "no interval below two runs" : `${fmt(rmDrawn[i].lo)} to ${fmt(rmDrawn[i].hi)}`],
     empty: "No completed run has a value to average." });
   $("running-cap").textContent = `The mean of the first k completed runs, with ${MEAN_CI_METHOD}. The band narrows as ` +
     "runs are added whatever the data; look instead at whether the mean line has settled over the last few runs.";
@@ -182,6 +203,7 @@ function drawDist(valued, label) {
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5));
   g.append("text").attr("x", iw).attr("y", ih + 32).attr("text-anchor", "end").text(label);
+  if (valued.length > MAX_DOTS) return drawHistogram(g, x, valued, iw, ih, ci);
   const yDots = ih * 0.4;
   // stack dots that would overlap (a simple beeswarm by sorted order)
   const sorted = [...valued].sort((a, b) => a.value - b.value);
@@ -203,4 +225,23 @@ function drawDist(valued, label) {
     g.append("rect").attr("x", x(ci.mean) - 1.5).attr("y", yb - 6).attr("width", 3).attr("height", 12).attr("fill", cssVar("--text-primary"));
     g.append("text").attr("x", x(ci.mean)).attr("y", yb - 10).attr("text-anchor", "middle").text(`mean of completed, n = ${ci.n}`);
   }
+}
+
+// Many runs: a histogram of the values (completed, censored and excluded runs counted together, as the dots would
+// show them), with the mean of completed runs and its interval below. Bars carry tooltips and keyboard focus.
+function drawHistogram(g, x, valued, iw, ih, ci) {
+  const bins = d3.bin().domain(x.domain()).thresholds(x.ticks(30))(valued.map((d) => d.value));
+  const top = ih * 0.7;
+  const y = d3.scaleLinear().domain([0, d3.max(bins, (b) => b.length) || 1]).range([top, 0]);
+  const bars = g.selectAll("rect.bin").data(bins.filter((b) => b.length)).join("rect").attr("class", "bin")
+    .attr("x", (b) => x(b.x0) + 0.5).attr("width", (b) => Math.max(1, x(b.x1) - x(b.x0) - 1))
+    .attr("y", (b) => y(b.length)).attr("height", (b) => top - y(b.length)).attr("fill", cssVar("--series-1"))
+    .attr("aria-label", (b) => `${b.length} runs from ${fmt(b.x0)} to ${fmt(b.x1)}`);
+  bindTip(bars, (b) => [`${fmt(b.x0)} to ${fmt(b.x1)}`, plural(b.length, "run")]);
+  if (ci.lo !== null) {
+    const yb = ih * 0.88;
+    g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);
+    g.append("rect").attr("x", x(ci.mean) - 1.5).attr("y", yb - 6).attr("width", 3).attr("height", 12).attr("fill", cssVar("--text-primary"));
+  }
+  g.append("text").attr("x", iw).attr("y", 10).attr("text-anchor", "end").text(`${valued.length} runs, as a histogram`);
 }

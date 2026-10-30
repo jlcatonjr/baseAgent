@@ -388,9 +388,29 @@ in the main checkout (`tmp/` is not tracked).
 | F4 | yes; the CDA fix is in the schema, the CDA model is unchanged | `trace.schema.json`; `stream.schema.json`; `baseagent/checks/stream.py` |
 | F6 | partly: reporters, units, warm-up, stop condition and trace hooks; no versioned trace extension yet | `declare.py` |
 | S3, M1, M4, R1 | yes | `analytics/replay/`, `ensemble/`, `accounting/`, `compare/` |
-| Tests | Python suite; `check_data.mjs` in CI; Playwright with axe (278 checks) and its mutation check (15 breakages) run locally | `tests/test_analytics_*.py`, `analytics/tests/` |
+| Tests | Python suite; `check_data.mjs` in CI; Playwright with axe (818 checks) and its mutation check (34 breakages) run locally | `tests/test_analytics_*.py`, `analytics/tests/` |
 | Results tracking (added 2026-10-30, after §10) | yes: a registry of results folders, named experiments (`baseagent-experiment/v1`), discovery of batch folders, a read-only loopback server, and pages for one run, one family and several families across experiments | `baseagent/analytics/results.py`; `analytics/results/`, `run/`, `families/` |
 | F5, F7, M2, M3, B1–B4 | no (§9 steps 7–11). The families page covers part of M2 (two or more settings side by side), descriptively | — |
+
+**Analytics v2 (2026-10-30).** A review of how Experiment 1's data is structured (keys only, no values) found the
+pages could not open a real study. Ten plans followed, coordinated by a metaplan
+(`tmp/by-week/2026-W44/analytics-v2/METAPLAN.md`, revision 2 after @adversarial and @conflict-auditor). Wave 0 set
+shared contracts; six lanes built in parallel.
+
+| Plan | Built |
+|---|---|
+| P1 | Experiment 1 importer |
+| P2 | signed release records and the release banner |
+| P3 | analysis v2 (DRAFT) and its adapter |
+| P4 | LLM call accounting |
+| P5 | phases and exclusions |
+| P6 | market view |
+| P8 | measure dictionary |
+| P7 | provenance and the Versions page |
+| P9 | the Conformance page (this report's B1, from committed evidence) |
+| P10 | deterministic fixtures; the browser tests stay local, and their CI job awaits @security |
+
+Nothing was imported from real data. That waits for a release record written and signed by the operator.
 
 Departures from this report:
 

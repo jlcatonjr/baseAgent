@@ -59,7 +59,7 @@ export async function register({ check, ROOT, fs, path }) {
       check(P, "the manifest keeps its runs in the runs table", m.runs.length === 0 && m.runs_table.rows === cruns.length);
       check(P, "status counts the runs read from the runs table", (await page.textContent("#status")).includes(`${cruns.length} runs`));
       check(P, "one option per cell", (await page.locator("#config option").count()) === m.configs.length);
-      check(P, "one table per run, built from inline periods", (await page.textContent("#status")).includes(`${cruns.length} model tables`));
+      check(P, "one table per run, built from inline periods", (await page.textContent("#status")).includes(`${cruns.length} runs' periods read from the hash-checked runs table`));
       const cfg = m.configs[0].config_id;
       const first = cruns.filter((r) => r.config_id === cfg);
       const ci = first[0].periods.columns.indexOf("eff");

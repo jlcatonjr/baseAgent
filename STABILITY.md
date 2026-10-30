@@ -115,7 +115,10 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
 - **Analytics, experimental since 2026-10-30** (report `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`):
   `baseagent.analytics` (declarations, collection, run records, the batch runner, `OutputDir`, and
   `baseagent.analytics.results`: the registry of results folders, `record` and the read-only server), the schemas
-  `experiment.schema.json` (`baseagent-experiment/v1`),
+  `experiment.schema.json` (`baseagent-experiment/v1`), `release.schema.json` (`baseagent-release/v1`),
+  `measures.schema.json` (`baseagent-measures/v1`), `conformance.schema.json` (`baseagent-conformance/v1`),
+  `baseagent.analytics.releases`, `baseagent.analytics.adapters` (Experiment 1, analysis and conformance adapters),
+  `baseagent/analytics/dictionaries/`,
   `table.schema.json` (`baseagent-table/v1`), `run.schema.json` (`baseagent-run/v1`), `manifest.schema.json`
   (`baseagent-manifest/v1`) and `analysis.schema.json` (`baseagent-analysis/v1`, a draft whose owner is still open),
   `stream.schema.json` (`baseagent-stream/v1`: a format the ports already emit, written down on 2026-10-30 and not yet

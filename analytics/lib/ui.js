@@ -91,9 +91,11 @@ export function toCSV(columns, rows) {
   return [columns.map(csvCell).join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\n") + "\n";
 }
 // A <details> with the data behind a chart as a table, and a CSV download of the same rows.
-export function tableTwin({ caption, columns, rows, numeric = [], filename }) {
+export function tableTwin({ caption, columns, rows, numeric = [], filename, maxRows = 1000 }) {
   const head = el("tr", {}, ...columns.map((c, i) => el("th", { scope: "col", class: numeric.includes(i) ? "num" : null, text: c })));
-  const body = rows.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: numeric.includes(i) ? "num" : null, text: fmtCell(v) }))));
+  // At most `maxRows` rows on screen (a 44,000-run table would stall the page); the CSV always has every row.
+  const shown = rows.length > maxRows ? rows.slice(0, maxRows) : rows;
+  const body = shown.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: numeric.includes(i) ? "num" : null, text: fmtCell(v) }))));
   const table = el("table", {}, el("caption", { class: "skip", text: caption }), el("thead", {}, head), el("tbody", {}, ...body));
   const btn = el("button", { type: "button", text: "Download CSV" });
   btn.addEventListener("click", () => {
@@ -104,8 +106,9 @@ export function tableTwin({ caption, columns, rows, numeric = [], filename }) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+  const note = rows.length > maxRows ? el("p", { class: "lede", text: `Showing the first ${maxRows} of ${rows.length} rows; the CSV has every row.` }) : null;
   return el("details", { class: "twin" }, el("summary", { text: `Table: ${caption} (${plural(rows.length, "row")})` }),
-    el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": `table: ${caption}` }, table), btn);
+    note, el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": `table: ${caption}` }, table), btn);
 }
 
 // -- the "open data" panel --------------------------------------------------------------------------------------

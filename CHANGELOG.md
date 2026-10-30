@@ -23,6 +23,22 @@ private and is never published.
   (`list`), and serves the pages read-only on 127.0.0.1 (`serve`). New pages: Results (pick a folder, an experiment,
   families and runs), One run, and Several families (two or more settings, from one or several experiments, compared
   descriptively with Student-t and Welch intervals). Schema `experiment.schema.json`.
+- Analytics v2 (experimental; metaplan `tmp/by-week/2026-W44/analytics-v2/METAPLAN.md`, six lanes in parallel):
+  - an Experiment 1 importer (`baseagent.analytics.adapters.exp1`: controls and T51 to experiments with a runs table,
+    inline periods, LLM call accounting and recorded checks; gated on a verified release);
+  - signed release records (`baseagent-release/v1`, verified against the pinned operator key; `releases` command; an
+    operator signing script; a release banner on every page showing released data);
+  - analysis v2 (DRAFT) in the comparison panel, with several intervals per comparison, and the `exp1_analysis`
+    adapter;
+  - phases, exclusions and LLM call accounting in the run accounting and family pages;
+  - a CDA market spec and market view, and a measure dictionary for the 39 run measures and 13 period fields, written
+    from the specifications;
+  - `code.files` / `code.identity` provenance; a Versions page; a conformance adapter and Conformance page;
+  - deterministic fixtures, and plugin test scaffolding;
+  - the one-family page scales to 44,000-run experiments.
+
+  Schemas: `release`, `measures`, `conformance`; additive fields in `run`, `manifest`, `table`, `experiment`,
+  `analysis`. `checks.runs` reads runs tables.
 - `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
   runners (additive: every earlier report still validates).
 
