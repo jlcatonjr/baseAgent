@@ -1,0 +1,612 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "cda-market",
+ "declaration": {
+  "model": "cda-market",
+  "reporters": [
+   {
+    "name": "eff",
+    "level": "model",
+    "unit": "fraction",
+    "description": "The period's gains over the maximum (M1). [Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md:858]"
+   },
+   {
+    "name": "trades",
+    "level": "model",
+    "unit": "trades",
+    "description": "Trades in the period (M2). [Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md:860]"
+   },
+   {
+    "name": "stop",
+    "level": "model",
+    "unit": null,
+    "description": "The reason the period ended: capacity, quiet or turn_limit (M10). [Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md:875]"
+   },
+   {
+    "name": "ticks",
+    "level": "model",
+    "unit": "turns",
+    "description": "The turns the period used (M10); the tick count rises by one after each turn. [docs/specs/cda-v15.spec.md:101]"
+   },
+   {
+    "name": "mean_price",
+    "level": "model",
+    "unit": null,
+    "description": "mean transaction price of the period (as the model's trace computes it); the spec: undefined in spec"
+   },
+   {
+    "name": "spread",
+    "level": "model",
+    "unit": "price units",
+    "description": "The outstanding spread when the period ended (M10). [Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md:875] Empty (null) when a side of the book is empty."
+   },
+   {
+    "name": "quotes",
+    "level": "model",
+    "unit": "quotes",
+    "description": "Quotes submitted in the period: every submitted price, ignored quotes included. [docs/specs/cda-v15.spec.md:115]"
+   },
+   {
+    "name": "opportunities",
+    "level": "model",
+    "unit": "opportunities",
+    "description": "Decision opportunities in the period: turns at which an active trader holding no unbooked fill chooses a price or none. [docs/specs/cda-v15.spec.md:94]"
+   },
+   {
+    "name": "loss_trades",
+    "level": "model",
+    "unit": "trades",
+    "description": "Trades in the period in which a party lost (M7). [Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md:872]"
+   }
+  ],
+  "augmented": false,
+  "warmup": null,
+  "portrayal": {
+   "kind": "market",
+   "time_unit": "period",
+   "institution": "kevin_cda"
+  },
+  "has_stop": false,
+  "has_trace": true
+ },
+ "design": {
+  "steps": 3,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "levels": [
+   "model"
+  ],
+  "kind": "factorial",
+  "params": {
+   "base": {
+    "world": "symmetric"
+   },
+   "factorial": {
+    "strategy": [
+     "ZI-C",
+     "ZI-U"
+    ]
+   }
+  }
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "af179b1afcb803e0",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-C"
+   }
+  },
+  {
+   "config_index": 1,
+   "config_id": "0735cac3b68cdc5e",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-U"
+   }
+  }
+ ],
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "counts": {
+  "completed": 6,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r1",
+   "model": "cda-market",
+   "port": "python",
+   "config_id": "af179b1afcb803e0",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-C"
+   },
+   "seed": 1,
+   "steps_requested": 3,
+   "steps_done": 3,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 3 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "eff": 1.0,
+    "trades": 8,
+    "stop": "turn_limit",
+    "ticks": 20,
+    "mean_price": 58.75,
+    "spread": 25,
+    "quotes": 323,
+    "opportunities": 323,
+    "loss_trades": 0
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r1/model.table.json",
+     "sha256": "40fcc3be6e855b38b51920dc7dd3260f7123b84ad2a52cdd07b826568da8be56",
+     "bytes": 2211
+    },
+    "model_table_csv": {
+     "path": "runs/r1/model.table.csv",
+     "sha256": "65c48131bd213efce1ff9e06a99b72a08d45aad1d6d04159614fb7df46186570",
+     "bytes": 250
+    },
+    "trace": {
+     "path": "runs/r1/trace.json",
+     "sha256": "a3b45469562d56b0d95ed9b7505bb7d2914c5ed7871efae0edbb350940f5755d",
+     "bytes": 128284
+    }
+   },
+   "config_index": 0,
+   "time_unit": "period",
+   "reference": {
+    "ce_price": 60.0,
+    "ce_quantity": 8,
+    "price_band": [
+     59,
+     61
+    ],
+    "c_min": 10,
+    "v_max": 110,
+    "max_surplus": 408
+   }
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r2",
+   "model": "cda-market",
+   "port": "python",
+   "config_id": "af179b1afcb803e0",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-C"
+   },
+   "seed": 2,
+   "steps_requested": 3,
+   "steps_done": 3,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 3 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "eff": 0.9362745098039216,
+    "trades": 9,
+    "stop": "turn_limit",
+    "ticks": 20,
+    "mean_price": 61.111111111111114,
+    "spread": 25,
+    "quotes": 292,
+    "opportunities": 292,
+    "loss_trades": 0
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r2/model.table.json",
+     "sha256": "daa6d8bb3a1117c71f562e6b5cb6db43a3e8c3bbddda513f239ed71fafb9f0ad",
+     "bytes": 2252
+    },
+    "model_table_csv": {
+     "path": "runs/r2/model.table.csv",
+     "sha256": "45462d77d389fe1a9913e76c25ba544c8506f62caa6dd6b0a1ca7e415ea96d4a",
+     "bytes": 291
+    },
+    "trace": {
+     "path": "runs/r2/trace.json",
+     "sha256": "cf04fcaec95f5f874b3e09a3eadd342f667576108346538329d9b025c73f27af",
+     "bytes": 123923
+    }
+   },
+   "config_index": 0,
+   "time_unit": "period",
+   "reference": {
+    "ce_price": 60.0,
+    "ce_quantity": 8,
+    "price_band": [
+     59,
+     61
+    ],
+    "c_min": 10,
+    "v_max": 110,
+    "max_surplus": 408
+   }
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r3",
+   "model": "cda-market",
+   "port": "python",
+   "config_id": "af179b1afcb803e0",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-C"
+   },
+   "seed": 3,
+   "steps_requested": 3,
+   "steps_done": 3,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 3 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "eff": 0.9705882352941176,
+    "trades": 9,
+    "stop": "turn_limit",
+    "ticks": 20,
+    "mean_price": 60.0,
+    "spread": 40,
+    "quotes": 304,
+    "opportunities": 304,
+    "loss_trades": 0
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r3/model.table.json",
+     "sha256": "6bbce758ea855ca6a9767026d38e637f11b77751c227eec0cc1469fc2020eee9",
+     "bytes": 2200
+    },
+    "model_table_csv": {
+     "path": "runs/r3/model.table.csv",
+     "sha256": "e96814c171cdf06c6611269a93e7df034f72cb08ba2dee5ffeefb4957ca89005",
+     "bytes": 239
+    },
+    "trace": {
+     "path": "runs/r3/trace.json",
+     "sha256": "047ddc3ff5155f2b062d592e4c150e6f1f474f1de8278685b597e3e81240e868",
+     "bytes": 133306
+    }
+   },
+   "config_index": 0,
+   "time_unit": "period",
+   "reference": {
+    "ce_price": 60.0,
+    "ce_quantity": 8,
+    "price_band": [
+     59,
+     61
+    ],
+    "c_min": 10,
+    "v_max": 110,
+    "max_surplus": 408
+   }
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r4",
+   "model": "cda-market",
+   "port": "python",
+   "config_id": "0735cac3b68cdc5e",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-U"
+   },
+   "seed": 1,
+   "steps_requested": 3,
+   "steps_done": 3,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 3 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "eff": 0.07352941176470588,
+    "trades": 15,
+    "stop": "quiet",
+    "ticks": 12,
+    "mean_price": 59.0,
+    "spread": null,
+    "quotes": 54,
+    "opportunities": 54,
+    "loss_trades": 12
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r4/model.table.json",
+     "sha256": "6abb7ffacb2dec394fe10545a00ee292b5849883c71aa122416b01af5279f4f1",
+     "bytes": 2233
+    },
+    "model_table_csv": {
+     "path": "runs/r4/model.table.csv",
+     "sha256": "6627ca50f8ba700ac56887aad6005079a4fdbedc5c8da6e5d39c76fc4b45609a",
+     "bytes": 260
+    },
+    "trace": {
+     "path": "runs/r4/trace.json",
+     "sha256": "25b2a898e328965836a9c0c2b57f5cd20bcf9cb201ac1e9ba9028ebcf4304e71",
+     "bytes": 25148
+    }
+   },
+   "config_index": 1,
+   "time_unit": "period",
+   "reference": {
+    "ce_price": 60.0,
+    "ce_quantity": 8,
+    "price_band": [
+     59,
+     61
+    ],
+    "c_min": 10,
+    "v_max": 110,
+    "max_surplus": 408
+   }
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r5",
+   "model": "cda-market",
+   "port": "python",
+   "config_id": "0735cac3b68cdc5e",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-U"
+   },
+   "seed": 2,
+   "steps_requested": 3,
+   "steps_done": 3,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 3 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "eff": 0.07352941176470588,
+    "trades": 15,
+    "stop": "quiet",
+    "ticks": 14,
+    "mean_price": 69.66666666666667,
+    "spread": null,
+    "quotes": 59,
+    "opportunities": 59,
+    "loss_trades": 12
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r5/model.table.json",
+     "sha256": "b92495d07d853856993d686e7ee9e6d1d442e323c3519fec1d898f251c0082a0",
+     "bytes": 2232
+    },
+    "model_table_csv": {
+     "path": "runs/r5/model.table.csv",
+     "sha256": "e9d9a35d1dd850dea63168d0f4477d2e21598e5ff54d86ef0c5203d0b352df8c",
+     "bytes": 259
+    },
+    "trace": {
+     "path": "runs/r5/trace.json",
+     "sha256": "a185fa23eaddca162afa60c27840e02ca00d2ee0cc3ddb31fb099372abbf3a52",
+     "bytes": 26892
+    }
+   },
+   "config_index": 1,
+   "time_unit": "period",
+   "reference": {
+    "ce_price": 60.0,
+    "ce_quantity": 8,
+    "price_band": [
+     59,
+     61
+    ],
+    "c_min": 10,
+    "v_max": 110,
+    "max_surplus": 408
+   }
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r6",
+   "model": "cda-market",
+   "port": "python",
+   "config_id": "0735cac3b68cdc5e",
+   "params": {
+    "world": "symmetric",
+    "strategy": "ZI-U"
+   },
+   "seed": 3,
+   "steps_requested": 3,
+   "steps_done": 3,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 3 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "eff": 0.07352941176470588,
+    "trades": 15,
+    "stop": "quiet",
+    "ticks": 14,
+    "mean_price": 64.0,
+    "spread": null,
+    "quotes": 49,
+    "opportunities": 49,
+    "loss_trades": 12
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r6/model.table.json",
+     "sha256": "f54e5b54da751e96a287a98cd045a07d55b718795afddab6139012b79dd2b8c4",
+     "bytes": 2234
+    },
+    "model_table_csv": {
+     "path": "runs/r6/model.table.csv",
+     "sha256": "46b8205e2da80538ea091dc1444bf7da9375b3f130e482644c27607112209827",
+     "bytes": 261
+    },
+    "trace": {
+     "path": "runs/r6/trace.json",
+     "sha256": "9bc12242a9c4694b3ea0747cd93372e0821688fc046676cfa51000664235be29",
+     "bytes": 27007
+    }
+   },
+   "config_index": 1,
+   "time_unit": "period",
+   "reference": {
+    "ce_price": 60.0,
+    "ce_quantity": 8,
+    "price_band": [
+     59,
+     61
+    ],
+    "c_min": 10,
+    "v_max": 110,
+    "max_surplus": 408
+   }
+  }
+ ]
+}
