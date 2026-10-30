@@ -72,5 +72,6 @@ but the explorer does not run it yet.
 !!! info "Limits"
     The explorer runs only the Endo.js port. The Python reference is documented in the API browser but not executed,
     and the ports use their own random generators, so these runs match the Endo.js port's own runs, not Python's bit
-    for bit. A test steps each model in the browser and in Node and checks the two agree. For the other ports, and
-    for recording and replaying traces, use the viz app (`viz/`; see [Visualizing](guides/visualizing.md)).
+    for bit. A test steps each model in the browser and in Node and checks the two agree. For the other ports,
+    use the viz app (`viz/`; see [Visualizing](guides/visualizing.md)), which runs models but does not open trace
+    files. To replay a saved trace, use the trace replay in `analytics/` (see [Analysing results](guides/analytics.md)).

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Families Comparison</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="families.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Several families</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">All applications</a>
+    <a href="../results/index.html">Results</a>
+    <a href="../run/index.html">One run</a>
+    <a href="../ensemble/index.html">One family</a>
+    <a href="./index.html" aria-current="page">Several families</a>
+    <a href="../replay/index.html">Trace replay</a>
+    <a href="../accounting/index.html">Run accounting</a>
+    <a href="../compare/index.html">Comparison panel</a>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">Two or more families (the runs of one setting each), from one experiment or several, side by side. Descriptive: nothing here is a test or a verdict.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Families chosen</h2>
+    <p class="status" id="status" role="status" aria-live="polite">Loading the families in this page's link…</p>
+    <p>Choose families on the <a href="../results/index.html">Results</a> page: tick "compare" beside each.</p>
+  </section>
+  <section class="panel" id="view" hidden aria-labelledby="fam-h">
+    <h2 id="fam-h">Families</h2>
+    <div class="controls">
+      <label>Reporter<select id="reporter"></select></label>
+      <label>Statistic per run<select id="stat"><option value="final">value at the run's last sample</option><option value="window">mean from the warm-up's end</option></select></label>
+      <label>Warm-up ends at tick<input type="number" id="warmup" min="0" step="1" value="0"></label>
+    </div>
+    <div id="notices"></div>
+    <div id="family-list"></div>
+  </section>
+  <section class="panel" id="traj-panel" hidden aria-labelledby="traj-h">
+    <h2 id="traj-h">Trajectories</h2>
+    <div id="traj"></div>
+    <p id="traj-cap" class="lede"></p>
+    <div id="traj-twin"></div>
+  </section>
+  <div class="grid-2" id="lower" hidden>
+    <section class="panel" aria-labelledby="est-h">
+      <h2 id="est-h">Each family's mean</h2>
+      <figure><div class="chart" id="est"></div><figcaption id="est-cap"></figcaption><div id="est-twin"></div></figure>
+    </section>
+    <section class="panel" aria-labelledby="diff-h">
+      <h2 id="diff-h">Differences from the reference</h2>
+      <div class="controls"><label>Reference family<select id="ref"></select></label></div>
+      <figure><div class="chart" id="diff"></div><figcaption id="diff-cap"></figcaption><div id="diff-twin"></div></figure>
+    </section>
+  </div>
+</main>
+</body>
+</html>

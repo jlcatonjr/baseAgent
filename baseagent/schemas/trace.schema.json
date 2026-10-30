@@ -37,6 +37,10 @@
       "type": "object",
       "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/maybeNumber"}}
     },
+    "metadata": {
+      "type": "object",
+      "description": "Optional model-specific run metadata (for example the CDA market's institution and equilibrium). Renderers ignore it; it carries no rendering rule. Added 2026-10-30 so that the traces `CDATrace` writes pass this schema (report 06, F4)."
+    },
     "events": {
       "type": "array",
       "items": {

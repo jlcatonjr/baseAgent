@@ -1,0 +1,185 @@
+// Loading, under least authority (report 06 §7.3). A page reads only:
+//   * files the reader hands it (a file picker, a folder picker, or a drop), or
+//   * a same-origin URL given as a RELATIVE ?manifest= / ?trace= / ?analysis= parameter, and the files that the
+//     manifest lists, which must resolve inside the manifest's own folder.
+// Every file a manifest lists is checked against its sha256 and size before it is used; a mismatch stops the page.
+// Each loader keeps only the fields the pages use (an allowlist) and refuses an unknown `schema`.
+
+// plain names joined by "/": no empty part and no part starting with "." (so no "..", no hidden names)
+export const SAFE_REL = /^[A-Za-z0-9_\-][A-Za-z0-9_.\-]*(?:\/[A-Za-z0-9_\-][A-Za-z0-9_.\-]*)*$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+export const STATUSES = ["completed", "censored", "failed"];
+
+export class LoadError extends Error {}
+
+export class UrlSource {
+  constructor(fileUrl) {
+    const u = new URL(fileUrl, location.href);
+    if (u.origin !== location.origin) throw new LoadError("only files from this page's own site can be opened by URL");
+    this.base = new URL(".", u);
+    this.first = u.pathname.slice(this.base.pathname.length);
+    this.label = u.pathname;
+  }
+  async bytes(rel) {
+    if (!SAFE_REL.test(rel)) throw new LoadError(`refusing the path ${JSON.stringify(rel)}`);
+    const u = new URL(rel, this.base);
+    if (u.origin !== location.origin || !u.pathname.startsWith(this.base.pathname)) {
+      throw new LoadError(`refusing ${rel}: it is outside the manifest's folder`);
+    }
+    const r = await fetch(u, { credentials: "same-origin", cache: "no-store" });
+    if (!r.ok) throw new LoadError(`${rel}: HTTP ${r.status}`);
+    return new Uint8Array(await r.arrayBuffer());
+  }
+}
+
+export class FileSource {
+  // `files` from <input type=file> (with or without webkitdirectory) or a drop. With a folder, paths are relative to
+  // the chosen folder (its own name is dropped).
+  constructor(files) {
+    this.map = new Map();
+    for (const f of files) {
+      const rel = f.webkitRelativePath ? f.webkitRelativePath.split("/").slice(1).join("/") : f.name;
+      this.map.set(rel, f);
+    }
+    this.label = files.length ? (files[0].webkitRelativePath || files[0].name).split("/")[0] : "";
+  }
+  has(rel) { return this.map.has(rel); }
+  names() { return [...this.map.keys()]; }
+  async bytes(rel) {
+    if (!SAFE_REL.test(rel)) throw new LoadError(`refusing the path ${JSON.stringify(rel)}`);
+    const f = this.map.get(rel);
+    if (!f) throw new LoadError(`${rel} is not among the files you opened`);
+    return new Uint8Array(await f.arrayBuffer());
+  }
+}
+
+export function queryParam(name) {
+  const v = new URLSearchParams(location.search).get(name);
+  if (v === null) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith("//") || v.startsWith("/")) {
+    throw new LoadError(`?${name}= must be a relative path on this site`);
+  }
+  return v;
+}
+
+export async function sha256(bytes) {
+  const d = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function parseJSON(bytes, what) {
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new LoadError(`${what} is not valid UTF-8 JSON`);
+  }
+}
+
+// A file a manifest lists: {path, sha256, bytes}. Read it, check it, parse it.
+export async function readListed(source, ref, what) {
+  if (!ref || !SAFE_REL.test(ref.path) || !HEX64.test(ref.sha256)) throw new LoadError(`${what}: malformed file entry`);
+  const b = await source.bytes(ref.path);
+  if (b.length !== ref.bytes || (await sha256(b)) !== ref.sha256) {
+    throw new LoadError(`${ref.path} differs from the sha256 the manifest records; it was not used`);
+  }
+  return parseJSON(b, ref.path);
+}
+
+const need = (cond, msg) => { if (!cond) throw new LoadError(msg); };
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// baseagent-manifest/v1 -> the fields the pages use.
+export function projectManifest(m) {
+  need(isObj(m) && m.schema === "baseagent-manifest/v1", "not a baseagent-manifest/v1 file");
+  need(Array.isArray(m.runs) && Array.isArray(m.configs) && isObj(m.declaration), "manifest lacks runs, configs or declaration");
+  const runs = m.runs.map((r, i) => {
+    need(isObj(r) && STATUSES.includes(r.status), `run ${i}: unknown status`);
+    return {
+      run_id: String(r.run_id), config_id: String(r.config_id), config_index: r.config_index, seed: r.seed,
+      status: r.status, reason: String(r.reason ?? ""), error: isObj(r.error) ? {
+        type: String(r.error.type ?? ""), message: String(r.error.message ?? ""), where: r.error.where ?? null } : null,
+      steps_requested: r.steps_requested, steps_done: r.steps_done, wall_s: r.wall_s, params: isObj(r.params) ? r.params : {},
+      port: String(r.port ?? ""), commit: r.code?.commit ?? null, host_id: r.host?.id ?? null,
+      augmented: r.augmented === true, files: isObj(r.files) ? r.files : {}, outputs: isObj(r.outputs) ? r.outputs : {},
+    };
+  });
+  const reporters = (m.declaration.reporters ?? []).filter(isObj).map((x) => ({
+    name: String(x.name), level: x.level === "agent" ? "agent" : "model", unit: x.unit ?? null,
+    description: String(x.description ?? "") }));
+  return {
+    model: String(m.model), runs, reporters,
+    configs: m.configs.map((c) => ({ config_index: c.config_index, config_id: String(c.config_id), params: isObj(c.params) ? c.params : {} })),
+    warmup: Number.isInteger(m.declaration.warmup) ? m.declaration.warmup : null,
+    augmented: m.declaration.augmented === true,
+    design: isObj(m.design) ? { steps: m.design.steps, every: m.design.every, kind: String(m.design.kind ?? ""),
+      seeds: Array.isArray(m.design.seeds) ? m.design.seeds : [], max_wall_s: m.design.max_wall_s ?? null } : {},
+    counts: isObj(m.counts) ? m.counts : {},
+    commits: [...new Set(runs.map((r) => r.commit))],
+    started: m.runs.map((r) => r.started).filter((v) => typeof v === "string").sort()[0] ?? null,
+    hosts: [...new Set(runs.map((r) => r.host_id))],
+  };
+}
+
+// baseagent-table/v1 -> {columns: [names], units, rows, level, point, every}.
+export function projectTable(t, path) {
+  need(isObj(t) && t.schema === "baseagent-table/v1", `${path}: not a baseagent-table/v1 file`);
+  need(t.point === "after_step" && Array.isArray(t.columns) && Array.isArray(t.rows), `${path}: unexpected table layout`);
+  return { level: t.level, point: t.point, every: t.every, columns: t.columns.map((c) => String(c.name)),
+    units: t.columns.map((c) => c.unit ?? null), rows: t.rows };
+}
+
+// baseagent-trace/v1 -> the fields the replay uses.
+export function projectTrace(tr, what) {
+  need(isObj(tr) && tr.schema === "baseagent-trace/v1", `${what}: not a baseagent-trace/v1 file`);
+  const frames = Array.isArray(tr.frames) ? tr.frames.filter((f) => isObj(f) && Number.isInteger(f.t)) : [];
+  const legend = {};
+  if (isObj(tr.legend)) for (const [k, v] of Object.entries(tr.legend)) if (isObj(v)) legend[k] = { label: String(v.label), color: safeColor(v.color) };
+  const series = {};
+  if (isObj(tr.series)) for (const [k, v] of Object.entries(tr.series)) if (Array.isArray(v)) series[k] = v;
+  return {
+    model: String(tr.model), seed: Number.isInteger(tr.seed) ? tr.seed : null,
+    grid: isObj(tr.grid) && Number.isInteger(tr.grid.width) && Number.isInteger(tr.grid.height) ? { width: tr.grid.width, height: tr.grid.height } : null,
+    cell_kind: tr.cell_kind === "scalar" ? "scalar" : "categorical", legend,
+    frames: frames.map((f) => ({ t: f.t, cells: Array.isArray(f.cells) ? f.cells : [], agents: Array.isArray(f.agents) ? f.agents : [],
+      scalars: isObj(f.scalars) ? f.scalars : {} })),
+    series, events: Array.isArray(tr.events) ? tr.events.filter((e) => isObj(e) && Number.isInteger(e.t)) : [],
+  };
+}
+
+// A colour from a data file is used only if it is a hex colour or a numeric rgb()/hsl() (the forms the shipped
+// legends use); anything else, such as url(...), would let a file make the page fetch from another site.
+const COLOR = /^(?:#[0-9a-fA-F]{3,8}|(?:rgb|hsl)a?\([0-9.,%\s]+\))$/;
+export function safeColor(c, fallback = "#888888") {
+  return typeof c === "string" && COLOR.test(c.trim()) ? c.trim() : fallback;
+}
+
+// Labels for configurations naming only the parameters that vary between them; the fixed ones are returned apart.
+export function configLabels(configs) {
+  const keys = [...new Set(configs.flatMap((c) => Object.keys(c.params)))];
+  const varying = keys.filter((k) => new Set(configs.map((c) => JSON.stringify(c.params[k]))).size > 1);
+  const fixed = keys.filter((k) => !varying.includes(k)).map((k) => `${k} = ${configs[0].params[k]}`);
+  const labels = new Map(configs.map((c) => [c.config_id,
+    `#${c.config_index}: ${varying.map((k) => `${k}=${c.params[k] ?? "(default)"}`).join(", ") || "single configuration"}`]));
+  return { labels, fixed };
+}
+
+// The experiment's recorded name when a manifest comes from the results server (its experiment list has it);
+// otherwise the manifest's folder name. Nothing is fetched that may not exist.
+export async function experimentName(url) {
+  const folder = url.split("/").slice(-2, -1)[0] || "experiment";
+  const m = url.match(/(?:^|\/)api\/file\/([0-9a-f]+)\/(?:(.*)\/)?manifest\.json$/);
+  if (!m) return { name: folder, root: null, rel: null };
+  try {
+    const r = await fetch(`../api/experiments?root=${m[1]}`, { cache: "no-store" });
+    if (!r.ok) return { name: folder, root: m[1], rel: m[2] ?? "." };
+    const e = (await r.json()).experiments.find((x) => x.rel === (m[2] ?? "."));
+    return { name: typeof e?.name === "string" ? e.name : folder, root: m[1], rel: m[2] ?? "." };
+  } catch {
+    return { name: folder, root: m[1], rel: m[2] ?? "." };
+  }
+}
+
+// Load a manifest from either source: the manifest file itself, then nothing else until a page asks.
+export async function openManifest(source, rel = "manifest.json") {
+  return projectManifest(parseJSON(await source.bytes(rel), rel));
+}

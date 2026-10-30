@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Run Accounting</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="accounting.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Run accounting</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">All applications</a>
+    <a href="../results/index.html">Results</a>
+    <a href="../run/index.html">One run</a>
+    <a href="../ensemble/index.html">One family</a>
+    <a href="../families/index.html">Several families</a>
+    <a href="../replay/index.html">Trace replay</a>
+    <a href="./index.html" aria-current="page">Run accounting</a>
+    <a href="../compare/index.html">Comparison panel</a>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">Every run in a batch, including the ones that failed or were cut short, and why. A result that
+    silently drops failed runs can look better than it is.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Open data</h2>
+    <div id="open"></div>
+    <p class="status" id="status" role="status" aria-live="polite">Nothing opened yet.</p>
+  </section>
+  <section class="panel" id="overview" hidden aria-labelledby="ov-h">
+    <h2 id="ov-h">Batch</h2>
+    <div id="notices"></div>
+    <dl class="kv" id="summary"></dl>
+  </section>
+  <section class="panel" id="rates-panel" hidden aria-labelledby="rates-h">
+    <h2 id="rates-h">Share of runs not completed, by configuration</h2>
+    <div class="controls"><label>Count as not completed<select id="which">
+      <option value="both">failed or censored</option><option value="failed">failed only</option><option value="censored">censored only</option>
+    </select></label></div>
+    <figure>
+      <div class="chart" id="rates"></div>
+      <figcaption id="rates-cap"></figcaption>
+      <div id="rates-twin"></div>
+    </figure>
+  </section>
+  <section class="panel" id="reasons-panel" hidden aria-labelledby="reasons-h">
+    <h2 id="reasons-h">Why runs did not complete</h2>
+    <div id="reasons"></div>
+  </section>
+  <section class="panel" id="runs-panel" hidden aria-labelledby="runs-h">
+    <h2 id="runs-h">All runs</h2>
+    <div class="controls"><label>Show<select id="filter">
+      <option value="all">all runs</option><option value="failed">failed</option><option value="censored">censored</option><option value="completed">completed</option>
+    </select></label></div>
+    <div id="runs"></div>
+  </section>
+  <section class="panel" id="augmented-panel" hidden aria-labelledby="aug-h">
+    <h2 id="aug-h">LLM-augmented runs</h2>
+    <p id="augmented"></p>
+  </section>
+</main>
+</body>
+</html>

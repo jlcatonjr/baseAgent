@@ -78,7 +78,8 @@ What is documented here is public; anything undocumented, and every `_name`, is 
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
   `llm-uniformity-manifest.schema.json` (`baseagent.llm-uniformity/v1`).
-- The trace format `baseagent-trace/v1` (`viz/trace-schema.md`; the Python emitter `baseagent/trace.py`).
+- The trace format `baseagent-trace/v1` (`viz/trace-schema.md`; the Python emitter `baseagent/trace.py`). Since
+  2026-10-30 it allows an optional top-level `metadata` object (additive: every earlier trace still validates).
 - `baseagent.errors`: `BaseAgentError`, `SchemaError`, `CheckInputError` (each docstring says whether it is fatal).
 - `baseagent.mutation.mutate_boolean` (since 0.2; re-exported by `models.sugarscape_genetics`).
 
@@ -111,6 +112,15 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   driver a 0.2 module or the reverse. Run each in its own process (`tests/test_api_02.py` checks that the clone wins
   when it is first on the path).
 - LLM-augmented paths (live model calls, Goose, the OpenRouter backends).
+- **Analytics, experimental since 2026-10-30** (report `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`):
+  `baseagent.analytics` (declarations, collection, run records, the batch runner, `OutputDir`, and
+  `baseagent.analytics.results`: the registry of results folders, `record` and the read-only server), the schemas
+  `experiment.schema.json` (`baseagent-experiment/v1`),
+  `table.schema.json` (`baseagent-table/v1`), `run.schema.json` (`baseagent-run/v1`), `manifest.schema.json`
+  (`baseagent-manifest/v1`) and `analysis.schema.json` (`baseagent-analysis/v1`, a draft whose owner is still open),
+  `stream.schema.json` (`baseagent-stream/v1`: a format the ports already emit, written down on 2026-10-30 and not yet
+  checked against the native ports' streams), and the applications in `analytics/`. They may change in any release
+  until they are listed above.
 
 ## Check runners: exit codes
 

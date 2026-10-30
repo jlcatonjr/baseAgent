@@ -1,0 +1,289 @@
+// S3 trace replay (report 06 §6.2). One trace, or the traces of one configuration from a batch manifest (the strip).
+// A strip shows only runs that the manifest says share a configuration; nothing is averaged here.
+import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed } from "../lib/load.js";
+import { lineChart } from "../lib/charts.js";
+import { badge, bindTip, cssVar, el, fmt, initTheme, onResize, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+
+const d3 = window.d3;
+const $ = (id) => document.getElementById(id);
+const MAX_STRIP = 8;
+const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, series: null, timer: null };
+
+initTheme($("theme"));
+openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen });
+
+async function onOpen({ source, rel, label }) {
+  stop();
+  const doc = parseJSON(await source.bytes(rel), rel);
+  state.source = source;
+  if (doc && doc.schema === "baseagent-manifest/v1") {
+    state.manifest = await openManifest(source, rel);
+    fillConfigs();
+    const want = queryParam("config");   // a family chosen on the Results page
+    const first = state.manifest.configs.some((c) => c.config_id === want) ? want : state.manifest.configs[0].config_id;
+    $("config").value = first;
+    await loadConfig(first);
+    status($("status"), `Opened the batch ${label}: ${state.manifest.runs.length} runs of ${state.manifest.model} in ` +
+      `${state.manifest.configs.length} configurations. File hashes checked.`);
+  } else if (doc && doc.schema === "baseagent-trace/v1") {
+    state.manifest = null;
+    $("config-wrap").hidden = true;
+    state.runs = [{ label: label, seed: null, status: null, trace: prep(projectTrace(doc, label)) }];
+    notices([["warn", "One trace file, opened on its own: it has no run record, so its configuration, code and " +
+      "status are not shown. Open the batch folder to see its seeds side by side."]]);
+    start();
+    status($("status"), `Opened ${label}: ${state.runs[0].trace.frames.length} frames of ${state.runs[0].trace.model}.`);
+  } else {
+    throw new LoadError(`${label} is neither a baseagent-trace/v1 file nor a baseagent-manifest/v1 file`);
+  }
+}
+
+function prep(tr) {
+  tr.ts = tr.frames.map((f) => f.t);
+  let max = 0;
+  if (tr.cell_kind === "scalar") for (const f of tr.frames) for (const c of f.cells) if (Number.isFinite(c[2])) max = Math.max(max, c[2]);
+  tr.scalarMax = max || 1;
+  return tr;
+}
+
+function fillConfigs() {
+  const sel = $("config");
+  const { labels } = configLabels(state.manifest.configs);
+  sel.replaceChildren(...state.manifest.configs.map((c) => {
+    const runs = state.manifest.runs.filter((r) => r.config_id === c.config_id);
+    return el("option", { value: c.config_id, text: `${labels.get(c.config_id)} (${runs.length} runs)` });
+  }));
+  $("config-wrap").hidden = false;
+  sel.onchange = () => loadConfig(sel.value).catch((e) => status($("status"), e.message, "error"));
+}
+
+async function loadConfig(configId) {
+  stop();
+  const m = state.manifest;
+  const runs = m.runs.filter((r) => r.config_id === configId);
+  const withTrace = runs.filter((r) => r.files.trace);
+  const shown = withTrace.slice(0, MAX_STRIP);
+  state.runs = [];
+  for (const r of shown) {
+    const tr = prep(projectTrace(await readListed(state.source, r.files.trace, r.run_id), r.files.trace.path));
+    state.runs.push({ label: `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, trace: tr });
+  }
+  const n = [];
+  const noTrace = runs.filter((r) => !r.files.trace);
+  if (noTrace.length) {
+    n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this configuration have no trace: ` +
+      noTrace.map((r) => `${r.run_id} (seed ${r.seed}, ${r.status}: ${r.reason})`).join("; ") + ". See run accounting."]);
+  }
+  if (withTrace.length > MAX_STRIP) n.push(["info", `Showing the first ${MAX_STRIP} of ${withTrace.length} traced runs.`]);
+  if (new Set(runs.map((r) => r.commit)).size > 1) n.push(["warn", "These runs were made from different code commits."]);
+  notices(n);
+  if (!state.runs.length) {
+    $("view").hidden = false;
+    $("grids").replaceChildren(el("p", { class: "empty-state", text: "No run in this configuration has a trace to replay." }));
+    $("series-chart").replaceChildren();
+    $("series-twin").replaceChildren();
+    $("events-fig").hidden = true;
+    return;
+  }
+  start();
+}
+
+function notices(list) {
+  $("notices").replaceChildren(...list.map(([kind, text]) => el("p", { class: `notice${kind === "info" ? " info" : ""}`, text })));
+}
+
+function start() {
+  $("view").hidden = false;
+  const all = state.runs.flatMap((r) => r.trace.ts);
+  state.tMin = Math.min(...all);
+  state.tMax = Math.max(...all);
+  state.T = state.tMin;
+  // one colour scale across the strip, so the seeds' grids can be compared
+  state.scalarMax = Math.max(...state.runs.map((r) => r.trace.scalarMax));
+  const names = [...new Set(state.runs.flatMap((r) => Object.keys(r.trace.frames[0]?.scalars ?? {}).concat(
+    r.trace.frames.flatMap((f) => Object.keys(f.scalars)))))];
+  $("series").replaceChildren(...(names.length ? names : ["(none)"]).map((n) => el("option", { value: n, text: n })));
+  state.series = names[0] ?? null;
+  $("series").onchange = () => { state.series = $("series").value; drawSeries(); };
+  const tick = $("tick");
+  tick.min = state.tMin;
+  tick.max = state.tMax;
+  tick.value = state.T;
+  buildGrids();
+  render();
+}
+
+function frameAt(tr, T) {
+  let lo = 0, hi = tr.ts.length - 1, best = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (tr.ts[mid] <= T) { best = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return best;
+}
+
+function buildGrids() {
+  const spatial = state.runs.filter((r) => r.trace.grid);
+  const box = $("grids");
+  box.replaceChildren();
+  box.className = state.runs.length > 1 ? "strip" : "";
+  for (const r of spatial) {
+    const canvas = el("canvas", { class: "grid-canvas", role: "img" });
+    r.canvas = canvas;
+    r.caption = el("figcaption");
+    const head = el("div", {}, el("strong", { text: r.label }), " ");
+    if (r.status) head.append(badge(r.status));
+    box.append(el("figure", {}, head, canvas, r.caption));
+  }
+  const tr = state.runs[0].trace;
+  const leg = $("legend");
+  leg.replaceChildren();
+  if (spatial.length && tr.cell_kind === "categorical") {
+    for (const [k, v] of Object.entries(tr.legend)) {
+      const sw = el("span", { class: "sw" });
+      sw.style.background = v.color;
+      leg.append(el("span", {}, sw, `${v.label} (${k})`));
+    }
+  } else if (spatial.length) {
+    leg.append(el("span", { text: `Cell value: light (0) to dark (${fmt(state.scalarMax)}), one scale for every grid shown.` }));
+  }
+  if (spatial.some((r) => r.trace.frames.some((f) => f.agents.length))) leg.append(el("span", { text: "● agent" }));
+}
+
+function drawGrid(r) {
+  const tr = r.trace, g = tr.grid, i = frameAt(tr, state.T);
+  const box = r.canvas.parentElement.clientWidth || 300;
+  const size = Math.max(2, Math.floor(Math.min(box, 520) / g.width));
+  const cv = r.canvas;
+  cv.width = size * g.width;
+  cv.height = size * g.height;
+  const ctx = cv.getContext("2d");
+  ctx.fillStyle = cssVar("--empty-cell");
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (i < 0) {
+    r.caption.textContent = `t = ${state.T}: before this run's first frame.`;
+    cv.setAttribute("aria-label", `${r.label}: no frame yet`);
+    return;
+  }
+  const f = tr.frames[i];
+  const ramp = d3.scaleSequential(d3.interpolateBlues).domain([0, state.scalarMax]);
+  const counts = new Map();
+  for (const c of f.cells) {
+    const key = String(c[2]);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    ctx.fillStyle = tr.cell_kind === "categorical" ? (tr.legend[key]?.color ?? "#888888") : ramp(Number(c[2]) || 0);
+    ctx.fillRect(c[0] * size, c[1] * size, size, size);
+  }
+  if (f.agents.length) {
+    ctx.fillStyle = cssVar("--text-primary");
+    for (const a of f.agents) {
+      ctx.beginPath();
+      ctx.arc(a[0] * size + size / 2, a[1] * size + size / 2, Math.max(1, size * 0.3), 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+  const ended = f.t < state.T ? ` This run's last frame is t = ${f.t}${r.reason ? ` (${r.reason})` : ""}.` : "";
+  r.caption.textContent = `Showing t = ${f.t}.${ended}`;
+  const desc = tr.cell_kind === "categorical"
+    ? [...counts].map(([k, n]) => `${n} ${tr.legend[k]?.label ?? k}`).join(", ")
+    : `${f.cells.length} cells`;
+  cv.setAttribute("aria-label", `${r.label} grid at t = ${f.t}: ${desc}${f.agents.length ? `, ${f.agents.length} agents` : ""}`);
+  r.counts = counts;
+  r.shownT = f.t;
+}
+
+function render() {
+  $("tick").value = state.T;
+  $("tick-label").textContent = `Tick ${state.T} of ${state.tMin}–${state.tMax}.`;
+  $("back").disabled = state.T <= state.tMin;
+  $("fwd").disabled = state.T >= state.tMax;
+  for (const r of state.runs) if (r.canvas) drawGrid(r);
+  drawSeries();
+  drawEvents();
+}
+
+function seriesOf(r) {
+  const tr = r.trace;
+  return { t: tr.frames.map((f) => f.t), y: tr.frames.map((f) => (Number.isFinite(f.scalars[state.series]) ? f.scalars[state.series] : null)) };
+}
+
+function drawSeries() {
+  if (!state.series) {
+    $("series-chart").replaceChildren(el("p", { class: "empty-state", text: "These traces carry no per-tick scalars." }));
+    $("series-twin").replaceChildren();
+    $("series-cap").textContent = "";
+    return;
+  }
+  const multi = state.runs.length > 1;
+  const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null,
+    color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 }));
+  lineChart($("series-chart"), { lines, cursor: state.T, yLabel: state.series,
+    tip: (l, i) => [l.name, `t = ${l.t[i]}`, `${state.series} = ${fmt(l.y[i])}`] });
+  $("series-cap").textContent = multi
+    ? `${state.series} for each seed of this configuration (one line per run; the dashed line is the current tick). ` +
+      "Runs end at different ticks when the model's stop condition holds."
+    : `${state.series} by tick (the dashed line is the current tick).`;
+  const ts = [...new Set(lines.flatMap((l) => l.t))].sort((a, b) => a - b);
+  const rows = ts.map((t) => [t, ...lines.map((l) => { const i = l.t.indexOf(t); return i < 0 ? null : l.y[i]; })]);
+  $("series-twin").replaceChildren(tableTwin({ caption: `${state.series} by tick`, columns: ["t", ...lines.map((l) => l.name)],
+    rows, numeric: lines.map((_, i) => i + 1).concat(0), filename: `${state.series}.csv` }));
+}
+
+function drawEvents() {
+  const r = state.runs[0];
+  const evs = r.trace.events;
+  const field = evs.length ? Object.keys(evs[0]).find((k) => k !== "t" && k !== "kind" && Number.isFinite(evs[0][k])) : null;
+  const fig = $("events-fig");
+  if (!field) { fig.hidden = true; return; }
+  if (state.runs.length > 1) {
+    fig.hidden = false;
+    $("events-chart").replaceChildren(el("p", { class: "empty-state", text: "Events are shown for one trace at a time: open a single trace to see them." }));
+    $("events-cap").textContent = "";
+    $("events-twin").replaceChildren();
+    return;
+  }
+  fig.hidden = false;
+  const node = $("events-chart");
+  node.replaceChildren();
+  const width = Math.max(200, node.clientWidth || 600), height = 220, m = { t: 12, r: 24, b: 36, l: 56 };
+  const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
+  const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
+  const iw = width - m.l - m.r, ih = height - m.t - m.b;
+  const x = d3.scaleLinear().domain(d3.extent(evs, (e) => e.t)).range([0, iw]);
+  if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
+  const y = d3.scaleLinear().domain(d3.extent(evs, (e) => e[field])).nice().range([ih, 0]);
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(6));
+  g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(5));
+  const jitter = (i) => ((i * 37) % 11 - 5) / 5 * Math.min(6, iw / Math.max(1, x.domain()[1] - x.domain()[0]) / 3);
+  const dots = g.selectAll("circle").data(evs.map((e, i) => ({ ...e, i }))).join("circle")
+    .attr("cx", (e) => x(e.t) + jitter(e.i)).attr("cy", (e) => y(e[field])).attr("r", 4)
+    .attr("fill", (e) => (e.t <= state.T ? cssVar("--series-2") : "none"))
+    .attr("stroke", cssVar("--series-2")).attr("stroke-width", 1.5)
+    .attr("aria-label", (e) => `${e.kind} at t = ${e.t}, ${field} ${fmt(e[field])}`);
+  bindTip(dots, (e) => [e.kind, `t = ${e.t}`, `${field} = ${fmt(e[field])}`]);
+  $("events-cap").textContent = `Events by tick: the field "${field}" (the first numeric field of the events) of each ` +
+    `${[...new Set(evs.map((e) => e.kind))].join(", ")} event, filled up to the current tick and spread sideways within ` +
+    "a tick so they don't overlap.";
+  $("events-twin").replaceChildren(tableTwin({ caption: "Events", columns: ["t", "kind", field],
+    rows: evs.map((e) => [e.t, e.kind, e[field]]), numeric: [0, 2], filename: "events.csv" }));
+}
+
+function stop() {
+  if (state.timer) clearInterval(state.timer);
+  state.timer = null;
+  $("play").textContent = "Play";
+}
+$("play").addEventListener("click", () => {
+  if (state.timer) return stop();
+  if (state.T >= state.tMax) state.T = state.tMin;
+  $("play").textContent = "Pause";
+  state.timer = setInterval(() => {
+    if (state.T >= state.tMax) return stop();
+    state.T += 1;
+    render();
+  }, 1000 / Number($("speed").value));
+});
+$("back").addEventListener("click", () => { stop(); state.T = Math.max(state.tMin, state.T - 1); render(); });
+$("fwd").addEventListener("click", () => { stop(); state.T = Math.min(state.tMax, state.T + 1); render(); });
+$("tick").addEventListener("input", () => { stop(); state.T = Number($("tick").value); render(); });
+onResize($("view"), () => { if (state.runs.length) render(); });

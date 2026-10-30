@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Results Browser</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="results.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Results</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">All applications</a>
+    <a href="./index.html" aria-current="page">Results</a>
+    <a href="../run/index.html">One run</a>
+    <a href="../ensemble/index.html">One family</a>
+    <a href="../families/index.html">Several families</a>
+    <a href="../replay/index.html">Trace replay</a>
+    <a href="../accounting/index.html">Run accounting</a>
+    <a href="../compare/index.html">Comparison panel</a>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">Every experiment in the results folders you have registered. Pick a folder, then an experiment, then
+    analyse one run, one family (the runs of one setting), or several families side by side.</p>
+  <section class="panel" aria-labelledby="root-h">
+    <h2 id="root-h">Results folder</h2>
+    <div class="controls">
+      <label>Folder<select id="root"></select></label>
+      <label>Filter experiments<input type="search" id="filter" placeholder="name, model or tag"></label>
+    </div>
+    <p class="lede">Path: <code id="root-path"></code></p>
+    <div id="root-notices"></div>
+    <p class="status" id="status" role="status" aria-live="polite">Loading the registered folders…</p>
+    <details class="help" id="howto">
+      <summary>Add or remove folders</summary>
+      <p>Folders are registered from the command line; this page only reads them.</p>
+      <pre><code>python -m baseagent.analytics.results roots add PATH --label NAME
+python -m baseagent.analytics.results roots remove NAME
+python -m baseagent.analytics.results roots select NAME   # the default for new viewers</code></pre>
+    </details>
+  </section>
+  <section class="panel" id="exp-panel" hidden aria-labelledby="exp-h">
+    <h2 id="exp-h">Experiments</h2>
+    <div id="experiments"></div>
+  </section>
+  <section class="panel" id="detail" hidden aria-labelledby="detail-h">
+    <h2 id="detail-h"></h2>
+    <div id="detail-notices"></div>
+    <dl class="kv" id="detail-meta"></dl>
+    <p id="detail-links" class="links"></p>
+    <h3>Families (one per setting)</h3>
+    <div id="families"></div>
+    <p id="basket-status" role="status" aria-live="polite"></p>
+    <h3>Runs</h3>
+    <div class="controls"><label>Family<select id="run-family"></select></label></div>
+    <div id="runs"></div>
+  </section>
+  <section class="panel" id="basket-panel" aria-labelledby="basket-h">
+    <h2 id="basket-h">Families to compare</h2>
+    <p id="basket-empty">None chosen. Tick "compare" beside two or more families; they may come from different experiments.</p>
+    <ul id="basket" class="labels"></ul>
+    <p><a id="compare-link" hidden href="#">Compare these families</a> <button type="button" id="clear-basket" hidden>Clear</button></p>
+  </section>
+</main>
+</body>
+</html>

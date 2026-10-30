@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/stream.schema.json",
+  "title": "baseagent-stream/v1 (one line)",
+  "description": "One line of the live NDJSON stream a model writes in `--stream` mode (`viz/stream_model.py` and each port; read by `viz/live-server.mjs`). A stream is a `meta` line, then one `frame` line per tick, then a `done` line; `python -m baseagent.checks.stream` checks that order as well as each line. Frame contents match `baseagent-trace/v1` frames, plus the tick's own compute time `dt_us`. Known fields are typed; other fields are allowed, because this schema was written on 2026-10-30 from the Python reference's streams and the native ports' streams are checked by `viz/check_stream.mjs` when they are built (report 06, F4). EXPERIMENTAL (STABILITY.md).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/meta"
+    },
+    {
+      "$ref": "#/$defs/frame"
+    },
+    {
+      "$ref": "#/$defs/done"
+    }
+  ],
+  "$defs": {
+    "maybeNumber": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "kind",
+        "model"
+      ],
+      "properties": {
+        "kind": {
+          "const": "meta"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grid": {
+          "type": "object",
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "cell_kind": {
+          "enum": [
+            "categorical",
+            "scalar"
+          ]
+        },
+        "legend": {
+          "type": "object",
+          "description": "value -> [label, color] (the trace format uses {label, color} objects instead).",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "kind",
+        "t",
+        "dt_us"
+      ],
+      "properties": {
+        "kind": {
+          "const": "frame"
+        },
+        "t": {
+          "type": "integer"
+        },
+        "dt_us": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              }
+            ]
+          }
+        },
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ]
+          }
+        },
+        "scalars": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/maybeNumber"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "t",
+              "kind"
+            ],
+            "properties": {
+              "t": {
+                "type": "integer"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "done": {
+      "type": "object",
+      "required": [
+        "kind",
+        "ticks"
+      ],
+      "properties": {
+        "kind": {
+          "const": "done"
+        },
+        "ticks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_us": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

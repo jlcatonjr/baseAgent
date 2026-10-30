@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>One Family</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="ensemble.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>One family</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">All applications</a>
+    <a href="../results/index.html">Results</a>
+    <a href="../run/index.html">One run</a>
+    <a href="./index.html" aria-current="page">One family</a>
+    <a href="../families/index.html">Several families</a>
+    <a href="../replay/index.html">Trace replay</a>
+    <a href="../accounting/index.html">Run accounting</a>
+    <a href="../compare/index.html">Comparison panel</a>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">How much do runs of one configuration differ by seed? Each configuration is shown on its own;
+    nothing here pools runs across configurations.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Open data</h2>
+    <div id="open"></div>
+    <p class="status" id="status" role="status" aria-live="polite">Nothing opened yet.</p>
+  </section>
+  <section class="panel" id="view" hidden aria-labelledby="view-h">
+    <h2 id="view-h">Configuration</h2>
+    <div class="controls">
+      <label>Configuration<select id="config"></select></label>
+      <label>Reporter<select id="reporter"></select></label>
+      <label>Band<select id="band"><option value="10">10th–90th percentile</option><option value="25">25th–75th percentile</option></select></label>
+      <label>Statistic per run<select id="stat"><option value="final">value at the run's last sample</option><option value="window">mean from the warm-up's end</option></select></label>
+      <label>Warm-up ends at tick<input type="number" id="warmup" min="0" step="1" value="0"></label>
+    </div>
+    <div id="notices"></div>
+    <dl class="kv" id="summary"></dl>
+  </section>
+  <section class="panel" id="traj-panel" hidden aria-labelledby="traj-h">
+    <h2 id="traj-h">Trajectories by seed</h2>
+    <figure>
+      <div class="chart" id="traj"></div>
+      <figcaption id="traj-cap"></figcaption>
+      <div id="traj-twin"></div>
+    </figure>
+  </section>
+  <div class="grid-2" id="lower" hidden>
+    <section class="panel" aria-labelledby="dist-h">
+      <h2 id="dist-h">One value per run</h2>
+      <figure>
+        <div class="chart" id="dist"></div>
+        <figcaption id="dist-cap"></figcaption>
+        <div id="dist-twin"></div>
+      </figure>
+    </section>
+    <section class="panel" aria-labelledby="run-h">
+      <h2 id="run-h">Mean against the number of runs</h2>
+      <figure>
+        <div class="chart" id="running"></div>
+        <figcaption id="running-cap"></figcaption>
+        <div id="running-twin"></div>
+      </figure>
+    </section>
+  </div>
+</main>
+</body>
+</html>

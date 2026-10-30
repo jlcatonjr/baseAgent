@@ -1,0 +1,102 @@
+{
+ "schema": "baseagent-analysis/v1",
+ "title": "Synthetic example: layout test only",
+ "synthetic": true,
+ "note": "Invented numbers for testing the comparison panel. They describe no model, run or experiment.",
+ "produced_by": {
+  "tool": "analytics/make_fixtures.py",
+  "version": "1"
+ },
+ "declared_at": "2026-10-01",
+ "data_at": "2026-10-15",
+ "preregistered": true,
+ "method": {
+  "interval": "percentile bootstrap",
+  "level": 0.95
+ },
+ "sources": [],
+ "comparisons": [
+  {
+   "id": "A1",
+   "label": "Synthetic comparison 1",
+   "band": "primary",
+   "unit": "fraction",
+   "estimate": 0.081,
+   "interval": [
+    0.062,
+    0.11
+   ],
+   "n": 8,
+   "margin": [
+    -0.05,
+    0.05
+   ],
+   "reference": 0,
+   "verdict": "example label A"
+  },
+  {
+   "id": "A2",
+   "label": "Synthetic comparison 2",
+   "band": "primary",
+   "unit": "fraction",
+   "estimate": 0.012,
+   "interval": [
+    -0.03,
+    0.061
+   ],
+   "n": 8,
+   "margin": [
+    -0.05,
+    0.05
+   ],
+   "reference": 0,
+   "verdict": "example label B"
+  },
+  {
+   "id": "A3",
+   "label": "Synthetic comparison 3 (90% interval)",
+   "band": "secondary",
+   "unit": "ticks",
+   "estimate": 9.5,
+   "interval": [
+    4.0,
+    15.0
+   ],
+   "level": 0.9,
+   "method": "percentile bootstrap",
+   "n": 8,
+   "margin": null,
+   "reference": 0,
+   "verdict": null
+  },
+  {
+   "id": "A4",
+   "label": "Synthetic comparison 4 (no interval)",
+   "band": "secondary",
+   "unit": "fraction",
+   "estimate": 0.21,
+   "interval": null,
+   "n": 4,
+   "margin": null,
+   "reference": null,
+   "verdict": null,
+   "note": "no interval reported"
+  },
+  {
+   "id": "A5",
+   "label": "Synthetic comparison 5 (declared after the data)",
+   "band": "secondary",
+   "unit": "fraction",
+   "estimate": 0.66,
+   "interval": [
+    0.64,
+    0.68
+   ],
+   "n": 4,
+   "margin": null,
+   "reference": null,
+   "verdict": null,
+   "declared_at": "2026-10-20"
+  }
+ ]
+}

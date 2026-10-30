@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>baseAgent Analytics</title>
+<link rel="icon" href="lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/theme.css">
+<script type="module" src="lib/hub.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>baseAgent analytics</h1>
+  <nav aria-label="Analytics applications">
+    <a href="index.html" aria-current="page">All applications</a>
+    <a href="results/index.html">Results</a>
+    <a href="run/index.html">One run</a>
+    <a href="ensemble/index.html">One family</a>
+    <a href="families/index.html">Several families</a>
+    <a href="replay/index.html">Trace replay</a>
+    <a href="accounting/index.html">Run accounting</a>
+    <a href="compare/index.html">Comparison panel</a>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">Applications for analysing what any baseAgent model produces. They read the framework's own file
+    formats, so they work for any model that declares its reporters, with no code naming a model or a study. Each page
+    reads only the files you open, or an example linked from this page, and checks every file a batch lists against
+    its sha256.</p>
+  <section class="panel" aria-labelledby="make-h">
+    <h2 id="make-h">Start here: your results</h2>
+    <p>Register the folders that hold your results, record experiments into them, and browse them all from one page:</p>
+    <pre><code>python -m baseagent.analytics.results roots add ~/results --label main
+python -m baseagent.analytics.results record --root main --name "threshold sweep" \
+    --spec models.analytics_specs:SCHELLING --design design.json --question "Does segregation rise with the threshold?"
+python -m baseagent.analytics.results serve      # then open http://127.0.0.1:8765/results/</code></pre>
+    <p>The server reads only your registered folders, and only their results files; it writes nothing. The other pages,
+      except Several families, also open a batch folder or a file directly, served by any static server.</p>
+  </section>
+  <div class="grid-2">
+    <section class="panel" aria-labelledby="res-h">
+      <h2 id="res-h"><a href="results/index.html">Results</a></h2>
+      <p>Pick a registered folder, then an experiment; from there open one run, one family, or tick families to compare.</p>
+    </section>
+    <section class="panel" aria-labelledby="run-h">
+      <h2 id="run-h"><a href="run/index.html">One run</a></h2>
+      <p>One execution: its record, how it ended, and every reporter over time.</p>
+      <p><a href="run/index.html?manifest=../fixtures/schelling-sweep/manifest.json&amp;run=r09">Open an example run</a></p>
+    </section>
+    <section class="panel" aria-labelledby="m1-h">
+      <h2 id="m1-h"><a href="ensemble/index.html">One family</a></h2>
+      <p>The runs of one setting: each seed's trajectory with a quantile band, one value per run, and the mean against the
+        number of runs.</p>
+      <p><a href="ensemble/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Open the example batch</a></p>
+    </section>
+    <section class="panel" aria-labelledby="fam-h">
+      <h2 id="fam-h"><a href="families/index.html">Several families</a></h2>
+      <p>Two or more settings, from one experiment or several: medians and bands, each family's mean, and differences from a
+        reference, all descriptive.</p>
+      <p><a id="fam-example" href="families/index.html?f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C26424a9dceadbcb0&amp;f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C2163c3ec4097060d&amp;f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C7d2196a0d122b488">Compare the example's three settings</a></p>
+    </section>
+    <section class="panel" aria-labelledby="s3-h">
+      <h2 id="s3-h"><a href="replay/index.html">Trace replay</a></h2>
+      <p>Scrub through one saved trace, or the seeds of one setting side by side.</p>
+      <p><a href="replay/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Open the example batch</a></p>
+    </section>
+    <section class="panel" aria-labelledby="m4-h">
+      <h2 id="m4-h"><a href="accounting/index.html">Run accounting</a></h2>
+      <p>Completed, censored and failed runs per setting, the reasons, and every run listed.</p>
+      <p><a href="accounting/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Open the example batch</a></p>
+    </section>
+    <section class="panel" aria-labelledby="r1-h">
+      <h2 id="r1-h"><a href="compare/index.html">Comparison panel</a></h2>
+      <p>Draws the comparisons an analysis file reports, as the file states them. It computes nothing. Its file format is
+        a draft.</p>
+      <p><a href="compare/index.html?analysis=../fixtures/example.analysis.json">Open the synthetic example</a></p>
+    </section>
+  </div>
+  <p class="notice info">The example batch is a real run of the plain Schelling model with one configuration that fails on
+    purpose (density 1.5). The comparison example is synthetic: its numbers are invented to test the layout.</p>
+</main>
+</body>
+</html>

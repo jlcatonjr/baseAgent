@@ -1,0 +1,56 @@
+{
+ "schema": "baseagent-experiment/v1",
+ "id": "20261030-171627-threshold-sweep",
+ "name": "Threshold sweep",
+ "question": "Does segregation rise with the threshold?",
+ "tags": [
+  "example",
+  "threshold"
+ ],
+ "notes": null,
+ "started": "2026-10-30T17:16:27Z",
+ "spec": {
+  "target": "models.analytics_specs:SCHELLING",
+  "model": "schelling"
+ },
+ "design": {
+  "steps": 20,
+  "every": 1,
+  "levels": [
+   "model"
+  ],
+  "seeds": {
+   "base": 1,
+   "replications": 3
+  },
+  "params": {
+   "base": {
+    "width": 12,
+    "height": 12
+   },
+   "factorial": {
+    "threshold": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ "rows_csv": false,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
+  "ref": "refs/heads/feat/analytics-v1",
+  "dirty": null
+ },
+ "host": {
+  "system": "Darwin",
+  "machine": "arm64",
+  "processor": "arm",
+  "cpu_count": 16,
+  "python": "3.14.6",
+  "implementation": "CPython",
+  "id": "bc79ddaba56d"
+ }
+}

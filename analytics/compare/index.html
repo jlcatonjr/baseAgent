@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Comparison Panel</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Comparison panel</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">All applications</a>
+    <a href="../results/index.html">Results</a>
+    <a href="../run/index.html">One run</a>
+    <a href="../ensemble/index.html">One family</a>
+    <a href="../families/index.html">Several families</a>
+    <a href="../replay/index.html">Trace replay</a>
+    <a href="../accounting/index.html">Run accounting</a>
+    <a href="./index.html" aria-current="page">Comparison panel</a>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">Draws the comparisons an analysis file reports, with their intervals, n and labels as the file
+    states them. It computes nothing: no interval, no verdict and no pooled result comes from this page.</p>
+  <p class="notice info">The file format, <code>baseagent-analysis/v1</code>, is a draft. Who decides it is still
+    open.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Open data</h2>
+    <div id="open"></div>
+    <p class="status" id="status" role="status" aria-live="polite">Nothing opened yet.</p>
+  </section>
+  <section class="panel" id="header-panel" hidden aria-labelledby="title">
+    <h2 id="title"></h2>
+    <div id="notices"></div>
+    <dl class="kv" id="meta"></dl>
+  </section>
+  <div id="bands"></div>
+</main>
+</body>
+</html>

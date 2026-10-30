@@ -1,0 +1,61 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r3",
+ "model": "schelling",
+ "port": "python",
+ "config_id": "3ec296e454945e8e",
+ "params": {
+  "width": 12,
+  "height": 12
+ },
+ "seed": 3,
+ "steps_requested": 20,
+ "steps_done": 15,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "stop condition held at t=15",
+ "error": null,
+ "started": "2026-10-30T17:16:27Z",
+ "wall_s": 0.039503,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
+  "ref": "refs/heads/feat/analytics-v1",
+  "dirty": null
+ },
+ "host": {
+  "system": "Darwin",
+  "machine": "arm64",
+  "processor": "arm",
+  "cpu_count": 16,
+  "python": "3.14.6",
+  "implementation": "CPython",
+  "id": "bc79ddaba56d"
+ },
+ "augmented": false,
+ "outputs": {
+  "segregation": 0.9250103519668736,
+  "unhappy": 0,
+  "share_unhappy": 0.0,
+  "agents": 115
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r3/model.table.json",
+   "sha256": "4a48347d28e44956dc572c33e9b3ca6dc02fc5f8efa41f58bc249bfd15a9f718",
+   "bytes": 1420
+  },
+  "model_table_csv": {
+   "path": "runs/r3/model.table.csv",
+   "sha256": "ad70ffae262a47c01e6115841079b6951524b6159d55eb17575242f14cd4144e",
+   "bytes": 773
+  },
+  "trace": {
+   "path": "runs/r3/trace.json",
+   "sha256": "661ec00d00760e341cf0f4267e049550d2fdffd41276ce025c43686ceaf57d4d",
+   "bytes": 22589
+  }
+ }
+}

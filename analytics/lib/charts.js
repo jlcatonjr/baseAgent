@@ -1,0 +1,138 @@
+// Chart helpers on the vendored D3 (window.d3). One y-axis per chart, recessive grid, 2px lines, marks with
+// pointer and keyboard tooltips. Colours come from the theme tokens, read at draw time.
+import { bindTip, cssVar } from "./ui.js";
+
+const d3 = window.d3;
+const M = { top: 24, right: 64, bottom: 36, left: 56 };
+
+function svgFor(node, height) {
+  node.replaceChildren();
+  const width = Math.max(200, node.clientWidth || 600);
+  const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width)
+    .attr("height", height);
+  return { svg, width, height, iw: width - M.left - M.right, ih: height - M.top - M.bottom };
+}
+
+function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat, xInteger = false }) {
+  g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(yTicks).tickSize(-iw).tickFormat(""))
+    .call((s) => s.select(".domain").remove());
+  const xt = xInteger ? x.ticks(xTicks).filter(Number.isInteger) : null;
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
+    .call(xInteger ? d3.axisBottom(x).tickValues(xt).tickFormat(d3.format("d")) : d3.axisBottom(x).ticks(xTicks));
+  g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(yTicks).tickFormat(yFormat ?? null));
+  if (xLabel) g.append("text").attr("x", iw).attr("y", ih + 30).attr("text-anchor", "end").text(xLabel);
+  if (yLabel) g.append("text").attr("x", -M.left + 4).attr("y", -12).attr("text-anchor", "start").text(yLabel);
+}
+
+// lines: [{name, t:[], y:[], color?, width?, label?}]; band: [{t, lo, hi}] (drawn under the lines);
+// cursor: a t value; warmup: [t0, t1] shaded; tip(line, i) -> [strings]. Returns {x, y}.
+export function lineChart(node, { lines, band = null, band2 = null, bands = [], cursor = null, marker = null, warmup = null, xLabel = "tick",
+  yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null }) {
+  const pts = lines.flatMap((l) => l.t.map((t, i) => [t, l.y[i]])).filter(([, v]) => Number.isFinite(v));
+  if (!pts.length) {
+    node.replaceChildren();
+    const p = document.createElement("p");
+    p.className = "empty-state";
+    p.textContent = empty;
+    node.append(p);
+    return null;
+  }
+  const { svg, iw, ih } = svgFor(node, height);
+  const g = svg.append("g").attr("transform", `translate(${M.left},${M.top})`);
+  const extra = (band ?? []).concat(...bands.map((b) => b.rows));
+  const allT = pts.map((p) => p[0]).concat(extra.map((b) => b.t));
+  const allY = pts.map((p) => p[1]).concat(extra.flatMap((b) => [b.lo, b.hi])).filter(Number.isFinite);
+  const x = d3.scaleLinear().domain(xDomain ?? d3.extent(allT)).range([0, iw]);
+  if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
+  const y = d3.scaleLinear().domain(yDomain ?? d3.extent(allY)).nice().range([ih, 0]);
+  if (y.domain()[0] === y.domain()[1]) y.domain([y.domain()[0] - 1, y.domain()[0] + 1]);
+  if (warmup && warmup[1] > warmup[0]) {
+    const x0 = x(Math.max(warmup[0], x.domain()[0])), x1 = x(Math.min(warmup[1], x.domain()[1]));
+    if (x1 > x0) {
+      g.append("rect").attr("x", x0).attr("y", 0).attr("width", x1 - x0).attr("height", ih).attr("fill", cssVar("--warmup"));
+      g.append("text").attr("x", x0 + 4).attr("y", 12).text("warm-up");
+    }
+  }
+  axes(g, x, y, iw, ih, { xLabel, yLabel, xInteger });
+  for (const [b, fill] of [[band, cssVar("--band")], [band2, cssVar("--band-strong")], ...bands.map((x) => [x.rows, x.fill])]) {
+    if (!b) continue;
+    const ok = b.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi));
+    g.append("path").datum(ok).attr("fill", fill).attr("stroke", "none")
+      .attr("d", d3.area().x((r) => x(r.t)).y0((r) => y(r.lo)).y1((r) => y(r.hi)));
+  }
+  const line = d3.line().defined((d) => Number.isFinite(d[1])).x((d) => x(d[0])).y((d) => y(d[1]));
+  lines.forEach((l) => {
+    const data = l.t.map((t, i) => [t, l.y[i], i]);
+    g.append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
+      .attr("stroke-width", l.width ?? 2).attr("stroke-linejoin", "round").attr("d", line)
+      .attr("data-line", l.name);
+    if (l.label) {
+      const last = [...data].reverse().find((d) => Number.isFinite(d[1]));
+      if (last) g.append("text").attr("x", x(last[0]) + 4).attr("y", y(last[1])).attr("dy", "0.32em").text(l.label);
+    }
+    if (tip && l.marks !== false) {
+      const marks = g.append("g").selectAll("circle").data(data.filter((d) => Number.isFinite(d[1]))).join("circle")
+        .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 4).attr("fill", "transparent")
+        .attr("stroke", "none").attr("class", "mark").attr("aria-label", (d) => tip(l, d[2]).join(", "));
+      bindTip(marks, (d) => tip(l, d[2]));
+      marks.on("focus.ring", function () { d3.select(this).attr("stroke", cssVar("--focus")).attr("stroke-width", 2); })
+        .on("blur.ring", function () { d3.select(this).attr("stroke", "none"); });
+    }
+  });
+  if (marker && Number.isFinite(marker.t)) {   // a labelled break, e.g. where runs start to stop
+    g.append("line").attr("x1", x(marker.t)).attr("x2", x(marker.t)).attr("y1", 0).attr("y2", ih)
+      .attr("stroke", cssVar("--status-warning")).attr("stroke-width", 1.5).attr("pointer-events", "none");
+    g.append("text").attr("x", x(marker.t) + 4).attr("y", ih - 6).text(marker.label);
+  }
+  if (cursor !== null && Number.isFinite(cursor)) {
+    g.append("line").attr("class", "cursor").attr("x1", x(cursor)).attr("x2", x(cursor)).attr("y1", 0).attr("y2", ih)
+      .attr("stroke", cssVar("--text-secondary")).attr("stroke-dasharray", "3 3").attr("pointer-events", "none");
+  }
+  return { x, y };
+}
+
+// rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings]}]; margin: [lo, hi]
+// shaded in neutral grey; reference: a value drawn as a line; note: text at the row's right end (e.g. "3 of 4");
+// xFormat: a tick format. Horizontal dot-and-interval, one row per item, one shared x-axis.
+export function dotInterval(node, { rows, margin = null, reference = null, xLabel = "", rowHeight = 34, xFormat = null }) {
+  const height = M.top + M.bottom + rowHeight * rows.length;
+  const labelW = Math.min(240, Math.max(90, (node.clientWidth || 600) * 0.38));
+  node.replaceChildren();
+  const width = Math.max(200, node.clientWidth || 600);
+  const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
+  const noteW = rows.some((r) => r.note) ? 64 : 0;
+  const iw = width - labelW - 24 - noteW, ih = rowHeight * rows.length;
+  const g = svg.append("g").attr("transform", `translate(${labelW},${M.top})`);
+  const vals = rows.flatMap((r) => [r.estimate, r.lo, r.hi]).concat(margin ?? []).concat(reference ?? [])
+    .filter(Number.isFinite);
+  const x = d3.scaleLinear().domain(vals.length ? d3.extent(vals) : [0, 1]).nice().range([0, iw]);
+  if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
+  const y = d3.scaleBand().domain(rows.map((r) => r.key)).range([0, ih]).padding(0.3);
+  g.append("g").attr("class", "grid").attr("transform", `translate(0,${ih})`)
+    .call(d3.axisBottom(x).ticks(5).tickSize(-ih).tickFormat("")).call((s) => s.select(".domain").remove());
+  if (margin) {
+    g.append("rect").attr("x", x(margin[0])).attr("width", Math.max(1, x(margin[1]) - x(margin[0]))).attr("y", 0)
+      .attr("height", ih).attr("fill", cssVar("--margin-band")).attr("stroke", cssVar("--border")).attr("stroke-dasharray", "4 3");
+  }
+  if (reference !== null && Number.isFinite(reference)) {
+    g.append("line").attr("x1", x(reference)).attr("x2", x(reference)).attr("y1", 0).attr("y2", ih)
+      .attr("stroke", cssVar("--text-muted")).attr("stroke-width", 1);
+  }
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5).tickFormat(xFormat));
+  if (xLabel) g.append("text").attr("x", iw).attr("y", ih + 30).attr("text-anchor", "end").text(xLabel);
+  const row = g.selectAll("g.row").data(rows).join("g").attr("class", "row")
+    .attr("transform", (r) => `translate(0,${y(r.key) + y.bandwidth() / 2})`);
+  row.append("text").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
+    .text((r) => (r.label.length > 38 ? r.label.slice(0, 37) + "…" : r.label));
+  row.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi)).append("line")
+    .attr("x1", (r) => x(r.lo)).attr("x2", (r) => x(r.hi)).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
+    .attr("stroke-linecap", "round");
+  const dots = row.filter((r) => Number.isFinite(r.estimate)).append("circle").attr("cx", (r) => x(r.estimate))
+    .attr("r", 5).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
+    .attr("fill", (r) => (r.mark === "hollow" ? cssVar("--surface-1") : cssVar("--series-1")))
+    .attr("aria-label", (r) => r.tip.join(", "));
+  bindTip(dots, (r) => r.tip);
+  row.filter((r) => r.note).append("text").attr("x", iw + 14).attr("dy", "0.32em").text((r) => r.note);
+  return { x };
+}
+

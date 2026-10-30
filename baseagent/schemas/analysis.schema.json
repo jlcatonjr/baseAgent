@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/analysis.schema.json",
+  "title": "baseagent-analysis/v1 (DRAFT)",
+  "description": "DRAFT, not yet agreed: who owns this format is report 06 \u00a710 question 4. An analysis-output file that a separate analysis tool writes and the comparison panel (analytics/compare/) only displays. It must allow simple analyses: no margin, no band, no pre-registration, no interval are all valid. declared_at (file-wide, or per comparison) set against data_at lets the panel show a comparison declared after its data. EXPERIMENTAL (STABILITY.md).",
+  "type": "object",
+  "required": [
+    "schema",
+    "title",
+    "comparisons"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "baseagent-analysis/v1"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "synthetic": {
+      "type": "boolean",
+      "description": "true: invented numbers (a fixture); the panel says so on every view"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "produced_by": {
+      "type": "object",
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "declared_at": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+        }
+      ]
+    },
+    "data_at": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+        }
+      ]
+    },
+    "preregistered": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "method": {
+      "type": "object",
+      "properties": {
+        "interval": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/comparison"
+      }
+    }
+  },
+  "$defs": {
+    "comparison": {
+      "type": "object",
+      "required": [
+        "id",
+        "estimate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "band": {
+          "enum": [
+            "primary",
+            "secondary",
+            null
+          ],
+          "description": "primary and secondary results are drawn in separate bands; null: no band declared"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimate": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "interval": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "n": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "margin": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "reference": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "verdict": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the analysis's own label, printed as written; the panel never computes one"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "declared_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

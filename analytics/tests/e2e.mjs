@@ -1,0 +1,411 @@
+#!/usr/bin/env node
+// End-to-end test of the analytics pages over HTTP (house method: .claude/skills/d3-explorer/references/playwright-e2e.md).
+// Serves analytics/ (or --root DIR, a mutated copy) on 127.0.0.1 and opens each page on the fixtures.
+//
+// Fails (exit 1) on: a console error or warning, a page error, a failed request, an HTTP response >= 400, a request to
+// any other host; no declared <link rel=icon>; an error status; a chart with neither marks nor an empty state; a table
+// twin with no rows; visible "NaN", "undefined", "Infinity" or "[object"; a control that throws or changes nothing;
+// a tooltip that doesn't open on hover or focus or close on Esc; a CSV button that downloads nothing; horizontal
+// overflow at 320, 400 or 1280 px; any axe-core violation, light and dark (when AXE_PATH is set; reported as skipped
+// otherwise). Also fails if a page renders a number the fixture doesn't contain where the test checks one.
+//
+// Usage:   node analytics/tests/e2e.mjs [--root DIR] [--report FILE] [--only replay,ensemble,...]
+// Env:     PLAYWRIGHT_MODULE (default: resolve "playwright", then ../../../node_modules/playwright from the repository)
+//          AXE_PATH          path to axe.min.js
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { spawn, spawnSync } from "node:child_process";
+import os from "node:os";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const flag = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
+const ROOT = path.resolve(flag("root", path.resolve(HERE, "..")));
+const REPORT = flag("report", null);
+const ONLY = flag("only", null)?.split(",") ?? null;
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  const repo = path.resolve(HERE, "../..");
+  for (const t of [process.env.PLAYWRIGHT_MODULE, "playwright", path.resolve(repo, "../node_modules/playwright"),
+    path.resolve(repo, "../../../../node_modules/playwright")].filter(Boolean)) {
+    try { return require(t); } catch { /* next */ }
+  }
+  console.error("playwright not found; set PLAYWRIGHT_MODULE");
+  process.exit(2);
+}
+const { chromium } = loadPlaywright();
+const AXE = process.env.AXE_PATH && fs.existsSync(process.env.AXE_PATH) ? fs.readFileSync(process.env.AXE_PATH, "utf8") : null;
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".csv": "text/csv" };
+const server = http.createServer((req, res) => {
+  const rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (rel === "/__test__/axe.js" && AXE) {   // served from the page's own origin, so the pages' CSP (script-src 'self') allows it
+    res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
+    return res.end(AXE);
+  }
+  const p = path.join(ROOT, rel);
+  if (!p.startsWith(ROOT + path.sep) && p !== ROOT) { res.writeHead(403); return res.end(); }
+  let f = p;
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+
+// The results pages need the read-only results server (python -m baseagent.analytics.results serve), on a temporary
+// registry with two roots: the fixtures' results-root and the plain schelling-sweep batch.
+const REPO = path.resolve(HERE, "../..");
+const PY = process.env.PYTHON || "python3";
+const REG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "analytics-reg-")), "roots.json");
+const penv = { ...process.env, BASEAGENT_RESULTS_REGISTRY: REG };
+for (const [dir, label] of [["fixtures/results-root", "examples"], ["fixtures/schelling-sweep", "sweep"]]) {
+  const r = spawnSync(PY, ["-m", "baseagent.analytics.results", "roots", "add", path.join(ROOT, dir), "--label", label], { cwd: REPO, env: penv, encoding: "utf8" });
+  if (r.status !== 0) { console.error(r.stderr); process.exit(2); }
+}
+const rserver = spawn(PY, ["-m", "baseagent.analytics.results", "serve", "--port", "0", "--app-dir", ROOT], { cwd: REPO, env: penv });
+const RBASE = await new Promise((resolve, reject) => {
+  let buf = "";
+  rserver.stdout.on("data", (d) => { buf += d; const m = buf.match(/http:\/\/127\.0\.0\.1:(\d+)/); if (m) resolve(`http://127.0.0.1:${m[1]}`); });
+  rserver.on("exit", (c) => reject(new Error(`results server exited ${c}`)));
+  setTimeout(() => reject(new Error("results server did not start")), 15000);
+});
+
+const results = [];
+const failures = [];
+function check(page, name, ok, detail = "") {
+  results.push({ page, name, ok, detail });
+  if (!ok) failures.push(`${page}: ${name}${detail ? ` (${detail})` : ""}`);
+}
+
+const MAN = "../fixtures/schelling-sweep/manifest.json";
+const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/schelling-sweep/manifest.json"), "utf8"));
+const PAGES = {
+  hub: { url: "index.html" },
+  replay: { url: `replay/index.html?manifest=${MAN}` },
+  "replay-file": { url: "replay/index.html?trace=../fixtures/schelling-sweep/runs/r01/trace.json" },
+  "replay-hostile": { url: "replay/index.html?trace=../fixtures/hostile.trace.json" },
+  results: { url: "results/index.html", results: true },
+  run: { url: `run/index.html?manifest=${MAN}&run=r09` },
+  families: { url: `families/index.html?${fixture.configs.slice(0, 3).map((c) => `f=${encodeURIComponent(`${MAN}|${c.config_id}`)}`).join("&")}` },
+  ensemble: { url: `ensemble/index.html?manifest=${MAN}` },
+  accounting: { url: `accounting/index.html?manifest=${MAN}` },
+  compare: { url: "compare/index.html?analysis=../fixtures/example.analysis.json" },
+};
+
+const browser = await chromium.launch();
+
+async function openPage(name, width = 1280) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) errors.push(`console ${m.type()}: ${m.text()}`); });
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("requestfailed", (r) => errors.push(`requestfailed: ${r.url()}`));
+  page.on("response", (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  const base = PAGES[name].results ? RBASE : BASE;
+  page.on("request", (r) => { if (!r.url().startsWith(base) && !r.url().startsWith("blob:") && !r.url().startsWith("data:")) errors.push(`external request: ${r.url()}`); });
+  await page.goto(`${base}/${PAGES[name].url}`);
+  try {
+    await page.waitForLoadState("networkidle", { timeout: 15000 });
+  } catch {
+    errors.push("the page never settled: a request was still open after 15 s");
+  }
+  await page.waitForTimeout(300);
+  return { ctx, page, errors };
+}
+
+async function common(name, page) {
+  check(name, "declares an icon", (await page.locator('link[rel="icon"]').count()) === 1);
+  if (name !== "hub") {
+    const kind = await page.getAttribute("#status", "data-kind");
+    check(name, "status is not an error", kind !== "error", await page.textContent("#status"));
+  }
+  const text = await page.evaluate(() => document.body.innerText);
+  for (const bad of ["NaN", "undefined", "Infinity", "[object"]) check(name, `no visible "${bad}"`, !text.includes(bad));
+  const charts = await page.$$eval(".chart", (cs) => cs.filter((c) => c.offsetParent !== null).map((c) => ({
+    marks: c.querySelectorAll("path, circle, rect, line").length, empty: !!c.querySelector(".empty-state") })));
+  check(name, "every visible chart has marks or an empty state", charts.every((c) => c.marks > 0 || c.empty), JSON.stringify(charts));
+  const twins = await page.$$eval("details.twin", (ds) => ds.map((d) => d.querySelectorAll("tbody tr").length));
+  check(name, "every table twin has rows", twins.every((n) => n > 0), JSON.stringify(twins));
+}
+
+async function tooltipWorks(name, page, selector) {
+  const mark = page.locator(selector).first();
+  if (!(await mark.count())) return check(name, `tooltip mark ${selector} exists`, false);
+  await mark.hover({ force: true });
+  await page.waitForTimeout(100);
+  const shown = await page.locator("#tooltip").isVisible();
+  await page.keyboard.press("Escape");
+  const hidden = !(await page.locator("#tooltip").isVisible());
+  await page.mouse.move(0, 0);
+  await mark.focus();
+  await page.waitForTimeout(100);
+  const onFocus = await page.locator("#tooltip").isVisible();
+  const active = await page.evaluate(() => `${document.activeElement?.tagName}.${document.activeElement?.getAttribute("class")}`);
+  await page.keyboard.press("Escape");
+  check(name, "tooltip opens on hover and focus and closes on Esc", shown && hidden && onFocus, `${shown} ${hidden} ${onFocus} focus=${active}`);
+}
+
+async function csvWorks(name, page) {
+  const det = page.locator("details.twin").first();
+  if (!(await det.count())) return;
+  await det.locator("summary").click();
+  const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 5000 }).catch(() => null), det.locator("button").click()]);
+  const body = dl ? fs.readFileSync(await dl.path(), "utf8") : "";
+  check(name, "CSV download has a header and rows", body.split("\n").filter(Boolean).length >= 2, dl ? dl.suggestedFilename() : "no download");
+}
+
+async function setTheme(page, want) {
+  for (let i = 0; i < 3; i++) {
+    const t = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+    if (t === want) return;
+    await page.click("#theme");
+  }
+}
+
+async function axe(name, page) {
+  if (!AXE) return check(name, "axe (skipped: AXE_PATH not set)", true);
+  // served from the page's own origin (whichever server it is on), so the pages' CSP (script-src 'self') allows it
+  await page.route("**/__test__/axe.js", (r) => r.fulfill({ body: AXE, contentType: "text/javascript" }));
+  await page.addScriptTag({ url: "/__test__/axe.js" });
+  for (const theme of ["light", "dark"]) {
+    await setTheme(page, theme);
+    await page.waitForTimeout(150);
+    await page.$$eval("details.twin", (ds) => ds.forEach((d) => { d.open = true; }));
+    const r = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] })).violations
+      .map((v) => `${v.id}: ${v.nodes.length} (${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join("; ")})`));
+    check(name, `axe ${theme}: no violations`, r.length === 0, r.join(" | "));
+  }
+}
+
+async function overflow(name) {
+  for (const w of [320, 400, 1280]) {
+    const { ctx, page, errors } = await openPage(name, w);
+    const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(name, `no horizontal overflow at ${w}px`, o <= 0, `${o}px`);
+    check(name, `no errors at ${w}px`, errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+}
+
+const TESTS = {
+  async hub(page) {
+    const links = await page.$$eval("main a", (as) => as.map((a) => a.getAttribute("href")));
+    check("hub", "links to the four applications", ["replay/", "ensemble/", "accounting/", "compare/"].every((p) => links.some((l) => l.startsWith(p))));
+  },
+  async replay(page) {
+    const runs0 = fixture.runs.filter((r) => r.config_index === 0);
+    check("replay", "one grid per traced seed", (await page.locator("#grids canvas").count()) === runs0.length);
+    const before = await page.textContent("#tick-label");
+    await page.click("#fwd");
+    check("replay", "Step forward moves the tick", (await page.textContent("#tick-label")) !== before);
+    await page.click("#back");
+    check("replay", "Step back returns", (await page.textContent("#tick-label")) === before);
+    await page.click("#play");
+    await page.waitForTimeout(700);
+    await page.click("#play");
+    check("replay", "Play advances and Pause stops", (await page.textContent("#tick-label")) !== before && (await page.textContent("#play")) === "Play");
+    const opts = await page.$$eval("#config option", (os) => os.map((o) => o.value));
+    for (const [i, v] of opts.entries()) {
+      await page.selectOption("#config", v);
+      await page.waitForTimeout(250);
+      const cfg = fixture.configs[i];
+      const traced = fixture.runs.filter((r) => r.config_id === cfg.config_id && r.files.trace).length;
+      const grids = await page.locator("#grids canvas").count();
+      check("replay", `configuration ${i}: ${traced} grids`, grids === traced, `${grids}`);
+      if (!traced) check("replay", `configuration ${i}: says why there is nothing to replay`, (await page.textContent("#notices")).includes("have no trace"));
+    }
+    await page.selectOption("#config", opts[0]);
+    await page.waitForTimeout(250);
+    for (const s of await page.$$eval("#series option", (os) => os.map((o) => o.value))) {
+      await page.selectOption("#series", s);
+      check("replay", `series ${s} draws`, (await page.locator("#series-chart path[data-line]").count()) >= 1);
+    }
+    await tooltipWorks("replay", page, "#series-chart circle.mark");
+  },
+  async "replay-file"(page) {
+    check("replay-file", "one grid", (await page.locator("#grids canvas").count()) === 1);
+    check("replay-file", "warns that a lone trace has no run record", (await page.textContent("#notices")).includes("no run record"));
+  },
+  async "replay-hostile"(page) {
+    // The external-request listener fails the page if the url() colour is fetched; also check the swatch fell back.
+    const bg = await page.$$eval("#legend .sw", (s) => s.map((e) => e.style.background));
+    check("replay-hostile", "a url() colour is replaced by the fallback", bg.length === 2 && !bg.some((b) => b.includes("url")), JSON.stringify(bg));
+  },
+  async results(page) {
+    const roots = await page.$$eval("#root option", (os) => os.map((o) => o.textContent));
+    check("results", "lists both registered folders", JSON.stringify(roots) === JSON.stringify(["examples", "sweep"]), JSON.stringify(roots));
+    check("results", "finds every experiment in the selected folder", (await page.locator("#experiments tbody tr").count()) === 4);
+    await page.selectOption("#root", { label: "sweep" });
+    await page.waitForTimeout(400);
+    check("results", "switching folders lists that folder's experiment", (await page.locator("#experiments tbody tr").count()) === 1 &&
+      (await page.textContent("#status")).startsWith("sweep"));
+    await page.reload();
+    await page.waitForTimeout(500);
+    check("results", "the chosen folder is remembered for this viewer", (await page.$eval("#root", (s) => s.selectedOptions[0].textContent)) === "sweep");
+    check("results", "a choice differing from the registry's default is noted", (await page.textContent("#root-notices")).includes("registry's default"));
+    await page.selectOption("#root", { label: "examples" });
+    await page.waitForTimeout(400);
+    await page.fill("#filter", "density");
+    check("results", "the filter narrows the list", (await page.locator("#experiments tbody tr").count()) === 1);
+    await page.fill("#filter", "");
+    await page.getByRole("button", { name: "Interrupted example" }).click();
+    await page.waitForTimeout(300);
+    check("results", "an unfinished experiment says so", (await page.textContent("#detail-notices")).includes("no manifest"));
+    await page.reload();
+    await page.waitForTimeout(600);
+    check("results", "a reload keeps the open experiment", (await page.textContent("#detail-h")) === "Interrupted example");
+    await page.getByRole("button", { name: "Threshold sweep" }).click();
+    await page.waitForTimeout(500);
+    check("results", "an experiment lists its families and runs", (await page.locator("#families tbody tr").count()) === 2 &&
+      (await page.locator("#runs tbody tr").count()) === 6);
+    await page.selectOption("#run-family", { index: 1 });
+    check("results", "the runs list filters by family", (await page.locator("#runs tbody tr").count()) === 3);
+    await page.locator("#families input[type=checkbox]").nth(0).check();
+    check("results", "ticking a family announces it", (await page.textContent("#basket-status")).includes("choose at least one more"));
+    await page.getByRole("button", { name: "Density sweep" }).click();
+    await page.waitForTimeout(500);
+    await page.locator("#families input[type=checkbox]").nth(1).check();
+    check("results", "the comparison basket spans experiments", (await page.locator("#basket li").count()) === 2 && await page.isVisible("#compare-link"));
+    await page.click("#compare-link");
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(800);
+    check("results", "the basket opens the families page with both", (await page.textContent("#status")).includes("2 families from 2 experiments"));
+    const labels = await page.$$eval("#family-list tbody tr td:first-child", (t) => t.map((x) => x.textContent));
+    check("results", "a cross-experiment comparison says the code can't be confirmed identical", (await page.textContent("#notices")).includes("can't be confirmed identical"));
+    const csv = await page.$$eval("#est-twin thead th", (h) => h.map((x) => x.textContent));
+    check("results", "exported means name their experiment folder, setting id and code", ["experiment folder", "setting id", "code"].every((c) => csv.includes(c)), JSON.stringify(csv));
+    check("results", "cross-experiment labels name every parameter that differs", labels.every((l) => /threshold=/.test(l) && /density=/.test(l)), JSON.stringify(labels));
+    await page.goBack();
+    await page.waitForTimeout(500);
+    await page.click("#clear-basket");
+  },
+  async run(page) {
+    const rec = await page.textContent("#record");
+    check("run", "shows the run's status and reason", rec.includes("censored") && rec.includes("step limit"));
+    const reps = fixture.declaration.reporters.filter((r) => r.level === "model").length;
+    check("run", "one chart per model-level reporter", (await page.locator("#series figure").count()) === reps, String(reps));
+    const widths = await page.$$eval("#series svg", (s) => s.map((x) => x.getBoundingClientRect().width));
+    check("run", "the charts are drawn at their grid width", Math.max(...widths) - Math.min(...widths) < 2, JSON.stringify(widths));
+    await tooltipWorks("run", page, "#series circle.mark");
+    await page.selectOption("#run", "r13");
+    await page.waitForTimeout(300);
+    check("run", "a failed run says why", (await page.textContent("#notices")).includes("IndexError"));
+    await page.selectOption("#run", "r01");
+  },
+  async families(page) {
+    check("families", "three families loaded", (await page.locator("#family-list tbody tr").count()) === 3);
+    const done = fixture.configs.slice(0, 3).map((c) => fixture.runs.filter((r) => r.config_id === c.config_id && r.status === "completed").length);
+    check("families", "a mean for each family with completed runs, none for the others", (await page.locator("#est circle").count()) === done.filter((k) => k > 0).length, JSON.stringify(done));
+    check("families", "a difference for each other family with completed runs", (await page.locator("#diff circle").count()) === done.slice(1).filter((k) => k > 0).length);
+    const before = await page.textContent("#diff-cap");
+    await page.selectOption("#ref", "1");
+    check("families", "changing the reference changes the differences", (await page.textContent("#diff-cap")) !== before);
+    check("families", "says it is descriptive", (await page.textContent("#diff-cap")).includes("no correction for making several comparisons"));
+    const cens = fixture.runs.filter((r) => r.config_id === fixture.configs[2].config_id && r.status === "completed").length;
+    const n = await page.$$eval("#est-twin tbody tr", (rs) => rs.map((r) => Number(r.children[7].textContent)));
+    check("families", "means use completed runs only", n[2] === cens, JSON.stringify(n));
+    await tooltipWorks("families", page, "#diff circle");
+  },
+  async ensemble(page) {
+    const opts = await page.$$eval("#config option", (os) => os.map((o) => o.value));
+    for (const v of opts) {
+      await page.selectOption("#config", v);
+      for (const rep of await page.$$eval("#reporter option", (os) => os.map((o) => o.value))) {
+        await page.selectOption("#reporter", rep);
+        for (const st of ["final", "window"]) {
+          await page.selectOption("#stat", st);
+          const twin = await page.$$eval("#dist-twin tbody tr", (r) => r.length);
+          const cfg = fixture.configs.find((c) => c.config_id === v);
+          const nonFailed = fixture.runs.filter((r) => r.config_id === cfg.config_id && r.status !== "failed").length;
+          check("ensemble", `config ${cfg.config_index} ${rep} ${st}: one row per run that did not fail`, twin === nonFailed, `${twin} vs ${nonFailed}`);
+        }
+      }
+    }
+    await page.selectOption("#config", opts[0]);
+    await page.selectOption("#reporter", "segregation");
+    await page.selectOption("#stat", "final");
+    const fixtureFinal = fixture.runs.filter((r) => r.config_index === 0).map((r) => r.outputs.segregation);
+    const shown = await page.$$eval("#dist-twin tbody tr", (rs) => rs.map((r) => Number(r.children[3].textContent)));
+    check("ensemble", "final values match the run records' outputs", shown.length === fixtureFinal.length &&
+      shown.every((v, i) => Math.abs(v - fixtureFinal[i]) < 1e-3), `${shown} vs ${fixtureFinal}`);
+    await page.fill("#warmup", "3");
+    check("ensemble", "a warm-up is drawn", (await page.textContent("#traj")).includes("warm-up"));
+    await page.selectOption("#band", "25");
+    check("ensemble", "the band choice reaches the caption", (await page.textContent("#traj-cap")).includes("25th"));
+    const cens = fixture.configs.find((c) => fixture.runs.some((r) => r.config_id === c.config_id && r.status === "censored"));
+    await page.selectOption("#config", cens.config_id);
+    check("ensemble", "censored runs are flagged", (await page.textContent("#notices")).includes("censored"));
+    const failed = fixture.configs.find((c) => fixture.runs.some((r) => r.config_id === c.config_id && r.status === "failed"));
+    await page.selectOption("#config", failed.config_id);
+    check("ensemble", "a configuration whose runs all failed says so", (await page.textContent("#notices")).includes("failed") &&
+      (await page.locator("#traj .empty-state").count()) === 1);
+    await page.selectOption("#config", opts[0]);
+    await tooltipWorks("ensemble", page, "#dist circle.run");
+  },
+  async accounting(page) {
+    const counts = { completed: 0, censored: 0, failed: 0 };
+    fixture.runs.forEach((r) => counts[r.status]++);
+    const kv = await page.textContent("#summary");
+    check("accounting", "counts match the runs", kv.includes(`Failed${counts.failed}`) && kv.includes(`Censored${counts.censored}`), kv);
+    for (const f of ["failed", "censored", "completed", "all"]) {
+      await page.selectOption("#filter", f);
+      const n = await page.$$eval("#runs > .table-wrap tbody tr", (r) => r.length);
+      check("accounting", `filter ${f} lists ${f === "all" ? fixture.runs.length : counts[f]} runs`, n === (f === "all" ? fixture.runs.length : counts[f]), `${n}`);
+    }
+    for (const w of ["both", "failed", "censored"]) {
+      await page.selectOption("#which", w);
+      const rows = await page.$$eval("#rates-twin tbody tr", (rs) => rs.map((r) => Number(r.children[2].textContent)));
+      const want = fixture.configs.map((c) => fixture.runs.filter((r) => r.config_id === c.config_id && (w === "both" ? r.status !== "completed" : r.status === w)).length);
+      check("accounting", `rates (${w}) count the right runs per configuration`, JSON.stringify(rows) === JSON.stringify(want), `${rows} vs ${want}`);
+    }
+    const reasons = await page.textContent("#reasons");
+    check("accounting", "the failure's exception type is listed", reasons.includes("IndexError"));
+    check("accounting", "says there are no LLM calls", (await page.textContent("#augmented")).includes("no LLM calls"));
+    await tooltipWorks("accounting", page, "#rates circle");
+  },
+  async compare(page) {
+    const fx = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/example.analysis.json"), "utf8"));
+    check("compare", "says the file is synthetic", (await page.textContent("#notices")).includes("Synthetic"));
+    check("compare", "flags the comparison declared after the data", (await page.textContent("#notices")).includes("declared after the data"));
+    const heads = await page.$$eval("#bands h2", (hs) => hs.map((h) => h.textContent));
+    check("compare", "primary and secondary bands are separate", JSON.stringify(heads) === JSON.stringify(["Primary", "Secondary"]), JSON.stringify(heads));
+    const dots = await page.locator("#bands circle").count();
+    check("compare", "one dot per comparison with an estimate", dots === fx.comparisons.filter((c) => c.estimate !== null).length, `${dots}`);
+    const text = await page.textContent("#bands");
+    for (const c of fx.comparisons.filter((c) => c.verdict)) check("compare", `prints the file's label "${c.verdict}"`, text.includes(c.verdict));
+    check("compare", "prints no label the file lacks", !/equivalent|not shown|adds/.test(text));
+    await tooltipWorks("compare", page, "#bands circle");
+  },
+};
+
+for (const name of Object.keys(PAGES)) {
+  if (ONLY && !ONLY.includes(name)) continue;
+  const { ctx, page, errors } = await openPage(name);
+  try {
+    await common(name, page);
+    await TESTS[name](page);
+    if (name !== "hub") await csvWorks(name, page);
+    await axe(name, page);
+  } catch (e) {
+    check(name, "the test ran", false, e.message);
+  }
+  check(name, "no console, page or network errors", errors.length === 0, errors.join(" | "));
+  await ctx.close();
+  await overflow(name);
+}
+
+await browser.close();
+server.close();
+rserver.kill();
+const passed = results.filter((r) => r.ok).length;
+const summary = { verdict: failures.length ? "FAIL" : "PASS", checks: results.length, passed, failures, axe: AXE ? "run" : "skipped" };
+if (REPORT) fs.writeFileSync(REPORT, JSON.stringify({ ...summary, results }, null, 1));
+console.log(JSON.stringify(summary, null, 1));
+process.exit(failures.length ? 1 : 0);

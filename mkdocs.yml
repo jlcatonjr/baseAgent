@@ -81,6 +81,7 @@ nav:
       - Reproducibility: guides/reproducibility.md
       - Porting: guides/porting.md
       - Visualizing: guides/visualizing.md
+      - Analysing results: guides/analytics.md
   - Reference:
       - API reference:
           - Overview: api-reference/index.md

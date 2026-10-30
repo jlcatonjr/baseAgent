@@ -1,0 +1,196 @@
+# Analysing results
+
+baseAgent can record what a model produces, run it many times, and open the results in four browser applications.
+This guide covers the data side (declaring what a model reports, running a batch, checking it) and then the
+applications. It is version 1, and **experimental**: the formats and the Python API may change in any release
+(`STABILITY.md`). Plain models only: the batch runner refuses any declaration marked `augmented`.
+
+The design, and what comes after version 1, is in
+`Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`.
+
+## 1. Declare what the model reports
+
+A `Declaration` sits beside a model and edits nothing in it. It names the reporters, and two **facets**: functions on
+the model side that read the model or one agent and return a mapping of plain values (bool, int, float, str or None).
+Reporters receive only those facets, frozen and read-only, never the model or an agent, so analysis code written later
+by someone else holds no reference into the run.
+
+```python
+from baseagent.analytics import Declaration, Reporter
+
+def model_facet(m):
+    return {"segregation": m.mean_same_kind_fraction(), "unhappy": m.count_unhappy()}
+
+def agent_facet(m, a):
+    x, y = m.grid.position_of(a)
+    return {"kind": a.kind, "x": x, "y": y}
+
+DECL = Declaration(
+    model="schelling",
+    reporters=(Reporter("segregation", "model", "fraction", "mean share of same-kind neighbours"),
+               Reporter("unhappy", "model", "agents"),
+               Reporter("kind", "agent"), Reporter("x", "agent", "cell"), Reporter("y", "agent", "cell")),
+    model_facet=model_facet, agent_facet=agent_facet,
+    stop=lambda f: f["unhappy"] == 0,          # optional: the model's own end
+)
+```
+
+A facet value that is not a plain value (an agent, a capability, a list) is refused with an error naming the key.
+`models/analytics_specs.py` has the full Schelling declaration, with trace hooks, as a worked example. `models/` is
+not packaged, so `--spec models.analytics_specs:...` works from a repository checkout.
+
+## 2. Run it
+
+`Collector` drives a model from outside, through `model.step()`. It samples at t = 0, before the first step, and then
+after every `every`-th step; the last tick is always sampled. Each table records that point (`"after_step"`) and the
+interval, so a reader knows when each value was measured.
+
+`run_one` runs once and returns a **run record** (`baseagent-run/v1`): the model, parameters, seed, code commit, host,
+status and final outputs. The status is one of three:
+
+| Status | Meaning |
+|---|---|
+| completed | the requested steps ran and the model declares no stop condition, or its stop condition held |
+| censored | a limit cut the run short: the time limit (host-dependent, checked between steps), or the step limit before the stop condition held |
+| failed | the model raised, or the declaration's facets or reporters did (the reason says which); the exception's type, its first line (paths shortened) and the file and line are kept |
+
+Failed and censored runs keep a record, and their samples up to the failure, so they are counted rather than lost.
+
+## 3. Run a batch
+
+```bash
+python -m baseagent.analytics.batch --spec models.analytics_specs:SCHELLING --design design.json --out runs/sweep
+python -m baseagent.checks.runs runs/sweep
+```
+
+`--spec` names an object with `.factory(params, seed)` and `.declaration`. A design names the steps, the seeds, and
+the parameter configurations, as a factorial, a Latin hypercube, or rows:
+
+```json
+{"steps": 50, "every": 1, "max_wall_s": 60, "levels": ["model", "agent"],
+ "seeds": {"base": 1, "replications": 10},
+ "params": {"base": {"width": 20, "height": 20}, "factorial": {"threshold": [0.3, 0.5, 0.7]}}}
+```
+
+Every configuration runs with the same seeds; a design that repeats a configuration is refused, since its runs would count as extra replications. `--rows-csv` takes one configuration per row, which is how a design
+from SALib or the EMA Workbench is run. The output folder holds `manifest.json` (`baseagent-manifest/v1`: the design,
+the configurations and every run record) and one folder per run with its tables (JSON and CSV), its trace when the
+declaration has trace hooks, and its `run.json`.
+
+**What the runner may do.** It writes only new files inside `--out`, which must be new or empty; it never overwrites
+a file and never writes through a symbolic link. It runs Python models in its own process, starts no process and makes
+no network call. That confines the runner, not the model: the model's code runs with ordinary Python authority, as it
+does anywhere. It refuses any declaration with `augmented=True` until it can meter what LLM calls spend. That refusal
+reads the declaration, so it is only as good as the declaration.
+
+`python -m baseagent.checks.runs` checks a batch folder: the manifest against its schema, the counts, each file's
+sha256 and size, each table and trace against its schema, and each `run.json` against its manifest record.
+
+## 4. Organise results and track experiments
+
+Three levels, from small to large:
+
+| Level | What it is | Where it lives |
+|---|---|---|
+| execution | one run | `runs/<run_id>/` in a batch: `run.json`, its tables, its trace |
+| family | the runs of one setting (one `config_id`) within one experiment | the batch's `manifest.json` groups them |
+| experiment | one batch, plus a record of what it was for | a folder with `manifest.json`, and `experiment.json` when recorded |
+
+A **results root** is any folder holding experiments. `record` runs a design as a named experiment inside a root:
+
+```bash
+python -m baseagent.analytics.results roots add ~/results --label main     # register a folder (once)
+python -m baseagent.analytics.results record --root main --name "threshold sweep" \
+    --spec models.analytics_specs:SCHELLING --design design.json \
+    --question "Does segregation rise with the threshold?" --tag schelling --notes "first pass"
+python -m baseagent.analytics.results list --root main
+```
+
+It creates `<root>/experiments/<UTC date-time>-<slug>/` (the slug is the name in lower case, every other run of
+characters turned into `-`, at most 40 characters), writes `experiment.json` first (`baseagent-experiment/v1`:
+name, question, tags, notes, what was run, code and host), then runs the batch there. The batch's `manifest.json`,
+written last, marks the experiment finished, so an interrupted experiment shows as incomplete rather than vanishing (a
+manifest that can't be read shows as "unreadable manifest").
+"Finished" means only that the batch ended: the list shows how many runs completed, were censored or failed. To link
+experiments, `--study NAME` groups those of one study and `--supersedes ID` marks a rerun; both are recorded in
+`experiment.json` and shown on the Results page.
+Existing batch folders need no moving: any folder with a `manifest.json`, up to four levels inside a root, is found
+and listed (without a name or question, which only `record` keeps).
+
+**Experiment 1's data is never registered, recorded into, listed or served.** Any folder inside an
+`AgenticCapital/experiment1` folder is refused by `roots add` and `record`, and skipped by discovery under any root.
+The guard goes by path name only; Experiment 1's exposure rule still binds data copied anywhere else.
+
+The registry of roots is `~/.baseagent/results-roots.json` (or the file `$BASEAGENT_RESULTS_REGISTRY` names). Only
+`roots add`, `roots remove` and `roots select` change it; `remove` forgets a folder and leaves its files alone, and
+`select` sets the default folder for new viewers. A browser remembers its own last choice, and the Results page says
+when that differs from the registry's default. Root ids are hashes of each machine's paths, so share an experiment by
+its folder name and a setting by its id, not by a server link.
+
+## 5. Browse and analyse
+
+```bash
+python -m baseagent.analytics.results serve      # then open http://127.0.0.1:8765/results/
+```
+
+The server shows every registered folder. On the **Results** page you pick a folder (your choice is remembered in
+this browser), filter and open an experiment, and analyse at any level:
+
+- **One run**: its record and how it ended, every reporter over time (one chart each), its outputs and files, and
+  links to its family and its trace replay.
+- **One family**: the replications page for that setting (trajectories and band, one value per run, the mean against
+  the number of runs), or its seeds replayed side by side.
+- **Several families**: tick "add to comparison" beside two or more families, from one experiment or several, and open them together.
+  The page labels each family by the parameters that differ among the compared families, warns when they differ in
+  model, steps, code or host, and shows each family's median and band, each family's mean of completed runs (Student
+  t interval), and each family's difference from a reference family (Welch interval). These are descriptive: 95%
+  each, with no correction for making several comparisons, and no test or verdict. When families come from more than
+  one experiment, the page says their code can't be confirmed identical. Every exported table names each family's
+  experiment folder, setting id and code commit.
+- **A family never spans experiments.** The same setting run in two experiments stays two families, because the code,
+  host or time may differ; compare them side by side instead of pooling them.
+
+The server is read-only and listens on 127.0.0.1 only. It serves the pages and, from registered folders, only `.json`
+and `.csv` files inside an experiment folder, never through a link or a hidden name. It is not per-user: any local
+process or user on the machine can reach 127.0.0.1, so serve only where they may read your results.
+
+## 6. Open the applications without the server
+
+Every page except Results and Several families also works from any static server, opening a batch folder or a file you
+choose (Several families opens from links the Results page makes, or `?f=` links):
+
+```bash
+python -m http.server -d analytics -b 127.0.0.1 8000     # then http://127.0.0.1:8000/
+```
+
+| Application | What it shows | Opens |
+|---|---|---|
+| Trace replay | one trace scrubbed tick by tick (grid, series, events); from a batch, the seeds of one configuration side by side | a trace file, or a batch folder |
+| One run | one run's record, every reporter over time, outputs and files | a batch folder |
+| One family (replications) | for one configuration: each seed's trajectory with a quantile band and a warm-up window; one value per run; the mean against the number of runs | a batch folder |
+| Run accounting | completed, censored and failed runs per configuration, with intervals and reasons | a batch folder |
+| Several families | two or more families, medians and bands, means, differences from a reference | links from Results (or `?f=` links) |
+| Comparison panel | the comparisons an analysis file reports, as it states them; computes nothing | a `baseagent-analysis/v1` file (draft format) |
+
+Each page reads only the files you open, or a same-origin relative `?manifest=`, `?trace=`, `?analysis=` or `?f=`
+link (`?config=` and `?run=` pick a family or a run) and
+the files that manifest lists in its own folder, and checks every listed file against its sha256. It never pools runs
+across configurations. Means and their Student-t intervals use completed runs only; censored runs are shown apart.
+A quantile band stops where the first runs stop. Every chart has a table and a CSV download, and every interval names
+its method. The hub links to examples: a real Schelling batch with one configuration that fails on purpose, and a synthetic analysis
+file whose numbers are invented.
+
+## 7. Check the applications
+
+```bash
+node analytics/tests/check_data.mjs                               # statistics vs numpy/scipy; fixture hashes
+AXE_PATH=/path/to/axe.min.js node analytics/tests/e2e.mjs        # Playwright over HTTP, both themes, 320–1280 px
+AXE_PATH=/path/to/axe.min.js node analytics/tests/mutations.mjs  # the e2e harness must catch fifteen known breakages
+python3 analytics/make_fixtures.py                                # regenerate the examples after a format change
+```
+
+## Not in version 1
+
+LLM call accounting (the augmented call record), the authority view, parameter-sweep and sensitivity views,
+cross-port comparison, the performance view, and runs of the native ports through the batch runner. Report 06 §9
+gives the order.

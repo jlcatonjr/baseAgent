@@ -2804,6 +2804,74 @@
  ],
  "schemas": [
   {
+   "file": "baseagent/schemas/analysis.schema.json",
+   "id": "baseagent/schemas/analysis.schema.json",
+   "title": "baseagent-analysis/v1 (DRAFT)",
+   "description": "DRAFT, not yet agreed: who owns this format is report 06 §10 question 4. An analysis-output file that a separate analysis tool writes and the comparison panel (analytics/compare/) only displays. It must allow simple analyses: no margin, no band, no pre-registration, no interval are all valid. declared_at (file-wide, or per comparison) set against data_at lets the panel show a comparison declared after its data. EXPERIMENTAL (STABILITY.md).",
+   "required": [
+    "schema",
+    "title",
+    "comparisons"
+   ],
+   "properties": [
+    {
+     "name": "schema",
+     "type": "const \"baseagent-analysis/v1\"",
+     "description": ""
+    },
+    {
+     "name": "title",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "synthetic",
+     "type": "boolean",
+     "description": "true: invented numbers (a fixture); the panel says so on every view"
+    },
+    {
+     "name": "note",
+     "type": "string | null",
+     "description": ""
+    },
+    {
+     "name": "produced_by",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "declared_at",
+     "type": "any",
+     "description": ""
+    },
+    {
+     "name": "data_at",
+     "type": "any",
+     "description": ""
+    },
+    {
+     "name": "preregistered",
+     "type": "boolean | null",
+     "description": ""
+    },
+    {
+     "name": "method",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "sources",
+     "type": "array",
+     "description": ""
+    },
+    {
+     "name": "comparisons",
+     "type": "array",
+     "description": ""
+    }
+   ]
+  },
+  {
    "file": "baseagent/schemas/check-report.schema.json",
    "id": "baseagent/schemas/check-report.schema.json",
    "title": "baseagent-check-report/v1",
@@ -2829,7 +2897,7 @@
     },
     {
      "name": "kind",
-     "type": "enum \"manifest\" | \"trace\" | \"drift\"",
+     "type": "enum \"manifest\" | \"trace\" | \"drift\" | \"stream\" | \"runs\"",
      "description": ""
     },
     {
@@ -2846,6 +2914,91 @@
      "name": "details",
      "type": "object",
      "description": ""
+    }
+   ]
+  },
+  {
+   "file": "baseagent/schemas/experiment.schema.json",
+   "id": "baseagent/schemas/experiment.schema.json",
+   "title": "baseagent-experiment/v1",
+   "description": "What was run as one named experiment (report 06 §12; writer baseagent/analytics/results.py `record`). Written first, before the batch; the batch's manifest.json, written last beside it, marks the experiment finished. EXPERIMENTAL (STABILITY.md).",
+   "required": [
+    "schema",
+    "id",
+    "name",
+    "started",
+    "spec"
+   ],
+   "properties": [
+    {
+     "name": "schema",
+     "type": "const \"baseagent-experiment/v1\"",
+     "description": ""
+    },
+    {
+     "name": "id",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "name",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "question",
+     "type": "string | null",
+     "description": ""
+    },
+    {
+     "name": "tags",
+     "type": "array",
+     "description": ""
+    },
+    {
+     "name": "notes",
+     "type": "string | null",
+     "description": ""
+    },
+    {
+     "name": "started",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "spec",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "design",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "rows_csv",
+     "type": "boolean",
+     "description": ""
+    },
+    {
+     "name": "code",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "host",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "study",
+     "type": "string | null",
+     "description": "a name grouping experiments of one study"
+    },
+    {
+     "name": "supersedes",
+     "type": "string | null",
+     "description": "the id of an experiment this one reruns or replaces"
     }
    ]
   },
@@ -2919,6 +3072,138 @@
    ]
   },
   {
+   "file": "baseagent/schemas/manifest.schema.json",
+   "id": "baseagent/schemas/manifest.schema.json",
+   "title": "baseagent-manifest/v1",
+   "description": "A batch of runs (report 06, F3; writer baseagent/analytics/batch.py): the design, its configurations, the declaration, and every run's baseagent-run/v1 record inline. $defs.run, code, host and file are copies of run.schema.json's (the stdlib validator resolves only local refs); tests/test_analytics_core.py keeps them equal. EXPERIMENTAL (STABILITY.md).",
+   "required": [
+    "schema",
+    "model",
+    "declaration",
+    "design",
+    "configs",
+    "code",
+    "host",
+    "counts",
+    "runs"
+   ],
+   "properties": [
+    {
+     "name": "schema",
+     "type": "const \"baseagent-manifest/v1\"",
+     "description": ""
+    },
+    {
+     "name": "model",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "declaration",
+     "type": "#/$defs/declaration",
+     "description": ""
+    },
+    {
+     "name": "design",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "configs",
+     "type": "array",
+     "description": ""
+    },
+    {
+     "name": "code",
+     "type": "#/$defs/code",
+     "description": ""
+    },
+    {
+     "name": "host",
+     "type": "#/$defs/host",
+     "description": ""
+    },
+    {
+     "name": "counts",
+     "type": "object",
+     "description": ""
+    },
+    {
+     "name": "runs",
+     "type": "array",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "file": "baseagent/schemas/run.schema.json",
+   "id": "baseagent/schemas/run.schema.json",
+   "title": "baseagent-run/v1",
+   "description": "One run of a model (report 06, F2; writer baseagent/analytics/record.py). Every run has a record, failed and censored runs included: completed = the requested steps ran and no stop condition is declared, or the declared stop condition held; censored = a time limit, or the step limit before a declared stop condition held, cut the run short; failed = the model raised. EXPERIMENTAL (STABILITY.md).",
+   "required": [],
+   "properties": []
+  },
+  {
+   "file": "baseagent/schemas/stream.schema.json",
+   "id": "baseagent/schemas/stream.schema.json",
+   "title": "baseagent-stream/v1 (one line)",
+   "description": "One line of the live NDJSON stream a model writes in `--stream` mode (`viz/stream_model.py` and each port; read by `viz/live-server.mjs`). A stream is a `meta` line, then one `frame` line per tick, then a `done` line; `python -m baseagent.checks.stream` checks that order as well as each line. Frame contents match `baseagent-trace/v1` frames, plus the tick's own compute time `dt_us`. Known fields are typed; other fields are allowed, because this schema was written on 2026-10-30 from the Python reference's streams and the native ports' streams are checked by `viz/check_stream.mjs` when they are built (report 06, F4). EXPERIMENTAL (STABILITY.md).",
+   "required": [],
+   "properties": []
+  },
+  {
+   "file": "baseagent/schemas/table.schema.json",
+   "id": "baseagent/schemas/table.schema.json",
+   "title": "baseagent-table/v1",
+   "description": "A tidy table of one run's samples at one level (report 06, F1; writer baseagent/analytics/collect.py). point 'after_step': a sample at tick t is taken after the t-th model.step() returned (t=0: before the first step); every: the sampling interval in ticks (the last tick is always sampled). Model tables have the key column t; agent tables t and agent. Each row lists values in column order. EXPERIMENTAL (STABILITY.md).",
+   "required": [
+    "schema",
+    "model",
+    "level",
+    "point",
+    "every",
+    "columns",
+    "rows"
+   ],
+   "properties": [
+    {
+     "name": "schema",
+     "type": "const \"baseagent-table/v1\"",
+     "description": ""
+    },
+    {
+     "name": "model",
+     "type": "string",
+     "description": ""
+    },
+    {
+     "name": "level",
+     "type": "enum \"model\" | \"agent\"",
+     "description": ""
+    },
+    {
+     "name": "point",
+     "type": "const \"after_step\"",
+     "description": ""
+    },
+    {
+     "name": "every",
+     "type": "integer",
+     "description": ""
+    },
+    {
+     "name": "columns",
+     "type": "array",
+     "description": ""
+    },
+    {
+     "name": "rows",
+     "type": "array",
+     "description": ""
+    }
+   ]
+  },
+  {
    "file": "baseagent/schemas/trace.schema.json",
    "id": "baseagent/schemas/trace.schema.json",
    "title": "baseagent-trace/v1",
@@ -2967,6 +3252,11 @@
      "name": "series",
      "type": "object",
      "description": ""
+    },
+    {
+     "name": "metadata",
+     "type": "object",
+     "description": "Optional model-specific run metadata (for example the CDA market's institution and equilibrium). Renderers ignore it; it carries no rendering rule. Added 2026-10-30 so that the traces `CDATrace` writes pass this schema (report 06, F4)."
     },
     {
      "name": "events",

@@ -1,0 +1,177 @@
+// M1 replication and ensemble explorer (report 06 §6.2): per-seed trajectories with a quantile band, one value per
+// run, and the mean against the number of runs. One configuration at a time: nothing is pooled across them.
+import { configLabels, openManifest, projectTable, queryParam, readListed } from "../lib/load.js";
+import { lineChart } from "../lib/charts.js";
+import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
+import { bindTip, cssVar, el, fmt, initTheme, keepFocus, onResize, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+
+const d3 = window.d3;
+const $ = (id) => document.getElementById(id);
+const state = { m: null, source: null, tables: new Map(), config: null, reporter: null };
+
+initTheme($("theme"));
+openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen });
+
+async function onOpen({ source, rel, label }) {
+  state.source = source;
+  state.m = await openManifest(source, rel);
+  state.tables.clear();
+  const reps = state.m.reporters.filter((r) => r.level === "model");
+  if (!reps.length) throw new Error("this batch declares no model-level reporters");
+  for (const r of state.m.runs) {
+    if (!r.files.model_table_json) continue;
+    state.tables.set(r.run_id, projectTable(await readListed(source, r.files.model_table_json, r.run_id), r.files.model_table_json.path));
+  }
+  const { labels } = configLabels(state.m.configs);
+  $("config").replaceChildren(...state.m.configs.map((c) => el("option", { value: c.config_id, text: labels.get(c.config_id) })));
+  $("reporter").replaceChildren(...reps.map((r) => el("option", { value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })));
+  $("warmup").value = state.m.warmup ?? 0;
+  const want = queryParam("config");   // a family chosen on the Results page
+  state.config = state.m.configs.some((c) => c.config_id === want) ? want : state.m.configs[0].config_id;
+  $("config").value = state.config;
+  state.reporter = reps[0].name;
+  for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
+  status($("status"), `Opened the batch ${label}: ${state.m.runs.length} runs of ${state.m.model}, ` +
+    `${state.tables.size} model tables read and their hashes checked.`);
+  render();
+}
+
+// The warm-up field redraws as it is typed in ("input"), not on "change", which also fires when it loses focus and
+// would redraw under the mark the reader just moved to.
+const onControl = () => {
+  if (!state.m) return;
+  state.config = $("config").value;
+  state.reporter = $("reporter").value;
+  keepFocus(render);
+};
+for (const id of ["config", "reporter", "band", "stat"]) $(id).addEventListener("change", onControl);
+$("warmup").addEventListener("input", onControl);
+onResize($("traj"), () => state.m && render());
+
+function render() {
+  const m = state.m;
+  const runs = m.runs.filter((r) => r.config_id === state.config);
+  const rep = m.reporters.find((r) => r.name === state.reporter);
+  const warmup = Math.max(0, Number($("warmup").value) || 0);
+  const p = Number($("band").value) / 100;
+  const series = [];
+  for (const r of runs) {
+    const tab = state.tables.get(r.run_id);
+    if (!tab) continue;
+    const ci = tab.columns.indexOf(state.reporter);
+    if (ci < 0) continue;
+    series.push({ run: r, t: tab.rows.map((row) => row[0]), y: tab.rows.map((row) => (Number.isFinite(row[ci]) ? row[ci] : null)) });
+  }
+  const counts = { completed: 0, censored: 0, failed: 0 };
+  runs.forEach((r) => counts[r.status]++);
+  const notes = [];
+  if (counts.failed) notes.push(["warn", `${counts.failed} of ${plural(runs.length, "run")} failed. ` +
+    (series.some((s) => s.run.status === "failed") ? "Their samples before the failure are drawn but give no value per run. " : "They have no samples. ") +
+    "See run accounting for why."]);
+  if (counts.censored) notes.push(["warn", `${counts.censored} of ${plural(runs.length, "run")} were cut short by a limit ` +
+    "(censored): their value at the cut-off is not their outcome, so they are drawn hollow and left out of the means."]);
+  if (new Set(runs.map((r) => r.commit)).size > 1) notes.push(["warn", "These runs were made from different code commits."]);
+  if (new Set(runs.map((r) => r.host_id)).size > 1) notes.push(["info", "These runs ran on more than one kind of host."]);
+  $("notices").replaceChildren(...notes.map(([k, t]) => el("p", { class: `notice${k === "info" ? " info" : ""}`, text: t })));
+  const cfg = m.configs.find((c) => c.config_id === state.config);
+  const kv = [["Model", m.model], ["Parameters", Object.entries(cfg.params).map(([k, v]) => `${k} = ${v}`).join(", ") || "defaults"],
+    ["Runs", `${runs.length}: ${counts.completed} completed, ${counts.censored} censored, ${counts.failed} failed`],
+    ["Seeds", runs.map((r) => r.seed).join(", ")], ["Steps requested", String(m.design.steps)],
+    ["When sampled", `after each step, every ${plural(m.design.every, "tick")}; t = 0 is before the first step`],
+    ["Reporter", rep ? `${rep.name}${rep.unit ? ` (${rep.unit})` : ""}: ${rep.description || "no description declared"}` : ""],
+    ["Code", [...new Set(runs.map((r) => (r.commit ? r.commit.slice(0, 10) : "unknown")))].join(", ")]];
+  $("summary").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+
+  // trajectories
+  // The band and median are drawn only while every run is still sampled: once some runs stop, a band over the rest
+  // would describe only the slower runs and read as a trend.
+  const allBand = bandByTick(series, [p, 0.5, 1 - p]);
+  const N = series.filter((s) => s.y.some(Number.isFinite)).length;
+  const firstDrop = allBand.find((b) => b.n < N);
+  const band = firstDrop ? allBand.filter((b) => b.t < firstDrop.t) : allBand;
+  const lines = series.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false }));
+  lines.push({ name: "median", t: band.map((b) => b.t), y: band.map((b) => b["q0.5"]), color: cssVar("--series-1"), width: 2.5 });
+  const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
+  lineChart($("traj"), { lines, band: bandRows, warmup: warmup > 0 ? [0, warmup] : null, yLabel: state.reporter, height: 300,
+    marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null,
+    tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `median ${fmt(b["q0.5"])}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this tick`]; },
+    empty: "No run of this configuration has samples of this reporter." });
+  $("traj-cap").textContent = `Thin lines: each run's ${state.reporter} by tick. Thick line: the median of the ` +
+    `${plural(N, "run")}; band: their ${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile (linear ` +
+    "interpolation). " + (firstDrop
+      ? `Both end at t = ${band.length ? band[band.length - 1].t : firstDrop.t}, the last tick every run reached; from t = ` +
+        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones. The thin lines go on.`
+      : "Every run is sampled at every tick shown.") + (warmup ? ` Shaded: the warm-up, ticks 0–${warmup}.` : "");
+  $("traj-twin").replaceChildren(tableTwin({ caption: "runs sampled, median and band by tick", columns: ["t", "runs sampled", `q${p}`, "median", `q${1 - p}`],
+    rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`]]), numeric: [0, 1, 2, 3, 4], filename: "band.csv" }));
+
+  // one value per run
+  const kind = $("stat").value;
+  const per = series.filter((s) => s.run.status !== "failed").map((s) => ({ run: s.run, ...runStatistic(s.t, s.y, kind, warmup) }));
+  const valued = per.filter((d) => Number.isFinite(d.value));
+  const completed = valued.filter((d) => d.run.status === "completed");
+  const statLabel = kind === "final" ? `${state.reporter} at the run's last sample` : `mean ${state.reporter} from tick ${warmup}`;
+  drawDist(valued, statLabel);
+  const ci = meanCI(completed.map((d) => d.value));
+  const cens = valued.length - completed.length;
+  const noValue = per.filter((d) => !Number.isFinite(d.value)).length;
+  const lastTs = completed.map((d) => d.t).filter(Number.isFinite);
+  $("dist-cap").textContent = `${statLabel}, one dot per run: filled, completed; hollow, censored (the value at the cut-off). ` +
+    `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
+    (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
+    (kind === "final" && lastTs.length && Math.min(...lastTs) !== Math.max(...lastTs)
+      ? ` Completed runs' last samples fall at ticks ${Math.min(...lastTs)}–${Math.max(...lastTs)} (the "last t" column).` : "") +
+    (noValue ? ` ${plural(noValue, "run")} ${noValue === 1 ? "has" : "have"} no value: ${kind === "window" ? "they end before the warm-up does" : "no sample"}.` : "") +
+    (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "");
+  $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t"],
+    rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t]), numeric: [1, 3, 4], filename: "per-run.csv" }));
+
+  // mean against the number of completed runs, in seed order
+  const ordered = [...completed].sort((a, b) => a.run.seed - b.run.seed);
+  const rm = runningMean(ordered.map((d) => d.value));
+  lineChart($("running"), { lines: [{ name: "mean", t: rm.map((r) => r.k), y: rm.map((r) => r.mean) }],
+    band: rm.map((r) => ({ t: r.k, lo: r.lo, hi: r.hi })), xLabel: "completed runs (in seed order)", yLabel: `mean ${state.reporter}`,
+    tip: (l, i) => [`first ${rm[i].k} runs`, `mean ${fmt(rm[i].mean)}`, rm[i].lo === null ? "no interval below two runs" : `${fmt(rm[i].lo)} to ${fmt(rm[i].hi)}`],
+    empty: "No completed run has a value to average." });
+  $("running-cap").textContent = `The mean of the first k completed runs, with ${MEAN_CI_METHOD}. The band narrows as ` +
+    "runs are added whatever the data; look instead at whether the mean line has settled over the last few runs.";
+  $("running-twin").replaceChildren(tableTwin({ caption: "running mean", columns: ["runs", "mean", "low", "high"],
+    rows: rm.map((r) => [r.k, r.mean, r.lo, r.hi]), numeric: [0, 1, 2, 3], filename: "running-mean.csv" }));
+}
+
+function drawDist(valued, label) {
+  const node = $("dist");
+  node.replaceChildren();
+  if (!valued.length) { node.append(el("p", { class: "empty-state", text: "No run has a value." })); return; }
+  const width = Math.max(200, node.clientWidth || 400), height = 170, m = { t: 16, r: 20, b: 40, l: 20 };
+  const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
+  const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
+  const iw = width - m.l - m.r, ih = height - m.t - m.b;
+  const vals = valued.map((d) => d.value);
+  const ci = meanCI(valued.filter((d) => d.run.status === "completed").map((d) => d.value));
+  const x = d3.scaleLinear().domain(d3.extent(vals.concat([ci.lo, ci.hi].filter(Number.isFinite)))).nice().range([0, iw]);
+  if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5));
+  g.append("text").attr("x", iw).attr("y", ih + 32).attr("text-anchor", "end").text(label);
+  const yDots = ih * 0.4;
+  // stack dots that would overlap (a simple beeswarm by sorted order)
+  const sorted = [...valued].sort((a, b) => a.value - b.value);
+  const placed = [];
+  for (const d of sorted) {
+    let k = 0;
+    while (placed.some((q) => Math.abs(x(q.value) - x(d.value)) < 9 && q.k === k)) k++;
+    placed.push({ ...d, k });
+  }
+  const dots = g.selectAll("circle.run").data(placed).join("circle").attr("class", "run")
+    .attr("cx", (d) => x(d.value)).attr("cy", (d) => yDots - (d.k % 2 ? -1 : 1) * Math.ceil(d.k / 2) * 9).attr("r", 4)
+    .attr("fill", (d) => (d.run.status === "censored" ? cssVar("--surface-1") : cssVar("--series-1")))
+    .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1.5)
+    .attr("aria-label", (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}: ${fmt(d.value)}`);
+  bindTip(dots, (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status, fmt(d.value)]);
+  if (ci.lo !== null) {
+    const yb = ih * 0.85;
+    g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);
+    g.append("rect").attr("x", x(ci.mean) - 1.5).attr("y", yb - 6).attr("width", 3).attr("height", 12).attr("fill", cssVar("--text-primary"));
+    g.append("text").attr("x", x(ci.mean)).attr("y", yb - 10).attr("text-anchor", "middle").text(`mean of completed, n = ${ci.n}`);
+  }
+}

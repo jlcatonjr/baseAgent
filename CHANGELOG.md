@@ -7,6 +7,25 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- Analytics as a framework feature, version 1 (experimental; report
+  `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md` §6, F1–F4 and S3, M1, M4, R1):
+  `baseagent.analytics` (declarations with read-only scalar facets, a collector that records when each value was
+  measured, run records that keep failed and censored runs, a batch runner for replications, factorial,
+  Latin-hypercube and rows designs, confined to create-only writes under its output folder and refusing any
+  declaration marked `augmented`); the schemas `baseagent-table/v1`, `baseagent-run/v1`, `baseagent-manifest/v1`, `baseagent-stream/v1` and
+  the draft `baseagent-analysis/v1`; the checks `python -m baseagent.checks.stream` and `python -m baseagent.checks.runs`;
+  the Schelling spec `models/analytics_specs.py`; and four browser applications in `analytics/` (trace replay with a
+  several-seed strip, replications (now "One family"), run accounting, a comparison panel that computes nothing), with a Playwright suite,
+  its mutation check, and a no-dependency data check in CI. Guide: `docs_src/guides/analytics.md`.
+- Results tracking (experimental): `python -m baseagent.analytics.results` keeps a registry of results folders
+  (`roots add|remove|select|list`), runs a design as a named experiment (`record`, writing `baseagent-experiment/v1`
+  first and the manifest last), lists a folder's experiments including older batch folders found by discovery
+  (`list`), and serves the pages read-only on 127.0.0.1 (`serve`). New pages: Results (pick a folder, an experiment,
+  families and runs), One run, and Several families (two or more settings, from one or several experiments, compared
+  descriptively with Student-t and Welch intervals). Schema `experiment.schema.json`.
+- `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
+  runners (additive: every earlier report still validates).
+
 - `Grid.locale_for(..., expose=(...))` (Endo.js `localeFor(agent, radius, moore, moveRadius, { expose })`): the view's
   `neighbours()` returns read-only `Neighbour` facets (`aid` plus the exposed attributes, copied at the call; values only
   int, float, str, bool, None or tuples of these; properties, descriptors and `_names` refused), and `tally(name)`
@@ -82,6 +101,9 @@ private and is never published.
   caller uses the object path.
 
 ### Fixed
+- Traces the CDA market writes (`CDATrace`) failed `python -m baseagent.checks.trace` with HALT ("unknown property
+  'metadata'"): the trace schema now allows an optional `metadata` object, which renderers ignore. The CDA model is
+  unchanged.
 - viz: the Sugarscape and DGA adapters read the field through the models' public accessors (`sugarCells()`,
   `twoGoodCells()`) instead of their private state; traces are byte-identical before and after. The README and
   comments no longer say the native columns replay traces: they run live through `viz/live-server.mjs`. The unused

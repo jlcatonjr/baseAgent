@@ -1,0 +1,57 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r16",
+ "model": "schelling",
+ "port": "python",
+ "config_id": "0804acdd8dd7e682",
+ "params": {
+  "width": 16,
+  "height": 16,
+  "threshold": 0.5,
+  "density": 1.5
+ },
+ "seed": 4,
+ "steps_requested": 30,
+ "steps_done": 0,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "failed",
+ "reason": "IndexError raised while building the model",
+ "error": {
+  "type": "IndexError",
+  "message": "list index out of range",
+  "where": "schelling.py:322"
+ },
+ "started": "2026-10-30T17:16:27Z",
+ "wall_s": 0.002716,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": "4cb78423f7fdd7f567b344d62be161d832ca89d1",
+  "ref": "refs/heads/feat/analytics-v1",
+  "dirty": null
+ },
+ "host": {
+  "system": "Darwin",
+  "machine": "arm64",
+  "processor": "arm",
+  "cpu_count": 16,
+  "python": "3.14.6",
+  "implementation": "CPython",
+  "id": "bc79ddaba56d"
+ },
+ "augmented": false,
+ "outputs": {},
+ "files": {
+  "model_table_json": {
+   "path": "runs/r16/model.table.json",
+   "sha256": "8215f8f89bf4e28f9d22e44b03440d514a197a096187d7ff91b869d78bbd1e84",
+   "bytes": 659
+  },
+  "model_table_csv": {
+   "path": "runs/r16/model.table.csv",
+   "sha256": "e4ab8352df22a87979a04f4e68c00ed0460d95a1edd0d5ef1fd7f21c95a2eb49",
+   "bytes": 43
+  }
+ }
+}
