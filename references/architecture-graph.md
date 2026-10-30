@@ -3,8 +3,8 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **50**
-- Packages: **6**
+- Modules mapped: **52**
+- Packages: **7**
 - Internal import edges: **94**
 - Distinct external dependencies: **1**
 
@@ -23,7 +23,8 @@ Inter-package import dependencies (module-level detail in the tables below).
 | Package | Modules | Depends on |
 | --- | --- | --- |
 | `baseagent` | 15 | `baseagent.analytics`, `baseagent.checks`, `baseagent.production` |
-| `baseagent.analytics` | 7 | `baseagent` |
+| `baseagent.analytics` | 8 | `baseagent` |
+| `baseagent.analytics.adapters` | 1 | — |
 | `baseagent.checks` | 9 | `baseagent`, `baseagent.analytics` |
 | `baseagent.markets` | 2 | `baseagent`, `baseagent.markets.cda` |
 | `baseagent.markets.cda` | 8 | `baseagent`, `baseagent.markets` |
@@ -48,6 +49,8 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent._version` | — | `baseagent`, `baseagent.analytics.record`, `baseagent.checks._report` |
 | `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
 | `baseagent.analytics` | `baseagent.analytics.collect`, `baseagent.analytics.declare`, `baseagent.analytics.outdir`, `baseagent.analytics.record` | — |
+| `baseagent.analytics.adapters` | — | — |
+| `baseagent.analytics.adapters.conformance` | — | — |
 | `baseagent.analytics.batch` | `baseagent.analytics.outdir`, `baseagent.analytics.record` | `baseagent.analytics.results` |
 | `baseagent.analytics.collect` | `baseagent.analytics.declare` | `baseagent.analytics`, `baseagent.analytics.record` |
 | `baseagent.analytics.declare` | — | `baseagent.analytics`, `baseagent.analytics.collect`, `baseagent.analytics.record` |
@@ -119,6 +122,8 @@ flowchart LR
     class baseagent root
     baseagent_analytics["baseagent.analytics"]
     class baseagent_analytics sub
+    baseagent_analytics_adapters["baseagent.analytics.adapters"]
+    class baseagent_analytics_adapters sub
     baseagent_checks["baseagent.checks"]
     class baseagent_checks sub
     baseagent_markets["baseagent.markets"]
@@ -147,6 +152,7 @@ digraph "baseagent architecture" {
     edge [fontsize=9];
     "baseagent" [fillcolor="#e8eefb"];
     "baseagent.analytics" [fillcolor="#eef6ee"];
+    "baseagent.analytics.adapters" [fillcolor="#eef6ee"];
     "baseagent.checks" [fillcolor="#eef6ee"];
     "baseagent.markets" [fillcolor="#eef6ee"];
     "baseagent.markets.cda" [fillcolor="#eef6ee"];
@@ -227,6 +233,22 @@ digraph "baseagent architecture" {
         "baseagent.analytics.outdir",
         "baseagent.analytics.record"
       ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.analytics.adapters": {
+      "package": "baseagent.analytics",
+      "path": "baseagent/analytics/adapters/__init__.py",
+      "is_package": true,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.analytics.adapters.conformance": {
+      "package": "baseagent.analytics.adapters",
+      "path": "baseagent/analytics/adapters/conformance.py",
+      "is_package": false,
+      "imports_internal": [],
       "external": [],
       "repo_local": []
     },

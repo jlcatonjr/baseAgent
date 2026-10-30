@@ -1,27 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1128 138" width="1128" height="138" font-family="monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 138" width="1216" height="138" font-family="monospace">
   <title>baseagent — Architecture</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <polygon points="0,0 10,5 0,10" fill="#8a8a8a"/>
     </marker>
   </defs>
-  <path d="M608,69 C644,69 644,117 680,117 L864,117 C900,117 900,69 936,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <path d="M608,69 C644,69 644,31 680,31 L696,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <path d="M608,69 C644,69 644,79 680,79" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <path d="M848,31 L864,31 C900,31 900,69 936,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M176,69 C212,69 212,93 248,93 L440,93 C476,93 476,69 512,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M176,69 C212,69 212,55 248,55" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-  <path d="M440,55 C476,55 476,69 512,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="512" y="54" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="560" y="74" font-size="13" text-anchor="middle" fill="#000000">baseagent</text>
-  <rect x="936" y="54" width="176" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="1024" y="74" font-size="13" text-anchor="middle" fill="#000000">baseagent.analytics</text>
-  <rect x="696" y="16" width="152" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="772" y="36" font-size="13" text-anchor="middle" fill="#000000">baseagent.checks</text>
-  <rect x="16" y="54" width="160" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="96" y="74" font-size="13" text-anchor="middle" fill="#000000">baseagent.markets</text>
-  <rect x="248" y="40" width="192" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="344" y="60" font-size="13" text-anchor="middle" fill="#000000">baseagent.markets.cda</text>
-  <rect x="680" y="64" width="184" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="772" y="84" font-size="13" text-anchor="middle" fill="#000000">baseagent.production</text>
+  <path d="M696,69 C732,69 732,117 768,117 L952,117 C988,117 988,69 1024,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M696,69 C732,69 732,31 768,31 L784,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M696,69 C732,69 732,79 768,79" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M936,31 L952,31 C988,31 988,69 1024,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M220,45 L264,45 C300,45 300,93 336,93 L528,93 C564,93 564,69 600,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M220,45 L264,45 C300,45 300,55 336,55" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M528,55 C564,55 564,69 600,69" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="600" y="54" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="648" y="74" font-size="13" text-anchor="middle" fill="#000000">baseagent</text>
+  <rect x="1024" y="54" width="176" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="1112" y="74" font-size="13" text-anchor="middle" fill="#000000">baseagent.analytics</text>
+  <rect x="16" y="78" width="248" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="140" y="98" font-size="13" text-anchor="middle" fill="#000000">baseagent.analytics.adapters</text>
+  <rect x="784" y="16" width="152" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="860" y="36" font-size="13" text-anchor="middle" fill="#000000">baseagent.checks</text>
+  <rect x="60" y="30" width="160" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="140" y="50" font-size="13" text-anchor="middle" fill="#000000">baseagent.markets</text>
+  <rect x="336" y="40" width="192" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="432" y="60" font-size="13" text-anchor="middle" fill="#000000">baseagent.markets.cda</text>
+  <rect x="768" y="64" width="184" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="860" y="84" font-size="13" text-anchor="middle" fill="#000000">baseagent.production</text>
 </svg>

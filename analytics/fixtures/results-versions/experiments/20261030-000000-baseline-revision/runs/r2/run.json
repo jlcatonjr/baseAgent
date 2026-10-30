@@ -1,0 +1,67 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r2",
+ "model": "schelling",
+ "port": "python",
+ "config_id": "4863aad1f1af8322",
+ "params": {
+  "width": 8,
+  "height": 8,
+  "threshold": 0.45
+ },
+ "seed": 2,
+ "steps_requested": 5,
+ "steps_done": 5,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "censored",
+ "reason": "step limit of 5 reached before the stop condition held",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null,
+  "files": {
+   "analytics/fixtures_gen/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "analytics/fixtures_gen/versions.py": "b103a989c7ee9f5f3161b8dbe0d5f13137dccd90663372506f03027a13a00412"
+  },
+  "identity": "3a3ad7d88f85fedcbf6b196543de5c4552ae4ea4a7de1f0faaf7256159d90beb"
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "segregation": 0.8086834733893556,
+  "unhappy": 2,
+  "share_unhappy": 0.0392156862745098,
+  "agents": 51
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r2/model.table.json",
+   "sha256": "2f629271fc5f935924e8a985b1ee6e34fe19e357b0b0fce8f726ca01c4e21503",
+   "bytes": 945
+  },
+  "model_table_csv": {
+   "path": "runs/r2/model.table.csv",
+   "sha256": "a4fc201499d2862de98a9f9ee34dab6c553686ac72f3925d1f99cb8181487ad7",
+   "bytes": 318
+  },
+  "trace": {
+   "path": "runs/r2/trace.json",
+   "sha256": "464a00a07b9c8a98c6b4fae219b7e955bfdd32d434f9c7881733f9b0fe6cb0f4",
+   "bytes": 4213
+  }
+ }
+}

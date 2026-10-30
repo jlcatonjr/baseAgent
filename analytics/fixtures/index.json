@@ -3,6 +3,11 @@
  "generated_by": "analytics/make_fixtures.py",
  "files": [
   {
+   "path": "conformance.json",
+   "sha256": "d425096277a84da4250e53b8ecbed2dc7e3ce76e31997029683bb077a8431588",
+   "bytes": 5937
+  },
+  {
    "path": "example.analysis.json",
    "sha256": "c1738b898e8818e83a601db25267c03de3a76f20f2be0362c7bfb7c8b7d248f7",
    "bytes": 1908
@@ -496,6 +501,306 @@
    "path": "results-root/older/plain-batch/runs/r3/trace.json",
    "sha256": "661ec00d00760e341cf0f4267e049550d2fdffd41276ce025c43686ceaf57d4d",
    "bytes": 22589
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/experiment.json",
+   "sha256": "4b04058eb00e1fff81a8d1cddf2975fe20c3233260b6f1472b2ee04831fafd69",
+   "bytes": 923
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/manifest.json",
+   "sha256": "6f98af8c3e935ea0c70ef9b7697c0363a235d5ee3afca2507bc3b61f8b737995",
+   "bytes": 5846
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r1/model.table.csv",
+   "sha256": "79661e5c2a7ddd9742fcaa245c765c0e9600f6b22e80acde4ef8667a7fb6f993",
+   "bytes": 212
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r1/model.table.json",
+   "sha256": "69598967e55ef8f6bf3a6480e62c216899080ffe3bd992960f37fdb8700d4b7b",
+   "bytes": 835
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r1/run.json",
+   "sha256": "cd2ccfb86fc9d26ec5a7de5ea1d0240bede43ca7178cf606290f82ef745972c8",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r1/trace.json",
+   "sha256": "aef6c3b769e2426a7b8bad05b17635365b798e952850436d7872695a8d3afb19",
+   "bytes": 2917
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r2/model.table.csv",
+   "sha256": "f42f181e2b49b32f372c63e125b2ab830fdaf719a3765ae4d11a4418bae4b556",
+   "bytes": 258
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r2/model.table.json",
+   "sha256": "eaabc88b3030de074daf4518ce3634dc8d6139c2fa213a575916c5974c646696",
+   "bytes": 883
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r2/run.json",
+   "sha256": "dfd7daab1d93840629f0dc56a3788cbccfeee4ff13adec7e8fe498b0be815435",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline/runs/r2/trace.json",
+   "sha256": "d69e6939c2b533098f8ddd499257c5113cdeba360dd14a84c39be72aa29ac8b7",
+   "bytes": 3566
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/experiment.json",
+   "sha256": "ae54640501999fd66ee49faae6076ec62212ebaf7c453e2ba5444b72cc2159dd",
+   "bytes": 957
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/manifest.json",
+   "sha256": "89a4bbc66e5c17fab59a1fd780924f52dd6f4217d55ad2dad81295ff5b44ad80",
+   "bytes": 6056
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r1/model.table.csv",
+   "sha256": "79661e5c2a7ddd9742fcaa245c765c0e9600f6b22e80acde4ef8667a7fb6f993",
+   "bytes": 212
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r1/model.table.json",
+   "sha256": "69598967e55ef8f6bf3a6480e62c216899080ffe3bd992960f37fdb8700d4b7b",
+   "bytes": 835
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r1/run.json",
+   "sha256": "cd2ccfb86fc9d26ec5a7de5ea1d0240bede43ca7178cf606290f82ef745972c8",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r1/trace.json",
+   "sha256": "aef6c3b769e2426a7b8bad05b17635365b798e952850436d7872695a8d3afb19",
+   "bytes": 2917
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r2/model.table.csv",
+   "sha256": "f42f181e2b49b32f372c63e125b2ab830fdaf719a3765ae4d11a4418bae4b556",
+   "bytes": 258
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r2/model.table.json",
+   "sha256": "eaabc88b3030de074daf4518ce3634dc8d6139c2fa213a575916c5974c646696",
+   "bytes": 883
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r2/run.json",
+   "sha256": "dfd7daab1d93840629f0dc56a3788cbccfeee4ff13adec7e8fe498b0be815435",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-rerun/runs/r2/trace.json",
+   "sha256": "d69e6939c2b533098f8ddd499257c5113cdeba360dd14a84c39be72aa29ac8b7",
+   "bytes": 3566
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/experiment.json",
+   "sha256": "6d6dd353393866e410f4858a48908cfbd3da2497f34177d29d24e8bc92469442",
+   "bytes": 970
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/manifest.json",
+   "sha256": "1b0d2553ec122f2a9e5107a8f70243158eb664acc3ba739dc2263152c54a3637",
+   "bytes": 6353
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r1/model.table.csv",
+   "sha256": "7c5daa1788a98e4a08d463de5fa8cc9257979aacd62a5eba8c4dab5a1d393363",
+   "bytes": 318
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r1/model.table.json",
+   "sha256": "654d50232d64f86cc11d5a517d3dec839e290265ecd7a818f3d308619fc7a25b",
+   "bytes": 945
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r1/run.json",
+   "sha256": "53afb0bb108a89dcb59aab1823079023471b8cb31f6079321d7a6eae4e655d39",
+   "bytes": 1687
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r1/trace.json",
+   "sha256": "c10977885c3c29f850f0916bce78f822a28ba598f01a2f209c8fa24fdb9f58b3",
+   "bytes": 4217
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r2/model.table.csv",
+   "sha256": "a4fc201499d2862de98a9f9ee34dab6c553686ac72f3925d1f99cb8181487ad7",
+   "bytes": 318
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r2/model.table.json",
+   "sha256": "2f629271fc5f935924e8a985b1ee6e34fe19e357b0b0fce8f726ca01c4e21503",
+   "bytes": 945
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r2/run.json",
+   "sha256": "fb3402f999891a4983ce4cbd54f64592d188d9c8c3ee9377d9f0f466a4d4fe73",
+   "bytes": 1687
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-baseline-revision/runs/r2/trace.json",
+   "sha256": "464a00a07b9c8a98c6b4fae219b7e955bfdd32d434f9c7881733f9b0fe6cb0f4",
+   "bytes": 4213
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/experiment.json",
+   "sha256": "b2d9bd8d3fe959fe5917c456de5b293f5a88ae71e9f35dc9ede738d60eedd939",
+   "bytes": 933
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/manifest.json",
+   "sha256": "5cdd96e63b92bb4ca5975e032d3310b0b3d54bbcb7e39b3650e6f1b8fe1e3300",
+   "bytes": 5661
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r1/model.table.csv",
+   "sha256": "79661e5c2a7ddd9742fcaa245c765c0e9600f6b22e80acde4ef8667a7fb6f993",
+   "bytes": 212
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r1/model.table.json",
+   "sha256": "69598967e55ef8f6bf3a6480e62c216899080ffe3bd992960f37fdb8700d4b7b",
+   "bytes": 835
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r1/run.json",
+   "sha256": "cd2ccfb86fc9d26ec5a7de5ea1d0240bede43ca7178cf606290f82ef745972c8",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r1/trace.json",
+   "sha256": "aef6c3b769e2426a7b8bad05b17635365b798e952850436d7872695a8d3afb19",
+   "bytes": 2917
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r2/model.table.csv",
+   "sha256": "f42f181e2b49b32f372c63e125b2ab830fdaf719a3765ae4d11a4418bae4b556",
+   "bytes": 258
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r2/model.table.json",
+   "sha256": "eaabc88b3030de074daf4518ce3634dc8d6139c2fa213a575916c5974c646696",
+   "bytes": 883
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r2/run.json",
+   "sha256": "dfd7daab1d93840629f0dc56a3788cbccfeee4ff13adec7e8fe498b0be815435",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe/runs/r2/trace.json",
+   "sha256": "d69e6939c2b533098f8ddd499257c5113cdeba360dd14a84c39be72aa29ac8b7",
+   "bytes": 3566
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/experiment.json",
+   "sha256": "99f40bbb111cceb9e1356e61b710d688aebe30d680eef1717a4f16f021c7e606",
+   "bytes": 982
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/manifest.json",
+   "sha256": "5cdd96e63b92bb4ca5975e032d3310b0b3d54bbcb7e39b3650e6f1b8fe1e3300",
+   "bytes": 5661
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r1/model.table.csv",
+   "sha256": "79661e5c2a7ddd9742fcaa245c765c0e9600f6b22e80acde4ef8667a7fb6f993",
+   "bytes": 212
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r1/model.table.json",
+   "sha256": "69598967e55ef8f6bf3a6480e62c216899080ffe3bd992960f37fdb8700d4b7b",
+   "bytes": 835
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r1/run.json",
+   "sha256": "cd2ccfb86fc9d26ec5a7de5ea1d0240bede43ca7178cf606290f82ef745972c8",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r1/trace.json",
+   "sha256": "aef6c3b769e2426a7b8bad05b17635365b798e952850436d7872695a8d3afb19",
+   "bytes": 2917
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r2/model.table.csv",
+   "sha256": "f42f181e2b49b32f372c63e125b2ab830fdaf719a3765ae4d11a4418bae4b556",
+   "bytes": 258
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r2/model.table.json",
+   "sha256": "eaabc88b3030de074daf4518ce3634dc8d6139c2fa213a575916c5974c646696",
+   "bytes": 883
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r2/run.json",
+   "sha256": "dfd7daab1d93840629f0dc56a3788cbccfeee4ff13adec7e8fe498b0be815435",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-density-probe-revised/runs/r2/trace.json",
+   "sha256": "d69e6939c2b533098f8ddd499257c5113cdeba360dd14a84c39be72aa29ac8b7",
+   "bytes": 3566
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/experiment.json",
+   "sha256": "70dc1808e7f173c95000423b3f1f1acdb31c7b221ad2f888c41d67192d582faf",
+   "bytes": 918
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/manifest.json",
+   "sha256": "5cdd96e63b92bb4ca5975e032d3310b0b3d54bbcb7e39b3650e6f1b8fe1e3300",
+   "bytes": 5661
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r1/model.table.csv",
+   "sha256": "79661e5c2a7ddd9742fcaa245c765c0e9600f6b22e80acde4ef8667a7fb6f993",
+   "bytes": 212
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r1/model.table.json",
+   "sha256": "69598967e55ef8f6bf3a6480e62c216899080ffe3bd992960f37fdb8700d4b7b",
+   "bytes": 835
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r1/run.json",
+   "sha256": "cd2ccfb86fc9d26ec5a7de5ea1d0240bede43ca7178cf606290f82ef745972c8",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r1/trace.json",
+   "sha256": "aef6c3b769e2426a7b8bad05b17635365b798e952850436d7872695a8d3afb19",
+   "bytes": 2917
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r2/model.table.csv",
+   "sha256": "f42f181e2b49b32f372c63e125b2ab830fdaf719a3765ae4d11a4418bae4b556",
+   "bytes": 258
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r2/model.table.json",
+   "sha256": "eaabc88b3030de074daf4518ce3634dc8d6139c2fa213a575916c5974c646696",
+   "bytes": 883
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r2/run.json",
+   "sha256": "dfd7daab1d93840629f0dc56a3788cbccfeee4ff13adec7e8fe498b0be815435",
+   "bytes": 1535
+  },
+  {
+   "path": "results-versions/experiments/20261030-000000-unfiled-sweep/runs/r2/trace.json",
+   "sha256": "d69e6939c2b533098f8ddd499257c5113cdeba360dd14a84c39be72aa29ac8b7",
+   "bytes": 3566
   },
   {
    "path": "schelling-sweep/manifest.json",
