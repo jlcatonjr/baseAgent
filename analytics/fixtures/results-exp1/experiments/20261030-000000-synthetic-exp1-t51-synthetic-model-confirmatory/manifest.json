@@ -1,0 +1,373 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "exp1-cda",
+ "declaration": {
+  "model": "exp1-cda",
+  "augmented": true,
+  "warmup": null,
+  "reporters": [
+   {
+    "name": "eff",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "eff_first",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "eff_later",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "eff_cap",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "trades",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "zero_trade_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "traded",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "price",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "abs_err",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "signed_err",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "dist_interval",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "rms_err",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "rmsd_band",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "alpha_first",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "alpha_last",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "convergence",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "extramarginal_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "realized_loss_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "loss_magnitude",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "inadmissible_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "exposure_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "buyer_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "stop_capacity",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "stop_quiet",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "stop_turn_limit",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "ticks",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "resid_continuous",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "resid_feasible",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "opportunities",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "quotes",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "no_quote_share",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "take_rate",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "take_null",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "claim_gap",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "wealth_below_start",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "wealth_min",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "wealth_max",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "violations",
+    "level": "model",
+    "unit": null
+   },
+   {
+    "name": "late_bookings",
+    "level": "model",
+    "unit": null
+   }
+  ]
+ },
+ "design": {
+  "steps": 5,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   500001,
+   500002,
+   500003,
+   500004,
+   500005,
+   500006
+  ],
+  "kind": "rows",
+  "levels": [
+   "model"
+  ],
+  "params": {}
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "7feb0aefdf00b818",
+   "params": {
+    "cell": "LS-A",
+    "world": "symmetric",
+    "arm": "LS",
+    "Q": null,
+    "grid_step": 5,
+    "llm_model": "synthetic-model"
+   }
+  },
+  {
+   "config_index": 1,
+   "config_id": "47c8cec0b43051ce",
+   "params": {
+    "cell": "LS-B",
+    "world": "symmetric",
+    "arm": "LS",
+    "Q": null,
+    "grid_step": 5,
+    "llm_model": "synthetic-model"
+   }
+  }
+ ],
+ "code": {
+  "package": "exp1-harness",
+  "version": "v99-synthetic",
+  "commit": null,
+  "ref": null,
+  "dirty": null,
+  "identity": "9999999999999999999999999999999999999999999999999999999999999999"
+ },
+ "host": {
+  "id": "unknown",
+  "system": "unknown",
+  "machine": "unknown"
+ },
+ "counts": {
+  "completed": 12,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [],
+ "runs_table": {
+  "path": "runs.jsonl.gz",
+  "sha256": "133df73a2e86958b0a41873f77d3ec6d9f2832911214f9b83c63db685ef88828",
+  "bytes": 4382,
+  "rows": 12
+ },
+ "release": null,
+ "checks": null,
+ "phase": "confirmatory",
+ "source": {
+  "adapter": "exp1",
+  "kind": "t51",
+  "model": {
+   "slug": "synthetic-model",
+   "provider": "synthetic",
+   "temperature": 1.0,
+   "top_p": 1,
+   "max_tokens": 16,
+   "frequency_penalty": 0,
+   "presence_penalty": 0,
+   "seed_policy": {
+    "rule": "none"
+   }
+  },
+  "phase": "confirmatory",
+  "tier": "confirmatory",
+  "synthetic": true,
+  "files": [
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500001.result.json",
+    "sha256": "edda3f434a380d6d5a27fde4b77a76e83b9ca04c52900ac58de214d1ecff7ecc",
+    "bytes": 2944
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500002.result.json",
+    "sha256": "8fe785af883810211c5a379a9125ee6ec9dc6b157df2bfba762eacdb4d4a784d",
+    "bytes": 2939
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500003.result.json",
+    "sha256": "ccd53c9f0012dc79ac8c2147b24356d2cce27a0fe9327b05cce38082ef9dd55f",
+    "bytes": 2939
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500004.result.json",
+    "sha256": "9fd5957b1bbeabe2c6995d82bd5060d3f3713a0fc8edd4e77ceae3f1983c6791",
+    "bytes": 2930
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500005.result.json",
+    "sha256": "7e92980ceea228d88abdbac2e07201a1049f3de845f64e1030a96ece598a7da3",
+    "bytes": 2939
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500006.result.json",
+    "sha256": "3f972eb4b7fa31eb1b965268ef2588c9cb21c0284e4944d5c9603bb3f6d2f78c",
+    "bytes": 2941
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500001.result.json",
+    "sha256": "916edaec54937e1ac8fb80dc7ca81667cebc3a28204642f4b4eb8f2eaacc0e82",
+    "bytes": 2932
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500002.result.json",
+    "sha256": "a6122a3ad5748a1ceead708cdebf8c8d28928ee3f64b4f06fd21b3b72e9ae6df",
+    "bytes": 2940
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500003.result.json",
+    "sha256": "4245ae15581ce06b05f0bbfc3d3b42eac1e45c17f470332d41f880c10615ff59",
+    "bytes": 2937
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500004.result.json",
+    "sha256": "6df481de8cdddaed21247237d2030b81b3acb5fcdab22e6d32027ef367d725d9",
+    "bytes": 2935
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500005.result.json",
+    "sha256": "0e86b6c25e756158ad0be4563bd1829efe3f090fa36c53a1c1a32b41c1a292ae",
+    "bytes": 2938
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500006.result.json",
+    "sha256": "1ca8a823a50dbe4fb079ce590e99ef7480d7bba6ba2cf7aa27562f790fe3cd2d",
+    "bytes": 2939
+   }
+  ],
+  "dropped": [
+   "amendments",
+   "fingerprints",
+   "journal",
+   "limits",
+   "manifest",
+   "published",
+   "replay",
+   "sessions",
+   "violation_detail",
+   "wealth"
+  ],
+  "nonfinite_to_null": 0,
+  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0"
+ }
+}

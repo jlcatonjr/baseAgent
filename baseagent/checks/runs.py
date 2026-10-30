@@ -10,6 +10,9 @@
    file against `trace.schema.json`                                                       -> HIGH `schema`
    and each run's own `run.json` must equal its record in the manifest                    -> HIGH `run-record`
    (a run directory without `run.json` is a MEDIUM `run-record` finding).
+5. A manifest whose runs live in a runs table (`runs` empty, `runs_table` set; metaplan C2) has that file checked
+   against its sha256, size and row count (HIGH `file`, `counts`) and each line validated against run.schema.json
+   (HIGH `schema`); checks 2-4 then apply to those records, and no `run.json` is expected (the table is the record).
 
 Only the first five findings of each code are listed; `details.further_occurrences` counts the rest. Exit: 0 PASS,
 1 HALT or an error, 2 usage error, 3 CONDITIONAL_PASS. Outside SemVer (see STABILITY.md).
@@ -17,6 +20,7 @@ Only the first five findings of each code are listed; `details.further_occurrenc
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import os
 import pathlib
@@ -50,6 +54,41 @@ def _inside(root: pathlib.Path, rel: str) -> Optional[pathlib.Path]:
     return p if stat.S_ISREG(mode) else None
 
 
+def _table_runs(root: pathlib.Path, ref: dict, findings: list) -> list:
+    """The run records of a manifest's `runs_table` (gzip JSON lines), checked against its sha256, size and row count,
+    each validated against run.schema.json. Records that fail validation are reported and left out."""
+    where = f"manifest.json/runs_table ({ref['path']})"
+    p = _inside(root, ref["path"])
+    if p is None or not p.is_file():
+        findings.append(CheckFinding("file", "high", "the runs table is missing, a link, or leaves the directory", where))
+        return []
+    data = p.read_bytes()
+    if hashlib.sha256(data).hexdigest() != ref["sha256"] or len(data) != ref["bytes"]:
+        findings.append(CheckFinding("file", "high", "the runs table differs from its sha256 or size", where))
+        return []
+    try:
+        lines = [x for x in gzip.decompress(data).decode("utf-8").splitlines() if x.strip()]
+    except (OSError, EOFError, UnicodeDecodeError):
+        findings.append(CheckFinding("schema", "high", "the runs table is not gzip-compressed UTF-8", where))
+        return []
+    if len(lines) != ref["rows"]:
+        findings.append(CheckFinding("counts", "high", f"the runs table has {len(lines)} rows; the manifest says "
+                                     f"{ref['rows']}", where))
+    schema, out = load_schema("run"), []
+    for i, line in enumerate(lines, 1):
+        try:
+            rec = strict_loads(line)
+        except ValueError:
+            findings.append(CheckFinding("schema", "high", "not strict JSON", f"{ref['path']} line {i}"))
+            continue
+        errs = list(iter_errors(rec, schema))
+        for loc, m in errs:
+            findings.append(CheckFinding("schema", "high", m, f"{ref['path']} line {i}{loc}"))
+        if not errs:
+            out.append(rec)
+    return out
+
+
 def check_dir(root: pathlib.Path) -> tuple:
     """(findings, details) for the batch directory `root`."""
     findings: list = []
@@ -70,6 +109,10 @@ def check_dir(root: pathlib.Path) -> tuple:
     if errs:
         return [CheckFinding("schema", "high", m, f"manifest.json{loc}") for loc, m in errs], details
     runs = man["runs"]
+    in_table = not runs and isinstance(man.get("runs_table"), dict)
+    if in_table:                                       # metaplan C2: the run records live in runs.jsonl.gz
+        runs = _table_runs(root, man["runs_table"], findings)
+        details["runs_table"] = {"path": man["runs_table"]["path"], "rows": len(runs)}
     details.update(model=man["model"], runs=len(runs), counts=man["counts"])
     actual = {s: sum(1 for r in runs if r["status"] == s) for s in STATUSES}
     if actual != man["counts"]:
@@ -105,6 +148,8 @@ def check_dir(root: pathlib.Path) -> tuple:
                     continue
                 for loc, m in iter_errors(doc, schema):
                     findings.append(CheckFinding("schema", "high", m, f"{f['path']}{loc}"))
+        if in_table:                                   # the runs table is the record; there is no run.json to match
+            continue
         own = _inside(root, f"runs/{r['run_id']}/run.json")
         if own is None or not own.is_file():
             findings.append(CheckFinding("run-record", "medium", "no run.json beside the run's files", where))
