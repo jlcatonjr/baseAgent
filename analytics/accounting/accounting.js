@@ -1,20 +1,41 @@
 // M4 run accounting (report 06 §6.2): completed, censored and failed runs, and why, per configuration. Reads only the
 // manifest. Rates carry n and a named interval; configurations are never summed into one rate.
+// Metaplan P4 and P5: when runs carry an `llm` block, their call accounting per setting, with infrastructure failures
+// kept apart from replies; runs excluded by a rule are listed with the rule and, by default, left out of rates; a
+// batch that spans several phases is counted within one chosen phase.
 import { configLabels, openManifest } from "../lib/load.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
-import { badge, el, fmt, initTheme, onResize, openPanel, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 
 const $ = (id) => document.getElementById(id);
-const state = { m: null };
+const state = { m: null, phases: [] };
+const NO_PHASE = "(no phase recorded)";
+const phaseOf = (r) => r.phase ?? NO_PHASE;
+
+// The study's call-accounting fields, each shown under its own name. Infrastructure failures (no reply came back) are
+// a group of their own, never counted with the replies. This page doesn't derive "unusable replies" (successes minus
+// usable): nothing in the record says every success that isn't usable is an unusable reply.
+const LLM_FIELDS = [
+  { field: "provider_or_transport_errors", group: "infra" },
+  { field: "denied_before_provider", group: "infra" },
+  { field: "unknown", group: "unknown" },
+  { field: "successes", group: "replies" },
+  { field: "usable", group: "replies" },
+  { field: "no_quote", group: "replies" },
+];
+const GROUP_NAMES = { infra: "infrastructure failure", unknown: "outcome unknown", replies: "reply (as recorded)" };
 
 initTheme($("theme"));
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen });
 $("which").addEventListener("change", () => state.m && drawRates());
 $("filter").addEventListener("change", () => state.m && drawRuns());
+for (const id of ["phase", "excl"]) $(id).addEventListener("change", () => state.m && (drawRates(), drawLLM()));
+$("llm-field").addEventListener("change", () => state.m && drawLLM());
 onResize($("rates"), () => state.m && drawRates());
+onResize($("llm-chart"), () => state.m && state.hasLLM && drawLLM());
 
 async function onOpen({ source, rel, label }) {
   state.m = await openManifest(source, rel);
@@ -22,7 +43,11 @@ async function onOpen({ source, rel, label }) {
   showRelease(m);
   const cl = configLabels(m.configs);
   state.labels = cl.labels;
-  for (const id of ["overview", "rates-panel", "reasons-panel", "runs-panel", "augmented-panel"]) $(id).hidden = false;
+  for (const id of ["overview", "rates-panel", "reasons-panel", "excluded-panel", "runs-panel", "augmented-panel"]) $(id).hidden = false;
+  state.phases = [...new Set(m.runs.map(phaseOf))].sort();
+  $("phase").replaceChildren(...state.phases.map((p) => el("option", { value: p, text: `${p} (${plural(m.runs.filter((r) => phaseOf(r) === p).length, "run")})` })));
+  $("phase-wrap").hidden = state.phases.length < 2;
+  const excluded = m.runs.filter((r) => r.excluded);
   const actual = { completed: 0, censored: 0, failed: 0 };
   m.runs.forEach((r) => actual[r.status]++);
   const notes = [];
@@ -31,21 +56,38 @@ async function onOpen({ source, rel, label }) {
   }
   if (m.commits.length > 1) notes.push(["warn", `The runs come from ${m.commits.length} code commits.`]);
   if (m.hosts.length > 1) notes.push(["info", `The runs ran on ${m.hosts.length} kinds of host.`]);
+  if (state.phases.length > 1) notes.push(["warn", `This batch holds runs of ${state.phases.length} phases (${state.phases.join(", ")}). ` +
+    "Runs of different phases are never counted together: the rates and call shares below are computed within the phase " +
+    "chosen here. The lists of runs show every phase."]);
   $("notices").replaceChildren(...notes.map(([k, t]) => el("p", { class: `notice${k === "info" ? " info" : ""}`, text: t })));
   const kv = [["Model", m.model], ["Design", `${m.design.kind}: ${m.configs.length} configurations × ${m.design.seeds.length} seeds`],
     ["Runs", `${m.runs.length}`], ["Completed", String(actual.completed)], ["Censored", String(actual.censored)],
     ["Failed", String(actual.failed)], ["Steps requested", String(m.design.steps)],
     ["Fixed parameters", cl.fixed.join(", ") || "none"], ["Time limit", m.design.max_wall_s ? `${m.design.max_wall_s} s per run` : "none"],
-    ["Code", m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ")]];
+    ["Code", m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ")],
+    ["Phases", m.phase ?? (state.phases.length === 1 && state.phases[0] === NO_PHASE ? "not recorded" : state.phases.join(", "))],
+    ["Excluded by a rule", excluded.length ? `${plural(excluded.length, "run")} (listed below)` : "none"]];
   $("summary").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  state.hasLLM = m.runs.some((r) => r.llm);
+  $("aug-h").textContent = state.hasLLM ? "LLM calls" : "LLM-augmented runs";
+  $("llm").hidden = !state.hasLLM;
+  if (state.hasLLM) {
+    $("llm-field").replaceChildren(...LLM_FIELDS.map((f) => el("option", { value: f.field, text: `${f.field} (${GROUP_NAMES[f.group]})` })));
+  }
   drawRates();
   drawReasons();
+  drawExcluded();
   drawRuns();
-  $("augmented").textContent = m.augmented || m.runs.some((r) => r.augmented)
-    ? "This batch declares LLM-augmented agents. Their call accounting (usable replies, unusable replies, fallback " +
-      "decisions and infrastructure failures, kept apart) needs the augmented call record (F7), which this version " +
-      "doesn't read yet. Nothing about those calls is shown here."
+  $("augmented").textContent = state.hasLLM
+    ? "Each run's call accounting, in the study's own fields and under their own names, summed per setting. " +
+      "Infrastructure failures (the call produced no reply) are kept apart from replies. Shares are of the attempts, " +
+      "with n and a Wilson interval each; settings are never added together."
+    : m.augmented || m.runs.some((r) => r.augmented)
+    ? "This batch declares LLM-augmented agents, but no run carries a call record (the `llm` block, F7), so " +
+      "usable replies, unusable replies, fallback decisions and infrastructure failures can't be told apart here. " +
+      "Nothing about those calls is shown."
     : "No agent in this batch holds the LLM capability, so there are no LLM calls to account for.";
+  if (state.hasLLM) drawLLM();
   status($("status"), `Opened the batch ${label}: ${m.runs.length} runs of ${m.model}.`);
 }
 
@@ -53,11 +95,28 @@ function cfgLabel(c) {
   return state.labels.get(c.config_id);
 }
 
+// The runs that rates and call shares count: the chosen phase only (when the batch spans several), and runs excluded
+// by a rule only when the reader asks for them.
+function scoped(runs) {
+  const phase = state.phases.length > 1 ? $("phase").value : null;
+  const count = $("excl").value === "count";
+  return runs.filter((r) => (phase === null || phaseOf(r) === phase) && (count || !r.excluded));
+}
+
+function scopeText(runs) {
+  const phase = state.phases.length > 1 ? ` Phase ${$("phase").value} only.` : "";
+  const ex = runs.filter((r) => r.excluded && (state.phases.length < 2 || phaseOf(r) === $("phase").value)).length;
+  if (!ex) return phase;
+  return phase + ($("excl").value === "count"
+    ? ` ${plural(ex, "run")} excluded by a rule ${ex === 1 ? "is" : "are"} counted here, at the reader's choice.`
+    : ` ${plural(ex, "run")} excluded by a rule ${ex === 1 ? "is" : "are"} left out (listed under "Runs excluded by a rule").`);
+}
+
 function drawRates() {
   const m = state.m, which = $("which").value;
   const bad = (r) => (which === "both" ? r.status !== "completed" : r.status === which);
   const rows = m.configs.map((c) => {
-    const runs = m.runs.filter((r) => r.config_id === c.config_id);
+    const runs = scoped(m.runs.filter((r) => r.config_id === c.config_id));
     const w = wilson(runs.filter(bad).length, runs.length);
     return { key: c.config_id, label: cfgLabel(c), estimate: w.p, lo: w.lo, hi: w.hi, n: w.n, k: w.k, note: `${w.k} of ${w.n}`,
       tip: [cfgLabel(c), `${w.k} of ${w.n} runs`, w.p === null ? "no runs" : `${fmt(w.p * 100, 3)}% (${fmt(w.lo * 100, 3)}–${fmt(w.hi * 100, 3)}%)`] };
@@ -65,7 +124,7 @@ function drawRates() {
   dotInterval($("rates"), { rows, xLabel: "share of runs (%)", reference: 0, xFormat: d3.format(".0%") });
   const what = which === "both" ? "failed or censored" : which;
   $("rates-cap").textContent = `Dot: the share of each configuration's runs that were ${what}; line: ${WILSON_METHOD}; ` +
-    "right: the count behind it. Configurations are never added together.";
+    "right: the count behind it. Configurations are never added together." + scopeText(m.runs);
   $("rates-twin").replaceChildren(tableTwin({ caption: `share ${what} by configuration`,
     columns: ["configuration", "runs", what, "share", "low", "high"],
     rows: rows.map((r) => [r.label, r.n, r.k, r.estimate, r.lo, r.hi]), numeric: [1, 2, 3, 4, 5], filename: "not-completed.csv" }));
@@ -101,17 +160,119 @@ function drawReasons() {
 function drawRuns() {
   const m = state.m, f = $("filter").value;
   const runs = m.runs.filter((r) => f === "all" || r.status === f);
-  const cols = ["run", "configuration", "seed", "status", "steps done", "of", "wall s", "reason"];
-  const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: [2, 4, 5, 6].includes(i) ? "num" : null, text: h })));
+  const cols = ["run", "configuration", "phase", "seed", "status", "steps done", "of", "wall s", "reason", "excluded"];
+  const NUM = [3, 5, 6, 7];
+  const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: NUM.includes(i) ? "num" : null, text: h })));
   const body = runs.map((r) => {
     const c = m.configs.find((x) => x.config_id === r.config_id);
-    const cells = [r.run_id, c ? cfgLabel(c) : r.config_id, r.seed, null, r.steps_done, r.steps_requested, fmt(r.wall_s, 3), reasonKey(r).replace(/^\w+: /, "")];
-    return el("tr", {}, ...cells.map((v, i) => i === 3 ? el("td", {}, badge(r.status)) : el("td", { class: [2, 4, 5, 6].includes(i) ? "num" : null, text: String(v) })));
+    const cells = [r.run_id, c ? cfgLabel(c) : r.config_id, r.phase ?? "–", r.seed, null, r.steps_done, r.steps_requested, fmt(r.wall_s, 3),
+      reasonKey(r).replace(/^\w+: /, ""), r.excluded ? `excluded by rule: ${r.excluded.rule}` : ""];
+    return el("tr", {}, ...cells.map((v, i) => i === 4 ? el("td", {}, badge(r.status)) : el("td", { class: NUM.includes(i) ? "num" : null, text: String(v) })));
   });
   const csvRows = runs.map((r) => [r.run_id, r.config_index, r.seed, r.status, r.steps_done, r.steps_requested, r.wall_s, r.reason,
-    r.error?.type ?? "", r.error?.message ?? "", r.commit ?? ""]);
+    r.error?.type ?? "", r.error?.message ?? "", r.commit ?? "", r.phase ?? "", r.tier ?? "", r.cohort ?? "", r.excluded?.rule ?? "", r.excluded?.reason ?? ""]);
   $("runs").replaceChildren(
     el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))),
     tableTwin({ caption: "runs (for download)", columns: ["run", "config", "seed", "status", "steps done", "steps requested", "wall s", "reason",
-      "error type", "error message", "commit"], rows: csvRows, numeric: [1, 2, 4, 5, 6], filename: "runs.csv" }));
+      "error type", "error message", "commit", "phase", "tier", "cohort", "excluded by rule", "exclusion reason"], rows: csvRows, numeric: [1, 2, 4, 5, 6], filename: "runs.csv" }));
+}
+
+function drawExcluded() {
+  const m = state.m;
+  const ex = m.runs.filter((r) => r.excluded);
+  if (!ex.length) { $("excluded").replaceChildren(el("p", { text: "No run is excluded by a rule." })); return; }
+  const cols = ["run", "configuration", "phase", "status", "rule", "reason"];
+  const head = el("tr", {}, ...cols.map((h) => el("th", { scope: "col", text: h })));
+  const body = ex.map((r) => {
+    const c = m.configs.find((x) => x.config_id === r.config_id);
+    return el("tr", {}, el("td", { text: r.run_id }), el("td", { text: c ? cfgLabel(c) : r.config_id }), el("td", { text: r.phase ?? "–" }),
+      el("td", {}, badge(r.status)), el("td", { text: `excluded by rule: ${r.excluded.rule}` }), el("td", { text: r.excluded.reason ?? "no reason recorded" }));
+  });
+  $("excluded").replaceChildren(el("p", { text: `${plural(ex.length, "run")} of ${m.runs.length} ${ex.length === 1 ? "is" : "are"} excluded by a rule the ` +
+    "record names. They stay in the lists of runs; whether the rates count them is chosen under Batch." }),
+    el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs excluded by a rule" },
+      el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
+}
+
+const isCount = (v) => Number.isInteger(v) && v >= 0;
+
+// Per setting: the scoped runs with a call record, the attempts they made (n), and each field's count (k) and share.
+function llmStats() {
+  const m = state.m;
+  return m.configs.map((c) => {
+    const runs = scoped(m.runs.filter((r) => r.config_id === c.config_id));
+    const rec = runs.filter((r) => r.llm && isCount(r.llm.attempts));
+    const n = rec.reduce((a, r) => a + r.llm.attempts, 0);
+    const fields = LLM_FIELDS.map((f) => {
+      const k = rec.reduce((a, r) => a + (isCount(r.llm[f.field]) ? r.llm[f.field] : 0), 0);
+      const missing = rec.filter((r) => !isCount(r.llm[f.field])).length;
+      const w = k <= n ? wilson(k, n) : { p: null, lo: null, hi: null };
+      return { ...f, k, n, p: w.p, lo: w.lo, hi: w.hi, missing, over: k > n };
+    });
+    const sum = (key) => rec.reduce((a, r) => a + (isCount(r.llm[key]) ? r.llm[key] : 0), 0);
+    const costRuns = runs.filter((r) => r.llm && typeof r.llm.cost_usd === "number" && Number.isFinite(r.llm.cost_usd));
+    return { c, label: cfgLabel(c), runs, rec, noRecord: runs.length - rec.length, n, fields,
+      partition: ["successes", "provider_or_transport_errors", "denied_before_provider", "unknown"].reduce((a, k) => a + sum(k), 0),
+      model_calls: sum("model_calls"), cost: costRuns.reduce((a, r) => a + r.llm.cost_usd, 0), costRuns: costRuns.length,
+      sources: [...new Set(costRuns.map((r) => r.llm.cost_source ?? "not recorded"))],
+      served: [...new Set(runs.flatMap((r) => (Array.isArray(r.llm?.served_by) ? r.llm.served_by : []).map((x) => (Array.isArray(x) ? x.join(" / ") : String(x)))))] };
+  });
+}
+
+const pct = (v) => (v === null ? "–" : `${fmt(v * 100, 3)}%`);
+
+function llmTable(stats, group, label) {
+  const cols = ["setting", "field", "count", "of attempts", "share", "low", "high", "runs"];
+  const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: i >= 2 ? "num" : null, text: h })));
+  const body = stats.flatMap((s) => s.fields.filter((f) => f.group === group).map((f) => el("tr", { "data-field": f.field, "data-setting": s.c.config_id },
+    el("td", { text: s.label }), el("td", {}, el("code", { text: f.field })), el("td", { class: "num", text: String(f.k) }),
+    el("td", { class: "num", text: String(f.n) }), el("td", { class: "num", text: f.over ? "exceeds the attempts" : pct(f.p) }),
+    el("td", { class: "num", text: pct(f.lo) }), el("td", { class: "num", text: pct(f.hi) }),
+    el("td", { class: "num", text: f.missing ? `${s.rec.length} (${f.missing} without this field)` : String(s.rec.length) }))));
+  return el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": `table: ${label}` },
+    el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
+}
+
+function drawLLM() {
+  const m = state.m;
+  const stats = llmStats();
+  const notes = [];
+  for (const s of stats) {
+    if (s.noRecord) notes.push(`${s.label}: ${plural(s.noRecord, "run")} counted here ${s.noRecord === 1 ? "has" : "have"} no call record (or no attempts); left out of the shares.`);
+    if (s.rec.length && s.partition !== s.n) notes.push(`${s.label}: successes, provider or transport errors, denials and unknown outcomes add up to ${s.partition}, not to the ${s.n} attempts. The counts are shown as recorded.`);
+    if (s.fields.some((f) => f.over)) notes.push(`${s.label}: ${s.fields.filter((f) => f.over).map((f) => f.field).join(", ")} exceed the attempts, so no share is given for them.`);
+  }
+  const scope = scopeText(m.runs);
+  if (scope) notes.push(scope.trim());
+  $("llm-notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
+  $("llm-infra").replaceChildren(llmTable(stats, "infra", "infrastructure failures"));
+  $("llm-unknown").replaceChildren(llmTable(stats, "unknown", "outcome unknown"));
+  $("llm-replies").replaceChildren(llmTable(stats, "replies", "replies as recorded"));
+
+  const field = $("llm-field").value || LLM_FIELDS[0].field;
+  const spec = LLM_FIELDS.find((f) => f.field === field);
+  const rows = stats.map((s) => {
+    const f = s.fields.find((x) => x.field === field);
+    return { key: s.c.config_id, label: s.label, estimate: f.p, lo: f.lo, hi: f.hi, note: `${f.k} of ${f.n}`,
+      tip: [s.label, `${field}: ${f.k} of ${f.n} attempts`, f.p === null ? "no share" : `${pct(f.p)} (${pct(f.lo)}–${pct(f.hi)})`] };
+  });
+  dotInterval($("llm-chart"), { rows, xLabel: `share of attempts: ${field}`, reference: 0, xFormat: d3.format(".0%") });
+  $("llm-cap").textContent = `Dot: the share of each setting's attempts recorded as ${field} (${GROUP_NAMES[spec.group]}); line: ${WILSON_METHOD}; ` +
+    "right: the count behind it. Settings are never added together." + scope;
+  $("llm-twin").replaceChildren(tableTwin({ caption: "LLM call accounting by setting and field",
+    columns: ["setting", "setting id", "group", "field", "count", "attempts", "share", "low", "high", "runs with a call record"],
+    rows: stats.flatMap((s) => s.fields.map((f) => [s.label, s.c.config_id, GROUP_NAMES[f.group], f.field, f.k, f.n, f.p, f.lo, f.hi, s.rec.length])),
+    numeric: [4, 5, 6, 7, 8, 9], filename: "llm-calls.csv" }));
+
+  const cols = ["setting", "runs with a call record", "model_calls", "cost (USD)", "runs with a cost", "cost source", "served by"];
+  const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: [1, 2, 3, 4].includes(i) ? "num" : null, text: h })));
+  const body = stats.map((s) => el("tr", {}, el("td", { text: s.label }), el("td", { class: "num", text: String(s.rec.length) }),
+    el("td", { class: "num", text: String(s.model_calls) }), el("td", { class: "num", text: s.costRuns ? s.cost.toFixed(4) : "–" }),
+    el("td", { class: "num", text: String(s.costRuns) }), el("td", { text: s.sources.join(", ") || "–" }), el("td", { text: s.served.join("; ") || "not recorded" })));
+  $("llm-cost").replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table: cost and calls" },
+    el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
+  const total = stats.reduce((a, s) => a + s.cost, 0), costRuns = stats.reduce((a, s) => a + s.costRuns, 0);
+  const counted = stats.reduce((a, s) => a + s.runs.length, 0);
+  $("llm-cost-total").textContent = `Recorded cost of the runs counted here: ${costRuns ? `$${total.toFixed(4)}` : "none recorded"} over ` +
+    `${plural(costRuns, "run")} with a cost, of ${counted}. A run without a recorded cost adds nothing; it is not counted as zero cost.`;
 }

@@ -2,6 +2,9 @@
 // family is summarised on its own (median and band; mean of its completed runs with a Student-t interval); the
 // differences from a chosen reference family carry Welch intervals. Descriptive only: no test, no correction for
 // multiple comparisons, no verdict. Families are loaded from ?f=<manifest URL>|<config_id>, repeated.
+// Metaplan P5: runs of different phases are never compared. When the families' runs span several phases, the page says
+// so and computes everything within the phase the reader chooses. Runs excluded by a rule are left out of the
+// trajectories and the means, and counted in the table and captions.
 import { experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
@@ -9,13 +12,16 @@ import { cssVar, el, fmt, initTheme, keepFocus, onResize, plural, showRelease, s
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
-const state = { fams: [] };
+const state = { fams: [], phases: [], phase: null };
+const NO_PHASE = "(no phase recorded)";
+const phaseOf = (r) => r.phase ?? NO_PHASE;
 const COLORS = ["--series-1", "--series-2", "--series-3"];
 
 initTheme($("theme"));
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
 for (const id of ["reporter", "stat", "ref"]) $(id).addEventListener("change", redraw);
+$("phase").addEventListener("change", () => { if (!state.fams.length) return; state.phase = $("phase").value; applyPhase(); keepFocus(render); });
 $("warmup").addEventListener("input", redraw);
 onResize($("traj"), redraw);
 
@@ -45,7 +51,7 @@ async function load() {
       const tab = await runTable(source, r);
       if (tab) tables.set(r.run_id, tab);
     }
-    state.fams.push({ key: `${url}|${config}`, url, config, m, name, folder, cfg, runs, tables });
+    state.fams.push({ key: `${url}|${config}`, url, config, m, name, folder, cfg, all: runs, runs, used: runs, tables });
     if (m.release) showRelease(m);
   }
   // Label each family by the parameters that differ AMONG THE COMPARED FAMILIES (not within its own experiment), so a
@@ -63,7 +69,39 @@ async function load() {
   $("reporter").replaceChildren(...common.map((n) => el("option", { value: n, text: n })));
   $("ref").replaceChildren(...state.fams.map((f, i) => el("option", { value: String(i), text: f.label })));
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
+  state.phases = [...new Set(state.fams.flatMap((f) => f.all.map(phaseOf)))].sort();
+  if (state.phases.length > 1) {
+    $("phase").replaceChildren(...state.phases.map((p) => el("option", { value: p, text: p })));
+    state.phase = state.phases[0];
+    $("phase").value = state.phase;
+  }
+  $("phase-wrap").hidden = state.phases.length < 2;
+  state.manifests = manifests;
+  state.common = common;
+  applyPhase();
+  status($("status"), `Opened ${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}; every table's hash checked.`);
+  render();
+}
+
+// The runs each family contributes: those of the chosen phase when the families span several (never a mix), and of
+// those, the ones not excluded by a rule for the trajectories and means.
+function applyPhase() {
+  for (const f of state.fams) {
+    f.runs = state.phase === null ? f.all : f.all.filter((r) => phaseOf(r) === state.phase);
+    f.used = f.runs.filter((r) => !r.excluded);
+  }
+  drawList();
+}
+
+function drawList() {
+  const manifests = state.manifests;
   const notes = [];
+  if (state.phases.length > 1) {
+    notes.push(`These families' runs come from ${state.phases.length} phases (${state.phases.join(", ")}). Runs of different phases are ` +
+      `never compared: everything below uses phase ${state.phase} only. Choose another phase above.`);
+    const none = state.fams.filter((f) => !f.runs.length).map((f) => f.label);
+    if (none.length) notes.push(`No runs in phase ${state.phase}: ${none.join("; ")}.`);
+  }
   const differ = (what, fn) => { const v = new Set(state.fams.map(fn)); if (v.size > 1) notes.push(`The families differ in ${what}: ${[...v].join(", ")}.`); };
   differ("model", (f) => f.m.model);
   differ("steps requested", (f) => f.m.design.steps);
@@ -74,34 +112,40 @@ async function load() {
   if (manifests.size > 1) notes.push("These families come from different experiments, so their code can't be confirmed identical: " +
     "uncommitted changes aren't recorded, and a setting's id doesn't cover the model's declaration or its factory's defaults. " +
     "A difference below may be a difference in code, host or time, not only in setting.");
-  const cens = state.fams.map((f) => f.runs.filter((r) => r.status !== "completed").length / Math.max(1, f.runs.length));
+  const cens = state.fams.map((f) => f.used.filter((r) => r.status !== "completed").length / Math.max(1, f.used.length));
   if (Math.max(...cens) - Math.min(...cens) > 0) notes.push("The families lose different shares of their runs to censoring or failure, " +
     "and the means use completed runs only, so they may describe differently selected runs (see the table).");
   const all = new Set(state.fams.flatMap((f) => f.m.reporters.filter((r) => r.level === "model").map((r) => r.name)));
-  if (all.size > common.length) notes.push(`Reporters not recorded by every family are left out: ${[...all].filter((n) => !common.includes(n)).join(", ")}.`);
+  if (all.size > state.common.length) notes.push(`Reporters not recorded by every family are left out: ${[...all].filter((n) => !state.common.includes(n)).join(", ")}.`);
+  const excl = state.fams.reduce((a, f) => a + f.runs.length - f.used.length, 0);
+  if (excl) notes.push(`${plural(excl, "run")} excluded by a rule ${excl === 1 ? "is" : "are"} left out of the trajectories and means (see the "excluded" column).`);
   state.notes = notes;
-  const head = el("tr", {}, ...["family", "full setting", "model", "runs", "completed / censored / failed", "seeds", "started (UTC)", "code"].map((c) => el("th", { scope: "col", text: c })));
+  const head = el("tr", {}, ...["family", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "code"].map((c) => el("th", { scope: "col", text: c })));
   const body = state.fams.map((f) => {
     const k = { completed: 0, censored: 0, failed: 0 };
     f.runs.forEach((r) => k[r.status]++);
-    return el("tr", {}, el("td", { text: f.label }), el("td", { text: f.setting }), el("td", { text: f.m.model }), el("td", { class: "num", text: String(f.runs.length) }),
-      el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }), el("td", { text: f.runs.map((r) => r.seed).join(", ") }),
+    const ex = f.runs.filter((r) => r.excluded);
+    const phases = [...new Set(f.all.map(phaseOf))];
+    return el("tr", {}, el("td", { text: f.label }), el("td", { text: f.setting }), el("td", { text: f.m.model }),
+      el("td", { text: state.phase === null ? phases.join(", ") : `${state.phase} (of ${phases.join(", ")})` }), el("td", { class: "num", text: String(f.runs.length) }),
+      el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }),
+      el("td", { text: ex.length ? ex.map((r) => `${r.run_id}: excluded by rule: ${r.excluded.rule}`).join("; ") : "none" }),
+      el("td", { text: f.runs.map((r) => r.seed).join(", ") }),
       el("td", { text: (f.m.started ?? "unknown").replace("T", " ").replace("Z", "") }),
       el("td", { text: f.m.commits.map((c) => (c ? c.slice(0, 10) : "unknown")).join(", ") }));
   });
   $("family-list").replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of families" },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
-  status($("status"), `Opened ${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}; every table's hash checked.`);
-  render();
 }
 
 // Every exported row says where its numbers came from (Working Rule 1: traceable to the runs).
 const ID_COLS = ["family", "experiment", "experiment folder", "setting id", "full setting", "code"];
 const ids = (f) => [f.label, f.name, f.folder, f.config, f.setting, f.m.commits.map((c) => c ?? "unknown").join(" ")];
+const phaseCol = () => state.phase ?? "";
 
 function seriesOf(f, rep) {
   const out = [];
-  for (const r of f.runs) {
+  for (const r of f.used) {
     const tab = f.tables.get(r.run_id);
     const ci = tab ? tab.columns.indexOf(rep) : -1;
     if (ci < 0) continue;
@@ -175,16 +219,17 @@ function render() {
   // one value per run -> each family's mean of completed runs
   const stats = per.map((p) => {
     const vals = p.s.filter((x) => x.run.status === "completed").map((x) => runStatistic(x.t, x.y, kind, warmup).value).filter(Number.isFinite);
-    return { p, vals, ci: meanCI(vals), cens: p.s.filter((x) => x.run.status === "censored").length, failed: p.f.runs.filter((r) => r.status === "failed").length };
+    return { p, vals, ci: meanCI(vals), cens: p.s.filter((x) => x.run.status === "censored").length, failed: p.f.used.filter((r) => r.status === "failed").length,
+      excl: p.f.runs.length - p.f.used.length };
   });
   const what = kind === "final" ? `${rep} at each run's last sample` : `mean ${rep} from tick ${warmup}`;
   dotInterval($("est"), { xLabel: what, rows: stats.map((s, i) => ({ key: String(i), label: s.p.f.label, estimate: s.ci.mean, lo: s.ci.lo, hi: s.ci.hi,
     note: `n = ${s.ci.n}`, tip: [s.p.f.label, `mean ${fmt(s.ci.mean)}`, s.ci.lo === null ? "no interval (fewer than two runs)" : `${fmt(s.ci.lo)} to ${fmt(s.ci.hi)}`, `${plural(s.ci.n, "completed run")}`] })) });
-  const left = stats.filter((s) => s.cens || s.failed).map((s) => `${s.p.f.label}: ${s.cens} censored, ${s.failed} failed`);
-  $("est-cap").textContent = `The mean of ${what} over each family's completed runs, with ${MEAN_CI_METHOD}. Censored and failed runs are left out` +
-    (left.length ? ` (${left.join("; ")}).` : "; none here.");
-  $("est-twin").replaceChildren(tableTwin({ caption: "each family's mean", columns: [...ID_COLS, "statistic", "completed runs", "mean", "low", "high", "censored left out", "failed"],
-    rows: stats.map((s) => [...ids(s.p.f), what, s.ci.n, s.ci.mean, s.ci.lo, s.ci.hi, s.cens, s.failed]), numeric: [7, 8, 9, 10, 11, 12], filename: "families-means.csv" }));
+  const left = stats.filter((s) => s.cens || s.failed || s.excl).map((s) => `${s.p.f.label}: ${s.cens} censored, ${s.failed} failed, ${s.excl} excluded by a rule`);
+  $("est-cap").textContent = `The mean of ${what} over each family's completed runs, with ${MEAN_CI_METHOD}. Censored, failed and excluded runs are left out` +
+    (left.length ? ` (${left.join("; ")}).` : "; none here.") + (state.phase !== null ? ` Phase ${state.phase} only.` : "");
+  $("est-twin").replaceChildren(tableTwin({ caption: "each family's mean", columns: [...ID_COLS, "statistic", "completed runs", "mean", "low", "high", "censored left out", "failed", "excluded by a rule, left out", "phase"],
+    rows: stats.map((s) => [...ids(s.p.f), what, s.ci.n, s.ci.mean, s.ci.lo, s.ci.hi, s.cens, s.failed, s.excl, phaseCol()]), numeric: [7, 8, 9, 10, 11, 12, 13], filename: "families-means.csv" }));
 
   // differences from the reference family
   const r0 = stats[ref];
@@ -195,7 +240,7 @@ function render() {
     tip: [`${d.s.p.f.label} minus the reference`, `difference ${fmt(d.w.diff)}`, d.w.lo === null ? "no interval (too few runs or no spread)" : `${fmt(d.w.lo)} to ${fmt(d.w.hi)}`, `${d.w.na} vs ${d.w.nb} completed runs`] })) });
   $("diff-cap").textContent = `Each family's mean minus the reference family's (${r0.p.f.label}), with ${WELCH_METHOD}. Descriptive: ` +
     `${plural(diffs.length, "interval")} at 95% each, with no correction for making several comparisons, and no test or verdict. ` +
-    "Families from different experiments may also differ in code or host (see the notes above).";
-  $("diff-twin").replaceChildren(tableTwin({ caption: "differences from the reference", columns: [...ID_COLS, "minus (reference)", "reference experiment folder", "reference setting id", "statistic", "difference", "low", "high", "Welch df", "n", "n reference"],
-    rows: diffs.map((d) => [...ids(d.s.p.f), r0.p.f.label, r0.p.f.folder, r0.p.f.config, what, d.w.diff, d.w.lo, d.w.hi, d.w.df, d.w.na, d.w.nb]), numeric: [10, 11, 12, 13, 14, 15], filename: "families-differences.csv" }));
+    "Families from different experiments may also differ in code or host (see the notes above)." + (state.phase !== null ? ` Phase ${state.phase} only.` : "");
+  $("diff-twin").replaceChildren(tableTwin({ caption: "differences from the reference", columns: [...ID_COLS, "minus (reference)", "reference experiment folder", "reference setting id", "statistic", "difference", "low", "high", "Welch df", "n", "n reference", "phase"],
+    rows: diffs.map((d) => [...ids(d.s.p.f), r0.p.f.label, r0.p.f.folder, r0.p.f.config, what, d.w.diff, d.w.lo, d.w.hi, d.w.df, d.w.na, d.w.nb, phaseCol()]), numeric: [10, 11, 12, 13, 14, 15], filename: "families-differences.csv" }));
 }

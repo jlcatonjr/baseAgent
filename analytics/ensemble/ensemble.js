@@ -1,5 +1,7 @@
 // M1 replication and ensemble explorer (report 06 §6.2): per-seed trajectories with a quantile band, one value per
 // run, and the mean against the number of runs. One configuration at a time: nothing is pooled across them.
+// Metaplan P5: nor across phases. When a configuration's runs span several phases, the page says so and shows one
+// phase at a time. Runs excluded by a rule stay listed but are left out of the band, the median and the means.
 import { configLabels, openManifest, queryParam, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
@@ -7,7 +9,9 @@ import { bindTip, cssVar, el, fmt, initTheme, keepFocus, onResize, openPanel, pl
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
-const state = { m: null, source: null, tables: new Map(), config: null, reporter: null };
+const state = { m: null, source: null, tables: new Map(), config: null, reporter: null, phase: null };
+const NO_PHASE = "(no phase recorded)";
+const phaseOf = (r) => r.phase ?? NO_PHASE;
 
 initTheme($("theme"));
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen });
@@ -43,15 +47,28 @@ const onControl = () => {
   if (!state.m) return;
   state.config = $("config").value;
   state.reporter = $("reporter").value;
+  state.phase = $("phase").value || null;
   keepFocus(render);
 };
-for (const id of ["config", "reporter", "band", "stat"]) $(id).addEventListener("change", onControl);
+for (const id of ["config", "reporter", "band", "stat", "phase"]) $(id).addEventListener("change", onControl);
 $("warmup").addEventListener("input", onControl);
 onResize($("traj"), () => state.m && render());
 
 function render() {
   const m = state.m;
-  const runs = m.runs.filter((r) => r.config_id === state.config);
+  const cfgRuns = m.runs.filter((r) => r.config_id === state.config);
+  const phases = [...new Set(cfgRuns.map(phaseOf))].sort();
+  if (phases.length > 1) {
+    if (!phases.includes(state.phase)) state.phase = phases[0];
+    $("phase").replaceChildren(...phases.map((x) => el("option", { value: x, text: `${x} (${plural(cfgRuns.filter((r) => phaseOf(r) === x).length, "run")})` })));
+    $("phase").value = state.phase;
+  } else {
+    state.phase = null;
+    $("phase").replaceChildren();
+  }
+  $("phase-wrap").hidden = phases.length < 2;
+  const runs = state.phase === null ? cfgRuns : cfgRuns.filter((r) => phaseOf(r) === state.phase);
+  const excluded = runs.filter((r) => r.excluded);
   const rep = m.reporters.find((r) => r.name === state.reporter);
   const warmup = Math.max(0, Number($("warmup").value) || 0);
   const p = Number($("band").value) / 100;
@@ -71,12 +88,18 @@ function render() {
     "See run accounting for why."]);
   if (counts.censored) notes.push(["warn", `${counts.censored} of ${plural(runs.length, "run")} were cut short by a limit ` +
     "(censored): their value at the cut-off is not their outcome, so they are drawn hollow and left out of the means."]);
+  if (phases.length > 1) notes.unshift(["warn", `This configuration's runs come from ${phases.length} phases (${phases.join(", ")}). ` +
+    `Runs of different phases are never pooled: everything below uses phase ${state.phase} only (${plural(runs.length, "run")}). Choose another phase above.`]);
+  if (excluded.length) notes.push(["warn", `${plural(excluded.length, "run")} excluded by a rule (${excluded.map((r) => `${r.run_id}: excluded by rule: ${r.excluded.rule}`).join("; ")}) ` +
+    `${excluded.length === 1 ? "is" : "are"} drawn as thin lines and listed below, but left out of the band, the median and the means.`]);
   if (new Set(runs.map((r) => r.commit)).size > 1) notes.push(["warn", "These runs were made from different code commits."]);
   if (new Set(runs.map((r) => r.host_id)).size > 1) notes.push(["info", "These runs ran on more than one kind of host."]);
   $("notices").replaceChildren(...notes.map(([k, t]) => el("p", { class: `notice${k === "info" ? " info" : ""}`, text: t })));
   const cfg = m.configs.find((c) => c.config_id === state.config);
   const kv = [["Model", m.model], ["Parameters", Object.entries(cfg.params).map(([k, v]) => `${k} = ${v}`).join(", ") || "defaults"],
-    ["Runs", `${runs.length}: ${counts.completed} completed, ${counts.censored} censored, ${counts.failed} failed`],
+    ["Runs", `${runs.length}: ${counts.completed} completed, ${counts.censored} censored, ${counts.failed} failed` +
+      (excluded.length ? `; ${excluded.length} excluded by a rule` : "")],
+    ...(phases.length > 1 || cfgRuns.some((r) => r.phase) ? [["Phase", state.phase ?? phases[0]]] : []),
     ["Seeds", runs.map((r) => r.seed).join(", ")], ["Steps requested", String(m.design.steps)],
     ["When sampled", `after each step, every ${plural(m.design.every, "tick")}; t = 0 is before the first step`],
     ["Reporter", rep ? `${rep.name}${rep.unit ? ` (${rep.unit})` : ""}: ${rep.description || "no description declared"}` : ""],
@@ -86,8 +109,9 @@ function render() {
   // trajectories
   // The band and median are drawn only while every run is still sampled: once some runs stop, a band over the rest
   // would describe only the slower runs and read as a trend.
-  const allBand = bandByTick(series, [p, 0.5, 1 - p]);
-  const N = series.filter((s) => s.y.some(Number.isFinite)).length;
+  const kept = series.filter((s) => !s.run.excluded);
+  const allBand = bandByTick(kept, [p, 0.5, 1 - p]);
+  const N = kept.filter((s) => s.y.some(Number.isFinite)).length;
   const firstDrop = allBand.find((b) => b.n < N);
   const band = firstDrop ? allBand.filter((b) => b.t < firstDrop.t) : allBand;
   const lines = series.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false }));
@@ -110,22 +134,26 @@ function render() {
   const kind = $("stat").value;
   const per = series.filter((s) => s.run.status !== "failed").map((s) => ({ run: s.run, ...runStatistic(s.t, s.y, kind, warmup) }));
   const valued = per.filter((d) => Number.isFinite(d.value));
-  const completed = valued.filter((d) => d.run.status === "completed");
+  const completed = valued.filter((d) => d.run.status === "completed" && !d.run.excluded);
   const statLabel = kind === "final" ? `${state.reporter} at the run's last sample` : `mean ${state.reporter} from tick ${warmup}`;
   drawDist(valued, statLabel);
   const ci = meanCI(completed.map((d) => d.value));
-  const cens = valued.length - completed.length;
+  const exclValued = valued.filter((d) => d.run.excluded).length;
+  const cens = valued.filter((d) => d.run.status === "censored" && !d.run.excluded).length;
   const noValue = per.filter((d) => !Number.isFinite(d.value)).length;
   const lastTs = completed.map((d) => d.t).filter(Number.isFinite);
   $("dist-cap").textContent = `${statLabel}, one dot per run: filled, completed; hollow, censored (the value at the cut-off). ` +
     `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
     (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
+    (exclValued ? ` ${plural(exclValued, "run")} excluded by a rule left out of the mean (drawn hollow).` : "") +
+    (state.phase !== null ? ` Phase ${state.phase} only.` : "") +
     (kind === "final" && lastTs.length && Math.min(...lastTs) !== Math.max(...lastTs)
       ? ` Completed runs' last samples fall at ticks ${Math.min(...lastTs)}–${Math.max(...lastTs)} (the "last t" column).` : "") +
     (noValue ? ` ${plural(noValue, "run")} ${noValue === 1 ? "has" : "have"} no value: ${kind === "window" ? "they end before the warm-up does" : "no sample"}.` : "") +
     (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "");
-  $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t"],
-    rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t]), numeric: [1, 3, 4], filename: "per-run.csv" }));
+  $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t", "phase", "excluded"],
+    rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t, d.run.phase ?? "", d.run.excluded ? `excluded by rule: ${d.run.excluded.rule}` : ""]),
+    numeric: [1, 3, 4], filename: "per-run.csv" }));
 
   // mean against the number of completed runs, in seed order
   const ordered = [...completed].sort((a, b) => a.run.seed - b.run.seed);
@@ -149,7 +177,7 @@ function drawDist(valued, label) {
   const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
   const iw = width - m.l - m.r, ih = height - m.t - m.b;
   const vals = valued.map((d) => d.value);
-  const ci = meanCI(valued.filter((d) => d.run.status === "completed").map((d) => d.value));
+  const ci = meanCI(valued.filter((d) => d.run.status === "completed" && !d.run.excluded).map((d) => d.value));
   const x = d3.scaleLinear().domain(d3.extent(vals.concat([ci.lo, ci.hi].filter(Number.isFinite)))).nice().range([0, iw]);
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5));
@@ -165,10 +193,10 @@ function drawDist(valued, label) {
   }
   const dots = g.selectAll("circle.run").data(placed).join("circle").attr("class", "run")
     .attr("cx", (d) => x(d.value)).attr("cy", (d) => yDots - (d.k % 2 ? -1 : 1) * Math.ceil(d.k / 2) * 9).attr("r", 4)
-    .attr("fill", (d) => (d.run.status === "censored" ? cssVar("--surface-1") : cssVar("--series-1")))
+    .attr("fill", (d) => (d.run.status === "censored" || d.run.excluded ? cssVar("--surface-1") : cssVar("--series-1")))
     .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1.5)
-    .attr("aria-label", (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}: ${fmt(d.value)}`);
-  bindTip(dots, (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status, fmt(d.value)]);
+    .attr("aria-label", (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}${d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""}: ${fmt(d.value)}`);
+  bindTip(dots, (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status + (d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""), fmt(d.value)]);
   if (ci.lo !== null) {
     const yb = ih * 0.85;
     g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);

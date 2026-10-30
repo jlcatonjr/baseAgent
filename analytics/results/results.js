@@ -66,6 +66,13 @@ async function selectRoot(id) {
   status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")}.`);
 }
 
+// "pilot (4), main (4)": each value of a run field with its number of runs, in first-seen order (metaplan P5).
+function tally(runs, key) {
+  const n = new Map();
+  for (const r of runs) if (r[key] !== null && r[key] !== undefined) n.set(String(r[key]), (n.get(String(r[key])) ?? 0) + 1);
+  return [...n].map(([v, k]) => `${v} (${k})`).join(", ");
+}
+
 const manifestUrl = (rootId, rel) => `../api/file/${rootId}/${rel === "." ? "" : `${rel}/`}manifest.json`;
 const counts = (c) => (c ? `${c.completed} / ${c.censored} / ${c.failed}` : "–");
 
@@ -108,6 +115,17 @@ async function openExperiment(e) {
   state.manUrl = url;
   state.man = await openManifest(new UrlSource(url), "manifest.json");
   showRelease(state.man);
+  const runs = state.man.runs;
+  const extra = [["Phase", e.phase ?? state.man.phase ?? (tally(runs, "phase") || "not recorded")]];
+  if (runs.some((r) => r.tier !== null)) extra.push(["Tier", tally(runs, "tier")]);
+  if (runs.some((r) => r.cohort !== null)) extra.push(["Cohort", tally(runs, "cohort")]);
+  const ex = runs.filter((r) => r.excluded).length;
+  if (ex) extra.push(["Excluded by a rule", `${plural(ex, "run")} (see run accounting)`]);
+  $("detail-meta").append(...extra.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  if (new Set(runs.map((r) => r.phase)).size > 1) {
+    $("detail-notices").append(el("p", { class: "notice", text: "This experiment's runs come from more than one phase. The family pages compute " +
+      "within one phase at a time and say so; runs of different phases are never pooled." }));
+  }
   $("detail-links").replaceChildren(el("a", { href: `../accounting/index.html?manifest=${encodeURIComponent(url)}`, text: "Run accounting for this experiment" }));
   drawFamilies();
   $("detail").scrollIntoView({ block: "start" });
@@ -116,7 +134,8 @@ async function openExperiment(e) {
 function drawFamilies() {
   const m = state.man;
   const { labels } = configLabels(m.configs);
-  const cols = ["setting", "runs", "completed / censored / failed", "one family", "seeds side by side", "add to comparison"];
+  const opt = [["phase", "phase"], ["tier", "tier"], ["cohort", "cohort"]].filter(([k]) => m.runs.some((r) => r[k] !== null));
+  const cols = ["setting", "runs", "completed / censored / failed", ...opt.map(([, h]) => h), "one family", "seeds side by side", "add to comparison"];
   const head = el("tr", {}, ...cols.map((c) => el("th", { scope: "col", text: c })));
   const body = m.configs.map((c) => {
     const runs = m.runs.filter((r) => r.config_id === c.config_id);
@@ -135,7 +154,7 @@ function drawFamilies() {
         (n === 1 ? "; choose at least one more to compare." : n > 1 ? "; see \"Families to compare\" below." : ".");
     });
     return el("tr", {}, el("td", { text: labels.get(c.config_id) }), el("td", { class: "num", text: String(runs.length) }),
-      el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }),
+      el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }), ...opt.map(([key]) => el("td", { text: tally(runs, key) || "–" })),
       el("td", {}, el("a", { href: `../ensemble/index.html?${q}`, text: "Open family" })),
       el("td", {}, el("a", { href: `../replay/index.html?${q}`, text: "Replay seeds" })), el("td", {}, box));
   });

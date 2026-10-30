@@ -40,6 +40,12 @@
     <h2 id="ov-h">Batch</h2>
     <div id="notices"></div>
     <dl class="kv" id="summary"></dl>
+    <div class="controls" id="scope-controls">
+      <label id="phase-wrap" hidden>Phase (rates and call shares)<select id="phase"></select></label>
+      <label>Runs excluded by a rule<select id="excl">
+        <option value="apart">shown apart, left out of rates</option><option value="count">counted in rates</option>
+      </select></label>
+    </div>
   </section>
   <section class="panel" id="rates-panel" hidden aria-labelledby="rates-h">
     <h2 id="rates-h">Share of runs not completed, by configuration</h2>
@@ -56,6 +62,10 @@
     <h2 id="reasons-h">Why runs did not complete</h2>
     <div id="reasons"></div>
   </section>
+  <section class="panel" id="excluded-panel" hidden aria-labelledby="excluded-h">
+    <h2 id="excluded-h">Runs excluded by a rule</h2>
+    <div id="excluded"></div>
+  </section>
   <section class="panel" id="runs-panel" hidden aria-labelledby="runs-h">
     <h2 id="runs-h">All runs</h2>
     <div class="controls"><label>Show<select id="filter">
@@ -66,6 +76,24 @@
   <section class="panel" id="augmented-panel" hidden aria-labelledby="aug-h">
     <h2 id="aug-h">LLM-augmented runs</h2>
     <p id="augmented"></p>
+    <div id="llm" hidden>
+      <div id="llm-notices"></div>
+      <h3 id="llm-infra-h">Infrastructure failures: the call produced no reply</h3>
+      <div id="llm-infra"></div>
+      <h3 id="llm-unknown-h">Outcome unknown</h3>
+      <div id="llm-unknown"></div>
+      <h3 id="llm-replies-h">Replies, as the study records them</h3>
+      <div id="llm-replies"></div>
+      <div class="controls"><label>Share to chart<select id="llm-field"></select></label></div>
+      <figure>
+        <div class="chart" id="llm-chart"></div>
+        <figcaption id="llm-cap"></figcaption>
+        <div id="llm-twin"></div>
+      </figure>
+      <h3 id="llm-cost-h">Cost and calls</h3>
+      <div id="llm-cost"></div>
+      <p id="llm-cost-total"></p>
+    </div>
   </section>
 </main>
 </body>
