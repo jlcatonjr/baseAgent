@@ -3,7 +3,7 @@
 // manifest records, shown verbatim. Needs the read-only results server (python -m baseagent.analytics.results serve).
 // The page compares code identities for equality only; it runs no check and computes no verdict.
 import { queryParam } from "../lib/load.js";
-import { el, initTheme, plural, status, tableTwin } from "../lib/ui.js";
+import { dataLine, el, initTheme, plural, status, tableTwin, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT_KEY = "baseagent-analytics-root";   // shared with the results page: one remembered folder per viewer
@@ -59,6 +59,7 @@ async function selectRoot(id) {
   state.exps = experiments;
   state.code = new Map(experiments.filter((e) => e.finished).map((e) => [e.rel, codeOf(e)]));
   draw();
+  dataLine(`folder ${state.root.label}`, "per experiment, below");
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
   status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`);
 }
@@ -122,7 +123,7 @@ function codeLine(e, prev) {
 }
 
 function item(e, prev, groupStudy) {
-  const meta = [["Started (UTC)", (e.started ?? "not recorded").replace("T", " ").replace("Z", "")], ["Status", e.status],
+  const meta = [["Started", utcDate(e.started ?? "not recorded")], ["Status", e.status],
     ["Code identity", codeLine(e, prev)]];
   if (prev === null && e.supersedes) meta.push(["Supersedes", e.supersedes]);
   return el("li", { "data-id": expId(e) },

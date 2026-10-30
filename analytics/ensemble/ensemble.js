@@ -5,7 +5,7 @@
 import { configLabels, openManifest, queryParam, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, cssVar, el, fmt, initTheme, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bindTip, codeOf, cssVar, dataLine, el, fmt, initTheme, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -33,6 +33,10 @@ async function onOpen({ source, rel, label }) {
     if (tab && r.files.model_table_json) fromFiles++;
   }
   showRelease(state.m);
+  dataLine(label, codeOf(state.m));
+  // The model's own time unit (UX-005): "period" when the runs say so, else "tick".
+  state.unit = state.m.runs.some((r) => r.time_unit === "period") || [...state.tables.values()].some((t) => t.time_unit === "period") ? "period" : "tick";
+  $("warmup-unit").textContent = state.unit;
   const { labels } = configLabels(state.m.configs);
   $("config").replaceChildren(...state.m.configs.map((c) => el("option", { value: c.config_id, text: labels.get(c.config_id) })));
   $("reporter").replaceChildren(...reps.map((r) => el("option", { value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })));
@@ -80,6 +84,7 @@ function render() {
   const rep = m.reporters.find((r) => r.name === state.reporter);
   const warmup = Math.max(0, Number($("warmup").value) || 0);
   const p = Number($("band").value) / 100;
+  const U = state.unit, Us = `${state.unit}s`;
   const series = [];
   for (const r of runs) {
     const tab = state.tables.get(r.run_id);
@@ -96,7 +101,7 @@ function render() {
     "See run accounting for why."]);
   if (counts.censored) notes.push(["warn", `${counts.censored} of ${plural(runs.length, "run")} were cut short by a limit ` +
     "(censored): their value at the cut-off is not their outcome, so they are drawn hollow and left out of the means."]);
-  if (phases.length > 1) notes.unshift(["warn", `This configuration's runs come from ${phases.length} phases (${phases.join(", ")}). ` +
+  if (phases.length > 1) notes.unshift(["warn", `This setting's runs come from ${phases.length} phases (${phases.join(", ")}). ` +
     `Runs of different phases are never pooled: everything below uses phase ${state.phase} only (${plural(runs.length, "run")}). Choose another phase above.`]);
   if (excluded.length) notes.push(["warn", `${plural(excluded.length, "run")} excluded by a rule (${excluded.map((r) => `${r.run_id}: excluded by rule: ${r.excluded.rule}`).join("; ")}) ` +
     `${excluded.length === 1 ? "is" : "are"} drawn as thin lines and listed below, but left out of the band, the median and the means.`]);
@@ -109,7 +114,7 @@ function render() {
       (excluded.length ? `; ${excluded.length} excluded by a rule` : "")],
     ...(phases.length > 1 || cfgRuns.some((r) => r.phase) ? [["Phase", state.phase ?? phases[0]]] : []),
     ["Seeds", runs.map((r) => r.seed).join(", ")], ["Steps requested", String(m.design.steps)],
-    ["When sampled", `after each step, every ${plural(m.design.every, "tick")}; t = 0 is before the first step`],
+    ["When sampled", sampledText(series, m.design.every)],
     ["Reporter", rep ? `${rep.name}${rep.unit ? ` (${rep.unit})` : ""}: ${rep.description || "no description declared"}` : ""],
     ["Code", [...new Set(runs.map((r) => (r.commit ? r.commit.slice(0, 10) : "unknown")))].join(", ")]];
   $("summary").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
@@ -128,18 +133,18 @@ function render() {
   const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false }));
   lines.push({ name: "median", t: band.map((b) => b.t), y: band.map((b) => b["q0.5"]), color: cssVar("--series-1"), width: 2.5 });
   const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
-  lineChart($("traj"), { lines, band: bandRows, warmup: warmup > 0 ? [0, warmup] : null, yLabel: state.reporter, height: 300,
+  lineChart($("traj"), { lines, band: bandRows, warmup: warmup > 0 ? [0, warmup] : null, xLabel: U, yLabel: state.reporter, height: 300,
     marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null,
-    tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `median ${fmt(b["q0.5"])}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this tick`]; },
-    empty: "No run of this configuration has samples of this reporter." });
-  $("traj-cap").textContent = `Thin lines: each run's ${state.reporter} by tick. Thick line: the median of the ` +
+    tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `median ${fmt(b["q0.5"])}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this ${U}`]; },
+    empty: "No run of this setting has samples of this reporter." });
+  $("traj-cap").textContent = `Thin lines: each run's ${state.reporter} by ${U}. Thick line: the median of the ` +
     `${plural(N, "run")}; band: their ${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile (linear ` +
     "interpolation). " + (firstDrop
-      ? `Both end at t = ${band.length ? band[band.length - 1].t : firstDrop.t}, the last tick every run reached; from t = ` +
+      ? `Both end at ${U} ${band.length ? band[band.length - 1].t : firstDrop.t}, the last ${U} every run reached; from ${U} ` +
         `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones. The thin lines go on.`
-      : "Every run is sampled at every tick shown.") + (warmup ? ` Shaded: the warm-up, ticks 0–${warmup}.` : "") +
+      : `Every run is sampled at every ${U} shown.`) + (warmup ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : "") +
     (drawn.length < series.length ? ` Thin lines: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
-  $("traj-twin").replaceChildren(tableTwin({ caption: "runs sampled, median and band by tick", columns: ["t", "runs sampled", `q${p}`, "median", `q${1 - p}`],
+  $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median and band by ${U}`, columns: [U === "period" ? "period" : "t", "runs sampled", `q${p}`, "median", `q${1 - p}`],
     rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`]]), numeric: [0, 1, 2, 3, 4], filename: "band.csv" }));
 
   // one value per run
@@ -152,7 +157,7 @@ function render() {
   const valued = per.filter((d) => Number.isFinite(d.value));
   const completed = valued.filter((d) => d.run.status === "completed" && !d.run.excluded);
   const statLabel = kind === "final" ? `${state.reporter} at the run's last sample`
-    : kind === "recorded" ? `${state.reporter} as the run record states it` : `mean ${state.reporter} from tick ${warmup}`;
+    : kind === "recorded" ? `${state.reporter} as the run record states it` : `mean ${state.reporter} from ${U} ${warmup}`;
   drawDist(valued, statLabel);
   const ci = meanCI(completed.map((d) => d.value));
   const exclValued = valued.filter((d) => d.run.excluded).length;
@@ -167,11 +172,11 @@ function render() {
     (exclValued ? ` ${plural(exclValued, "run")} excluded by a rule left out of the mean (drawn hollow).` : "") +
     (state.phase !== null ? ` Phase ${state.phase} only.` : "") +
     (kind === "final" && lastTs.length && Math.min(...lastTs) !== Math.max(...lastTs)
-      ? ` Completed runs' last samples fall at ticks ${Math.min(...lastTs)}–${Math.max(...lastTs)} (the "last t" column).` : "") +
+      ? ` Completed runs' last samples fall at ${Us} ${Math.min(...lastTs)}–${Math.max(...lastTs)} (the "last t" column).` : "") +
     (noValue ? ` ${plural(noValue, "run")} ${noValue === 1 ? "has" : "have"} no value: ${kind === "window" ? "they end before the warm-up does" : "no sample"}.` : "") +
     (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "");
   $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t", "phase", "excluded"],
-    rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t, d.run.phase ?? "", d.run.excluded ? `excluded by rule: ${d.run.excluded.rule}` : ""]),
+    rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t, phaseOf(d.run), d.run.excluded ? `excluded by rule: ${d.run.excluded.rule}` : ""]),
     numeric: [1, 3, 4], filename: "per-run.csv" }));
 
   // mean against the number of completed runs, in seed order
@@ -179,14 +184,34 @@ function render() {
   const rm = runningMean(ordered.map((d) => d.value));
   const every = Math.max(1, Math.ceil(rm.length / 200));      // at most ~200 drawn points; the table has every k
   const rmDrawn = rm.filter((r, i) => i % every === 0 || i === rm.length - 1);
-  lineChart($("running"), { lines: [{ name: "mean", t: rmDrawn.map((r) => r.k), y: rmDrawn.map((r) => r.mean) }],
+  // The y-axis fits the means from the third run on (UX-007): the band over the first runs is wide whatever the data
+  // and would flatten everything after it, so it is clipped at the axis and the table gives it in full.
+  const settled = rm.filter((r) => r.k >= 3).map((r) => r.mean).filter(Number.isFinite);
+  const yDomain = settled.length >= 2 ? d3.extent(settled) : null;
+  const off = yDomain === null ? [] : rm.filter((r) => [r.lo, r.hi, r.mean].some((v) => Number.isFinite(v) && (v < yDomain[0] || v > yDomain[1]))).map((r) => r.k);
+  const firstOnly = off.length && off.every((k, i) => k === i + 1);
+  lineChart($("running"), { lines: [{ name: "mean", t: rmDrawn.map((r) => r.k), y: rmDrawn.map((r) => r.mean) }], yDomain,
     band: rmDrawn.map((r) => ({ t: r.k, lo: r.lo, hi: r.hi })), xLabel: "completed runs (in seed order)", yLabel: `mean ${state.reporter}`,
     tip: (l, i) => [`first ${rmDrawn[i].k} runs`, `mean ${fmt(rmDrawn[i].mean)}`, rmDrawn[i].lo === null ? "no interval below two runs" : `${fmt(rmDrawn[i].lo)} to ${fmt(rmDrawn[i].hi)}`],
     empty: "No completed run has a value to average." });
   $("running-cap").textContent = `The mean of the first k completed runs, with ${MEAN_CI_METHOD}. The band narrows as ` +
-    "runs are added whatever the data; look instead at whether the mean line has settled over the last few runs.";
+    "runs are added whatever the data; look instead at whether the mean line has settled over the last few runs." +
+    (!off.length ? "" : " The y-axis fits the means from the third run on, so " + (firstOnly
+      ? `the band for the first ${plural(off[off.length - 1], "run")} runs off the chart; see the table.`
+      : "the band runs off the chart wherever it is wider than the axis; see the table."));
   $("running-twin").replaceChildren(tableTwin({ caption: "running mean", columns: ["runs", "mean", "low", "high"],
     rows: rm.map((r) => [r.k, r.mean, r.lo, r.hi]), numeric: [0, 1, 2, 3], filename: "running-mean.csv" }));
+}
+
+// When the samples were taken, saying where the data start (UX-006): "t = 0 is before the first step" only when a
+// t = 0 sample exists; period data imported from a study start at period 1.
+function sampledText(series, every) {
+  const U = state.unit;
+  const first = Math.min(...series.flatMap((s) => s.t).filter(Number.isFinite));
+  const when = U === "period" ? "at the end of each period" : `after each step, every ${plural(every ?? 1, "tick")}`;
+  if (!Number.isFinite(first)) return when;
+  return first === 0 ? `${when}; t = 0 is before the first ${U === "period" ? "period" : "step"}`
+    : `${when}; ${U === "period" ? "Period" : "Tick"} data start at ${U} ${first}`;
 }
 
 function drawDist(valued, label) {

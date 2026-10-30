@@ -14,17 +14,24 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="app">
   <h1>Several families</h1>
+  <p id="data-line" class="data-line" hidden></p>
   <nav aria-label="Analytics applications">
     <a href="../index.html">All applications</a>
-    <a href="../results/index.html">Results</a>
-    <a href="../run/index.html">One run</a>
-    <a href="../ensemble/index.html">One family</a>
-    <a href="./index.html" aria-current="page">Several families</a>
-    <a href="../versions/index.html">Versions</a>
-    <a href="../replay/index.html">Trace replay</a>
-    <a href="../accounting/index.html">Run accounting</a>
-    <a href="../compare/index.html">Comparison panel</a>
-    <a href="../conformance/index.html">Conformance</a>
+    <div class="nav-group"><span class="nav-label" id="nav-analyse">Analyse</span><ul aria-labelledby="nav-analyse">
+      <li><a href="../results/index.html">Results</a></li>
+      <li><a href="../run/index.html">One run</a></li>
+      <li><a href="../ensemble/index.html">One family</a></li>
+      <li><a href="./index.html" aria-current="page">Several families</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-check">Check runs</span><ul aria-labelledby="nav-check">
+      <li><a href="../replay/index.html">Trace replay</a></li>
+      <li><a href="../accounting/index.html">Run accounting</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-records">Records</span><ul aria-labelledby="nav-records">
+      <li><a href="../versions/index.html">Versions</a></li>
+      <li><a href="../compare/index.html">Comparison panel</a></li>
+      <li><a href="../conformance/index.html">Conformance</a></li>
+    </ul></div>
   </nav>
   <button type="button" id="theme">Theme</button>
 </header>
@@ -33,14 +40,14 @@
   <section class="panel" aria-labelledby="open-h">
     <h2 id="open-h">Families chosen</h2>
     <p class="status" id="status" role="status" aria-live="polite">Loading the families in this page's link…</p>
-    <p>Choose families on the <a href="../results/index.html">Results</a> page: tick "compare" beside each.</p>
+    <p>Choose families on the <a href="../results/index.html">Results</a> page: check "add to comparison" beside each.</p>
   </section>
   <section class="panel" id="view" hidden aria-labelledby="fam-h">
     <h2 id="fam-h">Families</h2>
     <div class="controls">
       <label>Reporter<select id="reporter"></select></label>
       <label>Statistic per run<select id="stat"><option value="final">value at the run's last sample</option><option value="window">mean from the warm-up's end</option></select></label>
-      <label>Warm-up ends at tick<input type="number" id="warmup" min="0" step="1" value="0"></label>
+      <label>Warm-up ends at <span id="warmup-unit">tick</span><input type="number" id="warmup" min="0" step="1" value="0"></label>
       <label id="phase-wrap" hidden>Phase (runs of one phase only)<select id="phase"></select></label>
     </div>
     <div id="notices"></div>

@@ -5,10 +5,10 @@
 // when the file gives none; a level is never inferred), and the file's `details` and `qualifiers` are shown as written.
 import { LoadError, parseJSON } from "../lib/load.js";
 import { dotInterval } from "../lib/charts.js";
-import { bindTip, cssVar, el, fmt, initTheme, onResize, openPanel, status, tableTwin } from "../lib/ui.js";
+import { bindTip, cssVar, dataLine, el, fmt, initTheme, onResize, openPanel, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
-const BANDS = { primary: "Primary", secondary: "Secondary", none: "No band declared" };
+const BANDS = { primary: "Primary", secondary: "Secondary", none: "Comparisons the file gives no band for" };
 const DATE = /^\d{4}-\d{2}-\d{2}/;
 let doc = null;
 
@@ -75,6 +75,9 @@ function project(raw) {
 async function onOpen({ source, rel, label }) {
   doc = project(parseJSON(await source.bytes(rel), rel));
   $("header-panel").hidden = false;
+  // A source that names a release puts it in the banner (UX-001); the file states no terms, so none are assumed here.
+  for (const s of doc.sources) if (s.release) showRelease({ release: { id: s.release, publication: null } });
+  dataLine(label, "unknown");
   $("title").textContent = doc.synthetic && !/synthetic/i.test(doc.title) ? `${doc.title} (synthetic)` : doc.title;
   const notes = [];
   if (doc.synthetic) notes.push(["warn", `Synthetic: this file says its numbers are invented.${doc.note ? ` Its note: ${doc.note}` : ""}`]);
@@ -190,11 +193,18 @@ function swatch(st) {
 
 function legend(kinds, styles) {
   return el("div", { class: "legend", "data-legend": "kinds" }, el("span", { text: "Line style per interval kind:" }),
-    ...kinds.map((k) => el("span", { "data-kind": k }, swatch(styles.get(k)), ` ${k} (${styles.get(k).name})`)));
+    ...kinds.map((k) => el("span", { "data-kind": k }, swatch(styles.get(k)), " ", el("code", { text: k }), ` ${plainKind(k)} (${styles.get(k).name})`)));
 }
 
+// The kind in plain words beside its code name: "welch_directional_interval" -> "welch directional interval".
+const plainKind = (k) => k.replace(/[_-]+/g, " ").trim();
+// A display of the file, not a verdict (UX-009): the estimate the file gives lies outside the interval it gives.
+const OUTSIDE = "As written: the estimate lies outside this interval.";
+const outside = (c, v) => isNum(c.estimate) && (c.estimate < Math.min(v.lo, v.hi) || c.estimate > Math.max(v.lo, v.hi));
+
 function ivTip(c, v) {
-  return [`${c.label}: ${v.kind}`, lvlText(v.level), `${exact(v.lo)} to ${exact(v.hi)}`, `method: ${v.method ?? "not stated"}`];
+  return [`${c.label}: ${v.kind}`, lvlText(v.level), `${exact(v.lo)} to ${exact(v.hi)}`, `method: ${v.method ?? "not stated"}`,
+    ...(outside(c, v) ? [OUTSIDE] : [])];
 }
 
 // Rows of comparisons on one shared x-axis; each row stacks its intervals around the estimate's dot.
@@ -237,6 +247,7 @@ function multiInterval(node, rows, { margin, reference, xLabel, styles }) {
       const st = styles.get(v.kind);
       const tip = ivTip(c, v);
       const iv = row.append("g").attr("class", "iv").attr("data-kind", v.kind).attr("data-level", v.level === null ? "not stated" : v.level)
+        .attr("data-outside", outside(c, v) ? "yes" : null)
         .attr("aria-label", tip.join(", "));
       iv.append("line").attr("x1", x(v.lo)).attr("x2", x(v.hi)).attr("y1", off).attr("y2", off).attr("stroke", "transparent").attr("stroke-width", GAP);
       iv.append("line").attr("x1", x(v.lo)).attr("x2", x(v.hi)).attr("y1", off).attr("y2", off).attr("stroke", cssVar(st.color))
@@ -299,13 +310,16 @@ function drawBandsV2() {
       if (new Set(group.flatMap((c) => c.ivs.map((v) => v.level))).size > 1) parts.push("The intervals' levels differ, so their widths are not comparable by construction.");
       fig.append(el("figcaption", { text: parts.join(" ") }));
       const rows = group.flatMap((c) => (c.ivs.length ? c.ivs : [null]).map((v) => [c.id, c.label, c.estimate, v?.kind ?? null,
-        v ? (v.level === null ? "not stated" : v.level) : null, v?.lo ?? null, v?.hi ?? null, v?.method ?? null, c.n, c.verdict]));
+        v ? (v.level === null ? "not stated" : v.level) : null, v?.lo ?? null, v?.hi ?? null, v?.method ?? null, c.n, c.verdict,
+        v && outside(c, v) ? "outside, as written" : ""]));
       fig.append(tableTwin({ caption: `${BANDS[band]} comparisons${unit ? `, ${unit}` : ""}${group.length === 1 ? `, ${group[0].label}` : ""}`,
-        columns: ["id", "comparison", "estimate", "interval kind", "level", "low", "high", "method", "n", "label in the file"],
+        columns: ["id", "comparison", "estimate", "interval kind", "level", "low", "high", "method", "n", "label in the file", "estimate outside the interval"],
         rows, numeric: [2, 5, 6, 8], filename: `comparisons-${band}${unit ? `-${unit}` : ""}${group.length === 1 ? `-${group[0].id}` : ""}.csv` }));
       const list = el("ul", { class: "labels" });
       for (const c of group) {
-        const ivs = el("ul", {}, ...c.ivs.map((v) => el("li", { "data-kind": v.kind, text: `${v.kind}, ${lvlText(v.level)}: ${exact(v.lo)} to ${exact(v.hi)}` })));
+        const ivs = el("ul", {}, ...c.ivs.map((v) => el("li", { "data-kind": v.kind, "data-outside": outside(c, v) ? "yes" : null },
+          el("code", { text: v.kind }), `, ${lvlText(v.level)}: ${exact(v.lo)} to ${exact(v.hi)}`,
+          outside(c, v) ? el("span", { class: "as-written", text: ` ${OUTSIDE}` }) : null)));
         list.append(el("li", {}, `${c.label}: ${c.verdict ? `“${c.verdict}” (the file's label)` : "no label in the file"}; estimate ${exact(c.estimate)}; n = ${exact(c.n)}` +
           (c.ivs.length ? "" : "; no interval in the file"), c.ivs.length ? ivs : null));
       }

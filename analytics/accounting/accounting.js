@@ -6,7 +6,7 @@
 import { configLabels, openManifest } from "../lib/load.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
-import { badge, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, codeOf, dataLine, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 
 const d3 = window.d3;
 
@@ -26,6 +26,7 @@ const LLM_FIELDS = [
   { field: "usable", group: "replies" },
   { field: "no_quote", group: "replies" },
 ];
+const COST_SUM_LABEL = "Recorded cost, accounting sum across the settings counted here (not a comparison)";
 const GROUP_NAMES = { infra: "infrastructure failure", unknown: "outcome unknown", replies: "reply (as recorded)" };
 
 initTheme($("theme"));
@@ -41,6 +42,7 @@ async function onOpen({ source, rel, label }) {
   state.m = await openManifest(source, rel);
   const m = state.m;
   showRelease(m);
+  dataLine(label, codeOf(m));
   const cl = configLabels(m.configs);
   state.labels = cl.labels;
   for (const id of ["overview", "rates-panel", "reasons-panel", "excluded-panel", "runs-panel", "augmented-panel"]) $(id).hidden = false;
@@ -60,7 +62,7 @@ async function onOpen({ source, rel, label }) {
     "Runs of different phases are never counted together: the rates and call shares below are computed within the phase " +
     "chosen here. The lists of runs show every phase."]);
   $("notices").replaceChildren(...notes.map(([k, t]) => el("p", { class: `notice${k === "info" ? " info" : ""}`, text: t })));
-  const kv = [["Model", m.model], ["Design", `${m.design.kind}: ${m.configs.length} configurations × ${m.design.seeds.length} seeds`],
+  const kv = [["Model", m.model], ["Design", `${m.design.kind}: ${plural(m.configs.length, "setting")} × ${plural(m.design.seeds.length, "seed")}`],
     ["Runs", `${m.runs.length}`], ["Completed", String(actual.completed)], ["Censored", String(actual.censored)],
     ["Failed", String(actual.failed)], ["Steps requested", String(m.design.steps)],
     ["Fixed parameters", cl.fixed.join(", ") || "none"], ["Time limit", m.design.max_wall_s ? `${m.design.max_wall_s} s per run` : "none"],
@@ -81,7 +83,7 @@ async function onOpen({ source, rel, label }) {
   $("augmented").textContent = state.hasLLM
     ? "Each run's call accounting, in the study's own fields and under their own names, summed per setting. " +
       "Infrastructure failures (the call produced no reply) are kept apart from replies. Shares are of the attempts, " +
-      "with n and a Wilson interval each; settings are never added together."
+      "with n, the runs behind them, and a Wilson interval each; settings are never added together."
     : m.augmented || m.runs.some((r) => r.augmented)
     ? "This batch declares LLM-augmented agents, but no run carries a call record (the `llm` block, F7), so " +
       "usable replies, unusable replies, fallback decisions and infrastructure failures can't be told apart here. " +
@@ -123,10 +125,10 @@ function drawRates() {
   });
   dotInterval($("rates"), { rows, xLabel: "share of runs (%)", reference: 0, xFormat: d3.format(".0%") });
   const what = which === "both" ? "failed or censored" : which;
-  $("rates-cap").textContent = `Dot: the share of each configuration's runs that were ${what}; line: ${WILSON_METHOD}; ` +
-    "right: the count behind it. Configurations are never added together." + scopeText(m.runs);
-  $("rates-twin").replaceChildren(tableTwin({ caption: `share ${what} by configuration`,
-    columns: ["configuration", "runs", what, "share", "low", "high"],
+  $("rates-cap").textContent = `Dot: the share of each setting's runs that were ${what}; line: ${WILSON_METHOD}; ` +
+    "right: the count behind it. Settings are never added together." + scopeText(m.runs);
+  $("rates-twin").replaceChildren(tableTwin({ caption: `share ${what} by setting`,
+    columns: ["setting", "runs", what, "share", "low", "high"],
     rows: rows.map((r) => [r.label, r.n, r.k, r.estimate, r.lo, r.hi]), numeric: [1, 2, 3, 4, 5], filename: "not-completed.csv" }));
 }
 
@@ -138,21 +140,22 @@ function reasonKey(r) {
   return `${r.status}: ${r.reason}`;
 }
 
+// One row per reason and phase (UX-011): runs of different phases are never counted together.
 function drawReasons() {
   const m = state.m;
   const groups = new Map();
   for (const r of m.runs.filter((x) => x.status !== "completed")) {
-    const k = reasonKey(r);
-    if (!groups.has(k)) groups.set(k, { runs: [], configs: new Set() });
+    const k = `${reasonKey(r)}\u0000${phaseOf(r)}`;
+    if (!groups.has(k)) groups.set(k, { reason: reasonKey(r), phase: phaseOf(r), runs: [], configs: new Set() });
     groups.get(k).runs.push(r);
     groups.get(k).configs.add(r.config_index);
   }
   const box = $("reasons");
   if (!groups.size) { box.replaceChildren(el("p", { text: "Every run completed." })); return; }
-  const rows = [...groups].sort((a, b) => b[1].runs.length - a[1].runs.length)
-    .map(([k, g]) => [k, g.runs.length, [...g.configs].sort((a, b) => a - b).map((i) => cfgLabel(m.configs[i])).join("; "), g.runs.map((r) => r.run_id).join(", ")]);
-  const head = el("tr", {}, ...["reason", "runs", "configurations", "run ids"].map((h, i) => el("th", { scope: "col", class: i === 1 ? "num" : null, text: h })));
-  const body = rows.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: i === 1 ? "num" : null, text: String(v) }))));
+  const rows = [...groups.values()].sort((a, b) => b.runs.length - a.runs.length || a.phase.localeCompare(b.phase))
+    .map((g) => [g.reason, g.phase, g.runs.length, [...g.configs].sort((a, b) => a - b).map((i) => cfgLabel(m.configs[i])).join("; "), g.runs.map((r) => r.run_id).join(", ")]);
+  const head = el("tr", {}, ...["reason", "phase", "runs", "settings", "run ids"].map((h, i) => el("th", { scope: "col", class: i === 2 ? "num" : null, text: h })));
+  const body = rows.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: i === 2 ? "num" : null, "data-col": i === 1 ? "phase" : null, text: String(v) }))));
   box.replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of reasons" },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
 }
@@ -160,12 +163,12 @@ function drawReasons() {
 function drawRuns() {
   const m = state.m, f = $("filter").value;
   const runs = m.runs.filter((r) => f === "all" || r.status === f);
-  const cols = ["run", "configuration", "phase", "seed", "status", "steps done", "of", "wall s", "reason", "excluded"];
+  const cols = ["run", "setting", "phase", "seed", "status", "steps done", "of", "wall time", "reason", "excluded"];
   const NUM = [3, 5, 6, 7];
   const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: NUM.includes(i) ? "num" : null, text: h })));
   const body = runs.map((r) => {
     const c = m.configs.find((x) => x.config_id === r.config_id);
-    const cells = [r.run_id, c ? cfgLabel(c) : r.config_id, r.phase ?? "–", r.seed, null, r.steps_done, r.steps_requested, fmt(r.wall_s, 3),
+    const cells = [r.run_id, c ? cfgLabel(c) : r.config_id, phaseOf(r), r.seed, null, r.steps_done, r.steps_requested, wallTime(r.wall_s),
       reasonKey(r).replace(/^\w+: /, ""), r.excluded ? `excluded by rule: ${r.excluded.rule}` : ""];
     return el("tr", {}, ...cells.map((v, i) => i === 4 ? el("td", {}, badge(r.status)) : el("td", { class: NUM.includes(i) ? "num" : null, text: String(v) })));
   });
@@ -181,11 +184,11 @@ function drawExcluded() {
   const m = state.m;
   const ex = m.runs.filter((r) => r.excluded);
   if (!ex.length) { $("excluded").replaceChildren(el("p", { text: "No run is excluded by a rule." })); return; }
-  const cols = ["run", "configuration", "phase", "status", "rule", "reason"];
+  const cols = ["run", "setting", "phase", "status", "rule", "reason"];
   const head = el("tr", {}, ...cols.map((h) => el("th", { scope: "col", text: h })));
   const body = ex.map((r) => {
     const c = m.configs.find((x) => x.config_id === r.config_id);
-    return el("tr", {}, el("td", { text: r.run_id }), el("td", { text: c ? cfgLabel(c) : r.config_id }), el("td", { text: r.phase ?? "–" }),
+    return el("tr", {}, el("td", { text: r.run_id }), el("td", { text: c ? cfgLabel(c) : r.config_id }), el("td", { text: phaseOf(r) }),
       el("td", {}, badge(r.status)), el("td", { text: `excluded by rule: ${r.excluded.rule}` }), el("td", { text: r.excluded.reason ?? "no reason recorded" }));
   });
   $("excluded").replaceChildren(el("p", { text: `${plural(ex.length, "run")} of ${m.runs.length} ${ex.length === 1 ? "is" : "are"} excluded by a rule the ` +
@@ -222,13 +225,14 @@ function llmStats() {
 const pct = (v) => (v === null ? "–" : `${fmt(v * 100, 3)}%`);
 
 function llmTable(stats, group, label) {
-  const cols = ["setting", "field", "count", "of attempts", "share", "low", "high", "runs"];
+  // The runs (the independent units) stand next to each count (UX-002).
+  const cols = ["setting", "field", "count", "runs", "of attempts", "share", "low", "high"];
   const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: i >= 2 ? "num" : null, text: h })));
   const body = stats.flatMap((s) => s.fields.filter((f) => f.group === group).map((f) => el("tr", { "data-field": f.field, "data-setting": s.c.config_id },
     el("td", { text: s.label }), el("td", {}, el("code", { text: f.field })), el("td", { class: "num", text: String(f.k) }),
+    el("td", { class: "num", "data-col": "runs", text: f.missing ? `${s.rec.length} (${f.missing} without this field)` : String(s.rec.length) }),
     el("td", { class: "num", text: String(f.n) }), el("td", { class: "num", text: f.over ? "exceeds the attempts" : pct(f.p) }),
-    el("td", { class: "num", text: pct(f.lo) }), el("td", { class: "num", text: pct(f.hi) }),
-    el("td", { class: "num", text: f.missing ? `${s.rec.length} (${f.missing} without this field)` : String(s.rec.length) }))));
+    el("td", { class: "num", text: pct(f.lo) }), el("td", { class: "num", text: pct(f.hi) }))));
   return el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": `table: ${label}` },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
 }
@@ -254,14 +258,15 @@ function drawLLM() {
   const rows = stats.map((s) => {
     const f = s.fields.find((x) => x.field === field);
     return { key: s.c.config_id, label: s.label, estimate: f.p, lo: f.lo, hi: f.hi, note: `${f.k} of ${f.n}`,
-      tip: [s.label, `${field}: ${f.k} of ${f.n} attempts`, f.p === null ? "no share" : `${pct(f.p)} (${pct(f.lo)}–${pct(f.hi)})`] };
+      tip: [s.label, `${field}: ${f.k} of ${f.n} attempts, in ${plural(s.rec.length, "run")}`, f.p === null ? "no share" : `${pct(f.p)} (${pct(f.lo)}–${pct(f.hi)})`] };
   });
   dotInterval($("llm-chart"), { rows, xLabel: `share of attempts: ${field}`, reference: 0, xFormat: d3.format(".0%") });
   $("llm-cap").textContent = `Dot: the share of each setting's attempts recorded as ${field} (${GROUP_NAMES[spec.group]}); line: ${WILSON_METHOD}; ` +
-    "right: the count behind it. Settings are never added together." + scope;
+    "right: the count behind it. Attempts within a run are not independent, so these intervals are too narrow; the " +
+    "table gives the runs behind each count. Settings are never added together." + scope;
   $("llm-twin").replaceChildren(tableTwin({ caption: "LLM call accounting by setting and field",
-    columns: ["setting", "setting id", "group", "field", "count", "attempts", "share", "low", "high", "runs with a call record"],
-    rows: stats.flatMap((s) => s.fields.map((f) => [s.label, s.c.config_id, GROUP_NAMES[f.group], f.field, f.k, f.n, f.p, f.lo, f.hi, s.rec.length])),
+    columns: ["setting", "setting id", "group", "field", "count", "runs with a call record", "attempts", "share", "low", "high"],
+    rows: stats.flatMap((s) => s.fields.map((f) => [s.label, s.c.config_id, GROUP_NAMES[f.group], f.field, f.k, s.rec.length, f.n, f.p, f.lo, f.hi])),
     numeric: [4, 5, 6, 7, 8, 9], filename: "llm-calls.csv" }));
 
   const cols = ["setting", "runs with a call record", "model_calls", "cost (USD)", "runs with a cost", "cost source", "served by"];
@@ -273,6 +278,7 @@ function drawLLM() {
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
   const total = stats.reduce((a, s) => a + s.cost, 0), costRuns = stats.reduce((a, s) => a + s.costRuns, 0);
   const counted = stats.reduce((a, s) => a + s.runs.length, 0);
-  $("llm-cost-total").textContent = `Recorded cost of the runs counted here: ${costRuns ? `$${total.toFixed(4)}` : "none recorded"} over ` +
+  // Cost is shown per setting above; a total is only an accounting sum, never a comparison of settings (UX-003).
+  $("llm-cost-total").textContent = `${COST_SUM_LABEL}: ${costRuns ? `$${total.toFixed(4)}` : "none recorded"} over ` +
     `${plural(costRuns, "run")} with a cost, of ${counted}. A run without a recorded cost adds nothing; it is not counted as zero cost.`;
 }

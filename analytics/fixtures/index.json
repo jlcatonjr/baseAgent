@@ -233,6 +233,11 @@
    "bytes": 1554
   },
   {
+   "path": "example.analysis.v2-release.json",
+   "sha256": "2c298cd9cfe9af8da89f59cc7c6e61326cc0b8e88bfa7df2c0c1d27af6dfb18e",
+   "bytes": 894
+  },
+  {
    "path": "example.analysis.v2.json",
    "sha256": "0195fca6aba0105de457078e5035ef421532d09151cd24aab5c634c085109083",
    "bytes": 7774

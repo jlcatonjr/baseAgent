@@ -25,9 +25,16 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
     check(name, "each interval kind has its own line style", new Set(kinds.map((k) => styleOf.get(k))).size === kinds.length, JSON.stringify([...styleOf]));
     const lvls = drawn.map((d) => d.level);
     check(name, "each drawn interval carries the file's level, or none", JSON.stringify(lvls) === JSON.stringify(want.map((v) => (v.level === null ? "not stated" : String(v.level)))), JSON.stringify(lvls));
+    // UX-009: an interval that does not contain the file's estimate carries a neutral "as written" flag, and only those.
+    const OUT = " As written: the estimate lies outside this interval.";
+    const out = (v) => typeof v.c.estimate === "number" && (v.c.estimate < Math.min(v.lo, v.hi) || v.c.estimate > Math.max(v.lo, v.hi));
     const items = await page.$$eval("#bands ul.labels li[data-kind]", (ls) => ls.map((l) => l.textContent));
     check(name, "each interval is labelled with its kind, its level and its ends as written",
-      items.length === want.length && want.every((v, i) => items[i] === `${v.kind}, ${levelText(v.level)}: ${v.lo} to ${v.hi}`), JSON.stringify(items.slice(0, 3)));
+      items.length === want.length && want.every((v, i) => items[i] === `${v.kind}, ${levelText(v.level)}: ${v.lo} to ${v.hi}${out(v) ? OUT : ""}`), JSON.stringify(items.slice(0, 3)));
+    const flagged = await page.$$eval("#bands g.iv[data-outside]", (gs) => gs.length);
+    check(name, "flags each interval that does not contain the estimate, as written", flagged === want.filter(out).length, `${flagged} vs ${want.filter(out).length}`);
+    const kindCode = await page.$$eval("[data-legend=kinds] [data-kind]", (s) => s.every((x) => x.querySelector("code")?.textContent === x.dataset.kind && x.textContent.includes(x.dataset.kind.replace(/[_-]+/g, " "))));
+    check(name, "each interval kind is shown in code style with a plain-words label", kindCode);
     const text = await page.textContent("#bands");
     for (const c of fx.comparisons.filter((c) => c.verdict)) check(name, `prints the file's label "${c.verdict}" verbatim`, text.includes(`“${c.verdict}”`));
     const quoted = [...text.matchAll(/“([^”]*)”/g)].map((m) => m[1]);

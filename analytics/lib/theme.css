@@ -93,8 +93,18 @@ header.app {
   padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-1);
 }
 header.app h1 { font-size: 1.15rem; margin: 0; }
-header.app nav { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.9rem; }
+header.app h1 { order: 0; }
+header.app #theme { order: 1; }
+/* The nav takes its own row: "All applications", then three labelled groups (UX-004). */
+header.app nav { order: 3; flex: 1 1 100%; display: flex; gap: 4px 24px; flex-wrap: wrap; align-items: baseline; font-size: 0.9rem; }
 header.app nav a[aria-current="page"] { font-weight: 600; text-decoration: none; color: var(--text-primary); }
+.nav-group { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; min-width: 0; }
+.nav-label { font-size: 0.8rem; color: var(--text-muted); }
+.nav-label::after { content: ":"; }
+.nav-group ul { display: flex; flex-wrap: wrap; gap: 2px 12px; list-style: none; margin: 0; padding: 0; }
+/* The "Data:" line under the h1 (UX-015). */
+.data-line { order: 2; flex: 1 1 100%; margin: 0; font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.hint { margin: 6px 0 0; font-size: 0.9rem; color: var(--text-secondary); }
 main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 .lede { color: var(--text-secondary); max-width: 75ch; margin-top: 0; }
 
@@ -175,3 +185,5 @@ details.help summary { cursor: pointer; color: var(--accent); }
 #root-path { overflow-wrap: anywhere; }
 .linkish { background: none; border: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; cursor: pointer; text-align: left; }
 h3 { font-size: 0.95rem; margin: 16px 0 6px; }
+h2.group-h { font-size: 1rem; margin: 20px 0 8px; }
+.panel h3 { font-size: 1rem; margin: 0 0 8px; }

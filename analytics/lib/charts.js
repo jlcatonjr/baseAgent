@@ -4,6 +4,7 @@ import { bindTip, cssVar } from "./ui.js";
 
 const d3 = window.d3;
 const M = { top: 24, right: 64, bottom: 36, left: 56 };
+let clipSeq = 0;
 
 function svgFor(node, height) {
   node.replaceChildren();
@@ -24,8 +25,9 @@ function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat
   if (yLabel) g.append("text").attr("x", -M.left + 4).attr("y", -12).attr("text-anchor", "start").text(yLabel);
 }
 
-// lines: [{name, t:[], y:[], color?, width?, label?}]; band: [{t, lo, hi}] (drawn under the lines);
-// cursor: a t value; warmup: [t0, t1] shaded; tip(line, i) -> [strings]. Returns {x, y}.
+// lines: [{name, t:[], y:[], color?, width?, label?, dots?}]; band: [{t, lo, hi}] (drawn under the lines);
+// cursor: a t value; warmup: [t0, t1] shaded; tip(line, i) -> [strings]. `dots` draws a line's marks as visible
+// dots. With `yDomain`, bands and lines are clipped to the plot area (what falls outside is in the table). Returns {x, y}.
 export function lineChart(node, { lines, band = null, band2 = null, bands = [], cursor = null, marker = null, warmup = null, xLabel = "tick",
   yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null }) {
   const pts = lines.flatMap((l) => l.t.map((t, i) => [t, l.y[i]])).filter(([, v]) => Number.isFinite(v));
@@ -54,16 +56,22 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
     }
   }
   axes(g, x, y, iw, ih, { xLabel, yLabel, xInteger });
+  let plot = g;
+  if (yDomain) {
+    const id = `clip-${++clipSeq}`;
+    g.append("clipPath").attr("id", id).append("rect").attr("x", -6).attr("y", 0).attr("width", iw + 12).attr("height", ih);
+    plot = g.append("g").attr("clip-path", `url(#${id})`);
+  }
   for (const [b, fill] of [[band, cssVar("--band")], [band2, cssVar("--band-strong")], ...bands.map((x) => [x.rows, x.fill])]) {
     if (!b) continue;
     const ok = b.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi));
-    g.append("path").datum(ok).attr("fill", fill).attr("stroke", "none")
+    plot.append("path").datum(ok).attr("fill", fill).attr("stroke", "none")
       .attr("d", d3.area().x((r) => x(r.t)).y0((r) => y(r.lo)).y1((r) => y(r.hi)));
   }
   const line = d3.line().defined((d) => Number.isFinite(d[1])).x((d) => x(d[0])).y((d) => y(d[1]));
   lines.forEach((l) => {
     const data = l.t.map((t, i) => [t, l.y[i], i]);
-    g.append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
+    plot.append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
       .attr("stroke-width", l.width ?? 2).attr("stroke-linejoin", "round").attr("d", line)
       .attr("data-line", l.name);
     if (l.label) {
@@ -71,8 +79,9 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
       if (last) g.append("text").attr("x", x(last[0]) + 4).attr("y", y(last[1])).attr("dy", "0.32em").text(l.label);
     }
     if (tip && l.marks !== false) {
-      const marks = g.append("g").selectAll("circle").data(data.filter((d) => Number.isFinite(d[1]))).join("circle")
-        .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 4).attr("fill", "transparent")
+      const marks = plot.append("g").selectAll("circle").data(data.filter((d) => Number.isFinite(d[1]))).join("circle")
+        .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", l.dots ? 3.5 : 4)
+        .attr("fill", l.dots ? (l.color ?? cssVar("--series-1")) : "transparent")
         .attr("stroke", "none").attr("class", "mark").attr("aria-label", (d) => tip(l, d[2]).join(", "));
       bindTip(marks, (d) => tip(l, d[2]));
       marks.on("focus.ring", function () { d3.select(this).attr("stroke", cssVar("--focus")).attr("stroke-width", 2); })
@@ -100,7 +109,7 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
   node.replaceChildren();
   const width = Math.max(200, node.clientWidth || 600);
   const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
-  const noteW = rows.some((r) => r.note) ? 64 : 0;
+  const noteW = rows.some((r) => r.note) ? Math.min(150, Math.max(64, 14 + 6.5 * Math.max(...rows.map((r) => (r.note ?? "").length)))) : 0;
   const iw = width - labelW - 24 - noteW, ih = rowHeight * rows.length;
   const g = svg.append("g").attr("transform", `translate(${labelW},${M.top})`);
   const vals = rows.flatMap((r) => [r.estimate, r.lo, r.hi]).concat(margin ?? []).concat(reference ?? [])
@@ -159,8 +168,10 @@ export function marketScatter(node, { quotes, trades, periods = [], reference = 
   const xs = quotes.map((q) => q.x).concat(trades.map((t) => t.x));
   const ys = quotes.map((q) => q.price).concat(trades.map((t) => t.price), [ref.ce_price, ref.lo, ref.hi]).filter(fin);
   const x = d3.scaleLinear().domain([Math.min(0, ...xs), Math.max(1, ...xs)]).range([0, iw]);
-  const y = d3.scaleLinear().domain(d3.extent(ys)).nice().range([ih, 0]);
-  if (y.domain()[0] === y.domain()[1]) y.domain([y.domain()[0] - 1, y.domain()[0] + 1]);
+  // Padded, so quotes at the lowest and highest prices (a market's price menu ends there) sit inside the frame, not on it.
+  const [ylo, yhi] = d3.extent(ys);
+  const pad = (yhi - ylo) * 0.04 || 1;
+  const y = d3.scaleLinear().domain([ylo - pad, yhi + pad]).nice().range([ih, 0]);
   if (fin(ref.lo) && fin(ref.hi)) {
     g.append("rect").attr("class", "ce-band").attr("x", 0).attr("width", iw).attr("y", y(Math.max(ref.lo, ref.hi)))
       .attr("height", Math.max(1, Math.abs(y(ref.lo) - y(ref.hi)))).attr("fill", cssVar("--band-strong"));

@@ -174,7 +174,7 @@ export function configLabels(configs) {
   const varying = keys.filter((k) => new Set(configs.map((c) => JSON.stringify(c.params[k]))).size > 1);
   const fixed = keys.filter((k) => !varying.includes(k)).map((k) => `${k} = ${configs[0].params[k]}`);
   const labels = new Map(configs.map((c) => [c.config_id,
-    `#${c.config_index}: ${varying.map((k) => `${k}=${c.params[k] ?? "(default)"}`).join(", ") || "single configuration"}`]));
+    `#${c.config_index}: ${varying.map((k) => `${k}=${c.params[k] ?? "(default)"}`).join(", ") || "single setting"}`]));
   return { labels, fixed };
 }
 

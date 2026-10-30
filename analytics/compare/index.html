@@ -14,17 +14,24 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="app">
   <h1>Comparison panel</h1>
+  <p id="data-line" class="data-line" hidden></p>
   <nav aria-label="Analytics applications">
     <a href="../index.html">All applications</a>
-    <a href="../results/index.html">Results</a>
-    <a href="../run/index.html">One run</a>
-    <a href="../ensemble/index.html">One family</a>
-    <a href="../families/index.html">Several families</a>
-    <a href="../versions/index.html">Versions</a>
-    <a href="../replay/index.html">Trace replay</a>
-    <a href="../accounting/index.html">Run accounting</a>
-    <a href="./index.html" aria-current="page">Comparison panel</a>
-    <a href="../conformance/index.html">Conformance</a>
+    <div class="nav-group"><span class="nav-label" id="nav-analyse">Analyse</span><ul aria-labelledby="nav-analyse">
+      <li><a href="../results/index.html">Results</a></li>
+      <li><a href="../run/index.html">One run</a></li>
+      <li><a href="../ensemble/index.html">One family</a></li>
+      <li><a href="../families/index.html">Several families</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-check">Check runs</span><ul aria-labelledby="nav-check">
+      <li><a href="../replay/index.html">Trace replay</a></li>
+      <li><a href="../accounting/index.html">Run accounting</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-records">Records</span><ul aria-labelledby="nav-records">
+      <li><a href="../versions/index.html">Versions</a></li>
+      <li><a href="./index.html" aria-current="page">Comparison panel</a></li>
+      <li><a href="../conformance/index.html">Conformance</a></li>
+    </ul></div>
   </nav>
   <button type="button" id="theme">Theme</button>
 </header>

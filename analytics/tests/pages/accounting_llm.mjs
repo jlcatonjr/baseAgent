@@ -25,7 +25,7 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
       for (const f of FIELDS) {
         const row = rows.find((r) => r[1] === c.config_id && r[3] === f);
         const want = [sum(runs, f), sum(runs, "attempts")];
-        if (!row || Number(row[4]) !== want[0] || Number(row[5]) !== want[1]) bad.push(`${c.config_index}/${f}: ${row?.slice(4, 6)} vs ${want}`);
+        if (!row || Number(row[4]) !== want[0] || Number(row[6]) !== want[1]) bad.push(`${c.config_index}/${f}: ${row?.slice(4, 7)} vs ${want}`);
       }
     }
     check(P, `LLM counts match the fixture (${what})`, bad.length === 0 && rows.length === fx.configs.length * FIELDS.length, bad.join("; "));
@@ -52,7 +52,7 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
         check(P, "no derived 'unusable' count is shown", !rows.some((r) => /unusable/i.test(r[3])));
 
         // Wilson shares: the share is count / attempts
-        const shareOk = rows.every((r) => Number(r[5]) === 0 || Math.abs(Number(r[6]) - Number(r[4]) / Number(r[5])) < 1e-3);
+        const shareOk = rows.every((r) => Number(r[6]) === 0 || Math.abs(Number(r[7]) - Number(r[4]) / Number(r[6])) < 1e-3);
         check(P, "each share is its count over the attempts", shareOk);
 
         for (const p of phases) {
@@ -80,8 +80,22 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
         // cost: the total over the runs counted (phase main, exclusions apart)
         const runsMain = fx.runs.filter((r) => r.phase === "main" && !r.excluded);
         const cost = runsMain.reduce((a, r) => a + r.llm.cost_usd, 0);
-        check(P, "the cost total matches the runs counted", (await page.textContent("#llm-cost-total")).includes(`$${cost.toFixed(4)}`));
+        const total = await page.textContent("#llm-cost-total");
+        check(P, "the cost total matches the runs counted", total.includes(`$${cost.toFixed(4)}`));
+        // UX-003: cost is shown per setting, and a total is labelled an accounting sum, not a comparison.
+        check(P, "the cost total is labelled an accounting sum, not a comparison",
+          total.includes("accounting sum across the settings counted here (not a comparison)"), total);
+        check(P, "cost is shown per setting", (await page.locator("#llm-cost tbody tr").count()) === fx.configs.length);
 
+        // UX-002: the not-independent note is visible above the tables, and every count has its runs beside it.
+        const note = page.locator("#llm-independence");
+        check(P, "says attempts within a run are not independent", (await note.count()) === 1 && await note.isVisible() &&
+          (await note.textContent()).replace(/\s+/g, " ").includes("Attempts within a run are not independent; this Wilson interval treats them as if they were, so it is too narrow."));
+        const runCols = await page.$$eval("#llm table thead tr", (trs) => trs.filter((tr) => tr.closest("#llm-infra, #llm-unknown, #llm-replies"))
+          .map((tr) => [...tr.children].map((th) => th.textContent)));
+        check(P, "a runs column stands next to each count", runCols.length === 3 && runCols.every((h) => h[h.indexOf("count") + 1] === "runs"), JSON.stringify(runCols));
+        const runsCells = await page.$$eval("#llm-replies tbody td[data-col=runs]", (ts) => ts.map((t) => t.textContent));
+        check(P, "the runs column gives the runs behind each count", runsCells.length > 0 && runsCells.every((t) => /^\d+/.test(t)), JSON.stringify(runsCells.slice(0, 3)));
         await page.selectOption("#llm-field", "provider_or_transport_errors");
         check(P, "the chart names the field it shows", (await page.textContent("#llm-cap")).includes("provider_or_transport_errors (infrastructure failure)"));
         await tooltipWorks(P, page, "#llm-chart circle");

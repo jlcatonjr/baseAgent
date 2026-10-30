@@ -140,7 +140,7 @@ this browser), filter and open an experiment, and analyse at any level:
   links to its family and its trace replay.
 - **One family**: the replications page for that setting (trajectories and band, one value per run, the mean against
   the number of runs), or its seeds replayed side by side.
-- **Several families**: tick "add to comparison" beside two or more families, from one experiment or several, and open them together.
+- **Several families**: check "add to comparison" beside two or more families, from one experiment or several, and open them together.
   The page labels each family by the parameters that differ among the compared families, warns when they differ in
   model, steps, code or host, and shows each family's median and band, each family's mean of completed runs (Student
   t interval), and each family's difference from a reference family (Welch interval). These are descriptive: 95%
@@ -156,8 +156,8 @@ process or user on the machine can reach 127.0.0.1, so serve only where they may
 
 ## 6. Open the applications without the server
 
-Every page except Results and Several families also works from any static server, opening a batch folder or a file you
-choose (Several families opens from links the Results page makes, or `?f=` links):
+Several families and Versions need the results server; the other pages open a batch folder or a file directly, from any
+static server (Several families also opens from `?f=` links, such as the hub's example):
 
 ```bash
 python -m http.server -d analytics -b 127.0.0.1 8000     # then http://127.0.0.1:8000/
@@ -165,18 +165,29 @@ python -m http.server -d analytics -b 127.0.0.1 8000     # then http://127.0.0.1
 
 | Application | What it shows | Opens |
 |---|---|---|
-| Trace replay | one trace scrubbed tick by tick (grid, series, events); from a batch, the seeds of one configuration side by side | a trace file, or a batch folder |
+| Trace replay | one trace scrubbed step by step, in the model's own time unit (tick or period); from a batch, the seeds of one setting side by side | a trace file, or a batch folder |
 | One run | one run's record, every reporter over time, outputs and files | a batch folder |
-| One family (replications) | for one configuration: each seed's trajectory with a quantile band and a warm-up window; one value per run; the mean against the number of runs | a batch folder |
-| Run accounting | completed, censored and failed runs per configuration, with intervals and reasons | a batch folder |
+| One family (replications) | for one setting: each seed's trajectory with a quantile band and a warm-up window; one value per run; the mean against the number of runs (its y-axis fits the means from the third run on; the table gives the band in full) | a batch folder |
+| Run accounting | completed, censored and failed runs per setting, with intervals, and the reasons by phase | a batch folder |
 | Several families | two or more families, medians and bands, means, differences from a reference | links from Results (or `?f=` links) |
-| Comparison panel | the comparisons an analysis file reports, as it states them; computes nothing | a `baseagent-analysis/v1` file (draft format) |
+| Comparison panel | the comparisons an analysis file reports, as it states them; computes nothing | a `baseagent-analysis/v1` or `v2` file (draft format) |
+| Versions | a folder's experiments by study and lineage, code identities and recorded checks | the results server |
+| Conformance | each language port's own verdict and counts | a `baseagent-conformance/v1` file |
+
+**Navigation and words.** Every page's menu has three groups: **Analyse** (Results, One run, One family, Several
+families), **Check runs** (Trace replay, Run accounting) and **Records** (Versions, Comparison panel, Conformance).
+Under each page's title a **Data** line names what is open, the releases behind it ("no release" when none) and the
+code it came from (the code identity, else the commit, else "unknown"). The pages use one vocabulary: a **setting** is
+one set of parameter values, a **family** is the runs of one setting, and time is in the model's own unit: "period"
+for data whose runs say so (a market, an imported study), "tick" otherwise. Period data imported from a study start at
+period 1, and the pages say so rather than describe a t = 0 sample.
 
 Each page reads only the files you open, or a same-origin relative `?manifest=`, `?trace=`, `?analysis=` or `?f=`
 link (`?config=` and `?run=` pick a family or a run) and
 the files that manifest lists in its own folder, and checks every listed file against its sha256. It never pools runs
-across configurations. Means and their Student-t intervals use completed runs only; censored runs are shown apart.
-A quantile band stops where the first runs stop. Every chart has a table and a CSV download, and every interval names
+across settings. Means and their Student-t intervals use completed runs only; censored runs are shown apart.
+A quantile band stops where the first runs stop; on Several families, bands include censored runs up to where each was
+cut off, while the means use completed runs only, and a family with no completed run shows "n = 0 (k censored)". Every chart has a table and a CSV download, and every interval names
 its method. The hub links to examples: a real Schelling batch with one configuration that fails on purpose, and a synthetic analysis
 file whose numbers are invented.
 
@@ -200,8 +211,9 @@ sha256, and the terms, and signs it with the pinned key. The record must also be
 - An agent can neither write nor sign one.
 - Check a record with `python -m baseagent.analytics.releases check <id>`.
 - The server re-checks the release on every request for imported files.
-- Every page showing released data carries a banner with the release id and its terms. With no terms stated, it reads
-  "collaborators only; not for publication".
+- Every page showing released data carries a banner naming every release behind the data on the page (two families
+  from two releases name both), each with its own terms. A release that states no terms reads "collaborators only;
+  not for publication". The comparison panel shows it when a source of the analysis file names a release.
 - `references/releases/README.md` describes the operator's steps.
 
 **Phases, exclusions and LLM calls.**
@@ -210,14 +222,17 @@ sha256, and the terms, and signs it with the pinned key. The record must also be
 - **Exclusions.** Runs excluded by a rule are listed with the rule and reason. They are left out of means and rates
   unless you choose to count them.
 - **LLM calls.** When runs carry LLM call accounting, Run accounting shows each of the study's fields under its own name,
-  as a share of attempts, with n and a Wilson interval. Infrastructure failures are kept apart from replies, and
-  "unusable replies" is never derived.
+  as a share of attempts, with n, the runs behind each count, and a Wilson interval. Attempts within a run are not
+  independent, so the page says the interval is too narrow; the runs are the independent units. Infrastructure
+  failures are kept apart from replies, and "unusable replies" is never derived. Cost is shown per setting; a total
+  is labelled an accounting sum across the settings counted, not a comparison.
 
 **Markets.** `--spec models.analytics_specs:CDA` runs the double-auction market (plain ZI-C, ZI-U, TAKE, ZIP, GD),
 one period per step. Replay and One run then show:
-- prices by period against the competitive price and interval;
-- every quote and trade;
-- the book (at most one quote per side in this market).
+- prices by period against the competitive price and interval (the mean trade price as dots joined by a thin line);
+- every quote and trade; quotes come from the traders' price menus, so rows of quotes sit at the menu's ends
+  (`c_min` and `v_max`): those are the market's bounds, and the chart pads its axis so nothing is cut off;
+- the book (at most one quote per side in this market), with its own bid/ask legend and labelled lines.
 
 Each has a table. The 39 run measures and 13 period fields are defined in
 `baseagent/analytics/dictionaries/cda-measures.json`, from the specifications only. Four are marked "undefined in spec"
@@ -231,7 +246,11 @@ rather than guessed.
 - flags links to experiments missing from the folder.
 
 **Comparison panel, version 2 (DRAFT).** The panel also opens `baseagent-analysis/v2`:
-- each comparison may list several intervals, each with its kind and level ("level not stated" when the file gives none);
+- each comparison may list several intervals, each with its kind (in code style, with a plain-words label) and level
+  ("level not stated" when the file gives none);
+- an interval that doesn't contain the file's estimate is marked "As written: the estimate lies outside this
+  interval." This displays the file; it is not a verdict;
+- comparisons the file gives no band are grouped under "Comparisons the file gives no band for";
 - `details` and `qualifiers` are shown as written.
 
 `python -m baseagent.analytics.adapters.exp1_analysis FILE --out OUT.json --release ID` converts an
@@ -250,7 +269,7 @@ tables show their first 1,000 rows; their CSV has every row.
 ```bash
 node analytics/tests/check_data.mjs                               # statistics vs numpy/scipy; fixture hashes
 AXE_PATH=/path/to/axe.min.js node analytics/tests/e2e.mjs        # Playwright over HTTP, both themes, 320–1280 px
-AXE_PATH=/path/to/axe.min.js node analytics/tests/mutations.mjs  # the e2e harness must catch every listed breakage (34)
+AXE_PATH=/path/to/axe.min.js node analytics/tests/mutations.mjs  # the e2e harness must catch every listed breakage (41)
 python3 analytics/make_fixtures.py                                # regenerate the examples after a format change
 ```
 

@@ -122,15 +122,17 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
       if (!s.has("manifest.json")) throw new LoadError("that folder has no manifest.json at its top level");
       return { source: s, rel: "manifest.json", label: s.label };
     }));
-    row.append(el("label", { for: "open-folder" }, "Open a batch folder (with manifest.json)", inp));
+    row.append(el("label", { for: "open-folder" }, "Open a batch folder", inp));
   }
   if (kinds.includes("file")) {
     const inp = el("input", { type: "file", accept, id: "open-file" });
     inp.addEventListener("change", () => inp.files.length && go(() => fileOpen(inp.files[0])));
     row.append(el("label", { for: "open-file" }, "Open a file", inp));
   }
-  const drop = el("div", { class: "drop", text: kinds.includes("file") ? "…or drop a file here." : "Use the folder picker in Open data." });
-  if (kinds.includes("file")) {
+  // The hint goes once data has loaded (UX-014); the drop zone stays, to open another file.
+  const hint = kinds.includes("folder") ? el("p", { class: "hint", text: "Choose a batch folder (the one holding manifest.json)." }) : null;
+  const drop = kinds.includes("file") ? el("div", { class: "drop", text: "…or drop a file here." }) : null;
+  if (drop) {
     drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", () => drop.classList.remove("over"));
     drop.addEventListener("drop", (e) => {
@@ -139,7 +141,7 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
       if (e.dataTransfer.files.length) go(() => fileOpen(e.dataTransfer.files[0]));
     });
   }
-  container.append(row, drop);
+  container.append(...[row, hint, drop].filter(Boolean));
   function fileOpen(f) {
     const s = new FileSource([f]);
     return { source: s, rel: f.name, label: f.name };
@@ -147,7 +149,10 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
   async function go(make) {
     try {
       status(statusNode, "Loading…");
-      await onOpen(make());
+      const opened = make();
+      clearReleases();   // a new file: the releases shown are only those of what it opens
+      await onOpen(opened);
+      if (hint) hint.hidden = true;
     } catch (e) {
       status(statusNode, e instanceof LoadError ? e.message : `Could not open it: ${e.message}`, "error");
       if (!(e instanceof LoadError)) console.warn(e);
@@ -190,16 +195,75 @@ export function plural(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-// The release banner (metaplan C2/C4): shown on every page that displays data a release governs. Inserted once, at
-// the top of <main>. Lane L-B owns its wording: the release id and its publication terms, and the strictest terms
-// ("collaborators only; not for publication") when the manifest states none.
+// The release banner (metaplan C2/C4): shown on every page that displays data a release governs, at the top of <main>.
+// It names EVERY release behind the data on the page (UX-001), each with its own publication terms as the release
+// states them, or "collaborators only; not for publication" when it states none; no terms are merged or guessed.
+// showRelease(m) adds m's release to the page's set; clearReleases() empties it when the page opens other data.
+const releases = new Map();   // release id -> its publication terms, or null when it states none
+const DEFAULT_TERMS = "collaborators only; not for publication";
+export function clearReleases() {
+  releases.clear();
+  drawRelease();
+}
 export function showRelease(m) {
+  if (m && m.release) {
+    const id = String(m.release.id ?? "").trim() || "unnamed";
+    const terms = String(m.release.publication ?? "").trim() || null;
+    if (!releases.has(id) || (releases.get(id) === null && terms)) releases.set(id, terms);
+  }
+  drawRelease();
+}
+function drawRelease() {
   document.getElementById("release-banner")?.remove();
-  if (!m || !m.release) return;
-  const id = String(m.release.id ?? "").trim() || "unnamed";
-  const terms = String(m.release.publication ?? "").trim() || "collaborators only; not for publication";
+  drawDataLine();
+  if (!releases.size) return;
+  const ids = [...releases.keys()];
+  const stop = (t) => (/[.!?]$/.test(t) ? t : `${t}.`);
+  const text = ids.length === 1
+    ? `Release ${ids[0]}. Terms: ${stop(releases.get(ids[0]) ?? DEFAULT_TERMS)}`
+    : `Releases ${ids.join(", ")}. Terms: ${stop(ids.map((id) => `${id}: ${(releases.get(id) ?? DEFAULT_TERMS).replace(/[.]$/, "")}`).join("; "))}`;
   document.querySelector("main")?.prepend(el("p", { id: "release-banner", class: "notice", role: "note" },
-    el("strong", { text: "Released data. " }), `Release ${id}. Terms: ${terms}${/[.!?]$/.test(terms) ? "" : "."}`));
+    el("strong", { text: "Released data. " }), text));
+}
+
+// The "Data:" line under the h1 (UX-015): what is open, the releases behind it, and the code it came from.
+const dataInfo = { what: null, code: null };
+export function dataLine(what, code) {
+  dataInfo.what = what;
+  dataInfo.code = code;
+  drawDataLine();
+}
+function drawDataLine() {
+  const node = document.getElementById("data-line");
+  if (!node) return;
+  node.hidden = dataInfo.what === null;
+  if (node.hidden) return;
+  const ids = [...releases.keys()];
+  const rel = ids.length ? `${ids.length === 1 ? "release" : "releases"} ${ids.join(", ")}` : "no release";
+  node.textContent = `Data: ${dataInfo.what} · ${rel} · code ${dataInfo.code || "unknown"}`;
+}
+// A manifest's code, short: the runs' code identities when recorded, else their commits, else "unknown".
+export function codeOf(...ms) {
+  const runs = ms.flatMap((m) => m?.runs ?? []);
+  const ids = [...new Set(runs.map((r) => r.code_identity).filter(Boolean))];
+  if (ids.length) return `identity ${ids.map((h) => h.slice(0, 12)).join(", ")}`;
+  const commits = [...new Set(runs.map((r) => r.commit).filter(Boolean))];
+  return commits.length ? `commit ${commits.map((c) => c.slice(0, 10)).join(", ")}` : "unknown";
+}
+
+// Wall time as a reader would say it: "<1 ms", "340 ms", "2.31 s" (never a bare "0").
+export function wallTime(s) {
+  if (typeof s !== "number" || !Number.isFinite(s)) return "not recorded";
+  if (s < 0.001) return "<1 ms";
+  if (s < 1) return `${Math.round(s * 1000)} ms`;
+  return `${fmt(s, 3)} s`;
+}
+// An ISO time as "30 Oct 2026 00:00 UTC"; text that isn't one is returned as it is.
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function utcDate(iso) {
+  const m = typeof iso === "string" ? iso.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/) : null;
+  if (!m) return iso ?? "not recorded";
+  return `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}${m[4] ? ` ${m[4]}:${m[5]}` : ""} UTC`;
 }
 
 export function badge(statusName) {

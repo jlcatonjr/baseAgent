@@ -2,7 +2,7 @@
 // It computes no verdict and no count: every value is read from the file, which copies it from the committed
 // evidence (experiments/harness/evidence/cda_v15_port_*.json). Text from the file is set with textContent only.
 import { LoadError, parseJSON } from "../lib/load.js";
-import { el, initTheme, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+import { dataLine, el, initTheme, openPanel, plural, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -54,6 +54,8 @@ function card(p) {
 async function onOpen({ source, rel, label }) {
   const doc = project(parseJSON(await source.bytes(rel), rel));
   $("summary-panel").hidden = false;
+  const commits = [...new Set(doc.ports.map((p) => p.commit).filter(Boolean))].map((c) => c.slice(0, 10));
+  dataLine(label, commits.length ? `commit ${commits.join(", ")} (per port, below)` : "unknown");
   const notes = [["info", "Verdicts and counts are the evidence files' own; this page computes none. To check a row, hash its source file (shasum -a 256 PATH) and compare."]];
   if (!doc.ports.length) notes.push(["warn", "The file lists no ports."]);
   const missingHash = doc.ports.filter((p) => !p.source.sha256);

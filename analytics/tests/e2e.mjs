@@ -135,6 +135,16 @@ async function common(name, page) {
   check(name, "every visible chart has marks or an empty state", charts.every((c) => c.marks > 0 || c.empty), JSON.stringify(charts));
   const twins = await page.$$eval("details.twin", (ds) => ds.map((d) => d.querySelectorAll("tbody tr").length));
   check(name, "every table twin has rows", twins.every((n) => n > 0), JSON.stringify(twins));
+  // UX-004: one <nav>, its applications in three labelled lists, and exactly one marked as the current page.
+  const groups = await page.$$eval("header.app nav ul[aria-labelledby]", (uls) => uls.map((u) => document.getElementById(u.getAttribute("aria-labelledby"))?.textContent ?? ""));
+  check(name, "the nav groups: Analyse, Check runs, Records", JSON.stringify(groups) === JSON.stringify(["Analyse", "Check runs", "Records"]), JSON.stringify(groups));
+  check(name, "one nav, with one current page", (await page.locator("nav").count()) === 1 &&
+    (await page.locator('header.app nav a[aria-current="page"]').count()) === 1);
+  // UX-015: a data page says what is open, its releases and its code. Results shows it once an experiment is open.
+  if (name !== "hub" && !PAGES[name].url.startsWith("results/")) {
+    const line = (await page.locator("#data-line").isVisible()) ? (await page.textContent("#data-line")) : "";
+    check(name, "the Data line names the data, its releases and its code", /^Data: .+ · (no release|releases? .+) · code .+$/.test(line), line);
+  }
 }
 
 async function tooltipWorks(name, page, selector) {
@@ -200,6 +210,8 @@ const TESTS = {
   async hub(page) {
     const links = await page.$$eval("main a", (as) => as.map((a) => a.getAttribute("href")));
     check("hub", "links to the four applications", ["replay/", "ensemble/", "accounting/", "compare/"].every((p) => links.some((l) => l.startsWith(p))));
+    check("hub", "the market example is in the One run card", (await page.locator('section[aria-labelledby="run-h"] a[href*="cda-market"]').count()) >= 1);
+    check("hub", "says which pages need the results server", (await page.textContent("main")).replace(/\s+/g, " ").includes("Several families and Versions need the results server"));
   },
   async replay(page) {
     const runs0 = fixture.runs.filter((r) => r.config_index === 0);

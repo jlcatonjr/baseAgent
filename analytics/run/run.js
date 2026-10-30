@@ -2,7 +2,7 @@
 // one axis), the final outputs and the files, with links to the run's family and its trace replay.
 import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, codeOf, dataLine, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -27,6 +27,7 @@ async function onOpen({ source, rel, label }) {
   const want = queryParam("run");
   state.exp = state.url ? (await experimentName(state.url)).name : label;
   await showRun(state.m.runs.some((r) => r.run_id === want) ? want : state.m.runs[0].run_id);
+  dataLine(state.exp, codeOf(state.m));
   status($("status"), `Opened ${state.exp}: ${plural(state.m.runs.length, "run")} of ${state.m.model}.`);
 }
 
@@ -46,7 +47,7 @@ async function showRun(id) {
   $("notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
   const st = el("dd", {}, badge(r.status), ` ${r.reason}`);
   const kv = [["Model", state.m.model], ["Setting", Object.entries(r.params).map(([k, v]) => `${k} = ${v}`).join(", ") || "defaults"],
-    ["Seed", String(r.seed)], ["Steps", `${r.steps_done} of ${r.steps_requested}`], ["Wall time", `${fmt(r.wall_s, 3)} s`],
+    ["Seed", String(r.seed)], [r.time_unit === "period" || state.market ? "Periods" : "Steps", `${r.steps_done} of ${r.steps_requested}`], ["Wall time", wallTime(r.wall_s)],
     ["Port", r.port], ["Code", r.commit ?? "unknown"], ["Kind of host (hashed)", r.host_id ?? "unknown"]];
   $("record").replaceChildren(el("dt", { text: "Status" }), st, ...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   const q = state.url ? `manifest=${encodeURIComponent(state.url)}&config=${r.config_id}` : null;
@@ -74,11 +75,13 @@ function drawSeries() {
   }
   const t = tab.rows.map((r) => r[0]);
   const period = state.run.time_unit === "period" || tab.time_unit === "period" || state.market;
+  // t = 0 is described only when the table has it: period data imported from a study start at period 1 (UX-006).
+  const start = t[0] === 0 ? `(t = 0 is before the first ${period ? "period" : "step"})` : `(${period ? "Period" : "Tick"} data start at ${period ? "period" : "tick"} ${t[0]})`;
   $("series-cap").textContent = period
-    ? `${plural(t.length, "sample")} from t = ${t[0]} to t = ${t[t.length - 1]}, taken at the end of each period ` +
-      "(t = 0 before the first). One chart per reporter, each on its own scale."
+    ? `${plural(t.length, "sample")} from ${period ? "period" : "t ="} ${t[0]} to ${t[t.length - 1]}, taken at the end of each period ` +
+      `${start}. One chart per reporter, each on its own scale.`
     : `${plural(t.length, "sample")} from t = ${t[0]} to t = ${t[t.length - 1]}, taken after each step ` +
-      "(t = 0 before the first). One chart per reporter, each on its own scale.";
+      `${start}. One chart per reporter, each on its own scale.`;
   // Lay every figure out first, then draw, so each chart is measured at its final width in the grid.
   const figs = [];
   tab.columns.slice(1).forEach((name, i) => {
@@ -90,8 +93,8 @@ function drawSeries() {
   });
   for (const { fig, name, y, unit } of figs) {
     lineChart(fig.firstChild, { lines: [{ name, t, y }], yLabel: unit ? `${name} (${unit})` : name, height: 200, xLabel: period ? "period" : "tick",
-      tip: (l, j) => [name, `t = ${l.t[j]}`, fmt(l.y[j])] });
-    fig.append(tableTwin({ caption: `${name} by ${period ? "period" : "tick"}`, columns: ["t", name], rows: t.map((v, j) => [v, y[j]]), numeric: [0, 1], filename: `${state.run.run_id}-${name}.csv` }));
+      tip: (l, j) => [name, period ? `period ${l.t[j]}` : `t = ${l.t[j]}`, fmt(l.y[j])] });
+    fig.append(tableTwin({ caption: `${name} by ${period ? "period" : "tick"}`, columns: [period ? "period" : "t", name], rows: t.map((v, j) => [v, y[j]]), numeric: [0, 1], filename: `${state.run.run_id}-${name}.csv` }));
   }
 }
 

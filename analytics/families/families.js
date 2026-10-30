@@ -8,7 +8,7 @@
 import { experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { cssVar, el, fmt, initTheme, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { codeOf, cssVar, dataLine, el, fmt, initTheme, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -28,7 +28,7 @@ onResize($("traj"), redraw);
 async function load() {
   const specs = new URLSearchParams(location.search).getAll("f");
   if (specs.length < 2) {
-    status($("status"), "Choose two or more families on the Results page (tick \"compare\"), then follow its link here.", "warn");
+    status($("status"), "Choose two or more families on the Results page (check \"add to comparison\"), then follow its link here.", "warn");
     return;
   }
   const manifests = new Map();
@@ -52,8 +52,12 @@ async function load() {
       if (tab) tables.set(r.run_id, tab);
     }
     state.fams.push({ key: `${url}|${config}`, url, config, m, name, folder, cfg, all: runs, runs, used: runs, tables });
-    if (m.release) showRelease(m);
   }
+  // Every family's release is named (UX-001): the banner lists each one with its own terms.
+  for (const { m } of manifests.values()) showRelease(m);
+  dataLine([...new Set([...manifests.values()].map((x) => x.name))].join(", "), codeOf(...[...manifests.values()].map((x) => x.m)));
+  state.unit = state.fams.some((f) => f.all.some((r) => r.time_unit === "period")) ? "period" : "tick";
+  $("warmup-unit").textContent = state.unit;
   // Label each family by the parameters that differ AMONG THE COMPARED FAMILIES (not within its own experiment), so a
   // setting that differs in a parameter its own experiment held fixed is never hidden.
   const keys = [...new Set(state.fams.flatMap((f) => Object.keys(f.cfg.params)))];
@@ -161,7 +165,7 @@ function render() {
   $("warmup").disabled = kind === "final";
   const notes = [...state.notes];
   if (kind === "final" && new Set(state.fams.map((f) => f.m.design.steps)).size > 1) {
-    notes.push("The families ran for different numbers of steps, so \"the run's last sample\" falls at different ticks; prefer the mean from the warm-up's end.");
+    notes.push(`The families ran for different numbers of steps, so "the run's last sample" falls at different ${state.unit}s; prefer the mean from the warm-up's end.`);
   }
   $("notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
 
@@ -179,7 +183,8 @@ function render() {
   const ys = per.flatMap((p) => p.s.flatMap((x) => x.y)).filter(Number.isFinite);
   const ts = per.flatMap((p) => p.s.flatMap((x) => x.t));
   const yDomain = ys.length ? d3.extent(ys) : null, xDomain = ts.length ? d3.extent(ts) : null;
-  const tip = (p) => (l, i) => [p.f.label, `t = ${p.band[i].t}`, `median ${fmt(p.band[i]["q0.5"])}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
+  const U = state.unit;
+  const tip = (p) => (l, i) => [p.f.label, `${U === "period" ? "period" : "t ="} ${p.band[i].t}`, `median ${fmt(p.band[i]["q0.5"])}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
   if (per.length <= 3) {
     const lines = [], bands = [];
     per.forEach((p, i) => {
@@ -194,7 +199,7 @@ function render() {
     }));
     const chart = el("div", { class: "chart" });
     box.append(legend, chart);
-    lineChart(chart, { lines, bands, yLabel: rep, height: 300, yDomain, xDomain,
+    lineChart(chart, { lines, bands, xLabel: U, yLabel: rep, height: 300, yDomain, xDomain,
       tip: (l, i) => tip(per[lines.indexOf(l)])(l, i), empty: "No family has samples of this reporter." });
   } else {
     box.className = "grid-2";
@@ -205,15 +210,16 @@ function render() {
     });
     for (const [i, p] of per.entries()) {
       lineChart(figs[i].firstChild, { lines: [{ name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]) }],
-        band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
+        band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), xLabel: U, yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
         empty: "No samples of this reporter." });
     }
   }
-  $("traj-cap").textContent = `Each family's median ${rep} (line) and 10th–90th percentile (band) by tick, over its runs. ` +
-    "Each stops at the last tick all of that family's runs reached, so a late band never describes only the slower runs. " +
+  $("traj-cap").textContent = `Each family's median ${rep} (line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
+    `Each stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs. ` +
+    "Bands include censored runs up to where each was cut off; the means use completed runs only. " +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend above.") +
     (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "");
-  $("traj-twin").replaceChildren(tableTwin({ caption: "median and band by family and tick", columns: [...ID_COLS, "t", "runs", "q0.1", "median", "q0.9"],
+  $("traj-twin").replaceChildren(tableTwin({ caption: `median and band by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9"],
     rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"]])), numeric: [6, 7, 8, 9, 10], filename: "families-band.csv" }));
 
   // one value per run -> each family's mean of completed runs
@@ -222,9 +228,9 @@ function render() {
     return { p, vals, ci: meanCI(vals), cens: p.s.filter((x) => x.run.status === "censored").length, failed: p.f.used.filter((r) => r.status === "failed").length,
       excl: p.f.runs.length - p.f.used.length };
   });
-  const what = kind === "final" ? `${rep} at each run's last sample` : `mean ${rep} from tick ${warmup}`;
+  const what = kind === "final" ? `${rep} at each run's last sample` : `mean ${rep} from ${U} ${warmup}`;
   dotInterval($("est"), { xLabel: what, rows: stats.map((s, i) => ({ key: String(i), label: s.p.f.label, estimate: s.ci.mean, lo: s.ci.lo, hi: s.ci.hi,
-    note: `n = ${s.ci.n}`, tip: [s.p.f.label, `mean ${fmt(s.ci.mean)}`, s.ci.lo === null ? "no interval (fewer than two runs)" : `${fmt(s.ci.lo)} to ${fmt(s.ci.hi)}`, `${plural(s.ci.n, "completed run")}`] })) });
+    note: s.ci.n === 0 && s.cens ? `n = 0 (${s.cens} censored)` : `n = ${s.ci.n}`, tip: [s.p.f.label, `mean ${fmt(s.ci.mean)}`, s.ci.lo === null ? "no interval (fewer than two runs)" : `${fmt(s.ci.lo)} to ${fmt(s.ci.hi)}`, `${plural(s.ci.n, "completed run")}`] })) });
   const left = stats.filter((s) => s.cens || s.failed || s.excl).map((s) => `${s.p.f.label}: ${s.cens} censored, ${s.failed} failed, ${s.excl} excluded by a rule`);
   $("est-cap").textContent = `The mean of ${what} over each family's completed runs, with ${MEAN_CI_METHOD}. Censored, failed and excluded runs are left out` +
     (left.length ? ` (${left.join("; ")}).` : "; none here.") + (state.phase !== null ? ` Phase ${state.phase} only.` : "");

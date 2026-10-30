@@ -2,7 +2,7 @@
 // A strip shows only runs that the manifest says share a configuration; nothing is averaged here.
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, cssVar, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, bindTip, codeOf, cssVar, dataLine, el, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -21,20 +21,25 @@ async function onOpen({ source, rel, label }) {
     state.market = isMarketPortrayal(doc);   // the declaration's portrayal (metaplan C1)
     state.manifest = await openManifest(source, rel);
     showRelease(state.manifest);
+    dataLine(label, codeOf(state.manifest));
+    // The model's own time unit (UX-005): a market, or runs that say "period", step by period.
+    state.unit = state.market || state.manifest.runs.some((r) => r.time_unit === "period") ? "period" : "tick";
     fillConfigs();
     const want = queryParam("config");   // a family chosen on the Results page
     const first = state.manifest.configs.some((c) => c.config_id === want) ? want : state.manifest.configs[0].config_id;
     $("config").value = first;
     await loadConfig(first);
-    status($("status"), `Opened the batch ${label}: ${state.manifest.runs.length} runs of ${state.manifest.model} in ` +
-      `${state.manifest.configs.length} configurations. File hashes checked.`);
+    status($("status"), `Opened the batch ${label}: ${plural(state.manifest.runs.length, "run")} of ${state.manifest.model} in ` +
+      `${plural(state.manifest.configs.length, "setting")}. File hashes checked.`);
   } else if (doc && doc.schema === "baseagent-trace/v1") {
     state.manifest = null;
     $("config-wrap").hidden = true;
     const tr = prep(projectTrace(doc, label));
     state.market = isMarketTrace(tr);
+    state.unit = state.market ? "period" : "tick";
+    dataLine(label, "unknown (a lone trace has no run record)");
     state.runs = [{ label: label, seed: null, status: null, trace: tr, reference: referenceOf(null, doc) }];
-    notices([["warn", "One trace file, opened on its own: it has no run record, so its configuration, code and " +
+    notices([["warn", "One trace file, opened on its own: it has no run record, so its setting, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
     start();
     status($("status"), `Opened ${label}: ${state.runs[0].trace.frames.length} frames of ${state.runs[0].trace.model}.`);
@@ -56,7 +61,7 @@ function fillConfigs() {
   const { labels } = configLabels(state.manifest.configs);
   sel.replaceChildren(...state.manifest.configs.map((c) => {
     const runs = state.manifest.runs.filter((r) => r.config_id === c.config_id);
-    return el("option", { value: c.config_id, text: `${labels.get(c.config_id)} (${runs.length} runs)` });
+    return el("option", { value: c.config_id, text: `${labels.get(c.config_id)} (${plural(runs.length, "run")})` });
   }));
   $("config-wrap").hidden = false;
   sel.onchange = () => loadConfig(sel.value).catch((e) => status($("status"), e.message, "error"));
@@ -78,7 +83,7 @@ async function loadConfig(configId) {
   const n = [];
   const noTrace = runs.filter((r) => !r.files.trace);
   if (noTrace.length) {
-    n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this configuration have no trace: ` +
+    n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this setting have no trace: ` +
       noTrace.map((r) => `${r.run_id} (seed ${r.seed}, ${r.status}: ${r.reason})`).join("; ") + ". See run accounting."]);
   }
   if (withTrace.length > MAX_STRIP) n.push(["info", `Showing the first ${MAX_STRIP} of ${withTrace.length} traced runs.`]);
@@ -86,7 +91,7 @@ async function loadConfig(configId) {
   notices(n);
   if (!state.runs.length) {
     $("view").hidden = false;
-    $("grids").replaceChildren(el("p", { class: "empty-state", text: "No run in this configuration has a trace to replay." }));
+    $("grids").replaceChildren(el("p", { class: "empty-state", text: "No run in this setting has a trace to replay." }));
     $("series-chart").replaceChildren();
     $("series-twin").replaceChildren();
     $("events-fig").hidden = true;
@@ -119,9 +124,11 @@ function start() {
   tick.max = state.tMax;
   tick.value = state.T;
   buildGrids();
-  $("tick-word").textContent = state.market ? "Period" : "Tick";
-  $("back").setAttribute("aria-label", state.market ? "Previous period" : "Previous tick");
-  $("fwd").setAttribute("aria-label", state.market ? "Next period" : "Next tick");
+  const U = state.unit;
+  $("tick-word").textContent = U === "period" ? "Period" : "Tick";
+  $("back").setAttribute("aria-label", `Previous ${U}`);
+  $("fwd").setAttribute("aria-label", `Next ${U}`);
+  for (const o of $("speed").options) o.textContent = `${o.value} ${U}s/s`;
   $("mrun-wrap").hidden = !state.market || state.runs.length < 2;
   $("market").hidden = !state.market;
   state.mrun = 0;
@@ -211,8 +218,8 @@ function drawGrid(r) {
 
 function render() {
   $("tick").value = state.T;
-  $("tick-label").textContent = state.market
-    ? `Period ${state.T} of ${state.tMin}–${state.tMax} (0 is before the first period).`
+  $("tick-label").textContent = state.unit === "period"
+    ? `Period ${state.T} of ${state.tMin}–${state.tMax}${state.tMin === 0 ? " (0 is before the first period)" : ""}.`
     : `Tick ${state.T} of ${state.tMin}–${state.tMax}.`;
   $("back").disabled = state.T <= state.tMin;
   $("fwd").disabled = state.T >= state.tMax;
@@ -237,7 +244,7 @@ function seriesOf(r) {
 
 function drawSeries() {
   if (!state.series) {
-    $("series-chart").replaceChildren(el("p", { class: "empty-state", text: "These traces carry no per-tick scalars." }));
+    $("series-chart").replaceChildren(el("p", { class: "empty-state", text: `These traces carry no per-${state.unit} scalars.` }));
     $("series-twin").replaceChildren();
     $("series-cap").textContent = "";
     return;
@@ -245,16 +252,16 @@ function drawSeries() {
   const multi = state.runs.length > 1;
   const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null,
     color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 }));
-  const unit = state.market ? "period" : "tick";
+  const unit = state.unit;
   lineChart($("series-chart"), { lines, cursor: state.T, yLabel: state.series, xLabel: unit,
-    tip: (l, i) => [l.name, `t = ${l.t[i]}`, `${state.series} = ${fmt(l.y[i])}`] });
+    tip: (l, i) => [l.name, unit === "period" ? `period ${l.t[i]}` : `t = ${l.t[i]}`, `${state.series} = ${fmt(l.y[i])}`] });
   $("series-cap").textContent = multi
-    ? `${state.series} for each seed of this configuration (one line per run; the dashed line is the current tick). ` +
-      "Runs end at different ticks when the model's stop condition holds."
+    ? `${state.series} for each seed of this setting (one line per run; the dashed line is the current ${unit}). ` +
+      `Runs end at different ${unit}s when the model's stop condition holds.`
     : `${state.series} by ${unit} (the dashed line is the current ${unit}).`;
   const ts = [...new Set(lines.flatMap((l) => l.t))].sort((a, b) => a - b);
   const rows = ts.map((t) => [t, ...lines.map((l) => { const i = l.t.indexOf(t); return i < 0 ? null : l.y[i]; })]);
-  $("series-twin").replaceChildren(tableTwin({ caption: `${state.series} by ${unit}`, columns: [state.market ? "period" : "t", ...lines.map((l) => l.name)],
+  $("series-twin").replaceChildren(tableTwin({ caption: `${state.series} by ${unit}`, columns: [unit === "period" ? "period" : "t", ...lines.map((l) => l.name)],
     rows, numeric: lines.map((_, i) => i + 1).concat(0), filename: `${state.series}.csv` }));
 }
 
@@ -290,9 +297,9 @@ function drawEvents() {
     .attr("stroke", cssVar("--series-2")).attr("stroke-width", 1.5)
     .attr("aria-label", (e) => `${e.kind} at t = ${e.t}, ${field} ${fmt(e[field])}`);
   bindTip(dots, (e) => [e.kind, `t = ${e.t}`, `${field} = ${fmt(e[field])}`]);
-  $("events-cap").textContent = `Events by tick: the field "${field}" (the first numeric field of the events) of each ` +
-    `${[...new Set(evs.map((e) => e.kind))].join(", ")} event, filled up to the current tick and spread sideways within ` +
-    "a tick so they don't overlap.";
+  $("events-cap").textContent = `Events by ${state.unit}: the field "${field}" (the first numeric field of the events) of each ` +
+    `${[...new Set(evs.map((e) => e.kind))].join(", ")} event, filled up to the current ${state.unit} and spread sideways within ` +
+    `a ${state.unit} so they don't overlap.`;
   $("events-twin").replaceChildren(tableTwin({ caption: "Events", columns: ["t", "kind", field],
     rows: evs.map((e) => [e.t, e.kind, e[field]]), numeric: [0, 2], filename: "events.csv" }));
 }

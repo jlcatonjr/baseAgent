@@ -14,23 +14,30 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="app">
   <h1>Trace replay</h1>
+  <p id="data-line" class="data-line" hidden></p>
   <nav aria-label="Analytics applications">
     <a href="../index.html">All applications</a>
-    <a href="../results/index.html">Results</a>
-    <a href="../run/index.html">One run</a>
-    <a href="../ensemble/index.html">One family</a>
-    <a href="../families/index.html">Several families</a>
-    <a href="../versions/index.html">Versions</a>
-    <a href="./index.html" aria-current="page">Trace replay</a>
-    <a href="../accounting/index.html">Run accounting</a>
-    <a href="../compare/index.html">Comparison panel</a>
-    <a href="../conformance/index.html">Conformance</a>
+    <div class="nav-group"><span class="nav-label" id="nav-analyse">Analyse</span><ul aria-labelledby="nav-analyse">
+      <li><a href="../results/index.html">Results</a></li>
+      <li><a href="../run/index.html">One run</a></li>
+      <li><a href="../ensemble/index.html">One family</a></li>
+      <li><a href="../families/index.html">Several families</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-check">Check runs</span><ul aria-labelledby="nav-check">
+      <li><a href="./index.html" aria-current="page">Trace replay</a></li>
+      <li><a href="../accounting/index.html">Run accounting</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-records">Records</span><ul aria-labelledby="nav-records">
+      <li><a href="../versions/index.html">Versions</a></li>
+      <li><a href="../compare/index.html">Comparison panel</a></li>
+      <li><a href="../conformance/index.html">Conformance</a></li>
+    </ul></div>
   </nav>
   <button type="button" id="theme">Theme</button>
 </header>
 <main id="main">
   <p class="lede">Open a saved <code>baseagent-trace/v1</code> file to scrub through one run. Or open a batch folder to
-    see several seeds of one configuration side by side, so a single run isn't read as the result.</p>
+    see several seeds of one setting side by side, so a single run isn't read as the result.</p>
   <section class="panel" aria-labelledby="open-h">
     <h2 id="open-h">Open data</h2>
     <div id="open"></div>
@@ -40,7 +47,7 @@
     <h2 id="view-h">Replay</h2>
     <div id="notices"></div>
     <div class="controls">
-      <label id="config-wrap" hidden>Configuration<select id="config"></select></label>
+      <label id="config-wrap" hidden>Setting<select id="config"></select></label>
       <label>Series<select id="series"></select></label>
       <label id="mrun-wrap" hidden>Market of<select id="mrun"></select></label>
       <button type="button" id="back" aria-label="Previous tick">◀ Step</button>

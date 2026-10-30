@@ -1,7 +1,7 @@
 // Results browser: registered results folders -> experiments -> families and runs, with a basket of families to
 // compare across experiments. Needs the read-only results server (python -m baseagent.analytics.results serve).
 import { configLabels, openManifest, UrlSource } from "../lib/load.js";
-import { badge, el, initTheme, plural, showRelease, status } from "../lib/ui.js";
+import { badge, clearReleases, codeOf, dataLine, el, initTheme, plural, showRelease, status, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const ROOT_KEY = "baseagent-analytics-root";
@@ -59,6 +59,8 @@ async function selectRoot(id) {
   $("root-notices").replaceChildren(...(def && def.id !== id
     ? [el("p", { class: "notice info", text: `This browser remembers your last choice. The registry's default (roots select) is ${def.label}.` })] : []));
   $("detail").hidden = true;
+  clearReleases();
+  dataLine(null, null);
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);
   state.exps = experiments;
   $("exp-panel").hidden = false;
@@ -79,12 +81,12 @@ const counts = (c) => (c ? `${c.completed} / ${c.censored} / ${c.failed}` : "–
 function drawExperiments() {
   const f = $("filter").value.trim().toLowerCase();
   const rows = state.exps.filter((e) => !f || [e.name, e.model, ...(e.tags ?? [])].some((v) => String(v ?? "").toLowerCase().includes(f)));
-  const cols = ["experiment", "model", "started (UTC)", "status", "runs (done / censored / failed)", "design (settings × seeds)", "tags"];
+  const cols = ["experiment", "model", "started", "status", "runs (done / censored / failed)", "design (settings × seeds)", "tags"];
   const head = el("tr", {}, ...cols.map((c) => el("th", { scope: "col", text: c })));
   const body = rows.map((e) => {
     const open = el("button", { type: "button", class: "linkish", text: e.name });
     open.addEventListener("click", () => openExperiment(e));
-    return el("tr", {}, el("td", {}, open), el("td", { text: e.model ?? "–" }), el("td", { text: (e.started ?? "–").slice(0, 16).replace("T", " ") }),
+    return el("tr", {}, el("td", {}, open), el("td", { text: e.model ?? "–" }), el("td", { text: e.started ? utcDate(e.started) : "–" }),
       el("td", { text: e.status }), el("td", { text: e.runs ? `${e.runs} (${counts(e.counts).replace(/ /g, "")})` : "–" }),
       el("td", { text: e.configs ? `${e.configs} × ${e.seeds}` : "–" }), el("td", { text: (e.tags ?? []).join(", ") }));
   });
@@ -110,11 +112,14 @@ async function openExperiment(e) {
   $("families").replaceChildren();
   $("runs").replaceChildren();
   state.man = null;
+  clearReleases();
+  dataLine(null, null);
   if (!e.finished) { $("detail-links").replaceChildren(); return; }
   const url = manifestUrl(state.root.id, e.rel);
   state.manUrl = url;
   state.man = await openManifest(new UrlSource(url), "manifest.json");
   showRelease(state.man);
+  dataLine(`${e.name} (folder ${state.root.label} / ${e.rel})`, codeOf(state.man));
   const runs = state.man.runs;
   const extra = [["Phase", e.phase ?? state.man.phase ?? (tally(runs, "phase") || "not recorded")]];
   if (runs.some((r) => r.tier !== null)) extra.push(["Tier", tally(runs, "tier")]);
@@ -143,7 +148,7 @@ function drawFamilies() {
     runs.forEach((r) => k[r.status]++);
     const q = `manifest=${encodeURIComponent(state.manUrl)}&config=${c.config_id}`;
     const inBasket = state.basket.some((b) => b.manifest === state.manUrl && b.config === c.config_id);
-    const box = el("input", { type: "checkbox", "aria-label": `compare ${labels.get(c.config_id)}`, checked: inBasket });
+    const box = el("input", { type: "checkbox", "aria-label": `add ${labels.get(c.config_id)} to comparison`, checked: inBasket });
     box.addEventListener("change", () => {
       state.basket = state.basket.filter((b) => !(b.manifest === state.manUrl && b.config === c.config_id));
       if (box.checked) state.basket.push({ manifest: state.manUrl, config: c.config_id, label: `${state.exp.name}: ${labels.get(c.config_id)}` });
@@ -187,7 +192,7 @@ function drawBasket() {
     return el("li", {}, `${x.label} `, rm);
   }));
   $("basket-empty").textContent = b.length === 1 ? "One family chosen; choose at least one more to compare." :
-    "None chosen. Tick \"add to comparison\" beside two or more families; they may come from different experiments.";
+    "None chosen. Check \"add to comparison\" beside two or more families; they may come from different experiments.";
   $("basket-empty").hidden = b.length > 1;
   const link = $("compare-link");
   link.hidden = b.length < 2;
