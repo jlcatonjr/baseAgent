@@ -240,3 +240,6 @@ input[type="number"] { width: 10ch; }
 .panel.loaded .status { margin: 0; flex: 1 1 auto; }
 .panel.loaded details.open-other { margin: 0; }
 .panel.loaded details.open-other[open] { flex: 1 1 100%; }
+/* A set of controls laid out with its siblings, hidden together when they have nothing to act on (UX-216). */
+.group { display: contents; }
+.muted { color: var(--text-secondary); }

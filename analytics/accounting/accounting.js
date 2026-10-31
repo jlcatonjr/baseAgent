@@ -48,7 +48,7 @@ async function onOpen({ source, rel, label, name }) {
   state.m = await openManifest(source, rel);
   state.url = source instanceof UrlSource ? label : null;
   const m = state.m;
-  await contextBar({ view: "accounting", url: state.url, name, configs: m.configs });
+  await contextBar({ view: "accounting", url: state.url, name, configs: m.configs, runs: m.runs });
   showRelease(m);
   dataLine(name, codeOf(m));
   const cl = configLabels(m.configs);

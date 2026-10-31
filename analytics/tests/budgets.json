@@ -51,6 +51,13 @@
   "ux2-words": {"controls": 81, "aboveFold": 57},
   "ux2-families-identity": {"controls": 37, "aboveFold": 21},
   "versions": {"controls": 21, "aboveFold": 16},
-  "depth": {"controls": 18, "aboveFold": 18}
+  "depth": {"controls": 18, "aboveFold": 18},
+  "fix-disk-after-link": {"controls": 70, "aboveFold": 30},
+  "fix-run-replay": {"controls": 162, "aboveFold": 43},
+  "fix-unknown-run": {"controls": 70, "aboveFold": 26},
+  "fix-missing-folder": {"controls": 18, "aboveFold": 18},
+  "fix-withheld": {"controls": 18, "aboveFold": 18},
+  "fix-no-traces": {"controls": 18, "aboveFold": 18},
+  "fix-error-alert": {"controls": 44, "aboveFold": 26}
  }
 }

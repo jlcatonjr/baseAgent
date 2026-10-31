@@ -48,7 +48,7 @@ async function folderLabel(root) {
 // `name`: the experiment's name. `configs`, `config`, `configLabel`: the families and the one in view, if any.
 // `run`: the run in view, if any.
 // `current`: false when the page shows only part of what its tab names (Compare families with some of the families).
-export async function contextBar({ view, url = null, name, configs = [], config = null, configLabel = null, run = null, current = true }) {
+export async function contextBar({ view, url = null, name, configs = [], config = null, configLabel = null, run = null, current = true, runs = null }) {
   const place = serverPlace(url);
   const crumbs = [];
   if (place) {
@@ -57,7 +57,7 @@ export async function contextBar({ view, url = null, name, configs = [], config 
   const overview = viewHref("overview", url);
   crumbs.push([name, overview]);
   if (config && configLabel) crumbs.push([`family ${configLabel}`, url && view !== "ensemble" ? viewHref("ensemble", url, config) : null]);
-  if (run) crumbs.push([`run ${run}`, null]);
+  if (run) crumbs.push([`run ${run}`, url && view !== "run" ? `${viewHref("run", url, config)}&run=${encodeURIComponent(run)}` : null]);
   const last = crumbs.length - 1;
   const nav = document.getElementById("crumbs");
   nav.replaceChildren(el("ol", {}, ...crumbs.map(([text, href], i) => el("li", {},
@@ -65,7 +65,13 @@ export async function contextBar({ view, url = null, name, configs = [], config 
   nav.hidden = false;
   const tabs = document.getElementById("exp-nav");
   if (url) {
-    const items = VIEWS.map(([key, text]) => [key, text, viewHref(key, url, key === "families" || key === "accounting" ? null : config, configs)])
+    // Replay is offered for what it can show (UX-216/227): it opens a family with a saved trace, and says so when the
+    // family in view (or, with none in view, the whole experiment) has none.
+    const traced = (r) => r.files?.trace;
+    const replayAt = config ?? (runs?.find(traced)?.config_id ?? null);
+    const noTrace = runs ? !runs.some((r) => traced(r) && (!config || r.config_id === config)) : false;
+    const items = VIEWS.map(([key, text]) => [key, key === "replay" && noTrace ? `${text} (no traces)` : text,
+      viewHref(key, url, key === "families" || key === "accounting" ? null : key === "replay" ? replayAt : config, configs)])
       .filter(([, , href]) => href);
     tabs.replaceChildren(el("span", { class: "nav-label", text: "This experiment" }), el("ul", {}, ...items.map(([key, text, href]) =>
       el("li", {}, key === view && current ? el("a", { href, "aria-current": "page", text }) : el("a", { href, text })))));

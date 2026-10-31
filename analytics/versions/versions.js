@@ -4,7 +4,7 @@
 // The page compares code identities for equality only; it runs no check and computes no verdict.
 import { api, queryParam } from "../lib/load.js";
 import { crumbsOnly, resultsHref, setTitle } from "../lib/context.js";
-import { dataLine, el, fitChoice, initHeader, plural, read, ROOT_KEY, status, store, tableTwin, utcDate } from "../lib/ui.js";
+import { dataLine, el, fitChoice, initHeader, plural, read, ROOT_KEY, status, store, tableTwin, utcDate, missingFolder } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const NO_STUDY = "No study recorded";
@@ -57,7 +57,9 @@ async function selectRoot(id) {
   setTitle(state.root.label, "Versions");
   dataLine(`folder ${state.root.label}`, "code identity per experiment (see Studies and their lineage)");
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
-  status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`);
+  status($("status"), state.root.available ? `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`
+    : `Folder ${state.root.label} is missing.`, state.root.available ? "info" : "warn");
+  if (!state.root.available) $("studies").replaceChildren(el("p", { class: "empty-state", text: missingFolder(state.root) }));
 }
 
 // The manifest's code block, from the experiment list (the results server summarises it): identity and file count.

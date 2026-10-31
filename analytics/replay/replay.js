@@ -3,7 +3,7 @@
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed, UrlSource } from "../lib/load.js";
 import { contextBar, syncAddress } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -31,10 +31,18 @@ async function onOpen({ source, rel, label, name }) {
     // The model's own time unit (UX-005): a market, or runs that say "period", step by period.
     state.unit = state.market || state.manifest.runs.some((r) => r.time_unit === "period") ? "period" : "tick";
     fillConfigs();
-    const want = queryParam("config");   // a family chosen on the Results page
+    // ?run= replays one run within its family, so its status and record stay in view (UX-215); else ?config= picks the
+    // family (from Results), else the first.
+    const only = state.manifest.runs.find((r) => r.run_id === queryParam("run") && r.files.trace) ?? null;
+    const askedRun = queryParam("run");
+    const named = state.manifest.runs.find((r) => r.run_id === askedRun) ?? null;   // a run with no trace keeps its family
+    const want = only?.config_id ?? named?.config_id ?? queryParam("config");
     const first = state.manifest.configs.some((c) => c.config_id === want) ? want : state.manifest.configs[0].config_id;
     $("config").value = first;
-    await loadConfig(first);
+    substituted(askedRun && !only ? (named ? `Run ${askedRun} saved no trace; showing its family.`
+      : `There is no run ${askedRun} in ${name}; showing the first family.`)
+      : want && want !== first ? `There is no family ${want} in ${name}; showing the first.` : null);
+    await loadConfig(first, only?.run_id ?? null);
     status($("status"), `Opened ${name}: ${plural(state.manifest.runs.length, "run")} of ${state.manifest.model} in ` +
       `${plural(state.manifest.configs.length, "setting")}. File hashes checked.`);
   } else if (doc && doc.schema === "baseagent-trace/v1") {
@@ -74,24 +82,33 @@ function fillConfigs() {
   sel.onchange = () => loadConfig(sel.value).catch((e) => status($("status"), e.message, "error"));
 }
 
-async function loadConfig(configId) {
+async function loadConfig(configId, only = null) {
   stop();
   const m = state.manifest;
   const { labels } = configLabels(m.configs);
-  await contextBar({ view: "replay", url: state.url, name: state.name, configs: m.configs, config: configId, configLabel: labels.get(configId) });
-  if (state.url) syncAddress({ config: configId });
+  await contextBar({ view: "replay", url: state.url, name: state.name, configs: m.configs, config: configId, configLabel: labels.get(configId), run: only, runs: m.runs });
+  if (state.url) syncAddress({ config: configId, run: only });
   const runs = m.runs.filter((r) => r.config_id === configId);
   const withTrace = runs.filter((r) => r.files.trace);
-  const shown = withTrace.slice(0, MAX_STRIP);
+  const shown = only ? withTrace.filter((r) => r.run_id === only) : withTrace.slice(0, MAX_STRIP);
+  const intro = $("replay-intro");
+  if (only) {
+    const one = shown[0];
+    intro.replaceChildren(`Run ${one.run_id}, seed ${one.seed}, of this family, frame by frame. `,
+      el("button", { type: "button", class: "linkish", text: "Show all the seeds of this family side by side" }));
+    intro.querySelector("button").addEventListener("click", () => loadConfig(configId).catch((e) => status($("status"), e.message, "error")));
+  } else {
+    intro.textContent = "The seeds of one family side by side, frame by frame, so a single run isn't read as the result.";
+  }
   state.runs = [];
   for (const r of shown) {
     const raw = await readListed(state.source, r.files.trace, r.run_id);
     const tr = prep(projectTrace(raw, r.files.trace.path));
-    state.runs.push({ label: `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, trace: tr,
+    state.runs.push({ label: only ? `run ${r.run_id}, seed ${r.seed}` : `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, trace: tr,
       reference: state.market ? referenceOf(r.reference, raw) : null });
   }
   const n = [];
-  const noTrace = runs.filter((r) => !r.files.trace);
+  const noTrace = only ? [] : runs.filter((r) => !r.files.trace);
   if (noTrace.length) {
     n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this setting have no trace: ` +
       noTrace.map((r) => `${r.run_id} (seed ${r.seed}, ${r.status}: ${r.reason})`).join("; ") + ". See run accounting."]);
@@ -100,8 +117,15 @@ async function loadConfig(configId) {
   if (new Set(runs.map((r) => r.commit)).size > 1) n.push(["warn", "These runs were made from different code commits."]);
   notices(n);
   if (!state.runs.length) {
+    // nothing to play: no controls that do nothing (UX-216), and a way on
     $("view").hidden = false;
-    $("grids").replaceChildren(el("p", { class: "empty-state", text: "No run in this setting has a trace to replay." }));
+    $("playback").hidden = true;
+    $("series-chart").closest("figure").hidden = true;
+    $("tick-label").textContent = "";
+    $("legend").replaceChildren();
+    const acc = state.url ? el("a", { href: `../accounting/index.html?manifest=${encodeURIComponent(state.url)}`, text: "run accounting" }) : "run accounting";
+    $("grids").replaceChildren(el("p", { class: "empty-state" }, "No run in this setting saved a trace, so there is nothing to replay. ",
+      "Choose another family above, or see why runs saved what they did in ", acc, "."));
     $("series-chart").replaceChildren();
     $("series-twin").replaceChildren();
     $("events-fig").hidden = true;
@@ -118,6 +142,8 @@ function notices(list) {
 
 function start() {
   $("view").hidden = false;
+  $("playback").hidden = false;
+  $("series-chart").closest("figure").hidden = false;
   const all = state.runs.flatMap((r) => r.trace.ts);
   state.tMin = Math.min(...all);
   state.tMax = Math.max(...all);

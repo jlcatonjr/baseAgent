@@ -4,7 +4,7 @@
 // (#root=<id>&exp=<rel>). Experiment names are real links, so Back, reload, a new tab and a shared link all work.
 import { api, configLabels, openManifest, UrlSource } from "../lib/load.js";
 import { contextBar, crumbsOnly, resultsHref, viewHref } from "../lib/context.js";
-import { badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, plural, read, readBasket, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
+import { missingFolder, substituted, badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, plural, read, readBasket, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const MAX_RUN_ROWS = 200;   // runs listed on screen at most (UX-012); Run accounting lists and downloads them all
@@ -65,6 +65,10 @@ async function route() {
   if (!state.root || state.root.id !== id) await selectRoot(id);
   const rel = hashParams().get("exp");
   const e = rel === null ? null : state.exps.find((x) => x.rel === rel);
+  // An address naming a folder or experiment that isn't there says so (UX-217), rather than show another silently.
+  const h = hashParams().get("root");
+  substituted(h !== null && !state.roots.some((r) => r.id === h || r.label === h) ? `No results folder "${h}" is registered; showing ${state.root.label}.`
+    : rel !== null && !e ? `There is no experiment "${rel}" in ${state.root.label}; showing its list.` : null);
   if (e) return openExperiment(e).catch(fail);
   showList();
 }
@@ -80,7 +84,8 @@ async function selectRoot(id) {
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);
   state.exps = experiments;
   drawExperiments();
-  status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")}.`);
+  status($("status"), state.root.available ? `${state.root.label}: ${plural(experiments.length, "experiment")}.` : `Folder ${state.root.label} is missing.`,
+    state.root.available ? "info" : "warn");
 }
 
 function showList() {
@@ -120,7 +125,7 @@ function drawExperiments() {
     el("td", { class: "narrow", text: e.configs ? `${e.configs} × ${e.seeds}` : "–" }), el("td", { class: "narrow", text: (e.tags ?? []).join(", ") })));
   $("experiments").replaceChildren(rows.length
     ? el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of experiments" }, el("table", { class: "exps" }, el("thead", {}, head), el("tbody", {}, ...body)))
-    : el("p", { class: "empty-state", text: f ? "No experiment matches the filter." : "No experiments in this folder yet." }));
+    : el("p", { class: "empty-state", text: f ? "No experiment matches the filter." : state.root.available ? "No experiments in this folder yet." : missingFolder(state.root) }));
 }
 
 async function openExperiment(e) {
@@ -131,14 +136,18 @@ async function openExperiment(e) {
   $("back-list").textContent = `All experiments in ${state.root.label}`;
   $("detail-h").textContent = e.name;
   const notes = [];
-  if (!e.finished) notes.push(`This experiment is ${e.status}: ${e.status_note ?? "it has no manifest"}. There is nothing to analyse yet.`);
+  const withheld = /^withheld/.test(e.status ?? "");
+  if (withheld) notes.push(`This experiment is withheld (${e.status.replace(/^withheld:\s*/, "")}). ${e.status_note ?? "Its data is served only while its release verifies"}, so nothing of it is shown.`);
+  else if (!e.finished) notes.push(`This experiment is ${e.status}: ${e.status_note ?? "it has no manifest"}. There is nothing to analyse yet.`);
   if (!e.recorded) notes.push("Found by discovery: it has no experiment.json, so no name, question or notes were recorded.");
   $("detail-notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
   const kv = [["Folder", `${state.root.label} / ${e.rel}`], ["Question", e.question ?? "not recorded"], ["Notes", e.notes ?? "none"],
     ["Model", e.model ?? "–"], ["Design", e.design_kind ? `${e.design_kind}: ${plural(e.configs, "setting")} × ${plural(e.seeds, "seed")}` : "–"],
     ["Runs", e.counts ? `${fmt(e.runs ?? 0, 4, true)}: ${e.counts.completed} completed, ${e.counts.censored} stopped early (censored), ${e.counts.failed} failed` : fmt(e.runs ?? 0, 4, true)], ["Commit", e.commit ?? "unknown"], ["Tags", (e.tags ?? []).join(", ") || "none"],
     ...(e.study ? [["Study", e.study]] : []), ...(e.supersedes ? [["Supersedes", e.supersedes]] : [])];
-  $("detail-meta").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  // Withheld: only what the folder says about itself; no run counts, model or design, which would read as measured.
+  const shown = withheld ? [["Folder", kv[0][1]], ["Runs", "withheld"], ...kv.filter(([k]) => ["Question", "Tags", "Study", "Supersedes"].includes(k))] : kv;
+  $("detail-meta").replaceChildren(...shown.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   $("families").replaceChildren();
   $("runs").replaceChildren();
   state.man = null;
@@ -162,7 +171,7 @@ async function openExperiment(e) {
   state.man = await openManifest(new UrlSource(url), "manifest.json");
   showRelease(state.man);
   dataLine(e.name, codeOf(state.man));   // the name only (UX-107); the folder is in the Folder row
-  await contextBar({ view: "overview", url, name: e.name, configs: state.man.configs });
+  await contextBar({ view: "overview", url, name: e.name, configs: state.man.configs, runs: state.man.runs });
   const runs = state.man.runs;
   const extra = [["Phase", e.phase ?? state.man.phase ?? (tally(runs, "phase") || "not recorded")]];
   if (runs.some((r) => r.tier !== null)) extra.push(["Tier", tally(runs, "tier")]);
@@ -205,7 +214,7 @@ function drawFamilies() {
     return el("tr", {}, el("th", { scope: "row" }, el("a", { href: viewHref("ensemble", state.manUrl, c.config_id), text: label })),
       el("td", { class: "num", text: fmt(runs.length, 4, true) }),
       el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }), ...opt.map(([key]) => el("td", { text: tally(runs, key) || "–" })),
-      el("td", {}, el("a", { href: viewHref("replay", state.manUrl, c.config_id), "aria-label": `Replay seeds of ${label}`, text: "Replay seeds" })),
+      replayCell(c, label),
       el("td", {}, el("label", { class: "check" }, box, el("span", { "aria-hidden": "true", text: "compare" }))));
   });
   $("families").replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of families" },
@@ -217,6 +226,13 @@ function drawFamilies() {
   // One family: "all families" is that family, so there is nothing to choose (UX-101).
   $("run-family").closest("label").hidden = m.configs.length < 2;
   drawRuns();
+}
+
+// The replay link of one family, saying so when no run of it saved a trace (UX-227: depth visible before it is entered).
+function replayCell(c, label) {
+  const none = !state.man.runs.some((r) => r.config_id === c.config_id && r.files?.trace);
+  return el("td", {}, none ? el("span", { class: "muted", text: "no traces" })
+    : el("a", { href: viewHref("replay", state.manUrl, c.config_id), "aria-label": `Replay seeds of ${label}`, text: "Replay seeds" }));
 }
 
 function drawRuns() {

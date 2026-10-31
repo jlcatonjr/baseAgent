@@ -6,7 +6,7 @@ import { configLabels, openManifest, queryParam, runTable, UrlSource } from "../
 import { contextBar, syncAddress } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -58,6 +58,9 @@ async function onOpen({ source, rel, label, name }) {
   pick("stat", queryParam("stat"));
   if (/^\d+$/.test(queryParam("warmup") ?? "")) $("warmup").value = queryParam("warmup");
   state.reporter = $("reporter").value || reps[0].name;
+  const askedRep = queryParam("reporter");
+  substituted([want && want !== state.config ? `There is no family ${want} in ${name}; showing ${labels.get(state.config)}.` : null,
+    askedRep && askedRep !== $("reporter").value ? `${name} records no reporter "${askedRep}"; showing ${state.reporter}.` : null].filter(Boolean).join(" ") || null);
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   status($("status"), `Opened ${name}: ${plural(state.m.runs.length, "run")} of ${state.m.model}, ` +
     (fromFiles ? `${plural(fromFiles, "table file")} read and their hashes checked` : "") +
@@ -70,7 +73,7 @@ async function onOpen({ source, rel, label, name }) {
 // The bar names the family in view, and the address keeps it (UX-002, UX-007).
 function drawContext() {
   const { labels } = configLabels(state.m.configs);
-  contextBar({ view: "ensemble", url: state.url, name: state.name, configs: state.m.configs, config: state.config, configLabel: labels.get(state.config) });
+  contextBar({ view: "ensemble", url: state.url, name: state.name, configs: state.m.configs, config: state.config, configLabel: labels.get(state.config), runs: state.m.runs });
   if (state.url) syncAddress({ config: state.config, reporter: state.reporter, band: $("band").value, stat: $("stat").value, warmup: $("warmup").value });
 }
 

@@ -61,7 +61,7 @@ async function load() {
     const [[url, x]] = [...manifests];
     // Its tab is current only when every family of the experiment is shown (UX-028).
     const all = x.m.configs.every((c) => state.fams.some((f) => f.config === c.config_id));
-    await contextBar({ view: "families", url, name: x.name, configs: x.m.configs, current: all });
+    await contextBar({ view: "families", url, name: x.name, configs: x.m.configs, current: all, runs: x.m.runs });
   } else {
     crumbsOnly([["Results", "../results/index.html"], [`${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}`, null]]);
     setTitle(`${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}`, "Compare families");

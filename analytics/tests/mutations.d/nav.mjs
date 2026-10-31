@@ -21,6 +21,6 @@ export function register({ edit }) {
     { name: "an experiment's load error goes to a hidden node", only: "results", expect: "shows the error in its view",
       apply: (r) => edit(r, "results/results.js", (s) => s.replace("  if (state.exp) {", "  if (false) {")) },
     { name: "a partial comparison claims all families", only: "families", expect: "marks no experiment tab current",
-      apply: (r) => edit(r, "families/families.js", (s) => s.replace("current: all });", "current: true });")) },
+      apply: (r) => edit(r, "families/families.js", (s) => s.replace("current: all, runs: x.m.runs });", "current: true, runs: x.m.runs });")) },
   ];
 }

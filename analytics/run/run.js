@@ -1,9 +1,9 @@
 // One execution: the run record, every model-level reporter over time (one small chart each, never two measures on
 // one axis), the final outputs and the files, with links to the run's family and its trace replay.
-import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable } from "../lib/load.js";
+import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable, UrlSource } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
 import { contextBar, syncAddress } from "../lib/context.js";
-import { pageContents, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +24,7 @@ onResize($("market"), () => state.market && state.trace &&
 
 async function onOpen({ source, rel, label, name }) {
   state.source = source;
-  state.url = queryParam("manifest");
+  state.url = source instanceof UrlSource ? label : null;   // disk data has no address (UX-214)
   state.market = isMarketPortrayal(parseJSON(await source.bytes(rel), rel));   // the declaration's portrayal (C1)
   state.m = await openManifest(source, rel);
   const { labels } = configLabels(state.m.configs);
@@ -36,6 +36,9 @@ async function onOpen({ source, rel, label, name }) {
   const cfg = want?.config_id ?? (state.m.configs.some((c) => c.config_id === queryParam("config")) ? queryParam("config") : state.m.runs[0].config_id);
   fillRuns(cfg);
   state.exp = state.url ? (await experimentName(state.url)).name : name;
+  const askedRun = queryParam("run"), askedCfg = queryParam("config");
+  substituted(askedRun && !want ? `There is no run ${askedRun} in ${state.exp}; showing run ${$("run").value}.`
+    : !askedRun && askedCfg && cfg !== askedCfg ? `There is no family ${askedCfg} in ${state.exp}; showing ${labels.get(cfg)}.` : null);
   await showRun(want ? want.run_id : $("run").value);
   dataLine(state.exp, codeOf(state.m));
   status($("status"), `Opened ${state.exp}: ${plural(state.m.runs.length, "run")} of ${state.m.model}.`);
@@ -55,7 +58,7 @@ async function showRun(id) {
   for (const p of ["view", "series-panel", "out-panel"]) $(p).hidden = false;
   $("run-h").textContent = `Run ${r.run_id}: ${state.labels.get(r.config_id)}, seed ${r.seed}`;
   await contextBar({ view: "run", url: state.url, name: state.exp ?? "experiment", configs: state.m.configs, config: r.config_id,
-    configLabel: state.labels.get(r.config_id), run: r.run_id });
+    configLabel: state.labels.get(r.config_id), run: r.run_id, runs: state.m.runs });
   if (state.url) syncAddress({ config: r.config_id, run: r.run_id });
   const notes = [];
   if (r.status === "failed") notes.push(`This run failed: ${r.reason}${r.error ? ` (${r.error.type}: ${r.error.message}${r.error.where ? `, ${r.error.where}` : ""})` : ""}. Its samples before the failure are shown.`);
@@ -72,10 +75,8 @@ async function showRun(id) {
   const q = state.url ? `manifest=${encodeURIComponent(state.url)}&config=${r.config_id}` : null;
   const links = [];
   if (q) links.push(el("a", { href: `../ensemble/index.html?${q}`, text: "its family" }));
-  if (state.url && r.files.trace) {
-    const dir = state.url.slice(0, state.url.lastIndexOf("/") + 1);
-    links.push(el("a", { href: `../replay/index.html?trace=${encodeURIComponent(dir + r.files.trace.path)}`, text: "replay its trace" }));
-  }
+  // The replay opens this run within its experiment, so its family, status and record stay in view (UX-215).
+  if (q && r.files.trace) links.push(el("a", { href: `../replay/index.html?${q}&run=${encodeURIComponent(r.run_id)}`, text: "replay its trace" }));
   $("links").replaceChildren(...links.flatMap((a, i) => (i ? [" · ", a] : [a])));
   state.table = await runTable(state.source, r);
   drawSeries();

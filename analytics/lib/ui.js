@@ -64,8 +64,17 @@ export function cssVar(name) {
 
 // -- status -----------------------------------------------------------------------------------------------------
 export function status(node, msg, kind = "info") {
+  // An error interrupts (role alert, set before the text so it is announced); everything else waits (UX-223).
+  node.setAttribute("role", kind === "error" ? "alert" : "status");
   node.textContent = msg;
   node.dataset.kind = kind;
+}
+
+// When the address asks for something the data doesn't hold (an experiment, a run, a family, a reporter), the page
+// shows something else: it says so, at the top of the page, rather than substitute silently (UX-217). `null` clears.
+export function substituted(text) {
+  document.getElementById("substituted")?.remove();
+  if (text) document.querySelector("main")?.prepend(el("p", { id: "substituted", class: "notice", role: "note", text }));
 }
 
 // -- tooltip ----------------------------------------------------------------------------------------------------
@@ -189,6 +198,9 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
     try {
       status(statusNode, "Loading…");
       const opened = await make();
+      // Data from the reader's disk has no address: drop the previous link's data and choices, so neither the page's
+      // links nor a reload can name or reopen other data as this (UX-214).
+      if (!(opened.source instanceof UrlSource) && location.search) history.replaceState(history.state, "", location.pathname + location.hash);
       clearReleases();   // a new file: the releases shown are only those of what it opens
       await onOpen(opened);
       if (hint) hint.hidden = true;
@@ -352,3 +364,6 @@ export function pageContents() {
     el("ul", {}, ...heads.map((h) => el("li", {}, el("a", { href: `#${h.id}`, text: h.textContent.trim() })))));
   (document.getElementById("context") ?? document.querySelector("main"))?.append(nav);
 }
+
+// What a missing results folder says, wherever it is listed (UX-219): where it was, and the two ways on.
+export const missingFolder = (r) => `Folder ${r.label} is missing at ${r.path}. Restore it there, or forget it with python -m baseagent.analytics.results roots remove ${r.label}.`;
