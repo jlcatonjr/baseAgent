@@ -249,11 +249,13 @@ significance (§5.2).
 - **Novices.** Researchers or graduate students who know agent-based modelling but have not used the app.
 - **Experts outside the design team.** Researchers who run batch experiments in other ABM tools. They test expertise
   reversal without the bias of having designed the app.
-- **The team.** Jim, Kevin and John are the main users and the source of the task list (RQ0). They designed the app,
-  so their sessions are reported separately.
+- **Jim.** Jim is wholly responsible for this development and is the source of the task list (RQ0). He designed the
+  app, so his sessions are reported separately.
+- **Kevin and John are not participants.** They receive the finished product (P7), and their input comes only after
+  delivery.
 - **Size.** Small groups in repeated formative rounds. A comparative study with inferential claims would be a separate
   decision, with its own design and sample size.
-- **Ethics.** Sessions with people outside the project team need the host institution's approval for research with
+- **Ethics.** Sessions with anyone other than Jim need the host institution's approval for research with
   human participants, and informed consent. Sessions use only synthetic fixtures; Experiment 1 data are never shown.
 
 ### 5.3 Methods, in the order they are cheapest
@@ -265,7 +267,7 @@ significance (§5.2).
    - The counts become budgets in the e2e suite (§8).
    - This measures clutter, not understanding.
 2. **Task interviews and an open card sort (RQ0).**
-   - Jim, Kevin and John each list what they come to the app to do, which gives the task set for every later method.
+   - Jim lists what users come to the app to do, which gives the task set for every later method.
    - Novices and outside experts then sort cards naming the app's contents (experiments, families, runs, accounting,
      comparisons, versions, replays) into groups they name themselves.
    - This happens before the labels in §6 are fixed, so the tests don't measure agreement with the designer's own
@@ -305,6 +307,7 @@ significance (§5.2).
 | P4 | Two formative rounds of task sessions (RQ1, RQ3, RQ5), with sketch maps and delayed retrieval (RQ6) | No task with repeated wrong turns at the same place |
 | P5 | Garden 1-1 and fading (RQ4) | Novices use families correctly unaided; experts not slowed |
 | P6 | Jim decides: replace today's pages, keep both, or revise | Decision recorded; docs and guide updated |
+| P7 | Delivery: the finished app goes to Kevin and John | Their input, received after delivery, opens the next cycle |
 
 ## 6. Strategies for integrating the concepts into the application
 
@@ -483,8 +486,7 @@ This is §9 question 2.
      work, plus the participants' time.
    - **Build first:** P3's prototype straight away, then test it.
 2. **On-screen words.** Domain words only (recommended, S7), or the garden words too?
-3. **Who takes part.** May we recruit novices and outside experts beyond the team, and under which institution's
-   approval process?
+3. **Who takes part.** May we recruit novices and outside experts, and under which institution's approval process?
 4. **Replace or coexist.** Should the prototype replace today's pages at P6, or should both be kept for a release?
 5. **The iPod source.** Do you have a source for the three-layer remark (§1.1)? If so, I'll add it to the
    bibliography.
@@ -527,6 +529,9 @@ v1 → v2, 31 October 2026.
   - the Single Ease Question replaced NASA-TLX.
 - **New caveats:** the limits of `localStorage`, the cost of moving tools one step deeper, and the cost of the
   sentence controls in clicks.
+
+**Operator correction (31 October):** Jim is wholly responsible for this development; Kevin and John receive the
+finished product and give input only afterward. §5.2, §5.3 and §9 were revised, and P7 (delivery) added.
 
 **Conflict audit (9 findings), all accepted:**
 - **Depth from the hub corrected** to three choices, via the runs table.
