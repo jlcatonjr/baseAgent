@@ -1,4 +1,4 @@
-// Mutations of the comparison panel's v2 rendering (metaplan lane L-C, plan P3); see analytics/tests/mutations.mjs.
+// Mutations of the Analysis file page's v2 rendering (metaplan lane L-C, plan P3); see analytics/tests/mutations.mjs.
 export function register({ edit }) {
   return [
     { name: "the panel draws one interval only", only: "compare-v2", expect: "every interval in the file is drawn",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Comparison Panel</title>
+<title>Analysis file · baseAgent analytics</title>
 <link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../lib/theme.css">
 <script src="../vendor/d3.v7.min.js"></script>
@@ -13,37 +13,36 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="app">
-  <h1>Comparison panel</h1>
-  <p id="data-line" class="data-line" hidden></p>
+  <h1>Analysis file</h1>
   <nav aria-label="Analytics applications">
-    <a href="../index.html">All applications</a>
-    <div class="nav-group"><span class="nav-label" id="nav-analyse">Analyse</span><ul aria-labelledby="nav-analyse">
+    <a href="../index.html">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
       <li><a href="../results/index.html">Results</a></li>
-      <li><a href="../run/index.html">One run</a></li>
-      <li><a href="../ensemble/index.html">One family</a></li>
-      <li><a href="../families/index.html">Several families</a></li>
-    </ul></div>
-    <div class="nav-group"><span class="nav-label" id="nav-check">Check runs</span><ul aria-labelledby="nav-check">
-      <li><a href="../replay/index.html">Trace replay</a></li>
-      <li><a href="../accounting/index.html">Run accounting</a></li>
-    </ul></div>
-    <div class="nav-group"><span class="nav-label" id="nav-records">Records</span><ul aria-labelledby="nav-records">
+      <li><a href="../families/index.html" data-nav="compare-families">Compare families</a></li>
       <li><a href="../versions/index.html">Versions</a></li>
-      <li><a href="./index.html" aria-current="page">Comparison panel</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="../compare/index.html" aria-current="page">Analysis file</a></li>
       <li><a href="../conformance/index.html">Conformance</a></li>
+      <li><a href="../replay/index.html">Trace replay</a></li>
     </ul></div>
   </nav>
   <button type="button" id="theme">Theme</button>
 </header>
 <main id="main">
+  <div id="context" class="context">
+    <nav aria-label="Breadcrumb" id="crumbs" class="crumbs" hidden></nav>
+    <nav aria-label="This experiment" id="exp-nav" class="exp-nav" hidden></nav>
+    <p id="data-line" class="data-line" hidden></p>
+  </div>
   <p class="lede">Draws the comparisons an analysis file reports, with their intervals, n and labels as the file
     states them. It computes nothing: no interval, no verdict and no pooled result comes from this page.</p>
   <p class="notice info">The file formats, <code>baseagent-analysis/v1</code> and <code>v2</code>, are drafts. Who
     decides them is still open.</p>
   <section class="panel" aria-labelledby="open-h">
-    <h2 id="open-h">Open data</h2>
-    <div id="open"></div>
+    <h2 id="open-h">Data</h2>
     <p class="status" id="status" role="status" aria-live="polite">Nothing opened yet.</p>
+    <div id="open"></div>
   </section>
   <section class="panel" id="header-panel" hidden aria-labelledby="title">
     <h2 id="title"></h2>

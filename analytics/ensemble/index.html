@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>One Family</title>
+<title>One family · baseAgent analytics</title>
 <link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../lib/theme.css">
 <script src="../vendor/d3.v7.min.js"></script>
@@ -14,44 +14,44 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="app">
   <h1>One family</h1>
-  <p id="data-line" class="data-line" hidden></p>
   <nav aria-label="Analytics applications">
-    <a href="../index.html">All applications</a>
-    <div class="nav-group"><span class="nav-label" id="nav-analyse">Analyse</span><ul aria-labelledby="nav-analyse">
+    <a href="../index.html">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
       <li><a href="../results/index.html">Results</a></li>
-      <li><a href="../run/index.html">One run</a></li>
-      <li><a href="./index.html" aria-current="page">One family</a></li>
-      <li><a href="../families/index.html">Several families</a></li>
-    </ul></div>
-    <div class="nav-group"><span class="nav-label" id="nav-check">Check runs</span><ul aria-labelledby="nav-check">
-      <li><a href="../replay/index.html">Trace replay</a></li>
-      <li><a href="../accounting/index.html">Run accounting</a></li>
-    </ul></div>
-    <div class="nav-group"><span class="nav-label" id="nav-records">Records</span><ul aria-labelledby="nav-records">
+      <li><a href="../families/index.html" data-nav="compare-families">Compare families</a></li>
       <li><a href="../versions/index.html">Versions</a></li>
-      <li><a href="../compare/index.html">Comparison panel</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="../compare/index.html">Analysis file</a></li>
       <li><a href="../conformance/index.html">Conformance</a></li>
+      <li><a href="../replay/index.html">Trace replay</a></li>
     </ul></div>
   </nav>
   <button type="button" id="theme">Theme</button>
 </header>
 <main id="main">
+  <div id="context" class="context">
+    <nav aria-label="Breadcrumb" id="crumbs" class="crumbs" hidden></nav>
+    <nav aria-label="This experiment" id="exp-nav" class="exp-nav" hidden></nav>
+    <p id="data-line" class="data-line" hidden></p>
+  </div>
   <p class="lede">How much do runs of one setting differ by seed? Each family (the runs of one setting) is shown on its
-    own; nothing here pools runs across settings.</p>
+    own; nothing here pools runs across settings. A censored run stopped early (at a step or time limit): its last value
+    is where it stopped, so the means use completed runs only.</p>
   <section class="panel" aria-labelledby="open-h">
-    <h2 id="open-h">Open data</h2>
-    <div id="open"></div>
+    <h2 id="open-h">Data</h2>
     <p class="status" id="status" role="status" aria-live="polite">Nothing opened yet.</p>
+    <div id="open"></div>
   </section>
   <section class="panel" id="view" hidden aria-labelledby="view-h">
     <h2 id="view-h">Family</h2>
     <div class="controls">
-      <label>Setting<select id="config"></select></label>
+      <label>Family (setting)<select id="config"></select></label>
       <label id="phase-wrap" hidden>Phase (runs of one phase only)<select id="phase"></select></label>
       <label>Reporter<select id="reporter"></select></label>
       <label>Band<select id="band"><option value="10">10th–90th percentile</option><option value="25">25th–75th percentile</option></select></label>
       <label>Statistic per run<select id="stat"><option value="final">value at the run's last sample</option><option value="window">mean from the warm-up's end</option><option value="recorded">the run's recorded value (run record)</option></select></label>
-      <label>Warm-up ends at <span id="warmup-unit">tick</span><input type="number" id="warmup" min="0" step="1" value="0"></label>
+      <label><span>Warm-up ends at <span id="warmup-unit">tick</span></span><input type="number" id="warmup" min="0" step="1" value="0"></label>
     </div>
     <div id="notices"></div>
     <dl class="kv" id="summary"></dl>

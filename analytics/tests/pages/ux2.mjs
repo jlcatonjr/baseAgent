@@ -15,7 +15,7 @@
 //   ux2-phase-option  UX-111: phase options read "pilot, 4 runs", one set of brackets at most.
 //   ux2-market-run    UX-110: a market's period 0 (a row with no values) is said to have none, per reporter.
 //   ux2-market-family UX-110: the same on One family's "When sampled".
-//   ux2-families-identity  D5: Several families gives each family's code identity and notes when the identities
+//   ux2-families-identity  D5: Compare families gives each family's code identity and notes when the identities
 //                     differ (two synthetic versions experiments with different identities and no commit).
 //   ux2-words         UX-113: no position words ("below", "above") in the pages' own sentences.
 const MAN = "../fixtures/schelling-sweep/manifest.json";

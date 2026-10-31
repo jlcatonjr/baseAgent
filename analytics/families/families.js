@@ -7,8 +7,9 @@
 // trajectories and the means, and counted in the table and captions.
 import { experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
 import { dotInterval, lineChart } from "../lib/charts.js";
+import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { codeOf, cssVar, dataLine, el, fitChoice, fmt, initTheme, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, readBasket, store, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -17,20 +18,20 @@ const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 const COLORS = ["--series-1", "--series-2", "--series-3"];
 
-initTheme($("theme"));
+initHeader();
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
-for (const id of ["reporter", "stat", "ref"]) $(id).addEventListener("change", redraw);
+// The choices are kept in the address (UX-037), beside the families.
+const keep = () => syncAddress({ reporter: $("reporter").value, stat: $("stat").value, ref: $("ref").value, warmup: $("warmup").value });
+for (const id of ["reporter", "stat", "ref"]) $(id).addEventListener("change", () => { keep(); redraw(); });
+$("warmup").addEventListener("input", keep);
 $("phase").addEventListener("change", () => { if (!state.fams.length) return; state.phase = $("phase").value; applyPhase(); keepFocus(render); });
 $("warmup").addEventListener("input", redraw);
 onResize($("traj"), redraw);
 
 async function load() {
   const specs = new URLSearchParams(location.search).getAll("f");
-  if (specs.length < 2) {
-    status($("status"), "Choose two or more families on the Results page (check \"add to comparison\"), then follow its link here.", "warn");
-    return;
-  }
+  if (specs.length < 2) return offerChosen();
   const manifests = new Map();
   for (const s of specs) {
     const cut = s.lastIndexOf("|");
@@ -44,7 +45,7 @@ async function load() {
     }
     const { source, m, name, folder } = manifests.get(url);
     const cfg = m.configs.find((c) => c.config_id === config);
-    if (!cfg) throw new LoadError(`setting ${config} is not in ${url}`);
+    if (!cfg) throw new LoadError(`setting ${config} is not in ${name}`);
     const runs = m.runs.filter((r) => r.config_id === config);
     const tables = new Map();
     for (const r of runs) {
@@ -55,6 +56,16 @@ async function load() {
   }
   // Every family's release is named (UX-001): the banner lists each one with its own terms.
   for (const { m } of manifests.values()) showRelease(m);
+  // One experiment: its context bar. Several: a short trail back to Results (UX-002).
+  if (manifests.size === 1) {
+    const [[url, x]] = [...manifests];
+    // Its tab is current only when every family of the experiment is shown (UX-028).
+    const all = x.m.configs.every((c) => state.fams.some((f) => f.config === c.config_id));
+    await contextBar({ view: "families", url, name: x.name, configs: x.m.configs, current: all });
+  } else {
+    crumbsOnly([["Results", "../results/index.html"], [`${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}`, null]]);
+    setTitle(`${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}`, "Compare families");
+  }
   dataLine([...new Set([...manifests.values()].map((x) => x.name))].join(", "), codeOf(...[...manifests.values()].map((x) => x.m)));
   state.unit = state.fams.some((f) => f.all.some((r) => r.time_unit === "period")) ? "period" : "tick";
   $("warmup-unit").textContent = state.unit;
@@ -73,6 +84,9 @@ async function load() {
   $("reporter").replaceChildren(...common.map((n) => el("option", { value: n, text: n })));
   fitChoice($("reporter"));
   $("ref").replaceChildren(...state.fams.map((f, i) => el("option", { value: String(i), text: f.label })));
+  const q = new URLSearchParams(location.search);
+  for (const id of ["reporter", "stat", "ref"]) if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
+  if (/^\d+$/.test(q.get("warmup") ?? "")) $("warmup").value = q.get("warmup");
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   state.phases = [...new Set(state.fams.flatMap((f) => f.all.map(phaseOf)))].sort();
   if (state.phases.length > 1) {
@@ -128,13 +142,17 @@ function drawList() {
   const excl = state.fams.reduce((a, f) => a + f.runs.length - f.used.length, 0);
   if (excl) notes.push(`${plural(excl, "run")} excluded by a rule ${excl === 1 ? "is" : "are"} left out of the trajectories and means (see the "excluded" column).`);
   state.notes = notes;
-  const head = el("tr", {}, ...["family", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "commit", "code identity"].map((c) => el("th", { scope: "col", text: c })));
+  const head = el("tr", {}, ...["family", "experiment", "full setting", "model", "phase", "runs", "completed / censored / failed", "excluded by a rule", "seeds", "started (UTC)", "commit", "code identity"].map((c) => el("th", { scope: "col", text: c })));
   const body = state.fams.map((f) => {
     const k = { completed: 0, censored: 0, failed: 0 };
     f.runs.forEach((r) => k[r.status]++);
     const ex = f.runs.filter((r) => r.excluded);
     const phases = [...new Set(f.all.map(phaseOf))];
-    return el("tr", {}, el("td", { text: f.label }), el("td", { text: f.setting }), el("td", { text: f.m.model }),
+    // Each family opens in One family, and its experiment in Results when it came from the results server (UX-031).
+    const place = serverPlace(f.url);
+    return el("tr", {}, el("td", {}, el("a", { href: viewHref("ensemble", f.url, f.config), text: f.label })),
+      el("td", {}, place ? el("a", { href: resultsHref(place.root, place.rel), text: f.name }) : f.name),
+      el("td", { text: f.setting }), el("td", { text: f.m.model }),
       el("td", { text: state.phase === null ? phases.join(", ") : `${state.phase} (of ${phases.join(", ")})` }), el("td", { class: "num", text: String(f.runs.length) }),
       el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }),
       el("td", { text: ex.length ? ex.map((r) => `${r.run_id}: excluded by rule: ${r.excluded.rule}`).join("; ") : "none" }),
@@ -257,4 +275,26 @@ function render() {
     "Families from different experiments may also differ in code or host (see the notes under Families)." + (state.phase !== null ? ` Phase ${state.phase} only.` : "");
   $("diff-twin").replaceChildren(tableTwin({ caption: "differences from the reference", columns: [...ID_COLS, "minus (reference)", "reference experiment folder", "reference setting id", "statistic", "difference", "low", "high", "Welch df", "n", "n reference", "phase"],
     rows: diffs.map((d) => [...ids(d.s.p.f), r0.p.f.label, r0.p.f.folder, r0.p.f.config, what, d.w.diff, d.w.lo, d.w.hi, d.w.df, d.w.na, d.w.nb, phaseCol()]), numeric: [10, 11, 12, 13, 14, 15], filename: "families-differences.csv" }));
+}
+
+// No families in the address (the page was opened from the nav): offer the families chosen on Results (UX-006).
+function offerChosen() {
+  const b = readBasket();
+  const toResults = el("a", { href: "../results/index.html", text: "Results" });
+  if (b.length >= 2) {
+    const href = `index.html?${b.map((x) => `f=${encodeURIComponent(`${x.manifest}|${x.config}`)}`).join("&")}`;
+    status($("status"), `You have chosen ${plural(b.length, "family", "families")} on Results.`);
+    $("chosen").replaceChildren(el("ul", {}, ...b.map((x) => el("li", { text: x.label }))),
+      el("p", {}, el("a", { href, class: "primary", text: `Compare these ${b.length} families` }), " · change the choice in ", toResults, "."));
+    return;
+  }
+  status($("status"), b.length === 1 ? "One family chosen; choose at least one more." : "No families chosen yet.", "warn");
+  // The one chosen family: where it came from, and a way to remove it (UX-031).
+  const one = b.length === 1 ? (() => {
+    const place = serverPlace(b[0].manifest);
+    const rm = el("button", { type: "button", text: "Remove it" });
+    rm.addEventListener("click", () => { store(BASKET_KEY, "[]"); drawCompareNav([]); offerChosen(); });
+    return el("p", {}, place ? el("a", { href: resultsHref(place.root, place.rel), text: b[0].label }) : b[0].label, " ", rm);
+  })() : null;
+  $("chosen").replaceChildren(...(one ? [one] : []), el("p", {}, "In ", toResults, ", open an experiment and tick \"compare\" beside two or more families; they may come from different experiments."));
 }

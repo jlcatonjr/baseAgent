@@ -3,10 +3,11 @@
 // Metaplan P4 and P5: when runs carry an `llm` block, their call accounting per setting, with infrastructure failures
 // kept apart from replies; runs excluded by a rule are listed with the rule and, by default, left out of rates; a
 // batch that spans several phases is counted within one chosen phase.
-import { configLabels, openManifest } from "../lib/load.js";
+import { configLabels, openManifest, UrlSource } from "../lib/load.js";
+import { contextBar } from "../lib/context.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
-import { badge, codeOf, dataLine, el, fitChoice, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { pageContents, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 
 const d3 = window.d3;
 
@@ -29,10 +30,13 @@ const LLM_FIELDS = [
   { field: "no_quote", group: "replies", countOnly: true },
 ];
 const COST_SUM_LABEL = "Recorded cost, accounting sum across the settings counted here (not a comparison)";
+const MAX_ROWS = 1000;
 const GROUP_NAMES = { infra: "infrastructure failure", unknown: "outcome unknown", replies: "reply (as recorded)" };
 
-initTheme($("theme"));
-openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen });
+initHeader();
+openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
+  what: "how an experiment's runs ended (completed, stopped early, failed) per family, the reasons, and every run listed",
+  example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
 $("which").addEventListener("change", () => state.m && drawRates());
 $("filter").addEventListener("change", () => state.m && drawRuns());
 for (const id of ["phase", "excl"]) $(id).addEventListener("change", () => state.m && (drawRates(), drawLLM()));
@@ -42,7 +46,9 @@ onResize($("llm-chart"), () => state.m && state.hasLLM && drawLLM());
 
 async function onOpen({ source, rel, label, name }) {
   state.m = await openManifest(source, rel);
+  state.url = source instanceof UrlSource ? label : null;
   const m = state.m;
+  await contextBar({ view: "accounting", url: state.url, name, configs: m.configs });
   showRelease(m);
   dataLine(name, codeOf(m));
   const cl = configLabels(m.configs);
@@ -62,9 +68,9 @@ async function onOpen({ source, rel, label, name }) {
   }
   if (m.commits.length > 1) notes.push(["warn", `The runs come from ${m.commits.length} code commits.`]);
   if (m.hosts.length > 1) notes.push(["info", `The runs ran on ${m.hosts.length} kinds of host.`]);
-  if (state.phases.length > 1) notes.push(["warn", `This batch holds runs of ${state.phases.length} phases (${state.phases.join(", ")}). ` +
+  if (state.phases.length > 1) notes.push(["warn", `This experiment holds runs of ${state.phases.length} phases (${state.phases.join(", ")}). ` +
     "Runs of different phases are never counted together: the rates and call shares are computed within the phase " +
-    "chosen under Batch. The lists of runs show every phase."]);
+    "chosen under Experiment. The lists of runs show every phase."]);
   $("notices").replaceChildren(...notes.map(([k, t]) => el("p", { class: `notice${k === "info" ? " info" : ""}`, text: t })));
   const kv = [["Model", m.model], ["Design", `${m.design.kind}: ${plural(m.configs.length, "setting")} × ${plural(m.design.seeds.length, "seed")}`],
     ["Runs", `${m.runs.length}`], ["Completed", String(actual.completed)], ["Censored", String(actual.censored)],
@@ -92,12 +98,13 @@ async function onOpen({ source, rel, label, name }) {
       "Infrastructure failures (the call produced no reply) are kept apart from replies. Shares are of the attempts, " +
       "with n, the runs behind them, and a Wilson interval each; settings are never added together."
     : m.augmented || m.runs.some((r) => r.augmented)
-    ? "This batch declares LLM-augmented agents, but no run carries a call record (the `llm` block, F7), so " +
+    ? "This experiment declares LLM-augmented agents, but no run carries a call record (the `llm` block, F7), so " +
       "usable replies, unusable replies, fallback decisions and infrastructure failures can't be told apart here. " +
       "Nothing about those calls is shown."
-    : "No agent in this batch holds the LLM capability, so there are no LLM calls to account for.";
+    : "No agent in this experiment holds the LLM capability, so there are no LLM calls to account for.";
   if (state.hasLLM) drawLLM();
-  status($("status"), `Opened the batch ${label}: ${plural(m.runs.length, "run")} of ${m.model}.`);
+  pageContents();
+  status($("status"), `Opened ${name}: ${plural(m.runs.length, "run")} of ${m.model}.`);
 }
 
 function cfgLabel(c) {
@@ -173,15 +180,21 @@ function drawRuns() {
   const cols = ["run", "setting", "phase", "seed", "status", "steps done", "of", "wall time", "reason", "excluded"];
   const NUM = [3, 5, 6, 7];
   const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: NUM.includes(i) ? "num" : null, text: h })));
-  const body = runs.map((r) => {
+  // At most MAX_ROWS rows on screen (the download has every run); each run id opens the run when the data came by link.
+  const body = runs.slice(0, MAX_ROWS).map((r) => {
     const c = m.configs.find((x) => x.config_id === r.config_id);
-    const cells = [r.run_id, c ? cfgLabel(c) : r.config_id, phaseOf(r), r.seed, null, r.steps_done, r.steps_requested, wallTime(r.wall_s),
+    const cells = [null, c ? cfgLabel(c) : r.config_id, phaseOf(r), r.seed, null, r.steps_done, r.steps_requested, wallTime(r.wall_s),
       reasonKey(r).replace(/^\w+: /, ""), r.excluded ? `excluded by rule: ${r.excluded.rule}` : ""];
-    return el("tr", {}, ...cells.map((v, i) => i === 4 ? el("td", {}, badge(r.status)) : el("td", { class: NUM.includes(i) ? "num" : null, text: String(v) })));
+    const id = state.url ? el("a", { href: `../run/index.html?${new URLSearchParams({ manifest: state.url, run: r.run_id })}`, text: r.run_id }) : r.run_id;
+    return el("tr", {}, el("th", { scope: "row" }, id), ...cells.slice(1).map((v, j) => {
+      const i = j + 1;
+      return i === 4 ? el("td", {}, badge(r.status)) : el("td", { class: NUM.includes(i) ? "num" : null, text: String(v) });
+    }));
   });
+  const cut = runs.length > MAX_ROWS ? el("p", { class: "lede", text: `Showing the first ${fmt(MAX_ROWS, 4, true)} of ${plural(runs.length, "run")}; the download below has every run.` }) : null;
   const csvRows = runs.map((r) => [r.run_id, r.config_index, r.seed, r.status, r.steps_done, r.steps_requested, r.wall_s, r.reason,
     r.error?.type ?? "", r.error?.message ?? "", r.commit ?? "", r.phase ?? "", r.tier ?? "", r.cohort ?? "", r.excluded?.rule ?? "", r.excluded?.reason ?? ""]);
-  $("runs").replaceChildren(
+  $("runs").replaceChildren(...(cut ? [cut] : []),
     el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))),
     tableTwin({ caption: "runs (for download)", columns: ["run", "config", "seed", "status", "steps done", "steps requested", "wall s", "reason",
       "error type", "error message", "commit", "phase", "tier", "cohort", "excluded by rule", "exclusion reason"], rows: csvRows, numeric: [1, 2, 4, 5, 6], filename: "runs.csv" }));
@@ -199,7 +212,7 @@ function drawExcluded() {
       el("td", {}, badge(r.status)), el("td", { text: `excluded by rule: ${r.excluded.rule}` }), el("td", { text: r.excluded.reason ?? "no reason recorded" }));
   });
   $("excluded").replaceChildren(el("p", { text: `${plural(ex.length, "run")} of ${m.runs.length} ${ex.length === 1 ? "is" : "are"} excluded by a rule the ` +
-    "record names. They stay in the lists of runs; whether the rates count them is chosen under Batch." }),
+    "record names. They stay in the lists of runs; whether the rates count them is chosen under Experiment." }),
     el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs excluded by a rule" },
       el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
 }

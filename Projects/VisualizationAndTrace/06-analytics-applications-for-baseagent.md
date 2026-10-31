@@ -387,9 +387,9 @@ in the main checkout (`tmp/` is not tracked).
 | F3 | yes, in process, Python models only | `baseagent/analytics/batch.py`, `outdir.py`; `manifest.schema.json` |
 | F4 | yes; the CDA fix is in the schema, the CDA model is unchanged | `trace.schema.json`; `stream.schema.json`; `baseagent/checks/stream.py` |
 | F6 | partly: reporters, units, warm-up, stop condition and trace hooks; no versioned trace extension yet | `declare.py` |
-| S3, M1, M4, R1 | yes | `analytics/replay/`, `ensemble/`, `accounting/`, `compare/` |
-| Tests | Python suite (`tests/test_analytics_*.py` with the API and CDA tests: 400 pass, 1 skipped); `check_data.mjs` in CI (640 checks); Playwright with axe (1,633 checks) and its mutation check (51 breakages, all caught) run locally (counts of 2026-10-30, after the wave-3 review fixes) | `tests/test_analytics_*.py`, `analytics/tests/` |
-| Results tracking (added 2026-10-30, after §10) | yes: a registry of results folders, named experiments (`baseagent-experiment/v1`), discovery of batch folders, a read-only loopback server, and pages for one run, one family and several families across experiments | `baseagent/analytics/results.py`; `analytics/results/`, `run/`, `families/` |
+| S3, M1, M4, R1 | yes (R1's page is named Analysis file on screen since the navigation revision of 2026-10-30) | `analytics/replay/`, `ensemble/`, `accounting/`, `compare/` |
+| Tests | Python suite (`tests/test_analytics_*.py` with the API and CDA tests: 400 pass, 1 skipped); `check_data.mjs` in CI (640 checks); Playwright with axe (1,833 checks) and its mutation check (60 breakages, all caught) run locally (counts of 2026-10-30, after the navigation revision) | `tests/test_analytics_*.py`, `analytics/tests/` |
+| Results tracking (added 2026-10-30, after §10) | yes: a registry of results folders, named experiments (`baseagent-experiment/v1`), discovery of batch folders, a read-only loopback server, and pages for one run, one family and Compare families (several families across experiments) | `baseagent/analytics/results.py`; `analytics/results/`, `run/`, `families/` |
 | F7 | partly: imported runs carry the study's own LLM call accounting and Run accounting shows it (analytics v2, P4); nothing meters calls a batch makes, so F3 still refuses augmented models | `baseagent/analytics/adapters/exp1_t51.py`; `analytics/accounting/` |
 | B1 | partly: a view of the committed port-conformance evidence (analytics v2, P9); no port runs through the batch runner | `baseagent/analytics/adapters/conformance.py`; `analytics/conformance/` |
 | F5, M2, M3, B2–B4 | no (§9 steps 7–11). The families page covers part of M2 (two or more settings side by side), descriptively | — |
@@ -426,7 +426,7 @@ Departures from this report:
   replay engine; S3 was built instead as `analytics/replay/`, beside the other applications, so it shares their loader
   and checks. The viewer's engine stays unused.
 - **Applications read what the reader opens, not an index.** §7.3 says an application reads only the files in its
-  index. The pages read files the reader opens, or a same-origin relative `?manifest=`, `?trace=`, `?analysis=` or `?f=` link
+  index. The pages read files the reader opens, or a same-origin relative `?manifest=`, `?trace=`, `?analysis=`, `?summary=` or `?f=` link
   and the files that manifest lists in its own folder, each checked against its sha256; only the fixtures have an
   index. A Content-Security-Policy keeps every page to its own origin (@security, 2026-10-30).
 - **A local server for results, beside the static one.** §7.3 calls for a static, read-only server. Browsing many
@@ -434,7 +434,7 @@ Departures from this report:
   confined to an experiment's own `.json`, `.csv` and `.jsonl.gz` files in registered roots (@security, 2026-10-30);
   an imported Experiment 1 experiment is withheld, files and summary alike, unless its release verifies, re-checked
   per request (a synthetic import names no release, so it is withheld too). The other pages still run from any
-  static server.
+  static server, except Versions and Compare families opened from the families chosen on Results, which need it.
 - **Experiment 1's data is kept out by path.** `roots add` and `record` refuse, and discovery skips, any folder inside
   an `AgenticCapital/experiment1` folder (@adversarial, 2026-10-30). The guard is by name; the exposure rule still binds
   copies elsewhere.

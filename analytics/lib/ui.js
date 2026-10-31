@@ -19,6 +19,26 @@ export const ROOT_KEY = "baseagent-analytics-root";   // the remembered results 
 export function store(key, value) { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch { /* per-viewer only */ } }
 export function read(key) { try { return localStorage.getItem(key); } catch { return null; } }
 
+// -- the families chosen for comparison (kept by Results, read by Compare families and the site nav) -----------------
+export const BASKET_KEY = "baseagent-analytics-basket";
+export function readBasket() {
+  try { const b = JSON.parse(read(BASKET_KEY) ?? "[]"); return Array.isArray(b) ? b.filter((x) => x && x.manifest && x.config) : []; } catch { return []; }
+}
+// The site nav's "Compare families" link says how many are chosen (UX-005), and goes straight to them when 2 or more.
+export function drawCompareNav(b = readBasket()) {
+  const a = document.querySelector('header.app nav a[data-nav="compare-families"]');
+  if (!a) return;
+  a.textContent = b.length ? `Compare families (${b.length})` : "Compare families";
+  const base = a.getAttribute("href").split("?")[0];
+  a.setAttribute("href", b.length >= 2 ? `${base}?${b.map((x) => `f=${encodeURIComponent(`${x.manifest}|${x.config}`)}`).join("&")}` : base);
+}
+
+// The header on every page: the theme button and the nav's count of chosen families.
+export function initHeader() {
+  initTheme(document.getElementById("theme"));
+  drawCompareNav();
+}
+
 // -- theme ------------------------------------------------------------------------------------------------------
 const THEME_KEY = "baseagent-analytics-theme";
 export function initTheme(button) {
@@ -121,7 +141,10 @@ export function tableTwin({ caption, columns, rows, numeric = [], filename, maxR
 // -- the "open data" panel --------------------------------------------------------------------------------------
 // kinds: "folder" (a batch directory), "file" (one JSON file). Calls onOpen({source, rel, label, name}): `label` is
 // what was opened as given (a path, for the status line), `name` the batch's or file's name, for the Data line (UX-107).
-export function openPanel(container, { kinds, params = [], onOpen, statusNode, accept = ".json" }) {
+// Before anything is open, the panel says what the page shows and the ways to open something (UX-008): Results, the
+// reader's disk, or the example (`what`, `example`; `results: false` on pages that open a file, not an experiment).
+// Once data is open its choosers fold into "Open other data" (UX-009), so the answer comes first.
+export function openPanel(container, { kinds, params = [], onOpen, statusNode, accept = ".json", what = null, example = null, results = true }) {
   const row = el("div", { class: "controls" });
   if (kinds.includes("folder")) {
     const inp = el("input", { type: "file", webkitdirectory: true, multiple: true, id: "open-folder" });
@@ -149,7 +172,15 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
       if (e.dataTransfer.files.length) go(() => fileOpen(e.dataTransfer.files[0]));
     });
   }
-  container.append(...[row, hint, drop].filter(Boolean));
+  const routes = what ? el("div", { class: "routes" },
+    el("p", {}, el("strong", { text: results ? "No experiment is open. " : "No file is open. " }), `This page shows ${what}. Open one:`),
+    el("ul", {},
+      results ? el("li", {}, "pick an experiment in ", el("a", { href: "../results/index.html", text: "Results" }), " (needs the results server);") : null,
+      el("li", { text: kinds.includes("folder") ? "open a batch folder from your disk (under \"Open from your disk\");" : "open a file from your disk (under \"Open from your disk\");" }),
+      example ? el("li", {}, el("a", { href: example, text: "try the example" }), ".") : null)) : null;
+  const summary = el("summary", { text: "Open from your disk" });
+  const more = el("details", { class: "open-other", open: true }, summary, ...[row, hint, drop].filter(Boolean));
+  container.append(...[routes, more].filter(Boolean));
   function fileOpen(f) {
     const s = new FileSource([f]);
     return { source: s, rel: f.name, label: f.name, name: f.name };
@@ -161,11 +192,16 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
       clearReleases();   // a new file: the releases shown are only those of what it opens
       await onOpen(opened);
       if (hint) hint.hidden = true;
+      if (routes) routes.hidden = true;
+      more.open = false;
+      summary.textContent = "Open other data";
+      container.closest("section")?.classList.add("loaded");
     } catch (e) {
       status(statusNode, e instanceof LoadError ? e.message : `Could not open it: ${e.message}`, "error");
       if (!(e instanceof LoadError)) console.warn(e);
     }
   }
+  if (routes) status(statusNode, "");
   // ?<param>=relative/path opens a same-origin file at load time (the first of `params` present wins).
   try {
     const p = params.map(queryParam).find((v) => v !== null) ?? null;
@@ -303,4 +339,16 @@ export function utcDate(iso) {
 export function badge(statusName) {
   const icon = { completed: "✓", censored: "◐", failed: "✕" }[statusName] ?? "?";
   return el("span", { class: "badge", "data-status": statusName }, el("span", { "aria-hidden": "true", text: icon }), statusName);
+}
+
+// "On this page" (UX-018): on a page of four or more visible sections, a list of them in the context bar, linked to
+// their headings. Call it after a render that adds, hides or renames sections.
+export function pageContents() {
+  const heads = [...document.querySelectorAll("main section h2[id]")]
+    .filter((h) => h.id !== "open-h" && h.textContent.trim() && h.offsetParent !== null);
+  document.getElementById("toc")?.remove();
+  if (heads.length < 4) return;
+  const nav = el("nav", { id: "toc", class: "toc", "aria-label": "On this page" }, el("span", { class: "nav-label", text: "On this page" }),
+    el("ul", {}, ...heads.map((h) => el("li", {}, el("a", { href: `#${h.id}`, text: h.textContent.trim() })))));
+  (document.getElementById("context") ?? document.querySelector("main"))?.append(nav);
 }

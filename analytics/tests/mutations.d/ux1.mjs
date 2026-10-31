@@ -13,6 +13,6 @@ export function register({ edit }) {
     { name: "period data described in ticks", only: "ux-period", expect: "the warm-up is set in periods",
       apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace('$("warmup-unit").textContent = state.unit;', '$("warmup-unit").textContent = "tick";')) },
     { name: "the nav loses its groups", only: "hub", expect: "the nav groups",
-      apply: (r) => edit(r, "index.html", (s) => s.replace('<ul aria-labelledby="nav-check">', "<ul>")) },
+      apply: (r) => edit(r, "index.html", (s) => s.replace('<ul aria-labelledby="nav-files">', "<ul>")) },
   ];
 }

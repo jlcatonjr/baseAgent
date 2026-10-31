@@ -121,7 +121,7 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   `baseagent/analytics/dictionaries/`,
   `table.schema.json` (`baseagent-table/v1`), `run.schema.json` (`baseagent-run/v1`), `manifest.schema.json`
   (`baseagent-manifest/v1`) and `analysis.schema.json` (`baseagent-analysis/v1` and `baseagent-analysis/v2`, both
-  DRAFT; the owner of v1 is still open, and v2 is what `adapters.exp1_analysis` writes and the comparison panel reads),
+  DRAFT; the owner of v1 is still open, and v2 is what `adapters.exp1_analysis` writes and the Analysis file page reads),
   `stream.schema.json` (`baseagent-stream/v1`: a format the ports already emit, written down on 2026-10-30 and not yet
   checked against the native ports' streams), and the applications in `analytics/`. They may change in any release
   until they are listed above.

@@ -1,4 +1,4 @@
-// e2e checks of the comparison panel on baseagent-analysis/v2 (DRAFT) files (metaplan lane L-C, plan P3).
+// e2e checks of the Analysis file page on baseagent-analysis/v2 (DRAFT) files (metaplan lane L-C, plan P3).
 // compare-v2: the adapter's output on the synthetic ANALYSIS.json (C1-C8, several kinds, every level null).
 // compare-v2-levels: a hand-written synthetic file whose intervals state two levels, one states none, plus a v1 interval.
 // The panel computes nothing, so every check compares what is drawn or printed with what the file holds.

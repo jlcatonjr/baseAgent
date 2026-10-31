@@ -1,11 +1,12 @@
-// R1 comparison panel (report 06 §6.2): displays a baseagent-analysis/v1 or v2 (DRAFT) file and never computes.
+// R1 Analysis file page (report 06 §6.2): displays a baseagent-analysis/v1 or v2 (DRAFT) file and never computes.
 // Every number and label on the page is read from the file; the page only groups comparisons by band and unit, so that
 // each chart has one axis, and flags a comparison declared after its data. v2 (plan P3): every interval a comparison
 // reports is drawn, one line style per interval kind, each labelled with its kind and its level ("level not stated"
 // when the file gives none; a level is never inferred), and the file's `details` and `qualifiers` are shown as written.
+import { setTitle } from "../lib/context.js";
 import { LoadError, parseJSON } from "../lib/load.js";
 import { dotInterval } from "../lib/charts.js";
-import { bindTip, cssVar, dataLine, el, fmt, initTheme, onResize, openPanel, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bindTip, cssVar, dataLine, el, fmt, initHeader, onResize, openPanel, pageContents, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 // Headings by the file's `band` field. A comparison with none is described by what the file does not say (UX-106):
@@ -15,8 +16,10 @@ const CAPTIONS = { primary: "Primary comparisons", secondary: "Secondary compari
 const DATE = /^\d{4}-\d{2}-\d{2}/;
 let doc = null;
 
-initTheme($("theme"));
-openPanel($("open"), { kinds: ["file"], params: ["analysis"], statusNode: $("status"), onOpen });
+initHeader();
+openPanel($("open"), { kinds: ["file"], params: ["analysis"], statusNode: $("status"), onOpen, results: false,
+  what: "the comparisons an analysis file reports (baseagent-analysis/v1 or v2), drawn as the file states them",
+  example: "index.html?analysis=../fixtures/example.analysis.json" });
 onResize($("bands"), () => doc && drawBands());
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -76,6 +79,7 @@ function project(raw) {
 }
 
 async function onOpen({ source, rel, label, name }) {
+  setTitle(name, "Analysis file");
   doc = project(parseJSON(await source.bytes(rel), rel));
   $("header-panel").hidden = false;
   // A source that names a release puts it in the banner (UX-001); the file states no terms, so none are assumed here.
@@ -103,7 +107,8 @@ async function onOpen({ source, rel, label, name }) {
   $("file-details").hidden = !doc.details;
   $("file-details-body").replaceChildren(...(doc.details ? [fieldsTable("file-wide fields", doc.details)] : []));
   drawBands();
-  status($("status"), `Opened ${label}: ${doc.comps.length === 1 ? "1 comparison" : `${doc.comps.length} comparisons`}.`);
+  pageContents();
+  status($("status"), `Opened ${name}: ${doc.comps.length === 1 ? "1 comparison" : `${doc.comps.length} comparisons`}.`);
 }
 
 function afterData(c) {

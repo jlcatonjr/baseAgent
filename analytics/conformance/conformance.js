@@ -1,14 +1,17 @@
 // Conformance (P9): displays a baseagent-conformance/v1 summary (metaplan C6), one card per port's evidence file.
 // It computes no verdict and no count: every value is read from the file, which copies it from the committed
 // evidence (experiments/harness/evidence/cda_v15_port_*.json). Text from the file is set with textContent only.
+import { setTitle } from "../lib/context.js";
 import { LoadError, parseJSON } from "../lib/load.js";
-import { dataLine, el, fmt, initTheme, openPanel, plural, status, tableTwin } from "../lib/ui.js";
+import { dataLine, el, fmt, initHeader, openPanel, plural, status, tableTwin } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const HEX64 = /^[0-9a-f]{64}$/;
 
-initTheme($("theme"));
-openPanel($("open"), { kinds: ["file"], params: ["summary"], statusNode: $("status"), onOpen });
+initHeader();
+openPanel($("open"), { kinds: ["file"], params: ["summary"], statusNode: $("status"), onOpen, results: false,
+  what: "whether each language port reproduces the reference market, from a conformance summary file (baseagent-conformance/v1)",
+  example: "index.html?summary=../fixtures/conformance.json" });
 
 const str = (v) => (typeof v === "string" ? v : null);
 const int = (v) => (Number.isInteger(v) ? v : null);
@@ -53,6 +56,7 @@ function card(p) {
 }
 
 async function onOpen({ source, rel, label, name }) {
+  setTitle(name, "Conformance");
   const doc = project(parseJSON(await source.bytes(rel), rel));
   $("summary-panel").hidden = false;
   const commits = [...new Set(doc.ports.map((p) => p.commit).filter(Boolean))].map((c) => c.slice(0, 10));
@@ -71,5 +75,5 @@ async function onOpen({ source, rel, label, name }) {
   $("twin").replaceChildren(tableTwin({ caption: "conformance by port", filename: "conformance.csv", rows, numeric: [2, 3, 4, 5, 6, 7, 8, 10],
     columns: ["port", "verdict", "draw-level mismatches", "draw-level runs", "replay mismatches", "replay streams", "first draw mismatches listed",
       "first replay mismatches listed", "rng exit", "rng summary", "errors", "commit", "date", "source", "source sha256"] }));
-  status($("status"), `${plural(doc.ports.length, "port")} from ${label}.`);
+  status($("status"), `${plural(doc.ports.length, "port")} from ${name}.`);
 }

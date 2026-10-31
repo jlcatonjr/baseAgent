@@ -191,3 +191,52 @@ details.help summary { cursor: pointer; color: var(--accent); }
 h3 { font-size: 0.95rem; margin: 16px 0 6px; }
 h2.group-h { font-size: 1rem; margin: 20px 0 8px; }
 .panel h3 { font-size: 1rem; margin: 0 0 8px; }
+
+/* -- Navigation redesign (UX round 1) ---------------------------------------------------------------------------- */
+/* The context bar, first in <main>: the breadcrumb, this experiment's views, and the Data line (UX-002/003/016). */
+.context { margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.context:not(:has(> :not([hidden]))) { display: none; }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 0; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.crumbs li + li::before { content: "›"; color: var(--text-muted); padding: 0 8px; }
+.crumbs [aria-current="page"] { font-weight: 600; }
+.exp-nav { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.exp-nav ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.exp-nav a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--border);
+  border-radius: 16px; background: var(--surface-1); font-size: 0.9rem; text-decoration: none; color: var(--accent); }
+.exp-nav a:hover { border-color: var(--accent); }
+.exp-nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--surface-1); font-weight: 600; }
+.exp-nav p { margin: 0; }
+.context .data-line { order: 0; }
+header.app nav a[aria-current="true"] { font-weight: 600; color: var(--text-primary); }
+/* A primary action (open Results, compare the chosen families): one per view. */
+a.primary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 6px;
+  background: var(--accent); color: var(--surface-1); font-weight: 600; text-decoration: none; }
+a.primary:hover { text-decoration: underline; }
+/* The empty state's routes (UX-008) and the folded choosers once data is open (UX-009). */
+.routes p { margin: 8px 0 4px; }
+.routes ul { margin: 0 0 8px; padding-left: 20px; }
+details.open-other { margin-top: 8px; font-size: 0.9rem; }
+details.open-other > summary { cursor: pointer; color: var(--accent); margin-bottom: 6px; }
+/* The hub (UX-013). */
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-bottom: 16px; }
+.grid-3 .panel { margin: 0; }
+ul.plain { margin: 0; padding-left: 18px; }
+ul.plain li { margin: 4px 0; }
+#server { margin: 0 0 12px; }
+/* Results: the comparison tray sits under the families it is filled from (UX-005). */
+.tray { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 12px 0; }
+.tray h3 { margin: 0 0 4px; }
+#detail h3 { margin-top: 20px; }
+label.check { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; cursor: pointer; }
+.controls label { white-space: nowrap; }
+input[type="number"] { width: 10ch; }
+@media (max-width: 600px) { table.exps .narrow { display: none; } }
+.toc { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; font-size: 0.85rem; }
+.toc ul { display: flex; flex-wrap: wrap; gap: 2px 12px; list-style: none; margin: 0; padding: 0; }
+/* The Data panel once something is open (UX-033): one line, the status and "Open other data"; its heading still names
+   the region for assistive technology. */
+.panel.loaded { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 6px 16px; }
+.panel.loaded > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.panel.loaded .status { margin: 0; flex: 1 1 auto; }
+.panel.loaded details.open-other { margin: 0; }
+.panel.loaded details.open-other[open] { flex: 1 1 100%; }

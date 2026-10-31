@@ -60,8 +60,8 @@ export function register({ check, fs, path, ROOT }) {
         const P = "ux-replay-period";
         const speeds = await page.$$eval("#speed option", (os) => os.map((o) => o.textContent));
         check(P, "the speed is in periods per second", speeds.every((s) => s.endsWith("periods/s")), JSON.stringify(speeds));
-        check(P, "the step buttons step a period", (await page.getAttribute("#back", "aria-label")) === "Previous period" &&
-          (await page.getAttribute("#fwd", "aria-label")) === "Next period");
+        check(P, "the step buttons step a period", (await page.getAttribute("#back", "aria-label")) === "Step back to the previous period" &&
+          (await page.getAttribute("#fwd", "aria-label")) === "Step forward to the next period");
         const text = `${await page.textContent("#tick-label")} ${await page.textContent("#series-cap")}`;
         check(P, "no tick wording on period data", !/\btick/i.test(text), text);
       },

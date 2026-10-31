@@ -3,13 +3,14 @@
 // manifest records, shown verbatim. Needs the read-only results server (python -m baseagent.analytics.results serve).
 // The page compares code identities for equality only; it runs no check and computes no verdict.
 import { api, queryParam } from "../lib/load.js";
-import { dataLine, el, fitChoice, initTheme, plural, read, ROOT_KEY, status, store, tableTwin, utcDate } from "../lib/ui.js";
+import { crumbsOnly, resultsHref, setTitle } from "../lib/context.js";
+import { dataLine, el, fitChoice, initHeader, plural, read, ROOT_KEY, status, store, tableTwin, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const NO_STUDY = "No study recorded";
 const state = { roots: [], root: null, exps: [], code: new Map() };
 
-initTheme($("theme"));
+initHeader();
 $("root").addEventListener("change", () => selectRoot($("root").value).catch(fail));
 start();
 
@@ -45,12 +46,15 @@ async function selectRoot(id) {
   state.root = state.roots.find((r) => r.id === id);
   $("root").value = id;
   store(ROOT_KEY, id);
+  history.replaceState(null, "", `?${new URLSearchParams({ root: state.roots.find((r) => r.id === id).label })}`);
   $("root-path").textContent = `${state.root.path}${state.root.available ? "" : " (this folder is missing)"}`;
   status($("status"), "Reading the experiments…");
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);
   state.exps = experiments;
   state.code = new Map(experiments.filter((e) => e.finished).map((e) => [e.rel, codeOf(e)]));
   draw();
+  crumbsOnly([["Results", "../results/index.html"], [state.root.label, resultsHref(state.root.id)], ["Versions", null]]);
+  setTitle(state.root.label, "Versions");
   dataLine(`folder ${state.root.label}`, "code identity per experiment (see Studies and their lineage)");
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
   status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`);
@@ -118,10 +122,12 @@ function item(e, prev, groupStudy) {
   const meta = [["Started", utcDate(e.started ?? "not recorded")], ["Status", e.status],
     ["Code identity", codeLine(e, prev)]];
   if (prev === null && e.supersedes) meta.push(["Supersedes", e.supersedes]);
-  return el("li", { "data-id": expId(e) },
-    el("p", { class: "exp-h", text: e.name }),
+  return el("li", { "data-id": expId(e), id: `v-${expId(e)}` },
+    // The experiment opens in Results (UX-015).
+    el("p", { class: "exp-h" }, el("a", { href: resultsHref(state.root.id, e.rel), text: e.name })),
     el("p", { class: "exp-id", text: `id ${expId(e)}` }),
-    prev ? el("p", { class: "rel", text: `supersedes ${expId(prev)}${(prev.study ?? NO_STUDY) !== groupStudy ? ` (of ${prev.study ?? "no study"})` : ""}` }) : null,
+    prev ? el("p", { class: "rel" }, "supersedes ", el("a", { href: `#v-${expId(prev)}`, text: expId(prev) }),
+      (prev.study ?? NO_STUDY) !== groupStudy ? ` (of ${prev.study ?? "no study"})` : "") : null,
     el("dl", { class: "kv" }, ...meta.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])),
     checksBlock(e.checks));
 }

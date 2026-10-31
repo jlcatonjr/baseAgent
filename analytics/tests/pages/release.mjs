@@ -1,7 +1,7 @@
 // Release banner (plan P2, lane L-B; metaplan C2/C4): a page opened on a manifest with a `release` field names the
 // release id and its publication terms at the top of <main>. A release that states no terms is said to state none,
 // "treat it as collaborators only, not for publication" (UX-104), and the default is never shown as its terms. A manifest without `release` shows no banner. UX-001: a page showing
-// data of two releases names both, each with its own terms (families from each fixture), and the comparison panel shows
+// data of two releases names both, each with its own terms (families from each fixture), and the Analysis file page shows
 // the banner when a source names a release. Fixtures: analytics/fixtures_gen/release_banner.py (synthetic; no release
 // record exists for these ids).
 export function register({ check, fs, path, ROOT }) {

@@ -2,15 +2,22 @@
 // one axis), the final outputs and the files, with links to the run's family and its trace replay.
 import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, codeOf, dataLine, el, fitChoice, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { contextBar, syncAddress } from "../lib/context.js";
+import { pageContents, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { m: null, source: null, url: null, run: null, table: null };
 
-initTheme($("theme"));
-openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen });
+initHeader();
+openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen, what: "one run of an experiment: its record, how it ended, and every value it recorded over time",
+  example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json&run=r09" });
 $("run").addEventListener("change", () => showRun($("run").value).catch((e) => status($("status"), e.message, "error")));
+// The family chooser narrows the run list to one family's runs (UX-020: a list of 44,000 runs is no choice).
+$("run-config").addEventListener("change", () => {
+  fillRuns($("run-config").value);
+  showRun($("run").value).catch((e) => status($("status"), e.message, "error"));
+});
 onResize($("series"), () => state.table && drawSeries());
 onResize($("market"), () => state.market && state.trace &&
   renderMarket($("market"), { label: `Run ${state.run.run_id}`, trace: state.trace, reference: state.reference, file: state.run.run_id }));
@@ -23,13 +30,22 @@ async function onOpen({ source, rel, label, name }) {
   const { labels } = configLabels(state.m.configs);
   state.labels = labels;
   showRelease(state.m);
-  $("run").replaceChildren(...state.m.runs.map((r) => el("option", { value: r.run_id, text: `${r.run_id}: ${labels.get(r.config_id)}, seed ${r.seed} (${r.status})` })));
-  const want = queryParam("run");
-  fitChoice($("run"));
+  $("run-config").replaceChildren(...state.m.configs.map((c) => el("option", { value: c.config_id, text: labels.get(c.config_id) })));
+  fitChoice($("run-config"));
+  const want = state.m.runs.find((r) => r.run_id === queryParam("run"));
+  const cfg = want?.config_id ?? (state.m.configs.some((c) => c.config_id === queryParam("config")) ? queryParam("config") : state.m.runs[0].config_id);
+  fillRuns(cfg);
   state.exp = state.url ? (await experimentName(state.url)).name : name;
-  await showRun(state.m.runs.some((r) => r.run_id === want) ? want : state.m.runs[0].run_id);
+  await showRun(want ? want.run_id : $("run").value);
   dataLine(state.exp, codeOf(state.m));
   status($("status"), `Opened ${state.exp}: ${plural(state.m.runs.length, "run")} of ${state.m.model}.`);
+}
+
+function fillRuns(config) {
+  $("run-config").value = config;
+  $("run").replaceChildren(...state.m.runs.filter((r) => r.config_id === config)
+    .map((r) => el("option", { value: r.run_id, text: `${r.run_id}: seed ${r.seed} (${r.status})` })));
+  fitChoice($("run"));
 }
 
 async function showRun(id) {
@@ -38,10 +54,9 @@ async function showRun(id) {
   $("run").value = id;
   for (const p of ["view", "series-panel", "out-panel"]) $(p).hidden = false;
   $("run-h").textContent = `Run ${r.run_id}: ${state.labels.get(r.config_id)}, seed ${r.seed}`;
-  const crumbs = [el("a", { href: "../results/index.html", text: "Results" }), " › ", state.exp ?? "experiment", " › ",
-    state.url ? el("a", { href: `../ensemble/index.html?manifest=${encodeURIComponent(state.url)}&config=${r.config_id}`, text: `family ${state.labels.get(r.config_id)}` })
-      : `family ${state.labels.get(r.config_id)}`, " › ", `run ${r.run_id}`];
-  $("crumbs").replaceChildren(...crumbs);
+  await contextBar({ view: "run", url: state.url, name: state.exp ?? "experiment", configs: state.m.configs, config: r.config_id,
+    configLabel: state.labels.get(r.config_id), run: r.run_id });
+  if (state.url) syncAddress({ config: r.config_id, run: r.run_id });
   const notes = [];
   if (r.status === "failed") notes.push(`This run failed: ${r.reason}${r.error ? ` (${r.error.type}: ${r.error.message}${r.error.where ? `, ${r.error.where}` : ""})` : ""}. Its samples before the failure are shown.`);
   if (r.status === "censored") notes.push(`This run was cut short: ${r.reason}. Its last values are where it stopped, not its outcome.`);
@@ -56,7 +71,7 @@ async function showRun(id) {
   $("record").replaceChildren(el("dt", { text: "Status" }), st, ...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   const q = state.url ? `manifest=${encodeURIComponent(state.url)}&config=${r.config_id}` : null;
   const links = [];
-  if (q) links.push(el("a", { href: `../ensemble/index.html?${q}`, text: "its family (replications)" }));
+  if (q) links.push(el("a", { href: `../ensemble/index.html?${q}`, text: "its family" }));
   if (state.url && r.files.trace) {
     const dir = state.url.slice(0, state.url.lastIndexOf("/") + 1);
     links.push(el("a", { href: `../replay/index.html?trace=${encodeURIComponent(dir + r.files.trace.path)}`, text: "replay its trace" }));
@@ -66,6 +81,7 @@ async function showRun(id) {
   drawSeries();
   drawOutputs();
   await drawMarket(r);
+  pageContents();
 }
 
 function drawSeries() {

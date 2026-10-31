@@ -1,45 +1,72 @@
 // Results browser: registered results folders -> experiments -> families and runs, with a basket of families to
 // compare across experiments. Needs the read-only results server (python -m baseagent.analytics.results serve).
+// Two views on one page, chosen by the address (UX-004): a folder's experiments (#root=<id>) or one experiment
+// (#root=<id>&exp=<rel>). Experiment names are real links, so Back, reload, a new tab and a shared link all work.
 import { api, configLabels, openManifest, UrlSource } from "../lib/load.js";
-import { badge, clearReleases, codeOf, dataLine, el, fitChoice, initTheme, plural, read, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
+import { contextBar, crumbsOnly, resultsHref, viewHref } from "../lib/context.js";
+import { badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, plural, read, readBasket, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
-const BASKET_KEY = "baseagent-analytics-basket";
-const state = { roots: [], root: null, exps: [], exp: null, man: null, basket: loadBasket() };
+const MAX_RUN_ROWS = 200;   // runs listed on screen at most (UX-012); Run accounting lists and downloads them all
+const state = { roots: [], root: null, exps: [], exp: null, man: null, basket: readBasket() };
 
-initTheme($("theme"));
+initHeader();
 $("filter").addEventListener("input", drawExperiments);
-$("root").addEventListener("change", () => selectRoot($("root").value));
+$("root").addEventListener("change", () => { location.hash = new URLSearchParams({ root: $("root").value }).toString(); });
 $("run-family").addEventListener("change", drawRuns);
 $("clear-basket").addEventListener("click", () => { state.basket = []; saveBasket(); drawBasket(); if (state.man) drawFamilies(); });
+// Focus moves to the experiment's heading only when the reader moves within the page, not on arriving by a link
+// (UX-036): arriving, they start at the top with the skip link.
+addEventListener("hashchange", () => { state.moved = true; route().catch(fail); });
 drawBasket();
 start();
 
-function loadBasket() { try { const b = JSON.parse(read(BASKET_KEY) ?? "[]"); return Array.isArray(b) ? b.filter((x) => x && x.manifest && x.config) : []; } catch { return []; } }
-function saveBasket() { store(BASKET_KEY, JSON.stringify(state.basket)); }
+function saveBasket() { store(BASKET_KEY, JSON.stringify(state.basket)); drawCompareNav(state.basket); }
+// An error shows where the reader is looking (UX-029): in the experiment view when one is open, else in the list's status.
+function fail(e) {
+  if (state.exp) { $("detail-status").textContent = `Could not open ${state.exp.name}: ${e.message}.`; $("detail-status").hidden = false; }
+  else status($("status"), `Could not read the folder: ${e.message}`, "error");
+}
+const hashParams = () => new URLSearchParams(location.hash.slice(1));
 
 async function start() {
   try {
     const { roots, selected } = await api("roots");
     state.roots = roots;
+    state.registrySelected = selected;
     if (!roots.length) {
-      status($("status"), "No results folder is registered. Add one with the command under \"Add or remove folders\".", "warn");
+      status($("status"), "No results folder is registered. Add one with the command under \"Folder path, and adding or removing folders\".", "warn");
       $("howto").open = true;
       return;
     }
     $("root").replaceChildren(...roots.map((r) => el("option", { value: r.id, text: `${r.label}${r.available ? "" : " (missing)"}` })));
     fitChoice($("root"));
-    const saved = read(ROOT_KEY);
-    state.registrySelected = selected;
-    await selectRoot(roots.some((r) => r.id === saved) ? saved : roots.some((r) => r.id === selected) ? selected : roots[0].id);
-    const want = new URLSearchParams(location.hash.slice(1)).get("exp");   // the experiment open before Back or a reload
-    const e = state.exps.find((x) => x.rel === want);
-    if (e) await openExperiment(e);
+    await route();
   } catch (e) {
     status($("status"), e.message === "no-server"
       ? "This page needs the results server, which reads your registered folders: python -m baseagent.analytics.results serve"
       : `Could not list the folders: ${e.message}`, "error");
   }
+}
+
+// The folder named in the address (by id or label), else this viewer's last, else the registry's default, else the first.
+function wantedRoot() {
+  const h = hashParams().get("root");
+  const byHash = state.roots.find((r) => r.id === h || r.label === h);
+  if (byHash) return byHash.id;
+  const saved = read(ROOT_KEY);
+  if (state.roots.some((r) => r.id === saved)) return saved;
+  return state.roots.some((r) => r.id === state.registrySelected) ? state.registrySelected : state.roots[0].id;
+}
+
+async function route() {
+  if (!state.roots.length) return;
+  const id = wantedRoot();
+  if (!state.root || state.root.id !== id) await selectRoot(id);
+  const rel = hashParams().get("exp");
+  const e = rel === null ? null : state.exps.find((x) => x.rel === rel);
+  if (e) return openExperiment(e).catch(fail);
+  showList();
 }
 
 async function selectRoot(id) {
@@ -49,15 +76,25 @@ async function selectRoot(id) {
   $("root-path").textContent = `${state.root.path}${state.root.available ? "" : " (this folder is missing)"}`;
   const def = state.roots.find((r) => r.id === state.registrySelected);
   $("root-notices").replaceChildren(...(def && def.id !== id
-    ? [el("p", { class: "notice info", text: `This browser remembers your last choice. The registry's default (roots select) is ${def.label}.` })] : []));
-  $("detail").hidden = true;
-  clearReleases();
-  dataLine(null, null);
+    ? [el("p", { class: "notice info", text: `Your last choice is shown. New viewers start in ${def.label}.` })] : []));
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);
   state.exps = experiments;
-  $("exp-panel").hidden = false;
   drawExperiments();
   status($("status"), `${state.root.label}: ${plural(experiments.length, "experiment")}.`);
+}
+
+function showList() {
+  const moved = !$("detail").hidden;
+  state.exp = null;
+  state.man = null;
+  $("detail").hidden = true;
+  $("list-view").hidden = false;
+  clearReleases();
+  dataLine(null, null);
+  crumbsOnly([["Results", "../results/index.html"], [state.root.label, null]]);
+  $("exp-nav").hidden = true;
+  document.title = `${state.root.label} · Results · baseAgent analytics`;
+  if (moved && state.moved) $("root-h").focus();
 }
 
 // "pilot (4), main (4)": each value of a run field with its number of runs, in first-seen order (metaplan P5).
@@ -73,24 +110,25 @@ const counts = (c) => (c ? `${c.completed} / ${c.censored} / ${c.failed}` : "–
 function drawExperiments() {
   const f = $("filter").value.trim().toLowerCase();
   const rows = state.exps.filter((e) => !f || [e.name, e.model, ...(e.tags ?? [])].some((v) => String(v ?? "").toLowerCase().includes(f)));
-  const cols = ["experiment", "model", "started", "status", "runs (done / censored / failed)", "design (settings × seeds)", "tags"];
-  const head = el("tr", {}, ...cols.map((c) => el("th", { scope: "col", text: c })));
-  const body = rows.map((e) => {
-    const open = el("button", { type: "button", class: "linkish", text: e.name });
-    open.addEventListener("click", () => openExperiment(e));
-    return el("tr", {}, el("td", {}, open), el("td", { text: e.model ?? "–" }), el("td", { text: e.started ? utcDate(e.started) : "–" }),
-      el("td", { text: e.status }), el("td", { text: e.runs ? `${e.runs} (${counts(e.counts).replace(/ /g, "")})` : "–" }),
-      el("td", { text: e.configs ? `${e.configs} × ${e.seeds}` : "–" }), el("td", { text: (e.tags ?? []).join(", ") }));
-  });
+  // `narrow`: columns dropped below 600 px (UX-017), where status and runs matter more than the date and tags.
+  const cols = [["experiment"], ["model", "narrow"], ["started", "narrow"], ["status"], ["runs"], ["design (settings × seeds)", "narrow"], ["tags", "narrow"]];
+  const head = el("tr", {}, ...cols.map(([c, k]) => el("th", { scope: "col", class: k ?? null, text: c })));
+  const body = rows.map((e) => el("tr", {},
+    el("th", { scope: "row" }, el("a", { href: `#${new URLSearchParams({ root: state.root.id, exp: e.rel })}`, text: e.name })),
+    el("td", { class: "narrow", text: e.model ?? "–" }), el("td", { class: "narrow", text: e.started ? utcDate(e.started) : "–" }),
+    el("td", { text: e.status }), el("td", { text: e.runs ? `${fmt(e.runs, 4, true)} (${counts(e.counts).replace(/ /g, "")})` : "–" }),
+    el("td", { class: "narrow", text: e.configs ? `${e.configs} × ${e.seeds}` : "–" }), el("td", { class: "narrow", text: (e.tags ?? []).join(", ") })));
   $("experiments").replaceChildren(rows.length
-    ? el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of experiments" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)))
+    ? el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of experiments" }, el("table", { class: "exps" }, el("thead", {}, head), el("tbody", {}, ...body)))
     : el("p", { class: "empty-state", text: f ? "No experiment matches the filter." : "No experiments in this folder yet." }));
 }
 
 async function openExperiment(e) {
   state.exp = e;
-  history.replaceState(null, "", `#exp=${encodeURIComponent(e.rel)}`);
+  $("list-view").hidden = true;
   $("detail").hidden = false;
+  $("back-list").href = `#${new URLSearchParams({ root: state.root.id })}`;
+  $("back-list").textContent = `All experiments in ${state.root.label}`;
   $("detail-h").textContent = e.name;
   const notes = [];
   if (!e.finished) notes.push(`This experiment is ${e.status}: ${e.status_note ?? "it has no manifest"}. There is nothing to analyse yet.`);
@@ -98,7 +136,7 @@ async function openExperiment(e) {
   $("detail-notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
   const kv = [["Folder", `${state.root.label} / ${e.rel}`], ["Question", e.question ?? "not recorded"], ["Notes", e.notes ?? "none"],
     ["Model", e.model ?? "–"], ["Design", e.design_kind ? `${e.design_kind}: ${plural(e.configs, "setting")} × ${plural(e.seeds, "seed")}` : "–"],
-    ["Runs", `${e.runs ?? 0} (completed / censored / failed: ${counts(e.counts)})`], ["Commit", e.commit ?? "unknown"], ["Tags", (e.tags ?? []).join(", ") || "none"],
+    ["Runs", e.counts ? `${fmt(e.runs ?? 0, 4, true)}: ${e.counts.completed} completed, ${e.counts.censored} stopped early (censored), ${e.counts.failed} failed` : fmt(e.runs ?? 0, 4, true)], ["Commit", e.commit ?? "unknown"], ["Tags", (e.tags ?? []).join(", ") || "none"],
     ...(e.study ? [["Study", e.study]] : []), ...(e.supersedes ? [["Supersedes", e.supersedes]] : [])];
   $("detail-meta").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   $("families").replaceChildren();
@@ -106,12 +144,25 @@ async function openExperiment(e) {
   state.man = null;
   clearReleases();
   dataLine(null, null);
-  if (!e.finished) { $("detail-links").replaceChildren(); return; }
+  document.title = `${e.name} · Results · baseAgent analytics`;
+  const finished = !!e.finished;
+  for (const id of ["fam-h", "basket-panel", "runs-h", "runs"]) $(id).hidden = !finished;
+  $("run-family").closest("label").hidden = true;
+  $("detail-status").hidden = true;
+  if (state.moved) $("detail-h").focus();
+  if (!finished) {
+    crumbsOnly([["Results", "../results/index.html"], [state.root.label, resultsHref(state.root.id)], [e.name, null]]);
+    $("exp-nav").hidden = true;
+    $("fam-h").nextElementSibling.hidden = true;
+    return;
+  }
+  $("fam-h").nextElementSibling.hidden = false;
   const url = manifestUrl(state.root.id, e.rel);
   state.manUrl = url;
   state.man = await openManifest(new UrlSource(url), "manifest.json");
   showRelease(state.man);
   dataLine(e.name, codeOf(state.man));   // the name only (UX-107); the folder is in the Folder row
+  await contextBar({ view: "overview", url, name: e.name, configs: state.man.configs });
   const runs = state.man.runs;
   const extra = [["Phase", e.phase ?? state.man.phase ?? (tally(runs, "phase") || "not recorded")]];
   if (runs.some((r) => r.tier !== null)) extra.push(["Tier", tally(runs, "tier")]);
@@ -120,47 +171,48 @@ async function openExperiment(e) {
   const ids = [...new Set(runs.map((r) => r.code_identity).filter(Boolean))];
   if (ids.length) extra.push(["Code identity", ids.map((h) => h.slice(0, 12)).join(", ")]);
   const ex = runs.filter((r) => r.excluded).length;
-  if (ex) extra.push(["Excluded by a rule", `${plural(ex, "run")} (see run accounting)`]);
+  if (ex) extra.push(["Excluded by a rule", `${plural(ex, "run")} (see Run accounting)`]);
   $("detail-meta").append(...extra.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   if (new Set(runs.map((r) => r.phase)).size > 1) {
     $("detail-notices").append(el("p", { class: "notice", text: "This experiment's runs come from more than one phase. The family pages compute " +
       "within one phase at a time and say so; runs of different phases are never pooled." }));
   }
-  $("detail-links").replaceChildren(el("a", { href: `../accounting/index.html?manifest=${encodeURIComponent(url)}`, text: "Run accounting for this experiment" }));
   drawFamilies();
-  $("detail").scrollIntoView({ block: "start" });
 }
 
 function drawFamilies() {
   const m = state.man;
   const { labels } = configLabels(m.configs);
   const opt = [["phase", "phase"], ["tier", "tier"], ["cohort", "cohort"]].filter(([k]) => m.runs.some((r) => r[k] !== null));
-  const cols = ["setting", "runs", "completed / censored / failed", ...opt.map(([, h]) => h), "one family", "seeds side by side", "add to comparison"];
+  const cols = ["family (setting)", "runs", "completed / censored / failed", ...opt.map(([, h]) => h), "replay", "compare"];
   const head = el("tr", {}, ...cols.map((c) => el("th", { scope: "col", text: c })));
   const body = m.configs.map((c) => {
     const runs = m.runs.filter((r) => r.config_id === c.config_id);
     const k = { completed: 0, censored: 0, failed: 0 };
     runs.forEach((r) => k[r.status]++);
-    const q = `manifest=${encodeURIComponent(state.manUrl)}&config=${c.config_id}`;
+    const label = labels.get(c.config_id);
     const inBasket = state.basket.some((b) => b.manifest === state.manUrl && b.config === c.config_id);
-    const box = el("input", { type: "checkbox", "aria-label": `add ${labels.get(c.config_id)} to comparison`, checked: inBasket });
+    const box = el("input", { type: "checkbox", "aria-label": `compare ${label}`, checked: inBasket });
     box.addEventListener("change", () => {
       state.basket = state.basket.filter((b) => !(b.manifest === state.manUrl && b.config === c.config_id));
-      if (box.checked) state.basket.push({ manifest: state.manUrl, config: c.config_id, label: `${state.exp.name}: ${labels.get(c.config_id)}` });
+      if (box.checked) state.basket.push({ manifest: state.manUrl, config: c.config_id, label: `${state.exp.name}: ${label}` });
       saveBasket();
       drawBasket();
       const n = state.basket.length;
-      $("basket-status").textContent = `${box.checked ? "Added" : "Removed"} ${labels.get(c.config_id)}. ${plural(n, "family", "families")} chosen` +
-        (n === 1 ? "; choose at least one more to compare." : n > 1 ? "; see \"Families to compare\"." : ".");
+      $("basket-status").textContent = `${box.checked ? "Added" : "Removed"} ${label}.`;
     });
-    return el("tr", {}, el("td", { text: labels.get(c.config_id) }), el("td", { class: "num", text: String(runs.length) }),
+    // The family's name opens it; the row header gives every link in the row its context (UX-011).
+    return el("tr", {}, el("th", { scope: "row" }, el("a", { href: viewHref("ensemble", state.manUrl, c.config_id), text: label })),
+      el("td", { class: "num", text: fmt(runs.length, 4, true) }),
       el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }), ...opt.map(([key]) => el("td", { text: tally(runs, key) || "–" })),
-      el("td", {}, el("a", { href: `../ensemble/index.html?${q}`, text: "Open family" })),
-      el("td", {}, el("a", { href: `../replay/index.html?${q}`, text: "Replay seeds" })), el("td", {}, box));
+      el("td", {}, el("a", { href: viewHref("replay", state.manUrl, c.config_id), "aria-label": `Replay seeds of ${label}`, text: "Replay seeds" })),
+      el("td", {}, el("label", { class: "check" }, box, el("span", { "aria-hidden": "true", text: "compare" }))));
   });
   $("families").replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of families" },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
-  $("run-family").replaceChildren(el("option", { value: "", text: "all families" }),
+  // More runs than fit on screen: start from the first family, so the list is one family's runs (UX-012).
+  const big = m.runs.length > MAX_RUN_ROWS;
+  $("run-family").replaceChildren(...(big ? [] : [el("option", { value: "", text: "all families" })]),
     ...m.configs.map((c) => el("option", { value: c.config_id, text: labels.get(c.config_id) })));
   // One family: "all families" is that family, so there is nothing to choose (UX-101).
   $("run-family").closest("label").hidden = m.configs.length < 2;
@@ -173,11 +225,14 @@ function drawRuns() {
   const f = $("run-family").value;
   const { labels } = configLabels(m.configs);
   const runs = m.runs.filter((r) => !f || r.config_id === f);
-  const head = el("tr", {}, ...["run", "setting", "seed", "status", "reason", "open"].map((c) => el("th", { scope: "col", text: c })));
-  const body = runs.map((r) => el("tr", {}, el("td", { text: r.run_id }), el("td", { text: labels.get(r.config_id) }),
-    el("td", { class: "num", text: String(r.seed) }), el("td", {}, badge(r.status)), el("td", { text: r.reason }),
-    el("td", {}, el("a", { href: `../run/index.html?manifest=${encodeURIComponent(state.manUrl)}&run=${encodeURIComponent(r.run_id)}`, text: `Open run ${r.run_id}` }))));
-  $("runs").replaceChildren(el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" },
+  const head = el("tr", {}, ...["run", "family (setting)", "seed", "status", "reason"].map((c) => el("th", { scope: "col", text: c })));
+  const body = runs.slice(0, MAX_RUN_ROWS).map((r) => el("tr", {},
+    el("th", { scope: "row" }, el("a", { href: `../run/index.html?${new URLSearchParams({ manifest: state.manUrl, run: r.run_id })}`, "aria-label": `Open run ${r.run_id}`, text: r.run_id })),
+    el("td", { text: labels.get(r.config_id) }), el("td", { class: "num", text: String(r.seed) }), el("td", {}, badge(r.status)), el("td", { text: r.reason })));
+  const cut = runs.length > MAX_RUN_ROWS
+    ? el("p", { class: "lede" }, `Showing the first ${MAX_RUN_ROWS} of ${plural(runs.length, "run")}. `,
+      el("a", { href: viewHref("accounting", state.manUrl), text: "Run accounting" }), " lists every run and downloads them.") : null;
+  $("runs").replaceChildren(...(cut ? [cut] : []), el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
 }
 
@@ -189,7 +244,7 @@ function drawBasket() {
     return el("li", {}, `${x.label} `, rm);
   }));
   $("basket-empty").textContent = b.length === 1 ? "One family chosen; choose at least one more to compare." :
-    "None chosen. Check \"add to comparison\" beside two or more families; they may come from different experiments.";
+    "None chosen. Tick \"compare\" beside two or more families; they may come from different experiments.";
   $("basket-empty").hidden = b.length > 1;
   const link = $("compare-link");
   link.hidden = b.length < 2;

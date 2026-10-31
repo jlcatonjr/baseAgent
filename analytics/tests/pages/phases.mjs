@@ -73,7 +73,7 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
         await page.route((u) => u.pathname.endsWith("/api/file/aug/manifest.json"), (r) => r.fulfill({ contentType: "application/json", body: manifestText }));
         await page.reload();
         await page.waitForTimeout(500);
-        await page.getByRole("button", { name: "Synthetic augmented" }).click();
+        await page.getByRole("link", { name: "Synthetic augmented" }).click();
         await page.waitForTimeout(500);
         const meta = await page.textContent("#detail-meta");
         check("results-phases", "the experiment detail shows the phases, tiers and cohorts", meta.includes("Phase") && phases.every((p) => meta.includes(p)) &&

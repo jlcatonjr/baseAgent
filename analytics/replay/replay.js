@@ -1,8 +1,9 @@
 // S3 trace replay (report 06 §6.2). One trace, or the traces of one configuration from a batch manifest (the strip).
 // A strip shows only runs that the manifest says share a configuration; nothing is averaged here.
-import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed } from "../lib/load.js";
+import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed, UrlSource } from "../lib/load.js";
+import { contextBar, syncAddress } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initTheme, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -10,8 +11,10 @@ const $ = (id) => document.getElementById(id);
 const MAX_STRIP = 8;
 const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, series: null, timer: null, market: false, mrun: 0 };
 
-initTheme($("theme"));
-openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen });
+initHeader();
+openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen,
+  what: "saved traces frame by frame: one trace file, or the seeds of one family side by side",
+  example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
 
 async function onOpen({ source, rel, label, name }) {
   stop();
@@ -20,6 +23,9 @@ async function onOpen({ source, rel, label, name }) {
   if (doc && doc.schema === "baseagent-manifest/v1") {
     state.market = isMarketPortrayal(doc);   // the declaration's portrayal (metaplan C1)
     state.manifest = await openManifest(source, rel);
+    state.url = source instanceof UrlSource ? label : null;
+    state.name = name;
+    $("replay-intro").textContent = "The seeds of one family side by side, frame by frame, so a single run isn't read as the result.";
     showRelease(state.manifest);
     dataLine(name, codeOf(state.manifest));
     // The model's own time unit (UX-005): a market, or runs that say "period", step by period.
@@ -29,7 +35,7 @@ async function onOpen({ source, rel, label, name }) {
     const first = state.manifest.configs.some((c) => c.config_id === want) ? want : state.manifest.configs[0].config_id;
     $("config").value = first;
     await loadConfig(first);
-    status($("status"), `Opened the batch ${label}: ${plural(state.manifest.runs.length, "run")} of ${state.manifest.model} in ` +
+    status($("status"), `Opened ${name}: ${plural(state.manifest.runs.length, "run")} of ${state.manifest.model} in ` +
       `${plural(state.manifest.configs.length, "setting")}. File hashes checked.`);
   } else if (doc && doc.schema === "baseagent-trace/v1") {
     state.manifest = null;
@@ -42,7 +48,7 @@ async function onOpen({ source, rel, label, name }) {
     notices([["warn", "One trace file, opened on its own: it has no run record, so its setting, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
     start();
-    status($("status"), `Opened ${label}: ${state.runs[0].trace.frames.length} frames of ${state.runs[0].trace.model}.`);
+    status($("status"), `Opened ${name}: ${state.runs[0].trace.frames.length} frames of ${state.runs[0].trace.model}.`);
   } else {
     throw new LoadError(`${label} is neither a baseagent-trace/v1 file nor a baseagent-manifest/v1 file`);
   }
@@ -71,6 +77,9 @@ function fillConfigs() {
 async function loadConfig(configId) {
   stop();
   const m = state.manifest;
+  const { labels } = configLabels(m.configs);
+  await contextBar({ view: "replay", url: state.url, name: state.name, configs: m.configs, config: configId, configLabel: labels.get(configId) });
+  if (state.url) syncAddress({ config: configId });
   const runs = m.runs.filter((r) => r.config_id === configId);
   const withTrace = runs.filter((r) => r.files.trace);
   const shown = withTrace.slice(0, MAX_STRIP);
@@ -128,8 +137,8 @@ function start() {
   buildGrids();
   const U = state.unit;
   $("tick-word").textContent = U === "period" ? "Period" : "Tick";
-  $("back").setAttribute("aria-label", `Previous ${U}`);
-  $("fwd").setAttribute("aria-label", `Next ${U}`);
+  $("back").setAttribute("aria-label", `Step back to the previous ${U}`);
+  $("fwd").setAttribute("aria-label", `Step forward to the next ${U}`);
   for (const o of $("speed").options) o.textContent = `${o.value} ${U}s/s`;
   $("mrun-wrap").hidden = !state.market || state.runs.length < 2;
   $("market").hidden = !state.market;

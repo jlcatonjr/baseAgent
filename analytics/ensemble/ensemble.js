@@ -2,10 +2,11 @@
 // run, and the mean against the number of runs. One configuration at a time: nothing is pooled across them.
 // Metaplan P5: nor across phases. When a configuration's runs span several phases, the page says so and shows one
 // phase at a time. Runs excluded by a rule stay listed but are left out of the band, the median and the means.
-import { configLabels, openManifest, queryParam, runTable } from "../lib/load.js";
+import { configLabels, openManifest, queryParam, runTable, UrlSource } from "../lib/load.js";
+import { contextBar, syncAddress } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initTheme, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bindTip, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -15,11 +16,15 @@ const state = { m: null, source: null, tables: new Map(), config: null, reporter
 const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 
-initTheme($("theme"));
-openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen });
+initHeader();
+openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
+  what: "one family (the runs of one setting): each seed's trajectory with a band, one value per run, and the mean against the number of runs",
+  example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
 
 async function onOpen({ source, rel, label, name }) {
   state.source = source;
+  state.url = source instanceof UrlSource ? label : null;
+  state.name = name;
   state.m = await openManifest(source, rel);
   state.tables.clear();
   const reps = state.m.reporters.filter((r) => r.level === "model");
@@ -46,13 +51,27 @@ async function onOpen({ source, rel, label, name }) {
   const want = queryParam("config");   // a family chosen on the Results page
   state.config = state.m.configs.some((c) => c.config_id === want) ? want : state.m.configs[0].config_id;
   $("config").value = state.config;
-  state.reporter = reps[0].name;
+  // A shared link's choices (UX-037), each used only when it names one of this page's options.
+  const pick = (id, v) => { if (v !== null && [...$(id).options].some((o) => o.value === v)) $(id).value = v; };
+  pick("reporter", queryParam("reporter"));
+  pick("band", queryParam("band"));
+  pick("stat", queryParam("stat"));
+  if (/^\d+$/.test(queryParam("warmup") ?? "")) $("warmup").value = queryParam("warmup");
+  state.reporter = $("reporter").value || reps[0].name;
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
-  status($("status"), `Opened the batch ${label}: ${plural(state.m.runs.length, "run")} of ${state.m.model}, ` +
+  status($("status"), `Opened ${name}: ${plural(state.m.runs.length, "run")} of ${state.m.model}, ` +
     (fromFiles ? `${plural(fromFiles, "table file")} read and their hashes checked` : "") +
     (fromFiles && state.tables.size > fromFiles ? "; " : "") +
     (state.tables.size > fromFiles ? `${fmt(state.tables.size - fromFiles, 4, true)} runs' periods read from the hash-checked runs table` : "") + ".");
+  drawContext();
   render();
+}
+
+// The bar names the family in view, and the address keeps it (UX-002, UX-007).
+function drawContext() {
+  const { labels } = configLabels(state.m.configs);
+  contextBar({ view: "ensemble", url: state.url, name: state.name, configs: state.m.configs, config: state.config, configLabel: labels.get(state.config) });
+  if (state.url) syncAddress({ config: state.config, reporter: state.reporter, band: $("band").value, stat: $("stat").value, warmup: $("warmup").value });
 }
 
 // The warm-up field redraws as it is typed in ("input"), not on "change", which also fires when it loses focus and
@@ -62,6 +81,7 @@ const onControl = () => {
   state.config = $("config").value;
   state.reporter = $("reporter").value;
   state.phase = $("phase").value || null;
+  drawContext();
   keepFocus(render);
 };
 for (const id of ["config", "reporter", "band", "stat", "phase"]) $(id).addEventListener("change", onControl);

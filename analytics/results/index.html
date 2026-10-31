@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Results Browser</title>
+<title>Results · baseAgent analytics</title>
 <link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../lib/theme.css">
 <script src="../vendor/d3.v7.min.js"></script>
@@ -14,68 +14,67 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="app">
   <h1>Results</h1>
-  <p id="data-line" class="data-line" hidden></p>
   <nav aria-label="Analytics applications">
-    <a href="../index.html">All applications</a>
-    <div class="nav-group"><span class="nav-label" id="nav-analyse">Analyse</span><ul aria-labelledby="nav-analyse">
-      <li><a href="./index.html" aria-current="page">Results</a></li>
-      <li><a href="../run/index.html">One run</a></li>
-      <li><a href="../ensemble/index.html">One family</a></li>
-      <li><a href="../families/index.html">Several families</a></li>
-    </ul></div>
-    <div class="nav-group"><span class="nav-label" id="nav-check">Check runs</span><ul aria-labelledby="nav-check">
-      <li><a href="../replay/index.html">Trace replay</a></li>
-      <li><a href="../accounting/index.html">Run accounting</a></li>
-    </ul></div>
-    <div class="nav-group"><span class="nav-label" id="nav-records">Records</span><ul aria-labelledby="nav-records">
+    <a href="../index.html">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
+      <li><a href="../results/index.html" aria-current="page">Results</a></li>
+      <li><a href="../families/index.html" data-nav="compare-families">Compare families</a></li>
       <li><a href="../versions/index.html">Versions</a></li>
-      <li><a href="../compare/index.html">Comparison panel</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="../compare/index.html">Analysis file</a></li>
       <li><a href="../conformance/index.html">Conformance</a></li>
+      <li><a href="../replay/index.html">Trace replay</a></li>
     </ul></div>
   </nav>
   <button type="button" id="theme">Theme</button>
 </header>
 <main id="main">
-  <p class="lede">Every experiment in the results folders you have registered. Pick a folder, then an experiment, then
-    analyse one run, one family (the runs of one setting), or several families side by side.</p>
-  <section class="panel" aria-labelledby="root-h">
-    <h2 id="root-h">Results folder</h2>
+  <div id="context" class="context">
+    <nav aria-label="Breadcrumb" id="crumbs" class="crumbs" hidden></nav>
+    <nav aria-label="This experiment" id="exp-nav" class="exp-nav" hidden></nav>
+    <p id="data-line" class="data-line" hidden></p>
+  </div>
+  <section class="panel" id="list-view" aria-labelledby="root-h">
+    <h2 id="root-h" tabindex="-1">Experiments</h2>
+    <p class="lede">Every experiment in a registered results folder. Open one to see its families (the runs of one
+      setting each), its runs, and the views that analyse them.</p>
     <div class="controls">
-      <label>Folder<select id="root"></select></label>
+      <label>Results folder<select id="root"></select></label>
       <label>Filter experiments<input type="search" id="filter" placeholder="name, model or tag"></label>
     </div>
-    <details class="help"><summary>Folder path</summary><p><code id="root-path"></code></p></details>
     <div id="root-notices"></div>
     <p class="status" id="status" role="status" aria-live="polite">Loading the registered folders…</p>
+    <div id="experiments"></div>
+    <p class="lede">Runs: how many, then completed / stopped early (censored) / failed.</p>
     <details class="help" id="howto">
-      <summary>Add or remove folders</summary>
+      <summary>Folder path, and adding or removing folders</summary>
+      <p>This folder: <code id="root-path"></code></p>
       <p>Folders are registered from the command line; this page only reads them.</p>
       <pre><code>python -m baseagent.analytics.results roots add PATH --label NAME
 python -m baseagent.analytics.results roots remove NAME
 python -m baseagent.analytics.results roots select NAME   # the default for new viewers</code></pre>
     </details>
   </section>
-  <section class="panel" id="exp-panel" hidden aria-labelledby="exp-h">
-    <h2 id="exp-h">Experiments</h2>
-    <div id="experiments"></div>
-  </section>
   <section class="panel" id="detail" hidden aria-labelledby="detail-h">
-    <h2 id="detail-h"></h2>
+    <p><a id="back-list" href="#">All experiments in this folder</a></p>
+    <h2 id="detail-h" tabindex="-1"></h2>
+    <p id="detail-status" class="status" role="alert" data-kind="error" hidden></p>
     <div id="detail-notices"></div>
     <dl class="kv" id="detail-meta"></dl>
-    <p id="detail-links" class="links"></p>
-    <h3>Families (one per setting)</h3>
+    <h3 id="fam-h">Families (one per setting)</h3>
+    <p class="lede">Open a family to see how its runs differ by seed. Tick two or more, here or in other experiments, to compare them.</p>
     <div id="families"></div>
-    <p id="basket-status" role="status" aria-live="polite"></p>
-    <h3>Runs</h3>
-    <div class="controls"><label>Family<select id="run-family"></select></label></div>
+    <div class="tray" id="basket-panel" role="region" aria-labelledby="basket-h">
+      <h3 id="basket-h">Families to compare</h3>
+      <p id="basket-status" role="status" aria-live="polite"></p>
+      <p id="basket-empty">None chosen. Tick "compare" beside two or more families; they may come from different experiments.</p>
+      <ul id="basket" class="labels"></ul>
+      <p><a id="compare-link" class="primary" hidden href="#">Compare these families</a> <button type="button" id="clear-basket" hidden>Clear the choice</button></p>
+    </div>
+    <h3 id="runs-h">Runs</h3>
+    <div class="controls"><label>Family (setting)<select id="run-family"></select></label></div>
     <div id="runs"></div>
-  </section>
-  <section class="panel" id="basket-panel" aria-labelledby="basket-h">
-    <h2 id="basket-h">Families to compare</h2>
-    <p id="basket-empty">None chosen. Check "add to comparison" beside two or more families; they may come from different experiments.</p>
-    <ul id="basket" class="labels"></ul>
-    <p><a id="compare-link" hidden href="#">Compare these families</a> <button type="button" id="clear-basket" hidden>Clear</button></p>
   </section>
 </main>
 </body>

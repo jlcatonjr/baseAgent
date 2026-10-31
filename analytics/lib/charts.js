@@ -92,7 +92,8 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
   if (marker && Number.isFinite(marker.t)) {   // a labelled break, e.g. where runs start to stop
     g.append("line").attr("x1", x(marker.t)).attr("x2", x(marker.t)).attr("y1", 0).attr("y2", ih)
       .attr("stroke", cssVar("--status-warning")).attr("stroke-width", 1.5).attr("pointer-events", "none");
-    g.append("text").attr("x", x(marker.t) + 4).attr("y", ih - 6).text(marker.label);
+    const label = g.append("text").attr("x", x(marker.t) + 4).attr("y", ih - 6).text(marker.label);
+    if (x(marker.t) + 4 + label.node().getComputedTextLength() > iw) label.attr("x", x(marker.t) - 4).attr("text-anchor", "end");
   }
   if (cursor !== null && Number.isFinite(cursor)) {
     g.append("line").attr("class", "cursor").attr("x1", x(cursor)).attr("x2", x(cursor)).attr("y1", 0).attr("y2", ih)

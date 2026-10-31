@@ -39,6 +39,14 @@ private and is never published.
 
   Schemas: `release`, `measures`, `conformance`; additive fields in `run`, `manifest`, `table`, `experiment`,
   `analysis`. `checks.runs` reads runs tables.
+- Analytics navigation (experimental; two UX audit rounds, plan `tmp/by-week/2026-W44/analytics-navigation-ux.plan.md`):
+  a shorter site nav (Overview; Browse: Results, Compare families, Versions; Open a file: Analysis file, Conformance,
+  Trace replay); a context bar on every experiment view (`analytics/lib/context.js`: a breadcrumb, the experiment's
+  views with the open data in every link, the Data line, and "On this page" on long pages); Results addressed by
+  `#root=&exp=` (Back, reload and shared links work) with the comparison tray under the families; Compare families
+  opens the families chosen on Results; empty pages say what they show and how to open data; choices kept in the
+  address; status lines without paths; a hub with the results server's state, three routes and a glossary. Renamed
+  pages: Several families is Compare families, Comparison panel is Analysis file.
 - `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
   runners (additive: every earlier report still validates).
 

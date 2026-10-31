@@ -10,7 +10,12 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(HERE, "..");
-const edit = (root, rel, fn) => { const p = path.join(root, rel); fs.writeFileSync(p, fn(fs.readFileSync(p, "utf8"))); };
+// A mutation that changes nothing would test nothing (its target text has moved): it stops the run instead.
+const edit = (root, rel, fn) => {
+  const p = path.join(root, rel), before = fs.readFileSync(p, "utf8"), after = fn(before);
+  if (after === before) throw new Error(`mutation left ${rel} unchanged: its target text is gone`);
+  fs.writeFileSync(p, after);
+};
 const editJSON = (root, rel, fn) => edit(root, rel, (s) => JSON.stringify(fn(JSON.parse(s))));
 
 const MUTATIONS = [

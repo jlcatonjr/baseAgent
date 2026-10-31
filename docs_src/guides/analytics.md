@@ -130,17 +130,22 @@ its folder name and a setting by its id, not by a server link.
 ## 5. Browse and analyse
 
 ```bash
-python -m baseagent.analytics.results serve      # then open http://127.0.0.1:8765/results/
+python -m baseagent.analytics.results serve      # then open http://127.0.0.1:8765/
 ```
 
-The server shows every registered folder. On the **Results** page you pick a folder (your choice is remembered in
-this browser), filter and open an experiment, and analyse at any level:
+The hub says whether the server is running and offers three routes: your results, the examples, and files from your
+disk. On the **Results** page you pick a folder (your choice is remembered in this browser), filter, and open an
+experiment. The address names both (`results/#root=<folder>&exp=<experiment>`), so Back, reload and a link shared on
+the same machine return to the same place (root ids differ between machines; see above). An open experiment shows its summary, its families (each name opens the family; "compare"
+adds it to a comparison, with the chosen families listed just below), and its runs (the first 200 on screen; Run
+accounting lists and downloads them all). From there you analyse at any level:
 
 - **One run**: its record and how it ended, every reporter over time (one chart each), its outputs and files, and
-  links to its family and its trace replay.
+  links to its family and its trace replay. A "Family (setting)" chooser narrows the run list to one family's runs.
 - **One family**: the replications page for that setting (trajectories and band, one value per run, the mean against
   the number of runs), or its seeds replayed side by side.
-- **Several families**: check "add to comparison" beside two or more families, from one experiment or several, and open them together.
+- **Compare families**: tick "compare" beside two or more families, from one experiment or several, and open them
+  together. The site nav's "Compare families (n)" counts the chosen families and, with two or more, opens them from any page.
   The page labels each family by the parameters that differ among the compared families, warns when they differ in
   model, steps, code commit, code identity or host, and shows each family's median and band, each family's mean of completed runs (Student
   t interval), and each family's difference from a reference family (Welch interval). These are descriptive: 95%
@@ -159,8 +164,9 @@ process or user on the machine can reach 127.0.0.1, so serve only where they may
 
 ## 6. Open the applications without the server
 
-Several families and Versions need the results server; the other pages open a batch folder or a file directly, from any
-static server (Several families also opens from `?f=` links, such as the hub's example):
+Results, Compare families (from your saved choice) and Versions need the results server; the other pages open a batch
+folder or a file directly, from any static server (Compare families also opens from `?f=` links, such as the hub's
+example):
 
 ```bash
 python -m http.server -d analytics -b 127.0.0.1 8000     # then http://127.0.0.1:8000/
@@ -172,31 +178,51 @@ python -m http.server -d analytics -b 127.0.0.1 8000     # then http://127.0.0.1
 | One run | one run's record, every reporter over time, outputs and files | a batch folder |
 | One family (replications) | for one setting: each seed's trajectory with a quantile band and a warm-up window; one value per run; the mean against the number of runs (its y-axis fits the means and their bands from the third run on and always holds the mean line; where the first runs' band is wider, it is clipped, the caption says for how many runs, and the table gives it in full) | a batch folder |
 | Run accounting | completed, censored and failed runs per setting, with intervals, and the reasons by phase | a batch folder |
-| Several families | two or more families, medians and bands, means, differences from a reference | links from Results (or `?f=` links) |
-| Comparison panel | the comparisons an analysis file reports, as it states them; computes nothing | a `baseagent-analysis/v1` or `v2` file (draft format) |
+| Compare families | two or more families, medians and bands, means, differences from a reference | links from Results (or `?f=` links) |
+| Analysis file | the comparisons an analysis file reports, as it states them; computes nothing | a `baseagent-analysis/v1` or `v2` file (draft format) |
 | Versions | a folder's experiments by study and lineage, code identities and recorded checks | the results server |
 | Conformance | each language port's own verdict and counts | a `baseagent-conformance/v1` file |
 
-**Navigation and words.** Every page's menu has three groups: **Analyse** (Results, One run, One family, Several
-families), **Check runs** (Trace replay, Run accounting) and **Records** (Versions, Comparison panel, Conformance).
-Under each page's title a **Data** line names what is open (the experiment's name, or the folder's or file's name;
-never a path, which stays in the Open data status), the releases behind it ("no release" when none) and the code it
-came from, said as what it is: "code identity <short>", else "commit <short>", else "code unknown". The pages label a
-commit "Commit", and add a "Code identity" row (on Several families, a column) wherever the runs record one. A control with nothing to choose (one
-option, or none) is not shown as a control: its one option is shown as text. The pages use one vocabulary: a **setting** is
-one set of parameter values, a **family** is the runs of one setting, and time is in the model's own unit: "period"
-for data whose runs say so (a market, an imported study), "tick" otherwise. Period data imported from a study start at
-period 1, and the pages say so rather than describe a t = 0 sample.
+**Navigation and words.** The site nav, on every page, has **Overview** (the hub), **Browse** (Results, Compare
+families, Versions) and **Open a file** (Analysis file, Conformance, Trace replay). One run, One family and Run accounting
+are views of an open experiment, so they are reached from it rather than from the site nav; Trace replay is both (from
+an experiment, its seeds side by side; from the nav, one trace file). On each view of an experiment, a context bar at
+the top shows:
+
+- a breadcrumb: Results › folder › experiment › family › run, each part a link back up;
+- the experiment's views (Summary, One family, One run, Run accounting, Replay seeds, Compare its families), every
+  link carrying the open data: Summary opens the experiment in Results (`results/#root=&exp=`, only for data from the
+  results server); One family, One run and Replay seeds take `?manifest=` and `&config=` for the family in view; Run
+  accounting takes `?manifest=` alone; Compare its families takes one `?f=` per family (shown when there are two or
+  more);
+- the **Data** line: what is open (the experiment's name, or the folder's or file's name, never a path), the releases
+  behind it ("no release" when none), and the code it came from ("code identity <short>", else "commit <short>", else
+  "code unknown");
+- on long pages, an "On this page" list of their sections.
+
+Data opened from your disk can't follow a link, so the bar names it and says to open the same folder on the other
+views. The pages keep their choices in the address (family, run, reporter, band, statistic, warm-up and reference
+family: `?config=`, `?run=`, `?reporter=`, `?band=`, `?stat=`, `?warmup=`, `?ref=`; Versions keeps `?root=`), so a
+reload, or a link shared on the same machine, shows the same view. A page opened with nothing says what it shows and offers
+Results, your disk or an example; once data is open, its file choosers fold into "Open other data". The pages label a
+commit "Commit", and add a "Code identity" row (on Compare families, a column) wherever the runs record one. A control
+with nothing to choose (one option, or none) is shown as text. The pages use one vocabulary, defined on the hub: an
+**experiment** is one recorded batch, a **setting** is one set of parameter values, a **family** is the runs of one
+setting (every chooser that picks the family in view is labelled "Family (setting)"), a **reporter** is a value the model records over time,
+and a **censored** run stopped early at a step or time limit. Time is in the model's own unit: "period" for data whose
+runs say so (a market, an imported study), "tick" otherwise. Period data imported from a study start at period 1, and
+the pages say so rather than describe a t = 0 sample.
 
 Each page reads only the files you open, or a same-origin relative `?manifest=`, `?trace=`, `?analysis=`, `?summary=`
-(the Conformance page) or `?f=` link (`?config=` and `?run=` pick a family or a run) and
+(the Conformance page) or `?f=` link (`?config=` and `?run=` pick a family or a run; `?reporter=`, `?band=`,
+`?stat=`, `?warmup=` and `?ref=` restore the page's choices) and
 the files that manifest lists in its own folder, and checks every listed file against its sha256. It never pools runs
 across settings. Means and their Student-t intervals use completed runs only; censored runs are shown apart.
-A quantile band stops where the first runs stop; on Several families, bands include censored runs up to where each was
+A quantile band stops where the first runs stop; on Compare families, bands include censored runs up to where each was
 cut off, while the means use completed runs only, and a family with no completed run shows "n = 0 (k censored)". Every chart has a table and a CSV download, and every interval names
 its method. Under 480 px wide, a dot-and-interval chart puts each row's label, in full, on its own line over its row,
 with three ticks and a wrapped axis caption. Counts in sentences carry thousands separators ("44,000"). The hub links to examples: a real Schelling batch with one configuration that fails on purpose (one run,
-one family, several families, replay, run accounting), a real market run of the double auction and its seeds replayed,
+one family, compare families, replay, run accounting), a real market run of the double auction and its seeds replayed,
 a synthetic analysis file and a synthetic version-2 file whose numbers are invented, and the committed conformance
 evidence.
 
@@ -225,7 +251,7 @@ sha256, and the terms, and signs it with the pinned key. The record must also be
 - Check a record with `python -m baseagent.analytics.releases check <id>`.
 - The server re-checks the release on every request for imported files.
 - Every page showing released data carries a banner naming every release behind the data on the page (two families
-  from two releases name both), each with its own terms (a verified release always states them). The comparison panel
+  from two releases name both), each with its own terms (a verified release always states them). The Analysis file page
   shows the banner when a source of the analysis file names a release; the file carries the release's id, not its
   terms, so there the banner reads "Release X states no terms; treat it as collaborators only, not for publication."
   rather than guess them.
@@ -262,7 +288,7 @@ rather than guessed.
 - shows recorded determinism and regression checks verbatim;
 - flags links to experiments missing from the folder.
 
-**Comparison panel, version 2 (DRAFT).** The panel also opens `baseagent-analysis/v2`:
+**Analysis file page, version 2 (DRAFT).** The page also opens `baseagent-analysis/v2`:
 - each comparison may list several intervals, each with its kind (in code style, with a plain-words label) and level
   ("level not stated" when the file gives none);
 - a directional interval (a kind whose name contains "directional") that doesn't contain the file's estimate is

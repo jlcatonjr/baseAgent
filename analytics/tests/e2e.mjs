@@ -86,7 +86,7 @@ function check(page, name, ok, detail = "") {
 const MAN = "../fixtures/schelling-sweep/manifest.json";
 const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/schelling-sweep/manifest.json"), "utf8"));
 const PAGES = {
-  hub: { url: "index.html" },
+  hub: { url: "index.html", results: true },
   replay: { url: `replay/index.html?manifest=${MAN}` },
   "replay-file": { url: "replay/index.html?trace=../fixtures/schelling-sweep/runs/r01/trace.json" },
   "replay-hostile": { url: "replay/index.html?trace=../fixtures/hostile.trace.json" },
@@ -135,11 +135,24 @@ async function common(name, page) {
   check(name, "every visible chart has marks or an empty state", charts.every((c) => c.marks > 0 || c.empty), JSON.stringify(charts));
   const twins = await page.$$eval("details.twin", (ds) => ds.map((d) => d.querySelectorAll("tbody tr").length));
   check(name, "every table twin has rows", twins.every((n) => n > 0), JSON.stringify(twins));
-  // UX-004: one <nav>, its applications in three labelled lists, and exactly one marked as the current page.
+  // UX-001 (navigation round 1): one site nav, Overview then two labelled lists, and at most one link marked current
+  // (the page itself, or Results as the section an experiment view lies in).
   const groups = await page.$$eval("header.app nav ul[aria-labelledby]", (uls) => uls.map((u) => document.getElementById(u.getAttribute("aria-labelledby"))?.textContent ?? ""));
-  check(name, "the nav groups: Analyse, Check runs, Records", JSON.stringify(groups) === JSON.stringify(["Analyse", "Check runs", "Records"]), JSON.stringify(groups));
-  check(name, "one nav, with one current page", (await page.locator("nav").count()) === 1 &&
-    (await page.locator('header.app nav a[aria-current="page"]').count()) === 1);
+  check(name, "the nav groups: Browse, Open a file", JSON.stringify(groups) === JSON.stringify(["Browse", "Open a file"]), JSON.stringify(groups));
+  check(name, "one site nav, with at most one current link", (await page.locator("header nav").count()) === 1 &&
+    (await page.locator("header.app nav a[aria-current]").count()) <= 1);
+  // UX-002/003/025: a page opened by link on an experiment shows where it is, and every view link keeps the data.
+  if (/[?&]manifest=/.test(PAGES[name].url) && !PAGES[name].url.startsWith("results/")) {
+    check(name, "the breadcrumb shows where the page is", await page.locator("#crumbs").isVisible() &&
+      (await page.locator('#crumbs [aria-current="page"]').count()) === 1);
+    const hrefs = await page.$$eval("#exp-nav a", (as) => as.map((a) => a.getAttribute("href")));
+    check(name, "every view of this experiment keeps the open data", hrefs.length >= 3 && hrefs.every((h) => /[?&](manifest|f)=/.test(h) || h.includes("results/index.html#")), JSON.stringify(hrefs));
+    check(name, "this view is marked current among the experiment's views", (await page.locator('#exp-nav a[aria-current="page"]').count()) === 1);
+  }
+  await labelInName(name, page);
+  // UX-010: a status line names what is open, never its path.
+  const st = (await page.locator("#status").count()) ? await page.textContent("#status") : "";
+  check(name, "the status line gives no path", !/manifest\.json|\.\.\/|api\/file/.test(st), st);
   // UX-015: a data page says what is open, its releases and its code. Results shows it once an experiment is open.
   // UX-103: the code is said as what it is (a code identity, a commit, or unknown); UX-107: the data is named, never
   // given as a path.
@@ -155,6 +168,17 @@ async function common(name, page) {
   check(name, "every element with the hidden attribute is not displayed", shown.length === 0, JSON.stringify(shown));
   const empty = await page.$$eval("select", (ss) => ss.filter((s) => s.offsetParent !== null && s.options.length === 0).map((s) => s.id));
   check(name, "no visible select is empty", empty.length === 0, JSON.stringify(empty));
+}
+
+// UX-026/043a: WCAG 2.5.3 label in name: wherever a visible link or button has an aria-label and visible text, the name
+// contains the text (decorative arrows aside). Called on load, and again by page tests after they reveal more controls.
+async function labelInName(name, page) {
+  const misnamed = await page.$$eval("a[aria-label], button[aria-label]", (es) => es.filter((e) => e.offsetParent !== null).map((e) => {
+    const norm = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
+    const shown = norm(e.innerText.replace(/[^\p{L}\p{N}\s:.,'-]/gu, ""));   // the words, not decorative arrows
+    return shown && !norm(e.getAttribute("aria-label")).includes(shown) ? `${e.innerText} / ${e.getAttribute("aria-label")}` : null;
+  }).filter(Boolean));
+  check(name, "every accessible name contains the visible label", misnamed.length === 0, JSON.stringify(misnamed));
 }
 
 async function tooltipWorks(name, page, selector) {
@@ -227,9 +251,13 @@ async function overflow(name) {
 const TESTS = {
   async hub(page) {
     const links = await page.$$eval("main a", (as) => as.map((a) => a.getAttribute("href")));
-    check("hub", "links to the four applications", ["replay/", "ensemble/", "accounting/", "compare/"].every((p) => links.some((l) => l.startsWith(p))));
-    check("hub", "the market example is in the One run card", (await page.locator('section[aria-labelledby="run-h"] a[href*="cda-market"]').count()) >= 1);
-    check("hub", "says which pages need the results server", (await page.textContent("main")).replace(/\s+/g, " ").includes("Several families and Versions need the results server"));
+    check("hub", "offers the three routes: Results, the examples, your own files", (await page.locator("main .route").count()) === 3 &&
+      (await page.locator('a.primary[href="results/index.html"]').count()) === 1);
+    check("hub", "links every view", ["run/", "ensemble/", "accounting/", "replay/", "compare/", "conformance/", "families/"].every((p) => links.some((l) => l.startsWith(p))));
+    check("hub", "the market example is among the examples", (await page.locator('section[aria-labelledby="r-examples"] a[href*="cda-market"]').count()) >= 1);
+    check("hub", "says whether the results server is running", (await page.textContent("#server")).includes("results server is running with 2 registered folders"), await page.textContent("#server"));
+    const words = await page.$$eval("main dt", (d) => d.map((x) => x.textContent));
+    check("hub", "defines the words the pages use", ["Experiment", "Setting", "Family", "Run", "Censored"].every((w) => words.includes(w)), JSON.stringify(words));
   },
   async replay(page) {
     const runs0 = fixture.runs.filter((r) => r.config_index === 0);
@@ -278,30 +306,57 @@ const TESTS = {
     await page.waitForTimeout(400);
     check("results", "switching folders lists that folder's experiment", (await page.locator("#experiments tbody tr").count()) === 1 &&
       (await page.textContent("#status")).startsWith("sweep"));
-    await page.reload();
+    await page.goto(`${RBASE}/results/index.html`);   // no folder in the address: the remembered one
     await page.waitForTimeout(500);
     check("results", "the chosen folder is remembered for this viewer", (await page.$eval("#root", (s) => s.selectedOptions[0].textContent)) === "sweep");
-    check("results", "a choice differing from the registry's default is noted", (await page.textContent("#root-notices")).includes("registry's default"));
+    check("results", "a choice differing from the registry's default is noted", (await page.textContent("#root-notices")).includes("New viewers start in"));
     await page.selectOption("#root", { label: "examples" });
     await page.waitForTimeout(400);
     await page.fill("#filter", "density");
     check("results", "the filter narrows the list", (await page.locator("#experiments tbody tr").count()) === 1);
     await page.fill("#filter", "");
-    await page.getByRole("button", { name: "Interrupted example" }).click();
+    await page.getByRole("link", { name: "Interrupted example" }).click();
     await page.waitForTimeout(300);
     check("results", "an unfinished experiment says so", (await page.textContent("#detail-notices")).includes("no manifest"));
     await page.reload();
     await page.waitForTimeout(600);
     check("results", "a reload keeps the open experiment", (await page.textContent("#detail-h")) === "Interrupted example");
-    await page.getByRole("button", { name: "Threshold sweep" }).click();
+    await page.goBack();   // across the reload
+    await page.waitForTimeout(400);
+    check("results", "Back from an experiment returns to the list", await page.isVisible("#list-view") && !(await page.isVisible("#detail")));
+    await page.getByRole("link", { name: "Threshold sweep" }).click();
     await page.waitForTimeout(500);
+    await page.goBack();   // within the page: the hash routing alone
+    await page.waitForTimeout(400);
+    check("results", "Back from an experiment returns to the list", await page.isVisible("#list-view") && !(await page.isVisible("#detail")));
+    await page.getByRole("link", { name: "Threshold sweep" }).click();
+    await page.waitForTimeout(500);
+    await labelInName("results", page);
+    check("results", "an open experiment replaces the list and takes focus", !(await page.isVisible("#list-view")) &&
+      (await page.evaluate(() => document.activeElement?.id)) === "detail-h");
+    const man = await page.$eval("#families tbody th a", (a) => new URL(a.href).searchParams.get("manifest"));
+    const views = await page.$$eval("#exp-nav a", (as) => as.map((a) => a.href));
+    check("results", "every view of the open experiment carries its manifest", views.length >= 4 &&
+      views.filter((h) => !h.includes("results/index.html")).every((h) => decodeURIComponent(h).includes(man)), JSON.stringify(views));
     check("results", "an experiment lists its families and runs", (await page.locator("#families tbody tr").count()) === 2 &&
       (await page.locator("#runs tbody tr").count()) === 6);
     await page.selectOption("#run-family", { index: 1 });
     check("results", "the runs list filters by family", (await page.locator("#runs tbody tr").count()) === 3);
     await page.locator("#families input[type=checkbox]").nth(0).check();
-    check("results", "ticking a family announces it", (await page.textContent("#basket-status")).includes("choose at least one more"));
-    await page.getByRole("button", { name: "Density sweep" }).click();
+    check("results", "ticking a family announces it", (await page.textContent("#basket-status")).startsWith("Added") && (await page.textContent("#basket-empty")).includes("choose at least one more"));
+    check("results", "the comparison tray sits under the families", await page.isVisible("#basket-panel"));
+    // UX-029/043b: an experiment whose manifest can't be read says so where the reader is looking.
+    await page.route("**/api/file/**/manifest.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{" }));
+    await page.click("#back-list");
+    await page.waitForTimeout(300);
+    await page.getByRole("link", { name: "Density sweep" }).click();
+    await page.waitForTimeout(500);
+    check("results", "an experiment that can't be opened shows the error in its view", await page.isVisible('#detail [role="alert"]') &&
+      (await page.textContent("#detail-status")).startsWith("Could not open Density sweep"), await page.textContent("#detail-status"));
+    await page.unroute("**/api/file/**/manifest.json");
+    await page.click("#back-list");
+    await page.waitForTimeout(300);
+    await page.getByRole("link", { name: "Density sweep" }).click();
     await page.waitForTimeout(500);
     await page.locator("#families input[type=checkbox]").nth(1).check();
     check("results", "the comparison basket spans experiments", (await page.locator("#basket li").count()) === 2 && await page.isVisible("#compare-link"));
@@ -314,7 +369,14 @@ const TESTS = {
     const csv = await page.$$eval("#est-twin thead th", (h) => h.map((x) => x.textContent));
     check("results", "exported means name their experiment folder, setting id and commit", ["experiment folder", "setting id", "commit"].every((c) => csv.includes(c)), JSON.stringify(csv));
     check("results", "cross-experiment labels name every parameter that differs", labels.every((l) => /threshold=/.test(l) && /density=/.test(l)), JSON.stringify(labels));
-    await page.goBack();
+    await page.goto(`${RBASE}/families/index.html`);   // from the nav: no families in the address
+    await page.waitForTimeout(500);
+    check("results", "Compare families opened from the nav offers the chosen families", (await page.locator("#chosen a.primary").count()) === 1 &&
+      (await page.textContent('header nav a[data-nav="compare-families"]')).includes("(2)"));
+    await page.goBack();   // to the comparison
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(500);
+    await page.goBack();   // to the experiment on Results
     await page.waitForTimeout(500);
     await page.click("#clear-basket");
   },
@@ -326,13 +388,22 @@ const TESTS = {
     const widths = await page.$$eval("#series svg", (s) => s.map((x) => x.getBoundingClientRect().width));
     check("run", "the charts are drawn at their grid width", Math.max(...widths) - Math.min(...widths) < 2, JSON.stringify(widths));
     await tooltipWorks("run", page, "#series circle.mark");
+    await page.selectOption("#run-config", "0804acdd8dd7e682");
+    await page.waitForTimeout(200);
     await page.selectOption("#run", "r13");
     await page.waitForTimeout(300);
     check("run", "a failed run says why", (await page.textContent("#notices")).includes("IndexError"));
+    await page.selectOption("#run-config", "26424a9dceadbcb0");
+    await page.waitForTimeout(200);
     await page.selectOption("#run", "r01");
   },
   async families(page) {
     check("families", "three families loaded", (await page.locator("#family-list tbody tr").count()) === 3);
+    // UX-028/043c: three of the experiment's families: the page doesn't claim to show all of them, and keeps its own nav marker.
+    check("families", "a partial comparison marks no experiment tab current", fixture.configs.length > 3 &&
+      (await page.locator('#exp-nav a[aria-current]').count()) === 0);
+    check("families", "the site nav marks Compare families", (await page.getAttribute('header nav a[data-nav="compare-families"]', "aria-current")) === "page");
+    check("families", "each family links to One family", (await page.locator('#family-list tbody a[href*="ensemble/index.html"]').count()) === 3);
     const done = fixture.configs.slice(0, 3).map((c) => fixture.runs.filter((r) => r.config_id === c.config_id && r.status === "completed").length);
     check("families", "a mean for each family with completed runs, none for the others", (await page.locator("#est circle").count()) === done.filter((k) => k > 0).length, JSON.stringify(done));
     check("families", "a difference for each other family with completed runs", (await page.locator("#diff circle").count()) === done.slice(1).filter((k) => k > 0).length);
