@@ -303,7 +303,7 @@ const TESTS = {
       const traced = fixture.runs.filter((r) => r.config_id === cfg.config_id && r.files.trace).length;
       const grids = await page.locator("#grids canvas").count();
       check("replay", `configuration ${i}: ${traced} grids`, grids === traced, `${grids}`);
-      if (!traced) check("replay", `configuration ${i}: says why there is nothing to replay`, (await page.textContent("#notices")).includes("have no trace"));
+      if (!traced) check("replay", `configuration ${i}: says why there is nothing to replay`, (await page.textContent("#notices")).includes("saved no trace"));   // UX-260 wording
     }
     await page.selectOption("#config", opts[0]);
     await page.waitForTimeout(250);

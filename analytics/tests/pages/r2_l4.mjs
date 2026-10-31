@@ -18,10 +18,11 @@ export function register({ check }) {
           return { text: t.textContent, full: (g.querySelector("circle")?.getAttribute("aria-label") ?? ""), left: b.left - sb.left };
         })).filter((rs) => rs.length > 1));
         const rows = charts.flat();
-        check(P, "chart row labels are shortened", rows.some((r) => r.text.includes("…")), JSON.stringify(rows.map((r) => r.text)));
+        // a leading timestamp counts as shortening (UX-258: it goes first)
+        check(P, "chart row labels are shortened", rows.some((r) => r.text !== r.full), JSON.stringify(rows.map((r) => r.text)));
         check(P, "row labels within each chart stay distinct after fitting", charts.length > 0 && charts.every((rs) => new Set(rs.map((r) => r.text)).size === rs.length),
           JSON.stringify(charts.map((rs) => rs.map((r) => r.text))));
-        check(P, "no row label is cut at its start", rows.length > 0 && rows.every((r) => r.left >= -1 && r.full.startsWith(r.text.split("…")[0])),
+        check(P, "no row label is cut at its start", rows.length > 0 && rows.every((r) => r.left >= -1 && r.full.replace(/^\d{8}-\d{6}-/, "").startsWith(r.text.split("…")[0])),
           JSON.stringify(rows.map((r) => [r.text, r.full.slice(0, 40), Math.round(r.left)])));
         // UX-246: configLabels' wording: "the only setting" when nothing differs; no "setting N", "(setting N)" or "(N)".
         const names = await page.$$eval("#ref option", (os) => os.map((o) => o.textContent));

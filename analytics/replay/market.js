@@ -94,7 +94,13 @@ export function renderMarket(box, { label, trace, reference, upTo = null, file =
   const bandSw = el("span", { class: "sw" });
   bandSw.style.background = cssVar("--band-strong");
   legend.append(el("span", {}, bandSw, "competitive interval"));
-  legend.append(el("span", { text: "- - - CE price" }));
+  // a dashed-line swatch, said in words (UX-261: "- - -" is read aloud as dashes)
+  const ce = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  ce.setAttribute("width", "18"); ce.setAttribute("height", "10"); ce.setAttribute("aria-hidden", "true");
+  const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  for (const [k, v] of [["x1", 0], ["x2", 18], ["y1", 5], ["y2", 5], ["stroke", cssVar("--text-primary")], ["stroke-width", 1.5], ["stroke-dasharray", "4 3"]]) ln.setAttribute(k, v);
+  ce.append(ln);
+  legend.append(el("span", {}, ce, "CE price (dashed line)"));
   box.append(el("p", { class: "lede", text: `${label}: ${plural(d.quotes.length, "quote")} and ${plural(d.trades.length, "trade")} ` +
     `in ${plural(d.periods.length, "period")}. ${refText}` }), legend);
 

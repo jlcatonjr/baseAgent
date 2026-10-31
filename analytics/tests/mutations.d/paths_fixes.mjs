@@ -10,7 +10,7 @@ export function register({ edit }) {
     { name: "dead replay controls where there is no trace", only: "fix-no-traces", expect: "no replay controls that do nothing",
       apply: (r) => edit(r, "replay/replay.js", (s) => s.replace('$("playback").hidden = true;', "")) },
     { name: "an unknown address value is swapped silently", only: "fix-unknown-run", expect: "says when it shows something other than what the address asked",
-      apply: (r) => edit(r, "lib/ui.js", (s) => s.replace("if (text) document.querySelector(\"main\")?.prepend(el(\"p\", { id: \"substituted\"", "if (false) document.querySelector(\"main\")?.prepend(el(\"p\", { id: \"substituted\"")) },
+      apply: (r) => edit(r, "lib/ui.js", (s) => s.replace("  if (!text || !main) return;", "  return;")) },
     { name: "a load error is only a polite status", only: "fix-error-alert", expect: "a load error is announced as an alert",
       apply: (r) => edit(r, "lib/ui.js", (s) => s.replace('class: "status", role: "alert", "data-kind": "error"', 'class: "status", role: "status", "data-kind": "error"')) },
     { name: "a missing folder reads as empty", only: "fix-missing-folder", expect: "a missing folder is named, with how to restore or forget it",

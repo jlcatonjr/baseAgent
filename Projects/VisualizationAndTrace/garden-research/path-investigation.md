@@ -294,18 +294,30 @@ that restores the defect and must be caught.
 | R10 | Done. The experiment is the h1 on Results; "Replay seeds: <family>" or "Replay of run rNN"; "folder <name>" in the crumbs; "This family". |
 | R11 | Done. "Folder <name>" with no "/ ."; "4 settings × 4 seeds" with no "rows:"; Versions' field names in words, with the field's own name kept and values verbatim. |
 | R12, R13 | Done. A link naming one family also shows its experiment in the Data line. |
-| R14 | Done. A label gives up its experiment name before its settings, then its end, never its start. Lines that coincide are said to. |
+| R14 | Done. A label gives up its experiment name before its settings (since round 2: a leading timestamp first, then whole words from the middle), then its end, never its start. Lines that coincide are said to. |
 | R15 | Done. The tray's message clears; downloads carry the experiment's name; the Trace replay example is one trace file; the censoring key shows only when a run is drawn hollow; Speed takes effect while playing. |
 | R15b | **Not changed, by decision.** A browser logs every 404 response to the console, whatever the page does with it, so the hub's check for the results server can't avoid it. The page handles it. The e2e suite always runs with a results server, so it needs no allowance. |
-| R16 | Done with each fix. The caps (8 seeds, 1,000 rows, 200 runs) are still unchecked and remain open. |
-| R17 | Next (Jim, 31 October: slow suite mode). |
-| R18 | Done. Each chart is one tab stop; the arrow keys, Home and End move among its marks. |
+| R16 | Done with each fix. The caps (8 seeds, 1,000 rows, 200 runs) are checked since round 2 (`tests/pages/r2_l6.mjs`, a 1,040-run copy built at test time). |
+| R17 | Done in round 2: `analytics/tests/paths/paths.mjs`, 25 journeys, self-starting, outside the default e2e run. |
+| R18 | Done. Each chart is one tab stop; the arrow keys, Home and End move among its marks. The marks of a run lead to it since round 2 (UX-232: One family's dots). |
 | Market colours (candidate 206) | Done. Asks are squares and bids circles, so the side never rests on colour alone. The dark palette keeps the hues the captions name. |
+
+### Round 2 (31 October 2026)
+
+A UX audit of round 1 (`tmp/by-week/2026-W44/round2/ux-audit-r1-r18.md`) found UX-238 to UX-252. They were
+remediated under a metaplan of eight lanes owning disjoint files, four of them built in parallel worktrees
+(`round2/METAPLAN.plan.md`, audited by `@adversarial` and `@conflict-auditor` before work began).
+
+A second UX audit found no P1. Its 5 P2s and 6 P3s (UX-253 to UX-263) were fixed in W3, with one exception:
+- **UX-256 is partly fixed.** Dots open their run in a new tab with Ctrl/Cmd or a middle click, and the caption says
+  they open runs. Real SVG links that a reader can copy wait for the garden redesign's charts.
+
+R23 and R15b stay as decided.
 
 ## 6. Limits
 
 - **Some paths and checks were not walked:**
-  - P29 (caps at 44,000 runs) is covered by the e2e suite.
+  - P29 (the caps) was not walked; since round 2 the e2e suite checks the 8-seed, 1,000-row and 200-run caps (`r2_l6.mjs`).
   - Drag and drop was not walked.
   - No verified release exists to walk.
   - There was no screen reader and no 200% zoom.

@@ -113,7 +113,7 @@ async function loadConfig(configId, only = null) {
   if (only) n.push(...runNotes(shown[0]).map((t) => ["warn", t]));
   const noTrace = only ? [] : runs.filter((r) => !r.files.trace);
   if (noTrace.length) {
-    n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this setting have no trace: ` +
+    n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this family saved no trace: ` +
       noTrace.map((r) => `${r.run_id} (seed ${r.seed}, ${r.status}: ${r.reason})`).join("; ") + ". See run accounting."]);
   }
   if (withTrace.length > MAX_STRIP) n.push(["info", `Showing the first ${MAX_STRIP} of ${withTrace.length} traced runs.`]);
@@ -130,7 +130,7 @@ async function loadConfig(configId, only = null) {
     // UX-242: the chooser is named, and offered only when there is another family to choose.
     const other = !$("config-wrap").hidden && m.configs.length > 1;
     $("grids").replaceChildren(el("p", { class: "empty-state" }, "No run in this family saved a trace, so there is nothing to replay. ",
-      ...(other ? ["Choose another family in Family (setting), or see"] : ["See"]), " why runs saved what they did in ", acc, "."));
+      ...(other ? ["Choose another family in the Family (setting) chooser, or see"] : ["See"]), " why runs saved what they did in ", acc, "."));
     $("series-chart").replaceChildren();
     $("series-twin").replaceChildren();
     $("events-fig").hidden = true;

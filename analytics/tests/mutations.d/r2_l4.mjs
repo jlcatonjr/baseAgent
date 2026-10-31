@@ -4,7 +4,8 @@ export function register({ edit }) {
   return [
     { name: "shortened labels collide again", only: "r2-l4-families", expect: "row labels within each chart stay distinct after fitting",
       apply: (r) => edit(r, "lib/charts.js", (s) => s
-        .replace("`${head.slice(0, k)}…${head.slice(-k)}`", "`${head.slice(0, 2 * k)}…`")
+        .replace('const bare = head.replace(/^\\d{8}-\\d{6}-/, "");', "const bare = head;")
+        .replace("return sa || sb ? `${sa}…${sb}` :", "return sa || sb ? `${sa}…` :")
         .replace("const clashes = () => shown.map((s, i) => i).filter(", "const clashes = () => [].filter(")) },
     { name: "families are numbered again", only: "r2-l4-families", expect: "families read 'the only setting', with no number",
       apply: (r) => edit(r, "families/families.js", (s) => s.replace("f.label = several ? `${f.name}: ${twin ? labels.get(i) : plain(i)}`", "f.label = several ? `${f.name}: ${labels.get(i)}`")) },

@@ -220,7 +220,8 @@ views; opening it also clears the previous link from the address, so a reload ne
 | Versions' folder | `?root=` |
 
 **An address that names something the data doesn't hold** (an experiment, folder, run, family or reporter) gets a
-notice at the top of the page saying what is shown instead. A family is named by its settings
+notice under the context bar saying what is shown instead. It goes when the family, run, folder or reporter
+chooser changes. **A load error** shows as an alert, which clears at the next change of a choice. A family is named by its settings
 (`threshold=0.3, density=0.8`), or "the only setting". A page opened with nothing says what it shows and offers
 Results, your disk or an example; once data is open, its file choosers fold into "Open other data". The pages label a
 commit "Commit", and add a "Code identity" row (on Compare families, a column) wherever the runs record one. A control

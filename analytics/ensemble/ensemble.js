@@ -196,7 +196,8 @@ function render() {
   $("dist-cap").textContent = (valued.length > MAX_DOTS
     ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each): each bar is ` +
       "stacked, filled for completed runs, then outlined for censored runs and runs excluded by a rule. "
-    : `${statLabel}, one dot per run${cens || exclValued ? ": filled, completed; hollow, censored (the value at the cut-off) or excluded by a rule" : ""}. `) +
+    : `${statLabel}, one dot per run${cens || exclValued ? ": filled, completed; hollow, censored (the value at the cut-off) or excluded by a rule" : ""}. ` +
+      (state.url ? "Each dot opens its run. " : "")) +
     `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
     (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
     (exclValued ? ` ${plural(exclValued, "run")} excluded by a rule left out of the mean (drawn hollow).` : "") +
@@ -283,7 +284,8 @@ function drawDist(valued, label) {
     const runHref = (d) => `../run/index.html?manifest=${encodeURIComponent(state.url)}&run=${encodeURIComponent(d.run.run_id)}`;
     bindTip(dots, (d) => [...tipOf(d), `open run ${d.run.run_id}`], { hint: "Enter opens the run" });
     dots.attr("role", "link").style("cursor", "pointer")
-      .on("click", (e, d) => { location.href = runHref(d); })
+      .on("click", (e, d) => { if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(runHref(d), "_blank", "noopener"); else location.href = runHref(d); })
+      .on("auxclick", (e, d) => { if (e.button === 1) window.open(runHref(d), "_blank", "noopener"); })
       .on("keydown", (e, d) => { if (e.key === "Enter") { e.preventDefault(); location.href = runHref(d); } });
   } else {
     bindTip(dots, tipOf);

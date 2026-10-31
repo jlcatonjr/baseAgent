@@ -45,7 +45,7 @@ const MUTATIONS = [
   { name: "the chosen results folder is not remembered", only: "results", expect: "remembered for this viewer",
     apply: (r) => edit(r, "results/results.js", (s) => s.replace("  store(ROOT_KEY, id);\n", "")) },
   { name: "family labels hide a parameter that differs across experiments", only: "results", expect: "name every parameter that differs",
-    apply: (r) => edit(r, "families/families.js", (s) => s.replace("const v = varying.map(", "const v = varying.slice(0, 1).map(")) },
+    apply: (r) => edit(r, "lib/load.js", (s) => s.replace("const base = (c) => varying.map(", "const base = (c) => varying.slice(0, 1).map(")) },   // labels come from configLabels since round 2 (L4)
   { name: "no notice that families from several experiments may differ in code", only: "results", expect: "can't be confirmed identical",
     apply: (r) => edit(r, "families/families.js", (s) => s.replace("if (manifests.size > 1) notes.push(", "if (false) notes.push(")) },
   { name: "overflow at narrow widths", only: "compare", expect: "no horizontal overflow at 320px",

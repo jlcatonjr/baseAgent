@@ -43,7 +43,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
       async "r2-l2-no-trace"(page) {
         const p = await text(page, "#grids .empty-state");
         check("r2-l2-no-trace", "the no-trace text says family and names the Family (setting) chooser",
-          p.includes("No run in this family saved a trace") && p.includes("Choose another family in Family (setting)") && !/above|this setting/.test(p), p);
+          p.includes("No run in this family saved a trace") && p.includes("Choose another family in the Family (setting) chooser") && !/above|this setting/.test(p), p);
         const one = structuredClone(sweep);
         one.configs = one.configs.filter((c) => c.config_id === NOTRACE);
         one.runs = one.runs.filter((r) => r.config_id === NOTRACE);

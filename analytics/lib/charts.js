@@ -169,10 +169,10 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
     row.append("text").attr("class", "row-label").attr("text-anchor", "start").attr("y", (r, i) => -(labelLines[i].length * LINE) + 2)
       .each(function (r, i) { wrapInto(d3.select(this), labelLines[i], 0, LINE); });
   } else {
-    // Fit each label to the label column without losing what tells rows apart (UX-225, UX-245): a label "experiment:
-    // settings" gives up the MIDDLE of its experiment name first (its first and last few characters stay, so
-    // "baseline" and "baseline-rerun" read "bas…ine" and "bas…run"), then its end; never its start. Labels that would
-    // still read the same keep more of the name until they differ, else fall back to the full label cut at its end.
+    // Fit each label to the label column without losing what tells rows apart (UX-225, UX-245, UX-258): a label
+    // "experiment: settings" gives up its experiment name first (a leading timestamp, then whole words from the
+    // middle, keeping words at both ends), then its end; never its start. Labels that would still read the same keep
+    // more of the name until they differ, else fall back to the full label cut at its end.
     // The full label stays in the tooltip and the table.
     const room = labelW - 12;
     const labels = row.append("text").attr("class", "row-label").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
@@ -182,7 +182,18 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
       if (keep === 3 && fits(label)) return label;
       const cut = label.indexOf(": ");
       const head = cut > 0 ? label.slice(0, cut) : "", tail = cut > 0 ? label.slice(cut) : label;
-      const mid = (k) => (2 * k + 1 >= head.length ? head : `${head.slice(0, k)}…${head.slice(-k)}`);
+      // whole words only (UX-258): a leading timestamp goes first, then tokens from the middle; half a word only when
+      // no whole token fits at either end
+      const bare = head.replace(/^\d{8}-\d{6}-/, "");
+      const toks = bare.split(/(?<=[-_ ])/);
+      const mid = (k) => {
+        if (bare.length <= 2 * k + 1) return bare;
+        let a = 0, b = 0, sa = "", sb = "";
+        while (a < toks.length && (sa + toks[a]).length <= k) sa += toks[a++];
+        while (b < toks.length - a && (toks[toks.length - 1 - b] + sb).length <= k) sb = toks[toks.length - 1 - b++] + sb;
+        if (a + b >= toks.length) return bare;
+        return sa || sb ? `${sa}…${sb}` : `${bare.slice(0, k)}…${bare.slice(-k)}`;
+      };
       // 1. the experiment name loses its middle, down to `keep` characters at each end
       if (head) for (let k = Math.floor((head.length - 2) / 2); k >= keep; k--) if (fits(`${mid(k)}${tail}`)) return `${mid(k)}${tail}`;
       // 2. then the end goes

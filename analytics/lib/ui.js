@@ -71,26 +71,36 @@ export function status(node, msg, kind = "info") {
   const id = `${node.id || "status"}-alert`;
   document.getElementById(id)?.remove();
   node.hidden = kind === "error";
-  if (kind === "error") node.after(el("p", { id, class: "status", role: "alert", "data-kind": "error", text: msg }));
+  if (kind !== "error") return;
+  const alert = el("p", { id, class: "status", role: "alert", "data-kind": "error", text: msg });
+  node.after(alert);
+  // the next change of a choice clears it (UX-255): a working page never sits under an old error; a new error says so
+  // attached after the event that caused the error has finished, so it can't clear its own alert
+  setTimeout(() => document.querySelector("main")?.addEventListener("change", () => { if (alert.isConnected) { alert.remove(); node.hidden = false; } }, { once: true }), 0);
 }
 
 // When the address asks for something the data doesn't hold (an experiment, a run, a family, a reporter), the page
 // shows something else: it says so rather than substitute silently (UX-217). `null` clears. The notice sits right after
-// the context bar (top of <main> without one), is announced (role status), and goes at the reader's first change of a
-// choice, when it no longer describes what is shown (UX-244).
+// the context bar (top of <main> without one), is announced (role status), and goes when one of the choosers below
+// changes, when it no longer describes what is shown (UX-244, UX-253).
+// The choosers whose change makes a notice stale (UX-253): what was asked for is then no longer what is shown. Other
+// controls (a tick, the speed, a band) leave it, since it is still true.
+const NAMED = new Set(["config", "run", "run-config", "root", "reporter"]);
 let clearOnChange = null;
 export function substituted(text) {
   const main = document.querySelector("main");
   document.getElementById("substituted")?.remove();
   if (clearOnChange) main?.removeEventListener("change", clearOnChange);
   clearOnChange = null;
-  // made at the top of <main> (the fallback), then moved after the context bar where there is one
-  if (text) document.querySelector("main")?.prepend(el("p", { id: "substituted", class: "notice", role: "status", text }));
-  const n = document.getElementById("substituted");
-  if (!n) return;
+  if (!text || !main) return;
+  // made empty at the top of <main> (the fallback), moved after the context bar, then filled: a live region announces
+  // text added to it, not text it was born with (UX-254)
+  const n = el("p", { id: "substituted", class: "notice", role: "status" });
+  main.prepend(n);
   document.getElementById("context")?.after(n);
-  clearOnChange = () => { n.remove(); clearOnChange = null; };
-  main.addEventListener("change", clearOnChange, { once: true });
+  setTimeout(() => { n.textContent = text; }, 30);
+  clearOnChange = (e) => { if (NAMED.has(e.target?.id)) { n.remove(); main.removeEventListener("change", clearOnChange); clearOnChange = null; } };
+  main.addEventListener("change", clearOnChange);
 }
 
 // -- tooltip ----------------------------------------------------------------------------------------------------
@@ -119,8 +129,6 @@ export function hideTip() { if (tipNode) tipNode.style.display = "none"; }
 // `opts.hint`: what Enter does on these marks (UX-232, e.g. "Enter opens the run"), added to the keyboard instruction.
 export function bindTip(sel, lines, opts = {}) {
   if (opts.hint) sel.attr("data-hint", opts.hint);
-  // UX-239: every mark points to the keys' instruction (with what Enter does, where it does something).
-  sel.each(function () { this.setAttribute("aria-describedby", keysNote(this.getAttribute("data-hint"))); });
   sel.attr("tabindex", -1).attr("role", "img").attr("data-mark", "")
     .on("pointerenter pointermove", (e, d) => showTip(lines(d), e.clientX, e.clientY))
     .on("pointerleave blur", hideTip)
@@ -130,7 +138,11 @@ export function bindTip(sel, lines, opts = {}) {
       showTip(lines(d), r.right, r.top);
     });
   const svg = sel.node()?.ownerSVGElement;
-  if (svg) rove(svg);
+  if (svg) {
+    // UX-239/257: the chart group carries the keys' instruction once (with what Enter does, where it does something)
+    svg.setAttribute("aria-describedby", keysNote(opts.hint ?? null));
+    rove(svg);
+  }
 }
 const marksOf = (svg) => [...svg.querySelectorAll("[data-mark]")];
 function roveTo(mark) {
@@ -140,20 +152,25 @@ function roveTo(mark) {
 // The keyboard instruction, visually hidden, one node per hint (UX-239): its id, for aria-describedby.
 const KEYS = "Arrow keys move between points; Home and End go to the first and last.";
 const keysNotes = new Map();
+let chartNames = 0;
 function keysNote(hint) {
   const text = hint ? `${KEYS} ${/[.!?]$/.test(hint) ? hint : `${hint}.`}` : KEYS;
   if (!keysNotes.has(text)) keysNotes.set(text, `chart-keys${keysNotes.size ? `-${keysNotes.size}` : ""}`);
   const id = keysNotes.get(text);
-  if (!document.getElementById(id)) (document.querySelector("main") ?? document.body).append(el("p", { id, class: "skip", text }));
+  // hidden: read only as a description, never on its own in browse mode (UX-257)
+  if (!document.getElementById(id)) (document.querySelector("main") ?? document.body).append(el("p", { id, hidden: true, text }));
   return id;
 }
 function rove(svg) {
   // UX-239: the chart is a named group, so its marks are heard as one chart (named by its caption or section heading).
   if (!svg.hasAttribute("role")) svg.setAttribute("role", "group");
   if (!svg.hasAttribute("aria-label") && !svg.hasAttribute("aria-labelledby")) {
+    // named by reference to its caption or section heading, so the name follows the caption (UX-259)
     const head = svg.closest("figure")?.querySelector("figcaption") ?? svg.closest("section")?.querySelector("h2");
-    const name = head?.textContent.replace(/\s+/g, " ").trim();
-    if (name) svg.setAttribute("aria-label", `chart: ${name}`);
+    if (head) {
+      if (!head.id) head.id = `chart-name-${++chartNames}`;
+      svg.setAttribute("aria-labelledby", head.id);
+    }
   }
   const ms = marksOf(svg);
   if (!ms.some((m) => m.getAttribute("tabindex") === "0") && ms.length) ms[0].setAttribute("tabindex", 0);
@@ -428,6 +445,6 @@ export function pageContents() {
 
 // What a missing results folder says, wherever it is listed (UX-219): where it was, and the two ways on.
 export const missingFolder = (r) => `Folder ${r.label} is missing at ${r.path}. Restore it there, or forget it with python -m baseagent.analytics.results roots remove ${r.label}.`;
-// The same, as nodes: the command in code style (UX-248). Round 2 L1 may refine it; its signature stays.
+// The same, as nodes: the command in code style (UX-248).
 export const missingFolderNodes = (r) => [`Folder ${r.label} is missing at ${r.path}. Restore it there, or forget it with `,
   el("code", { text: `python -m baseagent.analytics.results roots remove ${r.label}` }), "."];

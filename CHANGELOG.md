@@ -61,6 +61,25 @@ private and is never published.
   - A chart is one tab stop, with the arrow keys moving among its marks.
   - Market quotes: asks are squares, bids circles.
   - Downloads carry the experiment's name.
+- Analytics, round 2 of the path fixes (metaplan `tmp/by-week/2026-W44/round2/METAPLAN.plan.md`, eight lanes,
+  partly in parallel), after a UX audit of round 1:
+  - **Errors and notices:**
+    - errors have their own alert node, cleared by the next change of a choice or the next status;
+    - a substitution notice sits under the context bar, is announced, and goes when the family, run, folder or reporter
+      chooser changes;
+    - Versions names an unknown folder in its address.
+  - **Charts:**
+    - each chart is a group named by its caption, and describes its arrow keys once;
+    - on One family (data opened by link) each dot opens its run, including in a new tab with Ctrl/Cmd or a middle click;
+    - long labels drop a leading timestamp, then whole words from the middle.
+  - **Markets:** the legend draws the marks' real shapes, with the CE price in words.
+  - **Replay:** a run's replay shows its status and notice, grid or not.
+  - **Results:** the focused Summary heading names the experiment.
+  - **Missing folders:** the hub and Results name a missing folder with its path, and the command in code style.
+  - **Tests:**
+    - a slow, self-starting paths suite (`analytics/tests/paths/paths.mjs`, 25 journeys);
+    - a synthetic trend fixture (`fixtures/trend-sweep`) for research task N14;
+    - `mutations.mjs --file` and per-lane `tests/budgets.d/`.
 - `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
   runners (additive: every earlier report still validates).
 

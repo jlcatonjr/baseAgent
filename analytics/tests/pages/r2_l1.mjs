@@ -22,26 +22,30 @@ export function register({ check, MAN, ROOT, path, fs, registry }) {
         const alert = page.getByRole("alert");
         check("r2-l1-alert", "a load error shows as its own alert, the status line still a status",
           (await alert.count()) === 1 && (await alert.isVisible()) && (await page.getAttribute("#status", "role")) === "status", await text(page, "#status"));
-        await openFolder(page, "fixtures/schelling-sweep");
+        // the status path alone, with no change event (a change clears the alert too since UX-255, which would hide a fault
+        // in this path): the page's own status() with a good message
+        await page.evaluate(async () => { const ui = await import("../lib/ui.js"); ui.status(document.getElementById("status"), "Opened by the test.", "info"); });
         check("r2-l1-alert", "the next good status clears the alert and shows the status line",
           (await page.getByRole("alert").count()) === 0 && (await page.locator("#status").isVisible()) && (await text(page, "#status")).startsWith("Opened"), await text(page, "#status"));
       },
-      // UX-239: a chart is a named group, and its marks describe the keys (and, where it does something, Enter).
+      // UX-239/257/259: a chart is a group named by its caption or heading, and it describes the keys once (and, where
+      // its marks do something, Enter).
       async "r2-l1-keys"(page) {
         const seen = await page.evaluate(() => {
           const m = document.querySelector('svg [data-mark][tabindex="0"]');
           const svg = m?.ownerSVGElement;
-          const desc = (e) => (e?.getAttribute("aria-describedby") ?? "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
-          return { role: svg?.getAttribute("role"), name: svg?.getAttribute("aria-label") ?? "", desc: desc(m) };
+          const ref = (e, a) => (e?.getAttribute(a) ?? "").split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ").trim();
+          return { role: svg?.getAttribute("role"), name: svg?.getAttribute("aria-label") || ref(svg, "aria-labelledby"), desc: ref(svg, "aria-describedby"),
+            hidden: document.getElementById(svg?.getAttribute("aria-describedby"))?.hidden ?? false };
         });
-        check("r2-l1-keys", "a chart is a named group whose marks say how to move", seen.role === "group" && seen.name.length > 7 && seen.desc.includes("Arrow keys") && seen.desc.includes("Home and End"), JSON.stringify(seen));
+        check("r2-l1-keys", "a chart is a named group whose marks say how to move", seen.role === "group" && seen.name.length > 7 && seen.desc.includes("Arrow keys") && seen.desc.includes("Home and End") && seen.hidden, JSON.stringify(seen));
         const hinted = await page.evaluate(async () => {
           const ui = await import("../lib/ui.js");
           const sec = document.querySelector("main section h2")?.closest("section");
           const svg = window.d3.select(sec).append("svg").attr("id", "hint-probe");
           const dots = svg.selectAll("circle").data([1, 2]).join("circle").attr("r", 3).attr("aria-label", (d) => `point ${d}`);
           ui.bindTip(dots, (d) => [`point ${d}`], { hint: "Enter opens the run" });
-          const id = dots.node().getAttribute("aria-describedby");
+          const id = svg.node().getAttribute("aria-describedby");
           const t = document.getElementById(id)?.textContent ?? "";
           svg.remove();
           return t;
