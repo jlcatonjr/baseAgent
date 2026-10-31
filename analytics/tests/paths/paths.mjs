@@ -480,7 +480,7 @@ await journey("P24-empty", "results server with no registered folder", async (p,
 }, { base: EMPTY });
 
 await journey("P24-missing", "results server whose one folder is missing", async (p, step, go) => {
-  await step("hub", () => go(""), { h1: "analytics", check: async (p) => [/missing: gone/i.test(await p.textContent("#server")), await p.textContent("#server"), "the hub names the missing folder"] });
+  await step("hub", () => go(""), { h1: "analytics", check: async (p) => [/Folder gone is missing at .*roots remove gone/i.test(await p.textContent("#server")), await p.textContent("#server"), "the hub names the missing folder"] });
   await step("Results", () => go("results/index.html"), { h1: "Results", crumbs: ["gone"], main: "missing" });
   await step("Versions", () => go("versions/index.html"), { h1: "Versions", crumbs: ["gone"] });
   await step("Compare families", () => go("families/index.html"), { h1: "Compare families" });
