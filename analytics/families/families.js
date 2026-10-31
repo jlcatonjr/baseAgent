@@ -71,18 +71,20 @@ async function load() {
   state.unit = state.fams.some((f) => f.all.some((r) => r.time_unit === "period")) ? "period" : "tick";
   $("warmup-unit").textContent = state.unit;
   // Label each family by the parameters that differ AMONG THE COMPARED FAMILIES (not within its own experiment), so a
-  // setting that differs in a parameter its own experiment held fixed is never hidden.
-  const keys = [...new Set(state.fams.flatMap((f) => Object.keys(f.cfg.params)))];
-  const varying = keys.filter((k) => new Set(state.fams.map((f) => JSON.stringify(f.cfg.params[k]))).size > 1);
+  // setting that differs in a parameter its own experiment held fixed is never hidden. The wording is configLabels'
+  // (UX-246): "the only setting" when nothing differs, "(setting N)" only for settings that would read the same.
+  const { labels } = configLabels(state.fams.map((f, i) => ({ config_id: i, config_index: f.cfg.config_index, params: f.cfg.params })));
   // No ordinal (UX-228), and the experiment's name only when the families come from more than one (UX-225), so the
-  // labels say what differs and nothing else.
+  // labels say what differs and nothing else. Across experiments the name already tells two equal settings apart, so
+  // "(setting N)" stays only for two families of the same experiment.
   const several = new Set(state.fams.map((f) => f.name)).size > 1;
+  const plain = (i) => labels.get(i).replace(/ \(setting \d+\)$/, "");
   state.fams.forEach((f, i) => {
-    const v = varying.map((k) => `${k}=${f.cfg.params[k] ?? "(default)"}`).join(", ") || `setting ${f.cfg.config_index + 1}`;
-    f.label = several ? `${f.name}: ${v}` : v;
+    const twin = state.fams.some((g, j) => j !== i && g.name === f.name && plain(j) === plain(i));
+    f.label = several ? `${f.name}: ${twin ? labels.get(i) : plain(i)}` : labels.get(i);
     f.setting = Object.entries(f.cfg.params).map(([k, x]) => `${k}=${x}`).join(", ") || "defaults";
   });
-  // two families that would read the same (same name, same setting) are told apart by their place in the list
+  // two families that would still read the same (same name, same setting) are told apart by their place in the list
   const dup = (l) => state.fams.filter((g) => g.label === l).length > 1;
   const dups = new Set(state.fams.map((f) => f.label).filter(dup));
   state.fams.forEach((f, i) => { if (dups.has(f.label)) f.label = `${f.label} (${i + 1})`; });

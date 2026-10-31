@@ -60,6 +60,22 @@ const fig = (id, caption) => {
   return { node: el("figure", { id }, chart, el("figcaption", { text: caption }), twins), chart, twins };
 };
 
+// A legend swatch: the mark's own shape, in its own colour and stroke, in a 12 px square.
+const SVG = "http://www.w3.org/2000/svg";
+function swatch(mark) {
+  const svg = document.createElementNS(SVG, "svg");
+  for (const [k, v] of Object.entries({ width: 12, height: 12, viewBox: "0 0 12 12", "aria-hidden": "true", class: "sw-mark" })) svg.setAttribute(k, v);
+  svg.style.verticalAlign = "-1px";
+  svg.style.marginRight = "4px";
+  const shape = document.createElementNS(SVG, mark === "ask" ? "rect" : "circle");
+  const attrs = mark === "ask" ? { x: 1.5, y: 1.5, width: 9, height: 9, fill: "none", stroke: cssVar("--series-2"), "stroke-width": 1.5 }
+    : mark === "bid" ? { cx: 6, cy: 6, r: 4.5, fill: "none", stroke: cssVar("--series-1"), "stroke-width": 1.5 }
+      : { cx: 6, cy: 6, r: 5, fill: cssVar("--series-3"), stroke: cssVar("--surface-1"), "stroke-width": 1 };
+  for (const [k, v] of Object.entries(attrs)) shape.setAttribute(k, v);
+  svg.append(shape);
+  return svg;
+}
+
 // Draw the market of one run into `box`. `label` names the run; `upTo` fades the events after that period.
 export function renderMarket(box, { label, trace, reference, upTo = null, file = "market" }) {
   const d = marketData(trace);
@@ -69,12 +85,15 @@ export function renderMarket(box, { label, trace, reference, upTo = null, file =
       `${ref.lo !== null ? ` (${fmt(ref.lo)} to ${fmt(ref.hi)})` : ""} are from ${reference.source}.`
     : "This run has no reference values, so no CE price or interval is drawn.";
   box.replaceChildren();
-  const legend = el("div", { class: "legend" });
-  for (const [cls, text] of [["--series-1", "bid (quote, circle)"], ["--series-2", "ask (quote, square)"], ["--series-3", "trade"], ["--band-strong", "competitive interval"]]) {
-    const sw = el("span", { class: "sw" });
-    sw.style.background = cssVar(cls);
-    legend.append(el("span", {}, sw, text));
+  // The legend draws each mark as the chart does (UX-247): a hollow circle for a bid, a hollow square for an ask, a
+  // filled circle for a trade; the interval stays a band swatch.
+  const legend = el("div", { class: "legend", "data-legend": "market" });
+  for (const [mark, text] of [["bid", "bid (quote, hollow circle)"], ["ask", "ask (quote, hollow square)"], ["trade", "trade (filled circle)"]]) {
+    legend.append(el("span", { "data-mark-kind": mark }, swatch(mark), text));
   }
+  const bandSw = el("span", { class: "sw" });
+  bandSw.style.background = cssVar("--band-strong");
+  legend.append(el("span", {}, bandSw, "competitive interval"));
   legend.append(el("span", { text: "- - - CE price" }));
   box.append(el("p", { class: "lede", text: `${label}: ${plural(d.quotes.length, "quote")} and ${plural(d.trades.length, "trade")} ` +
     `in ${plural(d.periods.length, "period")}. ${refText}` }), legend);
