@@ -64,17 +64,33 @@ export function cssVar(name) {
 
 // -- status -----------------------------------------------------------------------------------------------------
 export function status(node, msg, kind = "info") {
-  // An error interrupts (role alert, set before the text so it is announced); everything else waits (UX-223).
-  node.setAttribute("role", kind === "error" ? "alert" : "status");
+  // An error interrupts in a role=alert node of its own, made fresh so it is announced; the status line keeps role
+  // status (no role swap, UX-238), its text and kind, hidden while the alert shows. The next non-error status clears it.
   node.textContent = msg;
   node.dataset.kind = kind;
+  const id = `${node.id || "status"}-alert`;
+  document.getElementById(id)?.remove();
+  node.hidden = kind === "error";
+  if (kind === "error") node.after(el("p", { id, class: "status", role: "alert", "data-kind": "error", text: msg }));
 }
 
 // When the address asks for something the data doesn't hold (an experiment, a run, a family, a reporter), the page
-// shows something else: it says so, at the top of the page, rather than substitute silently (UX-217). `null` clears.
+// shows something else: it says so rather than substitute silently (UX-217). `null` clears. The notice sits right after
+// the context bar (top of <main> without one), is announced (role status), and goes at the reader's first change of a
+// choice, when it no longer describes what is shown (UX-244).
+let clearOnChange = null;
 export function substituted(text) {
+  const main = document.querySelector("main");
   document.getElementById("substituted")?.remove();
-  if (text) document.querySelector("main")?.prepend(el("p", { id: "substituted", class: "notice", role: "note", text }));
+  if (clearOnChange) main?.removeEventListener("change", clearOnChange);
+  clearOnChange = null;
+  // made at the top of <main> (the fallback), then moved after the context bar where there is one
+  if (text) document.querySelector("main")?.prepend(el("p", { id: "substituted", class: "notice", role: "status", text }));
+  const n = document.getElementById("substituted");
+  if (!n) return;
+  document.getElementById("context")?.after(n);
+  clearOnChange = () => { n.remove(); clearOnChange = null; };
+  main.addEventListener("change", clearOnChange, { once: true });
 }
 
 // -- tooltip ----------------------------------------------------------------------------------------------------
@@ -103,6 +119,8 @@ export function hideTip() { if (tipNode) tipNode.style.display = "none"; }
 // `opts.hint`: what Enter does on these marks (UX-232, e.g. "Enter opens the run"), added to the keyboard instruction.
 export function bindTip(sel, lines, opts = {}) {
   if (opts.hint) sel.attr("data-hint", opts.hint);
+  // UX-239: every mark points to the keys' instruction (with what Enter does, where it does something).
+  sel.each(function () { this.setAttribute("aria-describedby", keysNote(this.getAttribute("data-hint"))); });
   sel.attr("tabindex", -1).attr("role", "img").attr("data-mark", "")
     .on("pointerenter pointermove", (e, d) => showTip(lines(d), e.clientX, e.clientY))
     .on("pointerleave blur", hideTip)
@@ -119,7 +137,24 @@ function roveTo(mark) {
   const svg = mark.ownerSVGElement;
   if (svg) for (const m of marksOf(svg)) m.setAttribute("tabindex", m === mark ? 0 : -1);
 }
+// The keyboard instruction, visually hidden, one node per hint (UX-239): its id, for aria-describedby.
+const KEYS = "Arrow keys move between points; Home and End go to the first and last.";
+const keysNotes = new Map();
+function keysNote(hint) {
+  const text = hint ? `${KEYS} ${/[.!?]$/.test(hint) ? hint : `${hint}.`}` : KEYS;
+  if (!keysNotes.has(text)) keysNotes.set(text, `chart-keys${keysNotes.size ? `-${keysNotes.size}` : ""}`);
+  const id = keysNotes.get(text);
+  if (!document.getElementById(id)) (document.querySelector("main") ?? document.body).append(el("p", { id, class: "skip", text }));
+  return id;
+}
 function rove(svg) {
+  // UX-239: the chart is a named group, so its marks are heard as one chart (named by its caption or section heading).
+  if (!svg.hasAttribute("role")) svg.setAttribute("role", "group");
+  if (!svg.hasAttribute("aria-label") && !svg.hasAttribute("aria-labelledby")) {
+    const head = svg.closest("figure")?.querySelector("figcaption") ?? svg.closest("section")?.querySelector("h2");
+    const name = head?.textContent.replace(/\s+/g, " ").trim();
+    if (name) svg.setAttribute("aria-label", `chart: ${name}`);
+  }
   const ms = marksOf(svg);
   if (!ms.some((m) => m.getAttribute("tabindex") === "0") && ms.length) ms[0].setAttribute("tabindex", 0);
   if (svg.dataset.rove) return;
