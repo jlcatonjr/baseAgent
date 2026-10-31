@@ -95,7 +95,8 @@ async function loadConfig(configId, only = null) {
   document.querySelector("header h1").textContent = only ? `Replay of run ${only}` : `Replay seeds: ${labels.get(configId)}`;   // UX-228
   if (only) {
     const one = shown[0];
-    intro.replaceChildren(`Run ${one.run_id}, seed ${one.seed}, of this family, frame by frame. `,
+    // The run's status is said where the run is named, grid or not (UX-240: a market run has no grid to badge).
+    intro.replaceChildren(`Run ${one.run_id}, seed ${one.seed}, of this family, frame by frame. Status: `, badge(one.status), ". ",
       el("button", { type: "button", class: "linkish", text: "Show all the seeds of this family side by side" }));
     intro.querySelector("button").addEventListener("click", () => loadConfig(configId).catch((e) => status($("status"), e.message, "error")));
   } else {
@@ -109,6 +110,7 @@ async function loadConfig(configId, only = null) {
       reference: state.market ? referenceOf(r.reference, raw) : null });
   }
   const n = [];
+  if (only) n.push(...runNotes(shown[0]).map((t) => ["warn", t]));
   const noTrace = only ? [] : runs.filter((r) => !r.files.trace);
   if (noTrace.length) {
     n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this setting have no trace: ` +
@@ -125,8 +127,10 @@ async function loadConfig(configId, only = null) {
     $("tick-label").textContent = "";
     $("legend").replaceChildren();
     const acc = state.url ? el("a", { href: `../accounting/index.html?manifest=${encodeURIComponent(state.url)}`, text: "run accounting" }) : "run accounting";
-    $("grids").replaceChildren(el("p", { class: "empty-state" }, "No run in this setting saved a trace, so there is nothing to replay. ",
-      "Choose another family above, or see why runs saved what they did in ", acc, "."));
+    // UX-242: the chooser is named, and offered only when there is another family to choose.
+    const other = !$("config-wrap").hidden && m.configs.length > 1;
+    $("grids").replaceChildren(el("p", { class: "empty-state" }, "No run in this family saved a trace, so there is nothing to replay. ",
+      ...(other ? ["Choose another family in Family (setting), or see"] : ["See"]), " why runs saved what they did in ", acc, "."));
     $("series-chart").replaceChildren();
     $("series-twin").replaceChildren();
     $("events-fig").hidden = true;
@@ -135,6 +139,13 @@ async function loadConfig(configId, only = null) {
     return;
   }
   start();
+}
+
+// A run's own notice, in the run page's words (run/run.js), so its replay reads the same as its record (UX-240).
+function runNotes(r) {
+  if (r.status === "failed") return [`This run failed: ${r.reason}${r.error ? ` (${r.error.type}: ${r.error.message}${r.error.where ? `, ${r.error.where}` : ""})` : ""}. Its samples before the failure are shown.`];
+  if (r.status === "censored") return [`This run was cut short: ${r.reason}. Its last values are where it stopped, not its outcome.`];
+  return [];
 }
 
 function notices(list) {
