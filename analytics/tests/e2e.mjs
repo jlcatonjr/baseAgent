@@ -99,6 +99,14 @@ const PAGES = {
 };
 
 const BUDGETS = JSON.parse(fs.readFileSync(path.join(HERE, "budgets.json"), "utf8")).pages;
+// More budgets, one file per contributor (tests/budgets.d/*.json, {"pages": {...}}); a page budgeted twice stops the run.
+const BDIR = path.join(HERE, "budgets.d");
+if (fs.existsSync(BDIR)) for (const f of fs.readdirSync(BDIR).filter((x) => x.endsWith(".json")).sort()) {
+  for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(path.join(BDIR, f), "utf8")).pages)) {
+    if (BUDGETS[k]) { console.error(`budget for ${k} given twice (${f})`); process.exit(2); }
+    BUDGETS[k] = v;
+  }
+}
 const INVENTORY = {};
 
 const browser = await chromium.launch();

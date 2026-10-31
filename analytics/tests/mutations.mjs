@@ -56,7 +56,11 @@ const MUTATIONS = [
 // returning an array of mutations shaped like the ones above.
 const MDIR = path.join(HERE, "mutations.d");
 if (fs.existsSync(MDIR)) {
-  for (const f of fs.readdirSync(MDIR).filter((x) => x.endsWith(".mjs")).sort()) {
+  // --file <part>: only the mutation modules whose file name contains <part> (and none of the built-in list), so a lane
+  // can prove its own checks without running every mutation.
+  const fi = process.argv.indexOf("--file"), only = fi > 0 ? process.argv[fi + 1] : null;
+  if (only) MUTATIONS.length = 0;
+  for (const f of fs.readdirSync(MDIR).filter((x) => x.endsWith(".mjs") && (!only || x.includes(only))).sort()) {
     const mod = await import(new URL(`mutations.d/${f}`, import.meta.url));
     MUTATIONS.push(...mod.register({ edit, editJSON, fs, path }));
   }

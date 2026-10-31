@@ -100,7 +100,9 @@ export function hideTip() { if (tipNode) tipNode.style.display = "none"; }
 // Pointer and keyboard tooltips for a D3 selection of marks; `lines(d)` gives the text.
 // A chart is one tab stop (UX-226: a mark per stop flooded the tab order): Tab reaches its first mark, or the last one
 // visited, and the arrow keys, Home and End move among its marks.
-export function bindTip(sel, lines) {
+// `opts.hint`: what Enter does on these marks (UX-232, e.g. "Enter opens the run"), added to the keyboard instruction.
+export function bindTip(sel, lines, opts = {}) {
+  if (opts.hint) sel.attr("data-hint", opts.hint);
   sel.attr("tabindex", -1).attr("role", "img").attr("data-mark", "")
     .on("pointerenter pointermove", (e, d) => showTip(lines(d), e.clientX, e.clientY))
     .on("pointerleave blur", hideTip)
@@ -391,3 +393,6 @@ export function pageContents() {
 
 // What a missing results folder says, wherever it is listed (UX-219): where it was, and the two ways on.
 export const missingFolder = (r) => `Folder ${r.label} is missing at ${r.path}. Restore it there, or forget it with python -m baseagent.analytics.results roots remove ${r.label}.`;
+// The same, as nodes: the command in code style (UX-248). Round 2 L1 may refine it; its signature stays.
+export const missingFolderNodes = (r) => [`Folder ${r.label} is missing at ${r.path}. Restore it there, or forget it with `,
+  el("code", { text: `python -m baseagent.analytics.results roots remove ${r.label}` }), "."];
