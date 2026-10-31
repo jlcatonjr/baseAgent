@@ -12,7 +12,7 @@ export function register({ edit }) {
     { name: "an unknown address value is swapped silently", only: "fix-unknown-run", expect: "says when it shows something other than what the address asked",
       apply: (r) => edit(r, "lib/ui.js", (s) => s.replace("if (text) document.querySelector(\"main\")?.prepend(el(\"p\", { id: \"substituted\"", "if (false) document.querySelector(\"main\")?.prepend(el(\"p\", { id: \"substituted\"")) },
     { name: "a load error is only a polite status", only: "fix-error-alert", expect: "a load error is announced as an alert",
-      apply: (r) => edit(r, "lib/ui.js", (s) => s.replace('node.setAttribute("role", kind === "error" ? "alert" : "status");', 'node.setAttribute("role", "status");')) },
+      apply: (r) => edit(r, "lib/ui.js", (s) => s.replace('class: "status", role: "alert", "data-kind": "error"', 'class: "status", role: "status", "data-kind": "error"')) },
     { name: "a missing folder reads as empty", only: "fix-missing-folder", expect: "a missing folder is named, with how to restore or forget it",
       apply: (r) => edit(r, "results/results.js", (s) => s.replace('state.root.available ? ["No experiments in this folder yet."] : missingFolderNodes(state.root)', '["No experiments in this folder yet."]')) },
     { name: "a withheld experiment shows Runs 0", only: "fix-withheld", expect: "a withheld experiment shows no run count",

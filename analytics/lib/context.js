@@ -41,7 +41,7 @@ async function folderLabel(root) {
       rootLabels = r.ok ? new Map((await r.json()).roots.map((x) => [x.id, x.label])) : new Map();
     } catch { rootLabels = new Map(); }
   }
-  return rootLabels.get(root) ?? "folder";
+  return rootLabels.get(root) || null;   // a folder the server can't name has no label
 }
 
 // Draw the bar. `view`: this page's key in VIEWS. `url`: the manifest's address (null when opened from disk).
@@ -51,8 +51,9 @@ async function folderLabel(root) {
 export async function contextBar({ view, url = null, name, configs = [], config = null, configLabel = null, run = null, current = true, runs = null }) {
   const place = serverPlace(url);
   const crumbs = [];
+  // UX-249: a folder without a label reads "folder (unnamed)", never "folder folder".
   if (place) {
-    crumbs.push(["Results", "../results/index.html"], [`folder ${await folderLabel(place.root)}`, resultsHref(place.root)]);
+    crumbs.push(["Results", "../results/index.html"], [`folder ${(await folderLabel(place.root)) ?? "(unnamed)"}`, resultsHref(place.root)]);
   }
   const overview = viewHref("overview", url);
   crumbs.push([name, overview]);

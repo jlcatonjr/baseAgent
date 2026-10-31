@@ -71,7 +71,9 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         await page.locator("summary", { hasText: "Open other data" }).click();
         await page.locator("input[type=file][webkitdirectory]").setInputFiles(path.join(ROOT, "fixtures/results-root/experiments/20261030-000000-interrupted"));
         await page.waitForTimeout(600);
-        check("fix-error-alert", "a load error is announced as an alert", (await page.getAttribute("#status", "role")) === "alert" && (await page.getAttribute("#status", "data-kind")) === "error", await text(page, "#status"));
+        // UX-238/251: the reader's alert, found by its role, not an attribute on the status line
+        const alert = page.getByRole("alert");
+        check("fix-error-alert", "a load error is announced as an alert", (await alert.count()) === 1 && (await alert.isVisible()) && (await page.getAttribute("#status", "data-kind")) === "error", await text(page, "#status"));
       },
       // R6 (UX-219): a registered folder that is missing is named, with the way on.
       async "fix-missing-folder"(page) {
@@ -82,7 +84,7 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         try {
           await page.goto(page.url().replace(/results\/index\.html.*$/, "index.html"));
           await page.waitForTimeout(800);
-          check("fix-missing-folder", "the hub names a missing folder", (await text(page, "#server")).includes("missing: gone"), await text(page, "#server"));
+          check("fix-missing-folder", "the hub names a missing folder", (await text(page, "#server")).includes("Folder gone is missing at"), await text(page, "#server"));
           await page.goto(page.url().replace(/index\.html$/, "results/index.html#root=gone"));
           await page.waitForTimeout(900);
           const body = await text(page, "#experiments");
