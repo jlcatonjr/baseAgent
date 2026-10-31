@@ -54,6 +54,7 @@ async function onOpen({ source, rel, label, name }) {
   // A shared link's choices (UX-037), each used only when it names one of this page's options.
   const pick = (id, v) => { if (v !== null && [...$(id).options].some((o) => o.value === v)) $(id).value = v; };
   pick("reporter", queryParam("reporter"));
+  state.phase = queryParam("phase");   // kept only when it names one of the family's phases (render checks)
   pick("band", queryParam("band"));
   pick("stat", queryParam("stat"));
   if (/^\d+$/.test(queryParam("warmup") ?? "")) $("warmup").value = queryParam("warmup");
@@ -104,6 +105,7 @@ function render() {
     $("phase").replaceChildren();
   }
   $("phase-wrap").hidden = phases.length < 2;
+  if (state.url) syncAddress({ phase: state.phase });   // the phase in view, or none (UX-220)
   const runs = state.phase === null ? cfgRuns : cfgRuns.filter((r) => phaseOf(r) === state.phase);
   const excluded = runs.filter((r) => r.excluded);
   const rep = m.reporters.find((r) => r.name === state.reporter);
@@ -194,7 +196,7 @@ function render() {
   $("dist-cap").textContent = (valued.length > MAX_DOTS
     ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each): each bar is ` +
       "stacked, filled for completed runs, then outlined for censored runs and runs excluded by a rule. "
-    : `${statLabel}, one dot per run: filled, completed; hollow, censored (the value at the cut-off). `) +
+    : `${statLabel}, one dot per run${cens || exclValued ? ": filled, completed; hollow, censored (the value at the cut-off) or excluded by a rule" : ""}. `) +
     `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
     (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
     (exclValued ? ` ${plural(exclValued, "run")} excluded by a rule left out of the mean (drawn hollow).` : "") +

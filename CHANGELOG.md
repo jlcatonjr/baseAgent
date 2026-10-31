@@ -47,6 +47,20 @@ private and is never published.
   opens the families chosen on Results; empty pages say what they show and how to open data; choices kept in the
   address; status lines without paths; a hub with the results server's state, three routes and a glossary. Renamed
   pages: Several families is Compare families, Comparison panel is Analysis file.
+- Analytics: every path walked and its findings fixed (plan `tmp/by-week/2026-W44/path-fixes-r1-r18.plan.md`; report
+  `Projects/VisualizationAndTrace/garden-research/path-investigation.md`). Each fix has an e2e check and a mutation.
+  - A run's replay keeps its experiment, family, run and status.
+  - Replay is offered only where a trace exists.
+  - An address naming what the data doesn't hold says so.
+  - Load errors are alerts.
+  - A missing results folder is named, with the way on.
+  - A withheld experiment shows no run count.
+  - More choices are kept in the address (phase, Run accounting's, the replay's).
+  - Families are named by their settings, and headings name what is open.
+  - Compare families' labels keep what tells rows apart, and say when lines coincide.
+  - A chart is one tab stop, with the arrow keys moving among its marks.
+  - Market quotes: asks are squares, bids circles.
+  - Downloads carry the experiment's name.
 - `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
   runners (additive: every earlier report still validates).
 
@@ -125,6 +139,8 @@ private and is never published.
   caller uses the object path.
 
 ### Fixed
+- Analytics: One run opened from your disk after a link showed the disk data under the linked experiment's name, and
+  its links opened the other experiment's files (UX-214).
 - Traces the CDA market writes (`CDATrace`) failed `python -m baseagent.checks.trace` with HALT ("unknown property
   'metadata'"): the trace schema now allows an optional `metadata` object, which renderers ignore. The CDA model is
   unchanged.

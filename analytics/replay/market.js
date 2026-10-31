@@ -70,7 +70,7 @@ export function renderMarket(box, { label, trace, reference, upTo = null, file =
     : "This run has no reference values, so no CE price or interval is drawn.";
   box.replaceChildren();
   const legend = el("div", { class: "legend" });
-  for (const [cls, text] of [["--series-1", "bid (quote)"], ["--series-2", "ask (quote)"], ["--series-3", "trade"], ["--band-strong", "competitive interval"]]) {
+  for (const [cls, text] of [["--series-1", "bid (quote, circle)"], ["--series-2", "ask (quote, square)"], ["--series-3", "trade"], ["--band-strong", "competitive interval"]]) {
     const sw = el("span", { class: "sw" });
     sw.style.background = cssVar(cls);
     legend.append(el("span", {}, sw, text));
@@ -103,7 +103,7 @@ export function renderMarket(box, { label, trace, reference, upTo = null, file =
     rows: per.map((p) => [p.t, p.n, p.mean, ref.ce_price ?? null, ref.lo ?? null, ref.hi ?? null]), numeric: [0, 1, 2, 3, 4, 5], filename: `${file}-prices.csv` }));
 
   // 2. quotes and trades
-  const f2 = fig("market-events", "Every quote (hollow: bids blue, asks orange) and every trade (filled green), in the " +
+  const f2 = fig("market-events", "Every quote (hollow: bids as blue circles, asks as orange squares) and every trade (filled green), in the " +
     "order they were made; P marks each period's first quote. A trade is drawn at the quote that crossed." +
     (upTo !== null ? " Events after the current period are faded." : "") +
     (ref.c_min != null && ref.v_max != null ? ` Quotes come from the traders' price menus, which lie between ${fmt(ref.c_min)} (c_min) and ${fmt(ref.v_max)} ` +

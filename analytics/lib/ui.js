@@ -98,14 +98,38 @@ export function showTip(lines, x, y) {
 }
 export function hideTip() { if (tipNode) tipNode.style.display = "none"; }
 // Pointer and keyboard tooltips for a D3 selection of marks; `lines(d)` gives the text.
+// A chart is one tab stop (UX-226: a mark per stop flooded the tab order): Tab reaches its first mark, or the last one
+// visited, and the arrow keys, Home and End move among its marks.
 export function bindTip(sel, lines) {
-  sel.attr("tabindex", 0).attr("role", "img")
+  sel.attr("tabindex", -1).attr("role", "img").attr("data-mark", "")
     .on("pointerenter pointermove", (e, d) => showTip(lines(d), e.clientX, e.clientY))
     .on("pointerleave blur", hideTip)
     .on("focus", function (e, d) {
+      roveTo(this);
       const r = this.getBoundingClientRect();
       showTip(lines(d), r.right, r.top);
     });
+  const svg = sel.node()?.ownerSVGElement;
+  if (svg) rove(svg);
+}
+const marksOf = (svg) => [...svg.querySelectorAll("[data-mark]")];
+function roveTo(mark) {
+  const svg = mark.ownerSVGElement;
+  if (svg) for (const m of marksOf(svg)) m.setAttribute("tabindex", m === mark ? 0 : -1);
+}
+function rove(svg) {
+  const ms = marksOf(svg);
+  if (!ms.some((m) => m.getAttribute("tabindex") === "0") && ms.length) ms[0].setAttribute("tabindex", 0);
+  if (svg.dataset.rove) return;
+  svg.dataset.rove = "1";
+  svg.addEventListener("keydown", (e) => {
+    const all = marksOf(svg), i = all.indexOf(document.activeElement);
+    if (i < 0) return;
+    const j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault();
+    all[Math.max(0, Math.min(all.length - 1, j))].focus();
+  });
 }
 
 // -- table twin -------------------------------------------------------------------------------------------------

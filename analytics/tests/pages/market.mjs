@@ -18,7 +18,10 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
     check(name, "competitive interval drawn", (await page.locator("#market-events-chart rect.ce-band").count()) === 1);
     const trades = await page.locator("#market-events-chart circle.trade").count();
     check(name, "every trade is drawn", trades === tradesOf(run) && trades > 0, `${trades} vs ${tradesOf(run)}`);
-    const quotes = await page.locator("#market-events-chart circle.quote").count();
+    const quotes = await page.locator("#market-events-chart .quote").count();
+    // the side of a quote is a shape as well as a colour (WCAG 1.4.1)
+    const asks = await page.locator("#market-events-chart .quote.ask").count();
+    check(name, "asks and bids differ in shape, not colour alone", asks === 0 || (await page.locator("#market-events-chart rect.quote.ask").count()) === asks);
     check(name, "every quote is drawn", quotes === quotesOf(run), `${quotes} vs ${quotesOf(run)}`);
     const twins = await page.$$eval("#market details.twin", (ds) => ds.map((d) => [d.querySelector("summary").textContent, d.querySelectorAll("tbody tr").length]));
     check(name, "market table twins: prices, trades, quotes, book", twins.length === 4, JSON.stringify(twins.map((t) => t[0])));

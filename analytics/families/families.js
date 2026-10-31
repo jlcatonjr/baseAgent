@@ -5,7 +5,7 @@
 // Metaplan P5: runs of different phases are never compared. When the families' runs span several phases, the page says
 // so and computes everything within the phase the reader chooses. Runs excluded by a rule are left out of the
 // trajectories and the means, and counted in the table and captions.
-import { experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
+import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSource } from "../lib/load.js";
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
@@ -22,15 +22,16 @@ initHeader();
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
 // The choices are kept in the address (UX-037), beside the families.
-const keep = () => syncAddress({ reporter: $("reporter").value, stat: $("stat").value, ref: $("ref").value, warmup: $("warmup").value });
+const keep = () => syncAddress({ reporter: $("reporter").value, stat: $("stat").value, ref: $("ref").value, warmup: $("warmup").value, phase: state.phases.length > 1 ? state.phase : null });
 for (const id of ["reporter", "stat", "ref"]) $(id).addEventListener("change", () => { keep(); redraw(); });
 $("warmup").addEventListener("input", keep);
-$("phase").addEventListener("change", () => { if (!state.fams.length) return; state.phase = $("phase").value; applyPhase(); keepFocus(render); });
+$("phase").addEventListener("change", () => { if (!state.fams.length) return; state.phase = $("phase").value; keep(); applyPhase(); keepFocus(render); });
 $("warmup").addEventListener("input", redraw);
 onResize($("traj"), redraw);
 
 async function load() {
   const specs = new URLSearchParams(location.search).getAll("f");
+  if (specs.length === 1) return offerLinked(specs[0]);
   if (specs.length < 2) return offerChosen();
   const manifests = new Map();
   for (const s of specs) {
@@ -73,11 +74,18 @@ async function load() {
   // setting that differs in a parameter its own experiment held fixed is never hidden.
   const keys = [...new Set(state.fams.flatMap((f) => Object.keys(f.cfg.params)))];
   const varying = keys.filter((k) => new Set(state.fams.map((f) => JSON.stringify(f.cfg.params[k]))).size > 1);
+  // No ordinal (UX-228), and the experiment's name only when the families come from more than one (UX-225), so the
+  // labels say what differs and nothing else.
+  const several = new Set(state.fams.map((f) => f.name)).size > 1;
   state.fams.forEach((f, i) => {
-    const v = varying.map((k) => `${k}=${f.cfg.params[k] ?? "(default)"}`).join(", ");
-    f.label = `${i + 1}. ${f.name}: ${v || `setting #${f.cfg.config_index}`}`;
+    const v = varying.map((k) => `${k}=${f.cfg.params[k] ?? "(default)"}`).join(", ") || `setting ${f.cfg.config_index + 1}`;
+    f.label = several ? `${f.name}: ${v}` : v;
     f.setting = Object.entries(f.cfg.params).map(([k, x]) => `${k}=${x}`).join(", ") || "defaults";
   });
+  // two families that would read the same (same name, same setting) are told apart by their place in the list
+  const dup = (l) => state.fams.filter((g) => g.label === l).length > 1;
+  const dups = new Set(state.fams.map((f) => f.label).filter(dup));
+  state.fams.forEach((f, i) => { if (dups.has(f.label)) f.label = `${f.label} (${i + 1})`; });
   const common = state.fams.map((f) => f.m.reporters.filter((r) => r.level === "model").map((r) => r.name))
     .reduce((a, b) => a.filter((x) => b.includes(x)));
   if (!common.length) throw new LoadError("these families share no model-level reporter, so there is nothing to compare");
@@ -91,7 +99,7 @@ async function load() {
   state.phases = [...new Set(state.fams.flatMap((f) => f.all.map(phaseOf)))].sort();
   if (state.phases.length > 1) {
     $("phase").replaceChildren(...state.phases.map((p) => el("option", { value: p, text: p })));
-    state.phase = state.phases[0];
+    state.phase = state.phases.includes(q.get("phase")) ? q.get("phase") : state.phases[0];   // a shared link's phase (UX-220)
     $("phase").value = state.phase;
   }
   $("phase-wrap").hidden = state.phases.length < 2;
@@ -244,7 +252,8 @@ function render() {
     `Each stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs. ` +
     "Bands include censored runs up to where each was cut off; the means use completed runs only. " +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +
-    (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "");
+    (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "") +
+    coinciding(per);
   $("traj-twin").replaceChildren(tableTwin({ caption: `median and band by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9"],
     rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"]])), numeric: [6, 7, 8, 9, 10], filename: "families-band.csv" }));
 
@@ -278,6 +287,32 @@ function render() {
 }
 
 // No families in the address (the page was opened from the nav): offer the families chosen on Results (UX-006).
+// Families whose median lines are the same at every point draw over each other, so one can't be seen (UX-231): say so.
+function coinciding(per) {
+  const key = (p) => JSON.stringify(p.band.map((b) => [b.t, b["q0.5"]]));
+  const groups = new Map();
+  for (const p of per) if (p.band.length) groups.set(key(p), [...(groups.get(key(p)) ?? []), p.f.label]);
+  const same = [...groups.values()].filter((g) => g.length > 1);
+  return same.map((g) => ` The lines of ${g.join(" and ")} coincide: they are drawn over each other.`).join("");
+}
+
+// A link naming one family shows that family and asks for another (UX-218), as the saved choice does, rather than
+// read as if nothing were chosen.
+async function offerLinked(spec) {
+  const cut = spec.lastIndexOf("|");
+  const url = spec.slice(0, cut), config = spec.slice(cut + 1);
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith("/")) throw new LoadError("family links must be relative paths on this site");
+  const source = new UrlSource(url);
+  const m = await openManifest(source, source.first);
+  const { name } = await experimentName(url);
+  const label = configLabels(m.configs).labels.get(config);
+  if (!label) throw new LoadError(`setting ${config} is not in ${name}`);
+  status($("status"), "This link names one family; choose at least one more to compare.", "warn");
+  dataLine(name, codeOf(m));   // which experiment the family is from (orientation)
+  $("chosen").replaceChildren(el("p", {}, el("a", { href: viewHref("ensemble", url, config), text: `${name}: ${label}` })),
+    el("p", {}, "In ", el("a", { href: "../results/index.html", text: "Results" }), ", tick \"compare\" beside it and at least one more family; they may come from different experiments."));
+}
+
 function offerChosen() {
   const b = readBasket();
   const toResults = el("a", { href: "../results/index.html", text: "Results" });

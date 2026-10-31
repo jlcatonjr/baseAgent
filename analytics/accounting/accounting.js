@@ -3,8 +3,8 @@
 // Metaplan P4 and P5: when runs carry an `llm` block, their call accounting per setting, with infrastructure failures
 // kept apart from replies; runs excluded by a rule are listed with the rule and, by default, left out of rates; a
 // batch that spans several phases is counted within one chosen phase.
-import { configLabels, openManifest, UrlSource } from "../lib/load.js";
-import { contextBar } from "../lib/context.js";
+import { configLabels, openManifest, queryParam, UrlSource } from "../lib/load.js";
+import { contextBar, syncAddress } from "../lib/context.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
 import { pageContents, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
@@ -37,16 +37,21 @@ initHeader();
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
   what: "how an experiment's runs ended (completed, stopped early, failed) per family, the reasons, and every run listed",
   example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
-$("which").addEventListener("change", () => state.m && drawRates());
-$("filter").addEventListener("change", () => state.m && drawRuns());
-for (const id of ["phase", "excl"]) $(id).addEventListener("change", () => state.m && (drawRates(), drawLLM()));
-$("llm-field").addEventListener("change", () => state.m && drawLLM());
+// The page's choices are kept in the address (UX-220), so a reload or a shared link shows the same counts.
+const CHOICES = { which: "count", filter: "show", excl: "excluded", phase: "phase", "llm-field": "llm" };
+const keep = () => state.url && syncAddress(Object.fromEntries(Object.entries(CHOICES).map(([id, k]) => [k, $(id).options.length > 1 ? $(id).value : null])));
+const restore = () => { for (const [id, k] of Object.entries(CHOICES)) { const v = queryParam(k); if (v !== null && [...$(id).options].some((o) => o.value === v)) $(id).value = v; } };
+$("which").addEventListener("change", () => state.m && (keep(), drawRates()));
+$("filter").addEventListener("change", () => state.m && (keep(), drawRuns()));
+for (const id of ["phase", "excl"]) $(id).addEventListener("change", () => state.m && (keep(), drawRates(), drawLLM()));
+$("llm-field").addEventListener("change", () => state.m && (keep(), drawLLM()));
 onResize($("rates"), () => state.m && drawRates());
 onResize($("llm-chart"), () => state.m && state.hasLLM && drawLLM());
 
 async function onOpen({ source, rel, label, name }) {
   state.m = await openManifest(source, rel);
   state.url = source instanceof UrlSource ? label : null;
+  state.slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "experiment";   // download names (UX-230)
   const m = state.m;
   await contextBar({ view: "accounting", url: state.url, name, configs: m.configs, runs: m.runs });
   showRelease(m);
@@ -89,6 +94,7 @@ async function onOpen({ source, rel, label, name }) {
     $("llm-field").replaceChildren(...LLM_FIELDS.filter((f) => !f.countOnly).map((f) => el("option", { value: f.field, text: `${f.field} (${GROUP_NAMES[f.group]})` })));
     fitChoice($("llm-field"));
   }
+  restore();   // a shared link's choices (UX-220)
   drawRates();
   drawReasons();
   drawExcluded();
@@ -143,7 +149,7 @@ function drawRates() {
     "right: the count behind it. Settings are never added together." + scopeText(m.runs);
   $("rates-twin").replaceChildren(tableTwin({ caption: `share ${what} by setting`,
     columns: ["setting", "runs", what, "share", "low", "high"],
-    rows: rows.map((r) => [r.label, r.n, r.k, r.estimate, r.lo, r.hi]), numeric: [1, 2, 3, 4, 5], filename: "not-completed.csv" }));
+    rows: rows.map((r) => [r.label, r.n, r.k, r.estimate, r.lo, r.hi]), numeric: [1, 2, 3, 4, 5], filename: `${state.slug}-not-completed.csv` }));
 }
 
 // A reason's group: the exception type for failures, the limit for censored runs.
@@ -197,7 +203,7 @@ function drawRuns() {
   $("runs").replaceChildren(...(cut ? [cut] : []),
     el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))),
     tableTwin({ caption: "runs (for download)", columns: ["run", "config", "seed", "status", "steps done", "steps requested", "wall s", "reason",
-      "error type", "error message", "commit", "phase", "tier", "cohort", "excluded by rule", "exclusion reason"], rows: csvRows, numeric: [1, 2, 4, 5, 6], filename: "runs.csv" }));
+      "error type", "error message", "commit", "phase", "tier", "cohort", "excluded by rule", "exclusion reason"], rows: csvRows, numeric: [1, 2, 4, 5, 6], filename: `${state.slug}-runs.csv` }));
 }
 
 function drawExcluded() {
@@ -289,7 +295,7 @@ function drawLLM() {
     columns: ["setting", "setting id", "group", "field", "count", "runs with a call record", "attempts", "share", "low", "high"],
     rows: stats.flatMap((s) => s.fields.map((f) => [s.label, s.c.config_id, GROUP_NAMES[f.group], f.field, f.k, s.rec.length, f.n,
       f.countOnly ? "count only" : f.p, f.lo, f.hi])),
-    numeric: [4, 5, 6, 7, 8, 9], filename: "llm-calls.csv" }));
+    numeric: [4, 5, 6, 7, 8, 9], filename: `${state.slug}-llm-calls.csv` }));
 
   const cols = ["setting", "runs with a call record", "model_calls", "cost (USD)", "runs with a cost", "cost source", "served by"];
   const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: [1, 2, 3, 4].includes(i) ? "num" : null, text: h })));

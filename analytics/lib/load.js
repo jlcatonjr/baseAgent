@@ -181,8 +181,12 @@ export function configLabels(configs) {
   const keys = [...new Set(configs.flatMap((c) => Object.keys(c.params)))];
   const varying = keys.filter((k) => new Set(configs.map((c) => JSON.stringify(c.params[k]))).size > 1);
   const fixed = keys.filter((k) => !varying.includes(k)).map((k) => `${k} = ${configs[0].params[k]}`);
-  const labels = new Map(configs.map((c) => [c.config_id,
-    `#${c.config_index}: ${varying.map((k) => `${k}=${c.params[k] ?? "(default)"}`).join(", ") || "single setting"}`]));
+  // A family is named by its settings alone (UX-228; the garden's family tiles, report 07 S3), not by an index that
+  // reads as #0 here and 1. elsewhere. Two settings that would read the same are told apart by their position.
+  const base = (c) => varying.map((k) => `${k}=${c.params[k] ?? "(default)"}`).join(", ") || "the only setting";
+  const seen = new Map(configs.map((c) => [base(c), 0]));
+  for (const c of configs) seen.set(base(c), seen.get(base(c)) + 1);
+  const labels = new Map(configs.map((c) => [c.config_id, seen.get(base(c)) > 1 ? `${base(c)} (setting ${c.config_index + 1})` : base(c)]));
   return { labels, fixed };
 }
 

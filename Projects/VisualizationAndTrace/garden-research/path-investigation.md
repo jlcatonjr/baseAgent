@@ -280,6 +280,28 @@ slips past delivery, R18 moves into group B.
 4. **Next: build R1–R16 in order** (R1–R2, R3–R7, R8–R15b, R18), each with its e2e check and mutation (R16). Then the
    suite and a UX audit.
 
+### Build status (31 October 2026)
+
+Built on `feat/analytics-v1`, plan `tmp/by-week/2026-W44/path-fixes-r1-r18.plan.md`. Each fix has an e2e check in
+`analytics/tests/pages/paths_fixes.mjs` (or `market.mjs`), and a mutation in `analytics/tests/mutations.d/paths_fixes.mjs`
+that restores the defect and must be caught.
+
+| # | State |
+|---|---|
+| R1–R7 | Done |
+| R8 | Done. The address also keeps phase, Run accounting's four choices, and the replay's series, time point and speed. |
+| R9 | Done. Families are named by their settings, or "the only setting". Two that would read the same get "(setting N)". |
+| R10 | Done. The experiment is the h1 on Results; "Replay seeds: <family>" or "Replay of run rNN"; "folder <name>" in the crumbs; "This family". |
+| R11 | Done. "Folder <name>" with no "/ ."; "4 settings × 4 seeds" with no "rows:"; Versions' field names in words, with the field's own name kept and values verbatim. |
+| R12, R13 | Done. A link naming one family also shows its experiment in the Data line. |
+| R14 | Done. A label gives up its experiment name before its settings, then its end, never its start. Lines that coincide are said to. |
+| R15 | Done. The tray's message clears; downloads carry the experiment's name; the Trace replay example is one trace file; the censoring key shows only when a run is drawn hollow; Speed takes effect while playing. |
+| R15b | **Not changed, by decision.** A browser logs every 404 response to the console, whatever the page does with it, so the hub's check for the results server can't avoid it. The page handles it. The e2e suite always runs with a results server, so it needs no allowance. |
+| R16 | Done with each fix. The caps (8 seeds, 1,000 rows, 200 runs) are still unchecked and remain open. |
+| R17 | Next (Jim, 31 October: slow suite mode). |
+| R18 | Done. Each chart is one tab stop; the arrow keys, Home and End move among its marks. |
+| Market colours (candidate 206) | Done. Asks are squares and bids circles, so the side never rests on colour alone. The dark palette keeps the hues the captions name. |
+
 ## 6. Limits
 
 - **Some paths and checks were not walked:**

@@ -169,8 +169,20 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
     row.append("text").attr("class", "row-label").attr("text-anchor", "start").attr("y", (r, i) => -(labelLines[i].length * LINE) + 2)
       .each(function (r, i) { wrapInto(d3.select(this), labelLines[i], 0, LINE); });
   } else {
+    // Fit each label to the label column without losing what tells rows apart (UX-225): a label "experiment: settings"
+    // gives up its experiment name first (the settings differ between rows), then its end; never its start. The full
+    // label stays in the tooltip and the table.
     row.append("text").attr("class", "row-label").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
-      .text((r) => (r.label.length > 38 ? r.label.slice(0, 37) + "…" : r.label));
+      .text((r) => r.label)
+      .each(function (r) {
+        const t = d3.select(this);
+        const fits = () => this.getComputedTextLength() <= labelW - 12;
+        const cut = r.label.indexOf(": ");
+        let head = cut > 0 ? r.label.slice(0, cut) : "", tail = cut > 0 ? r.label.slice(cut) : r.label;
+        while (head.length > 6 && !fits()) { head = head.slice(0, -1); t.text(`${head.trimEnd()}…${tail}`); }
+        let s = `${head && head !== r.label.slice(0, cut) ? `${head.trimEnd()}…` : head}${tail}`;
+        while (s.length > 4 && !fits()) { s = s.slice(0, -1); t.text(`${s.trimEnd()}…`); }
+      });
   }
   row.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi)).append("line")
     .attr("x1", (r) => x(r.lo)).attr("x2", (r) => x(r.hi)).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
@@ -225,9 +237,14 @@ export function marketScatter(node, { quotes, trades, periods = [], reference = 
   }
   const faded = (t) => upTo !== null && t > upTo;
   const qg = g.append("g").attr("aria-hidden", "true");
-  qg.selectAll("circle").data(quotes).join("circle").attr("class", (q) => `quote ${q.side}`)
+  // Bids are circles and asks squares, so the side never rests on colour alone (WCAG 1.4.1; dark-theme check).
+  qg.selectAll("circle").data(quotes.filter((q) => q.side === "bid")).join("circle").attr("class", "quote bid")
     .attr("cx", (q) => x(q.x)).attr("cy", (q) => y(q.price)).attr("r", 2.5).attr("fill", "none")
-    .attr("stroke", (q) => cssVar(q.side === "bid" ? "--series-1" : "--series-2")).attr("stroke-width", 1)
+    .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1)
+    .attr("opacity", (q) => (faded(q.t) ? 0.2 : 0.7));
+  qg.selectAll("rect.quote").data(quotes.filter((q) => q.side === "ask")).join("rect").attr("class", "quote ask")
+    .attr("x", (q) => x(q.x) - 2.3).attr("y", (q) => y(q.price) - 2.3).attr("width", 4.6).attr("height", 4.6).attr("fill", "none")
+    .attr("stroke", cssVar("--series-2")).attr("stroke-width", 1)
     .attr("opacity", (q) => (faded(q.t) ? 0.2 : 0.7));
   if (fin(ref.ce_price)) {
     g.append("line").attr("class", "ce-line").attr("data-ref", "ce_price").attr("x1", 0).attr("x2", iw)

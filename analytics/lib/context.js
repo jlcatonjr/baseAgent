@@ -8,7 +8,7 @@ export const VIEWS = [
   ["overview", "Summary"], ["ensemble", "One family"], ["run", "One run"], ["accounting", "Run accounting"],
   ["replay", "Replay seeds"], ["families", "Compare its families"],
 ];
-const VIEW_TITLE = { overview: "Results", ensemble: "One family", run: "One run", accounting: "Run accounting", replay: "Trace replay", families: "Compare families" };
+const VIEW_TITLE = { overview: "Results", ensemble: "One family", run: "One run", accounting: "Run accounting", replay: "Replay seeds", families: "Compare families" };
 
 // A results-server manifest address ("../api/file/<root>/<rel>/manifest.json") as {root, rel}; null for any other.
 export function serverPlace(url) {
@@ -52,7 +52,7 @@ export async function contextBar({ view, url = null, name, configs = [], config 
   const place = serverPlace(url);
   const crumbs = [];
   if (place) {
-    crumbs.push(["Results", "../results/index.html"], [await folderLabel(place.root), resultsHref(place.root)]);
+    crumbs.push(["Results", "../results/index.html"], [`folder ${await folderLabel(place.root)}`, resultsHref(place.root)]);
   }
   const overview = viewHref("overview", url);
   crumbs.push([name, overview]);

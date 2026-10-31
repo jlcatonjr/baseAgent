@@ -336,7 +336,7 @@ const TESTS = {
     check("results", "an unfinished experiment says so", (await page.textContent("#detail-notices")).includes("no manifest"));
     await page.reload();
     await page.waitForTimeout(600);
-    check("results", "a reload keeps the open experiment", (await page.textContent("#detail-h")) === "Interrupted example");
+    check("results", "a reload keeps the open experiment", (await page.textContent("header h1")) === "Interrupted example");
     await page.goBack();   // across the reload
     await page.waitForTimeout(400);
     check("results", "Back from an experiment returns to the list", await page.isVisible("#list-view") && !(await page.isVisible("#detail")));

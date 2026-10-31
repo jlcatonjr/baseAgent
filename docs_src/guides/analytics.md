@@ -201,9 +201,27 @@ the top shows:
 - on long pages, an "On this page" list of their sections.
 
 Data opened from your disk can't follow a link, so the bar names it and says to open the same folder on the other
-views. The pages keep their choices in the address (family, run, reporter, band, statistic, warm-up and reference
-family: `?config=`, `?run=`, `?reporter=`, `?band=`, `?stat=`, `?warmup=`, `?ref=`; Versions keeps `?root=`), so a
-reload, or a link shared on the same machine, shows the same view. A page opened with nothing says what it shows and offers
+views; opening it also clears the previous link from the address, so a reload never shows other data under its name.
+
+**The address keeps the pages' choices,** so a reload, or a link shared on the same machine, shows the same view:
+
+| Choice | Parameter |
+|---|---|
+| family | `?config=` |
+| run | `?run=` (on the replay, one run of its family) |
+| reporter | `?reporter=` |
+| band | `?band=` |
+| statistic | `?stat=` |
+| warm-up | `?warmup=` |
+| reference family | `?ref=` |
+| phase | `?phase=` |
+| Run accounting's choices | `?count=`, `?show=`, `?excluded=`, `?llm=` |
+| the replay's series, time point and speed | `?series=`, `?t=`, `?speed=` |
+| Versions' folder | `?root=` |
+
+**An address that names something the data doesn't hold** (an experiment, folder, run, family or reporter) gets a
+notice at the top of the page saying what is shown instead. A family is named by its settings
+(`threshold=0.3, density=0.8`), or "the only setting". A page opened with nothing says what it shows and offers
 Results, your disk or an example; once data is open, its file choosers fold into "Open other data". The pages label a
 commit "Commit", and add a "Code identity" row (on Compare families, a column) wherever the runs record one. A control
 with nothing to choose (one option, or none) is shown as text. The pages use one vocabulary, defined on the hub: an

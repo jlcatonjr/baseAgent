@@ -14,7 +14,7 @@ const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, 
 initHeader();
 openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen,
   what: "saved traces frame by frame: one trace file, or the seeds of one family side by side",
-  example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
+  example: "index.html?trace=../fixtures/schelling-sweep/runs/r01/trace.json" });
 
 async function onOpen({ source, rel, label, name }) {
   stop();
@@ -52,7 +52,7 @@ async function onOpen({ source, rel, label, name }) {
     state.market = isMarketTrace(tr);
     state.unit = state.market ? "period" : "tick";
     dataLine(name, "code unknown (a lone trace has no run record)");
-    state.runs = [{ label: label, seed: null, status: null, trace: tr, reference: referenceOf(null, doc) }];
+    state.runs = [{ label: name, seed: null, status: null, trace: tr, reference: referenceOf(null, doc) }];
     notices([["warn", "One trace file, opened on its own: it has no run record, so its setting, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
     start();
@@ -92,6 +92,7 @@ async function loadConfig(configId, only = null) {
   const withTrace = runs.filter((r) => r.files.trace);
   const shown = only ? withTrace.filter((r) => r.run_id === only) : withTrace.slice(0, MAX_STRIP);
   const intro = $("replay-intro");
+  document.querySelector("header h1").textContent = only ? `Replay of run ${only}` : `Replay seeds: ${labels.get(configId)}`;   // UX-228
   if (only) {
     const one = shown[0];
     intro.replaceChildren(`Run ${one.run_id}, seed ${one.seed}, of this family, frame by frame. `,
@@ -154,8 +155,12 @@ function start() {
     r.trace.frames.flatMap((f) => Object.keys(f.scalars)))))];
   $("series").replaceChildren(...(names.length ? names : ["(none)"]).map((n) => el("option", { value: n, text: n })));
   fitChoice($("series"));
-  state.series = names[0] ?? null;
-  $("series").onchange = () => { state.series = $("series").value; drawSeries(); };
+  state.series = names.includes(queryParam("series")) ? queryParam("series") : names[0] ?? null;
+  $("series").value = state.series ?? "";
+  $("series").onchange = () => { state.series = $("series").value; drawSeries(); keepPlace(); };
+  const t0 = Number(queryParam("t"));
+  if (queryParam("t") !== null && Number.isInteger(t0) && t0 >= state.tMin && t0 <= state.tMax) state.T = t0;
+  if ([...$("speed").options].some((o) => o.value === queryParam("speed"))) $("speed").value = queryParam("speed");
   const tick = $("tick");
   tick.min = state.tMin;
   tick.max = state.tMax;
@@ -341,22 +346,30 @@ function drawEvents() {
     rows: evs.map((e) => [e.t, e.kind, e[field]]), numeric: [0, 2], filename: "events.csv" }));
 }
 
+// The address keeps the replay's place (series, time point, speed), written when it rests, not on every frame (UX-220).
+const keepPlace = () => state.url && syncAddress({ series: state.series, t: state.T, speed: $("speed").value });
 function stop() {
   if (state.timer) clearInterval(state.timer);
   state.timer = null;
   $("play").textContent = "Play";
 }
-$("play").addEventListener("click", () => {
-  if (state.timer) return stop();
-  if (state.T >= state.tMax) state.T = state.tMin;
-  $("play").textContent = "Pause";
+function play() {
+  if (state.timer) clearInterval(state.timer);
   state.timer = setInterval(() => {
-    if (state.T >= state.tMax) return stop();
+    if (state.T >= state.tMax) return (stop(), keepPlace());
     state.T += 1;
     render();
   }, 1000 / Number($("speed").value));
+}
+$("play").addEventListener("click", () => {
+  if (state.timer) return (stop(), keepPlace());
+  if (state.T >= state.tMax) state.T = state.tMin;
+  $("play").textContent = "Pause";
+  play();
 });
-$("back").addEventListener("click", () => { stop(); state.T = Math.max(state.tMin, state.T - 1); render(); });
-$("fwd").addEventListener("click", () => { stop(); state.T = Math.min(state.tMax, state.T + 1); render(); });
-$("tick").addEventListener("input", () => { stop(); state.T = Number($("tick").value); render(); });
+// A new speed takes effect at once, playing or not (UX-207).
+$("speed").addEventListener("change", () => (state.timer ? play() : keepPlace()));
+$("back").addEventListener("click", () => { stop(); state.T = Math.max(state.tMin, state.T - 1); render(); keepPlace(); });
+$("fwd").addEventListener("click", () => { stop(); state.T = Math.min(state.tMax, state.T + 1); render(); keepPlace(); });
+$("tick").addEventListener("input", () => { stop(); state.T = Number($("tick").value); render(); keepPlace(); });
 onResize($("view"), () => { if (state.runs.length) render(); });

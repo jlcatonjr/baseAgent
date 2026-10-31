@@ -13,6 +13,12 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
       "fix-error-alert": { url: `ensemble/index.html?manifest=${MAN}` },
       "fix-missing-folder": { url: "results/index.html", results: true },
       "fix-withheld": { url: "results/index.html", results: true },
+      "fix-address-keeps": { url: `accounting/index.html?manifest=${MAN}` },
+      "fix-names": { url: "results/index.html", results: true },
+      "fix-one-family-link": { url: `families/index.html?f=${encodeURIComponent(`${MAN}|26424a9dceadbcb0`)}` },
+      "fix-compare-labels": { url: `families/index.html?f=${encodeURIComponent(`${MAN}|26424a9dceadbcb0`)}&f=${encodeURIComponent("../fixtures/results-root/experiments/20261030-000000-threshold-sweep/manifest.json|7b6f3f3b9f739b38")}` },
+      "fix-coincide": { url: `families/index.html?f=${encodeURIComponent("../fixtures/results-versions/experiments/20261030-000000-baseline/manifest.json|263f4856f6743753")}&f=${encodeURIComponent("../fixtures/results-versions/experiments/20261030-000000-baseline-rerun/manifest.json|263f4856f6743753")}` },
+      "fix-chart-tabstop": { url: `ensemble/index.html?manifest=${MAN}` },
     },
     tests: {
       // R1 (UX-214): a folder opened from disk after a link is named as itself, and the link's data leaves the address.
@@ -103,6 +109,75 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         } finally {
           roots("remove", "exp1-imports");
         }
+      },
+      // R8 (UX-220): Run accounting's and the replay's choices survive a reload.
+      async "fix-address-keeps"(page) {
+        await page.selectOption("#filter", { label: "censored" });
+        await page.selectOption("#which", { index: 1 });
+        const which = await page.inputValue("#which");
+        await page.reload();
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(500);
+        check("fix-address-keeps", "Run accounting's choices survive a reload", (await page.inputValue("#filter")) === "censored" && (await page.inputValue("#which")) === which, page.url());
+        const csv = page.locator("details", { hasText: "runs (for download)" });
+        await csv.locator("summary").click();
+        const [dl] = await Promise.all([page.waitForEvent("download"), csv.getByRole("button", { name: "Download CSV" }).click()]);
+        check("fix-address-keeps", "a download is named after its experiment", dl.suggestedFilename().startsWith("schelling-sweep-"), dl.suggestedFilename());
+        await page.goto(page.url().replace(/accounting\/index\.html\?.*$/, `replay/index.html?manifest=${encodeURIComponent(MAN)}`));
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(500);
+        await page.selectOption("#series", { index: 1 });
+        await page.click("#fwd");
+        await page.click("#fwd");
+        const series = await page.inputValue("#series"), t = await page.inputValue("#tick");
+        await page.reload();
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(600);
+        check("fix-address-keeps", "the replay's series and time point survive a reload", (await page.inputValue("#series")) === series && (await page.inputValue("#tick")) === t, page.url());
+      },
+      // R9, R10, R12 (UX-222, UX-228): families by their settings; the heading names the open experiment; the filter count.
+      async "fix-names"(page) {
+        await page.selectOption("#root", { label: "examples" });
+        await page.waitForTimeout(500);
+        await page.fill("#filter", "density");
+        await page.waitForTimeout(300);
+        check("fix-names", "the filter's count is what is shown", /^Showing 1 of \d+ experiments \(filter: density\)\.$/.test(await text(page, "#status")), await text(page, "#status"));
+        await page.fill("#filter", "");
+        await page.getByRole("link", { name: "Threshold sweep", exact: true }).click();
+        await page.waitForTimeout(800);
+        check("fix-names", "the heading names the open experiment", (await text(page, "header h1")) === "Threshold sweep", await text(page, "header h1"));
+        check("fix-names", "the folder crumb says it is a folder", (await text(page, "#crumbs")).includes("folder examples"), await text(page, "#crumbs"));
+        const fams = await page.$$eval("#families tbody th a", (as) => as.map((a) => a.textContent));
+        check("fix-names", "families are named by their settings alone", fams.length > 0 && fams.every((f) => !/^#|^\d+\.|\(setting/.test(f)), JSON.stringify(fams));
+        check("fix-names", "the design is said in words", !(await text(page, "#detail-meta")).includes("rows:") && !(await text(page, "#detail-meta")).includes("/ ."));
+      },
+      // R13 (UX-218): a link naming one family shows it, and asks for another.
+      async "fix-one-family-link"(page) {
+        check("fix-one-family-link", "a link naming one family shows it", (await text(page, "#status")).includes("names one family") && (await page.locator('#chosen a[href*="ensemble/"]').count()) === 1, await text(page, "#status"));
+      },
+      // R14 (UX-225): labels fit their column, cut at the end, never at the start.
+      async "fix-compare-labels"(page) {
+        const cut = await page.$$eval("svg .row-label", (ts) => ts.map((t) => { const b = t.getBoundingClientRect(), s = t.ownerSVGElement.getBoundingClientRect(); return { left: b.left - s.left, text: t.textContent }; }));
+        const perChart = await page.$$eval("svg", (ss) => ss.map((s) => [...s.querySelectorAll(".row-label")].map((t) => t.textContent)).filter((l) => l.length));
+        check("fix-compare-labels", "no label is cut at its start", cut.length > 0 && cut.every((c) => c.left >= -1), JSON.stringify(cut));
+        check("fix-compare-labels", "long labels are shortened, and still tell the rows apart", cut.some((c) => c.text.endsWith("…")) && perChart.every((l) => new Set(l).size === l.length), JSON.stringify(cut.map((c) => c.text)));
+      },
+      // R14 (UX-231): lines that coincide are said to.
+      async "fix-coincide"(page) {
+        check("fix-coincide", "lines drawn over each other are said to coincide", (await text(page, "#traj-cap")).includes("coincide"), await text(page, "#traj-cap"));
+      },
+      // R18 (UX-226): a chart is one tab stop; the arrow keys move among its marks.
+      async "fix-chart-tabstop"(page) {
+        const stops = await page.$$eval("svg", (ss) => ss.map((s) => s.querySelectorAll('[data-mark][tabindex="0"]').length).filter((n, i, a) => true));
+        const marked = await page.$$eval("svg", (ss) => ss.filter((s) => s.querySelector("[data-mark]")).map((s) => s.querySelectorAll('[data-mark][tabindex="0"]').length));
+        check("fix-chart-tabstop", "each chart is one tab stop", marked.length > 0 && marked.every((n) => n === 1), JSON.stringify(marked));
+        const first = page.locator('svg [data-mark][tabindex="0"]').first();
+        await first.focus();
+        const a = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+        await page.keyboard.press("ArrowRight");
+        const b = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+        check("fix-chart-tabstop", "the arrow keys move among a chart's marks", a && b && a !== b && (await page.evaluate(() => document.activeElement.hasAttribute("data-mark"))), `${a} -> ${b}`);
+        void stops;
       },
     },
   };

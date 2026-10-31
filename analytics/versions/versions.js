@@ -53,7 +53,7 @@ async function selectRoot(id) {
   state.exps = experiments;
   state.code = new Map(experiments.filter((e) => e.finished).map((e) => [e.rel, codeOf(e)]));
   draw();
-  crumbsOnly([["Results", "../results/index.html"], [state.root.label, resultsHref(state.root.id)], ["Versions", null]]);
+  crumbsOnly([["Results", "../results/index.html"], [`folder ${state.root.label}`, resultsHref(state.root.id)], ["Versions", null]]);
   setTitle(state.root.label, "Versions");
   dataLine(`folder ${state.root.label}`, "code identity per experiment (see Studies and their lineage)");
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
@@ -96,13 +96,18 @@ function lineage(exps) {
   return { chains, byId, dupes };
 }
 
+// A recorded check's field, in words, with the field's own name kept (UX-228); the values stay verbatim.
+const FIELD_WORDS = { sampled_runs: "runs sampled", rerun_mismatches: "reruns that differ", largest_difference: "largest difference",
+  differing_params: "settings that differ", matched: "matched", tolerance: "tolerance" };
+const fieldWords = (k) => (FIELD_WORDS[k] ? `${FIELD_WORDS[k]} (${k})` : k.replace(/_/g, " "));
+
 function checksBlock(checks) {
   if (!checks || typeof checks !== "object") return null;
   const parts = [];
   for (const kind of ["determinism", "regression"]) {
     const c = checks[kind];
     if (!c || typeof c !== "object") continue;
-    const kv = Object.entries(c).flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: typeof v === "string" ? v : JSON.stringify(v) })]);
+    const kv = Object.entries(c).flatMap(([k, v]) => [el("dt", { text: fieldWords(k) }), el("dd", { text: typeof v === "string" ? v : JSON.stringify(v) })]);
     parts.push(el("h4", { text: `${kind[0].toUpperCase()}${kind.slice(1)} check, as recorded` }), el("dl", { class: "kv", "data-check": kind }, ...kv));
   }
   return parts.length ? el("div", { class: "checks" }, ...parts) : null;

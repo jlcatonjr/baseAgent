@@ -58,6 +58,12 @@
   "fix-missing-folder": {"controls": 18, "aboveFold": 18},
   "fix-withheld": {"controls": 18, "aboveFold": 18},
   "fix-no-traces": {"controls": 18, "aboveFold": 18},
-  "fix-error-alert": {"controls": 44, "aboveFold": 26}
+  "fix-error-alert": {"controls": 44, "aboveFold": 26},
+  "fix-address-keeps": {"controls": 49, "aboveFold": 24},
+  "fix-names": {"controls": 18, "aboveFold": 18},
+  "fix-one-family-link": {"controls": 11, "aboveFold": 11},
+  "fix-compare-labels": {"controls": 29, "aboveFold": 16},
+  "fix-coincide": {"controls": 29, "aboveFold": 16},
+  "fix-chart-tabstop": {"controls": 32, "aboveFold": 20}
  }
 }

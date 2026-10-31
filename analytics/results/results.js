@@ -84,8 +84,7 @@ async function selectRoot(id) {
   const { experiments } = await api(`experiments?root=${encodeURIComponent(id)}`);
   state.exps = experiments;
   drawExperiments();
-  status($("status"), state.root.available ? `${state.root.label}: ${plural(experiments.length, "experiment")}.` : `Folder ${state.root.label} is missing.`,
-    state.root.available ? "info" : "warn");
+  if (!state.root.available) status($("status"), `Folder ${state.root.label} is missing.`, "warn");   // else drawExperiments counts
 }
 
 function showList() {
@@ -96,7 +95,8 @@ function showList() {
   $("list-view").hidden = false;
   clearReleases();
   dataLine(null, null);
-  crumbsOnly([["Results", "../results/index.html"], [state.root.label, null]]);
+  crumbsOnly([["Results", "../results/index.html"], [`folder ${state.root.label}`, null]]);
+  document.querySelector("header h1").textContent = "Results";
   $("exp-nav").hidden = true;
   document.title = `${state.root.label} · Results · baseAgent analytics`;
   if (moved && state.moved) $("root-h").focus();
@@ -123,6 +123,8 @@ function drawExperiments() {
     el("td", { class: "narrow", text: e.model ?? "–" }), el("td", { class: "narrow", text: e.started ? utcDate(e.started) : "–" }),
     el("td", { text: e.status }), el("td", { text: e.runs ? `${fmt(e.runs, 4, true)} (${counts(e.counts).replace(/ /g, "")})` : "–" }),
     el("td", { class: "narrow", text: e.configs ? `${e.configs} × ${e.seeds}` : "–" }), el("td", { class: "narrow", text: (e.tags ?? []).join(", ") })));
+  // The status counts what is shown (UX-222), and names the filter when one is set.
+  if (state.root.available) status($("status"), f ? `Showing ${rows.length} of ${plural(state.exps.length, "experiment")} (filter: ${f}).` : `${state.root.label}: ${plural(state.exps.length, "experiment")}.`);
   $("experiments").replaceChildren(rows.length
     ? el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of experiments" }, el("table", { class: "exps" }, el("thead", {}, head), el("tbody", {}, ...body)))
     : el("p", { class: "empty-state", text: f ? "No experiment matches the filter." : state.root.available ? "No experiments in this folder yet." : missingFolder(state.root) }));
@@ -134,15 +136,17 @@ async function openExperiment(e) {
   $("detail").hidden = false;
   $("back-list").href = `#${new URLSearchParams({ root: state.root.id })}`;
   $("back-list").textContent = `All experiments in ${state.root.label}`;
-  $("detail-h").textContent = e.name;
+  document.querySelector("header h1").textContent = e.name;   // the heading names what is open (UX-228)
+  $("detail-h").textContent = "Summary";
+  $("basket-status").textContent = "";   // the last "Added …" was said about another experiment (UX-230)
   const notes = [];
   const withheld = /^withheld/.test(e.status ?? "");
   if (withheld) notes.push(`This experiment is withheld (${e.status.replace(/^withheld:\s*/, "")}). ${e.status_note ?? "Its data is served only while its release verifies"}, so nothing of it is shown.`);
   else if (!e.finished) notes.push(`This experiment is ${e.status}: ${e.status_note ?? "it has no manifest"}. There is nothing to analyse yet.`);
   if (!e.recorded) notes.push("Found by discovery: it has no experiment.json, so no name, question or notes were recorded.");
   $("detail-notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
-  const kv = [["Folder", `${state.root.label} / ${e.rel}`], ["Question", e.question ?? "not recorded"], ["Notes", e.notes ?? "none"],
-    ["Model", e.model ?? "–"], ["Design", e.design_kind ? `${e.design_kind}: ${plural(e.configs, "setting")} × ${plural(e.seeds, "seed")}` : "–"],
+  const kv = [["Folder", e.rel === "." ? state.root.label : `${state.root.label} › ${e.rel.split("/").pop()}`], ["Question", e.question ?? "not recorded"], ["Notes", e.notes ?? "none"],
+    ["Model", e.model ?? "–"], ["Design", e.design_kind ? `${e.design_kind === "rows" ? "" : `${e.design_kind}: `}${plural(e.configs, "setting")} × ${plural(e.seeds, "seed")}` : "–"],
     ["Runs", e.counts ? `${fmt(e.runs ?? 0, 4, true)}: ${e.counts.completed} completed, ${e.counts.censored} stopped early (censored), ${e.counts.failed} failed` : fmt(e.runs ?? 0, 4, true)], ["Commit", e.commit ?? "unknown"], ["Tags", (e.tags ?? []).join(", ") || "none"],
     ...(e.study ? [["Study", e.study]] : []), ...(e.supersedes ? [["Supersedes", e.supersedes]] : [])];
   // Withheld: only what the folder says about itself; no run counts, model or design, which would read as measured.
@@ -160,7 +164,7 @@ async function openExperiment(e) {
   $("detail-status").hidden = true;
   if (state.moved) $("detail-h").focus();
   if (!finished) {
-    crumbsOnly([["Results", "../results/index.html"], [state.root.label, resultsHref(state.root.id)], [e.name, null]]);
+    crumbsOnly([["Results", "../results/index.html"], [`folder ${state.root.label}`, resultsHref(state.root.id)], [e.name, null]]);
     $("exp-nav").hidden = true;
     $("fam-h").nextElementSibling.hidden = true;
     return;
