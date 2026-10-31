@@ -38,7 +38,8 @@ it says so.
   - **The introductory level (§2.3).** Guidance that helps novices can hinder experts (Kalyuga et al. 2003), so the
     introduction must fade and be skippable.
 - **Today's app is not too deep; it is too broad and poorly differentiated (§4).**
-  - **Depth is already shallow.** A run is three choices from the hub (Results → experiment → run in its runs table).
+  - **Depth is already shallow.** A run is four choices from the hub with several folders registered (Results →
+    folder → experiment → run in its runs table), three with one.
   - **The choices crowd and look alike.**
     - One experiment's views show 25 to 93 controls a keyboard can reach.
     - Every page has seven header links and six experiment views, drawn alike.
@@ -129,7 +130,7 @@ there which parts can be explored more deeply.
 
 **Constructs for this program:**
 - **Depth** is the number of choices from the hub to a target, counting every choice the user must make, including
-  picking a folder.
+  picking a folder and picking a lens.
 - **Scent** is how well a choice's visible content predicts what lies behind it.
 - **Differentiation** is whether the options on one screen are visibly of different kinds, and distinguishable within
   a kind.
@@ -308,8 +309,8 @@ significance (§5.2).
 
 | Phase | Work | Exit criterion |
 |---|---|---|
-| P0 | Inventory script in the suite; this baseline | Budgets recorded; the suite fails on regressions |
-| P1 | Task interviews, then an open card sort (RQ0) | Task list agreed with Jim; groupings recorded |
+| P0 | Inventory script in the suite; this baseline | **Done 31 October:** `analytics/tests/budgets.json` (a ratchet per page) and `tests/pages/depth.mjs` (hub to run ≤ 4 choices), each caught by a mutation |
+| P1 | Task list (draft v2 in `garden-research/task-list.md`, audited against the code and this report), then an open card sort (RQ0) | Task list agreed with Jim; groupings recorded |
 | P2 | Tree test of today's and the proposed labels (RQ1); first-click test of tile variants (RQ2) | Proposed tree beats today's on success and directness, or is revised and retested; one tile design chosen |
 | P3 | Prototype of the shelf, Garden, Bed and Plant, with lenses and the miniature map, on fixtures, alongside today's pages | E2e and axe clean; budgets met; layouts for one, two and three or more factors and for over 40 families specified |
 | P4 | Jim's task sessions on the prototype (RQ1, RQ3, RQ5) | No task where Jim takes a wrong turn at the same place twice |
@@ -471,9 +472,13 @@ This is §9 question 2.
 ## 8. Keeping to the principles once adopted
 
 - **Budgets in the e2e suite, counted from the hub.** The P0 inventory becomes assertions:
-  - at most four choices from the hub to any run when several folders are registered (Results, experiment, family,
-    run), three when one is;
+  - at most four choices from the hub to any run when several folders are registered (today: Results, folder,
+    experiment, run; `analytics/tests/pages/depth.mjs`), three when one is. The proposed shelf lists experiments
+    grouped by folder (S1), so its route (Results, experiment, family, run) drops the folder choice and adds the
+    family;
   - at most two choices from a Garden to any of its runs;
+  - a lens is a choice too, so a lens view (a run's replay, an experiment's accounting) may take one more choice than
+    its place (decided 31 October with the task list, `garden-research/task-list.md`);
   - at most three lenses per place;
   - places, lenses and settings in separate regions, checked by role and landmark;
   - a ceiling on controls above the fold for each place, set from P3's prototype.

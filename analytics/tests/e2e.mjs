@@ -98,6 +98,9 @@ const PAGES = {
   compare: { url: "compare/index.html?analysis=../fixtures/example.analysis.json" },
 };
 
+const BUDGETS = JSON.parse(fs.readFileSync(path.join(HERE, "budgets.json"), "utf8")).pages;
+const INVENTORY = {};
+
 const browser = await chromium.launch();
 
 async function openPage(name, width = 1280) {
@@ -168,6 +171,19 @@ async function common(name, page) {
   check(name, "every element with the hidden attribute is not displayed", shown.length === 0, JSON.stringify(shown));
   const empty = await page.$$eval("select", (ss) => ss.filter((s) => s.offsetParent !== null && s.options.length === 0).map((s) => s.id));
   check(name, "no visible select is empty", empty.length === 0, JSON.stringify(empty));
+  // Report 07 P0: a choice budget per page (controls a keyboard can reach, and those in the first screen), held in
+  // budgets.json as a ratchet: it may only go down. BUDGETS_RECORD=<file> writes the counts instead of checking them.
+  const inv = await page.evaluate(() => {
+    const vis = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+    const all = [...document.querySelectorAll('a[href], button, select, input, textarea, summary, [tabindex="0"]')].filter(vis);
+    return { controls: all.length, aboveFold: all.filter((e) => e.getBoundingClientRect().top < innerHeight).length };
+  });
+  INVENTORY[name] = inv;
+  if (!process.env.BUDGETS_RECORD) {
+    const b = BUDGETS[name];
+    check(name, "has a choice budget", !!b);
+    if (b) check(name, "within its choice budget", inv.controls <= b.controls && inv.aboveFold <= b.aboveFold, `${JSON.stringify(inv)} > ${JSON.stringify(b)}`);
+  }
 }
 
 // UX-026/043a: WCAG 2.5.3 label in name: wherever a visible link or button has an aria-label and visible text, the name
@@ -519,6 +535,7 @@ for (const name of Object.keys(PAGES)) {
 }
 
 await browser.close();
+if (process.env.BUDGETS_RECORD) fs.writeFileSync(process.env.BUDGETS_RECORD, JSON.stringify(INVENTORY, null, 1));
 server.close();
 rserver.kill();
 const passed = results.filter((r) => r.ok).length;
