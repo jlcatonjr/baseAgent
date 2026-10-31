@@ -315,7 +315,8 @@ No project-specific style rules defined.
   clearance that names the reason.
 - **Where the rendered @security text says the cooldown is deprecated, that text is outdated and does not apply.**
   agentteams v1.0.4 (`release/1.0`) rendered it into `.claude/agents/security.md`, `.github/agents/security.agent.md`
-  and `.goose/recipes/security.yaml` (PR #275). The restore is only in v1.1.0-rc tags. Don't hand-edit those files:
+  and `.goose/recipes/security.yaml` (PR #275). As of 2026-10-31 the restore is only on agentteams main, in no tag; agentteams is backporting it to release/1.0
+  (v1.0.5) and release/1.1. Don't hand-edit those files:
   the fix is upstream (`references/handoffs/to-agentteams/2026-10-31-s10-restore-backport.md`).
 - **D54 stands** (Jim, 2026-10-31). A first-party tag (agentteams, researchteam, mathAgents) signed with the release
   key is exempt from the cooldown, under D54's own conditions:
