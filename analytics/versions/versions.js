@@ -4,7 +4,7 @@
 // The page compares code identities for equality only; it runs no check and computes no verdict.
 import { api, queryParam } from "../lib/load.js";
 import { crumbsOnly, resultsHref, setTitle } from "../lib/context.js";
-import { dataLine, el, fitChoice, initHeader, plural, read, ROOT_KEY, status, store, tableTwin, utcDate, missingFolder } from "../lib/ui.js";
+import { dataLine, el, fitChoice, initHeader, plural, read, ROOT_KEY, status, store, tableTwin, utcDate, missingFolderNodes, substituted } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const NO_STUDY = "No study recorded";
@@ -31,6 +31,7 @@ async function start() {
     const byParam = roots.find((r) => r.id === want || r.label === want);
     const saved = read(ROOT_KEY);
     await selectRoot(byParam ? byParam.id : roots.some((r) => r.id === saved) ? saved : roots.some((r) => r.id === selected) ? selected : roots[0].id);
+    substituted(want !== null && !byParam ? `No results folder "${want}" is registered; showing ${state.root.label}.` : null);   // UX-243
   } catch (e) {
     status($("status"), e.message === "no-server"
       ? "This page needs the results server, which reads your registered folders: python -m baseagent.analytics.results serve"
@@ -59,7 +60,7 @@ async function selectRoot(id) {
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
   status($("status"), state.root.available ? `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`
     : `Folder ${state.root.label} is missing.`, state.root.available ? "info" : "warn");
-  if (!state.root.available) $("studies").replaceChildren(el("p", { class: "empty-state", text: missingFolder(state.root) }));
+  if (!state.root.available) $("studies").replaceChildren(el("p", { class: "empty-state" }, ...missingFolderNodes(state.root)));
 }
 
 // The manifest's code block, from the experiment list (the results server summarises it): identity and file count.

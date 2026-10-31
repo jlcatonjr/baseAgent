@@ -14,7 +14,7 @@ export function register({ edit }) {
     { name: "a load error is only a polite status", only: "fix-error-alert", expect: "a load error is announced as an alert",
       apply: (r) => edit(r, "lib/ui.js", (s) => s.replace('node.setAttribute("role", kind === "error" ? "alert" : "status");', 'node.setAttribute("role", "status");')) },
     { name: "a missing folder reads as empty", only: "fix-missing-folder", expect: "a missing folder is named, with how to restore or forget it",
-      apply: (r) => edit(r, "results/results.js", (s) => s.replace('state.root.available ? "No experiments in this folder yet." : missingFolder(state.root)', '"No experiments in this folder yet."')) },
+      apply: (r) => edit(r, "results/results.js", (s) => s.replace('state.root.available ? ["No experiments in this folder yet."] : missingFolderNodes(state.root)', '["No experiments in this folder yet."]')) },
     { name: "a withheld experiment shows Runs 0", only: "fix-withheld", expect: "a withheld experiment shows no run count",
       apply: (r) => edit(r, "results/results.js", (s) => s.replace("const shown = withheld ?", "const shown = false ?")) },
     { name: "Run accounting's choices are lost on reload", only: "fix-address-keeps", expect: "Run accounting's choices survive a reload",

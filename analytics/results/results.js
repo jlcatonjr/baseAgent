@@ -4,7 +4,7 @@
 // (#root=<id>&exp=<rel>). Experiment names are real links, so Back, reload, a new tab and a shared link all work.
 import { api, configLabels, openManifest, UrlSource } from "../lib/load.js";
 import { contextBar, crumbsOnly, resultsHref, viewHref } from "../lib/context.js";
-import { missingFolder, substituted, badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, plural, read, readBasket, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
+import { missingFolderNodes, substituted, badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, plural, read, readBasket, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const MAX_RUN_ROWS = 200;   // runs listed on screen at most (UX-012); Run accounting lists and downloads them all
@@ -127,7 +127,7 @@ function drawExperiments() {
   if (state.root.available) status($("status"), f ? `Showing ${rows.length} of ${plural(state.exps.length, "experiment")} (filter: ${f}).` : `${state.root.label}: ${plural(state.exps.length, "experiment")}.`);
   $("experiments").replaceChildren(rows.length
     ? el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of experiments" }, el("table", { class: "exps" }, el("thead", {}, head), el("tbody", {}, ...body)))
-    : el("p", { class: "empty-state", text: f ? "No experiment matches the filter." : state.root.available ? "No experiments in this folder yet." : missingFolder(state.root) }));
+    : el("p", { class: "empty-state" }, ...(f ? ["No experiment matches the filter."] : state.root.available ? ["No experiments in this folder yet."] : missingFolderNodes(state.root))));
 }
 
 async function openExperiment(e) {
@@ -137,7 +137,7 @@ async function openExperiment(e) {
   $("back-list").href = `#${new URLSearchParams({ root: state.root.id })}`;
   $("back-list").textContent = `All experiments in ${state.root.label}`;
   document.querySelector("header h1").textContent = e.name;   // the heading names what is open (UX-228)
-  $("detail-h").textContent = "Summary";
+  $("detail-h").replaceChildren(el("span", { class: "skip", text: `${e.name}: ` }), "Summary");   // focus lands here (UX-241)
   $("basket-status").textContent = "";   // the last "Added …" was said about another experiment (UX-230)
   const notes = [];
   const withheld = /^withheld/.test(e.status ?? "");
