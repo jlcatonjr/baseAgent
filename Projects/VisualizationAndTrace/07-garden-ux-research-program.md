@@ -330,7 +330,7 @@ to choose from (§9). P1 and P2 may change the labels used here.
 
 | Level | What it is | Its lenses (at most three) |
 |---|---|---|
-| **Shelf** | All experiments, grouped by folder in one list, so picking a folder is not a separate choice; plus Versions (the history across experiments) and one "Open a file" entry for outside files | — |
+| **Shelf** | All experiments, grouped by folder in one list, so picking a folder is not a separate choice; plus Versions (the history across experiments), "Compare across experiments" (families from any experiments; Jim, 31 October) and one "Open a file" entry for outside files | — |
 | **Garden** | One experiment | Map (default, with its table twin); Run accounting ("did every run finish?"); Compare families |
 | **Bed** | One family | Summary (default); Replay its seeds side by side |
 | **Plant** | One run | Summary (default); Replay its trace, when the run saved one |

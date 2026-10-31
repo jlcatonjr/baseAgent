@@ -271,12 +271,14 @@ slips past delivery, R18 moves into group B.
 - Full page loads that start focus at the top. That is normal browser behaviour, and the skip link handles it.
 - The empty states' three routes in.
 
-### Open questions for Jim
-1. **R17:** bring the walk scripts into `analytics/tests/paths/` as a slow regression mode, or keep them as one-off
-   evidence?
-2. **Accept the deferral of UX-226** to the redesign, given the replace-before-delivery decision?
-3. **Candidate 206:** the market's colours in the dark theme still need a colour-only check (WCAG 1.4.1). Should it
-   run with R1–R16, or in the redesign?
+### Decisions (Jim, 31 October 2026)
+1. **R17:** the walk scripts become a slower "paths" mode of the suite, in `analytics/tests/paths/`.
+2. **R18 is fixed now, not deferred.** Each chart becomes one tab stop, moved through with the arrow keys, in
+   today's pages, and the pattern carries into the redesign. R18 joins group B, and UX-226's deferral risk no longer
+   applies.
+3. **The market's dark-theme colour check (candidate 206) runs with the fixes,** fixed if needed (WCAG 1.4.1).
+4. **Next: build R1–R16 in order** (R1–R2, R3–R7, R8–R15b, R18), each with its e2e check and mutation (R16). Then the
+   suite and a UX audit.
 
 ## 6. Limits
 

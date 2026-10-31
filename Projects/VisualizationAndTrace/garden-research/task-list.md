@@ -59,7 +59,7 @@ TT = tree test, FC = first-click test, S = task session.
 | N10 | How many requests did the arm llm-b runs send to the language model, and how many failed? | `llm-accounting` | Results → folder → experiment → "Run accounting" tab → LLM calls (per setting) (4) | Results → experiment → lens: Run accounting (3) | Run accounting, LLM calls for llm-b | TT, S | RQ1 |
 | N11 | You are looking at run r03. Now find which group of runs had the most runs cut off. | `schelling-sweep` (start on r03) | Breadcrumb → experiment, or the bar's "Run accounting" tab (1–2) | Miniature map: the marked tile (1) | Threshold 0.7 | S | RQ3, G1 |
 | N12 | Watch a model run saved as a file on your computer. | `trace.json` from disk | "Trace replay" → choose the file (1 + file) | "Open a file" → Trace replay (2 + file) | Trace replay | S | RQ1 (proposal deeper) |
-| N13 | Show the same baseline runs from both times the experiment was done, next to each other. | `versions-chain` `baseline`, `baseline-rerun` | Results → folder → experiment A → tick "compare" → back → experiment B → tick → "Compare these 2 families" (7) | **Not placed** (open question 1) | Compare families, two experiments | S | RQ1 |
+| N13 | Show the same baseline runs from both times the experiment was done, next to each other. | `versions-chain` `baseline`, `baseline-rerun` | Results → folder → experiment A → tick "compare" → back → experiment B → tick → "Compare these 2 families" (7) | Results → Compare across experiments → choose both families (3 + choices; decided 31 October) | Compare families, two experiments | S | RQ1 |
 | N14 | Which group of runs is still changing at the end of its runs? | **Fixture needed** (a family with a late trend) | — | Experiment map (tile with sparkline) | — | FC | RQ2 (sparkline) |
 
 ## B. Settings and reading tasks (sessions only)
@@ -88,13 +88,12 @@ TT = tree test, FC = first-click test, S = task session.
 - **Round 2 (Kevin and John):** they reword the tasks first. Jim wrote both the tasks and the labels, so label words
   may still leak in round 1 (07 §5.2).
 
-## Open questions for Jim
-
-1. **Where should a comparison across experiments live** (N13)? It has no home in 07 S1: the Compare lens reads one
-   experiment, and the shelf has no lenses. Candidates are a shelf-level "Compare across experiments", or a link from
-   Versions when the experiments are versions of one another.
-2. **Which tasks are real for you, and which are missing?** For the tree test, ten is a workable number.
-3. **N14 needs a fixture** whose groups differ by trend, not final value. Should I add one to `make_fixtures.py`?
+## Decisions (Jim, 31 October 2026)
+1. **N13 lives on the shelf.** A comparison across experiments is a shelf-level item, "Compare across experiments",
+   beside Versions (07 S1). N13's proposed route is Results → Compare across experiments → choose families.
+2. **The tree test uses N1–N10** as they stand. The other tasks stay in the sessions.
+3. **N14 gets a fixture:** a small synthetic sweep in `make_fixtures.py` whose families differ by trend rather than
+   final value. It is hashed into `fixtures/index.json`.
 
 ## Audit record (v1 → v2, 31 October 2026)
 
