@@ -57,7 +57,8 @@ it says so.
     formative sessions.
   - Automated budgets (choice counts and depth from the hub) join the Playwright suite, so the app can't drift back
     into clutter.
-- **Five decisions are Jim's (§9),** among them whether the garden words appear on screen. I recommend they don't.
+- **Jim's decisions (§9, 31 October):** research first; domain words only; Jim alone before delivery, then Kevin and
+  John (round 2), then public users (round 3); the new design replaces today's pages.
 
 ## 1. The three source ideas, and what the sources actually say
 
@@ -244,19 +245,26 @@ significance (§5.2).
 | RQ5 | Do sentence-form settings reduce misreadings of what a chart shows, and at what cost in clicks? | Fewer errors when asked what statistic, band and warm-up a chart uses; no more than one extra click for common changes | G8 |
 | RQ6 | Is the structure remembered? | A week later, users go straight to where an analysis lives | G1, G2 |
 
-### 5.2 Participants
+### 5.2 Participants, in three rounds (Jim's decision, 31 October 2026)
 
-- **Novices.** Researchers or graduate students who know agent-based modelling but have not used the app.
-- **Experts outside the design team.** Researchers who run batch experiments in other ABM tools. They test expertise
-  reversal without the bias of having designed the app.
-- **Jim.** Jim is wholly responsible for this development and is the source of the task list (RQ0). He designed the
-  app, so his sessions are reported separately.
-- **Kevin and John are not participants.** They receive the finished product (P7), and their input comes only after
-  delivery.
-- **Size.** Small groups in repeated formative rounds. A comparative study with inferential claims would be a separate
-  decision, with its own design and sample size.
-- **Ethics.** Sessions with anyone other than Jim need the host institution's approval for research with
-  human participants, and informed consent. Sessions use only synthetic fixtures; Experiment 1 data are never shown.
+| Round | Who | When | What it can answer |
+|---|---|---|---|
+| 1 | **Jim**, who is wholly responsible for this development | P0–P6, before delivery | RQ0 (the task list), RQ1, RQ2, RQ5 as design reviews by the designer; budgets in the suite |
+| 2 | **Kevin and John** | After delivery (P7) | Their first use of the finished app: findability, the miniature map, the settings sentence and Garden 1-1 (RQ1, RQ3–RQ6) |
+| 3 | **Public users** | When baseAgent is made public (P8) | Feedback from people new to the app and to baseAgent |
+
+- **Round 1 is a design review, not a user test.** Jim designed the app, so his tree and first-click results show
+  whether the structure matches his intent, not whether others will find their way. That makes rounds 2 and 3
+  essential, not optional.
+- **Round 2 is also the first test of Garden 1-1.** Kevin and John know the experiments but not the redesigned app, so
+  they can say whether the introduction helps or gets in their way (RQ4's expertise-reversal side).
+- **Round 3 is the first real test on newcomers** (RQ4's novice side). Its instruments (§5.3) should be ready to hand
+  out at release: a short task list, the Single Ease Question, and a way to send back a sketch map or comments.
+- **Size.** Rounds 1 and 2 are formative and small. Round 3 may be larger, but it is self-selected, so it gives no
+  basis for inference.
+- **Ethics.** If round 3 collects responses for research rather than as product feedback, it needs the host
+  institution's approval and informed consent. Every round uses only synthetic fixtures; Experiment 1 data are never
+  shown.
 
 ### 5.3 Methods, in the order they are cheapest
 
@@ -268,10 +276,9 @@ significance (§5.2).
    - This measures clutter, not understanding.
 2. **Task interviews and an open card sort (RQ0).**
    - Jim lists what users come to the app to do, which gives the task set for every later method.
-   - Novices and outside experts then sort cards naming the app's contents (experiments, families, runs, accounting,
-     comparisons, versions, replays) into groups they name themselves.
-   - This happens before the labels in §6 are fixed, so the tests don't measure agreement with the designer's own
-     model.
+   - Jim then sorts cards naming the app's contents (experiments, families, runs, accounting, comparisons, versions,
+     replays) into groups he names himself, before seeing the labels in §6. The same open sort goes to Kevin and John
+     in round 2 and to public users in round 3, so the labels can be checked against other people's groupings.
 3. **Tree test (RQ1).**
    - The bare text tree of today's structure and of the proposed one are each tested with the RQ0 tasks.
    - Scored for success, directness (no backtracking) and first choice.
@@ -291,9 +298,10 @@ significance (§5.2).
 7. **Delayed retrieval (RQ6).** A week later, the participant is given the RQ0 tasks again with no help and no
    reminder, and the first choice and directness are recorded.
 8. **Introductory level (RQ4).**
-   - Novices meet either Garden 1-1 or today's hub glossary, then do the same unaided tasks and the family check,
-     immediately and a week later.
-   - Outside experts take the skip path, and their task times are compared with and without hints.
+   - Round 2: Kevin and John meet Garden 1-1 on first use of the delivered app, and say whether it helped or got in
+     their way. They can skip it, and the report records whether they did.
+   - Round 3: public newcomers meet it with the same unaided tasks and family check. Their feedback shows where it
+     fails for people new to both the app and baseAgent.
    - Formative: the aim is to find where either version fails, not to estimate an effect.
 
 ### 5.4 Phases and exit criteria
@@ -304,10 +312,11 @@ significance (§5.2).
 | P1 | Task interviews, then an open card sort (RQ0) | Task list agreed with Jim; groupings recorded |
 | P2 | Tree test of today's and the proposed labels (RQ1); first-click test of tile variants (RQ2) | Proposed tree beats today's on success and directness, or is revised and retested; one tile design chosen |
 | P3 | Prototype of the shelf, Garden, Bed and Plant, with lenses and the miniature map, on fixtures, alongside today's pages | E2e and axe clean; budgets met; layouts for one, two and three or more factors and for over 40 families specified |
-| P4 | Two formative rounds of task sessions (RQ1, RQ3, RQ5), with sketch maps and delayed retrieval (RQ6) | No task with repeated wrong turns at the same place |
-| P5 | Garden 1-1 and fading (RQ4) | Novices use families correctly unaided; experts not slowed |
-| P6 | Jim decides: replace today's pages, keep both, or revise | Decision recorded; docs and guide updated |
-| P7 | Delivery: the finished app goes to Kevin and John | Their input, received after delivery, opens the next cycle |
+| P4 | Jim's task sessions on the prototype (RQ1, RQ3, RQ5) | No task where Jim takes a wrong turn at the same place twice |
+| P5 | Garden 1-1 and fading, built and checked with Jim (RQ4 is tested in rounds 2 and 3) | Skippable; hints fade; e2e and axe clean |
+| P6 | The new design replaces today's pages (decided 31 October); old addresses redirect where possible | Docs and guide updated; suite and budgets clean |
+| P7 | Round 2: delivery to Kevin and John, with the task list, sketch-map prompt and Single Ease Question | Their feedback recorded; revisions made |
+| P8 | Round 3: baseAgent made public, with an invitation to give feedback | Feedback channel open; findings feed the next cycle |
 
 ## 6. Strategies for integrating the concepts into the application
 
@@ -479,17 +488,16 @@ This is §9 question 2.
 - **A UX audit at each phase exit,** by `@ux-designer` against the reference standard, with these principles added as
   finding categories.
 
-## 9. Questions for Jim
+## 9. Decisions (Jim, 31 October 2026)
 
-1. **Scope of the first step.**
-   - **Research first:** P0–P2 (budgets, interviews, card sort, tree and first-click tests). About a session of my
-     work, plus the participants' time.
-   - **Build first:** P3's prototype straight away, then test it.
-2. **On-screen words.** Domain words only (recommended, S7), or the garden words too?
-3. **Who takes part.** May we recruit novices and outside experts, and under which institution's approval process?
-4. **Replace or coexist.** Should the prototype replace today's pages at P6, or should both be kept for a release?
-5. **The iPod source.** Do you have a source for the three-layer remark (§1.1)? If so, I'll add it to the
-   bibliography.
+1. **Research first.** P0–P2 come before the prototype: budgets in the suite, Jim's task list, then the card sort,
+   tree test and first-click test as design reviews.
+2. **Domain words only on screen** (S7). Garden, bed and plant stay design ideas.
+3. **Jim is the only participant before delivery.** Kevin and John give feedback in round 2, after delivery. Public
+   users are invited to give feedback when baseAgent is made public (round 3, §5.2).
+4. **Replace.** The new design replaces today's pages at P6, before delivery.
+5. **The iPod remark stays a hypothesis** (§1.1); no source is added.
+6. **Garden 1-1 is built in P5** and first tested by Kevin and John in round 2, then by public users in round 3.
 
 ## 10. Limits
 
@@ -525,13 +533,15 @@ v1 → v2, 31 October 2026.
   - sketch maps are coded openly;
   - delayed retrieval replaces the tree test for RQ6;
   - RQ4 is formative;
-  - outside experts were added;
+  - outside experts were added (later replaced by Jim's three rounds, §5.2);
   - the Single Ease Question replaced NASA-TLX.
 - **New caveats:** the limits of `localStorage`, the cost of moving tools one step deeper, and the cost of the
   sentence controls in clicks.
 
 **Operator correction (31 October):** Jim is wholly responsible for this development; Kevin and John receive the
 finished product and give input only afterward. §5.2, §5.3 and §9 were revised, and P7 (delivery) added.
+
+**Decisions (31 October):** §9 records Jim's answers. §5.2 became three rounds and §5.4 was adjusted to match (P4–P8).
 
 **Conflict audit (9 findings), all accepted:**
 - **Depth from the hub corrected** to three choices, via the runs table.
