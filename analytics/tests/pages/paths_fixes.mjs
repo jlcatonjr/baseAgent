@@ -32,7 +32,11 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         check("fix-disk-after-link", "no link points into the other experiment", (await page.locator("#links a").count()) === 0);
         await page.reload();
         await page.waitForLoadState("networkidle");
-        check("fix-disk-after-link", "a reload does not reopen the other data", !(await text(page, "#status")).startsWith("Opened"), await text(page, "#status"));
+        // UX-252: what the reader sees after the reload is the page's empty state, not merely "not Opened"
+        const empty = page.getByText("No experiment is open.", { exact: false });
+        check("fix-disk-after-link", "a reload shows the empty state, not the other data", (await empty.count()) === 1 && (await empty.isVisible()) &&
+          !(await text(page, "#status")).startsWith("Opened") && (await page.getAttribute("#status", "data-kind")) !== "error" &&
+          !(await text(page, "#data-line")).includes("schelling-sweep"), await text(page, "main"));
       },
       // R2 (UX-215): "replay its trace" keeps the run's experiment, family, run and status in view.
       async "fix-run-replay"(page) {
@@ -45,6 +49,10 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         check("fix-run-replay", "the run's replay keeps its run in view", crumbs.includes("run r09") && (await text(page, "#grids strong")).includes("run r09"), crumbs);
         check("fix-run-replay", "the run's replay shows its status", (await text(page, "#grids .badge")).includes("censored"));
         check("fix-run-replay", "the run's replay names no file path", !/\.json|\.\.\//.test(await text(page, "main")));
+        // UX-250: the heading names the run, and the window title gives no path
+        check("fix-run-replay", "the heading reads Replay of run r09", (await text(page, "header h1")) === "Replay of run r09", await text(page, "header h1"));
+        const title = await page.title();
+        check("fix-run-replay", "the window title names no file path", title.length > 0 && !/\.json|\.\.\//.test(title), title);
         await page.getByRole("button", { name: /Show all the seeds/ }).click();
         await page.waitForTimeout(600);
         check("fix-run-replay", "from one run, all the family's seeds are one click away", (await page.locator("#grids strong").count()) > 1);
@@ -168,18 +176,41 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
       async "fix-coincide"(page) {
         check("fix-coincide", "lines drawn over each other are said to coincide", (await text(page, "#traj-cap")).includes("coincide"), await text(page, "#traj-cap"));
       },
-      // R18 (UX-226): a chart is one tab stop; the arrow keys move among its marks.
+      // R18 (UX-226, UX-251): a chart is one tab stop; the arrow keys move among its marks; the tooltip follows and Esc hides it.
       async "fix-chart-tabstop"(page) {
-        const stops = await page.$$eval("svg", (ss) => ss.map((s) => s.querySelectorAll('[data-mark][tabindex="0"]').length).filter((n, i, a) => true));
-        const marked = await page.$$eval("svg", (ss) => ss.filter((s) => s.querySelector("[data-mark]")).map((s) => s.querySelectorAll('[data-mark][tabindex="0"]').length));
-        check("fix-chart-tabstop", "each chart is one tab stop", marked.length > 0 && marked.every((n) => n === 1), JSON.stringify(marked));
-        const first = page.locator('svg [data-mark][tabindex="0"]').first();
-        await first.focus();
+        // Real Tab presses from the top of the page: every focused mark is recorded by its chart, until focus leaves the page
+        // or comes round again.
+        await page.reload();   // focus starts at the top of a freshly loaded page
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(300);
+        const seen = new Map();   // chart index -> marks that took focus
+        await page.evaluate(() => { window.__tabbed = new Set(); });
+        for (let i = 0; i < 250; i++) {
+          await page.keyboard.press("Tab");
+          const at = await page.evaluate(() => {
+            const a = document.activeElement;
+            if (!a || a === document.body || window.__tabbed.has(a)) return null;   // left the page, or came round again
+            window.__tabbed.add(a);
+            const svg = a.hasAttribute("data-mark") ? a.closest("svg") : null;
+            return svg ? { chart: [...document.querySelectorAll("svg")].indexOf(svg), mark: [...svg.querySelectorAll("[data-mark]")].indexOf(a) } : { chart: -1 };
+          });
+          if (!at) break;
+          if (at.chart >= 0) seen.set(at.chart, [...(seen.get(at.chart) ?? []), at.mark]);
+        }
+        const per = [...seen.values()].map((m) => m.length);
+        check("fix-chart-tabstop", "each chart is one tab stop", per.length > 0 && per.every((n) => n === 1), JSON.stringify([...seen]));
+        const mark = page.locator('svg [data-mark][tabindex="0"]').first();
+        await mark.focus();
         const a = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
         await page.keyboard.press("ArrowRight");
+        await page.waitForTimeout(100);
         const b = await page.evaluate(() => document.activeElement.getAttribute("aria-label"));
         check("fix-chart-tabstop", "the arrow keys move among a chart's marks", a && b && a !== b && (await page.evaluate(() => document.activeElement.hasAttribute("data-mark"))), `${a} -> ${b}`);
-        void stops;
+        const tip = page.locator("#tooltip, .tooltip").first();
+        const shown = (await tip.count()) === 1 && (await tip.isVisible());
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(100);
+        check("fix-chart-tabstop", "after an arrow key the tooltip shows, and Esc hides it", shown && !(await tip.isVisible()), `${shown}`);
       },
     },
   };
