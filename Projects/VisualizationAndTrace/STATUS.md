@@ -25,9 +25,10 @@ watchable, scrubbable, downloadable artifact. The project documents three things
 | 2 Trace & modes | `02-trace-schema-and-execution-modes.md` | **DONE** | `[INTERNAL]` path-grounded to `viz/trace-schema.md`, `docs/viz-execution-modes-report.md`, `viz/check_render.mjs` (file:line) |
 | 3 Rendering arch | `03-rendering-architecture-and-vendoring.md` | **DONE** | `[INTERNAL]` path-grounded to `viz/index.html`, `viz/vendor/`, `viz/make_samples.py`, `viz/samples/` (file:line) |
 | 4 Conclusion | `04-conclusion-and-executive-summary.md` | **DONE** | synthesis + executive summary + open items; `## References` with URLs/DOIs |
-| — Refs | `references/bibliography.bib` | **VERIFIED** | 18 entries copied VERBATIM for 00–04; 29 added 2026-10-30 for 06 (13 copied verbatim from other project pools, 16 new, each checked against Crossref or the page); no invented entry |
+| — Refs | `references/bibliography.bib` | **VERIFIED** | 18 entries copied VERBATIM for 00–04; 29 added 2026-10-30 for 06 (13 copied verbatim from other project pools, 16 new, each checked against Crossref or the page); 22 added 2026-10-31 for 07 (each checked against Crossref or the page, or marked); no invented entry |
 | 5 Audit ledger | `05-adversarial-conflict-audit.md` | **DONE** | covers 00–04 |
 | 6 Analytics catalogue | `06-analytics-applications-for-baseagent.md` | **DRAFT v2 (2026-10-30)** | scope extended to analytics in general (00 §2, amendment); new bib entries checked against Crossref or the page; adversarial, conflict and technical audits done; citation audit PASS; §10 recommendations approved by Jim 2026-10-30; v1 built on `feat/analytics-v1` (§12) |
+| 7 Garden UX program | `07-garden-ux-research-program.md` | **DRAFT v2 (2026-10-31)** | research program + integration strategies for layered disclosure (Jim's request); 22 new bib entries, Crossref- or page-checked; adversarial and conflict audits done; §9 decisions open; nothing built |
 
 ## Binding discipline (see CLAUDE.md Constitutional Rules 5, C-4)
 
