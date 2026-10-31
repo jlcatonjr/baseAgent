@@ -169,20 +169,36 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
     row.append("text").attr("class", "row-label").attr("text-anchor", "start").attr("y", (r, i) => -(labelLines[i].length * LINE) + 2)
       .each(function (r, i) { wrapInto(d3.select(this), labelLines[i], 0, LINE); });
   } else {
-    // Fit each label to the label column without losing what tells rows apart (UX-225): a label "experiment: settings"
-    // gives up its experiment name first (the settings differ between rows), then its end; never its start. The full
-    // label stays in the tooltip and the table.
-    row.append("text").attr("class", "row-label").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
-      .text((r) => r.label)
-      .each(function (r) {
-        const t = d3.select(this);
-        const fits = () => this.getComputedTextLength() <= labelW - 12;
-        const cut = r.label.indexOf(": ");
-        let head = cut > 0 ? r.label.slice(0, cut) : "", tail = cut > 0 ? r.label.slice(cut) : r.label;
-        while (head.length > 6 && !fits()) { head = head.slice(0, -1); t.text(`${head.trimEnd()}…${tail}`); }
-        let s = `${head && head !== r.label.slice(0, cut) ? `${head.trimEnd()}…` : head}${tail}`;
-        while (s.length > 4 && !fits()) { s = s.slice(0, -1); t.text(`${s.trimEnd()}…`); }
-      });
+    // Fit each label to the label column without losing what tells rows apart (UX-225, UX-245): a label "experiment:
+    // settings" gives up the MIDDLE of its experiment name first (its first and last few characters stay, so
+    // "baseline" and "baseline-rerun" read "bas…ine" and "bas…run"), then its end; never its start. Labels that would
+    // still read the same keep more of the name until they differ, else fall back to the full label cut at its end.
+    // The full label stays in the tooltip and the table.
+    const room = labelW - 12;
+    const labels = row.append("text").attr("class", "row-label").attr("x", -8).attr("text-anchor", "end").attr("dy", "0.32em")
+      .text((r) => r.label);
+    const fit = (node, label, keep = 3) => {
+      const fits = (s) => { node.textContent = s; return node.getComputedTextLength() <= room; };
+      if (keep === 3 && fits(label)) return label;
+      const cut = label.indexOf(": ");
+      const head = cut > 0 ? label.slice(0, cut) : "", tail = cut > 0 ? label.slice(cut) : label;
+      const mid = (k) => (2 * k + 1 >= head.length ? head : `${head.slice(0, k)}…${head.slice(-k)}`);
+      // 1. the experiment name loses its middle, down to `keep` characters at each end
+      if (head) for (let k = Math.floor((head.length - 2) / 2); k >= keep; k--) if (fits(`${mid(k)}${tail}`)) return `${mid(k)}${tail}`;
+      // 2. then the end goes
+      let s = head ? `${mid(keep)}${tail}` : label;
+      if (fits(s)) return s;
+      while (s.length > 4) { s = s.slice(0, -1); if (fits(`${s.trimEnd()}…`)) return `${s.trimEnd()}…`; }
+      return `${s.trimEnd()}…`;
+    };
+    const nodes = labels.nodes(), whole = rows.map((r) => r.label);
+    const shown = nodes.map((n, i) => fit(n, whole[i]));
+    // Distinct after fitting: rows whose full labels differ but whose shortened ones collide keep more of the name.
+    const clashes = () => shown.map((s, i) => i).filter((i) => shown.some((s, j) => j !== i && s === shown[i] && whole[j] !== whole[i]));
+    const longest = Math.max(...whole.map((l) => l.length));
+    for (let keep = 4, c = clashes(); c.length && keep <= longest; keep++, c = clashes()) for (const i of c) shown[i] = fit(nodes[i], whole[i], keep);
+    for (const i of clashes()) shown[i] = fit(nodes[i], whole[i], longest);   // the full label, cut at its end
+    nodes.forEach((n, i) => { n.textContent = shown[i]; });
   }
   row.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi)).append("line")
     .attr("x1", (r) => x(r.lo)).attr("x2", (r) => x(r.hi)).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
@@ -237,13 +253,14 @@ export function marketScatter(node, { quotes, trades, periods = [], reference = 
   }
   const faded = (t) => upTo !== null && t > upTo;
   const qg = g.append("g").attr("aria-hidden", "true");
-  // Bids are circles and asks squares, so the side never rests on colour alone (WCAG 1.4.1; dark-theme check).
+  // Bids are hollow circles and asks hollow squares, so the side never rests on colour alone (WCAG 1.4.1; dark-theme
+  // check); trades are filled circles. The legend draws the same shapes (UX-247).
   qg.selectAll("circle").data(quotes.filter((q) => q.side === "bid")).join("circle").attr("class", "quote bid")
-    .attr("cx", (q) => x(q.x)).attr("cy", (q) => y(q.price)).attr("r", 2.5).attr("fill", "none")
+    .attr("cx", (q) => x(q.x)).attr("cy", (q) => y(q.price)).attr("r", 3.5).attr("fill", "none")
     .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1)
     .attr("opacity", (q) => (faded(q.t) ? 0.2 : 0.7));
   qg.selectAll("rect.quote").data(quotes.filter((q) => q.side === "ask")).join("rect").attr("class", "quote ask")
-    .attr("x", (q) => x(q.x) - 2.3).attr("y", (q) => y(q.price) - 2.3).attr("width", 4.6).attr("height", 4.6).attr("fill", "none")
+    .attr("x", (q) => x(q.x) - 3.5).attr("y", (q) => y(q.price) - 3.5).attr("width", 7).attr("height", 7).attr("fill", "none")
     .attr("stroke", cssVar("--series-2")).attr("stroke-width", 1)
     .attr("opacity", (q) => (faded(q.t) ? 0.2 : 0.7));
   if (fin(ref.ce_price)) {

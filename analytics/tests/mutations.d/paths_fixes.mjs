@@ -28,7 +28,7 @@ export function register({ edit }) {
     { name: "a link naming one family reads as none chosen", only: "fix-one-family-link", expect: "a link naming one family shows it",
       apply: (r) => edit(r, "families/families.js", (s) => s.replace("  if (specs.length === 1) return offerLinked(specs[0]);\n", "")) },
     { name: "long labels run off the chart's start", only: "fix-compare-labels", expect: "no label is cut at its start",
-      apply: (r) => edit(r, "lib/charts.js", (s) => s.replace("const fits = () => this.getComputedTextLength() <= labelW - 12;", "const fits = () => true;")) },
+      apply: (r) => edit(r, "lib/charts.js", (s) => s.replace("const fits = (s) => { node.textContent = s; return node.getComputedTextLength() <= room; };", "const fits = (s) => { node.textContent = s; return true; };")) },
     { name: "coinciding lines are not said to", only: "fix-coincide", expect: "lines drawn over each other are said to coincide",
       apply: (r) => edit(r, "families/families.js", (s) => s.replace("    coinciding(per);", "    \"\";")) },
     { name: "every chart mark is a tab stop again", only: "fix-chart-tabstop", expect: "each chart is one tab stop",
