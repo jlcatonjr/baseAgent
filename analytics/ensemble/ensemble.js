@@ -275,8 +275,23 @@ function drawDist(valued, label) {
     .attr("cx", (d) => x(d.value)).attr("cy", (d) => yDots - (d.k % 2 ? -1 : 1) * Math.ceil(d.k / 2) * 9).attr("r", 4)
     .attr("fill", (d) => (d.run.status === "censored" || d.run.excluded ? cssVar("--surface-1") : cssVar("--series-1")))
     .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1.5)
-    .attr("aria-label", (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}${d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""}: ${fmt(d.value)}`);
-  bindTip(dots, (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status + (d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""), fmt(d.value)]);
+    .attr("aria-label", (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}${d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""}: ${fmt(d.value)}` +
+      (state.url ? `; open run ${d.run.run_id}` : ""));
+  const tipOf = (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status + (d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""), fmt(d.value)];
+  if (state.url) {
+    // Data opened by link: each dot opens its run (UX-232), by click or Enter. Data from disk has no address to open.
+    const runHref = (d) => `../run/index.html?manifest=${encodeURIComponent(state.url)}&run=${encodeURIComponent(d.run.run_id)}`;
+    bindTip(dots, (d) => [...tipOf(d), `open run ${d.run.run_id}`], { hint: "Enter opens the run" });
+    dots.attr("role", "link").style("cursor", "pointer")
+      .on("click", (e, d) => { location.href = runHref(d); })
+      .on("keydown", (e, d) => { if (e.key === "Enter") { e.preventDefault(); location.href = runHref(d); } });
+  } else {
+    bindTip(dots, tipOf);
+  }
+  drawCI(g, x, ci, ih);
+}
+
+function drawCI(g, x, ci, ih) {
   if (ci.lo !== null) {
     const yb = ih * 0.85;
     g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);
