@@ -434,7 +434,9 @@ one censored run, and a visible difference between the families.
 - **The sentence.** One family's controls (reporter, band, statistic, warm-up) become one editable sentence above the
   chart: "Showing the **mean** of **price**, with a **90% band**, after **step 10**." Each bold part is a button that
   opens its chooser.
-- **The address keeps carrying every choice,** as it does today (`docs_src/guides/analytics.md` §5).
+- **The address carries every choice.** Today it carries the family, run, reporter, band, statistic, warm-up and
+  reference (`docs_src/guides/analytics.md` §6). The path investigation's R8 adds the rest
+  (`garden-research/path-investigation.md`).
 - **The cost.** A change takes one more click, and hides the other options until opened. RQ5 measures whether the
   sentence reduces misreadings by enough to pay for that. If it doesn't, the reporter, the most-changed setting,
   stays a visible chooser.

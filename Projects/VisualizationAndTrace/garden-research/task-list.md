@@ -77,8 +77,8 @@ TT = tree test, FC = first-click test, S = task session.
 |---|---|---|---|
 | F1 | "This is your first visit. What does this experiment compare?" Then: "How many runs share exactly these settings?" | Fresh browser, from the hub (Garden 1-1 once built) | RQ4, G6, G7 |
 | F2 | Which runs of this experiment can you watch one moment at a time? | `schelling-sweep`; answer: r01–r12, not r13–r16 | G5 |
-| R1 | Get back to the experiment you were examining last week. | A week later | RQ6, S1 |
-| R2 | N1–N10 again, aimed at different targets (other runs, groups and folders) | A week later | RQ6 |
+| W1 | Get back to the experiment you were examining last week. | A week later | RQ6, S1 |
+| W2 | N1–N10 again, aimed at different targets (other runs, groups and folders) | A week later | RQ6 |
 
 ## Which tasks go to which method
 
@@ -124,7 +124,7 @@ TT = tree test, FC = first-click test, S = task session.
   - first use (F1, RQ4);
   - depth visible (F2, G5);
   - a trend task (N14, RQ2);
-  - retention (R1, R2, RQ6).
+  - retention (W1, W2, RQ6).
 - New tasks where the proposal may be worse: N8, N9 and N12.
 - T12 merged into S4.
 - The method split was added.
