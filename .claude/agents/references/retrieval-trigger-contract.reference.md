@@ -28,8 +28,8 @@ No retrieval query entrypoints declared.
 
 - scripts/check_source_corpus_integrity.sh
 - scripts/validate_agentteams_update.sh
-- scripts/claude_researchteam_bridge.sh
 - scripts/agentteams_autosync_gate.sh
-- scripts/lib/agentteams_provenance.py
+- scripts/claude_researchteam_bridge.sh
 - scripts/tests/test_literature_library.sh
+- scripts/lib/agentteams_provenance.py
 <!-- AGENTTEAMS:END content -->
