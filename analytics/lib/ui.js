@@ -137,6 +137,8 @@ export function bindTip(sel, lines, opts = {}) {
       const r = this.getBoundingClientRect();
       showTip(lines(d), r.right, r.top);
     });
+  // opts.role: what the mark is to assistive technology, "img" by default; "link" for a mark that is an <a href> (UX-256)
+  if (opts.role) sel.attr("role", opts.role);
   const svg = sel.node()?.ownerSVGElement;
   if (svg) {
     // UX-239/257: the chart group carries the keys' instruction once (with what Enter does, where it does something)

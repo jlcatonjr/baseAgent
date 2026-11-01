@@ -1,5 +1,5 @@
 {
- "note": "Report 07 P0: the choice budget of each e2e page, recorded 2026-10-31 at 1280x900 on the fixtures. controls = links, buttons, selects, inputs, textareas, summaries and tabindex=0 elements visible on the page; aboveFold = those in the first screen. A ratchet: lower a number when a page gets simpler, never raise it without a reviewed reason. Re-record with BUDGETS_RECORD=<file> node tests/e2e.mjs.",
+ "note": "Report 07 P0: the choice budget of each e2e page, recorded 2026-10-31 at 1280x900 on the fixtures. controls = links a keyboard can reach (a[href] without tabindex=-1, so a chart whose marks are links counts one roving stop, not every mark; reviewed 2026-10-31, P1/UX-256), buttons, selects, inputs, textareas, summaries and tabindex=0 elements visible on the page; aboveFold = those in the first screen. A ratchet: lower a number when a page gets simpler, never raise it without a reviewed reason. Re-record with BUDGETS_RECORD=<file> node tests/e2e.mjs.",
  "pages": {
   "hub": {"controls": 27, "aboveFold": 27},
   "replay": {"controls": 59, "aboveFold": 55},

@@ -60,7 +60,7 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
               cap.includes(`mean of the ${n} completed run`) && (ex === 0 || cap.includes("excluded by a rule left out")), cap);
           }
         }
-        await tooltipWorks("ensemble-phases", page, "#dist circle.run");
+        await tooltipWorks("ensemble-phases", page, "#dist a.run");
       },
       async "results-phases"(page) {
         // The results server's registry holds only the shared example folders, so this test answers the page's three
