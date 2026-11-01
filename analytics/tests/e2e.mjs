@@ -183,7 +183,8 @@ async function common(name, page) {
   // budgets.json as a ratchet: it may only go down. BUDGETS_RECORD=<file> writes the counts instead of checking them.
   const inv = await page.evaluate(() => {
     const vis = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0; };
-    const all = [...document.querySelectorAll('a[href], button, select, input, textarea, summary, [tabindex="0"]')].filter(vis);
+    // a[href] a keyboard can reach: a chart's marks that are links (UX-256) rove, so only the one with tabindex 0 counts
+    const all = [...document.querySelectorAll('a[href]:not([tabindex="-1"]), button, select, input, textarea, summary, [tabindex="0"]')].filter(vis);
     return { controls: all.length, aboveFold: all.filter((e) => e.getBoundingClientRect().top < innerHeight).length };
   });
   INVENTORY[name] = inv;
@@ -199,8 +200,9 @@ async function common(name, page) {
 async function labelInName(name, page) {
   const misnamed = await page.$$eval("a[aria-label], button[aria-label]", (es) => es.filter((e) => e.offsetParent !== null).map((e) => {
     const norm = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
-    const shown = norm(e.innerText.replace(/[^\p{L}\p{N}\s:.,'-]/gu, ""));   // the words, not decorative arrows
-    return shown && !norm(e.getAttribute("aria-label")).includes(shown) ? `${e.innerText} / ${e.getAttribute("aria-label")}` : null;
+    const seen = e.innerText ?? e.textContent ?? "";   // an SVG <a> (a chart mark that is a link) has no innerText
+    const shown = norm(seen.replace(/[^\p{L}\p{N}\s:.,'-]/gu, ""));   // the words, not decorative arrows
+    return shown && !norm(e.getAttribute("aria-label")).includes(shown) ? `${seen} / ${e.getAttribute("aria-label")}` : null;
   }).filter(Boolean));
   check(name, "every accessible name contains the visible label", misnamed.length === 0, JSON.stringify(misnamed));
 }
@@ -474,7 +476,7 @@ const TESTS = {
     check("ensemble", "a configuration whose runs all failed says so", (await page.textContent("#notices")).includes("failed") &&
       (await page.locator("#traj .empty-state").count()) === 1);
     await page.selectOption("#config", opts[0]);
-    await tooltipWorks("ensemble", page, "#dist circle.run");
+    await tooltipWorks("ensemble", page, "#dist a.run");
   },
   async accounting(page) {
     const counts = { completed: 0, censored: 0, failed: 0 };

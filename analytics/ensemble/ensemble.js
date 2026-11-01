@@ -272,22 +272,23 @@ function drawDist(valued, label) {
     while (placed.some((q) => Math.abs(x(q.value) - x(d.value)) < 9 && q.k === k)) k++;
     placed.push({ ...d, k });
   }
-  const dots = g.selectAll("circle.run").data(placed).join("circle").attr("class", "run")
-    .attr("cx", (d) => x(d.value)).attr("cy", (d) => yDots - (d.k % 2 ? -1 : 1) * Math.ceil(d.k / 2) * 9).attr("r", 4)
-    .attr("fill", (d) => (d.run.status === "censored" || d.run.excluded ? cssVar("--surface-1") : cssVar("--series-1")))
-    .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1.5)
-    .attr("aria-label", (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}${d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""}: ${fmt(d.value)}` +
-      (state.url ? `; open run ${d.run.run_id}` : ""));
+  const cy = (d) => yDots - (d.k % 2 ? -1 : 1) * Math.ceil(d.k / 2) * 9;
+  const nameOf = (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}${d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""}: ${fmt(d.value)}`;
   const tipOf = (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status + (d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""), fmt(d.value)];
+  const circle = (sel) => sel.attr("cx", (d) => x(d.value)).attr("cy", cy).attr("r", 4)
+    .attr("fill", (d) => (d.run.status === "censored" || d.run.excluded ? cssVar("--surface-1") : cssVar("--series-1")))
+    .attr("stroke", cssVar("--series-1")).attr("stroke-width", 1.5);
   if (state.url) {
-    // Data opened by link: each dot opens its run (UX-232), by click or Enter. Data from disk has no address to open.
+    // Data opened by link: each dot is a real link to its run (UX-232, UX-256), so it opens by click or Enter, in a new
+    // tab by Ctrl/Cmd-click or middle-click, and can be copied. The anchor carries the name, the mark and the tab stop;
+    // the circle inside it is only drawn. Data from disk has no address to open, so its dots stay plain.
     const runHref = (d) => `../run/index.html?manifest=${encodeURIComponent(state.url)}&run=${encodeURIComponent(d.run.run_id)}`;
-    bindTip(dots, (d) => [...tipOf(d), `open run ${d.run.run_id}`], { hint: "Enter opens the run" });
-    dots.attr("role", "link").style("cursor", "pointer")
-      .on("click", (e, d) => { if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(runHref(d), "_blank", "noopener"); else location.href = runHref(d); })
-      .on("auxclick", (e, d) => { if (e.button === 1) window.open(runHref(d), "_blank", "noopener"); })
-      .on("keydown", (e, d) => { if (e.key === "Enter") { e.preventDefault(); location.href = runHref(d); } });
+    const links = g.selectAll("a.run").data(placed).join("a").attr("class", "run").attr("href", runHref)
+      .attr("aria-label", nameOf);
+    circle(links.append("circle"));
+    bindTip(links, (d) => [...tipOf(d), `open run ${d.run.run_id}`], { hint: "Enter opens the run", role: "link" });
   } else {
+    const dots = circle(g.selectAll("circle.run").data(placed).join("circle").attr("class", "run")).attr("aria-label", nameOf);
     bindTip(dots, tipOf);
   }
   drawCI(g, x, ci, ih);

@@ -1,0 +1,12 @@
+{
+ "pages": {
+  "r3-links-anchors": {
+   "controls": 32,
+   "aboveFold": 20
+  },
+  "r3-links-disk": {
+   "controls": 32,
+   "aboveFold": 20
+  }
+ }
+}
