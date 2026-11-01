@@ -70,8 +70,7 @@ private and is never published.
     - Versions names an unknown folder in its address.
   - **Charts:**
     - each chart is a group named by its caption, and describes its arrow keys once;
-    - on One family (data opened by link) each dot is a real link to its run page (round 3; Jim chose the run page
-      over the replay);
+    - on One family (data opened by link) each dot opens its run;
     - long labels drop a leading timestamp, then whole words from the middle.
   - **Markets:** the legend draws the marks' real shapes, with the CE price in words.
   - **Replay:** a run's replay shows its status and notice, grid or not.
@@ -81,6 +80,18 @@ private and is never published.
     - a slow, self-starting paths suite (`analytics/tests/paths/paths.mjs`, 25 journeys);
     - a synthetic trend fixture (`fixtures/trend-sweep`) for research task N14;
     - `mutations.mjs --file` and per-lane `tests/budgets.d/`.
+- Analytics, round 3 (the items left open; plans `tmp/by-week/2026-W44/round3/`):
+  - **Run links.** On One family (data opened by link), each run's dot is a real SVG link to its run page (UX-256).
+    You chose the run page over the replay. A new tab, a middle click and copying the link work natively.
+  - **Focus and target size.** A focused dot gets a ring on the dot itself (UX-264). The run ids in the value-per-run
+    table are links to the same runs, a larger target than the 8 px dots (UX-265).
+  - **Shared code and tests.** Run addresses come from `viewHref` (UX-266); tests cover the arrow keys and the
+    description (UX-267).
+  - **Budgets.** Choice budgets were lowered to the measured counts (82 numbers), then One family pages were raised
+    by one link per run for UX-265, with the reason in `budgets.json`'s note.
+  - **Main merged in.** `origin/main` was merged into the branch. The daily summary was joined by appending; the
+    security log is main's bytes plus this branch's rows.
+  - **Cleanup.** The round-2 lane worktrees were removed.
 - `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
   runners (additive: every earlier report still validates).
 

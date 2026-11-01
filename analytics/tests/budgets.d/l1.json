@@ -1,15 +1,15 @@
 {
  "pages": {
   "r2-l1-alert": {
-   "controls": 32,
+   "controls": 36,
    "aboveFold": 20
   },
   "r2-l1-keys": {
-   "controls": 32,
+   "controls": 36,
    "aboveFold": 20
   },
   "r2-l1-substituted": {
-   "controls": 32,
+   "controls": 36,
    "aboveFold": 20
   },
   "r2-l1-hub-missing": {

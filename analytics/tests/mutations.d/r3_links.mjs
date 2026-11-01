@@ -2,7 +2,7 @@
 export function register({ edit }) {
   return [
     { name: "the dots link to the replay, not the run page", only: "r3-links-anchors", expect: "each dot is an <a> whose href is its run page",
-      apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace("const runHref = (d) => `../run/index.html?", "const runHref = (d) => `../replay/index.html?")) },
+      apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace('`${viewHref("run", state.url, r.config_id)}&run=', '`${viewHref("replay", state.url, r.config_id)}&run=')) },
     { name: "the dots are no links: a click handler opens the run instead", only: "r3-links-anchors", expect: "Ctrl/Cmd-click on a dot opens its run in a new page",
       apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace('.attr("class", "run").attr("href", runHref)',
         '.attr("class", "run").on("click", (e, d) => { location.href = runHref(d); })')) },
@@ -18,5 +18,9 @@ export function register({ edit }) {
       apply: (r) => edit(r, "lib/ui.js", (s) => s.replace("      showTip(lines(d), r.right, r.top);\n", "")) },
     { name: "data from disk is given anchors", only: "r3-links-disk", expect: "data from disk: plain dots, no anchors",
       apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace("  if (state.url) {\n    // Data opened by link", "  if (true) {\n    // Data opened by link")) },
+    { name: "the table's run ids are plain text", only: "r3-links-more", expect: "the run ids in the table link to the same runs as the dots",
+      apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace('filename: "per-run.csv", link: (row, i) =>', 'filename: "per-run.csv", nolink: (row, i) =>')) },
+    { name: "a focused run link has no ring of its own", only: "r3-links-more", expect: "a focused run link rings its own dot",
+      apply: (r) => edit(r, "lib/theme.css", (s) => s.replace("svg a.run:focus-visible circle { stroke: var(--focus); stroke-width: 3; }", "")) },
   ];
 }

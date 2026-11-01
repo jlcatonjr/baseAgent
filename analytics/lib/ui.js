@@ -207,11 +207,13 @@ export function toCSV(columns, rows) {
   return [columns.map(csvCell).join(","), ...rows.map((r) => r.map(csvCell).join(","))].join("\n") + "\n";
 }
 // A <details> with the data behind a chart as a table, and a CSV download of the same rows.
-export function tableTwin({ caption, columns, rows, numeric = [], filename, maxRows = 1000 }) {
+// `link(row, i)`: an address for column i of a row, or null; that cell becomes a link (UX-265: a larger target than a dot).
+export function tableTwin({ caption, columns, rows, numeric = [], filename, maxRows = 1000, link = null }) {
   const head = el("tr", {}, ...columns.map((c, i) => el("th", { scope: "col", class: numeric.includes(i) ? "num" : null, text: c })));
   // At most `maxRows` rows on screen (a 44,000-run table would stall the page); the CSV always has every row.
   const shown = rows.length > maxRows ? rows.slice(0, maxRows) : rows;
-  const body = shown.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: numeric.includes(i) ? "num" : null, text: fmtCell(v) }))));
+  const cell = (r, v, i) => { const href = link?.(r, i); return href ? el("a", { href, text: fmtCell(v) }) : fmtCell(v); };
+  const body = shown.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: numeric.includes(i) ? "num" : null }, cell(r, v, i)))));
   const table = el("table", {}, el("caption", { class: "skip", text: caption }), el("thead", {}, head), el("tbody", {}, ...body));
   const btn = el("button", { type: "button", text: "Download CSV" });
   btn.addEventListener("click", () => {

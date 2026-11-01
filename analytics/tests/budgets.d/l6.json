@@ -1,7 +1,7 @@
 {
  "pages": {
   "r2-l6-phase": {
-   "controls": 33,
+   "controls": 37,
    "aboveFold": 21
   },
   "r2-l6-speed": {
@@ -9,7 +9,7 @@
    "aboveFold": 24
   },
   "r2-l6-unknown-family": {
-   "controls": 32,
+   "controls": 36,
    "aboveFold": 20
   },
   "r2-l6-caps": {

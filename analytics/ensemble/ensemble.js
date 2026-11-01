@@ -3,7 +3,7 @@
 // Metaplan P5: nor across phases. When a configuration's runs span several phases, the page says so and shows one
 // phase at a time. Runs excluded by a rule stay listed but are left out of the band, the median and the means.
 import { configLabels, openManifest, queryParam, runTable, UrlSource } from "../lib/load.js";
-import { contextBar, syncAddress } from "../lib/context.js";
+import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
 import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
@@ -77,6 +77,9 @@ function drawContext() {
   contextBar({ view: "ensemble", url: state.url, name: state.name, configs: state.m.configs, config: state.config, configLabel: labels.get(state.config), runs: state.m.runs });
   if (state.url) syncAddress({ config: state.config, reporter: state.reporter, band: $("band").value, stat: $("stat").value, warmup: $("warmup").value });
 }
+
+// A run's address (UX-266: built where every other view link is built), or null for data from disk.
+const runAddress = (r) => (state.url ? `${viewHref("run", state.url, r.config_id)}&run=${encodeURIComponent(r.run_id)}` : null);
 
 // The warm-up field redraws as it is typed in ("input"), not on "change", which also fires when it loses focus and
 // would redraw under the mark the reader just moved to.
@@ -208,7 +211,7 @@ function render() {
     (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "");
   $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t", "phase", "excluded"],
     rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t, phaseOf(d.run), d.run.excluded ? `excluded by rule: ${d.run.excluded.rule}` : ""]),
-    numeric: [1, 3, 4], filename: "per-run.csv" }));
+    numeric: [1, 3, 4], filename: "per-run.csv", link: (row, i) => (i === 0 ? runAddress(per.find((d) => d.run.run_id === row[0]).run) : null) }));
 
   // mean against the number of completed runs, in seed order
   const ordered = [...completed].sort((a, b) => a.run.seed - b.run.seed);
@@ -282,7 +285,7 @@ function drawDist(valued, label) {
     // Data opened by link: each dot is a real link to its run (UX-232, UX-256), so it opens by click or Enter, in a new
     // tab by Ctrl/Cmd-click or middle-click, and can be copied. The anchor carries the name, the mark and the tab stop;
     // the circle inside it is only drawn. Data from disk has no address to open, so its dots stay plain.
-    const runHref = (d) => `../run/index.html?manifest=${encodeURIComponent(state.url)}&run=${encodeURIComponent(d.run.run_id)}`;
+    const runHref = (d) => runAddress(d.run);
     const links = g.selectAll("a.run").data(placed).join("a").attr("class", "run").attr("href", runHref)
       .attr("aria-label", nameOf);
     circle(links.append("circle"));

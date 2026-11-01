@@ -243,3 +243,6 @@ input[type="number"] { width: 10ch; }
 /* A set of controls laid out with its siblings, hidden together when they have nothing to act on (UX-216). */
 .group { display: contents; }
 .muted { color: var(--text-secondary); }
+/* A focused run link in a chart rings its own dot (UX-264): some browsers draw no outline on SVG, and dots sit 9 px apart. */
+svg a.run:focus-visible circle { stroke: var(--focus); stroke-width: 3; }
+svg a.run:focus-visible { outline: none; }

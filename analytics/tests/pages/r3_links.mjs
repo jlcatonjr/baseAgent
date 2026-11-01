@@ -13,8 +13,27 @@ export function register({ check, MAN, ROOT, path }) {
     pages: {
       [A]: { url: `ensemble/index.html?manifest=${MAN}` },
       [D]: { url: `ensemble/index.html?manifest=${MAN}` },
+      "r3-links-more": { url: `ensemble/index.html?manifest=${MAN}` },
     },
     tests: {
+      // UX-264, 265, 267: the arrow keys move among the run links; the chart says Enter opens a run; the run ids in the
+      // table are links to the same runs; a focused link rings its dot.
+      async "r3-links-more"(page) {
+        const M = "r3-links-more";
+        const first = page.locator('#dist a.run[tabindex="0"]');
+        await first.focus();
+        const a = await page.evaluate(() => document.activeElement.getAttribute("href"));
+        await page.keyboard.press("ArrowRight");
+        const b = await page.evaluate(() => document.activeElement.matches("#dist a.run") ? document.activeElement.getAttribute("href") : null);
+        check(M, "the arrow keys move from one run link to the next", a && b && a !== b, `${a} -> ${b}`);
+        const ring = await page.evaluate(() => getComputedStyle(document.activeElement.querySelector("circle")).strokeWidth);
+        check(M, "a focused run link rings its own dot", ring === "3px", ring);
+        const desc = await page.evaluate(() => { const svg = document.querySelector("#dist a.run").ownerSVGElement; return document.getElementById(svg.getAttribute("aria-describedby"))?.textContent ?? ""; });
+        check(M, "the chart says Enter opens a run", desc.includes("Enter opens the run"), desc);
+        const dots = await page.$$eval("#dist a.run", (as) => as.map((x) => new URL(x.getAttribute("href"), location.href).href));
+        const cells = await page.$$eval("#dist-twin tbody td:first-child a", (as) => as.map((x) => x.href));
+        check(M, "the run ids in the table link to the same runs as the dots", cells.length > 0 && cells.every((h) => dots.includes(h)), `${cells.length} links`);
+      },
       async [A](page) {
         const manifest = new URL(page.url()).searchParams.get("manifest");
         const links = page.locator("#dist a.run");

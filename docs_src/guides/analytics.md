@@ -143,7 +143,8 @@ accounting lists and downloads them all). From there you analyse at any level:
 - **One run**: its record and how it ended, every reporter over time (one chart each), its outputs and files, and
   links to its family and its trace replay. A "Family (setting)" chooser narrows the run list to one family's runs.
 - **One family**: the replications page for that setting (trajectories and band, one value per run, the mean against
-  the number of runs), or its seeds replayed side by side.
+  the number of runs), or its seeds replayed side by side. When the data came by link, each dot in "one value per run",
+  and each run id in its table, is a link to that run's page. Data opened from your disk has plain dots.
 - **Compare families**: tick "compare" beside two or more families, from one experiment or several, and open them
   together. The site nav's "Compare families (n)" counts the chosen families and, with two or more, opens them from any page.
   The page labels each family by the parameters that differ among the compared families, warns when they differ in

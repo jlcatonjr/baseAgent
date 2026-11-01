@@ -299,7 +299,7 @@ that restores the defect and must be caught.
 | R15b | **Not changed, by decision.** A browser logs every 404 response to the console, whatever the page does with it, so the hub's check for the results server can't avoid it. The page handles it. The e2e suite always runs with a results server, so it needs no allowance. |
 | R16 | Done with each fix. The caps (8 seeds, 1,000 rows, 200 runs) are checked since round 2 (`tests/pages/r2_l6.mjs`, a 1,040-run copy built at test time). |
 | R17 | Done in round 2: `analytics/tests/paths/paths.mjs`, 25 journeys, self-starting, outside the default e2e run. |
-| R18 | Done. Each chart is one tab stop; the arrow keys, Home and End move among its marks. The marks of a run lead to it since round 2 (UX-232: One family's dots). |
+| R18 | Done. Each chart is one tab stop; the arrow keys, Home and End move among its marks. The marks of a run lead to it: since round 2 (UX-232), as real links since round 3 (UX-256), with the run ids in the table linked too (UX-265). |
 | Market colours (candidate 206) | Done. Asks are squares and bids circles, so the side never rests on colour alone. The dark palette keeps the hues the captions name. |
 
 ### Round 2 (31 October 2026)
@@ -321,6 +321,8 @@ work began).
 | P1 | UX-256 | **Done.** On One family (data opened by link), each run's dot is a real SVG link to its run page. A new tab, a middle click and copying the link work natively, and Enter opens it. |
 | P2 | What a dot opens | **Jim decided, 31 October: the run page,** matching the run crumb. |
 | P3 | Lane worktrees | **Removed.** Jim's go-ahead; `@security` conditional pass, conditions verified and logged. Only caches were deleted. |
+| P1 follow-ups | UX-264 to UX-267, from the UX expert's check of P1 | **Done.** A focus ring on the dot itself; the run ids in the value-per-run table link to the runs; one address builder; tests for the arrow keys and the description. |
+| Budgets | The ratchet | **Lowered** 82 numbers to the measured counts, then **raised** the One family pages by one link per run (UX-265), with the reason in `budgets.json`'s note. |
 | P4 | The daily-summary conflict | **Resolved.** `origin/main` (PR #276) was merged into the branch. The daily summary and the security log were joined by appending; nothing was overwritten. |
 
 R23 and R15b stay as decided.
