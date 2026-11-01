@@ -70,7 +70,8 @@ private and is never published.
     - Versions names an unknown folder in its address.
   - **Charts:**
     - each chart is a group named by its caption, and describes its arrow keys once;
-    - on One family (data opened by link) each dot opens its run, including in a new tab with Ctrl/Cmd or a middle click;
+    - on One family (data opened by link) each dot is a real link to its run page (round 3; Jim chose the run page
+      over the replay);
     - long labels drop a leading timestamp, then whole words from the middle.
   - **Markets:** the legend draws the marks' real shapes, with the CE price in words.
   - **Replay:** a run's replay shows its status and notice, grid or not.

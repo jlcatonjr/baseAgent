@@ -308,9 +308,20 @@ A UX audit of round 1 (`tmp/by-week/2026-W44/round2/ux-audit-r1-r18.md`) found U
 remediated under a metaplan of eight lanes owning disjoint files, four of them built in parallel worktrees
 (`round2/METAPLAN.plan.md`, audited by `@adversarial` and `@conflict-auditor` before work began).
 
-A second UX audit found no P1. Its 5 P2s and 6 P3s (UX-253 to UX-263) were fixed in W3, with one exception:
-- **UX-256 is partly fixed.** Dots open their run in a new tab with Ctrl/Cmd or a middle click, and the caption says
-  they open runs. Real SVG links that a reader can copy wait for the garden redesign's charts.
+A second UX audit found no P1. Its 5 P2s and 6 P3s (UX-253 to UX-263) were fixed in W3. UX-256 was finished in round 3
+(below).
+
+### Round 3: the items left open (31 October 2026)
+
+Plans: `tmp/by-week/2026-W44/round3/` (a metaplan and P1–P4, audited by `@adversarial` and `@conflict-auditor` before
+work began).
+
+| Plan | Item | Outcome |
+|---|---|---|
+| P1 | UX-256 | **Done.** On One family (data opened by link), each run's dot is a real SVG link to its run page. A new tab, a middle click and copying the link work natively, and Enter opens it. |
+| P2 | What a dot opens | **Jim decided, 31 October: the run page,** matching the run crumb. |
+| P3 | Lane worktrees | **Removed.** Jim's go-ahead; `@security` conditional pass, conditions verified and logged. Only caches were deleted. |
+| P4 | The daily-summary conflict | **Resolved.** `origin/main` (PR #276) was merged into the branch. The daily summary and the security log were joined by appending; nothing was overwritten. |
 
 R23 and R15b stay as decided.
 
