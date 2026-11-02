@@ -17,6 +17,7 @@ const state = { fams: [], phases: [], phase: null };
 const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 const COLORS = ["--series-1", "--series-2", "--series-3"];
+const MAX_LINES = 100;   // run lines drawn per family at most, evenly spaced in seed order (the bands use every run)
 // Results, at a family's experiment when it came from the results server (else the list of experiments).
 const resultsAt = (manifest) => { const place = serverPlace(manifest); return place ? resultsHref(place.root, place.rel) : "../results/index.html"; };
 // The hub's example comparison (three families of the sweep), for a reader with nothing chosen.
@@ -26,10 +27,15 @@ const clearStep = (then) => ({ text: "Clear the choice", id: "clear", onClick: (
 
 initHeader();
 // Show each run, and how strongly (Jim, 2026-11-02): each family's runs against its mean.
-// 80% at first, so completed (filled) and censored (hollow) runs stay told apart at 3:1 (UX-281); the caption says what
+// One control for every chart on the page: each run's line in the trajectories and its dot behind each family's mean.
+// 80% at first, so completed (filled) and censored (hollow) runs stay told apart at 3:1 (UX-281); the captions say what
 // is on screen (UX-283).
-const marks = runMarks($("est-runs"), $("est"), { opacity: 80, sync: syncAddress,
-  onApply: (st) => { if (state.estCap) $("est-cap").textContent = state.estCap(st.shown); } });
+const marks = runMarks($("runs-ctl"), $("main"), { opacity: 80, sync: syncAddress,
+  note: "Applies to every chart on this page: each run's line in the trajectories and its dot behind each family's mean.",
+  onApply: (st) => {
+    if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);
+    if (state.estCap) $("est-cap").textContent = state.estCap(st.shown);
+  } });
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
 // The choices are kept in the address (UX-037), beside the families.
@@ -240,13 +246,21 @@ function render() {
   const ts = per.flatMap((p) => p.s.flatMap((x) => x.t));
   const yDomain = ys.length ? d3.extent(ys) : null, xDomain = ts.length ? d3.extent(ts) : null;
   const U = state.unit;
+  // each family's runs, at most MAX_LINES, evenly spaced in seed order; drawn under the medians as run marks
+  const runLines = (p, color) => {
+    const step = Math.max(1, Math.ceil(p.s.length / MAX_LINES));
+    return [...p.s].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0)
+      .map((x) => ({ name: `${p.f.label}: seed ${x.run.seed}`, t: x.t, y: x.y, color, width: 1, marks: false, run: true }));
+  };
   const tip = (p) => (l, i) => [p.f.label, `${U === "period" ? "period" : "t ="} ${p.band[i].t}`, `median ${fmt(p.band[i]["q0.5"])}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
   if (per.length <= 3) {
     const lines = [], bands = [];
+    // the runs in each family's colour, lightened toward the surface so the medians stay on top
+    per.forEach((p, i) => lines.push(...runLines(p, d3.interpolateRgb(cssVar(COLORS[i]), cssVar("--surface-1"))(0.45))));
     per.forEach((p, i) => {
       const c = cssVar(COLORS[i]);
       bands.push({ rows: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), fill: d3.color(c).copy({ opacity: 0.16 }).formatRgb() });
-      lines.push({ name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]), color: c, width: 2.5 });
+      lines.push({ name: p.f.label, p, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]), color: c, width: 2.5 });
     });
     const legend = el("div", { class: "legend" }, ...per.map((p, i) => {
       const sw = el("span", { class: "sw" });
@@ -256,7 +270,7 @@ function render() {
     const chart = el("div", { class: "chart" });
     box.append(legend, chart);
     lineChart(chart, { lines, bands, xLabel: U, yLabel: rep, height: 300, yDomain, xDomain,
-      tip: (l, i) => tip(per[lines.indexOf(l)])(l, i), empty: "No family has samples of this reporter." });
+      tip: (l, i) => tip(l.p)(l, i), empty: "No family has samples of this reporter." });
   } else {
     box.className = "grid-2";
     const figs = per.map((p) => {   // laid out first, then drawn, so each is measured at its grid width
@@ -265,17 +279,20 @@ function render() {
       return fig;
     });
     for (const [i, p] of per.entries()) {
-      lineChart(figs[i].firstChild, { lines: [{ name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]) }],
+      lineChart(figs[i].firstChild, { lines: [...runLines(p, cssVar("--trace-line")), { name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]) }],
         band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), xLabel: U, yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
         empty: "No samples of this reporter." });
     }
   }
-  $("traj-cap").textContent = `Each family's median ${rep} (line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
-    `Each stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs. ` +
+  const capped = per.filter((p) => p.s.length > MAX_LINES).length;
+  state.trajCap = (shown) => `Each family's median ${rep} (thick line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
+    (shown ? `Thin lines: each run${per.length > 3 ? "" : ", in a lighter shade of its family's colour"}${capped ? `; at most ${MAX_LINES} a family, evenly spaced in seed order` : ""}. ` : "Each run's line is hidden (Show each run). ") +
+    `Each median and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the thin lines go on" : ""}. ` +
     "Bands include censored runs up to where each was cut off; the means use completed runs only. " +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +
     (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "") +
     coinciding(per);
+  $("traj-cap").textContent = state.trajCap(marks.state.shown);
   $("traj-twin").replaceChildren(tableTwin({ caption: `median and band by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9"],
     rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"]])), numeric: [6, 7, 8, 9, 10], filename: "families-band.csv" }));
 

@@ -488,7 +488,8 @@ export const rowAction = (text, href, label = null) => el("a", { class: "row-act
 // change, so a caption can say what is on screen (UX-283); `label(text)` renames the toggle for what the marks are
 // (UX-284: a histogram's bars, above 400 runs).
 let runMarksCount = 0;
-export function runMarks(container, scope, { opacity = 100, sync = null, onApply = null } = {}) {
+// `note` says which charts it governs; it describes the toggle.
+export function runMarks(container, scope, { opacity = 100, sync = null, onApply = null, note = null } = {}) {
   const asked = Number(queryParam("opacity"));
   const state = { shown: queryParam("runs") !== "hidden", opacity: Number.isInteger(asked) && asked >= 10 && asked <= 100 ? asked : opacity };
   const id = `run-opacity-${++runMarksCount}`;
@@ -517,8 +518,10 @@ export function runMarks(container, scope, { opacity = 100, sync = null, onApply
   };
   toggle.addEventListener("click", () => { state.shown = !state.shown; hideTip(); changed(); });
   slider.addEventListener("input", () => { state.opacity = Number(slider.value); changed(); });
+  const noteEl = note ? el("p", { class: "run-marks-note", id: `${id}-note`, text: note }) : null;
+  if (noteEl) toggle.setAttribute("aria-describedby", noteEl.id);
   container.replaceChildren(el("div", { class: "controls run-marks-controls" }, toggle,
-    el("span", { class: "inline" }, el("label", { for: id, text: "Run opacity" }), slider, out)));
+    el("span", { class: "inline" }, el("label", { for: id, text: "Run opacity" }), slider, out), noteEl));
   apply();
   return { apply, state, label: (text) => { name.textContent = text; } };
 }

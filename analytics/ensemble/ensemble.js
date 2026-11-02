@@ -17,10 +17,15 @@ const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 
 initHeader();
-// Show each run, and how strongly (Jim, 2026-11-02): the dots against the mean.
-// The caption says what is on screen (UX-283), so it is rebuilt when the runs are shown or hidden.
-const marks = runMarks($("dist-runs"), $("dist"), { sync: (p) => state.url && syncAddress(p),
-  onApply: (st) => { if (state.distCap) $("dist-cap").textContent = state.distCap(st.shown); } });
+// Show each run, and how strongly (Jim, 2026-11-02): one control for every chart on the page, so each run's line and
+// value read against the median, band and mean. The captions say what is on screen (UX-283), so they are rebuilt when
+// the runs are shown or hidden.
+const marks = runMarks($("runs-ctl"), $("main"), { sync: (p) => state.url && syncAddress(p),
+  note: "Applies to every chart on this page: each run's line in the trajectories and its dot in one value per run.",
+  onApply: (st) => {
+    if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);
+    if (state.distCap) $("dist-cap").textContent = state.distCap(st.shown);
+  } });
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
   what: "one family (the runs of one setting): each seed's trajectory with a band, one value per run, and the mean against the number of runs",
   example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
@@ -181,20 +186,22 @@ function render() {
   // At most MAX_LINES thin lines, evenly spaced through the runs in seed order (the band and median use every run).
   const step = Math.max(1, Math.ceil(series.length / MAX_LINES));
   const drawn = [...series].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0);
-  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false }));
+  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false, run: true }));
   lines.push({ name: "median", t: band.map((b) => b.t), y: band.map((b) => b["q0.5"]), color: cssVar("--series-1"), width: 2.5 });
   const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
   lineChart($("traj"), { lines, band: bandRows, warmup: warmup > 0 ? [0, warmup] : null, xLabel: U, yLabel: state.reporter, height: 300,
     marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null,
     tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `median ${fmt(b["q0.5"])}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this ${U}`]; },
     empty: "No run of this setting has samples of this reporter." });
-  $("traj-cap").textContent = `Thin lines: each run's ${state.reporter} by ${U}. Thick line: the median of the ` +
+  state.trajCap = (shown) => (shown ? `Thin lines: each run's ${state.reporter} by ${U}. ` : `Each run's line is hidden (Show each run). `) + `Thick line: the median of the ` +
     `${plural(N, "run")}; band: their ${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile (linear ` +
     "interpolation). " + (firstDrop
       ? `Both end at ${U} ${band.length ? band[band.length - 1].t : firstDrop.t}, the last ${U} every run reached; from ${U} ` +
-        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones. The thin lines go on.`
+        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.${shown ? " The thin lines go on." : ""}`
       : `Every run is sampled at every ${U} shown.`) + (warmup ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : "") +
-    (drawn.length < series.length ? ` Thin lines: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
+    (shown && drawn.length < series.length ? ` Thin lines: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
+  $("traj-cap").textContent = state.trajCap(marks.state.shown);
+  marks.apply();
   $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median and band by ${U}`, columns: [U === "period" ? "period" : "t", "runs sampled", `q${p}`, "median", `q${1 - p}`],
     rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`]]), numeric: [0, 1, 2, 3, 4], filename: "band.csv" }));
 
@@ -217,7 +224,7 @@ function render() {
   const lastTs = completed.map((d) => d.t).filter(Number.isFinite);
   const hist = valued.length > MAX_DOTS;
   state.distCap = (shown) => (!shown
-    ? `${statLabel}: each run's ${hist ? "histogram bar" : "dot"} is hidden (${hist ? "Show the runs' histogram" : "Show each run"}); the "value per run" table lists ${state.url ? "and opens " : ""}every run. `
+    ? `${statLabel}: each run's ${hist ? "histogram bar" : "dot"} is hidden (Show each run); the "value per run" table lists ${state.url ? "and opens " : ""}every run. `
     : hist
       ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each): each bar is ` +
         "stacked, filled for completed runs, then outlined for censored runs and runs excluded by a rule. "
@@ -288,7 +295,6 @@ function drawDist(valued, label) {
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5));
   g.append("text").attr("x", iw).attr("y", ih + 32).attr("text-anchor", "end").text(label);
-  marks.label(valued.length > MAX_DOTS ? "Show the runs' histogram" : "Show each run");
   if (valued.length > MAX_DOTS) return drawHistogram(g, x, valued, iw, ih, ci);
   const yDots = ih * 0.4;
   // stack dots that would overlap (a simple beeswarm by sorted order)

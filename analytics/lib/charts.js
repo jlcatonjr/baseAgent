@@ -25,7 +25,9 @@ function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat
   if (yLabel) g.append("text").attr("x", -M.left + 4).attr("y", -12).attr("text-anchor", "start").text(yLabel);
 }
 
-// lines: [{name, t:[], y:[], color?, width?, label?, dots?}]; band: [{t, lo, hi}] (drawn under the lines);
+// lines: [{name, t:[], y:[], color?, width?, label?, dots?, run?}]; band: [{t, lo, hi}] (drawn under the lines);
+// a line with `run: true` is one run's, drawn in the chart's `g.run-marks` (the Show each run control shows, hides and
+// fades it), under the lines that follow it;
 // cursor: a t value; warmup: [t0, t1] shaded; tip(line, i) -> [strings]. `dots` draws a line's marks as visible
 // dots. With `yDomain`, bands and lines are clipped to the plot area (what falls outside is in the table). Returns {x, y}.
 export function lineChart(node, { lines, band = null, band2 = null, bands = [], cursor = null, marker = null, warmup = null, xLabel = "tick",
@@ -70,9 +72,11 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
       .attr("d", d3.area().x((r) => x(r.t)).y0((r) => y(r.lo)).y1((r) => y(r.hi)));
   }
   const line = d3.line().defined((d) => Number.isFinite(d[1])).x((d) => x(d[0])).y((d) => y(d[1]));
+  let runs = null;   // made at the first run's line, so the runs sit under the summary lines drawn after them
   lines.forEach((l) => {
     const data = l.t.map((t, i) => [t, l.y[i], i]);
-    plot.append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
+    if (l.run && !runs) runs = plot.append("g").attr("class", "run-marks").attr("aria-hidden", "true");
+    (l.run ? runs : plot).append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
       .attr("stroke-width", l.width ?? 2).attr("stroke-linejoin", "round").attr("d", line)
       .attr("data-line", l.name);
     if (l.label) {

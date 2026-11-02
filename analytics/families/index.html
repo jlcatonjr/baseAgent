@@ -49,6 +49,7 @@
       <label><span>Warm-up ends at <span id="warmup-unit">tick</span></span><input type="number" id="warmup" min="0" step="1" value="0"></label>
       <label id="phase-wrap" hidden>Phase (runs of one phase only)<select id="phase"></select></label>
     </div>
+    <div id="runs-ctl"></div>
     <div id="notices"></div>
     <div id="family-list"></div>
     <div id="next"></div>
@@ -62,7 +63,6 @@
   <div class="grid-2" id="lower" hidden>
     <section class="panel" aria-labelledby="est-h">
       <h2 id="est-h">Each family's mean</h2>
-      <div id="est-runs"></div>
       <figure><div class="chart" id="est"></div><figcaption id="est-cap"></figcaption><div id="est-twin"></div></figure>
     </section>
     <section class="panel" aria-labelledby="diff-h">

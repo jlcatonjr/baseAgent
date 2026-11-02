@@ -236,15 +236,20 @@ In tables, a step from one row (a family, a run, an experiment) is a bold link w
 only inside sentences and navigation. The experiment's views are a flat strip of tabs, with the current one
 underlined. On a narrow screen the strip scrolls; the current tab stays in view, and an edge fades where more tabs lie.
 
-**Each run against the mean.** One family's "One value per run" and Compare families' "Each family's mean" have a
-"Show each run" toggle and a "Run opacity" slider. The toggle shows or hides each run's mark; the slider fades the
-marks, so the mean reads against the values it averages. On One family a dashed line carries the mean up through the
-dots (above 400 runs, through the histogram's bars, and the toggle reads "Show the runs' histogram"). Hidden dots leave
-the tab order, the caption says they are hidden, and the "value per run" table still lists every run. A focused dot is
-drawn in full whatever the opacity. On Compare families each family's completed and censored runs are drawn behind its
-mean and interval: completed filled, censored hollow (their value at the cut-off, left out of the mean); failed runs and
-runs excluded by a rule are not drawn. The mean is a larger dot with a dark ring, so it never reads as one more run.
-The marks start at full opacity on One family and at 80% on Compare families.
+**Each run against the median and the mean.** One family and Compare families have one "Show each run" toggle and a
+"Run opacity" slider in the page's controls panel. They act on every chart on the page that draws individual runs: each
+run's line in the trajectories, and its value next to the mean. The toggle shows or hides those marks, and the slider
+fades them, so the median, band and mean read against the runs they summarise. The median, band, mean and intervals
+always stay. Each caption says whether the runs are shown, and the axes don't change when they are hidden.
+- **One family.** Each run's trajectory is a thin line under the median and band. In "One value per run", a dashed line
+  carries the mean up through the dots (above 400 runs, through the histogram's bars). Hidden dots leave the tab order,
+  and the "value per run" table still lists every run. A focused dot is drawn in full whatever the opacity.
+- **Compare families.** Each family's runs are thin lines in a lighter shade of its colour, under its median (with more
+  than three families, grey lines in each family's own chart; at most 100 lines a family, evenly spaced in seed order).
+  Behind each family's mean are its completed runs (filled) and censored runs (hollow, at their value at the cut-off,
+  left out of the mean). Failed runs and runs excluded by a rule have no value and are not drawn there. The mean is a
+  larger dot with a dark ring, so it never reads as one more run.
+- The marks start at full opacity on One family and at 80% on Compare families.
 
 **An address that names something the data doesn't hold** (an experiment, folder, run, family or reporter) gets a
 notice under the context bar saying what is shown instead. It goes when the family, run, folder or reporter
