@@ -29,7 +29,7 @@ function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat
 // lines: [{name, t:[], y:[], color?, width?, label?, dots?, run?}]; band: [{t, lo, hi}] (drawn under the lines);
 // a line with `run: true` is one run's, drawn in the chart's `g.run-marks` (the Show each run control shows, hides and
 // fades it), under the lines that follow it: as a line, or with `runStyle: "points"` as a dot at each sample (in
-// `pointColor`, else its colour); above MAX_RUN_POINTS dots a chart draws every k-th sample of each run, and returns k
+// `pointColor`, else its colour; radius `r`, else 2.25); above MAX_RUN_POINTS dots a chart draws every k-th sample of each run, and returns k
 // as `runEvery`. Hovering a run shows its tooltip (`runTip(i)` -> [strings] for sample i, else its name, t and value)
 // for the sample nearest the pointer, and lights up the whole run (its dots or line); the runs are many, so this is
 // pointer-only, as the market chart's quotes are;
@@ -89,7 +89,7 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
       const one = runs.append("g").attr("data-run", l.name).attr("class", "run");
       const light = (on) => () => { one.classed("hot", on); if (on) one.raise(); else hideTip(); };
       if (asPoints) {
-        one.selectAll("circle").data(shown).join("circle").attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 2.25)
+        one.selectAll("circle").data(shown).join("circle").attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", l.r ?? 2.25)
           .attr("fill", l.pointColor ?? l.color ?? cssVar("--series-1"))
           .on("pointerenter.hot", light(true)).on("pointerleave.hot", light(false))
           .on("pointerenter.tip pointermove.tip", (e, d) => showTip(runTip(d), e.clientX, e.clientY));

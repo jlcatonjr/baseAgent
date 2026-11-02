@@ -249,7 +249,10 @@ many to be keyboard stops; the charts' own marks (the median, the means, One fam
 reachable.
 - **One family.** Each run's trajectory is drawn under the median and band. In "One value per run", a dashed line
   carries the mean up through the dots (above 400 runs, through the histogram's bars). Hidden dots leave the tab order,
-  and the "value per run" table still lists every run. A focused dot is drawn in full whatever the opacity.
+  and the "value per run" table still lists every run. A focused dot is drawn in full whatever the opacity. In "Mean
+  against the number of runs", each completed run's value is a dot at its place in seed order, so the mean at k
+  averages the dots at 1 to k (the first dot is the first mean). Censored and excluded runs are not in the mean and are
+  not drawn; above 400 runs, every k-th is drawn. The table adds the run added at each k and its value.
 - **Compare families.** Each family's runs are drawn in a lighter shade of its colour, under its median (with more than
   three families, in each family's own chart; at most 100 runs a family, evenly spaced in seed order).
   Behind each family's mean are its completed runs (filled) and censored runs (hollow, at their value at the cut-off,

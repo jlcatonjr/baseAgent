@@ -21,10 +21,11 @@ initHeader();
 // value read against the median, band and mean. The captions say what is on screen (UX-283), so they are rebuilt when
 // the runs are shown or hidden.
 const marks = runMarks($("runs-ctl"), $("main"), { sync: (p) => state.url && syncAddress(p), onStyle: () => state.m && keepFocus(render),
-  note: "Applies to every chart on this page: each run in the trajectories (as points or lines) and its dot in one value per run.",
+  note: "Applies to every chart on this page: each run in the trajectories (as points or lines), its dot in one value per run, and its value by the running mean.",
   onApply: (st) => {
     if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);
     if (state.distCap) $("dist-cap").textContent = state.distCap(st.shown);
+    if (state.runCap) $("running-cap").textContent = state.runCap(st.shown);
   } });
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
   what: "one family (the runs of one setting): each seed's trajectory with a band, one value per run, and the mean against the number of runs",
@@ -262,18 +263,30 @@ function render() {
   // axis, and the table gives it in full. The mean line itself always lies inside the plot.
   const settled = rm.filter((r) => r.k >= 3).flatMap((r) => [r.mean, r.lo, r.hi]).filter(Number.isFinite);
   const means = rm.map((r) => r.mean).filter(Number.isFinite);
-  const yDomain = settled.length >= 2 ? d3.extent(settled.concat(means)) : null;
+  // Each completed run's value, a dot at its place in seed order (Jim, 2026-11-02): the mean at k averages the dots at
+  // 1 to k. Censored and excluded runs are not in the mean, so they are not drawn. The axis holds every dot.
+  const values = ordered.map((d) => d.value);
+  const yDomain = settled.length >= 2 ? d3.extent(settled.concat(means, values)) : null;
+  const vStep = Math.max(1, Math.ceil(ordered.length / MAX_DOTS));   // at most MAX_DOTS dots, evenly spaced; the table has all
+  const valueDots = ordered.map((d, i) => ({ d, k: i + 1 })).filter((q, i) => i % vStep === 0).map(({ d, k }) => ({
+    name: `seed ${d.run.seed}`, t: [k], y: [d.value], run: true, marks: false, color: pointColor, pointColor, r: 4,
+    runTip: () => [`seed ${d.run.seed} (${d.run.run_id})`, `run ${k} in seed order`, `${state.reporter} ${fmt(d.value)}`,
+      `mean of the first ${k}: ${fmt(rm[k - 1].mean)}`] }));
   // The runs whose band is actually clipped: lo or hi outside the axis.
   const off = yDomain === null ? [] : rm.filter((r) => [r.lo, r.hi].some((v) => Number.isFinite(v) && (v < yDomain[0] || v > yDomain[1]))).map((r) => r.k);
-  lineChart($("running"), { lines: [{ name: "mean", t: rmDrawn.map((r) => r.k), y: rmDrawn.map((r) => r.mean) }], yDomain,
+  lineChart($("running"), { lines: [...valueDots, { name: "mean", t: rmDrawn.map((r) => r.k), y: rmDrawn.map((r) => r.mean) }], yDomain, runStyle: "points",
     band: rmDrawn.map((r) => ({ t: r.k, lo: r.lo, hi: r.hi })), xLabel: "completed runs (in seed order)", yLabel: `mean ${state.reporter}`,
     tip: (l, i) => [`first ${rmDrawn[i].k} runs`, `mean ${fmt(rmDrawn[i].mean)}`, rmDrawn[i].lo === null ? "no interval below two runs" : `${fmt(rmDrawn[i].lo)} to ${fmt(rmDrawn[i].hi)}`],
     empty: "No completed run has a value to average." });
-  $("running-cap").textContent = `The mean of the first k completed runs, with ${MEAN_CI_METHOD}. The band narrows as ` +
-    "runs are added whatever the data; look instead at whether the mean line has settled over the last few runs." +
+  state.runCap = (shown) => `The mean of the first k completed runs, with ${MEAN_CI_METHOD}. ` +
+    (shown ? `Dots: each completed run's value at its place in seed order, so the mean at k averages the dots at 1 to k (the first dot is the first mean)` +
+      (vStep > 1 ? ` (every ${vStep}th run drawn; the table has every run)` : "") + ". " : "Each run's value is hidden (Show each run). ") +
+    "The band narrows as runs are added whatever the data; look instead at whether the mean line has settled over the last few runs." +
     (!off.length ? "" : ` The band for the first ${plural(off[off.length - 1], "run")} is wider than the axis; see the table.`);
-  $("running-twin").replaceChildren(tableTwin({ caption: "running mean", columns: ["runs", "mean", "low", "high"],
-    rows: rm.map((r) => [r.k, r.mean, r.lo, r.hi]), numeric: [0, 1, 2, 3], filename: "running-mean.csv" }));
+  $("running-cap").textContent = state.runCap(marks.state.shown);
+  marks.apply();
+  $("running-twin").replaceChildren(tableTwin({ caption: "running mean", columns: ["runs", "mean", "low", "high", "run added", "its value"],
+    rows: rm.map((r, i) => [r.k, r.mean, r.lo, r.hi, ordered[i].run.run_id, ordered[i].value]), numeric: [0, 1, 2, 3, 5], filename: "running-mean.csv" }));
 }
 
 // When the samples were taken, saying where the data start (UX-006): "t = 0 is before the first step" only when a

@@ -14,7 +14,7 @@ export function register({ edit }) {
     { name: "the address's choice is not read back", only: "rm-one-family", expect: "a reload restores the choice",
       apply: (r) => edit(r, U, (s) => s.replace('shown: queryParam("runs") !== "hidden"', "shown: true")) },
     { name: "a redraw forgets the choice (One family)", only: "rm-one-family", expect: "a redraw keeps the dots hidden",
-      apply: (r) => edit(r, E, (s) => s.replace("  drawCI(g, x, ci, ih);\n  marks.apply();\n", "  drawCI(g, x, ci, ih);\n")) },
+      apply: (r) => edit(r, E, (s) => s.replaceAll("  marks.apply();\n", "\n")) },
     { name: "a redraw forgets the choice (Compare families)", only: "rm-compare", expect: "a redraw keeps them hidden",
       apply: (r) => edit(r, F, (s) => s.replace("  marks.apply();   // puts the choice back on the redrawn runs, and writes the caption\n", "")) },
     { name: "the dots are drawn outside the run marks", only: "rm-one-family", expect: "every run's dot is drawn inside the run marks",
@@ -55,7 +55,7 @@ export function register({ edit }) {
     { name: "the control governs one chart only", only: "rm-one-family", expect: "the same slider fades the trajectories",
       apply: (r) => edit(r, E, (s) => s.replace('runMarks($("runs-ctl"), $("main"),', 'runMarks($("runs-ctl"), $("dist"),')) },
     { name: "the control doesn't say what it governs", only: "rm-one-family", expect: "one page-level control",
-      apply: (r) => edit(r, E, (s) => s.replace("  note: \"Applies to every chart on this page: each run in the trajectories (as points or lines) and its dot in one value per run.\",\n", "")) },
+      apply: (r) => edit(r, E, (s) => s.replace("  note: \"Applies to every chart on this page: each run in the trajectories (as points or lines), its dot in one value per run, and its value by the running mean.\",\n", "")) },
     { name: "One family: the run lines are not run marks", only: "rm-one-family", expect: "each run's trajectory is a run mark",
       apply: (r) => edit(r, E, (s) => s.replace("width: 1.25, marks: false, run: true, pointColor,", "width: 1.25, marks: false, pointColor,")) },
     { name: "One family: the median drawn under the runs", only: "rm-one-family", expect: "each run's trajectory is a run mark, under the median",
@@ -105,5 +105,22 @@ export function register({ edit }) {
       apply: (r) => edit(r, C, (s) => s.replace('.on("pointerenter.tip pointermove.tip", (e, q) => q.tip && showTip(q.tip, e.clientX, e.clientY))', "")) },
     { name: "Compare families: the trajectories' tooltip leaves out the family", only: "rm-compare", expect: "hovering a run in the trajectories names its family",
       apply: (r) => edit(r, F, (s) => s.replace("runTip: (i) => [p.f.label, `seed", "runTip: (i) => [`seed")) },
+    // Mean against the number of runs: the values that make each mean (Jim, 2026-11-02)
+    { name: "running mean: no value dots", only: "rm-running", expect: "a dot for each completed run in the mean",
+      apply: (r) => edit(r, E, (s) => s.replace("lines: [...valueDots, { name: \"mean\"", "lines: [{ name: \"mean\"")) },
+    { name: "running mean: censored and excluded runs drawn too", only: "rm-running", expect: "none for censored or excluded runs",
+      apply: (r) => edit(r, E, (s) => s.replace("const valueDots = ordered.map(", "const valueDots = [...valued].sort((a, b) => a.run.seed - b.run.seed).map(")) },
+    { name: "running mean: the dots out of seed order", only: "rm-running", expect: "a dot for each completed run in the mean, in seed order",
+      apply: (r) => edit(r, E, (s) => s.replace("name: `seed ${d.run.seed}`, t: [k], y: [d.value]", "name: `seed ${d.run.seed}`, t: [ordered.length + 1 - k], y: [d.value]")) },
+    // (No mutation for leaving the values out of the running mean's axis: on every fixture the band from the third run
+    // already spans them, so the change shows nowhere; pages/run_marks.mjs still checks the axis holds them.)
+    { name: "running mean: the table doesn't name each k's run", only: "rm-running", expect: "the running-mean table names the run added",
+      apply: (r) => edit(r, E, (s) => s.replace('columns: ["runs", "mean", "low", "high", "run added", "its value"]', 'columns: ["runs", "mean", "low", "high"]').replace("rows: rm.map((r, i) => [r.k, r.mean, r.lo, r.hi, ordered[i].run.run_id, ordered[i].value]), numeric: [0, 1, 2, 3, 5]", "rows: rm.map((r) => [r.k, r.mean, r.lo, r.hi]), numeric: [0, 1, 2, 3]")) },
+    { name: "running mean: the tooltip leaves out the mean up to it", only: "rm-running", expect: "hovering a value names its run",
+      apply: (r) => edit(r, E, (s) => s.replace("`mean of the first ${k}: ${fmt(rm[k - 1].mean)}`", "`value ${k}`")) },
+    { name: "running mean: the caption ignores the toggle", only: "rm-running", expect: "Show each run hides them",
+      apply: (r) => edit(r, E, (s) => s.replace('    if (state.runCap) $("running-cap").textContent = state.runCap(st.shown);\n', "")) },
+    { name: "running mean: the values are not run marks", only: "rm-running", expect: "a dot for each completed run in the mean",
+      apply: (r) => edit(r, E, (s) => s.replace("t: [k], y: [d.value], run: true,", "t: [k], y: [d.value], run: false,")) },
   ];
 }

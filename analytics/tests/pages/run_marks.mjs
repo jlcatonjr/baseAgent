@@ -69,6 +69,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
     pages: {
       "rm-one-family": { url: `ensemble/index.html?manifest=${MAN}` },
       "rm-histogram": { url: `ensemble/index.html?manifest=${AUG}` },
+      "rm-running": { url: `ensemble/index.html?manifest=${AUG}` },
       "rm-compare": { url: famUrl },
       "rm-compare-many": { url: `families/index.html?${sweep.configs.map((c) => `f=${encodeURIComponent(`${MAN}|${c.config_id}`)}`).join("&")}` },
     },
@@ -175,6 +176,41 @@ export function register({ check, MAN, ROOT, path, fs }) {
         await slide(page, "#runs-ctl input[type=range]", "100");
         check(P, "the default opacity leaves the address", param(page, "opacity") === null, page.url());
       },
+      // Mean against the number of runs: each completed run's value, a dot at its place in seed order (Jim, 2026-11-02).
+      // The augmented batch's first setting has completed, censored and excluded runs: only the completed ones count.
+      async "rm-running"(page) {
+        const P = "rm-running";
+        const c0 = aug.configs[0].config_id, phase = [...new Set(aug.runs.filter((r) => r.config_id === c0).map((r) => r.phase))].sort()[0];
+        const done = aug.runs.filter((r) => r.config_id === c0 && r.phase === phase && r.status === "completed" && !r.excluded).sort((a, b) => a.seed - b.seed);
+        const dots = () => page.$$eval("#running g.run-marks > g[data-run]", (gs) => gs.map((g) => ({ run: g.getAttribute("data-run"),
+          cx: Number(g.querySelector("circle")?.getAttribute("cx")), cy: Number(g.querySelector("circle")?.getAttribute("cy")) })));
+        let ds = await dots();
+        check(P, "a dot for each completed run in the mean, in seed order, and none for censored or excluded runs", ds.length === done.length &&
+          ds.every((d, i) => d.run === `seed ${done[i].seed}`) && ds.every((d, i) => i === 0 || d.cx > ds[i - 1].cx), JSON.stringify({ ds, want: done.map((r) => r.seed) }));
+        const plotH = await page.$eval("#running svg", (svg) => Number(svg.getAttribute("height")) - 24 - 36);
+        check(P, "every dot lies inside the plot (the axis holds the values)", ds.every((d) => d.cy >= -0.5 && d.cy <= plotH + 0.5), JSON.stringify(ds.map((d) => d.cy)));
+        // its table gives each k's run and value
+        const rows = await page.$$eval("#running-twin tbody tr", (rs) => rs.map((r) => [...r.children].map((c) => c.textContent)));
+        const heads = await page.$$eval("#running-twin thead th", (hs) => hs.map((h) => h.textContent));
+        check(P, "the running-mean table names the run added at each k and its value", heads.slice(4).join("|") === "run added|its value" &&
+          rows.length === done.length && rows.every((r, i) => r[4] === done[i].run_id && r[5] !== "–"), JSON.stringify({ heads, rows: rows.slice(0, 3) }));
+        let cap = await page.textContent("#running-cap");
+        check(P, "the caption says the mean at k averages the dots at 1 to k", cap.includes("the mean at k averages the dots at 1 to k"), cap);
+        // hover a value: its run, place and the mean up to it
+        const at = await reachable(page, "#running g.run-marks > g[data-run]", 1);
+        if (at) await page.mouse.move(at.x, at.y);
+        await page.waitForTimeout(120);
+        const tip = (await page.locator("#tooltip").isVisible()) ? (await page.textContent("#tooltip")).replace(/\s+/g, " ") : "";
+        await page.mouse.move(0, 0);
+        const r = done.find((x) => at && at.run === `seed ${x.seed}`), k = r ? done.indexOf(r) + 1 : -1;
+        check(P, "hovering a value names its run, its place in seed order and the mean up to it", !!r && tip.includes(`seed ${r.seed} (${r.run_id})`) &&
+          tip.includes(`run ${k} in seed order`) && tip.includes(`mean of the first ${k}: ${rows[k - 1][1]}`), JSON.stringify({ at, tip }));
+        await page.click("#runs-ctl button.toggle");
+        ds = await page.$$eval("#running g.run-marks", (gs) => gs.map((g) => g.getAttribute("display")));
+        cap = await page.textContent("#running-cap");
+        check(P, "Show each run hides them, the mean and band stay, and the caption says so", ds.length === 1 && ds[0] === "none" &&
+          await page.locator('#running path[data-line="mean"]').count() === 1 && cap.includes("Each run's value is hidden") && !cap.includes("Dots:"), JSON.stringify({ ds, cap }));
+      },
       // above 400 values the dots become a histogram: its bars are the run marks the control acts on
       async "rm-histogram"(page) {
         const P = "rm-histogram";
@@ -192,6 +228,12 @@ export function register({ check, MAN, ROOT, path, fs }) {
         check(P, "the histogram's bars are the run marks, hidden as the address asks", s.groups === 1 && s.marks > 0 &&
           s.marks === await page.locator("#dist rect.bin").count() && s.display[0] === "none" && s.opacity[0] === "0.4", JSON.stringify(s));
         check(P, "the mean rule stays over the histogram", await page.locator("#dist line.mean-rule").count() === 1);
+        // many runs: the running mean's band is narrow, so the values reach beyond it; the axis must still hold them all
+        const dom = JSON.parse((await page.getAttribute("#running svg", "data-y-domain")) ?? "null");
+        const vals = (await page.$$eval("#running-twin tbody tr", (rs) => rs.map((r) => r.children[5]?.textContent))).map((t) => Number(String(t).replace("−", "-"))).filter(Number.isFinite);
+        const tol = (v) => 1e-3 * Math.max(1, Math.abs(v));
+        check(P, "the running-mean axis holds every value", Array.isArray(dom) && vals.length > 0 && vals.every((v) => v >= dom[0] - tol(v) && v <= dom[1] + tol(v)),
+          `${JSON.stringify(dom)} vs ${Math.min(...vals)}..${Math.max(...vals)}`);
         // UX-284: one page-level toggle keeps one name; the caption names the histogram, whose count goes with its bars
         check(P, "the page-level toggle keeps its name; the caption names the hidden bars", s.toggle.text.endsWith("Show each run") &&
           /histogram bar is hidden/.test(await page.textContent("#dist-cap")), s.toggle.text);

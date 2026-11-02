@@ -96,10 +96,11 @@ private and is never published.
   Compare families have one page-level "Show each run" toggle and "Run opacity" slider, kept in the address
   (`?runs=hidden`, `?opacity=`). They act on every chart that draws runs: the trajectories' run lines (now drawn on
   Compare families too, under each median) and the values next to the mean (a dashed mean line through One family's
-  dots; each family's runs behind its ringed mean on Compare families). A "Runs drawn as" box draws the trajectories'
+  dots; each family's runs behind its ringed mean on Compare families; each completed run's value by the running mean,
+  at its place in seed order). A "Runs drawn as" box draws the trajectories'
   runs as points (the default) or lines (`?runsas=lines`). Hovering a run shows its tooltip (run, status, nearest
   sample) and lights the whole run up. Captions follow the toggle. `@ux-designer`'s
-  audit (UX-280..289) is applied. Checks: `tests/pages/run_marks.mjs`, proven by the 50 mutations in
+  audit (UX-280..289) is applied. Checks: `tests/pages/run_marks.mjs`, proven by the 57 mutations in
   `tests/mutations.d/run_marks.mjs`. Existing checks that counted every circle in a dot-and-interval chart now count
   the mean marks only.
 - Analytics: the paths users are expected to follow are drawn as steps (plan `tmp/by-week/2026-W44/paths-cta/`; path
