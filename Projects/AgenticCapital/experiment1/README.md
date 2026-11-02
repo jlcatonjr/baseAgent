@@ -1,5 +1,12 @@
 # Experiment 1: zero-intelligence traders versus LLM traders
 
+> **Current state (2 November 2026).** The description below runs to version 15 (6 October, extended 8 October). Since then the T5-1
+> runs have used configurations v16 to v20 (`config/`), each model under its own hash-pinned baseAgent 0.2 release,
+> environment and approval file (`plan/T5-1-APPROVED*.json`). The latest pin is v0.2.7, in `config/experiment1_v20.json`.
+> Which configuration and pin each model ran under is in its row of `results/t51/README.md` (that file's header
+> table still shows v16 only). To add a model (Opus, Haiku, GPT
+> Luna or another), start with `../integration/kevin-new-models-2026-11-02/README.md`.
+
 Specification, simulation and analysis for the first Agentic Capital experiment, for review and approval by
 James Caton (harness) and John Schuler (drafting). Written by Claude with Kevin Vallier. The only study calls so far
 are the reliability screens of 2 October (`results/screens_20261002/`), the check screens of 5 October at
