@@ -155,12 +155,17 @@ different provider.
 
 ## 7. Found after the hand-off was sent (2026-11-02)
 
-- **P14: `agentteams --update --merge --dry-run` writes files.** Run in baseAgent's main checkout (copilot-vscode,
-  v1.0.4) to compare a baseline, it rewrote eight tracked files (all under `.github/agents/` except the last):
-  - `.github/agents/security.agent.md` (the `threat_intelligence` fence);
-  - `references/security-vulnerability-watch.json` and `.reference.md`;
-  - `references/build-log.json` and `delivery-receipt.json`;
-  - `references/memory-index.json` and `.vcache`;
-  - `references/bridges/copilot-vscode-to-claude/bridge-manifest.json`, at the repository root.
+- **P14 (withdrawn as a dry-run bug; the writer is unknown).** Eight tracked files in baseAgent's shared main checkout
+  were found rewritten:
+  - `.github/agents/security.agent.md` (the `threat_intelligence` fence, "Generated at 2026-11-02T16:08:20Z");
+  - under `.github/agents/references/`: `security-vulnerability-watch.json` and `.reference.md`, `build-log.json`,
+    `delivery-receipt.json`, `memory-index.json` and `.vcache`;
+  - `references/bridges/copilot-vscode-to-claude/bridge-manifest.json`.
 
-  They were restored by hand. A dry run should write nothing; at most it should report what a run would refresh.
+  They were written between 16:08:20Z and 16:09:16Z. baseAgent's dry runs in that checkout ran between 15:47Z and
+  15:50Z, and the session issued no agentteams command against it later. The copilot-vscode and claude
+  `--update --merge --dry-run`, re-run in a clean worktree of `0416f575` (online, with and without the original
+  `| grep | head` pipe), left the tree byte-identical. So the dry run didn't write them; some other process did,
+  possibly another session sharing the checkout. The files were restored before their diffs were kept. What is left
+  for agentteams: which command refreshes the threat-intelligence fence, the watch files, the build log, the receipt
+  and a bridge manifest together. A regression test that a dry run writes nothing is still worth having.
