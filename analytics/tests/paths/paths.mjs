@@ -251,7 +251,7 @@ await journey("P1", "first visit: the hub", async (p, step, go) => {
 
 await journey("P2", "hub → Results → folder → filter → experiment → back, forward, reload", async (p, step, go) => {
   await step("hub", () => go(""), { h1: "analytics" });
-  await step("Open Results", (p) => p.locator("main").getByRole("link", { name: "Open Results" }).click(), { h1: "Results", site: "Results", crumbs: ["Results"] });
+  await step("Open your results", (p) => p.locator("main").getByRole("link", { name: "Open your results" }).click(), { h1: "Results", site: "Results", crumbs: ["Results"] });
   await step("choose folder schelling-sweep", (p) => p.selectOption("#root", { label: "schelling-sweep" }),
     { crumbs: ["schelling-sweep"], status: "schelling-sweep", url: `root=${RID["schelling-sweep"]}` });
   await step("choose folder examples", (p) => p.selectOption("#root", { label: "examples" }), { crumbs: ["examples"], status: "examples" });
@@ -265,7 +265,7 @@ await journey("P2", "hub → Results → folder → filter → experiment → ba
   await step("Back", (p) => p.goBack(), { crumbs: ["examples"], notCrumbs: ["Threshold sweep"], tab: null });
   await step("Forward", (p) => p.goForward(), { crumbs: ["Threshold sweep"], tab: "Summary" });
   await step("reload", (p) => p.reload(), { crumbs: ["Threshold sweep"], tab: "Summary" });
-  await step("All experiments in examples", (p) => p.getByRole("link", { name: /^All experiments in/ }).click(),
+  await step("folder crumb → all experiments in examples", (p) => p.locator("#crumbs a", { hasText: /^folder / }).click(),
     { crumbs: ["examples"], notCrumbs: ["Threshold sweep"], status: "examples" });
 });
 
@@ -326,7 +326,7 @@ await journey("P6", "tick families → tray → Compare → reference → remove
   }, { check: async (p) => [/\(1\)/.test(await p.locator("[data-nav=compare-families]").textContent()), await p.locator("[data-nav=compare-families]").textContent(), "the nav counts 1 chosen family"] });
   await step("Compare families from the nav, one chosen", (p) => p.click("[data-nav=compare-families]"),
     { h1: "Compare families", status: /one family|1 family|at least/i });
-  await step("Remove it", (p) => p.getByRole("button", { name: "Remove it" }).click(), { h1: "Compare families", status: /no famil/i });
+  await step("Clear the choice", (p) => p.getByRole("button", { name: "Clear the choice" }).click(), { h1: "Compare families", status: /no famil/i });
 });
 
 await journey("P7", "the Compare its families tab", async (p, step) => {
@@ -353,7 +353,7 @@ await journey("P9", "compare across two experiments", async (p, step) => {
   await step("Baseline: tick its family", async (p) => { await openExp(p, "versions-chain", "Baseline"); await p.locator("#families input[type=checkbox]").first().check(); },
     { crumbs: ["versions-chain", "Baseline"] });
   await step("All experiments → Baseline rerun", async (p) => {
-    await p.getByRole("link", { name: /^All experiments in/ }).click();
+    await p.locator("#crumbs a", { hasText: /^folder / }).click();
     await p.locator("#experiments").getByRole("link", { name: "Baseline rerun", exact: true }).click();
     await p.locator("#detail").waitFor({ state: "visible" });
   }, { crumbs: ["Baseline rerun"] });
@@ -376,16 +376,16 @@ await journey("P10", "Versions → lineage → an experiment → back → supers
 await journey("P11-13", "Open a file: Analysis file, bad files, Conformance, Trace replay", async (p, step, go) => {
   await step("Analysis file from the nav (empty)", async (p) => { await go(""); await navLink(p, "Analysis file").click(); },
     { h1: "Analysis file", site: "Analysis file", noCrumbs: true });
-  await step("try the example", (p) => p.locator("main").getByRole("link", { name: "try the example" }).click(), { status: "Opened" });
+  await step("try the example", (p) => p.locator("main").getByRole("link", { name: "Try the example" }).click(), { status: "Opened" });
   await step("open a file of the wrong schema", async (p) => {
     const s = p.locator("summary", { hasText: "Open other data" }); if (await s.count()) await s.first().click();
     await p.locator("input[type=file]").first().setInputFiles(path.join(BAD, "wrong-schema.json"));
   }, { status: /not a baseagent-analysis/i });
   await step("open a file that is not JSON", (p) => p.locator("input[type=file]").first().setInputFiles(path.join(BAD, "not-json.json")), { status: /JSON/ });
-  await step("Conformance from the nav → example", async (p) => { await navLink(p, "Conformance").click(); await p.locator("main").getByRole("link", { name: "try the example" }).click(); },
+  await step("Conformance from the nav → example", async (p) => { await navLink(p, "Conformance").click(); await p.locator("main").getByRole("link", { name: "Try the example" }).click(); },
     { h1: "Conformance", site: "Conformance", status: "ports" });
   await step("Trace replay from the nav (empty)", (p) => navLink(p, "Trace replay").click(), { h1: "Trace replay", site: "Trace replay" });
-  await step("try the example", (p) => p.locator("main").getByRole("link", { name: "try the example" }).click(), { h1: "Trace replay", status: "Opened" });
+  await step("try the example", (p) => p.locator("main").getByRole("link", { name: "Try the example" }).click(), { h1: "Trace replay", status: "Opened" });
 });
 
 await journey("P14", "view pages opened with no data", async (p, step, go) => {
