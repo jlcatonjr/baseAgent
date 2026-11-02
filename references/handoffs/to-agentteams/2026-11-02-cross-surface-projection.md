@@ -60,8 +60,10 @@ different provider.
   agentteams update that changes an agent.
 - **Survival check.** `agentteams --update --merge --dry-run` (copilot-vscode) reported `copilot-instructions.md`
   UNCHANGED with the region in place. `user_regions.carry_regions` (v1.0.4) carried and restored all eight changed
-  user regions exactly, under a simulated fresh render. The Claude and Goose `--update --merge --dry-run` stop at
-  "Rendering templates" with exit 1, on baseAgent `main` too; that is worth a look on your side.
+  user regions exactly, under a simulated fresh render. The Claude and Goose `--update --merge --dry-run` exit 1, on baseAgent
+  `main` too. agentteams-87 found the cause on 2026-11-02: a guard ("the --update target is a BRIDGE to a canonical
+  framework that ALSO holds a native '<fw>' team … Re-run with --materialize-native"), shown after "Rendering
+  templates" only because stderr is flushed ahead of buffered stdout. agentteams is fixing how the message is shown.
 - **Index coverage.** `brief.json`'s `memory_index_extra_dirs` lists `docs/operator` and eleven named documents, each
   checked to hold no restricted experiment outcome. An open glob over the notes folder was tried first and dropped in
   review. A single file can be named only through a one-character glob such as `READM[E].md`, because a plain path is
@@ -124,23 +126,48 @@ different provider.
 - The pointer blocks in `@security` and `@orchestrator` (Claude, Copilot, Goose) stay until request 8 ships.
 - The 2026-10-07 Goose `sub_recipes` handoff and the 2026-10-31 S-10 backport handoff stay open, and are unchanged.
 
-## 6. Assignment and return path (Jim, 2026-11-02)
+## 6. Assignment and return path (Jim, 2026-11-02; path corrected the same day)
 
 - **Assigned to agentteams-87** by Jim in the baseAgent session of 2026-11-02, after baseAgent's own fix merged
   (PR #277). agentteams develops, tests, verifies and releases the change under its own governance. A cross-session
   message from baseAgent carries no operator approval, so Jim approves in agentteams' session.
-- **When it is done,** agentteams messages baseAgent's session with:
-  - the tag;
-  - the peeled commit;
-  - which requests of section 4 shipped, and how each was verified;
-  - any change baseAgent needs on its side (for example, a brief key that replaces `scripts/sync_project_rules.py`).
-- **baseAgent receives the update through its normal channel:**
-  - the SHA-gated autosync PR, or `researchteam update` once the tag is pinned in `toolchain.lock`;
-  - under Rule S-10 and D54 (a first-party signed tag is exempt from the cooldown, after full-fingerprint
-    verification and the OSV/GHSA search);
-  - with `@security` review, CI on the PR head, and Jim's merge.
+- **The path runs through researchteam (Jim, 2026-11-02):** agentteams → researchteam → baseAgent. baseAgent doesn't
+  take the agentteams release directly.
+  1. **agentteams** develops, tests and verifies the change and tags a verified release. It then hands the release to
+     researchteam's session, under the same cross-repository rule, with the tag, the peeled commit, which requests
+     of section 4 shipped, and how each was verified.
+  2. **researchteam** takes it up in its own repository:
+     - the agentteams pin its `[update]` extra carries;
+     - any template, managed-file or `CLAUDE.md` managed-block change the requests need;
+     - its tests.
+
+     It then tags a verified researchteam release, and tells baseAgent's session the researchteam tag and its
+     peeled commit, the agentteams commit it pins, and any baseAgent-side change needed (for example, a brief key that
+     replaces `scripts/sync_project_rules.py`).
+  3. **baseAgent** receives it through researchteam only. That means the SHA-gated "ResearchTeam + AgentTeams
+     Autosync" PR (`.github/workflows/agentteams-sync.yml`), which runs `researchteam update` and agentteams'
+     layer-1 pass at the released pins and rewrites `toolchain.lock`, or the same `researchteam update` run by hand.
+     It goes under Rule S-10 and D54 (first-party signed tags are exempt from the cooldown, after full-fingerprint
+     verification and the OSV/GHSA search). It needs `@security` review, CI on the PR head and Jim's merge.
 - **Then baseAgent:**
   - replaces its interim pieces with the built-ins, keeping the generated regions: the script and its test (requests
     2 to 4), the matrix (request 3), the pointer blocks (request 8) and the interim notes (requests 5 and 6);
   - re-runs the projection test against the new render;
   - closes this hand-off.
+
+## 7. Found after the hand-off was sent (2026-11-02)
+
+- **P14 (withdrawn as a dry-run bug; the writer is unknown).** Eight tracked files in baseAgent's shared main checkout
+  were found rewritten:
+  - `.github/agents/security.agent.md` (the `threat_intelligence` fence, "Generated at 2026-11-02T16:08:20Z");
+  - under `.github/agents/references/`: `security-vulnerability-watch.json` and `.reference.md`, `build-log.json`,
+    `delivery-receipt.json`, `memory-index.json` and `.vcache`;
+  - `references/bridges/copilot-vscode-to-claude/bridge-manifest.json`.
+
+  They were written between 16:08:20Z and 16:09:16Z. baseAgent's dry runs in that checkout ran between 15:47Z and
+  15:50Z, and the session issued no agentteams command against it later. The copilot-vscode and claude
+  `--update --merge --dry-run`, re-run in a clean worktree of `0416f575` (online, with and without the original
+  `| grep | head` pipe), left the tree byte-identical. So the dry run didn't write them; some other process did,
+  possibly another session sharing the checkout. The files were restored before their diffs were kept. What is left
+  for agentteams: which command refreshes the threat-intelligence fence, the watch files, the build log, the receipt
+  and a bridge manifest together. A regression test that a dry run writes nothing is still worth having.
