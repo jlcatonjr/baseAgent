@@ -12,12 +12,20 @@ fetch("api/roots", { cache: "no-store" })
       // a missing folder is named here too (UX-219), so the hub doesn't promise what Results can't show, with where it
       // was and the command to forget it, in code style (UX-248)
       ...gone.flatMap((r) => [...missingFolderNodes(r), " "]),
-      el("a", { href: "results/index.html", text: !roots.length ? "Add a folder (see Results)" : roots.length === 1 ? "Browse it in Results" : "Browse them in Results" }), ".");
+      // the button below opens Results; with no folder yet, the way on is the setup (path map: hub)
+      ...(!roots.length ? [el("a", { href: "#setup", text: "Set up a results folder" }), "."] : []));
     node.dataset.kind = gone.length ? "warn" : "info";
+    if (!roots.length) preferExample();
   })
   .catch(() => {
     node.replaceChildren("The results server is not answering, so Results, Compare families and Versions can't list your " +
       "folders. The examples and your own files still open. To browse your results, start it: ",
       el("code", { text: "python -m baseagent.analytics.results serve" }), ".");   // code style (UX-262)
     node.dataset.kind = "warn";
+    preferExample();
   });
+// With no results to open, the example is the one primary step and Results a secondary one (one primary per view).
+function preferExample() {
+  document.getElementById("cta-results")?.classList.replace("primary", "secondary");
+  document.getElementById("cta-example")?.classList.replace("secondary", "primary");
+}

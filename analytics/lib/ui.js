@@ -263,12 +263,14 @@ export function openPanel(container, { kinds, params = [], onOpen, statusNode, a
       if (e.dataTransfer.files.length) go(() => fileOpen(e.dataTransfer.files[0]));
     });
   }
+  // Nothing open: say what the page shows, and offer the next step as buttons (path map: empty states): your results
+  // (where an experiment can be opened), else the example; your disk stays the native chooser below.
   const routes = what ? el("div", { class: "routes" },
-    el("p", {}, el("strong", { text: results ? "No experiment is open. " : "No file is open. " }), `This page shows ${what}. Open one:`),
-    el("ul", {},
-      results ? el("li", {}, "pick an experiment in ", el("a", { href: "../results/index.html", text: "Results" }), " (needs the results server);") : null,
-      el("li", { text: kinds.includes("folder") ? "open a batch folder from your disk (under \"Open from your disk\");" : "open a file from your disk (under \"Open from your disk\");" }),
-      example ? el("li", {}, el("a", { href: example, text: "try the example" }), ".") : null)) : null;
+    el("p", {}, el("strong", { text: results ? "No experiment is open. " : "No file is open. " }), `This page shows ${what}.`),
+    nextSteps(null, results
+      ? { primary: { text: "Open your results", href: "../results/index.html", id: "open-results" }, secondary: [example ? { text: "Try the example", href: example, id: "try-example" } : null] }
+      : { primary: example ? { text: "Try the example", href: example, id: "try-example" } : null }),
+    el("p", { class: "hint", text: kinds.includes("folder") ? "Or open a batch folder from your disk, below." : "Or open a file from your disk, below." })) : null;
   const summary = el("summary", { text: "Open from your disk" });
   const more = el("details", { class: "open-other", open: true }, summary, ...[row, hint, drop].filter(Boolean));
   container.append(...[routes, more].filter(Boolean));
@@ -452,3 +454,24 @@ export const missingFolder = (r) => `Folder ${r.label} is missing at ${r.path}. 
 // The same, as nodes: the command in code style (UX-248).
 export const missingFolderNodes = (r) => [`Folder ${r.label} is missing at ${r.path}. Restore it there, or forget it with `,
   el("code", { text: `python -m baseagent.analytics.results roots remove ${r.label}` }), "."];
+
+// -- the steps along a path (path map, 2026-11-01) ------------------------------------------------------------
+// One primary step and up to three secondary ones, as a labelled "Next steps" bar after the answer. A step is
+// {text, href} (a link styled as a button: a new tab and copying work) or {text, onClick} (a button, for an action on
+// this page); `label` gives a fuller accessible name that keeps the visible words (WCAG 2.5.3). `why` says why the
+// primary comes first, when that depends on the data.
+export function nextSteps(container, { primary = null, secondary = [], why = null } = {}) {
+  const make = (s, kind) => {
+    const attrs = { class: `cta ${kind}`, text: s.text, "aria-label": s.label ?? null, "data-step": s.id ?? null };
+    if (s.href) return el("a", { href: s.href, ...attrs });
+    const b = el("button", { type: "button", ...attrs });
+    b.addEventListener("click", s.onClick);
+    return b;
+  };
+  const steps = [...(primary ? [make(primary, "primary")] : []), ...secondary.filter(Boolean).slice(0, 3).map((s) => make(s, "secondary"))];
+  const bar = steps.length ? el("nav", { class: "next-steps", "aria-label": "Next steps" }, ...steps, ...(why ? [el("p", { class: "why", text: why })] : [])) : null;
+  if (container) container.replaceChildren(...(bar ? [bar] : []));
+  return bar;
+}
+// A step from one row of a table: its visible text, where it goes, and an accessible name that names the row.
+export const rowAction = (text, href, label = null) => el("a", { class: "row-action", href, text, "aria-label": label });

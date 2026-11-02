@@ -200,18 +200,37 @@ h2.group-h { font-size: 1rem; margin: 20px 0 8px; }
 .crumbs li + li::before { content: "›"; color: var(--text-muted); padding: 0 8px; }
 .crumbs [aria-current="page"] { font-weight: 600; }
 .exp-nav { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
-.exp-nav ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.exp-nav a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--border);
-  border-radius: 16px; background: var(--surface-1); font-size: 0.9rem; text-decoration: none; color: var(--accent); }
-.exp-nav a:hover { border-color: var(--accent); }
-.exp-nav a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--surface-1); font-weight: 600; }
+/* The experiment's views are tabs: one flat strip, the current view underlined, never filled, so a tab never looks like
+   a call to action (G4; path map §3). On a narrow screen the strip keeps one row and scrolls inside itself. */
+.exp-nav ul { display: flex; flex-wrap: nowrap; gap: 0; list-style: none; margin: 0; padding: 0; max-width: 100%; min-width: 0;
+  overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); }
+.exp-nav li + li a { border-left: 1px solid var(--border); }
+.exp-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; white-space: nowrap;
+  font-size: 0.9rem; text-decoration: none; color: var(--text-secondary); border-bottom: 3px solid transparent; }
+.exp-nav a:hover { color: var(--accent); }
+.exp-nav a[aria-current="page"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--accent); }
 .exp-nav p { margin: 0; }
 .context .data-line { order: 0; }
 header.app nav a[aria-current="true"] { font-weight: 600; color: var(--text-primary); }
-/* A primary action (open Results, compare the chosen families): one per view. */
-a.primary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 6px;
-  background: var(--accent); color: var(--surface-1); font-weight: 600; text-decoration: none; }
-a.primary:hover { text-decoration: underline; }
+/* Calls to action: the steps along a path (path map §3). A step that goes somewhere is a link styled as a button, so a
+   new tab and copying still work. One primary per view (filled); secondary ones are outlined. */
+.cta, a.primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
+  padding: 0 16px; border: 2px solid var(--accent); border-radius: 6px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.cta.primary, a.primary { background: var(--accent); color: var(--surface-1); }
+.cta.secondary { background: var(--surface-1); color: var(--accent); }
+.cta:hover, a.primary:hover { text-decoration: underline; }
+/* The steps after the answer: the same place on every view, primary first; a line may say why the primary is first. */
+.next-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+.next-steps .why { flex-basis: 100%; margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  .next-steps { flex-direction: column; align-items: stretch; }
+  .cta, a.primary { min-height: 44px; }
+}
+/* A step from one row of a table (open this family, this run): bold, no underline at rest, a target of at least 24 px. */
+.row-action { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px; padding: 2px 4px; margin: -2px -4px;
+  font-weight: 600; text-decoration: none; }
+.row-action::after { content: "\00a0›" / ""; }
+.row-action:hover, .row-action:focus-visible { text-decoration: underline; }
 /* The empty state's routes (UX-008) and the folded choosers once data is open (UX-009). */
 .routes p { margin: 8px 0 4px; }
 .routes ul { margin: 0 0 8px; padding-left: 20px; }

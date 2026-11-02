@@ -38,10 +38,13 @@
       <h2 id="r-browse">Browse your results</h2>
       <p>Every experiment in your registered results folders. Open one to reach its families, its runs and every view of
         them.</p>
-      <p><a class="primary" href="results/index.html">Open Results</a></p>
+      <p><a class="cta primary" id="cta-results" href="results/index.html">Open your results</a></p>
     </section>
     <section class="panel route" aria-labelledby="r-examples">
       <h2 id="r-examples">Try the examples</h2>
+      <p>A real Schelling sweep, opened at one family: how its runs differ by seed.</p>
+      <p><a class="cta secondary" id="cta-example" href="ensemble/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Try an example</a></p>
+      <details class="more"><summary>More examples</summary>
       <ul class="plain">
         <li><a id="ex-run" href="run/index.html?manifest=../fixtures/schelling-sweep/manifest.json&amp;run=r09">One run</a> (Schelling, stopped early)</li>
         <li><a href="run/index.html?manifest=../fixtures/cda-market/manifest.json&amp;run=r1">One market run</a> (double auction, ZI traders)</li>
@@ -53,16 +56,14 @@
           <a href="compare/index.html?analysis=../fixtures/example.analysis.v2.json">version 2</a> (synthetic)</li>
         <li><a href="conformance/index.html?summary=../fixtures/conformance.json">Conformance of the language ports</a></li>
       </ul>
+      </details>
     </section>
     <section class="panel route" aria-labelledby="r-disk">
       <h2 id="r-disk">Open files from your disk</h2>
-      <p>No server needed. Each view opens a batch folder (the one holding <code>manifest.json</code>) or a file:</p>
-      <ul class="plain">
-        <li><a href="run/index.html">One run</a>, <a href="ensemble/index.html">One family</a>,
-          <a href="accounting/index.html">Run accounting</a>: a batch folder</li>
-        <li><a href="replay/index.html">Trace replay</a>: a batch folder or one trace file</li>
-        <li><a href="compare/index.html">Analysis file</a>, <a href="conformance/index.html">Conformance</a>: one file</li>
-      </ul>
+      <p>No server needed: open a batch folder (the one holding <code>manifest.json</code>) or an analysis file. The other
+        views are in the menu above.</p>
+      <p class="next-steps"><a class="cta secondary" href="ensemble/index.html">Open a batch folder</a>
+        <a class="cta secondary" href="compare/index.html">Open an analysis file</a></p>
     </section>
   </div>
   <section class="panel" aria-labelledby="words-h">
