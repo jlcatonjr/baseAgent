@@ -77,7 +77,10 @@ Not changed:
   region exactly, in all eight files with a user region, under a simulated fresh render.
 - **The `--update --merge` dry runs:**
   - Copilot reports `copilot-instructions.md` unchanged.
-  - The Claude and Goose dry runs stop at "Rendering templates" with exit 1, on `main` too, so this change didn't cause it.
+  - The Claude and Goose dry runs exit 1, on `main` too, so this change didn't cause it. agentteams-87 found the cause
+    later the same day: a guard, not a crash. The target is a bridge to a canonical framework that also holds a
+    native team, so the run needs `--materialize-native`. The message appears after "Rendering templates" only
+    because of output buffering.
   - The prompt-root warnings about `AGENTS.md` also appear identically on `main`.
 - **The Goose recipes still parse** as YAML.
 - **Reviews:**

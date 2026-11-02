@@ -60,8 +60,10 @@ different provider.
   agentteams update that changes an agent.
 - **Survival check.** `agentteams --update --merge --dry-run` (copilot-vscode) reported `copilot-instructions.md`
   UNCHANGED with the region in place. `user_regions.carry_regions` (v1.0.4) carried and restored all eight changed
-  user regions exactly, under a simulated fresh render. The Claude and Goose `--update --merge --dry-run` stop at
-  "Rendering templates" with exit 1, on baseAgent `main` too; that is worth a look on your side.
+  user regions exactly, under a simulated fresh render. The Claude and Goose `--update --merge --dry-run` exit 1, on baseAgent
+  `main` too. agentteams-87 found the cause on 2026-11-02: a guard ("the --update target is a BRIDGE to a canonical
+  framework that ALSO holds a native '<fw>' team … Re-run with --materialize-native"), shown after "Rendering
+  templates" only because stderr is flushed ahead of buffered stdout. agentteams is fixing how the message is shown.
 - **Index coverage.** `brief.json`'s `memory_index_extra_dirs` lists `docs/operator` and eleven named documents, each
   checked to hold no restricted experiment outcome. An open glob over the notes folder was tried first and dropped in
   review. A single file can be named only through a one-character glob such as `READM[E].md`, because a plain path is
