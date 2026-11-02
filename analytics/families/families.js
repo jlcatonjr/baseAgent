@@ -30,8 +30,8 @@ initHeader();
 // One control for every chart on the page: each run's line in the trajectories and its dot behind each family's mean.
 // 80% at first, so completed (filled) and censored (hollow) runs stay told apart at 3:1 (UX-281); the captions say what
 // is on screen (UX-283).
-const marks = runMarks($("runs-ctl"), $("main"), { opacity: 80, sync: syncAddress,
-  note: "Applies to every chart on this page: each run's line in the trajectories and its dot behind each family's mean.",
+const marks = runMarks($("runs-ctl"), $("main"), { opacity: 80, sync: syncAddress, onStyle: () => redraw(),
+  note: "Applies to every chart on this page: each run in the trajectories (as points or lines) and its dot behind each family's mean.",
   onApply: (st) => {
     if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);
     if (state.estCap) $("est-cap").textContent = state.estCap(st.shown);
@@ -247,12 +247,15 @@ function render() {
   const yDomain = ys.length ? d3.extent(ys) : null, xDomain = ts.length ? d3.extent(ts) : null;
   const U = state.unit;
   // each family's runs, at most MAX_LINES, evenly spaced in seed order; drawn under the medians as run marks
-  const runLines = (p, color) => {
+  const style = marks.state.style;
+  const runLines = (p, color, pointColor = color) => {
     const step = Math.max(1, Math.ceil(p.s.length / MAX_LINES));
     return [...p.s].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0)
-      .map((x) => ({ name: `${p.f.label}: seed ${x.run.seed}`, t: x.t, y: x.y, color, width: 1, marks: false, run: true }));
+      .map((x) => ({ name: `${p.f.label}: seed ${x.run.seed}`, t: x.t, y: x.y, color, pointColor, width: 1, marks: false, run: true,
+        runTip: (i) => [p.f.label, `seed ${x.run.seed} (${x.run.run_id}), ${x.run.status}`, `${U === "period" ? "period" : "t ="} ${x.t[i]}`, `${rep} ${fmt(x.y[i])}`] }));
   };
   const tip = (p) => (l, i) => [p.f.label, `${U === "period" ? "period" : "t ="} ${p.band[i].t}`, `median ${fmt(p.band[i]["q0.5"])}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
+  let runEvery = 1;   // every k-th sample drawn as a dot (lineChart thins very many)
   if (per.length <= 3) {
     const lines = [], bands = [];
     // the runs in each family's colour, lightened toward the surface so the medians stay on top
@@ -269,8 +272,8 @@ function render() {
     }));
     const chart = el("div", { class: "chart" });
     box.append(legend, chart);
-    lineChart(chart, { lines, bands, xLabel: U, yLabel: rep, height: 300, yDomain, xDomain,
-      tip: (l, i) => tip(l.p)(l, i), empty: "No family has samples of this reporter." });
+    runEvery = (lineChart(chart, { lines, bands, runStyle: style, xLabel: U, yLabel: rep, height: 300, yDomain, xDomain,
+      tip: (l, i) => tip(l.p)(l, i), empty: "No family has samples of this reporter." }))?.runEvery ?? 1;
   } else {
     box.className = "grid-2";
     const figs = per.map((p) => {   // laid out first, then drawn, so each is measured at its grid width
@@ -279,15 +282,19 @@ function render() {
       return fig;
     });
     for (const [i, p] of per.entries()) {
-      lineChart(figs[i].firstChild, { lines: [...runLines(p, cssVar("--trace-line")), { name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]) }],
+      const drawn = lineChart(figs[i].firstChild, { runStyle: style, lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)), { name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]) }],
         band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), xLabel: U, yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
         empty: "No samples of this reporter." });
+      runEvery = Math.max(runEvery, drawn?.runEvery ?? 1);
     }
   }
   const capped = per.filter((p) => p.s.length > MAX_LINES).length;
+  const runsAre = style === "points" ? "Small dots: each run's samples" : "Thin lines: each run";
   state.trajCap = (shown) => `Each family's median ${rep} (thick line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
-    (shown ? `Thin lines: each run${per.length > 3 ? "" : ", in a lighter shade of its family's colour"}${capped ? `; at most ${MAX_LINES} a family, evenly spaced in seed order` : ""}. ` : "Each run's line is hidden (Show each run). ") +
-    `Each median and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the thin lines go on" : ""}. ` +
+    (shown ? `${runsAre}${per.length > 3 ? "" : ", in a lighter shade of its family's colour"}${capped ? `; at most ${MAX_LINES} runs a family, evenly spaced in seed order` : ""}` +
+      (runEvery > 1 ? `; every ${runEvery}th sample, to keep the chart quick` : "") + ". "
+      : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
+    `Each median and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the runs go on" : ""}. ` +
     "Bands include censored runs up to where each was cut off; the means use completed runs only. " +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +
     (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "") +
@@ -300,7 +307,8 @@ function render() {
   const stats = per.map((p) => {
     const vals = p.s.filter((x) => x.run.status === "completed").map((x) => runStatistic(x.t, x.y, kind, warmup).value).filter(Number.isFinite);
     // each run's value for the chart: completed filled, censored hollow (its value at the cut-off, left out of the mean)
-    const points = p.s.filter((x) => x.run.status !== "failed").map((x) => ({ value: runStatistic(x.t, x.y, kind, warmup).value, hollow: x.run.status === "censored" }));
+    const points = p.s.filter((x) => x.run.status !== "failed").map((x) => { const v = runStatistic(x.t, x.y, kind, warmup).value;
+      return { value: v, hollow: x.run.status === "censored", tip: [p.f.label, `seed ${x.run.seed} (${x.run.run_id}), ${x.run.status}`, `${fmt(v)}${x.run.status === "censored" ? " (at the cut-off; not in the mean)" : ""}`] }; });
     return { p, vals, points, ci: meanCI(vals), cens: p.s.filter((x) => x.run.status === "censored").length, failed: p.f.used.filter((r) => r.status === "failed").length,
       excl: p.f.runs.length - p.f.used.length };
   });

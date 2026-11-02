@@ -278,6 +278,9 @@ button.toggle[aria-pressed="true"] .tick { background: var(--accent); border-col
 .run-marks-controls { margin: 8px 0 0; align-items: center; }
 /* a focused run stays fully visible whatever the opacity, with its focus ring (UX-280; CSS beats the attribute) */
 svg g.run-marks:focus-within { opacity: 1; }
+/* the run under the pointer, lit up whole: its dots larger, its line thicker and darker */
+svg g.run-marks g.run.hot circle { r: 4px; stroke: var(--text-primary); stroke-width: 1px; }
+svg g.run-marks g.run.hot path:not(.hit) { stroke-width: 2.5px; stroke: var(--text-secondary); }
 .run-marks-controls .inline { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .run-marks-controls input[type="range"] { min-width: 0; flex: 1 1 120px; max-width: 200px; }
 .run-marks-controls .inline label { color: var(--text-secondary); font-size: 0.85rem; }

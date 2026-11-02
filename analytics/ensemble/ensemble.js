@@ -20,8 +20,8 @@ initHeader();
 // Show each run, and how strongly (Jim, 2026-11-02): one control for every chart on the page, so each run's line and
 // value read against the median, band and mean. The captions say what is on screen (UX-283), so they are rebuilt when
 // the runs are shown or hidden.
-const marks = runMarks($("runs-ctl"), $("main"), { sync: (p) => state.url && syncAddress(p),
-  note: "Applies to every chart on this page: each run's line in the trajectories and its dot in one value per run.",
+const marks = runMarks($("runs-ctl"), $("main"), { sync: (p) => state.url && syncAddress(p), onStyle: () => state.m && keepFocus(render),
+  note: "Applies to every chart on this page: each run in the trajectories (as points or lines) and its dot in one value per run.",
   onApply: (st) => {
     if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);
     if (state.distCap) $("dist-cap").textContent = state.distCap(st.shown);
@@ -186,20 +186,29 @@ function render() {
   // At most MAX_LINES thin lines, evenly spaced through the runs in seed order (the band and median use every run).
   const step = Math.max(1, Math.ceil(series.length / MAX_LINES));
   const drawn = [...series].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0);
-  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false, run: true }));
+  // as points, each run's samples in a lighter shade of the median's colour (the line colour is too faint for dots)
+  const pointColor = d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4);
+  const style = marks.state.style;
+  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false, run: true, pointColor,
+    // hovering a run: which run, how it ended, and the sample nearest the pointer
+    runTip: (i) => [`seed ${s.run.seed} (${s.run.run_id})`, s.run.status + (s.run.excluded ? `, excluded by rule: ${s.run.excluded.rule}` : ""),
+      `${U === "period" ? "period" : "t ="} ${s.t[i]}`, `${state.reporter} ${fmt(s.y[i])}`] }));
   lines.push({ name: "median", t: band.map((b) => b.t), y: band.map((b) => b["q0.5"]), color: cssVar("--series-1"), width: 2.5 });
   const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
-  lineChart($("traj"), { lines, band: bandRows, warmup: warmup > 0 ? [0, warmup] : null, xLabel: U, yLabel: state.reporter, height: 300,
+  const drawnTraj = lineChart($("traj"), { lines, band: bandRows, runStyle: style, warmup: warmup > 0 ? [0, warmup] : null, xLabel: U, yLabel: state.reporter, height: 300,
     marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null,
     tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `median ${fmt(b["q0.5"])}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this ${U}`]; },
     empty: "No run of this setting has samples of this reporter." });
-  state.trajCap = (shown) => (shown ? `Thin lines: each run's ${state.reporter} by ${U}. ` : `Each run's line is hidden (Show each run). `) + `Thick line: the median of the ` +
+  const runEvery = drawnTraj?.runEvery ?? 1;
+  const runsAre = style === "points" ? "Small dots" : "Thin lines";
+  state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${U}${style === "points" ? ", a dot at each sample" : ""}` +
+      (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) + `Thick line: the median of the ` +
     `${plural(N, "run")}; band: their ${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile (linear ` +
     "interpolation). " + (firstDrop
       ? `Both end at ${U} ${band.length ? band[band.length - 1].t : firstDrop.t}, the last ${U} every run reached; from ${U} ` +
-        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.${shown ? " The thin lines go on." : ""}`
+        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.${shown ? " The runs go on." : ""}`
       : `Every run is sampled at every ${U} shown.`) + (warmup ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : "") +
-    (shown && drawn.length < series.length ? ` Thin lines: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
+    (shown && drawn.length < series.length ? ` ${runsAre}: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
   $("traj-cap").textContent = state.trajCap(marks.state.shown);
   marks.apply();
   $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median and band by ${U}`, columns: [U === "period" ? "period" : "t", "runs sampled", `q${p}`, "median", `q${1 - p}`],

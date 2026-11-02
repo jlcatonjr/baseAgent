@@ -488,20 +488,27 @@ export const rowAction = (text, href, label = null) => el("a", { class: "row-act
 // change, so a caption can say what is on screen (UX-283); `label(text)` renames the toggle for what the marks are
 // (UX-284: a histogram's bars, above 400 runs).
 let runMarksCount = 0;
-// `note` says which charts it governs; it describes the toggle.
-export function runMarks(container, scope, { opacity = 100, sync = null, onApply = null, note = null } = {}) {
+// `note` says which charts it governs; it describes the toggle. `onStyle(style)`, when given, adds a "Runs drawn as"
+// box (points, the default, or lines) for charts that draw each run over time; the page redraws them in that style
+// (Jim, 2026-11-02), and the address keeps lines as runsas=lines.
+export const RUN_STYLES = ["points", "lines"];
+export function runMarks(container, scope, { opacity = 100, sync = null, onApply = null, note = null, onStyle = null } = {}) {
   const asked = Number(queryParam("opacity"));
-  const state = { shown: queryParam("runs") !== "hidden", opacity: Number.isInteger(asked) && asked >= 10 && asked <= 100 ? asked : opacity };
+  const state = { shown: queryParam("runs") !== "hidden", opacity: Number.isInteger(asked) && asked >= 10 && asked <= 100 ? asked : opacity,
+    style: RUN_STYLES.includes(queryParam("runsas")) ? queryParam("runsas") : "points" };
   const id = `run-opacity-${++runMarksCount}`;
   const tick = el("span", { class: "tick", "aria-hidden": "true" });
   const name = el("span", { text: "Show each run" });
   const toggle = el("button", { type: "button", class: "toggle", "data-control": "runs" }, tick, name);
   const slider = el("input", { type: "range", id, min: 10, max: 100, step: 5, value: state.opacity, "data-control": "opacity" });
   const out = el("output", { for: id });
+  const styleBox = onStyle ? el("select", { id: `${id}-style`, "data-control": "runsas" },
+    ...RUN_STYLES.map((v) => el("option", { value: v, text: v, selected: v === state.style }))) : null;
   const apply = () => {
     toggle.setAttribute("aria-pressed", String(state.shown));
     tick.textContent = state.shown ? "✓" : "";
     slider.disabled = !state.shown;
+    if (styleBox) { styleBox.disabled = !state.shown; styleBox.value = state.style; }
     // the disabled slider says why it is off (UX-288)
     const said = `${state.opacity}%${state.shown ? "" : " (runs hidden)"}`;
     slider.setAttribute("aria-valuetext", said);
@@ -514,14 +521,17 @@ export function runMarks(container, scope, { opacity = 100, sync = null, onApply
   };
   const changed = () => {
     apply();
-    sync?.({ runs: state.shown ? null : "hidden", opacity: state.opacity === opacity ? null : String(state.opacity) });
+    sync?.({ runs: state.shown ? null : "hidden", opacity: state.opacity === opacity ? null : String(state.opacity),
+      ...(styleBox ? { runsas: state.style === "points" ? null : state.style } : {}) });
   };
   toggle.addEventListener("click", () => { state.shown = !state.shown; hideTip(); changed(); });
   slider.addEventListener("input", () => { state.opacity = Number(slider.value); changed(); });
+  styleBox?.addEventListener("change", () => { state.style = styleBox.value; changed(); onStyle(state.style); });
   const noteEl = note ? el("p", { class: "run-marks-note", id: `${id}-note`, text: note }) : null;
   if (noteEl) toggle.setAttribute("aria-describedby", noteEl.id);
   container.replaceChildren(el("div", { class: "controls run-marks-controls" }, toggle,
-    el("span", { class: "inline" }, el("label", { for: id, text: "Run opacity" }), slider, out), noteEl));
+    el("span", { class: "inline" }, el("label", { for: id, text: "Run opacity" }), slider, out),
+    styleBox ? el("span", { class: "inline" }, el("label", { for: styleBox.id, text: "Runs drawn as" }), styleBox) : null, noteEl));
   apply();
   return { apply, state, label: (text) => { name.textContent = text; } };
 }

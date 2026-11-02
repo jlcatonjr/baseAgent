@@ -219,7 +219,7 @@ views; opening it also clears the previous link from the address, so a reload ne
 | Run accounting's choices | `?count=`, `?show=`, `?excluded=`, `?llm=` |
 | the replay's series, time point and speed | `?series=`, `?t=`, `?speed=` |
 | Versions' folder | `?root=` |
-| Show each run, and its opacity | `?runs=hidden`, `?opacity=` (10–100) |
+| Show each run, its opacity, and how runs are drawn | `?runs=hidden`, `?opacity=` (10–100), `?runsas=lines` |
 
 **Next steps.** Each view of an experiment ends its answer with a "Next steps" bar. The bar holds one filled primary
 step (the step most readers take next) and up to three outlined secondary ones:
@@ -240,12 +240,18 @@ underlined. On a narrow screen the strip scrolls; the current tab stays in view,
 "Run opacity" slider in the page's controls panel. They act on every chart on the page that draws individual runs: each
 run's line in the trajectories, and its value next to the mean. The toggle shows or hides those marks, and the slider
 fades them, so the median, band and mean read against the runs they summarise. The median, band, mean and intervals
-always stay. Each caption says whether the runs are shown, and the axes don't change when they are hidden.
-- **One family.** Each run's trajectory is a thin line under the median and band. In "One value per run", a dashed line
+always stay. Each caption says whether the runs are shown, and the axes don't change when they are hidden. A third
+box, "Runs drawn as", draws the trajectories' runs as points (a dot at each sample, the default) or as lines; above
+20,000 dots in a chart, every k-th sample is drawn and the caption says so. Hovering a run's dot or line shows a
+tooltip with the run (seed and run id), how it ended, and the nearest sample's time and value, and lights up that whole
+run. Hovering a run's dot by the mean shows its run and value. These tooltips are pointer-only, because the runs are too
+many to be keyboard stops; the charts' own marks (the median, the means, One family's value dots) stay keyboard
+reachable.
+- **One family.** Each run's trajectory is drawn under the median and band. In "One value per run", a dashed line
   carries the mean up through the dots (above 400 runs, through the histogram's bars). Hidden dots leave the tab order,
   and the "value per run" table still lists every run. A focused dot is drawn in full whatever the opacity.
-- **Compare families.** Each family's runs are thin lines in a lighter shade of its colour, under its median (with more
-  than three families, grey lines in each family's own chart; at most 100 lines a family, evenly spaced in seed order).
+- **Compare families.** Each family's runs are drawn in a lighter shade of its colour, under its median (with more than
+  three families, in each family's own chart; at most 100 runs a family, evenly spaced in seed order).
   Behind each family's mean are its completed runs (filled) and censored runs (hollow, at their value at the cut-off,
   left out of the mean). Failed runs and runs excluded by a rule have no value and are not drawn there. The mean is a
   larger dot with a dark ring, so it never reads as one more run.

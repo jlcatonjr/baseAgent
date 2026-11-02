@@ -23,6 +23,46 @@ export function register({ check, MAN, ROOT, path, fs }) {
       focusable: gs.flatMap((g) => [...g.querySelectorAll("[tabindex='0']")]).filter((m) => m.getClientRects().length).length };
   }, [box, chart]);
   const param = (page, k) => new URL(page.url()).searchParams.get(k);
+  // The runs drawn over time in `chart`: one entry per run, as points (a group of dots) or a line, and its colour.
+  const runsIn = (page, chart) => page.$$eval(`${chart} g.run-marks > g[data-run]`, (es) => es.map((e) => {
+    const line = e.querySelector("path:not(.hit)");
+    return { style: line ? "lines" : "points", name: e.getAttribute("data-run"), dots: e.querySelectorAll("circle").length,
+      colour: window.d3.color(line ? line.getAttribute("stroke") : e.querySelector("circle")?.getAttribute("fill") ?? "#000").formatHex() };
+  }));
+  // A point in page coordinates where `sel`'s n-th element is what the pointer reaches (elementFromPoint), as a reader
+  // would hover it: a dot's centre, or a point along a line's hit path; null when every such point is covered.
+  const reachable = (page, sel, n = 0) => page.evaluate(([q, k]) => {
+    const els = [...document.querySelectorAll(q)];
+    for (const e of els.slice(k)) {
+      const targets = e.tagName === "g" ? [...e.querySelectorAll("circle, path.hit")] : [e];
+      for (const t of targets) {
+        t.scrollIntoView({ block: "center" });   // elementFromPoint sees only the viewport
+        const m = t.getScreenCTM(), pts = [];
+        if (t.tagName === "circle") pts.push([Number(t.getAttribute("cx")), Number(t.getAttribute("cy"))]);
+        else { const L = t.getTotalLength(); for (let f = 0.1; f < 1; f += 0.1) { const p = t.getPointAtLength(L * f); pts.push([p.x, p.y]); } }
+        for (const [x, y] of pts) {
+          const px = m.a * x + m.c * y + m.e, py = m.b * x + m.d * y + m.f;
+          if (document.elementFromPoint(px, py) === t) return { x: px, y: py, run: e.getAttribute("data-run") ?? null };
+        }
+      }
+    }
+    return null;
+  }, [sel, n]);
+  // Hover a run in `chart` where it can be reached: the tooltip's text, which run, and whether that run is lit up.
+  const hoverRun = async (page, chart) => {
+    const at = await reachable(page, `${chart} g.run-marks > g[data-run]`);
+    if (!at) return { tip: null, hot: false, run: null, after: {} };
+    await page.mouse.move(at.x, at.y);
+    await page.waitForTimeout(120);
+    const lit = () => page.$$eval(`${chart} g.run-marks > g.hot`, (gs) => gs.map((g) => g.getAttribute("data-run")));
+    const out = { run: at.run, tip: (await page.locator("#tooltip").isVisible()) ? (await page.textContent("#tooltip")).replace(/\s+/g, " ") : null, hot: false };
+    const hot = await lit();
+    out.hot = hot.length === 1 && hot[0] === at.run;
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(80);
+    out.after = { tip: await page.locator("#tooltip").isVisible(), hot: (await lit()).length > 0 };
+    return out;
+  };
   const slide = (page, sel, v) => page.$eval(sel, (e, val) => { e.value = val; e.dispatchEvent(new Event("input", { bubbles: true })); }, v);
 
   return {
@@ -47,9 +87,40 @@ export function register({ check, MAN, ROOT, path, fs }) {
           /every chart on this page/.test(place.note) && /trajectories/.test(place.note), JSON.stringify(place));
         const sampled = sweep.runs.filter((r) => r.config_id === sweep.configs[0].config_id && r.status !== "failed").length;
         let t = await look(page, "#runs-ctl", "#traj");
+        let rs = await runsIn(page, "#traj");
+        const box = async () => (await page.$("#runs-ctl select")) && page.$eval("#runs-ctl select", (e) => ({ label: document.querySelector(`label[for="${e.id}"]`)?.textContent, value: e.value, disabled: e.disabled,
+          options: [...e.options].map((o) => o.value) }));
+        let b = await box();
+        check(P, "a Runs drawn as box, points by default, offering points and lines", b?.label === "Runs drawn as" && b.value === "points" && !b.disabled &&
+          JSON.stringify(b.options) === '["points","lines"]', JSON.stringify(b));
+        check(P, "as points, each run's trajectory is a dot at each sample", rs.length === sampled && rs.every((r) => r.style === "points" && r.dots > 0) &&
+          await page.$eval("#traj g.run-marks", (g) => g.getAttribute("data-style")) === "points", JSON.stringify(rs));
+        const famRuns = sweep.runs.filter((r) => r.config_id === sweep.configs[0].config_id);
+        const named = (h) => famRuns.find((r) => h.run === `seed ${r.seed}` && h.tip?.includes(`seed ${r.seed} (${r.run_id})`) && h.tip.includes(r.status));
+        let h = await hoverRun(page, "#traj");
+        check(P, "hovering a run's dot shows which run, its status and the sample's value, and lights the run up", !!named(h) &&
+          /t = \d+/.test(h.tip) && /segregation \d/.test(h.tip) && h.hot && !h.after.tip && !h.after.hot, JSON.stringify(h));
+        await page.selectOption("#runs-ctl select", "lines");
+        await settle(page, 300);
+        h = await hoverRun(page, "#traj");
+        check(P, "hovering a run's line shows its tooltip and lights the run up", !!named(h) && /t = \d+/.test(h.tip) && h.hot && !h.after.hot, JSON.stringify(h));
+        rs = await runsIn(page, "#traj");
+        check(P, "as lines, each run's trajectory is a line; the address keeps it", rs.length === sampled && rs.every((r) => r.style === "lines") &&
+          param(page, "runsas") === "lines" && (await page.textContent("#traj-cap")).startsWith("Thin lines"), JSON.stringify(rs));
+        await page.reload();
+        await settle(page);
+        b = await box();
+        rs = await runsIn(page, "#traj");
+        check(P, "a reload keeps lines", b.value === "lines" && rs.every((r) => r.style === "lines") && rs.length === sampled, JSON.stringify({ b, rs }));
+        await page.selectOption("#runs-ctl select", "points");
+        await settle(page, 300);
+        rs = await runsIn(page, "#traj");
+        check(P, "back to points; the default leaves the address", rs.every((r) => r.style === "points") && param(page, "runsas") === null &&
+          (await page.textContent("#traj-cap")).startsWith("Small dots"), JSON.stringify(rs));
+        t = await look(page, "#runs-ctl", "#traj");
         const trajOrder = await page.evaluate(() => { const g = document.querySelector("#traj g.run-marks"), med = document.querySelector('#traj path[data-line="median"]');
           return { medInside: !!med?.closest("g.run-marks"), before: g && med ? !!(g.compareDocumentPosition(med) & Node.DOCUMENT_POSITION_FOLLOWING) : false }; });
-        check(P, "each run's trajectory is a run mark, under the median", t.groups === 1 && t.marks === sampled && !trajOrder.medInside && trajOrder.before, JSON.stringify({ t, trajOrder }));
+        check(P, "each run's trajectory is a run mark, under the median", t.groups === 1 && t.marks > 0 && !trajOrder.medInside && trajOrder.before, JSON.stringify({ t, trajOrder }));
         // the mean's rule runs up through the dots, at the mean bar's position
         const rule = await page.evaluate(() => {
           const l = document.querySelector("#dist line.mean-rule"), bar = document.querySelector("#dist g > rect[width='3']");
@@ -82,8 +153,9 @@ export function register({ check, MAN, ROOT, path, fs }) {
         check(P, "the mean stays when the dots are hidden", await page.locator("#dist line.mean-rule").count() === 1);
         t = await look(page, "#runs-ctl", "#traj");
         const tcap = await page.textContent("#traj-cap");
+        check(P, "the Runs drawn as box is off while the runs are hidden", (await box()).disabled);
         check(P, "the same toggle hides the trajectories; the median and band stay", t.display[0] === "none" && t.seen === 0 &&
-          await page.locator('#traj path[data-line="median"]').count() === 1 && /line is hidden/.test(tcap) && !tcap.includes("Thin lines"), JSON.stringify({ t, tcap }));
+          await page.locator('#traj path[data-line="median"]').count() === 1 && /(line is|dots are) hidden/.test(tcap) && !tcap.includes("Thin lines") && !tcap.includes("Small dots"), JSON.stringify({ t, tcap }));
         // a redraw (another reporter or statistic) keeps the choice
         await page.selectOption("#stat", "window");
         await settle(page, 300);
@@ -99,7 +171,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
           s.opacity[0] === "0.3" && param(page, "runs") === null, JSON.stringify(s));
         cap = await page.textContent("#dist-cap");
         check(P, "shown again, the caption describes the dots", cap.includes("Each dot opens its run") && cap.includes("through the runs"), cap);
-        check(P, "shown again, the trajectories' caption describes the lines", (await page.textContent("#traj-cap")).startsWith("Thin lines: each run's"));
+        check(P, "shown again, the trajectories' caption describes the dots", (await page.textContent("#traj-cap")).startsWith("Small dots: each run's"));
         await slide(page, "#runs-ctl input[type=range]", "100");
         check(P, "the default opacity leaves the address", param(page, "opacity") === null, page.url());
       },
@@ -148,16 +220,28 @@ export function register({ check, MAN, ROOT, path, fs }) {
         check(P, "the marks start at 80% opacity", s.opacity.length === rows.filter((r) => r.n).length && s.opacity.every((o) => o === "0.8"), JSON.stringify(s.opacity));
         // the trajectories: each family's runs as thin lines, lighter than its median and under it
         const sampled = fams.map((c) => sweep.runs.filter((r) => r.config_id === c.config_id).length);
-        const traj = await page.evaluate(() => {
-          const g = document.querySelector("#traj g.run-marks"), meds = [...document.querySelectorAll("#traj path[data-line]")].filter((p) => !p.closest("g.run-marks"));
-          const runs = g ? [...g.querySelectorAll("path")] : [];
-          return { runs: runs.length, names: runs.map((p) => p.getAttribute("data-line")), meds: meds.length,
-            under: g && meds.length ? meds.every((m) => g.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) : false,
-            lighter: meds.every((m) => !runs.some((r) => window.d3.color(r.getAttribute("stroke")).formatHex() === window.d3.color(m.getAttribute("stroke")).formatHex())), opacity: g?.getAttribute("opacity") };
-        });
-        check(P, "the trajectories draw each family's runs as run marks, under the medians and lighter", traj.runs === sampled.reduce((a, b) => a + b, 0) &&
-          traj.meds === fams.length && traj.under && traj.lighter && traj.opacity === "0.8" &&
-          fams.every((c, i) => traj.names.filter((n) => n.includes(": seed ")).length >= sampled[i]), JSON.stringify(traj));
+        const runsNow = await runsIn(page, "#traj");
+        const meds = await page.$$eval("#traj path[data-line]", (ps) => ps.filter((p) => !p.closest("g.run-marks")).map((p) => window.d3.color(p.getAttribute("stroke")).formatHex()));
+        const under = await page.evaluate(() => { const g = document.querySelector("#traj g.run-marks");
+          return !!g && [...document.querySelectorAll("#traj path[data-line]")].filter((p) => !p.closest("g.run-marks")).every((m) => g.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING); });
+        const op = (await page.$$eval("#traj g.run-marks", (gs) => gs.map((g) => g.getAttribute("opacity"))))[0] ?? null;
+        check(P, "the trajectories draw each family's runs as points, under the medians and lighter", runsNow.length === sampled.reduce((a, b) => a + b, 0) &&
+          runsNow.every((r) => r.style === "points" && r.dots > 0) && meds.length === fams.length && under && op === "0.8" &&
+          runsNow.every((r) => !meds.includes(r.colour)) && fams.every((c, i) => runsNow.filter((r) => r.name.includes(": seed ")).length >= sampled[i]), JSON.stringify({ runsNow, meds, under, op }));
+        const ht = await hoverRun(page, "#traj");
+        const fr = ht.run && sweep.runs.find((r) => ht.run.endsWith(`: seed ${r.seed}`) && ht.tip?.includes(`(${r.run_id}), ${r.status}`));
+        check(P, "hovering a run in the trajectories names its family, seed and run", !!fr && ht.tip.startsWith(ht.run.split(": seed")[0]) && ht.hot, JSON.stringify(ht));
+        const ep = await reachable(page, "#est g.row g.run-marks circle");
+        if (ep) await page.mouse.move(ep.x, ep.y);
+        await page.waitForTimeout(120);
+        const et = (await page.locator("#tooltip").isVisible()) ? (await page.textContent("#tooltip")).replace(/\s+/g, " ") : "";
+        await page.mouse.move(0, 0);
+        check(P, "hovering a run's dot behind a mean names its run and value", /seed \d+ \(r\d+\), (completed|censored)/.test(et), et);
+        await page.selectOption("#runs-ctl select", "lines");
+        await settle(page, 300);
+        const asLines = await runsIn(page, "#traj");
+        check(P, "the box redraws the trajectories' runs as lines", asLines.length === runsNow.length && asLines.every((r) => r.style === "lines") &&
+          asLines.every((r) => !meds.includes(r.colour)) && param(page, "runsas") === "lines", JSON.stringify(asLines));
         // UX-282: with runs behind it, each mean has a halo and a dark ring, so it never reads as one more run
         check(P, "each mean is ringed apart from its runs", rows.filter((r) => r.ring !== null).length > 0 && rows.every((r) => r.ring !== false), JSON.stringify(rows.map((r) => r.ring)));
         await slide(page, "#runs-ctl input[type=range]", "60");
@@ -169,7 +253,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
         check(P, "the toggle hides every family's runs; the means stay", s.display.every((d) => d === "none") && s.seen === 0 && param(page, "runs") === "hidden" &&
           means > 0 && await page.locator("#est g.row > circle").count() === means, JSON.stringify(s));
         check(P, "the same toggle hides the trajectories' runs", await page.$eval("#traj g.run-marks", (g) => g.getAttribute("display")) === "none" &&
-          /line is hidden/.test(await page.textContent("#traj-cap")));
+          /(line is|dots are) hidden/.test(await page.textContent("#traj-cap")));
         const ecap = await page.textContent("#est-cap");
         check(P, "with the runs hidden, the caption says so", ecap.includes("Each run's value is hidden") && !ecap.includes("Behind them"), ecap);
         await page.selectOption("#stat", "window");
@@ -180,7 +264,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
       // more than three families: one chart each, each with its runs as run marks
       async "rm-compare-many"(page) {
         const P = "rm-compare-many";
-        const charts = await page.$$eval("#traj figure", (fs) => fs.map((f) => ({ runs: f.querySelectorAll("g.run-marks path").length, opacity: f.querySelector("g.run-marks")?.getAttribute("opacity") ?? null })));
+        const charts = await page.$$eval("#traj figure", (fs) => fs.map((f) => ({ runs: f.querySelectorAll("g.run-marks > g[data-run], g.run-marks > path").length, opacity: f.querySelector("g.run-marks")?.getAttribute("opacity") ?? null })));
         const want = sweep.configs.map((c) => sweep.runs.filter((r) => r.config_id === c.config_id && r.status !== "failed").length);
         check(P, "each family's chart draws its runs (a family with no samples draws none)", charts.length === sweep.configs.length &&
           charts.filter((c) => c.runs > 0).length >= want.filter((n) => n > 0).length && charts.every((c) => c.runs === 0 || c.opacity === "0.8"), JSON.stringify(charts));

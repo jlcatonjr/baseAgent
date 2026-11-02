@@ -1,16 +1,16 @@
 {
  "pages": {
   "cta-c-family-many": {
-   "controls": 40,
-   "aboveFold": 22
+   "controls": 41,
+   "aboveFold": 23
   },
   "cta-c-family-one": {
-   "controls": 36,
-   "aboveFold": 20
+   "controls": 37,
+   "aboveFold": 21
   },
   "cta-c-family-untraced": {
-   "controls": 38,
-   "aboveFold": 22
+   "controls": 39,
+   "aboveFold": 23
   },
   "cta-c-run-completed": {
    "controls": 42,

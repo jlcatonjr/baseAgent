@@ -1,9 +1,10 @@
 // Chart helpers on the vendored D3 (window.d3). One y-axis per chart, recessive grid, 2px lines, marks with
 // pointer and keyboard tooltips. Colours come from the theme tokens, read at draw time.
-import { bindTip, cssVar } from "./ui.js";
+import { bindTip, cssVar, hideTip, showTip } from "./ui.js";
 
 const d3 = window.d3;
 const M = { top: 24, right: 64, bottom: 36, left: 56 };
+const MAX_RUN_POINTS = 20000;
 let clipSeq = 0;
 
 function svgFor(node, height) {
@@ -27,11 +28,15 @@ function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat
 
 // lines: [{name, t:[], y:[], color?, width?, label?, dots?, run?}]; band: [{t, lo, hi}] (drawn under the lines);
 // a line with `run: true` is one run's, drawn in the chart's `g.run-marks` (the Show each run control shows, hides and
-// fades it), under the lines that follow it;
+// fades it), under the lines that follow it: as a line, or with `runStyle: "points"` as a dot at each sample (in
+// `pointColor`, else its colour); above MAX_RUN_POINTS dots a chart draws every k-th sample of each run, and returns k
+// as `runEvery`. Hovering a run shows its tooltip (`runTip(i)` -> [strings] for sample i, else its name, t and value)
+// for the sample nearest the pointer, and lights up the whole run (its dots or line); the runs are many, so this is
+// pointer-only, as the market chart's quotes are;
 // cursor: a t value; warmup: [t0, t1] shaded; tip(line, i) -> [strings]. `dots` draws a line's marks as visible
 // dots. With `yDomain`, bands and lines are clipped to the plot area (what falls outside is in the table). Returns {x, y}.
 export function lineChart(node, { lines, band = null, band2 = null, bands = [], cursor = null, marker = null, warmup = null, xLabel = "tick",
-  yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null }) {
+  yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null, runStyle = "lines" }) {
   const pts = lines.flatMap((l) => l.t.map((t, i) => [t, l.y[i]])).filter(([, v]) => Number.isFinite(v));
   if (!pts.length) {
     node.replaceChildren();
@@ -73,9 +78,35 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
   }
   const line = d3.line().defined((d) => Number.isFinite(d[1])).x((d) => x(d[0])).y((d) => y(d[1]));
   let runs = null;   // made at the first run's line, so the runs sit under the summary lines drawn after them
+  const asPoints = runStyle === "points";
+  const runEvery = asPoints ? Math.max(1, Math.ceil(lines.filter((l) => l.run).reduce((a, l) => a + l.y.filter(Number.isFinite).length, 0) / MAX_RUN_POINTS)) : 1;
   lines.forEach((l) => {
     const data = l.t.map((t, i) => [t, l.y[i], i]);
-    if (l.run && !runs) runs = plot.append("g").attr("class", "run-marks").attr("aria-hidden", "true");
+    if (l.run && !runs) runs = plot.append("g").attr("class", "run-marks").attr("data-style", runStyle).attr("aria-hidden", "true");
+    if (l.run) {
+      const runTip = (d) => (l.runTip ? l.runTip(d[2]) : [l.name, `t = ${d[0]}`, String(d[1])]);
+      const shown = data.filter((d, i) => Number.isFinite(d[1]) && (!asPoints || i % runEvery === 0));
+      const one = runs.append("g").attr("data-run", l.name).attr("class", "run");
+      const light = (on) => () => { one.classed("hot", on); if (on) one.raise(); else hideTip(); };
+      if (asPoints) {
+        one.selectAll("circle").data(shown).join("circle").attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 2.25)
+          .attr("fill", l.pointColor ?? l.color ?? cssVar("--series-1"))
+          .on("pointerenter.hot", light(true)).on("pointerleave.hot", light(false))
+          .on("pointerenter.tip pointermove.tip", (e, d) => showTip(runTip(d), e.clientX, e.clientY));
+        return;
+      }
+      one.append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
+        .attr("stroke-width", l.width ?? 2).attr("stroke-linejoin", "round").attr("d", line).attr("data-line", l.name);
+      // a wider, invisible copy takes the pointer, so a 1 px line is easy to hover; the tooltip names the nearest sample
+      one.append("path").datum(data).attr("class", "hit").attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 9)
+        .attr("d", line).on("pointerenter.hot", light(true)).on("pointerleave.hot", light(false))
+        .on("pointerenter.tip pointermove.tip", (e) => {
+          const t = x.invert(d3.pointer(e, plot.node())[0]);
+          const d = shown.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a), shown[0]);
+          if (d) showTip(runTip(d), e.clientX, e.clientY);
+        });
+      return;
+    }
     (l.run ? runs : plot).append("path").datum(data).attr("fill", "none").attr("stroke", l.color ?? cssVar("--series-1"))
       .attr("stroke-width", l.width ?? 2).attr("stroke-linejoin", "round").attr("d", line)
       .attr("data-line", l.name);
@@ -103,10 +134,10 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
     g.append("line").attr("class", "cursor").attr("x1", x(cursor)).attr("x2", x(cursor)).attr("y1", 0).attr("y2", ih)
       .attr("stroke", cssVar("--text-secondary")).attr("stroke-dasharray", "3 3").attr("pointer-events", "none");
   }
-  return { x, y };
+  return { x, y, runEvery };
 }
 
-// rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings], points?: [{value, hollow?}]}]; margin: [lo, hi]
+// rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings], points?: [{value, hollow?, tip?}]}]; margin: [lo, hi]
 // shaded in neutral grey; reference: a value drawn as a line; note: text at the row's right end (e.g. "3 of 4");
 // xFormat: a tick format. Horizontal dot-and-interval, one row per item, one shared x-axis.
 // Narrow (under NARROW px, UX-105): each row's label goes on its own line(s) above its row, in full; three ticks; the
@@ -215,12 +246,14 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
     for (const i of clashes()) shown[i] = fit(nodes[i], whole[i], longest);   // the full label, cut at its end
     nodes.forEach((n, i) => { n.textContent = shown[i]; });
   }
-  // Each run's value (`row.points`: [{value, hollow}]), behind the interval and the mean so both stay on top: drawn
-  // only, never focused (the run's page lists it), and shown, hidden and faded by the Show each run control.
+  // Each run's value (`row.points`: [{value, hollow, tip}]), behind the interval and the mean so both stay on top:
+  // hovering one shows its tooltip, but none is focused (the runs are many; the run's page lists it), and they are
+  // shown, hidden and faded by the Show each run control.
   row.filter((r) => r.points?.length).append("g").attr("class", "run-marks").attr("aria-hidden", "true")
     .selectAll("circle").data((r) => r.points.filter((q) => Number.isFinite(q.value))).join("circle")
     .attr("cx", (q) => x(q.value)).attr("cy", (q, i) => ((i * 5) % 11) - 5).attr("r", 3.5)
-    .attr("fill", (q) => (q.hollow ? cssVar("--surface-1") : cssVar("--series-1"))).attr("stroke", cssVar("--series-1")).attr("stroke-width", 1);
+    .attr("fill", (q) => (q.hollow ? cssVar("--surface-1") : cssVar("--series-1"))).attr("stroke", cssVar("--series-1")).attr("stroke-width", 1)
+    .attr("class", "run").on("pointerenter.tip pointermove.tip", (e, q) => q.tip && showTip(q.tip, e.clientX, e.clientY)).on("pointerleave.tip", hideTip);
   row.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi)).append("line")
     .attr("x1", (r) => x(r.lo)).attr("x2", (r) => x(r.hi)).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
     .attr("stroke-linecap", "round");
