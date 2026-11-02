@@ -6,7 +6,7 @@ import { configLabels, openManifest, queryParam, runTable, UrlSource } from "../
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -78,6 +78,20 @@ function drawContext() {
   if (state.url) syncAddress({ config: state.config, reporter: state.reporter, band: $("band").value, stat: $("stat").value, warmup: $("warmup").value });
 }
 
+// The next steps, after the trajectories (path map §2, One family): compare the families when there are two or more,
+// else see how the runs ended; replay only a family with a saved trace, and run accounting as a second step only when
+// this family has runs that did not complete. Data from disk has no address to follow, so it gets no bar.
+function drawNext(cfgRuns) {
+  if (!state.url) { nextSteps($("next"), {}); return; }
+  const m = state.m;
+  const compare = m.configs.length > 1 ? { text: "Compare its families", href: viewHref("families", state.url, null, m.configs), id: "compare-families" } : null;
+  const accounting = { text: "Open run accounting", href: viewHref("accounting", state.url), id: "open-accounting" };
+  const replay = cfgRuns.some((r) => r.files?.trace) ? { text: "Replay these seeds", href: viewHref("replay", state.url, state.config), id: "replay-seeds" } : null;
+  const primary = compare ?? accounting;
+  const notDone = cfgRuns.some((r) => r.status !== "completed");
+  nextSteps($("next"), { primary, secondary: [replay, notDone && primary !== accounting ? accounting : null] });
+}
+
 // A run's address (UX-266: built where every other view link is built), or null for data from disk.
 const runAddress = (r) => (state.url ? `${viewHref("run", state.url, r.config_id)}&run=${encodeURIComponent(r.run_id)}` : null);
 
@@ -109,6 +123,7 @@ function render() {
   }
   $("phase-wrap").hidden = phases.length < 2;
   if (state.url) syncAddress({ phase: state.phase });   // the phase in view, or none (UX-220)
+  drawNext(cfgRuns);
   const runs = state.phase === null ? cfgRuns : cfgRuns.filter((r) => phaseOf(r) === state.phase);
   const excluded = runs.filter((r) => r.excluded);
   const rep = m.reporters.find((r) => r.name === state.reporter);

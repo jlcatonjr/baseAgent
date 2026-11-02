@@ -29,7 +29,7 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         const data = await text(page, "#data-line");
         check("fix-disk-after-link", "disk data is named as itself, not as the linked experiment", data.includes("baseline") && !data.includes("schelling-sweep"), data);
         check("fix-disk-after-link", "the address drops the linked data after a disk open", !/[?&](manifest|run)=/.test(page.url()), page.url());
-        check("fix-disk-after-link", "no link points into the other experiment", (await page.locator("#links a").count()) === 0);
+        check("fix-disk-after-link", "no link points into the other experiment", (await page.locator("#links a, #next a, #next button").count()) === 0);
         await page.reload();
         await page.waitForLoadState("networkidle");
         // UX-252: what the reader sees after the reload is the page's empty state, not merely "not Opened"
@@ -38,11 +38,11 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
           !(await text(page, "#status")).startsWith("Opened") && (await page.getAttribute("#status", "data-kind")) !== "error" &&
           !(await text(page, "#data-line")).includes("schelling-sweep"), await text(page, "main"));
       },
-      // R2 (UX-215): "replay its trace" keeps the run's experiment, family, run and status in view.
+      // R2 (UX-215): "Replay this run" (the next step that replaced "replay its trace") keeps the run's experiment, family, run and status in view.
       async "fix-run-replay"(page) {
-        const href = await page.getByRole("link", { name: "replay its trace" }).getAttribute("href");
+        const href = await page.locator("#next").getByRole("link", { name: "Replay this run" }).getAttribute("href");
         check("fix-run-replay", "the run's replay link carries its experiment and run", /[?&]manifest=/.test(href) && /[?&]run=r09/.test(href), href);
-        await page.getByRole("link", { name: "replay its trace" }).click();
+        await page.locator("#next").getByRole("link", { name: "Replay this run" }).click();
         await page.waitForLoadState("networkidle");
         await page.waitForTimeout(500);
         const crumbs = await text(page, "#crumbs");
