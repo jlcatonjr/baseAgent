@@ -1,15 +1,17 @@
 // S3 trace replay (report 06 §6.2). One trace, or the traces of one configuration from a batch manifest (the strip).
 // A strip shows only runs that the manifest says share a configuration; nothing is averaged here.
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed, UrlSource } from "../lib/load.js";
-import { contextBar, syncAddress } from "../lib/context.js";
+import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
 const MAX_STRIP = 8;
 const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, series: null, timer: null, market: false, mrun: 0 };
+// A run's page, in the open experiment (only for data with an address: disk data gets no cross-page steps).
+const runHref = (configId, runId) => `${viewHref("run", state.url, configId)}&run=${encodeURIComponent(runId)}`;
 
 initHeader();
 openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen,
@@ -47,6 +49,8 @@ async function onOpen({ source, rel, label, name }) {
       `${plural(state.manifest.configs.length, "setting")}. File hashes checked.`);
   } else if (doc && doc.schema === "baseagent-trace/v1") {
     state.manifest = null;
+    state.url = null;   // a lone file is no experiment: no steps into one
+    state.only = null;
     $("config-wrap").hidden = true;
     const tr = prep(projectTrace(doc, label));
     state.market = isMarketTrace(tr);
@@ -56,6 +60,12 @@ async function onOpen({ source, rel, label, name }) {
     notices([["warn", "One trace file, opened on its own: it has no run record, so its setting, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
     start();
+    // A lone file's one step (path map): another file, from the chooser on this page.
+    nextSteps($("next"), { secondary: [{ text: "Open another trace file", id: "another-file", onClick: () => {
+      const more = $("open").querySelector("details.open-other");
+      if (more) more.open = true;
+      $("open-file")?.focus();
+    } }] });
     status($("status"), `Opened ${name}: ${state.runs[0].trace.frames.length} frames of ${state.runs[0].trace.model}.`);
   } else {
     throw new LoadError(`${label} is neither a baseagent-trace/v1 file nor a baseagent-manifest/v1 file`);
@@ -85,6 +95,8 @@ function fillConfigs() {
 async function loadConfig(configId, only = null) {
   stop();
   const m = state.manifest;
+  state.config = configId;
+  state.only = only;
   const { labels } = configLabels(m.configs);
   await contextBar({ view: "replay", url: state.url, name: state.name, configs: m.configs, config: configId, configLabel: labels.get(configId), run: only, runs: m.runs });
   if (state.url) syncAddress({ config: configId, run: only });
@@ -96,9 +108,7 @@ async function loadConfig(configId, only = null) {
   if (only) {
     const one = shown[0];
     // The run's status is said where the run is named, grid or not (UX-240: a market run has no grid to badge).
-    intro.replaceChildren(`Run ${one.run_id}, seed ${one.seed}, of this family, frame by frame. Status: `, badge(one.status), ". ",
-      el("button", { type: "button", class: "linkish", text: "Show all the seeds of this family side by side" }));
-    intro.querySelector("button").addEventListener("click", () => loadConfig(configId).catch((e) => status($("status"), e.message, "error")));
+    intro.replaceChildren(`Run ${one.run_id}, seed ${one.seed}, of this family, frame by frame. Status: `, badge(one.status), ". ");
   } else {
     intro.textContent = "The seeds of one family side by side, frame by frame, so a single run isn't read as the result.";
   }
@@ -114,7 +124,7 @@ async function loadConfig(configId, only = null) {
   const noTrace = only ? [] : runs.filter((r) => !r.files.trace);
   if (noTrace.length) {
     n.push(["warn", `${noTrace.length} of ${plural(runs.length, "run")} in this family saved no trace: ` +
-      noTrace.map((r) => `${r.run_id} (seed ${r.seed}, ${r.status}: ${r.reason})`).join("; ") + ". See run accounting."]);
+      noTrace.map((r) => `${r.run_id} (seed ${r.seed}, ${r.status}: ${r.reason})`).join("; ") + "."]);
   }
   if (withTrace.length > MAX_STRIP) n.push(["info", `Showing the first ${MAX_STRIP} of ${withTrace.length} traced runs.`]);
   if (new Set(runs.map((r) => r.commit)).size > 1) n.push(["warn", "These runs were made from different code commits."]);
@@ -126,11 +136,15 @@ async function loadConfig(configId, only = null) {
     $("series-chart").closest("figure").hidden = true;
     $("tick-label").textContent = "";
     $("legend").replaceChildren();
-    const acc = state.url ? el("a", { href: `../accounting/index.html?manifest=${encodeURIComponent(state.url)}`, text: "run accounting" }) : "run accounting";
     // UX-242: the chooser is named, and offered only when there is another family to choose.
     const other = !$("config-wrap").hidden && m.configs.length > 1;
-    $("grids").replaceChildren(el("p", { class: "empty-state" }, "No run in this family saved a trace, so there is nothing to replay. ",
-      ...(other ? ["Choose another family in the Family (setting) chooser, or see"] : ["See"]), " why runs saved what they did in ", acc, "."));
+    // The way on is the empty state's own steps (path map): why the runs saved no trace, and the family's runs.
+    nextSteps($("next"));
+    const steps = state.url ? nextSteps(null, { primary: { text: "Open run accounting", href: viewHref("accounting", state.url), id: "accounting" },
+      secondary: [{ text: "Open its family", href: viewHref("ensemble", state.url, configId), id: "family" }] }) : null;
+    $("grids").replaceChildren(el("div", { class: "empty-state" }, el("p", {}, "No run in this family saved a trace, so there is nothing to replay. ",
+      ...(other ? ["Choose another family in the Family (setting) chooser, or see"] : ["See"]), " why runs saved what they did in run accounting."),
+      ...(steps ? [steps] : [])));
     $("series-chart").replaceChildren();
     $("series-twin").replaceChildren();
     $("events-fig").hidden = true;
@@ -139,6 +153,24 @@ async function loadConfig(configId, only = null) {
     return;
   }
   start();
+  drawSteps(configId, only, withTrace.length, noTrace.length);
+}
+
+// The next-steps bar (path map §2). One run: back to its record, all the seeds, its family. The seeds: their family,
+// the experiment's other families, and run accounting when some runs saved no trace. Disk data has no address, so it
+// gets only the steps on this page.
+function drawSteps(configId, only, traced, untraced) {
+  const url = state.url, m = state.manifest;
+  const family = url ? { text: only ? "Open its family" : "Open this family", href: viewHref("ensemble", url, configId), id: "family" } : null;
+  if (only) {
+    nextSteps($("next"), { primary: url ? { text: `Back to run ${only}`, href: runHref(configId, only), id: "run" } : null,
+      secondary: [traced > 1 ? { text: "Replay all seeds", id: "all-seeds", onClick: () => loadConfig(configId)
+        .then(() => $("next").querySelector(".cta")?.focus()).catch((e) => status($("status"), e.message, "error")) } : null, family] });
+    return;
+  }
+  nextSteps($("next"), { primary: family, secondary: [
+    url && m.configs.length > 1 ? { text: "Compare its families", href: viewHref("families", url, null, m.configs), id: "families" } : null,
+    url && untraced ? { text: "Open run accounting", href: viewHref("accounting", url), id: "accounting" } : null] });
 }
 
 // A run's own notice, in the run page's words (run/run.js), so its replay reads the same as its record (UX-240).
@@ -210,6 +242,8 @@ function buildGrids() {
     r.caption = el("figcaption");
     const head = el("div", {}, el("strong", { text: r.label }), " ");
     if (r.status) head.append(badge(r.status));
+    // Each seed opens its run's record (path map: "Open run rNN"); one run's replay has "Back to run" instead.
+    if (state.url && !state.only && r.run_id) head.append(" ", rowAction(`Open run ${r.run_id}`, runHref(state.config, r.run_id)));
     box.append(el("figure", {}, head, canvas, r.caption));
   }
   const tr = state.runs[0].trace;

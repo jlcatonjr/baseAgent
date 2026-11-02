@@ -53,14 +53,14 @@ export function register({ check, MAN, ROOT, path, fs, registry, PY, REPO }) {
         check("fix-run-replay", "the heading reads Replay of run r09", (await text(page, "header h1")) === "Replay of run r09", await text(page, "header h1"));
         const title = await page.title();
         check("fix-run-replay", "the window title names no file path", title.length > 0 && !/\.json|\.\.\//.test(title), title);
-        await page.getByRole("button", { name: /Show all the seeds/ }).click();
+        await page.getByRole("button", { name: "Replay all seeds" }).click();   // a next step since the path calls to action
         await page.waitForTimeout(600);
         check("fix-run-replay", "from one run, all the family's seeds are one click away", (await page.locator("#grids strong").count()) > 1);
       },
       // R3 (UX-216, UX-227): where no run saved a trace, no replay control that does nothing, and the tab says so.
       async "fix-no-traces"(page) {
         check("fix-no-traces", "no replay controls that do nothing", !(await page.locator("#play").isVisible()) && !(await page.locator("#tick").isVisible()));
-        check("fix-no-traces", "the page says there is nothing to replay, and where to look", (await text(page, "#grids")).includes("nothing to replay") && (await page.locator("#grids a").count()) === 1);
+        check("fix-no-traces", "the page says there is nothing to replay, and where to look", (await text(page, "#grids")).includes("nothing to replay") && (await page.locator("#grids .empty-state .cta.primary").count()) === 1);
         check("fix-no-traces", "the replay tab says the family has no traces", (await text(page, "#exp-nav [aria-current]")).includes("(no traces)"));
         await page.selectOption("#config", { index: 0 });
         await page.waitForTimeout(600);

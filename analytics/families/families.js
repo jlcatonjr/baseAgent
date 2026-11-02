@@ -9,7 +9,7 @@ import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSou
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, readBasket, store, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, store, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -17,6 +17,12 @@ const state = { fams: [], phases: [], phase: null };
 const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 const COLORS = ["--series-1", "--series-2", "--series-3"];
+// Results, at a family's experiment when it came from the results server (else the list of experiments).
+const resultsAt = (manifest) => { const place = serverPlace(manifest); return place ? resultsHref(place.root, place.rel) : "../results/index.html"; };
+// The hub's example comparison (three families of the sweep), for a reader with nothing chosen.
+const EXAMPLE = `index.html?${["26424a9dceadbcb0", "2163c3ec4097060d", "7d2196a0d122b488"].map((c) => `f=${encodeURIComponent(`../fixtures/schelling-sweep/manifest.json|${c}`)}`).join("&")}`;
+// Clearing the saved choice (the basket chosen on Results): the nav's count goes, and `then` redraws what depended on it.
+const clearStep = (then) => ({ text: "Clear the choice", id: "clear", onClick: () => { store(BASKET_KEY, "[]"); drawCompareNav([]); then(); } });
 
 initHeader();
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
@@ -109,7 +115,15 @@ async function load() {
   state.common = common;
   applyPhase();
   status($("status"), `Opened ${plural(state.fams.length, "family", "families")} from ${plural(manifests.size, "experiment")}; every table's hash checked.`);
+  drawSteps();
   render();
+}
+
+// The next steps once families are shown (path map): change them on Results (at the first family's experiment), and
+// clear the saved choice when there is one to clear (no button that does nothing).
+function drawSteps() {
+  const clear = readBasket().length ? clearStep(() => { drawSteps(); $("next").querySelector(".cta")?.focus(); status($("status"), "The saved choice is cleared; the families shown stay until you leave this page."); }) : null;
+  nextSteps($("next"), { secondary: [{ text: "Change the families", href: resultsAt(state.fams[0].url), id: "change" }, clear] });
 }
 
 // The runs each family contributes: those of the chosen phase when the families span several (never a mix), and of
@@ -158,10 +172,11 @@ function drawList() {
     f.runs.forEach((r) => k[r.status]++);
     const ex = f.runs.filter((r) => r.excluded);
     const phases = [...new Set(f.all.map(phaseOf))];
-    // Each family opens in One family, and its experiment in Results when it came from the results server (UX-031).
+    // Each family opens in One family, and its experiment in Results when it came from the results server (UX-031):
+    // row actions, whose own text names the row (path map).
     const place = serverPlace(f.url);
-    return el("tr", {}, el("td", {}, el("a", { href: viewHref("ensemble", f.url, f.config), text: f.label })),
-      el("td", {}, place ? el("a", { href: resultsHref(place.root, place.rel), text: f.name }) : f.name),
+    return el("tr", {}, el("td", {}, rowAction(f.label, viewHref("ensemble", f.url, f.config))),
+      el("td", {}, place ? rowAction(f.name, resultsHref(place.root, place.rel)) : f.name),
       el("td", { text: f.setting }), el("td", { text: f.m.model }),
       el("td", { text: state.phase === null ? phases.join(", ") : `${state.phase} (of ${phases.join(", ")})` }), el("td", { class: "num", text: String(f.runs.length) }),
       el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }),
@@ -311,27 +326,38 @@ async function offerLinked(spec) {
   if (!label) throw new LoadError(`setting ${config} is not in ${name}`);
   status($("status"), "This link names one family; choose at least one more to compare.", "warn");
   dataLine(name, codeOf(m));   // which experiment the family is from (orientation)
-  $("chosen").replaceChildren(el("p", {}, el("a", { href: viewHref("ensemble", url, config), text: `${name}: ${label}` })),
-    el("p", {}, "In ", el("a", { href: "../results/index.html", text: "Results" }), ", tick \"compare\" beside it and at least one more family; they may come from different experiments."));
+  $("chosen").replaceChildren(el("p", {}, el("strong", { text: `${name}: ${label}` })),
+    el("p", {}, "In Results, tick \"compare\" beside it and at least one more family; they may come from different experiments."),
+    oneSteps(url, config));
+}
+
+// One family named or chosen (path map): choose another on Results at its experiment; or open it. `extra` adds a step.
+function oneSteps(url, config, extra = null) {
+  return nextSteps(null, { primary: { text: "Choose another family", href: resultsAt(url), id: "choose" },
+    secondary: [{ text: "Open this family", href: viewHref("ensemble", url, config), id: "family" }, extra] });
 }
 
 function offerChosen() {
   const b = readBasket();
-  const toResults = el("a", { href: "../results/index.html", text: "Results" });
+  // After a clear, the next state's first step takes the focus, so it is not lost with the button that went.
+  const clear = clearStep(() => { offerChosen(); $("chosen").querySelector(".cta")?.focus(); });
   if (b.length >= 2) {
     const href = `index.html?${b.map((x) => `f=${encodeURIComponent(`${x.manifest}|${x.config}`)}`).join("&")}`;
     status($("status"), `You have chosen ${plural(b.length, "family", "families")} on Results.`);
     $("chosen").replaceChildren(el("ul", {}, ...b.map((x) => el("li", { text: x.label }))),
-      el("p", {}, el("a", { href, class: "primary", text: `Compare these ${b.length} families` }), " · change the choice in ", toResults, "."));
+      nextSteps(null, { primary: { text: `Compare these ${b.length} families`, href, id: "compare" },
+        secondary: [{ text: "Change the families", href: resultsAt(b[0].manifest), id: "change" }, clear] }));
     return;
   }
   status($("status"), b.length === 1 ? "One family chosen; choose at least one more." : "No families chosen yet.", "warn");
-  // The one chosen family: where it came from, and a way to remove it (UX-031).
-  const one = b.length === 1 ? (() => {
-    const place = serverPlace(b[0].manifest);
-    const rm = el("button", { type: "button", text: "Remove it" });
-    rm.addEventListener("click", () => { store(BASKET_KEY, "[]"); drawCompareNav([]); offerChosen(); });
-    return el("p", {}, place ? el("a", { href: resultsHref(place.root, place.rel), text: b[0].label }) : b[0].label, " ", rm);
-  })() : null;
-  $("chosen").replaceChildren(...(one ? [one] : []), el("p", {}, "In ", toResults, ", open an experiment and tick \"compare\" beside two or more families; they may come from different experiments."));
+  // The one chosen family: its name, and the steps on (UX-031; path map): another family, this one, or clear it.
+  if (b.length === 1) {
+    $("chosen").replaceChildren(el("p", {}, el("strong", { text: b[0].label })),
+      el("p", {}, "In Results, tick \"compare\" beside at least one more family; it may come from a different experiment."),
+      oneSteps(b[0].manifest, b[0].config, clear));
+    return;
+  }
+  $("chosen").replaceChildren(el("p", {}, "In Results, open an experiment and tick \"compare\" beside two or more families; they may come from different experiments."),
+    nextSteps(null, { primary: { text: "Open your results", href: "../results/index.html", id: "results" },
+      secondary: [{ text: "Try the example", href: EXAMPLE, id: "example" }] }));
 }
