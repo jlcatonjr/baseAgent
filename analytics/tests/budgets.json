@@ -50,7 +50,7 @@
   "ux2-market-family": {"controls": 35, "aboveFold": 21},
   "ux2-words": {"controls": 34, "aboveFold": 21},
   "ux2-families-identity": {"controls": 28, "aboveFold": 16},
-  "versions": {"controls": 21, "aboveFold": 16},
+  "versions": {"controls": 22, "aboveFold": 17},
   "depth": {"controls": 18, "aboveFold": 18},
   "fix-disk-after-link": {"controls": 42, "aboveFold": 21},
   "fix-run-replay": {"controls": 42, "aboveFold": 21},

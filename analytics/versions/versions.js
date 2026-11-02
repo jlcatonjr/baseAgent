@@ -4,7 +4,7 @@
 // The page compares code identities for equality only; it runs no check and computes no verdict.
 import { api, queryParam } from "../lib/load.js";
 import { crumbsOnly, resultsHref, setTitle } from "../lib/context.js";
-import { dataLine, el, fitChoice, initHeader, plural, read, ROOT_KEY, status, store, tableTwin, utcDate, missingFolderNodes, substituted } from "../lib/ui.js";
+import { dataLine, el, fitChoice, initHeader, nextSteps, plural, read, ROOT_KEY, rowAction, status, store, tableTwin, utcDate, missingFolderNodes, substituted } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const NO_STUDY = "No study recorded";
@@ -60,7 +60,7 @@ async function selectRoot(id) {
   const studies = new Set(experiments.map((e) => e.study ?? NO_STUDY));
   status($("status"), state.root.available ? `${state.root.label}: ${plural(experiments.length, "experiment")} in ${plural(studies.size, "study", "studies")}.`
     : `Folder ${state.root.label} is missing.`, state.root.available ? "info" : "warn");
-  if (!state.root.available) $("studies").replaceChildren(el("p", { class: "empty-state" }, ...missingFolderNodes(state.root)));
+  if (!state.root.available) { $("studies").replaceChildren(el("p", { class: "empty-state" }, ...missingFolderNodes(state.root))); $("next").replaceChildren(); }
 }
 
 // The manifest's code block, from the experiment list (the results server summarises it): identity and file count.
@@ -132,12 +132,21 @@ function item(e, prev, groupStudy) {
   if (prev === null && e.supersedes) meta.push(["Supersedes", e.supersedes]);
   return el("li", { "data-id": expId(e), id: `v-${expId(e)}` },
     // The experiment opens in Results (UX-015).
-    el("p", { class: "exp-h" }, el("a", { href: resultsHref(state.root.id, e.rel), text: e.name })),
+    el("p", { class: "exp-h" }, rowAction(e.name, resultsHref(state.root.id, e.rel))),
     el("p", { class: "exp-id", text: `id ${expId(e)}` }),
     prev ? el("p", { class: "rel" }, "supersedes ", el("a", { href: `#v-${expId(prev)}`, text: expId(prev) }),
       (prev.study ?? NO_STUDY) !== groupStudy ? ` (of ${prev.study ?? "no study"})` : "") : null,
     el("dl", { class: "kv" }, ...meta.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])),
     checksBlock(e.checks));
+}
+
+// The next step (path map §2): open the latest experiment, the head of a lineage (an experiment nothing supersedes),
+// the most recently started of them; on a tie, the first shown. A chain that ends in a cycle has no head.
+function drawNext(chains, names, groups) {
+  const heads = names.flatMap((s) => groups.get(s)).filter((c) => !c.cycle).map((c) => c.items[c.items.length - 1]);
+  const latest = heads.reduce((a, e) => (!a || String(e.started ?? "") > String(a.started ?? "") ? e : a), null);
+  nextSteps($("next"), latest ? { primary: { text: "Open the latest experiment", label: `Open the latest experiment, ${latest.name}`,
+    href: resultsHref(state.root.id, latest.rel), id: "latest" }, why: `The latest: ${latest.name}${latest.study ? ` (${latest.study})` : ""}.` } : {});
 }
 
 function draw() {
@@ -169,6 +178,7 @@ function draw() {
         ...(c.broken ? [el("li", { class: "broken", text: `${c.broken}: not in this folder (broken link)` })] : []),
         ...c.items.map((e, i) => item(e, i ? c.items[i - 1] : null, s))))];
   }));
+  drawNext(chains, names, groups);   // after the chains are sorted as shown
   const supersededBy = new Map();
   for (const e of state.exps) if (e.supersedes) supersededBy.set(e.supersedes, [...(supersededBy.get(e.supersedes) ?? []), expId(e)]);
   const ids = new Set(state.exps.map(expId));

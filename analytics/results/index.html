@@ -57,11 +57,11 @@ python -m baseagent.analytics.results roots select NAME   # the default for new 
     </details>
   </section>
   <section class="panel" id="detail" hidden aria-labelledby="detail-h">
-    <p><a id="back-list" href="#">All experiments in this folder</a></p>
     <h2 id="detail-h" tabindex="-1"></h2>
     <p id="detail-status" class="status" role="alert" data-kind="error" hidden></p>
     <div id="detail-notices"></div>
     <dl class="kv" id="detail-meta"></dl>
+    <div id="detail-next"></div>
     <h3 id="fam-h">Families (one per setting)</h3>
     <p class="lede">Open a family to see how its runs differ by seed. Tick two or more, here or in other experiments, to compare them.</p>
     <div id="families"></div>
@@ -70,7 +70,7 @@ python -m baseagent.analytics.results roots select NAME   # the default for new 
       <p id="basket-status" role="status" aria-live="polite"></p>
       <p id="basket-empty">None chosen. Tick "compare" beside two or more families; they may come from different experiments.</p>
       <ul id="basket" class="labels"></ul>
-      <p><a id="compare-link" class="primary" hidden href="#">Compare these families</a> <button type="button" id="clear-basket" hidden>Clear the choice</button></p>
+      <p><a id="compare-link" class="cta primary" data-step="compare-chosen" hidden href="#">Compare these families</a> <button type="button" id="clear-basket" hidden>Clear the choice</button></p>
     </div>
     <h3 id="runs-h">Runs</h3>
     <div class="controls"><label>Family (setting)<select id="run-family"></select></label></div>

@@ -373,14 +373,14 @@ const TESTS = {
     check("results", "the comparison tray sits under the families", await page.isVisible("#basket-panel"));
     // UX-029/043b: an experiment whose manifest can't be read says so where the reader is looking.
     await page.route("**/api/file/**/manifest.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "{" }));
-    await page.click("#back-list");
+    await page.locator("#crumbs a", { hasText: "folder examples" }).click();   // the folder crumb is the way back
     await page.waitForTimeout(300);
     await page.getByRole("link", { name: "Density sweep" }).click();
     await page.waitForTimeout(500);
     check("results", "an experiment that can't be opened shows the error in its view", await page.isVisible('#detail [role="alert"]') &&
       (await page.textContent("#detail-status")).startsWith("Could not open Density sweep"), await page.textContent("#detail-status"));
     await page.unroute("**/api/file/**/manifest.json");
-    await page.click("#back-list");
+    await page.locator('#detail-next a.cta.primary[data-step="back"]').click();   // unreadable: the way back is the primary
     await page.waitForTimeout(300);
     await page.getByRole("link", { name: "Density sweep" }).click();
     await page.waitForTimeout(500);

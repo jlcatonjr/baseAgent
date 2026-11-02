@@ -4,7 +4,7 @@
 // (#root=<id>&exp=<rel>). Experiment names are real links, so Back, reload, a new tab and a shared link all work.
 import { api, configLabels, openManifest, UrlSource } from "../lib/load.js";
 import { contextBar, crumbsOnly, resultsHref, viewHref } from "../lib/context.js";
-import { missingFolderNodes, substituted, badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, plural, read, readBasket, ROOT_KEY, showRelease, status, store, utcDate } from "../lib/ui.js";
+import { missingFolderNodes, substituted, badge, BASKET_KEY, clearReleases, codeOf, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, plural, read, readBasket, ROOT_KEY, rowAction, showRelease, status, store, utcDate } from "../lib/ui.js";
 
 const $ = (id) => document.getElementById(id);
 const MAX_RUN_ROWS = 200;   // runs listed on screen at most (UX-012); Run accounting lists and downloads them all
@@ -24,7 +24,12 @@ start();
 function saveBasket() { store(BASKET_KEY, JSON.stringify(state.basket)); drawCompareNav(state.basket); }
 // An error shows where the reader is looking (UX-029): in the experiment view when one is open, else in the list's status.
 function fail(e) {
-  if (state.exp) { $("detail-status").textContent = `Could not open ${state.exp.name}: ${e.message}.`; $("detail-status").hidden = false; }
+  if (state.exp) {
+    $("detail-status").textContent = `Could not open ${state.exp.name}: ${e.message}.`;
+    $("detail-status").hidden = false;
+    state.man = null;
+    drawNext();   // unreadable: the way back, as for a withheld or unfinished experiment
+  }
   else status($("status"), `Could not read the folder: ${e.message}`, "error");
 }
 const hashParams = () => new URLSearchParams(location.hash.slice(1));
@@ -119,7 +124,7 @@ function drawExperiments() {
   const cols = [["experiment"], ["model", "narrow"], ["started", "narrow"], ["status"], ["runs"], ["design (settings × seeds)", "narrow"], ["tags", "narrow"]];
   const head = el("tr", {}, ...cols.map(([c, k]) => el("th", { scope: "col", class: k ?? null, text: c })));
   const body = rows.map((e) => el("tr", {},
-    el("th", { scope: "row" }, el("a", { href: `#${new URLSearchParams({ root: state.root.id, exp: e.rel })}`, text: e.name })),
+    el("th", { scope: "row" }, rowAction(e.name, `#${new URLSearchParams({ root: state.root.id, exp: e.rel })}`)),
     el("td", { class: "narrow", text: e.model ?? "–" }), el("td", { class: "narrow", text: e.started ? utcDate(e.started) : "–" }),
     el("td", { text: e.status }), el("td", { text: e.runs ? `${fmt(e.runs, 4, true)} (${counts(e.counts).replace(/ /g, "")})` : "–" }),
     el("td", { class: "narrow", text: e.configs ? `${e.configs} × ${e.seeds}` : "–" }), el("td", { class: "narrow", text: (e.tags ?? []).join(", ") })));
@@ -134,8 +139,6 @@ async function openExperiment(e) {
   state.exp = e;
   $("list-view").hidden = true;
   $("detail").hidden = false;
-  $("back-list").href = `#${new URLSearchParams({ root: state.root.id })}`;
-  $("back-list").textContent = `All experiments in ${state.root.label}`;
   document.querySelector("header h1").textContent = e.name;   // the heading names what is open (UX-228)
   $("detail-h").replaceChildren(el("span", { class: "skip", text: `${e.name}: ` }), "Summary");   // focus lands here (UX-241)
   $("basket-status").textContent = "";   // the last "Added …" was said about another experiment (UX-230)
@@ -154,6 +157,7 @@ async function openExperiment(e) {
   $("detail-meta").replaceChildren(...shown.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   $("families").replaceChildren();
   $("runs").replaceChildren();
+  $("detail-next").replaceChildren();
   state.man = null;
   clearReleases();
   dataLine(null, null);
@@ -163,10 +167,13 @@ async function openExperiment(e) {
   $("run-family").closest("label").hidden = true;
   $("detail-status").hidden = true;
   if (state.moved) $("detail-h").focus();
+  // The folder crumb is the way back to the list (it replaces "All experiments in …"); contextBar redraws it once the
+  // manifest is read, and until then (or if it can't be read) this one stands.
+  crumbsOnly([["Results", "../results/index.html"], [`folder ${state.root.label}`, resultsHref(state.root.id)], [e.name, null]]);
   if (!finished) {
-    crumbsOnly([["Results", "../results/index.html"], [`folder ${state.root.label}`, resultsHref(state.root.id)], [e.name, null]]);
     $("exp-nav").hidden = true;
     $("fam-h").nextElementSibling.hidden = true;
+    drawNext();
     return;
   }
   $("fam-h").nextElementSibling.hidden = false;
@@ -191,6 +198,33 @@ async function openExperiment(e) {
       "within one phase at a time and say so; runs of different phases are never pooled." }));
   }
   drawFamilies();
+  drawNext();
+}
+
+// The Summary's next steps (path map §2), under the summary list. Finished: the primary depends on the data (runs not
+// completed, then two or more families, else the one family), the other two follow, and Versions when the experiment
+// has a study or supersedes another. Two or more families chosen in the tray: its "Compare these N families" is the
+// one primary, so these drop to secondary. Withheld, unfinished or unreadable: the way back to the list.
+function drawNext() {
+  const e = state.exp, m = state.man;
+  if (!e) return;
+  const versions = { text: "Open in Versions", href: `../versions/index.html?${new URLSearchParams({ root: state.root.id })}`, id: "versions" };
+  if (!m) {
+    nextSteps($("detail-next"), { primary: { text: "Back to all experiments", href: `#${new URLSearchParams({ root: state.root.id })}`, id: "back" },
+      secondary: [e.study ? versions : null] });
+    return;
+  }
+  const n = { completed: 0, censored: 0, failed: 0 };
+  m.runs.forEach((r) => { n[r.status] = (n[r.status] ?? 0) + 1; });
+  const open = m.runs.length - n.completed;
+  const acc = { text: "Open run accounting", href: viewHref("accounting", state.manUrl), id: "accounting" };
+  const fams = m.configs.length > 1 ? { text: "Compare its families", href: viewHref("families", state.manUrl, null, m.configs), id: "compare-families" } : null;
+  const fam = m.configs.length ? { text: m.configs.length > 1 ? "Open the first family" : "Open its family", href: viewHref("ensemble", state.manUrl, m.configs[0].config_id), id: "family" } : null;
+  const order = open ? [acc, fams, fam] : fams ? [fams, acc, fam] : [fam, acc];
+  const steps = [...order.filter(Boolean), e.study || e.supersedes ? versions : null].filter(Boolean);
+  const tray = state.basket.length >= 2;
+  const why = open && !tray ? `${open} of ${plural(m.runs.length, "run")} did not complete: ${n.censored} stopped early (censored), ${n.failed} failed.` : null;
+  nextSteps($("detail-next"), tray ? { secondary: steps } : { primary: steps[0], secondary: steps.slice(1), why });
 }
 
 function drawFamilies() {
@@ -215,7 +249,7 @@ function drawFamilies() {
       $("basket-status").textContent = `${box.checked ? "Added" : "Removed"} ${label}.`;
     });
     // The family's name opens it; the row header gives every link in the row its context (UX-011).
-    return el("tr", {}, el("th", { scope: "row" }, el("a", { href: viewHref("ensemble", state.manUrl, c.config_id), text: label })),
+    return el("tr", {}, el("th", { scope: "row" }, rowAction(label, viewHref("ensemble", state.manUrl, c.config_id))),
       el("td", { class: "num", text: fmt(runs.length, 4, true) }),
       el("td", { text: `${k.completed} / ${k.censored} / ${k.failed}` }), ...opt.map(([key]) => el("td", { text: tally(runs, key) || "–" })),
       replayCell(c, label),
@@ -236,7 +270,7 @@ function drawFamilies() {
 function replayCell(c, label) {
   const none = !state.man.runs.some((r) => r.config_id === c.config_id && r.files?.trace);
   return el("td", {}, none ? el("span", { class: "muted", text: "no traces" })
-    : el("a", { href: viewHref("replay", state.manUrl, c.config_id), "aria-label": `Replay seeds of ${label}`, text: "Replay seeds" }));
+    : rowAction("Replay seeds", viewHref("replay", state.manUrl, c.config_id), `Replay seeds of ${label}`));
 }
 
 function drawRuns() {
@@ -247,12 +281,13 @@ function drawRuns() {
   const runs = m.runs.filter((r) => !f || r.config_id === f);
   const head = el("tr", {}, ...["run", "family (setting)", "seed", "status", "reason"].map((c) => el("th", { scope: "col", text: c })));
   const body = runs.slice(0, MAX_RUN_ROWS).map((r) => el("tr", {},
-    el("th", { scope: "row" }, el("a", { href: `../run/index.html?${new URLSearchParams({ manifest: state.manUrl, run: r.run_id })}`, "aria-label": `Open run ${r.run_id}`, text: r.run_id })),
+    el("th", { scope: "row" }, rowAction(r.run_id, `../run/index.html?${new URLSearchParams({ manifest: state.manUrl, run: r.run_id })}`, `Open run ${r.run_id}`)),
     el("td", { text: labels.get(r.config_id) }), el("td", { class: "num", text: String(r.seed) }), el("td", {}, badge(r.status)), el("td", { text: r.reason })));
+  // The cap note's step is a secondary button beside it, not a link in the sentence.
   const cut = runs.length > MAX_RUN_ROWS
-    ? el("p", { class: "lede" }, `Showing the first ${MAX_RUN_ROWS} of ${plural(runs.length, "run")}. `,
-      el("a", { href: viewHref("accounting", state.manUrl), text: "Run accounting" }), " lists every run and downloads them.") : null;
-  $("runs").replaceChildren(...(cut ? [cut] : []), el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" },
+    ? [el("p", { class: "lede", text: `Showing the first ${MAX_RUN_ROWS} of ${plural(runs.length, "run")}. Run accounting lists every run and downloads them.` }),
+      el("p", {}, el("a", { class: "cta secondary", href: viewHref("accounting", state.manUrl), "data-step": "all-runs", text: "See all runs" }))] : [];
+  $("runs").replaceChildren(...cut, el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" },
     el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))));
 }
 
@@ -268,6 +303,7 @@ function drawBasket() {
   $("basket-empty").hidden = b.length > 1;
   const link = $("compare-link");
   link.hidden = b.length < 2;
+  drawNext();   // the tray's compare is the one primary while it shows
   $("clear-basket").hidden = b.length === 0;
   link.textContent = `Compare these ${b.length} families`;
   link.href = `../families/index.html?${b.map((x) => `f=${encodeURIComponent(`${x.manifest}|${x.config}`)}`).join("&")}`;
