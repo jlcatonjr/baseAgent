@@ -40,7 +40,7 @@ export function register({ check, tooltipWorks, ROOT, fs, path }) {
         const list = await page.textContent("#family-list");
         check("families-phases", "the families table names the excluded runs' rules", fx.runs.filter((r) => r.excluded && r.phase === phases[phases.length - 1])
           .every((r) => list.includes(`excluded by rule: ${r.excluded.rule}`)));
-        await tooltipWorks("families-phases", page, "#est circle");
+        await tooltipWorks("families-phases", page, "#est g.row > circle");
       },
       async "ensemble-phases"(page) {
         check("ensemble-phases", "the phase choice is shown", await page.isVisible("#phase"));

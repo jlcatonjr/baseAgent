@@ -1,15 +1,15 @@
 {
  "pages": {
   "r3-links-anchors": {
-   "controls": 38,
+   "controls": 40,
    "aboveFold": 20
   },
   "r3-links-disk": {
-   "controls": 38,
+   "controls": 40,
    "aboveFold": 20
   },
   "r3-links-more": {
-   "controls": 38,
+   "controls": 40,
    "aboveFold": 20
   }
  }

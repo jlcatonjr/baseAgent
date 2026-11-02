@@ -269,3 +269,16 @@ svg a.run:focus-visible { outline: none; }
 .exp-nav ul.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
 .exp-nav ul.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
 .exp-nav ul.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+
+/* Show each run (runMarks): a toggle that says whether it is on, and its opacity slider. */
+button.toggle { display: inline-flex; align-items: center; gap: 6px; }
+button.toggle .tick { display: inline-block; width: 1em; height: 1em; line-height: 1em; text-align: center; border: 1px solid var(--text-secondary); border-radius: 3px; font-size: 0.8rem; }
+button.toggle[aria-pressed="true"] { border-color: var(--accent); }
+button.toggle[aria-pressed="true"] .tick { background: var(--accent); border-color: var(--accent); color: var(--surface-1); }
+.run-marks-controls { margin: 0 0 8px; align-items: center; }
+/* a focused run stays fully visible whatever the opacity, with its focus ring (UX-280; CSS beats the attribute) */
+svg g.run-marks:focus-within { opacity: 1; }
+.run-marks-controls .inline { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.run-marks-controls input[type="range"] { min-width: 0; flex: 1 1 120px; max-width: 200px; }
+.run-marks-controls .inline label { color: var(--text-secondary); font-size: 0.85rem; }
+.run-marks-controls output { min-width: 3.5em; color: var(--text-primary); font-variant-numeric: tabular-nums; }

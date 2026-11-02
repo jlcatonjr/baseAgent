@@ -102,7 +102,7 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
   return { x, y };
 }
 
-// rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings]}]; margin: [lo, hi]
+// rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings], points?: [{value, hollow?}]}]; margin: [lo, hi]
 // shaded in neutral grey; reference: a value drawn as a line; note: text at the row's right end (e.g. "3 of 4");
 // xFormat: a tick format. Horizontal dot-and-interval, one row per item, one shared x-axis.
 // Narrow (under NARROW px, UX-105): each row's label goes on its own line(s) above its row, in full; three ticks; the
@@ -140,7 +140,7 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
   const svg = d3.select(node).append("svg").attr("class", "dot-interval").attr("viewBox", `0 0 ${width} ${height}`)
     .attr("width", width).attr("height", height);
   const g = svg.append("g").attr("transform", `translate(${labelW},${M.top})`);
-  const vals = rows.flatMap((r) => [r.estimate, r.lo, r.hi]).concat(margin ?? []).concat(reference ?? [])
+  const vals = rows.flatMap((r) => [r.estimate, r.lo, r.hi, ...(r.points ?? []).map((q) => q.value)]).concat(margin ?? []).concat(reference ?? [])
     .filter(Number.isFinite);
   const x = d3.scaleLinear().domain(vals.length ? d3.extent(vals) : [0, 1]).nice().range([0, iw]);
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
@@ -211,12 +211,21 @@ export function dotInterval(node, { rows, margin = null, reference = null, xLabe
     for (const i of clashes()) shown[i] = fit(nodes[i], whole[i], longest);   // the full label, cut at its end
     nodes.forEach((n, i) => { n.textContent = shown[i]; });
   }
+  // Each run's value (`row.points`: [{value, hollow}]), behind the interval and the mean so both stay on top: drawn
+  // only, never focused (the run's page lists it), and shown, hidden and faded by the Show each run control.
+  row.filter((r) => r.points?.length).append("g").attr("class", "run-marks").attr("aria-hidden", "true")
+    .selectAll("circle").data((r) => r.points.filter((q) => Number.isFinite(q.value))).join("circle")
+    .attr("cx", (q) => x(q.value)).attr("cy", (q, i) => ((i * 5) % 11) - 5).attr("r", 3.5)
+    .attr("fill", (q) => (q.hollow ? cssVar("--surface-1") : cssVar("--series-1"))).attr("stroke", cssVar("--series-1")).attr("stroke-width", 1);
   row.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi)).append("line")
     .attr("x1", (r) => x(r.lo)).attr("x2", (r) => x(r.hi)).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
     .attr("stroke-linecap", "round");
   const full = (r) => (r.tip[0] === r.label ? r.tip : [r.label, ...r.tip]);   // the full label first, never cut
+  // With runs drawn behind it, the estimate gets a surface halo and a dark ring, so it never reads as one more run (UX-282).
+  row.filter((r) => Number.isFinite(r.estimate) && r.points?.length).append("g").attr("class", "halo").attr("aria-hidden", "true")
+    .append("circle").attr("cx", (r) => x(r.estimate)).attr("r", 7).attr("fill", cssVar("--surface-1"));
   const dots = row.filter((r) => Number.isFinite(r.estimate)).append("circle").attr("cx", (r) => x(r.estimate))
-    .attr("r", 5).attr("stroke", cssVar("--series-1")).attr("stroke-width", 2)
+    .attr("r", 5).attr("stroke", (r) => cssVar(r.points?.length ? "--text-primary" : "--series-1")).attr("stroke-width", 2)
     .attr("fill", (r) => (r.mark === "hollow" ? cssVar("--surface-1") : cssVar("--series-1")))
     .attr("aria-label", (r) => full(r).join(", "));
   bindTip(dots, (r) => r.tip);

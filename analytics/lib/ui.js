@@ -479,3 +479,46 @@ export function nextSteps(container, { primary = null, secondary = [], why = nul
 }
 // A step from one row of a table: its visible text, where it goes, and an accessible name that names the row.
 export const rowAction = (text, href, label = null) => el("a", { class: "row-action", href, text, "aria-label": label });
+
+// -- each run's value against the mean (Jim, 2026-11-02) -------------------------------------------------------
+// A toggle that shows or hides the per-run marks (every `g.run-marks` under `scope`) and a slider for their opacity,
+// so the mean can be read against the values it averages. The charts draw the marks; `apply()` puts the choice back
+// on them after each redraw. Hidden marks leave the tab order (display none). `sync({runs, opacity})`, when given,
+// keeps the choice in the address: runs=hidden, opacity=N (the default is left out). `onApply(state)` runs after each
+// change, so a caption can say what is on screen (UX-283); `label(text)` renames the toggle for what the marks are
+// (UX-284: a histogram's bars, above 400 runs).
+let runMarksCount = 0;
+export function runMarks(container, scope, { opacity = 100, sync = null, onApply = null } = {}) {
+  const asked = Number(queryParam("opacity"));
+  const state = { shown: queryParam("runs") !== "hidden", opacity: Number.isInteger(asked) && asked >= 10 && asked <= 100 ? asked : opacity };
+  const id = `run-opacity-${++runMarksCount}`;
+  const tick = el("span", { class: "tick", "aria-hidden": "true" });
+  const name = el("span", { text: "Show each run" });
+  const toggle = el("button", { type: "button", class: "toggle", "data-control": "runs" }, tick, name);
+  const slider = el("input", { type: "range", id, min: 10, max: 100, step: 5, value: state.opacity, "data-control": "opacity" });
+  const out = el("output", { for: id });
+  const apply = () => {
+    toggle.setAttribute("aria-pressed", String(state.shown));
+    tick.textContent = state.shown ? "✓" : "";
+    slider.disabled = !state.shown;
+    // the disabled slider says why it is off (UX-288)
+    const said = `${state.opacity}%${state.shown ? "" : " (runs hidden)"}`;
+    slider.setAttribute("aria-valuetext", said);
+    out.textContent = said;
+    for (const g of scope.querySelectorAll("g.run-marks")) {
+      g.setAttribute("opacity", state.opacity / 100);
+      if (state.shown) g.removeAttribute("display"); else g.setAttribute("display", "none");
+    }
+    onApply?.(state);
+  };
+  const changed = () => {
+    apply();
+    sync?.({ runs: state.shown ? null : "hidden", opacity: state.opacity === opacity ? null : String(state.opacity) });
+  };
+  toggle.addEventListener("click", () => { state.shown = !state.shown; hideTip(); changed(); });
+  slider.addEventListener("input", () => { state.opacity = Number(slider.value); changed(); });
+  container.replaceChildren(el("div", { class: "controls run-marks-controls" }, toggle,
+    el("span", { class: "inline" }, el("label", { for: id, text: "Run opacity" }), slider, out)));
+  apply();
+  return { apply, state, label: (text) => { name.textContent = text; } };
+}

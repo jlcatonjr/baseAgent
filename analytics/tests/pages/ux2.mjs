@@ -89,7 +89,7 @@ export function register({ check, fs, path, ROOT }) {
         const charts = await page.$$eval("svg.dot-interval", (svgs) => svgs.filter((s) => s.getBoundingClientRect().width > 0).map((s) => ({
           labels: [...s.querySelectorAll("g.row text.row-label")].map((t) => ({ text: [...t.querySelectorAll("tspan")].map((x) => x.textContent).join(" "),
             bottom: t.getBoundingClientRect().bottom, row: t.parentNode.getBoundingClientRect() })),
-          dots: [...s.querySelectorAll("g.row circle")].map((c) => ({ aria: c.getAttribute("aria-label"), top: c.getBoundingClientRect().top })),
+          dots: [...s.querySelectorAll("g.row > circle")].map((c) => ({ aria: c.getAttribute("aria-label"), top: c.getBoundingClientRect().top })),
           ticks: s.querySelectorAll(".axis .tick").length })));
         const labels = (await page.$$eval("#family-list tbody tr td:first-child", (ts) => ts.map((t) => t.textContent)));
         check(P, "two dot-and-interval charts at 400px", charts.length === 2, `${charts.length}`);

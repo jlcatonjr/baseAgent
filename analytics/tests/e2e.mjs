@@ -455,7 +455,7 @@ const TESTS = {
     check("families", "the site nav marks Compare families", (await page.getAttribute('header nav a[data-nav="compare-families"]', "aria-current")) === "page");
     check("families", "each family links to One family", (await page.locator('#family-list tbody a[href*="ensemble/index.html"]').count()) === 3);
     const done = fixture.configs.slice(0, 3).map((c) => fixture.runs.filter((r) => r.config_id === c.config_id && r.status === "completed").length);
-    check("families", "a mean for each family with completed runs, none for the others", (await page.locator("#est circle").count()) === done.filter((k) => k > 0).length, JSON.stringify(done));
+    check("families", "a mean for each family with completed runs, none for the others", (await page.locator("#est g.row > circle").count()) === done.filter((k) => k > 0).length, JSON.stringify(done));
     check("families", "a difference for each other family with completed runs", (await page.locator("#diff circle").count()) === done.slice(1).filter((k) => k > 0).length);
     const before = await page.textContent("#diff-cap");
     await page.selectOption("#ref", "1");

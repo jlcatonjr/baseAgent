@@ -92,6 +92,12 @@ private and is never published.
   - **Main merged in.** `origin/main` was merged into the branch. The daily summary was joined by appending; the
     security log is main's bytes plus this branch's rows.
   - **Cleanup.** The round-2 lane worktrees were removed.
+- Analytics: each run against the mean (plan `tmp/by-week/2026-W45/run-marks/`). One family and Compare families
+  have a "Show each run" toggle and a "Run opacity" slider, kept in the address (`?runs=hidden`, `?opacity=`). One
+  family draws a dashed mean line through the dots; Compare families draws each family's runs behind its mean
+  (censored hollow) and rings the mean. Captions follow the toggle. `@ux-designer`'s audit (UX-280..289) is applied.
+  Checks: `tests/pages/run_marks.mjs`, proven by the 24 mutations in `tests/mutations.d/run_marks.mjs`. Existing
+  checks that counted every circle in a dot-and-interval chart now count the mean marks only.
 - Analytics: the paths users are expected to follow are drawn as steps (plan `tmp/by-week/2026-W44/paths-cta/`; path
   map by `@ux-designer`; built in three parallel lanes).
   - **Next steps.** Each view has a "Next steps" bar with one filled primary step and up to three outlined ones. The

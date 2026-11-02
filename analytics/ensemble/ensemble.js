@@ -6,7 +6,7 @@ import { configLabels, openManifest, queryParam, runTable, UrlSource } from "../
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, runMarks, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -17,6 +17,10 @@ const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 
 initHeader();
+// Show each run, and how strongly (Jim, 2026-11-02): the dots against the mean.
+// The caption says what is on screen (UX-283), so it is rebuilt when the runs are shown or hidden.
+const marks = runMarks($("dist-runs"), $("dist"), { sync: (p) => state.url && syncAddress(p),
+  onApply: (st) => { if (state.distCap) $("dist-cap").textContent = state.distCap(st.shown); } });
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
   what: "one family (the runs of one setting): each seed's trajectory with a band, one value per run, and the mean against the number of runs",
   example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
@@ -211,12 +215,15 @@ function render() {
   const cens = valued.filter((d) => d.run.status === "censored" && !d.run.excluded).length;
   const noValue = per.filter((d) => !Number.isFinite(d.value)).length;
   const lastTs = completed.map((d) => d.t).filter(Number.isFinite);
-  $("dist-cap").textContent = (valued.length > MAX_DOTS
-    ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each): each bar is ` +
-      "stacked, filled for completed runs, then outlined for censored runs and runs excluded by a rule. "
-    : `${statLabel}, one dot per run${cens || exclValued ? ": filled, completed; hollow, censored (the value at the cut-off) or excluded by a rule" : ""}. ` +
-      (state.url ? "Each dot opens its run. " : "")) +
-    `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : ".") +
+  const hist = valued.length > MAX_DOTS;
+  state.distCap = (shown) => (!shown
+    ? `${statLabel}: each run's ${hist ? "histogram bar" : "dot"} is hidden (${hist ? "Show the runs' histogram" : "Show each run"}); the "value per run" table lists ${state.url ? "and opens " : ""}every run. `
+    : hist
+      ? `${statLabel}, a histogram of the ${valued.length} runs' values (too many to draw one dot each): each bar is ` +
+        "stacked, filled for completed runs, then outlined for censored runs and runs excluded by a rule. "
+      : `${statLabel}, one dot per run${cens || exclValued ? ": filled, completed; hollow, censored (the value at the cut-off) or excluded by a rule" : ""}. ` +
+        (state.url ? "Each dot opens its run. " : "")) +
+    `Bar: the mean of the ${plural(ci.n, "completed run")} with ${MEAN_CI_METHOD}` + (ci.lo === null ? "; it needs at least two." : `; the dashed line carries the mean up${shown ? " through the runs" : ""}.`) +
     (cens ? ` ${plural(cens, "censored run")} left out of the mean.` : "") +
     (exclValued ? ` ${plural(exclValued, "run")} excluded by a rule left out of the mean (drawn hollow).` : "") +
     (state.phase !== null ? ` Phase ${state.phase} only.` : "") +
@@ -224,6 +231,7 @@ function render() {
       ? ` Completed runs' last samples fall at ${Us} ${Math.min(...lastTs)}–${Math.max(...lastTs)} (the "last t" column).` : "") +
     (noValue ? ` ${plural(noValue, "run")} ${noValue === 1 ? "has" : "have"} no value: ${kind === "window" ? "they end before the warm-up does" : "no sample"}.` : "") +
     (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "");
+  $("dist-cap").textContent = state.distCap(marks.state.shown);
   $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t", "phase", "excluded"],
     rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t, phaseOf(d.run), d.run.excluded ? `excluded by rule: ${d.run.excluded.rule}` : ""]),
     numeric: [1, 3, 4], filename: "per-run.csv", link: (row, i) => (i === 0 ? runAddress(per.find((d) => d.run.run_id === row[0]).run) : null) }));
@@ -280,6 +288,7 @@ function drawDist(valued, label) {
   if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(5));
   g.append("text").attr("x", iw).attr("y", ih + 32).attr("text-anchor", "end").text(label);
+  marks.label(valued.length > MAX_DOTS ? "Show the runs' histogram" : "Show each run");
   if (valued.length > MAX_DOTS) return drawHistogram(g, x, valued, iw, ih, ci);
   const yDots = ih * 0.4;
   // stack dots that would overlap (a simple beeswarm by sorted order)
@@ -291,6 +300,7 @@ function drawDist(valued, label) {
     placed.push({ ...d, k });
   }
   const cy = (d) => yDots - (d.k % 2 ? -1 : 1) * Math.ceil(d.k / 2) * 9;
+  const runs = g.append("g").attr("class", "run-marks");   // shown, hidden and faded by the Show each run control
   const nameOf = (d) => `${d.run.run_id}, seed ${d.run.seed}, ${d.run.status}${d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""}: ${fmt(d.value)}`;
   const tipOf = (d) => [`${d.run.run_id}, seed ${d.run.seed}`, d.run.status + (d.run.excluded ? `, excluded by rule: ${d.run.excluded.rule}` : ""), fmt(d.value)];
   const circle = (sel) => sel.attr("cx", (d) => x(d.value)).attr("cy", cy).attr("r", 4)
@@ -301,20 +311,22 @@ function drawDist(valued, label) {
     // tab by Ctrl/Cmd-click or middle-click, and can be copied. The anchor carries the name, the mark and the tab stop;
     // the circle inside it is only drawn. Data from disk has no address to open, so its dots stay plain.
     const runHref = (d) => runAddress(d.run);
-    const links = g.selectAll("a.run").data(placed).join("a").attr("class", "run").attr("href", runHref)
+    const links = runs.selectAll("a.run").data(placed).join("a").attr("class", "run").attr("href", runHref)
       .attr("aria-label", nameOf);
     circle(links.append("circle"));
     bindTip(links, (d) => [...tipOf(d), `open run ${d.run.run_id}`], { hint: "Enter opens the run", role: "link" });
   } else {
-    const dots = circle(g.selectAll("circle.run").data(placed).join("circle").attr("class", "run")).attr("aria-label", nameOf);
+    const dots = circle(runs.selectAll("circle.run").data(placed).join("circle").attr("class", "run")).attr("aria-label", nameOf);
     bindTip(dots, tipOf);
   }
   drawCI(g, x, ci, ih);
+  marks.apply();
 }
 
 function drawCI(g, x, ci, ih) {
   if (ci.lo !== null) {
     const yb = ih * 0.85;
+    meanRule(g, x, ci, yb - 24);
     g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);
     g.append("rect").attr("x", x(ci.mean) - 1.5).attr("y", yb - 6).attr("width", 3).attr("height", 12).attr("fill", cssVar("--text-primary"));
     g.append("text").attr("x", x(ci.mean)).attr("y", yb - 10).attr("text-anchor", "middle").text(`mean of completed, n = ${ci.n}`);
@@ -331,7 +343,8 @@ function drawHistogram(g, x, valued, iw, ih, ci) {
   const full = (d) => d.run.status === "completed" && !d.run.excluded;
   const parts = bins.flatMap((b) => { const k = b.filter(full).length;
     return [{ b, k, part: "completed", lo: 0, hi: k }, { b, k, part: "censored or excluded", lo: k, hi: b.length }].filter((q) => q.hi > q.lo); });
-  const bars = g.selectAll("rect.bin").data(parts).join("rect").attr("class", "bin").attr("data-part", (q) => q.part)
+  const runs = g.append("g").attr("class", "run-marks");
+  const bars = runs.selectAll("rect.bin").data(parts).join("rect").attr("class", "bin").attr("data-part", (q) => q.part)
     .attr("x", (q) => x(q.b.x0) + 0.5).attr("width", (q) => Math.max(1, x(q.b.x1) - x(q.b.x0) - 1))
     .attr("y", (q) => y(q.hi)).attr("height", (q) => y(q.lo) - y(q.hi))
     .attr("fill", (q) => (q.part === "completed" ? cssVar("--series-1") : cssVar("--surface-1")))
@@ -340,8 +353,16 @@ function drawHistogram(g, x, valued, iw, ih, ci) {
   bindTip(bars, (q) => [`${fmt(q.b.x0)} to ${fmt(q.b.x1)}`, plural(q.b.length, "run"), `${q.k} completed`, `${q.b.length - q.k} censored or excluded by a rule`]);
   if (ci.lo !== null) {
     const yb = ih * 0.88;
+    meanRule(g, x, ci, yb - 8);
     g.append("line").attr("x1", x(ci.lo)).attr("x2", x(ci.hi)).attr("y1", yb).attr("y2", yb).attr("stroke", cssVar("--text-primary")).attr("stroke-width", 2);
     g.append("rect").attr("x", x(ci.mean) - 1.5).attr("y", yb - 6).attr("width", 3).attr("height", 12).attr("fill", cssVar("--text-primary"));
   }
-  g.append("text").attr("x", iw).attr("y", 10).attr("text-anchor", "end").text(`${valued.length} runs, as a histogram`);
+  runs.append("text").attr("x", iw).attr("y", 10).attr("text-anchor", "end").text(`${valued.length} runs, as a histogram`);
+  marks.apply();
+}
+
+// The mean as a dashed rule through the runs' marks, drawn over them, so each run's value reads against it directly.
+function meanRule(g, x, ci, bottom) {
+  g.append("line").attr("class", "mean-rule").attr("x1", x(ci.mean)).attr("x2", x(ci.mean)).attr("y1", 0).attr("y2", bottom)
+    .attr("stroke", cssVar("--text-primary")).attr("stroke-width", 1.5).attr("stroke-dasharray", "4 3").attr("aria-hidden", "true");
 }

@@ -15,7 +15,7 @@ export function register({ check }) {
         // UX-245: in each chart, the shortened labels differ, and each starts as its full label does (never cut at the start).
         const charts = await page.$$eval("svg.dot-interval", (ss) => ss.map((s) => [...s.querySelectorAll("g.row")].map((g) => {
           const t = g.querySelector(".row-label"), b = t.getBoundingClientRect(), sb = s.getBoundingClientRect();
-          return { text: t.textContent, full: (g.querySelector("circle")?.getAttribute("aria-label") ?? ""), left: b.left - sb.left };
+          return { text: t.textContent, full: (g.querySelector(":scope > circle")?.getAttribute("aria-label") ?? ""), left: b.left - sb.left };
         })).filter((rs) => rs.length > 1));
         const rows = charts.flat();
         // a leading timestamp counts as shortening (UX-258: it goes first)

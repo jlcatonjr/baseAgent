@@ -9,7 +9,7 @@ import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSou
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, store, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, runMarks, store, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -25,6 +25,11 @@ const EXAMPLE = `index.html?${["26424a9dceadbcb0", "2163c3ec4097060d", "7d2196a0
 const clearStep = (then) => ({ text: "Clear the choice", id: "clear", onClick: () => { store(BASKET_KEY, "[]"); drawCompareNav([]); then(); } });
 
 initHeader();
+// Show each run, and how strongly (Jim, 2026-11-02): each family's runs against its mean.
+// 80% at first, so completed (filled) and censored (hollow) runs stay told apart at 3:1 (UX-281); the caption says what
+// is on screen (UX-283).
+const marks = runMarks($("est-runs"), $("est"), { opacity: 80, sync: syncAddress,
+  onApply: (st) => { if (state.estCap) $("est-cap").textContent = state.estCap(st.shown); } });
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
 // The choices are kept in the address (UX-037), beside the families.
@@ -277,15 +282,22 @@ function render() {
   // one value per run -> each family's mean of completed runs
   const stats = per.map((p) => {
     const vals = p.s.filter((x) => x.run.status === "completed").map((x) => runStatistic(x.t, x.y, kind, warmup).value).filter(Number.isFinite);
-    return { p, vals, ci: meanCI(vals), cens: p.s.filter((x) => x.run.status === "censored").length, failed: p.f.used.filter((r) => r.status === "failed").length,
+    // each run's value for the chart: completed filled, censored hollow (its value at the cut-off, left out of the mean)
+    const points = p.s.filter((x) => x.run.status !== "failed").map((x) => ({ value: runStatistic(x.t, x.y, kind, warmup).value, hollow: x.run.status === "censored" }));
+    return { p, vals, points, ci: meanCI(vals), cens: p.s.filter((x) => x.run.status === "censored").length, failed: p.f.used.filter((r) => r.status === "failed").length,
       excl: p.f.runs.length - p.f.used.length };
   });
   const what = kind === "final" ? `${rep} at each run's last sample` : `mean ${rep} from ${U} ${warmup}`;
-  dotInterval($("est"), { xLabel: what, rows: stats.map((s, i) => ({ key: String(i), label: s.p.f.label, estimate: s.ci.mean, lo: s.ci.lo, hi: s.ci.hi,
+  dotInterval($("est"), { xLabel: what, rows: stats.map((s, i) => ({ key: String(i), label: s.p.f.label, estimate: s.ci.mean, lo: s.ci.lo, hi: s.ci.hi, points: s.points,
     note: s.ci.n === 0 && s.cens ? `n = 0 (${s.cens} censored)` : `n = ${s.ci.n}`, tip: [s.p.f.label, `mean ${fmt(s.ci.mean)}`, s.ci.lo === null ? "no interval (fewer than two runs)" : `${fmt(s.ci.lo)} to ${fmt(s.ci.hi)}`, `${plural(s.ci.n, "completed run")}`] })) });
   const left = stats.filter((s) => s.cens || s.failed || s.excl).map((s) => `${s.p.f.label}: ${s.cens} censored, ${s.failed} failed, ${s.excl} excluded by a rule`);
-  $("est-cap").textContent = `The mean of ${what} over each family's completed runs, with ${MEAN_CI_METHOD}. Censored, failed and excluded runs are left out` +
+  state.estCap = (shown) => `The mean of ${what} over each family's completed runs (large dot with a dark ring), with ${MEAN_CI_METHOD} (line). ` +
+    (shown ? "Behind them, the value of each completed or censored run: filled, completed; hollow, censored (its value at the cut-off). " +
+      "Failed runs and runs excluded by a rule are not drawn. "
+      : "Each run's value is hidden (Show each run). ") +
+    "Censored, failed and excluded runs are left out of the mean" +
     (left.length ? ` (${left.join("; ")}).` : "; none here.") + (state.phase !== null ? ` Phase ${state.phase} only.` : "");
+  marks.apply();   // puts the choice back on the redrawn runs, and writes the caption
   $("est-twin").replaceChildren(tableTwin({ caption: "each family's mean", columns: [...ID_COLS, "statistic", "completed runs", "mean", "low", "high", "censored left out", "failed", "excluded by a rule, left out", "phase"],
     rows: stats.map((s) => [...ids(s.p.f), what, s.ci.n, s.ci.mean, s.ci.lo, s.ci.hi, s.cens, s.failed, s.excl, phaseCol()]), numeric: [7, 8, 9, 10, 11, 12, 13], filename: "families-means.csv" }));
 

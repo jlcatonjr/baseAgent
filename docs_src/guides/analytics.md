@@ -219,6 +219,7 @@ views; opening it also clears the previous link from the address, so a reload ne
 | Run accounting's choices | `?count=`, `?show=`, `?excluded=`, `?llm=` |
 | the replay's series, time point and speed | `?series=`, `?t=`, `?speed=` |
 | Versions' folder | `?root=` |
+| Show each run, and its opacity | `?runs=hidden`, `?opacity=` (10–100) |
 
 **Next steps.** Each view of an experiment ends its answer with a "Next steps" bar. The bar holds one filled primary
 step (the step most readers take next) and up to three outlined secondary ones:
@@ -234,6 +235,16 @@ step (the step most readers take next) and up to three outlined secondary ones:
 In tables, a step from one row (a family, a run, an experiment) is a bold link with "›". Plain underlined links appear
 only inside sentences and navigation. The experiment's views are a flat strip of tabs, with the current one
 underlined. On a narrow screen the strip scrolls; the current tab stays in view, and an edge fades where more tabs lie.
+
+**Each run against the mean.** One family's "One value per run" and Compare families' "Each family's mean" have a
+"Show each run" toggle and a "Run opacity" slider. The toggle shows or hides each run's mark; the slider fades the
+marks, so the mean reads against the values it averages. On One family a dashed line carries the mean up through the
+dots (above 400 runs, through the histogram's bars, and the toggle reads "Show the runs' histogram"). Hidden dots leave
+the tab order, the caption says they are hidden, and the "value per run" table still lists every run. A focused dot is
+drawn in full whatever the opacity. On Compare families each family's completed and censored runs are drawn behind its
+mean and interval: completed filled, censored hollow (their value at the cut-off, left out of the mean); failed runs and
+runs excluded by a rule are not drawn. The mean is a larger dot with a dark ring, so it never reads as one more run.
+The marks start at full opacity on One family and at 80% on Compare families.
 
 **An address that names something the data doesn't hold** (an experiment, folder, run, family or reporter) gets a
 notice under the context bar saying what is shown instead. It goes when the family, run, folder or reporter

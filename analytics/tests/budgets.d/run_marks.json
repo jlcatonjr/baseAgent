@@ -1,0 +1,7 @@
+{
+ "pages": {
+  "rm-one-family": { "controls": 40, "aboveFold": 20 },
+  "rm-histogram": { "controls": 41, "aboveFold": 21 },
+  "rm-compare": { "controls": 37, "aboveFold": 22 }
+ }
+}
