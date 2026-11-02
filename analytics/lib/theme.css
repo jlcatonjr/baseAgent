@@ -208,7 +208,7 @@ h2.group-h { font-size: 1rem; margin: 20px 0 8px; }
 .exp-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; white-space: nowrap;
   font-size: 0.9rem; text-decoration: none; color: var(--text-secondary); border-bottom: 3px solid transparent; }
 .exp-nav a:hover { color: var(--accent); }
-.exp-nav a[aria-current="page"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--accent); }
+.exp-nav a[aria-current="page"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--text-primary); }
 .exp-nav p { margin: 0; }
 .context .data-line { order: 0; }
 header.app nav a[aria-current="true"] { font-weight: 600; color: var(--text-primary); }
@@ -265,3 +265,7 @@ input[type="number"] { width: 10ch; }
 /* A focused run link in a chart rings its own dot (UX-264): some browsers draw no outline on SVG, and dots sit 9 px apart. */
 svg a.run:focus-visible circle { stroke: var(--focus); stroke-width: 3; }
 svg a.run:focus-visible { outline: none; }
+/* A tab strip wider than the screen fades at the edge with more tabs (UX-268), so it reads as scrollable. */
+.exp-nav ul.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.exp-nav ul.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+.exp-nav ul.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }

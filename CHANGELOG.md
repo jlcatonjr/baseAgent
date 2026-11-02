@@ -92,6 +92,17 @@ private and is never published.
   - **Main merged in.** `origin/main` was merged into the branch. The daily summary was joined by appending; the
     security log is main's bytes plus this branch's rows.
   - **Cleanup.** The round-2 lane worktrees were removed.
+- Analytics: the paths users are expected to follow are drawn as steps (plan `tmp/by-week/2026-W44/paths-cta/`; path
+  map by `@ux-designer`; built in three parallel lanes).
+  - **Next steps.** Each view has a "Next steps" bar with one filled primary step and up to three outlined ones. The
+    Summary's primary depends on the data: run accounting first when runs did not complete.
+  - **Row actions.** In tables, families, runs and experiments are bold row actions with "›".
+  - **Empty pages and the hub.** Empty pages offer buttons. The hub has one primary step, and its duplicate links are
+    gone.
+  - **Tabs.** The experiment's tabs are a flat underlined strip, so they never look like buttons. A narrow strip scrolls
+    with faded edges.
+  - **Checks.** The e2e suite checks every screen for at most one primary step, no button styling on tabs, crumbs or
+    nav, and no plain path link in the main area. Budgets were raised by each page's bar, with the reason recorded.
 - `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
   runners (additive: every earlier report still validates).
 

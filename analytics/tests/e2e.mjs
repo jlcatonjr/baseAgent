@@ -179,6 +179,28 @@ async function common(name, page) {
   check(name, "every element with the hidden attribute is not displayed", shown.length === 0, JSON.stringify(shown));
   const empty = await page.$$eval("select", (ss) => ss.filter((s) => s.offsetParent !== null && s.options.length === 0).map((s) => s.id));
   check(name, "no visible select is empty", empty.length === 0, JSON.stringify(empty));
+  // Path calls to action (tmp/by-week/2026-W44/paths-cta/path-map.md §4): one primary step at most; no call-to-action
+  // styling among the tabs, the crumbs or the nav, and the current tab never filled like a primary (G4); every link in
+  // <main> that moves the reader along a path looks like a step (a button or a row action), and only links inside
+  // prose, navigation, the table of contents or a chart may stay plain.
+  const cta = await page.evaluate(() => {
+    const vis = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+    const primaries = [...document.querySelectorAll("main .cta.primary, main a.primary")].filter(vis).length;
+    const inNav = [...document.querySelectorAll("#exp-nav .cta, #crumbs .cta, header .cta, .toc .cta")].length;
+    const cur = document.querySelector('#exp-nav a[aria-current="page"]');
+    // the current tab against a primary step's own computed fill (UX-269: a hex token never equals an rgb() value)
+    const probe = document.createElement("a"); probe.className = "cta primary"; probe.hidden = false; document.body.append(probe);
+    const fill = getComputedStyle(probe).backgroundColor; probe.remove();
+    const filled = cur ? getComputedStyle(cur).backgroundColor === fill : false;
+    // links that may stay plain: inside sentences, navigation and the examples catalogue (UX-277: not every list or nav)
+    const PROSE = "p, dd, figcaption, .notice, #crumbs, #exp-nav, .toc, details.more, svg, summary, label, .status, [role=alert], [role=note]";
+    const plain = [...document.querySelectorAll("main a[href]")].filter(vis)
+      .filter((a) => !a.matches(".cta, .row-action, a.primary") && !a.closest(PROSE)).map((a) => (a.textContent || "").trim().slice(0, 30));
+    return { primaries, inNav, filled, plain };
+  });
+  check(name, "at most one primary step", cta.primaries <= 1, `${cta.primaries}`);
+  check(name, "tabs, crumbs and nav carry no call-to-action styling", cta.inNav === 0 && !cta.filled);
+  check(name, "every path link looks like a step (a button or a row action)", cta.plain.length === 0, JSON.stringify(cta.plain.slice(0, 5)));
   // Report 07 P0: a choice budget per page (controls a keyboard can reach, and those in the first screen), held in
   // budgets.json as a ratchet: it may only go down. BUDGETS_RECORD=<file> writes the counts instead of checking them.
   const inv = await page.evaluate(() => {
@@ -201,8 +223,10 @@ async function labelInName(name, page) {
   const misnamed = await page.$$eval("a[aria-label], button[aria-label]", (es) => es.filter((e) => e.offsetParent !== null).map((e) => {
     const norm = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
     const seen = e.innerText ?? e.textContent ?? "";   // an SVG <a> (a chart mark that is a link) has no innerText
-    const shown = norm(seen.replace(/[^\p{L}\p{N}\s:.,'-]/gu, ""));   // the words, not decorative arrows
-    return shown && !norm(e.getAttribute("aria-label")).includes(shown) ? `${seen} / ${e.getAttribute("aria-label")}` : null;
+    // the words, not decorative arrows, on both sides alike (a run id like LS-A_confirmatory_500001 keeps its "_")
+    const words = (s) => norm(s.replace(/[^\p{L}\p{N}\s:.,'_-]/gu, ""));
+    const shown = words(seen);
+    return shown && !words(e.getAttribute("aria-label")).includes(shown) ? `${seen} / ${e.getAttribute("aria-label")}` : null;
   }).filter(Boolean));
   check(name, "every accessible name contains the visible label", misnamed.length === 0, JSON.stringify(misnamed));
 }
@@ -397,7 +421,7 @@ const TESTS = {
     check("results", "cross-experiment labels name every parameter that differs", labels.every((l) => /threshold=/.test(l) && /density=/.test(l)), JSON.stringify(labels));
     await page.goto(`${RBASE}/families/index.html`);   // from the nav: no families in the address
     await page.waitForTimeout(500);
-    check("results", "Compare families opened from the nav offers the chosen families", (await page.locator("#chosen a.primary").count()) === 1 &&
+    check("results", "Compare families opened from the nav offers the chosen families", (await page.locator("#chosen a.primary", { hasText: /^Compare these 2 families$/ }).count()) === 1 &&   // not just any primary (the empty state has one)
       (await page.textContent('header nav a[data-nav="compare-families"]')).includes("(2)"));
     await page.goBack();   // to the comparison
     await page.waitForLoadState("networkidle");

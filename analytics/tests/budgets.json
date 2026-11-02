@@ -1,10 +1,10 @@
 {
- "note": "Report 07 P0: the choice budget of each e2e page, recorded 2026-10-31 at 1280x900 on the fixtures. controls = links a keyboard can reach (a[href] without tabindex=-1, so a chart whose marks are links counts one roving stop, not every mark; reviewed 2026-10-31, P1/UX-256), buttons, selects, inputs, textareas, summaries and tabindex=0 elements visible on the page; aboveFold = those in the first screen. A ratchet: lower a number when a page gets simpler, never raise it without a reviewed reason. Re-record with BUDGETS_RECORD=<file> node tests/e2e.mjs. 2026-10-31: One family pages raised by one link per run (UX-265: the run ids in the value-per-run table link to the runs, a larger target than the 8 px dots).",
+ "note": "Report 07 P0: the choice budget of each e2e page, recorded 2026-10-31 at 1280x900 on the fixtures. controls = links a keyboard can reach (a[href] without tabindex=-1, so a chart whose marks are links counts one roving stop, not every mark; reviewed 2026-10-31, P1/UX-256), buttons, selects, inputs, textareas, summaries and tabindex=0 elements visible on the page; aboveFold = those in the first screen. A ratchet: lower a number when a page gets simpler, never raise it without a reviewed reason. Re-record with BUDGETS_RECORD=<file> node tests/e2e.mjs. 2026-10-31: One family pages raised by one link per run (UX-265: the run ids in the value-per-run table link to the runs, a larger target than the 8 px dots). 2026-11-01: pages raised by their Next steps bar (path calls to action, tmp/by-week/2026-W44/paths-cta/: one primary and up to three secondary steps per screen), measured per page.",
  "pages": {
-  "hub": {"controls": 27, "aboveFold": 27},
+  "hub": {"controls": 24, "aboveFold": 24},
   "replay": {"controls": 33, "aboveFold": 29},
   "replay-file": {"controls": 22, "aboveFold": 18},
-  "replay-hostile": {"controls": 20, "aboveFold": 16},
+  "replay-hostile": {"controls": 21, "aboveFold": 17},
   "results": {"controls": 18, "aboveFold": 18},
   "run": {"controls": 43, "aboveFold": 22},
   "families": {"controls": 35, "aboveFold": 22},
@@ -28,7 +28,7 @@
   "results-phases": {"controls": 18, "aboveFold": 18},
   "ensemble-histogram": {"controls": 39, "aboveFold": 21},
   "release-terms": {"controls": 36, "aboveFold": 23},
-  "release-default": {"controls": 25, "aboveFold": 21},
+  "release-default": {"controls": 28, "aboveFold": 24},
   "release-none": {"controls": 52, "aboveFold": 25},
   "release-families": {"controls": 28, "aboveFold": 17},
   "release-compare": {"controls": 14, "aboveFold": 13},

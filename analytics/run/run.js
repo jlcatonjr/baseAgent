@@ -85,7 +85,6 @@ async function showRun(id) {
 // opens this run within its experiment, so its family, status and record stay in view (UX-215). Data from disk has no
 // address to follow, so it gets no bar (UX-214).
 function drawNext(r) {
-  $("links").replaceChildren();
   if (!state.url) { nextSteps($("next"), {}); return; }
   const family = { text: "Open its family", href: viewHref("ensemble", state.url, r.config_id), id: "open-family" };
   const accounting = { text: "Open run accounting", href: viewHref("accounting", state.url), id: "open-accounting" };

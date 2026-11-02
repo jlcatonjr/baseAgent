@@ -292,10 +292,10 @@ await journey("P4", "experiment → run → its family → back → replay its t
   await step("open the schelling-sweep experiment", (p) => openExp(p, "schelling-sweep", "schelling-sweep"), { tab: "Summary" });
   await step("open run r09 (censored)", (p) => p.getByRole("link", { name: /Open run r09/ }).first().click(),
     { h1: "One run", tab: "One run", crumbs: ["schelling-sweep", "run r09"] });
-  await step("its family", (p) => p.locator("main").getByRole("link", { name: "its family" }).first().click(),
+  await step("Open its family", (p) => p.locator("main").getByRole("link", { name: "Open its family" }).first().click(),
     { h1: "One family", tab: "One family", crumbs: ["family"] });
   await step("Back to the run", (p) => p.goBack(), { h1: "One run", crumbs: ["run r09"] });
-  await step("replay its trace", (p) => p.locator("main").getByRole("link", { name: "replay its trace" }).first().click(),
+  await step("Replay this run", (p) => p.locator("main").getByRole("link", { name: "Replay this run" }).first().click(),
     { h1: /replay/i, main: "r09" });
   await step("Back", (p) => p.goBack(), { h1: "One run", crumbs: ["run r09"] });
   await step("open r13 (failed, no trace)", (p) => p.goto(p.url().replace(/run=r\d+/, "run=r13")), { h1: "One run", crumbs: ["run r13"] });

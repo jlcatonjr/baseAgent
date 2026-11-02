@@ -220,6 +220,21 @@ views; opening it also clears the previous link from the address, so a reload ne
 | the replay's series, time point and speed | `?series=`, `?t=`, `?speed=` |
 | Versions' folder | `?root=` |
 
+**Next steps.** Each view of an experiment ends its answer with a "Next steps" bar. The bar holds one filled primary
+step (the step most readers take next) and up to three outlined secondary ones:
+
+| View | The primary step |
+|---|---|
+| Summary | "Open run accounting" when runs did not complete, with a line saying how many; otherwise "Compare its families" or "Open its family" |
+| One family | "Compare its families"; with a single family, "Open run accounting" |
+| One run | "Replay this run" when a trace was saved, otherwise "Open its family"; for a failed run, "Open run accounting" |
+| Run accounting | "Open run" for the first run that did not complete; when every run completed, "Compare its families" or "Open its family" |
+| Replay | "Open this family", or "Back to run" from one run's replay |
+
+In tables, a step from one row (a family, a run, an experiment) is a bold link with "›". Plain underlined links appear
+only inside sentences and navigation. The experiment's views are a flat strip of tabs, with the current one
+underlined. On a narrow screen the strip scrolls; the current tab stays in view, and an edge fades where more tabs lie.
+
 **An address that names something the data doesn't hold** (an experiment, folder, run, family or reporter) gets a
 notice under the context bar saying what is shown instead. It goes when the family, run, folder or reporter
 chooser changes. **A load error** shows as an alert, which clears at the next change of a choice. A family is named by its settings

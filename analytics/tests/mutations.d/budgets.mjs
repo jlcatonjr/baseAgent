@@ -6,7 +6,7 @@ export function register({ edit }) {
         '      <li><a href="versions/index.html">Versions</a></li>\n      <li><a href="versions/index.html#all">All versions</a></li>\n')) },
     { name: "a run moves a level deeper (no direct link from the experiment)", only: "depth", expect: "the experiment links straight to its runs",
       apply: (r) => edit(r, "results/results.js", (s) => s.replace(
-        'el("th", { scope: "row" }, el("a", { href: `../run/index.html?${new URLSearchParams({ manifest: state.manUrl, run: r.run_id })}`, "aria-label": `Open run ${r.run_id}`, text: r.run_id })),',
+        'el("th", { scope: "row" }, rowAction(r.run_id, `../run/index.html?${new URLSearchParams({ manifest: state.manUrl, run: r.run_id })}`, `Open run ${r.run_id}`)),',
         'el("th", { scope: "row", text: r.run_id }),')) },
   ];
 }

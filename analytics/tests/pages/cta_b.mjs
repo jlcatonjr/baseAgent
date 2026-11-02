@@ -106,7 +106,7 @@ export function register({ check, ROOT, path, fs, registry, PY, REPO }) {
       // Summary, runs not completed: Open run accounting first, with the counts; then compare, then a family.
       async "cta-b-summary-runs"(page) {
         await expectBar("cta-b-summary-runs", page, "#detail-next", { primary: ["Open run accounting", /accounting\/index\.html\?manifest=/],
-          secondary: ["Compare its families", "Open the first family"], why: "8 of 16 runs did not complete: 4 stopped early (censored), 4 failed." });
+          secondary: ["Compare its families", "Choose a family"], why: "8 of 16 runs did not complete: 4 stopped early (censored), 4 failed." });
         const placed = await page.evaluate(() => document.getElementById("detail-meta").nextElementSibling?.id);
         check("cta-b-summary-runs", "the bar sits directly under the summary list", placed === "detail-next", placed);
         await linkLint("cta-b-summary-runs", page);
@@ -116,7 +116,7 @@ export function register({ check, ROOT, path, fs, registry, PY, REPO }) {
       async "cta-b-summary-compare"(page) {
         const key = "cta-b-summary-compare";
         await expectBar(key, page, "#detail-next", { primary: ["Compare its families", /families\/index\.html\?f=.*&f=/],
-          secondary: ["Open run accounting", "Open the first family"] });
+          secondary: ["Open run accounting", "Choose a family"] });
         await rowActions(key, page, "#families tbody th a", "family names");
         await rowActions(key, page, "#families tbody td a", "Replay seeds cells");
         await rowActions(key, page, "#runs tbody th a", "run ids");
@@ -131,7 +131,7 @@ export function register({ check, ROOT, path, fs, registry, PY, REPO }) {
         await page.waitForTimeout(200);
         const t = await page.$eval("#compare-link", (a) => ({ cls: a.className, text: a.textContent, vis: a.offsetParent !== null }));
         check(key, "with two chosen, the tray's compare is a primary step", t.vis && t.cls.split(" ").includes("cta") && t.cls.split(" ").includes("primary") && t.text === "Compare these 2 families", JSON.stringify(t));
-        await expectBar(key, page, "#detail-next", { primary: null, secondary: ["Compare its families", "Open run accounting", "Open the first family"] });
+        await expectBar(key, page, "#detail-next", { primary: null, secondary: ["Compare its families", "Open run accounting", "Choose a family"] });
         await page.click("#clear-basket");
         await page.waitForTimeout(200);
         const back = await bar(page, "#detail-next");

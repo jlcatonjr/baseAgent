@@ -219,7 +219,9 @@ function drawNext() {
   const open = m.runs.length - n.completed;
   const acc = { text: "Open run accounting", href: viewHref("accounting", state.manUrl), id: "accounting" };
   const fams = m.configs.length > 1 ? { text: "Compare its families", href: viewHref("families", state.manUrl, null, m.configs), id: "compare-families" } : null;
-  const fam = m.configs.length ? { text: m.configs.length > 1 ? "Open the first family" : "Open its family", href: viewHref("ensemble", state.manUrl, m.configs[0].config_id), id: "family" } : null;
+  // one family: open it; several: go to the families table, where each is offered (UX-271: never an arbitrary one)
+  const fam = m.configs.length === 1 ? { text: "Open its family", href: viewHref("ensemble", state.manUrl, m.configs[0].config_id), id: "family" }
+    : m.configs.length ? { text: "Choose a family", id: "family", onClick: () => { const a = document.querySelector("#families .row-action"); a?.scrollIntoView({ block: "center" }); a?.focus(); } } : null;
   const order = open ? [acc, fams, fam] : fams ? [fams, acc, fam] : [fam, acc];
   const steps = [...order.filter(Boolean), e.study || e.supersedes ? versions : null].filter(Boolean);
   const tray = state.basket.length >= 2;

@@ -13,7 +13,7 @@ fetch("api/roots", { cache: "no-store" })
       // was and the command to forget it, in code style (UX-248)
       ...gone.flatMap((r) => [...missingFolderNodes(r), " "]),
       // the button below opens Results; with no folder yet, the way on is the setup (path map: hub)
-      ...(!roots.length ? [el("a", { href: "#setup", text: "Set up a results folder" }), "."] : []));
+      ...(!roots.length ? ["No folder is registered yet."] : []));
     node.dataset.kind = gone.length ? "warn" : "info";
     if (!roots.length) preferExample();
   })
@@ -26,6 +26,13 @@ fetch("api/roots", { cache: "no-store" })
   });
 // With no results to open, the example is the one primary step and Results a secondary one (one primary per view).
 function preferExample() {
-  document.getElementById("cta-results")?.classList.replace("primary", "secondary");
+  const results = document.getElementById("cta-results");
+  results?.classList.replace("primary", "secondary");
   document.getElementById("cta-example")?.classList.replace("secondary", "primary");
+  // the way to results is to set the server up: offered as a step beside Results (path map: hub, server down)
+  if (results && !document.getElementById("cta-setup")) {
+    results.after(" ", el("a", { class: "cta secondary", id: "cta-setup", href: "#setup", text: "Set up the results server" }));
+  }
+  const setup = document.getElementById("setup");
+  document.getElementById("cta-setup")?.addEventListener("click", () => { if (setup) setup.open = true; });
 }

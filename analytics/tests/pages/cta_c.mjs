@@ -37,7 +37,7 @@ export function register({ check, MAN, ROOT, fs, path }) {
   const cfg = (prefix) => sweep.configs.find((c) => c.config_id.startsWith(prefix)).config_id;
   const allFamilies = (href, m, man) => { const u = q(href);
     return at(href, "families") && JSON.stringify(u.searchParams.getAll("f").sort()) === JSON.stringify(m.configs.map((c) => `${man}|${c.config_id}`).sort()); };
-  const RUN_PAGE_NO_LINKS = async (P, page) => check(P, "the run's old link line (its family, replay its trace) is gone", (await page.locator("#links a").count()) === 0);
+  const RUN_PAGE_NO_LINKS = async (P, page) => check(P, "the run's old link line (its family, replay its trace) is gone", (await page.locator("#links").count()) === 0);
 
   const P = {
     famMany: "cta-c-family-many", famOne: "cta-c-family-one", famUntraced: "cta-c-family-untraced",

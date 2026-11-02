@@ -193,7 +193,7 @@ function drawRuns() {
     const c = m.configs.find((x) => x.config_id === r.config_id);
     const cells = [null, c ? cfgLabel(c) : r.config_id, phaseOf(r), r.seed, null, r.steps_done, r.steps_requested, wallTime(r.wall_s),
       reasonKey(r).replace(/^\w+: /, ""), r.excluded ? `excluded by rule: ${r.excluded.rule}` : ""];
-    const id = state.url ? rowAction(r.run_id, runHref(r)) : r.run_id;
+    const id = state.url ? rowAction(r.run_id, runHref(r), `Open run ${r.run_id}`) : r.run_id;
     return el("tr", {}, el("th", { scope: "row" }, id), ...cells.slice(1).map((v, j) => {
       const i = j + 1;
       return i === 4 ? el("td", {}, badge(r.status)) : el("td", { class: NUM.includes(i) ? "num" : null, text: String(v) });

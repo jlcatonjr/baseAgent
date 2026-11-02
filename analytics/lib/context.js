@@ -76,6 +76,7 @@ export async function contextBar({ view, url = null, name, configs = [], config 
       .filter(([, , href]) => href);
     tabs.replaceChildren(el("span", { class: "nav-label", text: "This experiment" }), el("ul", {}, ...items.map(([key, text, href]) =>
       el("li", {}, key === view && current ? el("a", { href, "aria-current": "page", text }) : el("a", { href, text })))));
+    requestAnimationFrame(() => stripEdges(tabs.querySelector("ul")));   // measured once the bar is shown
   } else {
     tabs.replaceChildren(el("p", { class: "lede", text: "Opened from your disk: to see this experiment's other views, open the same folder on those pages." }));
   }
@@ -87,6 +88,24 @@ export async function contextBar({ view, url = null, name, configs = [], config 
     document.querySelector('header.app nav a[href$="results/index.html"]')?.setAttribute("aria-current", "true");
   }
   setTitle(run ? `run ${run}` : null, name, VIEW_TITLE[view]);
+}
+
+// A tab strip wider than its box (a narrow screen): the current tab is scrolled into view, and the edges with more
+// tabs beyond them fade (UX-268), updated as the strip scrolls or the window resizes.
+function stripEdges(ul) {
+  if (!ul) return;
+  const cur = ul.querySelector('[aria-current="page"]');
+  const mark = () => {
+    ul.classList.toggle("more-left", ul.scrollLeft > 1);
+    ul.classList.toggle("more-right", ul.scrollLeft + ul.clientWidth < ul.scrollWidth - 1);
+  };
+  if (cur) {
+    const l = cur.offsetLeft - ul.offsetLeft, r = l + cur.offsetWidth;
+    if (r > ul.scrollLeft + ul.clientWidth || l < ul.scrollLeft) ul.scrollLeft = Math.max(0, r - ul.clientWidth + 24);
+  }
+  mark();
+  ul.addEventListener("scroll", mark, { passive: true });
+  addEventListener("resize", mark);
 }
 
 // Keep the address in step with the page's choices (UX-007), without a new history entry: reload and a shared link

@@ -212,7 +212,7 @@ export function tableTwin({ caption, columns, rows, numeric = [], filename, maxR
   const head = el("tr", {}, ...columns.map((c, i) => el("th", { scope: "col", class: numeric.includes(i) ? "num" : null, text: c })));
   // At most `maxRows` rows on screen (a 44,000-run table would stall the page); the CSV always has every row.
   const shown = rows.length > maxRows ? rows.slice(0, maxRows) : rows;
-  const cell = (r, v, i) => { const href = link?.(r, i); return href ? el("a", { href, text: fmtCell(v) }) : fmtCell(v); };
+  const cell = (r, v, i) => { const href = link?.(r, i); return href ? el("a", { class: "row-action", href, text: fmtCell(v) }) : fmtCell(v); };
   const body = shown.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { class: numeric.includes(i) ? "num" : null }, cell(r, v, i)))));
   const table = el("table", {}, el("caption", { class: "skip", text: caption }), el("thead", {}, head), el("tbody", {}, ...body));
   const btn = el("button", { type: "button", text: "Download CSV" });
@@ -460,6 +460,7 @@ export const missingFolderNodes = (r) => [`Folder ${r.label} is missing at ${r.p
 // {text, href} (a link styled as a button: a new tab and copying work) or {text, onClick} (a button, for an action on
 // this page); `label` gives a fuller accessible name that keeps the visible words (WCAG 2.5.3). `why` says why the
 // primary comes first, when that depends on the data.
+let whyCount = 0;
 export function nextSteps(container, { primary = null, secondary = [], why = null } = {}) {
   const make = (s, kind) => {
     const attrs = { class: `cta ${kind}`, text: s.text, "aria-label": s.label ?? null, "data-step": s.id ?? null };
@@ -469,7 +470,10 @@ export function nextSteps(container, { primary = null, secondary = [], why = nul
     return b;
   };
   const steps = [...(primary ? [make(primary, "primary")] : []), ...secondary.filter(Boolean).slice(0, 3).map((s) => make(s, "secondary"))];
-  const bar = steps.length ? el("nav", { class: "next-steps", "aria-label": "Next steps" }, ...steps, ...(why ? [el("p", { class: "why", text: why })] : [])) : null;
+  // the reason the primary comes first is its description, so it is heard with the choice (UX-274)
+  const whyId = why ? `why-${++whyCount}` : null;
+  if (whyId && primary) steps[0].setAttribute("aria-describedby", whyId);
+  const bar = steps.length ? el("nav", { class: "next-steps", "aria-label": "Next steps" }, ...steps, ...(why ? [el("p", { class: "why", id: whyId, text: why })] : [])) : null;
   if (container) container.replaceChildren(...(bar ? [bar] : []));
   return bar;
 }
