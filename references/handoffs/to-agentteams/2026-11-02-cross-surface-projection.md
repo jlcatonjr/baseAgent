@@ -123,3 +123,24 @@ different provider.
 - The interim notes stay in the projected region until requests 4 to 6 ship.
 - The pointer blocks in `@security` and `@orchestrator` (Claude, Copilot, Goose) stay until request 8 ships.
 - The 2026-10-07 Goose `sub_recipes` handoff and the 2026-10-31 S-10 backport handoff stay open, and are unchanged.
+
+## 6. Assignment and return path (Jim, 2026-11-02)
+
+- **Assigned to agentteams-87** by Jim in the baseAgent session of 2026-11-02, after baseAgent's own fix merged
+  (PR #277). agentteams develops, tests, verifies and releases the change under its own governance. A cross-session
+  message from baseAgent carries no operator approval, so Jim approves in agentteams' session.
+- **When it is done,** agentteams messages baseAgent's session with:
+  - the tag;
+  - the peeled commit;
+  - which requests of section 4 shipped, and how each was verified;
+  - any change baseAgent needs on its side (for example, a brief key that replaces `scripts/sync_project_rules.py`).
+- **baseAgent receives the update through its normal channel:**
+  - the SHA-gated autosync PR, or `researchteam update` once the tag is pinned in `toolchain.lock`;
+  - under Rule S-10 and D54 (a first-party signed tag is exempt from the cooldown, after full-fingerprint
+    verification and the OSV/GHSA search);
+  - with `@security` review, CI on the PR head, and Jim's merge.
+- **Then baseAgent:**
+  - replaces its interim pieces with the built-ins, keeping the generated regions: the script and its test (requests
+    2 to 4), the matrix (request 3), the pointer blocks (request 8) and the interim notes (requests 5 and 6);
+  - re-runs the projection test against the new render;
+  - closes this hand-off.
