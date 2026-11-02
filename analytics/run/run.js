@@ -1,9 +1,9 @@
 // One execution: the run record, every model-level reporter over time (one small chart each, never two measures on
-// one axis), the final outputs and the files, with links to the run's family and its trace replay.
+// one axis), the final outputs and the files, with next steps to the run's family, its trace replay or run accounting.
 import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable, UrlSource } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
-import { contextBar, syncAddress } from "../lib/context.js";
-import { pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { contextBar, syncAddress, viewHref } from "../lib/context.js";
+import { pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -72,17 +72,28 @@ async function showRun(id) {
     ...(state.m.runs.some((x) => x.code_identity) ? [["Code identity", r.code_identity ?? "not recorded"]] : []),
     ["Host (hashed id)", r.host_id ?? "unknown"]];
   $("record").replaceChildren(el("dt", { text: "Status" }), st, ...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
-  const q = state.url ? `manifest=${encodeURIComponent(state.url)}&config=${r.config_id}` : null;
-  const links = [];
-  if (q) links.push(el("a", { href: `../ensemble/index.html?${q}`, text: "its family" }));
-  // The replay opens this run within its experiment, so its family, status and record stay in view (UX-215).
-  if (q && r.files.trace) links.push(el("a", { href: `../replay/index.html?${q}&run=${encodeURIComponent(r.run_id)}`, text: "replay its trace" }));
-  $("links").replaceChildren(...links.flatMap((a, i) => (i ? [" · ", a] : [a])));
+  drawNext(r);
   state.table = await runTable(state.source, r);
   drawSeries();
   drawOutputs();
   await drawMarket(r);
   pageContents();
+}
+
+// The next steps (path map §2, One run), in place of the old "its family · replay its trace" line: replay the run when it
+// saved a trace, else open its family; a failed run leads to run accounting, and a censored one offers it. The replay
+// opens this run within its experiment, so its family, status and record stay in view (UX-215). Data from disk has no
+// address to follow, so it gets no bar (UX-214).
+function drawNext(r) {
+  $("links").replaceChildren();
+  if (!state.url) { nextSteps($("next"), {}); return; }
+  const family = { text: "Open its family", href: viewHref("ensemble", state.url, r.config_id), id: "open-family" };
+  const accounting = { text: "Open run accounting", href: viewHref("accounting", state.url), id: "open-accounting" };
+  const replay = r.files.trace ? { text: "Replay this run", href: `${viewHref("replay", state.url, r.config_id)}&run=${encodeURIComponent(r.run_id)}`, id: "replay-run" } : null;
+  const steps = r.status === "failed" ? { primary: accounting, secondary: [family] }
+    : r.status === "censored" ? { primary: replay ?? family, secondary: [replay ? family : null, accounting] }
+    : { primary: replay ?? family, secondary: [replay ? family : null] };
+  nextSteps($("next"), steps);
 }
 
 function drawSeries() {

@@ -4,10 +4,10 @@
 // kept apart from replies; runs excluded by a rule are listed with the rule and, by default, left out of rates; a
 // batch that spans several phases is counted within one chosen phase.
 import { configLabels, openManifest, queryParam, UrlSource } from "../lib/load.js";
-import { contextBar, syncAddress } from "../lib/context.js";
+import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { dotInterval } from "../lib/charts.js";
 import { WILSON_METHOD, wilson } from "../lib/stats.js";
-import { pageContents, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { pageContents, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin, toCSV, wallTime } from "../lib/ui.js";
 
 const d3 = window.d3;
 
@@ -87,6 +87,7 @@ async function onOpen({ source, rel, label, name }) {
     ["Phases", m.phase ?? (state.phases.length === 1 && state.phases[0] === NO_PHASE ? "not recorded" : state.phases.join(", "))],
     ["Excluded by a rule", excluded.length ? `${plural(excluded.length, "run")} (see Runs excluded by a rule)` : "none"]];
   $("summary").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
+  drawNext();
   state.hasLLM = m.runs.some((r) => r.llm);
   $("aug-h").textContent = state.hasLLM ? "LLM calls" : "LLM-augmented runs";
   $("llm").hidden = !state.hasLLM;
@@ -186,24 +187,54 @@ function drawRuns() {
   const cols = ["run", "setting", "phase", "seed", "status", "steps done", "of", "wall time", "reason", "excluded"];
   const NUM = [3, 5, 6, 7];
   const head = el("tr", {}, ...cols.map((h, i) => el("th", { scope: "col", class: NUM.includes(i) ? "num" : null, text: h })));
-  // At most MAX_ROWS rows on screen (the download has every run); each run id opens the run when the data came by link.
+  // At most MAX_ROWS rows on screen (the download has every run); each run id is a row action that opens the run when the
+  // data came by link, named by the id itself (the row's own name; WCAG 2.5.3).
   const body = runs.slice(0, MAX_ROWS).map((r) => {
     const c = m.configs.find((x) => x.config_id === r.config_id);
     const cells = [null, c ? cfgLabel(c) : r.config_id, phaseOf(r), r.seed, null, r.steps_done, r.steps_requested, wallTime(r.wall_s),
       reasonKey(r).replace(/^\w+: /, ""), r.excluded ? `excluded by rule: ${r.excluded.rule}` : ""];
-    const id = state.url ? el("a", { href: `../run/index.html?${new URLSearchParams({ manifest: state.url, run: r.run_id })}`, text: r.run_id }) : r.run_id;
+    const id = state.url ? rowAction(r.run_id, runHref(r)) : r.run_id;
     return el("tr", {}, el("th", { scope: "row" }, id), ...cells.slice(1).map((v, j) => {
       const i = j + 1;
       return i === 4 ? el("td", {}, badge(r.status)) : el("td", { class: NUM.includes(i) ? "num" : null, text: String(v) });
     }));
   });
   const cut = runs.length > MAX_ROWS ? el("p", { class: "lede", text: `Showing the first ${fmt(MAX_ROWS, 4, true)} of ${plural(runs.length, "run")}; the download below has every run.` }) : null;
-  const csvRows = runs.map((r) => [r.run_id, r.config_index, r.seed, r.status, r.steps_done, r.steps_requested, r.wall_s, r.reason,
-    r.error?.type ?? "", r.error?.message ?? "", r.commit ?? "", r.phase ?? "", r.tier ?? "", r.cohort ?? "", r.excluded?.rule ?? "", r.excluded?.reason ?? ""]);
   $("runs").replaceChildren(...(cut ? [cut] : []),
     el("div", { class: "table-wrap", tabindex: 0, role: "region", "aria-label": "table of runs" }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body))),
-    tableTwin({ caption: "runs (for download)", columns: ["run", "config", "seed", "status", "steps done", "steps requested", "wall s", "reason",
-      "error type", "error message", "commit", "phase", "tier", "cohort", "excluded by rule", "exclusion reason"], rows: csvRows, numeric: [1, 2, 4, 5, 6], filename: `${state.slug}-runs.csv` }));
+    tableTwin({ caption: "runs (for download)", columns: RUN_CSV_COLUMNS, rows: runs.map(runCSVRow), numeric: [1, 2, 4, 5, 6], filename: `${state.slug}-runs.csv` }));
+}
+
+const RUN_CSV_COLUMNS = ["run", "config", "seed", "status", "steps done", "steps requested", "wall s", "reason",
+  "error type", "error message", "commit", "phase", "tier", "cohort", "excluded by rule", "exclusion reason"];
+const runCSVRow = (r) => [r.run_id, r.config_index, r.seed, r.status, r.steps_done, r.steps_requested, r.wall_s, r.reason,
+  r.error?.type ?? "", r.error?.message ?? "", r.commit ?? "", r.phase ?? "", r.tier ?? "", r.cohort ?? "", r.excluded?.rule ?? "", r.excluded?.reason ?? ""];
+const runHref = (r) => `${viewHref("run", state.url, r.config_id)}&run=${encodeURIComponent(r.run_id)}`;
+
+// Every run as CSV, whatever the "Show" filter: the same columns and file name as the runs table's own download.
+function downloadAllRuns() {
+  const url = URL.createObjectURL(new Blob([toCSV(RUN_CSV_COLUMNS, state.m.runs.map(runCSVRow))], { type: "text/csv" }));
+  const a = el("a", { href: url, download: `${state.slug}-runs.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// The next steps, under the summary counts (path map §2, Run accounting): the first run that did not complete, with
+// why; when every run completed, as on the Summary (two or more families: compare them; else open the one). Download
+// is an action on this page, so it is a button, offered for disk data too; the other steps need the data's address.
+function drawNext() {
+  const m = state.m;
+  const download = { text: "Download all runs", onClick: downloadAllRuns, id: "download-runs" };
+  if (!state.url) { nextSteps($("next"), { secondary: [download] }); return; }
+  const compare = m.configs.length > 1 ? { text: "Compare its families", href: viewHref("families", state.url, null, m.configs), id: "compare-families" } : null;
+  const notDone = m.runs.filter((r) => r.status !== "completed");
+  const first = notDone[0];
+  const primary = first ? { text: `Open run ${first.run_id}`, href: runHref(first), id: "open-run" }
+    : compare ?? { text: "Open its family", href: viewHref("ensemble", state.url, m.configs[0].config_id), id: "open-family" };
+  const why = first ? `${notDone.length} of ${plural(m.runs.length, "run")} did not complete. Run ${first.run_id} is the first of them (${first.status}).` : null;
+  nextSteps($("next"), { primary, secondary: [primary === compare ? null : compare, download], why });
 }
 
 function drawExcluded() {
