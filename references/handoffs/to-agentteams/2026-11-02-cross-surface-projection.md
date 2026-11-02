@@ -124,23 +124,43 @@ different provider.
 - The pointer blocks in `@security` and `@orchestrator` (Claude, Copilot, Goose) stay until request 8 ships.
 - The 2026-10-07 Goose `sub_recipes` handoff and the 2026-10-31 S-10 backport handoff stay open, and are unchanged.
 
-## 6. Assignment and return path (Jim, 2026-11-02)
+## 6. Assignment and return path (Jim, 2026-11-02; path corrected the same day)
 
 - **Assigned to agentteams-87** by Jim in the baseAgent session of 2026-11-02, after baseAgent's own fix merged
   (PR #277). agentteams develops, tests, verifies and releases the change under its own governance. A cross-session
   message from baseAgent carries no operator approval, so Jim approves in agentteams' session.
-- **When it is done,** agentteams messages baseAgent's session with:
-  - the tag;
-  - the peeled commit;
-  - which requests of section 4 shipped, and how each was verified;
-  - any change baseAgent needs on its side (for example, a brief key that replaces `scripts/sync_project_rules.py`).
-- **baseAgent receives the update through its normal channel:**
-  - the SHA-gated autosync PR, or `researchteam update` once the tag is pinned in `toolchain.lock`;
-  - under Rule S-10 and D54 (a first-party signed tag is exempt from the cooldown, after full-fingerprint
-    verification and the OSV/GHSA search);
-  - with `@security` review, CI on the PR head, and Jim's merge.
+- **The path runs through researchteam (Jim, 2026-11-02):** agentteams → researchteam → baseAgent. baseAgent doesn't
+  take the agentteams release directly.
+  1. **agentteams** develops, tests and verifies the change and tags a verified release. It then hands the release to
+     researchteam's session, under the same cross-repository rule, with the tag, the peeled commit, which requests
+     of section 4 shipped, and how each was verified.
+  2. **researchteam** takes it up in its own repository:
+     - the agentteams pin its `[update]` extra carries;
+     - any template, managed-file or `CLAUDE.md` managed-block change the requests need;
+     - its tests.
+
+     It then tags a verified researchteam release, and tells baseAgent's session the researchteam tag and its
+     peeled commit, the agentteams commit it pins, and any baseAgent-side change needed (for example, a brief key that
+     replaces `scripts/sync_project_rules.py`).
+  3. **baseAgent** receives it through researchteam only. That means the SHA-gated "ResearchTeam + AgentTeams
+     Autosync" PR (`.github/workflows/agentteams-sync.yml`), which runs `researchteam update` and agentteams'
+     layer-1 pass at the released pins and rewrites `toolchain.lock`, or the same `researchteam update` run by hand.
+     It goes under Rule S-10 and D54 (first-party signed tags are exempt from the cooldown, after full-fingerprint
+     verification and the OSV/GHSA search). It needs `@security` review, CI on the PR head and Jim's merge.
 - **Then baseAgent:**
   - replaces its interim pieces with the built-ins, keeping the generated regions: the script and its test (requests
     2 to 4), the matrix (request 3), the pointer blocks (request 8) and the interim notes (requests 5 and 6);
   - re-runs the projection test against the new render;
   - closes this hand-off.
+
+## 7. Found after the hand-off was sent (2026-11-02)
+
+- **P14: `agentteams --update --merge --dry-run` writes files.** Run in baseAgent's main checkout (copilot-vscode,
+  v1.0.4) to compare a baseline, it rewrote eight tracked files (all under `.github/agents/` except the last):
+  - `.github/agents/security.agent.md` (the `threat_intelligence` fence);
+  - `references/security-vulnerability-watch.json` and `.reference.md`;
+  - `references/build-log.json` and `delivery-receipt.json`;
+  - `references/memory-index.json` and `.vcache`;
+  - `references/bridges/copilot-vscode-to-claude/bridge-manifest.json`, at the repository root.
+
+  They were restored by hand. A dry run should write nothing; at most it should report what a run would refresh.
