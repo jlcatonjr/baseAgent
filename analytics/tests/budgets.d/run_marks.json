@@ -1,9 +1,24 @@
 {
  "pages": {
-  "rm-one-family": { "controls": 41, "aboveFold": 23 },
-  "rm-running": { "controls": 42, "aboveFold": 24 },
-  "rm-histogram": { "controls": 42, "aboveFold": 24 },
-  "rm-compare": { "controls": 38, "aboveFold": 25 },
-  "rm-compare-many": { "controls": 41, "aboveFold": 26 }
+  "rm-one-family": {
+   "controls": 42,
+   "aboveFold": 24
+  },
+  "rm-running": {
+   "controls": 43,
+   "aboveFold": 25
+  },
+  "rm-histogram": {
+   "controls": 43,
+   "aboveFold": 25
+  },
+  "rm-compare": {
+   "controls": 39,
+   "aboveFold": 26
+  },
+  "rm-compare-many": {
+   "controls": 42,
+   "aboveFold": 27
+  }
  }
 }

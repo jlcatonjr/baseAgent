@@ -39,8 +39,9 @@ const marks = runMarks($("runs-ctl"), $("main"), { opacity: 80, sync: syncAddres
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
 // The choices are kept in the address (UX-037), beside the families.
-const keep = () => syncAddress({ reporter: $("reporter").value, stat: $("stat").value, ref: $("ref").value, warmup: $("warmup").value, phase: state.phases.length > 1 ? state.phase : null });
-for (const id of ["reporter", "stat", "ref"]) $(id).addEventListener("change", () => { keep(); redraw(); });
+const keep = () => syncAddress({ reporter: $("reporter").value, stat: $("stat").value, ref: $("ref").value, warmup: $("warmup").value, phase: state.phases.length > 1 ? state.phase : null,
+  avg: $("avg").value === "median" ? null : $("avg").value });
+for (const id of ["reporter", "stat", "ref", "avg"]) $(id).addEventListener("change", () => { keep(); redraw(); });
 $("warmup").addEventListener("input", keep);
 $("phase").addEventListener("change", () => { if (!state.fams.length) return; state.phase = $("phase").value; keep(); applyPhase(); keepFocus(render); });
 $("warmup").addEventListener("input", redraw);
@@ -112,7 +113,7 @@ async function load() {
   fitChoice($("reporter"));
   $("ref").replaceChildren(...state.fams.map((f, i) => el("option", { value: String(i), text: f.label })));
   const q = new URLSearchParams(location.search);
-  for (const id of ["reporter", "stat", "ref"]) if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
+  for (const id of ["reporter", "stat", "ref", "avg"]) if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
   if (/^\d+$/.test(q.get("warmup") ?? "")) $("warmup").value = q.get("warmup");
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   state.phases = [...new Set(state.fams.flatMap((f) => f.all.map(phaseOf)))].sort();
@@ -254,7 +255,9 @@ function render() {
       .map((x) => ({ name: `${p.f.label}: seed ${x.run.seed}`, t: x.t, y: x.y, color, pointColor, width: 1, marks: false, run: true,
         runTip: (i) => [p.f.label, `seed ${x.run.seed} (${x.run.run_id}), ${x.run.status}`, `${U === "period" ? "period" : "t ="} ${x.t[i]}`, `${rep} ${fmt(x.y[i])}`] }));
   };
-  const tip = (p) => (l, i) => [p.f.label, `${U === "period" ? "period" : "t ="} ${p.band[i].t}`, `median ${fmt(p.band[i]["q0.5"])}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
+  // the average line: each family's median (the default) or mean at each sample (Jim, 2026-11-02)
+  const avg = $("avg").value, avgOf = (b) => (avg === "mean" ? b.mean : b["q0.5"]);
+  const tip = (p) => (l, i) => [p.f.label, `${U === "period" ? "period" : "t ="} ${p.band[i].t}`, `${avg} ${fmt(avgOf(p.band[i]))}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
   let runEvery = 1;   // every k-th sample drawn as a dot (lineChart thins very many)
   if (per.length <= 3) {
     const lines = [], bands = [];
@@ -263,7 +266,7 @@ function render() {
     per.forEach((p, i) => {
       const c = cssVar(COLORS[i]);
       bands.push({ rows: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), fill: d3.color(c).copy({ opacity: 0.16 }).formatRgb() });
-      lines.push({ name: p.f.label, p, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]), color: c, width: 2.5 });
+      lines.push({ name: p.f.label, p, t: p.band.map((b) => b.t), y: p.band.map(avgOf), color: c, width: 2.5 });
     });
     const legend = el("div", { class: "legend" }, ...per.map((p, i) => {
       const sw = el("span", { class: "sw" });
@@ -282,7 +285,7 @@ function render() {
       return fig;
     });
     for (const [i, p] of per.entries()) {
-      const drawn = lineChart(figs[i].firstChild, { runStyle: style, lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)), { name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map((b) => b["q0.5"]) }],
+      const drawn = lineChart(figs[i].firstChild, { runStyle: style, lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)), { name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map(avgOf) }],
         band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), xLabel: U, yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
         empty: "No samples of this reporter." });
       runEvery = Math.max(runEvery, drawn?.runEvery ?? 1);
@@ -290,18 +293,19 @@ function render() {
   }
   const capped = per.filter((p) => p.s.length > MAX_LINES).length;
   const runsAre = style === "points" ? "Small dots: each run's samples" : "Thin lines: each run";
-  state.trajCap = (shown) => `Each family's median ${rep} (thick line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
+  state.trajCap = (shown) => `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
     (shown ? `${runsAre}${per.length > 3 ? "" : ", in a lighter shade of its family's colour"}${capped ? `; at most ${MAX_LINES} runs a family, evenly spaced in seed order` : ""}` +
       (runEvery > 1 ? `; every ${runEvery}th sample, to keep the chart quick` : "") + ". "
       : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
-    `Each median and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the runs go on" : ""}. ` +
-    "Bands include censored runs up to where each was cut off; the means use completed runs only. " +
+    `Each ${avg} and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the runs go on" : ""}. ` +
+    (avg === "mean" ? "Bands and mean lines include censored runs up to where each was cut off; the means of one value per run (below) use completed runs only. "
+      : "Bands include censored runs up to where each was cut off; the means use completed runs only. ") +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +
     (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "") +
-    coinciding(per);
+    coinciding(per, avgOf);
   $("traj-cap").textContent = state.trajCap(marks.state.shown);
-  $("traj-twin").replaceChildren(tableTwin({ caption: `median and band by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9"],
-    rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"]])), numeric: [6, 7, 8, 9, 10], filename: "families-band.csv" }));
+  $("traj-twin").replaceChildren(tableTwin({ caption: `median, band and mean by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9", "mean"],
+    rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"], b.mean])), numeric: [6, 7, 8, 9, 10, 11], filename: "families-band.csv" }));
 
   // one value per run -> each family's mean of completed runs
   const stats = per.map((p) => {
@@ -341,9 +345,10 @@ function render() {
 }
 
 // No families in the address (the page was opened from the nav): offer the families chosen on Results (UX-006).
-// Families whose median lines are the same at every point draw over each other, so one can't be seen (UX-231): say so.
-function coinciding(per) {
-  const key = (p) => JSON.stringify(p.band.map((b) => [b.t, b["q0.5"]]));
+// Families whose average lines (`avgOf`: median or mean) are the same at every point draw over each other, so one can't
+// be seen (UX-231): say so.
+function coinciding(per, avgOf) {
+  const key = (p) => JSON.stringify(p.band.map((b) => [b.t, avgOf(b)]));
   const groups = new Map();
   for (const p of per) if (p.band.length) groups.set(key(p), [...(groups.get(key(p)) ?? []), p.f.label]);
   const same = [...groups.values()].filter((g) => g.length > 1);

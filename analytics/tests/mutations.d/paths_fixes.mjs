@@ -30,7 +30,7 @@ export function register({ edit }) {
     { name: "long labels run off the chart's start", only: "fix-compare-labels", expect: "no label is cut at its start",
       apply: (r) => edit(r, "lib/charts.js", (s) => s.replace("const fits = (s) => { node.textContent = s; return node.getComputedTextLength() <= room; };", "const fits = (s) => { node.textContent = s; return true; };")) },
     { name: "coinciding lines are not said to", only: "fix-coincide", expect: "lines drawn over each other are said to coincide",
-      apply: (r) => edit(r, "families/families.js", (s) => s.replace("    coinciding(per);", "    \"\";")) },
+      apply: (r) => edit(r, "families/families.js", (s) => s.replace("    coinciding(per, avgOf);", "    \"\";")) },
     { name: "every chart mark is a tab stop again", only: "fix-chart-tabstop", expect: "each chart is one tab stop",
       apply: (r) => edit(r, "lib/ui.js", (s) => s.replace('sel.attr("tabindex", -1).attr("role", "img").attr("data-mark", "")', 'sel.attr("tabindex", 0).attr("role", "img").attr("data-mark", "")').replace("for (const m of marksOf(svg)) m.setAttribute(\"tabindex\", m === mark ? 0 : -1);", "")) },
     { name: "asks and bids differ by colour alone", only: "market-run", expect: "asks and bids differ in shape, not colour alone",

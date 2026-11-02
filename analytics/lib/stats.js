@@ -112,7 +112,8 @@ export function wilson(k, n, z = 1.96) {
   return { k, n, p, lo: Math.max(0, centre - half), hi: Math.min(1, centre + half), method: WILSON_METHOD };
 }
 
-// Per-tick summary over runs: for each t at which at least one run has a value, n and the quantiles asked for.
+// Per-tick summary over runs: for each t at which at least one run has a value, n, the quantiles asked for, and the
+// mean (the pages' "Average line" draws the median or the mean).
 // `series` is [{t: [...], y: [...]}]; a run contributes at t only if it sampled t (no carrying forward).
 export function bandByTick(series, probs) {
   const byT = new Map();
@@ -125,7 +126,7 @@ export function bandByTick(series, probs) {
   }
   return [...byT.keys()].sort((a, b) => a - b).map((t) => {
     const ys = byT.get(t);
-    const row = { t, n: ys.length };
+    const row = { t, n: ys.length, mean: mean(ys) };
     for (const p of probs) row[`q${p}`] = quantile(ys, p);
     return row;
   });

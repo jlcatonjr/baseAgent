@@ -92,6 +92,10 @@ private and is never published.
   - **Main merged in.** `origin/main` was merged into the branch. The daily summary was joined by appending; the
     security log is main's bytes plus this branch's rows.
   - **Cleanup.** The round-2 lane worktrees were removed.
+- Analytics: an "Average line" dropdown on One family and Compare families draws the trajectories' thick line as the
+  median (the default) or the mean at each sample (`?avg=mean`); `bandByTick` gives each sample's mean, and the
+  trajectories' tables add a mean column. Checks: `tests/pages/avg_line.mjs`, proven by `tests/mutations.d/avg_line.mjs`
+  (15 mutations).
 - Analytics: each run against the median and the mean (plan `tmp/by-week/2026-W45/run-marks/`). One family and
   Compare families have one page-level "Show each run" toggle and "Run opacity" slider, kept in the address
   (`?runs=hidden`, `?opacity=`). They act on every chart that draws runs: the trajectories' run lines (now drawn on

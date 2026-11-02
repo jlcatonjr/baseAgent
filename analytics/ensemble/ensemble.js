@@ -66,6 +66,7 @@ async function onOpen({ source, rel, label, name }) {
   pick("reporter", queryParam("reporter"));
   state.phase = queryParam("phase");   // kept only when it names one of the family's phases (render checks)
   pick("band", queryParam("band"));
+  pick("avg", queryParam("avg"));
   pick("stat", queryParam("stat"));
   if (/^\d+$/.test(queryParam("warmup") ?? "")) $("warmup").value = queryParam("warmup");
   state.reporter = $("reporter").value || reps[0].name;
@@ -85,7 +86,8 @@ async function onOpen({ source, rel, label, name }) {
 function drawContext() {
   const { labels } = configLabels(state.m.configs);
   contextBar({ view: "ensemble", url: state.url, name: state.name, configs: state.m.configs, config: state.config, configLabel: labels.get(state.config), runs: state.m.runs });
-  if (state.url) syncAddress({ config: state.config, reporter: state.reporter, band: $("band").value, stat: $("stat").value, warmup: $("warmup").value });
+  if (state.url) syncAddress({ config: state.config, reporter: state.reporter, band: $("band").value, stat: $("stat").value, warmup: $("warmup").value,
+    avg: $("avg").value === "median" ? null : $("avg").value });
 }
 
 // The next steps, after the trajectories (path map §2, One family): compare the families when there are two or more,
@@ -115,7 +117,7 @@ const onControl = () => {
   drawContext();
   keepFocus(render);
 };
-for (const id of ["config", "reporter", "band", "stat", "phase"]) $(id).addEventListener("change", onControl);
+for (const id of ["config", "reporter", "band", "stat", "phase", "avg"]) $(id).addEventListener("change", onControl);
 $("warmup").addEventListener("input", onControl);
 onResize($("traj"), () => state.m && render());
 
@@ -194,26 +196,29 @@ function render() {
     // hovering a run: which run, how it ended, and the sample nearest the pointer
     runTip: (i) => [`seed ${s.run.seed} (${s.run.run_id})`, s.run.status + (s.run.excluded ? `, excluded by rule: ${s.run.excluded.rule}` : ""),
       `${U === "period" ? "period" : "t ="} ${s.t[i]}`, `${state.reporter} ${fmt(s.y[i])}`] }));
-  lines.push({ name: "median", t: band.map((b) => b.t), y: band.map((b) => b["q0.5"]), color: cssVar("--series-1"), width: 2.5 });
+  // the average line: the median (the default) or the mean of the runs at each sample (Jim, 2026-11-02)
+  const avg = $("avg").value, avgOf = (b) => (avg === "mean" ? b.mean : b["q0.5"]);
+  lines.push({ name: avg, t: band.map((b) => b.t), y: band.map(avgOf), color: cssVar("--series-1"), width: 2.5 });
   const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
   const drawnTraj = lineChart($("traj"), { lines, band: bandRows, runStyle: style, warmup: warmup > 0 ? [0, warmup] : null, xLabel: U, yLabel: state.reporter, height: 300,
     marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null,
-    tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `median ${fmt(b["q0.5"])}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this ${U}`]; },
+    tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `${avg} ${fmt(avgOf(b))}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this ${U}`]; },
     empty: "No run of this setting has samples of this reporter." });
   const runEvery = drawnTraj?.runEvery ?? 1;
   const runsAre = style === "points" ? "Small dots" : "Thin lines";
   state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${U}${style === "points" ? ", a dot at each sample" : ""}` +
-      (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) + `Thick line: the median of the ` +
+      (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) + `Thick line: the ${avg} of the ` +
     `${plural(N, "run")}; band: their ${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile (linear ` +
     "interpolation). " + (firstDrop
       ? `Both end at ${U} ${band.length ? band[band.length - 1].t : firstDrop.t}, the last ${U} every run reached; from ${U} ` +
         `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.${shown ? " The runs go on." : ""}`
       : `Every run is sampled at every ${U} shown.`) + (warmup ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : "") +
-    (shown && drawn.length < series.length ? ` ${runsAre}: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and median use every run.` : "");
+    (avg === "mean" ? ` The mean line is over every run sampled at each ${U}, censored runs included up to their cut-off; the means below use completed runs only.` : "") +
+    (shown && drawn.length < series.length ? ` ${runsAre}: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and ${avg} use every run.` : "");
   $("traj-cap").textContent = state.trajCap(marks.state.shown);
   marks.apply();
-  $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median and band by ${U}`, columns: [U === "period" ? "period" : "t", "runs sampled", `q${p}`, "median", `q${1 - p}`],
-    rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`]]), numeric: [0, 1, 2, 3, 4], filename: "band.csv" }));
+  $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median, band and mean by ${U}`, columns: [U === "period" ? "period" : "t", "runs sampled", `q${p}`, "median", `q${1 - p}`, "mean"],
+    rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`], b.mean]), numeric: [0, 1, 2, 3, 4, 5], filename: "band.csv" }));
 
   // one value per run
   const kind = $("stat").value;

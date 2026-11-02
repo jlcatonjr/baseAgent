@@ -219,6 +219,7 @@ views; opening it also clears the previous link from the address, so a reload ne
 | Run accounting's choices | `?count=`, `?show=`, `?excluded=`, `?llm=` |
 | the replay's series, time point and speed | `?series=`, `?t=`, `?speed=` |
 | Versions' folder | `?root=` |
+| the trajectories' average line (median or mean) | `?avg=mean` |
 | Show each run, its opacity, and how runs are drawn | `?runs=hidden`, `?opacity=` (10–100), `?runsas=lines` |
 
 **Next steps.** Each view of an experiment ends its answer with a "Next steps" bar. The bar holds one filled primary
@@ -235,6 +236,12 @@ step (the step most readers take next) and up to three outlined secondary ones:
 In tables, a step from one row (a family, a run, an experiment) is a bold link with "›". Plain underlined links appear
 only inside sentences and navigation. The experiment's views are a flat strip of tabs, with the current one
 underlined. On a narrow screen the strip scrolls; the current tab stays in view, and an edge fades where more tabs lie.
+
+**The average line.** On One family and Compare families, an "Average line" dropdown draws the trajectories' thick
+line as the median of the runs at each sample (the default) or their mean. The percentile band stays the same either
+way, and the line still stops where the first runs stop. The mean line is over every run sampled at that time, censored
+runs included up to their cut-off; the means of one value per run use completed runs only, and the captions say so.
+The trajectories' table gives both the median and the mean at every sample.
 
 **Each run against the median and the mean.** One family and Compare families have one "Show each run" toggle and a
 "Run opacity" slider in the page's controls panel. They act on every chart on the page that draws individual runs: each

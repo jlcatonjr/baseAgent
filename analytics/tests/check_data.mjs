@@ -57,6 +57,7 @@ ok(rm.length === 3 && rm[2].mean === 2 && rm[0].lo === null, "running mean");
 const band = S.bandByTick([{ t: [0, 1, 2], y: [1, 2, 3] }, { t: [0, 1], y: [3, 4] }], [0.5]);
 ok(JSON.stringify(band.map((b) => [b.t, b.n, b["q0.5"]])) === JSON.stringify([[0, 2, 2], [1, 2, 3], [2, 1, 3]]),
   "band by tick uses only the runs that sampled each tick");
+ok(JSON.stringify(band.map((b) => b.mean)) === JSON.stringify([2, 3, 3]), "band by tick gives each tick's mean over the runs that sampled it");
 ok(S.runStatistic([0, 1, 2, 3], [5, 6, null, 8], "final").value === 8, "final value");
 ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "window mean from the warm-up's end");
 

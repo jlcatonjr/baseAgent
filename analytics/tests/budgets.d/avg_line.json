@@ -1,0 +1,12 @@
+{
+ "pages": {
+  "avg-one-family": {
+   "controls": 42,
+   "aboveFold": 24
+  },
+  "avg-compare": {
+   "controls": 39,
+   "aboveFold": 26
+  }
+ }
+}

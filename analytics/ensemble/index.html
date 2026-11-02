@@ -49,6 +49,7 @@
       <label>Family (setting)<select id="config"></select></label>
       <label id="phase-wrap" hidden>Phase (runs of one phase only)<select id="phase"></select></label>
       <label>Reporter<select id="reporter"></select></label>
+      <label>Average line<select id="avg"><option value="median">median</option><option value="mean">mean</option></select></label>
       <label>Band<select id="band"><option value="10">10th–90th percentile</option><option value="25">25th–75th percentile</option></select></label>
       <label>Statistic per run<select id="stat"><option value="final">value at the run's last sample</option><option value="window">mean from the warm-up's end</option><option value="recorded">the run's recorded value (run record)</option></select></label>
       <label><span>Warm-up ends at <span id="warmup-unit">tick</span></span><input type="number" id="warmup" min="0" step="1" value="0"></label>
