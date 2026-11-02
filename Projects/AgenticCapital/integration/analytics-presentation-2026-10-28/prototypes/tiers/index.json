@@ -1,0 +1,79 @@
+{
+ "schema": "explorer-index/v1",
+ "page": "index.html",
+ "regenerate": "python3 -I scripts/build.py --guide <abs path to Projects/AgenticCapital/experiment1/results-guide>",
+ "datasets": [
+  {
+   "file": "data/tiers.json",
+   "sha256": "4e3360ed4050096b0607cdc1505e0c7b5eade09530ce3cbcfdfdf49566cf5a69",
+   "owner": "Plan B1 synthetic fixtures (values invented)",
+   "unit": "model x tier x contrast column",
+   "rows": {
+    "synthetic-a": 40,
+    "synthetic-b": 29,
+    "synthetic-c": 32,
+    "synthetic-d": 31
+   },
+   "sources": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/results-guide/label_map.json",
+     "sha256": "c3867ae704449d782f8ababe9f3b5dbbc5d27476f61fd7229d03c4559807b5d6"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "sha256": "6250e4a9c9142e92de590e46845d500408e32de1eff9dcaf12c4395152dfbc9f"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/HASHES.md",
+     "sha256": "e51301534f2020d2b5d4fd07b289a6319477d6ab73a202a8b9c27bcfdb480453"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/decisions_only/ANALYSIS.json",
+     "sha256": "b782342ee5b5ab2d191a4839340997b77b8904ceb9f0095c084d492d9daafbbc"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/incomplete/ANALYSIS.json",
+     "sha256": "59a23737ac86942f912ef149fa95c3363e06f3421c70f853c949d374fd1ff80e"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/qualified/ANALYSIS.json",
+     "sha256": "9705daace88c2888e391369aa6b2c8cc240fa98aa18b1b3c04c31db917e77f24"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results-guide/fixtures/synthetic/resolved/ANALYSIS.json",
+     "sha256": "2bc4516b6e6d3078058cba5bb4f75cb20fcfb52fce82119cb26507f8fd46a71c"
+    }
+   ],
+   "whitelist": "KEY_TIER and the *_KEYS allowlists in scripts/build.py"
+  },
+  {
+   "file": "data/_provenance.json",
+   "sha256": "1f25520529d4bf57eca403076828acadfb5ad00a54f7978454d61c454d38010a",
+   "owner": "scripts/build.py",
+   "unit": "build record"
+  }
+ ],
+ "reports": [],
+ "scripts": [
+  {
+   "file": "index.html",
+   "sha256": "1c697c6aa4dde8fca4a61ac325ddfbace2bebe1ae8d607242a0f83a4d8f26e12"
+  },
+  {
+   "file": "css/tiers.css",
+   "sha256": "a4fdaa9ced9ac5e414c6cfa83cddd534711d427e67e55d75bcec56390591e2d3"
+  },
+  {
+   "file": "js/load.js",
+   "sha256": "56bc0ae52169ec4895f557128a7a9e82456ce9d1530d9715b9a6eb0de8902c72"
+  },
+  {
+   "file": "js/app.js",
+   "sha256": "09811eba45e13e33b873b63476eb3c01e7470b68cb81aaf8d8be1eaff1d96c44"
+  },
+  {
+   "file": "scripts/build.py",
+   "sha256": "4ad6bab45b261107dd31bdff357255319066bfb677ce22e0d3ccd76af0569ca3"
+  }
+ ]
+}

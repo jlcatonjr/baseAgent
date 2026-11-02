@@ -1,5 +1,9 @@
 # baseAgent Handbook — Reference Edition (R)
 
+> **Dated companion (banner added 2026-10-28).** Written August–September 2026; stale facts corrected
+> 2026-10-28. The documentation site (`docs_src/`) is authoritative for current versions. See the
+> [handbook README](../README.md).
+
 The complete, precise account of the system, at full depth — the edition the other three
 ([developers](../for-developers/), [researchers](../for-researchers/), [everyone](../for-everyone/))
 simplify from. It is a projection of [`../SKELETON.md`](../SKELETON.md); every section here carries its
@@ -14,7 +18,7 @@ it.
 | S1 | Vision & purpose | [Part I](part-i-what-it-is-and-why.md#S1) |
 | S2 | The base agent | [Part II](part-ii-the-base.md#S2) |
 | S3 | Capabilities & endowment | [Part II](part-ii-the-base.md#S3) |
-| S4 | The three canonical models | [Part II](part-ii-the-base.md#S4) |
+| S4 | Three canonical models | [Part II](part-ii-the-base.md#S4) |
 | S5 | One framework, many languages | [Part II](part-ii-the-base.md#S5) |
 | S6.0 | The security tiers — the spine | [Part III](part-iii-security-the-heart.md#S6.0) |
 | S6.1 | Plain native — discipline / compiler | [Part III](part-iii-security-the-heart.md#S6.1) |

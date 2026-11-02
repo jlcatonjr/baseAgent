@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.0.2",
+  "agentteams_version": "1.0.4",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "8de3edd462c74198a9bba2e230b1648f818d01b4",
+    "commit": "f43a8bc36c30e5094d754edc738f49b3bb2f9818",
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-26T17:08:42.151855+00:00",
+  "generated_at": "2026-10-31T12:15:27.726648+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -36,7 +36,7 @@
   "template_hashes": {
     "universal/orchestrator.template.md": "171d8c2a2a8ec0ad",
     "universal/navigator.template.md": "3d28148430bddfdf",
-    "universal/security.template.md": "3b9958a26d342746",
+    "universal/security.template.md": "ea0013efb08899a0",
     "universal/code-hygiene.template.md": "8c53882027a0aa40",
     "universal/adversarial.template.md": "0c7b7cb909b089a0",
     "universal/conflict-auditor.template.md": "a6199323e4d1add3",
@@ -532,14 +532,15 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "aa7d9d502c60fbe8",
+  "manifest_fingerprint": "d2ec988f09f7351d",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "21af847baaf715ce",
-    "references/security-vulnerability-watch.reference.md": "65a100d914cee3e4",
-    "references/security-vulnerability-watch.json": "c0b96bc74c5724ac",
+    "security.agent.md": "8999ec1f11c7009e",
+    "references/security-vulnerability-watch.reference.md": "c02f97cd2696fe5a",
+    "references/security-vulnerability-watch.json": "55224e3f79730c51",
     "references/pipeline-graph.md": "0070fae6d1eb2609",
     "references/pipeline-graph.svg": "995312860952c32f",
+    "../../.vscode/tasks.json": "8a3bfd398ed648fd",
     "orchestrator.agent.md": "96f30fdcd40ecbbe",
     "navigator.agent.md": "ec41b004d2b282b9",
     "code-hygiene.agent.md": "aa89618289b0fc55",
@@ -579,7 +580,7 @@
     "main-analysis-expert.agent.md": "add5df8e830907d2",
     "architecture-specification-expert.agent.md": "9697e41d19be31e6",
     "conclusion-expert.agent.md": "dcc12e07659f143c",
-    "../copilot-instructions.md": "9c24644bcecaa656",
+    "../copilot-instructions.md": "03c15f0d2bcdd387",
     "team-builder.agent.md": "9a669a657b7afbd9",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
     "content-enricher.agent.md": "f41b56525416201d",
@@ -919,11 +920,11 @@
       "output_format": "e4df9c1a28d1b6e98e6b5f32314f029582dbc702862314bac792b4a4b998dfab"
     },
     ".github/agents/security.agent.md": {
-      "threat_intelligence": "6f3f588bd0f381e78f2d64603c79ab6d70311f402142c32fb6ea2654afa330b2",
+      "threat_intelligence": "8085ad909219e9275702c97e637d3fb111b935d8ada08646f73abeea0f41991c",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501",
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
-      "security_rules_invariant": "8bd67a40239bf37f836d7ad8fa7497d3fefe759048e2242f6d04f3555fd048c6"
+      "security_rules_invariant": "b885a50494d493c09f2582bd8bb19761fd5d86b9aac3999894674c260cef0653"
     },
     ".github/agents/statement-formalizer.agent.md": {
       "*": "c6ca08c8f662460620407a133a4eeb77250e6170895814fd7849ea8d73253d83"
@@ -979,7 +980,7 @@
       "project_overview": "efbbd26a39b8fb4a47d15ff84ef73b823fa48884f105ba59545d21682fa8876f",
       "directory_structure": "d85aa2101372b392b1cd1489f94dcb0173d01a8f1c7caef23bb82b254e42337d",
       "output_conventions": "abfd70aac5d261136f19684265a50ae97d159b79920433eed4211c261b6b4dd7",
-      "agent_team": "a0b51c1232b50fc372001b825ff592eb929d1b2c58a7391ad2412e2d3b05deb1",
+      "agent_team": "20426399e5a5cb6d7fd9b607b7338fe35bb5898175652bc741afb81f10116b0d",
       "authority_hierarchy": "521c4b19eee8407fb9ad384f744d1972070c32740b773cc32e99d97842d7e049",
       "constitutional_core": "98565878445aea43e27456f8cb1384afc511b17016cada4de5b28fb756937289",
       "source_repositories": "93343d2a5de1209f185948725c1baeb8cc249e41e281b49fb49305dbb5dae663",

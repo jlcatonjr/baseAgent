@@ -569,6 +569,49 @@ try {
     if (l.hash && !anchorsOf.get(l.to).has(decodeURIComponent(l.hash))) fail("doc links", `${l.from} -> ${l.to}#${l.hash}: no such anchor`);
   }
   steps.push(`docs: ${seen.size} pages, ${linkChecks.length} links`);
+
+  // ================================================================================== 7. the user-facing entry pages
+  // The home page answers what / who / how on its first screen; the who-is-it-for page has a route per audience; all
+  // three pages pass axe (light and dark) and reflow at 320 px.
+  // (the explorer page is closed by now, so these steps open their own pages)
+  const entryStep = async (name, fn) => { try { await fn(); } catch (e) { fail(name, "threw: " + e.message.split("\n")[0]); } steps.push(name); };
+  for (const p of ["", "who-is-it-for/", "faq/"]) if (!seen.has(BASE + p)) fail("entry pages", `${p || "/"} not reached from the home page`);
+  await entryStep("home: the first screen answers what, who and how", async () => {
+    const o = await open(browser, BASE, { width: 1280 });
+    const r = await o.page.evaluate(() => {
+      const fold = window.innerHeight;
+      const hs = [...document.querySelectorAll("article h1, article h2")].map((h) => ({ t: h.textContent.trim(), y: h.getBoundingClientRect().top }));
+      return { hs, fold };
+    });
+    await o.ctx.close();
+    const above = r.hs.filter((h) => h.y < r.fold).map((h) => h.t.toLowerCase());
+    if (!above.some((t) => t.includes("who"))) fail("home: first screen", `no "who" heading above the fold: ${JSON.stringify(above)}`);
+    if (!above.some((t) => t.includes("use"))) fail("home: first screen", `no "use it" heading above the fold: ${JSON.stringify(above)}`);
+  });
+  await entryStep("who-is-it-for: one route per audience, and a when-not section", async () => {
+    const o = await open(browser, BASE + "who-is-it-for/");
+    const ids = await o.page.$$eval("[id]", (e) => e.map((x) => x.id));
+    await o.ctx.close();
+    for (const id of ["abm-modellers", "llm-experiments", "ztree", "security", "contributing", "when-not"])
+      if (!ids.includes(id)) fail("who-is-it-for", `no #${id} section`);
+  });
+  for (const p of ["", "who-is-it-for/", "faq/"]) {
+    for (const [scheme, width] of [["light", 320], ["light", 400], ["dark", 400], ["light", 1280], ["dark", 1280]]) {
+      const where = `entry ${p || "/"} ${scheme} ${width}`;
+      const o = await open(browser, BASE + p, { width, scheme });
+      await overflow(o.page, where);
+      if (width === 1280) await axe(o.page, `axe ${where}`);
+      if (width === 1280 && scheme === "light") {        // keyboard: the first Tab reaches the skip link, and focus shows
+        await o.page.keyboard.press("Tab");
+        const f = await o.page.evaluate(() => { const a = document.activeElement; const cs = a && getComputedStyle(a);
+          return { skip: !!a?.matches(".md-skip"), outline: cs ? parseFloat(cs.outlineWidth) || 0 : 0, shadow: cs?.boxShadow || "none" }; });
+        if (!f.skip) fail(where, "the first Tab does not reach the skip link");
+        if (f.outline < 2 && f.shadow === "none") fail(where, `the focused skip link shows no visible focus (${JSON.stringify(f)})`);
+      }
+      await o.ctx.close();
+      steps.push(where);
+    }
+  }
 } catch (e) {
   fail("harness", e.message);
 } finally {

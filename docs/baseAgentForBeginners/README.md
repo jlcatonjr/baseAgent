@@ -1,5 +1,10 @@
 # baseAgent for Beginners
 
+> **Dated companion (banner added 2026-10-28).** This handbook is a long-form companion written in
+> August–September 2026. Its stale facts (model count, WIT interface and world counts) were corrected on
+> 2026-10-28; other figures (test counts, versions, benchmark results) are as of writing. For current
+> versions and behaviour, the documentation site (`docs_src/`) is authoritative.
+
 A handbook that explains **(1) what the baseAgent system is for** and **(2) how its layers work and
 promote security** — written as **four editions of one book**, each for a different reader, all
 projected from a single shared outline so they never disagree on the facts.
@@ -49,7 +54,7 @@ the skeleton the thing you edit.
 
 ## What the handbook covers (the section map at a glance)
 
-Vision & purpose · the base agent · capabilities & endowment · the three models · one framework across
+Vision & purpose · the base agent · capabilities & endowment · three canonical models · one framework across
 languages · **the security tiers** (native → SES-in-realm → wasm sandbox+WIT → SES-in-wasm → the
 policy/caveat layer → the model-access seam) · what confinement costs (measured) · seeing it run · a
 synthesis of *how each layer promotes security* · glossary · sources. Full detail in

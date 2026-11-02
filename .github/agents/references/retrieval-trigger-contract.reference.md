@@ -7,6 +7,7 @@ Version: v1
 
 ## Allowed Trigger Sources
 
+- cli
 - env
 - script
 - workflow
@@ -25,7 +26,10 @@ No retrieval query entrypoints declared.
 
 ### Maintenance
 
+- scripts/check_source_corpus_integrity.sh
+- scripts/validate_agentteams_update.sh
 - scripts/agentteams_autosync_gate.sh
 - scripts/claude_researchteam_bridge.sh
 - scripts/tests/test_literature_library.sh
+- scripts/lib/agentteams_provenance.py
 <!-- AGENTTEAMS:END content -->

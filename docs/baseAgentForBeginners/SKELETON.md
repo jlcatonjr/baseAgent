@@ -68,8 +68,11 @@
 **Source.** `baseagent/capability.py`, `baseagent/model.py`, `wit/baseagent-abm.wit`; doc 01 §3–4.
 **Dial.** R Full · D Full · S Core · E Light.
 
-### S4 — The three canonical models  ✅
-**Canonical facts.**
+### S4 — Three canonical models  ✅
+**Canonical facts.** (Corrected 2026-10-28: baseAgent now ships **six** models: Schelling segregation,
+Sugarscape, Sugarscape with exchange (DGA), zero-intelligence traders, the CDA market and Axtell firms;
+`docs_src/models/index.md`. This handbook covers the original three below; the site's Models page is
+authoritative for the full set.)
 1. **Schelling segregation** — two kinds on a grid; an agent is content while its same-kind neighbour
    fraction ≥ a tolerance threshold; even a *mild* preference drives global segregation
    (mean same-kind fraction ~0.50 → ~0.91).
@@ -78,8 +81,8 @@
 3. **Zero-intelligence traders (Gode–Sunder ZI-C)** — agents post random *budget-bounded* bids/asks;
    prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.95).
 4. The three **validate the core in-session** and each reproduces its **textbook emergent result** —
-   evidence the POLA structure does not distort the science. (The full suite — core + the three models
-   + the augmentation and caveat layers — is the **46-test modeling-core subset, all passing** (a bare `pytest tests/` now collects the whole ~600+ repo suite, not just these 46), run this session.
+   consistent with the textbook results at seed 42. (The full suite — core + the three models
+   + the augmentation and caveat layers — is the **46-test modeling-core subset, all passing** (a bare `pytest tests/` now collects the whole ~600+ repo suite, not just these 46), run 2026-08-28.
    Seed-42 reference figures: Schelling 0.50 → 0.91 (unhappy 407 → 0); Sugarscape 400 → 235, Gini 0.363;
    ZI efficiency 0.95, price → CE 105. A stale "21 passed" was corrected to 46 across `baseagent/README.md`,
    `ports/README.md`, and doc 15 this session.)
@@ -94,9 +97,10 @@
 1. Two **language-neutral contracts** make many ports **one framework, not lookalikes**:
    `wit/baseagent-abm.wit` (the *interface* spine) and `viz/trace-schema.md` (the *data* spine,
    `baseagent-trace/v1`).
-2. The **WIT** declares the base agent's `step`, the à-la-carte capabilities (`locale`, `rng`,
-   `market`), and the `model-access` augmentation — and two **worlds**: `plain-agent` (no
-   `model-access`) vs `augmented-agent` (adds it).
+2. The **WIT** declares the base agent's `step`, five interfaces — the à-la-carte capabilities
+   (`locale`, `rng`, `market`, `firm`) and the `model-access` augmentation — and three **worlds**:
+   `plain-agent` (no `model-access`), `firm-agent` (the Axtell firms world: `firm` + `rng`, no
+   `model-access`) and `augmented-agent` (adds `model-access`). (Corrected 2026-10-28.)
 3. **Ports:** Python is the **runnable reference and test oracle**; C is the **efficiency anchor and
    C-ABI seam**; Endo.js is the **confined/augmented anchor** (SES); Rust, C++, Julia are further ports.
 4. **Every port emits the same trace**, and the single D3 viewer renders any of them **unchanged** —

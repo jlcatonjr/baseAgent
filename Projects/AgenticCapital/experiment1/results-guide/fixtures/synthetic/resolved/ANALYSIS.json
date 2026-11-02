@@ -1,0 +1,488 @@
+{
+ "synthetic": true,
+ "model": "synthetic-a",
+ "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "exploratory": false,
+ "cohort": 1,
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "contrasts": {
+  "C1": {
+   "kind": "three_way",
+   "classification": "equivalent",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.0,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.01,
+    0.01
+   ],
+   "directional_interval": [
+    -0.013,
+    0.013
+   ],
+   "welch_directional_interval": [
+    -0.012,
+    0.012
+   ]
+  },
+  "C2": {
+   "kind": "three_way",
+   "classification": "equivalent",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.0,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.01,
+    0.01
+   ],
+   "directional_interval": [
+    -0.013,
+    0.013
+   ],
+   "welch_directional_interval": [
+    -0.012,
+    0.012
+   ]
+  },
+  "C3": {
+   "kind": "three_way",
+   "classification": "materially higher",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    0.03,
+    0.05
+   ],
+   "directional_interval": [
+    0.025,
+    0.055
+   ],
+   "welch_directional_interval": [
+    0.026000000000000002,
+    0.054
+   ]
+  },
+  "C4": {
+   "kind": "three_way",
+   "classification": "unresolved",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": -0.01,
+   "se": 0.01,
+   "method": "distribution-free (degenerate sample)",
+   "equivalence_interval": [
+    -0.03,
+    0.01
+   ],
+   "directional_interval": [
+    -0.035,
+    0.015
+   ],
+   "welch_directional_interval": [
+    -0.034,
+    0.013999999999999999
+   ]
+  },
+  "C5": {
+   "kind": "directional",
+   "classification": "adds (centering only)",
+   "runs": 40,
+   "runs_trading": 38,
+   "level": 0.00625,
+   "material": 5,
+   "diff": -2.5,
+   "se": 0.8,
+   "method": "bootstrap-t",
+   "interval": [
+    -4.0,
+    -1.0
+   ],
+   "activity_safeguard": true,
+   "dispersion_safeguard": false
+  },
+  "C6": {
+   "kind": "bounds",
+   "classification": "partly disciplined",
+   "runs": 40,
+   "runs_trading": 40,
+   "tau": 0.1,
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.08,
+     "llm_n": 40,
+     "llm_undefined": 0,
+     "llm_ucb": 0.15,
+     "ziu_mean": 0.4,
+     "ziu_lcb": 0.3
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.02,
+     "llm_n": 38,
+     "llm_undefined": 2,
+     "llm_ucb": 0.06,
+     "ziu_mean": 0.3,
+     "ziu_lcb": 0.2
+    }
+   }
+  },
+  "C7": {
+   "kind": "three_way",
+   "classification": "materially lower",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": -0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.05,
+    -0.03
+   ],
+   "directional_interval": [
+    -0.055,
+    -0.025
+   ],
+   "welch_directional_interval": [
+    -0.054,
+    -0.026000000000000002
+   ],
+   "direction": "Tier B minus Tier A"
+  },
+  "C8": {
+   "kind": "all_controls",
+   "classification": "not shown",
+   "level": 0.00625,
+   "per_control": {
+    "TAKE": {
+     "diff": 0.04,
+     "lower": 0.01,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": 0.05,
+     "lower": 0.02,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.02,
+     "lower": -0.01,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": 0.035,
+     "lower": 0.005,
+     "method": "bootstrap-t"
+    },
+    "GD": {
+     "diff": 0.06,
+     "lower": 0.03,
+     "method": "distribution-free (degenerate sample)"
+    }
+   }
+  }
+ },
+ "labels": {
+  "LS-B": "follows",
+  "LT-B": "adds on efficiency; price unresolved",
+  "LL-B": "price: adds (centering only)",
+  "LS-U": "discipline: partly disciplined",
+  "Tier B minus Tier A (LS-B against LS-A)": "materially lower",
+  "LS-B against the informed controls": "not shown"
+ },
+ "collapse_sensitivity": {
+  "C1": {
+   "tipping_share": 0.05,
+   "probability_unseen": 0.01,
+   "sensitive": false
+  },
+  "C3": {
+   "tipping_share": 0.05,
+   "probability_unseen": 0.01,
+   "sensitive": false
+  },
+  "C7": {
+   "LS-A": {
+    "tipping_share": 0.05,
+    "probability_unseen": 0.01,
+    "sensitive": false
+   },
+   "sensitive": false
+  }
+ },
+ "interaction": {
+  "estimate": -0.05,
+  "ci95": [
+   -0.09,
+   -0.01
+  ],
+  "note": "descriptive; outside the family"
+ },
+ "lower_tail": {
+  "LS-B": {
+   "n": 40,
+   "mean": 0.9,
+   "minimum": 0.5,
+   "runs_below_comparator_1st_percentile": 1
+  }
+ },
+ "incomplete_cells": {},
+ "pilot_runs_excluded": 50,
+ "runs_of_other_cohorts_excluded": 0,
+ "expected_service": "synthetic",
+ "side_runs": {
+  "finer_grid": {
+   "runs": 30,
+   "planned": 30,
+   "d_spacing_5": -2.5,
+   "d_spacing_1": -1.9,
+   "agree": true,
+   "note": "point-estimate agreement, not an independent replication"
+  },
+  "extensions": {
+   "LS-B-cap": {
+    "runs": 60,
+    "planned": 60,
+    "eff_mean": 0.85,
+    "abs_err_mean": 3.2,
+    "trading_share": 0.95,
+    "note": "descriptive; outside the family"
+   },
+   "LL-A": {
+    "runs": 60,
+    "planned": 60,
+    "eff_mean": 0.7,
+    "abs_err_mean": null,
+    "trading_share": 0.4,
+    "note": "descriptive; outside the family"
+   }
+  },
+  "robustness": {
+   "LS-B-t0": {
+    "runs": 60,
+    "planned": 60,
+    "note": "for the temperature-zero robustness labels of A10; not classified here"
+   },
+   "LT-B-t0": {
+    "runs": 60,
+    "planned": 60,
+    "note": "for the temperature-zero robustness labels of A10; not classified here"
+   },
+   "LL-B-t0": {
+    "runs": 60,
+    "planned": 60,
+    "note": "for the temperature-zero robustness labels of A10; not classified here"
+   }
+  },
+  "note": "reported beside the family, never inside it"
+ },
+ "robustness": {
+  "labels": {
+   "C1": "agrees at T=0",
+   "C2": "not contradicted at T=0",
+   "C3": "temperature-dependent",
+   "C4": "no T=1 claim to qualify; the T=0 result is description",
+   "C5": "agrees at T=0",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell",
+   "C8": "no T=1 claim to qualify; the T=0 result is description"
+  },
+  "t0_classifications": {
+   "C1": {
+    "kind": "three_way",
+    "classification": "equivalent",
+    "delta": 0.02,
+    "level": 0.00625,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "n_comparator": 1000,
+    "diff": 0.0,
+    "se": 0.01,
+    "method": "bootstrap-t",
+    "equivalence_interval": [
+     -0.01,
+     0.01
+    ],
+    "directional_interval": [
+     -0.013,
+     0.013
+    ],
+    "welch_directional_interval": [
+     -0.012,
+     0.012
+    ]
+   },
+   "C2": {
+    "kind": "three_way",
+    "classification": "unresolved",
+    "delta": 0.02,
+    "level": 0.00625,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "n_comparator": 1000,
+    "diff": -0.01,
+    "se": 0.01,
+    "method": "bootstrap-t",
+    "equivalence_interval": [
+     -0.03,
+     0.01
+    ],
+    "directional_interval": [
+     -0.035,
+     0.015
+    ],
+    "welch_directional_interval": [
+     -0.034,
+     0.013999999999999999
+    ]
+   },
+   "C3": {
+    "kind": "three_way",
+    "classification": "materially lower",
+    "delta": 0.02,
+    "level": 0.00625,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "n_comparator": 1000,
+    "diff": -0.04,
+    "se": 0.01,
+    "method": "bootstrap-t",
+    "equivalence_interval": [
+     -0.05,
+     -0.03
+    ],
+    "directional_interval": [
+     -0.055,
+     -0.025
+    ],
+    "welch_directional_interval": [
+     -0.054,
+     -0.026000000000000002
+    ]
+   },
+   "C4": {
+    "kind": "three_way",
+    "classification": "equivalent",
+    "delta": 0.02,
+    "level": 0.00625,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "n_comparator": 1000,
+    "diff": 0.0,
+    "se": 0.01,
+    "method": "bootstrap-t",
+    "equivalence_interval": [
+     -0.01,
+     0.01
+    ],
+    "directional_interval": [
+     -0.013,
+     0.013
+    ],
+    "welch_directional_interval": [
+     -0.012,
+     0.012
+    ]
+   },
+   "C5": {
+    "kind": "directional",
+    "classification": "adds",
+    "runs": 60,
+    "runs_trading": 60,
+    "level": 0.00625,
+    "material": 5,
+    "diff": -1.7,
+    "se": 0.8,
+    "method": "bootstrap-t",
+    "interval": [
+     -3.0,
+     -0.5
+    ],
+    "activity_safeguard": true,
+    "dispersion_safeguard": true
+   },
+   "C8": {
+    "kind": "all_controls",
+    "classification": "not shown",
+    "level": 0.00625,
+    "per_control": {
+     "TAKE": {
+      "diff": 0.05,
+      "lower": 0.02,
+      "method": "bootstrap-t"
+     },
+     "ZIP": {
+      "diff": 0.01,
+      "lower": -0.02,
+      "method": "bootstrap-t"
+     },
+     "ZIP-posted": {
+      "diff": 0.04,
+      "lower": 0.01,
+      "method": "bootstrap-t"
+     },
+     "ZIP-tuned": {
+      "diff": 0.04,
+      "lower": 0.01,
+      "method": "bootstrap-t"
+     },
+     "GD": {
+      "diff": 0.07,
+      "lower": 0.04,
+      "method": "bootstrap-t"
+     }
+    }
+   }
+  },
+  "cells": {
+   "LS-B-t0": {
+    "runs": 60,
+    "required": 60,
+    "declared": true
+   },
+   "LT-B-t0": {
+    "runs": 60,
+    "required": 60,
+    "declared": true
+   },
+   "LL-B-t0": {
+    "runs": 60,
+    "required": 60,
+    "declared": true
+   }
+  },
+  "t0_screen": {
+   "outcome": "passed",
+   "passed": true,
+   "unusable": 1,
+   "prompts": 240,
+   "cutoff": 4
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim"
+ },
+ "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+ "runtime": {
+  "python": "synthetic"
+ }
+}

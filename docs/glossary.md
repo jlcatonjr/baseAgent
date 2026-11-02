@@ -27,5 +27,5 @@ and sense 5 as an object of verification.
 | `v0.1.0` | The annotated tag on commit `281a8de`, the code behind Experiment 1's existing record (`CHANGELOG.md`, `[0.1.0]`). |
 | `harness-a12-v1` … `harness-a12-v5` | The commits Experiment 1 pinned, in order (see `CHANGELOG.md`). `harness-a12-v5` is the same commit as `v0.1.0`. |
 | `0.2.0.dev0` | `main` while 0.2 was in development (until the 0.2.0 release). |
-| `v0.2.0` | The annotated tag of the 0.2.0 release (integration plan item T3-3); Experiment 1's final runs pin its commit and wheel (T5-1). |
+| `v0.2.0` | The annotated tag of the 0.2.0 release (integration plan item T3-3). Experiment 1's final runs (T5-1) do not pin it: each pins the 0.2.x wheel its configuration names: v16 on v0.2.3; v17 to v20 on v0.2.4 to v0.2.7 (the four analysed models ran under v16, v19 and v20). |
 | v15 | Experiment 1's configuration and simulation version, `config/experiment1_v15.json`. The v15 market specification (plan item T1-6) is named after it. |

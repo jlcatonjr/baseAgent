@@ -1,0 +1,4451 @@
+{
+ "schema": "tiers/v1",
+ "synthetic": true,
+ "banner": "Synthetic data: Plan B1 fixtures, values invented; not Experiment 1 results",
+ "tiers": [
+  {
+   "id": "confirmatory",
+   "title": "Confirmatory",
+   "optional": false,
+   "scope": "The registered family: each contrast's classification and the cell labels built from them."
+  },
+  {
+   "id": "t0",
+   "title": "Temperature zero (qualifies the confirmatory family; not counted in it)",
+   "optional": true,
+   "scope": "Temperature-zero robustness labels. They qualify the confirmatory results and are never part of them."
+  },
+  {
+   "id": "diagnostics",
+   "title": "Diagnostics",
+   "optional": true,
+   "scope": "Small prespecified diagnostics, reported whatever they show (spec :755-776)."
+  },
+  {
+   "id": "side",
+   "title": "Side runs",
+   "optional": true,
+   "scope": "The finer grid and the extension cells, each with its own note."
+  },
+  {
+   "id": "descriptive",
+   "title": "Descriptive",
+   "optional": true,
+   "scope": "Registered but outside the family: the institution interaction and the lower tail."
+  }
+ ],
+ "contrast_ids": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7",
+  "C8"
+ ],
+ "code_text_marker": "(code text; no spec sentence)",
+ "key_tier_map": {
+  "synthetic": "identity",
+  "model": "identity",
+  "plan_sha": "identity",
+  "cohort": "identity",
+  "analysis_code": "identity",
+  "exploratory": "identity",
+  "expected_service": "identity",
+  "inference": "identity",
+  "pilot_runs_excluded": "identity",
+  "runs_of_other_cohorts_excluded": "identity",
+  "incomplete_cells": "identity",
+  "departure": "identity",
+  "decisions_only_argmax": "identity",
+  "runtime": "not rendered",
+  "contrasts": "confirmatory",
+  "labels": "confirmatory",
+  "collapse_sensitivity": "confirmatory",
+  "robustness.labels": "t0",
+  "robustness.note": "t0",
+  "robustness.t0_classifications": "t0",
+  "robustness.cells": "t0",
+  "robustness.t0_screen": "t0",
+  "side_runs.finer_grid": "side",
+  "side_runs.extensions": "side",
+  "side_runs.robustness": "side",
+  "side_runs.note": "side",
+  "interaction": "descriptive",
+  "lower_tail": "descriptive"
+ },
+ "qualifier": " [sensitive to the specified unseen-collapse scenario]",
+ "approximate_sentence": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "models": [
+  {
+   "model": "synthetic-a",
+   "fixture": "resolved",
+   "sha256": "2bc4516b6e6d3078058cba5bb4f75cb20fcfb52fce82119cb26507f8fd46a71c",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [],
+   "decisions_only": null,
+   "bands": [
+    {
+     "tier": "confirmatory",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Classification",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C1.classification",
+           "text": "equivalent",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 98.75% equivalence interval"
+         }
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C2.classification",
+           "text": "equivalent",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 98.75% equivalence interval"
+         }
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C3.classification",
+           "text": "materially higher",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially higher if the 99.375% interval lies wholly above +margin",
+            "spec_ref": "spec:1141-1142",
+            "emitted_by": "analysis.py:194-195",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means worse (spec:1126)."
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C4.classification",
+           "text": "unresolved",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "otherwise unresolved",
+            "spec_ref": "spec:1142; C5 :1148",
+            "emitted_by": "analysis.py:200-201, :228-229",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "both intervals (98.75% equivalence and 99.375% directional)"
+         }
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C5.classification",
+           "text": "adds (centering only)",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "An \"adds\" result is labelled \"centering only\" unless both safeguards hold: the LLM cell trades at least half as often per period as ZI-C, and its transaction root-mean-square error is no larger than ZI-C's.",
+            "spec_ref": "spec:1149-1151",
+            "emitted_by": "analysis.py:232-233",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 38,
+          "runs": 40,
+          "reads": "the 99.375% interval of the difference"
+         }
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C6.classification",
+           "text": "partly disciplined",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Partly disciplined: both below ZI-U's lower bounds (an improvement on random traders is established; the tolerance is not).",
+            "spec_ref": "spec:1158-1160",
+            "emitted_by": "analysis.py:258-259",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 40,
+          "runs": 40,
+          "reads": "the LLM's upper bounds against ZI-U's lower bounds"
+         }
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C7.classification",
+           "text": "materially lower",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially lower if wholly below -margin",
+            "spec_ref": "spec:1142",
+            "emitted_by": "analysis.py:196-197",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means better."
+           },
+           "code_text": false
+          },
+          {
+           "kind": "string",
+           "key": "contrasts.C7.direction",
+           "text": "Tier B minus Tier A",
+           "tier": "confirmatory",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1131, :1328-1329",
+            "emitted_by": "analyze.py:681",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C8.classification",
+           "text": "not shown",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Otherwise not shown. (C6) | C8 is not powered: failing to establish it is not evidence of conformity or of inferiority. (C8)",
+            "spec_ref": "spec:1160; :1167-1168",
+            "emitted_by": "analysis.py:260-261, :285",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "each informed control's own interval"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Cell label",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B",
+           "text": "follows",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "follows (efficiency and price both equivalent)",
+            "spec_ref": "spec:1324-1325",
+            "emitted_by": "analysis.py:298-299",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B",
+           "inner_rule": null,
+           "sensitivity": {
+            "key": "collapse_sensitivity.C1",
+            "tipping_share": 0.05,
+            "probability_unseen": 0.01,
+            "sensitive": false
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3",
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LT-B",
+           "text": "adds on efficiency; price unresolved",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "When the companion outcome is unresolved or unassessable, the label names it: \"adds on efficiency; price unresolved\", \"subtracts on efficiency; price unassessable\", \"follows on efficiency; price unresolved\".",
+            "spec_ref": "spec:1326-1328",
+            "emitted_by": "analysis.py:305, :309, :312",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LT-B",
+           "inner_rule": null,
+           "sensitivity": {
+            "key": "collapse_sensitivity.C3",
+            "tipping_share": 0.05,
+            "probability_unseen": 0.01,
+            "sensitive": false
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LL-B",
+           "text": "price: adds (centering only)",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LL-B is labelled by C5",
+            "spec_ref": "spec:1328-1329",
+            "emitted_by": "analyze.py:716",
+            "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LL-B",
+           "inner_rule": {
+            "text": "An \"adds\" result is labelled \"centering only\" unless both safeguards hold: the LLM cell trades at least half as often per period as ZI-C, and its transaction root-mean-square error is no larger than ZI-C's.",
+            "spec_ref": "spec:1149-1151",
+            "emitted_by": "analysis.py:232-233",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-U",
+           "text": "discipline: partly disciplined",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LS-U by C6",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:717",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-U",
+           "inner_rule": {
+            "text": "Partly disciplined: both below ZI-U's lower bounds (an improvement on random traders is established; the tolerance is not).",
+            "spec_ref": "spec:1158-1160",
+            "emitted_by": "analysis.py:258-259",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+           "text": "materially lower",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C7 is reported as the Tier B minus Tier A difference",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:718",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "Tier B minus Tier A (LS-B against LS-A)",
+           "inner_rule": {
+            "text": "materially lower if wholly below -margin",
+            "spec_ref": "spec:1142",
+            "emitted_by": "analysis.py:196-197",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means better."
+           },
+           "sensitivity": {
+            "key": "collapse_sensitivity.C7",
+            "sensitive": false,
+            "LS-A tipping_share": 0.05,
+            "LS-A probability_unseen": 0.01
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B against the informed controls",
+           "text": "not shown",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+            "spec_ref": "spec:1167-1168",
+            "emitted_by": "analyze.py:719",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B against the informed controls",
+           "inner_rule": {
+            "text": "Otherwise not shown. (C6) | C8 is not powered: failing to establish it is not evidence of conformity or of inferiority. (C8)",
+            "spec_ref": "spec:1160; :1167-1168",
+            "emitted_by": "analysis.py:260-261, :285",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "t0",
+     "title_item": {
+      "kind": "string",
+      "key": "robustness.note",
+      "text": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+      "tier": "t0",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1376-1377",
+       "emitted_by": "analyze.py:501",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Temperature-zero label",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C1",
+           "text": "agrees at T=0",
+           "tier": "t0",
+           "rule": {
+            "text": "A contrast agrees at T=0 if both classifications are resolved and the same, or if the temperature-zero class implies the temperature-1 class",
+            "spec_ref": "spec:1364-1366",
+            "emitted_by": "analyze.py:478-479",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C2",
+           "text": "not contradicted at T=0",
+           "tier": "t0",
+           "rule": {
+            "text": "it is not contradicted at T=0 if the temperature-zero classification is unresolved (or unassessable, or, for C8, not shown), since with 60 runs an unresolved result does not count against the headline, or if it points the same way more weakly (a temperature-zero \"adds\" beside a temperature-1 \"adds materially\")",
+            "spec_ref": "spec:1366-1368",
+            "emitted_by": "analyze.py:474-475, :480-481",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C3",
+           "text": "temperature-dependent",
+           "tier": "t0",
+           "rule": {
+            "text": "it is temperature-dependent if both are resolved and neither is or implies the other (for C5, opposite directions), and it is reported as such beside its confirmatory result",
+            "spec_ref": "spec:1368-1370",
+            "emitted_by": "analyze.py:482",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C4",
+           "text": "no T=1 claim to qualify; the T=0 result is description",
+           "tier": "t0",
+           "rule": {
+            "text": "A temperature-1 contrast that is unresolved has no claim to qualify: it stays as it is, and the temperature-zero classification is reported beside it as description.",
+            "spec_ref": "spec:1371-1372",
+            "emitted_by": "analyze.py:472-473",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C5",
+           "text": "agrees at T=0",
+           "tier": "t0",
+           "rule": {
+            "text": "A contrast agrees at T=0 if both classifications are resolved and the same, or if the temperature-zero class implies the temperature-1 class",
+            "spec_ref": "spec:1364-1366",
+            "emitted_by": "analyze.py:478-479",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C6",
+           "text": "no temperature-zero cell",
+           "tier": "t0",
+           "rule": {
+            "text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+            "spec_ref": "spec:1373",
+            "emitted_by": "analyze.py:505-506",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C7",
+           "text": "no temperature-zero cell",
+           "tier": "t0",
+           "rule": {
+            "text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+            "spec_ref": "spec:1373",
+            "emitted_by": "analyze.py:505-506",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C8",
+           "text": "no T=1 claim to qualify; the T=0 result is description",
+           "tier": "t0",
+           "rule": {
+            "text": "A temperature-1 contrast that is unresolved has no claim to qualify: it stays as it is, and the temperature-zero classification is reported beside it as description.",
+            "spec_ref": "spec:1371-1372",
+            "emitted_by": "analyze.py:472-473",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero classification (description)",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.t0_classifications.C1.classification",
+           "text": "equivalent",
+           "tier": "t0",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.t0_classifications.C2.classification",
+           "text": "unresolved",
+           "tier": "t0",
+           "rule": {
+            "text": "otherwise unresolved",
+            "spec_ref": "spec:1142; C5 :1148",
+            "emitted_by": "analysis.py:200-201, :228-229",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.t0_classifications.C3.classification",
+           "text": "materially lower",
+           "tier": "t0",
+           "rule": {
+            "text": "materially lower if wholly below -margin",
+            "spec_ref": "spec:1142",
+            "emitted_by": "analysis.py:196-197",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means better."
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.t0_classifications.C4.classification",
+           "text": "equivalent",
+           "tier": "t0",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.t0_classifications.C5.classification",
+           "text": "adds",
+           "tier": "t0",
+           "rule": {
+            "text": "adds if below 0",
+            "spec_ref": "spec:1148; :1137",
+            "emitted_by": "analysis.py:224-225",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [],
+         "empty": "No temperature-zero classification."
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [],
+         "empty": "No temperature-zero classification."
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.t0_classifications.C8.classification",
+           "text": "not shown",
+           "tier": "t0",
+           "rule": {
+            "text": "Otherwise not shown. (C6) | C8 is not powered: failing to establish it is not evidence of conformity or of inferiority. (C8)",
+            "spec_ref": "spec:1160; :1167-1168",
+            "emitted_by": "analysis.py:260-261, :285",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero screen",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Temperature-zero screen",
+           "tier": "t0",
+           "key": "robustness.t0_screen",
+           "fields": [
+            {
+             "name": "outcome",
+             "field": "outcome",
+             "text": "passed",
+             "key": "robustness.t0_screen.outcome"
+            },
+            {
+             "name": "passed",
+             "field": "passed",
+             "value": "yes"
+            },
+            {
+             "name": "unusable replies",
+             "field": "unusable",
+             "value": 1
+            },
+            {
+             "name": "prompts",
+             "field": "prompts",
+             "value": 240
+            },
+            {
+             "name": "cutoff",
+             "field": "cutoff",
+             "value": 4
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "LL-B-t0",
+           "tier": "t0",
+           "key": "robustness.cells.LL-B-t0",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            },
+            {
+             "name": "runs required",
+             "field": "required",
+             "value": 60
+            },
+            {
+             "name": "declared",
+             "field": "declared",
+             "value": "yes"
+            }
+           ]
+          },
+          {
+           "kind": "fields",
+           "label": "LS-B-t0",
+           "tier": "t0",
+           "key": "robustness.cells.LS-B-t0",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            },
+            {
+             "name": "runs required",
+             "field": "required",
+             "value": 60
+            },
+            {
+             "name": "declared",
+             "field": "declared",
+             "value": "yes"
+            }
+           ]
+          },
+          {
+           "kind": "fields",
+           "label": "LT-B-t0",
+           "tier": "t0",
+           "key": "robustness.cells.LT-B-t0",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            },
+            {
+             "name": "runs required",
+             "field": "required",
+             "value": 60
+            },
+            {
+             "name": "declared",
+             "field": "declared",
+             "value": "yes"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "diagnostics",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Reversed menu",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "placeholder": "Reversed-menu diagnostic (spec :757-771): no source in ANALYSIS.json yet. Its output comes from sim/diagnostics.py, a source still to be named (results guide STRUCTURE.md section 7)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "side",
+     "title_item": {
+      "kind": "string",
+      "key": "side_runs.note",
+      "text": "reported beside the family, never inside it",
+      "tier": "side",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1105-1106",
+       "emitted_by": "analyze.py:746",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Finer grid",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Finer grid (LL-B at spacing 1)",
+           "tier": "side",
+           "key": "side_runs.finer_grid",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 30
+            },
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 30
+            },
+            {
+             "name": "difference at grid spacing 5",
+             "field": "d_spacing_5",
+             "value": -2.5
+            },
+            {
+             "name": "difference at grid spacing 1",
+             "field": "d_spacing_1",
+             "value": -1.9
+            },
+            {
+             "name": "the two spacings agree",
+             "field": "agree",
+             "value": "yes"
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.finer_grid.note",
+           "text": "point-estimate agreement, not an independent replication",
+           "tier": "side",
+           "rule": {
+            "text": "Agreement means the spacing-1 estimate of (LLM price error minus ZI-C price error) lies on the same side of 0 and of -5 as the confirmatory estimate: point-estimate agreement, not an independent replication. A \"strong price-discovery\" statement requires agreement; otherwise any price-discovery claim is stated as holding on the spacing-5 grid only.",
+            "spec_ref": "spec:772-776",
+            "emitted_by": "analyze.py:415-416",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Extension cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "LL-A",
+           "tier": "side",
+           "key": "side_runs.extensions.LL-A",
+           "fields": [
+            {
+             "name": "mean efficiency",
+             "field": "eff_mean",
+             "value": 0.7
+            },
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 60
+            },
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            },
+            {
+             "name": "share of runs that traded",
+             "field": "trading_share",
+             "value": 0.4
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.extensions.LL-A.note",
+           "text": "descriptive; outside the family",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1360",
+            "emitted_by": "analyze.py:427",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          },
+          {
+           "kind": "fields",
+           "label": "LS-B-cap",
+           "tier": "side",
+           "key": "side_runs.extensions.LS-B-cap",
+           "fields": [
+            {
+             "name": "mean absolute price error",
+             "field": "abs_err_mean",
+             "value": 3.2
+            },
+            {
+             "name": "mean efficiency",
+             "field": "eff_mean",
+             "value": 0.85
+            },
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 60
+            },
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            },
+            {
+             "name": "share of runs that traded",
+             "field": "trading_share",
+             "value": 0.95
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.extensions.LS-B-cap.note",
+           "text": "descriptive; outside the family",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1360",
+            "emitted_by": "analyze.py:427",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Robustness cells (counts only)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "LL-B-t0",
+           "tier": "side",
+           "key": "side_runs.robustness.LL-B-t0",
+           "fields": [
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 60
+            },
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.robustness.LL-B-t0.note",
+           "text": "for the temperature-zero robustness labels of A10; not classified here",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:435",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": true
+          },
+          {
+           "kind": "fields",
+           "label": "LS-B-t0",
+           "tier": "side",
+           "key": "side_runs.robustness.LS-B-t0",
+           "fields": [
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 60
+            },
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.robustness.LS-B-t0.note",
+           "text": "for the temperature-zero robustness labels of A10; not classified here",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:435",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": true
+          },
+          {
+           "kind": "fields",
+           "label": "LT-B-t0",
+           "tier": "side",
+           "key": "side_runs.robustness.LT-B-t0",
+           "fields": [
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 60
+            },
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 60
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.robustness.LT-B-t0.note",
+           "text": "for the temperature-zero robustness labels of A10; not classified here",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:435",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "descriptive",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Institution interaction",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Institution interaction",
+           "tier": "descriptive",
+           "key": "interaction",
+           "fields": [
+            {
+             "name": "estimate",
+             "field": "estimate",
+             "value": -0.05
+            },
+            {
+             "name": "95% interval",
+             "field": "95% interval",
+             "value": [
+              -0.09,
+              -0.01
+             ]
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "interaction.note",
+           "text": "descriptive; outside the family",
+           "tier": "descriptive",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1354-1357",
+            "emitted_by": "analyze.py:726",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "reading": {
+          "text": "A negative value means imposing the no-loss menu changes LLM efficiency less than it changes ZI efficiency; since the contrast equals (LLM minus ZI-C, constrained) minus (LLM minus ZI-U, unconstrained), it can be negative because constrained LLM trading is poor, because unconstrained LLM trading is good, or both.",
+          "spec_ref": "spec:1354-1357"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Lower tail",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Lower tail, LS-B",
+           "tier": "descriptive",
+           "key": "lower_tail.LS-B",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "n",
+             "value": 40
+            },
+            {
+             "name": "mean",
+             "field": "mean",
+             "value": 0.9
+            },
+            {
+             "name": "minimum",
+             "field": "minimum",
+             "value": 0.5
+            },
+            {
+             "name": "runs below the comparator's 1st percentile",
+             "field": "runs_below_comparator_1st_percentile",
+             "value": 1
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "verbatim": {
+    "contrasts.C1.classification": "equivalent",
+    "contrasts.C2.classification": "equivalent",
+    "contrasts.C3.classification": "materially higher",
+    "contrasts.C4.classification": "unresolved",
+    "contrasts.C5.classification": "adds (centering only)",
+    "contrasts.C6.classification": "partly disciplined",
+    "contrasts.C7.classification": "materially lower",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "not shown",
+    "labels.LS-B": "follows",
+    "labels.LT-B": "adds on efficiency; price unresolved",
+    "labels.LL-B": "price: adds (centering only)",
+    "labels.LS-U": "discipline: partly disciplined",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "materially lower",
+    "labels.LS-B against the informed controls": "not shown",
+    "robustness.note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+    "robustness.labels.C1": "agrees at T=0",
+    "robustness.labels.C2": "not contradicted at T=0",
+    "robustness.labels.C3": "temperature-dependent",
+    "robustness.labels.C4": "no T=1 claim to qualify; the T=0 result is description",
+    "robustness.labels.C5": "agrees at T=0",
+    "robustness.labels.C6": "no temperature-zero cell",
+    "robustness.labels.C7": "no temperature-zero cell",
+    "robustness.labels.C8": "no T=1 claim to qualify; the T=0 result is description",
+    "robustness.t0_classifications.C1.classification": "equivalent",
+    "robustness.t0_classifications.C2.classification": "unresolved",
+    "robustness.t0_classifications.C3.classification": "materially lower",
+    "robustness.t0_classifications.C4.classification": "equivalent",
+    "robustness.t0_classifications.C5.classification": "adds",
+    "robustness.t0_classifications.C8.classification": "not shown",
+    "robustness.t0_screen.outcome": "passed",
+    "side_runs.note": "reported beside the family, never inside it",
+    "side_runs.finer_grid.note": "point-estimate agreement, not an independent replication",
+    "side_runs.extensions.LL-A.note": "descriptive; outside the family",
+    "side_runs.extensions.LS-B-cap.note": "descriptive; outside the family",
+    "side_runs.robustness.LL-B-t0.note": "for the temperature-zero robustness labels of A10; not classified here",
+    "side_runs.robustness.LS-B-t0.note": "for the temperature-zero robustness labels of A10; not classified here",
+    "side_runs.robustness.LT-B-t0.note": "for the temperature-zero robustness labels of A10; not classified here",
+    "interaction.note": "descriptive; outside the family",
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier"
+   }
+  },
+  {
+   "model": "synthetic-b",
+   "fixture": "qualified",
+   "sha256": "9705daace88c2888e391369aa6b2c8cc240fa98aa18b1b3c04c31db917e77f24",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [],
+   "decisions_only": null,
+   "bands": [
+    {
+     "tier": "confirmatory",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Classification",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C1.classification",
+           "text": "materially higher",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially higher if the 99.375% interval lies wholly above +margin",
+            "spec_ref": "spec:1141-1142",
+            "emitted_by": "analysis.py:194-195",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means worse (spec:1126)."
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C2.classification",
+           "text": "materially higher",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially higher if the 99.375% interval lies wholly above +margin",
+            "spec_ref": "spec:1141-1142",
+            "emitted_by": "analysis.py:194-195",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means worse (spec:1126)."
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C3.classification",
+           "text": "materially higher",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially higher if the 99.375% interval lies wholly above +margin",
+            "spec_ref": "spec:1141-1142",
+            "emitted_by": "analysis.py:194-195",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means worse (spec:1126)."
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C4.classification",
+           "text": "materially lower",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially lower if wholly below -margin",
+            "spec_ref": "spec:1142",
+            "emitted_by": "analysis.py:196-197",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means better."
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C5.classification",
+           "text": "subtracts",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "subtracts if its lower end is above 0",
+            "spec_ref": "spec:1148",
+            "emitted_by": "analysis.py:226-227",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 40,
+          "runs": 40,
+          "reads": "the 99.375% interval of the difference"
+         }
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C6.classification",
+           "text": "unassessable: fewer than 80% of runs traded",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+            "spec_ref": "spec:1152-1154; C6 :1161-1162",
+            "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+            "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it",
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 20,
+          "runs": 40,
+          "reads": "no interval: the contrast is unassessable"
+         }
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C7.classification",
+           "text": "equivalent",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          },
+          {
+           "kind": "string",
+           "key": "contrasts.C7.direction",
+           "text": "Tier B minus Tier A",
+           "tier": "confirmatory",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1131, :1328-1329",
+            "emitted_by": "analyze.py:681",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 98.75% equivalence interval"
+         }
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C8.classification",
+           "text": "outperforms all informed controls",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "All five declared informed controls must be present; outperforms all of them if, for every one, the lower end of the 99.375% interval of (LLM minus control) is above zero.",
+            "spec_ref": "spec:1163-1164",
+            "emitted_by": "analysis.py:283-285",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "each informed control's own interval"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Cell label",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B",
+           "text": "mixed [sensitive to the specified unseen-collapse scenario]",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "mixed (one better, one worse)",
+            "spec_ref": "spec:1326",
+            "emitted_by": "analysis.py:300-301",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B",
+           "inner_rule": null,
+           "sensitivity": {
+            "key": "collapse_sensitivity.C1",
+            "tipping_share": 0.05,
+            "probability_unseen": 0.08,
+            "sensitive": true
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3",
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LT-B",
+           "text": "adds",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "adds (one materially better, and the other equivalent or also better)",
+            "spec_ref": "spec:1325",
+            "emitted_by": "analysis.py:302-304",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LT-B",
+           "inner_rule": null,
+           "sensitivity": {
+            "key": "collapse_sensitivity.C3",
+            "tipping_share": 0.05,
+            "probability_unseen": 0.01,
+            "sensitive": false
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LL-B",
+           "text": "price: subtracts",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LL-B is labelled by C5",
+            "spec_ref": "spec:1328-1329",
+            "emitted_by": "analyze.py:716",
+            "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LL-B",
+           "inner_rule": {
+            "text": "subtracts if its lower end is above 0",
+            "spec_ref": "spec:1148",
+            "emitted_by": "analysis.py:226-227",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-U",
+           "text": "discipline: unassessable: fewer than 80% of runs traded",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LS-U by C6",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:717",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-U",
+           "inner_rule": {
+            "text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+            "spec_ref": "spec:1152-1154; C6 :1161-1162",
+            "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+            "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it",
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+           "text": "equivalent [sensitive to the specified unseen-collapse scenario]",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C7 is reported as the Tier B minus Tier A difference",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:718",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "Tier B minus Tier A (LS-B against LS-A)",
+           "inner_rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "sensitivity": {
+            "key": "collapse_sensitivity.C7",
+            "sensitive": true,
+            "LS-B tipping_share": 0.05,
+            "LS-B probability_unseen": 0.08,
+            "LS-A tipping_share": 0.05,
+            "LS-A probability_unseen": 0.01
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B against the informed controls",
+           "text": "outperforms all informed controls [sensitive to the specified unseen-collapse scenario]",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+            "spec_ref": "spec:1167-1168",
+            "emitted_by": "analyze.py:719",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B against the informed controls",
+           "inner_rule": {
+            "text": "All five declared informed controls must be present; outperforms all of them if, for every one, the lower end of the 99.375% interval of (LLM minus control) is above zero.",
+            "spec_ref": "spec:1163-1164",
+            "emitted_by": "analysis.py:283-285",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "sensitivity": {
+            "key": "collapse_sensitivity.C8",
+            "tipping_share": 0.05,
+            "probability_unseen": 0.08,
+            "sensitive": true
+           },
+           "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "t0",
+     "title_item": {
+      "kind": "string",
+      "key": "robustness.note",
+      "text": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+      "tier": "t0",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1376-1377",
+       "emitted_by": "analyze.py:501",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Temperature-zero label",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C1",
+           "text": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+           "tier": "t0",
+           "rule": {
+            "text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+            "spec_ref": "spec:1373-1375",
+            "emitted_by": "analyze.py:508-511, :519-520",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C2",
+           "text": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+           "tier": "t0",
+           "rule": {
+            "text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+            "spec_ref": "spec:1373-1375",
+            "emitted_by": "analyze.py:508-511, :519-520",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C3",
+           "text": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+           "tier": "t0",
+           "rule": {
+            "text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+            "spec_ref": "spec:1373-1375",
+            "emitted_by": "analyze.py:508-511, :519-520",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C4",
+           "text": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+           "tier": "t0",
+           "rule": {
+            "text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+            "spec_ref": "spec:1373-1375",
+            "emitted_by": "analyze.py:508-511, :519-520",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C5",
+           "text": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+           "tier": "t0",
+           "rule": {
+            "text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+            "spec_ref": "spec:1373-1375",
+            "emitted_by": "analyze.py:508-511, :519-520",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C6",
+           "text": "no temperature-zero cell",
+           "tier": "t0",
+           "rule": {
+            "text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+            "spec_ref": "spec:1373",
+            "emitted_by": "analyze.py:505-506",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C7",
+           "text": "no temperature-zero cell",
+           "tier": "t0",
+           "rule": {
+            "text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+            "spec_ref": "spec:1373",
+            "emitted_by": "analyze.py:505-506",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C8",
+           "text": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+           "tier": "t0",
+           "rule": {
+            "text": "the contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's count",
+            "spec_ref": "spec:1373-1375",
+            "emitted_by": "analyze.py:508-511, :519-520",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero classification (description)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no temperature-zero classification."
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero screen",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Temperature-zero screen",
+           "tier": "t0",
+           "key": "robustness.t0_screen",
+           "fields": [
+            {
+             "name": "outcome",
+             "field": "outcome",
+             "text": "failed",
+             "key": "robustness.t0_screen.outcome"
+            },
+            {
+             "name": "passed",
+             "field": "passed",
+             "value": "no"
+            },
+            {
+             "name": "unusable replies",
+             "field": "unusable",
+             "value": 9
+            },
+            {
+             "name": "prompts",
+             "field": "prompts",
+             "value": 240
+            },
+            {
+             "name": "cutoff",
+             "field": "cutoff",
+             "value": 4
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no temperature-zero cell."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "diagnostics",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Reversed menu",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "placeholder": "Reversed-menu diagnostic (spec :757-771): no source in ANALYSIS.json yet. Its output comes from sim/diagnostics.py, a source still to be named (results guide STRUCTURE.md section 7)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "side",
+     "title_item": {
+      "kind": "string",
+      "key": "side_runs.note",
+      "text": "reported beside the family, never inside it",
+      "tier": "side",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1105-1106",
+       "emitted_by": "analyze.py:746",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Finer grid",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Finer grid (LL-B at spacing 1)",
+           "tier": "side",
+           "key": "side_runs.finer_grid",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 30
+            },
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 30
+            },
+            {
+             "name": "difference at grid spacing 5",
+             "field": "d_spacing_5",
+             "value": 4.0
+            },
+            {
+             "name": "difference at grid spacing 1",
+             "field": "d_spacing_1",
+             "value": -1.0
+            },
+            {
+             "name": "the two spacings agree",
+             "field": "agree",
+             "value": "no"
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.finer_grid.note",
+           "text": "point-estimate agreement, not an independent replication",
+           "tier": "side",
+           "rule": {
+            "text": "Agreement means the spacing-1 estimate of (LLM price error minus ZI-C price error) lies on the same side of 0 and of -5 as the confirmatory estimate: point-estimate agreement, not an independent replication. A \"strong price-discovery\" statement requires agreement; otherwise any price-discovery claim is stated as holding on the spacing-5 grid only.",
+            "spec_ref": "spec:772-776",
+            "emitted_by": "analyze.py:415-416",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Extension cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no extension cells."
+        }
+       ]
+      },
+      {
+       "name": "Robustness cells (counts only)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no robustness cells (counts only)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "descriptive",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Institution interaction",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Institution interaction",
+           "tier": "descriptive",
+           "key": "interaction",
+           "fields": [
+            {
+             "name": "estimate",
+             "field": "estimate",
+             "value": -0.05
+            },
+            {
+             "name": "95% interval",
+             "field": "95% interval",
+             "value": [
+              -0.09,
+              -0.01
+             ]
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "interaction.note",
+           "text": "descriptive; outside the family",
+           "tier": "descriptive",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1354-1357",
+            "emitted_by": "analyze.py:726",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "reading": {
+          "text": "A negative value means imposing the no-loss menu changes LLM efficiency less than it changes ZI efficiency; since the contrast equals (LLM minus ZI-C, constrained) minus (LLM minus ZI-U, unconstrained), it can be negative because constrained LLM trading is poor, because unconstrained LLM trading is good, or both.",
+          "spec_ref": "spec:1354-1357"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Lower tail",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Lower tail, LS-B",
+           "tier": "descriptive",
+           "key": "lower_tail.LS-B",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "n",
+             "value": 40
+            },
+            {
+             "name": "mean",
+             "field": "mean",
+             "value": 0.9
+            },
+            {
+             "name": "minimum",
+             "field": "minimum",
+             "value": 0.5
+            },
+            {
+             "name": "runs below the comparator's 1st percentile",
+             "field": "runs_below_comparator_1st_percentile",
+             "value": 1
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "verbatim": {
+    "contrasts.C1.classification": "materially higher",
+    "contrasts.C2.classification": "materially higher",
+    "contrasts.C3.classification": "materially higher",
+    "contrasts.C4.classification": "materially lower",
+    "contrasts.C5.classification": "subtracts",
+    "contrasts.C6.classification": "unassessable: fewer than 80% of runs traded",
+    "contrasts.C7.classification": "equivalent",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "outperforms all informed controls",
+    "labels.LS-B": "mixed [sensitive to the specified unseen-collapse scenario]",
+    "labels.LT-B": "adds",
+    "labels.LL-B": "price: subtracts",
+    "labels.LS-U": "discipline: unassessable: fewer than 80% of runs traded",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "equivalent [sensitive to the specified unseen-collapse scenario]",
+    "labels.LS-B against the informed controls": "outperforms all informed controls [sensitive to the specified unseen-collapse scenario]",
+    "robustness.note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+    "robustness.labels.C1": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+    "robustness.labels.C2": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+    "robustness.labels.C3": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+    "robustness.labels.C4": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+    "robustness.labels.C5": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+    "robustness.labels.C6": "no temperature-zero cell",
+    "robustness.labels.C7": "no temperature-zero cell",
+    "robustness.labels.C8": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+    "robustness.t0_screen.outcome": "failed",
+    "side_runs.note": "reported beside the family, never inside it",
+    "side_runs.finer_grid.note": "point-estimate agreement, not an independent replication",
+    "interaction.note": "descriptive; outside the family",
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier"
+   }
+  },
+  {
+   "model": "synthetic-c",
+   "fixture": "incomplete",
+   "sha256": "59a23737ac86942f912ef149fa95c3363e06f3421c70f853c949d374fd1ff80e",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [
+    {
+     "cell": "LL-B",
+     "present": 10,
+     "planned": 40,
+     "eff_mean": 0.8,
+     "missing": 30,
+     "note": "descriptive only",
+     "key": "incomplete_cells.LL-B.note"
+    },
+    {
+     "cell": "LS-A",
+     "present": 0,
+     "planned": 40,
+     "eff_mean": null,
+     "missing": 40,
+     "note": "no runs",
+     "key": "incomplete_cells.LS-A.note"
+    },
+    {
+     "cell": "LS-B",
+     "present": 30,
+     "planned": 40,
+     "eff_mean": 0.9,
+     "missing": 10,
+     "note": "descriptive only",
+     "key": "incomplete_cells.LS-B.note"
+    }
+   ],
+   "decisions_only": null,
+   "bands": [
+    {
+     "tier": "confirmatory",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Classification",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C1.classification",
+           "text": "not completed: LS-B has 30 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "no interval: the contrast was not analysed confirmatorily"
+         }
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C2.classification",
+           "text": "not completed: LS-B has 30 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "no interval: the contrast was not analysed confirmatorily"
+         }
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C3.classification",
+           "text": "unassessable: fewer than two defined observations",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A contrast with fewer than two defined observations on either side is unassessable.",
+            "spec_ref": "spec:1169",
+            "emitted_by": "analysis.py:192, :219, :278",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 1,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "no interval: the contrast is unassessable"
+         }
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C4.classification",
+           "text": "equivalent",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 98.75% equivalence interval"
+         }
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C5.classification",
+           "text": "not completed: LL-B has 10 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "no interval: the contrast was not analysed confirmatorily"
+         }
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C6.classification",
+           "text": "unassessable: no defined exposure_share",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Runs with no quotes, or no trades, are excluded from that rate and counted",
+            "spec_ref": "spec:1160-1161",
+            "emitted_by": "analysis.py:252-253",
+            "open_for_kevin": "no spec string for an all-undefined rate",
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 40,
+          "runs": 40,
+          "reads": "no interval: the contrast is unassessable"
+         }
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C7.classification",
+           "text": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          },
+          {
+           "kind": "string",
+           "key": "contrasts.C7.direction",
+           "text": "Tier B minus Tier A",
+           "tier": "confirmatory",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1131, :1328-1329",
+            "emitted_by": "analyze.py:681",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "no interval: the contrast was not analysed confirmatorily"
+         }
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C8.classification",
+           "text": "not completed: LS-B has 30 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "no interval: the contrast was not analysed confirmatorily"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Cell label",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B",
+           "text": "not completed",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "a cell with missing planned runs is labelled not completed",
+            "spec_ref": "spec:1330-1331",
+            "emitted_by": "analyze.py:713, :715",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B",
+           "inner_rule": null
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3",
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LT-B",
+           "text": "follows on price; efficiency unassessable",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "When the companion outcome is unresolved or unassessable, the label names it",
+            "spec_ref": "spec:1326-1328",
+            "emitted_by": "analysis.py:305, :310, :314",
+            "open_for_kevin": null,
+            "note": "the spec's examples are efficiency-led; price-led forms follow from the same sentence"
+           },
+           "code_text": false,
+           "cell": "LT-B",
+           "inner_rule": null
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LL-B",
+           "text": "price: not completed: LL-B has 10 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LL-B is labelled by C5",
+            "spec_ref": "spec:1328-1329",
+            "emitted_by": "analyze.py:716",
+            "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LL-B",
+           "inner_rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-U",
+           "text": "discipline: unassessable: no defined exposure_share",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LS-U by C6",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:717",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-U",
+           "inner_rule": {
+            "text": "Runs with no quotes, or no trades, are excluded from that rate and counted",
+            "spec_ref": "spec:1160-1161",
+            "emitted_by": "analysis.py:252-253",
+            "open_for_kevin": "no spec string for an all-undefined rate",
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+           "text": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C7 is reported as the Tier B minus Tier A difference",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:718",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "Tier B minus Tier A (LS-B against LS-A)",
+           "inner_rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B against the informed controls",
+           "text": "not completed: LS-B has 30 of 40 planned runs",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+            "spec_ref": "spec:1167-1168",
+            "emitted_by": "analyze.py:719",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B against the informed controls",
+           "inner_rule": {
+            "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+            "spec_ref": "spec:831-834; :1111-1113",
+            "emitted_by": "analyze.py:658-660, :670-683",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "t0",
+     "title_item": {
+      "kind": "string",
+      "key": "robustness.note",
+      "text": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+      "tier": "t0",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1376-1377",
+       "emitted_by": "analyze.py:501",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Temperature-zero label",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C1",
+           "text": "T=1 not completed",
+           "tier": "t0",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:470-471",
+            "open_for_kevin": "no spec text",
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C2",
+           "text": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+           "tier": "t0",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:514-515",
+            "open_for_kevin": "no spec text",
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C3",
+           "text": "not checked at T=0: LT-B-t0 is not declared in the configuration",
+           "tier": "t0",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:530-531",
+            "open_for_kevin": "no spec text",
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C4",
+           "text": "not checked at T=0: LT-B-t0 has 12 of 60 runs",
+           "tier": "t0",
+           "rule": {
+            "text": "of a model whose temperature-zero cell is incomplete, with its count of runs",
+            "spec_ref": "spec:1376",
+            "emitted_by": "analyze.py:534-535",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C5",
+           "text": "not checked at T=0: the temperature-zero screen was not completed: synthetic closure",
+           "tier": "t0",
+           "rule": {
+            "text": "of a model whose screen was closed as not completed, with the closure's reason",
+            "spec_ref": "spec:1375-1376",
+            "emitted_by": "analyze.py:512-513",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C6",
+           "text": "no temperature-zero cell",
+           "tier": "t0",
+           "rule": {
+            "text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+            "spec_ref": "spec:1373",
+            "emitted_by": "analyze.py:505-506",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C7",
+           "text": "no temperature-zero cell",
+           "tier": "t0",
+           "rule": {
+            "text": "C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as \"no temperature-zero cell\"",
+            "spec_ref": "spec:1373",
+            "emitted_by": "analyze.py:505-506",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C8",
+           "text": "T=1 not completed",
+           "tier": "t0",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:470-471",
+            "open_for_kevin": "no spec text",
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero classification (description)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no temperature-zero classification."
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero screen",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Temperature-zero screen",
+           "tier": "t0",
+           "key": "robustness.t0_screen",
+           "fields": [
+            {
+             "name": "outcome",
+             "field": "outcome",
+             "text": "not completed",
+             "key": "robustness.t0_screen.outcome"
+            },
+            {
+             "name": "reason",
+             "field": "reason",
+             "text": "synthetic closure",
+             "key": "robustness.t0_screen.reason"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "LT-B-t0",
+           "tier": "t0",
+           "key": "robustness.cells.LT-B-t0",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 12
+            },
+            {
+             "name": "runs required",
+             "field": "required",
+             "value": 60
+            },
+            {
+             "name": "declared",
+             "field": "declared",
+             "value": "yes"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "diagnostics",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Reversed menu",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "placeholder": "Reversed-menu diagnostic (spec :757-771): no source in ANALYSIS.json yet. Its output comes from sim/diagnostics.py, a source still to be named (results guide STRUCTURE.md section 7)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "side",
+     "title_item": {
+      "kind": "string",
+      "key": "side_runs.note",
+      "text": "reported beside the family, never inside it",
+      "tier": "side",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1105-1106",
+       "emitted_by": "analyze.py:746",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Finer grid",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Finer grid (LL-B at spacing 1)",
+           "tier": "side",
+           "key": "side_runs.finer_grid",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "runs",
+             "value": 30
+            },
+            {
+             "name": "runs planned",
+             "field": "planned",
+             "value": 30
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "side_runs.finer_grid.note",
+           "text": "unavailable: no defined price errors in a required sample",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:410-411",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Extension cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no extension cells."
+        }
+       ]
+      },
+      {
+       "name": "Robustness cells (counts only)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no robustness cells (counts only)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "descriptive",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Institution interaction",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "reading": {
+          "text": "A negative value means imposing the no-loss menu changes LLM efficiency less than it changes ZI efficiency; since the contrast equals (LLM minus ZI-C, constrained) minus (LLM minus ZI-U, unconstrained), it can be negative because constrained LLM trading is poor, because unconstrained LLM trading is good, or both.",
+          "spec_ref": "spec:1354-1357"
+         },
+         "empty": "This file records no interaction estimate."
+        }
+       ]
+      },
+      {
+       "name": "Lower tail",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Lower tail, LS-B",
+           "tier": "descriptive",
+           "key": "lower_tail.LS-B",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "n",
+             "value": 40
+            },
+            {
+             "name": "mean",
+             "field": "mean",
+             "value": 0.9
+            },
+            {
+             "name": "minimum",
+             "field": "minimum",
+             "value": 0.5
+            },
+            {
+             "name": "runs below the comparator's 1st percentile",
+             "field": "runs_below_comparator_1st_percentile",
+             "value": 1
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "verbatim": {
+    "contrasts.C1.classification": "not completed: LS-B has 30 of 40 planned runs",
+    "contrasts.C2.classification": "not completed: LS-B has 30 of 40 planned runs",
+    "contrasts.C3.classification": "unassessable: fewer than two defined observations",
+    "contrasts.C4.classification": "equivalent",
+    "contrasts.C5.classification": "not completed: LL-B has 10 of 40 planned runs",
+    "contrasts.C6.classification": "unassessable: no defined exposure_share",
+    "contrasts.C7.classification": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "not completed: LS-B has 30 of 40 planned runs",
+    "labels.LS-B": "not completed",
+    "labels.LT-B": "follows on price; efficiency unassessable",
+    "labels.LL-B": "price: not completed: LL-B has 10 of 40 planned runs",
+    "labels.LS-U": "discipline: unassessable: no defined exposure_share",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+    "labels.LS-B against the informed controls": "not completed: LS-B has 30 of 40 planned runs",
+    "robustness.note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+    "robustness.labels.C1": "T=1 not completed",
+    "robustness.labels.C2": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+    "robustness.labels.C3": "not checked at T=0: LT-B-t0 is not declared in the configuration",
+    "robustness.labels.C4": "not checked at T=0: LT-B-t0 has 12 of 60 runs",
+    "robustness.labels.C5": "not checked at T=0: the temperature-zero screen was not completed: synthetic closure",
+    "robustness.labels.C6": "no temperature-zero cell",
+    "robustness.labels.C7": "no temperature-zero cell",
+    "robustness.labels.C8": "T=1 not completed",
+    "robustness.t0_screen.outcome": "not completed",
+    "robustness.t0_screen.reason": "synthetic closure",
+    "side_runs.note": "reported beside the family, never inside it",
+    "side_runs.finer_grid.note": "unavailable: no defined price errors in a required sample",
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+    "incomplete_cells.LL-B.note": "descriptive only",
+    "incomplete_cells.LS-A.note": "no runs",
+    "incomplete_cells.LS-B.note": "descriptive only"
+   }
+  },
+  {
+   "model": "synthetic-d",
+   "fixture": "decisions_only",
+   "sha256": "b782342ee5b5ab2d191a4839340997b77b8904ceb9f0095c084d492d9daafbbc",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [],
+   "decisions_only": {
+    "label_text": "argmax policy over whole options (decisions-only model)",
+    "departure": {
+     "label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+     "record": "plan/T5-1-DEPARTURE-jev-argmax-0.01.md"
+    },
+    "argmax": {
+     "replies_checked": 1000,
+     "unverifiable": 2,
+     "strict_check": "stops: 3 of 1000 checked replies returned an option below the argmax",
+     "note": "every checked choice is within 0.01 (one reporting unit) of the highest recorded probability; the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026"
+    }
+   },
+   "bands": [
+    {
+     "tier": "confirmatory",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Classification",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C1.classification",
+           "text": "unresolved",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "otherwise unresolved",
+            "spec_ref": "spec:1142; C5 :1148",
+            "emitted_by": "analysis.py:200-201, :228-229",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "both intervals (98.75% equivalence and 99.375% directional)"
+         }
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C2.classification",
+           "text": "materially lower",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "materially lower if wholly below -margin",
+            "spec_ref": "spec:1142",
+            "emitted_by": "analysis.py:196-197",
+            "open_for_kevin": null,
+            "note": "For C2/C4 this means better."
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 99.375% directional interval"
+         }
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C3.classification",
+           "text": "equivalent",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+            "spec_ref": "spec:1141; claim :1135-1136",
+            "emitted_by": "analysis.py:198-199",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "the 98.75% equivalence interval"
+         }
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C4.classification",
+           "text": "unassessable: fewer than 80% of runs traded",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+            "spec_ref": "spec:1152-1154; C6 :1161-1162",
+            "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+            "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it",
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 20,
+          "runs": 40,
+          "reads": "no interval: the contrast is unassessable"
+         }
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C5.classification",
+           "text": "adds materially",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "With the 99.375% interval of (LLM error minus ZI-C error): adds materially if its upper end is below -5",
+            "spec_ref": "spec:1147-1148; :1136-1137",
+            "emitted_by": "analysis.py:222-223",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 40,
+          "runs": 40,
+          "reads": "the 99.375% interval of the difference"
+         }
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C6.classification",
+           "text": "disciplined",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "Disciplined: both LLM upper bounds below the smaller of 10% and ZI-U's lower bound.",
+            "spec_ref": "spec:1158",
+            "emitted_by": "analysis.py:256-257",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "runs_trading": 40,
+          "runs": 40,
+          "reads": "the LLM's upper bounds against ZI-U's lower bounds"
+         }
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C7.classification",
+           "text": "unresolved",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "otherwise unresolved",
+            "spec_ref": "spec:1142; C5 :1148",
+            "emitted_by": "analysis.py:200-201, :228-229",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          },
+          {
+           "kind": "string",
+           "key": "contrasts.C7.direction",
+           "text": "Tier B minus Tier A",
+           "tier": "confirmatory",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1131, :1328-1329",
+            "emitted_by": "analyze.py:681",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "llm_runs": 40,
+          "llm_runs_undefined": 0,
+          "comparator_runs": 1000,
+          "reads": "both intervals (98.75% equivalence and 99.375% directional)"
+         }
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "contrasts.C8.classification",
+           "text": "unassessable: fewer than two defined observations",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "A contrast with fewer than two defined observations on either side is unassessable.",
+            "spec_ref": "spec:1169",
+            "emitted_by": "analysis.py:192, :219, :278",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "denom": {
+          "reads": "no interval: the contrast is unassessable"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Cell label",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B",
+           "text": "adds on price; efficiency unresolved",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "When the companion outcome is unresolved or unassessable, the label names it",
+            "spec_ref": "spec:1326-1328",
+            "emitted_by": "analysis.py:305, :310, :314",
+            "open_for_kevin": null,
+            "note": "the spec's examples are efficiency-led; price-led forms follow from the same sentence"
+           },
+           "code_text": false,
+           "cell": "LS-B",
+           "inner_rule": null
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3",
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LT-B",
+           "text": "follows on efficiency; price unassessable",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "When the companion outcome is unresolved or unassessable, the label names it: \"adds on efficiency; price unresolved\", \"subtracts on efficiency; price unassessable\", \"follows on efficiency; price unresolved\".",
+            "spec_ref": "spec:1326-1328",
+            "emitted_by": "analysis.py:305, :309, :312",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LT-B",
+           "inner_rule": null,
+           "sensitivity": {
+            "key": "collapse_sensitivity.C3",
+            "tipping_share": 0.05,
+            "probability_unseen": 0.01,
+            "sensitive": false
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LL-B",
+           "text": "price: adds materially",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LL-B is labelled by C5",
+            "spec_ref": "spec:1328-1329",
+            "emitted_by": "analyze.py:716",
+            "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LL-B",
+           "inner_rule": {
+            "text": "With the 99.375% interval of (LLM error minus ZI-C error): adds materially if its upper end is below -5",
+            "spec_ref": "spec:1147-1148; :1136-1137",
+            "emitted_by": "analysis.py:222-223",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-U",
+           "text": "discipline: disciplined",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "LS-U by C6",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:717",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-U",
+           "inner_rule": {
+            "text": "Disciplined: both LLM upper bounds below the smaller of 10% and ZI-U's lower bound.",
+            "spec_ref": "spec:1158",
+            "emitted_by": "analysis.py:256-257",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+           "text": "unresolved",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C7 is reported as the Tier B minus Tier A difference",
+            "spec_ref": "spec:1329",
+            "emitted_by": "analyze.py:718",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "Tier B minus Tier A (LS-B against LS-A)",
+           "inner_rule": {
+            "text": "otherwise unresolved",
+            "spec_ref": "spec:1142; C5 :1148",
+            "emitted_by": "analysis.py:200-201, :228-229",
+            "open_for_kevin": null,
+            "note": null
+           }
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "labels.LS-B against the informed controls",
+           "text": "unassessable: fewer than two defined observations",
+           "tier": "confirmatory",
+           "rule": {
+            "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+            "spec_ref": "spec:1167-1168",
+            "emitted_by": "analyze.py:719",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false,
+           "cell": "LS-B against the informed controls",
+           "inner_rule": {
+            "text": "A contrast with fewer than two defined observations on either side is unassessable.",
+            "spec_ref": "spec:1169",
+            "emitted_by": "analysis.py:192, :219, :278",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "t0",
+     "title_item": {
+      "kind": "string",
+      "key": "robustness.note",
+      "text": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+      "tier": "t0",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1376-1377",
+       "emitted_by": "analyze.py:501",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Temperature-zero label",
+       "cells": [
+        {
+         "cols": [
+          "C1"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C1",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C2"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C2",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C3"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C3",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C4"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C4",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C5"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C5",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C6"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C6",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C7"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C7",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        },
+        {
+         "cols": [
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "robustness.labels.C8",
+           "text": "no T=0 variant",
+           "tier": "t0",
+           "rule": {
+            "text": "Its temperature-zero entries read \"no T=0 variant\".",
+            "spec_ref": "spec:1383",
+            "emitted_by": "analyze.py:502-504",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero classification (description)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no temperature-zero classification."
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero screen",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Temperature-zero screen",
+           "tier": "t0",
+           "key": "robustness.t0_screen",
+           "fields": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Temperature-zero cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no temperature-zero cell."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "diagnostics",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Reversed menu",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "placeholder": "Reversed-menu diagnostic (spec :757-771): no source in ANALYSIS.json yet. Its output comes from sim/diagnostics.py, a source still to be named (results guide STRUCTURE.md section 7)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "side",
+     "title_item": {
+      "kind": "string",
+      "key": "side_runs.note",
+      "text": "reported beside the family, never inside it",
+      "tier": "side",
+      "rule": {
+       "text": null,
+       "spec_ref": "spec:1105-1106",
+       "emitted_by": "analyze.py:746",
+       "open_for_kevin": null,
+       "note": null
+      },
+      "code_text": false
+     },
+     "rows": [
+      {
+       "name": "Finer grid",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "string",
+           "key": "side_runs.finer_grid.status",
+           "text": "not run",
+           "tier": "side",
+           "rule": {
+            "text": null,
+            "spec_ref": null,
+            "emitted_by": "analyze.py:400-401",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "name": "Extension cells",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no extension cells."
+        }
+       ]
+      },
+      {
+       "name": "Robustness cells (counts only)",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [],
+         "empty": "This file records no robustness cells (counts only)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "descriptive",
+     "title_item": null,
+     "rows": [
+      {
+       "name": "Institution interaction",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Institution interaction",
+           "tier": "descriptive",
+           "key": "interaction",
+           "fields": [
+            {
+             "name": "estimate",
+             "field": "estimate",
+             "value": -0.05
+            },
+            {
+             "name": "95% interval",
+             "field": "95% interval",
+             "value": [
+              -0.09,
+              -0.01
+             ]
+            }
+           ]
+          },
+          {
+           "kind": "string",
+           "key": "interaction.note",
+           "text": "descriptive; outside the family",
+           "tier": "descriptive",
+           "rule": {
+            "text": null,
+            "spec_ref": "spec:1354-1357",
+            "emitted_by": "analyze.py:726",
+            "open_for_kevin": null,
+            "note": null
+           },
+           "code_text": false
+          }
+         ],
+         "reading": {
+          "text": "A negative value means imposing the no-loss menu changes LLM efficiency less than it changes ZI efficiency; since the contrast equals (LLM minus ZI-C, constrained) minus (LLM minus ZI-U, unconstrained), it can be negative because constrained LLM trading is poor, because unconstrained LLM trading is good, or both.",
+          "spec_ref": "spec:1354-1357"
+         }
+        }
+       ]
+      },
+      {
+       "name": "Lower tail",
+       "cells": [
+        {
+         "cols": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8"
+         ],
+         "items": [
+          {
+           "kind": "fields",
+           "label": "Lower tail, LS-B",
+           "tier": "descriptive",
+           "key": "lower_tail.LS-B",
+           "fields": [
+            {
+             "name": "runs",
+             "field": "n",
+             "value": 40
+            },
+            {
+             "name": "mean",
+             "field": "mean",
+             "value": 0.9
+            },
+            {
+             "name": "minimum",
+             "field": "minimum",
+             "value": 0.5
+            },
+            {
+             "name": "runs below the comparator's 1st percentile",
+             "field": "runs_below_comparator_1st_percentile",
+             "value": 1
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "verbatim": {
+    "contrasts.C1.classification": "unresolved",
+    "contrasts.C2.classification": "materially lower",
+    "contrasts.C3.classification": "equivalent",
+    "contrasts.C4.classification": "unassessable: fewer than 80% of runs traded",
+    "contrasts.C5.classification": "adds materially",
+    "contrasts.C6.classification": "disciplined",
+    "contrasts.C7.classification": "unresolved",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "unassessable: fewer than two defined observations",
+    "labels.LS-B": "adds on price; efficiency unresolved",
+    "labels.LT-B": "follows on efficiency; price unassessable",
+    "labels.LL-B": "price: adds materially",
+    "labels.LS-U": "discipline: disciplined",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "unresolved",
+    "labels.LS-B against the informed controls": "unassessable: fewer than two defined observations",
+    "robustness.note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+    "robustness.labels.C1": "no T=0 variant",
+    "robustness.labels.C2": "no T=0 variant",
+    "robustness.labels.C3": "no T=0 variant",
+    "robustness.labels.C4": "no T=0 variant",
+    "robustness.labels.C5": "no T=0 variant",
+    "robustness.labels.C6": "no T=0 variant",
+    "robustness.labels.C7": "no T=0 variant",
+    "robustness.labels.C8": "no T=0 variant",
+    "side_runs.note": "reported beside the family, never inside it",
+    "side_runs.finer_grid.status": "not run",
+    "interaction.note": "descriptive; outside the family",
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+    "departure.label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+    "decisions_only_argmax.note": "every checked choice is within 0.01 (one reporting unit) of the highest recorded probability; the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026",
+    "decisions_only_argmax.strict_check": "stops: 3 of 1000 checked replies returned an option below the argmax"
+   }
+  }
+ ]
+}

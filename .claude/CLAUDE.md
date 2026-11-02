@@ -303,6 +303,33 @@ No project-specific style rules defined.
   `security-review-required` also needs @security. #173 (2026-10-20) merged on @security's review alone, accepted once
   for generated churn; not a precedent.
 
+### Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
+
+- **Rule S-10 follows the 2026-10-29 operator ruling** (agentteams `1ec3a632`, PR #332), which reverses the
+  2026-10-26 deprecation. Its terms:
+  - a 14-day release cooldown, in every ecosystem;
+  - adopt only the latest stable release that has cleared it;
+  - a carve-out: a release that fixes a vulnerability the vulnerability scan detected may be installed at once.
+    It still has to pass the known-vulnerability search and Rule S-9's identity check.
+  Holding below the latest stable release, or a fresh install outside the carve-out, needs a recorded `@security`
+  clearance that names the reason.
+- **Where the rendered @security text says the cooldown is deprecated, that text is outdated and does not apply.**
+  agentteams v1.0.4 (`release/1.0`) rendered it into `.claude/agents/security.md`, `.github/agents/security.agent.md`
+  and `.goose/recipes/security.yaml` (PR #275). As of 2026-10-31 the restore is only on agentteams main, in no tag; agentteams is backporting it to release/1.0
+  (v1.0.5) and release/1.1. Don't hand-edit those files:
+  the fix is upstream (`references/handoffs/to-agentteams/2026-10-31-s10-restore-backport.md`).
+- **D54 stands** (Jim, 2026-10-31). A first-party tag (agentteams, researchteam, mathAgents) signed with the release
+  key is exempt from the cooldown, under D54's own conditions:
+  - it is verified by full fingerprint, with repository config neutralised
+    (`references/decision-specs/2026-10-16/s10-exemption.json`);
+  - the OSV/GHSA search and dependency vetting still apply.
+  The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
+- **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
+  release/0.1 or a push to it (`tests.yml:92`). On a PR to main or release/1.0 it is skipped by design and counts as
+  a pass.
+- **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose) carries the
+  2026-10-29 text. Codex is frozen for 1.0 (D63) and doesn't block the removal.
+
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
 `@lean-informalization` — **turns Lean 4 formal developments into faithful, readable mathematics

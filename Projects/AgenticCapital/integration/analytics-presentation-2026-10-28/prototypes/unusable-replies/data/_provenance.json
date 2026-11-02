@@ -1,0 +1,55 @@
+{
+ "built_by": "scripts/extract.py",
+ "build_sha256": "551458e2d5f6076d49316e843e343d55b3d544b5918ff07e3818a0de7b7b83f2",
+ "inputs": {
+  "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/index.json": "b2adee85ab171e4876781474f66f006d2b8db8a6100dea6c1272a95d00ff70fa",
+  "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/_provenance.json": "0390d3325296eccb7b5a03e4cca3f19bfac7c9a60700be925736f9d3af8f2a24",
+  "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/models.json": "7b9ba408bf98c2c420509584ca99d63524f8210b0657303e721fff48cdf066fa",
+  "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/battery_cells.jsonl": "7549dd9614c069b82d76509fb79129606582c4ce1c07cb1b64d6b5b8845a43da"
+ },
+ "source_path": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/battery_cells.jsonl",
+ "upstream_sources": [
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10-zi-rerun/r1min/zi-informed/runs.jsonl",
+   "sha256": "491edb7717571416139796f8ac8c7e37b2c95d6322d2ad59c53154101ab11e86",
+   "rows": 120
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/main/schelling-contentless/runs.jsonl",
+   "sha256": "d5230139e144e9c6b12fe0d6b3334f03bfa88a2acf2be7fb115c8caeb0a22e5e",
+   "rows": 1619
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/main/schelling-informed/runs.jsonl",
+   "sha256": "85a60083fe0f91d7dfa7ded29877cebf8bfba204d6992728db31b056c7a3c4b5",
+   "rows": 1600
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/main/sugarscape-contentless/runs.jsonl",
+   "sha256": "c659d923a1e416e815afbb1785a7e3719963ee4d8ea2f5c0706f021e25402b94",
+   "rows": 1600
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/main/sugarscape-informed/runs.jsonl",
+   "sha256": "8858f77e3bbab5cb514506e76f7ad2465d301ad6c414b981b68fbeaa904f012b",
+   "rows": 1600
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/main/zi-informed/runs.jsonl",
+   "sha256": "f9073e9f4581cf9bb701adbed5edf6b0c5dbc9af61cb6936ebb361e3f042e369",
+   "rows": 2388
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/r1min/sugarscape-informed/runs.jsonl",
+   "sha256": "63b4960c72aa312ecaed0fd0796e4b40cf784c68de8f6c493a9ee0c3077ae505",
+   "rows": 128
+  },
+  {
+   "path": "experiments/results/inloop/wave-lean-2026-10/r1min/zi-informed/runs.jsonl",
+   "sha256": "e7e6fb50ecca2b5337f1e3b21c3c6b371e09f882aad95ef23d2d79e9418f5bac",
+   "rows": 19
+  }
+ ],
+ "upstream_extractor": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/scripts/extract_sources.py",
+ "exposure": "Jim's battery and in-loop runs, screened CLEAR for Experiment 1 exposure; not Experiment 1 results; no prompt or reply text"
+}

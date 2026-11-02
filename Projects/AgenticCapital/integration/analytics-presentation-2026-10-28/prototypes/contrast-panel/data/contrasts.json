@@ -1,0 +1,1675 @@
+{
+ "schema": "contrast-panel/v1",
+ "synthetic": true,
+ "banner": "Synthetic data: Plan B1 fixtures, values invented; not Experiment 1 results",
+ "levels": {
+  "equivalence": 0.9875,
+  "directional": 0.99375,
+  "source": "derived from contrasts.*.level (alpha per side) and checked against label_map.json rule text"
+ },
+ "approximate_sentence": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "qualifier": " [sensitive to the specified unseen-collapse scenario]",
+ "not_subtract": {
+  "text": "Failing to establish that LLM traders beat a benchmark is not 'subtract'.",
+  "spec_ref": "spec:926-928"
+ },
+ "contrast_ids": [
+  "C1",
+  "C2",
+  "C3",
+  "C4",
+  "C5",
+  "C6",
+  "C7",
+  "C8"
+ ],
+ "models": [
+  {
+   "model": "synthetic-a",
+   "fixture": "resolved",
+   "sha256": "2bc4516b6e6d3078058cba5bb4f75cb20fcfb52fce82119cb26507f8fd46a71c",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [],
+   "lower_tail": [
+    {
+     "cell": "LS-B",
+     "mean": 0.9,
+     "minimum": 0.5,
+     "n": 40,
+     "runs_below_comparator_1st_percentile": 1
+    }
+   ],
+   "contrasts": [
+    {
+     "id": "C1",
+     "kind": "three_way",
+     "classification": "equivalent",
+     "key": "contrasts.C1.classification",
+     "rule": {
+      "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+      "spec_ref": "spec:1141; claim :1135-1136",
+      "emitted_by": "analysis.py:198-199",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": 0.0,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.01,
+      0.01
+     ],
+     "dir": [
+      -0.013,
+      0.013
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "equivalence",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C2",
+     "kind": "three_way",
+     "classification": "equivalent",
+     "key": "contrasts.C2.classification",
+     "rule": {
+      "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+      "spec_ref": "spec:1141; claim :1135-1136",
+      "emitted_by": "analysis.py:198-199",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": 0.0,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.01,
+      0.01
+     ],
+     "dir": [
+      -0.013,
+      0.013
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "equivalence",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C3",
+     "kind": "three_way",
+     "classification": "materially higher",
+     "key": "contrasts.C3.classification",
+     "rule": {
+      "text": "materially higher if the 99.375% interval lies wholly above +margin",
+      "spec_ref": "spec:1141-1142",
+      "emitted_by": "analysis.py:194-195",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means worse (spec:1126)."
+     },
+     "delta": 0.02,
+     "diff": 0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      0.03,
+      0.05
+     ],
+     "dir": [
+      0.025,
+      0.055
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C4",
+     "kind": "three_way",
+     "classification": "unresolved",
+     "key": "contrasts.C4.classification",
+     "rule": {
+      "text": "otherwise unresolved",
+      "spec_ref": "spec:1142; C5 :1148",
+      "emitted_by": "analysis.py:200-201, :228-229",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": -0.01,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "distribution-free (degenerate sample)",
+     "method_note": "Degenerate samples (fewer than two distinct values, or more than 1% of bootstrap resamples with zero spread) use distribution-free Chernoff-Hoeffding bounds on that range instead, which are conservative",
+     "drawable": true,
+     "eq": [
+      -0.03,
+      0.01
+     ],
+     "dir": [
+      -0.035,
+      0.015
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "both",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C5",
+     "kind": "directional",
+     "classification": "adds (centering only)",
+     "key": "contrasts.C5.classification",
+     "rule": {
+      "text": "An \"adds\" result is labelled \"centering only\" unless both safeguards hold: the LLM cell trades at least half as often per period as ZI-C, and its transaction root-mean-square error is no larger than ZI-C's.",
+      "spec_ref": "spec:1149-1151",
+      "emitted_by": "analysis.py:232-233",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "diff": -2.5,
+     "se": 0.8,
+     "runs": 40,
+     "runs_trading": 38,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C5 is a directional contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C6",
+     "kind": "bounds",
+     "classification": "partly disciplined",
+     "key": "contrasts.C6.classification",
+     "rule": {
+      "text": "Partly disciplined: both below ZI-U's lower bounds (an improvement on random traders is established; the tolerance is not).",
+      "spec_ref": "spec:1158-1160",
+      "emitted_by": "analysis.py:258-259",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "runs": 40,
+     "runs_trading": 40,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C6 is a bounds contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C7",
+     "kind": "three_way",
+     "classification": "materially lower",
+     "key": "contrasts.C7.classification",
+     "rule": {
+      "text": "materially lower if wholly below -margin",
+      "spec_ref": "spec:1142",
+      "emitted_by": "analysis.py:196-197",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means better."
+     },
+     "delta": 0.02,
+     "diff": -0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "direction": "Tier B minus Tier A",
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.05,
+      -0.03
+     ],
+     "dir": [
+      -0.055,
+      -0.025
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C8",
+     "kind": "all_controls",
+     "classification": "not shown",
+     "key": "contrasts.C8.classification",
+     "rule": {
+      "text": "Otherwise not shown. (C6) | C8 is not powered: failing to establish it is not evidence of conformity or of inferiority. (C8)",
+      "spec_ref": "spec:1160; :1167-1168",
+      "emitted_by": "analysis.py:260-261, :285",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C8 is a all controls contrast. Its classification, rule and any denominators are shown."
+    }
+   ],
+   "labels": [
+    {
+     "cell": "LS-B",
+     "label": "follows",
+     "key": "labels.LS-B",
+     "qualified": false,
+     "rule": {
+      "text": "follows (efficiency and price both equivalent)",
+      "spec_ref": "spec:1324-1325",
+      "emitted_by": "analysis.py:298-299",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LT-B",
+     "label": "adds on efficiency; price unresolved",
+     "key": "labels.LT-B",
+     "qualified": false,
+     "rule": {
+      "text": "When the companion outcome is unresolved or unassessable, the label names it: \"adds on efficiency; price unresolved\", \"subtracts on efficiency; price unassessable\", \"follows on efficiency; price unresolved\".",
+      "spec_ref": "spec:1326-1328",
+      "emitted_by": "analysis.py:305, :309, :312",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LL-B",
+     "label": "price: adds (centering only)",
+     "key": "labels.LL-B",
+     "qualified": false,
+     "rule": {
+      "text": "LL-B is labelled by C5",
+      "spec_ref": "spec:1328-1329",
+      "emitted_by": "analyze.py:716",
+      "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+      "note": null
+     },
+     "inner_rule": {
+      "text": "An \"adds\" result is labelled \"centering only\" unless both safeguards hold: the LLM cell trades at least half as often per period as ZI-C, and its transaction root-mean-square error is no larger than ZI-C's.",
+      "spec_ref": "spec:1149-1151",
+      "emitted_by": "analysis.py:232-233",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-U",
+     "label": "discipline: partly disciplined",
+     "key": "labels.LS-U",
+     "qualified": false,
+     "rule": {
+      "text": "LS-U by C6",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:717",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "Partly disciplined: both below ZI-U's lower bounds (an improvement on random traders is established; the tolerance is not).",
+      "spec_ref": "spec:1158-1160",
+      "emitted_by": "analysis.py:258-259",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "Tier B minus Tier A (LS-B against LS-A)",
+     "label": "materially lower",
+     "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+     "qualified": false,
+     "rule": {
+      "text": "C7 is reported as the Tier B minus Tier A difference",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:718",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "materially lower if wholly below -margin",
+      "spec_ref": "spec:1142",
+      "emitted_by": "analysis.py:196-197",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means better."
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-B against the informed controls",
+     "label": "not shown",
+     "key": "labels.LS-B against the informed controls",
+     "qualified": false,
+     "rule": {
+      "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+      "spec_ref": "spec:1167-1168",
+      "emitted_by": "analyze.py:719",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "Otherwise not shown. (C6) | C8 is not powered: failing to establish it is not evidence of conformity or of inferiority. (C8)",
+      "spec_ref": "spec:1160; :1167-1168",
+      "emitted_by": "analysis.py:260-261, :285",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+    }
+   ],
+   "decisions_only": null,
+   "verbatim": {
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+    "contrasts.C1.classification": "equivalent",
+    "contrasts.C2.classification": "equivalent",
+    "contrasts.C3.classification": "materially higher",
+    "contrasts.C4.classification": "unresolved",
+    "contrasts.C5.classification": "adds (centering only)",
+    "contrasts.C6.classification": "partly disciplined",
+    "contrasts.C7.classification": "materially lower",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "not shown",
+    "labels.LS-B": "follows",
+    "labels.LT-B": "adds on efficiency; price unresolved",
+    "labels.LL-B": "price: adds (centering only)",
+    "labels.LS-U": "discipline: partly disciplined",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "materially lower",
+    "labels.LS-B against the informed controls": "not shown"
+   }
+  },
+  {
+   "model": "synthetic-b",
+   "fixture": "qualified",
+   "sha256": "9705daace88c2888e391369aa6b2c8cc240fa98aa18b1b3c04c31db917e77f24",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [],
+   "lower_tail": [
+    {
+     "cell": "LS-B",
+     "mean": 0.9,
+     "minimum": 0.5,
+     "n": 40,
+     "runs_below_comparator_1st_percentile": 1
+    }
+   ],
+   "contrasts": [
+    {
+     "id": "C1",
+     "kind": "three_way",
+     "classification": "materially higher",
+     "key": "contrasts.C1.classification",
+     "rule": {
+      "text": "materially higher if the 99.375% interval lies wholly above +margin",
+      "spec_ref": "spec:1141-1142",
+      "emitted_by": "analysis.py:194-195",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means worse (spec:1126)."
+     },
+     "delta": 0.02,
+     "diff": 0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      0.03,
+      0.05
+     ],
+     "dir": [
+      0.025,
+      0.055
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C2",
+     "kind": "three_way",
+     "classification": "materially higher",
+     "key": "contrasts.C2.classification",
+     "rule": {
+      "text": "materially higher if the 99.375% interval lies wholly above +margin",
+      "spec_ref": "spec:1141-1142",
+      "emitted_by": "analysis.py:194-195",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means worse (spec:1126)."
+     },
+     "delta": 0.02,
+     "diff": 0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      0.03,
+      0.05
+     ],
+     "dir": [
+      0.025,
+      0.055
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C3",
+     "kind": "three_way",
+     "classification": "materially higher",
+     "key": "contrasts.C3.classification",
+     "rule": {
+      "text": "materially higher if the 99.375% interval lies wholly above +margin",
+      "spec_ref": "spec:1141-1142",
+      "emitted_by": "analysis.py:194-195",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means worse (spec:1126)."
+     },
+     "delta": 0.02,
+     "diff": 0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      0.03,
+      0.05
+     ],
+     "dir": [
+      0.025,
+      0.055
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C4",
+     "kind": "three_way",
+     "classification": "materially lower",
+     "key": "contrasts.C4.classification",
+     "rule": {
+      "text": "materially lower if wholly below -margin",
+      "spec_ref": "spec:1142",
+      "emitted_by": "analysis.py:196-197",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means better."
+     },
+     "delta": 0.02,
+     "diff": -0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.05,
+      -0.03
+     ],
+     "dir": [
+      -0.055,
+      -0.025
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C5",
+     "kind": "directional",
+     "classification": "subtracts",
+     "key": "contrasts.C5.classification",
+     "rule": {
+      "text": "subtracts if its lower end is above 0",
+      "spec_ref": "spec:1148",
+      "emitted_by": "analysis.py:226-227",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "diff": 4.0,
+     "se": 0.8,
+     "runs": 40,
+     "runs_trading": 40,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C5 is a directional contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C6",
+     "kind": "bounds",
+     "classification": "unassessable: fewer than 80% of runs traded",
+     "key": "contrasts.C6.classification",
+     "rule": {
+      "text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+      "spec_ref": "spec:1152-1154; C6 :1161-1162",
+      "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+      "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it",
+      "note": null
+     },
+     "runs": 40,
+     "runs_trading": 20,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C6 is a bounds contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C7",
+     "kind": "three_way",
+     "classification": "equivalent",
+     "key": "contrasts.C7.classification",
+     "rule": {
+      "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+      "spec_ref": "spec:1141; claim :1135-1136",
+      "emitted_by": "analysis.py:198-199",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": 0.0,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "direction": "Tier B minus Tier A",
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.01,
+      0.01
+     ],
+     "dir": [
+      -0.013,
+      0.013
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "equivalence",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C8",
+     "kind": "all_controls",
+     "classification": "outperforms all informed controls",
+     "key": "contrasts.C8.classification",
+     "rule": {
+      "text": "All five declared informed controls must be present; outperforms all of them if, for every one, the lower end of the 99.375% interval of (LLM minus control) is above zero.",
+      "spec_ref": "spec:1163-1164",
+      "emitted_by": "analysis.py:283-285",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C8 is a all controls contrast. Its classification, rule and any denominators are shown."
+    }
+   ],
+   "labels": [
+    {
+     "cell": "LS-B",
+     "label": "mixed [sensitive to the specified unseen-collapse scenario]",
+     "key": "labels.LS-B",
+     "qualified": true,
+     "rule": {
+      "text": "mixed (one better, one worse)",
+      "spec_ref": "spec:1326",
+      "emitted_by": "analysis.py:300-301",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LT-B",
+     "label": "adds",
+     "key": "labels.LT-B",
+     "qualified": false,
+     "rule": {
+      "text": "adds (one materially better, and the other equivalent or also better)",
+      "spec_ref": "spec:1325",
+      "emitted_by": "analysis.py:302-304",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LL-B",
+     "label": "price: subtracts",
+     "key": "labels.LL-B",
+     "qualified": false,
+     "rule": {
+      "text": "LL-B is labelled by C5",
+      "spec_ref": "spec:1328-1329",
+      "emitted_by": "analyze.py:716",
+      "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+      "note": null
+     },
+     "inner_rule": {
+      "text": "subtracts if its lower end is above 0",
+      "spec_ref": "spec:1148",
+      "emitted_by": "analysis.py:226-227",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-U",
+     "label": "discipline: unassessable: fewer than 80% of runs traded",
+     "key": "labels.LS-U",
+     "qualified": false,
+     "rule": {
+      "text": "LS-U by C6",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:717",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+      "spec_ref": "spec:1152-1154; C6 :1161-1162",
+      "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+      "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it",
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "Tier B minus Tier A (LS-B against LS-A)",
+     "label": "equivalent [sensitive to the specified unseen-collapse scenario]",
+     "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+     "qualified": true,
+     "rule": {
+      "text": "C7 is reported as the Tier B minus Tier A difference",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:718",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+      "spec_ref": "spec:1141; claim :1135-1136",
+      "emitted_by": "analysis.py:198-199",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-B against the informed controls",
+     "label": "outperforms all informed controls [sensitive to the specified unseen-collapse scenario]",
+     "key": "labels.LS-B against the informed controls",
+     "qualified": true,
+     "rule": {
+      "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+      "spec_ref": "spec:1167-1168",
+      "emitted_by": "analyze.py:719",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "All five declared informed controls must be present; outperforms all of them if, for every one, the lower end of the 99.375% interval of (LLM minus control) is above zero.",
+      "spec_ref": "spec:1163-1164",
+      "emitted_by": "analysis.py:283-285",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+    }
+   ],
+   "decisions_only": null,
+   "verbatim": {
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+    "contrasts.C1.classification": "materially higher",
+    "contrasts.C2.classification": "materially higher",
+    "contrasts.C3.classification": "materially higher",
+    "contrasts.C4.classification": "materially lower",
+    "contrasts.C5.classification": "subtracts",
+    "contrasts.C6.classification": "unassessable: fewer than 80% of runs traded",
+    "contrasts.C7.classification": "equivalent",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "outperforms all informed controls",
+    "labels.LS-B": "mixed [sensitive to the specified unseen-collapse scenario]",
+    "labels.LT-B": "adds",
+    "labels.LL-B": "price: subtracts",
+    "labels.LS-U": "discipline: unassessable: fewer than 80% of runs traded",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "equivalent [sensitive to the specified unseen-collapse scenario]",
+    "labels.LS-B against the informed controls": "outperforms all informed controls [sensitive to the specified unseen-collapse scenario]"
+   }
+  },
+  {
+   "model": "synthetic-c",
+   "fixture": "incomplete",
+   "sha256": "59a23737ac86942f912ef149fa95c3363e06f3421c70f853c949d374fd1ff80e",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [
+    {
+     "cell": "LS-B",
+     "present": 30,
+     "planned": 40,
+     "missing": [
+      500031,
+      500032,
+      500033,
+      500034,
+      500035,
+      500036,
+      500037,
+      500038,
+      500039,
+      500040
+     ],
+     "eff_mean": 0.9,
+     "note": "descriptive only"
+    },
+    {
+     "cell": "LL-B",
+     "present": 10,
+     "planned": 40,
+     "missing": [
+      520011,
+      520012,
+      520013,
+      520014,
+      520015,
+      520016,
+      520017,
+      520018,
+      520019,
+      520020,
+      520021,
+      520022,
+      520023,
+      520024,
+      520025,
+      520026,
+      520027,
+      520028,
+      520029,
+      520030,
+      520031,
+      520032,
+      520033,
+      520034,
+      520035,
+      520036,
+      520037,
+      520038,
+      520039,
+      520040
+     ],
+     "eff_mean": 0.8,
+     "note": "descriptive only"
+    },
+    {
+     "cell": "LS-A",
+     "present": 0,
+     "planned": 40,
+     "missing": [
+      530001,
+      530002,
+      530003,
+      530004,
+      530005,
+      530006,
+      530007,
+      530008,
+      530009,
+      530010,
+      530011,
+      530012,
+      530013,
+      530014,
+      530015,
+      530016,
+      530017,
+      530018,
+      530019,
+      530020,
+      530021,
+      530022,
+      530023,
+      530024,
+      530025,
+      530026,
+      530027,
+      530028,
+      530029,
+      530030,
+      530031,
+      530032,
+      530033,
+      530034,
+      530035,
+      530036,
+      530037,
+      530038,
+      530039,
+      530040
+     ],
+     "eff_mean": null,
+     "note": "no runs"
+    }
+   ],
+   "lower_tail": [
+    {
+     "cell": "LS-B",
+     "mean": 0.9,
+     "minimum": 0.5,
+     "n": 40,
+     "runs_below_comparator_1st_percentile": 1
+    }
+   ],
+   "contrasts": [
+    {
+     "id": "C1",
+     "kind": "not_completed",
+     "classification": "not completed: LS-B has 30 of 40 planned runs",
+     "key": "contrasts.C1.classification",
+     "rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not analysed confirmatorily: a planned cell has missing runs (its runs are reported descriptively)."
+    },
+    {
+     "id": "C2",
+     "kind": "not_completed",
+     "classification": "not completed: LS-B has 30 of 40 planned runs",
+     "key": "contrasts.C2.classification",
+     "rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not analysed confirmatorily: a planned cell has missing runs (its runs are reported descriptively)."
+    },
+    {
+     "id": "C3",
+     "kind": "three_way",
+     "classification": "unassessable: fewer than two defined observations",
+     "key": "contrasts.C3.classification",
+     "rule": {
+      "text": "A contrast with fewer than two defined observations on either side is unassessable.",
+      "spec_ref": "spec:1169",
+      "emitted_by": "analysis.py:192, :219, :278",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "n_llm": 1,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "drawable": false,
+     "empty_reason": "No interval is drawn: this classification is not an interval outcome."
+    },
+    {
+     "id": "C4",
+     "kind": "three_way",
+     "classification": "equivalent",
+     "key": "contrasts.C4.classification",
+     "rule": {
+      "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+      "spec_ref": "spec:1141; claim :1135-1136",
+      "emitted_by": "analysis.py:198-199",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": 0.0,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.01,
+      0.01
+     ],
+     "dir": [
+      -0.013,
+      0.013
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "equivalence",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C5",
+     "kind": "not_completed",
+     "classification": "not completed: LL-B has 10 of 40 planned runs",
+     "key": "contrasts.C5.classification",
+     "rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not analysed confirmatorily: a planned cell has missing runs (its runs are reported descriptively)."
+    },
+    {
+     "id": "C6",
+     "kind": "bounds",
+     "classification": "unassessable: no defined exposure_share",
+     "key": "contrasts.C6.classification",
+     "rule": {
+      "text": "Runs with no quotes, or no trades, are excluded from that rate and counted",
+      "spec_ref": "spec:1160-1161",
+      "emitted_by": "analysis.py:252-253",
+      "open_for_kevin": "no spec string for an all-undefined rate",
+      "note": null
+     },
+     "runs": 40,
+     "runs_trading": 40,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C6 is a bounds contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C7",
+     "kind": "not_completed",
+     "classification": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+     "key": "contrasts.C7.classification",
+     "rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "direction": "Tier B minus Tier A",
+     "drawable": false,
+     "empty_reason": "Not analysed confirmatorily: a planned cell has missing runs (its runs are reported descriptively)."
+    },
+    {
+     "id": "C8",
+     "kind": "not_completed",
+     "classification": "not completed: LS-B has 30 of 40 planned runs",
+     "key": "contrasts.C8.classification",
+     "rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not analysed confirmatorily: a planned cell has missing runs (its runs are reported descriptively)."
+    }
+   ],
+   "labels": [
+    {
+     "cell": "LS-B",
+     "label": "not completed",
+     "key": "labels.LS-B",
+     "qualified": false,
+     "rule": {
+      "text": "a cell with missing planned runs is labelled not completed",
+      "spec_ref": "spec:1330-1331",
+      "emitted_by": "analyze.py:713, :715",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LT-B",
+     "label": "follows on price; efficiency unassessable",
+     "key": "labels.LT-B",
+     "qualified": false,
+     "rule": {
+      "text": "When the companion outcome is unresolved or unassessable, the label names it",
+      "spec_ref": "spec:1326-1328",
+      "emitted_by": "analysis.py:305, :310, :314",
+      "open_for_kevin": null,
+      "note": "the spec's examples are efficiency-led; price-led forms follow from the same sentence"
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LL-B",
+     "label": "price: not completed: LL-B has 10 of 40 planned runs",
+     "key": "labels.LL-B",
+     "qualified": false,
+     "rule": {
+      "text": "LL-B is labelled by C5",
+      "spec_ref": "spec:1328-1329",
+      "emitted_by": "analyze.py:716",
+      "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+      "note": null
+     },
+     "inner_rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-U",
+     "label": "discipline: unassessable: no defined exposure_share",
+     "key": "labels.LS-U",
+     "qualified": false,
+     "rule": {
+      "text": "LS-U by C6",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:717",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "Runs with no quotes, or no trades, are excluded from that rate and counted",
+      "spec_ref": "spec:1160-1161",
+      "emitted_by": "analysis.py:252-253",
+      "open_for_kevin": "no spec string for an all-undefined rate",
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "Tier B minus Tier A (LS-B against LS-A)",
+     "label": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+     "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+     "qualified": false,
+     "rule": {
+      "text": "C7 is reported as the Tier B minus Tier A difference",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:718",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-B against the informed controls",
+     "label": "not completed: LS-B has 30 of 40 planned runs",
+     "key": "labels.LS-B against the informed controls",
+     "qualified": false,
+     "rule": {
+      "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+      "spec_ref": "spec:1167-1168",
+      "emitted_by": "analyze.py:719",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "A planned cell with missing runs at the end (the model withdrawn, the ceiling reached) is not analysed confirmatorily: its contrasts are reported as not completed, and its runs descriptively",
+      "spec_ref": "spec:831-834; :1111-1113",
+      "emitted_by": "analyze.py:658-660, :670-683",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+    }
+   ],
+   "decisions_only": null,
+   "verbatim": {
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+    "contrasts.C1.classification": "not completed: LS-B has 30 of 40 planned runs",
+    "contrasts.C2.classification": "not completed: LS-B has 30 of 40 planned runs",
+    "contrasts.C3.classification": "unassessable: fewer than two defined observations",
+    "contrasts.C4.classification": "equivalent",
+    "contrasts.C5.classification": "not completed: LL-B has 10 of 40 planned runs",
+    "contrasts.C6.classification": "unassessable: no defined exposure_share",
+    "contrasts.C7.classification": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "not completed: LS-B has 30 of 40 planned runs",
+    "incomplete_cells.LS-B.note": "descriptive only",
+    "incomplete_cells.LL-B.note": "descriptive only",
+    "incomplete_cells.LS-A.note": "no runs",
+    "labels.LS-B": "not completed",
+    "labels.LT-B": "follows on price; efficiency unassessable",
+    "labels.LL-B": "price: not completed: LL-B has 10 of 40 planned runs",
+    "labels.LS-U": "discipline: unassessable: no defined exposure_share",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "not completed: LS-B has 30 of 40 planned runs; LS-A has 20 of 40 planned runs",
+    "labels.LS-B against the informed controls": "not completed: LS-B has 30 of 40 planned runs"
+   }
+  },
+  {
+   "model": "synthetic-d",
+   "fixture": "decisions_only",
+   "sha256": "b782342ee5b5ab2d191a4839340997b77b8904ceb9f0095c084d492d9daafbbc",
+   "synthetic": true,
+   "cohort": 1,
+   "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+   "exploratory": false,
+   "expected_service": "synthetic",
+   "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+   "pilot_runs_excluded": 50,
+   "runs_of_other_cohorts_excluded": 0,
+   "incomplete_cells": [],
+   "lower_tail": [
+    {
+     "cell": "LS-B",
+     "mean": 0.9,
+     "minimum": 0.5,
+     "n": 40,
+     "runs_below_comparator_1st_percentile": 1
+    }
+   ],
+   "contrasts": [
+    {
+     "id": "C1",
+     "kind": "three_way",
+     "classification": "unresolved",
+     "key": "contrasts.C1.classification",
+     "rule": {
+      "text": "otherwise unresolved",
+      "spec_ref": "spec:1142; C5 :1148",
+      "emitted_by": "analysis.py:200-201, :228-229",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": -0.01,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.03,
+      0.01
+     ],
+     "dir": [
+      -0.035,
+      0.015
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "both",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C2",
+     "kind": "three_way",
+     "classification": "materially lower",
+     "key": "contrasts.C2.classification",
+     "rule": {
+      "text": "materially lower if wholly below -margin",
+      "spec_ref": "spec:1142",
+      "emitted_by": "analysis.py:196-197",
+      "open_for_kevin": null,
+      "note": "For C2/C4 this means better."
+     },
+     "delta": 0.02,
+     "diff": -0.04,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.05,
+      -0.03
+     ],
+     "dir": [
+      -0.055,
+      -0.025
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "directional",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C3",
+     "kind": "three_way",
+     "classification": "equivalent",
+     "key": "contrasts.C3.classification",
+     "rule": {
+      "text": "Equivalent if the 98.75% interval lies inside (-margin, +margin)",
+      "spec_ref": "spec:1141; claim :1135-1136",
+      "emitted_by": "analysis.py:198-199",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": 0.0,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.01,
+      0.01
+     ],
+     "dir": [
+      -0.013,
+      0.013
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "equivalence",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C4",
+     "kind": "three_way",
+     "classification": "unassessable: fewer than 80% of runs traded",
+     "key": "contrasts.C4.classification",
+     "rule": {
+      "text": "Price contrasts (C2, C4, C5) are assessed only if at least 80% of the cell's runs trade (numerator and denominator reported); otherwise they are \"unassessable: the market did not function\", and efficiency and volume are still reported.",
+      "spec_ref": "spec:1152-1154; C6 :1161-1162",
+      "emitted_by": "analyze.py:666; analysis.py:215, :247; analyze.py:489",
+      "open_for_kevin": "spec wording differs from the code string; proposed: render the code string with the spec sentence beside it",
+      "note": null
+     },
+     "runs": 40,
+     "runs_trading": 20,
+     "drawable": false,
+     "empty_reason": "No interval is drawn: this classification is not an interval outcome."
+    },
+    {
+     "id": "C5",
+     "kind": "directional",
+     "classification": "adds materially",
+     "key": "contrasts.C5.classification",
+     "rule": {
+      "text": "With the 99.375% interval of (LLM error minus ZI-C error): adds materially if its upper end is below -5",
+      "spec_ref": "spec:1147-1148; :1136-1137",
+      "emitted_by": "analysis.py:222-223",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "diff": -9.0,
+     "se": 0.8,
+     "runs": 40,
+     "runs_trading": 40,
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C5 is a directional contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C6",
+     "kind": "bounds",
+     "classification": "disciplined",
+     "key": "contrasts.C6.classification",
+     "rule": {
+      "text": "Disciplined: both LLM upper bounds below the smaller of 10% and ZI-U's lower bound.",
+      "spec_ref": "spec:1158",
+      "emitted_by": "analysis.py:256-257",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "runs": 40,
+     "runs_trading": 40,
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C6 is a bounds contrast. Its classification, rule and any denominators are shown."
+    },
+    {
+     "id": "C7",
+     "kind": "three_way",
+     "classification": "unresolved",
+     "key": "contrasts.C7.classification",
+     "rule": {
+      "text": "otherwise unresolved",
+      "spec_ref": "spec:1142; C5 :1148",
+      "emitted_by": "analysis.py:200-201, :228-229",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "delta": 0.02,
+     "diff": -0.01,
+     "se": 0.01,
+     "n_llm": 40,
+     "n_llm_undefined": 0,
+     "n_comparator": 1000,
+     "direction": "Tier B minus Tier A",
+     "method": "bootstrap-t",
+     "method_note": null,
+     "drawable": true,
+     "eq": [
+      -0.03,
+      0.01
+     ],
+     "dir": [
+      -0.035,
+      0.015
+     ],
+     "eq_level": 0.9875,
+     "dir_level": 0.99375,
+     "reads": "both",
+     "rule_check": {
+      "satisfies": true,
+      "nested": true,
+      "consistent": true,
+      "problems": []
+     }
+    },
+    {
+     "id": "C8",
+     "kind": "all_controls",
+     "classification": "unassessable: fewer than two defined observations",
+     "key": "contrasts.C8.classification",
+     "rule": {
+      "text": "A contrast with fewer than two defined observations on either side is unassessable.",
+      "spec_ref": "spec:1169",
+      "emitted_by": "analysis.py:192, :219, :278",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "drawable": false,
+     "empty_reason": "Not drawn in this prototype: C8 is a all controls contrast. Its classification, rule and any denominators are shown."
+    }
+   ],
+   "labels": [
+    {
+     "cell": "LS-B",
+     "label": "adds on price; efficiency unresolved",
+     "key": "labels.LS-B",
+     "qualified": false,
+     "rule": {
+      "text": "When the companion outcome is unresolved or unassessable, the label names it",
+      "spec_ref": "spec:1326-1328",
+      "emitted_by": "analysis.py:305, :310, :314",
+      "open_for_kevin": null,
+      "note": "the spec's examples are efficiency-led; price-led forms follow from the same sentence"
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LT-B",
+     "label": "follows on efficiency; price unassessable",
+     "key": "labels.LT-B",
+     "qualified": false,
+     "rule": {
+      "text": "When the companion outcome is unresolved or unassessable, the label names it: \"adds on efficiency; price unresolved\", \"subtracts on efficiency; price unassessable\", \"follows on efficiency; price unresolved\".",
+      "spec_ref": "spec:1326-1328",
+      "emitted_by": "analysis.py:305, :309, :312",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": null,
+     "beside": null
+    },
+    {
+     "cell": "LL-B",
+     "label": "price: adds materially",
+     "key": "labels.LL-B",
+     "qualified": false,
+     "rule": {
+      "text": "LL-B is labelled by C5",
+      "spec_ref": "spec:1328-1329",
+      "emitted_by": "analyze.py:716",
+      "open_for_kevin": "an incomplete LL-B renders 'price: not completed: LL-B has n of N planned runs'",
+      "note": null
+     },
+     "inner_rule": {
+      "text": "With the 99.375% interval of (LLM error minus ZI-C error): adds materially if its upper end is below -5",
+      "spec_ref": "spec:1147-1148; :1136-1137",
+      "emitted_by": "analysis.py:222-223",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-U",
+     "label": "discipline: disciplined",
+     "key": "labels.LS-U",
+     "qualified": false,
+     "rule": {
+      "text": "LS-U by C6",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:717",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "Disciplined: both LLM upper bounds below the smaller of 10% and ZI-U's lower bound.",
+      "spec_ref": "spec:1158",
+      "emitted_by": "analysis.py:256-257",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "Tier B minus Tier A (LS-B against LS-A)",
+     "label": "unresolved",
+     "key": "labels.Tier B minus Tier A (LS-B against LS-A)",
+     "qualified": false,
+     "rule": {
+      "text": "C7 is reported as the Tier B minus Tier A difference",
+      "spec_ref": "spec:1329",
+      "emitted_by": "analyze.py:718",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "otherwise unresolved",
+      "spec_ref": "spec:1142; C5 :1148",
+      "emitted_by": "analysis.py:200-201, :228-229",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": null
+    },
+    {
+     "cell": "LS-B against the informed controls",
+     "label": "unassessable: fewer than two defined observations",
+     "key": "labels.LS-B against the informed controls",
+     "qualified": false,
+     "rule": {
+      "text": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority.",
+      "spec_ref": "spec:1167-1168",
+      "emitted_by": "analyze.py:719",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "inner_rule": {
+      "text": "A contrast with fewer than two defined observations on either side is unassessable.",
+      "spec_ref": "spec:1169",
+      "emitted_by": "analysis.py:192, :219, :278",
+      "open_for_kevin": null,
+      "note": null
+     },
+     "beside": "C8 is not powered: failing to establish it is not evidence of conformity or of inferiority."
+    }
+   ],
+   "decisions_only": {
+    "label_text": "argmax policy over whole options (decisions-only model)",
+    "departure": {
+     "label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+     "record": "plan/T5-1-DEPARTURE-jev-argmax-0.01.md"
+    },
+    "argmax": {
+     "replies_checked": 1000,
+     "unverifiable": 2,
+     "reporting_unit": 0.01,
+     "strict_check": "stops: 3 of 1000 checked replies returned an option below the argmax",
+     "note": "every checked choice is within 0.01 (one reporting unit) of the highest recorded probability; the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026"
+    }
+   },
+   "verbatim": {
+    "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+    "contrasts.C1.classification": "unresolved",
+    "contrasts.C2.classification": "materially lower",
+    "contrasts.C3.classification": "equivalent",
+    "contrasts.C4.classification": "unassessable: fewer than 80% of runs traded",
+    "contrasts.C5.classification": "adds materially",
+    "contrasts.C6.classification": "disciplined",
+    "contrasts.C7.classification": "unresolved",
+    "contrasts.C7.direction": "Tier B minus Tier A",
+    "contrasts.C8.classification": "unassessable: fewer than two defined observations",
+    "labels.LS-B": "adds on price; efficiency unresolved",
+    "labels.LT-B": "follows on efficiency; price unassessable",
+    "labels.LL-B": "price: adds materially",
+    "labels.LS-U": "discipline: disciplined",
+    "labels.Tier B minus Tier A (LS-B against LS-A)": "unresolved",
+    "labels.LS-B against the informed controls": "unassessable: fewer than two defined observations",
+    "departure.label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+    "decisions_only_argmax.note": "every checked choice is within 0.01 (one reporting unit) of the highest recorded probability; the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026",
+    "decisions_only_argmax.strict_check": "stops: 3 of 1000 checked replies returned an option below the argmax"
+   }
+  }
+ ]
+}

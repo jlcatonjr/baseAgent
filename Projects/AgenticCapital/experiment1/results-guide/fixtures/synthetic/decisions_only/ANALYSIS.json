@@ -1,0 +1,244 @@
+{
+ "synthetic": true,
+ "model": "synthetic-d",
+ "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "exploratory": false,
+ "cohort": 1,
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "contrasts": {
+  "C1": {
+   "kind": "three_way",
+   "classification": "unresolved",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": -0.01,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.03,
+    0.01
+   ],
+   "directional_interval": [
+    -0.035,
+    0.015
+   ],
+   "welch_directional_interval": [
+    -0.034,
+    0.013999999999999999
+   ]
+  },
+  "C2": {
+   "kind": "three_way",
+   "classification": "materially lower",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": -0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.05,
+    -0.03
+   ],
+   "directional_interval": [
+    -0.055,
+    -0.025
+   ],
+   "welch_directional_interval": [
+    -0.054,
+    -0.026000000000000002
+   ]
+  },
+  "C3": {
+   "kind": "three_way",
+   "classification": "equivalent",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.0,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.01,
+    0.01
+   ],
+   "directional_interval": [
+    -0.013,
+    0.013
+   ],
+   "welch_directional_interval": [
+    -0.012,
+    0.012
+   ]
+  },
+  "C4": {
+   "kind": "three_way",
+   "runs": 40,
+   "runs_trading": 20,
+   "classification": "unassessable: fewer than 80% of runs traded"
+  },
+  "C5": {
+   "kind": "directional",
+   "classification": "adds materially",
+   "runs": 40,
+   "runs_trading": 40,
+   "level": 0.00625,
+   "material": 5,
+   "diff": -9.0,
+   "se": 0.8,
+   "method": "bootstrap-t",
+   "interval": [
+    -12.0,
+    -6.0
+   ],
+   "activity_safeguard": true,
+   "dispersion_safeguard": true
+  },
+  "C6": {
+   "kind": "bounds",
+   "classification": "disciplined",
+   "runs": 40,
+   "runs_trading": 40,
+   "tau": 0.1,
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.01,
+     "llm_n": 40,
+     "llm_undefined": 0,
+     "llm_ucb": 0.05,
+     "ziu_mean": 0.4,
+     "ziu_lcb": 0.3
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.005,
+     "llm_n": 40,
+     "llm_undefined": 0,
+     "llm_ucb": 0.03,
+     "ziu_mean": 0.3,
+     "ziu_lcb": 0.2
+    }
+   }
+  },
+  "C7": {
+   "kind": "three_way",
+   "classification": "unresolved",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": -0.01,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.03,
+    0.01
+   ],
+   "directional_interval": [
+    -0.035,
+    0.015
+   ],
+   "welch_directional_interval": [
+    -0.034,
+    0.013999999999999999
+   ],
+   "direction": "Tier B minus Tier A"
+  },
+  "C8": {
+   "kind": "all_controls",
+   "classification": "unassessable: fewer than two defined observations"
+  }
+ },
+ "labels": {
+  "LS-B": "adds on price; efficiency unresolved",
+  "LT-B": "follows on efficiency; price unassessable",
+  "LL-B": "price: adds materially",
+  "LS-U": "discipline: disciplined",
+  "Tier B minus Tier A (LS-B against LS-A)": "unresolved",
+  "LS-B against the informed controls": "unassessable: fewer than two defined observations"
+ },
+ "collapse_sensitivity": {
+  "C3": {
+   "tipping_share": 0.05,
+   "probability_unseen": 0.01,
+   "sensitive": false
+  }
+ },
+ "interaction": {
+  "estimate": -0.05,
+  "ci95": [
+   -0.09,
+   -0.01
+  ],
+  "note": "descriptive; outside the family"
+ },
+ "lower_tail": {
+  "LS-B": {
+   "n": 40,
+   "mean": 0.9,
+   "minimum": 0.5,
+   "runs_below_comparator_1st_percentile": 1
+  }
+ },
+ "incomplete_cells": {},
+ "pilot_runs_excluded": 50,
+ "runs_of_other_cohorts_excluded": 0,
+ "expected_service": "synthetic",
+ "side_runs": {
+  "finer_grid": {
+   "status": "not run"
+  },
+  "extensions": {},
+  "robustness": {},
+  "note": "reported beside the family, never inside it"
+ },
+ "robustness": {
+  "labels": {
+   "C1": "no T=0 variant",
+   "C2": "no T=0 variant",
+   "C3": "no T=0 variant",
+   "C4": "no T=0 variant",
+   "C5": "no T=0 variant",
+   "C6": "no T=0 variant",
+   "C7": "no T=0 variant",
+   "C8": "no T=0 variant"
+  },
+  "t0_classifications": {},
+  "cells": {},
+  "t0_screen": {
+   "outcome": null
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim"
+ },
+ "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+ "runtime": {
+  "python": "synthetic"
+ },
+ "departure": {
+  "label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+  "record": "plan/T5-1-DEPARTURE-jev-argmax-0.01.md",
+  "record_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "plan_frozen_under": "0000000000000000000000000000000000000000000000000000000000000000",
+  "analyzed_under": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "decisions_only_argmax": {
+  "replies_checked": 1000,
+  "unverifiable": 2,
+  "reporting_unit": 0.01,
+  "below_argmax_within_unit": 3,
+  "below_argmax_by_phase_cell": {
+   "confirmatory LS-B": 2,
+   "pilot LT-B": 1
+  },
+  "strict_check": "stops: 3 of 1000 checked replies returned an option below the argmax",
+  "note": "every checked choice is within 0.01 (one reporting unit) of the highest recorded probability; the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026"
+ }
+}

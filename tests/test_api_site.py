@@ -191,5 +191,18 @@ def test_docs_workflow_rebuilds_when_any_page_source_changes():
     sources |= {py for _, py, _, _, _ in b.MODEL_PAGES} | {js for *_, js in b.MODEL_PAGES if js}
     sources |= {b.SES[0], "scripts/build_api_site.py"}
     sources |= {f"baseagent/checks/{name}.py" for name in b.CHECK_RUNNERS}
+    mk = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    hooks = mk.split("\nhooks:\n", 1)[1].split("\n\n", 1)[0] if "\nhooks:\n" in mk else ""
+    sources |= set(re.findall(r'^\s+- (\S+)', hooks, re.M))           # MkDocs hooks change every built page
     missing = sorted(s for s in sources if not _covered(s, patterns))
     assert not missing, f"docs.yml paths do not cover these page sources: {missing}"
+
+
+def test_source_comments_are_stripped_from_built_pages():
+    """The provenance comments beside claims never reach a reader (docs_hooks/strip_source_comments.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("strip", ROOT / "docs_hooks" / "strip_source_comments.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    html = '<p>claim.</p>\n<!-- source: a.md:1 -->\n<p>next</p> <!-- source: multi\nline -->\n<!-- keep -->'
+    out = mod.on_page_content(html, None, None, None)
+    assert "source:" not in out and "<!-- keep -->" in out and "<p>next</p>" in out

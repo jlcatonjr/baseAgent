@@ -1,11 +1,11 @@
 {
   "artifact_type": "delivery-receipt",
   "receipt_schema_version": "1.0",
-  "delivered_at": "2026-10-19T20:24:31Z",
+  "delivered_at": "2026-10-29T12:33:09Z",
   "project_name": "baseAgent",
   "framework": "goose",
-  "manifest_fingerprint": "4e45fca1e7f22fc5",
+  "manifest_fingerprint": "06f60be2fb5dfc49",
   "fingerprint_algo_version": 1,
   "output_dir": ".goose/recipes",
-  "agentteams_version": "1.0.0"
+  "agentteams_version": "1.0.2"
 }

@@ -1,0 +1,285 @@
+{
+ "synthetic": true,
+ "model": "synthetic-b",
+ "plan_sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+ "exploratory": false,
+ "cohort": 1,
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "contrasts": {
+  "C1": {
+   "kind": "three_way",
+   "classification": "materially higher",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    0.03,
+    0.05
+   ],
+   "directional_interval": [
+    0.025,
+    0.055
+   ],
+   "welch_directional_interval": [
+    0.026000000000000002,
+    0.054
+   ]
+  },
+  "C2": {
+   "kind": "three_way",
+   "classification": "materially higher",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    0.03,
+    0.05
+   ],
+   "directional_interval": [
+    0.025,
+    0.055
+   ],
+   "welch_directional_interval": [
+    0.026000000000000002,
+    0.054
+   ]
+  },
+  "C3": {
+   "kind": "three_way",
+   "classification": "materially higher",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    0.03,
+    0.05
+   ],
+   "directional_interval": [
+    0.025,
+    0.055
+   ],
+   "welch_directional_interval": [
+    0.026000000000000002,
+    0.054
+   ]
+  },
+  "C4": {
+   "kind": "three_way",
+   "classification": "materially lower",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": -0.04,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.05,
+    -0.03
+   ],
+   "directional_interval": [
+    -0.055,
+    -0.025
+   ],
+   "welch_directional_interval": [
+    -0.054,
+    -0.026000000000000002
+   ]
+  },
+  "C5": {
+   "kind": "directional",
+   "classification": "subtracts",
+   "runs": 40,
+   "runs_trading": 40,
+   "level": 0.00625,
+   "material": 5,
+   "diff": 4.0,
+   "se": 0.8,
+   "method": "bootstrap-t",
+   "interval": [
+    1.0,
+    7.0
+   ],
+   "activity_safeguard": true,
+   "dispersion_safeguard": true
+  },
+  "C6": {
+   "kind": "bounds",
+   "classification": "unassessable: fewer than 80% of runs traded",
+   "runs": 40,
+   "runs_trading": 20,
+   "tau": 0.1,
+   "level": 0.00625
+  },
+  "C7": {
+   "kind": "three_way",
+   "classification": "equivalent",
+   "delta": 0.02,
+   "level": 0.00625,
+   "n_llm": 40,
+   "n_llm_undefined": 0,
+   "n_comparator": 1000,
+   "diff": 0.0,
+   "se": 0.01,
+   "method": "bootstrap-t",
+   "equivalence_interval": [
+    -0.01,
+    0.01
+   ],
+   "directional_interval": [
+    -0.013,
+    0.013
+   ],
+   "welch_directional_interval": [
+    -0.012,
+    0.012
+   ],
+   "direction": "Tier B minus Tier A"
+  },
+  "C8": {
+   "kind": "all_controls",
+   "classification": "outperforms all informed controls",
+   "level": 0.00625,
+   "per_control": {
+    "TAKE": {
+     "diff": 0.04,
+     "lower": 0.01,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": 0.05,
+     "lower": 0.02,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.045,
+     "lower": 0.015,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": 0.035,
+     "lower": 0.005,
+     "method": "bootstrap-t"
+    },
+    "GD": {
+     "diff": 0.06,
+     "lower": 0.03,
+     "method": "bootstrap-t"
+    }
+   }
+  }
+ },
+ "labels": {
+  "LS-B": "mixed [sensitive to the specified unseen-collapse scenario]",
+  "LT-B": "adds",
+  "LL-B": "price: subtracts",
+  "LS-U": "discipline: unassessable: fewer than 80% of runs traded",
+  "Tier B minus Tier A (LS-B against LS-A)": "equivalent [sensitive to the specified unseen-collapse scenario]",
+  "LS-B against the informed controls": "outperforms all informed controls [sensitive to the specified unseen-collapse scenario]"
+ },
+ "collapse_sensitivity": {
+  "C1": {
+   "tipping_share": 0.05,
+   "probability_unseen": 0.08,
+   "sensitive": true
+  },
+  "C3": {
+   "tipping_share": 0.05,
+   "probability_unseen": 0.01,
+   "sensitive": false
+  },
+  "C7": {
+   "LS-B": {
+    "tipping_share": 0.05,
+    "probability_unseen": 0.08,
+    "sensitive": true
+   },
+   "LS-A": {
+    "tipping_share": 0.05,
+    "probability_unseen": 0.01,
+    "sensitive": false
+   },
+   "sensitive": true
+  },
+  "C8": {
+   "tipping_share": 0.05,
+   "probability_unseen": 0.08,
+   "sensitive": true
+  }
+ },
+ "interaction": {
+  "estimate": -0.05,
+  "ci95": [
+   -0.09,
+   -0.01
+  ],
+  "note": "descriptive; outside the family"
+ },
+ "lower_tail": {
+  "LS-B": {
+   "n": 40,
+   "mean": 0.9,
+   "minimum": 0.5,
+   "runs_below_comparator_1st_percentile": 1
+  }
+ },
+ "incomplete_cells": {},
+ "pilot_runs_excluded": 50,
+ "runs_of_other_cohorts_excluded": 0,
+ "expected_service": "synthetic",
+ "side_runs": {
+  "finer_grid": {
+   "runs": 30,
+   "planned": 30,
+   "d_spacing_5": 4.0,
+   "d_spacing_1": -1.0,
+   "agree": false,
+   "note": "point-estimate agreement, not an independent replication"
+  },
+  "extensions": {},
+  "robustness": {},
+  "note": "reported beside the family, never inside it"
+ },
+ "robustness": {
+  "labels": {
+   "C1": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+   "C2": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+   "C3": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+   "C4": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+   "C5": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+   "C8": "not checked at T=0: the temperature-zero screen failed: 9 unusable replies in 240 (the pass rule allows at most 4)",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell"
+  },
+  "t0_classifications": {},
+  "cells": {},
+  "t0_screen": {
+   "outcome": "failed",
+   "passed": false,
+   "unusable": 9,
+   "prompts": 240,
+   "cutoff": 4
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim"
+ },
+ "analysis_code": "0000000000000000000000000000000000000000000000000000000000000000",
+ "runtime": {
+  "python": "synthetic"
+ }
+}

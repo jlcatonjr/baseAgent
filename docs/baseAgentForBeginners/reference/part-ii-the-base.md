@@ -96,11 +96,15 @@ modeler-authored code**, which is exactly why the *augmented* (untrusted-LLM) ti
 boundary and plain agents do not (S6). The strength of "no ambient authority" depends on the tier
 enforcing it — a theme that runs through all of Part III.
 
-## The three canonical models {#S4}
+## Three canonical models {#S4}
 
-Three classic ABMs are built on the core. They exist to prove two things at once: that the capability
-structure is **expressive enough** to write real models, and that it **does not distort the science** —
-each reproduces its textbook emergent result.
+> Corrected 2026-10-28: baseAgent now ships six models (Schelling segregation, Sugarscape, Sugarscape
+> with exchange (DGA), zero-intelligence traders, the CDA market and Axtell firms). This section covers
+> the original three (Schelling, Sugarscape, ZI traders); the site's [Models page](../../../docs_src/models/index.md) is authoritative.
+
+Three classic ABMs are built on the core. They exist to show two things at once: that the capability
+structure is **expressive enough** to write real models, and that their results are **consistent with the
+textbook results at seed 42** — each reproduces its textbook emergent result.
 
 | Model | Mechanism | Emergent result | POLA endowment |
 |---|---|---|---|
@@ -126,9 +130,10 @@ baseAgent is not one program — it is one *contract* realized in several langua
 **language-neutral contracts** are what make the ports one framework rather than lookalikes:
 
 - **The interface spine — [`wit/baseagent-abm.wit`](../../../wit/baseagent-abm.wit).** A WIT (WebAssembly
-  Interface Types) description of the base agent's `step`, the à-la-carte capabilities (`locale`,
-  `rng`, `market`), and the `model-access` augmentation. It declares two **worlds**: `plain-agent`
-  (imports only the non-adversarial capabilities) and `augmented-agent` (adds `model-access`). The
+  Interface Types) description of the base agent's `step` and five interfaces: the à-la-carte
+  capabilities (`locale`, `rng`, `market`, `firm`) and the `model-access` augmentation. It declares
+  three **worlds**: `plain-agent` (imports only the non-adversarial capabilities), `firm-agent` (the
+  Axtell firms world: `firm` + `rng`, no `model-access`) and `augmented-agent` (adds `model-access`). The
   plain-vs-augmented split of S1 is written directly into the type surface.
 - **The data spine — [`viz/trace-schema.md`](../../../viz/trace-schema.md).** Every port emits the same
   `baseagent-trace/v1` trace, so the single D3 viewer renders any of them **unchanged** — proven with
