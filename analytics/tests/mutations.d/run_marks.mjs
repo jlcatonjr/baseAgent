@@ -59,7 +59,7 @@ export function register({ edit }) {
     { name: "One family: the run lines are not run marks", only: "rm-one-family", expect: "each run's trajectory is a run mark",
       apply: (r) => edit(r, E, (s) => s.replace("width: 1.25, marks: false, run: true, pointColor,", "width: 1.25, marks: false, pointColor,")) },
     { name: "One family: the median drawn under the runs", only: "rm-one-family", expect: "each run's trajectory is a run mark, under the median",
-      apply: (r) => edit(r, E, (s) => s.replace('  lines.push({ name: avg,', '  lines.unshift({ name: avg,')) },
+      apply: (r) => edit(r, E, (s) => s.replace(' lines.push({ name: avg,', ' lines.unshift({ name: avg,')) },
     { name: "One family: the trajectories' caption ignores the toggle", only: "rm-one-family", expect: "the same toggle hides the trajectories",
       apply: (r) => edit(r, E, (s) => s.replace('    if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);\n', "")) },
     { name: "Compare families: no runs in the trajectories", only: "rm-compare", expect: "the trajectories draw each family's runs",
@@ -71,7 +71,7 @@ export function register({ edit }) {
     { name: "Compare families: the trajectories' caption ignores the toggle", only: "rm-compare", expect: "the same toggle hides the trajectories' runs",
       apply: (r) => edit(r, F, (s) => s.replace('    if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);\n', "")) },
     { name: "Compare families, many: no runs in the per-family charts", only: "rm-compare-many", expect: "each family's chart draws its runs",
-      apply: (r) => edit(r, F, (s) => s.replace('lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)), {', "lines: [{")) },
+      apply: (r) => edit(r, F, (s) => s.replace('lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)),\n        ...(', "lines: [...(")) },
     { name: "lineChart: runs drawn outside the run marks", only: "rm-compare-many", expect: "each family's chart draws its runs",
       apply: (r) => edit(r, C, (s) => s.replace('const one = runs.append("g").attr("data-run", l.name)', 'const one = plot.append("g").attr("data-run", l.name)')) },
     // the Runs drawn as box and hovering a run (Jim, 2026-11-02)

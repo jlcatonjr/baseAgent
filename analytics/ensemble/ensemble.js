@@ -6,7 +6,8 @@ import { configLabels, openManifest, queryParam, runTable, UrlSource } from "../
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
-import { bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, runMarks, showRelease, status, tableTwin } from "../lib/ui.js";
+import { axisControls, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, runMarks, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bandAtX, logNote, pairPoints, xReason } from "../lib/xaxis.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -29,6 +30,8 @@ const marks = runMarks($("runs-ctl"), $("main"), { sync: (p) => state.url && syn
     if (state.distCap) $("dist-cap").textContent = state.distCap(st.shown);
     if (state.runCap) $("running-cap").textContent = state.runCap(st.shown);
   } });
+// The trajectories' x-axis and scale (Jim, 2026-11-02): time, or any model-level reporter; in the pinned settings.
+const axis = axisControls(document.querySelector("[data-pin] .controls"), { what: "Trajectories", sync: (p) => state.url && syncAddress(p), onChange: () => state.m && keepFocus(render) });
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen,
   what: "one family (the runs of one setting): each seed's trajectory with a band, one value per run, and the mean against the number of runs",
   example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json" });
@@ -59,6 +62,7 @@ async function onOpen({ source, rel, label, name }) {
   $("reporter").replaceChildren(...reps.map((r) => el("option", { value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })));
   fitChoice($("config"));
   fitChoice($("reporter"));
+  const askedX = axis.setOptions(reps.map((r) => ({ value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })), state.unit);
   $("warmup").value = state.m.warmup ?? 0;
   const want = queryParam("config");   // a family chosen on the Results page
   state.config = state.m.configs.some((c) => c.config_id === want) ? want : state.m.configs[0].config_id;
@@ -74,7 +78,8 @@ async function onOpen({ source, rel, label, name }) {
   state.reporter = $("reporter").value || reps[0].name;
   const askedRep = queryParam("reporter");
   substituted([want && want !== state.config ? `There is no family ${want} in ${name}; showing ${labels.get(state.config)}.` : null,
-    askedRep && askedRep !== $("reporter").value ? `${name} records no reporter "${askedRep}"; showing ${state.reporter}.` : null].filter(Boolean).join(" ") || null);
+    askedRep && askedRep !== $("reporter").value ? `${name} records no reporter "${askedRep}"; showing ${state.reporter}.` : null,
+    askedX ? `${name} records no reporter "${askedX}" to use as the x-axis; showing ${state.unit}s.` : null].filter(Boolean).join(" ") || null);
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   status($("status"), `Opened ${name}: ${plural(state.m.runs.length, "run")} of ${state.m.model}, ` +
     (fromFiles ? `${plural(fromFiles, "table file")} read and their hashes checked` : "") +
@@ -181,46 +186,84 @@ function render() {
   $("summary").replaceChildren(...kv.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
 
   // trajectories
+  // The x-axis is time, or a reporter chosen as x (lib/xaxis.js): each run's samples are then placed at that reporter's
+  // value, and the band and average are taken at a common x, or not drawn when x rises and falls within a run. The
+  // statistics never depend on the scale; a log axis only leaves out, when drawing, what it can't draw.
+  const ax = axis.state, xName = ax.x, byTime = !xName;
+  for (const s of series) {
+    const tab = state.tables.get(s.run.run_id);
+    const xi = byTime ? -1 : tab.columns.indexOf(xName);
+    const xs = byTime ? s.t : xi < 0 ? [] : tab.rows.map((row) => (Number.isFinite(row[xi]) ? row[xi] : null));
+    Object.assign(s, pairPoints(s.t, xs, s.y, { logX: ax.logX, logY: ax.logY }));
+  }
   // The band and median are drawn only while every run is still sampled: once some runs stop, a band over the rest
-  // would describe only the slower runs and read as a trend.
+  // would describe only the slower runs and read as a trend. At a chosen x, only over the x-range every run covers.
   const kept = series.filter((s) => !s.run.excluded);
-  const allBand = bandByTick(kept, [p, 0.5, 1 - p]);
+  const atX = byTime ? null : bandAtX(kept, [p, 0.5, 1 - p]);
+  const allBand = byTime ? bandByTick(kept, [p, 0.5, 1 - p]) : atX.rows;
   const N = kept.filter((s) => s.y.some(Number.isFinite)).length;
-  const firstDrop = allBand.find((b) => b.n < N);
+  const firstDrop = byTime ? allBand.find((b) => b.n < N) : null;
   const band = firstDrop ? allBand.filter((b) => b.t < firstDrop.t) : allBand;
+  const X = byTime ? U : xName;   // the x-axis's name, in captions and tooltips
   // At most MAX_LINES thin lines, evenly spaced through the runs in seed order (the band and median use every run).
   const step = Math.max(1, Math.ceil(series.length / MAX_LINES));
   const drawn = [...series].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0);
   // as points, each run's samples in a lighter shade of the median's colour (the line colour is too faint for dots)
   const pointColor = d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4);
   const style = marks.state.style;
-  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: s.t, y: s.y, color: cssVar("--trace-line"), width: 1.25, marks: false, run: true, pointColor,
-    // hovering a run: which run, how it ended, and the sample nearest the pointer
+  const tOf = (t) => `${U === "period" ? "period" : "t ="} ${t}`;
+  const lines = drawn.map((s) => ({ name: `seed ${s.run.seed}`, t: byTime ? s.t : s.pts.map((q) => q[0]), y: byTime ? s.y : s.pts.map((q) => q[1]),
+    color: cssVar("--trace-line"), width: 1.25, marks: false, run: true, pointColor,
+    // hovering a run: which run, how it ended, and the sample nearest the pointer (its time, whatever the x-axis)
     runTip: (i) => [`seed ${s.run.seed} (${s.run.run_id})`, s.run.status + (s.run.excluded ? `, excluded by rule: ${s.run.excluded.rule}` : ""),
-      `${U === "period" ? "period" : "t ="} ${s.t[i]}`, `${state.reporter} ${fmt(s.y[i])}`] }));
+      ...(byTime ? [tOf(s.t[i]), `${state.reporter} ${fmt(s.y[i])}`] : [tOf(s.pts[i][2]), `${xName} ${fmt(s.pts[i][0])}`, `${state.reporter} ${fmt(s.pts[i][1])}`])] }));
   // the average line: the median (the default) or the mean of the runs at each sample (Jim, 2026-11-02)
   const avg = $("avg").value, avgOf = (b) => (avg === "mean" ? b.mean : b["q0.5"]);
-  lines.push({ name: avg, t: band.map((b) => b.t), y: band.map(avgOf), color: cssVar("--series-1"), width: 2.5 });
+  if (byTime || band.length) lines.push({ name: avg, t: band.map((b) => b.t), y: band.map(avgOf), color: cssVar("--series-1"), width: 2.5 });
   const bandRows = band.map((b) => ({ t: b.t, lo: b[`q${p}`], hi: b[`q${1 - p}`] }));
-  const drawnTraj = lineChart($("traj"), { lines, band: bandRows, runStyle: style, warmup: warmup > 0 ? [0, warmup] : null, xLabel: U, yLabel: state.reporter, height: 300,
-    marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null,
-    tip: (l, i) => { const b = band[i]; return [`t = ${b.t}`, `${avg} ${fmt(avgOf(b))}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`, `n = ${b.n} runs at this ${U}`]; },
+  const drawnTraj = lineChart($("traj"), { lines, band: bandRows, runStyle: style, warmup: byTime && warmup > 0 ? [0, warmup] : null, xLabel: X, yLabel: state.reporter, height: 300,
+    marker: firstDrop && band.length ? { t: firstDrop.t, label: "fewer runs from here" } : null, xInteger: byTime, logX: ax.logX, logY: ax.logY,
+    tip: (l, i) => { const b = band[i]; return [byTime ? `t = ${b.t}` : `${xName} ${fmt(b.t)}`, `${avg} ${fmt(avgOf(b))}`, `${Math.round(p * 100)}th–${Math.round((1 - p) * 100)}th: ${fmt(b[`q${p}`])} to ${fmt(b[`q${1 - p}`])}`,
+      byTime ? `n = ${b.n} runs at this ${U}` : `n = ${b.n} runs, each interpolated to this ${xName}`]; },
     empty: "No run of this setting has samples of this reporter." });
   const runEvery = drawnTraj?.runEvery ?? 1;
+  // what a log axis leaves out, counted over every run's samples, each on one axis (UX-006)
+  const logOff = { x: 0, y: 0, band: drawnTraj?.bandOff ?? 0 };
+  for (const s of series) { logOff.x += s.dropped.nonPositiveX; logOff.y += s.dropped.nonPositiveY; }
   const runsAre = style === "points" ? "Small dots" : "Thin lines";
-  state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${U}${style === "points" ? ", a dot at each sample" : ""}` +
-      (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) + `Thick line: the ${avg} of the ` +
-    `${plural(N, "run")}; band: their ${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile (linear ` +
-    "interpolation). " + (firstDrop
+  const pct = `${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile`;
+  const seedOf = (s) => `seed ${s.run.seed}`;
+  const noBand = byTime || atX.mode === "grid" ? null : `No ${avg} or band: ${xReason(atX, xName, N)}.`;
+  // what the average and band are, at time or at a chosen x
+  const summary = byTime
+    ? `Thick line: the ${avg} of the ${plural(N, "run")}; band: their ${pct} (linear interpolation). ` + (firstDrop
       ? `Both end at ${U} ${band.length ? band[band.length - 1].t : firstDrop.t}, the last ${U} every run reached; from ${U} ` +
-        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.${shown ? " The runs go on." : ""}`
-      : `Every run is sampled at every ${U} shown.`) + (warmup ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : "") +
-    (avg === "mean" ? ` The mean line is over every run sampled at each ${U}, censored runs included up to their cut-off; the means below use completed runs only.` : "") +
+        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.`
+      : `Every run is sampled at every ${U} shown.`)
+    : noBand
+      ? `${noBand} Each run is joined in time order. Choose ${U} as the x-axis for the ${avg} and band.`
+      : `Thick line: the ${avg} of the ${plural(atX.N, "run")} at each ${xName}; band: their ${pct}. Each run is interpolated to ` +
+        `${atX.rows.length} values of ${xName}, from ${fmt(atX.range[0])} to ${fmt(atX.range[1])}: the range every run reaches ` +
+        (atX.start === atX.end ? `(${seedOf(atX.start)}'s range is the narrowest).` : `(${seedOf(atX.start)} starts highest, ${seedOf(atX.end)} ends lowest).`) +
+        (atX.blank ? ` At ${atX.blank} of those values some run has no sample to interpolate from (a gap), so the ${avg} and band are left blank there.` : "") +
+        (ax.value !== "linear" ? ` The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.` : "");
+  const goesOn = !byTime && !noBand && kept.some((s) => s.all.some((q) => q[0] < atX.range[0] || q[0] > atX.range[1]));
+  const logText = logNote(logOff, X, state.reporter);
+  state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${X}${style === "points" ? ", a dot at each sample" : ""}` +
+      (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
+    summary + (shown && (firstDrop || goesOn) ? " The runs go on." : "") +
+    (warmup ? (byTime ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : ` The warm-up (${Us} 0–${warmup}) isn't shaded because the x-axis isn't time; its samples are drawn like the rest.`) : "") +
+    (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") + (logText ? ` ${logText}` : "") +
+    (avg === "mean" && (byTime || band.length) ? ` The mean line is over every run sampled at each ${X}, censored runs included up to their cut-off; the means below use completed runs only.` : "") +
     (shown && drawn.length < series.length ? ` ${runsAre}: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and ${avg} use every run.` : "");
   $("traj-cap").textContent = state.trajCap(marks.state.shown);
   marks.apply();
-  $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median, band and mean by ${U}`, columns: [U === "period" ? "period" : "t", "runs sampled", `q${p}`, "median", `q${1 - p}`, "mean"],
+  // No band at a chosen x: in the table's place, the reason, announced as the x changes (UX-005).
+  if (noBand) $("traj-twin").replaceChildren(el("p", { class: "notice info", role: "status", text: `No band table by ${xName}: ${xReason(atX, xName, N)}. Choose ${U} as the x-axis for one.` }));
+  else $("traj-twin").replaceChildren(tableTwin({ caption: `runs sampled, median, band and mean by ${X}`, columns: [byTime ? (U === "period" ? "period" : "t") : xName, byTime ? "runs sampled" : "runs", `q${p}`, "median", `q${1 - p}`, "mean"],
     rows: allBand.map((b) => [b.t, b.n, b[`q${p}`], b["q0.5"], b[`q${1 - p}`], b.mean]), numeric: [0, 1, 2, 3, 4, 5], filename: "band.csv" }));
+  // the other charts don't follow the x-axis or scale: their captions say so when either is chosen (UX-004)
+  state.axisNote = byTime && ax.value === "linear" ? "" : " The x-axis and scale choices change only the trajectories, not this chart.";
 
   // one value per run
   const kind = $("stat").value;
@@ -254,7 +297,7 @@ function render() {
     (kind === "final" && lastTs.length && Math.min(...lastTs) !== Math.max(...lastTs)
       ? ` Completed runs' last samples fall at ${Us} ${Math.min(...lastTs)}–${Math.max(...lastTs)} (the "last t" column).` : "") +
     (noValue ? ` ${plural(noValue, "run")} ${noValue === 1 ? "has" : "have"} no value: ${kind === "window" ? "they end before the warm-up does" : "no sample"}.` : "") +
-    (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "");
+    (counts.failed ? ` ${plural(counts.failed, "failed run")} not shown.` : "") + state.axisNote;
   $("dist-cap").textContent = state.distCap(marks.state.shown);
   $("dist-twin").replaceChildren(tableTwin({ caption: "value per run", columns: ["run", "seed", "status", "value", "last t", "phase", "excluded"],
     rows: per.map((d) => [d.run.run_id, d.run.seed, d.run.status, d.value, d.t, phaseOf(d.run), d.run.excluded ? `excluded by rule: ${d.run.excluded.rule}` : ""]),
@@ -289,7 +332,7 @@ function render() {
     (shown ? `Dots: each completed run's value at its place in seed order, so the mean at k averages the dots at 1 to k (the first dot is the first mean)` +
       (vStep > 1 ? ` (every ${vStep}th run drawn; the table has every run)` : "") + ". " : "Each run's value is hidden (Show each run). ") +
     "The band narrows as runs are added whatever the data; look instead at whether the mean line has settled over the last few runs." +
-    (!off.length ? "" : ` The band for the first ${plural(off[off.length - 1], "run")} is wider than the axis; see the table.`);
+    (!off.length ? "" : ` The band for the first ${plural(off[off.length - 1], "run")} is wider than the axis; see the table.`) + state.axisNote;
   $("running-cap").textContent = state.runCap(marks.state.shown);
   marks.apply();
   $("running-twin").replaceChildren(tableTwin({ caption: "running mean", columns: ["runs", "mean", "low", "high", "run added", "its value"],

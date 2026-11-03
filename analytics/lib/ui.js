@@ -1,6 +1,7 @@
 // Shared page plumbing: theme, status line, tooltip, table twins with CSV export, the "open data" panel, and a
 // resize hook. Text from data files is always set with textContent, never as HTML.
 import { experimentName, FileSource, LoadError, UrlSource, queryParam } from "./load.js";
+import { scaleOf, SCALES, TIME } from "./xaxis.js";
 
 export function el(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -535,6 +536,51 @@ export function runMarks(container, scope, { opacity = 100, sync = null, onApply
     styleBox ? el("span", { class: "inline" }, el("label", { for: styleBox.id, text: "Runs drawn as" }), styleBox) : null, noteEl));
   apply();
   return { apply, state, label: (text) => { name.textContent = text; } };
+}
+
+// -- a chosen x-axis (Jim, 2026-11-02) ------------------------------------------------------------------------
+// Two choices for a page's over-time charts: what the x-axis is (time, the default, or any model-level reporter the
+// data declare; lib/xaxis.js holds the math) and the axes' scale (linear, log y, log x, or both). Appended to
+// `container` (the page's pinned controls), as labels like its other choices; `what` names the charts they govern
+// (UX-004: "Trajectories" on One family, where other charts don't follow them). `sync({x, scale})` keeps them in the
+// address (x=<reporter>, scale=logy|logx|loglog; the defaults are left out); `onChange(state)` redraws.
+// `setOptions(names, timeWord)` fills the x choice: time first, named by the data's own unit (tick or period), then
+// `names` (strings, or {value, text} to show a unit). A choice the data don't offer (an address naming another
+// experiment's reporter) falls back to time, and `setOptions` returns the name it couldn't use, for the page to say so.
+let axisCount = 0;
+export function axisControls(container, { sync = null, onChange = null, what = null } = {}) {
+  const id = `x-axis-${++axisCount}`;
+  const xSel = el("select", { id, "data-control": "x" });
+  const scaleSel = el("select", { id: `${id}-scale`, "data-control": "scale" },
+    ...SCALES.map(([v, text]) => el("option", { value: v, text })));
+  const state = { x: TIME, ...scaleOf(queryParam("scale")) };
+  scaleSel.value = state.value;
+  let asked = queryParam("x");   // the address's x, used once, when the options first arrive
+  const changed = () => {
+    state.x = xSel.value;
+    Object.assign(state, scaleOf(scaleSel.value));
+    sync?.({ x: state.x || null, scale: state.value === "linear" ? null : state.value });
+    onChange?.(state);
+  };
+  xSel.addEventListener("change", changed);
+  scaleSel.addEventListener("change", changed);
+  const name = (t) => (what ? `${what}: ${t}` : `${t[0].toUpperCase()}${t.slice(1)}`);
+  container.append(el("label", { class: "x-axis" }, name("x-axis"), xSel), el("label", { class: "x-scale" }, name("scale"), scaleSel));
+  return {
+    state,
+    setOptions(names, timeWord = "tick") {
+      const want = asked ?? state.x;
+      const opts = names.map((n) => (typeof n === "string" ? { value: n, text: n } : n));
+      xSel.replaceChildren(el("option", { value: TIME, text: `${timeWord} (time)` }), ...opts.map((o) => el("option", o)));
+      const missing = want && !opts.some((o) => o.value === want) ? want : null;
+      xSel.value = missing ? TIME : want;
+      state.x = xSel.value;
+      if (asked !== null && missing) sync?.({ x: null });
+      asked = null;
+      fitChoice(xSel);
+      return missing;
+    },
+  };
 }
 
 // -- pinned chart settings (Jim, 2026-11-02) -------------------------------------------------------------------

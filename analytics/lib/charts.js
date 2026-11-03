@@ -17,18 +17,21 @@ function svgFor(node, height) {
   return { svg, width, height, iw: width - M.left - M.right, ih: height - M.top - M.bottom };
 }
 
+// A log axis labels only some of its ticks (1, 2, 5 in each decade), in plain numbers.
+const isLog = (scale) => typeof scale.base === "function";
 function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat, xInteger = false }) {
   g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(yTicks).tickSize(-iw).tickFormat(""))
     .call((s) => s.select(".domain").remove());
-  const xt = xInteger ? x.ticks(xTicks).filter(Number.isInteger) : null;
+  const xt = xInteger && !isLog(x) ? x.ticks(xTicks).filter(Number.isInteger) : null;
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
-    .call(xInteger ? d3.axisBottom(x).tickValues(xt).tickFormat(d3.format("d")) : d3.axisBottom(x).ticks(xTicks));
-  g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(yTicks).tickFormat(yFormat ?? null));
-  if (xLabel) g.append("text").attr("x", iw).attr("y", ih + 30).attr("text-anchor", "end").text(xLabel);
-  if (yLabel) g.append("text").attr("x", -M.left + 4).attr("y", -12).attr("text-anchor", "start").text(yLabel);
+    .call(xt ? d3.axisBottom(x).tickValues(xt).tickFormat(d3.format("d")) : d3.axisBottom(x).ticks(xTicks, isLog(x) ? "~g" : undefined));
+  g.append("g").attr("class", "axis").call(isLog(y) ? d3.axisLeft(y).ticks(yTicks, yFormat ?? "~g") : d3.axisLeft(y).ticks(yTicks).tickFormat(yFormat ?? null));
+  // a log axis says so beside it, not only in the caption
+  if (xLabel) g.append("text").attr("x", iw).attr("y", ih + 30).attr("text-anchor", "end").text(isLog(x) ? `${xLabel} (log scale)` : xLabel);
+  if (yLabel) g.append("text").attr("x", -M.left + 4).attr("y", -12).attr("text-anchor", "start").text(isLog(y) ? `${yLabel} (log scale)` : yLabel);
 }
 
-// lines: [{name, t:[], y:[], color?, width?, label?, dots?, run?}]; band: [{t, lo, hi}] (drawn under the lines);
+// lines: [{name, t:[], y:[], color?, width?, label?, dots?, r?, ring?, run?}]; band: [{t, lo, hi}] (drawn under the lines);
 // a line with `run: true` is one run's, drawn in the chart's `g.run-marks` (the Show each run control shows, hides and
 // fades it), under the lines that follow it: as a line, or with `runStyle: "points"` as a dot at each sample (in
 // `pointColor`, else its colour; radius `r`, else 2.25); above MAX_RUN_POINTS dots a chart draws every k-th sample of each run, and returns k
@@ -36,29 +39,43 @@ function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat
 // for the sample nearest the pointer, and lights up the whole run (its dots or line); the runs are many, so this is
 // pointer-only, as the market chart's quotes are;
 // cursor: a t value; warmup: [t0, t1] shaded; tip(line, i) -> [strings]. `dots` draws a line's marks as visible
-// dots. With `yDomain`, bands and lines are clipped to the plot area (what falls outside is in the table). Returns {x, y}.
+// dots. With `yDomain`, bands and lines are clipped to the plot area (what falls outside is in the table).
+// A line's `t` is its x, whatever the x is (time, or a reporter chosen as the x-axis, lib/xaxis.js): its samples are
+// joined in the order given, which is time order, so a line whose x rises and falls doubles back. `logX`/`logY` draw
+// that axis on a log scale; a value <= 0 there can't be drawn and is left out, and counted in the returned `offLog`; a
+// band breaks where an edge can't be drawn (never joined across), and its rows left out are counted in `bandOff`.
+// Returns {x, y, runEvery, offLog, bandOff}.
 export function lineChart(node, { lines, band = null, band2 = null, bands = [], cursor = null, marker = null, warmup = null, xLabel = "tick",
-  yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null, runStyle = "lines" }) {
-  const pts = lines.flatMap((l) => l.t.map((t, i) => [t, l.y[i]])).filter(([, v]) => Number.isFinite(v));
+  yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null, runStyle = "lines",
+  logX = false, logY = false }) {
+  // drawable: finite, and positive on a log axis
+  const ok = (vx, vy) => Number.isFinite(vx) && Number.isFinite(vy) && (!logX || vx > 0) && (!logY || vy > 0);
+  const all = lines.flatMap((l) => l.t.map((t, i) => [t, l.y[i]])).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v));
+  const pts = all.filter(([t, v]) => ok(t, v));
+  const offLog = all.length - pts.length;
   if (!pts.length) {
     node.replaceChildren();
     const p = document.createElement("p");
     p.className = "empty-state";
-    p.textContent = empty;
+    p.textContent = all.length ? `${empty.replace(/\.$/, "")}: every value is zero or below, and a log axis can't draw those.` : empty;
     node.append(p);
     return null;
   }
   const { svg, iw, ih } = svgFor(node, height);
   const g = svg.append("g").attr("transform", `translate(${M.left},${M.top})`);
   const extra = (band ?? []).concat(...bands.map((b) => b.rows));
-  const allT = pts.map((p) => p[0]).concat(extra.map((b) => b.t));
-  const allY = pts.map((p) => p[1]).concat(extra.flatMap((b) => [b.lo, b.hi])).filter(Number.isFinite);
-  const x = d3.scaleLinear().domain(xDomain ?? d3.extent(allT)).range([0, iw]);
-  if (x.domain()[0] === x.domain()[1]) x.domain([x.domain()[0] - 1, x.domain()[0] + 1]);
-  const y = d3.scaleLinear().domain(yDomain ?? d3.extent(allY)).nice().range([ih, 0]);
-  if (y.domain()[0] === y.domain()[1]) y.domain([y.domain()[0] - 1, y.domain()[0] + 1]);
+  const allT = pts.map((p) => p[0]).concat(extra.map((b) => b.t)).filter((v) => Number.isFinite(v) && (!logX || v > 0));
+  const allY = pts.map((p) => p[1]).concat(extra.flatMap((b) => [b.lo, b.hi])).filter((v) => Number.isFinite(v) && (!logY || v > 0));
+  // a domain given by the page is kept to what the axis can draw (positive on a log axis)
+  const fit = (dom, log, data) => (dom && (!log || dom[0] > 0) ? dom : d3.extent(data));
+  const x = (logX ? d3.scaleLog() : d3.scaleLinear()).domain(fit(xDomain, logX, allT)).range([0, iw]);
+  if (x.domain()[0] === x.domain()[1]) x.domain(logX ? [x.domain()[0] / 2, x.domain()[0] * 2] : [x.domain()[0] - 1, x.domain()[0] + 1]);
+  const y = (logY ? d3.scaleLog() : d3.scaleLinear()).domain(fit(yDomain, logY, allY)).nice().range([ih, 0]);
+  if (y.domain()[0] === y.domain()[1]) y.domain(logY ? [y.domain()[0] / 2, y.domain()[0] * 2] : [y.domain()[0] - 1, y.domain()[0] + 1]);
+  const inX = (v) => Number.isFinite(v) && (!logX || v > 0);
   svg.attr("data-y-domain", JSON.stringify(y.domain()));   // the y-axis as drawn, for checks that read it back
-  if (warmup && warmup[1] > warmup[0]) {
+  svg.attr("data-scale", `${isLog(x) ? "log" : "linear"} ${isLog(y) ? "log" : "linear"}`);   // x and y scales as drawn
+  if (warmup && warmup[1] > warmup[0] && inX(warmup[1])) {
     const x0 = x(Math.max(warmup[0], x.domain()[0])), x1 = x(Math.min(warmup[1], x.domain()[1]));
     if (x1 > x0) {
       g.append("rect").attr("x", x0).attr("y", 0).attr("width", x1 - x0).attr("height", ih).attr("fill", cssVar("--warmup"));
@@ -72,22 +89,25 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
     g.append("clipPath").attr("id", id).append("rect").attr("x", -6).attr("y", 0).attr("width", iw + 12).attr("height", ih);
     plot = g.append("g").attr("clip-path", `url(#${id})`);
   }
+  let bandOff = 0;
   for (const [b, fill] of [[band, cssVar("--band")], [band2, cssVar("--band-strong")], ...bands.map((x) => [x.rows, x.fill])]) {
     if (!b) continue;
-    const ok = b.filter((r) => Number.isFinite(r.lo) && Number.isFinite(r.hi));
-    plot.append("path").datum(ok).attr("fill", fill).attr("stroke", "none")
-      .attr("d", d3.area().x((r) => x(r.t)).y0((r) => y(r.lo)).y1((r) => y(r.hi)));
+    const drawable = (r) => ok(r.t, r.lo) && ok(r.t, r.hi);
+    // rows with values a log axis can't draw (not rows with no values, which are blank on any scale)
+    bandOff += b.filter((r) => Number.isFinite(r.t) && Number.isFinite(r.lo) && Number.isFinite(r.hi) && !drawable(r)).length;
+    plot.append("path").datum(b).attr("fill", fill).attr("stroke", "none")
+      .attr("d", d3.area().defined(drawable).x((r) => x(r.t)).y0((r) => y(r.lo)).y1((r) => y(r.hi)));
   }
-  const line = d3.line().defined((d) => Number.isFinite(d[1])).x((d) => x(d[0])).y((d) => y(d[1]));
+  const line = d3.line().defined((d) => ok(d[0], d[1])).x((d) => x(d[0])).y((d) => y(d[1]));
   let runs = null;   // made at the first run's line, so the runs sit under the summary lines drawn after them
   const asPoints = runStyle === "points";
-  const runEvery = asPoints ? Math.max(1, Math.ceil(lines.filter((l) => l.run).reduce((a, l) => a + l.y.filter(Number.isFinite).length, 0) / MAX_RUN_POINTS)) : 1;
+  const runEvery = asPoints ? Math.max(1, Math.ceil(lines.filter((l) => l.run).reduce((a, l) => a + l.t.filter((t, i) => ok(t, l.y[i])).length, 0) / MAX_RUN_POINTS)) : 1;
   lines.forEach((l) => {
     const data = l.t.map((t, i) => [t, l.y[i], i]);
     if (l.run && !runs) runs = plot.append("g").attr("class", "run-marks").attr("data-style", runStyle).attr("aria-hidden", "true");
     if (l.run) {
       const runTip = (d) => (l.runTip ? l.runTip(d[2]) : [l.name, `t = ${d[0]}`, String(d[1])]);
-      const shown = data.filter((d, i) => Number.isFinite(d[1]) && (!asPoints || i % runEvery === 0));
+      const shown = data.filter((d, i) => ok(d[0], d[1]) && (!asPoints || i % runEvery === 0));
       const one = runs.append("g").attr("data-run", l.name).attr("class", "run");
       const light = (on) => () => { one.classed("hot", on); if (on) one.raise(); else hideTip(); };
       if (asPoints) {
@@ -103,8 +123,11 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
       one.append("path").datum(data).attr("class", "hit").attr("fill", "none").attr("stroke", "transparent").attr("stroke-width", 9)
         .attr("d", line).on("pointerenter.hot", light(true)).on("pointerleave.hot", light(false))
         .on("pointerenter.tip pointermove.tip", (e) => {
-          const t = x.invert(d3.pointer(e, plot.node())[0]);
-          const d = shown.reduce((a, b) => (Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a), shown[0]);
+          // the sample nearest the pointer on screen, in both directions: a line whose x doubles back passes the same
+          // x more than once
+          const [px, py] = d3.pointer(e, plot.node());
+          const dist = (d) => (x(d[0]) - px) ** 2 + (y(d[1]) - py) ** 2;
+          const d = shown.reduce((a, b) => (dist(b) < dist(a) ? b : a), shown[0]);
           if (d) showTip(runTip(d), e.clientX, e.clientY);
         });
       return;
@@ -113,30 +136,31 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
       .attr("stroke-width", l.width ?? 2).attr("stroke-linejoin", "round").attr("d", line)
       .attr("data-line", l.name);
     if (l.label) {
-      const last = [...data].reverse().find((d) => Number.isFinite(d[1]));
+      const last = [...data].reverse().find((d) => ok(d[0], d[1]));
       if (last) g.append("text").attr("x", x(last[0]) + 4).attr("y", y(last[1])).attr("dy", "0.32em").text(l.label);
     }
     if (tip && l.marks !== false) {
-      const marks = plot.append("g").selectAll("circle").data(data.filter((d) => Number.isFinite(d[1]))).join("circle")
-        .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", l.dots ? 3.5 : 4)
+      const marks = plot.append("g").selectAll("circle").data(data.filter((d) => ok(d[0], d[1]))).join("circle")
+        .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", l.r ?? (l.dots ? 3.5 : 4))
         .attr("fill", l.dots ? (l.color ?? cssVar("--series-1")) : "transparent")
-        .attr("stroke", "none").attr("class", "mark").attr("aria-label", (d) => tip(l, d[2]).join(", "));
+        // `ring`: a surface ring that sets a dot off from the line under it
+        .attr("stroke", l.ring ?? "none").attr("stroke-width", l.ring ? 2 : null).attr("class", "mark").attr("aria-label", (d) => tip(l, d[2]).join(", "));
       bindTip(marks, (d) => tip(l, d[2]));
       marks.on("focus.ring", function () { d3.select(this).attr("stroke", cssVar("--focus")).attr("stroke-width", 2); })
-        .on("blur.ring", function () { d3.select(this).attr("stroke", "none"); });
+        .on("blur.ring", function () { d3.select(this).attr("stroke", l.ring ?? "none").attr("stroke-width", l.ring ? 2 : null); });
     }
   });
-  if (marker && Number.isFinite(marker.t)) {   // a labelled break, e.g. where runs start to stop
+  if (marker && inX(marker.t)) {   // a labelled break, e.g. where runs start to stop
     g.append("line").attr("x1", x(marker.t)).attr("x2", x(marker.t)).attr("y1", 0).attr("y2", ih)
       .attr("stroke", cssVar("--status-warning")).attr("stroke-width", 1.5).attr("pointer-events", "none");
     const label = g.append("text").attr("x", x(marker.t) + 4).attr("y", ih - 6).text(marker.label);
     if (x(marker.t) + 4 + label.node().getComputedTextLength() > iw) label.attr("x", x(marker.t) - 4).attr("text-anchor", "end");
   }
-  if (cursor !== null && Number.isFinite(cursor)) {
+  if (cursor !== null && inX(cursor)) {
     g.append("line").attr("class", "cursor").attr("x1", x(cursor)).attr("x2", x(cursor)).attr("y1", 0).attr("y2", ih)
       .attr("stroke", cssVar("--text-secondary")).attr("stroke-dasharray", "3 3").attr("pointer-events", "none");
   }
-  return { x, y, runEvery };
+  return { x, y, runEvery, offLog, bandOff };
 }
 
 // rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings], points?: [{value, hollow?, tip?}]}]; margin: [lo, hi]

@@ -221,6 +221,7 @@ views; opening it also clears the previous link from the address, so a reload ne
 | Versions' folder | `?root=` |
 | the trajectories' average line (median or mean) | `?avg=mean` |
 | Show each run, its opacity, and how runs are drawn | `?runs=hidden`, `?opacity=` (10–100), `?runsas=lines` |
+| the charts' x-axis and scale | `?x=<reporter>` (time when absent), `?scale=logy`, `logx` or `loglog` |
 
 **Next steps.** Each view of an experiment ends its answer with a "Next steps" bar. The bar holds one filled primary
 step (the step most readers take next) and up to three outlined secondary ones:
@@ -247,6 +248,38 @@ them as a panel over the page, at most half the window high, with focus in its f
 Escape closes it and returns focus to the button. Controls beside the one chart they change
 (Compare's reference family; Run accounting's "Count as not completed", "Show" and "Share to chart") stay in place, and
 Results, Versions, the analysis file and Conformance have no chart settings to pin.
+
+**The x-axis.** On One family, Compare families, One run and Replay, an x-axis choice draws the over-time charts
+against time (the default: ticks, or periods) or against any model-level reporter the data declare, and a scale choice
+draws them linear, with a log y-axis, a log x-axis, or log on both axes. Nothing is model-specific: the reporters
+offered are the ones the experiment's manifest (or, on Replay, the trace) declares, and on Compare families the ones
+every family shares. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
+family and Compare families, "Reporter charts: x-axis" on One run), except on Replay, where they sit beside the series
+chart. The charts that don't follow them (one value per run, the running mean) say so while either is chosen.
+- **Each run's samples** are placed at the chosen reporter's value and joined in time order, so where that reporter
+  falls, the line doubles back. Each sample's tooltip still gives its tick or period. On One run, the reporter chosen as
+  x has no chart of its own (it would be a diagonal), and a run that doesn't record it is drawn by time, with a note. On
+  Replay, the dashed line at the current tick becomes a dark dot on each run where it is at that tick (or at its last
+  sample, if it has ended), and the runs' names move from the line ends into those dots' tooltips.
+- **Averages and bands at a chosen x** are taken at a common x, never by averaging each run's x and y separately. When
+  the chosen reporter moves one way within every run (it never decreases, like a running total, or never increases,
+  like a stock drawn down), each run is interpolated linearly to 200 evenly spaced values of it, over the range every
+  run reaches, and the statistics are taken there. The caption names the runs that set that range, and the table gives
+  the statistics by that reporter. Nothing is invented: where a run has a gap (samples with no value), the band and
+  average are left blank at the values inside it, and the caption counts them. The page refuses a band, says why and
+  draws the runs alone when:
+  - the reporter rises and falls within some runs (the caption says how many), so the runs reach a given value at
+    different times and more than once, and no average at a common x exists;
+  - some runs have values but none of the reporter to place them at;
+  - it stays at one value, or the runs' ranges don't overlap.
+
+  In the band table's place, a note gives the reason, and screen readers announce it as the choice changes.
+- **The scale changes only the drawing.** The averages and bands are computed the same way on every scale. A log axis
+  can't show zero or below: those samples aren't drawn, the caption counts them on each axis, and the band breaks
+  (it is never joined across) where its lower edge is zero or below. A log axis says "(log scale)" in its title.
+- **The warm-up** is shaded only when the x-axis is time; otherwise the caption says it isn't. The one value per run
+  and the mean against the number of runs don't depend on the x-axis.
+- A shared address naming a reporter the data lack falls back to time, and the page says so.
 
 **The average line.** On One family and Compare families, an "Average line" dropdown draws the trajectories' thick
 line as the median of the runs at each sample (the default) or their mean. The percentile band stays the same either

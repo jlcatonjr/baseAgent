@@ -3,7 +3,8 @@
 import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryParam, readListed, UrlSource } from "../lib/load.js";
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
-import { badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin } from "../lib/ui.js";
+import { axisControls, badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin } from "../lib/ui.js";
+import { logNote, pairPoints } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -17,6 +18,9 @@ initHeader();
 // the pinned settings say what they govern (UX-301)
 document.querySelector("[data-pin]").pinLabel = () => ["Replay", $("config-wrap").hidden ? null : $("config").selectedOptions[0]?.textContent,
   $("series").selectedOptions[0]?.textContent].filter(Boolean).join(": ");
+// The series chart's x-axis and scale (Jim, 2026-11-02): time, or any of the traces' scalars. Beside the chart it
+// governs, not in the pinned playback bar, which it would make taller.
+const axis = axisControls($("series-axis"), { sync: (p) => state.url && syncAddress(p), onChange: () => state.series && drawSeries() });
 openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen,
   what: "saved traces frame by frame: one trace file, or the seeds of one family side by side",
   example: "index.html?trace=../fixtures/schelling-sweep/runs/r01/trace.json" });
@@ -204,6 +208,8 @@ function start() {
   state.series = names.includes(queryParam("series")) ? queryParam("series") : names[0] ?? null;
   $("series").value = state.series ?? "";
   $("series").onchange = () => { state.series = $("series").value; drawSeries(); keepPlace(); };
+  const askedX = axis.setOptions(names, state.unit);
+  if (askedX) substituted(`These traces record no scalar "${askedX}" to use as the x-axis; showing ${state.unit}s.`);
   const t0 = Number(queryParam("t"));
   if (queryParam("t") !== null && Number.isInteger(t0) && t0 >= state.tMin && t0 <= state.tMax) state.T = t0;
   if ([...$("speed").options].some((o) => o.value === queryParam("speed"))) $("speed").value = queryParam("speed");
@@ -332,6 +338,14 @@ function seriesOf(r) {
   return { t: tr.frames.map((f) => f.t), y: tr.frames.map((f) => (Number.isFinite(f.scalars[state.series]) ? f.scalars[state.series] : null)) };
 }
 
+// The series table, redrawn with every tick and resize, stays open when the reader opened it (a redraw used to swap in a
+// closed one, so the table shut under the reader, and the e2e CSV check raced it).
+function seriesTwin(twin) {
+  const open = $("series-twin").querySelector("details.twin")?.open;
+  $("series-twin").replaceChildren(twin);
+  if (open) twin.open = true;
+}
+
 function drawSeries() {
   if (!state.series) {
     $("series-chart").replaceChildren(el("p", { class: "empty-state", text: `These traces carry no per-${state.unit} scalars.` }));
@@ -340,18 +354,55 @@ function drawSeries() {
     return;
   }
   const multi = state.runs.length > 1;
-  const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null,
-    color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 }));
   const unit = state.unit;
-  lineChart($("series-chart"), { lines, cursor: state.T, yLabel: state.series, xLabel: unit,
-    tip: (l, i) => [l.name, unit === "period" ? `period ${l.t[i]}` : `t = ${l.t[i]}`, `${state.series} = ${fmt(l.y[i])}`] });
-  $("series-cap").textContent = multi
-    ? `${state.series} for each seed of this setting (one line per run; the dashed line is the current ${unit}). ` +
+  const tOf = (t) => (unit === "period" ? `period ${t}` : `t = ${t}`);
+  // the x-axis: time, or a scalar chosen as x (lib/xaxis.js); each run's samples are then placed at that scalar's value
+  const ax = axis.state, xName = ax.x, byTime = !xName;
+  const style = { color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 };
+  const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null, ...style }));
+  const logOff = { x: 0, y: 0 };
+  lines.forEach((l) => {   // what a log axis leaves out over every run's samples, each counted on one axis (UX-006)
+    const tr = state.runs[lines.indexOf(l)].trace;
+    const xs = byTime ? l.t : tr.frames.map((f) => (Number.isFinite(f.scalars[xName]) ? f.scalars[xName] : null));
+    const pp = pairPoints(l.t, xs, l.y, { logX: ax.logX, logY: ax.logY });
+    logOff.x += pp.dropped.nonPositiveX; logOff.y += pp.dropped.nonPositiveY;
+  });
+  if (!byTime) {
+    lines.forEach((l, k) => {
+      const tr = state.runs[k].trace;
+      const pp = pairPoints(l.t, tr.frames.map((f) => (Number.isFinite(f.scalars[xName]) ? f.scalars[xName] : null)), l.y, { logX: ax.logX, logY: ax.logY });
+      // no label at the line's end: at a chosen x the runs end close together and the labels would collide; each dot names its run
+      Object.assign(l, { pts: pp.pts, t: pp.pts.map((q) => q[0]), y: pp.pts.map((q) => q[1]), label: null });
+    });
+    // the current tick or period: each run's point there, drawn as a dot (a dashed line at one x would mean nothing here)
+    for (const l of [...lines]) {
+      const q = [...l.pts].reverse().find((d) => d[2] <= state.T);
+      if (q) lines.push({ name: `${l.name} at ${tOf(q[2])}`, now: q, t: [q[0]], y: [q[1]], dots: true, r: 5, ring: cssVar("--surface-1"), color: cssVar("--text-primary") });
+    }
+  }
+  const drawn = lineChart($("series-chart"), { lines, cursor: byTime ? state.T : null, yLabel: state.series, xLabel: byTime ? unit : xName,
+    xInteger: byTime, logX: ax.logX, logY: ax.logY,
+    tip: (l, i) => (byTime ? [l.name, tOf(l.t[i]), `${state.series} = ${fmt(l.y[i])}`]
+      : l.now ? [l.name, `${xName} = ${fmt(l.now[0])}`, `${state.series} = ${fmt(l.now[1])}`]
+        : [l.name, tOf(l.pts[i][2]), `${xName} = ${fmt(l.pts[i][0])}`, `${state.series} = ${fmt(l.pts[i][1])}`]) });
+  const now = byTime ? `the dashed line is the current ${unit}` : `the dark dot on each line is where it is at the current ${unit}, or at its last sample if it has ended${multi ? "; hover or focus a dot for its run" : ""}`;
+  $("series-cap").textContent = (multi
+    ? `${state.series} ${byTime ? "for each seed of this setting" : `against ${xName} for each seed of this setting`} (one line per run; ${now}). ` +
       `Runs end at different ${unit}s when the model's stop condition holds.`
-    : `${state.series} by ${unit} (the dashed line is the current ${unit}).`;
+    : `${state.series} by ${byTime ? unit : xName} (${now}).`) +
+    (byTime ? "" : ` Each line joins its samples in time order, so where ${xName} falls it doubles back.`) +
+    (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") +
+    (logNote(logOff, byTime ? unit : xName, state.series) ? ` ${logNote(logOff, byTime ? unit : xName, state.series)}` : "");
+  if (!byTime) {
+    // the table: each run's samples by time, with the x and the series side by side
+    const rows = state.runs.flatMap((r) => r.trace.frames.map((f) => [r.label, f.t, f.scalars[xName] ?? null, f.scalars[state.series] ?? null]));
+    seriesTwin(tableTwin({ caption: `${state.series} and ${xName} by ${unit}, each run`, columns: ["run", unit === "period" ? "period" : "t", xName, state.series],
+      rows, numeric: [1, 2, 3], filename: `${state.series}-by-${xName}.csv` }));
+    return;
+  }
   const ts = [...new Set(lines.flatMap((l) => l.t))].sort((a, b) => a - b);
   const rows = ts.map((t) => [t, ...lines.map((l) => { const i = l.t.indexOf(t); return i < 0 ? null : l.y[i]; })]);
-  $("series-twin").replaceChildren(tableTwin({ caption: `${state.series} by ${unit}`, columns: [unit === "period" ? "period" : "t", ...lines.map((l) => l.name)],
+  seriesTwin(tableTwin({ caption: `${state.series} by ${unit}`, columns: [unit === "period" ? "period" : "t", ...lines.map((l) => l.name)],
     rows, numeric: lines.map((_, i) => i + 1).concat(0), filename: `${state.series}.csv` }));
 }
 

@@ -9,7 +9,8 @@ import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSou
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, runMarks, store, keepFocus, onResize, plural, showRelease, status, tableTwin } from "../lib/ui.js";
+import { bandAtX, logNote, pairPoints, xReason } from "../lib/xaxis.js";
+import { axisControls, BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, runMarks, store, keepFocus, onResize, plural, showRelease, status, substituted, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -38,6 +39,9 @@ const marks = runMarks($("runs-ctl"), $("main"), { opacity: 80, sync: syncAddres
     if (state.trajCap) $("traj-cap").textContent = state.trajCap(st.shown);
     if (state.estCap) $("est-cap").textContent = state.estCap(st.shown);
   } });
+// The trajectories' x-axis and scale (Jim, 2026-11-02): time, or any model-level reporter the families share; in the
+// pinned settings.
+const axis = axisControls(document.querySelector("[data-pin] .controls"), { what: "Trajectories", sync: syncAddress, onChange: () => redraw() });
 load().catch((e) => status($("status"), e instanceof LoadError ? e.message : `Could not load the families: ${e.message}`, "error"));
 const redraw = () => state.fams.length && keepFocus(render);
 // The choices are kept in the address (UX-037), beside the families.
@@ -113,6 +117,8 @@ async function load() {
   if (!common.length) throw new LoadError("these families share no model-level reporter, so there is nothing to compare");
   $("reporter").replaceChildren(...common.map((n) => el("option", { value: n, text: n })));
   fitChoice($("reporter"));
+  const askedX = axis.setOptions(common, state.unit);
+  if (askedX) substituted(`These families share no reporter "${askedX}" to use as the x-axis; showing ${state.unit}s.`);
   $("ref").replaceChildren(...state.fams.map((f, i) => el("option", { value: String(i), text: f.label })));
   const q = new URLSearchParams(location.search);
   for (const id of ["reporter", "stat", "ref", "avg"]) if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
@@ -212,13 +218,18 @@ const ID_COLS = ["family", "experiment", "experiment folder", "setting id", "ful
 const ids = (f) => [f.label, f.name, f.folder, f.config, f.setting, f.m.commits.map((c) => c ?? "unknown").join(" ")];
 const phaseCol = () => state.phase ?? "";
 
-function seriesOf(f, rep) {
+// Each run's samples of `rep`, paired with the x-axis's values (time, or the reporter chosen as `ax.x`) into points
+// [x, y, t, i] (lib/xaxis.js), with what a log axis can't draw counted.
+function seriesOf(f, rep, ax = null) {
   const out = [];
+  const col = (tab, name) => { const ci = tab.columns.indexOf(name); return ci < 0 ? null : tab.rows.map((x) => (Number.isFinite(x[ci]) ? x[ci] : null)); };
   for (const r of f.used) {
     const tab = f.tables.get(r.run_id);
-    const ci = tab ? tab.columns.indexOf(rep) : -1;
-    if (ci < 0) continue;
-    out.push({ run: r, t: tab.rows.map((x) => x[0]), y: tab.rows.map((x) => (Number.isFinite(x[ci]) ? x[ci] : null)) });
+    const y = tab ? col(tab, rep) : null;
+    if (!y) continue;
+    const s = { run: r, t: tab.rows.map((x) => x[0]), y };
+    Object.assign(s, pairPoints(s.t, ax?.x ? col(tab, ax.x) ?? [] : s.t, y, { logX: ax?.logX, logY: ax?.logY }));
+    out.push(s);
   }
   return out;
 }
@@ -234,33 +245,52 @@ function render() {
   }
   $("notices").replaceChildren(...notes.map((t) => el("p", { class: "notice", text: t })));
 
-  // trajectories: median and 10th-90th band per family, each cut where its first runs stop
+  // trajectories: median and 10th-90th band per family, each cut where its first runs stop; at a chosen x, over the
+  // x-range all of that family's runs reach, or none when x rises and falls within its runs (lib/xaxis.js)
+  const ax = axis.state, byTime = !ax.x;
   const per = state.fams.map((f) => {
-    const s = seriesOf(f, rep);
-    const all = bandByTick(s, [0.1, 0.5, 0.9]);
+    const s = seriesOf(f, rep, ax);
     const N = s.filter((x) => x.y.some(Number.isFinite)).length;
+    if (!byTime) {
+      const atX = bandAtX(s, [0.1, 0.5, 0.9]);
+      return { f, s, N, band: atX.rows, drop: null, atX };
+    }
+    const all = bandByTick(s, [0.1, 0.5, 0.9]);
     const drop = all.find((b) => b.n < N);
     return { f, s, N, band: drop ? all.filter((b) => b.t < drop.t) : all, drop };
   });
+  // each run's line: its samples by time, or its points at the chosen x
+  const xyOf = (x) => (byTime ? { t: x.t, y: x.y } : { t: x.pts.map((q) => q[0]), y: x.pts.map((q) => q[1]) });
   const box = $("traj");
   box.replaceChildren();
   box.className = "";
-  const ys = per.flatMap((p) => p.s.flatMap((x) => x.y)).filter(Number.isFinite);
-  const ts = per.flatMap((p) => p.s.flatMap((x) => x.t));
+  // shared axes over every family (positive values only on a log axis)
+  const pos = (log) => (v) => Number.isFinite(v) && (!log || v > 0);
+  const ys = per.flatMap((p) => p.s.flatMap((x) => xyOf(x).y)).filter(pos(ax.logY));
+  const ts = per.flatMap((p) => p.s.flatMap((x) => xyOf(x).t)).filter(pos(ax.logX));
   const yDomain = ys.length ? d3.extent(ys) : null, xDomain = ts.length ? d3.extent(ts) : null;
   const U = state.unit;
+  const X = byTime ? U : ax.x;   // the x-axis's name, in captions and tooltips
+  const tOf = (t) => `${U === "period" ? "period" : "t ="} ${t}`;
   // each family's runs, at most MAX_LINES, evenly spaced in seed order; drawn under the medians as run marks
   const style = marks.state.style;
   const runLines = (p, color, pointColor = color) => {
     const step = Math.max(1, Math.ceil(p.s.length / MAX_LINES));
     return [...p.s].sort((a, b) => a.run.seed - b.run.seed).filter((_, i) => i % step === 0)
-      .map((x) => ({ name: `${p.f.label}: seed ${x.run.seed}`, t: x.t, y: x.y, color, pointColor, width: 1, marks: false, run: true,
-        runTip: (i) => [p.f.label, `seed ${x.run.seed} (${x.run.run_id}), ${x.run.status}`, `${U === "period" ? "period" : "t ="} ${x.t[i]}`, `${rep} ${fmt(x.y[i])}`] }));
+      .map((x) => ({ name: `${p.f.label}: seed ${x.run.seed}`, ...xyOf(x), color, pointColor, width: 1, marks: false, run: true,
+        // its time, whatever the x-axis
+        runTip: (i) => [p.f.label, `seed ${x.run.seed} (${x.run.run_id}), ${x.run.status}`,
+          ...(byTime ? [tOf(x.t[i]), `${rep} ${fmt(x.y[i])}`] : [tOf(x.pts[i][2]), `${ax.x} ${fmt(x.pts[i][0])}`, `${rep} ${fmt(x.pts[i][1])}`])] }));
   };
   // the average line: each family's median (the default) or mean at each sample (Jim, 2026-11-02)
   const avg = $("avg").value, avgOf = (b) => (avg === "mean" ? b.mean : b["q0.5"]);
-  const tip = (p) => (l, i) => [p.f.label, `${U === "period" ? "period" : "t ="} ${p.band[i].t}`, `${avg} ${fmt(avgOf(p.band[i]))}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`, `${plural(p.band[i].n, "run")}`];
+  const tip = (p) => (l, i) => [p.f.label, byTime ? tOf(p.band[i].t) : `${ax.x} ${fmt(p.band[i].t)}`, `${avg} ${fmt(avgOf(p.band[i]))}`, `10th–90th: ${fmt(p.band[i]["q0.1"])} to ${fmt(p.band[i]["q0.9"])}`,
+    byTime ? `${plural(p.band[i].n, "run")}` : `${plural(p.band[i].n, "run")}, each interpolated to this ${ax.x}`];
+  const axisOpts = { xLabel: X, xInteger: byTime, logX: ax.logX, logY: ax.logY };
   let runEvery = 1;   // every k-th sample drawn as a dot (lineChart thins very many)
+  // what a log axis leaves out, counted over every run's samples, each on one axis (UX-006)
+  const logOff = { x: 0, y: 0, band: 0 };
+  for (const p of per) for (const x of p.s) { logOff.x += x.dropped.nonPositiveX; logOff.y += x.dropped.nonPositiveY; }
   if (per.length <= 3) {
     const lines = [], bands = [];
     // the runs in each family's colour, lightened toward the surface so the medians stay on top
@@ -268,7 +298,7 @@ function render() {
     per.forEach((p, i) => {
       const c = cssVar(COLORS[i]);
       bands.push({ rows: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), fill: d3.color(c).copy({ opacity: 0.16 }).formatRgb() });
-      lines.push({ name: p.f.label, p, t: p.band.map((b) => b.t), y: p.band.map(avgOf), color: c, width: 2.5 });
+      if (byTime || p.band.length) lines.push({ name: p.f.label, p, t: p.band.map((b) => b.t), y: p.band.map(avgOf), color: c, width: 2.5 });
     });
     const legend = el("div", { class: "legend" }, ...per.map((p, i) => {
       const sw = el("span", { class: "sw" });
@@ -277,8 +307,10 @@ function render() {
     }));
     const chart = el("div", { class: "chart" });
     box.append(legend, chart);
-    runEvery = (lineChart(chart, { lines, bands, runStyle: style, xLabel: U, yLabel: rep, height: 300, yDomain, xDomain,
-      tip: (l, i) => tip(l.p)(l, i), empty: "No family has samples of this reporter." }))?.runEvery ?? 1;
+    const drawn = lineChart(chart, { lines, bands, runStyle: style, ...axisOpts, yLabel: rep, height: 300, yDomain, xDomain,
+      tip: (l, i) => tip(l.p)(l, i), empty: "No family has samples of this reporter." });
+    runEvery = drawn?.runEvery ?? 1;
+    logOff.band += drawn?.bandOff ?? 0;
   } else {
     box.className = "grid-2";
     const figs = per.map((p) => {   // laid out first, then drawn, so each is measured at its grid width
@@ -287,26 +319,47 @@ function render() {
       return fig;
     });
     for (const [i, p] of per.entries()) {
-      const drawn = lineChart(figs[i].firstChild, { runStyle: style, lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)), { name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map(avgOf) }],
-        band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), xLabel: U, yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
+      const drawn = lineChart(figs[i].firstChild, { runStyle: style, lines: [...runLines(p, cssVar("--trace-line"), d3.interpolateRgb(cssVar("--series-1"), cssVar("--surface-1"))(0.4)),
+        ...(byTime || p.band.length ? [{ name: p.f.label, t: p.band.map((b) => b.t), y: p.band.map(avgOf) }] : [])],
+        band: p.band.map((b) => ({ t: b.t, lo: b["q0.1"], hi: b["q0.9"] })), ...axisOpts, yLabel: rep, height: 220, yDomain, xDomain, tip: tip(p),
         empty: "No samples of this reporter." });
       runEvery = Math.max(runEvery, drawn?.runEvery ?? 1);
+      logOff.band += drawn?.bandOff ?? 0;
     }
   }
   const capped = per.filter((p) => p.s.length > MAX_LINES).length;
   const runsAre = style === "points" ? "Small dots: each run's samples" : "Thin lines: each run";
-  state.trajCap = (shown) => `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${U}, over its runs. ` +
+  // at a chosen x: which families have no average and band there, and why (lib/xaxis.js); the caption opens with what
+  // is drawn (UX-008)
+  const noBand = byTime ? [] : per.filter((p) => p.atX.mode === "none");
+  const withBand = byTime ? per : per.filter((p) => p.atX.mode === "grid");
+  const whyNot = (p) => `${p.f.label} has no ${avg} or band: ${xReason(p.atX, ax.x, p.N)}.`;
+  const blanks = withBand.filter((p) => !byTime && p.atX.blank);
+  const atXText = byTime ? "" : (withBand.length
+    ? `${withBand.length === per.length ? "Each family's" : `For ${withBand.map((p) => p.f.label).join(" and ")}, the`} ${avg} and band are taken at a common ${ax.x}: ` +
+      `each of its runs is interpolated to ${withBand[0].atX.rows.length} values of ${ax.x}, over the range all of them reach. ` : "") +
+    noBand.map((p) => `${whyNot(p)} `).join("") +
+    blanks.map((p) => `${p.f.label}: at ${p.atX.blank} of those values some run has a gap, so its ${avg} and band are left blank there. `).join("") +
+    (noBand.length ? `Choose ${U} as the x-axis for ${noBand.length === per.length ? "the" : "every family's"} ${avg} and band. ` : "") +
+    (withBand.length && ax.value !== "linear" ? `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn. ` : "");
+  const logText = logNote(logOff, X, rep);
+  const opening = !byTime && !withBand.length ? `Runs only: no family has a ${avg} or band by ${ax.x}. `
+    : `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${X}, over its runs. `;
+  state.trajCap = (shown) => opening + atXText +
     (shown ? `${runsAre}${per.length > 3 ? "" : ", in a lighter shade of its family's colour"}${capped ? `; at most ${MAX_LINES} runs a family, evenly spaced in seed order` : ""}` +
       (runEvery > 1 ? `; every ${runEvery}th sample, to keep the chart quick` : "") + ". "
       : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
-    `Each ${avg} and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the runs go on" : ""}. ` +
+    (byTime ? `Each ${avg} and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the runs go on" : ""}. ` : "") +
+    (ax.value !== "linear" ? `Scale: ${ax.label}. ` : "") +
+    (logText ? `${logText} ` : "") +
     (avg === "mean" ? "Bands and mean lines include censored runs up to where each was cut off; the means of one value per run (below) use completed runs only. "
       : "Bands include censored runs up to where each was cut off; the means use completed runs only. ") +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +
     (Math.min(...per.map((p) => p.N)) < 10 ? " With fewer than ten runs a band is close to the lowest-to-highest range." : "") +
     coinciding(per, avgOf);
   $("traj-cap").textContent = state.trajCap(marks.state.shown);
-  $("traj-twin").replaceChildren(tableTwin({ caption: `median, band and mean by family and ${U}`, columns: [...ID_COLS, U === "period" ? "period" : "t", "runs", "q0.1", "median", "q0.9", "mean"],
+  // families with no band at a chosen x: the reason, announced as the x changes (UX-005), before the table of the rest
+  $("traj-twin").replaceChildren(...(noBand.length ? [el("p", { class: "notice info", role: "status", text: `No band by ${ax.x}: ${noBand.map(whyNot).join(" ")}` })] : []), tableTwin({ caption: `median, band and mean by family and ${X}`, columns: [...ID_COLS, byTime ? (U === "period" ? "period" : "t") : ax.x, "runs", "q0.1", "median", "q0.9", "mean"],
     rows: per.flatMap((p) => p.band.map((b) => [...ids(p.f), b.t, b.n, b["q0.1"], b["q0.5"], b["q0.9"], b.mean])), numeric: [6, 7, 8, 9, 10, 11], filename: "families-band.csv" }));
 
   // one value per run -> each family's mean of completed runs
