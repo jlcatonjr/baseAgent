@@ -22,7 +22,7 @@
 // pooled/baseline comparisons rather than per-seed bit-exact equality.
 
 import {
-  SugarscapeExchangeModel, TwoGoodSugarAgent, BasicTwoGoodAgent, Market, cobbDouglasWelfare, gini,
+  SugarscapeExchangeModel, TwoGoodSugarAgent, BasicTwoGoodAgent, Market, cobbDouglasWelfare, gini, priceDispersion,
 } from "../ports/endojs/models/sugarscape_exchange.mjs";
 import { mutateContinuous } from "../ports/endojs/models/genetics.mjs";
 import { Grid } from "../ports/endojs/core/index.mjs";
@@ -52,6 +52,21 @@ console.log("\n== (a) Deterministic primitive cross-checks (Python-derived oracl
   const expected = 2.586409289858933;
   const got = cobbDouglasWelfare(10, 5, 2, 3);
   ok(close(got, expected), `cobb_douglas_welfare(10,5,2,3) == ${expected} (got ${got})`);
+}
+
+// --- price_dispersion (transactions-time telemetry, 2026-11-02) ----------------------------------------------------
+// python3.12 -c "import sys;sys.path.insert(0,'.');from models.sugarscape import _price_dispersion as d;print(repr(d([0.8,1.0,1.25,2.0])),repr(d([1.5])),d([]))"
+//   -> 0.45466333698683026 0.0 nan
+{
+  const got = priceDispersion([0.8, 1.0, 1.25, 2.0]);
+  ok(close(got, 0.45466333698683026, 1e-12), `price_dispersion([0.8,1,1.25,2]) == 0.45466333698683026 (got ${got})`);
+  ok(priceDispersion([1.5]) === 0 && Number.isNaN(priceDispersion([])), "price_dispersion: 0 for one price, NaN for none");
+  // the collector reads the Market's per-tick price list: exchanges == units settled, as Python's len(period_prices)
+  const m = new SugarscapeExchangeModel({ n: 120, width: 30, height: 30, seed: 7, breeds: "basic", reproduction: true, herding: true });
+  m.step(); m.step();
+  const ex = m.data("exchanges"), pd = m.data("price_dispersion");
+  ok(ex.length === 2 && ex.every((e) => Number.isInteger(e) && e >= 0), `exchanges recorded per tick (${ex.join(", ")})`);
+  ok(ex.every((e, i) => (e === 0) === Number.isNaN(pd[i])), "price_dispersion is NaN exactly when no unit traded");
 }
 
 // --- mrs / reservation_mrs -----------------------------------------------------------------------

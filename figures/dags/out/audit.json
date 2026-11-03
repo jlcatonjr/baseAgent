@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "d9e7e8459b4aef6d0de203c095901fb5feff26ef4e775c200d068321b7e499db",
+   "dot_sha256": "3fd2d8f33cdd3586f69ff0bbe134c507b86a1bad9c0b146be9e7d9489ca11483",
    "edges": 45,
    "errors": [],
    "level": "architecture",
@@ -133,6 +133,7 @@
      "experiments/harness/t31_driver_acceptance.py",
      "experiments/harness/t32_installed_identity.py",
      "experiments/harness/t51_analysis_versions_check.py",
+     "experiments/harness/t51_index_price_misreads.py",
      "experiments/harness/t51_jev_argmax_census.py",
      "experiments/harness/t51_preflight.py",
      "experiments/harness/t51_reasoning_set_asides.py",
@@ -163,13 +164,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "cad14869c538e748d660ec070887ad0b6b76e622aac741fe7a84785937b2a42c",
+    "inputs_sha256": "551418d819b21fb4ad288ed3f7e05107c1f91d8142b15506651dab391a5685e1",
     "kind": "extracted"
    },
-   "sha256": "c6813c8820c93327b7e6a2b875e8e9b1dacfd9de37740150bab369975e263016",
+   "sha256": "faa3249c6492745c7ecd74146ac87fe7d1badb7ad60db1ec655cf8b713d5a055",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "12710725593c9ed5d59778d838bb4f0139cc0fc8226d0f163a6f3c41a770e2f8",
+   "svg_sha256": "76241006e6a162e42635e6c5d099a5f5f49b5f8f2cce9483fa601ebcc1c68fb8",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -416,6 +417,7 @@
      "experiments/harness/t31_driver_acceptance.py",
      "experiments/harness/t32_installed_identity.py",
      "experiments/harness/t51_analysis_versions_check.py",
+     "experiments/harness/t51_index_price_misreads.py",
      "experiments/harness/t51_jev_argmax_census.py",
      "experiments/harness/t51_preflight.py",
      "experiments/harness/t51_reasoning_set_asides.py",
@@ -446,10 +448,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "22ad5012028dc1c20661574c2fbf778d181acab361a217ae7520fd28c6b159f8",
+    "inputs_sha256": "a0c518e2ce3b998447a27545457e336d42d0473b9a50c632bf09c9dfbb8f1bfa",
     "kind": "extracted"
    },
-   "sha256": "72fa3b00529c550f2ebeeea3824ac362ecefacc6c1f4a015099276f500621d55",
+   "sha256": "8673026cb0a68a1ccd856fd479d5907a49115a6e262dd7c7d8e80743ec5a1314",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "f474cc4be03f5d6dbbca29c1496886f702e681aabed137d411836d2612b8d5f7",
@@ -554,7 +556,7 @@
     "inputs_sha256": "f25dfbc6cfeae5037c263c29d8fd41d75b3a72697a9077125ac5e624373fd3ec",
     "kind": "extracted"
    },
-   "sha256": "6786e423581d061d935794a4673483f14b55059e6c8237779ac5abe1eb8e9158",
+   "sha256": "c52236af18d7f705ee866b86248ed6f98210faff8651ab3b1872014fd6933e6b",
    "source": "figures/dags/out/extracted/M-AX-calls.json",
    "status": "ok",
    "svg_sha256": "653f69359fea91d68f7a74820e4761f60d98fcbded4cc5a74dc5d9cc1370f05e",
@@ -626,7 +628,7 @@
     "inputs_sha256": "a3d3d89cff8737bf32f9e6cd83d50237e83ab24749465cb2c5663d5863e31aed",
     "kind": "extracted"
    },
-   "sha256": "c7c6ba6771d416d5e2a3f129df579580339e45aa3088faee420f02ee5c327c5d",
+   "sha256": "7717c46f3c0a68acac79490055524826d79845c1b7c82dba45d0c0fc33b1e33b",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
    "svg_sha256": "eae1ce6dd12ae0fe30ff207c6ac3eb05b6998b38c40d4497c3eef5da583bc34c",
@@ -726,7 +728,7 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "deecfb2d8a78dc8e5e2fe0866b0ca9d4058e3b35a4fc6796f0c58dd7fc187d53",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
@@ -831,7 +833,7 @@
     "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
     "kind": "extracted"
    },
-   "sha256": "e875055ace0c14efded0431f268c6f33024a62bd77c86fe5533eb8770807090a",
+   "sha256": "5a13f716080d44153b579814d05570c3690b4ab7ced6e9b60bfa8c5d83fb73de",
    "source": "figures/dags/out/extracted/M-SCH-calls.json",
    "status": "ok",
    "svg_sha256": "3fef20c552ba4391ace0ade07c545dd36203ba038d9a3985bbce1dfaded84d1f",
@@ -862,11 +864,11 @@
   "M-SUG-calls": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "7204025bf8f0a0a5089ae8d7b939864848172b2d06d7afb96a1bebeab836bc18",
-   "edges": 29,
+   "dot_sha256": "b4b689b2d9ed559d6420f20344e8a3cc5df7aee288ee34c32f73540d9cbcba79",
+   "edges": 30,
    "errors": [],
    "level": "model",
-   "nodes": 17,
+   "nodes": 18,
    "provenance": {
     "findings": [
      {
@@ -897,20 +899,20 @@
      "models/sugarscape_agents.py",
      "models/sugarscape_genetics.py"
     ],
-    "inputs_sha256": "3473af44c67ab05a6a9835e521c26810bae1740eaea4a355fe08407b6fbcfc48",
+    "inputs_sha256": "2f56d8c57ed6038dc68a481d3de2075538791b88ec6e8fd94e8bf38bcba91e55",
     "kind": "extracted"
    },
-   "sha256": "055105a2ce6e0a15cf9a0bdf80c33ed436b9c1d537c6cd9b9793b820c38d554f",
+   "sha256": "2fe3b8c45084d4b6e929bd957172fa4f885a68edc3256bbbe6bbcf85168cc3c2",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
-   "svg_sha256": "fd5ea836cd2c7670d066c851efc759316b065b20daf644ed966be6be264e9c52",
+   "svg_sha256": "c11df71c4a26de0260402fbec222061a72a15e4550af1e5247dfb93c3b287c3e",
    "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-SUG-period": {
    "depth": 10,
    "disclosed_exceptions": 0,
-   "dot_sha256": "a81bdbfec1c5edc179b14da9375dde90b0c01873d95121330515a418dc8c823c",
+   "dot_sha256": "5277f824881d8dc4938592c6a768d7afd8b74e5490c4891d533b4be3c9f48bd4",
    "edges": 10,
    "errors": [],
    "level": "model",
@@ -919,10 +921,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "26cef5f05903efac08747d0085beaad5debc6211f0298dd3bb16a5befdd186e4",
+   "sha256": "cf68733a2557c9c5379a481be1130f23724f96ede6d6355db0bf1ca3e6197d17",
    "source": "figures/dags/specs/M-SUG-period.json",
    "status": "ok",
-   "svg_sha256": "635716c2a52b433a0e3a26e3e469c365090494d110a5b2e66ffdaee6a4ece206",
+   "svg_sha256": "8dce97056cd09c1ad34d2f238d3fdffaea7d6676e4ad80d89b119dcdd81ddd04",
    "title": "M-SUG-period \u00b7 One Sugarscape tick (curated)",
    "warnings": []
   },
@@ -958,7 +960,7 @@
     "inputs_sha256": "e5b975e6163f205af15fd4941cb5a11144a1bbbabda35dbc772f30372ed7915c",
     "kind": "extracted"
    },
-   "sha256": "cdbd75a90d19e297c2ede280c34f68c8cf2a4084e24ffb1626ecd3f2b7793c61",
+   "sha256": "f50c68d8c92ffab4b856f9c0429ce3edd4f3697ee96f23d2c420f2a180b5c283",
    "source": "figures/dags/out/extracted/M-ZI-calls.json",
    "status": "ok",
    "svg_sha256": "d0e1db145bcafbf1168b4cec63caf3ef189d48bbcbea9f9df0b70330e75a9576",
