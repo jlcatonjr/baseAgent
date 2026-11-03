@@ -55,6 +55,35 @@ def test_blocking_fields(field, value):
     assert status == 1 and f"blocking {ep(FROZEN['response']['data'])['tag']} {field}" in text
 
 
+def test_a_changed_dated_model_name_blocks():
+    """0.2.8 (Jim Caton, 3 Nov 2026): the endpoint `name` carries the dated model version, matched by tag."""
+    frozen = ep(FROZEN["response"]["data"])
+    assert "name" in frozen
+    def m(d):
+        ep(d)["name"] = frozen["name"] + "-20991231"
+    status, text, _ = run([SLUG], {SLUG: live(m)})
+    assert status == 1 and f"blocking {frozen['tag']} name" in text
+    res = D.compare(FROZEN, live(m))
+    assert [(x["tag"], x["field"]) for x in res["blocking"]] == [(frozen["tag"], "name")]
+
+
+def test_an_unchanged_name_passes_and_a_name_dropped_live_blocks():
+    assert run([SLUG], {SLUG: live()})[0] == 0
+    assert run([SLUG], {SLUG: live(lambda d: ep(d).pop("name"))})[0] == 1      # absent live is a change too
+
+
+def test_the_luna_snapshot_s_dated_name_is_compared():
+    luna = OR.load_snapshot("openai/gpt-6-luna")
+    body = copy.deepcopy(luna["response"])
+    pinned = next(e for e in body["data"]["endpoints"] if e["tag"] == "openai")
+    assert pinned["name"] == "OpenAI | openai/gpt-6-luna-20260922"
+    assert D.compare(luna, body)["blocking"] == []
+    pinned["name"] = "OpenAI | openai/gpt-6-luna-20261201"
+    assert D.compare(luna, body)["blocking"] == [{"tag": "openai", "field": "name",
+                                                  "frozen": "OpenAI | openai/gpt-6-luna-20260922",
+                                                  "live": "OpenAI | openai/gpt-6-luna-20261201"}]
+
+
 def test_model_level_reasoning_and_a_vanished_endpoint_block():
     assert run([SLUG], {SLUG: live(lambda d: d.update(reasoning={"mandatory": True}))})[0] == 1
     assert run([SLUG], {SLUG: live(lambda d: d["endpoints"].pop(0))})[0] == 1

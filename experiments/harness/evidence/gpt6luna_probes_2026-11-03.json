@@ -1,0 +1,284 @@
+{
+ "account": "Kevin Vallier's own OpenRouter keys (not the T5-1 run account); exploratory, not study calls",
+ "note": "Kevin's three checks of openai/gpt-6-luna on the registered reliability screen's 240 prompts, copied verbatim (summary.json of each folder). Per-reply records are kept on Kevin's machine, not committed. Scripts and READMEs are in the source folders.",
+ "probes": {
+  "probes_20261026_reasoning": {
+   "path": "Projects/AgenticCapital/experiment1/results/probes_20261026_reasoning/summary.json",
+   "sha256": "a4c54becb6f45854e5341ca3804d92ea5ad2ad0f397f60412d0e3991e840ecec",
+   "summary": [
+    {
+     "answered": 240,
+     "asked": 240,
+     "completion_tokens_mean": 313.3,
+     "cost_usd": 0.0606,
+     "errors": 0,
+     "finish_reasons": [
+      "stop"
+     ],
+     "first_error": null,
+     "model": "anthropic/claude-haiku-5.5",
+     "prompt_tokens_mean": 958.4,
+     "provider_pinned": "anthropic",
+     "reasoning": {
+      "effort": "low"
+     },
+     "reasoning_tokens_max": 854,
+     "reasoning_tokens_mean_when_reasoning": 320.7,
+     "replies_with_reasoning": 232,
+     "screen_cutoff": 6,
+     "served_by": [
+      "Anthropic|anthropic/claude-haiku-5.5"
+     ],
+     "setting": "haiku-low",
+     "unusable": 1,
+     "would_fit_study_limit": 7
+    },
+    {
+     "answered": 240,
+     "asked": 240,
+     "completion_tokens_mean": 39.1,
+     "cost_usd": 0.02764,
+     "errors": 0,
+     "finish_reasons": [
+      "stop"
+     ],
+     "first_error": null,
+     "model": "anthropic/claude-haiku-5.5",
+     "prompt_tokens_mean": 956.4,
+     "provider_pinned": "anthropic",
+     "reasoning": {
+      "enabled": false
+     },
+     "reasoning_tokens_max": 0,
+     "reasoning_tokens_mean_when_reasoning": 0,
+     "replies_with_reasoning": 0,
+     "screen_cutoff": 6,
+     "served_by": [
+      "Anthropic|anthropic/claude-haiku-5.5"
+     ],
+     "setting": "haiku-disabled",
+     "unusable": 70,
+     "would_fit_study_limit": 170
+    },
+    {
+     "answered": 240,
+     "asked": 240,
+     "completion_tokens_mean": 5,
+     "cost_usd": 0.01715,
+     "errors": 0,
+     "finish_reasons": [
+      "stop"
+     ],
+     "first_error": null,
+     "model": "openai/gpt-6-luna",
+     "prompt_tokens_mean": 689.6,
+     "provider_pinned": "openai",
+     "reasoning": {
+      "effort": "none"
+     },
+     "reasoning_tokens_max": 0,
+     "reasoning_tokens_mean_when_reasoning": 0,
+     "replies_with_reasoning": 0,
+     "screen_cutoff": 6,
+     "served_by": [
+      "OpenAI|openai/gpt-6-luna"
+     ],
+     "setting": "luna-none",
+     "unusable": 0,
+     "would_fit_study_limit": 240
+    },
+    {
+     "answered": 240,
+     "asked": 240,
+     "completion_tokens_mean": 297.4,
+     "cost_usd": 0.05224,
+     "errors": 0,
+     "finish_reasons": [
+      "stop"
+     ],
+     "first_error": null,
+     "model": "openai/gpt-6-luna",
+     "prompt_tokens_mean": 689.6,
+     "provider_pinned": "openai",
+     "reasoning": {
+      "effort": "minimal"
+     },
+     "reasoning_tokens_max": 844,
+     "reasoning_tokens_mean_when_reasoning": 290.4,
+     "replies_with_reasoning": 240,
+     "screen_cutoff": 6,
+     "served_by": [
+      "OpenAI|openai/gpt-6-luna"
+     ],
+     "setting": "luna-minimal",
+     "unusable": 0,
+     "would_fit_study_limit": 0
+    }
+   ]
+  },
+  "probes_20261102_capped": {
+   "path": "Projects/AgenticCapital/experiment1/results/probes_20261102_capped/summary.json",
+   "sha256": "3c8a5a2bc0718e06af10c1fdcbac68698afdb5ad13562c868dcb0fd84ce78d38",
+   "summary": [
+    {
+     "answered": 240,
+     "asked": 240,
+     "completion_tokens_mean": 5,
+     "cost_usd": 0.01715,
+     "errors": 0,
+     "finish_reasons": [
+      "stop"
+     ],
+     "first_error": null,
+     "max_tokens": 8,
+     "model": "openai/gpt-6-luna",
+     "prompt_tokens_mean": 689.6,
+     "provider_pinned": "openai",
+     "reasoning": {
+      "effort": "none"
+     },
+     "reasoning_tokens_max": 0,
+     "reasoning_tokens_mean_when_reasoning": 0,
+     "replies_with_reasoning": 0,
+     "screen_cutoff": 6,
+     "served_by": [
+      "OpenAI|openai/gpt-6-luna"
+     ],
+     "setting": "luna-none-cap8",
+     "temperature": null,
+     "unusable": 0,
+     "would_fit_study_limit": 240
+    },
+    {
+     "answered": 0,
+     "asked": 5,
+     "completion_tokens_mean": null,
+     "cost_usd": 0,
+     "errors": 5,
+     "finish_reasons": [],
+     "first_error": "HTTP 400: {\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}",
+     "max_tokens": 8,
+     "model": "anthropic/claude-sonnet-5.5",
+     "prompt_tokens_mean": null,
+     "provider_pinned": "anthropic",
+     "reasoning": {
+      "enabled": false
+     },
+     "reasoning_tokens_max": 0,
+     "reasoning_tokens_mean_when_reasoning": 0,
+     "replies_with_reasoning": 0,
+     "screen_cutoff": 6,
+     "served_by": [],
+     "setting": "sonnet-off-cap8",
+     "temperature": 1.0,
+     "unusable": 0,
+     "would_fit_study_limit": 0
+    },
+    {
+     "answered": 0,
+     "asked": 5,
+     "completion_tokens_mean": null,
+     "cost_usd": 0,
+     "errors": 5,
+     "finish_reasons": [],
+     "first_error": "HTTP 400: {\"error\":{\"message\":\"Reasoning is mandatory for this endpoint and cannot be disabled.\",\"code\":400,\"metadata\":{\"provider_name\":null}}}",
+     "max_tokens": 1024,
+     "model": "anthropic/claude-sonnet-5.5",
+     "prompt_tokens_mean": null,
+     "provider_pinned": "anthropic",
+     "reasoning": {
+      "enabled": false
+     },
+     "reasoning_tokens_max": 0,
+     "reasoning_tokens_mean_when_reasoning": 0,
+     "replies_with_reasoning": 0,
+     "screen_cutoff": 6,
+     "served_by": [],
+     "setting": "sonnet-off-uncapped",
+     "temperature": 1.0,
+     "unusable": 0,
+     "would_fit_study_limit": 0
+    }
+   ]
+  },
+  "probes_20261103_temperature": {
+   "path": "Projects/AgenticCapital/experiment1/results/probes_20261103_temperature/summary.json",
+   "sha256": "9837347d0d16ed3369b2315cadf38522a255154b094e99231ca6a41a0d425d50",
+   "summary": {
+    "comparison": {
+     "baseline_default_temperature": {
+      "compared": 240,
+      "same_answer": 125
+     },
+     "t0_pass_a_vs_pass_b": {
+      "compared": 0,
+      "same_answer": 0
+     },
+     "t1_vs_t0_pass_a": {
+      "compared": 0,
+      "same_answer": 0
+     }
+    },
+    "settings": [
+     {
+      "answered": 0,
+      "asked": 5,
+      "completion_tokens_mean": null,
+      "cost_usd": 0,
+      "errors": 5,
+      "finish_reasons": [],
+      "first_error": "HTTP 404: {\"error\":{\"message\":\"No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"code\":404,\"metadata\":{\"routing_funnel\":[{\"step\":\"Initial Endpoints\",\"endpoint_count\":8},{\"step\":\"Filter by Reg",
+      "max_tokens": 8,
+      "model": "openai/gpt-6-luna",
+      "provider_pinned": "openai",
+      "replies_with_reasoning": 0,
+      "served_by": [],
+      "setting": "luna-t0-a",
+      "temperature": 0.0,
+      "unusable": 0
+     },
+     {
+      "answered": 0,
+      "asked": 5,
+      "completion_tokens_mean": null,
+      "cost_usd": 0,
+      "errors": 5,
+      "finish_reasons": [],
+      "first_error": "HTTP 404: {\"error\":{\"message\":\"No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"code\":404,\"metadata\":{\"routing_funnel\":[{\"step\":\"Initial Endpoints\",\"endpoint_count\":8},{\"step\":\"Filter by Reg",
+      "max_tokens": 8,
+      "model": "openai/gpt-6-luna",
+      "provider_pinned": "openai",
+      "replies_with_reasoning": 0,
+      "served_by": [],
+      "setting": "luna-t0-b",
+      "temperature": 0.0,
+      "unusable": 0
+     },
+     {
+      "answered": 0,
+      "asked": 5,
+      "completion_tokens_mean": null,
+      "cost_usd": 0,
+      "errors": 5,
+      "finish_reasons": [],
+      "first_error": "HTTP 404: {\"error\":{\"message\":\"No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"code\":404,\"metadata\":{\"routing_funnel\":[{\"step\":\"Initial Endpoints\",\"endpoint_count\":8},{\"step\":\"Filter by Reg",
+      "max_tokens": 8,
+      "model": "openai/gpt-6-luna",
+      "provider_pinned": "openai",
+      "replies_with_reasoning": 0,
+      "served_by": [],
+      "setting": "luna-t1",
+      "temperature": 1.0,
+      "unusable": 0
+     }
+    ],
+    "verdict": "NO TEMPERATURE ON THIS ROUTE: OpenRouter did not serve the temperature-zero requests (see first_error)."
+   }
+  }
+ },
+ "source": {
+  "branch": "agentic-capital-exp1-luna-proposal",
+  "commit": "2300eda16f7b4321aaa14a7c3eb1755701d64de1",
+  "repository": "jlcatonjr/baseAgent"
+ }
+}
