@@ -414,7 +414,7 @@
   {
    "evidence": [
     {
-     "lines": "11",
+     "lines": "13",
      "path": "baseagent/checks/__init__.py"
     }
    ],
@@ -564,6 +564,116 @@
    "from": "baseagent.checks.manifest",
    "rel": "imports",
    "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "31",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.checks._json"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "25",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.checks._json"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "26",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "27",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "26",
+     "path": "baseagent/checks/trace.py"
+    }
+   ],
+   "from": "baseagent.checks.trace",
+   "rel": "imports",
+   "to": "baseagent.checks._json"
   },
   {
    "evidence": [
@@ -940,6 +1050,17 @@
    "cluster": "baseagent_checks",
    "evidence": [
     {
+     "path": "baseagent/checks/_json.py"
+    }
+   ],
+   "id": "baseagent.checks._json",
+   "kind": "module",
+   "label": "baseagent.checks._json"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
      "path": "baseagent/checks/_repo.py"
     }
    ],
@@ -990,6 +1111,28 @@
    "id": "baseagent.checks.manifest",
    "kind": "module",
    "label": "baseagent.checks.manifest"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "id": "baseagent.checks.runs",
+   "kind": "module",
+   "label": "baseagent.checks.runs"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "id": "baseagent.checks.stream",
+   "kind": "module",
+   "label": "baseagent.checks.stream"
   },
   {
    "cluster": "baseagent_checks",
@@ -1112,11 +1255,14 @@
    "baseagent/agent.py",
    "baseagent/capability.py",
    "baseagent/checks/__init__.py",
+   "baseagent/checks/_json.py",
    "baseagent/checks/_repo.py",
    "baseagent/checks/_report.py",
    "baseagent/checks/_schema.py",
    "baseagent/checks/drift.py",
    "baseagent/checks/manifest.py",
+   "baseagent/checks/runs.py",
+   "baseagent/checks/stream.py",
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
    "baseagent/model.py",
@@ -1127,7 +1273,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "b937f9550d3b3cff6c8c3c7b771288dd79989cb05cbca87d36969f17382324a4",
+  "inputs_sha256": "ca5898893ceb6d5a691e177732e7eb3f55aebd65a555759815ade5ed8f2d235c",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",

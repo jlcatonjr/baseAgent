@@ -89,7 +89,7 @@
     }
    ],
    "from": "baseagent.checks",
-   "label": "6",
+   "label": "9",
    "rel": "imports",
    "to": "baseagent"
   },
@@ -645,7 +645,7 @@
    ],
    "id": "baseagent.checks",
    "kind": "package",
-   "label": "baseagent.checks\n(7 modules)"
+   "label": "baseagent.checks\n(10 modules)"
   },
   {
    "cluster": "models",
@@ -847,11 +847,14 @@
    "baseagent/agent.py",
    "baseagent/capability.py",
    "baseagent/checks/__init__.py",
+   "baseagent/checks/_json.py",
    "baseagent/checks/_repo.py",
    "baseagent/checks/_report.py",
    "baseagent/checks/_schema.py",
    "baseagent/checks/drift.py",
    "baseagent/checks/manifest.py",
+   "baseagent/checks/runs.py",
+   "baseagent/checks/stream.py",
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
    "baseagent/markets/__init__.py",
@@ -950,7 +953,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "551418d819b21fb4ad288ed3f7e05107c1f91d8142b15506651dab391a5685e1",
+  "inputs_sha256": "3bf1a73b54ff6b06c6d6d16704a3b99ebdd9e33c88fd1cc5c4d8f5b81664c3f1",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

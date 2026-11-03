@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>baseAgent analytics</title>
+<link rel="icon" href="lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="lib/theme.css">
+<script type="module" src="lib/hub.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>baseAgent analytics</h1>
+  <nav aria-label="Analytics applications">
+    <a href="index.html" aria-current="page">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
+      <li><a href="results/index.html">Results</a></li>
+      <li><a href="families/index.html" data-nav="compare-families">Compare families</a></li>
+      <li><a href="versions/index.html">Versions</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="compare/index.html">Analysis file</a></li>
+      <li><a href="conformance/index.html">Conformance</a></li>
+      <li><a href="replay/index.html">Trace replay</a></li>
+    </ul></div>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <p class="lede">Analyse what any baseAgent model produces, at three levels: one run, one family (the runs of one
+    setting, one per seed), and several families side by side. The pages read the framework's own file formats, so they
+    work for any model that declares its reporters.</p>
+  <p id="server" class="status" role="status" aria-live="polite">Checking for the results server…</p>
+  <div class="grid-3">
+    <section class="panel route" aria-labelledby="r-browse">
+      <h2 id="r-browse">Browse your results</h2>
+      <p>Every experiment in your registered results folders. Open one to reach its families, its runs and every view of
+        them.</p>
+      <p><a class="cta primary" id="cta-results" href="results/index.html">Open your results</a></p>
+    </section>
+    <section class="panel route" aria-labelledby="r-examples">
+      <h2 id="r-examples">Try the examples</h2>
+      <p>A real Schelling sweep, opened at one family: how its runs differ by seed.</p>
+      <p><a class="cta secondary" id="cta-example" href="ensemble/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Try an example</a></p>
+      <details class="more"><summary>More examples</summary>
+      <ul class="plain">
+        <li><a id="ex-run" href="run/index.html?manifest=../fixtures/schelling-sweep/manifest.json&amp;run=r09">One run</a> (Schelling, stopped early)</li>
+        <li><a href="run/index.html?manifest=../fixtures/cda-market/manifest.json&amp;run=r1">One market run</a> (double auction, ZI traders)</li>
+        <li><a href="ensemble/index.html?manifest=../fixtures/schelling-sweep/manifest.json">One family</a></li>
+        <li><a id="fam-example" href="families/index.html?f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C26424a9dceadbcb0&amp;f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C2163c3ec4097060d&amp;f=..%2Ffixtures%2Fschelling-sweep%2Fmanifest.json%7C7d2196a0d122b488">Compare three families</a></li>
+        <li><a href="accounting/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Run accounting</a> ·
+          <a href="replay/index.html?manifest=../fixtures/schelling-sweep/manifest.json">Replay seeds</a></li>
+        <li><a href="compare/index.html?analysis=../fixtures/example.analysis.json">An analysis file</a> ·
+          <a href="compare/index.html?analysis=../fixtures/example.analysis.v2.json">version 2</a> (synthetic)</li>
+        <li><a href="conformance/index.html?summary=../fixtures/conformance.json">Conformance of the language ports</a></li>
+      </ul>
+      </details>
+    </section>
+    <section class="panel route" aria-labelledby="r-disk">
+      <h2 id="r-disk">Open files from your disk</h2>
+      <p>No server needed: open a batch folder (the one holding <code>manifest.json</code>) or an analysis file. The other
+        views are in the menu above.</p>
+      <p class="next-steps"><a class="cta secondary" href="ensemble/index.html">Open a batch folder</a>
+        <a class="cta secondary" href="compare/index.html">Open an analysis file</a></p>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="words-h">
+    <h2 id="words-h">The words these pages use</h2>
+    <dl class="kv">
+      <dt>Experiment</dt><dd>One recorded batch of runs, with its question, design and code.</dd>
+      <dt>Setting</dt><dd>One set of parameter values.</dd>
+      <dt>Family</dt><dd>The runs of one setting, one per seed.</dd>
+      <dt>Run</dt><dd>One execution of the model with one setting and one seed.</dd>
+      <dt>Reporter</dt><dd>A value the model declares and records over time, such as segregation.</dd>
+      <dt>Censored</dt><dd>A run stopped early (by a step or time limit), so its last value is where it stopped, not its outcome.</dd>
+    </dl>
+  </section>
+  <details class="help panel" id="setup">
+    <summary>Set up the results server</summary>
+    <p>Register the folders that hold your results, record experiments into them, and browse them from Results:</p>
+    <pre><code>python -m baseagent.analytics.results roots add ~/results --label main
+python -m baseagent.analytics.results record --root main --name "threshold sweep" \
+    --spec models.analytics_specs:SCHELLING --design design.json --question "Does segregation rise with the threshold?"
+python -m baseagent.analytics.results serve      # then open http://127.0.0.1:8765/</code></pre>
+    <p>The server reads only your registered folders, and only their results files; it writes nothing.</p>
+  </details>
+  <p class="notice info">The Schelling example is a real run of the plain model with one setting that fails on purpose
+    (density 1.5). The analysis-file examples are synthetic: their numbers are invented to test the layout.</p>
+</main>
+</body>
+</html>

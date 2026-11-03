@@ -7,6 +7,128 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- Analytics as a framework feature, version 1 (experimental; report
+  `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md` §6, F1–F4 and S3, M1, M4, R1):
+  `baseagent.analytics` (declarations with read-only scalar facets, a collector that records when each value was
+  measured, run records that keep failed and censored runs, a batch runner for replications, factorial,
+  Latin-hypercube and rows designs, confined to create-only writes under its output folder and refusing any
+  declaration marked `augmented`); the schemas `baseagent-table/v1`, `baseagent-run/v1`, `baseagent-manifest/v1`, `baseagent-stream/v1` and
+  the draft `baseagent-analysis/v1`; the checks `python -m baseagent.checks.stream` and `python -m baseagent.checks.runs`;
+  the Schelling spec `models/analytics_specs.py`; and four browser applications in `analytics/` (trace replay with a
+  several-seed strip, replications (now "One family"), run accounting, a comparison panel that computes nothing), with a Playwright suite,
+  its mutation check, and a no-dependency data check in CI. Guide: `docs_src/guides/analytics.md`.
+- Results tracking (experimental): `python -m baseagent.analytics.results` keeps a registry of results folders
+  (`roots add|remove|select|list`), runs a design as a named experiment (`record`, writing `baseagent-experiment/v1`
+  first and the manifest last), lists a folder's experiments including older batch folders found by discovery
+  (`list`), and serves the pages read-only on 127.0.0.1 (`serve`). New pages: Results (pick a folder, an experiment,
+  families and runs), One run, and Several families (two or more settings, from one or several experiments, compared
+  descriptively with Student-t and Welch intervals). Schema `experiment.schema.json`.
+- Analytics v2 (experimental; metaplan `tmp/by-week/2026-W44/analytics-v2/METAPLAN.md`, six lanes in parallel):
+  - an Experiment 1 importer (`baseagent.analytics.adapters.exp1`: controls and T51 to experiments with a runs table,
+    inline periods, LLM call accounting and recorded checks; gated on a verified release);
+  - signed release records (`baseagent-release/v1`, verified against the pinned operator key; `releases` command; an
+    operator signing script; a release banner on every page showing released data);
+  - analysis v2 (DRAFT) in the comparison panel, with several intervals per comparison, and the `exp1_analysis`
+    adapter;
+  - phases, exclusions and LLM call accounting in the run accounting and family pages;
+  - a CDA market spec and market view, and a measure dictionary for the 39 run measures and 13 period fields, written
+    from the specifications;
+  - `code.files` / `code.identity` provenance; a Versions page; a conformance adapter and Conformance page;
+  - deterministic fixtures, and plugin test scaffolding;
+  - the one-family page scales to 44,000-run experiments.
+
+  Schemas: `release`, `measures`, `conformance`; additive fields in `run`, `manifest`, `table`, `experiment`,
+  `analysis`. `checks.runs` reads runs tables.
+- Analytics navigation (experimental; two UX audit rounds, plan `tmp/by-week/2026-W44/analytics-navigation-ux.plan.md`):
+  a shorter site nav (Overview; Browse: Results, Compare families, Versions; Open a file: Analysis file, Conformance,
+  Trace replay); a context bar on every experiment view (`analytics/lib/context.js`: a breadcrumb, the experiment's
+  views with the open data in every link, the Data line, and "On this page" on long pages); Results addressed by
+  `#root=&exp=` (Back, reload and shared links work) with the comparison tray under the families; Compare families
+  opens the families chosen on Results; empty pages say what they show and how to open data; choices kept in the
+  address; status lines without paths; a hub with the results server's state, three routes and a glossary. Renamed
+  pages: Several families is Compare families, Comparison panel is Analysis file.
+- Analytics: every path walked and its findings fixed (plan `tmp/by-week/2026-W44/path-fixes-r1-r18.plan.md`; report
+  `Projects/VisualizationAndTrace/garden-research/path-investigation.md`). Each fix has an e2e check and a mutation.
+  - A run's replay keeps its experiment, family, run and status.
+  - Replay is offered only where a trace exists.
+  - An address naming what the data doesn't hold says so.
+  - Load errors are alerts.
+  - A missing results folder is named, with the way on.
+  - A withheld experiment shows no run count.
+  - More choices are kept in the address (phase, Run accounting's, the replay's).
+  - Families are named by their settings, and headings name what is open.
+  - Compare families' labels keep what tells rows apart, and say when lines coincide.
+  - A chart is one tab stop, with the arrow keys moving among its marks.
+  - Market quotes: asks are squares, bids circles.
+  - Downloads carry the experiment's name.
+- Analytics, round 2 of the path fixes (metaplan `tmp/by-week/2026-W44/round2/METAPLAN.plan.md`, eight lanes,
+  partly in parallel), after a UX audit of round 1:
+  - **Errors and notices:**
+    - errors have their own alert node, cleared by the next change of a choice or the next status;
+    - a substitution notice sits under the context bar, is announced, and goes when the family, run, folder or reporter
+      chooser changes;
+    - Versions names an unknown folder in its address.
+  - **Charts:**
+    - each chart is a group named by its caption, and describes its arrow keys once;
+    - on One family (data opened by link) each dot opens its run;
+    - long labels drop a leading timestamp, then whole words from the middle.
+  - **Markets:** the legend draws the marks' real shapes, with the CE price in words.
+  - **Replay:** a run's replay shows its status and notice, grid or not.
+  - **Results:** the focused Summary heading names the experiment.
+  - **Missing folders:** the hub and Results name a missing folder with its path, and the command in code style.
+  - **Tests:**
+    - a slow, self-starting paths suite (`analytics/tests/paths/paths.mjs`, 25 journeys);
+    - a synthetic trend fixture (`fixtures/trend-sweep`) for research task N14;
+    - `mutations.mjs --file` and per-lane `tests/budgets.d/`.
+- Analytics, round 3 (the items left open; plans `tmp/by-week/2026-W44/round3/`):
+  - **Run links.** On One family (data opened by link), each run's dot is a real SVG link to its run page (UX-256).
+    You chose the run page over the replay. A new tab, a middle click and copying the link work natively.
+  - **Focus and target size.** A focused dot gets a ring on the dot itself (UX-264). The run ids in the value-per-run
+    table are links to the same runs, a larger target than the 8 px dots (UX-265).
+  - **Shared code and tests.** Run addresses come from `viewHref` (UX-266); tests cover the arrow keys and the
+    description (UX-267).
+  - **Budgets.** Choice budgets were lowered to the measured counts (82 numbers), then One family pages were raised
+    by one link per run for UX-265, with the reason in `budgets.json`'s note.
+  - **Main merged in.** `origin/main` was merged into the branch. The daily summary was joined by appending; the
+    security log is main's bytes plus this branch's rows.
+  - **Cleanup.** The round-2 lane worktrees were removed.
+- Analytics: pinned chart settings (plan `tmp/by-week/2026-W45/pinned-controls/`). On One family, Compare families,
+  Replay, Run accounting and One run, the settings stay at the top of the window while scrolling (`pinOnScroll`, for
+  every `[data-pin]` block): a placeholder keeps their space, scroll padding keeps focus clear of them, and the bar
+  is a group named for what it governs, for screen readers only (no line of text is shown above the settings). A bar taller than a third of the window is not pinned; there a "Settings" button opens the
+  settings as a panel over the page. Charts are now measured before they are
+  emptied, so a redraw near the bottom of a page no longer pulls the scroll position up. `@ux-designer`'s audit
+  (UX-300..306) is applied, except two hand checks (below). Checks: `tests/pages/pinned.mjs`, proven by the 25
+  mutations in `tests/mutations.d/pinned.mjs`.
+- Analytics: an "Average line" dropdown on One family and Compare families draws the trajectories' thick line as the
+  median (the default) or the mean at each sample (`?avg=mean`); `bandByTick` gives each sample's mean, and the
+  trajectories' tables add a mean column. Checks: `tests/pages/avg_line.mjs`, proven by `tests/mutations.d/avg_line.mjs`
+  (15 mutations).
+- Analytics: each run against the median and the mean (plan `tmp/by-week/2026-W45/run-marks/`). One family and
+  Compare families have one page-level "Show each run" toggle and "Run opacity" slider, kept in the address
+  (`?runs=hidden`, `?opacity=`). They act on every chart that draws runs: the trajectories' run lines (now drawn on
+  Compare families too, under each median) and the values next to the mean (a dashed mean line through One family's
+  dots; each family's runs behind its ringed mean on Compare families; each completed run's value by the running mean,
+  at its place in seed order). A "Runs drawn as" box draws the trajectories'
+  runs as points (the default) or lines (`?runsas=lines`). Hovering a run shows its tooltip (run, status, nearest
+  sample) and lights the whole run up. Captions follow the toggle. `@ux-designer`'s
+  audit (UX-280..289) is applied. Checks: `tests/pages/run_marks.mjs`, proven by the 57 mutations in
+  `tests/mutations.d/run_marks.mjs`. Existing checks that counted every circle in a dot-and-interval chart now count
+  the mean marks only.
+- Analytics: the paths users are expected to follow are drawn as steps (plan `tmp/by-week/2026-W44/paths-cta/`; path
+  map by `@ux-designer`; built in three parallel lanes).
+  - **Next steps.** Each view has a "Next steps" bar with one filled primary step and up to three outlined ones. The
+    Summary's primary depends on the data: run accounting first when runs did not complete.
+  - **Row actions.** In tables, families, runs and experiments are bold row actions with "›".
+  - **Empty pages and the hub.** Empty pages offer buttons. The hub has one primary step, and its duplicate links are
+    gone.
+  - **Tabs.** The experiment's tabs are a flat underlined strip, so they never look like buttons. A narrow strip scrolls
+    with faded edges.
+  - **Checks.** The e2e suite checks every screen for at most one primary step, no button styling on tabs, crumbs or
+    nav, and no plain path link in the main area. Budgets were raised by each page's bar, with the reason recorded.
+- `check-report.schema.json` (public) accepts two more `kind` values, `stream` and `runs`, for the two new check
+  runners (additive: every earlier report still validates).
+
 - `Grid.locale_for(..., expose=(...))` (Endo.js `localeFor(agent, radius, moore, moveRadius, { expose })`): the view's
   `neighbours()` returns read-only `Neighbour` facets (`aid` plus the exposed attributes, copied at the call; values only
   int, float, str, bool, None or tuples of these; properties, descriptors and `_names` refused), and `tally(name)`
@@ -82,6 +204,11 @@ private and is never published.
   caller uses the object path.
 
 ### Fixed
+- Analytics: One run opened from your disk after a link showed the disk data under the linked experiment's name, and
+  its links opened the other experiment's files (UX-214).
+- Traces the CDA market writes (`CDATrace`) failed `python -m baseagent.checks.trace` with HALT ("unknown property
+  'metadata'"): the trace schema now allows an optional `metadata` object, which renderers ignore. The CDA model is
+  unchanged.
 - viz: the Sugarscape and DGA adapters read the field through the models' public accessors (`sugarCells()`,
   `twoGoodCells()`) instead of their private state; traces are byte-identical before and after. The README and
   comments no longer say the native columns replay traces: they run live through `viz/live-server.mjs`. The unused

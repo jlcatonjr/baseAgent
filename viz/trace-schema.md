@@ -73,6 +73,12 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
    `ports/endojs/models/schelling.mjs`, shared with the viz engine). Both are ordinary `legend`
    objects to the renderer; the palette source differs, the contract does not.
 
+7. **`metadata`** (optional object) carries model-specific run metadata, such as the CDA market's
+   institution, grid and competitive equilibrium (`CDATrace` in `baseagent/markets/cda/model.py`).
+   Renderers ignore it. Before 2026-10-30 the schema did not list it, so CDA traces failed
+   `python -m baseagent.checks.trace`; the schema now allows it (report
+   `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`, F4).
+
 ## How a port emits it
 
 Any language writes this JSON to a file (or stdout). In-session validated emitters:

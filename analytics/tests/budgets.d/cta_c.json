@@ -1,0 +1,44 @@
+{
+ "pages": {
+  "cta-c-family-many": {
+   "controls": 44,
+   "aboveFold": 26
+  },
+  "cta-c-family-one": {
+   "controls": 40,
+   "aboveFold": 24
+  },
+  "cta-c-family-untraced": {
+   "controls": 42,
+   "aboveFold": 26
+  },
+  "cta-c-run-completed": {
+   "controls": 44,
+   "aboveFold": 23
+  },
+  "cta-c-run-completed-untraced": {
+   "controls": 35,
+   "aboveFold": 21
+  },
+  "cta-c-run-censored": {
+   "controls": 45,
+   "aboveFold": 24
+  },
+  "cta-c-run-failed": {
+   "controls": 25,
+   "aboveFold": 22
+  },
+  "cta-c-accounting-stopped": {
+   "controls": 52,
+   "aboveFold": 25
+  },
+  "cta-c-accounting-done-many": {
+   "controls": 43,
+   "aboveFold": 25
+  },
+  "cta-c-accounting-done-one": {
+   "controls": 35,
+   "aboveFold": 23
+  }
+ }
+}

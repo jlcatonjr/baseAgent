@@ -1,0 +1,44 @@
+{
+ "schema": "baseagent-analysis/v2",
+ "title": "Synthetic example naming a release: banner test only",
+ "synthetic": true,
+ "note": "Invented numbers for testing the release banner. They describe no model, run or experiment.",
+ "produced_by": {
+  "tool": "analytics/fixtures_gen/release_banner.py",
+  "version": "1"
+ },
+ "declared_at": null,
+ "data_at": null,
+ "preregistered": null,
+ "method": {
+  "interval": null,
+  "level": null
+ },
+ "sources": [
+  {
+   "path": "synthetic/ANALYSIS.json",
+   "sha256": null,
+   "release": "synthetic-banner-example"
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "R1",
+   "label": "Synthetic comparison under a release",
+   "band": "primary",
+   "unit": "fraction",
+   "estimate": 0.08,
+   "n": 12,
+   "verdict": null,
+   "intervals": [
+    {
+     "kind": "two_sided",
+     "level": null,
+     "lo": -0.02,
+     "hi": 0.03,
+     "method": null
+    }
+   ]
+  }
+ ]
+}

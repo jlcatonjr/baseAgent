@@ -1,0 +1,263 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "synthetic-xaxis-edges",
+ "declaration": {
+  "model": "synthetic-xaxis-edges",
+  "reporters": [
+   {
+    "name": "total",
+    "level": "model",
+    "unit": "units",
+    "description": "synthetic: a running total that never decreases"
+   },
+   {
+    "name": "stock",
+    "level": "model",
+    "unit": "units",
+    "description": "synthetic: a stock drawn down, never increasing"
+   },
+   {
+    "name": "placed",
+    "level": "model",
+    "unit": "units",
+    "description": "synthetic: rises; seed 3 records none of it"
+   },
+   {
+    "name": "y",
+    "level": "model",
+    "unit": "units",
+    "description": "synthetic: tick plus seed; seed 2 records none at ticks 8-11"
+   }
+  ],
+  "augmented": false,
+  "warmup": null,
+  "portrayal": null,
+  "has_stop": false,
+  "has_trace": false,
+  "time_unit": "tick"
+ },
+ "design": {
+  "steps": 20,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "levels": [
+   "model"
+  ],
+  "kind": "factorial",
+  "params": {
+   "factorial": {
+    "case": [
+     "edges"
+    ]
+   }
+  }
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "f1456558fb3ca2f6",
+   "params": {
+    "case": "edges"
+   }
+  }
+ ],
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "counts": {
+  "completed": 3,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r1",
+   "model": "synthetic-xaxis-edges",
+   "port": "python",
+   "config_id": "f1456558fb3ca2f6",
+   "params": {
+    "case": "edges"
+   },
+   "seed": 1,
+   "steps_requested": 20,
+   "steps_done": 20,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 20 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "total": 22.0,
+    "stock": 56.0,
+    "placed": 21.0,
+    "y": 21
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r1/model.table.json",
+     "sha256": "94a95b6783754fb01543a6043ae3c8dcae40900316f75297ad9a8b4a023074ae",
+     "bytes": 1146
+    },
+    "model_table_csv": {
+     "path": "runs/r1/model.table.csv",
+     "sha256": "028251a16e01f6bac880fc4611246b4035e0edb97ffda948b2c937666c90844d",
+     "bytes": 436
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r2",
+   "model": "synthetic-xaxis-edges",
+   "port": "python",
+   "config_id": "f1456558fb3ca2f6",
+   "params": {
+    "case": "edges"
+   },
+   "seed": 2,
+   "steps_requested": 20,
+   "steps_done": 20,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 20 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "total": 24.0,
+    "stock": 52.0,
+    "placed": 22.0,
+    "y": 22
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r2/model.table.json",
+     "sha256": "50c9d3bbe6b1f5daee05f96e63f8de679be3c9c15fb9a2dcb6bc0380e32575e9",
+     "bytes": 1146
+    },
+    "model_table_csv": {
+     "path": "runs/r2/model.table.csv",
+     "sha256": "eeb317a4fe37e61aaa1ac860b302318e4e3bef1b6c584930a1e9648b37e9e506",
+     "bytes": 420
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r3",
+   "model": "synthetic-xaxis-edges",
+   "port": "python",
+   "config_id": "f1456558fb3ca2f6",
+   "params": {
+    "case": "edges"
+   },
+   "seed": 3,
+   "steps_requested": 20,
+   "steps_done": 20,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 20 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "total": 26.0,
+    "stock": 48.0,
+    "placed": null,
+    "y": 23
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r3/model.table.json",
+     "sha256": "7b237789a287f287de2396c1a926d50a64c9c25c4d39b34a71ef1d4d01088e57",
+     "bytes": 1150
+    },
+    "model_table_csv": {
+     "path": "runs/r3/model.table.csv",
+     "sha256": "112820a2e463f8a0519e939d58a9547b771f12371327e46fd3bc498c04d2f57f",
+     "bytes": 356
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  }
+ ]
+}

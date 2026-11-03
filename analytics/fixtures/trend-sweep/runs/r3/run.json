@@ -1,0 +1,54 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r3",
+ "model": "synthetic-trend",
+ "port": "python",
+ "config_id": "b1e023e7356da92a",
+ "params": {
+  "shape": "settles-early"
+ },
+ "seed": 3,
+ "steps_requested": 30,
+ "steps_done": 30,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "ran the 30 requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "level": 0.798,
+  "change": 0.0002
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r3/model.table.json",
+   "sha256": "3b73ee1055e7be24fc1c7518e7063394698a9f5eff52a09bb07838b1950106e0",
+   "bytes": 1057
+  },
+  "model_table_csv": {
+   "path": "runs/r3/model.table.csv",
+   "sha256": "5b9b7f54e63267664294a61d6936f6fdcbbd3f8efb1076fb518235fe719586e8",
+   "bytes": 529
+  }
+ },
+ "time_unit": "tick"
+}

@@ -1,0 +1,24 @@
+{
+ "pages": {
+  "rm-one-family": {
+   "controls": 44,
+   "aboveFold": 26
+  },
+  "rm-running": {
+   "controls": 45,
+   "aboveFold": 27
+  },
+  "rm-histogram": {
+   "controls": 45,
+   "aboveFold": 27
+  },
+  "rm-compare": {
+   "controls": 41,
+   "aboveFold": 28
+  },
+  "rm-compare-many": {
+   "controls": 44,
+   "aboveFold": 29
+  }
+ }
+}

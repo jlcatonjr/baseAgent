@@ -1,0 +1,6 @@
+/* Conformance page: one card per port. Tokens from ../lib/theme.css. */
+.ports { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.ports article { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; }
+.ports h3 { font-size: 1rem; margin: 0 0 6px; }
+.ports .verdict { font-weight: 600; margin: 0 0 6px; }
+.ports pre { margin: 2px 0; max-height: 160px; }

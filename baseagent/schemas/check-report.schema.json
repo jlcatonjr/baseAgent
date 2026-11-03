@@ -9,7 +9,7 @@
   "properties": {
     "schema": {"const": "baseagent-check-report/v1"},
     "version": {"type": "string", "minLength": 1},
-    "kind": {"enum": ["manifest", "trace", "drift"]},
+    "kind": {"enum": ["manifest", "trace", "drift", "stream", "runs"]},
     "verdict": {"enum": ["PASS", "CONDITIONAL_PASS", "HALT"]},
     "findings": {
       "type": "array",

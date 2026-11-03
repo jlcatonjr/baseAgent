@@ -1,0 +1,149 @@
+{
+ "schema": "baseagent-experiment/v1",
+ "id": "20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory",
+ "name": "SYNTHETIC Experiment 1 T51 synthetic-model confirmatory",
+ "question": null,
+ "tags": [
+  "imported",
+  "exp1",
+  "t51",
+  "synthetic"
+ ],
+ "notes": "SYNTHETIC: invented values in the shape of Experiment 1's files; they describe no result. Imported by python -m baseagent.analytics.adapters.exp1 t51.",
+ "study": "exp1-synthetic",
+ "supersedes": null,
+ "started": "2026-10-30T00:00:00Z",
+ "spec": {
+  "target": "adapter:exp1:t51",
+  "model": "exp1-cda"
+ },
+ "design": {
+  "steps": 5,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   500001,
+   500002,
+   500003,
+   500004,
+   500005,
+   500006
+  ],
+  "kind": "rows",
+  "levels": [
+   "model"
+  ],
+  "params": {}
+ },
+ "code": {
+  "package": "exp1-harness",
+  "version": "v99-synthetic",
+  "commit": null,
+  "ref": null,
+  "dirty": null,
+  "identity": "9999999999999999999999999999999999999999999999999999999999999999"
+ },
+ "host": {
+  "id": "unknown",
+  "system": "unknown",
+  "machine": "unknown"
+ },
+ "release": null,
+ "source": {
+  "adapter": "exp1",
+  "kind": "t51",
+  "model": {
+   "slug": "synthetic-model",
+   "provider": "synthetic",
+   "temperature": 1.0,
+   "top_p": 1,
+   "max_tokens": 16,
+   "frequency_penalty": 0,
+   "presence_penalty": 0,
+   "seed_policy": {
+    "rule": "none"
+   }
+  },
+  "phase": "confirmatory",
+  "tier": "confirmatory",
+  "cohort": 1,
+  "synthetic": true,
+  "files": [
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500001.result.json",
+    "sha256": "d65a8d9a9ebd1f04602933e5f384df394957c0ae0cbd93fda517d1f6151b6c68",
+    "bytes": 2944
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500002.result.json",
+    "sha256": "dfc8b4538f9b43e4b187179f48aea8c6454ad439e91803a3231e0e6874500ee1",
+    "bytes": 2939
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500003.result.json",
+    "sha256": "a1df82681f4b7aeee957bcafc193ec1f3ee19aa0336267dc8a7831b95af675cd",
+    "bytes": 2939
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500004.result.json",
+    "sha256": "0118c9066f40fed06b0e8e6830898fd07c58ff7e4ccd01543a69d052538ee452",
+    "bytes": 2930
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500005.result.json",
+    "sha256": "6499237dacb734001a8ff6aa6002847dac710ace1e2b0adbea0dd764e1a24291",
+    "bytes": 2939
+   },
+   {
+    "path": "synthetic-model/LS-A_confirmatory_500006.result.json",
+    "sha256": "415c49ef8056b46a56ee592b9b4ed12dacf1978a63f3fd7292ab9170caf40a93",
+    "bytes": 2943
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500001.result.json",
+    "sha256": "d12f6f06c2fdeae2f5c083f75e02978cc5c81f435c9ea3843326de962b947c8c",
+    "bytes": 2932
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500002.result.json",
+    "sha256": "3d1df3c5aff92663064297b62ff6b3568fbba8476de2385769f7dbbab17b629d",
+    "bytes": 2940
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500003.result.json",
+    "sha256": "51e75f87c4fd1a19d40700842ce503cf061d06e2c84d56ee74472e185afc0ae1",
+    "bytes": 2937
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500004.result.json",
+    "sha256": "cd0d7ee028cbd66270bc1f38c2d1969df4d047a24a82f8549eaabb32ae8a6b88",
+    "bytes": 2935
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500005.result.json",
+    "sha256": "3c5c21d1de487a4dbf38d74c3f3fb4351a9fb6134e5b836936e73183dae2b75e",
+    "bytes": 2938
+   },
+   {
+    "path": "synthetic-model/LS-B_confirmatory_500006.result.json",
+    "sha256": "7848f9846d0ffbd7ac90f73b86231a537c698cd5193da896f0a9080b0c878a30",
+    "bytes": 2941
+   }
+  ],
+  "dropped": [
+   "amendments",
+   "fingerprints",
+   "journal",
+   "limits",
+   "manifest",
+   "published",
+   "replay",
+   "sessions",
+   "violation_detail",
+   "wealth"
+  ],
+  "nonfinite_to_null": 0,
+  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
+  "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
+ }
+}

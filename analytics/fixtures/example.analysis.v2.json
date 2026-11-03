@@ -1,0 +1,386 @@
+{
+ "schema": "baseagent-analysis/v2",
+ "title": "Synthetic ANALYSIS.json (synthetic-model): layout test only",
+ "synthetic": true,
+ "note": "Invented values in the shape of Experiment 1's ANALYSIS.json (analytics/fixtures_gen/exp1_shapes.py). They describe no model, run or experiment.",
+ "produced_by": {
+  "tool": "baseagent.analytics.adapters.exp1_analysis",
+  "version": "1"
+ },
+ "declared_at": null,
+ "data_at": null,
+ "preregistered": null,
+ "method": {
+  "interval": null,
+  "level": null
+ },
+ "sources": [
+  {
+   "path": "analytics/fixtures/exp1-shapes/t51/synthetic-model/ANALYSIS.json",
+   "sha256": "cfac1652709b4eb9b1a714e8731c1ffc47344486ffcbe55c1fb07b0128553e55",
+   "release": null
+  }
+ ],
+ "comparisons": [
+  {
+   "id": "C1",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": -0.0433,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label A",
+   "intervals": [
+    {
+     "kind": "directional_interval",
+     "level": null,
+     "lo": -0.0307,
+     "hi": 0.0214,
+     "method": null
+    },
+    {
+     "kind": "equivalence_interval",
+     "level": null,
+     "lo": -0.0016,
+     "hi": 0.0358,
+     "method": null
+    },
+    {
+     "kind": "welch_directional_interval",
+     "level": null,
+     "lo": 0.0485,
+     "hi": 0.0853,
+     "method": null
+    }
+   ],
+   "details": {
+    "delta": 0.05,
+    "kind": "pair",
+    "level": 0.99,
+    "method": "synthetic",
+    "n_comparator": 1000,
+    "n_llm_undefined": 0,
+    "se": 0.01,
+    "n taken from (adapter)": "n_llm"
+   },
+   "qualifiers": [
+    "collapse sensitivity: probability_unseen = 0.1",
+    "collapse sensitivity: sensitive = no",
+    "collapse sensitivity: tipping_share = 0.2"
+   ]
+  },
+  {
+   "id": "C2",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": 0.033,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label B",
+   "intervals": [
+    {
+     "kind": "directional_interval",
+     "level": null,
+     "lo": -0.0227,
+     "hi": 0.005,
+     "method": null
+    },
+    {
+     "kind": "equivalence_interval",
+     "level": null,
+     "lo": 0.0192,
+     "hi": 0.0395,
+     "method": null
+    },
+    {
+     "kind": "welch_directional_interval",
+     "level": null,
+     "lo": 0.0438,
+     "hi": 0.1195,
+     "method": null
+    }
+   ],
+   "details": {
+    "delta": 0.05,
+    "kind": "pair",
+    "level": 0.99,
+    "method": "synthetic",
+    "n_comparator": 1000,
+    "n_llm_undefined": 0,
+    "se": 0.01,
+    "n taken from (adapter)": "n_llm"
+   },
+   "qualifiers": []
+  },
+  {
+   "id": "C3",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": 0.0163,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label B",
+   "intervals": [
+    {
+     "kind": "directional_interval",
+     "level": null,
+     "lo": 0.0455,
+     "hi": 0.1034,
+     "method": null
+    },
+    {
+     "kind": "equivalence_interval",
+     "level": null,
+     "lo": 0.0326,
+     "hi": 0.0873,
+     "method": null
+    },
+    {
+     "kind": "welch_directional_interval",
+     "level": null,
+     "lo": -0.0766,
+     "hi": -0.0269,
+     "method": null
+    }
+   ],
+   "details": {
+    "delta": 0.05,
+    "kind": "pair",
+    "level": 0.99,
+    "method": "synthetic",
+    "n_comparator": 1000,
+    "n_llm_undefined": 0,
+    "se": 0.01,
+    "n taken from (adapter)": "n_llm"
+   },
+   "qualifiers": []
+  },
+  {
+   "id": "C4",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": 0.0445,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label B",
+   "intervals": [
+    {
+     "kind": "directional_interval",
+     "level": null,
+     "lo": 0.0344,
+     "hi": 0.0563,
+     "method": null
+    },
+    {
+     "kind": "equivalence_interval",
+     "level": null,
+     "lo": -0.0473,
+     "hi": 0.0156,
+     "method": null
+    },
+    {
+     "kind": "welch_directional_interval",
+     "level": null,
+     "lo": -0.0199,
+     "hi": 0.009,
+     "method": null
+    }
+   ],
+   "details": {
+    "delta": 0.05,
+    "kind": "pair",
+    "level": 0.99,
+    "method": "synthetic",
+    "n_comparator": 1000,
+    "n_llm_undefined": 0,
+    "se": 0.01,
+    "n taken from (adapter)": "n_llm"
+   },
+   "qualifiers": []
+  },
+  {
+   "id": "C5",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": 0.01,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label C",
+   "intervals": [
+    {
+     "kind": "interval",
+     "level": null,
+     "lo": 0.0184,
+     "hi": 0.0625,
+     "method": null
+    }
+   ],
+   "details": {
+    "activity_safeguard": true,
+    "dispersion_safeguard": false,
+    "kind": "centering",
+    "level": 0.99,
+    "material": 0.05,
+    "method": "synthetic",
+    "runs_trading": 110,
+    "se": 0.01,
+    "n taken from (adapter)": "runs"
+   },
+   "qualifiers": []
+  },
+  {
+   "id": "C6",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": null,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label D",
+   "intervals": [],
+   "details": {
+    "kind": "discipline",
+    "level": 0.99,
+    "rates": {
+     "llm": 0.1,
+     "zi_u": 0.3
+    },
+    "runs_trading": 118,
+    "tau": 0.1,
+    "n taken from (adapter)": "runs"
+   },
+   "qualifiers": []
+  },
+  {
+   "id": "C7",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": -0.0432,
+   "interval": null,
+   "n": 120,
+   "verdict": "synthetic label A",
+   "intervals": [
+    {
+     "kind": "directional_interval",
+     "level": null,
+     "lo": -0.0643,
+     "hi": 0.0087,
+     "method": null
+    },
+    {
+     "kind": "equivalence_interval",
+     "level": null,
+     "lo": -0.0235,
+     "hi": 0.0212,
+     "method": null
+    },
+    {
+     "kind": "welch_directional_interval",
+     "level": null,
+     "lo": -0.0471,
+     "hi": -0.0074,
+     "method": null
+    }
+   ],
+   "details": {
+    "delta": 0.05,
+    "kind": "pair",
+    "level": 0.99,
+    "method": "synthetic",
+    "n_comparator": 1000,
+    "n_llm_undefined": 0,
+    "se": 0.01,
+    "direction": "synthetic",
+    "n taken from (adapter)": "n_llm"
+   },
+   "qualifiers": []
+  },
+  {
+   "id": "C8",
+   "label": null,
+   "band": null,
+   "unit": null,
+   "estimate": null,
+   "interval": null,
+   "n": null,
+   "verdict": "synthetic label E",
+   "intervals": [],
+   "details": {
+    "kind": "per-control",
+    "level": 0.99,
+    "per_control": {
+     "ZIP": {
+      "diff": 0.01
+     },
+     "GD": {
+      "diff": -0.02
+     }
+    }
+   },
+   "qualifiers": []
+  }
+ ],
+ "details": {
+  "analysis_code": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "cohort": 1,
+  "collapse_sensitivity": {
+   "C1": {
+    "probability_unseen": 0.1,
+    "sensitive": "no",
+    "tipping_share": 0.2
+   }
+  },
+  "expected_service": {
+   "model": "synthetic-model",
+   "model_aliases": [],
+   "provider": "synthetic",
+   "provider_aliases": []
+  },
+  "exploratory": false,
+  "final_comparator_block": {
+   "code_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "runs": "synthetic",
+   "runs_per_cell": 1000,
+   "runs_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "seeds": "100001..",
+   "summary": "synthetic",
+   "summary_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "incomplete_cells": {},
+  "inference": "synthetic",
+  "interaction": {
+   "ci95": [
+    -0.1,
+    0.1
+   ],
+   "estimate": 0.0,
+   "note": "synthetic"
+  },
+  "labels": {
+   "LS-B": "synthetic label A"
+  },
+  "lower_tail": {
+   "LS-B": {
+    "mean": 0.5,
+    "minimum": 0.1,
+    "n": 120,
+    "runs_below_comparator_1st_percentile": 2
+   }
+  },
+  "model": "synthetic-model",
+  "pilot_runs_excluded": 40,
+  "plan_sha": "1111111111111111111111111111111111111111111111111111111111111111",
+  "robustness": {},
+  "runs_of_other_cohorts_excluded": 0,
+  "runtime": {
+   "python": "synthetic"
+  },
+  "side_runs": {}
+ }
+}

@@ -1,0 +1,15 @@
+/* Versions page: lineage chains (oldest first). Tokens from ../lib/theme.css. */
+ol.lineage { list-style: none; margin: 8px 0 16px; padding: 0; border-left: 3px solid var(--border); }
+ol.lineage > li { position: relative; margin: 0 0 10px; padding: 4px 0 4px 16px; }
+ol.lineage > li::before {
+  content: ""; position: absolute; left: -8px; top: 10px; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--surface-1); border: 3px solid var(--accent);
+}
+ol.lineage > li.broken::before { border-color: var(--status-warning); border-style: dashed; }
+ol.lineage .exp-h { font-weight: 600; margin: 0; }
+ol.lineage .exp-id { color: var(--text-muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+ol.lineage .rel { font-size: 0.85rem; color: var(--text-secondary); margin: 2px 0; }
+ol.lineage .kv { margin-top: 4px; }
+.study-h { font-size: 0.95rem; margin: 12px 0 4px; }
+.checks { margin: 4px 0 0; font-size: 0.85rem; }
+.checks h4 { font-size: 0.85rem; margin: 6px 0 2px; }

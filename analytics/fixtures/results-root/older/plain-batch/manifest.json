@@ -1,0 +1,308 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "schelling",
+ "declaration": {
+  "model": "schelling",
+  "reporters": [
+   {
+    "name": "segregation",
+    "level": "model",
+    "unit": "fraction",
+    "description": "mean share of same-kind occupied neighbours (agents with no occupied neighbour omitted)"
+   },
+   {
+    "name": "unhappy",
+    "level": "model",
+    "unit": "agents",
+    "description": "agents below their same-kind threshold"
+   },
+   {
+    "name": "share_unhappy",
+    "level": "model",
+    "unit": "fraction",
+    "description": "unhappy agents / all agents"
+   },
+   {
+    "name": "agents",
+    "level": "model",
+    "unit": "agents",
+    "description": "population size"
+   },
+   {
+    "name": "kind",
+    "level": "agent",
+    "unit": null,
+    "description": "the agent's type (0-based)"
+   },
+   {
+    "name": "happy",
+    "level": "agent",
+    "unit": null,
+    "description": "true when the agent meets its threshold"
+   },
+   {
+    "name": "x",
+    "level": "agent",
+    "unit": "cell",
+    "description": "column"
+   },
+   {
+    "name": "y",
+    "level": "agent",
+    "unit": "cell",
+    "description": "row"
+   }
+  ],
+  "augmented": false,
+  "warmup": null,
+  "portrayal": {
+   "kind": "grid",
+   "cell_kind": "categorical"
+  },
+  "has_stop": true,
+  "has_trace": true,
+  "time_unit": "tick"
+ },
+ "design": {
+  "steps": 20,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "levels": [
+   "model"
+  ],
+  "kind": "single",
+  "params": {
+   "base": {
+    "width": 12,
+    "height": 12
+   }
+  }
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "3ec296e454945e8e",
+   "params": {
+    "width": 12,
+    "height": 12
+   }
+  }
+ ],
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "counts": {
+  "completed": 3,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r1",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "3ec296e454945e8e",
+   "params": {
+    "width": 12,
+    "height": 12
+   },
+   "seed": 1,
+   "steps_requested": 20,
+   "steps_done": 12,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=12",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.9116356107660455,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r1/model.table.json",
+     "sha256": "fe5f0045f9f42951ed68347d903649370ef85d7c246c5837177b6f5b6900b693",
+     "bytes": 1309
+    },
+    "model_table_csv": {
+     "path": "runs/r1/model.table.csv",
+     "sha256": "0a2d6f2086adb9cad2cca1de348a8a99cbbe6396e377c227e259bff88316df41",
+     "bytes": 649
+    },
+    "trace": {
+     "path": "runs/r1/trace.json",
+     "sha256": "6a41e824914b4582105d1318d4e4c9bda9d9124186b43888af0e6d5019d21892",
+     "bytes": 18422
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r2",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "3ec296e454945e8e",
+   "params": {
+    "width": 12,
+    "height": 12
+   },
+   "seed": 2,
+   "steps_requested": 20,
+   "steps_done": 10,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=10",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.9010351966873706,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r2/model.table.json",
+     "sha256": "4afb95c7c54eb9addcd2cf507a4c8a42d8da52662a1e188caaefdf9fc58975cf",
+     "bytes": 1207
+    },
+    "model_table_csv": {
+     "path": "runs/r2/model.table.csv",
+     "sha256": "4eded7d740c567855f4d0d5d9bd1f36b1e07454e09fcac5d01c8f29182572bcc",
+     "bytes": 551
+    },
+    "trace": {
+     "path": "runs/r2/trace.json",
+     "sha256": "22d96a369a28f62a068ac5ae2090532229e16b576570a3b49cba7e8a5cc5511a",
+     "bytes": 15616
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r3",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "3ec296e454945e8e",
+   "params": {
+    "width": 12,
+    "height": 12
+   },
+   "seed": 3,
+   "steps_requested": 20,
+   "steps_done": 15,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=15",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.9250103519668736,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r3/model.table.json",
+     "sha256": "79f5444c3400acb4e39b9806e37229085fdba2df3949562cdf9d5f07e8e02657",
+     "bytes": 1439
+    },
+    "model_table_csv": {
+     "path": "runs/r3/model.table.csv",
+     "sha256": "ad70ffae262a47c01e6115841079b6951524b6159d55eb17575242f14cd4144e",
+     "bytes": 773
+    },
+    "trace": {
+     "path": "runs/r3/trace.json",
+     "sha256": "661ec00d00760e341cf0f4267e049550d2fdffd41276ce025c43686ceaf57d4d",
+     "bytes": 22589
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  }
+ ]
+}

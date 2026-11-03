@@ -2,6 +2,8 @@
 
     python -m baseagent.checks.manifest [PATH] [--pin SHA]   the uniformity manifest: schema, then check_manifest
     python -m baseagent.checks.trace PATH                    a `baseagent-trace/v1` file: schema, then invariants
+    python -m baseagent.checks.stream PATH                   a `baseagent-stream/v1` NDJSON file: each line, then the order
+    python -m baseagent.checks.runs DIR                      a batch directory: manifest, run records, tables, traces
     python -m baseagent.checks.drift [--live]                the frozen endpoint snapshots (offline by default)
 
 Each prints one JSON `CheckReport` on stdout (provenance on stderr) and exits 0 (PASS), 1 (HALT or an error),

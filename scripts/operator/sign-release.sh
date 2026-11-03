@@ -1,0 +1,101 @@
+#!/bin/bash -p
+# OPERATOR-ONLY: sign one release record (baseagent-release/v1, metaplan C4) with the pinned operator key.
+#
+#   CHECK_ONLY=1 /bin/bash -p scripts/operator/sign-release.sh references/releases/<id>.json   every check, no signing
+#   ASSUME_YES=1 /bin/bash -p scripts/operator/sign-release.sh references/releases/<id>.json   the command is the "yes"
+#                /bin/bash -p scripts/operator/sign-release.sh references/releases/<id>.json   asks before signing
+#
+# Run it in your own Terminal, never in an agent session (it refuses). It:
+#   1. checks the record: a regular file at references/releases/<id>.json, not TEMPLATE or test*, unsigned, no
+#      template keys; prints its terms (paths and hashes only, never a released file's contents) and its payload
+#      sha256, which step 3 passes to the helper: a record changed after this summary is refused, not signed;
+#   2. checks the pinned public key file's sha256 and the helper's sha256 (it runs a private copy of the helper with
+#      `python -I`, so no repository code runs in the process that holds the key);
+#   3. reads the Ed25519 private key for this one command from the macOS Keychain (service
+#      baseagent-release-signing-key, account jim-operator-2026-10) and pipes it to the helper on stdin: never in argv
+#      or the environment, never printed. The helper refuses a key that is not the pinned key's private half;
+#   4. verifies the signed record with `python -m baseagent.analytics.releases check <id>` in a process without the key.
+# It does not commit or push: review the record and commit it yourself.
+#
+# Keychain set-up (once): store the PEM base64-encoded, so the item is one printable line, e.g.
+#   /usr/bin/security add-generic-password -s baseagent-release-signing-key -a jim-operator-2026-10 -T "" -w
+# and paste the output of `base64 -i ~/.config/agentteams/keys/jim-operator-2026-10.pem` at the prompt.
+# Conventions (.claude/CLAUDE.md, operator decision 2026-10-19): ASSUME_YES=1 answers the one y/N (signing; not
+# destructive) and logs it to tmp/operator/assume-yes.log; set it per command, never export it. Every check still runs
+# and fails closed. An auto-answered prompt never replaces a @security clearance, a waiver or a HALT.
+[[ $- == *p* ]] || { printf 'STOP: run it as /bin/bash -p <path>\n' >&2; exit 1; }
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+die() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
+[[ -z "${CLAUDECODE:-}${CLAUDE_CODE_ENTRYPOINT:-}${CODEX_SANDBOX:-}" ]] || die "run this in your own terminal, not an agent session"
+[[ "$(/usr/bin/uname -s)" == Darwin ]] || die "this script reads the key from the macOS Keychain; run it on the operator's Mac"
+
+ASSUME_YES="${ASSUME_YES:-}"; CHECK_ONLY="${CHECK_ONLY:-}"
+REPO="$(cd "$(/usr/bin/dirname "$0")/../.." && pwd -P)"
+AY_LOG="$REPO/tmp/operator/assume-yes.log"   # gitignored
+ay_log() { /bin/mkdir -p "$(/usr/bin/dirname "$AY_LOG")"; printf '%s\t%s\t%s\n' "$(/bin/date -u +%Y-%m-%dT%H:%M:%SZ)" "$(/usr/bin/basename "$0")" "$1" >> "$AY_LOG"; }
+ask() {
+  local a
+  if [[ "$ASSUME_YES" == 1 ]]; then printf '%s [y/N] y (ASSUME_YES)\n' "$1"; ay_log "$1"; return 0; fi
+  read -r -p "$1 [y/N] " a; [[ "$a" == [yY] ]]
+}
+check_only_stop() { [[ "$CHECK_ONLY" != 1 ]] || { printf 'CHECK_ONLY: every check passed; stopping before: %s\n' "$1"; exit 0; }; }
+if [[ "$ASSUME_YES" == 1 ]]; then
+  [[ -t 1 ]] || die "ASSUME_YES still needs a terminal on stdout"
+  { : < /dev/tty; } 2>/dev/null || die "ASSUME_YES still needs a controlling terminal (/dev/tty)"
+  printf 'ASSUME_YES=1: the signing prompt is answered y and logged to %s\n' "$AY_LOG"
+elif [[ "$CHECK_ONLY" != 1 ]]; then
+  [[ -t 0 ]] || die "run this interactively (or set ASSUME_YES=1 for this command)"
+fi
+
+# ---- pins --------------------------------------------------------------------------------------------------------
+KEY_ID=jim-operator-2026-10
+KEYCHAIN_SERVICE=baseagent-release-signing-key
+PUB="$REPO/.github/agents/references/authorized-verify-keys/$KEY_ID.pub.pem"
+PUB_SHA256=faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8   # = PINNED_KEYS in releases.py
+HELPER="$REPO/scripts/operator/sign_release.py"
+HELPER_SHA256=9fd7123fbdbb2ae96712c4aee8cfc0f4dc19034c9644cc716968de9e7a574a67
+# The root-owned signing install (tmp/operator/01-signing-env.sh): it has `cryptography`; macOS LibreSSL can't read
+# Ed25519 keys.
+PY=/opt/agentteams-signing/pipx/venvs/agentteams/bin/python
+
+# ---- 1. the record -----------------------------------------------------------------------------------------------
+[[ $# -eq 1 ]] || die "usage: /bin/bash -p $0 references/releases/<id>.json"
+ARG="$1"
+[[ "$ARG" != /* ]] || ARG="${ARG#"$REPO"/}"
+[[ "$ARG" =~ ^references/releases/([A-Za-z0-9][A-Za-z0-9_.-]{0,127})\.json$ ]] || die "the record must be references/releases/<id>.json"
+ID="${BASH_REMATCH[1]}"
+[[ "$ID" != *..* ]] || die "the id contains '..'"
+case "$ID" in TEMPLATE|[Tt][Ee][Ss][Tt]*) die "$ID is a template or test id; it is never signed" ;; esac
+FILE="$REPO/$ARG"
+[[ -f "$FILE" && ! -L "$FILE" && ! -L "$REPO/references/releases" ]] || die "$ARG is not a regular file (links are refused)"
+[[ -x "$PY" ]] || die "$PY not found (run tmp/operator/01-signing-env.sh, or install the signing environment)"
+
+# ---- 2. pins: the public key and a private copy of the helper -------------------------------------------------------
+[[ -f "$PUB" && ! -L "$PUB" ]] || die "pinned public key $PUB missing"
+[[ "$(/usr/bin/shasum -a 256 < "$PUB" | /usr/bin/cut -d' ' -f1)" == "$PUB_SHA256" ]] || die "$PUB does not match its pinned sha256"
+WORK="$(/usr/bin/mktemp -d)"; trap '/bin/rm -rf "$WORK"' EXIT
+/bin/cp "$HELPER" "$WORK/sign_release.py"; /bin/chmod 400 "$WORK/sign_release.py"
+[[ "$(/usr/bin/shasum -a 256 < "$WORK/sign_release.py" | /usr/bin/cut -d' ' -f1)" == "$HELPER_SHA256" ]] \
+  || die "scripts/operator/sign_release.py differs from its pinned sha256 (review the change, then update HELPER_SHA256)"
+H="$WORK/sign_release.py"
+SUMMARY="$( cd "$WORK" && "$PY" -I "$H" summary "$FILE" )" || die "the record is not signable"
+printf '%s\n' "$SUMMARY"
+# the payload hash shown here is the one signed: the helper refuses a record whose payload differs from it
+PAYLOAD_SHA256="$(printf '%s\n' "$SUMMARY" | /usr/bin/sed -n 's/^payload  *sha256 \([0-9a-f]\{64\}\)$/\1/p')"
+[[ "$PAYLOAD_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "the summary printed no payload sha256"
+/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" >/dev/null 2>&1 \
+  || die "no Keychain item (service $KEYCHAIN_SERVICE, account $KEY_ID); see the set-up note at the top of this script"
+echo "checks OK: record, pinned public key, helper and Keychain item"
+check_only_stop "signing $ARG"
+
+# ---- 3. sign -----------------------------------------------------------------------------------------------------
+echo "Check the terms above: John and Kevin named with date and channel, recipients, publication, expiry, every file."
+ask "Sign release $ID with $KEY_ID?" || die "not signed"
+/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" -w \
+  | ( cd "$WORK" && "$PY" -I "$H" sign "$FILE" "$PUB" "$PAYLOAD_SHA256" ) || die "signing failed; the record is unchanged"
+
+# ---- 4. verify with the repository's checker, in a process without the key ----------------------------------------
+"$PY" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from baseagent.analytics import releases; raise SystemExit(releases.main(["check", sys.argv[2]]))' "$REPO" "$ID" \
+  || die "the signed record does not verify (expired? id mismatch?); fix it from an unsigned copy"
+echo "DONE: $ARG is signed and verifies. Review it, then commit it yourself (git add $ARG)."

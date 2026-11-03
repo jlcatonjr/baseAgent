@@ -20,21 +20,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import pathlib
 from typing import Optional
 
+from baseagent.checks._json import NonFinite, strict_loads
 from baseagent.checks._report import CheckFinding, emit, note
 from baseagent.checks._schema import iter_errors, load_schema
 from baseagent.errors import CheckInputError, SchemaError
-
-
-class _NonFinite(ValueError):
-    pass
-
-
-def _refuse_constant(name):
-    raise _NonFinite(name)
 
 
 def invariants(doc: dict) -> list:
@@ -88,8 +80,8 @@ def run(path: str) -> int:
         raise CheckInputError(f"trace unreadable: {type(exc).__name__}") from None
     details["sha256"] = hashlib.sha256(raw).hexdigest()
     try:
-        doc = json.loads(raw, parse_constant=_refuse_constant)
-    except _NonFinite as exc:
+        doc = strict_loads(raw)
+    except NonFinite as exc:
         return emit("trace", [CheckFinding("non-finite", "high", f"bare {exc} token (emit null instead)", "")],
                     details)
     except ValueError as exc:

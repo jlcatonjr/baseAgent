@@ -1,0 +1,161 @@
+// The pure math behind a chosen x-axis (Jim, 2026-11-02): any model-level reporter, not only time, can be a chart's x.
+// No DOM, no D3: Node imports this file in tests/check_data.mjs. No model names: the x options are the reporters a
+// manifest declares. Design: Projects/DistributedGeneticAlgorithms/08-viz-x-axis-and-reference-visualizations.md,
+// extended from a mean line to the pages' bands.
+//
+// A run's samples are aligned arrays: t[i] is the tick (or period) of sample i, and each reporter's column holds its
+// value there. x and y are paired by that index, never by each column's own length.
+//
+// Every cross-run statistic (average line, percentile band) is taken at a common x, or not drawn:
+// - x = time: per tick, as bandByTick in stats.js already does;
+// - x moves one way within each run (never decreases, like a running total, or never increases, like a stock drawn
+//   down): each run is interpolated onto a grid over the x-range every run covers, and the statistics are taken per
+//   grid point;
+// - x rises and falls within a run: the runs reach a given x at different times, and more than once, so no statistic
+//   at a common x exists. The chart draws the runs alone and says why.
+// The statistics never depend on the scale chosen for display: they use every finite sample, a linear grid and linear
+// interpolation whatever the axes; a log axis only leaves out, when drawing, what it can't draw.
+import { mean, quantile } from "./stats.js";
+
+export const TIME = "";   // the default x: the samples' own t (tick or period)
+
+const finite = (v) => typeof v === "number" && Number.isFinite(v);
+
+// The axis scales a reader can choose, as one choice: [value, label, logX, logY].
+export const SCALES = [["linear", "linear", false, false], ["logy", "log y-axis", false, true], ["logx", "log x-axis", true, false],
+  ["loglog", "log on both axes", true, true]];
+export function scaleOf(value) {
+  const s = SCALES.find((x) => x[0] === value) ?? SCALES[0];
+  return { value: s[0], label: s[1], logX: s[2], logY: s[3] };
+}
+
+// Which way x moves over its finite values in time order: "up" (never decreases), "down" (never increases), "flat"
+// (one value throughout), or null (it rises and falls).
+export function direction(xs) {
+  const v = xs.filter(finite);
+  let up = false, down = false;
+  for (let i = 1; i < v.length; i++) { if (v[i] > v[i - 1]) up = true; else if (v[i] < v[i - 1]) down = true; }
+  return up && down ? null : up ? "up" : down ? "down" : "flat";
+}
+
+// A table's column `name` ({columns, rows}), with non-finite values as null; null when the table has no such column.
+export function columnOf(tab, name) {
+  const ci = tab.columns.indexOf(name);
+  return ci < 0 ? null : tab.rows.map((r) => (finite(r[ci]) ? r[ci] : null));
+}
+
+// A trace's scalar `name` over its frames, with non-finite values as null.
+export const scalarCol = (frames, name) => frames.map((f) => (finite(f.scalars[name]) ? f.scalars[name] : null));
+
+// Pair x and y by sample index into [x, y, t, i] points (i: the sample's index). `pts`: the points a chart can draw
+// (finite, and positive on a log axis); `all`: every finite pair, which the statistics use whatever the scale. The
+// counts say what was left out and why. `xDir` is judged on every finite x, before anything is left out.
+export function pairPoints(t, xs, ys, { logX = false, logY = false } = {}) {
+  const pts = [], all = [];
+  const dropped = { missing: 0, nonPositiveX: 0, nonPositiveY: 0 };
+  const n = Math.min(t.length, xs.length, ys.length);
+  for (let i = 0; i < n; i++) {
+    const x = xs[i], y = ys[i];
+    if (!finite(x) || !finite(y)) { dropped.missing++; continue; }
+    all.push([x, y, t[i], i]);
+    if (logX && x <= 0) { dropped.nonPositiveX++; continue; }
+    if (logY && y <= 0) { dropped.nonPositiveY++; continue; }
+    pts.push([x, y, t[i], i]);
+  }
+  // y's values over all its samples, even where x has none (a missing x column must not hide the run)
+  const yCount = ys.slice(0, t.length).filter(finite).length;
+  return { pts, all, dropped, yCount, xDir: direction(xs.slice(0, n)) };
+}
+
+// What a log axis leaves out over runs from pairPoints, each sample counted on one axis (UX-006): {x, y}.
+export function sumDropped(runs) {
+  const off = { x: 0, y: 0 };
+  for (const r of runs) { off.x += r.dropped.nonPositiveX; off.y += r.dropped.nonPositiveY; }
+  return off;
+}
+
+// y at x by linear interpolation along points sorted by x ([x, y, t, i]); null outside their range, and null inside a
+// gap: between two points that aren't neighbouring samples (a sample between them has no value), nothing is invented.
+// Where x stays level over several samples (a running total that didn't move), the last of them in x order is used.
+export function interpolate(pts, x) {
+  if (!pts.length || x < pts[0][0] || x > pts[pts.length - 1][0]) return null;
+  let lo = 0, hi = pts.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid][0] <= x) lo = mid; else hi = mid; }
+  const [x0, y0, , i0] = pts[lo], [x1, y1, , i1] = pts[hi];
+  if (x === x1) return y1;
+  if (x === x0 || x1 === x0) return y0;
+  if (i0 !== undefined && i1 !== undefined && Math.abs(i1 - i0) !== 1) return null;   // a gap
+  return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+}
+
+// The grid a band over x is taken on: `gridN` evenly spaced points from lo to hi, with exact ends.
+export function grid(lo, hi, gridN = 200) {
+  const out = [];
+  for (let i = 0; i < gridN; i++) out.push(lo + (i / (gridN - 1)) * (hi - lo));
+  out[0] = lo; out[gridN - 1] = hi;
+  return out;
+}
+
+// Rows like stats.js bandByTick's ({t, n, mean, q<p>...}, with t the x), taken at a common x over `runs`, each from
+// pairPoints ({all, xDir, yCount}; a bare {pts} also works). Returns
+//   { mode: "grid", rows, range: [lo, hi], N, blank, start, end }: N runs; `blank` rows where some run has a gap, given
+//     with n < N and no statistics; `start`/`end` the runs whose x-range sets lo and hi; or
+//   { mode: "none", rows: [], reason, k }: "no x" (k runs have values but none at an x), "rises and falls" (in k runs),
+//     "does not change" (x is one value in every run), "no shared range", or "no values".
+export function bandAtX(runs, probs, { gridN = 200 } = {}) {
+  const need = runs.filter((r) => (r.yCount ?? (r.all ?? r.pts).length) > 0);
+  if (!need.length) return { mode: "none", rows: [], reason: "no values" };
+  const ptsOf = (r) => r.all ?? r.pts;
+  const noX = need.filter((r) => !ptsOf(r).length).length;
+  if (noX) return { mode: "none", rows: [], reason: "no x", k: noX };
+  const dirOf = (r) => (r.xDir !== undefined ? r.xDir : direction(ptsOf(r).map((p) => p[0])));
+  const both = need.filter((r) => dirOf(r) === null).length;
+  if (both) return { mode: "none", rows: [], reason: "rises and falls", k: both };
+  if (need.every((r) => dirOf(r) === "flat")) return { mode: "none", rows: [], reason: "does not change" };
+  // each run's points in x order (a run whose x falls is read backwards)
+  const live = need.map((r) => ({ r, pts: dirOf(r) === "down" ? [...ptsOf(r)].reverse() : ptsOf(r) }));
+  const start = live.reduce((a, b) => (b.pts[0][0] > a.pts[0][0] ? b : a));
+  const end = live.reduce((a, b) => (b.pts.at(-1)[0] < a.pts.at(-1)[0] ? b : a));
+  const lo = start.pts[0][0], hi = end.pts.at(-1)[0];
+  if (!(hi > lo)) return { mode: "none", rows: [], reason: "no shared range" };
+  let blank = 0;
+  const rows = grid(lo, hi, gridN).map((x) => {
+    const ys = live.map((l) => interpolate(l.pts, x)).filter(finite);
+    if (ys.length < live.length) {   // some run has a gap here: no statistic over only some of the runs
+      blank++;
+      const row = { t: x, n: ys.length, mean: null };
+      for (const p of probs) row[`q${p}`] = null;
+      return row;
+    }
+    const row = { t: x, n: ys.length, mean: mean(ys) };
+    for (const p of probs) row[`q${p}`] = quantile(ys, p);
+    return row;
+  });
+  return { mode: "grid", rows, range: [lo, hi], N: live.length, blank, start: start.r, end: end.r };
+}
+
+// The sentence a caption gives for what log axes leave out: samples with x <= 0, samples with y <= 0 (each counted on
+// one axis), and band rows whose lower edge is <= 0. Empty when nothing was left out.
+export function logNote({ x = 0, y = 0, band = 0 }, xName, yName) {
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const parts = [x ? `${n(x, "sample", "samples")} with ${xName} at zero or below` : null, y ? `${n(y, "sample", "samples")} with ${yName} at zero or below` : null]
+    .filter(Boolean);
+  const s = parts.length ? `${parts.join(" and ")} ${x + y === 1 ? "isn't" : "aren't"} drawn: a log axis can't show ${x + y === 1 ? "it" : "them"}.` : "";
+  return (s + (band ? `${s ? " " : ""}The band is left blank at ${n(band, "point", "points")} where its lower edge is zero or below.` : "")).trim();
+}
+
+// The caption's sentence on a log scale's effect on the statistics (UX-001).
+export const sameOnEveryScale = (avg) => `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`;
+
+// Why bandAtX gave no band, as a clause for a caption ("<x> rises and falls within 9 of the 16 runs, so …"), with the
+// count of runs that caused it (UX-003). `total`: the runs considered.
+export function xReason(atX, xName, total) {
+  const of = (k) => (k === total ? (total === 1 ? "the run" : `every one of the ${total} runs`) : `${k} of the ${total} runs`);
+  switch (atX.reason) {
+    case "no x": return `${of(atX.k)} ${atX.k === 1 && total !== 1 ? "has" : "have"} values but no ${xName} to place them at`;
+    case "rises and falls": return `${xName} rises and falls within ${of(atX.k)}, so ${total === 1 ? "it passes" : "the runs pass"} the same ${xName} at different times and more than once, and no average at a common ${xName} exists`;
+    case "does not change": return `${xName} stays at one value within each run, so there is no range of ${xName} to follow`;
+    case "no shared range": return `the runs' ${xName} ranges don't overlap, so no ${xName} is reached by every run`;
+    default: return "no run has a value to draw";
+  }
+}

@@ -292,7 +292,7 @@ Compare families, One run and Replay, with linear or log scales, kept in the add
 in `analytics/lib/xaxis.js`, carries no model names. It takes the band and average at a common x only where x moves one
 way in every run, and refuses them, with the reason, where x rises and falls, a run has no x, or the runs share no
 range; gaps are left blank, never bridged. It offers no derived clock: a DGA run's cumulative exchanges appear there
-only if the model records them as a reporter. It is on `feat/analytics-v1` (merges `97c73a6a` and `26d4e55a`), not yet
+only if the model records them as a reporter. It is on `feat/analytics-v1` (merges `c537b041` and `5605052d`), not yet
 on `main`; plan `tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.{plan.md,steps.csv}`. The two copies of the math
 (`viz/xaxis.mjs` and `analytics/lib/xaxis.js`) differ on purpose for now; reconciling them is a follow-up once both
 are on `main`.

@@ -47,7 +47,7 @@ class CheckFinding:
 
 @dataclass
 class CheckReport:
-    """The one JSON document a runner prints. `kind` is "manifest", "trace" or "drift"."""
+    """The one JSON document a runner prints. `kind` is "manifest", "trace", "drift", "stream" or "runs"."""
     kind: str
     findings: list = field(default_factory=list)
     verdict: str = PASS

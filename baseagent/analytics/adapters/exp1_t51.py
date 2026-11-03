@@ -1,0 +1,199 @@
+"""Import a T51 model folder of Experiment 1 LLM-arm results as baseagent experiments (metaplan P1, P4, P5; split
+from exp1.py, whose CLI runs it: `python -m baseagent.analytics.adapters.exp1 t51 --source FOLDER --root ROOT_REF`).
+
+One experiment per (phase, tier, cohort) in a model's folder of `<cell>_<tier>_<seed>.result.json` files (the cohort
+joins the experiment's name only when the folder holds more than one). A family is a cell; a run is one result file,
+with `phase`, `tier` and `cohort`, the 39 measures as outputs, and `llm` (F7) from the study's call accounting:
+attempts, denied_before_provider, provider_or_transport_errors, successes and unknown; usable, no_quote and
+model_calls; cost_usd (the sum over cost_by_source) and cost_source; served_by; unreported.
+
+What "completed" means here. Every imported run has status "completed": a result file exists. The study's own
+exclusions (pilot runs, other cohorts, ...) are in the folder's ANALYSIS.json, which is not read here (exp1_analysis
+converts analyses); the manifest's `source.note` says so. A run's `excluded` {rule, reason} carries only the result
+file's own flags: `fixture: true` -> rule "fixture run (the record's own flag)", else `harness_verified: false` ->
+rule "harness not verified (the record's own flag)". The adapter applies no rule of its own.
+
+Gates, layout, the allowlists and the non-finite and timing rules are exp1.py's (`_gate.py`).
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+from typing import Optional
+
+from ..record import RUN_SCHEMA, config_id, fixed_time
+from ._gate import AdapterRefused, Source, check_root, gate_sources
+from .exp1 import (ADAPTER, MODEL, _Counter, _RunsWriter, _experiment, _experiment_dir, _keys, _loads, _manifest,
+                   _now, _outputs, _run_code, _slug, _utc, declaration)
+
+# -- the allowlists (key names as listed on 2026-10-30 under the exposure rule; see analytics/fixtures_gen/exp1_shapes) --
+RESULT_KEYS = {"Q", "amendments", "arm", "cell", "code_sha", "cohort", "call_accounting", "cost_by_source",
+               "fingerprints", "fixture", "grid_step", "harness_verified", "journal", "journal_sha", "limits",
+               "manifest", "measures", "model", "model_calls", "n_events", "no_quote", "opportunities", "periods",
+               "phase", "published", "replay", "seed", "served_by", "sessions", "tier", "trace_sha", "unreported",
+               "usable", "version", "violation_detail", "violations", "wealth", "world", "writer_sha"}
+RESULT_DROPPED = ("amendments", "fingerprints", "journal", "limits", "manifest", "published", "replay", "sessions",
+                  "violation_detail", "wealth")
+CALL_KEYS = {"attempts", "denied_before_provider", "provider_or_transport_errors", "successes", "unknown"}
+UNREPORTED_KEYS = {"identity_missing", "model", "provider", "receipts_with_meta", "successful_receipts"}
+COST_KEYS = {"receipts", "usd"}
+LLM_MODEL_KEYS = {"slug", "provider", "temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty",
+                  "seed_policy"}
+LIMIT_KEYS = {"fixture", "harness_verified", "max_calls", "trader_budget"}
+RESULT_MANIFEST_KEYS = {"Q", "arm", "cell", "grid_step", "model", "periods", "phase", "seed"}
+RESULT_NAME = re.compile(r"^[A-Za-z0-9_.\-]+\.result\.json$")
+
+
+def _t51_sources(folder: pathlib.Path) -> list:
+    if folder.is_symlink() or not folder.is_dir():
+        raise AdapterRefused(f"{folder.name}: not a plain folder")
+    files = sorted(p for p in folder.iterdir() if RESULT_NAME.match(p.name))
+    if not files:
+        raise AdapterRefused(f"{folder.name}: no <cell>_<tier>_<seed>.result.json files")
+    return [Source(p, folder.parent) for p in files]
+
+
+def import_t51(source, root, *, release: Optional[str] = None) -> list:
+    """Gate, then import a T51 model folder as one experiment per (phase, tier, cohort). Returns the experiments'
+    summaries."""
+    srcs = _t51_sources(pathlib.Path(source))
+    rel = gate_sources(srcs, release)
+    root = check_root(pathlib.Path(root), synthetic=rel is None)
+    return _build_t51(srcs, root, rel)
+
+
+def _llm(r: dict, where: str, c: _Counter) -> dict:
+    calls = _keys(r.get("call_accounting") or {}, CALL_KEYS, f"{where}.call_accounting")
+    unrep = _keys(r.get("unreported") or {}, UNREPORTED_KEYS, f"{where}.unreported")
+    costs = r.get("cost_by_source") or {}
+    if not isinstance(costs, dict):
+        raise AdapterRefused(f"{where}.cost_by_source: expected an object")
+    usd = []
+    for k, v in costs.items():
+        _keys(v, COST_KEYS, f"{where}.cost_by_source[{k!r}]")
+        x = c.scalar(v.get("usd"), f"{where}.cost_by_source[{k!r}].usd")
+        if isinstance(x, (int, float)) and not isinstance(x, bool):
+            usd.append(x)
+    served = r.get("served_by") or []
+    if not isinstance(served, list) or not all(isinstance(s, list) and all(isinstance(x, str) for x in s) for s in served):
+        raise AdapterRefused(f"{where}.served_by: expected a list of lists of names")
+
+    def count(v, k):
+        v = c.scalar(v, f"{where}.{k}")
+        if v is None or (isinstance(v, int) and not isinstance(v, bool) and v >= 0):
+            return v
+        raise AdapterRefused(f"{where}.{k}: expected a count (a non-negative integer or null)")
+    out = {k: count(calls.get(k), f"call_accounting.{k}") for k in sorted(CALL_KEYS)}
+    out.update({k: count(r.get(k), k) for k in ("usable", "no_quote", "model_calls")})
+    out.update(cost_usd=round(sum(usd), 10) if usd else None, cost_source="+".join(sorted(costs)) or None,
+               served_by=served, unreported=c.clean(dict(unrep)))
+    return out
+
+
+def _excluded(r: dict) -> Optional[dict]:
+    """The record's own exclusion flags as a run's `excluded` {rule, reason} (fixture first), or None. The adapter
+    applies no rule of its own; the study's exclusions are in its ANALYSIS.json."""
+    fixture, verified = r.get("fixture"), r.get("harness_verified")
+    also = " It also sets harness_verified: false." if verified is False else ""
+    if fixture is True:
+        return {"rule": "fixture run (the record's own flag)", "reason": "The result file sets fixture: true." + also}
+    if verified is False:
+        return {"rule": "harness not verified (the record's own flag)",
+                "reason": "The result file sets harness_verified: false."}
+    return None
+
+
+def _cohort(v):
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def _build_t51(srcs: list, root: pathlib.Path, release) -> list:
+    """Write one experiment per (phase, tier, cohort) (no gate here: `import_t51` gates; this is its second half)."""
+    synthetic = release is None          # gate_sources returns no release only when every source is synthetic
+    c = _Counter()
+    groups = {}
+    for s in srcs:
+        r = _keys(_loads(s.data, s.rel), RESULT_KEYS, s.rel, required=("cell", "seed", "measures"))
+        for k, allowed in (("limits", LIMIT_KEYS), ("manifest", RESULT_MANIFEST_KEYS), ("model", LLM_MODEL_KEYS)):
+            if r.get(k) is not None:
+                _keys(r[k], allowed, f"{s.rel}.{k}")
+        if isinstance((r.get("manifest") or {}).get("model"), dict):
+            _keys(r["manifest"]["model"], LLM_MODEL_KEYS, f"{s.rel}.manifest.model")
+        phase = r.get("phase") if isinstance(r.get("phase"), str) else None
+        tier = r.get("tier") if isinstance(r.get("tier"), str) else None
+        groups.setdefault((phase, tier, _cohort(r.get("cohort"))), []).append((s, r))
+    cohorts = {k[2] for k in groups}
+    made = []
+    for (phase, tier, cohort), items in sorted(groups.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
+        made.append(_t51_experiment(phase, tier, cohort, len(cohorts) > 1, items, root, release, synthetic, c))
+    return made
+
+
+def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release, synthetic, c: _Counter) -> dict:
+    first = items[0][1]
+    llm_model = first.get("model") or {}
+    slug_model = str(llm_model.get("slug") or "unknown-model")
+    ident = {r.get("code_sha") for _, r in items}
+    code = {"package": "exp1-harness", "version": str(first.get("version") or "unknown"), "commit": None,
+            "ref": None, "dirty": None, "identity": next(iter(ident)) if len(ident) == 1 else None}
+    host = {"id": "unknown", "system": "unknown", "machine": "unknown"}
+    label = (phase if phase == tier or tier is None else f"{phase}-{tier}") + (
+        f" cohort {cohort}" if name_cohort else "")
+    exp_id = f"{_now().strftime('%Y%m%d-%H%M%S')}-{_slug(('synthetic ' if synthetic else '') + f'exp1 t51 {slug_model} {label}')}"
+    writer = _RunsWriter()
+    configs, seeds, steps = {}, set(), None
+    ft = fixed_time()
+    for s, r in sorted(items, key=lambda x: x[0].rel):
+        where = s.rel
+        q, grid = r.get("Q"), r.get("grid_step")
+        params = {"cell": str(r["cell"]), "world": r.get("world"), "arm": r.get("arm"), "Q": q, "grid_step": grid,
+                  "llm_model": slug_model}
+        for k, v in params.items():
+            c.scalar(v, f"{where}.{k}")
+        n_periods = r.get("periods") if isinstance(r.get("periods"), int) else 0
+        if steps is None:
+            steps = n_periods
+        cid = config_id(MODEL, params, steps, 1, None)
+        configs.setdefault(cid, params)
+        if not isinstance(r["seed"], int) or isinstance(r["seed"], bool):
+            raise AdapterRefused(f"{where}.seed: expected an integer")
+        seeds.add(r["seed"])
+        src = {"adapter": ADAPTER, "path": s.rel, "sha256": s.sha256, "model": c.clean(llm_model)}
+        for k in ("trace_sha", "journal_sha", "writer_sha", "n_events", "opportunities", "fixture", "harness_verified",
+                  "violations"):
+            if r.get(k) is not None:
+                src[k] = c.scalar(r[k], f"{where}.{k}")
+        run_id = s.path.name[:-len(".result.json")]
+        if not re.match(r"^[A-Za-z0-9_.\-]+$", run_id):
+            raise AdapterRefused(f"{where}: the file name is not a usable run id")
+        rec = {"schema": RUN_SCHEMA, "run_id": run_id, "model": MODEL, "port": "python", "config_id": cid,
+               "config_index": list(configs).index(cid), "params": params, "seed": r["seed"],
+               "steps_requested": steps, "steps_done": n_periods, "every": 1, "max_wall_s": None,
+               "status": "completed", "reason": "", "error": None, "started": ft or _utc(s.mtime), "wall_s": 0.0,
+               "code": _run_code(code, r.get("code_sha")), "host": host, "augmented": True,
+               "outputs": _outputs(r["measures"], f"{where}.measures", c), "files": {},
+               "phase": phase, "tier": tier, "cohort": cohort, "excluded": _excluded(r),
+               "time_unit": "period", "periods": None, "llm": _llm(r, where, c), "source": src}
+        writer.add(rec)
+    out = _experiment_dir(root, exp_id)
+    table = writer.finish(out)
+    source = {"adapter": ADAPTER, "kind": "t51", "model": c.clean(llm_model), "phase": phase, "tier": tier,
+              "cohort": cohort,
+              "synthetic": synthetic, "files": [s.entry() for s, _ in sorted(items, key=lambda x: x[0].rel)],
+              "dropped": list(RESULT_DROPPED), "nonfinite_to_null": c.nonfinite,
+              "timing": "the source records no start or wall time: started is each result file's modification time, "
+                        "wall_s is 0",
+              "note": "An imported run's status \"completed\" means only that a result file exists; the study's own "
+                      "exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the "
+                      "result file's own flags (fixture, harness_verified), nothing else."}
+    man = _manifest(decl=declaration(True), steps=steps or 0, seeds=seeds, configs=configs, code=code, host=host,
+                    counts=writer.counts, table=table, rows=writer.rows, release=release, checks=None, phase=phase,
+                    source=source)
+    exp = _experiment(exp_id, f"{'SYNTHETIC ' if synthetic else ''}Experiment 1 T51 {slug_model} {label}",
+                      kind="t51", release=release, source=source, code=code, host=host, design=man["design"],
+                      synthetic=synthetic)
+    out.write_text("experiment.json", json.dumps(exp, indent=1, allow_nan=False))
+    out.write_text("manifest.json", json.dumps(man, indent=1, allow_nan=False))
+    return {"experiment": f"experiments/{exp_id}", "runs": writer.rows, "counts": writer.counts, "phase": phase,
+            "tier": tier, "cohort": cohort}
