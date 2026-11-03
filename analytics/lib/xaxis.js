@@ -101,12 +101,15 @@ export function grid(lo, hi, gridN = 200, log = false) {
 
 // Rows like stats.js bandByTick's ({t, n, mean, q<p>...}, with t the x), taken at a common x over `runs`, each from
 // pairPoints ({all, xDir, yCount}; a bare {pts} also works). `mean`: the average taken (stats.js mean unless a caller
-// gives its own, e.g. a geometric mean for prices); `logGrid`: grid points spaced in log x (see grid). Returns
-//   { mode: "grid", rows, range: [lo, hi], N, blank, start, end }: N runs; `blank` rows where some run has a gap, given
-//     with n < N and no statistics; `start`/`end` the runs whose x-range sets lo and hi; or
+// gives its own, e.g. a geometric mean for prices); `count`: a row's n from the values at its x (all of them unless a
+// caller's mean leaves some out, e.g. a geometric mean counts only values above zero); `logGrid`: grid points spaced in
+// log x (see grid). Returns
+//   { mode: "grid", rows, range: [lo, hi], N, blank, noMean, start, end }: N runs; `blank` rows with no statistics,
+//     either where some run has a gap (fewer than N values) or where every run has a value but `mean` gives none (`noMean` of them,
+//     e.g. a geometric mean where no value is above zero); `start`/`end` the runs whose x-range sets lo and hi; or
 //   { mode: "none", rows: [], reason, k }: "no x" (k runs have values but none at an x), "rises and falls" (in k runs),
 //     "does not change" (x is one value in every run), "no shared range", or "no values".
-export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, logGrid = false } = {}) {
+export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, count = (ys) => ys.length, logGrid = false } = {}) {
   const need = runs.filter((r) => (r.yCount ?? (r.all ?? r.pts).length) > 0);
   if (!need.length) return { mode: "none", rows: [], reason: "no values" };
   const ptsOf = (r) => r.all ?? r.pts;
@@ -122,20 +125,23 @@ export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, logGrid = 
   const end = live.reduce((a, b) => (b.pts.at(-1)[0] < a.pts.at(-1)[0] ? b : a));
   const lo = start.pts[0][0], hi = end.pts.at(-1)[0];
   if (!(hi > lo)) return { mode: "none", rows: [], reason: "no shared range" };
-  let blank = 0;
+  let blank = 0, noMean = 0;
   const rows = grid(lo, hi, gridN, logGrid).map((x) => {
     const ys = live.map((l) => interpolate(l.pts, x)).filter(finite);
-    if (ys.length < live.length) {   // some run has a gap here: no statistic over only some of the runs
+    // some run has a gap here (no statistic over only some of the runs), or the mean leaves out every value
+    const m = ys.length < live.length ? null : avg(ys);
+    if (m === null) {
       blank++;
-      const row = { t: x, n: ys.length, mean: null };
+      if (ys.length === live.length) noMean++;
+      const row = { t: x, n: count(ys), mean: null };
       for (const p of probs) row[`q${p}`] = null;
       return row;
     }
-    const row = { t: x, n: ys.length, mean: avg(ys) };
+    const row = { t: x, n: count(ys), mean: m };
     for (const p of probs) row[`q${p}`] = quantile(ys, p);
     return row;
   });
-  return { mode: "grid", rows, range: [lo, hi], N: live.length, blank, start: start.r, end: end.r };
+  return { mode: "grid", rows, range: [lo, hi], N: live.length, blank, noMean, start: start.r, end: end.r };
 }
 
 // The sentence a caption gives for what log axes leave out: samples with x <= 0, samples with y <= 0 (each counted on

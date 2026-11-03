@@ -99,6 +99,16 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
   const gb = X.bandAtX([r1, r2], [0.5], { gridN: 3, mean: (ys) => Math.exp(ys.reduce((a, y) => a + Math.log(y), 0) / ys.length) });
   ok(Math.abs(gb.rows[1].mean - Math.sqrt(40)) < 1e-12 && gb.rows.every((r, i) => r["q0.5"] === b.rows[i]["q0.5"] && r.n === b.rows[i].n),
     `a given mean is used, and the band is unchanged: ${JSON.stringify(gb.rows)}`);
+  // the default count is every value, as before; a given count sets n (a geometric mean counts values above zero), and
+  // a row whose mean leaves out every value is blank and counted apart from a gap (noMean)
+  ok(JSON.stringify(X.bandAtX([r1, r2], [0.5], { gridN: 3, count: (ys) => ys.length })) === JSON.stringify(b) && b.noMean === 0,
+    "the default count is every value at the x");
+  const z1 = X.pairPoints([0, 1, 2], [0, 1, 2], [0, 0, 4]), z2 = X.pairPoints([0, 1, 2], [0, 1, 2], [0, 2, 4]);
+  const pos = (ys) => ys.filter((y) => y > 0);
+  const zc = X.bandAtX([z1, z2], [0.5], { gridN: 3, count: (ys) => pos(ys).length,
+    mean: (ys) => (pos(ys).length ? Math.exp(pos(ys).reduce((a, y) => a + Math.log(y), 0) / pos(ys).length) : null) });
+  ok(JSON.stringify(zc.rows.map((r) => [r.n, r.mean, r["q0.5"]])) === "[[0,null,null],[1,2,1],[2,4,4]]" && zc.blank === 1 && zc.noMean === 1,
+    `a given count sets n; a row with no mean is blank and counted: ${JSON.stringify(zc.rows)}`);
   // the same runs on log axes: the same numbers (the scale changes only the drawing)
   const logged = X.bandAtX([X.pairPoints([0, 1, 2], [0, 2, 4], [0, 2, 4], { logX: true, logY: true }), X.pairPoints([0, 1, 2], [1, 2, 3], [10, 20, 30], { logX: true, logY: true })], [0.5], { gridN: 3 });
   ok(JSON.stringify(logged.rows) === JSON.stringify(b.rows), "the band doesn't depend on the scale");
