@@ -301,3 +301,12 @@ html { scroll-padding-top: calc(var(--pin-h, 0px) + 8px); }
 [data-pin].pinned .controls, [data-pin].pinned.controls { gap: 4px 12px; }
 [data-pin].pinned .run-marks-controls { margin-top: 4px; }
 #tick-label.in-pin { flex-basis: 100%; margin: 0; }
+/* Too tall to pin: the Settings button at the top, and the settings opened as a panel over the page */
+.pin-open {
+  position: fixed; top: 8px; right: 16px; z-index: 15; min-height: 44px; padding: 4px 16px; font-weight: 600;
+  color: var(--accent); background: var(--surface-1); border: 2px solid var(--accent); border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.pin-close { display: none; }
+[data-pin].overlay .pin-close { display: inline-block; margin: 0 0 6px; min-height: 44px; }
+[data-pin].overlay { max-height: 50vh; overflow-y: auto; }

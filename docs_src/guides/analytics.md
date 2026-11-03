@@ -241,8 +241,10 @@ underlined. On a narrow screen the strip scrolls; the current tab stays in view,
 accounting and One run), the settings stay at the top of the window once scrolling would take them out of view, so a
 change shows at once in the charts. Pinned, the bar starts with a line saying what it governs (for example "Settings for
 every chart below: threshold=0.3"), and Replay's bar keeps the current tick. Nothing below jumps when it pins, and a
-focused control or an in-page link is never left under it. A bar taller than a third of the window is not pinned: on a
-phone, at 200% zoom or in a short window the settings scroll away as before. Controls beside the one chart they change
+focused control or an in-page link is never left under it. A bar taller than a third of the window is not pinned (a
+phone, 200% zoom, a short window). There, once the settings have scrolled away, a "Settings" button at the top opens
+them as a panel over the page, at most half the window high, with focus in its first control; "Close settings" or
+Escape closes it and returns focus to the button. Controls beside the one chart they change
 (Compare's reference family; Run accounting's "Count as not completed", "Show" and "Share to chart") stay in place, and
 Results, Versions, the analysis file and Conformance have no chart settings to pin.
 

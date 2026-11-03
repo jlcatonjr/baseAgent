@@ -7,7 +7,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
   const settle = async (page, ms = 300) => { await page.waitForLoadState("networkidle"); await page.waitForTimeout(ms); };
   // The pinned block's state: pinned or not, where it is, and where the page below it is.
   const state = (page) => page.evaluate(() => {
-    const n = document.querySelector("[data-pin]"), h = n?.previousElementSibling, r = n?.getBoundingClientRect();
+    const n = document.querySelector("[data-pin]"), h = n?.parentElement.querySelector(":scope > .pin-holder"), r = n?.getBoundingClientRect();
     // the first shown element after the settings, in the page's flow
     let below = n?.nextElementSibling;
     while (below && !below.getClientRects().length) below = below.nextElementSibling;
@@ -48,6 +48,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
       await settle(page, 150);
       s = await state(page);
       check(P, "scrolled past, the settings are pinned to the top of the window", s.pinned && Math.abs(s.top) < 1 && s.height > 0, JSON.stringify(s));
+      check(P, "where the settings fit, no Settings button is offered", await page.locator(".pin-open:visible").count() === 0);
       check(P, "the page below does not jump (a placeholder keeps its space)", s.holder > 0 && Math.abs(s.belowAt - at) < 1, JSON.stringify({ at, s }));
       check(P, "focus and in-page links are never left under the bar", s.pad >= s.height, JSON.stringify(s));
       check(P, "pinned, the bar is a named group saying what it governs", s.named && spec.label.test(s.label ?? ""), JSON.stringify(s.label));
@@ -112,6 +113,42 @@ export function register({ check, MAN, ROOT, path, fs }) {
     await settle(page, 150);
     const s = await state(page);
     check(P, "on a phone, settings taller than a third of the window are not pinned", !s.pinned && s.height > 800 / 3, JSON.stringify(s));
+    // too tall to pin: a Settings button at the top opens them as a panel over the page (Jim, 2026-11-02)
+    const opener = page.locator(".pin-open");
+    const ob = await opener.evaluate((b) => ({ shown: !!b.getClientRects().length, text: b.textContent, expanded: b.getAttribute("aria-expanded"),
+      controls: b.getAttribute("aria-controls"), pin: document.querySelector("[data-pin]").id, top: b.getBoundingClientRect().top, h: b.getBoundingClientRect().height }));
+    check(P, "scrolled away on a phone, a Settings button at the top offers the settings", ob.shown && ob.text === "Settings" && ob.expanded === "false" &&
+      ob.controls === ob.pin && ob.top >= 0 && ob.top < 20 && ob.h >= 44, JSON.stringify(ob));
+    const at = await page.evaluate(() => { const n = document.querySelector("[data-pin]"); let b = n.nextElementSibling;
+      while (b && !b.getClientRects().length) b = b.nextElementSibling; return b.getBoundingClientRect().top + scrollY; });
+    await opener.click();
+    await settle(page, 150);
+    let o = await page.evaluate(() => { const n = document.querySelector("[data-pin]"), r = n.getBoundingClientRect(); let b = n.nextElementSibling;
+      while (b && !b.getClientRects().length) b = b.nextElementSibling;
+      return { overlay: n.classList.contains("overlay"), top: r.top, h: r.height, half: innerHeight / 2, focusIn: n.contains(document.activeElement),
+        focus: document.activeElement?.id, expanded: document.querySelector(".pin-open").getAttribute("aria-expanded"),
+        close: [...n.querySelectorAll(".pin-close")].filter((c) => c.getClientRects().length).map((c) => c.textContent), belowAt: b.getBoundingClientRect().top + scrollY }; });
+    check(P, "it opens the settings at the top, at most half the window high, with focus in them", o.overlay && Math.abs(o.top) < 1 && o.h <= o.half + 1 &&
+      o.focusIn && o.expanded === "true" && JSON.stringify(o.close) === '["Close settings"]' && Math.abs(o.belowAt - at) < 1, JSON.stringify({ o, at }));
+    await page.selectOption("#avg", "mean");
+    await settle(page, 300);
+    check(P, "a change in the opened settings redraws the charts, and they stay open", await page.locator('#traj path[data-line="mean"]').count() === 1 &&
+      await page.evaluate(() => document.querySelector("[data-pin]").classList.contains("overlay")));
+    await page.focus("#avg");
+    await page.keyboard.press("Escape");
+    await settle(page, 150);
+    o = await page.evaluate(() => ({ overlay: document.querySelector("[data-pin]").classList.contains("overlay"), focus: document.activeElement?.className,
+      expanded: document.querySelector(".pin-open").getAttribute("aria-expanded"), inline: document.querySelector("[data-pin]").getAttribute("style") ?? "" }));
+    check(P, "Escape closes them and puts focus back on the Settings button", !o.overlay && o.focus === "pin-open" && o.expanded === "false" && !/left|width/.test(o.inline), JSON.stringify(o));
+    await opener.click();
+    await settle(page, 100);
+    await page.click(".pin-close");
+    await settle(page, 100);
+    check(P, "Close settings closes them too", !(await page.evaluate(() => document.querySelector("[data-pin]").classList.contains("overlay"))) &&
+      await page.evaluate(() => document.activeElement?.className) === "pin-open");
+    await page.evaluate(() => scrollTo(0, 0));
+    await settle(page, 150);
+    check(P, "back at the top, no Settings button", await page.locator(".pin-open:visible").count() === 0);
     // 200% zoom of 1280x900
     await page.setViewportSize({ width: 640, height: 450 });
     await settle(page);
