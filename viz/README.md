@@ -88,7 +88,10 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   per-frame time budget (so it's CPU-bound yet the UI never blocks) — and a **refresh** slider that
   controls the *redraw* cadence independently of speed: far left redraws every frame, far right
   **never** redraws during play (run without drawing; pausing shows the result). Speed × refresh let
-  you run a model to convergence at full tilt without paying for rendering.
+  you run a model to convergence at full tilt without paying for rendering. While a reset loads (a
+  native process or a Wasm build can take a moment) the tick reads "loading…" and play and step are
+  held; they stay held once a run converges or a reset fails to load, and a line beside the tick says
+  why and what to press. A live tolerance change on a converged Schelling run releases them.
 - **Live parameters:** the tolerance / agent-count widget applies **without resetting** — for
   Schelling, dragging the tolerance mid-run re-tunes every agent's comfort threshold live (in both the
   Endo.js and C/C++/Rust engines); init-only params (e.g. Sugarscape agent count) take effect on the next

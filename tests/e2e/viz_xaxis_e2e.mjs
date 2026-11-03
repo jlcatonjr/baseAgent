@@ -9,8 +9,9 @@
 // against a varying x not drawn as a path; hidden log points not reported; a chart tooltip that does not open on hover
 // or close on Esc; ensemble runs that fail to load; a mean line where x rises and falls, or none where it can be
 // computed; a downloaded trace whose series are not one value per frame, or whose ticks repeat (the native column's
-// reset used to record its first frame twice); horizontal page overflow at 320, 400 or 1280 px; any axe-core
-// violation inside the new controls and panels (when AXE_PATH is set).
+// reset used to record its first frame twice); run controls that show the old run's tick during a reset, or let play
+// or step act while a reset loads, after a run converges or after a failed load; horizontal page overflow at 320, 400
+// or 1280 px; any axe-core violation inside the new controls and panels (when AXE_PATH is set).
 //
 // Usage:   node tests/e2e/viz_xaxis_e2e.mjs [--report tmp/viz-xaxis-e2e.json] [--headed] [--no-native]
 // Env:     PLAYWRIGHT_MODULE (default: resolve 'playwright', then ~/githubrepositories/node_modules/playwright)
@@ -64,9 +65,12 @@ const consoleMsgs = [];
 // (Chromium's Map/WeakMap getOrInsert*, Date toTemporalInstant). It predates this change (same five lines on main,
 // 2026-11-02) and is SES reporting that it hardened the realm, not a page fault. Matched exactly; nothing else passes.
 const SES_NOTICE = /^Removing intrinsics\.%(Map|WeakMap|Date)Prototype%\.(getOrInsert|getOrInsertComputed|toTemporalInstant)$/;
+// The other: the load failure the native step forces on purpose (it aborts /live?), only while it is forced.
+let liveAborted = false;
 page.on("console", (m) => {
   if (!["error", "warning"].includes(m.type())) return;
   if (m.type() === "warning" && SES_NOTICE.test(m.text())) return;
+  if (liveAborted && m.location()?.url?.includes("/live?")) return;
   consoleMsgs.push(`${m.type()}: ${m.text()}`);
 });
 page.on("pageerror", (e) => fail("page", `error ${e.message}`));
@@ -94,15 +98,35 @@ const chartsOk = async (where) => {
   if (empty.length === r.length) fail(where, `every chart is empty: ${JSON.stringify(r.map((c) => [c.title, c.marks]))}, ${await page.textContent("#tick")}, x=${await page.$eval("#xaxis", (e) => e.value)}, logy=${await page.$eval("#logy", (e) => e.checked)}, burnin=${await page.$eval("#burnin", (e) => e.value)}`);
   return r;
 };
+// Every text #tick shows from now on, each with whether play was held then (FU1: a reset never shows the old count).
+const watchTick = () => page.evaluate(() => {
+  const el = document.getElementById("tick"), play = document.getElementById("play");
+  globalThis.__ticks = [];
+  globalThis.__tickObs?.disconnect();
+  globalThis.__tickObs = new MutationObserver(() => __ticks.push([el.textContent, play.getAttribute("aria-disabled") === "true"]));
+  globalThis.__tickObs.observe(el, { childList: true, characterData: true, subtree: true });
+});
+const held = (sel) => page.$eval(sel, (b) => b.getAttribute("aria-disabled") === "true");
+const waitT0 = () => page.waitForFunction(() => /^t = 0\b/.test(document.getElementById("tick").textContent), null, { timeout: 30000 });
+// A held button (FU1): aria-disabled, described by #run-state, which says why, and not styled as live when hovered.
+async function heldOk(where, sel, why) {
+  const h = await page.$eval(sel, (b) => ({ held: b.getAttribute("aria-disabled") === "true", desc: b.getAttribute("aria-describedby") }));
+  if (!h.held || h.desc !== "run-state") fail(where, `${sel} is not held and described by #run-state: ${JSON.stringify(h)}`);
+  const st = await page.$eval("#run-state", (el) => ({ role: el.getAttribute("role"), text: el.textContent }));
+  if (st.role !== "status" || !why.test(st.text)) fail(where, `#run-state: ${JSON.stringify(st)}`);
+  await page.hover(sel, { force: true });
+  const c = await page.$eval(sel, (b) => [getComputedStyle(b).borderColor, getComputedStyle(document.getElementById("reset")).borderColor]);
+  if (c[0] !== c[1]) fail(where, `${sel} held but its border (${c[0]}) is not the plain one (${c[1]}) on hover`);
+}
 async function waitTicks(n) {
   await page.waitForFunction((k) => { const m = /t = (\d+)/.exec(document.getElementById("tick").textContent); return m && +m[1] >= k; }, n, { timeout: 60000 });
 }
 async function runFor(n) {
   await page.click("#play"); await waitTicks(n);
-  // pause (pause re-renders), unless the run already stopped by itself: Schelling can converge before the click, and
-  // play on a converged run adds no tick but redraws the charts, here while they are checked (failed 1 run in 3,
-  // 2026-11-03)
-  if (/pause/.test(await page.textContent("#play"))) await page.click("#play");
+  // pause (pause re-renders), unless the run already stopped by itself: Schelling can converge before the click (at
+  // full speed, even between this check and the click). A converged run's play is held since FU1, so the click is
+  // forced: Playwright would otherwise wait for an enabled button, and a held play does nothing
+  if (/pause/.test(await page.textContent("#play"))) await page.click("#play", { force: true });
   await page.waitForFunction(() => /play/.test(document.getElementById("play").textContent), null, { timeout: 30000 });
 }
 
@@ -280,12 +304,63 @@ await step("switching away from the DGA hides the panel and keeps a valid x", as
   // wait for Schelling's own charts: "#charts svg" alone matches the DGA charts still on screen while the reset
   // runs, and the tick readout can still be the DGA's (this race failed 2 of 5 runs on 2026-11-02)
   await page.waitForFunction(() => [...document.querySelectorAll("#charts svg text")].some((t) => t.textContent === "segregation"), null, { timeout: 30000 });
-  await page.waitForFunction(() => /^t = 0\b/.test(document.getElementById("tick").textContent), null, { timeout: 30000 });
+  await waitT0();
   if (await page.isVisible("#ensemble-panel")) fail("schelling", "ensemble panel still shown");
   const x = await page.$eval("#xaxis", (el) => el.value);
   if (x !== "tick") fail("schelling", `x-axis stayed on "${x}", which Schelling doesn't record`);
   await runFor(5);
   await chartsOk("schelling");
+});
+
+await step("a converged run: play and step add no tick and redraw nothing until a reset", async () => {
+  await page.selectOption("#model", "schelling");
+  await page.waitForFunction(() => /^t = \d/.test(document.getElementById("tick").textContent), null, { timeout: 30000 });
+  if (!/converged/.test(await $text("#tick"))) {
+    await page.click("#play");
+    await page.waitForFunction(() => /converged/.test(document.getElementById("tick").textContent), null, { timeout: 60000 });
+  }
+  const tick = await $text("#tick");
+  for (const b of ["#play", "#stepb"]) await heldOk("converged", b, /converged\. Press reset/);
+  if (!(await page.getByRole("button", { name: "▶ play" }).count())) fail("converged", "the held play button lost its name");
+  await page.evaluate(() => {
+    globalThis.__redraws = 0;
+    globalThis.__redrawObs = new MutationObserver((ms) => { __redraws += ms.filter((m) => m.addedNodes.length).length; });
+    __redrawObs.observe(document.getElementById("charts"), { childList: true, subtree: true });
+  });
+  await page.click("#play", { force: true });
+  await page.click("#stepb", { force: true });
+  await page.focus("#play"); await page.keyboard.press("Enter");
+  await page.waitForTimeout(600);
+  if (await $text("#tick") !== tick) fail("converged", `play or step changed the tick: "${tick}" -> "${await $text("#tick")}"`);
+  const redraws = await page.evaluate(() => { __redrawObs.disconnect(); return __redraws; });
+  if (redraws) fail("converged", `play or step redrew the charts ${redraws} time(s)`);
+  if (!/play/.test(await $text("#play"))) fail("converged", `play started: ${await $text("#play")}`);
+  // a live tolerance change can unsettle the run: play and step come back without a reset
+  const t = +/t = (\d+)/.exec(tick)[1], before = await page.$eval("#param", (e) => e.value);
+  await page.fill("#param", "0.95");
+  await page.$eval("#param", (e) => e.dispatchEvent(new Event("change")));
+  if (await held("#play") || await $text("#run-state")) fail("converged", "a live tolerance change left play held");
+  await runFor(t + 1);
+  await page.fill("#param", before);
+  await page.$eval("#param", (e) => e.dispatchEvent(new Event("change")));
+  // reset releases play (Endo.js loads at once: criterion 4)
+  await page.click("#reset");
+  await waitT0();
+  if (await held("#play") || await held("#stepb") || await $text("#run-state")) fail("converged", "play, step or the status still held after a reset");
+  await runFor(2);
+});
+
+// FU1: a reset that finds no engine (here, a language the model doesn't offer) holds play, and the error is an alert
+await step("no engine for the pair: play and step held, the error announced", async () => {
+  await page.$eval("#language", (sel) => { sel.add(new Option("none", "e2e-none")); sel.value = "e2e-none"; sel.dispatchEvent(new Event("change")); });
+  await page.waitForFunction(() => document.getElementById("tick").textContent === "run not loaded", null, { timeout: 30000 });
+  if (await page.getAttribute("#err", "role") !== "alert" || !/no engine/.test(await $text("#err"))) fail("no engine", `#err: ${await $text("#err")}`);
+  for (const b of ["#play", "#stepb"]) await heldOk("no engine", b, /did not load\. Press reset/);
+  await page.click("#play", { force: true }); await page.click("#stepb", { force: true });
+  if (await $text("#tick") !== "run not loaded") fail("no engine", `play or step changed the tick: ${await $text("#tick")}`);
+  await page.$eval("#language", (sel) => { sel.remove(sel.selectedIndex); sel.value = "endojs"; sel.dispatchEvent(new Event("change")); });
+  await waitT0();
+  if (await held("#play")) fail("no engine", "play still held after a reset that loaded");
 });
 
 for (const w of [320, 400, 1280]) {
@@ -323,12 +398,46 @@ if (NATIVE) {
     await page.waitForSelector("#charts svg", { timeout: 30000 });
     await runFor(20);
     await page.selectOption("#xaxis", "cumulative exchanges");
-    await page.click("#reset");
-    // the old run's "t = 20" can still be on screen while the native process restarts; wait for the new run's t = 0
-    await page.waitForFunction(() => /^t = 0\b/.test(document.getElementById("tick").textContent), null, { timeout: 30000 });
+    // FU1: while the native process restarts, the tick reads "loading…", never the old run's count, and play and step
+    // are held; keyboard focus on play stays there (reset is clicked from script so focus doesn't move to it)
+    const old = await $text("#tick");
+    await watchTick();
+    await page.focus("#play");
+    const right = await page.$eval("#reset", (b) => { b.click(); return document.getElementById("tick").textContent; });
+    if (right === old) fail("native c reset", `right after the reset click the tick still shows the old run's "${old}"`);
+    await waitT0();
+    const seen = await page.evaluate(() => { __tickObs.disconnect(); return __ticks; });
+    if (seen[0]?.[0] !== "loading…" || !seen[0][1]) fail("native c reset", `the reset's first tick text was ${JSON.stringify(seen[0])}, not "loading…" with play held`);
+    if (seen.some(([t]) => t === old)) fail("native c reset", `the old run's "${old}" was shown during the reset: ${JSON.stringify(seen)}`);
+    if (seen.some(([t, h]) => t === "loading…" && !h)) fail("native c reset", "play was not held while loading");
+    if (await held("#play") || await held("#stepb")) fail("native c reset", "play or step still held after the load");
+    const focused = await page.evaluate(() => document.activeElement?.id);
+    if (focused !== "play") fail("native c reset", `focus moved from play to ${focused}`);
     await runFor(20);
     const x = await page.$eval("#xaxis", (e) => e.value);
     if (x !== "cumulative exchanges") fail("native c reset", `the x-axis fell back to ${x} after a reset`);
+  });
+  // FU1: a reset whose load fails shows the failure, not a count, and leaves no engine: play and step do nothing
+  // (no request reaches the backend) until a reset succeeds
+  await step("native C column: a failed load holds play until a reset", async () => {
+    let lives = 0;
+    liveAborted = true;
+    await page.route("**/live?**", (r) => { lives++; return r.abort(); });
+    try {
+      await page.click("#reset");
+      await page.waitForFunction(() => document.getElementById("tick").textContent === "run not loaded", null, { timeout: 30000 });
+      if (!(await $text("#err")).startsWith("load failed")) fail("native c failed load", `#err: ${await $text("#err")}`);
+      for (const b of ["#play", "#stepb"]) await heldOk("native c failed load", b, /did not load\. Press reset/);
+      const n = lives;
+      await page.click("#play", { force: true }); await page.click("#stepb", { force: true });
+      await page.waitForTimeout(600);
+      if (lives !== n) fail("native c failed load", `play or step reached the backend ${lives - n} time(s)`);
+      if (await $text("#tick") !== "run not loaded") fail("native c failed load", `tick: ${await $text("#tick")}`);
+    } finally { await page.unroute("**/live?**"); liveAborted = false; }
+    await page.click("#reset");
+    await waitT0();
+    if (await held("#play")) fail("native c failed load", "play still held after a reset that loaded");
+    await runFor(3);
   });
 }
 
