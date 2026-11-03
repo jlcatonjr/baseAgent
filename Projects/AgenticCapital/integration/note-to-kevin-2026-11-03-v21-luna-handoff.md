@@ -99,7 +99,11 @@ and I approve your work on it in advance, as before.
    6. `run_controls02.py --final` under v21 before `analyze`.
 
    The operating rules of scope `exp1-t51-step13-14-operator-kevin-r2`, items (1) and (3) to (8), carry over, with 0.2.8
-   in place of 0.2.3.
+   in place of 0.2.3. Two more for Luna (`@security`, 3 November):
+   - Luna runs none of the temperature-zero cells (`LS-B-t0`, `LT-B-t0`, `LL-B-t0`), in any stage, extensions included.
+     If the runner refuses one, that's a stop.
+   - Never use `experiments/harness/a12_live_preflight.py` or the older probe scripts for Luna. They call the transport
+     directly and skip 0.2.8's price-tier checks. Use only `t51_run_model.py` and the scripts named here.
 7. **After each paid stage**, send me:
    - the reasoning set-aside report (`experiments/harness/t51_reasoning_set_asides.py` on Luna's directory, **without**
      `--prompts`). A prompt shows a live seed's market state, so it stays on your machine;
