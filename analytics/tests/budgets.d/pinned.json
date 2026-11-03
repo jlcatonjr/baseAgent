@@ -1,28 +1,28 @@
 {
  "pages": {
   "pin-one-family": {
-   "controls": 42,
-   "aboveFold": 24
-  },
-  "pin-compare": {
-   "controls": 39,
+   "controls": 44,
    "aboveFold": 26
   },
+  "pin-compare": {
+   "controls": 41,
+   "aboveFold": 28
+  },
   "pin-replay": {
-   "controls": 33,
-   "aboveFold": 27
+   "controls": 35,
+   "aboveFold": 29
   },
   "pin-accounting": {
    "controls": 52,
    "aboveFold": 25
   },
   "pin-one-run": {
-   "controls": 42,
-   "aboveFold": 21
+   "controls": 44,
+   "aboveFold": 23
   },
   "pin-narrow": {
-   "controls": 42,
-   "aboveFold": 24
+   "controls": 44,
+   "aboveFold": 26
   }
  }
 }

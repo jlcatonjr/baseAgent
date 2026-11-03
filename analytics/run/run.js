@@ -3,7 +3,8 @@
 import { configLabels, experimentName, openManifest, parseJSON, projectTrace, queryParam, readListed, runTable, UrlSource } from "../lib/load.js";
 import { lineChart } from "../lib/charts.js";
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
-import { pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { axisControls, pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
+import { logNote, pairPoints } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +13,8 @@ const state = { m: null, source: null, url: null, run: null, table: null };
 initHeader();
 // the pinned settings say what they govern (UX-301)
 document.querySelector("[data-pin]").pinLabel = () => `Every chart below shows run ${$("run").value}`;
+// The charts' x-axis and scale (Jim, 2026-11-02): time, or any model-level reporter; in the pinned settings.
+const axis = axisControls(document.querySelector("[data-pin]"), { what: "Reporter charts", sync: (p) => state.url && syncAddress(p), onChange: () => state.table && keepFocus(drawSeries) });
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen, what: "one run of an experiment: its record, how it ended, and every value it recorded over time",
   example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json&run=r09" });
 $("run").addEventListener("change", () => showRun($("run").value).catch((e) => status($("status"), e.message, "error")));
@@ -39,8 +42,11 @@ async function onOpen({ source, rel, label, name }) {
   fillRuns(cfg);
   state.exp = state.url ? (await experimentName(state.url)).name : name;
   const askedRun = queryParam("run"), askedCfg = queryParam("config");
-  substituted(askedRun && !want ? `There is no run ${askedRun} in ${state.exp}; showing run ${$("run").value}.`
-    : !askedRun && askedCfg && cfg !== askedCfg ? `There is no family ${askedCfg} in ${state.exp}; showing ${labels.get(cfg)}.` : null);
+  const unit = state.m.runs.some((r) => r.time_unit === "period") || state.market ? "period" : "tick";
+  const askedX = axis.setOptions(state.m.reporters.filter((r) => r.level === "model").map((r) => ({ value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })), unit);
+  substituted([askedRun && !want ? `There is no run ${askedRun} in ${state.exp}; showing run ${$("run").value}.`
+    : !askedRun && askedCfg && cfg !== askedCfg ? `There is no family ${askedCfg} in ${state.exp}; showing ${labels.get(cfg)}.` : null,
+  askedX ? `${state.exp} records no reporter "${askedX}" to use as the x-axis; showing ${unit}s.` : null].filter(Boolean).join(" ") || null);
   await showRun(want ? want.run_id : $("run").value);
   dataLine(state.exp, codeOf(state.m));
   status($("status"), `Opened ${state.exp}: ${plural(state.m.runs.length, "run")} of ${state.m.model}.`);
@@ -114,25 +120,44 @@ function drawSeries() {
   const empty0 = t[0] === 0 && tab.rows[0].slice(1).every((v) => !Number.isFinite(v));
   const start = t[0] !== 0 ? `(${U} data start at ${U} ${t[0]})`
     : empty0 ? `(${U} 0 has no values; it is before the first ${period ? "period" : "step"})` : `(t = 0 is before the first ${period ? "period" : "step"})`;
-  $("series-cap").textContent = period
+  // the x-axis: time, or a reporter chosen as x (lib/xaxis.js), each sample placed at that reporter's value
+  const ax = axis.state, xName = ax.x;
+  const xi = xName ? tab.columns.indexOf(xName) : -1;
+  const xs = xi < 0 ? null : tab.rows.map((r) => (Number.isFinite(r[xi]) ? r[xi] : null));
+  const byTime = !xs;
+  // a reporter chosen as x that this run doesn't record: time, said so (UX-012)
+  const lacks = xName && !xs ? ` Run ${state.run.run_id} records no ${xName}; its charts are by ${U}.` : "";
+  const X = byTime ? U : xName;
+  $("series-h").textContent = byTime ? "Every reporter over time" : `Every reporter against ${xName}`;
+  const each = byTime ? "One chart per reporter, each on its own scale."
+    : `One chart per other reporter against ${xName}, each on its own y scale, its samples joined in time order (a line whose ${xName} falls doubles back).`;
+  $("series-cap").textContent = (period
     ? `${plural(t.length, "sample")} from ${period ? "period" : "t ="} ${t[0]} to ${t[t.length - 1]}, taken at the end of each period ` +
-      `${start}. One chart per reporter, each on its own scale.`
+      `${start}. ${each}`
     : `${plural(t.length, "sample")} from t = ${t[0]} to t = ${t[t.length - 1]}, taken after each step ` +
-      `${start}. One chart per reporter, each on its own scale.`;
+      `${start}. ${each}`) + lacks + (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "");
   // Lay every figure out first, then draw, so each chart is measured at its final width in the grid.
   const figs = [];
   tab.columns.slice(1).forEach((name, i) => {
     const y = tab.rows.map((r) => (Number.isFinite(r[i + 1]) ? r[i + 1] : null));
-    if (!y.some((v) => v !== null)) return;
+    if (!y.some((v) => v !== null) || (!byTime && name === xName)) return;
     const fig = el("figure", {}, el("div", { class: "chart" }));
     box.append(fig);
     figs.push({ fig, name, y, unit: tab.units[i + 1] });
   });
+  const tOf = (v) => (period ? `period ${v}` : `t = ${v}`);
   for (const { fig, name, y, unit } of figs) {
-    lineChart(fig.firstChild, { lines: [{ name, t, y }], yLabel: unit ? `${name} (${unit})` : name, height: 200, xLabel: period ? "period" : "tick",
-      tip: (l, j) => [name, period ? `period ${l.t[j]}` : `t = ${l.t[j]}`, fmt(l.y[j])] });
-    if (t[0] === 0 && y[0] === null) fig.append(el("figcaption", { text: `${period ? "Period" : "Tick"} 0 has no value for this reporter.` }));
-    fig.append(tableTwin({ caption: `${name} by ${period ? "period" : "tick"}`, columns: [period ? "period" : "t", name], rows: t.map((v, j) => [v, y[j]]), numeric: [0, 1], filename: `${state.run.run_id}-${name}.csv` }));
+    const pp = pairPoints(t, xs ?? t, y, { logX: ax.logX, logY: ax.logY });
+    const line = byTime ? { name, t, y } : { name, t: pp.pts.map((q) => q[0]), y: pp.pts.map((q) => q[1]) };
+    const drawn = lineChart(fig.firstChild, { lines: [line], yLabel: unit ? `${name} (${unit})` : name, height: 200, xLabel: byTime ? (period ? "period" : "tick") : X,
+      xInteger: byTime, logX: ax.logX, logY: ax.logY,
+      // each sample's time, whatever the x-axis
+      tip: (l, j) => (byTime ? [name, tOf(l.t[j]), fmt(l.y[j])] : [name, tOf(pp.pts[j][2]), `${xName} ${fmt(pp.pts[j][0])}`, fmt(pp.pts[j][1])]) });
+    if (byTime && t[0] === 0 && y[0] === null) fig.append(el("figcaption", { text: `${period ? "Period" : "Tick"} 0 has no value for this reporter.` }));
+    const off = logNote({ x: pp.dropped.nonPositiveX, y: pp.dropped.nonPositiveY }, X, name);
+    if (off) fig.append(el("figcaption", { text: off }));
+    fig.append(tableTwin({ caption: byTime ? `${name} by ${period ? "period" : "tick"}` : `${name} by ${xName}`, columns: [period ? "period" : "t", ...(byTime ? [] : [xName]), name],
+      rows: t.map((v, j) => [v, ...(byTime ? [] : [xs[j]]), y[j]]), numeric: byTime ? [0, 1] : [0, 1, 2], filename: `${state.run.run_id}-${name}.csv` }));
   }
 }
 

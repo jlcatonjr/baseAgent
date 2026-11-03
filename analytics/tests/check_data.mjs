@@ -5,12 +5,14 @@
 //   2. lib/load.js's path rule refuses escapes.
 //   3. every fixture file matches fixtures/index.json (sha256 and size), and the index lists every fixture file.
 //   4. the vendored D3 is byte-identical to viz/vendor's copy.
+//   5. lib/xaxis.js: pairing by sample index, log drops, interpolation, and the band at a common x.
 // Usage: node analytics/tests/check_data.mjs
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../lib/stats.js";
+import * as X from "../lib/xaxis.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -60,6 +62,57 @@ ok(JSON.stringify(band.map((b) => [b.t, b.n, b["q0.5"]])) === JSON.stringify([[0
 ok(JSON.stringify(band.map((b) => b.mean)) === JSON.stringify([2, 3, 3]), "band by tick gives each tick's mean over the runs that sampled it");
 ok(S.runStatistic([0, 1, 2, 3], [5, 6, null, 8], "final").value === 8, "final value");
 ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "window mean from the warm-up's end");
+
+// 5. a chosen x-axis (lib/xaxis.js)
+{
+  const pp = X.pairPoints([0, 1, 2, 3], [0, 2, null, 5], [1, -1, 3, 4], { logX: true, logY: true });
+  ok(JSON.stringify(pp.pts) === JSON.stringify([[5, 4, 3, 3]]) && pp.dropped.missing === 1 && pp.dropped.nonPositiveX === 1 &&
+    pp.dropped.nonPositiveY === 1 && pp.logDropped === 2, `pairPoints drops and counts by reason: ${JSON.stringify(pp)}`);
+  ok(pp.all.length === 3 && pp.yCount === 4, "pairPoints keeps every finite pair for the statistics, whatever the scale");
+  ok(X.pairPoints([0, 1, 2], [1, 2], [1, 2, 3]).pts.length === 2, "pairPoints pairs by sample index up to the shortest column");
+  ok(X.direction([1, 1, 2]) === "up" && X.direction([3, null, 2, 2]) === "down" && X.direction([5, 5]) === "flat" && X.direction([1, 3, 2]) === null,
+    "direction: up, down, flat, or rises and falls (null)");
+  const lin = [[0, 0, 0, 0], [10, 10, 1, 1]];
+  ok(X.interpolate(lin, 5) === 5 && X.interpolate(lin, -1) === null && X.interpolate(lin, 11) === null, "interpolate inside and outside");
+  ok(X.interpolate([[0, 1, 0, 0], [1, 2, 1, 1], [1, 5, 2, 2], [2, 6, 3, 3]], 1) === 5, "interpolate at a level x takes its last sample");
+  ok(X.interpolate([[0, 0, 0, 0], [10, 10, 3, 3]], 5) === null && X.interpolate([[0, 0, 0, 0], [10, 10, 3, 3]], 10) === 10,
+    "interpolate leaves a gap blank (no value invented between samples that aren't neighbours), but gives the samples themselves");
+  const g = X.grid(0, 3, 4);
+  ok(JSON.stringify(g) === "[0,1,2,3]", `linear grid: ${g}`);
+  // two runs with x a running total: the band is over the x-range both cover, and every row has both runs
+  const r1 = X.pairPoints([0, 1, 2], [0, 2, 4], [0, 2, 4]), r2 = X.pairPoints([0, 1, 2], [1, 2, 3], [10, 20, 30]);
+  const b = X.bandAtX([r1, r2], [0.5], { gridN: 3 });
+  ok(b.mode === "grid" && JSON.stringify(b.range) === "[1,3]" && b.N === 2 && b.blank === 0 && b.start === r2 && b.end === r2,
+    `band range is the shared x-range, and names the runs that set it: ${JSON.stringify({ ...b, start: null, end: null })}`);
+  ok(JSON.stringify(b.rows.map((r) => [r.t, r.n, r.mean])) === JSON.stringify([[1, 2, 5.5], [2, 2, 11], [3, 2, 16.5]]),
+    `band at a common x: ${JSON.stringify(b.rows)}`);
+  ok(b.rows.every((r) => r["q0.5"] === r.mean), "the median of two runs is their mean");
+  // the same runs on log axes: the same numbers (the scale changes only the drawing)
+  const logged = X.bandAtX([X.pairPoints([0, 1, 2], [0, 2, 4], [0, 2, 4], { logX: true, logY: true }), X.pairPoints([0, 1, 2], [1, 2, 3], [10, 20, 30], { logX: true, logY: true })], [0.5], { gridN: 3 });
+  ok(JSON.stringify(logged.rows) === JSON.stringify(b.rows), "the band doesn't depend on the scale");
+  // an x that only falls (a stock drawn down) has a band too
+  const down = X.bandAtX([X.pairPoints([0, 1, 2], [4, 2, 0], [4, 2, 0]), X.pairPoints([0, 1, 2], [3, 2, 1], [30, 20, 10])], [0.5], { gridN: 3 });
+  ok(down.mode === "grid" && JSON.stringify(down.rows.map((r) => [r.t, r.mean])) === JSON.stringify([[1, 5.5], [2, 11], [3, 16.5]]), `band when x only falls: ${JSON.stringify(down.rows)}`);
+  const up = X.bandAtX([r1, X.pairPoints([0, 1, 2], [1, 3, 2], [1, 2, 3])], [0.5]);
+  ok(up.mode === "none" && up.reason === "rises and falls" && up.k === 1 && !up.rows.length, "no band when x rises and falls within a run, and how many");
+  ok(X.bandAtX([r1, X.pairPoints([0, 1], [10, 11], [1, 2])], [0.5]).reason === "no shared range", "no band when runs share no x-range");
+  ok(X.bandAtX([X.pairPoints([0, 1], [5, 5], [1, 2]), X.pairPoints([0, 1], [5, 5], [3, 4])], [0.5]).reason === "does not change", "no band when x is constant in every run");
+  // x falls only where y <= 0: on log y those samples aren't drawn, but x still rises and falls, so still no band
+  const dip = X.pairPoints([0, 1, 2, 3], [1, 3, 2, 4], [1, 2, -1, 3], { logY: true });
+  ok(dip.pts.length === 3 && X.isNonDecreasing(dip.pts) && dip.xDir === null && X.bandAtX([dip, r1], [0.5]).reason === "rises and falls",
+    "whether x rises and falls is judged before the log drops");
+  // a run with values but no x (its x column missing) is refused, not silently left out
+  const noX = X.bandAtX([r1, X.pairPoints([0, 1, 2], [], [1, 2, 3])], [0.5]);
+  ok(noX.mode === "none" && noX.reason === "no x" && noX.k === 1, `a run with no x is refused: ${JSON.stringify(noX)}`);
+  // a gap in one run's y: rows inside it are blank (n < N), never bridged
+  const gap = X.bandAtX([X.pairPoints([0, 1, 2, 3], [0, 1, 2, 3], [0, null, null, 3]), X.pairPoints([0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3])], [0.5], { gridN: 4 });
+  ok(gap.mode === "grid" && gap.blank === 2 && gap.rows[1].n === 1 && gap.rows[1].mean === null && gap.rows[3].mean === 3,
+    `a gap leaves the band blank there: ${JSON.stringify(gap.rows)}`);
+  ok(X.scaleOf("loglog").logX && X.scaleOf("loglog").logY && !X.scaleOf("nonsense").logX && X.scaleOf(null).value === "linear", "scaleOf");
+  ok(X.logNote({ x: 2, y: 1, band: 3 }, "level", "change") === "2 samples with level at zero or below and 1 sample with change at zero or below aren't drawn: a log axis can't show them. The band is left blank at 3 points where its lower edge is zero or below."
+    && X.logNote({}, "a", "b") === "", "logNote");
+  ok(X.xReason({ reason: "rises and falls", k: 9 }, "segregation", 16).startsWith("segregation rises and falls within 9 of the 16 runs"), "xReason counts the runs");
+}
 
 // 2. the path rule (load.js reads `location` only inside its classes, so importing it in Node is safe)
 const { SAFE_REL } = await import("../lib/load.js");

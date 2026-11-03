@@ -1,11 +1,11 @@
 {
  "pages": {
   "r2-l2-run-status": {
-   "controls": 31,
+   "controls": 33,
    "aboveFold": 27
   },
   "r2-l2-market-status": {
-   "controls": 45,
+   "controls": 47,
    "aboveFold": 30
   },
   "r2-l2-no-trace": {

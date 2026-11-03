@@ -1,11 +1,11 @@
 {
  "pages": {
   "cta-d-seeds": {
-   "controls": 33,
+   "controls": 35,
    "aboveFold": 29
   },
   "cta-d-one-run": {
-   "controls": 31,
+   "controls": 33,
    "aboveFold": 27
   },
   "cta-d-no-traces": {
@@ -13,12 +13,12 @@
    "aboveFold": 19
   },
   "cta-d-lone-file": {
-   "controls": 22,
+   "controls": 24,
    "aboveFold": 18
   },
   "cta-d-families": {
-   "controls": 39,
-   "aboveFold": 26
+   "controls": 41,
+   "aboveFold": 28
   },
   "cta-d-one-link": {
    "controls": 11,
