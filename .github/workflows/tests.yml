@@ -80,6 +80,8 @@ jobs:
           persist-credentials: false
       - name: Analytics data check
         run: node analytics/tests/check_data.mjs
+      - name: DGA viewer x-axis check (viz/xaxis.mjs builds on analytics/lib/xaxis.js)
+        run: node viz/check_xaxis.mjs
 
   dags:
     runs-on: ubuntu-latest

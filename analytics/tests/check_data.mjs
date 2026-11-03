@@ -79,6 +79,9 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
     "interpolate leaves a gap blank (no value invented between samples that aren't neighbours), but gives the samples themselves");
   const g = X.grid(0, 3, 4);
   ok(JSON.stringify(g) === "[0,1,2,3]", `linear grid: ${g}`);
+  const lg = X.grid(1, 100, 3, true), lz = X.grid(0, 2, 3, true);
+  ok(lg[0] === 1 && Math.abs(lg[1] - 10) < 1e-12 && lg[2] === 100 && JSON.stringify(lz) === "[0,1,2]",
+    `log-spaced grid, linear from 0: ${lg} ${lz}`);
   // two runs with x a running total: the band is over the x-range both cover, and every row has both runs
   const r1 = X.pairPoints([0, 1, 2], [0, 2, 4], [0, 2, 4]), r2 = X.pairPoints([0, 1, 2], [1, 2, 3], [10, 20, 30]);
   const b = X.bandAtX([r1, r2], [0.5], { gridN: 3 });
@@ -87,6 +90,10 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
   ok(JSON.stringify(b.rows.map((r) => [r.t, r.n, r.mean])) === JSON.stringify([[1, 2, 5.5], [2, 2, 11], [3, 2, 16.5]]),
     `band at a common x: ${JSON.stringify(b.rows)}`);
   ok(b.rows.every((r) => r["q0.5"] === r.mean), "the median of two runs is their mean");
+  // a caller's own mean (the DGA viewer's geometric mean for prices, viz/xaxis.mjs) replaces the mean, nothing else
+  const gb = X.bandAtX([r1, r2], [0.5], { gridN: 3, mean: (ys) => Math.exp(ys.reduce((a, y) => a + Math.log(y), 0) / ys.length) });
+  ok(Math.abs(gb.rows[1].mean - Math.sqrt(40)) < 1e-12 && gb.rows.every((r, i) => r["q0.5"] === b.rows[i]["q0.5"] && r.n === b.rows[i].n),
+    `a given mean is used, and the band is unchanged: ${JSON.stringify(gb.rows)}`);
   // the same runs on log axes: the same numbers (the scale changes only the drawing)
   const logged = X.bandAtX([X.pairPoints([0, 1, 2], [0, 2, 4], [0, 2, 4], { logX: true, logY: true }), X.pairPoints([0, 1, 2], [1, 2, 3], [10, 20, 30], { logX: true, logY: true })], [0.5], { gridN: 3 });
   ok(JSON.stringify(logged.rows) === JSON.stringify(b.rows), "the band doesn't depend on the scale");

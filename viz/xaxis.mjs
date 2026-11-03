@@ -1,10 +1,15 @@
-// viz/xaxis.mjs — the pure math behind the viewer's selectable x-axis and its ensemble view. No DOM, no d3: the
-// viewer (viz/index.html) imports it, and viz/check_xaxis.mjs tests it in node.
+// viz/xaxis.mjs — the DGA viewer's own part of its selectable x-axis and ensemble view. No DOM, no d3: the viewer
+// (viz/index.html) imports it, and viz/check_xaxis.mjs tests it in node.
 //
-// Design and the reference it follows: Projects/DistributedGeneticAlgorithms/08-viz-x-axis-and-reference-visualizations.md.
+// The model-agnostic math (pairing by sample index, which way x moves, interpolation that leaves gaps blank, the
+// average at a common x and why there is none) is the analytics app's, analytics/lib/xaxis.js, imported here so the
+// two apps compute the same thing. What stays here is the viewer's: the tick name, the cumulative-exchanges clock, a
+// geometric mean for prices, burn-in, the cubic fit and the final values. Design and the reference it follows:
+// Projects/DistributedGeneticAlgorithms/08-viz-x-axis-and-reference-visualizations.md.
 // A series is an array of numbers or nulls aligned to a tick array (index i <-> tick ticks[i]); the recorder keeps
-// that alignment (viz/index.html `record`). Pairing is by index of that shared alignment, never by each series' own
-// length.
+// that alignment (viz/index.html `record`).
+import { mean as arithmeticMean } from "../analytics/lib/stats.js";
+import { bandAtX, direction, pairPoints as pairShared, xReason } from "../analytics/lib/xaxis.js";
 
 export const TICK = "tick";
 // A derived clock: running total of `exchanges` (units settled per tick) — the paper's transactions time.
@@ -36,92 +41,53 @@ export function xValues(xName, ticks, series) {
 }
 
 /**
- * Pair x and y by shared index into [x, y, tick] points.
- * Drops: ticks below `burnIn`; non-finite x or y; and, on a log axis, x <= 0 or y <= 0. Returns the points and
- * the counts dropped for each reason, so a chart can say what it left out instead of clipping silently.
+ * The shared pairPoints (analytics/lib/xaxis.js) after burn-in: ticks below `burnIn` are left out first and counted.
+ * `pts` are what the axes can draw, `all` every finite pair (what the mean uses, whatever the scale), and
+ * `logDropped` how many a log axis hides, so a chart can say what it left out instead of clipping silently.
  */
 export function pairPoints(ticks, xs, ys, { burnIn = 0, logX = false, logY = false } = {}) {
-  const pts = [];
-  const dropped = { burnIn: 0, missing: 0, nonPositiveX: 0, nonPositiveY: 0 };
   const n = Math.min(ticks.length, xs.length, ys.length);
-  for (let i = 0; i < n; i++) {
-    const t = ticks[i], x = xs[i], y = ys[i];
-    if (t < burnIn) { dropped.burnIn++; continue; }
-    if (!finite(x) || !finite(y)) { dropped.missing++; continue; }
-    if (logX && x <= 0) { dropped.nonPositiveX++; continue; }
-    if (logY && y <= 0) { dropped.nonPositiveY++; continue; }
-    pts.push([x, y, t]);
-  }
-  return { pts, dropped, logDropped: dropped.nonPositiveX + dropped.nonPositiveY };
+  let k = 0;
+  while (k < n && ticks[k] < burnIn) k++;
+  const p = pairShared(ticks.slice(k, n), xs.slice(k, n), ys.slice(k, n), { logX, logY });
+  return { ...p, dropped: { burnIn: k, ...p.dropped }, logDropped: p.dropped.nonPositiveX + p.dropped.nonPositiveY };
 }
 
-/** True when x never decreases along the points (in tick order): draw a function line; otherwise a path. */
-export function isNonDecreasing(pts) {
-  for (let i = 1; i < pts.length; i++) if (pts[i][0] < pts[i - 1][0]) return false;
-  return true;
-}
+/** True when x moves one way along the points (in tick order): draw a function line; otherwise a path with dots. */
+export const isMonotone = (pts) => direction(pts.map((p) => p[0])) !== null;
 
 /** Mean of finite values; geometric when `geometric` (values must be > 0, others are skipped). */
 export function mean(values, geometric = false) {
-  let s = 0, n = 0;
-  for (const v of values) {
-    if (!finite(v) || (geometric && v <= 0)) continue;
-    s += geometric ? Math.log(v) : v; n++;
-  }
-  if (!n) return null;
-  return geometric ? Math.exp(s / n) : s / n;
-}
-
-/** Linear interpolation of y at x along non-decreasing points (in the log of x when `logX`); null outside. */
-export function interpolate(pts, x, logX = false) {
-  const f = logX ? Math.log : (v) => v;
-  if (!pts.length || x < pts[0][0] || x > pts[pts.length - 1][0]) return null;
-  let lo = 0, hi = pts.length - 1;
-  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid][0] <= x) lo = mid; else hi = mid; }
-  const [x0, y0] = pts[lo], [x1, y1] = pts[hi];
-  if (x1 === x0) return y0;
-  const w = (f(x) - f(x0)) / (f(x1) - f(x0));
-  return y0 + w * (y1 - y0);
+  if (!geometric) return arithmeticMean(values);
+  const logs = values.filter((v) => finite(v) && v > 0).map(Math.log);
+  return logs.length ? Math.exp(logs.reduce((a, b) => a + b, 0) / logs.length) : null;
 }
 
 /**
- * The cross-run mean curve, computed so that it is a mean over runs AT the same x (defect 3 in doc 08):
+ * The cross-run mean curve, a mean over runs AT the same x (defect 3 in doc 08), over every finite sample whatever
+ * the axes' scale (a log axis only hides, when drawing, what it can't show; on a log x the grid points are spaced in
+ * log x so the first decades aren't thin, and the mean at each of them is the same as on a linear axis):
  * - x = tick: the mean at each tick over the runs that have a value there;
- * - x non-decreasing in every run: each run is interpolated onto a common grid over the x-range all runs cover
- *   (log-spaced when logX), and the mean is taken per grid point;
- * - otherwise (x goes up and down, e.g. population): no mean line; the reason is returned for the chart to show.
- * `runs` = [{ pts }] from pairPoints. Returns { mode, line: [[x, y, nRuns]], reason }.
+ * - x moves one way in every run: the analytics app's bandAtX, on a linear grid over the x-range every run covers;
+ *   a point where some run has a gap gets no mean (y null), so the line breaks there instead of bridging it;
+ * - otherwise (x rises and falls, e.g. population): no mean line, and the reason (xReason) for the chart to show.
+ * Geometric for the series in GEOMETRIC. `runs` = [{ all | pts }] from pairPoints.
+ * Returns { mode, line: [[x, y, nRuns]], reason, why, blank }: `why` is bandAtX's reason code ("rises and falls", …).
  */
-export function ensembleMean(runs, { xName, yName, logX = false, gridN = 200 } = {}) {
+export function ensembleMean(runs, { xName, yName, gridN = 200, logX = false } = {}) {
   const geometric = GEOMETRIC.has(yName);
-  const live = runs.filter((r) => r.pts.length);
-  if (!live.length) return { mode: "none", line: [], reason: "no points" };
+  const live = runs.filter((r) => (r.all ?? r.pts).length);
+  if (!live.length) return { mode: "none", line: [], reason: xReason({ reason: "no values" }, xName, 0), why: "no values", blank: 0 };
   if (xName === TICK) {
     const byTick = new Map();
-    for (const r of live) for (const [, y, t] of r.pts) (byTick.get(t) || byTick.set(t, []).get(t)).push(y);
+    for (const r of live) for (const [, y, t] of r.all ?? r.pts) (byTick.get(t) || byTick.set(t, []).get(t)).push(y);
     const line = [...byTick.entries()].sort((a, b) => a[0] - b[0])
       .map(([t, ys]) => [t, mean(ys, geometric), ys.length]).filter((d) => d[1] !== null);
-    return { mode: "tick", line, reason: null };
+    return { mode: "tick", line, reason: null, blank: 0 };
   }
-  if (!live.every((r) => isNonDecreasing(r.pts))) {
-    return { mode: "none", line: [], reason: `${xName} rises and falls within a run, so runs can't be averaged at a common x` };
-  }
-  const lo = Math.max(...live.map((r) => r.pts[0][0]));
-  const hi = Math.min(...live.map((r) => r.pts[r.pts.length - 1][0]));
-  if (!(hi > lo)) return { mode: "none", line: [], reason: "the runs share no x-range" };
-  const grid = [];
-  for (let i = 0; i < gridN; i++) {
-    const u = i / (gridN - 1);
-    grid.push(logX ? Math.exp(Math.log(lo) + u * (Math.log(hi) - Math.log(lo))) : lo + u * (hi - lo));
-  }
-  grid[0] = lo; grid[gridN - 1] = hi;   // exact ends: exp(log(lo)) can land a hair outside a run's range
-  const line = [];
-  for (const x of grid) {
-    const ys = live.map((r) => interpolate(r.pts, x, logX)).filter((v) => v !== null);
-    const m = mean(ys, geometric);
-    if (m !== null) line.push([x, m, ys.length]);
-  }
-  return { mode: "grid", line, reason: null };
+  const atX = bandAtX(live, [], { gridN, mean: (ys) => mean(ys, geometric), logGrid: logX });
+  if (atX.mode === "none") return { mode: "none", line: [], reason: xReason(atX, xName, live.length), why: atX.reason, blank: 0 };
+  return { mode: "grid", line: atX.rows.map((r) => [r.t, r.mean, r.n]), reason: null, blank: atX.blank };
 }
 
 /**

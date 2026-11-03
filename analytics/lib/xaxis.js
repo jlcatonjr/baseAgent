@@ -1,6 +1,6 @@
 // The pure math behind a chosen x-axis (Jim, 2026-11-02): any model-level reporter, not only time, can be a chart's x.
-// No DOM, no D3: Node imports this file in tests/check_data.mjs. No model names: the x options are the reporters a
-// manifest declares. Design: Projects/DistributedGeneticAlgorithms/08-viz-x-axis-and-reference-visualizations.md,
+// No DOM, no D3: Node imports this file in tests/check_data.mjs, and the DGA viewer's viz/xaxis.mjs builds on it (run
+// viz/check_xaxis.mjs after a change). No model names: the x options are the reporters a manifest declares. Design: Projects/DistributedGeneticAlgorithms/08-viz-x-axis-and-reference-visualizations.md,
 // extended from a mean line to the pages' bands.
 //
 // A run's samples are aligned arrays: t[i] is the tick (or period) of sample i, and each reporter's column holds its
@@ -88,21 +88,26 @@ export function interpolate(pts, x) {
   return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
 }
 
-// The grid a band over x is taken on: `gridN` evenly spaced points from lo to hi, with exact ends.
-export function grid(lo, hi, gridN = 200) {
-  const out = [];
-  for (let i = 0; i < gridN; i++) out.push(lo + (i / (gridN - 1)) * (hi - lo));
+// The grid a band over x is taken on: `gridN` points from lo to hi, with exact ends, evenly spaced, or evenly spaced in
+// log x when `log` and lo > 0 (where the points sit, for a log axis; the values at them don't change).
+export function grid(lo, hi, gridN = 200, log = false) {
+  const out = [], lg = log && lo > 0;
+  for (let i = 0; i < gridN; i++) {
+    const u = i / (gridN - 1);
+    out.push(lg ? Math.exp(Math.log(lo) + u * (Math.log(hi) - Math.log(lo))) : lo + u * (hi - lo));
+  }
   out[0] = lo; out[gridN - 1] = hi;
   return out;
 }
 
 // Rows like stats.js bandByTick's ({t, n, mean, q<p>...}, with t the x), taken at a common x over `runs`, each from
-// pairPoints ({all, xDir, yCount}; a bare {pts} also works). Returns
+// pairPoints ({all, xDir, yCount}; a bare {pts} also works). `mean`: the average taken (stats.js mean unless a caller
+// gives its own, e.g. a geometric mean for prices); `logGrid`: grid points spaced in log x (see grid). Returns
 //   { mode: "grid", rows, range: [lo, hi], N, blank, start, end }: N runs; `blank` rows where some run has a gap, given
 //     with n < N and no statistics; `start`/`end` the runs whose x-range sets lo and hi; or
 //   { mode: "none", rows: [], reason, k }: "no x" (k runs have values but none at an x), "rises and falls" (in k runs),
 //     "does not change" (x is one value in every run), "no shared range", or "no values".
-export function bandAtX(runs, probs, { gridN = 200 } = {}) {
+export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, logGrid = false } = {}) {
   const need = runs.filter((r) => (r.yCount ?? (r.all ?? r.pts).length) > 0);
   if (!need.length) return { mode: "none", rows: [], reason: "no values" };
   const ptsOf = (r) => r.all ?? r.pts;
@@ -119,7 +124,7 @@ export function bandAtX(runs, probs, { gridN = 200 } = {}) {
   const lo = start.pts[0][0], hi = end.pts.at(-1)[0];
   if (!(hi > lo)) return { mode: "none", rows: [], reason: "no shared range" };
   let blank = 0;
-  const rows = grid(lo, hi, gridN).map((x) => {
+  const rows = grid(lo, hi, gridN, logGrid).map((x) => {
     const ys = live.map((l) => interpolate(l.pts, x)).filter(finite);
     if (ys.length < live.length) {   // some run has a gap here: no statistic over only some of the runs
       blank++;
@@ -127,7 +132,7 @@ export function bandAtX(runs, probs, { gridN = 200 } = {}) {
       for (const p of probs) row[`q${p}`] = null;
       return row;
     }
-    const row = { t: x, n: ys.length, mean: mean(ys) };
+    const row = { t: x, n: ys.length, mean: avg(ys) };
     for (const p of probs) row[`q${p}`] = quantile(ys, p);
     return row;
   });

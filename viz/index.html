@@ -1131,7 +1131,7 @@ function lineChart(host, name, paired, v) {
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(tickFmt(x, 5)));
   g.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(tickFmt(y, 4)));
   const line = d3.line().x((d) => x(d[0])).y((d) => y(d[1]));
-  const monotone = XA.isNonDecreasing(pts);
+  const monotone = XA.isMonotone(pts);
   if (monotone) {
     g.append("path").datum(pts).attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 1.6).attr("d", line);
   } else {
@@ -1271,17 +1271,19 @@ function drawEnsemble() {
     const recorded = (r) => (r.series[yName] || []).some((val) => Number.isFinite(val));
     if (ens.runs[b].length && !ens.runs[b].some(recorded)) notes.push(`${ENSEMBLE.label[b]} runs don't record ${yName}.`);
   }
-  const live = groups.filter((g) => g.runs.some((r) => r.pts.length));
-  const reason = live.map((g) => g.mean.reason).find(Boolean);
+  const counted = (r) => (r.all ?? r.pts).length;   // what the mean uses, including points a log axis hides
+  const live = groups.filter((g) => g.runs.some(counted));
+  const missing = live.find((g) => g.mean.reason), reason = missing?.mean.reason;
   if (showMean && reason) {
-    notes.push(`No mean line: ${reason}. Choose tick or cumulative exchanges to see a mean.` +
+    notes.push(`No mean line: ${reason}.` +
+      (missing.mean.why === "rises and falls" ? " Choose tick or cumulative exchanges to see a mean." : "") +
       (showRuns ? "" : " Turn on “each run” to see the runs."));
   } else if (showMean) {
     // say when a mean covers fewer runs than the breed set has (UX-002)
     // a tick's mean can cover fewer runs for two reasons, reported apart: a run ended (its population died out),
     // or a run has no value at that tick (e.g. average_price or price_dispersion on a tick with no trade)
     for (const g of live) {
-      const total = g.runs.filter((r) => r.pts.length).length;
+      const total = g.runs.filter(counted).length;
       if (g.mean.mode !== "tick" || !g.mean.line.some((d) => d[2] < total)) continue;
       const longest = d3.max(ens.runs[g.b], (r) => r.ticks.length);
       const ended = ens.runs[g.b].filter((r) => r.ticks.length < longest).length;
@@ -1290,6 +1292,9 @@ function drawEnsemble() {
         `; a run with no ${yName} value at a tick is left out there.`);
     }
     if (live.some((g) => g.mean.mode === "grid")) notes.push("Each mean is drawn only over the x-range that all runs of its breed set cover.");
+    const blank = d3.sum(live, (g) => g.mean.blank);
+    if (blank) notes.push(`The mean is left blank at ${blank} point${blank > 1 ? "s" : ""} where a run has no value, rather than bridged.`);
+    if (v.logX || v.logY) notes.push("The mean is computed the same way on every scale; the scale changes only how it is drawn.");
   }
   $("ens-status").textContent = notes.join(" ");
   $("ens-status").classList.toggle("warn", Boolean(reason && showMean));
@@ -1324,13 +1329,16 @@ function drawEnsemble() {
   svg.append("text").attr("class", "chart-note").attr("transform", `translate(14,${(m.t + h - m.b) / 2}) rotate(-90)`)
     .attr("text-anchor", "middle").text(yName + (v.logY ? " (log)" : ""));
   const line = d3.line().x((d) => x(d[0])).y((d) => y(d[1]));
+  // a mean point is drawn where it has a value the axes can show; the line breaks elsewhere instead of bridging
+  const drawable = (d) => d[1] !== null && (!v.logX || d[0] > 0) && (!v.logY || d[1] > 0);
+  const meanLine = d3.line().defined(drawable).x((d) => x(d[0])).y((d) => y(d[1]));
   const hover = [];                                  // what the pointer can land on: mean points, else run points
   for (const g of groups) {
     const c = ENSEMBLE.color[g.b];
     if (showRuns) {
       for (const r of g.runs) {
         if (!r.pts.length) continue;
-        const monotone = XA.isNonDecreasing(r.pts);
+        const monotone = XA.isMonotone(r.pts);
         svg.append("path").datum(r.pts).attr("fill", "none").attr("stroke", c)
           .attr("stroke-opacity", monotone ? 0.2 : 0.12).attr("stroke-width", 1).attr("d", line);
         if (!monotone) {                              // x rises and falls: the run is a path in time order, with dots
@@ -1351,15 +1359,16 @@ function drawEnsemble() {
           .attr("stroke-dasharray", "6 4").attr("d", line);
       }
     }
-    if (showMean && g.mean.line.length) {
-      svg.append("path").datum(g.mean.line).attr("fill", "none").attr("stroke", "var(--panel)").attr("stroke-width", 5).attr("d", line);
-      svg.append("path").datum(g.mean.line).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5).attr("d", line);
-      const end = g.mean.line[g.mean.line.length - 1];
+    const shown = g.mean.line.filter(drawable);
+    if (showMean && shown.length) {
+      svg.append("path").datum(g.mean.line).attr("fill", "none").attr("stroke", "var(--panel)").attr("stroke-width", 5).attr("d", meanLine);
+      svg.append("path").datum(g.mean.line).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5).attr("d", meanLine);
+      const end = shown[shown.length - 1];
       svg.append("path").attr("transform", `translate(${x(end[0])},${y(end[1])})`).attr("d", symbolPath(g.b, 90))
         .attr("fill", c).attr("stroke", "var(--panel)").attr("stroke-width", 2);
       if (m.r > 100) svg.append("text").attr("x", x(end[0]) + 9).attr("y", y(end[1]) + 4).attr("fill", "var(--ink)")
         .style("font-size", "11px").text(ENSEMBLE.label[g.b]);
-      for (const d of g.mean.line) hover.push({ x: d[0], y: d[1], n: d[2], b: g.b, kind: "mean" });
+      for (const d of shown) hover.push({ x: d[0], y: d[1], n: d[2], b: g.b, kind: "mean" });
     }
   }
   if (!hover.length) for (const g of groups) g.runs.forEach((r, i) => { for (const d of r.pts) hover.push({ x: d[0], y: d[1], t: d[2], b: g.b, kind: "run", seed: ens.runs[g.b][i].seed }); });
@@ -1384,7 +1393,7 @@ function drawEnsembleMeanTable(groups, v, yName) {
   const t = d3.select("#ens-mean-table"); t.selectAll("*").remove();
   const rows = [];
   for (const g of groups) {
-    const L = g.mean.line, k = Math.max(1, Math.ceil(L.length / 12));
+    const L = g.mean.line.filter((d) => d[1] !== null), k = Math.max(1, Math.ceil(L.length / 12));
     L.forEach((d, i) => { if (i % k === 0 || i === L.length - 1) rows.push([ENSEMBLE.label[g.b], fmt(d[0]), fmt(d[1]), d[2]]); });
   }
   t.append("thead").append("tr").selectAll("th").data(["breed set", v.xName, meanLabel(yName), "runs"]).join("th").text((d) => d);

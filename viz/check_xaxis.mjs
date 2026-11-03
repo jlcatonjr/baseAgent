@@ -1,12 +1,13 @@
-// node viz/check_xaxis.mjs — checks the math behind the viewer's selectable x-axis and ensemble view (viz/xaxis.mjs):
-// synthetic cases with known answers, then the committed DGA fixtures and ensemble runs. Exit 0 PASS, 1 FAIL.
+// node viz/check_xaxis.mjs — checks the math behind the viewer's selectable x-axis and ensemble view (viz/xaxis.mjs,
+// on the shared analytics/lib/xaxis.js, whose own checks are in analytics/tests/check_data.mjs): synthetic cases with
+// known answers, then the committed DGA fixtures and ensemble runs. Exit 0 PASS, 1 FAIL.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  TICK, CUM_EXCHANGES, cumulative, xOptions, xValues, pairPoints, isNonDecreasing, mean, interpolate,
-  ensembleMean, polyfit, finalValues,
+  TICK, CUM_EXCHANGES, cumulative, xOptions, xValues, pairPoints, isMonotone, mean, ensembleMean, polyfit, finalValues,
 } from "./xaxis.mjs";
+import { interpolate } from "../analytics/lib/xaxis.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 let pass = 0, fail = 0;
@@ -24,13 +25,13 @@ ok(xValues("missing", [0, 1], {}) === null, "an unrecorded x gives null, not zer
   ok(r.dropped.burnIn === 1 && r.dropped.missing === 1, "burn-in and missing counted");
   ok(r.dropped.nonPositiveY === 2 && r.pts.length === 1 && r.pts[0][2] === 2, "log y drops y<=0 and counts it");
   ok(r.logDropped === 2, "logDropped totals the log-axis drops");
+  ok(r.all.length === 3 && r.all.every(([, , t]) => t >= 1), "all keeps every finite pair after burn-in, whatever the scale");
   const lin = pairPoints(ticks, xs, ys);
   ok(lin.pts.length === 4 && lin.logDropped === 0, "linear axes keep zeros and negatives");
 }
-ok(isNonDecreasing([[1, 0, 0], [1, 0, 1], [2, 0, 2]]) && !isNonDecreasing([[2, 0, 0], [1, 0, 1]]), "monotonicity");
+ok(isMonotone([[1, 0, 0], [1, 0, 1], [2, 0, 2]]) && isMonotone([[2, 0, 0], [1, 0, 1]])
+  && !isMonotone([[1, 0, 0], [3, 0, 1], [2, 0, 2]]), "monotone: x that only rises or only falls; not one that does both");
 ok(near(mean([1, 4, 16], true), 4) && near(mean([1, 2, null, 3]), 2) && mean([]) === null, "means");
-ok(near(interpolate([[0, 0], [10, 10]], 5), 5) && interpolate([[0, 0], [10, 10]], 11) === null, "linear interpolation");
-ok(near(interpolate([[1, 0], [100, 2]], 10, true), 1), "interpolation in log x");
 {
   const runs = [{ pts: [[0, 1, 0], [1, 4, 1]] }, { pts: [[0, 4, 0], [1, 16, 1]] }];
   const g = ensembleMean(runs, { xName: TICK, yName: "average_price" });
@@ -45,6 +46,20 @@ ok(near(interpolate([[1, 0], [100, 2]], 10, true), 1), "interpolation in log x")
   ok(near(m.line[0][0], 1) && near(m.line[m.line.length - 1][0], 10), "grid covers only the shared x-range");
   const nm = ensembleMean([{ pts: [[1, 0, 0], [3, 0, 1], [2, 0, 2]] }], { xName: "population", yName: "y" });
   ok(nm.mode === "none" && /rises and falls/.test(nm.reason), "no mean line for an x that goes up and down");
+  // an x that only falls is averaged too, read backwards
+  const down = [{ pts: [[10, 10, 0, 0], [0, 0, 1, 1]] }, { pts: [[8, 8, 0, 0], [2, 2, 1, 1]] }];
+  const dm = ensembleMean(down, { xName: "stock", yName: "y", gridN: 7 });
+  ok(dm.mode === "grid" && near(dm.line[0][0], 2) && dm.line.every(([x, y]) => near(x, y)), "a falling x gets a mean at a common x");
+  // a gap (samples 0 and 2, nothing at 1) is left blank, not bridged
+  const gap = [{ pts: [[0, 0, 0, 0], [10, 10, 2, 2]] }, { pts: [[0, 0, 0, 0], [5, 5, 1, 1], [10, 10, 2, 2]] }];
+  const gm = ensembleMean(gap, { xName: "x", yName: "y", gridN: 11 });
+  ok(gm.blank === 9 && gm.line.filter(([, y]) => y === null).length === 9 && gm.line[0][1] === 0 && gm.line[10][1] === 10,
+    "inside a gap the mean is null and counted as blank");
+  // the mean doesn't depend on the scale: a log axis hides points from drawing, not from the mean
+  const t = [0, 1, 2, 3], xs = [0, 1, 2, 3];
+  const scaled = (o) => ensembleMean([pairPoints(t, xs, [0, 2, 4, 6], o), pairPoints(t, xs, [2, 4, 6, 8], o)], { xName: "x", yName: "y", gridN: 9 });
+  const lin = scaled({}), log = scaled({ logX: true, logY: true });
+  ok(JSON.stringify(lin.line) === JSON.stringify(log.line) && near(lin.line[0][1], 1), "the mean is the same on every scale");
 }
 {
   const cubic = (x) => 2 - x + 0.5 * x * x - 0.1 * x ** 3;
@@ -83,7 +98,7 @@ for (const f of dga) {
   ok(ticks.every((t, i) => t === i), `${f}: series index = tick`);
   ok(Object.values(series).every((a) => a.length === ticks.length), `${f}: every series has one value per frame`);
   const cx = xValues(CUM_EXCHANGES, ticks, series);
-  ok(cx && isNonDecreasing(cx.map((x) => [x])), `${f}: cumulative exchanges never decreases`);
+  ok(cx && cx.every((x, i) => !i || x >= cx[i - 1]), `${f}: cumulative exchanges never decreases`);
   ok(cx[cx.length - 1] > 0, `${f}: units traded`);
   const births = pairPoints(ticks, ticks, series.births, { logY: true });
   const zeros = series.births.filter((v) => v === 0).length;
@@ -93,7 +108,7 @@ for (const f of dga) {
   const doc = JSON.parse(readFileSync(join(samples, "python-dga.trace.json"), "utf8"));
   const ticks = doc.frames.map((fr) => fr.t);
   const p = pairPoints(ticks, doc.series.population, doc.series.tfp);
-  ok(!isNonDecreasing(p.pts), "python-dga: population as x is drawn as a path (it rises and falls)");
+  ok(!isMonotone(p.pts), "python-dga: population as x is drawn as a path (it rises and falls)");
 }
 
 // ---- the viewer and the generator name the same runs ------------------------------------------------------------
@@ -128,9 +143,29 @@ else {
     ok(runs.every((r) => !("frames" in r) && r.series.population[0] === 250), `${breeds}: series only, index 0 = n`);
     const paired = runs.map((r) => pairPoints(r.ticks, xValues(CUM_EXCHANGES, r.ticks, r.series), r.series.tfp,
       { burnIn: 1, logX: true, logY: true }));
-    const m = ensembleMean(paired, { xName: CUM_EXCHANGES, yName: "tfp", logX: true });
-    ok(m.mode === "grid" && m.line.length > 100, `${breeds}: mean over cumulative exchanges on a log grid`);
+    const m = ensembleMean(paired, { xName: CUM_EXCHANGES, yName: "tfp" });
+    ok(m.mode === "grid" && m.line.length === 200 && m.blank === 0, `${breeds}: mean over cumulative exchanges, no blanks`);
     ok(m.line.every(([, , n]) => n === runs.length), `${breeds}: every grid point averages all runs (shared range)`);
+    const lin = ensembleMean(runs.map((r) => pairPoints(r.ticks, xValues(CUM_EXCHANGES, r.ticks, r.series), r.series.tfp,
+      { burnIn: 1 })), { xName: CUM_EXCHANGES, yName: "tfp" });
+    ok(JSON.stringify(lin.line) === JSON.stringify(m.line), `${breeds}: the mean is the same on log and linear axes`);
+    // on a log x the grid is spaced in log x (the first decades aren't thin); the mean at each point is unchanged:
+    // the plain mean of every run's linear interpolation there
+    const lg = ensembleMean(paired, { xName: CUM_EXCHANGES, yName: "tfp", logX: true });
+    const r0 = lg.line[0][0], r1 = lg.line[1][0], rN = lg.line.at(-1)[0];
+    ok(lg.mode === "grid" && near(r1 / r0, (rN / r0) ** (1 / 199), 1e-6), `${breeds}: log x spaces the grid in log x`);
+    ok(lg.line.every(([x, y]) => near(y, mean(paired.map((p) => interpolate(p.all, x))))),
+      `${breeds}: on the log grid each mean is the mean of the runs at that x`);
+    // doc 08's claim: wherever the panel draws a mean at a common x, the gap rule blanks no point of it
+    const names = Object.keys(runs[0].series), blanks = [];
+    for (const xName of [CUM_EXCHANGES, ...names]) for (const yName of names) {
+      if (xName === yName) continue;
+      const pr = runs.map((r) => { const xs = xValues(xName, r.ticks, r.series);
+        return xs ? pairPoints(r.ticks, xs, r.series[yName] || []) : { pts: [] }; });
+      const e = ensembleMean(pr, { xName, yName });
+      if (e.mode === "grid" && e.blank) blanks.push(`${yName} by ${xName}: ${e.blank}`);
+    }
+    ok(!blanks.length, `${breeds}: no blank mean point for any x and y (${blanks.join("; ")})`);
     const t = ensembleMean(runs.map((r) => pairPoints(r.ticks, r.ticks, r.series.average_price)),
       { xName: TICK, yName: "average_price" });
     ok(t.mode === "tick" && t.line.every(([, y]) => y > 0), `${breeds}: geometric mean price per tick`);
