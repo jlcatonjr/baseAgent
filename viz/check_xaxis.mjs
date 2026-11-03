@@ -162,8 +162,10 @@ else {
       if (xName === yName) continue;
       const pr = runs.map((r) => { const xs = xValues(xName, r.ticks, r.series);
         return xs ? pairPoints(r.ticks, xs, r.series[yName] || []) : { pts: [] }; });
-      const e = ensembleMean(pr, { xName, yName });
-      if (e.mode === "grid" && e.blank) blanks.push(`${yName} by ${xName}: ${e.blank}`);
+      for (const logX of [false, true]) {             // the linear grid and the log-spaced one
+        const e = ensembleMean(pr, { xName, yName, logX });
+        if (e.mode === "grid" && e.blank) blanks.push(`${yName} by ${xName}${logX ? " (log x)" : ""}: ${e.blank}`);
+      }
     }
     ok(!blanks.length, `${breeds}: no blank mean point for any x and y (${blanks.join("; ")})`);
     const t = ensembleMean(runs.map((r) => pairPoints(r.ticks, r.ticks, r.series.average_price)),

@@ -13,8 +13,9 @@
 //   grid point;
 // - x rises and falls within a run: the runs reach a given x at different times, and more than once, so no statistic
 //   at a common x exists. The chart draws the runs alone and says why.
-// The statistics never depend on the scale chosen for display: they use every finite sample, a linear grid and linear
-// interpolation whatever the axes; a log axis only leaves out, when drawing, what it can't draw.
+// The statistics never depend on the scale chosen for display: they use every finite sample and linear interpolation
+// whatever the axes, on a linear grid (or, on request, one spaced in log x: where the points sit changes, not the value
+// at a point); a log axis only leaves out, when drawing, what it can't draw.
 import { mean, quantile } from "./stats.js";
 
 export const TIME = "";   // the default x: the samples' own t (tick or period)
