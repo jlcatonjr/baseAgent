@@ -1065,8 +1065,11 @@ function axesView() {
            burnIn: Math.max(0, +$("burnin").value || 0) };
 }
 // Keep the x-axis options in step with the series on offer (live run + loaded ensemble); keep the choice when it
-// is still offered, and say so when the live column doesn't record it.
-let xOptionsKey = "";
+// is still offered, and say so when the live column doesn't record it. `xWanted` is the reader's last choice: a
+// reset leaves the recorder briefly without the series (a native column's first snapshot is empty, and t = 0 omits
+// NaN scalars), so the choice falls back to tick then and comes back once the series is offered again. Switching
+// the model clears it: another model's series are another choice.
+let xOptionsKey = "", xWanted = XA.TICK;
 function syncXOptions() {
   const names = new Set(Object.keys(rec.series));
   if (ens.loaded && $("model").value === "dga") for (const k of ens.names) names.add(k);
@@ -1074,9 +1077,9 @@ function syncXOptions() {
   const key = opts.join("|");
   if (key === xOptionsKey) return;
   xOptionsKey = key;
-  const sel = $("xaxis"), cur = sel.value;
+  const sel = $("xaxis");
   sel.replaceChildren(...opts.map((o) => { const op = document.createElement("option"); op.value = o; op.textContent = o; return op; }));
-  sel.value = opts.includes(cur) ? cur : XA.TICK;
+  sel.value = opts.includes(xWanted) ? xWanted : XA.TICK;
 }
 // Axis labels: plain numbers below 10,000 (0.8, 800, 1500), SI above (25k, 1.2M); never exponent form ("8e+2").
 const axisTick = (v) => (Math.abs(v) >= 1e4 ? d3.format(".3~s")(v) : d3.format(".4~r")(v));
@@ -1628,7 +1631,7 @@ $("stepb").onclick = () => { if (!engine) reset(); else tickOnce(); };
 $("speed").oninput = () => { $("speed-label").textContent = (+$("speed").value >= +$("speed").max) ? "max (∞)" : ""; };
 $("refresh").oninput = () => { const el = $("refresh"); $("refresh-label").textContent = +el.value >= +el.max ? "never" : +el.value === 0 ? "" : ""; };
 $("reset").onclick = reset;
-$("model").onchange = () => { populateLanguages(); syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
+$("model").onchange = () => { xWanted = XA.TICK; populateLanguages(); syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
 $("language").onchange = () => { syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
 // Schelling panel: numTypes + percentVacant are init-only knobs (they reshape the population), so a
 // change re-inits via reset(); the vacancy readout tracks the slider live.
@@ -1656,7 +1659,8 @@ $("param").onchange = () => { if (!(engine && engine.setParam && engine.setParam
 $("download").onclick = downloadTrace;
 // Chart axes: redraw now (also while paused, or with refresh set to "never") — a view change, never a reset.
 const redrawViews = () => { drawCharts(); drawEnsemble(); };
-for (const id of ["xaxis", "logx", "logy"]) $(id).onchange = redrawViews;
+for (const id of ["logx", "logy"]) $(id).onchange = redrawViews;
+$("xaxis").onchange = () => { xWanted = $("xaxis").value; redrawViews(); };
 $("burnin").oninput = redrawViews;
 // Ensembles load on first open (48 small files), then redraw on any of their own controls.
 $("ens-details").ontoggle = () => {

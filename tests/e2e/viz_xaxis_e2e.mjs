@@ -309,6 +309,20 @@ if (NATIVE) {
     await page.selectOption("#xaxis", "cumulative exchanges");
     await chartsOk("native c x=cumulative exchanges");
   });
+  // A reset leaves the recorder briefly empty (the native first snapshot has no scalars), which used to drop the x
+  // choice to tick for good (PR #279 review). Reloaded first, so no ensemble keeps the option on offer.
+  await step("native C column: the x choice survives a reset", async () => {
+    await page.reload();
+    await page.selectOption("#model", "dga");
+    await page.selectOption("#language", "c");
+    await page.waitForSelector("#charts svg", { timeout: 30000 });
+    await runFor(20);
+    await page.selectOption("#xaxis", "cumulative exchanges");
+    await page.click("#reset");
+    await runFor(20);
+    const x = await page.$eval("#xaxis", (e) => e.value);
+    if (x !== "cumulative exchanges") fail("native c reset", `the x-axis fell back to ${x} after a reset`);
+  });
 }
 
 let axe = "skipped (AXE_PATH not set)";
