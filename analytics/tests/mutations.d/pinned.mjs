@@ -25,7 +25,7 @@ export function register({ edit }) {
       apply: (r) => edit(r, "lib/charts.js", (s) => s.replace("  const width = Math.max(200, node.clientWidth || 600);\n  node.replaceChildren();\n  const svg = d3.select(node)", "  node.replaceChildren();\n  const width = Math.max(200, node.clientWidth || 600);\n  const svg = d3.select(node)")) },
     // the UX audit (UX-300..304)
     { name: "UX-301: the pinned bar doesn't say what it governs", only: "pin-compare", expect: "pinned, the bar is a named group",
-      apply: (r) => edit(r, U, (s) => s.replace('label.textContent = node.pinLabel?.() ?? node.dataset.pinLabel ?? "Chart settings";', 'label.textContent = "";')) },
+      apply: (r) => edit(r, U, (s) => s.replace('node.setAttribute("aria-label", node.pinLabel?.() ?? node.dataset.pinLabel ?? "Chart settings");', 'node.setAttribute("aria-label", "");')) },
     { name: "UX-301: Run accounting's bar loses its label", only: "pin-accounting", expect: "pinned, the bar is a named group",
       apply: (r) => edit(r, "accounting/index.html", (s) => s.replace(' data-pin-label="Scope of the rates, reasons and LLM call shares below"', "")) },
     { name: "UX-300: the pinned bar's own growth goes unmeasured", only: "pin-one-family", expect: "content added to the pinned bar is measured at once",
@@ -34,6 +34,10 @@ export function register({ edit }) {
       apply: (r) => edit(r, U, (s) => s.replace("    if (pinned && node.offsetHeight > innerHeight * PIN_MAX) { blocked = [innerWidth, innerHeight]; unpin(); }\n", "")) },
     { name: "UX-302: the tick label left outside the pinned bar", only: "pin-replay", expect: "what the pinned settings show stays with them",
       apply: (r) => edit(r, "replay/index.html", (s) => s.replace('      <p id="tick-label" class="in-pin" aria-live="off"></p>\n    </div>', '    </div>\n    <p id="tick-label" aria-live="off"></p>')) },
+    { name: "a line of text is shown above the pinned settings again", only: "pin-one-family", expect: "pinned, no line of text sits above the settings",
+      apply: (r) => edit(r, U, (s) => s.replace("  node.prepend(closer);", '  node.prepend(closer);\n  node.prepend(el("p", { text: "Settings for every chart below" }));')) },
+    { name: "Run accounting's bar shows a leading line again", only: "pin-accounting", expect: "pinned, no line of text sits above the settings",
+      apply: (r) => edit(r, "accounting/index.html", (s) => s.replace('data-pin-label="Scope of the rates, reasons and LLM call shares below">', 'data-pin-label="Scope of the rates, reasons and LLM call shares below">\n      <p>Scope of the rates below</p>')) },
     // small screens: the Settings button and panel (Jim, 2026-11-02)
     { name: "no Settings button where the bar is too tall to pin", only: "pin-narrow", expect: "a Settings button at the top offers the settings",
       apply: (r) => edit(r, U, (s) => s.replace("    opener.hidden = !(top < 0 && natural > 0 && !want);", "    opener.hidden = true;")) },

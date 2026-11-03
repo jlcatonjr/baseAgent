@@ -16,8 +16,10 @@ export function register({ check, MAN, ROOT, path, fs }) {
       holder: h?.classList.contains("pin-holder") ? h.getBoundingClientRect().height : null,
       belowAt: below ? below.getBoundingClientRect().top + scrollY : null, pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
       count: document.querySelectorAll("[data-pin]").length, inline: n.getAttribute("style") ?? "",
-      label: n.querySelector(".pin-label")?.getClientRects().length ? n.querySelector(".pin-label").textContent : null,
-      named: n.getAttribute("role") === "group" && document.getElementById(n.getAttribute("aria-labelledby") ?? "")?.classList.contains("pin-label"),
+      label: n.getAttribute("aria-label"), named: n.getAttribute("role") === "group",
+      // the bar's first shown element holds a control: no line of text above the settings (Jim, 2026-11-02)
+      lead: (() => { const f = [...n.children].find((c) => c.getClientRects().length);
+        return !f || f.matches("select, input, button, label") || !!f.querySelector("select, input, button") ? null : f.outerHTML.slice(0, 120); })(),
       inner: n.scrollHeight - n.clientHeight, pinH: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pin-h")) || 0 } : null;
   });
   // Scroll so the settings' place is well above the window (or as far as the page goes).
@@ -30,7 +32,11 @@ export function register({ check, MAN, ROOT, path, fs }) {
       return (await page.textContent("#traj-cap")).startsWith("Each family's mean"); } },
     // the replay is short at 900 px (its settings never leave the window), so a shorter window
     "pin-replay": { url: `replay/index.html?manifest=${MAN}`, viewport: { width: 1280, height: 600 }, inside: "#tick-label", label: /^Replay: threshold=.*: segregation$/, change: async (page) => { const before = await page.inputValue("#tick");
-      await page.click("#fwd"); await settle(page, 200); return (await page.inputValue("#tick")) !== before; } },
+      // at the page's end, where a redraw that empties a chart before measuring it shortens the page: the scroll must not jump
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(150);
+      const y0 = await page.evaluate(() => scrollY);
+      await page.click("#fwd"); await settle(page, 200);
+      return (await page.inputValue("#tick")) !== before && Math.abs((await page.evaluate(() => scrollY)) - y0) < 2; } },
     "pin-accounting": { url: `accounting/index.html?manifest=${MAN}`, label: /^Scope of the rates, reasons and LLM call shares below$/, change: async (page) => { await page.selectOption("#excl", "count"); await settle(page);
       return new URL(page.url()).searchParams.get("excluded") === "count"; } },
     "pin-one-run": { url: `run/index.html?manifest=${MAN}&run=r01`, viewport: { width: 1280, height: 560 }, label: /^Every chart below shows run r0\d$/, change: async (page) => {
@@ -52,6 +58,7 @@ export function register({ check, MAN, ROOT, path, fs }) {
       check(P, "the page below does not jump (a placeholder keeps its space)", s.holder > 0 && Math.abs(s.belowAt - at) < 1, JSON.stringify({ at, s }));
       check(P, "focus and in-page links are never left under the bar", s.pad >= s.height, JSON.stringify(s));
       check(P, "pinned, the bar is a named group saying what it governs", s.named && spec.label.test(s.label ?? ""), JSON.stringify(s.label));
+      check(P, "pinned, no line of text sits above the settings", s.lead === null, String(s.lead));
       check(P, "the pinned bar never scrolls inside itself", s.inner <= 1, String(s.inner));
       // UX-304: Tab from the bar's last control on into the page: each focused element is clear of the bar
       await page.evaluate(() => { const cs = [...document.querySelectorAll("[data-pin] select, [data-pin] input, [data-pin] button")].filter((c) => !c.disabled && c.getClientRects().length); cs.at(-1)?.focus(); });

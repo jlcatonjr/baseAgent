@@ -544,8 +544,9 @@ export function runMarks(container, scope, { opacity = 100, sync = null, onApply
 // the window high: on a phone or a short window it scrolls away as before. `scroll-padding-top` follows its height, so
 // a focused control or an in-page link is never left under it (WCAG 2.4.11). While pinned it is re-measured as it
 // changes (UX-300); one that grows past a third of the window unpins, and stays unpinned until the window changes size,
-// so it never flickers. Pinned, it is a group named by a line saying what it governs (UX-301): `node.pinLabel()` when
-// the page gives one, else its `data-pin-label`.
+// so it never flickers. It is a group named for what it governs (UX-301): `node.pinLabel()` when the page gives one,
+// else its `data-pin-label`. The name is for assistive technology only; no line is shown above the settings (Jim,
+// 2026-11-02: the visible line was excessive).
 // Too tall to pin (a phone, 200% zoom, a short window; Jim, 2026-11-02): once the settings have scrolled away, a
 // "Settings" button at the top opens them as a panel over the page, at most half the window high so the charts stay in
 // view below, with focus moved in; "Close settings" or Escape closes it and puts focus back on the button.
@@ -554,17 +555,14 @@ let pinCount = 0;
 export function pinOnScroll(node) {
   const holder = el("div", { class: "pin-holder", "aria-hidden": "true" });
   node.before(holder);
-  const label = el("p", { class: "pin-label", id: `pin-label-${++pinCount}` });
-  node.prepend(label);
   node.setAttribute("role", "group");
-  node.setAttribute("aria-labelledby", label.id);
-  const name = () => { label.textContent = node.pinLabel?.() ?? node.dataset.pinLabel ?? "Chart settings"; };
+  const name = () => { node.setAttribute("aria-label", node.pinLabel?.() ?? node.dataset.pinLabel ?? "Chart settings"); };
   name();
-  if (!node.id) node.id = `pinned-settings-${pinCount}`;
+  if (!node.id) node.id = `pinned-settings-${++pinCount}`;
   const opener = el("button", { type: "button", class: "pin-open", "aria-expanded": "false", "aria-controls": node.id, text: "Settings", hidden: true });
   holder.after(opener);
   const closer = el("button", { type: "button", class: "pin-close", text: "Close settings" });
-  label.after(closer);
+  node.prepend(closer);
   let pinned = false, natural = 0, blocked = null, open = false;
   const unpin = () => {
     pinned = false;

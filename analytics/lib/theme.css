@@ -295,9 +295,7 @@ html { scroll-padding-top: calc(var(--pin-h, 0px) + 8px); }
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 [data-pin].pinned .run-marks-note { display: none; }   /* still the toggle's description */
-/* what the pinned bar governs (UX-301), shown only while pinned; compact rows while pinned (UX-303) */
-.pin-label { display: none; margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); flex-basis: 100%; }
-[data-pin].pinned .pin-label { display: block; }
+/* compact rows while pinned (UX-303) */
 [data-pin].pinned .controls, [data-pin].pinned.controls { gap: 4px 12px; }
 [data-pin].pinned .run-marks-controls { margin-top: 4px; }
 #tick-label.in-pin { flex-basis: 100%; margin: 0; }
