@@ -29,6 +29,8 @@
   input[type=number] { width: 78px; }
   button { cursor: pointer; } button:hover { border-color: var(--accent); }
   button.primary { border-color: var(--accent); color: var(--accent); }
+  button[aria-disabled="true"], button[aria-disabled="true"]:hover { cursor: not-allowed; border-style: dashed; border-color: var(--line);
+    color: var(--muted); }
   .controls { display: flex; align-items: center; gap: 10px 14px; padding: 10px 20px;
               border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .controls label { color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
@@ -187,9 +189,10 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
   <label>refresh <input type="range" id="refresh" min="0" max="100" value="0"
     title="left = redraw every frame; right = never redraw (run without drawing; pause shows the result)"><span id="refresh-label" class="sub"></span></label>
   <span class="tick" id="tick">t = 0</span>
+  <span id="run-state" class="sub" role="status"></span>
   <button id="download">⤓ trace</button>
 </div>
-<div id="err"></div>
+<div id="err" role="alert"></div>
 <!-- Chart axes, shared by the live charts and the ensemble panel. The x-axis may be the tick or any recorded
      series (doc 08, Projects/DistributedGeneticAlgorithms/); values are paired by tick, never by array position. -->
 <div class="viewbar" role="group" aria-labelledby="viewbar-title">
@@ -1493,21 +1496,41 @@ function render(delta) {
 // superseded call must not touch the shared engine/err state after its await, or its late rejection nulls
 // the CURRENT engine (the play loop then fails on null.advance()) and shows a stale error.
 let resetGen = 0;
+// The run controls' state (FU1, 2026-11-03): "ready", "loading" (a reset is awaiting its engine), "converged" or
+// "failed" (the reset left no engine). While loading the tick reads "loading…", never the old run's count; outside
+// "ready", play and step are held and do nothing until the next reset (or, on a converged run, a live tolerance
+// change). Held buttons are aria-disabled rather than disabled, so they stay focusable and keyboard focus stays where
+// it was across a reset; #run-state (a status region, which the buttons' descriptions point to) says why.
+let runState = "ready";
+const HELD = { loading: "Loading the run…", converged: "The run has converged. Press reset to start again.",
+  failed: "The run did not load. Press reset to try again." };
+function setRunState(s) {
+  runState = s;
+  $("run-state").textContent = HELD[s] || "";
+  for (const id of ["play", "stepb"]) {
+    const b = $(id);
+    if (HELD[s]) { b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-describedby", "run-state"); b.title = HELD[s]; }
+    else { b.removeAttribute("aria-disabled"); b.removeAttribute("aria-describedby"); b.removeAttribute("title"); }
+  }
+}
+function converge() { stop(); $("tick").textContent += " · converged"; setRunState("converged"); }
+function noEngine() { engine = null; $("tick").textContent = "run not loaded"; setRunState("failed"); }
 async function reset() {
   const gen = ++resetGen;
   stop(); $("err").textContent = "";
+  $("tick").textContent = "loading…"; setRunState("loading"); lastDelta = null;   // a pause or a failed first step can't show the old run
   const spec = currentSpec();
   const params = { seed: $("seed").value, param: $("param").value,
     numTypes: $("sch-numTypes").value, percentVacant: $("sch-vacant").value,
     crossoverRate: $("dga-cross").value, breedsFrac: $("dga-basic").value,
     evolveBreed: $("dga-evolve-breed").checked,
     split: $("dga-split").checked };
-  if (!spec) { $("err").textContent = "no engine for this model/language pair"; engine = null; return; }
   if (engine && engine.dispose) { try { engine.dispose(); } catch { /* ignore */ } }   // close a prior live stream / kill its process
+  if (!spec) { $("err").textContent = "no engine for this model/language pair"; noEngine(); return; }
   try {
     engine = spec.engine(params);
     meta = engine.meta();
-  } catch (err) { $("err").textContent = "reset failed: " + err.message; return; }
+  } catch (err) { $("err").textContent = "reset failed: " + err.message; noEngine(); return; }   // the old engine is disposed
   rec.t.length = 0; rec.frames.length = 0; rec.events.length = 0; for (const k in rec.series) delete rec.series[k];
   spotlight = null;   // drop any legend-hover filter so it can't leak into the next model/language
   curCells = []; curAgents = []; curMap = new Map();   // never inherit the previous engine's cells/markers
@@ -1519,7 +1542,7 @@ async function reset() {
     if (gen !== resetGen) return;   // superseded: a newer reset owns the engine now
     $("err").textContent = "load failed: " + err.message +
       " — for a wasm column, build the artifacts (wasm/scripts/build-*.sh) and serve from the repo root.";
-    engine = null; return;
+    noEngine(); return;
   }
   if (gen !== resetGen) return;   // superseded while loading: don't render this engine over the newer one
   // Re-read meta AFTER the load: an engine that loads first (the live-native stream, or the unused trace-replay
@@ -1529,7 +1552,7 @@ async function reset() {
   meta = engine.meta();
   if (meta && meta.legend) meta.legend = normalizeLegend(meta.legend);   // accept [label,color] AND {label,color}
   sizeCanvas(); drawLegend();
-  const first = engine.snapshot(); record(first); render(first);
+  const first = engine.snapshot(); record(first); render(first); setRunState("ready");
   $("meta").textContent = `model=${meta.model}${meta.grid ? ` · ${meta.grid.width}×${meta.grid.height}` : ""} · seed=${params.seed}`;
 }
 // Playback is one requestAnimationFrame loop. Each frame advances as many ticks as the speed setting
@@ -1569,16 +1592,16 @@ function frameLoop(ts) {
   if (delta) lastDelta = delta;              // remember latest state even when not drawing
   const rms = refreshMs();
   if (delta && rms !== Infinity && (rms === 0 || ts - lastRenderTs >= rms)) { render(delta); lastRenderTs = ts; }
-  if (ended) { if (lastDelta) render(lastDelta); const converged = delta && delta.done; stop(); if (converged) $("tick").textContent += " · converged"; return; }
+  if (ended) { if (lastDelta) render(lastDelta); if (delta && delta.done) converge(); else stop(); return; }
   rafId = requestAnimationFrame(frameLoop);
 }
 function tickOnce() {                         // the "step" button: one tick, rendered
   const delta = advanceOnce(); if (!delta) return;
   render(delta);
-  if (delta.done) { stop(); $("tick").textContent += " · converged"; }
+  if (delta.done) converge();
 }
 async function play() {
-  if (!engine) { await reset(); if (!engine) return; }
+  if (runState !== "ready") return;           // held: loading, converged or failed (see setRunState)
   stop(); $("play").textContent = "❚❚ pause";
   lastTs = 0; acc = 0; lastRenderTs = 0; rafId = requestAnimationFrame(frameLoop);
 }
@@ -1636,7 +1659,7 @@ function downloadTrace() {
 
 // ---- wiring -------------------------------------------------------------------------------------
 $("play").onclick = () => (rafId !== null ? pauseAndShow() : play());
-$("stepb").onclick = () => { if (!engine) reset(); else tickOnce(); };
+$("stepb").onclick = () => { if (runState === "ready") tickOnce(); };
 $("speed").oninput = () => { $("speed-label").textContent = (+$("speed").value >= +$("speed").max) ? "max (∞)" : ""; };
 $("refresh").oninput = () => { const el = $("refresh"); $("refresh-label").textContent = +el.value >= +el.max ? "never" : +el.value === 0 ? "" : ""; };
 $("reset").onclick = reset;
@@ -1658,13 +1681,18 @@ $("dga-basic").oninput = () => { $("dga-basic-val").textContent = (+$("dga-basic
 // Apply a parameter change LIVE (no reset). Engines that support a live param (Schelling tolerance)
 // implement setParam; others (e.g. Sugarscape agent count, an init-only param) update the input value
 // which the NEXT reset picks up — neither path re-inits mid-run.
-$("param").oninput = () => { if (engine && engine.setParam) engine.setParam(+$("param").value); };
+// A live change can unsettle a converged run (a higher tolerance makes agents move again), so play and step return.
+function resumeIfConverged() {
+  if (runState !== "converged") return;
+  $("tick").textContent = $("tick").textContent.replace(" · converged", ""); setRunState("ready");
+}
+$("param").oninput = () => { if (engine && engine.setParam && engine.setParam(+$("param").value)) resumeIfConverged(); };
 // On COMMIT, re-init unless the engine APPLIED the change live. setParam returns true only when it
 // actually tuned a running model (Schelling tolerance on endojs/wasm); for every init-only param — a
 // native OS process (can't be re-tuned mid-run), an agent count, a wasm non-Schelling model — it
 // returns false (or is absent), so we reset() and the new value takes effect. This makes the #param
 // widget meaningful for EVERY model/language instance, not just the endojs live-tunable ones.
-$("param").onchange = () => { if (!(engine && engine.setParam && engine.setParam(+$("param").value))) reset(); };
+$("param").onchange = () => { if (engine && engine.setParam && engine.setParam(+$("param").value)) resumeIfConverged(); else reset(); };
 $("download").onclick = downloadTrace;
 // Chart axes: redraw now (also while paused, or with refresh set to "never") — a view change, never a reset.
 const redrawViews = () => { drawCharts(); drawEnsemble(); };
