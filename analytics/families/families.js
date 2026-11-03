@@ -9,7 +9,7 @@ import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSou
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { bandAtX, columnOf, logNote, pairPoints, sameOnEveryScale, sumDropped, xReason } from "../lib/xaxis.js";
+import { bandAtX, clockGapNote, clockGaps, clockRefused, columnOf, commonChoices, logNote, pairPoints, sameOnEveryScale, sumDropped, xChoices, xColumn, xReason } from "../lib/xaxis.js";
 import { axisControls, BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, runMarks, store, keepFocus, onResize, plural, showRelease, status, substituted, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
@@ -117,8 +117,14 @@ async function load() {
   if (!common.length) throw new LoadError("these families share no model-level reporter, so there is nothing to compare");
   $("reporter").replaceChildren(...common.map((n) => el("option", { value: n, text: n })));
   fitChoice($("reporter"));
-  const askedX = axis.setOptions(common, state.unit);
-  if (askedX) substituted(`These families share no reporter "${askedX}" to use as the x-axis; showing ${state.unit}s.`);
+  // the x choices every family offers: the reporters they share, and a clock only where each declares it (lib/xaxis.js)
+  const lists = state.fams.map((f) => xChoices(f.m.reporters, f.m.design.every, { units: false, timeWord: state.unit }));
+  const choices = commonChoices(lists);
+  const askedX = axis.setOptions(choices, state.unit);
+  // a clock some family declares but not every one (UX-404)
+  const someClock = lists.flat().find((o) => o.value === askedX && o.clock);
+  if (askedX) substituted(`${clockRefused(choices, askedX) ?? (someClock ? `Not every family declares ${someClock.clock} cumulative, so "${askedX}" isn't offered as the x-axis`
+    : `These families share no reporter "${askedX}" to use as the x-axis`)}; showing ${state.unit}s.`);
   $("ref").replaceChildren(...state.fams.map((f, i) => el("option", { value: String(i), text: f.label })));
   const q = new URLSearchParams(location.search);
   for (const id of ["reporter", "stat", "ref", "avg"]) if ([...$(id).options].some((o) => o.value === q.get(id))) $(id).value = q.get(id);
@@ -227,7 +233,7 @@ function seriesOf(f, rep, ax = null) {
     const y = tab ? columnOf(tab, rep) : null;
     if (!y) continue;
     const s = { run: r, t: tab.rows.map((x) => x[0]), y };
-    Object.assign(s, pairPoints(s.t, ax?.x ? columnOf(tab, ax.x) ?? [] : s.t, y, { logX: ax?.logX, logY: ax?.logY }));
+    Object.assign(s, pairPoints(s.t, ax?.x ? xColumn(tab, ax.x) ?? [] : s.t, y, { logX: ax?.logX, logY: ax?.logY }));
     out.push(s);
   }
   return out;
@@ -341,6 +347,7 @@ function render() {
     (noBand.length ? `Choose ${U} as the x-axis for ${noBand.length === per.length ? "the" : "every family's"} ${avg} and band. ` : "") +
     (withBand.length && ax.value !== "linear" ? `${sameOnEveryScale(avg)} ` : "");
   const logText = logNote(logOff, X, rep);
+  const gaps = byTime ? "" : clockGapNote(state.fams.reduce((n, f) => n + f.used.reduce((m, r) => m + (f.tables.get(r.run_id) ? clockGaps(f.tables.get(r.run_id), ax.x) : 0), 0), 0), ax.x);   // UX-401
   const opening = !byTime && !withBand.length ? `Runs only: no family has a ${avg} or band by ${ax.x}. `
     : `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${X}, over its runs. `;
   state.trajCap = (shown) => opening + atXText +
@@ -349,7 +356,7 @@ function render() {
       : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
     (byTime ? `Each ${avg} and band stops at the last ${U} all of that family's runs reached, so a late band never describes only the slower runs${shown ? "; the runs go on" : ""}. ` : "") +
     (ax.value !== "linear" ? `Scale: ${ax.label}. ` : "") +
-    (logText ? `${logText} ` : "") +
+    (logText ? `${logText} ` : "") + (gaps ? `${gaps} ` : "") +
     (avg === "mean" ? "Bands and mean lines include censored runs up to where each was cut off; the means of one value per run (below) use completed runs only. "
       : "Bands include censored runs up to where each was cut off; the means use completed runs only. ") +
     (per.length > 3 ? "More than three families: one chart each, on shared axes." : "Shared axes; colours match the legend.") +

@@ -37,6 +37,27 @@ export function register({ check, ROOT, path, fs }) {
   // samples a log x and y axis can't draw among the still-rising runs: level at zero or below, else change at zero or below
   const offX = rising.reduce((a, r) => a + r.x.filter((x, i) => Number.isFinite(x) && Number.isFinite(r.y[i]) && x <= 0).length, 0);
   const offY = rising.reduce((a, r) => a + r.x.filter((x, i) => Number.isFinite(x) && Number.isFinite(r.y[i]) && x > 0 && r.y[i] <= 0).length, 0);
+  // a declared clock (FU4; fixtures/xaxis-clock): `trades` is a count per tick declared cumulative, so "cumulative trades"
+  // is an x choice. Recomputed here: each run's running total (a missing sample counts as 0), price interpolated to a
+  // common total on a grid of 200 over the range every run reaches. xaxis-clock-sparse is sampled every 2 ticks.
+  const CLOCK = "../fixtures/xaxis-clock/manifest.json", SPARSE = "../fixtures/xaxis-clock-sparse/manifest.json";
+  const clockMan = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/xaxis-clock/manifest.json"), "utf8"));
+  const sparseMan = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/xaxis-clock-sparse/manifest.json"), "utf8"));
+  const CUM = "cumulative trades", cumQ = encodeURIComponent(CUM);
+  const clockRuns = ["r1", "r2", "r3"].map((r) => { const t = table("xaxis-clock", r); let s = 0;
+    return { x: col(t, "trades").map((v) => (s += Number.isFinite(v) ? v : 0)), y: col(t, "price") }; });
+  const cHi = Math.min(...clockRuns.map((r) => r.x.at(-1)));
+  const clockExpect = Array.from({ length: 200 }, (_, k) => k).map((k) => { const x = k === 199 ? cHi : (k / 199) * cHi; const ys = clockRuns.map((r) => at(r, x)).sort((a, b) => a - b);
+    return { k, x, median: ys[1], mean: (ys[0] + ys[1] + ys[2]) / 3 }; });
+  const PLAIN = "../fixtures/xaxis-clock-plain/manifest.json";
+  const plainMan = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/xaxis-clock-plain/manifest.json"), "utf8"));
+  const plainFams = [[CLOCK, clockMan], [PLAIN, plainMan]].map(([u, m]) => `f=${encodeURIComponent(`${u}|${m.configs[0].config_id}`)}`).join("&");
+  // the x choice's note (UX-402): [hidden, text, the select's aria-describedby === the note's id]
+  const xHint = (page) => page.$eval('[data-control="x"]', (s) => { const h = document.getElementById(`${s.id}-hint`);
+    return h && [h.hidden, h.textContent, h.getAttribute("role"), s.getAttribute("aria-describedby") === h.id]; });
+  const GAP1 = `1 missing sample counted as 0 in ${"cumulative trades"}: the total may be low.`;
+  const clockFams = [clockMan, sparseMan].map((m, i) => `f=${encodeURIComponent(`${[CLOCK, SPARSE][i]}|${m.configs[0].config_id}`)}`).join("&");
+  const disabledX = (page) => page.$$eval('[data-control="x"] option', (os) => os.filter((o) => o.disabled).map((o) => [o.value, o.textContent]));
   // runs of the sweep's first family whose segregation rises and falls
   const fam0 = sweep.runs.filter((r) => r.config_id === sweep.configs[0].config_id && !r.excluded);
   const upDown = fam0.filter((r) => { const v = col(table("schelling-sweep", r.run_id), "segregation").filter(Number.isFinite);
@@ -87,6 +108,12 @@ export function register({ check, ROOT, path, fs }) {
       "x-edges-gap": { url: `ensemble/index.html?manifest=${EDGES}&reporter=y&x=total` },
       "x-edges-down": { url: `ensemble/index.html?manifest=${EDGES}&reporter=total&x=stock` },
       "x-edges-nox": { url: `ensemble/index.html?manifest=${EDGES}&reporter=y&x=placed` },
+      "x-clock": { url: `ensemble/index.html?manifest=${CLOCK}&reporter=price&x=${cumQ}` },
+      "x-clock-run": { url: `run/index.html?manifest=${CLOCK}&run=${clockMan.runs[0].run_id}&x=${cumQ}` },
+      "x-clock-sparse": { url: `ensemble/index.html?manifest=${SPARSE}&reporter=price&x=${cumQ}` },
+      "x-clock-compare": { url: `families/index.html?${clockFams}&reporter=price&x=${cumQ}` },
+      "x-clock-undeclared": { url: `families/index.html?${plainFams}&reporter=price&x=${cumQ}` },
+      "x-clock-compare-on": { url: `families/index.html?${[clockMan, clockMan].map((m) => `f=${encodeURIComponent(`${CLOCK}|${m.configs[0].config_id}`)}`).join("&")}&reporter=price&x=${cumQ}` },
       "x-log-band": { url: `ensemble/index.html?manifest=${TREND}&config=${cfgOf("settles-early")}&reporter=change&scale=logy` },
     },
     tests: {
@@ -254,6 +281,61 @@ export function register({ check, ROOT, path, fs }) {
         const band = await page.$eval("#traj svg path[stroke='none']", (b) => (b.getAttribute("d") ?? "").split("M").length - 1);
         const cap = await page.textContent("#traj-cap");
         check(P, "on log y the band breaks where its lower edge is zero or below, never joined across", band > 1 && /The band is left blank at \d+ points? where its lower edge is zero or below/.test(cap), `${band} pieces; ${cap}`);
+      },
+      async "x-clock"(page) {
+        const P = "x-clock";
+        const c = await controls(page);
+        check(P, "a declared clock is an x choice, after time and before the reporters", JSON.stringify(c?.xs) === `["","${CUM}","trades","price"]` && c.x === CUM,
+          JSON.stringify(c));
+        const hs = await heads(page, "#traj-twin"), rs = await rows(page, "#traj-twin"), ch = await chart(page, "#traj");
+        check(P, "the band is taken at a common running total, every row over all 3 runs", hs[0] === CUM && rs.length === 200 && rs.every((r) => r[1] === "3") &&
+          ch?.texts.includes(CUM) && ch.lines.includes("median"), JSON.stringify({ hs, n: rs.length, r: rs[0] }));
+        const bad = clockExpect.filter((e) => !(close(rs[e.k]?.[0], e.x) && close(rs[e.k]?.[3], e.median) && close(rs[e.k]?.[5], e.mean)));
+        check(P, "its totals, medians and means are the runs' running totals, a missing sample counted as 0 (recomputed here)", !bad.length,
+          JSON.stringify(bad.map((e) => ({ e, row: rs[e.k] }))));
+        await page.reload();
+        await settle(page);
+        check(P, "the address keeps the clock", param(page, "x") === CUM && (await controls(page))?.x === CUM, page.url());
+        const cap = await page.textContent("#traj-cap"), hint = await xHint(page);
+        check(P, "the caption counts the missing sample counted as 0 (UX-401)", cap.includes(GAP1), cap);
+        check(P, "with every choice offered, no note under the x choice", hint?.[0] === true && hint[3] === false, JSON.stringify(hint));
+      },
+      async "x-clock-run"(page) {
+        const P = "x-clock-run";
+        const h = await page.textContent("#series-h");
+        check(P, "One run offers the clock and draws every reporter against it", h === `Every reporter against ${CUM}` && (await controls(page))?.x === CUM, h);
+        const cap = await page.textContent("#series-cap");
+        check(P, "One run: the caption counts seed 1's missing sample (UX-401)", cap.includes(GAP1), cap);
+      },
+      async "x-clock-sparse"(page) {
+        const P = "x-clock-sparse";
+        const c = await controls(page), off = await disabledX(page), said = await page.evaluate(() => document.body.innerText);
+        check(P, "runs sampled every 2 ticks: the clock is listed but not offered, and says why", c?.x === "" && off.length === 1 && off[0][0] === CUM &&
+          off[0][1] === `${CUM} (unavailable)` && param(page, "x") === null, JSON.stringify({ c, off }));
+        const hint = await xHint(page);
+        check(P, "a note under the x choice says why and what to do, and describes the choice (UX-402)", hint?.[0] === false && hint[2] === "note" && hint[3] === true &&
+          hint[1] === `${CUM} is unavailable: these runs are sampled every 2 ticks, so a running total of the samples would undercount; rerun with every tick sampled (every = 1) to use it.`,
+          JSON.stringify(hint));
+        check(P, "an address naming it falls back to time, and says why", said.includes(`"${CUM}" isn't offered as the x-axis: these runs are sampled every 2 ticks`) &&
+          said.includes("showing ticks."), said.slice(0, 400));
+      },
+      async "x-clock-compare"(page) {
+        const P = "x-clock-compare";
+        const c = await controls(page), off = await disabledX(page), said = await page.evaluate(() => document.body.innerText);
+        check(P, "Compare families: a clock one family can't offer is not offered for both, and the page says why", c?.x === "" &&
+          off.length === 1 && off[0][0] === CUM && said.includes(`"${CUM}" isn't offered as the x-axis`), JSON.stringify({ c, off }));
+      },
+      async "x-clock-undeclared"(page) {
+        const P = "x-clock-undeclared";
+        const c = await controls(page), said = await page.evaluate(() => document.body.innerText);
+        check(P, "Compare families: a clock one family doesn't declare is not listed, and the page names it (UX-404)", c?.x === "" && !c.xs.includes(CUM) &&
+          said.includes(`Not every family declares trades cumulative, so "${CUM}" isn't offered as the x-axis; showing ticks.`), JSON.stringify({ c, said: said.slice(0, 400) }));
+      },
+      async "x-clock-compare-on"(page) {
+        const P = "x-clock-compare-on";
+        const c = await controls(page), cap = await page.textContent("#traj-cap");
+        check(P, "Compare families draws the clock and counts every family's missing samples (UX-401)", c?.x === CUM &&
+          cap.includes(`2 missing samples counted as 0 in ${CUM}: the total may be low.`), JSON.stringify({ c, cap }));
       },
       async "x-bad-address"(page) {
         const P = "x-bad-address";

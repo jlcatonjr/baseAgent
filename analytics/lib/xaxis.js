@@ -43,6 +43,76 @@ export function columnOf(tab, name) {
   return ci < 0 ? null : tab.rows.map((r) => (finite(r[ci]) ? r[ci] : null));
 }
 
+// A clock the model declares (FU4, Jim 2026-11-03): a model-level reporter marked `cumulative` is a count per tick
+// (e.g. units exchanged), and its running total is an x choice named "cumulative <name>", as the DGA viewer's
+// cumulative exchanges. A missing or non-finite sample counts as 0: nothing was counted then (clockGaps counts them for
+// the caption), and a negative count makes the total fall. The total is the model's own only when every tick is
+// sampled, so the clock is offered only then, and a table sampled less often has no such column.
+const CUMULATIVE = "cumulative ";
+export function runningTotal(col) {
+  let s = 0;
+  return col.map((v) => (s += finite(v) ? v : 0));
+}
+
+// The x choices a manifest offers after time: each declared clock, then each model-level reporter, as {value, text}
+// for axisControls' setOptions (`units: false` leaves units out of the text). A clock also carries `clock`, the
+// reporter it totals. `every` is the runs' sampling interval (the manifest's design.every): a clock needs 1, and
+// otherwise is listed but disabled, `why` saying why and what to do (`timeWord` is the data's tick or period). A
+// reporter already named like the clock keeps the name, and no clock is made for it.
+export function xChoices(reporters, every, { units = true, timeWord = "tick" } = {}) {
+  const model = reporters.filter((r) => r.level === "model");
+  const text = (n, u) => (units && u ? `${n} (${u})` : n);
+  const clocks = model.filter((r) => r.cumulative && !model.some((o) => o.name === CUMULATIVE + r.name)).map((r) => {
+    const value = CUMULATIVE + r.name, clock = r.name;
+    if (every === 1) return { value, text: text(value, r.unit), clock };
+    const why = (finite(every) ? `these runs are sampled every ${every} ${timeWord}s, so a running total of the samples would undercount`
+      : `these runs don't record how often they were sampled, and a running total is right only when every ${timeWord} is`) +
+      `; rerun with every ${timeWord} sampled (every = 1) to use it`;
+    return { value, text: `${value} (unavailable)`, disabled: true, clock, why };
+  });
+  return [...clocks, ...model.map((r) => ({ value: r.name, text: text(r.name, r.unit) }))];
+}
+
+// The choices every list offers (the families compared), by value and kind (a clock never matches a reporter that is
+// only named like one): a choice disabled in any list is disabled.
+export function commonChoices(lists) {
+  if (!lists.length) return [];
+  const same = (c) => (o) => o.value === c.value && o.clock === c.clock;
+  return lists[0].filter((c) => lists.every((l) => l.some(same(c))))
+    .map((c) => lists.map((l) => l.find(same(c))).find((o) => o.disabled) ?? c);
+}
+
+// The sentence for an address whose x is a clock these runs can't offer, or null (the page then says the reporter
+// isn't recorded).
+export function clockRefused(choices, x) {
+  const c = choices.find((o) => o.value === x && o.disabled);
+  return c ? `"${x}" isn't offered as the x-axis: ${c.why}` : null;
+}
+
+// How many samples a clock's running total counts as 0 in one table (UX-401): its count missing or non-finite after
+// t = 0 (t = 0 is before the first step, when nothing was counted). 0 when `x` isn't a clock computed here.
+export function clockGaps(tab, x) {
+  if (!x?.startsWith(CUMULATIVE) || tab.columns.includes(x)) return 0;
+  const col = columnOf(tab, x.slice(CUMULATIVE.length));
+  return col ? col.filter((v, i) => v === null && tab.rows[i][0] !== 0).length : 0;
+}
+
+// The caption's sentence for those samples, or "".
+export function clockGapNote(n, x) {
+  return n ? `${n} missing sample${n === 1 ? "" : "s"} counted as 0 in ${x}: the total may be low.` : "";
+}
+
+// The x column for a choice: a declared clock's running total, else the column. xChoices offers a clock from the
+// manifest's design.every; the table's own `every` is checked again here, so a table that says otherwise gives no
+// column (and the page says the run records no such x) rather than a total that undercounts.
+export function xColumn(tab, x) {
+  if (x.startsWith(CUMULATIVE) && !tab.columns.includes(x)) {
+    const col = columnOf(tab, x.slice(CUMULATIVE.length));
+    return col && tab.every === 1 ? runningTotal(col) : null;
+  }
+  return columnOf(tab, x);
+}
+
 // A trace's scalar `name` over its frames, with non-finite values as null.
 export const scalarCol = (frames, name) => frames.map((f) => (finite(f.scalars[name]) ? f.scalars[name] : null));
 

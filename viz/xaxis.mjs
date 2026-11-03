@@ -9,7 +9,7 @@
 // A series is an array of numbers or nulls aligned to a tick array (index i <-> tick ticks[i]); the recorder keeps
 // that alignment (viz/index.html `record`).
 import { finite, mean as arithmeticMean } from "../analytics/lib/stats.js";
-import { bandAtX, direction, pairPoints as pairShared, sameOnEveryScale, xReason } from "../analytics/lib/xaxis.js";
+import { bandAtX, direction, pairPoints as pairShared, runningTotal, sameOnEveryScale, xReason } from "../analytics/lib/xaxis.js";
 
 export const TICK = "tick";
 // A derived clock: running total of `exchanges` (units settled per tick) — the paper's transactions time.
@@ -18,11 +18,8 @@ export const CUM_EXCHANGES = "cumulative exchanges";
 // series only `average_price` is one (price_dispersion is a spread, not a price, so it stays arithmetic).
 export const GEOMETRIC = new Set(["average_price"]);
 
-/** Running total of a per-tick count; a null (no record yet, e.g. tick 0) counts as 0. */
-export function cumulative(values) {
-  let s = 0;
-  return values.map((v) => (s += finite(v) ? v : 0));
-}
+/** Running total of a per-tick count; a null (no record yet, e.g. tick 0) counts as 0 (the analytics app's clock). */
+export const cumulative = runningTotal;
 
 /** The x options a set of series offers: tick, the derived clock when its input exists, then every series. */
 export function xOptions(seriesNames) {

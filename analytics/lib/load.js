@@ -123,7 +123,7 @@ export function projectManifest(m) {
   });
   const reporters = (m.declaration.reporters ?? []).filter(isObj).map((x) => ({
     name: String(x.name), level: x.level === "agent" ? "agent" : "model", unit: x.unit ?? null,
-    description: String(x.description ?? "") }));
+    description: String(x.description ?? ""), cumulative: x.cumulative === true && x.level === "model" }));
   return {
     model: String(m.model), runs, reporters,
     configs: m.configs.map((c) => ({ config_index: c.config_index, config_id: String(c.config_id), params: isObj(c.params) ? c.params : {} })),

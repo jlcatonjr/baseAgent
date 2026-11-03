@@ -134,6 +134,37 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
   ok(X.logNote({ x: 2, y: 1, band: 3 }, "level", "change") === "2 samples with level at zero or below and 1 sample with change at zero or below aren't drawn: a log axis can't show them. The band is left blank at 3 points where its lower edge is zero or below."
     && X.logNote({}, "a", "b") === "", "logNote");
   ok(X.xReason({ reason: "rises and falls", k: 9 }, "segregation", 16).startsWith("segregation rises and falls within 9 of the 16 runs"), "xReason counts the runs");
+  // a declared clock (FU4): the running total of a count per tick; a missing sample counts as 0
+  ok(JSON.stringify(X.runningTotal([0, 2, null, 3, NaN, 1])) === "[0,2,2,5,5,6]" && JSON.stringify(X.runningTotal([])) === "[]", "runningTotal: nulls count as 0");
+  const reps = [{ name: "trades", level: "model", unit: "units", cumulative: true }, { name: "price", level: "model", unit: null },
+    { name: "held", level: "agent", unit: null, cumulative: true }];
+  ok(JSON.stringify(X.xChoices(reps, 1)) === '[{"value":"cumulative trades","text":"cumulative trades (units)","clock":"trades"},{"value":"trades","text":"trades (units)"},{"value":"price","text":"price"}]',
+    `xChoices: the clock first, then the model-level reporters; none for an agent-level one: ${JSON.stringify(X.xChoices(reps, 1))}`);
+  const sparse = X.xChoices(reps, 5), none = X.xChoices(reps, undefined), periods = X.xChoices(reps, 3, { timeWord: "period" });
+  ok(sparse[0].disabled && sparse[0].value === "cumulative trades" && sparse[0].text === "cumulative trades (unavailable)"
+    && sparse[0].why.includes("every 5 ticks") && sparse[0].why.endsWith("rerun with every tick sampled (every = 1) to use it") && none[0].disabled
+    && none[0].why.includes("don't record how often") && periods[0].why.includes("every 3 periods") && periods[0].why.includes("every period sampled") && JSON.stringify(X.xChoices(reps, 5, { units: false }).map((c) => c.text).slice(1)) === '["trades","price"]',
+    `xChoices: a clock for runs not sampled every tick is listed, disabled, with the reason: ${JSON.stringify(sparse[0])}`);
+  ok(X.xChoices([{ name: "trades", level: "model", cumulative: true }, { name: "cumulative trades", level: "model" }], 1).filter((c) => c.value === "cumulative trades").length === 1,
+    "xChoices: a reporter already named like the clock keeps the name");
+  const both = X.commonChoices([X.xChoices(reps, 1), X.xChoices(reps, 2)]), only = X.commonChoices([X.xChoices(reps, 1), X.xChoices(reps.slice(1), 1)]);
+  ok(both[0].disabled && both.length === 3 && !only.some((c) => c.value === "cumulative trades") && only.length === 1,
+    "commonChoices: the choices every list offers; disabled when any list disables it");
+  const named = X.commonChoices([X.xChoices(reps, 1), X.xChoices([{ name: "cumulative trades", level: "model" }, ...reps.slice(1)], 1)]);
+  ok(!named.some((c) => c.value === "cumulative trades"), "commonChoices: a clock never matches a reporter only named like it");
+  ok(X.clockRefused(sparse, "cumulative trades") === `"cumulative trades" isn't offered as the x-axis: ${sparse[0].why}` && X.clockRefused(sparse, "price") === null
+    && X.clockRefused(X.xChoices(reps, 1), "cumulative trades") === null, "clockRefused: only for a disabled clock");
+  const tab = { columns: ["t", "trades", "price"], rows: [[0, 0, 1], [1, 2, 2], [2, null, 3], [3, 1, 4]], every: 1 };
+  ok(JSON.stringify(X.xColumn(tab, "cumulative trades")) === "[0,2,2,3]" && JSON.stringify(X.xColumn(tab, "price")) === "[1,2,3,4]"
+    && X.xColumn({ ...tab, every: 2 }, "cumulative trades") === null && X.xColumn(tab, "cumulative price2") === null
+    && JSON.stringify(X.xColumn({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades")) === "[1,2,3,4]",
+    "xColumn: a clock's running total, only for a table sampled every tick; a column of that name is used as it is");
+  const gappy = { ...tab, rows: [[0, null, 1], ...tab.rows.slice(1), [4, NaN, 5]] };
+  ok(X.clockGaps(tab, "cumulative trades") === 1 && X.clockGaps(gappy, "cumulative trades") === 2 && X.clockGaps(tab, "price") === 0 && X.clockGaps(tab, "")=== 0
+    && X.clockGaps({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades") === 0,
+    "clockGaps: missing or non-finite counts after t = 0, only for a computed clock");
+  ok(X.clockGapNote(1, "cumulative trades") === "1 missing sample counted as 0 in cumulative trades: the total may be low."
+    && X.clockGapNote(2, "x").startsWith("2 missing samples") && X.clockGapNote(0, "x") === "", "clockGapNote");
 }
 
 // 2. the path rule (load.js reads `location` only inside its classes, so importing it in Node is safe)
