@@ -1,0 +1,24 @@
+{
+ "pages": {
+  "r2-l1-alert": {
+   "controls": 44,
+   "aboveFold": 26
+  },
+  "r2-l1-keys": {
+   "controls": 44,
+   "aboveFold": 26
+  },
+  "r2-l1-substituted": {
+   "controls": 44,
+   "aboveFold": 26
+  },
+  "r2-l1-hub-missing": {
+   "controls": 18,
+   "aboveFold": 18
+  },
+  "r2-l1-folder-unnamed": {
+   "controls": 18,
+   "aboveFold": 18
+  }
+ }
+}

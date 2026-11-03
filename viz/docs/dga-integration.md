@@ -28,7 +28,8 @@ sandbox** (so a real fixture exists — no fabrication, Rule 5 / C-4):
 The DGA row is now the **complete** language/type matrix — all ten columns built and verified here.
 **C is the systems-language reference**; C++, Rust, and Julia are faithful translations of it, each gated
 by the same `check_dga_native.mjs` deterministic oracle (below). Every trace cell packs `sugar*1000 +
-spice` and emits the same 11 per-frame scalars, so all columns render with the same amber↔violet
+spice` and emits the same 13 per-frame scalars (11 until 2 November 2026, when `exchanges` and
+`price_dispersion` were added for the viewer's transactions-time axis), so all columns render with the same amber↔violet
 two-good colouring and sugar/spice tooltip.
 
 **wasm columns — movement-only confinement (stated honestly).** The pre-built generic guest actuates
@@ -73,7 +74,8 @@ proportion to the two levels**, intensity scaled by the total (floored so an occ
 into the dark empty ground): sugar-rich land reads warm/amber, spice-rich land reads cool/violet, mixed
 cells blend between. The legend shows sugar / mixed / spice / agent swatches. The two-good *economics*
 is still told through the series: `average_price` (convergence), `gini_wealth` (on sugar+spice wealth),
-`tfp`, `mean_r`, `capital`, `births`, `basic_share`, `mean_gamma`, `herder_share`.
+`tfp`, `mean_r`, `mean_theta`, `capital`, `births`, `basic_share`, `mean_gamma`, `herder_share`, and transactions
+time: `exchanges` (units settled per tick) and `price_dispersion` (the spread of that tick's prices).
 
 **Hover tooltip** reports both goods and agent presence: `sugar S · spice P` (`· 🧍 agent` when an agent
 stands on the cell). An agent standing on a cell it has harvested to zero reads as `sugar 0 · spice 0 ·
@@ -104,7 +106,8 @@ Both oracles work in two layers:
    truncation, parent debit, conservation), and a **mutual-benefit refuse**. Tolerance: ≤1e-12 for
    `sqrt`/arithmetic (correctly-rounded), looser for `pow`/`exp`/`log` (not cross-libm correctly-rounded).
 2. **Emergent bands (a *non-discriminating* smoke test).** `average_price` finite; no NaN; Gini rises;
-   population/capital grow; all 11 scalars present. These are RNG-path-sensitive across three independent
+   population/capital grow (on the default fixture: the `--split` fixtures start at 2,000 agents and shrink, so they
+   fail this band, as they did before the 13-scalar change); all 13 scalars present. These are RNG-path-sensitive across three independent
    generators, so they can pass a subtly-wrong port — **fidelity rests on layer 1**, not the bands.
 
 Run: `node viz/check_dga.mjs` (endojs) and `node viz/check_dga_native.mjs {c|cpp|rust|julia} <bin> <fixture>`

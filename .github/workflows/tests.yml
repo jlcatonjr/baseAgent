@@ -67,6 +67,22 @@ jobs:
           --deselect tests/test_sugarscape_exchange_backends.py::test_nn_backend_is_deterministic_and_forms_prices
           --deselect tests/test_sugarscape_exchange_backends.py::test_degradation_guard_compares_backend_to_rule
 
+  analytics-data:
+    # The analytics applications' data path (analytics/tests/check_data.mjs): statistics against frozen numpy/scipy
+    # values, the loader's path rule, and the fixtures against their index. Plain Node from the runner image, no
+    # dependency installed, no network. The Playwright suite (analytics/tests/e2e.mjs) needs browsers and npm packages,
+    # which this workflow does not install; it runs locally before any page is published (report 06 §7.5).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - name: Analytics data check
+        run: node analytics/tests/check_data.mjs
+      - name: DGA viewer x-axis check (viz/xaxis.mjs builds on analytics/lib/xaxis.js)
+        run: node viz/check_xaxis.mjs
+
   dags:
     runs-on: ubuntu-latest
     timeout-minutes: 15

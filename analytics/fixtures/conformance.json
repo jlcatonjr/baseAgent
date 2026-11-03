@@ -1,0 +1,207 @@
+{
+ "schema": "baseagent-conformance/v1",
+ "spec": "docs/specs/cda-v15.spec.md (v15)",
+ "produced_by": {
+  "tool": "baseagent.analytics.adapters.conformance",
+  "source_schema": "cda-v15-port-conformance/v1"
+ },
+ "note": "Verdicts and counts are copied verbatim from the committed evidence files; nothing is recomputed.",
+ "ports": [
+  {
+   "port": "c",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T01:58:48Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "PASS"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_c_2026-10-13.json",
+    "sha256": "34637668e76f07ee59eaec7ae0e9109e3b3e8e87c2a23f17a6c74c183f35a4a8"
+   }
+  },
+  {
+   "port": "cpp",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T01:59:12Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "rng-vectors: cases 14/14, ops 448/448, patterns 3/3 (pattern steps 102/102; 724 checks, 0 mismatches): PASS"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_cpp_2026-10-13.json",
+    "sha256": "8d52aae09afce7d44811acb96652dac4983772290038d18e7fd40b7fdd362d4c"
+   }
+  },
+  {
+   "port": "endojs",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T02:02:04Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "PASS: cases 14/14, ops 448/448, patterns 3/3 (724 checks)"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_endojs_2026-10-13.json",
+    "sha256": "19b8d5e8ddec5f6cba883319ac879134e5dbec37d0321cd5706ec6a44ada6407"
+   }
+  },
+  {
+   "port": "julia",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T02:01:25Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "cases 14/14, ops 550/550, patterns 3/3"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_julia_2026-10-13.json",
+    "sha256": "8185fc95d7ca576b245aeb388f0a0a302cf2868295b9ab54d5d8a93268d4d219"
+   }
+  },
+  {
+   "port": "python-ref",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T01:57:57Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "rng-vectors.json: regenerates byte-identically"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_python-ref_2026-10-13.json",
+    "sha256": "d07b4b6edda4a660c5e45ea1aff0191ee7ffd81ce9964cdd41c26f21e2da5642"
+   }
+  },
+  {
+   "port": "rust",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T01:59:58Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "rng-vectors: cases 14/14, ops 448/448, patterns 3/3, steps 102/102: PASS"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_rust_2026-10-13.json",
+    "sha256": "6bdca8fc52a887cbdf94741a4b79a416564a52cf44df8d3289e03c51b624080d"
+   }
+  },
+  {
+   "port": "wasm",
+   "verdict": "PASS",
+   "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+   "date": "2026-10-13T02:00:49Z",
+   "spec": "docs/specs/cda-v15.spec.md (v15)",
+   "draw_level": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "runs": 44000
+   },
+   "replay": {
+    "first_mismatches": [],
+    "mismatches": 0,
+    "streams": 132
+   },
+   "rng_check": {
+    "exit": 0,
+    "summary": "rng-vectors: cases 14/14, ops 448/448, patterns 3/3, steps 102/102: PASS"
+   },
+   "errors": [],
+   "harness_python": "3.14.6",
+   "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+   "source": {
+    "path": "experiments/harness/evidence/cda_v15_port_wasm_2026-10-13.json",
+    "sha256": "b92248b751206996826776b266d700c8eefbd1fbad58a72d14fefaee8d7d58e5"
+   }
+  }
+ ]
+}

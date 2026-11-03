@@ -80,7 +80,8 @@ SIM = os.path.join(EXP, 'sim')
 # 2026), run in its own environment with its own approval; v18 (baseAgent 0.2.5, the reasoning-signature rule) supersedes
 # v17 for it after its cohort 1 halt of 21 Oct 2026; v19 (baseAgent 0.2.6) moves gemma-4-31b-it to deepinfra/fp8 (22 Oct
 # 2026). EXP1_CONFIG selects one; anything else is refused.
-T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json', 'experiment1_v19.json', 'experiment1_v20.json')
+T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json', 'experiment1_v19.json', 'experiment1_v20.json',
+               'experiment1_v21.json')   # v21 (baseAgent 0.2.8): gpt-6-luna, added 3 Nov 2026
 CONFIG = os.environ.get('EXP1_CONFIG') or 'experiment1_v16.json'
 
 

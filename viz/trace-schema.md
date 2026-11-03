@@ -73,6 +73,12 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
    `ports/endojs/models/schelling.mjs`, shared with the viz engine). Both are ordinary `legend`
    objects to the renderer; the palette source differs, the contract does not.
 
+7. **`metadata`** (optional object) carries model-specific run metadata, such as the CDA market's
+   institution, grid and competitive equilibrium (`CDATrace` in `baseagent/markets/cda/model.py`).
+   Renderers ignore it. Before 2026-10-30 the schema did not list it, so CDA traces failed
+   `python -m baseagent.checks.trace`; the schema now allows it (report
+   `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`, F4).
+
 ## How a port emits it
 
 Any language writes this JSON to a file (or stdout). In-session validated emitters:
@@ -80,8 +86,12 @@ Any language writes this JSON to a file (or stdout). In-session validated emitte
   `viz/samples/*.trace.json`, including `make_dga()` → `python-dga.trace.json` (the two-good
   Sugarscape-with-exchange **distributed genetic algorithm**: a `scalar` grid whose cell value **packs
   both goods as `sugar*1000 + spice`** (the viewer unpacks it to colour sugar amber vs spice violet and
-  to report both in the tooltip), plus the DGA series `average_price`, `gini_wealth`, `tfp`,
-  `mean_r`, `capital`, `births`, `basic_share`, `mean_gamma`, `herder_share`). Non-finite scalars —
+  to report both in the tooltip), plus the DGA series `population`, `average_price`, `gini_wealth`, `tfp`,
+  `capital`, `mean_r`, `mean_theta`, `births`, `basic_share`, `mean_gamma`, `herder_share`, `exchanges` (units settled
+  that tick) and `price_dispersion` (the population standard deviation of that tick's unit prices; null
+  when none traded). Every port emits the same 13 names.
+  `viz/make_ensemble.py` writes **series-only** DGA traces (no frames, like the Axtell traces) under
+  `viz/samples/ensemble/`, one per run, with index i = tick i. Non-finite scalars —
   e.g. `average_price` before the first trade — are emitted as JSON `null`, never a bare `NaN` token
   (which `JSON.parse`/`r.json()` reject). See `viz/docs/dga-integration.md`.
 - **C / JS:** the C and Endo.js anchors emit the same shape (see `ports/`); C is validated in-session

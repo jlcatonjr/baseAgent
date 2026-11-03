@@ -79,7 +79,8 @@ from typing import Callable, Optional
 from augment.backends.reply import Reply  # re-exported: the metadata-carrying reply type
 
 __all__ = ["Reply", "ChatBackend", "JevBackend", "ProfileMismatch", "BackendError", "load_snapshot",
-           "snapshot_data", "pinned_endpoint", "endpoint_prices", "endpoint_tariff", "served_provider", "scrub",
+           "snapshot_data", "pinned_endpoint", "endpoint_prices", "endpoint_tariff", "endpoint_tier_floor",
+           "served_provider", "scrub",
            "parse_options",
            "curl_transport", "canonical_json", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER",
            "ALLOWED_HEADERS", "SEED_RULES", "REASONING_EFFORTS", "call_seed"]
@@ -111,6 +112,8 @@ REASONING_EFFORTS = frozenset({"none", "minimal", "low", "medium", "high", "xhig
 # count, every other key); nothing is removed from the body before the comparison.
 PROMPT_PLACEHOLDER = "<prompt>"
 MAX_BODY_BYTES = 100_000          # argv-safe bound for the default curl transport
+# 0.2.8: the tokens a chat template may add around the prompt, counted against a long-prompt tier (`_check_tier`)
+TIER_MARGIN_TOKENS = 64
 
 _MODULE_SHA256 = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 _OPTION_LINE = re.compile(r"^(\d+): (.+)$")
@@ -222,17 +225,63 @@ def _price(k: str, v) -> float:
     return x
 
 
+# 0.2.8 (Jim Caton, 3 Nov 2026): OpenRouter lists a long-prompt tariff as `pricing.overrides`, a list of tiers that each
+# apply from `min_prompt_tokens` prompt tokens (openai/gpt-6-luna: from 272,000). The harness prices every call at the
+# base rate and refuses any call whose prompt could reach the lowest tier (`endpoint_tier_floor`; `_Base._check_tier`
+# before the call, `_Base._tier_breach` after it), so a tier is never charged at the base rate unnoticed.
+_OVERRIDES = "overrides"
+_TIER_FLOOR_KEY = "min_prompt_tokens"
+
+
+def _tier_floors(p: dict) -> list:
+    """The validated `min_prompt_tokens` of each tier in a pricing dict's `overrides` ([] when it has none): a
+    non-empty list of dicts, each with an int `min_prompt_tokens` > 0 and every other key a valid price. Anything else
+    fails closed."""
+    if _OVERRIDES not in p:
+        return []
+    tiers = p[_OVERRIDES]
+    if not isinstance(tiers, list) or not tiers:
+        raise ProfileMismatch("pricing 'overrides' must be a non-empty list of tiers (fail-closed)")
+    floors = []
+    for i, t in enumerate(tiers):
+        if not isinstance(t, dict):
+            raise ProfileMismatch(f"pricing 'overrides'[{i}] is not an object (fail-closed)")
+        f = t.get(_TIER_FLOOR_KEY)
+        if not isinstance(f, int) or isinstance(f, bool) or f <= 0:
+            raise ProfileMismatch(f"pricing 'overrides'[{i}] needs an int {_TIER_FLOOR_KEY!r} > 0 (fail-closed)")
+        for k, v in t.items():
+            if k != _TIER_FLOOR_KEY:
+                _price(f"overrides[{i}].{k}", v)
+        floors.append(f)
+    return floors
+
+
+def _pinned_pricing(snapshot: dict, pin: str):
+    return pinned_endpoint(snapshot_data(snapshot), pin).get("pricing")
+
+
 def endpoint_tariff(snapshot: dict, pin: str) -> dict:
     """Every tariff component of the pinned endpoint in a frozen snapshot, validated: each a finite number >= 0
     (USD per unit, as the API states it). `prompt` and `completion` are required; anything absent, negative,
-    non-finite or non-numeric fails closed rather than reading as 0."""
-    p = pinned_endpoint(snapshot_data(snapshot), pin).get("pricing")
+    non-finite or non-numeric fails closed rather than reading as 0. A long-prompt tier list (`overrides`) is
+    validated (`_tier_floors`) but is not a priced component: the tariff is the base rate, and a call that could
+    reach a tier is refused (`endpoint_tier_floor`)."""
+    p = _pinned_pricing(snapshot, pin)
     if not isinstance(p, dict):
         raise ProfileMismatch("the pinned endpoint has no pricing (fail-closed)")
     for k in ("prompt", "completion"):
         if k not in p:
             raise ProfileMismatch(f"the pinned endpoint's pricing lacks {k!r} (fail-closed)")
-    return {k: _price(k, v) for k, v in p.items()}
+    _tier_floors(p)
+    return {k: _price(k, v) for k, v in p.items() if k != _OVERRIDES}
+
+
+def endpoint_tier_floor(snapshot: dict, pin: str) -> Optional[int]:
+    """The lowest `min_prompt_tokens` of the pinned endpoint's long-prompt tiers (`pricing.overrides`, validated), or
+    None when it lists none (or lists no pricing at all: `endpoint_tariff` refuses that where a price is needed)."""
+    p = _pinned_pricing(snapshot, pin)
+    floors = _tier_floors(p) if isinstance(p, dict) else []
+    return min(floors) if floors else None
 
 
 def endpoint_prices(snapshot: dict, pin: str) -> "tuple[float, float]":
@@ -315,7 +364,7 @@ class _Base:
     """Shared request/response mechanics. Subclasses define `_request(prompt)` and `_parse(d, ...)`."""
 
     __slots__ = ("_profile", "_key", "_transport", "_snapshot", "_timeout", "_settings", "_frozen",
-                 "_params_digest", "_context_digest", "_run_seed", "_ident")
+                 "_params_digest", "_context_digest", "_run_seed", "_ident", "_tier_floor")
     URL = ""
     KEYS: frozenset = frozenset()
     PROMPT_SHAPE: dict = {}          # the request's prompt-derived part, every prompt value as PROMPT_PLACEHOLDER
@@ -355,6 +404,8 @@ class _Base:
         self._settings = self._serialize_settings()
         self._frozen = self._params_digest = self._context_digest = None
         self.check_profile()
+        # 0.2.8: the lowest long-prompt tier of the pinned endpoint (None: no tiers); a malformed tier list fails here
+        self._tier_floor = endpoint_tier_floor(self._snapshot, self._profile["provider"])
         # The seal (K1 X2): the canonical settings bytes are frozen here; `_post` compares every request with them.
         # N2: the sealed body is the prompt-free settings merged with the class's declared PROMPT_SHAPE (prompt
         # values already the placeholder), independent of `_request`: message roles, their count and every other key
@@ -548,10 +599,39 @@ class _Base:
             raise BackendError(scrub(f"HTTP {status}: API error {code}: {msg}", key)[:300])
         return d, len(raw)
 
+    def _check_tier(self, body: dict) -> None:
+        """0.2.8, before the call: refuse a request whose prompt could reach the pinned endpoint's lowest long-prompt
+        tier. The bound cannot undercount: a byte-level tokeniser's token is at least one UTF-8 byte, so the prompt
+        values' UTF-8 bytes bound their tokens; TIER_MARGIN_TOKENS covers the message template's own tokens."""
+        if self._tier_floor is None:
+            return
+        n = 0
+        for path in self._prompt_paths(body):
+            v = _walk(body, path)
+            if v is not _ABSENT:
+                n += len((v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)).encode("utf-8"))
+        if n + TIER_MARGIN_TOKENS >= self._tier_floor:
+            raise ProfileMismatch(f"the prompt ({n} UTF-8 bytes, + {TIER_MARGIN_TOKENS} template tokens) could reach "
+                                  f"the pinned endpoint's long-prompt tier at {self._tier_floor} prompt tokens, which "
+                                  "the harness does not price (no call made)")
+
+    def _tier_breach(self, meta: dict) -> None:
+        """0.2.8, after the call: a reported prompt_tokens at or above the lowest tier is a pricing breach. It is never
+        priced at the base rate: `prompt_tokens` is moved out of `meta` and named in `usage_invalid` (the coordinator
+        settles an invalid usage at its reservation and halts the directory), and the evidence is kept as
+        `meta['tier_breach']`."""
+        pt = meta.get("prompt_tokens")
+        if self._tier_floor is None or not _count_ok(pt) or pt < self._tier_floor:
+            return
+        del meta["prompt_tokens"]
+        meta["usage_invalid"] = sorted(set(meta.get("usage_invalid") or ()) | {"prompt_tokens"})
+        meta["tier_breach"] = {"prompt_tokens": pt, "tier_floor": self._tier_floor}
+
     def build_request(self, prompt: str) -> dict:
         """The exact JSON body `answer(prompt)` would send (no key, no headers); for spend reservations. With a
         seed_policy it needs the same bound run seed and call identity as `answer` (fail-closed)."""
         body = self._request(str(prompt))
+        self._check_tier(body)
         seed, _ = self._seed_for_call()
         if seed is not None:
             body["seed"] = seed
@@ -563,10 +643,12 @@ class _Base:
             raise ProfileMismatch("a per-handle sampling profile is refused: the frozen profile is authoritative")
         seed, ident = self._seed_for_call()
         body = self._request(str(prompt))
+        self._check_tier(body)
         if seed is not None:
             body["seed"] = seed
         d, nbytes = self._post(body)
         r = self._parse(d, nbytes, body)
+        self._tier_breach(r.meta)
         r.meta["params_digest"] = self._params_digest       # always on (K6-D3b): constant within a run
         r.meta["context_digest"] = self._context_digest
         if seed is not None:                                 # only with a seed_policy: meta is otherwise unchanged

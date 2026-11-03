@@ -16,11 +16,14 @@ digraph "A2-core-modules" {
   }
   subgraph "cluster_baseagent_checks" { label="baseagent.checks" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.checks" [label="baseagent.checks" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/__init__.py:"];
+    "baseagent.checks._json" [label="baseagent.checks._json" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/_json.py:"];
     "baseagent.checks._repo" [label="baseagent.checks._repo" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/_repo.py:"];
     "baseagent.checks._report" [label="baseagent.checks._report" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/_report.py:"];
     "baseagent.checks._schema" [label="baseagent.checks._schema" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/_schema.py:"];
     "baseagent.checks.drift" [label="baseagent.checks.drift" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/drift.py:"];
     "baseagent.checks.manifest" [label="baseagent.checks.manifest" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/manifest.py:"];
+    "baseagent.checks.runs" [label="baseagent.checks.runs" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/runs.py:"];
+    "baseagent.checks.stream" [label="baseagent.checks.stream" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/stream.py:"];
     "baseagent.checks.trace" [label="baseagent.checks.trace" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/trace.py:"];
   }
   subgraph "cluster_augment" { label="augment" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
@@ -97,6 +100,16 @@ digraph "A2-core-modules" {
   "baseagent.checks.manifest" -> "baseagent.checks._report" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks.manifest" -> "baseagent.checks._schema" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks.manifest" -> "baseagent.errors" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.runs" -> "baseagent" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.runs" -> "baseagent.checks._json" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.runs" -> "baseagent.checks._report" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.runs" -> "baseagent.checks._schema" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.runs" -> "baseagent.errors" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.stream" -> "baseagent.checks._json" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.stream" -> "baseagent.checks._report" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.stream" -> "baseagent.checks._schema" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.stream" -> "baseagent.errors" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent.checks.trace" -> "baseagent.checks._json" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks.trace" -> "baseagent.checks._report" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks.trace" -> "baseagent.checks._schema" [style=solid color="#52514e" arrowhead=normal];
   "baseagent.checks.trace" -> "baseagent.errors" [style=solid color="#52514e" arrowhead=normal];

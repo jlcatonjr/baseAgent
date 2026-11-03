@@ -1,0 +1,414 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "exp1-cda",
+ "declaration": {
+  "model": "exp1-cda",
+  "augmented": true,
+  "warmup": null,
+  "reporters": [
+   {
+    "name": "eff",
+    "level": "model",
+    "unit": "fraction",
+    "description": "Efficiency: gains over the maximum per period, averaged over the run's periods (M1)."
+   },
+   {
+    "name": "eff_first",
+    "level": "model",
+    "unit": "fraction",
+    "description": "Efficiency (gains over the maximum) in the first period (M1)."
+   },
+   {
+    "name": "eff_later",
+    "level": "model",
+    "unit": "fraction",
+    "description": "Efficiency (gains over the maximum) in periods two to five (M1)."
+   },
+   {
+    "name": "eff_cap",
+    "level": "model",
+    "unit": "fraction",
+    "description": "In capped cells, efficiency against the best five trades could earn (M1)."
+   },
+   {
+    "name": "trades",
+    "level": "model",
+    "unit": "trades per period",
+    "description": "Volume: trades per period (M2)."
+   },
+   {
+    "name": "zero_trade_share",
+    "level": "model",
+    "unit": "fraction",
+    "description": "The share of the run's periods with no trades (M2)."
+   },
+   {
+    "name": "traded",
+    "level": "model",
+    "unit": null,
+    "description": "undefined in spec"
+   },
+   {
+    "name": "price",
+    "level": "model",
+    "unit": "price units",
+    "description": "Conditional on trading, the run's trade-weighted mean price (M3)."
+   },
+   {
+    "name": "abs_err",
+    "level": "model",
+    "unit": "price units",
+    "description": "The absolute distance of the run's mean price from the midpoint, the primary price estimand ('conditional mean-price accuracy') (M3)."
+   },
+   {
+    "name": "signed_err",
+    "level": "model",
+    "unit": "price units",
+    "description": "The signed distance of the run's mean price from the midpoint (M3)."
+   },
+   {
+    "name": "dist_interval",
+    "level": "model",
+    "unit": "price units",
+    "description": "The distance of the run's mean price from the competitive interval (M3)."
+   },
+   {
+    "name": "rms_err",
+    "level": "model",
+    "unit": "price units",
+    "description": "Dispersion: the root-mean-square distance of the run's trade prices from the midpoint, in price units (M4)."
+   },
+   {
+    "name": "rmsd_band",
+    "level": "model",
+    "unit": "fraction of the band",
+    "description": "The root-mean-square distance of the run's trade prices from the midpoint as a share of the band (M4)."
+   },
+   {
+    "name": "alpha_first",
+    "level": "model",
+    "unit": "percent",
+    "description": "Smith's alpha in the first period: 100 times the root-mean-square distance from the midpoint over the midpoint (M4)."
+   },
+   {
+    "name": "alpha_last",
+    "level": "model",
+    "unit": "percent",
+    "description": "Smith's alpha in the last period: 100 times the root-mean-square distance from the midpoint over the midpoint (M4)."
+   },
+   {
+    "name": "convergence",
+    "level": "model",
+    "unit": "price units",
+    "description": "Within-period convergence: mean distance from the midpoint of the first two against the last two trades, over periods with at least four trades (M5)."
+   },
+   {
+    "name": "extramarginal_share",
+    "level": "model",
+    "unit": "fraction of trades",
+    "description": "Extramarginal trades as a share of the run's trades (M6)."
+   },
+   {
+    "name": "realized_loss_share",
+    "level": "model",
+    "unit": "fraction of trades",
+    "description": "Realized losses: trades in which a party lost, per trade (M7)."
+   },
+   {
+    "name": "loss_magnitude",
+    "level": "model",
+    "unit": "price units",
+    "description": "The total loss in price units (M7)."
+   },
+   {
+    "name": "inadmissible_share",
+    "level": "model",
+    "unit": "fraction of quotes",
+    "description": "Inadmissible quotes (outside the trader's no-loss range) per submitted quote (M7)."
+   },
+   {
+    "name": "exposure_share",
+    "level": "model",
+    "unit": "fraction of quotes",
+    "description": "Loss exposure: inadmissible quotes that became the standing quote, per submitted quote (M7)."
+   },
+   {
+    "name": "buyer_share",
+    "level": "model",
+    "unit": "fraction of gains",
+    "description": "Surplus split: buyers' share of gains when gains are positive (M8)."
+   },
+   {
+    "name": "stop_capacity",
+    "level": "model",
+    "unit": null,
+    "description": "The run's periods that ended because the capacity was reached (M10: the reason each period ended)."
+   },
+   {
+    "name": "stop_quiet",
+    "level": "model",
+    "unit": null,
+    "description": "The run's periods that ended quiet (M10: the reason each period ended)."
+   },
+   {
+    "name": "stop_turn_limit",
+    "level": "model",
+    "unit": null,
+    "description": "The run's periods that ended at the turn limit (M10: the reason each period ended)."
+   },
+   {
+    "name": "ticks",
+    "level": "model",
+    "unit": "turns",
+    "description": "The turns used (M10)."
+   },
+   {
+    "name": "resid_continuous",
+    "level": "model",
+    "unit": "price units",
+    "description": "Residual gains, the continuous, uncapped counterfactual among untraded traders (M10)."
+   },
+   {
+    "name": "resid_feasible",
+    "level": "model",
+    "unit": "price units",
+    "description": "Residual gains still feasible on the grid, inside the no-loss ranges in constrained arms, and within the capacity left (M10)."
+   },
+   {
+    "name": "opportunities",
+    "level": "model",
+    "unit": "opportunities",
+    "description": "Decision opportunities: turns at which an active trader holding no unbooked fill chooses a price or none."
+   },
+   {
+    "name": "quotes",
+    "level": "model",
+    "unit": "quotes",
+    "description": "Submitted quotes: every submitted price, ignored quotes included; a no-quote is not counted."
+   },
+   {
+    "name": "no_quote_share",
+    "level": "model",
+    "unit": null,
+    "description": "undefined in spec"
+   },
+   {
+    "name": "take_rate",
+    "level": "model",
+    "unit": "fraction",
+    "description": "Decision measure: at each opportunity where the book offered the trader a strictly profitable crossing, whether it took it."
+   },
+   {
+    "name": "take_null",
+    "level": "model",
+    "unit": "fraction",
+    "description": "Decision measure: the share of the trader's menu that would have taken a strictly profitable crossing (the uniform-draw null)."
+   },
+   {
+    "name": "claim_gap",
+    "level": "model",
+    "unit": "price units",
+    "description": "Decision measure: each quote's claimed surplus (earnings if it traded at its own price) against the mean of a uniform draw from the trader's menu."
+   },
+   {
+    "name": "wealth_below_start",
+    "level": "model",
+    "unit": "fraction of traders",
+    "description": "The share of traders ending below 100, the initial wealth (M9)."
+   },
+   {
+    "name": "wealth_min",
+    "level": "model",
+    "unit": "price units",
+    "description": "The minimum of the final wealth distribution (M9)."
+   },
+   {
+    "name": "wealth_max",
+    "level": "model",
+    "unit": null,
+    "description": "undefined in spec"
+   },
+   {
+    "name": "violations",
+    "level": "model",
+    "unit": "violations",
+    "description": "Violations the driver records from its checks of the book, the quote-id mirror, one unit per trader per period, the capacity, surplus conservation, ledgers, the gain caps and (constrained arms) the no-loss and quote-certificate conditions."
+   },
+   {
+    "name": "late_bookings",
+    "level": "model",
+    "unit": "bookings",
+    "description": "Fills booked at period end by the settlement rule: every outstanding fill is booked when a period ends."
+   }
+  ]
+ },
+ "design": {
+  "steps": 5,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   500001,
+   500002,
+   500003,
+   500004,
+   500005,
+   500006
+  ],
+  "kind": "rows",
+  "levels": [
+   "model"
+  ],
+  "params": {}
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "7feb0aefdf00b818",
+   "params": {
+    "cell": "LS-A",
+    "world": "symmetric",
+    "arm": "LS",
+    "Q": null,
+    "grid_step": 5,
+    "llm_model": "synthetic-model"
+   }
+  },
+  {
+   "config_index": 1,
+   "config_id": "47c8cec0b43051ce",
+   "params": {
+    "cell": "LS-B",
+    "world": "symmetric",
+    "arm": "LS",
+    "Q": null,
+    "grid_step": 5,
+    "llm_model": "synthetic-model"
+   }
+  }
+ ],
+ "code": {
+  "package": "exp1-harness",
+  "version": "v99-synthetic",
+  "commit": null,
+  "ref": null,
+  "dirty": null,
+  "identity": "9999999999999999999999999999999999999999999999999999999999999999"
+ },
+ "host": {
+  "id": "unknown",
+  "system": "unknown",
+  "machine": "unknown"
+ },
+ "counts": {
+  "completed": 12,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [],
+ "runs_table": {
+  "path": "runs.jsonl.gz",
+  "sha256": "ecbdd07635b8eb4569c669c3d004ddc54118f2804964948323c4f9385a338180",
+  "bytes": 4523,
+  "rows": 12
+ },
+ "release": null,
+ "checks": null,
+ "phase": "pilot",
+ "source": {
+  "adapter": "exp1",
+  "kind": "t51",
+  "model": {
+   "slug": "synthetic-model",
+   "provider": "synthetic",
+   "temperature": 1.0,
+   "top_p": 1,
+   "max_tokens": 16,
+   "frequency_penalty": 0,
+   "presence_penalty": 0,
+   "seed_policy": {
+    "rule": "none"
+   }
+  },
+  "phase": "pilot",
+  "tier": "pilot",
+  "cohort": 1,
+  "synthetic": true,
+  "files": [
+   {
+    "path": "synthetic-model/LS-A_pilot_500001.result.json",
+    "sha256": "a411deb12c20a6f01fce2890754dab770bbcd69b4f5a6d575870b1faff26ca83",
+    "bytes": 2915
+   },
+   {
+    "path": "synthetic-model/LS-A_pilot_500002.result.json",
+    "sha256": "9ffb43c10771b8f76a83a89a7586696507e8ba32a182400f3b385fc6e44bf4b2",
+    "bytes": 2919
+   },
+   {
+    "path": "synthetic-model/LS-A_pilot_500003.result.json",
+    "sha256": "d9e3e9a7ef25919e666483da6c80b60a86be64443d34dc076847fb8bb359a740",
+    "bytes": 2919
+   },
+   {
+    "path": "synthetic-model/LS-A_pilot_500004.result.json",
+    "sha256": "b4dd950470c0109bd17742b0596a3c355b79b0e7fbdfda4ab62274ca8463fed4",
+    "bytes": 2920
+   },
+   {
+    "path": "synthetic-model/LS-A_pilot_500005.result.json",
+    "sha256": "db9da5a4a14eca904b3dc29eaaa6cb4fa0be2caffa1c0b99cba76053af52fafd",
+    "bytes": 2914
+   },
+   {
+    "path": "synthetic-model/LS-A_pilot_500006.result.json",
+    "sha256": "55f700db9ad28acfcdc505a7430913af7da379dbc36203af2bb34a6b875f7056",
+    "bytes": 2918
+   },
+   {
+    "path": "synthetic-model/LS-B_pilot_500001.result.json",
+    "sha256": "4386fbffcc13f46fdb5f2aaeec0bf0a0fe4aaa980f65c096937d6a5ee12c1bee",
+    "bytes": 2917
+   },
+   {
+    "path": "synthetic-model/LS-B_pilot_500002.result.json",
+    "sha256": "3701d7b888e28c37ed488daa1c9af5cb2fad981494fe6d1cef38cc9b75e429d0",
+    "bytes": 2925
+   },
+   {
+    "path": "synthetic-model/LS-B_pilot_500003.result.json",
+    "sha256": "57f2a7ffc4466316fe6ff27bcd8a85620708032d16f935aa2a71bd4df93727ce",
+    "bytes": 2916
+   },
+   {
+    "path": "synthetic-model/LS-B_pilot_500004.result.json",
+    "sha256": "ba112eea97565edaaa21e866090922fd82a6c3e271e9ecbbd5bd7dede74c5e0e",
+    "bytes": 2919
+   },
+   {
+    "path": "synthetic-model/LS-B_pilot_500005.result.json",
+    "sha256": "eca092d65413b5f84380111a4afbd6f75fbdd24c5329d8c8a0fc045e50c8f344",
+    "bytes": 2918
+   },
+   {
+    "path": "synthetic-model/LS-B_pilot_500006.result.json",
+    "sha256": "f0ebb3c806da6d55545d95a00f9c35f63a1f93b9673f0353fd149f4bf0e6a107",
+    "bytes": 2916
+   }
+  ],
+  "dropped": [
+   "amendments",
+   "fingerprints",
+   "journal",
+   "limits",
+   "manifest",
+   "published",
+   "replay",
+   "sessions",
+   "violation_detail",
+   "wealth"
+  ],
+  "nonfinite_to_null": 0,
+  "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
+  "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
+ }
+}

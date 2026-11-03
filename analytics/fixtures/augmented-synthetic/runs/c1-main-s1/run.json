@@ -1,0 +1,93 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "c1-main-s1",
+ "model": "synthetic-augmented",
+ "port": "synthetic",
+ "config_id": "275981c59c5725e8",
+ "params": {
+  "arm": "llm-b"
+ },
+ "seed": 1,
+ "steps_requested": 5,
+ "steps_done": 5,
+ "every": 1,
+ "max_wall_s": 60.0,
+ "status": "completed",
+ "reason": "ran the requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0,
+ "code": {
+  "package": "baseagent",
+  "version": "synthetic",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "id": "synthetic-host",
+  "system": "synthetic",
+  "machine": "synthetic"
+ },
+ "augmented": true,
+ "outputs": {
+  "efficiency": 0.7686,
+  "trades": 11
+ },
+ "files": {},
+ "phase": "main",
+ "tier": "confirmatory",
+ "cohort": 1,
+ "excluded": {
+  "rule": "X2-synthetic",
+  "reason": "synthetic: a second invented rule, for testing the display"
+ },
+ "time_unit": "period",
+ "periods": {
+  "columns": [
+   "efficiency",
+   "trades"
+  ],
+  "rows": [
+   [
+    0.8113,
+    11
+   ],
+   [
+    0.6701,
+    10
+   ],
+   [
+    0.7247,
+    10
+   ],
+   [
+    0.6807,
+    4
+   ],
+   [
+    0.7686,
+    11
+   ]
+  ]
+ },
+ "llm": {
+  "attempts": 40,
+  "denied_before_provider": 0,
+  "provider_or_transport_errors": 1,
+  "successes": 38,
+  "unknown": 1,
+  "usable": 37,
+  "no_quote": 1,
+  "model_calls": 38,
+  "cost_usd": 0.0145,
+  "cost_source": "reported",
+  "served_by": [
+   [
+    "synthetic-provider",
+    "synthetic-model"
+   ]
+  ],
+  "unreported": {}
+ }
+}

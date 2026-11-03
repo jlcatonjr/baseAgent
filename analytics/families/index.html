@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Compare families · baseAgent analytics</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="families.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Compare families</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
+      <li><a href="../results/index.html">Results</a></li>
+      <li><a href="../families/index.html" data-nav="compare-families" aria-current="page">Compare families</a></li>
+      <li><a href="../versions/index.html">Versions</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="../compare/index.html">Analysis file</a></li>
+      <li><a href="../conformance/index.html">Conformance</a></li>
+      <li><a href="../replay/index.html">Trace replay</a></li>
+    </ul></div>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <div id="context" class="context">
+    <nav aria-label="Breadcrumb" id="crumbs" class="crumbs" hidden></nav>
+    <nav aria-label="This experiment" id="exp-nav" class="exp-nav" hidden></nav>
+    <p id="data-line" class="data-line" hidden></p>
+  </div>
+  <p class="lede">Two or more families (the runs of one setting each), from one experiment or several, side by side. Descriptive: nothing here is a test or a verdict.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Families chosen</h2>
+    <p class="status" id="status" role="status" aria-live="polite">Loading the families in this page's link…</p>
+    <div id="chosen"></div>
+  </section>
+  <section class="panel" id="view" hidden aria-labelledby="fam-h">
+    <h2 id="fam-h">Families</h2>
+    <div data-pin>
+    <div class="controls">
+      <label>Reporter<select id="reporter"></select></label>
+      <label>Average line<select id="avg"><option value="median">median</option><option value="mean">mean</option></select></label>
+      <label>Statistic per run<select id="stat"><option value="final">value at the run's last sample</option><option value="window">mean from the warm-up's end</option></select></label>
+      <label><span>Warm-up ends at <span id="warmup-unit">tick</span></span><input type="number" id="warmup" min="0" step="1" value="0"></label>
+      <label id="phase-wrap" hidden>Phase (runs of one phase only)<select id="phase"></select></label>
+    </div>
+    <div id="runs-ctl"></div>
+    </div>
+    <div id="notices"></div>
+    <div id="family-list"></div>
+    <div id="next"></div>
+  </section>
+  <section class="panel" id="traj-panel" hidden aria-labelledby="traj-h">
+    <h2 id="traj-h">Trajectories</h2>
+    <div id="traj"></div>
+    <p id="traj-cap" class="lede"></p>
+    <div id="traj-twin"></div>
+  </section>
+  <div class="grid-2" id="lower" hidden>
+    <section class="panel" aria-labelledby="est-h">
+      <h2 id="est-h">Each family's mean</h2>
+      <figure><div class="chart" id="est"></div><figcaption id="est-cap"></figcaption><div id="est-twin"></div></figure>
+    </section>
+    <section class="panel" aria-labelledby="diff-h">
+      <h2 id="diff-h">Differences from the reference</h2>
+      <div class="controls"><label>Reference family<select id="ref"></select></label></div>
+      <figure><div class="chart" id="diff"></div><figcaption id="diff-cap"></figcaption><div id="diff-twin"></div></figure>
+    </section>
+  </div>
+</main>
+</body>
+</html>

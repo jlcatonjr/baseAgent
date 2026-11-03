@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>baseAgent live viewer</title>
+<link rel="icon" href="data:,">  <!-- no /favicon.ico request (it would 404 on a plain http.server) -->
 <!-- D3 + SES vendored locally (viz/vendor/) so the template runs offline — no CDN, no network.
      SES is loaded BEFORE the framework module so lockdown() can run first and harden() is active
      when the models load (the canonical managed-ocap pattern). -->
@@ -28,6 +29,8 @@
   input[type=number] { width: 78px; }
   button { cursor: pointer; } button:hover { border-color: var(--accent); }
   button.primary { border-color: var(--accent); color: var(--accent); }
+  button[aria-disabled="true"], button[aria-disabled="true"]:hover { cursor: not-allowed; border-style: dashed; border-color: var(--line);
+    color: var(--muted); }
   .controls { display: flex; align-items: center; gap: 10px 14px; padding: 10px 20px;
               border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .controls label { color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
@@ -46,6 +49,30 @@
                       cursor: pointer; user-select: none; }
   .legend span.item.dim { opacity: .35; }
   .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  /* ---- chart axes (x-axis selector, log toggles, burn-in) + the DGA ensemble panel ---- */
+  .controls label { max-width: 100%; }
+  .controls select { max-width: calc(100vw - 110px); }   /* long language names must not widen the page at 320px */
+  .viewbar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 20px;
+             border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .viewbar label { display: inline-flex; align-items: center; gap: 6px; }
+  .viewbar input[type=number] { width: 64px; }
+  .chart-note { fill: var(--muted); font-size: 10px; }
+  #ensemble-panel { margin: 0 20px 16px; }
+  #ensemble-panel > details > summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  #ensemble-panel .ens-h { display: inline; font-size: 13px; color: var(--ink); margin: 0; font-weight: 600; }
+  .viewbar-title { color: var(--ink); font-weight: 600; }
+  #ens-mean-table-wrap { margin-top: 6px; }
+  .table-scroll { overflow-x: auto; max-width: 100%; }   /* wide tables scroll inside the panel, never the page */
+  #ensemble-panel summary:focus-visible, .viewbar :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ens-controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 10px 0;
+                  font-size: 12px; color: var(--muted); }
+  .ens-controls label { display: inline-flex; align-items: center; gap: 6px; }
+  #ensemble-panel h3 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 14px 0 4px; }
+  .ens-table { border-collapse: collapse; font-size: 12px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .ens-table th, .ens-table td { border-bottom: 1px solid var(--line); padding: 4px 10px; text-align: right; }
+  .ens-table th:first-child, .ens-table td:first-child { text-align: left; }
+  .ens-table th { color: var(--muted); font-weight: 600; }
+  .sub.warn { color: #e0a33a; }
   .scalars { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px;
              color: var(--muted); font-variant-numeric: tabular-nums; }
   .scalars b { color: var(--ink); font-weight: 600; }
@@ -162,9 +189,20 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
   <label>refresh <input type="range" id="refresh" min="0" max="100" value="0"
     title="left = redraw every frame; right = never redraw (run without drawing; pause shows the result)"><span id="refresh-label" class="sub"></span></label>
   <span class="tick" id="tick">t = 0</span>
+  <span id="run-state" class="sub" role="status"></span>
   <button id="download">⤓ trace</button>
 </div>
-<div id="err"></div>
+<div id="err" role="alert"></div>
+<!-- Chart axes, shared by the live charts and the ensemble panel. The x-axis may be the tick or any recorded
+     series (doc 08, Projects/DistributedGeneticAlgorithms/); values are paired by tick, never by array position. -->
+<div class="viewbar" role="group" aria-labelledby="viewbar-title">
+  <span id="viewbar-title" class="viewbar-title">Chart axes (series charts and ensembles)</span>
+  <label>x-axis <select id="xaxis"><option value="tick">tick</option></select></label>
+  <label><input type="checkbox" id="logx"> log x</label>
+  <label><input type="checkbox" id="logy"> log y</label>
+  <label>skip first <input type="number" id="burnin" min="0" step="10" value="0" aria-label="skip first N ticks"> ticks</label>
+  <span class="sub" id="xaxis-note" aria-live="polite"></span>
+</div>
 
 <main>
   <section class="panel" id="grid-panel">
@@ -178,6 +216,34 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
     <div id="charts"></div>
   </section>
 </main>
+
+<!-- DGA ensembles: many runs of the Python source of record per breed set, each run faint and the cross-run mean
+     bold (the paper's figure form). The runs are ordinary baseagent-trace/v1 files under samples/ensemble/, loaded
+     the way every other sample is; viz/make_ensemble.py regenerates them. Loaded on first open. -->
+<section class="panel" id="ensemble-panel" hidden>
+  <details id="ens-details">
+    <summary><h2 class="ens-h">Ensembles: Python runs by breed set</h2> <span class="sub" id="ens-summary"></span></summary>
+    <p class="sub" id="ens-note" role="note"></p>
+    <div class="ens-controls">
+      <label>y <select id="ens-y"></select></label>
+      <label><input type="checkbox" id="ens-runs" checked> each run</label>
+      <label><input type="checkbox" id="ens-mean" checked> mean</label>
+      <label><input type="checkbox" id="ens-fit"> cubic fit (estimate, all runs pooled)</label>
+      <span class="sub">x-axis, log scales and skipped ticks: set in Chart axes</span>
+    </div>
+    <div class="sub" id="ens-status" role="status"></div>
+    <div class="legend" id="ens-legend"></div>
+    <div class="sub" id="ens-key"></div>
+    <div id="ens-chart"></div>
+    <details id="ens-mean-table-wrap">
+      <summary class="sub">mean values as a table</summary>
+      <div class="table-scroll"><table id="ens-mean-table" class="ens-table"></table></div>
+    </details>
+    <h3 id="ens-final-title">Final value of each run</h3>
+    <div id="ens-final"></div>
+    <div class="table-scroll"><table id="ens-table" class="ens-table" aria-labelledby="ens-final-title"></table></div>
+  </details>
+</section>
 
 <p class="hint">
   Everything here is <b>generated live under SES</b>: <code>lockdown()</code> runs first (the badge
@@ -247,6 +313,8 @@ const [{ SchellingModel, schellingLegend }, { SugarscapeModel }, { ZIMarketModel
 // shared multi-model host for the C/C++/Rust WASM-component engines: the confined guest actuates; the
 // host owns the model policy (Schelling / Sugarscape / ZI / Axtell) and its live parameters (e.g. tolerance).
 const { createWorld } = await import("../wasm/demo/model-hosts.mjs");
+// the selectable x-axis and the ensemble view: pure math, tested in node by viz/check_xaxis.mjs
+const XA = await import("./xaxis.mjs");
 const tip = $("tip");
 function showTip(evt, html) {
   tip.innerHTML = html; tip.hidden = false;
@@ -257,6 +325,7 @@ function showTip(evt, html) {
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
 function hideTip() { tip.hidden = true; }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 const fmt = (v) => (typeof v !== "number" ? v : Number.isInteger(v) ? v : v.toFixed(3));
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
 function gini(xs) {
@@ -339,7 +408,8 @@ function dgaEngine(p) {
   const scal = () => ({ population: m.agents.length, average_price: dv("average_price"),
     gini_wealth: gini(m.agents.map((a) => a.good.sugar + a.good.spice)),           // D8: two-good wealth
     tfp: dv("tfp"), capital: dv("capital"), mean_r: dv("mean_r"), births: dv("births"),
-    basic_share: dv("basic_share"), mean_gamma: dv("mean_gamma"), herder_share: dv("herder_share") });
+    basic_share: dv("basic_share"), mean_gamma: dv("mean_gamma"), herder_share: dv("herder_share"),
+    exchanges: dv("exchanges"), price_dispersion: dv("price_dispersion") });
   return {
     meta: () => ({ model: "dga", grid: { width, height }, cell_kind: "scalar",
       legend: { max: { label: "sugar+spice", color: "8" } } }),
@@ -838,15 +908,37 @@ function populateLanguages() {
 // ---- live state + recorder ----------------------------------------------------------------------
 let engine = null, meta = null, rafId = null, lastTs = 0, acc = 0, lastRenderTs = 0, lastDelta = null;
 let curCells = [], curMap = new Map(), spotlight = null, curAgents = [], curAgentSet = new Set();
-const rec = { frames: [], series: {}, events: [] };   // accumulated live -> baseagent-trace/v1
+// accumulated live -> baseagent-trace/v1. `t` holds the tick of each recorded row; every series has exactly one
+// value per row (null where that frame lacked the scalar), so index i of any series is tick t[i]. That alignment
+// is what lets one series serve as another's x-axis. Before it, series were appended key by key, so a scalar
+// missing from a frame (the native `ticks/sec` on the first frame) shifted that series against the others.
+const rec = { t: [], frames: [], series: {}, events: [] };
 
 function record(delta) {
+  const scalars = delta.scalars || {};
+  const last = rec.t.length - 1;
+  if (last >= 0 && rec.t[last] === delta.t) {
+    // The same tick again (a native column's reset peeks its first queued frame, then the first advance consumes
+    // it): update that row in place rather than recording the tick twice. Its events were already recorded.
+    for (const [k, v] of Object.entries(scalars)) {
+      if (!rec.series[k]) rec.series[k] = new Array(rec.t.length).fill(null);
+      rec.series[k][last] = v ?? null;
+    }
+    if (meta.grid && rec.frames.length) {
+      const fr = rec.frames[rec.frames.length - 1];
+      fr.cells = delta.cells || []; fr.scalars = { ...scalars };
+      if (delta.agents) fr.agents = delta.agents;
+    }
+    return;
+  }
   if (meta.grid) {
-    const fr = { t: delta.t, cells: delta.cells || [], scalars: { ...(delta.scalars || {}) } };
+    const fr = { t: delta.t, cells: delta.cells || [], scalars: { ...scalars } };
     if (delta.agents) fr.agents = delta.agents;   // carry the agent overlay into a downloaded trace
     rec.frames.push(fr);
   }
-  for (const [k, v] of Object.entries(delta.scalars || {})) (rec.series[k] ||= []).push(v);
+  rec.t.push(delta.t);
+  for (const k of Object.keys(scalars)) if (!rec.series[k]) rec.series[k] = new Array(rec.t.length - 1).fill(null);
+  for (const k of Object.keys(rec.series)) rec.series[k].push(scalars[k] ?? null);
   if (delta.events && delta.events.length) rec.events.push(...delta.events);
 }
 
@@ -970,36 +1062,103 @@ function drawLegend() {
 }
 
 // ---- charts (rebuilt live from the growing recorder arrays) -------------------------------------
+// The chart axes (the bar above the panels): x is "tick", the derived "cumulative exchanges", or any recorded series.
+function axesView() {
+  return { xName: $("xaxis").value || XA.TICK, logX: $("logx").checked, logY: $("logy").checked,
+           burnIn: Math.max(0, +$("burnin").value || 0) };
+}
+// Keep the x-axis options in step with the series on offer (live run + loaded ensemble); keep the choice when it
+// is still offered, and say so when the live column doesn't record it. `xWanted` is the reader's last choice: a
+// reset leaves the recorder briefly without the series (a native column's first snapshot is empty, and t = 0 omits
+// NaN scalars), so the choice falls back to tick then and comes back once the series is offered again. Switching
+// the model clears it: another model's series are another choice.
+let xOptionsKey = "", xWanted = XA.TICK;
+function syncXOptions() {
+  const names = new Set(Object.keys(rec.series));
+  if (ens.loaded && $("model").value === "dga") for (const k of ens.names) names.add(k);
+  const opts = XA.xOptions([...names]);
+  const key = opts.join("|");
+  if (key === xOptionsKey) return;
+  xOptionsKey = key;
+  const sel = $("xaxis");
+  sel.replaceChildren(...opts.map((o) => { const op = document.createElement("option"); op.value = o; op.textContent = o; return op; }));
+  sel.value = opts.includes(xWanted) ? xWanted : XA.TICK;
+}
+// Axis labels: plain numbers below 10,000 (0.8, 800, 1500), SI above (25k, 1.2M); never exponent form ("8e+2").
+const axisTick = (v) => (Math.abs(v) >= 1e4 ? d3.format(".3~s")(v) : d3.format(".4~r")(v));
+// a log scale's own formatter thins the labels of its minor ticks (2, 3, … between powers); it takes ours for the text
+const tickFmt = (scale, count) => (typeof scale.base === "function" ? scale.tickFormat(count, axisTick) : axisTick);
+// d3 scale for one axis: log when asked (the points were already filtered to > 0), padded when degenerate.
+function axisScale(lo, hi, log, range) {
+  if (lo === hi) { lo = log ? lo / 2 : lo - 1; hi = log ? hi * 2 : hi + 1; }
+  return (log ? d3.scaleLog() : d3.scaleLinear()).domain([lo, hi]).range(range).nice();
+}
+// Early -> late along a path (x rises and falls): one hue, dark to light on the dark panel (sequential blue,
+// steps 600 -> 200 of the reference ramp; the dataviz skill's palette.md).
+const timeColor = (t0, t1) => d3.scaleLinear().domain([t0, t1 === t0 ? t0 + 1 : t1]).range(["#184f95", "#9ec5f4"]).interpolate(d3.interpolateLab);
+
 function drawCharts() {
+  syncXOptions();
   const host = d3.select("#charts"); host.selectAll("*").remove();
+  const v = axesView();
   const names = Object.keys(rec.series);
-  for (const name of names) lineChart(host, name, rec.series[name]);
+  const xs = XA.xValues(v.xName, rec.t, rec.series);
+  const note = (!xs && names.length) ? `This column doesn't record ${v.xName}, so the charts use tick. Choose another x-axis.`
+    : v.xName === XA.CUM_EXCHANGES ? "cumulative exchanges: the running total of units traded (the exchanges series) from tick 0; skipped ticks still count toward it."
+    : "";
+  if ($("xaxis-note").textContent !== note) $("xaxis-note").textContent = note;   // unchanged text isn't re-announced
+  const xName = xs ? v.xName : XA.TICK, xv = xs || rec.t.slice();
+  for (const name of names) {
+    if (name === xName) continue;                 // a series against itself is the identity line
+    lineChart(host, name, XA.pairPoints(rec.t, xv, rec.series[name], v), { ...v, xName });
+  }
   if (rec.events.length) eventsChart(host, rec.events);
   if (!names.length && !rec.events.length)
     host.append("div").attr("class", "empty-note").text("stepping…");
 }
-function lineChart(host, name, values) {
-  const w = 380, h = 120, m = { t: 12, r: 12, b: 20, l: 40 };
-  const clean = values.map((v, i) => [i, v]).filter((d) => d[1] != null && !Number.isNaN(d[1]));
-  const svg = host.append("svg").attr("width", w).attr("height", h + 20);
-  svg.append("text").attr("x", m.l).attr("y", 12).attr("fill", "var(--muted)").style("font-size", "11px").text(name);
-  if (!clean.length) return;
-  const x = d3.scaleLinear().domain(d3.extent(clean, (d) => d[0])).range([m.l, w - m.r]);
-  const y = d3.scaleLinear().domain(d3.extent(clean, (d) => d[1])).nice().range([h - m.b, m.t + 8]);
+// One small chart: y against the chosen x. A function line when x never decreases; otherwise a time-ordered path
+// with points coloured early -> late, so a loop reads as a loop. Hover finds the nearest point in two dimensions.
+function lineChart(host, name, paired, v) {
+  const w = 380, h = 120, m = { t: 12, r: 12, b: 20, l: 44 };
+  const pts = paired.pts;
+  const svg = host.append("svg").attr("width", w).attr("height", h + 20).attr("role", "img")
+    .attr("aria-label", `${name} by ${v.xName}`);
+  svg.append("text").attr("x", m.l).attr("y", 12).attr("fill", "var(--muted)").style("font-size", "11px")
+    .text(v.xName === XA.TICK ? name : `${name} by ${v.xName}`);
+  if (paired.logDropped) svg.append("text").attr("class", "chart-note").attr("x", w - m.r).attr("y", 12)
+    .attr("text-anchor", "end").text(`${paired.logDropped} point${paired.logDropped > 1 ? "s" : ""} ≤ 0 hidden (log)`);
+  if (!pts.length) return;
+  const [x0, x1] = d3.extent(pts, (d) => d[0]), [y0, y1] = d3.extent(pts, (d) => d[1]);
+  const x = axisScale(x0, x1, v.logX, [m.l, w - m.r]), y = axisScale(y0, y1, v.logY, [h - m.b, m.t + 8]);
   const g = svg.append("g").attr("transform", "translate(0,8)");
-  g.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5));
-  g.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
-  g.append("path").datum(clean).attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 1.6)
-    .attr("d", d3.line().x((d) => x(d[0])).y((d) => y(d[1])));
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(tickFmt(x, 5)));
+  g.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(tickFmt(y, 4)));
+  const line = d3.line().x((d) => x(d[0])).y((d) => y(d[1]));
+  const monotone = XA.isMonotone(pts);
+  if (monotone) {
+    g.append("path").datum(pts).attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 1.6).attr("d", line);
+  } else {
+    const col = timeColor(pts[0][2], pts[pts.length - 1][2]);
+    g.append("path").datum(pts).attr("fill", "none").attr("stroke", "var(--muted)").attr("stroke-opacity", 0.35)
+      .attr("stroke-width", 1).attr("d", line);
+    const stride = Math.max(1, Math.ceil(pts.length / 600));   // at most ~600 dots; hover still uses every point
+    g.append("g").selectAll("circle").data(pts.filter((_, i) => i % stride === 0 || i === pts.length - 1)).join("circle")
+      .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 2).attr("fill", (d) => col(d[2]));
+    svg.append("text").attr("class", "chart-note").attr("x", m.l).attr("y", h + 18)
+      .text(`${v.xName} rises and falls: joined in time order, t ${pts[0][2]} dark → t ${pts[pts.length - 1][2]} light`);
+  }
   const vline = g.append("line").attr("class", "hoverline").attr("y1", m.t + 8).attr("y2", h - m.b).style("display", "none");
   const dot = g.append("circle").attr("r", 3.2).attr("fill", "var(--accent)").attr("stroke", "#fff").style("display", "none");
+  let delaunay = null;                              // built on first hover, not on every redraw
   g.append("rect").attr("x", m.l).attr("y", 0).attr("width", w - m.l - m.r).attr("height", h).attr("fill", "transparent")
     .on("mousemove", (e) => {
-      const mx = d3.pointer(e)[0], i = d3.bisector((d) => d[0]).center(clean, x.invert(mx)), d = clean[i];
+      delaunay ||= d3.Delaunay.from(pts, (d) => x(d[0]), (d) => y(d[1]));
+      const [mx, my] = d3.pointer(e), d = pts[delaunay.find(mx, my)];
       if (!d) return;
       dot.attr("cx", x(d[0])).attr("cy", y(d[1])).style("display", null);
       vline.attr("x1", x(d[0])).attr("x2", x(d[0])).style("display", null);
-      showTip(e, `<span class="k">${name}</span> @ t=${d[0]}<br><b>${fmt(d[1])}</b>`);
+      const at = v.xName === XA.TICK ? `t=${d[2]}` : `t=${d[2]} · ${v.xName} ${fmt(d[0])}`;
+      showTip(e, `<span class="k">${name}</span> @ ${at}<br><b>${fmt(d[1])}</b>`);
     })
     .on("mouseleave", () => { dot.style("display", "none"); vline.style("display", "none"); hideTip(); });
 }
@@ -1030,6 +1189,267 @@ function eventsChart(host, events) {
       showTip(e, `<span class="k">trade</span> @ t=${d[0]}<br>price <b>${fmt(d[1])}</b>${dev}`);
     })
     .on("mouseleave", hideTip);
+}
+
+// ---- DGA ensembles (many runs per breed set; the paper's figure form) ------------------------------------------
+// Runs are ordinary baseagent-trace/v1 files holding series only, named by convention like the DGA fixtures and
+// regenerated by viz/make_ensemble.py. These constants must match its BREEDS / RUNS / STEPS / N
+// (viz/check_xaxis.mjs fails if they drift). Series index = tick; a run whose population dies out ends early.
+const ENSEMBLE = {
+  breeds: ["basic", "optimizer", "evolve"], seeds: 16, ticks: 1000, n: 250,
+  // "evolve" stands in for the paper's basic-optimizer runs, with two differences stated in viz/make_ensemble.py:
+  // a 50/50 start, and breed changes only by mutation at birth (baseAgent's herding doesn't copy breed)
+  label: { basic: "all Basic", optimizer: "all Optimizer", evolve: "mixed, breed mutates" },
+  // categorical slots 1-3 of the dataviz reference palette (dark steps); validated on this panel's surface
+  // (#181b24) with every pair compared: CVD ΔE ≥ 9.4, normal-vision ΔE ≥ 20.9, contrast ≥ 3:1
+  color: { basic: "#3987e5", optimizer: "#d95926", evolve: "#199e70" },
+  // a shape per breed set too, so identity never rests on colour alone (legend, mean end-markers, final strip)
+  shape: { basic: d3.symbolCircle, optimizer: d3.symbolSquare, evolve: d3.symbolTriangle },
+};
+const ensPath = (breeds, seed) => `samples/ensemble/python-dga-ens-${breeds}-s${seed}.trace.json`;
+const ens = { loaded: false, loading: null, runs: {}, names: [], failed: [] };
+const symbolPath = (b, size = 64) => d3.symbol().type(ENSEMBLE.shape[b]).size(size)();
+const meanLabel = (yName) => (XA.GEOMETRIC.has(yName) ? `geometric mean ${yName}` : `mean ${yName}`);
+$("ens-summary").textContent = `${ENSEMBLE.seeds} runs × ${ENSEMBLE.breeds.length} breed sets — open to load`;
+
+function loadEnsemble() {
+  if (ens.loading) return ens.loading;
+  $("ens-status").textContent = "Loading the runs…";
+  const jobs = [];
+  for (const b of ENSEMBLE.breeds) for (let s = 1; s <= ENSEMBLE.seeds; s++) {
+    jobs.push(fetch(ensPath(b, s))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
+      .then((doc) => {
+        if (doc.schema !== "baseagent-trace/v1" || !doc.series || !doc.series.population) throw new Error("not a DGA series trace");
+        const len = Math.max(...Object.values(doc.series).map((a) => a.length));
+        return { b, run: { seed: doc.seed, ticks: Array.from({ length: len }, (_, i) => i), series: doc.series } };
+      })
+      .catch((err) => ({ b, failed: `${ensPath(b, s)} (${err.message})` })));
+  }
+  ens.loading = Promise.all(jobs).then((results) => {
+    for (const b of ENSEMBLE.breeds) ens.runs[b] = [];
+    const names = new Set();
+    for (const r of results) {
+      if (r.failed) { ens.failed.push(r.failed); continue; }
+      ens.runs[r.b].push(r.run);
+      for (const k of Object.keys(r.run.series)) names.add(k);
+    }
+    ens.names = [...names].sort();
+    ens.loaded = true;
+    const sel = $("ens-y");
+    sel.replaceChildren(...ens.names.map((k) => { const o = document.createElement("option"); o.value = k; o.textContent = k; return o; }));
+    sel.value = ens.names.includes("capital") ? "capital" : ens.names[0];
+    const got = results.length - ens.failed.length;
+    $("ens-summary").textContent = `${got} runs × ${ENSEMBLE.breeds.length} breed sets` + (ens.failed.length ? ` (${ens.failed.length} missing)` : "");
+    // the fixed caveat, from the runs as loaded, kept apart from the status line that changes with every control
+    const loaded = ENSEMBLE.breeds.flatMap((b) => ens.runs[b]);
+    const longest = d3.max(loaded, (r) => r.ticks.length - 1) ?? 0, n0 = loaded.length ? loaded[0].series.population[0] : ENSEMBLE.n;
+    $("ens-note").textContent = `Up to ${ENSEMBLE.seeds} seeds per breed set, ${d3.format(",")(longest)} ticks, ${n0} agents at the start. ` +
+      "The paper's figures use 100 runs per breed set of 60,000 periods (with Optimizers) or 100,000 (Basic only), " +
+      "from 2,000 agents (Johnson, Caton, Miljkovic and Rayamajhee, pp. 19–20), so read these as short-run shapes. " +
+      "The mixed set starts 50/50 and changes breed only by mutation at birth; in the paper a herder can also take a wealthier partner's breed.";
+    syncXOptions();
+  });
+  return ens.loading;
+}
+
+function drawEnsemble() {
+  if (!ens.loaded || $("ensemble-panel").hidden || !$("ens-details").open) return;
+  const v = axesView(), yName = $("ens-y").value;
+  const showRuns = $("ens-runs").checked, showMean = $("ens-mean").checked, showFit = $("ens-fit").checked;
+  const host = d3.select("#ens-chart"); host.selectAll("*").remove();
+  const groups = ENSEMBLE.breeds.map((b) => {
+    const runs = ens.runs[b].map((r) => {
+      const xs = XA.xValues(v.xName, r.ticks, r.series);
+      return xs ? XA.pairPoints(r.ticks, xs, r.series[yName] || [], v) : { pts: [], logDropped: 0, noX: true };
+    });
+    return { b, runs, mean: XA.ensembleMean(runs, { xName: v.xName, yName, logX: v.logX }) };
+  });
+  const notes = [];
+  if (ens.failed.length) notes.push(`Missing runs: ${ens.failed.join(", ")}.`);
+  const dropped = d3.sum(groups, (g) => d3.sum(g.runs, (r) => r.logDropped));
+  if (dropped) notes.push(`${d3.format(",")(dropped)} points ≤ 0 are hidden on the log axis.`);
+  if (groups.some((g) => g.runs.some((r) => r.noX))) notes.push(`Some runs don't record ${v.xName}.`);
+  for (const b of ENSEMBLE.breeds) {                 // e.g. all-Optimizer runs have no Basics, so no basic_share
+    const recorded = (r) => (r.series[yName] || []).some((val) => Number.isFinite(val));
+    if (ens.runs[b].length && !ens.runs[b].some(recorded)) notes.push(`${ENSEMBLE.label[b]} runs don't record ${yName}.`);
+  }
+  const counted = (r) => (r.all ?? r.pts).length;   // what the mean uses, including points a log axis hides
+  const live = groups.filter((g) => g.runs.some(counted));
+  const missing = live.find((g) => g.mean.reason), reason = missing?.mean.reason;
+  if (showMean && reason) {
+    notes.push(`No mean line: ${reason}.` +
+      (missing.mean.why === "rises and falls" ? " Choose tick or cumulative exchanges to see a mean." : "") +
+      (showRuns ? "" : " Turn on “each run” to see the runs."));
+  } else if (showMean) {
+    // say when a mean covers fewer runs than the breed set has (UX-002)
+    // a tick's mean can cover fewer runs for two reasons, reported apart: a run ended (its population died out),
+    // or a run has no value at that tick (e.g. average_price or price_dispersion on a tick with no trade)
+    for (const g of live) {
+      const total = g.runs.filter(counted).length;
+      if (g.mean.mode !== "tick" || !g.mean.line.some((d) => d[2] < total)) continue;
+      const longest = d3.max(ens.runs[g.b], (r) => r.ticks.length);
+      const ended = ens.runs[g.b].filter((r) => r.ticks.length < longest).length;
+      notes.push(`${ENSEMBLE.label[g.b]}: some ticks average fewer than ${total} runs` +
+        (ended ? `; ${ended} run${ended > 1 ? "s" : ""} ended early (population died out)` : "") +
+        `; a run with no ${yName} value at a tick is left out there.`);
+    }
+    if (live.some((g) => g.mean.mode === "grid")) notes.push("Each mean is drawn only over the x-range that all runs of its breed set cover.");
+    const blank = d3.sum(live, (g) => g.mean.blank);
+    if (blank) notes.push(`The mean is left blank at ${blank} point${blank > 1 ? "s" : ""} where a run has no value, rather than bridged.`);
+    if (v.logX || v.logY) notes.push(XA.sameOnEveryScale("mean", { band: false }));
+  }
+  $("ens-status").textContent = notes.join(" ");
+  $("ens-status").classList.toggle("warn", Boolean(reason && showMean));
+
+  // legend: names + colour + shape for the three breed sets; a key for the layers
+  d3.select("#ens-legend").selectAll("*").remove();
+  for (const b of ENSEMBLE.breeds) {
+    const it = d3.select("#ens-legend").append("span").attr("class", "item");
+    it.append("svg").attr("width", 14).attr("height", 14).attr("aria-hidden", "true")
+      .append("path").attr("transform", "translate(7,7)").attr("d", symbolPath(b, 80)).attr("fill", ENSEMBLE.color[b]);
+    it.append("span").text(`${ENSEMBLE.label[b]} (${ens.runs[b].length} runs)`);
+  }
+  const key = [];
+  if (showRuns) key.push("faint: one run each");
+  if (showMean) key.push(`bold: ${meanLabel(yName)} of the runs, with its breed set's marker at the end`);
+  if (showFit) key.push(`dashed: cubic fit, an estimate from all runs pooled${v.logX || v.logY ? ", fitted in the log scale" : ""}`);
+  $("ens-key").textContent = key.join(" · ");
+
+  const all = groups.flatMap((g) => g.runs.flatMap((r) => r.pts));
+  drawEnsembleMeanTable(groups, v, yName);
+  if (!all.length) { host.append("div").attr("class", "empty-note").text(`no ${yName} values to draw against ${v.xName}`); drawEnsembleFinal(yName, v); return; }
+  const width = Math.max(240, $("ens-chart").clientWidth || 760), h = 340;
+  const m = { t: 14, r: width < 520 ? 16 : 150, b: 40, l: 60 };   // narrow screens: names go to the legend only
+  const [x0, x1] = d3.extent(all, (d) => d[0]), [y0, y1] = d3.extent(all, (d) => d[1]);
+  const x = axisScale(x0, x1, v.logX, [m.l, width - m.r]), y = axisScale(y0, y1, v.logY, [h - m.b, m.t]);
+  const svg = host.append("svg").attr("width", width).attr("height", h).attr("role", "img")
+    .attr("aria-label", `${yName} by ${v.xName}, runs per breed set; the mean values are also in the table below`);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat(tickFmt(x, 6)));
+  svg.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(tickFmt(y, 5)));
+  svg.append("text").attr("class", "chart-note").attr("x", (m.l + width - m.r) / 2).attr("y", h - 6).attr("text-anchor", "middle")
+    .text(v.xName + (v.logX ? " (log)" : ""));
+  svg.append("text").attr("class", "chart-note").attr("transform", `translate(14,${(m.t + h - m.b) / 2}) rotate(-90)`)
+    .attr("text-anchor", "middle").text(yName + (v.logY ? " (log)" : ""));
+  const line = d3.line().x((d) => x(d[0])).y((d) => y(d[1]));
+  // a mean point is drawn where it has a value the axes can show; the line breaks elsewhere instead of bridging
+  const drawable = (d) => d[1] !== null && (!v.logX || d[0] > 0) && (!v.logY || d[1] > 0);
+  const meanLine = d3.line().defined(drawable).x((d) => x(d[0])).y((d) => y(d[1]));
+  const hover = [];                                  // what the pointer can land on: mean points, else run points
+  for (const g of groups) {
+    const c = ENSEMBLE.color[g.b];
+    if (showRuns) {
+      for (const r of g.runs) {
+        if (!r.pts.length) continue;
+        const monotone = XA.isMonotone(r.pts);
+        svg.append("path").datum(r.pts).attr("fill", "none").attr("stroke", c)
+          .attr("stroke-opacity", monotone ? 0.2 : 0.12).attr("stroke-width", 1).attr("d", line);
+        if (!monotone) {                              // x rises and falls: the run is a path in time order, with dots
+          const stride = Math.max(1, Math.ceil(r.pts.length / 300));
+          svg.append("g").selectAll("circle").data(r.pts.filter((_, i) => i % stride === 0)).join("circle")
+            .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 1.5).attr("fill", c).attr("fill-opacity", 0.3);
+        }
+      }
+    }
+    if (showFit) {
+      const pts = g.runs.flatMap((r) => r.pts), f = XA.polyfit(pts, { degree: 3, logX: v.logX, logY: v.logY });
+      if (f) {
+        const [a, b] = d3.extent(pts, (d) => d[0]);
+        const xsF = d3.range(101).map((i) => (v.logX ? Math.exp(Math.log(a) + (i / 100) * (Math.log(b) - Math.log(a))) : a + (i / 100) * (b - a)));
+        const fp = xsF.map((xx) => [xx, f(xx)]).filter((d) => Number.isFinite(d[1]) && (!v.logY || d[1] > 0)
+          && d[1] >= y.domain()[0] && d[1] <= y.domain()[1]);
+        svg.append("path").datum(fp).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2)
+          .attr("stroke-dasharray", "6 4").attr("d", line);
+      }
+    }
+    const shown = g.mean.line.filter(drawable);
+    if (showMean && shown.length) {
+      svg.append("path").datum(g.mean.line).attr("fill", "none").attr("stroke", "var(--panel)").attr("stroke-width", 5).attr("d", meanLine);
+      svg.append("path").datum(g.mean.line).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5).attr("d", meanLine);
+      const end = shown[shown.length - 1];
+      svg.append("path").attr("transform", `translate(${x(end[0])},${y(end[1])})`).attr("d", symbolPath(g.b, 90))
+        .attr("fill", c).attr("stroke", "var(--panel)").attr("stroke-width", 2);
+      if (m.r > 100) svg.append("text").attr("x", x(end[0]) + 9).attr("y", y(end[1]) + 4).attr("fill", "var(--ink)")
+        .style("font-size", "11px").text(ENSEMBLE.label[g.b]);
+      for (const d of shown) hover.push({ x: d[0], y: d[1], n: d[2], b: g.b, kind: "mean" });
+    }
+  }
+  if (!hover.length) for (const g of groups) g.runs.forEach((r, i) => { for (const d of r.pts) hover.push({ x: d[0], y: d[1], t: d[2], b: g.b, kind: "run", seed: ens.runs[g.b][i].seed }); });
+  const dot = svg.append("circle").attr("r", 4.5).attr("fill", "none").attr("stroke", "#fff").attr("stroke-width", 1.5).style("display", "none");
+  let delaunay = null;
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", width - m.l - m.r).attr("height", h - m.t - m.b).attr("fill", "transparent")
+    .on("mousemove", (e) => {
+      if (!hover.length) return;
+      delaunay ||= d3.Delaunay.from(hover, (d) => x(d.x), (d) => y(d.y));
+      const [mx, my] = d3.pointer(e), d = hover[delaunay.find(mx, my)];
+      dot.attr("cx", x(d.x)).attr("cy", y(d.y)).style("display", null);
+      const who = d.kind === "mean" ? `mean of ${d.n} run${d.n > 1 ? "s" : ""}` : `seed ${d.seed}, t=${d.t}`;
+      showTip(e, `<span class="k">${ENSEMBLE.label[d.b]} · ${who}</span><br>${v.xName} ${fmt(d.x)}<br>${yName} <b>${fmt(d.y)}</b>`);
+    })
+    .on("mouseleave", () => { dot.style("display", "none"); hideTip(); });
+  drawEnsembleFinal(yName, v);
+}
+
+// The mean lines as a table (a keyboard and screen-reader route to what the chart shows): up to 12 points per
+// breed set, evenly spaced along each line.
+function drawEnsembleMeanTable(groups, v, yName) {
+  const t = d3.select("#ens-mean-table"); t.selectAll("*").remove();
+  const rows = [];
+  for (const g of groups) {
+    const L = g.mean.line.filter((d) => d[1] !== null), k = Math.max(1, Math.ceil(L.length / 12));
+    L.forEach((d, i) => { if (i % k === 0 || i === L.length - 1) rows.push([ENSEMBLE.label[g.b], fmt(d[0]), fmt(d[1]), d[2]]); });
+  }
+  t.append("thead").append("tr").selectAll("th").data(["breed set", v.xName, meanLabel(yName), "runs"]).join("th").text((d) => d);
+  const body = t.append("tbody");
+  if (!rows.length) { body.append("tr").append("td").attr("colspan", 4).text("no mean line for this choice (see the note above the chart)"); return; }
+  body.selectAll("tr").data(rows).join("tr").selectAll("td").data((r) => r).join("td").text((d) => d);
+}
+
+// The last value of y in each run, one row per breed set (the paper's Fig. 14 is the same idea as a histogram;
+// with 16 runs a strip of dots shows every run), plus the same numbers as a table. The table counts every run; the
+// strip leaves out values ≤ 0 on a log axis and the table says how many.
+function drawEnsembleFinal(yName, v) {
+  const host = d3.select("#ens-final"); host.selectAll("*").remove();
+  const rows = ENSEMBLE.breeds.map((b) => {
+    const vals = XA.finalValues(ens.runs[b], yName);
+    return { b, vals, shown: vals.filter((d) => !v.logY || d.y > 0) };
+  });
+  const geometric = XA.GEOMETRIC.has(yName);
+  const table = d3.select("#ens-table"); table.selectAll("*").remove();
+  const head = ["breed set", "runs", meanLabel(yName), "min", "max", "shortest run (ticks)"];
+  if (v.logY) head.push("≤ 0, hidden on the log axis");
+  table.append("thead").append("tr").selectAll("th").data(head).join("th").text((d) => d);
+  table.append("tbody").selectAll("tr").data(rows).join("tr").selectAll("td")
+    .data((r) => {
+      const ys = r.vals.map((d) => d.y), cells = [ENSEMBLE.label[r.b], r.vals.length,
+        ys.length ? fmt(XA.mean(ys, geometric)) : "—", ys.length ? fmt(d3.min(ys)) : "—", ys.length ? fmt(d3.max(ys)) : "—",
+        ys.length ? d3.min(r.vals, (d) => d.t) : "—"];
+      if (v.logY) cells.push(r.vals.length - r.shown.length);
+      return cells;
+    })
+    .join("td").text((d) => d);
+  const all = rows.flatMap((r) => r.shown);
+  if (!all.length) return;
+  const width = Math.max(240, $("ens-final").clientWidth || 760), narrow = width < 520, rowH = narrow ? 36 : 26;
+  const m = { t: narrow ? 14 : 6, r: narrow ? 16 : 150, b: 26, l: narrow ? 16 : 60 };
+  const h = m.t + rows.length * rowH + m.b;
+  const [a, b] = d3.extent(all, (d) => d.y);
+  const x = axisScale(a, b, v.logY, [m.l, width - m.r]);
+  const svg = host.append("svg").attr("width", width).attr("height", h).attr("role", "img")
+    .attr("aria-label", `final ${yName} of each run by breed set; the table below lists the same values`);
+  svg.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat(tickFmt(x, 6)));
+  rows.forEach((r, i) => {
+    const cy = m.t + i * rowH + rowH / 2 + (narrow ? 4 : 0), c = ENSEMBLE.color[r.b];
+    if (narrow) svg.append("text").attr("x", m.l).attr("y", cy - 12).attr("fill", "var(--ink)").style("font-size", "11px").text(ENSEMBLE.label[r.b]);
+    else svg.append("text").attr("x", width - m.r + 10).attr("y", cy + 4).attr("fill", "var(--ink)").style("font-size", "11px").text(ENSEMBLE.label[r.b]);
+    svg.append("g").selectAll("path").data(r.shown).join("path").attr("transform", (d) => `translate(${x(d.y)},${cy})`)
+      .attr("d", symbolPath(r.b, 60)).attr("fill", c).attr("fill-opacity", 0.75).attr("stroke", "var(--panel)").attr("stroke-width", 1.5)
+      .on("mousemove", (e, d) => showTip(e, `<span class="k">${ENSEMBLE.label[r.b]} · seed ${d.seed}</span><br>${yName} <b>${fmt(d.y)}</b> at t=${d.t}`))
+      .on("mouseleave", hideTip);
+    const mu = XA.mean(r.shown.map((d) => d.y), geometric);
+    if (mu !== null) svg.append("line").attr("x1", x(mu)).attr("x2", x(mu)).attr("y1", cy - 10).attr("y2", cy + 10)
+      .attr("stroke", "var(--ink)").attr("stroke-width", 2);
+  });
 }
 
 // ---- canvas hover tooltip -----------------------------------------------------------------------
@@ -1076,22 +1496,42 @@ function render(delta) {
 // superseded call must not touch the shared engine/err state after its await, or its late rejection nulls
 // the CURRENT engine (the play loop then fails on null.advance()) and shows a stale error.
 let resetGen = 0;
+// The run controls' state (FU1, 2026-11-03): "ready", "loading" (a reset is awaiting its engine), "converged" or
+// "failed" (the reset left no engine). While loading the tick reads "loading…", never the old run's count; outside
+// "ready", play and step are held and do nothing until the next reset (or, on a converged run, a live tolerance
+// change). Held buttons are aria-disabled rather than disabled, so they stay focusable and keyboard focus stays where
+// it was across a reset; #run-state (a status region, which the buttons' descriptions point to) says why.
+let runState = "ready";
+const HELD = { loading: "Loading the run…", converged: "The run has converged. Press reset to start again.",
+  failed: "The run did not load. Press reset to try again." };
+function setRunState(s) {
+  runState = s;
+  $("run-state").textContent = HELD[s] || "";
+  for (const id of ["play", "stepb"]) {
+    const b = $(id);
+    if (HELD[s]) { b.setAttribute("aria-disabled", "true"); b.setAttribute("aria-describedby", "run-state"); b.title = HELD[s]; }
+    else { b.removeAttribute("aria-disabled"); b.removeAttribute("aria-describedby"); b.removeAttribute("title"); }
+  }
+}
+function converge() { stop(); $("tick").textContent += " · converged"; setRunState("converged"); }
+function noEngine() { engine = null; $("tick").textContent = "run not loaded"; setRunState("failed"); }
 async function reset() {
   const gen = ++resetGen;
   stop(); $("err").textContent = "";
+  $("tick").textContent = "loading…"; setRunState("loading"); lastDelta = null;   // a pause or a failed first step can't show the old run
   const spec = currentSpec();
   const params = { seed: $("seed").value, param: $("param").value,
     numTypes: $("sch-numTypes").value, percentVacant: $("sch-vacant").value,
     crossoverRate: $("dga-cross").value, breedsFrac: $("dga-basic").value,
     evolveBreed: $("dga-evolve-breed").checked,
     split: $("dga-split").checked };
-  if (!spec) { $("err").textContent = "no engine for this model/language pair"; engine = null; return; }
   if (engine && engine.dispose) { try { engine.dispose(); } catch { /* ignore */ } }   // close a prior live stream / kill its process
+  if (!spec) { $("err").textContent = "no engine for this model/language pair"; noEngine(); return; }
   try {
     engine = spec.engine(params);
     meta = engine.meta();
-  } catch (err) { $("err").textContent = "reset failed: " + err.message; return; }
-  rec.frames.length = 0; rec.events.length = 0; for (const k in rec.series) delete rec.series[k];
+  } catch (err) { $("err").textContent = "reset failed: " + err.message; noEngine(); return; }   // the old engine is disposed
+  rec.t.length = 0; rec.frames.length = 0; rec.events.length = 0; for (const k in rec.series) delete rec.series[k];
   spotlight = null;   // drop any legend-hover filter so it can't leak into the next model/language
   curCells = []; curAgents = []; curMap = new Map();   // never inherit the previous engine's cells/markers
 
@@ -1102,7 +1542,7 @@ async function reset() {
     if (gen !== resetGen) return;   // superseded: a newer reset owns the engine now
     $("err").textContent = "load failed: " + err.message +
       " — for a wasm column, build the artifacts (wasm/scripts/build-*.sh) and serve from the repo root.";
-    engine = null; return;
+    noEngine(); return;
   }
   if (gen !== resetGen) return;   // superseded while loading: don't render this engine over the newer one
   // Re-read meta AFTER the load: an engine that loads first (the live-native stream, or the unused trace-replay
@@ -1112,7 +1552,7 @@ async function reset() {
   meta = engine.meta();
   if (meta && meta.legend) meta.legend = normalizeLegend(meta.legend);   // accept [label,color] AND {label,color}
   sizeCanvas(); drawLegend();
-  const first = engine.snapshot(); record(first); render(first);
+  const first = engine.snapshot(); record(first); render(first); setRunState("ready");
   $("meta").textContent = `model=${meta.model}${meta.grid ? ` · ${meta.grid.width}×${meta.grid.height}` : ""} · seed=${params.seed}`;
 }
 // Playback is one requestAnimationFrame loop. Each frame advances as many ticks as the speed setting
@@ -1152,16 +1592,16 @@ function frameLoop(ts) {
   if (delta) lastDelta = delta;              // remember latest state even when not drawing
   const rms = refreshMs();
   if (delta && rms !== Infinity && (rms === 0 || ts - lastRenderTs >= rms)) { render(delta); lastRenderTs = ts; }
-  if (ended) { if (lastDelta) render(lastDelta); const converged = delta && delta.done; stop(); if (converged) $("tick").textContent += " · converged"; return; }
+  if (ended) { if (lastDelta) render(lastDelta); if (delta && delta.done) converge(); else stop(); return; }
   rafId = requestAnimationFrame(frameLoop);
 }
 function tickOnce() {                         // the "step" button: one tick, rendered
   const delta = advanceOnce(); if (!delta) return;
   render(delta);
-  if (delta.done) { stop(); $("tick").textContent += " · converged"; }
+  if (delta.done) converge();
 }
 async function play() {
-  if (!engine) { await reset(); if (!engine) return; }
+  if (runState !== "ready") return;           // held: loading, converged or failed (see setRunState)
   stop(); $("play").textContent = "❚❚ pause";
   lastTs = 0; acc = 0; lastRenderTs = 0; rafId = requestAnimationFrame(frameLoop);
 }
@@ -1197,6 +1637,7 @@ function syncDgaPanel() {
   const isDga = $("model").value === "dga";
   $("dga-panel").hidden = !(isDga && dgaColumnIsLive());
   $("dga-split-panel").hidden = !isDga;
+  $("ensemble-panel").hidden = !isDga;   // the ensemble is Python runs of the DGA, shown beside any DGA column
 }
 
 // ---- download the live-recorded trace -----------------------------------------------------------
@@ -1207,7 +1648,7 @@ function downloadTrace() {
   if (meta.grid) doc.grid = meta.grid;
   if (meta.legend) doc.legend = meta.legend;
   if (rec.frames.length) doc.frames = rec.frames;
-  if (Object.keys(rec.series).length) doc.series = rec.series;
+  if (Object.keys(rec.series).length) doc.series = rec.series;   // one value per recorded tick (rec.t)
   if (rec.events.length) doc.events = rec.events;
   const blob = new Blob([JSON.stringify(doc)], { type: "application/json" });
   const a = document.createElement("a");
@@ -1218,11 +1659,11 @@ function downloadTrace() {
 
 // ---- wiring -------------------------------------------------------------------------------------
 $("play").onclick = () => (rafId !== null ? pauseAndShow() : play());
-$("stepb").onclick = () => { if (!engine) reset(); else tickOnce(); };
+$("stepb").onclick = () => { if (runState === "ready") tickOnce(); };
 $("speed").oninput = () => { $("speed-label").textContent = (+$("speed").value >= +$("speed").max) ? "max (∞)" : ""; };
 $("refresh").oninput = () => { const el = $("refresh"); $("refresh-label").textContent = +el.value >= +el.max ? "never" : +el.value === 0 ? "" : ""; };
 $("reset").onclick = reset;
-$("model").onchange = () => { populateLanguages(); syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
+$("model").onchange = () => { xWanted = XA.TICK; populateLanguages(); syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
 $("language").onchange = () => { syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
 // Schelling panel: numTypes + percentVacant are init-only knobs (they reshape the population), so a
 // change re-inits via reset(); the vacancy readout tracks the slider live.
@@ -1240,14 +1681,31 @@ $("dga-basic").oninput = () => { $("dga-basic-val").textContent = (+$("dga-basic
 // Apply a parameter change LIVE (no reset). Engines that support a live param (Schelling tolerance)
 // implement setParam; others (e.g. Sugarscape agent count, an init-only param) update the input value
 // which the NEXT reset picks up — neither path re-inits mid-run.
-$("param").oninput = () => { if (engine && engine.setParam) engine.setParam(+$("param").value); };
+// A live change can unsettle a converged run (a higher tolerance makes agents move again), so play and step return.
+function resumeIfConverged() {
+  if (runState !== "converged") return;
+  $("tick").textContent = $("tick").textContent.replace(" · converged", ""); setRunState("ready");
+}
+$("param").oninput = () => { if (engine && engine.setParam && engine.setParam(+$("param").value)) resumeIfConverged(); };
 // On COMMIT, re-init unless the engine APPLIED the change live. setParam returns true only when it
 // actually tuned a running model (Schelling tolerance on endojs/wasm); for every init-only param — a
 // native OS process (can't be re-tuned mid-run), an agent count, a wasm non-Schelling model — it
 // returns false (or is absent), so we reset() and the new value takes effect. This makes the #param
 // widget meaningful for EVERY model/language instance, not just the endojs live-tunable ones.
-$("param").onchange = () => { if (!(engine && engine.setParam && engine.setParam(+$("param").value))) reset(); };
+$("param").onchange = () => { if (engine && engine.setParam && engine.setParam(+$("param").value)) resumeIfConverged(); else reset(); };
 $("download").onclick = downloadTrace;
+// Chart axes: redraw now (also while paused, or with refresh set to "never") — a view change, never a reset.
+const redrawViews = () => { drawCharts(); drawEnsemble(); };
+for (const id of ["logx", "logy"]) $(id).onchange = redrawViews;
+$("xaxis").onchange = () => { xWanted = $("xaxis").value; redrawViews(); };
+$("burnin").oninput = redrawViews;
+// Ensembles load on first open (48 small files), then redraw on any of their own controls.
+$("ens-details").ontoggle = () => {
+  if ($("ens-details").open) loadEnsemble().then(() => { drawCharts(); drawEnsemble(); });
+};
+for (const id of ["ens-y", "ens-runs", "ens-mean", "ens-fit"]) $(id).onchange = drawEnsemble;
+let resizeTimer = null;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawEnsemble, 150); });
 window.addEventListener("error", (e) => { $("err").textContent = "load error: " + e.message +
   " — serve from the repo root so ../ports modules resolve."; });
 

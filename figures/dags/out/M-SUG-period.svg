@@ -22,7 +22,7 @@
 <!-- grow -->
 <g id="node1" class="node">
 <title>grow</title>
-<g id="a_node1"><a xlink:title="models/sugarscape.py:792">
+<g id="a_node1"><a xlink:title="models/sugarscape.py:796">
 <path fill="#ffffff" stroke="#3a3a37" d="M181,-821C181,-821 91,-821 91,-821 85,-821 79,-815 79,-809 79,-809 79,-797 79,-797 79,-791 85,-785 91,-785 91,-785 181,-785 181,-785 187,-785 193,-791 193,-797 193,-797 193,-809 193,-809 193,-815 187,-821 181,-821"/>
 <text text-anchor="middle" x="136" y="-800.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Rule G: grow sugar</text>
 </a>
@@ -31,7 +31,7 @@
 <!-- move -->
 <g id="node2" class="node">
 <title>move</title>
-<g id="a_node2"><a xlink:title="models/sugarscape.py:793">
+<g id="a_node2"><a xlink:title="models/sugarscape.py:797">
 <path fill="#ffffff" stroke="#3a3a37" d="M225,-700C225,-700 47,-700 47,-700 41,-700 35,-694 35,-688 35,-688 35,-676 35,-676 35,-670 41,-664 47,-664 47,-664 225,-664 225,-664 231,-664 237,-670 237,-676 237,-676 237,-688 237,-688 237,-694 231,-700 225,-700"/>
 <text text-anchor="middle" x="136" y="-685.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Rule M: each agent moves + harvests</text>
 <text text-anchor="middle" x="136" y="-673.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(RandomActivation)</text>
@@ -47,7 +47,7 @@
 <!-- markup -->
 <g id="node3" class="node">
 <title>markup</title>
-<g id="a_node3"><a xlink:title="models/sugarscape.py:811">
+<g id="a_node3"><a xlink:title="models/sugarscape.py:815">
 <path fill="#ffffff" stroke="#3a3a37" d="M241,-628C241,-628 31,-628 31,-628 25,-628 19,-622 19,-616 19,-616 19,-604 19,-604 19,-598 25,-592 31,-592 31,-592 241,-592 241,-592 247,-592 253,-598 253,-604 253,-604 253,-616 253,-616 253,-622 247,-628 241,-628"/>
 <text text-anchor="middle" x="136" y="-613.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLM trade tier: each agent decides a markup</text>
 <text text-anchor="middle" x="136" y="-601.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with exchange + trade manager)</text>
@@ -63,7 +63,7 @@
 <!-- trade -->
 <g id="node4" class="node">
 <title>trade</title>
-<g id="a_node4"><a xlink:title="models/sugarscape.py:812">
+<g id="a_node4"><a xlink:title="models/sugarscape.py:816">
 <path fill="#ffffff" stroke="#3a3a37" d="M241,-556C241,-556 31,-556 31,-556 25,-556 19,-550 19,-544 19,-544 19,-532 19,-532 19,-526 25,-520 31,-520 31,-520 241,-520 241,-520 247,-520 253,-526 253,-532 253,-532 253,-544 253,-544 253,-550 247,-556 241,-556"/>
 <text text-anchor="middle" x="136" y="-541.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Rule T: bilateral trade (model&#45;owned Market)</text>
 <text text-anchor="middle" x="136" y="-529.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with exchange)</text>
@@ -79,7 +79,7 @@
 <!-- herd -->
 <g id="node5" class="node">
 <title>herd</title>
-<g id="a_node5"><a xlink:title="models/sugarscape.py:823">
+<g id="a_node5"><a xlink:title="models/sugarscape.py:827">
 <path fill="#ffffff" stroke="#3a3a37" d="M208,-484C208,-484 64,-484 64,-484 58,-484 52,-478 52,-472 52,-472 52,-460 52,-460 52,-454 58,-448 64,-448 64,-448 208,-448 208,-448 214,-448 220,-454 220,-460 220,-460 220,-472 220,-472 220,-478 214,-484 208,-484"/>
 <text text-anchor="middle" x="136" y="-469.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">herding</text>
 <text text-anchor="middle" x="136" y="-457.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with exchange + herding)</text>
@@ -95,7 +95,7 @@
 <!-- resv -->
 <g id="node6" class="node">
 <title>resv</title>
-<g id="a_node6"><a xlink:title="models/sugarscape.py:827">
+<g id="a_node6"><a xlink:title="models/sugarscape.py:831">
 <path fill="#ffffff" stroke="#3a3a37" d="M241.5,-412C241.5,-412 30.5,-412 30.5,-412 24.5,-412 18.5,-406 18.5,-400 18.5,-400 18.5,-388 18.5,-388 18.5,-382 24.5,-376 30.5,-376 30.5,-376 241.5,-376 241.5,-376 247.5,-376 253.5,-382 253.5,-388 253.5,-388 253.5,-400 253.5,-400 253.5,-406 247.5,-412 241.5,-412"/>
 <text text-anchor="middle" x="136" y="-397.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Basic breed: end&#45;of&#45;period reservation check</text>
 <text text-anchor="middle" x="136" y="-385.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with exchange + Basic breed)</text>
@@ -111,7 +111,7 @@
 <!-- meta -->
 <g id="node7" class="node">
 <title>meta</title>
-<g id="a_node7"><a xlink:title="models/sugarscape.py:830">
+<g id="a_node7"><a xlink:title="models/sugarscape.py:834">
 <path fill="#ffffff" stroke="#3a3a37" d="M226,-340C226,-340 46,-340 46,-340 40,-340 34,-334 34,-328 34,-328 34,-316 34,-316 34,-310 40,-304 46,-304 46,-304 226,-304 226,-304 232,-304 238,-310 238,-316 238,-316 238,-328 238,-328 238,-334 232,-340 226,-340"/>
 <text text-anchor="middle" x="136" y="-325.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">pay metabolism; die if a good depletes</text>
 <text text-anchor="middle" x="136" y="-313.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with exchange)</text>
@@ -127,7 +127,7 @@
 <!-- ctrl -->
 <g id="node8" class="node">
 <title>ctrl</title>
-<g id="a_node8"><a xlink:title="models/sugarscape.py:848">
+<g id="a_node8"><a xlink:title="models/sugarscape.py:852">
 <path fill="#ffffff" stroke="#3a3a37" d="M226.5,-268C226.5,-268 45.5,-268 45.5,-268 39.5,-268 33.5,-262 33.5,-256 33.5,-256 33.5,-244 33.5,-244 33.5,-238 39.5,-232 45.5,-232 45.5,-232 226.5,-232 226.5,-232 232.5,-232 238.5,-238 238.5,-244 238.5,-244 238.5,-256 238.5,-256 238.5,-262 232.5,-268 226.5,-268"/>
 <text text-anchor="middle" x="136" y="-253.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">operator meta&#45;controller (every k ticks)</text>
 <text text-anchor="middle" x="136" y="-241.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with controller)</text>
@@ -143,7 +143,7 @@
 <!-- reap -->
 <g id="node9" class="node">
 <title>reap</title>
-<g id="a_node9"><a xlink:title="models/sugarscape.py:849">
+<g id="a_node9"><a xlink:title="models/sugarscape.py:853">
 <path fill="#ffffff" stroke="#3a3a37" d="M167.5,-196C167.5,-196 104.5,-196 104.5,-196 98.5,-196 92.5,-190 92.5,-184 92.5,-184 92.5,-172 92.5,-172 92.5,-166 98.5,-160 104.5,-160 104.5,-160 167.5,-160 167.5,-160 173.5,-160 179.5,-166 179.5,-172 179.5,-172 179.5,-184 179.5,-184 179.5,-190 173.5,-196 167.5,-196"/>
 <text text-anchor="middle" x="136" y="-175.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">reap the dead</text>
 </a>
@@ -158,7 +158,7 @@
 <!-- repro -->
 <g id="node10" class="node">
 <title>repro</title>
-<g id="a_node10"><a xlink:title="models/sugarscape.py:851">
+<g id="a_node10"><a xlink:title="models/sugarscape.py:855">
 <path fill="#ffffff" stroke="#3a3a37" d="M190.5,-124C190.5,-124 81.5,-124 81.5,-124 75.5,-124 69.5,-118 69.5,-112 69.5,-112 69.5,-100 69.5,-100 69.5,-94 75.5,-88 81.5,-88 81.5,-88 190.5,-88 190.5,-88 196.5,-88 202.5,-94 202.5,-100 202.5,-100 202.5,-112 202.5,-112 202.5,-118 196.5,-124 190.5,-124"/>
 <text text-anchor="middle" x="136" y="-109.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">reproduce</text>
 <text text-anchor="middle" x="136" y="-97.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(only with reproduction)</text>
@@ -174,7 +174,7 @@
 <!-- rec -->
 <g id="node11" class="node">
 <title>rec</title>
-<g id="a_node11"><a xlink:title="models/sugarscape.py:853">
+<g id="a_node11"><a xlink:title="models/sugarscape.py:857">
 <path fill="#ffffff" stroke="#3a3a37" d="M151,-52C151,-52 121,-52 121,-52 115,-52 109,-46 109,-40 109,-40 109,-28 109,-28 109,-22 115,-16 121,-16 121,-16 151,-16 151,-16 157,-16 163,-22 163,-28 163,-28 163,-40 163,-40 163,-46 157,-52 151,-52"/>
 <text text-anchor="middle" x="136" y="-31.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">record</text>
 </a>

@@ -582,7 +582,7 @@ def render_index(ref: dict) -> str:
 
 def render_schemas(ref: dict) -> str:
     L = ["# JSON Schemas", "",
-         "Shipped in `baseagent/schemas/` (Draft 2020-12) and public under [Stability](../stability.md). Validated in "
+         "Shipped in `baseagent/schemas/` (Draft 2020-12). Those that [Stability](../stability.md) lists are public; the others are experimental and say so in their description. Validated in "
          "the package with a stdlib validator, so `jsonschema` is not a runtime dependency.", ""]
     for s in ref["schemas"]:
         L += [f"## `{Path(s['file']).name}`", "", f"source {src_link(s['file'])}" + (f" · `$id` `{s['id']}`"

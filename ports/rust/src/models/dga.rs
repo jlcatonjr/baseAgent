@@ -5,7 +5,7 @@
 //! as Distributed Genetic Algorithm*).
 //!
 //! This port mirrors `ports/c/dga.c` line-for-line in economics, step order, RNG substream STRUCTURE,
-//! packing, and the 11-metric set. It is a translation, not a reinterpretation: where C and Python
+//! packing, and the 13-metric set. It is a translation, not a reinterpretation: where C and Python
 //! agree, this agrees; nothing is "improved". The only deliberate departures are Rust idiom forced by
 //! the borrow checker (documented inline), and RNG values (SplitMix64 keyed the same way, so a run is
 //! NOT bit-exact vs C/Python — only the emergent bands match; fidelity rests on the `--selftest`
@@ -192,6 +192,18 @@ impl Side {
     }
 }
 
+/// Population standard deviation of one tick's unit prices (arithmetic mean); NaN when none traded.
+/// VERBATIM from sugarscape.py `_price_dispersion`.
+fn price_dispersion(prices: &[f64]) -> f64 {
+    if prices.is_empty() {
+        return f64::NAN;
+    }
+    let n = prices.len() as f64;
+    let mean = prices.iter().sum::<f64>() / n;
+    let ss: f64 = prices.iter().map(|p| (p - mean) * (p - mean)).sum();
+    (ss / n).sqrt()
+}
+
 /// Trade one pair; append each unit price to `prices`. Returns whether any unit traded. Shared by the
 /// live market and the deterministic self-test. VERBATIM from Market._trade_pair.
 fn trade_pair(a: &mut Side, b: &mut Side, max_units: i64, prices: &mut Vec<f64>) -> bool {
@@ -353,6 +365,8 @@ struct Model {
     ticks: i64,
     max_units: i64,
     period_price: f64,
+    period_exchanges: usize, // units settled this tick (transactions time)
+    period_dispersion: f64,  // population SD of this tick's unit prices; NaN when none traded
     breed_evolve: bool, // true = breeds="evolve" (GA-determined breed); false = breeds="basic" (all Basic)
     bounded: bool, // --split map is BOUNDED (non-toroidal): out-of-range neighbour/candidate cells are skipped, not wrapped
 }
@@ -400,6 +414,8 @@ impl Model {
             ticks: 0,
             max_units: 50,
             period_price: f64::NAN,
+            period_exchanges: 0,
+            period_dispersion: f64::NAN,
             breed_evolve: !basic,
             bounded: split, // --split cuts a DIAGONAL divide; wrapping it forms a spurious edge seam, so make it non-toroidal
         };
@@ -811,6 +827,8 @@ impl Model {
         } else {
             self.period_price = f64::NAN;
         }
+        self.period_exchanges = prices.len();
+        self.period_dispersion = price_dispersion(&prices);
     }
 
     fn find_live_index(&self, aid: u64) -> Option<usize> {
@@ -1129,7 +1147,7 @@ fn gini(values: &[f64]) -> f64 {
 
 // =================================================================================================
 // Emit mode — the canonical run → baseagent-trace/v1. Cells pack sugar*1000 + spice (DA9); the agent
-// overlay is [x,y]; all 11 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite → null.
+// overlay is [x,y]; all 13 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite → null.
 // =================================================================================================
 fn emit_frame(m: &Model, t: u64) -> Frame {
     let mut frame = Frame::new(t);
@@ -1191,6 +1209,8 @@ fn emit_frame(m: &Model, t: u64) -> Frame {
     frame.scalars.push(("basic_share".into(), basic_share));
     frame.scalars.push(("mean_gamma".into(), mean_gamma));
     frame.scalars.push(("herder_share".into(), herder_share));
+    frame.scalars.push(("exchanges".into(), m.period_exchanges as f64)); // units settled this tick
+    frame.scalars.push(("price_dispersion".into(), m.period_dispersion)); // NaN → null
     frame
 }
 

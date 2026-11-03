@@ -1,0 +1,63 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r1",
+ "model": "schelling",
+ "port": "python",
+ "config_id": "7b6f3f3b9f739b38",
+ "params": {
+  "width": 12,
+  "height": 12,
+  "threshold": 0.3
+ },
+ "seed": 1,
+ "steps_requested": 20,
+ "steps_done": 5,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "stop condition held at t=5",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "segregation": 0.7158488612836439,
+  "unhappy": 0,
+  "share_unhappy": 0.0,
+  "agents": 115
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r1/model.table.json",
+   "sha256": "d0ec5953303bd1f4a98c7c501d711331844768f2b5fa3c93da24ddae48031518",
+   "bytes": 941
+  },
+  "model_table_csv": {
+   "path": "runs/r1/model.table.csv",
+   "sha256": "b02adeab6015189eefbe2cd236cb0dcbe1883d3071b8b0db30aee397627643a2",
+   "bytes": 295
+  },
+  "trace": {
+   "path": "runs/r1/trace.json",
+   "sha256": "5d3c4bc9ca623ade3810b8c5ecff9bd41ea9abda472d38e6a097861fa73a8aa0",
+   "bytes": 8683
+  }
+ },
+ "time_unit": "tick"
+}

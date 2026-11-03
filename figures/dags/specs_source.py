@@ -398,17 +398,17 @@ g.write()
 # ============================================================================================ M-SUG-period
 g = G("M-SUG-period", "M-SUG-period · One Sugarscape tick (curated)", "model",
       "What happens, in order, in SugarscapeModel.step? Arrow = then; labels give the switch a step needs.", clusters=[("model", "SugarscapeModel", INST)])
-steps = [("grow", "Rule G: grow sugar", "self.field.grow()", "792", None),
-         ("move", "Rule M: each agent moves + harvests\n(RandomActivation)", "self.scheduler.step(self.agents, self.rng)", "793", None),
-         ("markup", "LLM trade tier: each agent decides a markup", "a.decide_markup(public_price)", "811", "exchange + trade manager"),
-         ("trade", "Rule T: bilateral trade (model-owned Market)", "self._market.run(", "812", "exchange"),
-         ("herd", "herding", "self._herd()", "823", "exchange + herding"),
-         ("resv", "Basic breed: end-of-period reservation check", "a.reservation_check()", "827", "exchange + Basic breed"),
-         ("meta", "pay metabolism; die if a good depletes", "a.pay_metabolism()", "830", "exchange"),
-         ("ctrl", "operator meta-controller (every k ticks)", "self._control_operators()", "848", "controller"),
-         ("reap", "reap the dead", "self._reap()", "849", None),
-         ("repro", "reproduce", "self._reproduce()", "851", "reproduction"),
-         ("rec", "record", "self._record()", "853", None)]
+steps = [("grow", "Rule G: grow sugar", "self.field.grow()", "796", None),
+         ("move", "Rule M: each agent moves + harvests\n(RandomActivation)", "self.scheduler.step(self.agents, self.rng)", "797", None),
+         ("markup", "LLM trade tier: each agent decides a markup", "a.decide_markup(public_price)", "815", "exchange + trade manager"),
+         ("trade", "Rule T: bilateral trade (model-owned Market)", "self._market.run(", "816", "exchange"),
+         ("herd", "herding", "self._herd()", "827", "exchange + herding"),
+         ("resv", "Basic breed: end-of-period reservation check", "a.reservation_check()", "831", "exchange + Basic breed"),
+         ("meta", "pay metabolism; die if a good depletes", "a.pay_metabolism()", "834", "exchange"),
+         ("ctrl", "operator meta-controller (every k ticks)", "self._control_operators()", "852", "controller"),
+         ("reap", "reap the dead", "self._reap()", "853", None),
+         ("repro", "reproduce", "self._reproduce()", "855", "reproduction"),
+         ("rec", "record", "self._record()", "857", None)]
 for nid, lab, exp_, ln, cond in steps:
     g.n(nid, lab + (f"\n(only with {cond})" if cond else ""), "process", "model", ev(SG, exp_, ln))
 for (a_, _, _, la, _), (b_, _, eb, lb, _) in zip(steps, steps[1:]):

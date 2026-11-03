@@ -1,0 +1,15 @@
+{
+ "schema": "baseagent-experiment/v1",
+ "id": "20261030-000000-interrupted",
+ "name": "Interrupted example",
+ "question": null,
+ "tags": [
+  "example"
+ ],
+ "notes": "No manifest: never finished.",
+ "started": "2026-10-30T00:00:00Z",
+ "spec": {
+  "target": "models.analytics_specs:SCHELLING",
+  "model": "schelling"
+ }
+}

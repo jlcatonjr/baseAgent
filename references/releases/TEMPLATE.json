@@ -1,0 +1,30 @@
+{
+ "schema": "baseagent-release/v1",
+ "id": "TEMPLATE",
+ "_about": "A TEMPLATE. It never verifies: its id is TEMPLATE and it carries no signature. Copy it to references/releases/<id>.json, fill every field, delete the _about and _fields keys, and have the operator sign it with scripts/operator/sign-release.sh. Agents never write or sign a release (README.md).",
+ "_fields": {
+  "id": "a plain name (letters, digits, '.', '_', '-'; not TEMPLATE, not starting with 'test'), the same as the file's name without .json",
+  "released_by": "one entry per person who released the data, with the date and the channel of their release: John and Kevin for Experiment 1",
+  "recorded_by": "who wrote this record (the operator)",
+  "recipients": "who may see the data: collaborators by name",
+  "publication": "the terms of publication, shown in the banner on every page that shows the data",
+  "expires": "a date (valid through that UTC day) or an ISO 8601 time with an offset; null for no expiry",
+  "revoked": "true withdraws the release at once (re-sign after changing it)",
+  "files": "every released file: its repository-relative POSIX path and its sha256 (required); a file not listed with this exact hash is not released",
+  "excluded": "globs never released even if listed; journals by default. Omitting the key applies the default ['*journal*']",
+  "signature": "added by scripts/operator/sign-release.sh: {scheme: ed25519, key_id: jim-operator-2026-10, sig: 128 hex}, over the canonical JSON of the record without this field"
+ },
+ "released_by": [
+  {"name": "John (fill in)", "date": "YYYY-MM-DD", "channel": "e-mail | meeting | message: where the release was given"},
+  {"name": "Kevin (fill in)", "date": "YYYY-MM-DD", "channel": "e-mail | meeting | message: where the release was given"}
+ ],
+ "recorded_by": "Jim (operator)",
+ "recipients": ["collaborators: name each one"],
+ "publication": "Collaborators only; not for publication.",
+ "expires": "YYYY-MM-DD",
+ "revoked": false,
+ "files": [
+  {"path": "repository/relative/path/to/a/released/file.json", "sha256": "0000000000000000000000000000000000000000000000000000000000000000"}
+ ],
+ "excluded": ["*journal*"]
+}

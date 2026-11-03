@@ -15,7 +15,7 @@ the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and ev
 release. Maintenance: `release/1.0` is cut at the first release candidate and takes backports only; `main` is the next
 release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
-v0.2.7 for the replacement and moved models, configurations v17 to v20), with fixes on `release/0.2`. The 0.1
+v0.2.8 for the replacement, moved and added models, configurations v17 to v21), with fixes on `release/0.2`. The 0.1
 import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0
 (D29).
 
@@ -73,12 +73,13 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   anywhere but the pinned checkout (`identity.compose`), so Experiment 1's 0.1 paid runs still need a checkout. The 0.2
   driver's identity (`identity.compose_v02`, not a public name) also accepts a non-editable installed distribution
   pinned to a commit, with the same keys and values as a checkout at that commit (T3-2). Paid runs on it stay refused
-  until a T5-1 approval artifact binds the 0.2.x release commit its configuration names (v0.2.3 to v0.2.7) and the wheel's SHA-256, which is then checked against the installation's
+  until a T5-1 approval artifact binds the 0.2.x release commit its configuration names (v0.2.3 to v0.2.8) and the wheel's SHA-256, which is then checked against the installation's
   `direct_url.json` (`archive_info.hashes`).
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
   `llm-uniformity-manifest.schema.json` (`baseagent.llm-uniformity/v1`).
-- The trace format `baseagent-trace/v1` (`viz/trace-schema.md`; the Python emitter `baseagent/trace.py`).
+- The trace format `baseagent-trace/v1` (`viz/trace-schema.md`; the Python emitter `baseagent/trace.py`). Since
+  2026-10-30 it allows an optional top-level `metadata` object (additive: every earlier trace still validates).
 - `baseagent.errors`: `BaseAgentError`, `SchemaError`, `CheckInputError` (each docstring says whether it is fatal).
 - `baseagent.mutation.mutate_boolean` (since 0.2; re-exported by `models.sugarscape_genetics`).
 
@@ -111,6 +112,19 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   driver a 0.2 module or the reverse. Run each in its own process (`tests/test_api_02.py` checks that the clone wins
   when it is first on the path).
 - LLM-augmented paths (live model calls, Goose, the OpenRouter backends).
+- **Analytics, experimental since 2026-10-30** (report `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`):
+  `baseagent.analytics` (declarations, collection, run records, the batch runner, `OutputDir`, and
+  `baseagent.analytics.results`: the registry of results folders, `record` and the read-only server), the schemas
+  `experiment.schema.json` (`baseagent-experiment/v1`), `release.schema.json` (`baseagent-release/v1`),
+  `measures.schema.json` (`baseagent-measures/v1`), `conformance.schema.json` (`baseagent-conformance/v1`),
+  `baseagent.analytics.releases`, `baseagent.analytics.adapters` (Experiment 1, analysis and conformance adapters),
+  `baseagent/analytics/dictionaries/`,
+  `table.schema.json` (`baseagent-table/v1`), `run.schema.json` (`baseagent-run/v1`), `manifest.schema.json`
+  (`baseagent-manifest/v1`) and `analysis.schema.json` (`baseagent-analysis/v1` and `baseagent-analysis/v2`, both
+  DRAFT; the owner of v1 is still open, and v2 is what `adapters.exp1_analysis` writes and the Analysis file page reads),
+  `stream.schema.json` (`baseagent-stream/v1`: a format the ports already emit, written down on 2026-10-30 and not yet
+  checked against the native ports' streams), and the applications in `analytics/`. They may change in any release
+  until they are listed above.
 
 ## Check runners: exit codes
 

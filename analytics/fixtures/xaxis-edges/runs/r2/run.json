@@ -1,0 +1,56 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r2",
+ "model": "synthetic-xaxis-edges",
+ "port": "python",
+ "config_id": "f1456558fb3ca2f6",
+ "params": {
+  "case": "edges"
+ },
+ "seed": 2,
+ "steps_requested": 20,
+ "steps_done": 20,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "ran the 20 requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "total": 24.0,
+  "stock": 52.0,
+  "placed": 22.0,
+  "y": 22
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r2/model.table.json",
+   "sha256": "50c9d3bbe6b1f5daee05f96e63f8de679be3c9c15fb9a2dcb6bc0380e32575e9",
+   "bytes": 1146
+  },
+  "model_table_csv": {
+   "path": "runs/r2/model.table.csv",
+   "sha256": "eeb317a4fe37e61aaa1ac860b302318e4e3bef1b6c584930a1e9648b37e9e506",
+   "bytes": 420
+  }
+ },
+ "time_unit": "tick"
+}

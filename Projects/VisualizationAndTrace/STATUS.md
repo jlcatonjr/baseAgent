@@ -25,16 +25,19 @@ watchable, scrubbable, downloadable artifact. The project documents three things
 | 2 Trace & modes | `02-trace-schema-and-execution-modes.md` | **DONE** | `[INTERNAL]` path-grounded to `viz/trace-schema.md`, `docs/viz-execution-modes-report.md`, `viz/check_render.mjs` (file:line) |
 | 3 Rendering arch | `03-rendering-architecture-and-vendoring.md` | **DONE** | `[INTERNAL]` path-grounded to `viz/index.html`, `viz/vendor/`, `viz/make_samples.py`, `viz/samples/` (file:line) |
 | 4 Conclusion | `04-conclusion-and-executive-summary.md` | **DONE** | synthesis + executive summary + open items; `## References` with URLs/DOIs |
-| — Refs | `references/bibliography.bib` | **VERIFIED (copied)** | 18 entries, all copied VERBATIM from ABMComputation / ABMFrameworks / CapabilityArchitecture pools; header verification legend; no invented entry |
-| 5 Audit ledger | `05-*` (audit) | **PENDING** | produced by `@orchestrator`; project left audit-ready |
+| — Refs | `references/bibliography.bib` | **VERIFIED** | 18 entries copied VERBATIM for 00–04; 29 added 2026-10-30 for 06 (13 copied verbatim from other project pools, 16 new, each checked against Crossref or the page); 22 added 2026-10-31 for 07 (each checked against Crossref or the page, or marked); no invented entry |
+| 5 Audit ledger | `05-adversarial-conflict-audit.md` | **DONE** | covers 00–04 |
+| 6 Analytics catalogue | `06-analytics-applications-for-baseagent.md` | **DRAFT v2 (2026-10-30)** | scope extended to analytics in general (00 §2, amendment); new bib entries checked against Crossref or the page; adversarial, conflict and technical audits done; citation audit PASS; §10 recommendations approved by Jim 2026-10-30; v1 built on `feat/analytics-v1` (§12) |
+| 7 Garden UX program | `07-garden-ux-research-program.md` | **DRAFT v2 (2026-10-31)** | research program + integration strategies for layered disclosure (Jim's request); 22 new bib entries, Crossref- or page-checked; adversarial and conflict audits done; §9 decided 31 Oct; P0 done; `garden-research/` holds the task list (v2), the path inventory and the path investigation (v2: 41 paths, UX-214–237, R1–R23) |
 
 ## Binding discipline (see CLAUDE.md Constitutional Rules 5, C-4)
 
 - **Internal claims are path-grounded.** Every claim about baseAgent cites a real file on disk
   (`[INTERNAL]`, source of record), with a line number where apt. Each cited path was read before the
   claim was written.
-- **No fabricated references.** Every external source is a verbatim copy of an already-verified pool
-  `.bib` entry (keys/URLs/DOIs/notes unaltered). No `.bib` entry was invented. A source absent from the
+- **No fabricated references.** For 00–04, every external source is a verbatim copy of an already-verified pool
+  `.bib` entry (keys/URLs/DOIs/notes unaltered). For 06 (2026-10-30), new entries were also added, each checked
+  against Crossref or by fetching the page, with the check recorded in its note. No `.bib` entry was invented. A source absent from the
   pool was marked **UNVERIFIED** (`01` §7) and excluded from load-bearing use.
 - **Well-formed is not resolved.** A clean `check_render.mjs` run and resolving pool DOIs are
   navigation for a human to confirm, never proof of non-fabrication or of correct rendered pixels.

@@ -1,7 +1,7 @@
 """baseagent.checks._schema — load the shipped schemas and validate against them with the stdlib only.
 
 The base install has no dependencies, so the runners cannot rely on `jsonschema`. This module implements the subset
-of JSON Schema Draft 2020-12 that the three shipped schemas use. It is FAIL-CLOSED: a schema keyword it does not
+of JSON Schema Draft 2020-12 that the shipped schemas use. It is FAIL-CLOSED: a schema keyword it does not
 implement raises `SchemaError` instead of being ignored, so editing a schema can never silently weaken a check. The
 tests (`dev` extra) check that every shipped schema is a valid Draft 2020-12 schema and that this validator and
 `jsonschema` agree on the samples and on mutated negatives.
@@ -19,7 +19,7 @@ from baseagent.errors import SchemaError
 __all__ = ["SCHEMA_DIR", "SCHEMAS", "load_schema", "iter_errors", "check_supported"]
 
 SCHEMA_DIR = pathlib.Path(__file__).resolve().parent.parent / "schemas"
-SCHEMAS = ("trace", "check-report", "llm-uniformity-manifest")
+SCHEMAS = ("trace", "check-report", "llm-uniformity-manifest", "stream", "table", "run", "manifest", "analysis", "experiment", "release", "measures", "conformance")
 
 # Annotation keywords carry no assertion; the rest are the assertions implemented below.
 _ANNOTATIONS = frozenset({"$schema", "$id", "$comment", "title", "description", "examples", "default", "$defs",

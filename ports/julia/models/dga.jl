@@ -11,7 +11,7 @@ welfare / MRS valuation, the BASIC heuristic breed (holdings-sensitive `(spice/s
 §5e/§5i), the model-owned Market (`trade_pair`: retrade unit-by-unit
 at the geometric-mean price, mutual-benefit gate, per-breed satiation stop), reproduction (gift = crit/2
 with int() sugar truncation + parent debit), and `apply_crossover` (herding) — is TRANSLATED, not
-re-derived. Orchestration (landscape peaks, step() order, the 11 collectors) mirrors sugarscape.py.
+re-derived. Orchestration (landscape peaks, step() order, the 13 collectors) mirrors sugarscape.py.
 
 CANONICAL CONFIG (plan tmp/by-week/2026-W37/dga-all-languages.plan.md, DA1/DA9): exchange +
 reproduction + herding, decisions="rule", breeds="evolve". decisions="rule" ⇒ every reservation markup
@@ -454,6 +454,8 @@ mutable struct Model
     field::Field
     mkt_max_units::Int
     period_price::Float64
+    period_exchanges::Int        # units settled this tick (transactions time)
+    period_dispersion::Float64   # population SD of this tick's unit prices; NaN when none traded
     pop::Vector{DgaAgent}
     model_rng::RNGStream
     seed::Int
@@ -560,7 +562,7 @@ function model_new(; n::Int, w::Int, h::Int, growback::Int, vision_max::Int, met
                    split::Bool = false, basic::Bool = false)
     grid = Grid(w, h)
     field = Field(w, h, growback)
-    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0, !basic, split)
+    m = Model(grid, field, 50, NaN, 0, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0, !basic, split)
     # LANDSCAPE (opt-in --split): the SW->NE diagonal single-good split, else the canonical opposed
     # peak-pairs. Both are rng-free, so the split never perturbs the agent draw order (parity firewall).
     if split
@@ -642,6 +644,26 @@ function market_run!(m::Model)
     else
         m.period_price = NaN
     end
+    m.period_exchanges = length(all_prices)
+    m.period_dispersion = price_dispersion(all_prices)
+end
+
+# Population standard deviation of one tick's unit prices (arithmetic mean); NaN when none traded.
+# Translated from sugarscape.py `_price_dispersion`.
+function price_dispersion(prices::Vector{Float64})::Float64
+    isempty(prices) && return NaN
+    n = length(prices)
+    mean = 0.0
+    for p in prices
+        mean += p
+    end
+    mean /= n
+    ss = 0.0
+    for p in prices
+        d = p - mean
+        ss += d * d
+    end
+    return sqrt(ss / n)
 end
 
 # Crossover phase (= herding) — model-mediated. Translated from SugarscapeModel._herd.
@@ -803,7 +825,7 @@ function model_step!(m::Model)
     m.ticks += 1
 end
 
-# -- telemetry (the 11 DGA metrics) ---------------------------------------------------------------
+# -- telemetry (the 13 DGA metrics) ---------------------------------------------------------------
 function dbl_gini(xs::Vector{Float64})::Float64
     n = length(xs)
     n == 0 && return 0.0
@@ -822,7 +844,7 @@ end
 
 # =================================================================================================
 # Emit mode — the canonical run → baseagent-trace/v1. Cells pack sugar*1000 + spice (DA9); the agent
-# overlay is [x,y]; all 11 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite scalars
+# overlay is [x,y]; all 13 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite scalars
 # serialize as JSON null (BaseAgent trace writer).
 # =================================================================================================
 function emit_frame!(m::Model, tr::Trace, t::Int)
@@ -869,7 +891,9 @@ function emit_frame!(m::Model, tr::Trace, t::Int)
                "births" => Float64(m.births),
                "basic_share" => basic_share,
                "mean_gamma" => mean_gamma,
-               "herder_share" => herder_share]
+               "herder_share" => herder_share,
+               "exchanges" => Float64(m.period_exchanges),     # units settled this tick
+               "price_dispersion" => m.period_dispersion]      # NaN → null
     add_frame!(tr, TraceFrame(t; cells = cells, agents = agents, scalars = scalars))
 end
 
@@ -1060,7 +1084,8 @@ function stream_frame_dga(m::Model, t::Int, dt::Int)
              "gini_wealth" => gini_wealth, "tfp" => tfp, "capital" => Float64(pop),
              "mean_r" => mean_r, "mean_theta" => mean_theta, "births" => Float64(m.births),
              "basic_share" => basic_share, "mean_gamma" => mean_gamma,
-             "herder_share" => herder_share]
+             "herder_share" => herder_share,
+             "exchanges" => Float64(m.period_exchanges), "price_dispersion" => m.period_dispersion]
     so = IOBuffer(); print(so, "{")
     first = true
     for (k, v) in pairs

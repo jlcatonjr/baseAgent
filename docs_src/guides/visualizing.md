@@ -69,9 +69,10 @@ does for Schelling. The `left_half` scalar from each frame became a series.
 
 ## View a trace
 
-The viewer runs models; it does not open trace files. `viz/index.html` still defines a trace-replay engine, but no
-entry in its menus uses it: the native columns, which once replayed `viz/samples/*.trace.json`, now run live through
-`viz/live-server.mjs`. So a trace you export is checked rather than viewed:
+The viewer runs models; it does not open trace files. To scrub through a saved trace, or several seeds' traces side by
+side, use the trace replay in `analytics/replay/` (see [Analysing results](analytics.md)). `viz/index.html` still
+defines a trace-replay engine, but no entry in its menus uses it: the native columns, which once replayed
+`viz/samples/*.trace.json`, now run live through `viz/live-server.mjs`. Check a trace before you share or replay it:
 
 - `python -m baseagent.checks.trace PATH` checks the file against the schema and its invariants.
 - `node viz/check_render.mjs` replays the viewer's render computations against every saved trace in `viz/samples/`.
