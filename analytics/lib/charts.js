@@ -42,9 +42,9 @@ function axes(g, x, y, iw, ih, { xLabel, yLabel, xTicks = 6, yTicks = 5, yFormat
 // dots. With `yDomain`, bands and lines are clipped to the plot area (what falls outside is in the table).
 // A line's `t` is its x, whatever the x is (time, or a reporter chosen as the x-axis, lib/xaxis.js): its samples are
 // joined in the order given, which is time order, so a line whose x rises and falls doubles back. `logX`/`logY` draw
-// that axis on a log scale; a value <= 0 there can't be drawn and is left out, and counted in the returned `offLog`; a
-// band breaks where an edge can't be drawn (never joined across), and its rows left out are counted in `bandOff`.
-// Returns {x, y, runEvery, offLog, bandOff}.
+// that axis on a log scale; a value <= 0 there can't be drawn and is left out; a band
+// breaks where an edge can't be drawn (never joined across), and its rows left out are counted in `bandOff`.
+// Returns {x, y, runEvery, bandOff}.
 export function lineChart(node, { lines, band = null, band2 = null, bands = [], cursor = null, marker = null, warmup = null, xLabel = "tick",
   yLabel = "", height = 260, tip = null, empty = "No values to draw.", xInteger = true, yDomain = null, xDomain = null, runStyle = "lines",
   logX = false, logY = false }) {
@@ -52,7 +52,6 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
   const ok = (vx, vy) => Number.isFinite(vx) && Number.isFinite(vy) && (!logX || vx > 0) && (!logY || vy > 0);
   const all = lines.flatMap((l) => l.t.map((t, i) => [t, l.y[i]])).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v));
   const pts = all.filter(([t, v]) => ok(t, v));
-  const offLog = all.length - pts.length;
   if (!pts.length) {
     node.replaceChildren();
     const p = document.createElement("p");
@@ -160,7 +159,7 @@ export function lineChart(node, { lines, band = null, band2 = null, bands = [], 
     g.append("line").attr("class", "cursor").attr("x1", x(cursor)).attr("x2", x(cursor)).attr("y1", 0).attr("y2", ih)
       .attr("stroke", cssVar("--text-secondary")).attr("stroke-dasharray", "3 3").attr("pointer-events", "none");
   }
-  return { x, y, runEvery, offLog, bandOff };
+  return { x, y, runEvery, bandOff };
 }
 
 // rows: [{key, label, estimate, lo, hi, n, mark?: "solid"|"hollow", note?: string, tip: [strings], points?: [{value, hollow?, tip?}]}]; margin: [lo, hi]

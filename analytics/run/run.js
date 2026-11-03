@@ -4,7 +4,7 @@ import { configLabels, experimentName, openManifest, parseJSON, projectTrace, qu
 import { lineChart } from "../lib/charts.js";
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { axisControls, pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
-import { logNote, pairPoints } from "../lib/xaxis.js";
+import { columnOf, logNote, pairPoints } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -122,8 +122,7 @@ function drawSeries() {
     : empty0 ? `(${U} 0 has no values; it is before the first ${period ? "period" : "step"})` : `(t = 0 is before the first ${period ? "period" : "step"})`;
   // the x-axis: time, or a reporter chosen as x (lib/xaxis.js), each sample placed at that reporter's value
   const ax = axis.state, xName = ax.x;
-  const xi = xName ? tab.columns.indexOf(xName) : -1;
-  const xs = xi < 0 ? null : tab.rows.map((r) => (Number.isFinite(r[xi]) ? r[xi] : null));
+  const xs = xName ? columnOf(tab, xName) : null;
   const byTime = !xs;
   // a reporter chosen as x that this run doesn't record: time, said so (UX-012)
   const lacks = xName && !xs ? ` Run ${state.run.run_id} records no ${xName}; its charts are by ${U}.` : "";

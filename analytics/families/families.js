@@ -9,7 +9,7 @@ import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSou
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { bandAtX, logNote, pairPoints, xReason } from "../lib/xaxis.js";
+import { bandAtX, columnOf, logNote, pairPoints, sameOnEveryScale, sumDropped, xReason } from "../lib/xaxis.js";
 import { axisControls, BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, runMarks, store, keepFocus, onResize, plural, showRelease, status, substituted, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
@@ -222,13 +222,12 @@ const phaseCol = () => state.phase ?? "";
 // [x, y, t, i] (lib/xaxis.js), with what a log axis can't draw counted.
 function seriesOf(f, rep, ax = null) {
   const out = [];
-  const col = (tab, name) => { const ci = tab.columns.indexOf(name); return ci < 0 ? null : tab.rows.map((x) => (Number.isFinite(x[ci]) ? x[ci] : null)); };
   for (const r of f.used) {
     const tab = f.tables.get(r.run_id);
-    const y = tab ? col(tab, rep) : null;
+    const y = tab ? columnOf(tab, rep) : null;
     if (!y) continue;
     const s = { run: r, t: tab.rows.map((x) => x[0]), y };
-    Object.assign(s, pairPoints(s.t, ax?.x ? col(tab, ax.x) ?? [] : s.t, y, { logX: ax?.logX, logY: ax?.logY }));
+    Object.assign(s, pairPoints(s.t, ax?.x ? columnOf(tab, ax.x) ?? [] : s.t, y, { logX: ax?.logX, logY: ax?.logY }));
     out.push(s);
   }
   return out;
@@ -289,8 +288,7 @@ function render() {
   const axisOpts = { xLabel: X, xInteger: byTime, logX: ax.logX, logY: ax.logY };
   let runEvery = 1;   // every k-th sample drawn as a dot (lineChart thins very many)
   // what a log axis leaves out, counted over every run's samples, each on one axis (UX-006)
-  const logOff = { x: 0, y: 0, band: 0 };
-  for (const p of per) for (const x of p.s) { logOff.x += x.dropped.nonPositiveX; logOff.y += x.dropped.nonPositiveY; }
+  const logOff = { ...sumDropped(per.flatMap((p) => p.s)), band: 0 };
   if (per.length <= 3) {
     const lines = [], bands = [];
     // the runs in each family's colour, lightened toward the surface so the medians stay on top
@@ -341,7 +339,7 @@ function render() {
     noBand.map((p) => `${whyNot(p)} `).join("") +
     blanks.map((p) => `${p.f.label}: at ${p.atX.blank} of those values some run has a gap, so its ${avg} and band are left blank there. `).join("") +
     (noBand.length ? `Choose ${U} as the x-axis for ${noBand.length === per.length ? "the" : "every family's"} ${avg} and band. ` : "") +
-    (withBand.length && ax.value !== "linear" ? `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn. ` : "");
+    (withBand.length && ax.value !== "linear" ? `${sameOnEveryScale(avg)} ` : "");
   const logText = logNote(logOff, X, rep);
   const opening = !byTime && !withBand.length ? `Runs only: no family has a ${avg} or band by ${ax.x}. `
     : `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${X}, over its runs. `;

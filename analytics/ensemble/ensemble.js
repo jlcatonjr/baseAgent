@@ -7,7 +7,7 @@ import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
 import { axisControls, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, runMarks, showRelease, status, tableTwin } from "../lib/ui.js";
-import { bandAtX, logNote, pairPoints, xReason } from "../lib/xaxis.js";
+import { bandAtX, columnOf, logNote, pairPoints, sameOnEveryScale, sumDropped, xReason } from "../lib/xaxis.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -192,8 +192,7 @@ function render() {
   const ax = axis.state, xName = ax.x, byTime = !xName;
   for (const s of series) {
     const tab = state.tables.get(s.run.run_id);
-    const xi = byTime ? -1 : tab.columns.indexOf(xName);
-    const xs = byTime ? s.t : xi < 0 ? [] : tab.rows.map((row) => (Number.isFinite(row[xi]) ? row[xi] : null));
+    const xs = byTime ? s.t : columnOf(tab, xName) ?? [];
     Object.assign(s, pairPoints(s.t, xs, s.y, { logX: ax.logX, logY: ax.logY }));
   }
   // The band and median are drawn only while every run is still sampled: once some runs stop, a band over the rest
@@ -228,8 +227,7 @@ function render() {
     empty: "No run of this setting has samples of this reporter." });
   const runEvery = drawnTraj?.runEvery ?? 1;
   // what a log axis leaves out, counted over every run's samples, each on one axis (UX-006)
-  const logOff = { x: 0, y: 0, band: drawnTraj?.bandOff ?? 0 };
-  for (const s of series) { logOff.x += s.dropped.nonPositiveX; logOff.y += s.dropped.nonPositiveY; }
+  const logOff = { ...sumDropped(series), band: drawnTraj?.bandOff ?? 0 };
   const runsAre = style === "points" ? "Small dots" : "Thin lines";
   const pct = `${Math.round(p * 100)}th to ${Math.round((1 - p) * 100)}th percentile`;
   const seedOf = (s) => `seed ${s.run.seed}`;
@@ -246,7 +244,7 @@ function render() {
         `${atX.rows.length} values of ${xName}, from ${fmt(atX.range[0])} to ${fmt(atX.range[1])}: the range every run reaches ` +
         (atX.start === atX.end ? `(${seedOf(atX.start)}'s range is the narrowest).` : `(${seedOf(atX.start)} starts highest, ${seedOf(atX.end)} ends lowest).`) +
         (atX.blank ? ` At ${atX.blank} of those values some run has no sample to interpolate from (a gap), so the ${avg} and band are left blank there.` : "") +
-        (ax.value !== "linear" ? ` The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.` : "");
+        (ax.value !== "linear" ? ` ${sameOnEveryScale(avg)}` : "");
   const goesOn = !byTime && !noBand && kept.some((s) => s.all.some((q) => q[0] < atX.range[0] || q[0] > atX.range[1]));
   const logText = logNote(logOff, X, state.reporter);
   state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${X}${style === "points" ? ", a dot at each sample" : ""}` +
