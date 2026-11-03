@@ -109,7 +109,8 @@ def run_dga(a) -> None:
         sc = {"population": len(m.agents), "average_price": last("average_price"),
               "gini_wealth": gini(wealth), "tfp": last("tfp"), "capital": last("capital"),
               "mean_r": last("mean_r"), "births": last("births"), "basic_share": last("basic_share"),
-              "mean_gamma": last("mean_gamma"), "herder_share": last("herder_share")}
+              "mean_gamma": last("mean_gamma"), "herder_share": last("herder_share"),
+              "exchanges": last("exchanges"), "price_dispersion": last("price_dispersion")}
         _emit({"kind": "frame", "t": t, "dt_us": dt, "cells": cells, "agents": agents,
                "scalars": {k: v for k, v in sc.items() if v is not None}})
     _drive(m, a.steps or 100, frame, stop_on_empty=True)

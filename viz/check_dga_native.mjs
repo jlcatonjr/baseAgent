@@ -165,23 +165,28 @@ const frames = trace.frames || [];
 ok(frames.length > 1, `fixture has frames (got ${frames.length})`);
 
 const METRICS = ["population", "average_price", "gini_wealth", "tfp", "capital",
-  "mean_r", "mean_theta", "births", "basic_share", "mean_gamma", "herder_share"];
+  "mean_r", "mean_theta", "births", "basic_share", "mean_gamma", "herder_share", "exchanges", "price_dispersion"];
 
-// all 11 scalars present in EVERY frame (average_price may be JSON null when no trades that tick).
+// all 13 scalars present in EVERY frame (average_price and price_dispersion may be JSON null when no trades that
+// tick). exchanges / price_dispersion are bookkeeping on the Market's per-tick price list (no draw), added 2026-11-02.
 let allPresent = true;
 for (const f of frames) {
   const sc = f.scalars || {};
   for (const k of METRICS) if (!(k in sc)) { allPresent = false; break; }
   if (!allPresent) break;
 }
-ok(allPresent, "all 11 DGA scalars present in every frame");
+ok(allPresent, "all 13 DGA scalars present in every frame");
+// exchanges counts units settled; price_dispersion is null exactly when none settled.
+const exOk = frames.every((f) => { const e = f.scalars.exchanges, d = f.scalars.price_dispersion;
+  return Number.isInteger(e) && e >= 0 && ((e === 0) === (d === null)) && (d === null || d >= 0); });
+ok(exOk, "exchanges is a non-negative integer and price_dispersion is null exactly when it is 0");
 
 // no NON-price scalar is null/NaN (average_price is legitimately null before/without a trade).
 let cleanNonPrice = true;
 for (const f of frames) {
   const sc = f.scalars || {};
   for (const k of METRICS) {
-    if (k === "average_price") continue;
+    if (k === "average_price" || k === "price_dispersion") continue;   // price statistics: null when no unit traded
     if (sc[k] == null || !Number.isFinite(sc[k])) { cleanNonPrice = false; break; }
   }
   if (!cleanNonPrice) break;

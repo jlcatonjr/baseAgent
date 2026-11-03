@@ -561,6 +561,9 @@ export class SugarscapeExchangeModel extends Model {
     this.collect("total_sugar", (m) => m.agents.reduce((s, ag) => s + ag.good.sugar, 0));
     this.collect("total_spice", (m) => m.agents.reduce((s, ag) => s + ag.good.spice, 0));
     this.collect("average_price", (m) => m._market.periodPrice);
+    // Transactions time: units settled this tick and the spread of their prices (bookkeeping only, no draw).
+    this.collect("exchanges", (m) => m._market.periodPrices.length);
+    this.collect("price_dispersion", (m) => priceDispersion(m._market.periodPrices));
     if (this._reproduction) {
       this.collect("births", (m) => m.births);
       this.collect("capital", (m) => m.agents.length); // GA-framing alias of population (K in A=Y/K)
@@ -826,6 +829,14 @@ export class SugarscapeExchangeModel extends Model {
       return [x, y, a.good.sugar, a.good.spice];
     });
   }
+}
+
+/** Population standard deviation of one tick's unit prices (arithmetic mean); NaN when none traded.
+ * Verbatim from sugarscape.py `_price_dispersion`. */
+export function priceDispersion(prices) {
+  if (prices.length === 0) return NaN;
+  const mean = prices.reduce((a, p) => a + p, 0) / prices.length;
+  return Math.sqrt(prices.reduce((a, p) => a + (p - mean) ** 2, 0) / prices.length);
 }
 
 /** Gini of non-negative wealth values (0 = equal, →1 = concentrated). Verbatim from sugarscape.py. */
