@@ -3,17 +3,17 @@ digraph "M-SUG-period" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="SugarscapeModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "grow" [label="Rule G: grow sugar" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:792"];
-    "move" [label="Rule M: each agent moves + harvests\n(RandomActivation)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:793"];
-    "markup" [label="LLM trade tier: each agent decides a markup\n(only with exchange + trade manager)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:811"];
-    "trade" [label="Rule T: bilateral trade (model-owned Market)\n(only with exchange)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:812"];
-    "herd" [label="herding\n(only with exchange + herding)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:823"];
-    "resv" [label="Basic breed: end-of-period reservation check\n(only with exchange + Basic breed)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:827"];
-    "meta" [label="pay metabolism; die if a good depletes\n(only with exchange)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:830"];
-    "ctrl" [label="operator meta-controller (every k ticks)\n(only with controller)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:848"];
-    "reap" [label="reap the dead" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:849"];
-    "repro" [label="reproduce\n(only with reproduction)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:851"];
-    "rec" [label="record" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:853"];
+    "grow" [label="Rule G: grow sugar" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:796"];
+    "move" [label="Rule M: each agent moves + harvests\n(RandomActivation)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:797"];
+    "markup" [label="LLM trade tier: each agent decides a markup\n(only with exchange + trade manager)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:815"];
+    "trade" [label="Rule T: bilateral trade (model-owned Market)\n(only with exchange)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:816"];
+    "herd" [label="herding\n(only with exchange + herding)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:827"];
+    "resv" [label="Basic breed: end-of-period reservation check\n(only with exchange + Basic breed)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:831"];
+    "meta" [label="pay metabolism; die if a good depletes\n(only with exchange)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:834"];
+    "ctrl" [label="operator meta-controller (every k ticks)\n(only with controller)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:852"];
+    "reap" [label="reap the dead" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:853"];
+    "repro" [label="reproduce\n(only with reproduction)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:855"];
+    "rec" [label="record" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:857"];
   }
   "grow" -> "move" [style=solid color="#0b0b0b" arrowhead=normal];
   "move" -> "markup" [style=solid color="#0b0b0b" arrowhead=normal];

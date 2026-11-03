@@ -4,7 +4,8 @@ digraph "M-SUG-calls" {
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "sugarscape:SugarscapeModel" [label="sugarscape\nSugarscapeModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:420"];
-    "sugarscape:_total_factor_productivity" [label="sugarscape\n_total_factor_productivity" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:1128-1131"];
+    "sugarscape:_price_dispersion" [label="sugarscape\n_price_dispersion" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:1132-1135"];
+    "sugarscape:_total_factor_productivity" [label="sugarscape\n_total_factor_productivity" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:1142-1145"];
     "sugarscape_agents:(helpers)" [label="sugarscape_agents\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:"];
     "sugarscape_agents:Market" [label="sugarscape_agents\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:954-957"];
     "sugarscape_agents:ResourceView" [label="sugarscape_agents\nResourceView" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape_agents.py:184-187"];
@@ -25,13 +26,14 @@ digraph "M-SUG-calls" {
   }
   "agent:Agent" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="2,754"];
   "model:Model" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="13 (1/2 runs)"];
-  "model:Model" -> "sugarscape:SugarscapeModel" [style=solid color="#52514e" arrowhead=normal label="146"];
+  "model:Model" -> "sugarscape:SugarscapeModel" [style=solid color="#52514e" arrowhead=normal label="180"];
   "scheduler:Scheduler" -> "sugarscape_agents:TwoGoodSugarAgent" [style=solid color="#52514e" arrowhead=normal label="1,967"];
   "sugarscape:SugarscapeModel" -> "agent:Agent" [style=solid color="#52514e" arrowhead=normal label="13 (1/2 runs)"];
   "sugarscape:SugarscapeModel" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="13 (1/2 runs)"];
   "sugarscape:SugarscapeModel" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="13 (1/2 runs)"];
   "sugarscape:SugarscapeModel" -> "scheduler:Scheduler" [style=solid color="#52514e" arrowhead=normal label="15"];
   "sugarscape:SugarscapeModel" -> "space:Grid" [style=solid color="#52514e" arrowhead=normal label="191"];
+  "sugarscape:SugarscapeModel" -> "sugarscape:_price_dispersion" [style=solid color="#52514e" arrowhead=normal label="17"];
   "sugarscape:SugarscapeModel" -> "sugarscape:_total_factor_productivity" [style=solid color="#52514e" arrowhead=normal label="13 (1/2 runs)"];
   "sugarscape:SugarscapeModel" -> "sugarscape_agents:Market" [style=solid color="#52514e" arrowhead=normal label="15"];
   "sugarscape:SugarscapeModel" -> "sugarscape_agents:SugarField" [style=solid color="#52514e" arrowhead=normal label="15"];
