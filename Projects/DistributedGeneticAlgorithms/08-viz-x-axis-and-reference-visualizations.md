@@ -292,10 +292,33 @@ Compare families, One run and Replay, with linear or log scales, kept in the add
 in `analytics/lib/xaxis.js`, carries no model names. It takes the band and average at a common x only where x moves one
 way in every run, and refuses them, with the reason, where x rises and falls, a run has no x, or the runs share no
 range; gaps are left blank, never bridged. It offers no derived clock: a DGA run's cumulative exchanges appear there
-only if the model records them as a reporter. It is on `feat/analytics-v1` (merges `c537b041` and `5605052d`), not yet
-on `main`; plan `tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.{plan.md,steps.csv}`. The two copies of the math
-(`viz/xaxis.mjs` and `analytics/lib/xaxis.js`) differ on purpose for now; reconciling them is a follow-up once both
-are on `main`.
+only if the model records them as a reporter. It was merged on `feat/analytics-v1` (merges `c537b041` and `5605052d`)
+and reached `main` with PR #280 (`b6ce8597`); plan `tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.{plan.md,steps.csv}`.
+
+## One module for both (3 November 2026)
+
+Until both were on `main`, the viewer and the app each had their own copy of the math, and the copies differed. Now
+`analytics/lib/xaxis.js` holds the model-agnostic part, and `viz/xaxis.mjs` imports it. That part pairs x and y by
+sample index, judges which way x moves, interpolates without bridging a gap, takes the average at a common x and
+gives the reason when there is none. The viewer keeps what is its own: the tick name, the cumulative-exchanges clock,
+the geometric mean for prices (passed to the shared `bandAtX` as its mean), burn-in, the cubic fit and the final
+values. Three things change in the viewer's ensemble mean, all to the app's rules:
+
+- **The mean no longer depends on the scale.** On a log x-axis it used to interpolate in log x, and the log axes
+  left out points at or below zero. It now uses every finite sample after burn-in, with linear interpolation, whatever
+  the axes; a log axis only hides the points it can't draw, and the line breaks there. The panel says so on a log
+  scale. On a log x the grid points are still spaced in log x, so the first decades (the die-off) aren't thin, but the
+  mean at each point is the same as on a linear axis (`bandAtX`'s `logGrid` option).
+- **A gap is left blank, not bridged.** Where a run has no value between two samples, the grid points there get no
+  mean, the line breaks, and the panel counts them. On the committed ensemble no grid point is blank for any pair of
+  x and y whose mean is drawn at a common x, in any breed set; `viz/check_xaxis.mjs` checks every pair.
+- **An x that only falls is averaged too**, read backwards, as in the app.
+
+The reason a mean is missing is now worded by the app's `xReason`, and the advice to choose tick or cumulative
+exchanges is given only when x rises and falls. CI now runs `viz/check_xaxis.mjs` beside the app's data check, so a
+change to the shared math that breaks the viewer fails there. The cubic fit is unchanged: it is still fitted in
+the axes' own space, as the paper's Fig. 15 is, and the panel says so. Plan:
+`tmp/by-week/2026-W45/xaxis-one-module-2026-11-03.{plan.md,steps.csv}`.
 
 ## Hand-off
 

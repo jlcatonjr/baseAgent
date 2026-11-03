@@ -98,7 +98,12 @@ async function waitTicks(n) {
   await page.waitForFunction((k) => { const m = /t = (\d+)/.exec(document.getElementById("tick").textContent); return m && +m[1] >= k; }, n, { timeout: 60000 });
 }
 async function runFor(n) {
-  await page.click("#play"); await waitTicks(n); await page.click("#play");   // play, then pause (pause re-renders)
+  await page.click("#play"); await waitTicks(n);
+  // pause (pause re-renders), unless the run already stopped by itself: Schelling can converge before the click, and
+  // play on a converged run adds no tick but redraws the charts, here while they are checked (failed 1 run in 3,
+  // 2026-11-03)
+  if (/pause/.test(await page.textContent("#play"))) await page.click("#play");
+  await page.waitForFunction(() => /play/.test(document.getElementById("play").textContent), null, { timeout: 30000 });
 }
 
 await step("load over HTTP", async () => {
@@ -319,6 +324,8 @@ if (NATIVE) {
     await runFor(20);
     await page.selectOption("#xaxis", "cumulative exchanges");
     await page.click("#reset");
+    // the old run's "t = 20" can still be on screen while the native process restarts; wait for the new run's t = 0
+    await page.waitForFunction(() => /^t = 0\b/.test(document.getElementById("tick").textContent), null, { timeout: 30000 });
     await runFor(20);
     const x = await page.$eval("#xaxis", (e) => e.value);
     if (x !== "cumulative exchanges") fail("native c reset", `the x-axis fell back to ${x} after a reset`);
