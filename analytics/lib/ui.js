@@ -592,6 +592,9 @@ export function axisControls(container, { sync = null, onChange = null, what = n
 // changes (UX-300); one that grows past a third of the window unpins, and stays unpinned until the window changes size,
 // so it never flickers. Pinned, it is a group named by a line saying what it governs (UX-301): `node.pinLabel()` when
 // the page gives one, else its `data-pin-label`.
+// Too tall to pin (a phone, 200% zoom, a short window; Jim, 2026-11-02): once the settings have scrolled away, a
+// "Settings" button at the top opens them as a panel over the page, at most half the window high so the charts stay in
+// view below, with focus moved in; "Close settings" or Escape closes it and puts focus back on the button.
 const PIN_MAX = 1 / 3, PIN_PAD = 12;
 let pinCount = 0;
 export function pinOnScroll(node) {
@@ -603,32 +606,62 @@ export function pinOnScroll(node) {
   node.setAttribute("aria-labelledby", label.id);
   const name = () => { label.textContent = node.pinLabel?.() ?? node.dataset.pinLabel ?? "Chart settings"; };
   name();
-  let pinned = false, natural = 0, blocked = null;
+  if (!node.id) node.id = `pinned-settings-${pinCount}`;
+  const opener = el("button", { type: "button", class: "pin-open", "aria-expanded": "false", "aria-controls": node.id, text: "Settings", hidden: true });
+  holder.after(opener);
+  const closer = el("button", { type: "button", class: "pin-close", text: "Close settings" });
+  label.after(closer);
+  let pinned = false, natural = 0, blocked = null, open = false;
   const unpin = () => {
     pinned = false;
-    node.classList.remove("pinned");
+    node.classList.remove("pinned", "overlay");
     for (const k of ["left", "width"]) node.style.removeProperty(k);
     holder.style.removeProperty("height");
     document.documentElement.style.removeProperty("--pin-h");
   };
+  const place = () => {
+    name();
+    const r = holder.getBoundingClientRect();
+    node.style.left = `${r.left - PIN_PAD}px`;
+    node.style.width = `${r.width + 2 * PIN_PAD}px`;
+    document.documentElement.style.setProperty("--pin-h", `${node.offsetHeight}px`);
+  };
+  const openPanel = () => {
+    natural = node.offsetHeight;
+    holder.style.height = `${natural}px`;
+    open = pinned = true;
+    node.classList.add("pinned", "overlay");
+    opener.hidden = true;
+    opener.setAttribute("aria-expanded", "true");
+    place();
+    node.querySelector("select, input, button:not(.pin-close)")?.focus({ preventScroll: true });
+  };
+  const closePanel = (back = true) => {
+    open = false;
+    unpin();
+    opener.setAttribute("aria-expanded", "false");
+    update();
+    if (back && !opener.hidden) opener.focus({ preventScroll: true });
+  };
+  opener.addEventListener("click", openPanel);
+  closer.addEventListener("click", () => closePanel());
+  node.addEventListener("keydown", (e) => { if (open && e.key === "Escape") { e.stopPropagation(); closePanel(); } });
   const update = () => {
-    if (node.closest("[hidden]")) { if (pinned) unpin(); return; }
+    if (node.closest("[hidden]")) { if (open) closePanel(false); if (pinned) unpin(); opener.hidden = true; return; }
+    if (open) { if (holder.getBoundingClientRect().top >= 0) closePanel(false); else place(); return; }
     if (blocked && (blocked[0] !== innerWidth || blocked[1] !== innerHeight)) blocked = null;
     if (pinned && node.offsetHeight > innerHeight * PIN_MAX) { blocked = [innerWidth, innerHeight]; unpin(); }
     if (!pinned) natural = node.offsetHeight;
     const top = (pinned ? holder : node).getBoundingClientRect().top;
     const want = top < 0 && natural > 0 && natural <= innerHeight * PIN_MAX && !blocked;
+    opener.hidden = !(top < 0 && natural > 0 && !want);   // scrolled away but too tall to pin: offer the button
     if (!want) { if (pinned) unpin(); return; }
     if (!pinned) {
       holder.style.height = `${natural}px`;   // the space it leaves, so the page below stays where it was
       pinned = true;
       node.classList.add("pinned");
     }
-    name();
-    const r = holder.getBoundingClientRect();
-    node.style.left = `${r.left - PIN_PAD}px`;
-    node.style.width = `${r.width + 2 * PIN_PAD}px`;
-    document.documentElement.style.setProperty("--pin-h", `${node.offsetHeight}px`);
+    place();
   };
   addEventListener("scroll", update, { passive: true });
   addEventListener("resize", update);

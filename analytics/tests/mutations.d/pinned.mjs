@@ -34,5 +34,22 @@ export function register({ edit }) {
       apply: (r) => edit(r, U, (s) => s.replace("    if (pinned && node.offsetHeight > innerHeight * PIN_MAX) { blocked = [innerWidth, innerHeight]; unpin(); }\n", "")) },
     { name: "UX-302: the tick label left outside the pinned bar", only: "pin-replay", expect: "what the pinned settings show stays with them",
       apply: (r) => edit(r, "replay/index.html", (s) => s.replace('      <p id="tick-label" class="in-pin" aria-live="off"></p>\n    </div>', '    </div>\n    <p id="tick-label" aria-live="off"></p>')) },
+    // small screens: the Settings button and panel (Jim, 2026-11-02)
+    { name: "no Settings button where the bar is too tall to pin", only: "pin-narrow", expect: "a Settings button at the top offers the settings",
+      apply: (r) => edit(r, U, (s) => s.replace("    opener.hidden = !(top < 0 && natural > 0 && !want);", "    opener.hidden = true;")) },
+    { name: "the Settings button shown even where the bar pins", only: "pin-compare", expect: "where the settings fit, no Settings button is offered",
+      apply: (r) => edit(r, U, (s) => s.replace("    opener.hidden = !(top < 0 && natural > 0 && !want);", "    opener.hidden = !(top < 0 && natural > 0);")) },
+    { name: "the opened panel covers the whole window", only: "pin-narrow", expect: "at most half the window high",
+      apply: (r) => edit(r, "lib/theme.css", (s) => s.replace("[data-pin].overlay { max-height: 50vh; overflow-y: auto; }", "")) },
+    { name: "opening the panel leaves focus behind", only: "pin-narrow", expect: "with focus in them",
+      apply: (r) => edit(r, U, (s) => s.replace('    node.querySelector("select, input, button:not(.pin-close)")?.focus({ preventScroll: true });\n', "")) },
+    { name: "the button doesn't say it opened the panel", only: "pin-narrow", expect: "with focus in them",
+      apply: (r) => edit(r, U, (s) => s.replace('    opener.setAttribute("aria-expanded", "true");\n', "")) },
+    { name: "Escape doesn't close the panel", only: "pin-narrow", expect: "Escape closes them",
+      apply: (r) => edit(r, U, (s) => s.replace('if (open && e.key === "Escape")', 'if (false && e.key === "Escape")')) },
+    { name: "closing the panel loses focus", only: "pin-narrow", expect: "puts focus back on the Settings button",
+      apply: (r) => edit(r, U, (s) => s.replace("    if (back && !opener.hidden) opener.focus({ preventScroll: true });\n", "")) },
+    { name: "Close settings does nothing", only: "pin-narrow", expect: "Close settings closes them too",
+      apply: (r) => edit(r, U, (s) => s.replace('  closer.addEventListener("click", () => closePanel());\n', "")) },
   ];
 }
