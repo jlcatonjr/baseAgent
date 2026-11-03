@@ -1,5 +1,8 @@
 # Note to Kevin, 3 November 2026: GPT-6 Luna on v21. Handed over to you
 
+> **Added the same day:** `note-to-kevin-2026-11-03-v21-on-your-own.md` hands you every decision this note sends to me
+> (stops, spending, reports, close-out) and gives the drift check's exact command. Where the two differ, that note wins.
+
 Hi Kevin,
 
 Thanks for agreeing. John agreed too, and I've accepted all of your proposals, so Luna is going into Experiment 1. My

@@ -78,7 +78,8 @@ Luna is reported beside the other chat models, with:
   3 November 2026).
 - **Model version.** `openai/gpt-6-luna` is an alias, currently for the dated model `openai/gpt-6-luna-20260922`. The
   snapshot drift check run before each stage treats a change of that dated name as blocking: a stage doesn't start
-  until Jim and Kevin decide (Jim Caton, 3 November 2026).
+  until Kevin decides, as PI, to wait, to end Luna's runs as incomplete, or to go ahead and record the new dated name as
+  a departure (Jim Caton, 3 November 2026; integration/decisions-2026-11-03-kevin-autonomy-exp1.md).
 
 ## 7. What does not change
 
