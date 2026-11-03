@@ -18,7 +18,7 @@ digraph "A1-packages" {
     "serve" [label="serve\n(13 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="serve/__init__.py:"];
   }
   subgraph "cluster_checks" { label="Check runners (baseagent.checks)" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "baseagent.checks" [label="baseagent.checks\n(7 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/__init__.py:"];
+    "baseagent.checks" [label="baseagent.checks\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/__init__.py:"];
   }
   subgraph "cluster_models" { label="Models" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.markets" [label="baseagent.markets\n(zi_traders)\n(2 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/__init__.py:"];
@@ -61,7 +61,7 @@ digraph "A1-packages" {
   "augment" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="6"];
   "augment" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
   "baseagent.checks" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="4"];
-  "baseagent.checks" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
+  "baseagent.checks" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="9"];
   "baseagent.markets" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="6"];
   "baseagent.markets" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="4"];
   "baseagent.markets.cda" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="3"];

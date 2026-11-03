@@ -1242,11 +1242,14 @@
    "baseagent/agent.py",
    "baseagent/capability.py",
    "baseagent/checks/__init__.py",
+   "baseagent/checks/_json.py",
    "baseagent/checks/_repo.py",
    "baseagent/checks/_report.py",
    "baseagent/checks/_schema.py",
    "baseagent/checks/drift.py",
    "baseagent/checks/manifest.py",
+   "baseagent/checks/runs.py",
+   "baseagent/checks/stream.py",
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
    "baseagent/markets/__init__.py",
@@ -1345,7 +1348,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "a0c518e2ce3b998447a27545457e336d42d0473b9a50c632bf09c9dfbb8f1bfa",
+  "inputs_sha256": "1d1c1fd0444dac4b7ae86fecdd11c889f10e5deec8ff7c4d62fb9afa15cc893b",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
