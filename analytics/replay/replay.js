@@ -4,7 +4,7 @@ import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryPa
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { axisControls, badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin } from "../lib/ui.js";
-import { logNote, pairPoints } from "../lib/xaxis.js";
+import { logNote, pairPoints, scalarCol, sumDropped } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -360,17 +360,12 @@ function drawSeries() {
   const ax = axis.state, xName = ax.x, byTime = !xName;
   const style = { color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 };
   const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null, ...style }));
-  const logOff = { x: 0, y: 0 };
-  lines.forEach((l) => {   // what a log axis leaves out over every run's samples, each counted on one axis (UX-006)
-    const tr = state.runs[lines.indexOf(l)].trace;
-    const xs = byTime ? l.t : tr.frames.map((f) => (Number.isFinite(f.scalars[xName]) ? f.scalars[xName] : null));
-    const pp = pairPoints(l.t, xs, l.y, { logX: ax.logX, logY: ax.logY });
-    logOff.x += pp.dropped.nonPositiveX; logOff.y += pp.dropped.nonPositiveY;
-  });
+  // each run's samples paired with the x; what a log axis leaves out is counted over them, each on one axis (UX-006)
+  const paired = lines.map((l, k) => pairPoints(l.t, byTime ? l.t : scalarCol(state.runs[k].trace.frames, xName), l.y, { logX: ax.logX, logY: ax.logY }));
+  const logOff = sumDropped(paired);
   if (!byTime) {
     lines.forEach((l, k) => {
-      const tr = state.runs[k].trace;
-      const pp = pairPoints(l.t, tr.frames.map((f) => (Number.isFinite(f.scalars[xName]) ? f.scalars[xName] : null)), l.y, { logX: ax.logX, logY: ax.logY });
+      const pp = paired[k];
       // no label at the line's end: at a chosen x the runs end close together and the labels would collide; each dot names its run
       Object.assign(l, { pts: pp.pts, t: pp.pts.map((q) => q[0]), y: pp.pts.map((q) => q[1]), label: null });
     });
@@ -385,6 +380,7 @@ function drawSeries() {
     tip: (l, i) => (byTime ? [l.name, tOf(l.t[i]), `${state.series} = ${fmt(l.y[i])}`]
       : l.now ? [l.name, `${xName} = ${fmt(l.now[0])}`, `${state.series} = ${fmt(l.now[1])}`]
         : [l.name, tOf(l.pts[i][2]), `${xName} = ${fmt(l.pts[i][0])}`, `${state.series} = ${fmt(l.pts[i][1])}`]) });
+  const logText = logNote(logOff, byTime ? unit : xName, state.series);
   const now = byTime ? `the dashed line is the current ${unit}` : `the dark dot on each line is where it is at the current ${unit}, or at its last sample if it has ended${multi ? "; hover or focus a dot for its run" : ""}`;
   $("series-cap").textContent = (multi
     ? `${state.series} ${byTime ? "for each seed of this setting" : `against ${xName} for each seed of this setting`} (one line per run; ${now}). ` +
@@ -392,7 +388,7 @@ function drawSeries() {
     : `${state.series} by ${byTime ? unit : xName} (${now}).`) +
     (byTime ? "" : ` Each line joins its samples in time order, so where ${xName} falls it doubles back.`) +
     (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") +
-    (logNote(logOff, byTime ? unit : xName, state.series) ? ` ${logNote(logOff, byTime ? unit : xName, state.series)}` : "");
+    (logText ? ` ${logText}` : "");
   if (!byTime) {
     // the table: each run's samples by time, with the x and the series side by side
     const rows = state.runs.flatMap((r) => r.trace.frames.map((f) => [r.label, f.t, f.scalars[xName] ?? null, f.scalars[state.series] ?? null]));

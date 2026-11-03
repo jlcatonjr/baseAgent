@@ -38,6 +38,15 @@ export function direction(xs) {
   return up && down ? null : up ? "up" : down ? "down" : "flat";
 }
 
+// A table's column `name` ({columns, rows}), with non-finite values as null; null when the table has no such column.
+export function columnOf(tab, name) {
+  const ci = tab.columns.indexOf(name);
+  return ci < 0 ? null : tab.rows.map((r) => (finite(r[ci]) ? r[ci] : null));
+}
+
+// A trace's scalar `name` over its frames, with non-finite values as null.
+export const scalarCol = (frames, name) => frames.map((f) => (finite(f.scalars[name]) ? f.scalars[name] : null));
+
 // Pair x and y by sample index into [x, y, t, i] points (i: the sample's index). `pts`: the points a chart can draw
 // (finite, and positive on a log axis); `all`: every finite pair, which the statistics use whatever the scale. The
 // counts say what was left out and why. `xDir` is judged on every finite x, before anything is left out.
@@ -55,13 +64,14 @@ export function pairPoints(t, xs, ys, { logX = false, logY = false } = {}) {
   }
   // y's values over all its samples, even where x has none (a missing x column must not hide the run)
   const yCount = ys.slice(0, t.length).filter(finite).length;
-  return { pts, all, dropped, logDropped: dropped.nonPositiveX + dropped.nonPositiveY, yCount, xDir: direction(xs.slice(0, n)) };
+  return { pts, all, dropped, yCount, xDir: direction(xs.slice(0, n)) };
 }
 
-// True when x never decreases along the points, in their order.
-export function isNonDecreasing(pts) {
-  for (let i = 1; i < pts.length; i++) if (pts[i][0] < pts[i - 1][0]) return false;
-  return true;
+// What a log axis leaves out over runs from pairPoints, each sample counted on one axis (UX-006): {x, y}.
+export function sumDropped(runs) {
+  const off = { x: 0, y: 0 };
+  for (const r of runs) { off.x += r.dropped.nonPositiveX; off.y += r.dropped.nonPositiveY; }
+  return off;
 }
 
 // y at x by linear interpolation along points sorted by x ([x, y, t, i]); null outside their range, and null inside a
@@ -133,6 +143,9 @@ export function logNote({ x = 0, y = 0, band = 0 }, xName, yName) {
   const s = parts.length ? `${parts.join(" and ")} ${x + y === 1 ? "isn't" : "aren't"} drawn: a log axis can't show ${x + y === 1 ? "it" : "them"}.` : "";
   return (s + (band ? `${s ? " " : ""}The band is left blank at ${n(band, "point", "points")} where its lower edge is zero or below.` : "")).trim();
 }
+
+// The caption's sentence on a log scale's effect on the statistics (UX-001).
+export const sameOnEveryScale = (avg) => `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`;
 
 // Why bandAtX gave no band, as a clause for a caption ("<x> rises and falls within 9 of the 16 runs, so …"), with the
 // count of runs that caused it (UX-003). `total`: the runs considered.

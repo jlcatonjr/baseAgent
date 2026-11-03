@@ -67,7 +67,7 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
 {
   const pp = X.pairPoints([0, 1, 2, 3], [0, 2, null, 5], [1, -1, 3, 4], { logX: true, logY: true });
   ok(JSON.stringify(pp.pts) === JSON.stringify([[5, 4, 3, 3]]) && pp.dropped.missing === 1 && pp.dropped.nonPositiveX === 1 &&
-    pp.dropped.nonPositiveY === 1 && pp.logDropped === 2, `pairPoints drops and counts by reason: ${JSON.stringify(pp)}`);
+    pp.dropped.nonPositiveY === 1, `pairPoints drops and counts by reason: ${JSON.stringify(pp)}`);
   ok(pp.all.length === 3 && pp.yCount === 4, "pairPoints keeps every finite pair for the statistics, whatever the scale");
   ok(X.pairPoints([0, 1, 2], [1, 2], [1, 2, 3]).pts.length === 2, "pairPoints pairs by sample index up to the shortest column");
   ok(X.direction([1, 1, 2]) === "up" && X.direction([3, null, 2, 2]) === "down" && X.direction([5, 5]) === "flat" && X.direction([1, 3, 2]) === null,
@@ -99,7 +99,7 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
   ok(X.bandAtX([X.pairPoints([0, 1], [5, 5], [1, 2]), X.pairPoints([0, 1], [5, 5], [3, 4])], [0.5]).reason === "does not change", "no band when x is constant in every run");
   // x falls only where y <= 0: on log y those samples aren't drawn, but x still rises and falls, so still no band
   const dip = X.pairPoints([0, 1, 2, 3], [1, 3, 2, 4], [1, 2, -1, 3], { logY: true });
-  ok(dip.pts.length === 3 && X.isNonDecreasing(dip.pts) && dip.xDir === null && X.bandAtX([dip, r1], [0.5]).reason === "rises and falls",
+  ok(dip.pts.length === 3 && dip.pts.every((q, i) => !i || q[0] >= dip.pts[i - 1][0]) && dip.xDir === null && X.bandAtX([dip, r1], [0.5]).reason === "rises and falls",
     "whether x rises and falls is judged before the log drops");
   // a run with values but no x (its x column missing) is refused, not silently left out
   const noX = X.bandAtX([r1, X.pairPoints([0, 1, 2], [], [1, 2, 3])], [0.5]);
