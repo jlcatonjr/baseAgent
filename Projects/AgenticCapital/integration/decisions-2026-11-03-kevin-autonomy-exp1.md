@@ -36,9 +36,10 @@ oversees, decides any stop himself, and records it), and goes further on spendin
      which is outside the campaign. If one is needed, Luna ends there and is reported as incomplete, with the reason.
 2. **Spending: Kevin has the final say.** Jim's words: "Kevin has final say on spending. I am not in opposition to his
    raising the cap to any level he desires." Kevin may raise Luna's allocation, and the Part C total, to any level,
-   recording each raise with its reason in `MODEL_STATE.json` as before. This replaces condition (7) of scope
-   `exp1-t51-step13-14-operator-kevin-r2` (a raise beyond Part C needed a new clearance) for the rest of
-   Experiment 1. The OpenRouter credit limit on Kevin's key stays the guard that doesn't depend on the code; he sets it
+   recording each raise with its reason in `MODEL_STATE.json` as before. For the rest of Experiment 1 this replaces
+   "Part C is the hard cap" in condition (7) of scope `exp1-t51-step13-14-operator-kevin-r2`, and the note of
+   20 October that a raise beyond Part C was not Kevin's alone (scope `docs-t51-unattended-runs-note-r2-merge`). The
+   rest of condition (7) stands, including recording the balance and usage before and after each session. The OpenRouter credit limit on Kevin's key stays the guard that doesn't depend on the code; he sets it
    to what he is willing to spend.
 3. **Reports: Kevin keeps them, and sends them once at the end.** After each paid stage Kevin saves, in Luna's folder
    or beside his Part C record:

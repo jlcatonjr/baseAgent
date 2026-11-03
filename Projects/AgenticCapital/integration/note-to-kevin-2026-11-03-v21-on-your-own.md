@@ -49,6 +49,10 @@ to be able to finish Experiment 1 without me, so this is the last thing from me 
 
 ## Your approval file
 
+**One change to the amendment draft before you accept it:** in section 6, the "Model version" bullet now says that you
+decide on a new dated model (wait, end Luna as incomplete, or go ahead and record it as a departure), not Jim and you.
+Nothing else in `spec/AMENDMENT-T5-1-gpt-6-luna-draft.md` changed, and the four values are unaffected.
+
 `Projects/AgenticCapital/experiment1/plan/T5-1-APPROVED-v21.json`, in the v21 worktree. Write your own entry's `basis`,
 and use this as mine (it replaces the entry in the hand-off note):
 

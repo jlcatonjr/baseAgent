@@ -56,7 +56,9 @@ Jim's further decisions in the same session (3 November 2026, chosen from option
 
 - 0.2.8 on `release/0.2.8-luna`: reviewed, signed tag, offline wheel and recorded hash (Jim).
 - v21 on `main`: configuration, runner option, results folder and Kevin's environment checklist.
-- Kevin: the environment, preflight, comparator block and core screens; then his approval file for v21, and the
-  `@security` clearance for the new operator scope, before the runs.
+- Kevin: the environment and preflight; then his approval file for v21 (the `@security` clearance for the operator
+  scope is `exp1-luna-v21-execution`); then the bound preflight, the comparator block and the core screen. (Corrected
+  3 November: the comparator block and screens come after the approval file, as in the hand-off note.) The rest of the
+  campaign is Kevin's: `decisions-2026-11-03-kevin-autonomy-exp1.md`.
 
 Plan: `tmp/by-week/2026-W45/luna-0.2.8-v21-2026-11-03.plan.md`.
