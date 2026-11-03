@@ -68,7 +68,8 @@ export function mean(values, geometric = false) {
  * the axes' scale (a log axis only hides, when drawing, what it can't show; on a log x the grid points are spaced in
  * log x so the first decades aren't thin, and the mean at each of them is the same as on a linear axis):
  * - x = tick: the mean at each tick over the runs that have a value there;
- * - x moves one way in every run: the analytics app's bandAtX, on a linear grid over the x-range every run covers;
+ * - x moves one way in every run: the analytics app's bandAtX, on a grid (spaced in log x on a log x) over the x-range
+ *   every run covers;
  *   a point where some run has a gap gets no mean (y null), so the line breaks there instead of bridging it;
  * - otherwise (x rises and falls, e.g. population): no mean line, and the reason (xReason) for the chart to show.
  * Geometric for the series in GEOMETRIC. `runs` = [{ all | pts }] from pairPoints.
