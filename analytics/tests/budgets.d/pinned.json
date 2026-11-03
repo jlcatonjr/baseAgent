@@ -1,0 +1,28 @@
+{
+ "pages": {
+  "pin-one-family": {
+   "controls": 42,
+   "aboveFold": 24
+  },
+  "pin-compare": {
+   "controls": 39,
+   "aboveFold": 26
+  },
+  "pin-replay": {
+   "controls": 33,
+   "aboveFold": 27
+  },
+  "pin-accounting": {
+   "controls": 52,
+   "aboveFold": 25
+  },
+  "pin-one-run": {
+   "controls": 42,
+   "aboveFold": 21
+  },
+  "pin-narrow": {
+   "controls": 42,
+   "aboveFold": 24
+  }
+ }
+}

@@ -10,6 +10,8 @@ const $ = (id) => document.getElementById(id);
 const state = { m: null, source: null, url: null, run: null, table: null };
 
 initHeader();
+// the pinned settings say what they govern (UX-301)
+document.querySelector("[data-pin]").pinLabel = () => `Every chart below shows run ${$("run").value}`;
 openPanel($("open"), { kinds: ["folder"], params: ["manifest"], statusNode: $("status"), onOpen, what: "one run of an experiment: its record, how it ended, and every value it recorded over time",
   example: "index.html?manifest=../fixtures/schelling-sweep/manifest.json&run=r09" });
 $("run").addEventListener("change", () => showRun($("run").value).catch((e) => status($("status"), e.message, "error")));

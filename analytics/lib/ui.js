@@ -37,6 +37,7 @@ export function drawCompareNav(b = readBasket()) {
 export function initHeader() {
   initTheme(document.getElementById("theme"));
   drawCompareNav();
+  for (const n of document.querySelectorAll("[data-pin]")) pinOnScroll(n);   // the chart settings stay in view
 }
 
 // -- theme ------------------------------------------------------------------------------------------------------
@@ -534,4 +535,59 @@ export function runMarks(container, scope, { opacity = 100, sync = null, onApply
     styleBox ? el("span", { class: "inline" }, el("label", { for: styleBox.id, text: "Runs drawn as" }), styleBox) : null, noteEl));
   apply();
   return { apply, state, label: (text) => { name.textContent = text; } };
+}
+
+// -- pinned chart settings (Jim, 2026-11-02) -------------------------------------------------------------------
+// A block marked `data-pin` (a page's chart settings) stays at the top of the window once scrolling would take it out
+// of view, so a change shows at once in the charts below. It is fixed in place, never moved or copied (focus, labels
+// and ids stay), and a placeholder keeps its space so nothing below jumps. It pins only while it is at most a third of
+// the window high: on a phone or a short window it scrolls away as before. `scroll-padding-top` follows its height, so
+// a focused control or an in-page link is never left under it (WCAG 2.4.11). While pinned it is re-measured as it
+// changes (UX-300); one that grows past a third of the window unpins, and stays unpinned until the window changes size,
+// so it never flickers. Pinned, it is a group named by a line saying what it governs (UX-301): `node.pinLabel()` when
+// the page gives one, else its `data-pin-label`.
+const PIN_MAX = 1 / 3, PIN_PAD = 12;
+let pinCount = 0;
+export function pinOnScroll(node) {
+  const holder = el("div", { class: "pin-holder", "aria-hidden": "true" });
+  node.before(holder);
+  const label = el("p", { class: "pin-label", id: `pin-label-${++pinCount}` });
+  node.prepend(label);
+  node.setAttribute("role", "group");
+  node.setAttribute("aria-labelledby", label.id);
+  const name = () => { label.textContent = node.pinLabel?.() ?? node.dataset.pinLabel ?? "Chart settings"; };
+  name();
+  let pinned = false, natural = 0, blocked = null;
+  const unpin = () => {
+    pinned = false;
+    node.classList.remove("pinned");
+    for (const k of ["left", "width"]) node.style.removeProperty(k);
+    holder.style.removeProperty("height");
+    document.documentElement.style.removeProperty("--pin-h");
+  };
+  const update = () => {
+    if (node.closest("[hidden]")) { if (pinned) unpin(); return; }
+    if (blocked && (blocked[0] !== innerWidth || blocked[1] !== innerHeight)) blocked = null;
+    if (pinned && node.offsetHeight > innerHeight * PIN_MAX) { blocked = [innerWidth, innerHeight]; unpin(); }
+    if (!pinned) natural = node.offsetHeight;
+    const top = (pinned ? holder : node).getBoundingClientRect().top;
+    const want = top < 0 && natural > 0 && natural <= innerHeight * PIN_MAX && !blocked;
+    if (!want) { if (pinned) unpin(); return; }
+    if (!pinned) {
+      holder.style.height = `${natural}px`;   // the space it leaves, so the page below stays where it was
+      pinned = true;
+      node.classList.add("pinned");
+    }
+    name();
+    const r = holder.getBoundingClientRect();
+    node.style.left = `${r.left - PIN_PAD}px`;
+    node.style.width = `${r.width + 2 * PIN_PAD}px`;
+    document.documentElement.style.setProperty("--pin-h", `${node.offsetHeight}px`);
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  const ro = new ResizeObserver(update);
+  ro.observe(document.body);
+  ro.observe(node);   // a pinned bar is out of the flow, so its own changes don't resize the body
+  update();
 }

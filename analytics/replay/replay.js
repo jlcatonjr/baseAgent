@@ -14,6 +14,9 @@ const state = { runs: [], manifest: null, source: null, T: 0, tMin: 0, tMax: 0, 
 const runHref = (configId, runId) => `${viewHref("run", state.url, configId)}&run=${encodeURIComponent(runId)}`;
 
 initHeader();
+// the pinned settings say what they govern (UX-301)
+document.querySelector("[data-pin]").pinLabel = () => ["Replay", $("config-wrap").hidden ? null : $("config").selectedOptions[0]?.textContent,
+  $("series").selectedOptions[0]?.textContent].filter(Boolean).join(": ");
 openPanel($("open"), { kinds: ["folder", "file"], params: ["manifest", "trace"], statusNode: $("status"), onOpen,
   what: "saved traces frame by frame: one trace file, or the seeds of one family side by side",
   example: "index.html?trace=../fixtures/schelling-sweep/runs/r01/trace.json" });
@@ -367,8 +370,11 @@ function drawEvents() {
   }
   fig.hidden = false;
   const node = $("events-chart");
+  // measured before it is emptied: an empty chart has no height, and reading layout then would shorten the page and
+  // pull the scroll position up (a redraw near the bottom jumped)
+  const width = Math.max(200, node.clientWidth || 600);
   node.replaceChildren();
-  const width = Math.max(200, node.clientWidth || 600), height = 220, m = { t: 12, r: 24, b: 36, l: 56 };
+  const height = 220, m = { t: 12, r: 24, b: 36, l: 56 };
   const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
   const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
   const iw = width - m.l - m.r, ih = height - m.t - m.b;

@@ -8,8 +8,10 @@ const MAX_RUN_POINTS = 20000;
 let clipSeq = 0;
 
 function svgFor(node, height) {
-  node.replaceChildren();
+  // measured before it is emptied: an empty chart has no height, and reading layout then would shorten the page and
+  // pull the scroll position up (a redraw near the bottom jumped)
   const width = Math.max(200, node.clientWidth || 600);
+  node.replaceChildren();
   const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width)
     .attr("height", height);
   return { svg, width, height, iw: width - M.left - M.right, ih: height - M.top - M.bottom };
@@ -158,8 +160,10 @@ function wrapInto(textSel, lines, x, lineH = 14) {
   lines.forEach((l, i) => textSel.append("tspan").attr("x", x).attr("dy", i ? lineH : 0).text(l));
 }
 export function dotInterval(node, { rows, margin = null, reference = null, xLabel = "", rowHeight = 34, xFormat = null }) {
-  node.replaceChildren();
+  // measured before it is emptied: an empty chart has no height, and reading layout then would shorten the page and
+  // pull the scroll position up (a redraw near the bottom jumped)
   const width = Math.max(200, node.clientWidth || 600);
+  node.replaceChildren();
   const narrow = width < NARROW;
   const LINE = 14;
   const noteW = rows.some((r) => r.note) ? Math.min(150, Math.max(64, 14 + 6.5 * Math.max(...rows.map((r) => (r.note ?? "").length)))) : 0;

@@ -237,6 +237,15 @@ In tables, a step from one row (a family, a run, an experiment) is a bold link w
 only inside sentences and navigation. The experiment's views are a flat strip of tabs, with the current one
 underlined. On a narrow screen the strip scrolls; the current tab stays in view, and an edge fades where more tabs lie.
 
+**Pinned settings.** On every page whose settings redraw the charts below (One family, Compare families, Replay, Run
+accounting and One run), the settings stay at the top of the window once scrolling would take them out of view, so a
+change shows at once in the charts. Pinned, the bar starts with a line saying what it governs (for example "Settings for
+every chart below: threshold=0.3"), and Replay's bar keeps the current tick. Nothing below jumps when it pins, and a
+focused control or an in-page link is never left under it. A bar taller than a third of the window is not pinned: on a
+phone, at 200% zoom or in a short window the settings scroll away as before. Controls beside the one chart they change
+(Compare's reference family; Run accounting's "Count as not completed", "Show" and "Share to chart") stay in place, and
+Results, Versions, the analysis file and Conformance have no chart settings to pin.
+
 **The average line.** On One family and Compare families, an "Average line" dropdown draws the trajectories' thick
 line as the median of the runs at each sample (the default) or their mean. The percentile band stays the same either
 way, and the line still stops where the first runs stop. The mean line is over every run sampled at that time, censored

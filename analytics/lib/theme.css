@@ -286,3 +286,18 @@ svg g.run-marks g.run.hot path:not(.hit) { stroke-width: 2.5px; stroke: var(--te
 .run-marks-controls .inline label { color: var(--text-secondary); font-size: 0.85rem; }
 .run-marks-note { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
 .run-marks-controls output { min-width: 3.5em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* Pinned chart settings (pinOnScroll): fixed at the top while scrolling, over the page, under tooltips. */
+html { scroll-padding-top: calc(var(--pin-h, 0px) + 8px); }
+[data-pin].pinned {
+  position: fixed; top: 0; z-index: 15; box-sizing: border-box; margin: 0; padding: 8px 12px;
+  background: var(--surface-1); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+[data-pin].pinned .run-marks-note { display: none; }   /* still the toggle's description */
+/* what the pinned bar governs (UX-301), shown only while pinned; compact rows while pinned (UX-303) */
+.pin-label { display: none; margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--text-primary); flex-basis: 100%; }
+[data-pin].pinned .pin-label { display: block; }
+[data-pin].pinned .controls, [data-pin].pinned.controls { gap: 4px 12px; }
+[data-pin].pinned .run-marks-controls { margin-top: 4px; }
+#tick-label.in-pin { flex-basis: 100%; margin: 0; }

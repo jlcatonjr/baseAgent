@@ -17,6 +17,8 @@ const NO_PHASE = "(no phase recorded)";
 const phaseOf = (r) => r.phase ?? NO_PHASE;
 
 initHeader();
+// the pinned settings say what they govern (UX-301)
+document.querySelector("[data-pin]").pinLabel = () => `Settings for every chart below: ${$("config").selectedOptions[0]?.textContent ?? ""}`;
 // Show each run, and how strongly (Jim, 2026-11-02): one control for every chart on the page, so each run's line and
 // value read against the median, band and mean. The captions say what is on screen (UX-283), so they are rebuilt when
 // the runs are shown or hidden.
@@ -310,9 +312,9 @@ function sampledText(series, every) {
 
 function drawDist(valued, label) {
   const node = $("dist");
-  node.replaceChildren();
-  if (!valued.length) { node.append(el("p", { class: "empty-state", text: "No run has a value." })); return; }
   const width = Math.max(200, node.clientWidth || 400), height = 170, m = { t: 16, r: 20, b: 40, l: 20 };
+  node.replaceChildren();   // emptied after measuring (see svgFor in lib/charts.js)
+  if (!valued.length) { node.append(el("p", { class: "empty-state", text: "No run has a value." })); return; }
   const svg = d3.select(node).append("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("width", width).attr("height", height);
   const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
   const iw = width - m.l - m.r, ih = height - m.t - m.b;

@@ -26,6 +26,8 @@ const EXAMPLE = `index.html?${["26424a9dceadbcb0", "2163c3ec4097060d", "7d2196a0
 const clearStep = (then) => ({ text: "Clear the choice", id: "clear", onClick: () => { store(BASKET_KEY, "[]"); drawCompareNav([]); then(); } });
 
 initHeader();
+// the pinned settings say what they govern (UX-301)
+document.querySelector("[data-pin]").pinLabel = () => `Settings for every chart below: ${plural(state.fams.length, "family", "families")}`;
 // Show each run, and how strongly (Jim, 2026-11-02): each family's runs against its mean.
 // One control for every chart on the page: each run's line in the trajectories and its dot behind each family's mean.
 // 80% at first, so completed (filled) and censored (hollow) runs stay told apart at 3:1 (UX-281); the captions say what

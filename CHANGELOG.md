@@ -92,6 +92,13 @@ private and is never published.
   - **Main merged in.** `origin/main` was merged into the branch. The daily summary was joined by appending; the
     security log is main's bytes plus this branch's rows.
   - **Cleanup.** The round-2 lane worktrees were removed.
+- Analytics: pinned chart settings (plan `tmp/by-week/2026-W45/pinned-controls/`). On One family, Compare families,
+  Replay, Run accounting and One run, the settings stay at the top of the window while scrolling (`pinOnScroll`, for
+  every `[data-pin]` block): a placeholder keeps their space, scroll padding keeps focus clear of them, and the bar
+  names what it governs. A bar taller than a third of the window is not pinned. Charts are now measured before they are
+  emptied, so a redraw near the bottom of a page no longer pulls the scroll position up. `@ux-designer`'s audit
+  (UX-300..306) is applied, except two hand checks (below). Checks: `tests/pages/pinned.mjs`, proven by the 15
+  mutations in `tests/mutations.d/pinned.mjs`.
 - Analytics: an "Average line" dropdown on One family and Compare families draws the trajectories' thick line as the
   median (the default) or the mean at each sample (`?avg=mean`); `bandByTick` gives each sample's mean, and the
   trajectories' tables add a mean column. Checks: `tests/pages/avg_line.mjs`, proven by `tests/mutations.d/avg_line.mjs`
