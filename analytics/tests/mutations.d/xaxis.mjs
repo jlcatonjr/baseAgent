@@ -45,5 +45,7 @@ export function register({ edit }) {
       apply: (r) => edit(r, "replay/replay.js", (s) => s.replace("  if (open) twin.open = true;\n", "")) },
     { name: "no reason announced where the band table was", only: "x-one-family-none", expect: "in its place the reason, announced",
       apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace('el("p", { class: "notice info", role: "status", text: `No band table by', 'el("p", { class: "notice info", text: `No band table by')) },
+    { name: "the log-scale caption leaves out the band the chart draws", only: "x-one-family", expect: "log x and y: the caption says so",
+      apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace("` ${sameOnEveryScale(avg)}`", "` ${sameOnEveryScale(avg, { band: false })}`")) },
   ];
 }

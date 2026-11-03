@@ -25,7 +25,8 @@ export function t975(df) {
 }
 export const WILSON_METHOD = "Wilson score interval, 95%";
 
-const finite = (v) => typeof v === "number" && Number.isFinite(v);
+// A finite number (not null, NaN or ±Infinity); shared with lib/xaxis.js and the DGA viewer.
+export const finite = (v) => typeof v === "number" && Number.isFinite(v);
 
 export function values(xs) {
   return xs.filter(finite);
