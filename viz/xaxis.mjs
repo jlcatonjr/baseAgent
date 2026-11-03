@@ -8,8 +8,8 @@
 // Projects/DistributedGeneticAlgorithms/08-viz-x-axis-and-reference-visualizations.md.
 // A series is an array of numbers or nulls aligned to a tick array (index i <-> tick ticks[i]); the recorder keeps
 // that alignment (viz/index.html `record`).
-import { mean as arithmeticMean } from "../analytics/lib/stats.js";
-import { bandAtX, direction, pairPoints as pairShared, xReason } from "../analytics/lib/xaxis.js";
+import { finite, mean as arithmeticMean } from "../analytics/lib/stats.js";
+import { bandAtX, direction, pairPoints as pairShared, sameOnEveryScale, xReason } from "../analytics/lib/xaxis.js";
 
 export const TICK = "tick";
 // A derived clock: running total of `exchanges` (units settled per tick) — the paper's transactions time.
@@ -17,8 +17,6 @@ export const CUM_EXCHANGES = "cumulative exchanges";
 // Series whose cross-run mean is geometric. The reference takes `gmean` of every series named *price; of the DGA's
 // series only `average_price` is one (price_dispersion is a spread, not a price, so it stays arithmetic).
 export const GEOMETRIC = new Set(["average_price"]);
-
-const finite = (v) => typeof v === "number" && Number.isFinite(v);
 
 /** Running total of a per-tick count; a null (no record yet, e.g. tick 0) counts as 0. */
 export function cumulative(values) {
@@ -55,6 +53,9 @@ export function pairPoints(ticks, xs, ys, { burnIn = 0, logX = false, logY = fal
 
 /** True when x moves one way along the points (in tick order): draw a function line; otherwise a path with dots. */
 export const isMonotone = (pts) => direction(pts.map((p) => p[0])) !== null;
+
+// The caption on a log scale, shared with the analytics app; the viewer's ensemble draws a mean and no band.
+export { sameOnEveryScale };
 
 /** Mean of finite values; geometric when `geometric` (values must be > 0, others are skipped). */
 export function mean(values, geometric = false) {

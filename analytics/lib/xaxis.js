@@ -16,11 +16,9 @@
 // The statistics never depend on the scale chosen for display: they use every finite sample and linear interpolation
 // whatever the axes, on a linear grid (or, on request, one spaced in log x: where the points sit changes, not the value
 // at a point); a log axis only leaves out, when drawing, what it can't draw.
-import { mean, quantile } from "./stats.js";
+import { finite, mean, quantile } from "./stats.js";
 
 export const TIME = "";   // the default x: the samples' own t (tick or period)
-
-const finite = (v) => typeof v === "number" && Number.isFinite(v);
 
 // The axis scales a reader can choose, as one choice: [value, label, logX, logY].
 export const SCALES = [["linear", "linear", false, false], ["logy", "log y-axis", false, true], ["logx", "log x-axis", true, false],
@@ -150,8 +148,11 @@ export function logNote({ x = 0, y = 0, band = 0 }, xName, yName) {
   return (s + (band ? `${s ? " " : ""}The band is left blank at ${n(band, "point", "points")} where its lower edge is zero or below.` : "")).trim();
 }
 
-// The caption's sentence on a log scale's effect on the statistics (UX-001).
-export const sameOnEveryScale = (avg) => `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`;
+// The caption's sentence on a log scale's effect on the statistics (UX-001). `band: false` for a chart with an average
+// and no band (the DGA viewer's ensemble).
+export const sameOnEveryScale = (avg, { band = true } = {}) => (band
+  ? `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`
+  : `The ${avg} is computed the same way on every scale; the scale changes only how it is drawn.`);
 
 // Why bandAtX gave no band, as a clause for a caption ("<x> rises and falls within 9 of the 16 runs, so …"), with the
 // count of runs that caused it (UX-003). `total`: the runs considered.

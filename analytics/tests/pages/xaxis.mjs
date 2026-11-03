@@ -128,7 +128,7 @@ export function register({ check, ROOT, path, fs }) {
           ch.texts.includes("level (log scale)") && ch.texts.includes("change (log scale)"), JSON.stringify(ch));
         check(P, "log x and y: the caption says so, and counts the samples a log axis can't draw, by axis", cap.includes("Scale: log on both axes.") &&
           cap.includes(`${offX} samples with level at zero or below`) && (offY ? cap.includes(`${offY} sample`) : !cap.includes("with change at zero or below")) &&
-          cap.includes("computed the same way on every scale"), `${offX}/${offY}: ${cap}`);
+          cap.includes("and band are computed the same way on every scale"), `${offX}/${offY}: ${cap}`);
         check(P, "the band's numbers are the same on every scale", JSON.stringify(await rows(page, "#traj-twin")) === JSON.stringify(rs), "");
         check(P, "the address keeps the scale", param(page, "scale") === "loglog", page.url());
         await page.reload();

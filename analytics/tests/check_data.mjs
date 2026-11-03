@@ -65,6 +65,11 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
 
 // 5. a chosen x-axis (lib/xaxis.js)
 {
+  // the log-scale caption, word for word as the pages printed it before it gained a no-band form (FU3, 2026-11-03)
+  for (const avg of ["mean", "median"])
+    ok(X.sameOnEveryScale(avg) === `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`,
+      `sameOnEveryScale(${avg}) is unchanged`);
+  ok(S.finite(0) && S.finite(-1.5) && ![null, undefined, NaN, Infinity, -Infinity, "1"].some(S.finite), "finite: numbers only, not null, NaN, ±Infinity or strings");
   const pp = X.pairPoints([0, 1, 2, 3], [0, 2, null, 5], [1, -1, 3, 4], { logX: true, logY: true });
   ok(JSON.stringify(pp.pts) === JSON.stringify([[5, 4, 3, 3]]) && pp.dropped.missing === 1 && pp.dropped.nonPositiveX === 1 &&
     pp.dropped.nonPositiveY === 1, `pairPoints drops and counts by reason: ${JSON.stringify(pp)}`);

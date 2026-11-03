@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   TICK, CUM_EXCHANGES, cumulative, xOptions, xValues, pairPoints, isMonotone, mean, ensembleMean, polyfit, finalValues,
+  sameOnEveryScale,
 } from "./xaxis.mjs";
 import { interpolate } from "../analytics/lib/xaxis.js";
 
@@ -76,6 +77,10 @@ ok(near(mean([1, 4, 16], true), 4) && near(mean([1, 2, null, 3]), 2) && mean([])
   const f = finalValues(runs, "y");
   ok(f.length === 1 && f[0].y === 2 && f[0].t === 1, "final value is the last finite one; empty runs are skipped");
 }
+
+// the log-scale caption: the viewer's ensemble note, word for word as it read before the shared no-band form (FU3)
+ok(sameOnEveryScale("mean", { band: false }) === "The mean is computed the same way on every scale; the scale changes only how it is drawn.",
+  "sameOnEveryScale's no-band form is the viewer's sentence");
 
 // ---- the committed fixtures -------------------------------------------------------------------------------------
 // Series as the viewer's recorder sees them: the Python fixtures carry lifted `series`; the native ones keep their

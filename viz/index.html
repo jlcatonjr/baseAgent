@@ -1297,7 +1297,7 @@ function drawEnsemble() {
     if (live.some((g) => g.mean.mode === "grid")) notes.push("Each mean is drawn only over the x-range that all runs of its breed set cover.");
     const blank = d3.sum(live, (g) => g.mean.blank);
     if (blank) notes.push(`The mean is left blank at ${blank} point${blank > 1 ? "s" : ""} where a run has no value, rather than bridged.`);
-    if (v.logX || v.logY) notes.push("The mean is computed the same way on every scale; the scale changes only how it is drawn.");
+    if (v.logX || v.logY) notes.push(XA.sameOnEveryScale("mean", { band: false }));
   }
   $("ens-status").textContent = notes.join(" ");
   $("ens-status").classList.toggle("warn", Boolean(reason && showMean));
