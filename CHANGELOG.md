@@ -6,6 +6,78 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-11-03
+
+A roster addition for Experiment 1: GPT-6 Luna (`openai/gpt-6-luna`) at OpenAI (`openai`), with reasoning effort
+"none", in the core condition only, and the backend change it needs: `augment/backends/openrouter.py` now handles an
+endpoint's long-prompt price tiers. No market, agent, prompt, driver or analysis code changes. The uniformity manifest
+(every entry's `context_digest`), one endpoint snapshot, one evidence file, the policy pin, the pricing check's roster
+and the tests that pin them change.
+
+### Why
+
+Kevin Vallier proposed Luna on 26 October 2026 and agreed the entry on 3 November 2026, with the temperature caveat. In
+his checks on the reliability screen's 240 prompts, from his own account, Luna with reasoning effort "none" reported 0
+reasoning tokens on every reply. Capped at 8 output tokens it answered all 240, every reply usable, at 5 output tokens
+per reply, every call served by OpenAI, for $0.017 in all. With `require_parameters`, OpenRouter refused temperature
+0.0 and 1.0 for this endpoint ("No endpoints found that can handle the requested parameters"). So Luna runs at OpenAI's
+documented default temperature and has no temperature-zero cells. Entry: Jim Caton, 3 November 2026.
+
+### Added
+
+- **Manifest entry** `gpt-6-luna` core only. Its profile sends reasoning `{effort: "none"}`, at most 8 output tokens
+  and seed rule `call-identity-v1-int31`, and no sampling parameter: the `openai` endpoint lists none of them.
+- **Snapshot** `augment/backends/snapshots/openai__gpt-6-luna.endpoints.json` (sha256 `262392101a688723…`, fetched
+  2026-11-03T16:26:39Z): OpenRouter's public endpoint listing. The pinned `openai` endpoint's standard price is $0.10
+  per million input tokens and $0.50 per million output tokens.
+- **Evidence** `experiments/harness/evidence/gpt6luna_probes_2026-11-03.json` (sha256 `a22e823bc9f3c683…`): the
+  summaries of Kevin's three checks (26 October reasoning, 2 November capped, 3 November temperature), copied verbatim.
+- **Policy rows**: six `provider_fixed` rows for `gpt-6-luna` @ `openai`, each equal to the core standard:
+  - `temperature` 1, `top_p` 1, `frequency_penalty` 0 and `presence_penalty` 0, OpenAI's documented defaults (OpenAPI
+    spec, openai/openai-openapi commit 73e5f9e0). The temperature row is approved by Kevin and Jim with the caveat;
+    the others rest on gpt-4.1-mini's documented basis;
+  - `top_k` and `min_p` 0 under the absent-sampler rule, as for gpt-4o-mini and gpt-4.1-mini.
+- **Policy pin** `fd3313f8…` (was `9c2f7a7b…`).
+
+### Changed
+
+- **Long-prompt price tiers** (`augment/backends/openrouter.py`; Jim Caton, 3 November 2026). Luna's listing carries
+  `pricing.overrides`: higher prices from 272,000 prompt tokens. Before 0.2.8 any such field failed every price read
+  closed, so Luna could not be priced, reserved or drift-checked. Now:
+  - `endpoint_tariff` accepts `overrides` only as a non-empty list of tiers, each with an integer `min_prompt_tokens`
+    above 0 and every other value a valid price; anything else still fails closed. The tariff it returns is the base
+    rate, unchanged for every caller: a tier is never a priced component.
+  - `endpoint_tier_floor` gives the lowest tier threshold, or none.
+  - Before a call (`answer` and `build_request`), a request whose prompt could reach that threshold is refused with
+    `ProfileMismatch`, and no call is made. The bound can't undercount: the prompt's UTF-8 bytes plus 64 tokens for
+    the message template (`TIER_MARGIN_TOKENS`). Experiment 1's prompts are about 690 tokens.
+  - After a call, a reported `prompt_tokens` at or above the threshold is never priced at the base rate. It is named
+    in `usage_invalid`, and the count is kept as `tier_breach`. The coordinator settles it at its reservation and
+    halts the directory (an accounting halt), as for any invalid usage.
+- **Every entry's `context_digest` changes in 0.2.8**, because it binds `openrouter.py`'s sha256. All 25 entries are
+  rebuilt; the digest rebuild changes neither `params_digest` nor the policy pin. The 0.2.5 Gemma 4 test fixture is
+  rebuilt the same way. Endpoints without tiers behave exactly as before. Models already running keep their own
+  environments and wheels (0.2.7 and earlier), pinned to their own digests.
+- **A changed dated model name is blocking drift** (`experiments/harness/check_snapshot_drift.py`; Jim Caton,
+  3 November 2026). The endpoint `name`, which carries the dated model version ("OpenAI | openai/gpt-6-luna-20260922"),
+  joins the blocking fields, matched by tag. A live check of all 18 snapshots on 3 November 2026 found no name that
+  differs from its snapshot, so the rule applies to every snapshot. The script is not part of the code identity or of
+  any digest.
+- **The flex and priority tiers** (Jim Caton, 3 November 2026: record and reconcile, no code change). OpenRouter's
+  receipt names the provider "OpenAI" for the pinned `openai` endpoint and for `openai/flex` and `openai/fast` alike,
+  so the receipt can't tell them apart; costs are recorded per call and reconciled against the standard rate in the
+  cost report after the screens.
+- **The pricing check's roster** (`experiments/harness/manifest_preflight.py`) names `gpt-6-luna` and prices it at core
+  only (`PRICING_CORE_ONLY`), because it has no t0 entry.
+
+### Unchanged
+
+`allowed_exceptions`, `policy_exceptions` and `reasoning_reporting` are unchanged: reasoning is sent, and provider
+"OpenAI" already has its reporting row. The other entries' profiles and `setup.py` are unchanged; the wheel carries
+the new manifest, pin and backend as it carries every release's. `simulation_code` changes, because it covers the
+backend, the manifest and the snapshots, so 0.2.8 needs its own configuration (v21) and approval. The runs pinned to
+0.2.7 are unaffected.
+
 ## [0.2.7] - 2026-10-22
 
 The run-level reasoning rule for Experiment 1, decided by Kevin Vallier as PI on 22 October 2026, with Jim Caton's

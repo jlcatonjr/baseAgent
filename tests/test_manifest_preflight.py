@@ -907,6 +907,12 @@ def _priced(results, config="Projects/AgenticCapital/experiment1/config/experime
     return lambda *a, **k: _Proc(stdout=json.dumps({"config": config, "results": results}))
 
 
+def _priced_pairs():
+    """The (model, condition) pairs the pricing check prices: every roster model at each condition, a
+    PRICING_CORE_ONLY model (0.2.8: gpt-6-luna, no t0 entry) at core only."""
+    return [(n, c) for n in M.PRICING_ROSTER for c in M.CONDITIONS if c == "core" or n not in M.PRICING_CORE_ONLY]
+
+
 def _recipe():
     return {"input_usd_per_mtok": 0.1, "output_usd_per_mtok": 0.4, "max_output_tokens": 8, "input_copies": 1,
             "overhead_tokens": 64}
@@ -918,7 +924,7 @@ def test_pricing_check_prices_the_roster_and_the_reserve_with_the_production_rec
     out = REAL_PRICING_CHECK(M.U.load_manifest(M.MANIFEST))
     assert out["ok"] and out["error"] is None and out["missing"] == [], out
     got = {(x["model"], x["condition"]): x for x in out["results"]}
-    assert set(got) == {(n, c) for n in M.PRICING_ROSTER for c in M.CONDITIONS}
+    assert set(got) == set(_priced_pairs())                                       # 0.2.8: gpt-6-luna is core only
     assert all(x["ok"] for x in got.values())
     assert got[("gpt-4.1-mini", "core")]["recipe"]["input_usd_per_mtok"] == pytest.approx(0.4)
     assert got[("gemini-2.5-flash-lite", "t0")]["recipe"]["output_usd_per_mtok"] == pytest.approx(0.4)
@@ -942,7 +948,8 @@ def test_pricing_check_fails_closed():
     """A refused recipe, a missing roster entry, a missing result, a failed or garbled subprocess: never ok."""
     m = M.U.load_manifest(M.MANIFEST)
     entries, missing = M.pricing_entries(m)
-    assert missing == [] and len(entries) == 2 * len(M.PRICING_ROSTER)
+    assert missing == [] and len(entries) == 2 * len(M.PRICING_ROSTER) - len(M.PRICING_CORE_ONLY)
+    assert M.PRICING_CORE_ONLY == {"gpt-6-luna"}                                 # 0.2.8: no t0 entry (no temperature)
     ok = [{"model": e["model"], "condition": e["condition"], "ok": True, "recipe": _recipe()} for e in entries]
     assert REAL_PRICING_CHECK(m, run=_priced(ok))["ok"]
     refused = [dict(x, ok=False, error="ValueError: the pinned endpoint charges a audio price the reservation does "
@@ -990,7 +997,7 @@ def test_a_refused_recipe_fails_the_dry_run_and_aborts_live_before_the_key(monke
 def test_pricing_check_mode_writes_its_evidence_exclusively(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(M, "pricing_check", lambda manifest, specs=(), **k: REAL_PRICING_CHECK(
         manifest, specs, run=_priced([{"model": n, "condition": c, "ok": True, "recipe": _recipe()}
-                                      for n in M.PRICING_ROSTER for c in M.CONDITIONS])))
+                                      for n, c in _priced_pairs()])))
     monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path)
     assert M.main(["--pricing-check"]) == 0 and list(tmp_path.iterdir()) == []
     assert M.main(["--pricing-check", "--date", "2026-10-05"]) == 0
@@ -1018,6 +1025,7 @@ def test_the_pricing_roster_is_the_manifest_s_and_the_configuration_s():
     version = json.loads(cfg.read_text())["version"]
     # baseAgent 0.2.2: gemma-4-31b-it (Kevin's roster decision of 13 Oct 2026) joins the manifest on release/0.2,
     # while the configuration that names it (v16) is changed on main; v15, which ac_sim.py names here, does not.
-    not_yet_in_config = {"gemma-4-31b-it", "gemini-3.1-flash-lite"}   # 0.2.4: configuration v17, on main
+    not_yet_in_config = {"gemma-4-31b-it", "gemini-3.1-flash-lite",   # 0.2.4: configuration v17, on main
+                         "gpt-6-luna"}                               # 0.2.8: configuration v21, on main
     assert not any(n in version for n in not_yet_in_config)
     assert all(n in version for n in set(M.PRICING_ROSTER) - not_yet_in_config) and "gpt-4.1-mini in reserve" in version
