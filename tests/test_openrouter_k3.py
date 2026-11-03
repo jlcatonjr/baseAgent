@@ -14,6 +14,7 @@ import sys
 import pytest
 
 from augment.backends import openrouter as OR
+from baseagent.production.decider import invalid_response
 from test_openrouter_backend import (CHAT_OK, FAKE_KEY, JEV_OK, JEV_PROFILE, JEV_SNAP, PROFILE, PROMPT,
                                            Transport, chat, snap)
 
@@ -253,3 +254,99 @@ def test_well_formed_replies_are_the_v2_tag_meta_plus_exactly_the_v3_fields(cls,
     _check_v3_fields(cls, ours, reply)
     stripped = {k: v for k, v in ours.items() if k not in _V3}
     assert json.dumps(stripped, sort_keys=False) == json.dumps(theirs, sort_keys=False)
+
+
+# ------------------------------------------------------------------------------------------ 0.2.8 long-prompt tiers
+# Jim Caton, 3 Nov 2026: a pricing `overrides` tier list is checked for well-formedness, every call is priced at the
+# base rate, and any call whose prompt could reach the lowest tier's threshold is refused (fail-closed).
+BASE = {"prompt": "0.0000001", "completion": "0.0000005"}
+TIER = {"min_prompt_tokens": 272000, "prompt": "0.0000002", "completion": "0.00000075", "input_cache_read": "0.00000002"}
+
+
+def tiered(*tiers, floor=None):
+    t = list(tiers) or [dict(TIER, min_prompt_tokens=floor) if floor is not None else TIER]
+    return snap(pricing=dict(BASE, overrides=t))
+
+
+def test_a_well_formed_tier_list_is_not_a_priced_component():
+    s = tiered(TIER, dict(TIER, min_prompt_tokens=128000))
+    assert OR.endpoint_tariff(s, "deepinfra/fp8") == pytest.approx({"prompt": 1e-7, "completion": 5e-7})
+    assert OR.endpoint_prices(s, "deepinfra/fp8") == pytest.approx((0.1, 0.5))
+    assert OR.endpoint_tier_floor(s, "deepinfra/fp8") == 128000                       # the LOWEST threshold
+
+
+def test_no_tiers_no_floor():
+    assert OR.endpoint_tier_floor(priced(**BASE), "deepinfra/fp8") is None
+    assert OR.endpoint_tier_floor(snap(), "deepinfra/fp8") is None                     # no pricing at all
+    for slug, pin in (("meta-llama/llama-3.1-8b-instruct", "deepinfra/fp8"), ("openai/gpt-4.1-mini", "openai")):
+        assert OR.endpoint_tier_floor(OR.load_snapshot(slug), pin) is None
+
+
+def test_the_luna_snapshot_validates_with_its_272k_floor():
+    s = OR.load_snapshot("openai/gpt-6-luna")
+    assert OR.endpoint_prices(s, "openai") == pytest.approx((0.1, 0.5))               # the base rate, $/M
+    assert OR.endpoint_tier_floor(s, "openai") == 272000
+
+
+@pytest.mark.parametrize("overrides", [
+    [], {}, "272000", None,                                                            # not a non-empty list
+    ["x"], [None],                                                                     # a tier that is not an object
+    [dict(BASE)],                                                                      # no threshold
+    [dict(BASE, min_prompt_tokens=0)], [dict(BASE, min_prompt_tokens=-1)],
+    [dict(BASE, min_prompt_tokens=272000.0)], [dict(BASE, min_prompt_tokens="272000")],
+    [dict(BASE, min_prompt_tokens=True)],
+    [dict(TIER, prompt="-0.0000002")], [dict(TIER, completion="nan")], [dict(TIER, prompt=True)],
+    [dict(TIER, input_cache_read={"x": 1})],                                           # every tier price is checked
+    [TIER, "x"],                                                                       # every tier is checked
+])
+def test_a_malformed_tier_list_fails_closed(overrides):
+    s = snap(pricing=dict(BASE, overrides=overrides))
+    for fn in (OR.endpoint_tariff, OR.endpoint_prices, OR.endpoint_tier_floor):
+        with pytest.raises(OR.ProfileMismatch):
+            fn(s, "deepinfra/fp8")
+    with pytest.raises(OR.ProfileMismatch):                                             # and the backend refuses it
+        chat(snapshot=s)
+
+
+def _tiered_chat(floor, reply=CHAT_OK):
+    return chat(snapshot=tiered(floor=floor), reply=reply)
+
+
+def test_a_prompt_that_could_reach_the_floor_is_refused_before_the_call():
+    n = len(PROMPT.encode("utf-8")) + OR.TIER_MARGIN_TOKENS                            # the bound for PROMPT
+    for floor in (n, n - 1, 1):                                                        # at and above the floor
+        be, t = _tiered_chat(floor)
+        with pytest.raises(OR.ProfileMismatch, match="long-prompt tier"):
+            be.answer(PROMPT)
+        with pytest.raises(OR.ProfileMismatch, match="long-prompt tier"):
+            be.build_request(PROMPT)                                                   # the reservation path too
+        assert t.calls == []
+    be, t = _tiered_chat(n + 1)                                                        # just below: sent
+    assert be.answer(PROMPT) == "1" and len(t.calls) == 1
+
+
+def test_the_pre_call_bound_counts_utf8_bytes_not_characters():
+    prompt = "é" * 100                                                                 # 100 characters, 200 bytes
+    be, t = _tiered_chat(200 + OR.TIER_MARGIN_TOKENS)
+    with pytest.raises(OR.ProfileMismatch):
+        be.answer(prompt)
+    assert t.calls == []
+
+
+def test_a_reported_prompt_count_at_the_floor_is_a_breach_never_priced_at_base():
+    floor = 100_000
+    for pt in (floor, floor + 1):
+        be, _ = _tiered_chat(floor, reply=dict(CHAT_OK, usage=dict(CHAT_OK["usage"], prompt_tokens=pt)))
+        m = be.answer(PROMPT).meta
+        assert "prompt_tokens" not in m and m["usage_invalid"] == ["prompt_tokens"]
+        assert m["tier_breach"] == {"prompt_tokens": pt, "tier_floor": floor}
+        assert invalid_response(m)                                                     # the coordinator halts
+    be, _ = _tiered_chat(floor, reply=dict(CHAT_OK, usage=dict(CHAT_OK["usage"], prompt_tokens=floor - 1)))
+    m = be.answer(PROMPT).meta
+    assert m["prompt_tokens"] == floor - 1 and "usage_invalid" not in m and "tier_breach" not in m
+
+
+def test_a_breach_keeps_other_invalid_fields():
+    be, _ = _tiered_chat(10_000, reply=dict(CHAT_OK, usage=dict(CHAT_OK["usage"], prompt_tokens=20_000, cost=-1)))
+    m = be.answer(PROMPT).meta
+    assert m["usage_invalid"] == ["cost", "prompt_tokens"] and m["tier_breach"]["prompt_tokens"] == 20_000

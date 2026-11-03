@@ -191,7 +191,11 @@ PRICING_CHECK = REPO / "experiments" / "harness" / "production_pricing_check.py"
 PRICING_ROSTER = ("gpt-4o-mini", "gemma-3-27b-it", "llama-3.3-70b-instruct", "gemini-2.5-flash-lite",
                   "gpt-4.1-mini",   # harness-a12-v5: qwen3-30b-a3b-instruct-2507 left the roster (excluded, 6 Oct 2026)
                   "gemma-4-31b-it",  # baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (configuration v16, on main)
-                  "gemini-3.1-flash-lite")  # baseAgent 0.2.4: replaces gemini-2.5-flash-lite (Jim, 21 Oct 2026; v17, on main)
+                  "gemini-3.1-flash-lite",  # baseAgent 0.2.4: replaces gemini-2.5-flash-lite (Jim, 21 Oct 2026; v17, on main)
+                  "gpt-6-luna")  # baseAgent 0.2.8: Kevin's proposal of 26 Oct 2026, agreed 3 Nov 2026 (core only; v21, on main)
+# baseAgent 0.2.8: roster models priced at core only, because they have no t0 entry (gpt-6-luna's endpoint takes no
+# temperature, so it has no temperature-zero cells; Kevin's temperature caveat, 3 Nov 2026). Every other model: CONDITIONS.
+PRICING_CORE_ONLY = frozenset({"gpt-6-luna"})
 PRICING_SCHEMA = "baseagent.manifest-preflight-pricing/v1"
 PRICING_TIMEOUT_S = 300
 
@@ -993,12 +997,13 @@ def write_evidence(out: dict, key: Optional[str], evidence_dir: pathlib.Path) ->
 
 # ------------------------------------------------------------------------------------------ production pricing (free)
 def pricing_entries(manifest: dict, specs=()) -> "tuple[list, list]":
-    """The entries the pricing check prices: every PRICING_ROSTER model at core and t0, then every selected manifest
-    spec not already listed; and the roster's (model, condition) pairs that have no chat entry in the manifest."""
+    """The entries the pricing check prices: every PRICING_ROSTER model at core and t0 (a PRICING_CORE_ONLY model at core
+    only), then every selected manifest spec not already listed; and the roster's (model, condition) pairs that have no
+    chat entry in the manifest."""
     chat = [e for e in manifest.get("models", []) if isinstance(e, dict) and e.get("backend") == "chat"]
     rows, missing, seen = [], [], set()
     for name in PRICING_ROSTER:
-        for cond in CONDITIONS:
+        for cond in (("core",) if name in PRICING_CORE_ONLY else CONDITIONS):
             e = next((x for x in chat if x.get("model") == name and x.get("condition") == cond), None)
             if e is None:
                 missing.append(f"{name}/{cond}")
