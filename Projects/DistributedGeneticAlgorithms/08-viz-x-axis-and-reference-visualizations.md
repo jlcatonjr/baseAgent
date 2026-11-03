@@ -301,7 +301,7 @@ Until both were on `main`, the viewer and the app each had their own copy of the
 `analytics/lib/xaxis.js` holds the model-agnostic part, and `viz/xaxis.mjs` imports it. That part pairs x and y by
 sample index, judges which way x moves, interpolates without bridging a gap, takes the average at a common x and
 gives the reason when there is none. The viewer keeps what is its own: the tick name, the cumulative-exchanges clock,
-the geometric mean for prices (passed to the shared `bandAtX` as its mean), burn-in, the cubic fit and the final
+the geometric mean for prices (passed to the shared `bandAtX` as its mean, with a `count` of the values it uses), burn-in, the cubic fit and the final
 values. Three things change in the viewer's ensemble mean, all to the app's rules:
 
 - **The mean no longer depends on the scale.** On a log x-axis it used to interpolate in log x, and the log axes
@@ -319,6 +319,13 @@ exchanges is given only when x rises and falls. CI now runs `viz/check_xaxis.mjs
 change to the shared math that breaks the viewer fails there. The cubic fit is unchanged: it is still fitted in
 the axes' own space, as the paper's Fig. 15 is, and the panel says so. Plan:
 `tmp/by-week/2026-W45/xaxis-one-module-2026-11-03.{plan.md,steps.csv}`.
+
+**The geometric mean's run count (FU2).** A geometric mean leaves out values at or below zero, so the run count shown
+with it (the tooltip, the table's "runs" column) counts only the values above zero. A tick with none gets no point,
+and a grid point with none gets no mean; `bandAtX` counts such points as `noMean`, apart from gaps. The panel's notes
+give each cause its own sentence. `average_price`, the only geometric series, is above zero throughout the committed
+ensemble, so its numbers are unchanged; `viz/check_xaxis.mjs` checks that none of its means leaves a value out. Plan:
+`tmp/by-week/2026-W45/fu2-viz-geomean-count-2026-11-03.{plan.md,steps.csv}`.
 
 ## Hand-off
 

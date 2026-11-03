@@ -1280,8 +1280,9 @@ function drawEnsemble() {
       (showRuns ? "" : " Turn on “each run” to see the runs."));
   } else if (showMean) {
     // say when a mean covers fewer runs than the breed set has (UX-002)
-    // a tick's mean can cover fewer runs for two reasons, reported apart: a run ended (its population died out),
-    // or a run has no value at that tick (e.g. average_price or price_dispersion on a tick with no trade)
+    // a tick's mean can cover fewer runs for three reasons, reported apart: a run ended (its population died out),
+    // a run has no value at that tick (e.g. average_price or price_dispersion on a tick with no trade), or a geometric
+    // mean leaves out a value at or below zero (its own note, below)
     for (const g of live) {
       const total = g.runs.filter(counted).length;
       if (g.mean.mode !== "tick" || !g.mean.line.some((d) => d[2] < total)) continue;
@@ -1292,8 +1293,16 @@ function drawEnsemble() {
         `; a run with no ${yName} value at a tick is left out there.`);
     }
     if (live.some((g) => g.mean.mode === "grid")) notes.push("Each mean is drawn only over the x-range that all runs of its breed set cover.");
-    const blank = d3.sum(live, (g) => g.mean.blank);
-    if (blank) notes.push(`The mean is left blank at ${blank} point${blank > 1 ? "s" : ""} where a run has no value, rather than bridged.`);
+    // a grid point is left blank where some run has no value, or (geometric mean) where no run's value is above zero
+    const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+    const tick = v.xName === XA.TICK, unit = tick ? ["tick", "ticks"] : ["point", "points"];
+    const gap = d3.sum(live, (g) => g.mean.blank), noMean = d3.sum(live, (g) => g.mean.noMean);
+    if (gap) notes.push(`The mean is left blank at ${plural(gap, "point", "points")} where a run has no value, rather than bridged.`);
+    if (noMean) notes.push(tick
+      ? `The geometric mean has no point at ${plural(noMean, ...unit)} where no run's value is above zero; the line joins the ticks either side.`
+      : `The geometric mean is left blank at ${plural(noMean, ...unit)} where no run's value is above zero.`);
+    const leftOut = d3.sum(live, (g) => g.mean.leftOut);
+    if (leftOut) notes.push(`At ${plural(leftOut, ...unit)} the geometric mean leaves out values at or below zero; its run count there counts only the values it averages.`);
     if (v.logX || v.logY) notes.push(XA.sameOnEveryScale("mean", { band: false }));
   }
   $("ens-status").textContent = notes.join(" ");
