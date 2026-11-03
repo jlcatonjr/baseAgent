@@ -47,7 +47,7 @@
     }
    ],
    "from": "model:Model",
-   "label": "146",
+   "label": "180",
    "rel": "calls",
    "to": "sugarscape:SugarscapeModel"
   },
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "902",
+     "lines": "906",
      "path": "models/sugarscape.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "969",
+     "lines": "973",
      "path": "models/sugarscape.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "903",
+     "lines": "907",
      "path": "models/sugarscape.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "793",
+     "lines": "797",
      "path": "models/sugarscape.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "787",
+     "lines": "791",
      "path": "models/sugarscape.py"
     }
    ],
@@ -126,7 +126,19 @@
   {
    "evidence": [
     {
-     "lines": "433",
+     "lines": "427",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "17",
+   "rel": "calls",
+   "to": "sugarscape:_price_dispersion"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "437",
      "path": "models/sugarscape.py"
     }
    ],
@@ -138,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "812",
+     "lines": "816",
      "path": "models/sugarscape.py"
     }
    ],
@@ -150,7 +162,7 @@
   {
    "evidence": [
     {
-     "lines": "792",
+     "lines": "796",
      "path": "models/sugarscape.py"
     }
    ],
@@ -162,7 +174,7 @@
   {
    "evidence": [
     {
-     "lines": "943",
+     "lines": "947",
      "path": "models/sugarscape.py"
     }
    ],
@@ -174,7 +186,7 @@
   {
    "evidence": [
     {
-     "lines": "830",
+     "lines": "834",
      "path": "models/sugarscape.py"
     }
    ],
@@ -464,8 +476,21 @@
    "cluster": "model",
    "evidence": [
     {
+     "expect": "def _price_dispersion",
+     "lines": "1132-1135",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "id": "sugarscape:_price_dispersion",
+   "kind": "class",
+   "label": "sugarscape\n_price_dispersion"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
      "expect": "def _total_factor_productivity",
-     "lines": "1128-1131",
+     "lines": "1142-1145",
      "path": "models/sugarscape.py"
     }
    ],
@@ -625,14 +650,14 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "3473af44c67ab05a6a9835e521c26810bae1740eaea4a355fe08407b6fbcfc48",
+  "inputs_sha256": "2f56d8c57ed6038dc68a481d3de2075538791b88ec6e8fd94e8bf38bcba91e55",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.14.6",
+  "python": "3.12.7",
   "runs": [
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=120,seed=1,exchange=True)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=150,seed=2,exchange=True,reproduction=True)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"

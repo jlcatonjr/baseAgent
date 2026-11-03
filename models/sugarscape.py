@@ -421,6 +421,10 @@ class SugarscapeModel(Model):
             self.collect("total_sugar", lambda m: sum(ag.good["sugar"] for ag in m.agents))
             self.collect("total_spice", lambda m: sum(ag.good["spice"] for ag in m.agents))
             self.collect("average_price", lambda m: m._market.period_price)
+            # Transactions time (the paper's "Measuring Time"): units settled this tick, and the spread of their
+            # prices. Bookkeeping only (no draw), so trajectories are unchanged; the viewer sums `exchanges`.
+            self.collect("exchanges", lambda m: len(m._market.period_prices))
+            self.collect("price_dispersion", lambda m: _price_dispersion(m._market.period_prices))
             if self._reproduction:
                 # Distributed-GA fitness analogues (paper §"Results"): capital = number of firms/agents
                 # (each agent is a unit of capital), Y = total wealth (both goods), TFP A = Y/K, and the
@@ -1123,6 +1127,16 @@ def mean_welfare(model: "SugarscapeModel") -> float:
                                a.metabolism2["sugar"], a.metabolism2["spice"])
           for a in model.agents if hasattr(a, "good")]
     return sum(ws) / len(ws) if ws else 0.0
+
+
+def _price_dispersion(prices: list) -> float:
+    """Population standard deviation of one tick's unit prices (arithmetic mean); NaN when no unit traded,
+    which the emitters write as null. The reference model's `price_variance` is the same statistic
+    (`np.std` of all prices in the period)."""
+    if not prices:
+        return float("nan")
+    mean = sum(prices) / len(prices)
+    return math.sqrt(sum((p - mean) ** 2 for p in prices) / len(prices))
 
 
 def _total_factor_productivity(model: "SugarscapeModel") -> float:

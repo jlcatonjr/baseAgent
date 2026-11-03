@@ -689,6 +689,33 @@ its own dedup below rather than step 5's.
 
 > ⚙️ **USER-EDITABLE** — project-specific rules, overrides, and extensions for this agent. This section lies outside every `AGENTTEAMS` fence and is preserved verbatim across `agentteams --update --merge`.
 
+<!-- PROJECT-RULES-POINTER:BEGIN (scripts/sync_project_rules.py; do not edit inside) -->
+### The repository's Project-Specific Rules bind this agent
+
+They are in `.claude/CLAUDE.md` (copied into `.github/copilot-instructions.md` and `.goosehints`; referenced from
+`AGENTS.override.md` for Codex). They bind this agent on every provider, including when it runs as a delegated
+subagent that didn't load its provider's instruction file: read them before acting. Where they correct text
+rendered elsewhere in this file, they govern, within the Constitutional Core: they may extend C-1 to C-5,
+never weaken them. The rules:
+
+- These rules bind on every provider (2026-11-02)
+- The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+- Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
+- Operator scripts run non-interactively by default (operator decision, 2026-10-19)
+- Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
+- Domain agent: `@lean-informalization` (adopted bespoke agent)
+- Domain agent: `@wasm-wat-expert` (adopted bespoke agent)
+- Domain agent: `@ztree-expert` (adopted bespoke agent)
+- Domain agents: `@d3-expert` and `@data-exploration-expert` (bespoke, not rostered; 2026-10-11)
+- Domain agent: `@ux-designer` (bespoke, read-only, not rostered; 2026-10-11)
+- Domain agents: `@abm-methodology-expert` and `@agent-computation-expert` (bespoke, read-only, not rostered; 2026-10-12)
+- mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
+
+The Copilot copy, `.github/agents/orchestrator.agent.md`, carries Project-Specific Notes that this copy
+lacks; read them too. If they conflict with this copy's notes, raise it with `@conflict-auditor` before
+acting.
+<!-- PROJECT-RULES-POINTER:END -->
+
 ### Routing: Lean → readable mathematics (`@lean-informalization`)
 
 Route any request to **read/explain/narrate Lean 4 as mathematics** — informalization, Lean→prose,

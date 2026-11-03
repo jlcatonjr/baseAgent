@@ -1113,7 +1113,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
   };
 
   // -- model-level phases (afterAll), in the C step order --------------------------------------------
-  let periodPrice = NaN;
+  let periodPrice = NaN, periodExchanges = 0, periodDispersion = NaN;   // + transactions time (units, price SD)
   const vonN = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const herdFitness = (a) => a.herd_metric === 1 ? a.n_children : a.good_sugar + a.good_spice;
   const marketRun = () => {                             // Rule T — one bilateral trade phase
@@ -1130,6 +1130,11 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     }
     if (prices.length) { let s = 0; for (const p of prices) s += Math.log(p); periodPrice = Math.exp(s / prices.length); }
     else periodPrice = NaN;
+    periodExchanges = prices.length;                    // units settled this tick
+    if (prices.length) {                                // population SD of the unit prices (sugarscape.py _price_dispersion)
+      const mean = prices.reduce((x, p) => x + p, 0) / prices.length;
+      periodDispersion = Math.sqrt(prices.reduce((x, p) => x + (p - mean) ** 2, 0) / prices.length);
+    } else periodDispersion = NaN;
   };
   const findByAid = (aid) => { for (const a of agents) if (a.alive && a.aid === aid) return a; return null; };
   const snapBest = (h, src) => { h.has_best = true; h.best_aid = src.aid; h.best_fitness = herdFitness(src);
@@ -1206,7 +1211,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     modelReproduce();
   };
 
-  // -- telemetry: the 11 DGA metrics (identical formulas to the Python collectors); non-finite → null --
+  // -- telemetry: the 13 DGA metrics (identical formulas to the Python collectors); non-finite → null --
   const fin = (v) => Number.isFinite(v) ? v : null;
   const giniOf = (xsIn) => { const xs = xsIn.slice().sort((a, b) => a - b); const N = xs.length, t = xs.reduce((a, b) => a + b, 0); if (!N || t === 0) return 0; let cu = 0; for (let j = 0; j < N; j++) cu += (j + 1) * xs[j]; return 2 * cu / (N * t) - (N + 1) / N; };
   const scalars = () => {
@@ -1226,6 +1231,8 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
       basic_share: fin(pop ? round(nBasic / pop) : 0),
       mean_gamma: fin(nBasic ? round(sumGammaBasic / nBasic) : 0),
       herder_share: fin(pop ? round(nHerder / pop) : 0),
+      exchanges: periodExchanges,
+      price_dispersion: fin(round(periodDispersion)),   // NaN when no unit traded → JSON null
     };
   };
   const frameCells = () => {                            // packed sugar*1000 + spice for sites with sugar+spice>0 (DA9; spice<1000)

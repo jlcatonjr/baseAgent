@@ -107,6 +107,27 @@ def make_sugarscape(seed: int = 42, steps: int = 60) -> Trace:
 
 
 # --------------------------------------------------------------------------------------------------
+# DGA emit helpers, shared with viz/make_ensemble.py.
+def san(v):
+    """Non-finite -> None (JSON null). _num(None) passes through; _num(NaN) would emit an
+    unparseable bare NaN token (breaks r.json()/JSON.parse)."""
+    if v is None:
+        return None
+    if isinstance(v, float) and not math.isfinite(v):
+        return None
+    return v
+
+
+def dga_series(m, name: str) -> list:
+    """A collector's recorded values (one per step), or [] when the model doesn't collect `name`."""
+    return m.data(name) if name in getattr(m, "_collectors", {}) else []
+
+
+def dga_wealth(m) -> list:
+    """Each living agent's two-good wealth, sugar + spice (D8), as gini_wealth uses it."""
+    return [a.good["sugar"] + a.good["spice"] for a in m.agents]
+
+
 def make_dga(seed: int = 42, steps: int = 100, *, n: int = 250,
              landscape: str = "peaks", breeds: object = "basic") -> Trace:
     """Two-good Sugarscape-with-exchange = distributed genetic algorithm (Johnson, Caton, Miljkovic &
@@ -138,17 +159,8 @@ def make_dga(seed: int = 42, steps: int = 100, *, n: int = 250,
     tr = Trace("dga", seed=seed, grid=(m.grid.width, m.grid.height), cell_kind="scalar")
     tr._legend = {"max": ("sugar+spice", str(max_cap))}  # noqa: SLF001 (reference emitter convenience)
 
-    def san(v):
-        """Non-finite -> None (JSON null). _num(None) passes through; _num(NaN) would emit an
-        unparseable bare NaN token (breaks r.json()/JSON.parse)."""
-        if v is None:
-            return None
-        if isinstance(v, float) and not math.isfinite(v):
-            return None
-        return v
-
     def last(name):
-        s = m.data(name) if name in getattr(m, "_collectors", {}) else []
+        s = dga_series(m, name)
         return san(s[-1]) if s else None
 
     def snapshot(t: int) -> None:
@@ -162,7 +174,7 @@ def make_dga(seed: int = 42, steps: int = 100, *, n: int = 250,
                 # (violet) and report both — identical packing to the Endo.js live engine.
                 cells.append((cell[0], cell[1], s * 1000 + p))
         agents = [m.grid.position_of(a) for a in m.agents]
-        wealth = [a.good["sugar"] + a.good["spice"] for a in m.agents]   # D8: two-good wealth
+        wealth = dga_wealth(m)
         scalars = {
             "population": len(m.agents),
             "average_price": last("average_price"),
@@ -175,6 +187,8 @@ def make_dga(seed: int = 42, steps: int = 100, *, n: int = 250,
             "basic_share": last("basic_share"),
             "mean_gamma": last("mean_gamma"),
             "herder_share": last("herder_share"),
+            "exchanges": last("exchanges"),
+            "price_dispersion": last("price_dispersion"),
         }
         tr.frame(t, cells=cells, agents=agents,
                  scalars={k: v for k, v in scalars.items() if v is not None})

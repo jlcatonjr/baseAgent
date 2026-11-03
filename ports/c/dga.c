@@ -10,7 +10,7 @@
  * the model-owned Market (`_trade_pair`: retrade unit-by-unit, geometric-mean price,
  * mutual-benefit gate `vs<price<vb`, per-breed satiation stop), reproduction (`reproduction_criteria`,
  * gift = crit/2 with int() sugar truncation + parent debit, `make_child`), and `apply_crossover`
- * (herding). Orchestration (landscape peaks, step() order, the 11 collectors) is verbatim from
+ * (herding). Orchestration (landscape peaks, step() order, the 13 collectors) is verbatim from
  * models/sugarscape.py (two-good path).
  *
  * CANONICAL CONFIG (plan tmp/by-week/2026-W37/dga-all-languages.plan.md, DA1/DA9): exchange +
@@ -336,6 +336,16 @@ static void pay_metabolism(DgaAgent *a) {
  * holdings bind, or a breed's satiation stop fires. VERBATIM from Market._trade_pair.
  * ============================================================================================ */
 typedef struct { int max_units; double *prices; int n, cap; double period_price; } Market;
+
+/* Population standard deviation of this tick's unit prices (arithmetic mean); NaN when none traded.
+ * VERBATIM from sugarscape.py `_price_dispersion`. */
+static double mkt_price_dispersion(const Market *m) {
+    if (m->n == 0) return NAN;
+    double mean = 0.0; for (int i = 0; i < m->n; ++i) mean += m->prices[i];
+    mean /= m->n;
+    double ss = 0.0; for (int i = 0; i < m->n; ++i) { double d = m->prices[i] - mean; ss += d * d; }
+    return sqrt(ss / m->n);
+}
 
 static void mkt_push_price(Market *m, double p) {
     if (m->n == m->cap) { m->cap = m->cap ? m->cap * 2 : 256; m->prices = realloc(m->prices, m->cap * sizeof(double)); }
@@ -713,7 +723,7 @@ static void model_free(Model *m) {
     ba_rng_free(m->model_rng); free(m);
 }
 
-/* -- telemetry (the 11 DGA metrics, computed live — identical formulas to the Python collectors) -- */
+/* -- telemetry (the 13 DGA metrics, computed live — identical formulas to the Python collectors) -- */
 static double dbl_gini(double *xs, size_t n) {
     if (n == 0) return 0.0;
     for (size_t i = 1; i < n; ++i) { double v = xs[i]; size_t j = i;
@@ -726,7 +736,7 @@ static double dbl_gini(double *xs, size_t n) {
 
 /* ============================================================================================
  * Emit mode — the canonical run → baseagent-trace/v1. Cells pack sugar*1000 + spice (DA9); the
- * agent overlay is [x,y]; all 11 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite
+ * agent overlay is [x,y]; all 13 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite
  * scalars serialize as JSON null (ba_trace).
  * ============================================================================================ */
 static void emit_frame(Model *m, ba_trace *tr, int t) {
@@ -770,6 +780,8 @@ static void emit_frame(Model *m, ba_trace *tr, int t) {
     ba_trace_frame_scalar(tr, "basic_share", basic_share);
     ba_trace_frame_scalar(tr, "mean_gamma", mean_gamma);
     ba_trace_frame_scalar(tr, "herder_share", herder_share);
+    ba_trace_frame_scalar(tr, "exchanges", (double)m->mkt.n);           /* units settled this tick */
+    ba_trace_frame_scalar(tr, "price_dispersion", mkt_price_dispersion(&m->mkt));   /* NaN → null */
     ba_trace_end_frame(tr);
 }
 
@@ -893,7 +905,7 @@ static int run_selftest(void) {
 /* ============================================================================================
  * --stream live-execution mode — one compact NDJSON object per line to stdout, nothing else, flushed
  * per line. Re-emits the SAME per-frame numbers as emit_frame (cells = sugar*1000+spice, agents =
- * [x,y], the 11 DGA scalars) frame-by-frame with the model-step wall time; a non-finite scalar is
+ * [x,y], the 13 DGA scalars) frame-by-frame with the model-step wall time; a non-finite scalar is
  * OMITTED (never a bare NaN token), exactly as the reference streams it. Purely additive: run_emit,
  * the --split/--basic default paths and --selftest are all untouched and byte-identical.
  * ============================================================================================ */
@@ -964,6 +976,8 @@ static void dga_stream_frame(Model *m, int t, long long dt) {
     fst = s_scalar(fst, "basic_share", basic_share);
     fst = s_scalar(fst, "mean_gamma", mean_gamma);
     fst = s_scalar(fst, "herder_share", herder_share);
+    fst = s_scalar(fst, "exchanges", (double)m->mkt.n);
+    fst = s_scalar(fst, "price_dispersion", mkt_price_dispersion(&m->mkt));   /* NaN -> omitted */
     (void)fst;
     printf("}}\n");
 }

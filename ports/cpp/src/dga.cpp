@@ -401,6 +401,16 @@ static bool trade_pair(DgaAgent *a, DgaAgent *b, int max_units, void (*sink)(voi
   return did;
 }
 static void sink_market(void *ctx, double p) { static_cast<Market *>(ctx)->prices.push_back(p); }
+// Population standard deviation of this tick's unit prices (arithmetic mean); NaN when none traded.
+// VERBATIM from sugarscape.py `_price_dispersion`.
+static double mkt_price_dispersion(const Market &mk) {
+  if (mk.prices.empty()) return NAN;
+  const double n = static_cast<double>(mk.prices.size());
+  double mean = 0.0; for (double p : mk.prices) mean += p;
+  mean /= n;
+  double ss = 0.0; for (double p : mk.prices) { const double d = p - mean; ss += d * d; }
+  return std::sqrt(ss / n);
+}
 
 // von-Neumann trade neighbours (living, untraded, not self).
 static int mkt_neighbours(Grid *g, DgaAgent *a, DgaAgent **out, bool bounded) {
@@ -741,7 +751,7 @@ static void model_free(Model *m) {
   rng_free(m->model_rng); delete m;
 }
 
-// -- telemetry (the 11 DGA metrics, computed live — identical formulas to the Python collectors) --
+// -- telemetry (the 13 DGA metrics, computed live — identical formulas to the Python collectors) --
 static double dbl_gini(std::vector<double> &xs) {
   std::size_t n = xs.size();
   if (n == 0) return 0.0;
@@ -755,7 +765,7 @@ static double dbl_gini(std::vector<double> &xs) {
 
 // =================================================================================================
 // Emit mode — the canonical run -> baseagent-trace/v1. Cells pack sugar*1000 + spice (DA9); the
-// agent overlay is [x,y]; all 11 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite
+// agent overlay is [x,y]; all 13 metrics are per-frame scalars (DA1); NO legend (DA2). Non-finite
 // scalars serialize as JSON null (baseagent::json_num).
 // =================================================================================================
 static void emit_frame(Model *m, Trace &tr, int t) {
@@ -800,6 +810,8 @@ static void emit_frame(Model *m, Trace &tr, int t) {
   f.scalars.push_back({ "basic_share", basic_share });
   f.scalars.push_back({ "mean_gamma", mean_gamma });
   f.scalars.push_back({ "herder_share", herder_share });
+  f.scalars.push_back({ "exchanges", static_cast<double>(m->mkt.prices.size()) });   // units settled this tick
+  f.scalars.push_back({ "price_dispersion", mkt_price_dispersion(m->mkt) });          // NaN -> null
   tr.add_frame(std::move(f));
 }
 
@@ -924,7 +936,7 @@ static int run_selftest() {
 
 // =================================================================================================
 // --stream — live NDJSON execution mode (feeds the viz "live native" tier). One frame per tick; each
-// frame re-emits the SAME 11 metrics + cell packing as emit_frame (the trace path), plus dt_us = the
+// frame re-emits the SAME 13 metrics + cell packing as emit_frame (the trace path), plus dt_us = the
 // model step's own microseconds. Non-finite scalars (e.g. average_price before a trade) serialize as
 // JSON null via json_num. Additive — model_new/model_step/emit_frame are untouched.
 // =================================================================================================
@@ -951,7 +963,7 @@ static void stream_frame(Model *m, int t, long long dt) {
     line += "[" + std::to_string(a->x) + "," + std::to_string(a->y) + "]";
   }
 
-  // the 11 DGA metrics — identical computation to emit_frame (re-emit the same numbers).
+  // the 13 DGA metrics — identical computation to emit_frame (re-emit the same numbers).
   std::size_t pop = m->pop.size();
   std::vector<double> wealth; wealth.reserve(pop);
   double sum_theta = 0, sum_r = 0, sum_gamma_basic = 0, y_total = 0;
@@ -982,7 +994,9 @@ static void stream_frame(Model *m, int t, long long dt) {
           ",\"births\":" + std::to_string(m->births) +
           ",\"basic_share\":" + json_num(basic_share) +
           ",\"mean_gamma\":" + json_num(mean_gamma) +
-          ",\"herder_share\":" + json_num(herder_share) + "}}";
+          ",\"herder_share\":" + json_num(herder_share) +
+          ",\"exchanges\":" + std::to_string(m->mkt.prices.size()) +
+          ",\"price_dispersion\":" + json_num(mkt_price_dispersion(m->mkt)) + "}}";
   stream_emit(line);
 }
 
