@@ -81,7 +81,8 @@ SIM = os.path.join(EXP, 'sim')
 # v17 for it after its cohort 1 halt of 21 Oct 2026; v19 (baseAgent 0.2.6) moves gemma-4-31b-it to deepinfra/fp8 (22 Oct
 # 2026). EXP1_CONFIG selects one; anything else is refused.
 T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json', 'experiment1_v19.json', 'experiment1_v20.json',
-               'experiment1_v21.json')   # v21 (baseAgent 0.2.8): gpt-6-luna, added 3 Nov 2026
+               'experiment1_v21.json',   # v21 (baseAgent 0.2.8): gpt-6-luna, added 3 Nov 2026
+               'experiment1_v22.json')   # v22 (baseAgent 0.2.9): gpt-6-luna's temperature key
 CONFIG = os.environ.get('EXP1_CONFIG') or 'experiment1_v16.json'
 
 

@@ -91,7 +91,8 @@ def _seeded_transport(calls):
         out = {"id": "gen", "model": d["model"], "choices": [{"message": {"content": str(d["seed"] % n)}}],
                "usage": {"prompt_tokens": len(body) // 4, "completion_tokens": 1, "cost": len(body) * 1e-9,
                          "completion_tokens_details": {"reasoning_tokens": 0}},
-               "openrouter_metadata": {"attempts": [{"provider": "DeepInfra", "status": 200}]}}
+               "openrouter_metadata": {"attempts": [{"provider": "OpenAI" if d["model"] == "openai/gpt-6-luna"
+                                                       else "DeepInfra", "status": 200}]}}
         return 200, json.dumps(out).encode()
     return tr
 
@@ -617,7 +618,9 @@ def test_26_prod_new_cohort_then_screen_again(P, Q):
 # here), for a chat model (llama-3.1-8b) and the decisions-only model (jev-1.13). Between the pilot and the plan the test
 # amends the directory's allocation (an operator action with a recorded reason) so that the budget cap selects N_CONF
 # confirmatory runs per cell; otherwise the planner's sizes (up to 400 per cell) would set the runtime.
-MODELS = (MODEL, JEV)
+LUNA = "gpt-6-luna"                 # 0.2.9: a chat model with no temperature-zero variant (core only)
+NO_T0 = (JEV, LUNA)
+MODELS = (MODEL, JEV, LUNA)
 SHARE = 0.05
 
 
@@ -654,7 +657,7 @@ def test_30_script_screens(P, M, model):
     spec = R.conformance_gate(prof, "core")
     assert spec["source"] == ("declared outside the manifest" if model == JEV else "manifest")
     assert run(P, M, model, "screen", "--allocation-usd", "50")["passed"]
-    if model == JEV:                                                     # E: one screen; no temperature-zero variant
+    if model in NO_T0:                                                   # E: one screen; no temperature-zero variant
         with pytest.raises(R.NoTemperatureZeroVariant):
             run(P, M, model, "screen", "--condition", "t0")
         assert R.t0_screen_outcome(M[model]["dir"], prof)["outcome"] is None
@@ -683,7 +686,7 @@ def test_32_script_plan(P, M, model, capsys):
     d, prof = M[model]["dir"], prof_of(P, model)
     kw = run(P, M, model, "plan", "--diagnostics-share-usd", str(SHARE), dry=True)        # computed, not called
     assert '"call": "planner.plan_model"' in capsys.readouterr().out and not os.path.exists(kw["out_path"])
-    if model == JEV:
+    if model in NO_T0:
         assert kw["diagnostics_usd"] == SHARE                            # no t0 screen: no temperature-zero reserve
     else:
         assert kw["diagnostics_usd"] > SHARE                             # the passed t0 screen's reserve is added
@@ -715,7 +718,7 @@ def test_33_script_approve(P, M, model):
     sha = run(P, M, model, "approve", "--reason", "T5-1 e2e rehearsal (operator script)")
     ap = R.load_state(M[model]["dir"])["approved_plan"]
     assert ap["sha"] == sha and ap["fixture"] is False and ap["diagnostics_share_usd"] == SHARE
-    assert ap["t0_screen_outcome"] == (None if model == JEV else "passed")
+    assert ap["t0_screen_outcome"] == (None if model in NO_T0 else "passed")
     M[model]["done"]["33"] = True
 
 
@@ -731,7 +734,7 @@ def test_34_script_confirmatory(P, M, model):
 def test_35_script_side_stages(P, M, model):
     needm(M, model, "33")
     R = P["R"]
-    if model == JEV:                                                     # E: the decisions-only model runs no t0 cell
+    if model in NO_T0:                                                   # E: these models run no t0 cell
         with pytest.raises(R.NoTemperatureZeroVariant):
             run(P, M, model, "robustness")
         assert R.robustness_complete(M[model]["dir"], prof_of(P, model))["status"] == "no T=0 variant"
@@ -831,6 +834,9 @@ def test_36_script_analyze(P, M, model, final_block, capsys):
         am = out["decisions_only_argmax"]
         assert am["replies_checked"] > 0 and am["unverifiable"] == 0
         assert out["robustness"]
+    if model == LUNA:                                                    # reported as not checked at T=0 (the amendment)
+        assert all(v.startswith("not checked at T=0") or v == "no temperature-zero cell"
+                   for v in out["robustness"]["labels"].values()), out["robustness"]["labels"]
     with pytest.raises(T.StageError, match="never overwritten"):
         run(P, M, model, "analyze", "--controls", controls_file, "--out", out_file)
     M[model]["done"]["36"] = True
@@ -841,5 +847,5 @@ def test_37_script_status(P, M, model, capsys):
     needm(M, model, "36")
     st = run(P, M, model, "status")
     assert st["approved_plan"] and st["core_screen_passed"] and st["cohort"] == 1
-    assert st["robustness"] == ("no T=0 variant" if model == JEV else "complete")
+    assert st["robustness"] == ("no T=0 variant" if model in NO_T0 else "complete")
     M[model]["done"]["37"] = True
