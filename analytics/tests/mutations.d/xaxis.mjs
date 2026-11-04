@@ -76,7 +76,7 @@ export function register({ edit }) {
     { name: "no note under an unavailable x choice", only: "x-clock-sparse", expect: "a note under the x choice says why",
       apply: (r) => edit(r, U, (s) => s.replace("      hint.hidden = !off.length;\n", "")) },
     { name: "the note not tied to the x choice", only: "x-clock-sparse", expect: "a note under the x choice says why",
-      apply: (r) => edit(r, U, (s) => s.replace('      if (off.length) xSel.setAttribute("aria-describedby", hint.id);\n', "")) },
+      apply: (r) => edit(r, U, (s) => s.replace('if (off.length) xSel.setAttribute("aria-describedby", hint.id);', 'if (off.length) xSel.removeAttribute("aria-describedby");')) },
     { name: "the note left up when every choice is offered", only: "x-clock", expect: "no note under the x choice",
       apply: (r) => edit(r, U, (s) => s.replace("      hint.hidden = !off.length;", "      hint.hidden = false;")) },
     { name: "a clock some family doesn't declare blamed on a shared reporter", only: "x-clock-undeclared", expect: "the page names it (UX-404)",
