@@ -54,7 +54,8 @@ R_EFF = tuple(A.AN['outcome_ranges']['efficiency']); R_ERR = tuple(A.AN['outcome
 # T5-1: v16 plans every model of the original roster; v17 (baseAgent 0.2.4) plans gemini-3.1-flash-lite, the replacement
 # for gemini-2.5-flash-lite (Jim Caton, 21 Oct 2026). The two differ only in the framework pin (harness) and their texts,
 # never in a cell, world, seed block or analysis setting (tests/test_t51_v17.py). EXP1_CONFIG selects one, as for the driver.
-T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json', 'experiment1_v19.json', 'experiment1_v20.json')
+T51_CONFIGS = ('experiment1_v16.json', 'experiment1_v17.json', 'experiment1_v18.json', 'experiment1_v19.json', 'experiment1_v20.json',
+               'experiment1_v21.json')   # v21 (baseAgent 0.2.8): gpt-6-luna, added 3 Nov 2026
 # Any other value plans under v16, as before; simulation_code() then refuses a driver on another configuration.
 _CFG_NAME = os.environ.get('EXP1_CONFIG') if os.environ.get('EXP1_CONFIG') in T51_CONFIGS else T51_CONFIGS[0]
 CFG_PATH = os.path.join(ROOT, 'config', _CFG_NAME)

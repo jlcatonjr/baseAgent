@@ -16,11 +16,9 @@
 // The statistics never depend on the scale chosen for display: they use every finite sample and linear interpolation
 // whatever the axes, on a linear grid (or, on request, one spaced in log x: where the points sit changes, not the value
 // at a point); a log axis only leaves out, when drawing, what it can't draw.
-import { mean, quantile } from "./stats.js";
+import { finite, mean, quantile } from "./stats.js";
 
 export const TIME = "";   // the default x: the samples' own t (tick or period)
-
-const finite = (v) => typeof v === "number" && Number.isFinite(v);
 
 // The axis scales a reader can choose, as one choice: [value, label, logX, logY].
 export const SCALES = [["linear", "linear", false, false], ["logy", "log y-axis", false, true], ["logx", "log x-axis", true, false],
@@ -43,6 +41,77 @@ export function direction(xs) {
 export function columnOf(tab, name) {
   const ci = tab.columns.indexOf(name);
   return ci < 0 ? null : tab.rows.map((r) => (finite(r[ci]) ? r[ci] : null));
+}
+
+// A clock the model declares (FU4, Jim 2026-11-03): a model-level reporter marked `cumulative` is a count per tick
+// (e.g. units exchanged), and its running total is an x choice named "cumulative <name>", as the DGA viewer's
+// cumulative exchanges. A missing or non-finite sample counts as 0: nothing was counted then (clockGaps counts them for
+// the caption), and a negative count makes the total fall. The total is the model's own only when every tick is
+// sampled, so the clock is offered only then, and a table sampled less often has no such column.
+const CUMULATIVE = "cumulative ";
+export function runningTotal(col) {
+  let s = 0;
+  return col.map((v) => (s += finite(v) ? v : 0));
+}
+
+// The x choices a manifest offers after time: each declared clock, then each model-level reporter, as {value, text}
+// for axisControls' setOptions (`units: false` leaves units out of the text). A clock also carries `clock`, the
+// reporter it totals. `every` is the runs' sampling interval (the manifest's design.every): a clock needs 1, and
+// otherwise is listed but disabled, `why` saying why and what to do (`timeWord` is the data's tick or period). A
+// reporter already named like the clock keeps the name, and no clock is made for it.
+export function xChoices(reporters, every, { units = true, timeWord = "tick" } = {}) {
+  const model = reporters.filter((r) => r.level === "model");
+  const text = (n, u) => (units && u ? `${n} (${u})` : n);
+  const clocks = model.filter((r) => r.cumulative && !model.some((o) => o.name === CUMULATIVE + r.name)).map((r) => {
+    const value = CUMULATIVE + r.name, clock = r.name;
+    if (every === 1) return { value, text: text(value, r.unit), clock };
+    const why = (finite(every) ? `these runs are sampled every ${every} ${timeWord}s, so a running total of the samples would undercount`
+      : `these runs don't record how often they were sampled, and a running total is right only when every ${timeWord} is`) +
+      `; rerun with every ${timeWord} sampled (every = 1) to use it`;
+    return { value, text: `${value} (unavailable)`, disabled: true, clock, why };
+  });
+  return [...clocks, ...model.map((r) => ({ value: r.name, text: text(r.name, r.unit) }))];
+}
+
+// The choices every list offers (the families compared), by value and kind (a clock never matches a reporter that is
+// only named like one): a choice disabled in any list is disabled.
+export function commonChoices(lists) {
+  if (!lists.length) return [];
+  const same = (c) => (o) => o.value === c.value && o.clock === c.clock;
+  return lists[0].filter((c) => lists.every((l) => l.some(same(c))))
+    .map((c) => lists.map((l) => l.find(same(c))).find((o) => o.disabled) ?? c);
+}
+
+// The sentence for an address whose x is a clock these runs can't offer, or null (the page then says the reporter
+// isn't recorded).
+export function clockRefused(choices, x) {
+  const c = choices.find((o) => o.value === x && o.disabled);
+  return c ? `"${x}" isn't offered as the x-axis: ${c.why}` : null;
+}
+
+// How many samples a clock's running total counts as 0 in one table (UX-401): its count missing or non-finite after
+// t = 0 (t = 0 is before the first step, when nothing was counted). 0 when `x` isn't a clock computed here, including
+// a table not sampled every tick (xColumn gives it no clock, so nothing of it is drawn).
+export function clockGaps(tab, x) {
+  if (!x?.startsWith(CUMULATIVE) || tab.columns.includes(x) || tab.every !== 1) return 0;
+  const col = columnOf(tab, x.slice(CUMULATIVE.length));
+  return col ? col.filter((v, i) => v === null && tab.rows[i][0] !== 0).length : 0;
+}
+
+// The caption's sentence for those samples, or "".
+export function clockGapNote(n, x) {
+  return n ? `${n} missing sample${n === 1 ? "" : "s"} counted as 0 in ${x}: the total leaves out whatever they counted.` : "";
+}
+
+// The x column for a choice: a declared clock's running total, else the column. xChoices offers a clock from the
+// manifest's design.every; the table's own `every` is checked again here, so a table that says otherwise gives no
+// column (and the page says the run records no such x) rather than a total that undercounts.
+export function xColumn(tab, x) {
+  if (x.startsWith(CUMULATIVE) && !tab.columns.includes(x)) {
+    const col = columnOf(tab, x.slice(CUMULATIVE.length));
+    return col && tab.every === 1 ? runningTotal(col) : null;
+  }
+  return columnOf(tab, x);
 }
 
 // A trace's scalar `name` over its frames, with non-finite values as null.
@@ -103,12 +172,15 @@ export function grid(lo, hi, gridN = 200, log = false) {
 
 // Rows like stats.js bandByTick's ({t, n, mean, q<p>...}, with t the x), taken at a common x over `runs`, each from
 // pairPoints ({all, xDir, yCount}; a bare {pts} also works). `mean`: the average taken (stats.js mean unless a caller
-// gives its own, e.g. a geometric mean for prices); `logGrid`: grid points spaced in log x (see grid). Returns
-//   { mode: "grid", rows, range: [lo, hi], N, blank, start, end }: N runs; `blank` rows where some run has a gap, given
-//     with n < N and no statistics; `start`/`end` the runs whose x-range sets lo and hi; or
+// gives its own, e.g. a geometric mean for prices); `count`: a row's n from the values at its x (all of them unless a
+// caller's mean leaves some out, e.g. a geometric mean counts only values above zero); `logGrid`: grid points spaced in
+// log x (see grid). Returns
+//   { mode: "grid", rows, range: [lo, hi], N, blank, noMean, start, end }: N runs; `blank` rows with no statistics,
+//     either where some run has a gap (fewer than N values) or where every run has a value but `mean` gives none (`noMean` of them,
+//     e.g. a geometric mean where no value is above zero); `start`/`end` the runs whose x-range sets lo and hi; or
 //   { mode: "none", rows: [], reason, k }: "no x" (k runs have values but none at an x), "rises and falls" (in k runs),
 //     "does not change" (x is one value in every run), "no shared range", or "no values".
-export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, logGrid = false } = {}) {
+export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, count = (ys) => ys.length, logGrid = false } = {}) {
   const need = runs.filter((r) => (r.yCount ?? (r.all ?? r.pts).length) > 0);
   if (!need.length) return { mode: "none", rows: [], reason: "no values" };
   const ptsOf = (r) => r.all ?? r.pts;
@@ -124,20 +196,23 @@ export function bandAtX(runs, probs, { gridN = 200, mean: avg = mean, logGrid = 
   const end = live.reduce((a, b) => (b.pts.at(-1)[0] < a.pts.at(-1)[0] ? b : a));
   const lo = start.pts[0][0], hi = end.pts.at(-1)[0];
   if (!(hi > lo)) return { mode: "none", rows: [], reason: "no shared range" };
-  let blank = 0;
+  let blank = 0, noMean = 0;
   const rows = grid(lo, hi, gridN, logGrid).map((x) => {
     const ys = live.map((l) => interpolate(l.pts, x)).filter(finite);
-    if (ys.length < live.length) {   // some run has a gap here: no statistic over only some of the runs
+    // some run has a gap here (no statistic over only some of the runs), or the mean leaves out every value
+    const m = ys.length < live.length ? null : avg(ys);
+    if (m === null) {
       blank++;
-      const row = { t: x, n: ys.length, mean: null };
+      if (ys.length === live.length) noMean++;
+      const row = { t: x, n: count(ys), mean: null };
       for (const p of probs) row[`q${p}`] = null;
       return row;
     }
-    const row = { t: x, n: ys.length, mean: avg(ys) };
+    const row = { t: x, n: count(ys), mean: m };
     for (const p of probs) row[`q${p}`] = quantile(ys, p);
     return row;
   });
-  return { mode: "grid", rows, range: [lo, hi], N: live.length, blank, start: start.r, end: end.r };
+  return { mode: "grid", rows, range: [lo, hi], N: live.length, blank, noMean, start: start.r, end: end.r };
 }
 
 // The sentence a caption gives for what log axes leave out: samples with x <= 0, samples with y <= 0 (each counted on
@@ -150,8 +225,11 @@ export function logNote({ x = 0, y = 0, band = 0 }, xName, yName) {
   return (s + (band ? `${s ? " " : ""}The band is left blank at ${n(band, "point", "points")} where its lower edge is zero or below.` : "")).trim();
 }
 
-// The caption's sentence on a log scale's effect on the statistics (UX-001).
-export const sameOnEveryScale = (avg) => `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`;
+// The caption's sentence on a log scale's effect on the statistics (UX-001). `band: false` for a chart with an average
+// and no band (the DGA viewer's ensemble).
+export const sameOnEveryScale = (avg, { band = true } = {}) => (band
+  ? `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`
+  : `The ${avg} is computed the same way on every scale; the scale changes only how it is drawn.`);
 
 // Why bandAtX gave no band, as a clause for a caption ("<x> rises and falls within 9 of the 16 runs, so …"), with the
 // count of runs that caused it (UX-003). `total`: the runs considered.

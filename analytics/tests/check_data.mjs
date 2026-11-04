@@ -65,6 +65,11 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
 
 // 5. a chosen x-axis (lib/xaxis.js)
 {
+  // the log-scale caption, word for word as the pages printed it before it gained a no-band form (FU3, 2026-11-03)
+  for (const avg of ["mean", "median"])
+    ok(X.sameOnEveryScale(avg) === `The ${avg} and band are computed the same way on every scale; the scale changes only how they are drawn.`,
+      `sameOnEveryScale(${avg}) is unchanged`);
+  ok(S.finite(0) && S.finite(-1.5) && ![null, undefined, NaN, Infinity, -Infinity, "1"].some(S.finite), "finite: numbers only, not null, NaN, ±Infinity or strings");
   const pp = X.pairPoints([0, 1, 2, 3], [0, 2, null, 5], [1, -1, 3, 4], { logX: true, logY: true });
   ok(JSON.stringify(pp.pts) === JSON.stringify([[5, 4, 3, 3]]) && pp.dropped.missing === 1 && pp.dropped.nonPositiveX === 1 &&
     pp.dropped.nonPositiveY === 1, `pairPoints drops and counts by reason: ${JSON.stringify(pp)}`);
@@ -94,6 +99,16 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
   const gb = X.bandAtX([r1, r2], [0.5], { gridN: 3, mean: (ys) => Math.exp(ys.reduce((a, y) => a + Math.log(y), 0) / ys.length) });
   ok(Math.abs(gb.rows[1].mean - Math.sqrt(40)) < 1e-12 && gb.rows.every((r, i) => r["q0.5"] === b.rows[i]["q0.5"] && r.n === b.rows[i].n),
     `a given mean is used, and the band is unchanged: ${JSON.stringify(gb.rows)}`);
+  // the default count is every value, as before; a given count sets n (a geometric mean counts values above zero), and
+  // a row whose mean leaves out every value is blank and counted apart from a gap (noMean)
+  ok(JSON.stringify(X.bandAtX([r1, r2], [0.5], { gridN: 3, count: (ys) => ys.length })) === JSON.stringify(b) && b.noMean === 0,
+    "the default count is every value at the x");
+  const z1 = X.pairPoints([0, 1, 2], [0, 1, 2], [0, 0, 4]), z2 = X.pairPoints([0, 1, 2], [0, 1, 2], [0, 2, 4]);
+  const pos = (ys) => ys.filter((y) => y > 0);
+  const zc = X.bandAtX([z1, z2], [0.5], { gridN: 3, count: (ys) => pos(ys).length,
+    mean: (ys) => (pos(ys).length ? Math.exp(pos(ys).reduce((a, y) => a + Math.log(y), 0) / pos(ys).length) : null) });
+  ok(JSON.stringify(zc.rows.map((r) => [r.n, r.mean, r["q0.5"]])) === "[[0,null,null],[1,2,1],[2,4,4]]" && zc.blank === 1 && zc.noMean === 1,
+    `a given count sets n; a row with no mean is blank and counted: ${JSON.stringify(zc.rows)}`);
   // the same runs on log axes: the same numbers (the scale changes only the drawing)
   const logged = X.bandAtX([X.pairPoints([0, 1, 2], [0, 2, 4], [0, 2, 4], { logX: true, logY: true }), X.pairPoints([0, 1, 2], [1, 2, 3], [10, 20, 30], { logX: true, logY: true })], [0.5], { gridN: 3 });
   ok(JSON.stringify(logged.rows) === JSON.stringify(b.rows), "the band doesn't depend on the scale");
@@ -119,6 +134,37 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
   ok(X.logNote({ x: 2, y: 1, band: 3 }, "level", "change") === "2 samples with level at zero or below and 1 sample with change at zero or below aren't drawn: a log axis can't show them. The band is left blank at 3 points where its lower edge is zero or below."
     && X.logNote({}, "a", "b") === "", "logNote");
   ok(X.xReason({ reason: "rises and falls", k: 9 }, "segregation", 16).startsWith("segregation rises and falls within 9 of the 16 runs"), "xReason counts the runs");
+  // a declared clock (FU4): the running total of a count per tick; a missing sample counts as 0
+  ok(JSON.stringify(X.runningTotal([0, 2, null, 3, NaN, 1])) === "[0,2,2,5,5,6]" && JSON.stringify(X.runningTotal([])) === "[]", "runningTotal: nulls count as 0");
+  const reps = [{ name: "trades", level: "model", unit: "units", cumulative: true }, { name: "price", level: "model", unit: null },
+    { name: "held", level: "agent", unit: null, cumulative: true }];
+  ok(JSON.stringify(X.xChoices(reps, 1)) === '[{"value":"cumulative trades","text":"cumulative trades (units)","clock":"trades"},{"value":"trades","text":"trades (units)"},{"value":"price","text":"price"}]',
+    `xChoices: the clock first, then the model-level reporters; none for an agent-level one: ${JSON.stringify(X.xChoices(reps, 1))}`);
+  const sparse = X.xChoices(reps, 5), none = X.xChoices(reps, undefined), periods = X.xChoices(reps, 3, { timeWord: "period" });
+  ok(sparse[0].disabled && sparse[0].value === "cumulative trades" && sparse[0].text === "cumulative trades (unavailable)"
+    && sparse[0].why.includes("every 5 ticks") && sparse[0].why.endsWith("rerun with every tick sampled (every = 1) to use it") && none[0].disabled
+    && none[0].why.includes("don't record how often") && periods[0].why.includes("every 3 periods") && periods[0].why.includes("every period sampled") && JSON.stringify(X.xChoices(reps, 5, { units: false }).map((c) => c.text).slice(1)) === '["trades","price"]',
+    `xChoices: a clock for runs not sampled every tick is listed, disabled, with the reason: ${JSON.stringify(sparse[0])}`);
+  ok(X.xChoices([{ name: "trades", level: "model", cumulative: true }, { name: "cumulative trades", level: "model" }], 1).filter((c) => c.value === "cumulative trades").length === 1,
+    "xChoices: a reporter already named like the clock keeps the name");
+  const both = X.commonChoices([X.xChoices(reps, 1), X.xChoices(reps, 2)]), only = X.commonChoices([X.xChoices(reps, 1), X.xChoices(reps.slice(1), 1)]);
+  ok(both[0].disabled && both.length === 3 && !only.some((c) => c.value === "cumulative trades") && only.length === 1,
+    "commonChoices: the choices every list offers; disabled when any list disables it");
+  const named = X.commonChoices([X.xChoices(reps, 1), X.xChoices([{ name: "cumulative trades", level: "model" }, ...reps.slice(1)], 1)]);
+  ok(!named.some((c) => c.value === "cumulative trades"), "commonChoices: a clock never matches a reporter only named like it");
+  ok(X.clockRefused(sparse, "cumulative trades") === `"cumulative trades" isn't offered as the x-axis: ${sparse[0].why}` && X.clockRefused(sparse, "price") === null
+    && X.clockRefused(X.xChoices(reps, 1), "cumulative trades") === null, "clockRefused: only for a disabled clock");
+  const tab = { columns: ["t", "trades", "price"], rows: [[0, 0, 1], [1, 2, 2], [2, null, 3], [3, 1, 4]], every: 1 };
+  ok(JSON.stringify(X.xColumn(tab, "cumulative trades")) === "[0,2,2,3]" && JSON.stringify(X.xColumn(tab, "price")) === "[1,2,3,4]"
+    && X.xColumn({ ...tab, every: 2 }, "cumulative trades") === null && X.xColumn(tab, "cumulative price2") === null
+    && JSON.stringify(X.xColumn({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades")) === "[1,2,3,4]",
+    "xColumn: a clock's running total, only for a table sampled every tick; a column of that name is used as it is");
+  const gappy = { ...tab, rows: [[0, null, 1], ...tab.rows.slice(1), [4, NaN, 5]] };
+  ok(X.clockGaps(tab, "cumulative trades") === 1 && X.clockGaps(gappy, "cumulative trades") === 2 && X.clockGaps(tab, "price") === 0 && X.clockGaps(tab, "")=== 0
+    && X.clockGaps({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades") === 0 && X.clockGaps({ ...gappy, every: 2 }, "cumulative trades") === 0,
+    "clockGaps: missing or non-finite counts after t = 0, only for a computed clock on a table sampled every tick");
+  ok(X.clockGapNote(1, "cumulative trades") === "1 missing sample counted as 0 in cumulative trades: the total leaves out whatever they counted."
+    && X.clockGapNote(2, "x").startsWith("2 missing samples") && X.clockGapNote(0, "x") === "", "clockGapNote");
 }
 
 // 2. the path rule (load.js reads `location` only inside its classes, so importing it in Node is safe)

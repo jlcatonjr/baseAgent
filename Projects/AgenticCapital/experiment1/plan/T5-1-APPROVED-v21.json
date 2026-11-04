@@ -1,0 +1,20 @@
+{
+  "item": "T5-1",
+  "config_sha256": "76476759461b2950d7fe2d2c8bffa60e0d4ccf40b447d614a96c131172839bf9",
+  "framework_commit": "e0d089cd1e8a23dfd729a8cac981313674a41e98",
+  "wheel_sha256": "0facf23403b0c1ff337ae948d315b3d737d09b81bd403827067fab71f7009c46",
+  "simulation_code": "dae6d45291591772906d953ca774471e469eda2ab810aeff9fda213c735eff2e",
+  "date": "2026-11-03",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-11-03",
+      "basis": "confirmed the four values printed by kevin-setup-v21-environment.sh in his v21 environment (baseAgent 0.2.8, Python 3.11.15), with the bound preflight passing; as PI, proposed adding openai/gpt-6-luna with reasoning effort none and agreed on 2026-11-03 to its addition under v21 with the temperature caveat: Luna's endpoint takes no temperature, so it runs at OpenAI's documented default (temperature 1), recorded as provider-fixed, with no temperature-zero screen or cells; holds, with John Schuler, that Luna with reasoning off, checked on every call by the run-level reasoning rule, is outside Part A item 17; sets Luna's allocation at $150, on OpenAI's standard endpoint, with Luna running before paper v1.0; accepts Jim Caton's hand-off of the rest of Experiment 1 (integration/decisions-2026-11-03-kevin-autonomy-exp1.md); accepts the amendment draft spec/AMENDMENT-T5-1-gpt-6-luna-draft.md, including the revised section 6 (a new dated model behind openai/gpt-6-luna is his decision as PI), with two changes: in section 4, the 26 October and 2 November default-temperature checks used the same seeds (their reply limits of 1,024 and 8 tokens did not bind, every reply being five tokens), so same-seed reproducibility was tested once and did not hold (the same answer on 125 of 240), which is the reason no reproducibility claim is made; and section 5 item 4 reports Luna's repeat agreement alone, as a check made outside the harness, unless a comparable figure for the other core models is identified"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-11-03",
+      "basis": "my session's rehearsal of the four values with t51_preflight.py on the v0.2.8 wheel (Python 3.11.15), matched by Kevin Vallier's setup and preflight of 2026-11-03; accepted all of Kevin Vallier's proposals for gpt-6-luna on 2026-11-03 (John Schuler agreed by email), before paper v1.0, on OpenAI's standard endpoint (integration/decisions-2026-11-03-gpt-6-luna-admission.md); supports the amendment draft spec/AMENDMENT-T5-1-gpt-6-luna-draft.md; hands the rest of Experiment 1 to Kevin Vallier, who decides every stop and all spending and does the close-out (integration/decisions-2026-11-03-kevin-autonomy-exp1.md); approved Kevin Vallier's remaining work in advance (a recorded departure), in his words of 2026-10-21: \"I want to hand off to Kevin and trust/approve ahead of time of his work and development\""
+    }
+  ]
+}

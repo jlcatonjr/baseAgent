@@ -6,8 +6,9 @@ unauthenticated `https://openrouter.ai/api/v1/models/<slug>/endpoints` ONCE and 
 (matched by `tag`) with its live counterpart:
 
   * BLOCKING drift — `provider_name`, `quantization`, `supported_parameters` (compared as a set),
-    `max_completion_tokens`, any `reasoning` object (per endpoint, and the model-level one), and a frozen endpoint
-    that is no longer served.
+    `max_completion_tokens`, any `reasoning` object (per endpoint, and the model-level one), the endpoint's `name`
+    (it carries the dated model version, e.g. "OpenAI | openai/gpt-6-luna-20260922"; Jim Caton, 3 Nov 2026, baseAgent
+    0.2.8), and a frozen endpoint that is no longer served.
   * ADVISORY drift — `pricing.*`, `status`, and a live endpoint the snapshot does not hold.
 
 It never rewrites a snapshot or re-tags: after the K5 tag, blocking drift halts the screen and goes to Jim and
@@ -48,7 +49,8 @@ HOST = "openrouter.ai"
 URL_FMT = "https://openrouter.ai/api/v1/models/{slug}/endpoints"
 TIMEOUT_S = 20.0
 MAX_BYTES = 4_000_000
-BLOCKING = ("provider_name", "quantization", "supported_parameters", "max_completion_tokens", "reasoning")
+BLOCKING = ("provider_name", "quantization", "supported_parameters", "max_completion_tokens", "reasoning",
+            "name")                          # 0.2.8: a new dated model version behind the same tag blocks
 ADVISORY = ("status",)                               # plus every pricing.* component
 _SLUG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:-]*$")
 

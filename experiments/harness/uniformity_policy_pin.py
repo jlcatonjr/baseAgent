@@ -72,10 +72,22 @@ report-to-kevin-2026-10-21-gemini-replacement.md). Previous pin:
 ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc. @security review of all three blocks: see
 references/security-decisions.log.csv (0.2.4 policy-pin row), recorded before the commit.
 
+0.2.8 (3 Nov 2026): `provider_fixed` changes; `allowed_exceptions` and `reasoning_reporting` are unchanged.
+openai/gpt-6-luna at openai joins Experiment 1, condition core only (Kevin Vallier's proposal of 26 Oct 2026, agreed
+3 Nov 2026; experiments/harness/evidence/gpt6luna_probes_2026-11-03.json). Its endpoint lists no sampling parameter,
+so six `provider_fixed` rows record each at the core standard: temperature 1, top_p 1, frequency_penalty 0 and
+presence_penalty 0 as documented defaults in OpenAI's OpenAPI spec (openai/openai-openapi commit 73e5f9e0), and top_k
+and min_p 0 under the absent-sampler rule (AC-G1b), as for gpt-4o-mini and gpt-4.1-mini. The temperature row rests on
+the documented default only: OpenRouter refused temperature 0.0 and 1.0 for this endpoint, so Luna has no t0 entry
+(Kevin Vallier's temperature caveat, 3 Nov 2026). Reasoning is sent ({effort: none}), so there is no reasoning row,
+and provider "OpenAI" already has its `reasoning_reporting` row. Operator approval: Jim Caton, 3 Nov 2026 (the entry,
+this pin change). Previous pin: 9c2f7a7bb178c25f2dc8fd82fdd9edb34f953f2c7603ae718796dd9a2b221925. @security review of
+all three blocks: see references/security-decisions.log.csv (0.2.8 policy-pin row), recorded before the commit.
+
 RULE: changing APPROVED_POLICY_SHA256 is a policy change. It needs the operator's explicit approval AND an
 `@security` review of ALL THREE policy blocks (`allowed_exceptions`, `reasoning_reporting` and `provider_fixed`),
 recorded before the commit. Never re-pin merely to make a failing check pass. (Rewording any block's `note`, or any
 row's approver or source, also changes the hash and needs the same review.)
 """
 
-APPROVED_POLICY_SHA256 = "9c2f7a7bb178c25f2dc8fd82fdd9edb34f953f2c7603ae718796dd9a2b221925"
+APPROVED_POLICY_SHA256 = "fd3313f87da305dc7e6cae04a9d1d44d06214253139a3ba512cb1b1389025a14"

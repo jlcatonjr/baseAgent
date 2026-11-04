@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   TICK, CUM_EXCHANGES, cumulative, xOptions, xValues, pairPoints, isMonotone, mean, ensembleMean, polyfit, finalValues,
+  sameOnEveryScale,
 } from "./xaxis.mjs";
 import { interpolate } from "../analytics/lib/xaxis.js";
 
@@ -60,6 +61,21 @@ ok(near(mean([1, 4, 16], true), 4) && near(mean([1, 2, null, 3]), 2) && mean([])
   const scaled = (o) => ensembleMean([pairPoints(t, xs, [0, 2, 4, 6], o), pairPoints(t, xs, [2, 4, 6, 8], o)], { xName: "x", yName: "y", gridN: 9 });
   const lin = scaled({}), log = scaled({ logX: true, logY: true });
   ok(JSON.stringify(lin.line) === JSON.stringify(log.line) && near(lin.line[0][1], 1), "the mean is the same on every scale");
+  // a geometric mean leaves out values at or below zero, and its run count says so (FU2): per tick, ...
+  const z = [{ pts: [[0, 0, 0], [1, 4, 1], [2, 0, 2]] }, { pts: [[0, 4, 0], [1, 0, 1], [2, 0, 2]] }, { pts: [[0, 1, 0], [1, 1, 1], [2, -1, 2]] }];
+  const zg = ensembleMean(z, { xName: TICK, yName: "average_price" });
+  ok(zg.line.length === 2 && zg.line.every(([, y, n]) => near(y, 2) && n === 2) && zg.noMean === 1 && zg.leftOut === 2 && zg.blank === 0,
+    "geometric per tick: n counts values above zero; a tick with none has no point and is counted");
+  const za = ensembleMean(z, { xName: TICK, yName: "tfp" });
+  ok(za.line.length === 3 && za.line.every(([, , n]) => n === 3) && za.noMean === 0 && za.leftOut === 0, "arithmetic per tick counts every value");
+  // ... and on a grid, where a point with no value above zero is left blank and counted
+  const zr = [{ pts: [[0, 0, 0], [2, 0, 1], [3, 1, 2], [10, 1, 3]] }, { pts: [[0, 0, 0], [4, 0, 1], [6, 4, 2], [10, 4, 3]] }];
+  const zx = ensembleMean(zr, { xName: "x", yName: "average_price", gridN: 11 }), ns = zx.line.map(([, , n]) => n).join("");
+  ok(zx.blank === 0 && zx.noMean === 3 && zx.leftOut === 2 && ns === "00011222222" && zx.line.slice(0, 3).every(([, y]) => y === null)
+    && near(zx.line[3][1], 1) && near(zx.line[5][1], Math.SQRT2) && near(zx.line[10][1], 2),
+    `geometric on a grid: n counts values above zero; points with none get no mean and are counted apart from gaps (n by point ${ns})`);
+  const zy = ensembleMean(zr, { xName: "x", yName: "y", gridN: 11 });
+  ok(zy.blank === 0 && zy.noMean === 0 && zy.leftOut === 0 && zy.line.every(([, , n]) => n === 2), "arithmetic on a grid counts every value");
 }
 {
   const cubic = (x) => 2 - x + 0.5 * x * x - 0.1 * x ** 3;
@@ -76,6 +92,10 @@ ok(near(mean([1, 4, 16], true), 4) && near(mean([1, 2, null, 3]), 2) && mean([])
   const f = finalValues(runs, "y");
   ok(f.length === 1 && f[0].y === 2 && f[0].t === 1, "final value is the last finite one; empty runs are skipped");
 }
+
+// the log-scale caption: the viewer's ensemble note, word for word as it read before the shared no-band form (FU3)
+ok(sameOnEveryScale("mean", { band: false }) === "The mean is computed the same way on every scale; the scale changes only how it is drawn.",
+  "sameOnEveryScale's no-band form is the viewer's sentence");
 
 // ---- the committed fixtures -------------------------------------------------------------------------------------
 // Series as the viewer's recorder sees them: the Python fixtures carry lifted `series`; the native ones keep their
@@ -157,17 +177,20 @@ else {
     ok(lg.line.every(([x, y]) => near(y, mean(paired.map((p) => interpolate(p.all, x))))),
       `${breeds}: on the log grid each mean is the mean of the runs at that x`);
     // doc 08's claim: wherever the panel draws a mean at a common x, the gap rule blanks no point of it
-    const names = Object.keys(runs[0].series), blanks = [];
-    for (const xName of [CUM_EXCHANGES, ...names]) for (const yName of names) {
+    const names = Object.keys(runs[0].series), blanks = [], priceOut = [];
+    for (const xName of [TICK, CUM_EXCHANGES, ...names]) for (const yName of names) {
       if (xName === yName) continue;
       const pr = runs.map((r) => { const xs = xValues(xName, r.ticks, r.series);
         return xs ? pairPoints(r.ticks, xs, r.series[yName] || []) : { pts: [] }; });
       for (const logX of [false, true]) {             // the linear grid and the log-spaced one
         const e = ensembleMean(pr, { xName, yName, logX });
         if (e.mode === "grid" && e.blank) blanks.push(`${yName} by ${xName}${logX ? " (log x)" : ""}: ${e.blank}`);
+        if (e.noMean || e.leftOut) priceOut.push(`${yName} by ${xName}: ${e.noMean} no mean, ${e.leftOut} left out`);
       }
     }
     ok(!blanks.length, `${breeds}: no blank mean point for any x and y (${blanks.join("; ")})`);
+    // FU2: the geometric mean (average_price) leaves no value out on this ensemble, so its numbers are as before
+    ok(!priceOut.length, `${breeds}: no mean leaves out a value at or below zero (${priceOut.join("; ")})`);
     const t = ensembleMean(runs.map((r) => pairPoints(r.ticks, r.ticks, r.series.average_price)),
       { xName: TICK, yName: "average_price" });
     ok(t.mode === "tick" && t.line.every(([, y]) => y > 0), `${breeds}: geometric mean price per tick`);

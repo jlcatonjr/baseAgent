@@ -53,12 +53,16 @@ def freeze(facet: Mapping, *, where: str) -> Mapping:
 @dataclass(frozen=True)
 class Reporter:
     """One recorded quantity. `level` is "model" (one value per sample) or "agent" (one value per agent per sample).
-    `fn` derives the value from the frozen facet; when it is None the value is `facet[name]`."""
+    `fn` derives the value from the frozen facet; when it is None the value is `facet[name]`.
+    `cumulative` (model level only) says the value is a count per tick (e.g. units exchanged), so its running total is
+    a clock: the analytics app then offers "cumulative <name>" as an x-axis, for runs sampled every tick. A missing
+    sample counts as 0 in that total."""
     name: str
     level: str = "model"
     unit: Optional[str] = None
     description: str = ""
     fn: Optional[Callable[[Mapping], object]] = None
+    cumulative: bool = False
 
     def value(self, facet: Mapping):
         v = self.fn(facet) if self.fn is not None else facet.get(self.name)
@@ -69,7 +73,10 @@ class Reporter:
         return v
 
     def to_dict(self) -> dict:
-        return {"name": self.name, "level": self.level, "unit": self.unit, "description": self.description}
+        d = {"name": self.name, "level": self.level, "unit": self.unit, "description": self.description}
+        if self.cumulative:              # written only when set, so a declaration without it reads as before
+            d["cumulative"] = True
+        return d
 
 
 @dataclass(frozen=True)
@@ -120,6 +127,10 @@ class Declaration:
         for r in self.reporters:
             if r.level not in LEVELS:
                 raise DeclarationError(f"reporter {r.name!r}: level must be one of {LEVELS}, not {r.level!r}")
+            if not isinstance(r.cumulative, bool):
+                raise DeclarationError(f"reporter {r.name!r}: cumulative is True or False")
+            if r.cumulative and r.level != "model":
+                raise DeclarationError(f"reporter {r.name!r}: only a model-level reporter can be cumulative")
             if r.name in ("t", "agent"):
                 raise DeclarationError(f"reporter name {r.name!r} is reserved for a table key")
         if self.of_level("model") and self.model_facet is None:

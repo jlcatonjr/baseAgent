@@ -112,7 +112,10 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           # baseAgent 0.2.2 (Kevin's roster decision of 13 Oct 2026; R2's named bf16 exception, Jim, 18 Oct 2026)
           ("gemma-4-31b-it", "deepinfra/fp8"),             # 0.2.6: from crusoe/bf16 (R2's own precision; no exception)
           # baseAgent 0.2.4 (Jim Caton, 21 Oct 2026): gemini-3.1-flash-lite replaces gemini-2.5-flash-lite
-          ("gemini-3.1-flash-lite", "google-vertex/global")}
+          ("gemini-3.1-flash-lite", "google-vertex/global"),
+          # baseAgent 0.2.8 (Kevin's proposal of 26 Oct 2026, agreed 3 Nov 2026): core only, no t0 (no temperature)
+          ("gpt-6-luna", "openai")}
+CORE_ONLY = {"gpt-6-luna"}
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
 EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
@@ -120,12 +123,12 @@ EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "c
 def test_committed_manifest_passes():
     """The real gate: the committed manifest passes under the code-reviewed pin, with no failure at all."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
-    assert v == {"ok": True, "failures": [], "entries": 24}
+    assert v == {"ok": True, "failures": [], "entries": 25}
 
 
 def test_the_fixture_passes_as_if_the_policy_were_approved():
     v = U.check_manifest(FIXTURE, approved_policy_sha256=FIXTURE_PIN)
-    assert v == {"ok": True, "failures": [], "entries": 24}
+    assert v == {"ok": True, "failures": [], "entries": 25}
 
 
 def test_no_honoured_row_reads_pending(committed):
@@ -240,10 +243,11 @@ def test_committed_manifest_is_the_k2_provisional_roster(manifest):
     assert manifest["standard"]["conditions"]["core"]["temperature"] == 1.0
     assert manifest["standard"]["conditions"]["t0"]["temperature"] == 0.0
     assert {(m["model"], m["endpoint"]) for m in manifest["models"]} == ROSTER
-    assert len(manifest["models"]) == 2 * len(ROSTER)
-    # every roster model has a core and a t0 entry (haiku t0: the R20 carve-out, temperature 0 sent, no top_p)
+    assert len(manifest["models"]) == 2 * len(ROSTER) - len(CORE_ONLY)
+    # every roster model has a core and a t0 entry (haiku t0: the R20 carve-out, temperature 0 sent, no top_p), except
+    # the core-only models (0.2.8: gpt-6-luna, whose endpoint takes no temperature)
     assert {m["model"] for m in manifest["models"] if m["condition"] == "core"} == {r[0] for r in ROSTER}
-    assert {m["model"] for m in manifest["models"] if m["condition"] == "t0"} == {r[0] for r in ROSTER}
+    assert {m["model"] for m in manifest["models"] if m["condition"] == "t0"} == {r[0] for r in ROSTER} - CORE_ONLY
     assert all("temperature" in m["profile"] for m in manifest["models"] if m["condition"] == "t0")
     assert not any(m["backend"] == "jev" for m in manifest["models"])      # Jev: not expressible, left out
     for c in manifest["standard"]["conditions"].values():
@@ -1400,3 +1404,40 @@ def test_v026_gemma4_is_at_deepinfra_fp8_with_no_precision_exception(committed):
         assert (p["temperature"], p["top_p"], p["frequency_penalty"], p["presence_penalty"], p["top_k"], p["min_p"]) == (temp, 1, 0, 0, 0, 0)
         assert p["reasoning"] == {"enabled": False} and p["max_tokens"] == 8
     assert not [f for f in committed["provider_fixed"] if f["model"] == "gemma-4-31b-it"]
+
+
+# ------------------------------------------------------------------------------------------ 0.2.8: gpt-6-luna
+LUNA_SNAPSHOT_CITE = "snapshot openai__gpt-6-luna.endpoints.json (sha256 262392101a688723…, fetched 2026-11-03T16:26:39Z)"
+LUNA_SPEC = "openai/openai-openapi, openapi.yaml at commit 73e5f9e0"
+
+
+def test_v028_gpt6luna_is_core_only_and_sends_no_sampling_parameter(committed):
+    """0.2.8: gpt-6-luna @ openai (provider "OpenAI") has ONE entry, core: it sends reasoning {effort: none}, max_tokens
+    8 and the int31 seed rule, and no sampling parameter (its endpoint lists none). All six sampling parameters are
+    provider_fixed rows equal to the core standard; no policy exception, no allowed_exceptions rule, and no new
+    reasoning_reporting row (provider "OpenAI" already has one)."""
+    es = [e for e in committed["models"] if e["model"] == "gpt-6-luna"]
+    assert [e["condition"] for e in es] == ["core"]                # no t0: OpenRouter refused temperature (3 Nov 2026)
+    (e,) = es
+    assert e["endpoint"] == "openai" and e["slug"] == "openai/gpt-6-luna" and e["open_weights"] is False
+    assert e["profile"] == {"provider": "openai", "slug": "openai/gpt-6-luna",
+                            "seed_policy": {"rule": "call-identity-v1-int31"}, "max_tokens": 8,
+                            "reasoning": {"effort": "none"}}
+    assert e["snapshot"] == {"file": "openai__gpt-6-luna.endpoints.json",
+                             "sha256": "262392101a6887235ff8019c262fe28484a2cf91f221b62f1ea26cfa2cca73e6"}
+    assert "a22e823bc9f3c683" in e["note"] and e["note"].endswith(
+        "Entry: Jim Caton, 3 Nov 2026 (Kevin Vallier's proposal of 26 Oct 2026, agreed 3 Nov 2026).")
+    core = committed["standard"]["conditions"]["core"]
+    fixed = {f["parameter"]: f for f in committed["provider_fixed"] if f["model"] == "gpt-6-luna"}
+    assert set(fixed) == {"temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p"}
+    for par, f in fixed.items():
+        assert f["endpoint"] == "openai" and f["date"] == "2026-11-03" and "conditions" not in f
+        assert f["value"] == core[par] and type(f["value"]) is type(core[par])
+        assert LUNA_SNAPSHOT_CITE in f["source"] and LUNA_SPEC in f["source"]
+        assert "not_sendable_reason" not in f
+    assert fixed["temperature"]["approver"].startswith("Kevin Vallier (email of 3 Nov 2026 via Jim Caton: "
+                                                       "'Agreed, with the temperature caveat'")
+    assert "gpt6luna_probes_2026-11-03.json" in fixed["temperature"]["source"]
+    assert all(fixed[p]["approver"].startswith("Jim Caton, 3 Nov 2026") for p in set(fixed) - {"temperature"})
+    assert not any("gpt-6-luna" in r["slug_rule"] for r in committed["allowed_exceptions"]["rules"])
+    assert "OpenAI" in {r["provider_name"] for r in committed["reasoning_reporting"]}
