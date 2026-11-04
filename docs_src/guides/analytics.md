@@ -42,8 +42,8 @@ not packaged, so `--spec models.analytics_specs:...` works from a repository che
 A model-level reporter that is a count per tick (units exchanged, say) may be declared a clock:
 `Reporter("trades", "model", "units", cumulative=True)`. The manifest then says `"cumulative": true`, and the analytics
 pages offer its running total, "cumulative trades", as an x-axis (see "The x-axis" below). A missing or non-finite
-sample counts as 0 in that total, and the chart's caption says how many there were; a negative count makes the total
-fall. An agent-level reporter can't be declared cumulative.
+sample counts as 0 in that total, and the chart's caption says how many there were after t = 0 (before the first step,
+nothing has been counted); a negative count makes the total fall. An agent-level reporter can't be declared cumulative.
 
 ## 2. Run it
 

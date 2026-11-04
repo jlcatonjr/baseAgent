@@ -45,9 +45,9 @@ export function columnOf(tab, name) {
 
 // A clock the model declares (FU4, Jim 2026-11-03): a model-level reporter marked `cumulative` is a count per tick
 // (e.g. units exchanged), and its running total is an x choice named "cumulative <name>", as the DGA viewer's
-// cumulative exchanges. A missing or non-finite sample counts as 0: nothing was counted then (clockGaps counts them for
-// the caption), and a negative count makes the total fall. The total is the model's own only when every tick is
-// sampled, so the clock is offered only then, and a table sampled less often has no such column.
+// cumulative exchanges. A missing or non-finite sample counts as 0 (clockGaps counts those after t = 0 for the caption),
+// and a negative count makes the total fall. The total is the model's own only when every tick is sampled, so the
+// clock is offered only then, and a table sampled less often has no such column.
 const CUMULATIVE = "cumulative ";
 export function runningTotal(col) {
   let s = 0;
