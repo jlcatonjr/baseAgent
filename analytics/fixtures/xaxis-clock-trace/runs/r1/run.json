@@ -1,0 +1,59 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r1",
+ "model": "synthetic-xaxis-clock-trace",
+ "port": "python",
+ "config_id": "e2dde1cb927c0b67",
+ "params": {
+  "case": "clock"
+ },
+ "seed": 1,
+ "steps_requested": 12,
+ "steps_done": 12,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "ran the 12 requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "trades": 2,
+  "price": 17.0
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r1/model.table.json",
+   "sha256": "be29ae94da8a5258870e5237c206727b5edf1443f75eee712fdebdc7ba88ccd3",
+   "bytes": 610
+  },
+  "model_table_csv": {
+   "path": "runs/r1/model.table.csv",
+   "sha256": "082f851bee9f5ff236df01ad225f214252e528c5838c23cc0fa4dae4a41975a7",
+   "bytes": 133
+  },
+  "trace": {
+   "path": "runs/r1/trace.json",
+   "sha256": "751ae0ca3c2ccfb1ba7c28c7fc5a27466339c0d294c6c00a55b14ce5e947949d",
+   "bytes": 921
+  }
+ },
+ "time_unit": "tick"
+}

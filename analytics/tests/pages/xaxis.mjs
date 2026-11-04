@@ -55,7 +55,7 @@ export function register({ check, ROOT, path, fs }) {
   // the x choice's note (UX-402): [hidden, text, the select's aria-describedby === the note's id]
   const xHint = (page) => page.$eval('[data-control="x"]', (s) => { const h = document.getElementById(`${s.id}-hint`);
     return h && [h.hidden, h.textContent, h.getAttribute("role"), s.getAttribute("aria-describedby") === h.id]; });
-  const GAP1 = `1 missing sample counted as 0 in ${"cumulative trades"}: the total leaves out whatever they counted.`;
+  const GAP1 = (where) => `1 missing sample${where} adds nothing to cumulative trades: the total leaves out whatever happened at that tick.`;
   const clockFams = [clockMan, sparseMan].map((m, i) => `f=${encodeURIComponent(`${[CLOCK, SPARSE][i]}|${m.configs[0].config_id}`)}`).join("&");
   const disabledX = (page) => page.$$eval('[data-control="x"] option', (os) => os.filter((o) => o.disabled).map((o) => [o.value, o.textContent]));
   // runs of the sweep's first family whose segregation rises and falls
@@ -297,7 +297,7 @@ export function register({ check, ROOT, path, fs }) {
         await settle(page);
         check(P, "the address keeps the clock", param(page, "x") === CUM && (await controls(page))?.x === CUM, page.url());
         const cap = await page.textContent("#traj-cap"), hint = await xHint(page);
-        check(P, "the caption counts the missing sample counted as 0 (UX-401)", cap.includes(GAP1), cap);
+        check(P, "the caption counts the missing sample (UX-401, UX-502)", cap.includes(GAP1(", in 1 of the 3 runs,")), cap);
         check(P, "with every choice offered, no note under the x choice", hint?.[0] === true && hint[3] === false, JSON.stringify(hint));
       },
       async "x-clock-run"(page) {
@@ -305,7 +305,7 @@ export function register({ check, ROOT, path, fs }) {
         const h = await page.textContent("#series-h");
         check(P, "One run offers the clock and draws every reporter against it", h === `Every reporter against ${CUM}` && (await controls(page))?.x === CUM, h);
         const cap = await page.textContent("#series-cap");
-        check(P, "One run: the caption counts seed 1's missing sample (UX-401)", cap.includes(GAP1), cap);
+        check(P, "One run: the caption counts seed 1's missing sample (UX-401, UX-502)", cap.includes(GAP1("")), cap);
       },
       async "x-clock-sparse"(page) {
         const P = "x-clock-sparse";
@@ -335,7 +335,7 @@ export function register({ check, ROOT, path, fs }) {
         const P = "x-clock-compare-on";
         const c = await controls(page), cap = await page.textContent("#traj-cap");
         check(P, "Compare families draws the clock and counts every family's missing samples (UX-401)", c?.x === CUM &&
-          cap.includes(`2 missing samples counted as 0 in ${CUM}: the total leaves out whatever they counted.`), JSON.stringify({ c, cap }));
+          cap.split(GAP1(", in 1 of the 3 runs,")).length === 3, JSON.stringify({ c, cap }));
       },
       async "x-bad-address"(page) {
         const P = "x-bad-address";

@@ -42,8 +42,10 @@ not packaged, so `--spec models.analytics_specs:...` works from a repository che
 A model-level reporter that is a count per tick (units exchanged, say) may be declared a clock:
 `Reporter("trades", "model", "units", cumulative=True)`. The manifest then says `"cumulative": true`, and the analytics
 pages offer its running total, "cumulative trades", as an x-axis (see "The x-axis" below). A missing or non-finite
-sample counts as 0 in that total, and the chart's caption says how many there were after t = 0 (before the first step,
-nothing has been counted); a negative count makes the total fall. An agent-level reporter can't be declared cumulative.
+sample, or a tick a table skips, adds nothing to that total, and the chart's caption says how many there were after t = 0 (before
+the first step, nothing has been counted). A run whose samples start late counts only from there, and the caption says so too. A
+negative count makes the total fall. An agent-level reporter can't be declared cumulative. The DGA's spec, `models.analytics_specs:DGA`, declares `exchanges` this way,
+so its runs get "cumulative exchanges", the transactions clock.
 
 ## 2. Run it
 
@@ -258,11 +260,11 @@ Results, Versions, the analysis file and Conformance have no chart settings to p
 **The x-axis.** On One family, Compare families, One run and Replay, an x-axis choice draws the over-time charts
 against time (the default: ticks, or periods) or against any model-level reporter the data declare, and a scale choice
 draws them linear, with a log y-axis, a log x-axis, or log on both axes. Nothing is model-specific: the reporters
-offered are the ones the experiment's manifest (or, on Replay, the trace) declares, and on Compare families the ones
+offered are the ones the experiment's manifest declares (on Replay, the ones the trace records), and on Compare families the ones
 every family shares. A reporter declared cumulative also gives a clock, "cumulative <name>", its running total,
 listed first; it is offered only when every tick is sampled (`every` = 1), since a running total of samples taken less
 often would undercount, and otherwise it is listed as unavailable, with a note under the choice saying why. On Compare
-families it is offered only when every family declares it and samples every tick. Replay doesn't offer it. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
+families it is offered only when every family declares it and samples every tick. On Replay it is offered for a batch's traces that carry the count; a lone trace file declares nothing, so there it isn't. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
 family and Compare families, "Reporter charts: x-axis" on One run), except on Replay, where they sit beside the series
 chart. The charts that don't follow them (one value per run, the running mean) say so while either is chosen.
 - **Each run's samples** are placed at the chosen reporter's value and joined in time order, so where that reporter

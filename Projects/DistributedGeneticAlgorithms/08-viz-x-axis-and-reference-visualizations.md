@@ -294,9 +294,9 @@ way in every run, and refuses them, with the reason, where x rises and falls, a 
 range; gaps are left blank, never bridged. It offered no derived clock at first: a DGA run's cumulative exchanges
 appeared there only if the model recorded them as a reporter. Since FU4 (Jim's decision of 3 November 2026), a model
 can declare a model-level reporter `cumulative` (a count per tick), and the app then offers its running total,
-"cumulative <name>", as an x-axis for runs sampled every tick (a missing sample counts as 0); plan
-`tmp/by-week/2026-W45/fu4-cumulative-clock-2026-11-03.{plan.md,steps.csv}`. The DGA's own declarations don't mark
-`exchanges` yet. FU4 reached `main` with PR #299 (`eb68d88d`). The analytics x-axis itself was merged on
+"cumulative <name>", as an x-axis for runs sampled every tick (a missing sample adds nothing, and the caption says how many); plan
+`tmp/by-week/2026-W45/fu4-cumulative-clock-2026-11-03.{plan.md,steps.csv}`. The DGA's analytics spec
+(`models.analytics_specs:DGA`) marks `exchanges` cumulative, so its runs get the clock in the app. FU4 reached `main` with PR #299 (`eb68d88d`). The analytics x-axis itself was merged on
 `feat/analytics-v1` (merges `c537b041` and `5605052d`) and reached `main` with PR #280 (`b6ce8597`); plan `tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.{plan.md,steps.csv}`.
 
 ## One module for both (3 November 2026)
