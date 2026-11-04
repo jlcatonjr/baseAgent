@@ -120,6 +120,25 @@ V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.
 EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
 
+def test_every_profile_carries_the_keys_the_configuration_requires():
+    """A market run's manifest refuses a profile without one of the required keys (ac_sim02.resolve_arm); the screen
+    does not build one, so it does not catch this. gpt-6-luna's 0.2.8 entry left out temperature. Null is allowed: the
+    key is required, its value is not, and a null temperature is not sent."""
+    newest = max((ROOT / "Projects" / "AgenticCapital" / "experiment1" / "config").glob("experiment1_v*.json"),
+                 key=lambda f: int(f.stem.rsplit("_v", 1)[1]))
+    need = json.loads(newest.read_text())["llm"]["profile_keys"]
+    assert "temperature" in need
+    missing = [(m["model"], m["condition"], k) for m in COMMITTED["models"] for k in need if k not in m["profile"]]
+    assert missing == []
+
+
+def test_a_null_temperature_leaves_lunas_request_unchanged():
+    """The 0.2.9 correction changes the profile, not what is sent."""
+    entry = next(m for m in COMMITTED["models"] if m["model"] == "gpt-6-luna")
+    assert entry["profile"]["temperature"] is None
+    assert "temperature" not in OR.ChatBackend.from_profile(entry["profile"], key="x").effective_settings()["request"]
+
+
 def test_committed_manifest_passes():
     """The real gate: the committed manifest passes under the code-reviewed pin, with no failure at all."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
@@ -1420,13 +1439,14 @@ def test_v028_gpt6luna_is_core_only_and_sends_no_sampling_parameter(committed):
     assert [e["condition"] for e in es] == ["core"]                # no t0: OpenRouter refused temperature (3 Nov 2026)
     (e,) = es
     assert e["endpoint"] == "openai" and e["slug"] == "openai/gpt-6-luna" and e["open_weights"] is False
-    assert e["profile"] == {"provider": "openai", "slug": "openai/gpt-6-luna",
+    assert e["profile"] == {"provider": "openai", "slug": "openai/gpt-6-luna", "temperature": None,
                             "seed_policy": {"rule": "call-identity-v1-int31"}, "max_tokens": 8,
                             "reasoning": {"effort": "none"}}
     assert e["snapshot"] == {"file": "openai__gpt-6-luna.endpoints.json",
                              "sha256": "262392101a6887235ff8019c262fe28484a2cf91f221b62f1ea26cfa2cca73e6"}
-    assert "a22e823bc9f3c683" in e["note"] and e["note"].endswith(
-        "Entry: Jim Caton, 3 Nov 2026 (Kevin Vallier's proposal of 26 Oct 2026, agreed 3 Nov 2026).")
+    assert "a22e823bc9f3c683" in e["note"]
+    assert "Entry: Jim Caton, 3 Nov 2026 (Kevin Vallier's proposal of 26 Oct 2026, agreed 3 Nov 2026)." in e["note"]
+    assert e["note"].endswith("temperature is still not sent.")     # 0.2.9: the profile states temperature null
     core = committed["standard"]["conditions"]["core"]
     fixed = {f["parameter"]: f for f in committed["provider_fixed"] if f["model"] == "gpt-6-luna"}
     assert set(fixed) == {"temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p"}
