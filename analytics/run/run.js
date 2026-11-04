@@ -4,7 +4,7 @@ import { configLabels, experimentName, openManifest, parseJSON, projectTrace, qu
 import { lineChart } from "../lib/charts.js";
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { axisControls, pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
-import { clockGapNote, clockGaps, clockRefused, logNote, pairPoints, xChoices, xColumn } from "../lib/xaxis.js";
+import { clockCover, clockNote, clockRefused, logNote, pairPoints, xChoices, xColumn } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -127,7 +127,7 @@ function drawSeries() {
   const byTime = !xs;
   // a reporter chosen as x that this run doesn't record: time, said so (UX-012)
   const lacks = xName && !xs ? ` Run ${state.run.run_id} records no ${xName}; its charts are by ${U}.` : "";
-  const gaps = xs ? clockGapNote(clockGaps(tab, xName), xName) : "";   // UX-401
+  const gaps = xs ? clockNote([clockCover(tab, xName)], xName, { timeWord: U }) : "";   // UX-401, UX-501
   const X = byTime ? U : xName;
   $("series-h").textContent = byTime ? "Every reporter over time" : `Every reporter against ${xName}`;
   const each = byTime ? "One chart per reporter, each on its own scale."
