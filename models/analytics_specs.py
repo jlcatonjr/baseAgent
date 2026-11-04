@@ -10,9 +10,13 @@ observers (`SchellingModel.mean_same_kind_fraction`, `count_unhappy`, the grid's
 `CDA` runs the double-auction market (`CDAMarketModel`, institution "kevin_cda") with the plain ZI-family strategies
 only, one period per step, and records a market trace (quotes, trades, the end-of-period book) through the model's
 `recorder`; its reporters take their units and definitions from `baseagent/analytics/dictionaries/cda-measures.json`.
+
+`DGA` runs the market-as-distributed-genetic-algorithm model (`SugarscapeModel` with exchange, reproduction and herding), rule
+decisions only. It declares `exchanges` cumulative, so the analytics pages offer "cumulative exchanges", the transactions clock.
 """
 from __future__ import annotations
 
+import math
 import pathlib
 import sys
 from dataclasses import dataclass
@@ -267,3 +271,62 @@ def _cda_declaration() -> Declaration:
 
 
 CDA = Spec(_cda, _cda_declaration())
+
+
+# -- the distributed genetic algorithm (plain rule decisions; plan clock-gap-c-dga-declaration-2026-11-04) -----------
+# The spec evaluates the model's own collector functions, which only read it, so a sample is the value the model records,
+# at t = 0 too (the batch driver steps, and only `Model.run` records before the first step). The factory's settings mean every listed
+# series is collected, so a name that isn't stops the run rather than giving an empty column. A value that isn't finite reads as null.
+# `decisions` isn't a parameter, and LLM settings aren't on the list. No stop condition:
+# one would mark runs that outlive it censored.
+DGA_PARAMS = ("n", "width", "height", "growback", "crossover_rate", "separation")   # numbers only (@security, 2026-11-04)
+DGA_REPORTERS = (
+    ("exchanges", "units", "units settled this tick (a count per tick; its running total is the transactions clock)", True),
+    ("population", "agents", "agents alive", False),
+    ("capital", "agents", "the model's alias of population: each agent is a unit of capital", False),
+    ("average_price", None, "the tick's geometric mean price of the units settled", False),
+    ("price_dispersion", None, "the population standard deviation of the tick's unit prices", False),
+    ("births", "agents", "births so far in the run (a running total, not declared cumulative)", False),
+    ("tfp", None, "total wealth per unit of capital", False),
+    ("mean_theta", None, "the population's mean reproduction ratio (theta)", False),
+    ("mean_r", None, "the mean of the agents' r", False),
+    ("herder_share", "fraction", "share of agents that herd", False),
+)
+
+
+def _dga(params: dict, seed: int):
+    from models.sugarscape import SugarscapeModel
+    unknown = set(params) - set(DGA_PARAMS)
+    if unknown:
+        raise ValueError(f"unknown DGA parameters: {sorted(unknown)}")   # plain rule decisions only: no llm_* or backend
+    wrong = [k for k, v in params.items() if isinstance(v, bool) or not isinstance(v, (int, float))]
+    if wrong:
+        raise ValueError(f"DGA parameters are numbers: {sorted(wrong)}")
+    return SugarscapeModel(seed=seed, exchange=True, reproduction=True, herding=True, decisions="rule", **params)
+
+
+def _dga_value(m, name: str):
+    """The collector's value now, or None when it isn't finite (no unit traded: the model records NaN)."""
+    v = m._collectors[name][0](m)   # noqa: SLF001 -- Model has no public reader of the function; models/ is the spec's own side
+    return v if isinstance(v, (int, float)) and math.isfinite(v) else None
+
+
+def _dga_model_facet(m) -> dict:
+    return {name: _dga_value(m, name) for name, *_ in DGA_REPORTERS}
+
+
+def _dga_trace_start(m) -> Trace:
+    return Trace("dga", seed=m.seed)
+
+
+def _dga_trace_frame(m, tr: Trace) -> None:
+    tr.frame(m.ticks, scalars={k: v for k, v in _dga_model_facet(m).items() if v is not None})
+
+
+DGA = Spec(_dga, Declaration(
+    model="dga",
+    reporters=tuple(Reporter(n, "model", u, d, cumulative=c) for n, u, d, c in DGA_REPORTERS),
+    model_facet=_dga_model_facet,
+    trace_start=_dga_trace_start,
+    trace_frame=_dga_trace_frame,
+))

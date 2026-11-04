@@ -43,7 +43,8 @@ A model-level reporter that is a count per tick (units exchanged, say) may be de
 `Reporter("trades", "model", "units", cumulative=True)`. The manifest then says `"cumulative": true`, and the analytics
 pages offer its running total, "cumulative trades", as an x-axis (see "The x-axis" below). A missing or non-finite
 sample counts as 0 in that total, and the chart's caption says how many there were after t = 0 (before the first step,
-nothing has been counted); a negative count makes the total fall. An agent-level reporter can't be declared cumulative.
+nothing has been counted); a negative count makes the total fall. An agent-level reporter can't be declared cumulative. The DGA's spec, `models.analytics_specs:DGA`, declares `exchanges` this way,
+so its runs get "cumulative exchanges", the transactions clock.
 
 ## 2. Run it
 

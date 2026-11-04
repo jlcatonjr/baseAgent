@@ -1,0 +1,67 @@
+{
+ "schema": "baseagent-run/v1",
+ "run_id": "r3",
+ "model": "dga",
+ "port": "python",
+ "config_id": "24146ded4d06017b",
+ "params": {
+  "n": 60
+ },
+ "seed": 3,
+ "steps_requested": 30,
+ "steps_done": 30,
+ "every": 1,
+ "max_wall_s": null,
+ "status": "completed",
+ "reason": "ran the 30 requested steps",
+ "error": null,
+ "started": "2026-10-30T00:00:00Z",
+ "wall_s": 0.0,
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "augmented": false,
+ "outputs": {
+  "exchanges": 8283,
+  "population": 662,
+  "capital": 662,
+  "average_price": 0.792562440739577,
+  "price_dispersion": 0.41918033190205384,
+  "births": 855,
+  "tfp": 12.309766781892554,
+  "mean_theta": 1.392157581036073,
+  "mean_r": 0.06974371021857734,
+  "herder_share": 0.05891238670694864
+ },
+ "files": {
+  "model_table_json": {
+   "path": "runs/r3/model.table.json",
+   "sha256": "41fb92c21f082563db65ec2b2f4ccf18b022acd25c19241eaeb5c9dfd69d5f9f",
+   "bytes": 5396
+  },
+  "model_table_csv": {
+   "path": "runs/r3/model.table.csv",
+   "sha256": "d4e5d2f630b2802cdd91931828baf543dc9f38d5649deb29f2d278a4d5d1bd87",
+   "bytes": 4045
+  },
+  "trace": {
+   "path": "runs/r3/trace.json",
+   "sha256": "2f6f585d607382125f7589dcc8653dfcf097c121802095489c080c47ca626c9b",
+   "bytes": 9822
+  }
+ },
+ "time_unit": "tick"
+}
