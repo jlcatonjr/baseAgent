@@ -725,8 +725,33 @@
               },
               "description": {
                 "type": "string"
+              },
+              "cumulative": {
+                "type": "boolean",
+                "description": "A count per tick whose running total is a clock (the analytics app offers it as an x-axis for runs sampled every tick; a missing sample counts as 0). Model-level reporters only."
               }
-            }
+            },
+            "anyOf": [
+              {
+                "not": {
+                  "required": [
+                    "cumulative"
+                  ],
+                  "properties": {
+                    "cumulative": {
+                      "const": true
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "level": {
+                    "const": "model"
+                  }
+                }
+              }
+            ]
           }
         }
       }

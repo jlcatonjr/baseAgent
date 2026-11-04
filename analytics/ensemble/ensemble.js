@@ -7,7 +7,7 @@ import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
 import { axisControls, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, runMarks, showRelease, status, tableTwin } from "../lib/ui.js";
-import { bandAtX, columnOf, logNote, pairPoints, sameOnEveryScale, sumDropped, xReason } from "../lib/xaxis.js";
+import { bandAtX, clockGapNote, clockGaps, clockRefused, logNote, pairPoints, sameOnEveryScale, sumDropped, xChoices, xColumn, xReason } from "../lib/xaxis.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -62,7 +62,8 @@ async function onOpen({ source, rel, label, name }) {
   $("reporter").replaceChildren(...reps.map((r) => el("option", { value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })));
   fitChoice($("config"));
   fitChoice($("reporter"));
-  const askedX = axis.setOptions(reps.map((r) => ({ value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })), state.unit);
+  const choices = xChoices(state.m.reporters, state.m.design.every, { timeWord: state.unit });
+  const askedX = axis.setOptions(choices, state.unit);
   $("warmup").value = state.m.warmup ?? 0;
   const want = queryParam("config");   // a family chosen on the Results page
   state.config = state.m.configs.some((c) => c.config_id === want) ? want : state.m.configs[0].config_id;
@@ -79,7 +80,7 @@ async function onOpen({ source, rel, label, name }) {
   const askedRep = queryParam("reporter");
   substituted([want && want !== state.config ? `There is no family ${want} in ${name}; showing ${labels.get(state.config)}.` : null,
     askedRep && askedRep !== $("reporter").value ? `${name} records no reporter "${askedRep}"; showing ${state.reporter}.` : null,
-    askedX ? `${name} records no reporter "${askedX}" to use as the x-axis; showing ${state.unit}s.` : null].filter(Boolean).join(" ") || null);
+    askedX ? `${clockRefused(choices, askedX) ?? `${name} records no reporter "${askedX}" to use as the x-axis`}; showing ${state.unit}s.` : null].filter(Boolean).join(" ") || null);
   for (const id of ["view", "traj-panel", "lower"]) $(id).hidden = false;
   status($("status"), `Opened ${name}: ${plural(state.m.runs.length, "run")} of ${state.m.model}, ` +
     (fromFiles ? `${plural(fromFiles, "table file")} read and their hashes checked` : "") +
@@ -192,7 +193,7 @@ function render() {
   const ax = axis.state, xName = ax.x, byTime = !xName;
   for (const s of series) {
     const tab = state.tables.get(s.run.run_id);
-    const xs = byTime ? s.t : columnOf(tab, xName) ?? [];
+    const xs = byTime ? s.t : xColumn(tab, xName) ?? [];
     Object.assign(s, pairPoints(s.t, xs, s.y, { logX: ax.logX, logY: ax.logY }));
   }
   // The band and median are drawn only while every run is still sampled: once some runs stop, a band over the rest
@@ -247,11 +248,12 @@ function render() {
         (ax.value !== "linear" ? ` ${sameOnEveryScale(avg)}` : "");
   const goesOn = !byTime && !noBand && kept.some((s) => s.all.some((q) => q[0] < atX.range[0] || q[0] > atX.range[1]));
   const logText = logNote(logOff, X, state.reporter);
+  const gaps = byTime ? "" : clockGapNote(series.reduce((n, s) => n + clockGaps(state.tables.get(s.run.run_id), xName), 0), xName);   // UX-401: the runs drawn
   state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${X}${style === "points" ? ", a dot at each sample" : ""}` +
       (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
     summary + (shown && (firstDrop || goesOn) ? " The runs go on." : "") +
     (warmup ? (byTime ? ` Shaded: the warm-up, ${Us} 0–${warmup}.` : ` The warm-up (${Us} 0–${warmup}) isn't shaded because the x-axis isn't time; its samples are drawn like the rest.`) : "") +
-    (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") + (logText ? ` ${logText}` : "") +
+    (gaps ? ` ${gaps}` : "") + (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") + (logText ? ` ${logText}` : "") +
     (avg === "mean" && (byTime || band.length) ? ` The mean line is over every run sampled at each ${X}, censored runs included up to their cut-off; the means below use completed runs only.` : "") +
     (shown && drawn.length < series.length ? ` ${runsAre}: ${drawn.length} of the ${series.length} runs, evenly spaced in seed order; the band and ${avg} use every run.` : "");
   $("traj-cap").textContent = state.trajCap(marks.state.shown);
