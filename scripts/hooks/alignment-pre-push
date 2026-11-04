@@ -1,5 +1,5 @@
 #!/bin/bash
-# alignment-pre-push: refuse any push to main or release/* that would send a commit of the AgenticCapital alignment
+# alignment-pre-push: refuse any push to main, dev/main or release/* that would send a commit of the AgenticCapital alignment
 # branch (dev/agenticcapital-alignment) not already on origin/main, counting commits new to the target ref.
 # Pushes of the branch itself are allowed.
 # Rule: .claude/CLAUDE.md, "The AgenticCapital alignment branch"; plan: Projects/AgenticCapital/integration/
@@ -20,7 +20,7 @@ git rev-parse -q --verify "refs/remotes/$REMOTE/$BRANCH" >/dev/null && tips+=("r
 
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
-    refs/heads/main|refs/heads/release/*) ;;
+    refs/heads/main|refs/heads/dev/main|refs/heads/release/*) ;;
     *) continue ;;
   esac
   [ "$local_sha" = "$ZERO" ] && continue            # a deletion sends no commits
