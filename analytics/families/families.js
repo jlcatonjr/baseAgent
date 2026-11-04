@@ -347,7 +347,7 @@ function render() {
     (noBand.length ? `Choose ${U} as the x-axis for ${noBand.length === per.length ? "the" : "every family's"} ${avg} and band. ` : "") +
     (withBand.length && ax.value !== "linear" ? `${sameOnEveryScale(avg)} ` : "");
   const logText = logNote(logOff, X, rep);
-  const gaps = byTime ? "" : clockGapNote(state.fams.reduce((n, f) => n + f.used.reduce((m, r) => m + (f.tables.get(r.run_id) ? clockGaps(f.tables.get(r.run_id), ax.x) : 0), 0), 0), ax.x);   // UX-401
+  const gaps = byTime ? "" : clockGapNote(per.reduce((n, p) => n + p.s.reduce((m, x) => m + clockGaps(p.f.tables.get(x.run.run_id), ax.x), 0), 0), ax.x);   // UX-401: the runs drawn
   const opening = !byTime && !withBand.length ? `Runs only: no family has a ${avg} or band by ${ax.x}. `
     : `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${X}, over its runs. `;
   state.trajCap = (shown) => opening + atXText +

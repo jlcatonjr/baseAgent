@@ -56,7 +56,7 @@ export function register({ edit }) {
       apply: (r) => edit(r, X, (s) => s.replace("  return [...clocks, ...model.map((r) => ({ value: r.name, text: text(r.name, r.unit) }))];",
         "  return [...model.map((r) => ({ value: r.name, text: text(r.name, r.unit) })), ...clocks];")) },
     { name: "the clock offered for runs not sampled every tick", only: "x-clock-sparse", expect: "runs sampled every 2 ticks: the clock is listed but not offered",
-      apply: (r) => edit(r, X, (s) => s.replace("    if (every === 1) return { value, text: text(value, r.unit) };", "    if (every >= 1) return { value, text: text(value, r.unit) };")) },
+      apply: (r) => edit(r, X, (s) => s.replace("    if (every === 1) return { value, text: text(value, r.unit), clock };", "    if (every >= 1) return { value, text: text(value, r.unit), clock };")) },
     { name: "an address may choose a disabled clock", only: "x-clock-sparse", expect: "runs sampled every 2 ticks: the clock is listed but not offered",
       apply: (r) => edit(r, U, (s) => s.replace("!opts.some((o) => o.value === want && !o.disabled)", "!opts.some((o) => o.value === want)")) },
     { name: "a refused clock blamed on a missing reporter", only: "x-clock-sparse", expect: "an address naming it falls back to time, and says why",

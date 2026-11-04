@@ -248,7 +248,7 @@ function render() {
         (ax.value !== "linear" ? ` ${sameOnEveryScale(avg)}` : "");
   const goesOn = !byTime && !noBand && kept.some((s) => s.all.some((q) => q[0] < atX.range[0] || q[0] > atX.range[1]));
   const logText = logNote(logOff, X, state.reporter);
-  const gaps = byTime ? "" : clockGapNote(series.reduce((n, s) => n + clockGaps(state.tables.get(s.run.run_id), xName), 0), xName);   // UX-401
+  const gaps = byTime ? "" : clockGapNote(series.reduce((n, s) => n + clockGaps(state.tables.get(s.run.run_id), xName), 0), xName);   // UX-401: the runs drawn
   state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${X}${style === "points" ? ", a dot at each sample" : ""}` +
       (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
     summary + (shown && (firstDrop || goesOn) ? " The runs go on." : "") +

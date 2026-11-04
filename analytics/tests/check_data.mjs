@@ -161,9 +161,9 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
     "xColumn: a clock's running total, only for a table sampled every tick; a column of that name is used as it is");
   const gappy = { ...tab, rows: [[0, null, 1], ...tab.rows.slice(1), [4, NaN, 5]] };
   ok(X.clockGaps(tab, "cumulative trades") === 1 && X.clockGaps(gappy, "cumulative trades") === 2 && X.clockGaps(tab, "price") === 0 && X.clockGaps(tab, "")=== 0
-    && X.clockGaps({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades") === 0,
-    "clockGaps: missing or non-finite counts after t = 0, only for a computed clock");
-  ok(X.clockGapNote(1, "cumulative trades") === "1 missing sample counted as 0 in cumulative trades: the total may be low."
+    && X.clockGaps({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades") === 0 && X.clockGaps({ ...gappy, every: 2 }, "cumulative trades") === 0,
+    "clockGaps: missing or non-finite counts after t = 0, only for a computed clock on a table sampled every tick");
+  ok(X.clockGapNote(1, "cumulative trades") === "1 missing sample counted as 0 in cumulative trades: the total leaves out whatever they counted."
     && X.clockGapNote(2, "x").startsWith("2 missing samples") && X.clockGapNote(0, "x") === "", "clockGapNote");
 }
 

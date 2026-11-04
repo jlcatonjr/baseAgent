@@ -55,7 +55,7 @@ export function register({ check, ROOT, path, fs }) {
   // the x choice's note (UX-402): [hidden, text, the select's aria-describedby === the note's id]
   const xHint = (page) => page.$eval('[data-control="x"]', (s) => { const h = document.getElementById(`${s.id}-hint`);
     return h && [h.hidden, h.textContent, h.getAttribute("role"), s.getAttribute("aria-describedby") === h.id]; });
-  const GAP1 = `1 missing sample counted as 0 in ${"cumulative trades"}: the total may be low.`;
+  const GAP1 = `1 missing sample counted as 0 in ${"cumulative trades"}: the total leaves out whatever they counted.`;
   const clockFams = [clockMan, sparseMan].map((m, i) => `f=${encodeURIComponent(`${[CLOCK, SPARSE][i]}|${m.configs[0].config_id}`)}`).join("&");
   const disabledX = (page) => page.$$eval('[data-control="x"] option', (os) => os.filter((o) => o.disabled).map((o) => [o.value, o.textContent]));
   // runs of the sweep's first family whose segregation rises and falls
@@ -335,7 +335,7 @@ export function register({ check, ROOT, path, fs }) {
         const P = "x-clock-compare-on";
         const c = await controls(page), cap = await page.textContent("#traj-cap");
         check(P, "Compare families draws the clock and counts every family's missing samples (UX-401)", c?.x === CUM &&
-          cap.includes(`2 missing samples counted as 0 in ${CUM}: the total may be low.`), JSON.stringify({ c, cap }));
+          cap.includes(`2 missing samples counted as 0 in ${CUM}: the total leaves out whatever they counted.`), JSON.stringify({ c, cap }));
       },
       async "x-bad-address"(page) {
         const P = "x-bad-address";

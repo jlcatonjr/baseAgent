@@ -90,16 +90,17 @@ export function clockRefused(choices, x) {
 }
 
 // How many samples a clock's running total counts as 0 in one table (UX-401): its count missing or non-finite after
-// t = 0 (t = 0 is before the first step, when nothing was counted). 0 when `x` isn't a clock computed here.
+// t = 0 (t = 0 is before the first step, when nothing was counted). 0 when `x` isn't a clock computed here, including
+// a table not sampled every tick (xColumn gives it no clock, so nothing of it is drawn).
 export function clockGaps(tab, x) {
-  if (!x?.startsWith(CUMULATIVE) || tab.columns.includes(x)) return 0;
+  if (!x?.startsWith(CUMULATIVE) || tab.columns.includes(x) || tab.every !== 1) return 0;
   const col = columnOf(tab, x.slice(CUMULATIVE.length));
   return col ? col.filter((v, i) => v === null && tab.rows[i][0] !== 0).length : 0;
 }
 
 // The caption's sentence for those samples, or "".
 export function clockGapNote(n, x) {
-  return n ? `${n} missing sample${n === 1 ? "" : "s"} counted as 0 in ${x}: the total may be low.` : "";
+  return n ? `${n} missing sample${n === 1 ? "" : "s"} counted as 0 in ${x}: the total leaves out whatever they counted.` : "";
 }
 
 // The x column for a choice: a declared clock's running total, else the column. xChoices offers a clock from the
