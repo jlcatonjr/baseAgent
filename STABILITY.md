@@ -15,7 +15,7 @@ the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and ev
 release. Maintenance: `release/1.0` is cut at the first release candidate and takes backports only; `main` is the next
 release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
-v0.2.8 for the replacement, moved and added models, configurations v17 to v21), with fixes on `release/0.2`. The 0.1
+v0.2.9 for the replacement, moved and added models, configurations v17 to v22), with fixes on `release/0.2`. The 0.1
 import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0
 (D29).
 
@@ -73,7 +73,7 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   anywhere but the pinned checkout (`identity.compose`), so Experiment 1's 0.1 paid runs still need a checkout. The 0.2
   driver's identity (`identity.compose_v02`, not a public name) also accepts a non-editable installed distribution
   pinned to a commit, with the same keys and values as a checkout at that commit (T3-2). Paid runs on it stay refused
-  until a T5-1 approval artifact binds the 0.2.x release commit its configuration names (v0.2.3 to v0.2.8) and the wheel's SHA-256, which is then checked against the installation's
+  until a T5-1 approval artifact binds the 0.2.x release commit its configuration names (v0.2.3 to v0.2.9) and the wheel's SHA-256, which is then checked against the installation's
   `direct_url.json` (`archive_info.hashes`).
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
