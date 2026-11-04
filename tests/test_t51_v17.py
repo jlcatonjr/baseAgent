@@ -176,3 +176,29 @@ def test_the_runner_and_planner_accept_v21():
     code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
             " print(os.path.basename(P.CFG_PATH))")
     assert _child(code, "experiment1_v21.json") == "experiment1_v21.json"
+
+
+# ------------------------------------------------------------------------------------------------ v22 (baseAgent 0.2.9)
+V22 = CONFIG / "experiment1_v22.json"
+
+
+def test_v22_is_v21_with_only_the_pin_approval_and_texts_changed():
+    c21, c22 = json.loads(V21.read_text()), json.loads(V22.read_text())
+    assert list(c22) == list(c21)
+    assert [k for k in c21 if c21[k] != c22[k]] == ["version", "harness"]
+    h21, h22 = c21["harness"], c22["harness"]
+    assert [k for k in h21 if h21[k] != h22[k]] == ["tag", "commit", "framework_version", "wheel", "model_access", "approval"]
+    assert (h22["tag"], h22["framework_version"]) == ("v0.2.9", "0.2.9")
+    assert h22["wheel"]["file"] == "baseagent-0.2.9-py3-none-any.whl"
+    assert h22["approval"]["path"] == "plan/T5-1-APPROVED-v22.json"
+    assert h22["approval"]["required_approvers"] == ["Kevin Vallier", "James Caton"]
+    assert "temperature" in c22["llm"]["profile_keys"] and "gpt-6-luna" in c22["version"]
+
+
+def test_the_runner_and_planner_accept_v22():
+    code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+            " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+    assert _child(code, "experiment1_v22.json") == "experiment1_v22.json"
+    code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+            " print(os.path.basename(P.CFG_PATH))")
+    assert _child(code, "experiment1_v22.json") == "experiment1_v22.json"
