@@ -36,6 +36,15 @@ Only for this fix, and only if Kevin goes ahead:
 Everything else in those records stands: Kevin decides every stop and all spending, keeps the reports until the end, and
 does the close-out.
 
+## Two departures to record
+
+- **The release's base.** `BRANCH_PLAN.md` says a v0.2.x fix is cut from the `v0.2.7` tag. 0.2.9 is cut from `v0.2.8`, because
+  0.2.7 doesn't contain Luna.
+- **`main` moved outside this list.** PR #299, an analytics change from another session, merged on 4 November 2026 while the
+  merge-forward's CI was running. It touches no Experiment 1 path, no manifest or policy pin, and nothing under
+  `baseagent/production` or `augment/backends`. The merge-forward was re-merged and its CI re-run. Jim then asked that session
+  to hold merges until v22 lands.
+
 ## What moves `main`
 
 In this order, after 0.2.9 is signed:
