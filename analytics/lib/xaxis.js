@@ -45,8 +45,8 @@ export function columnOf(tab, name) {
 
 // A clock the model declares (FU4, Jim 2026-11-03): a model-level reporter marked `cumulative` is a count per tick
 // (e.g. units exchanged), and its running total is an x choice named "cumulative <name>", as the DGA viewer's
-// cumulative exchanges. A missing or non-finite sample counts as 0 (clockGaps counts those after t = 0 for the caption),
-// and a negative count makes the total fall. The total is the model's own only when every tick is sampled, so the
+// cumulative exchanges. A missing or non-finite sample adds nothing, and neither do rows a table lacks (clockCover and
+// clockNote say so in the caption); a negative count makes the total fall. The total is the model's own only when every tick is sampled, so the
 // clock is offered only then, and a table sampled less often has no such column.
 const CUMULATIVE = "cumulative ";
 export function runningTotal(col) {
@@ -89,18 +89,46 @@ export function clockRefused(choices, x) {
   return c ? `"${x}" isn't offered as the x-axis: ${c.why}` : null;
 }
 
-// How many samples a clock's running total counts as 0 in one table (UX-401): its count missing or non-finite after
-// t = 0 (t = 0 is before the first step, when nothing was counted). 0 when `x` isn't a clock computed here, including
-// a table not sampled every tick (xColumn gives it no clock, so nothing of it is drawn).
-export function clockGaps(tab, x) {
-  if (!x?.startsWith(CUMULATIVE) || tab.columns.includes(x) || tab.every !== 1) return 0;
-  const col = columnOf(tab, x.slice(CUMULATIVE.length));
-  return col ? col.filter((v, i) => v === null && tab.rows[i][0] !== 0).length : 0;
+// The samples a running total passes over, from the times `ts` and the counts `col` (non-finite as null): a count missing
+// after t = 0 (t = 0 is before the first step, when nothing was counted) and a time skipped between rows. Times that repeat or
+// fall add nothing. Times outside the rows aren't samples passed over: a run may never have run them (clockCover).
+export function missingCounts(ts, col) {
+  let n = 0, last = ts[0];
+  col.forEach((v, i) => {
+    if (v === null && ts[i] !== 0) n++;
+    n += Math.max(0, ts[i] - last - 1);
+    last = Math.max(last, ts[i]);
+  });
+  return n;
 }
 
-// The caption's sentence for those samples, or "".
-export function clockGapNote(n, x) {
-  return n ? `${n} missing sample${n === 1 ? "" : "s"} counted as 0 in ${x}: the total leaves out whatever they counted.` : "";
+// What one table's clock covers (UX-401, UX-501): `late`, the first row's time when the total can only count from there (a first
+// row at t = 0 or 1 misses nothing; period data are numbered from 1), else null; and `missing` (missingCounts). Null when `x` isn't
+// a clock computed here, including a table not sampled every tick (xColumn gives it no clock, so nothing of it is drawn).
+export function clockCover(tab, x) {
+  if (!x?.startsWith(CUMULATIVE) || tab.columns.includes(x) || tab.every !== 1) return null;
+  const col = columnOf(tab, x.slice(CUMULATIVE.length));
+  if (!col) return null;
+  const ts = tab.rows.map((r) => r[0]);
+  return { late: ts[0] > 1 ? ts[0] : null, missing: missingCounts(ts, col) };
+}
+
+// The caption's sentences for the covers of the runs drawn, or "". `band` names the average drawn with a band at a common total,
+// when there is one: runs that start late then sit at later times than the others at a given total (UX-503).
+export function clockNote(covers, x, { timeWord = "tick", band = null } = {}) {
+  const runs = covers.filter(Boolean), one = runs.length === 1, out = [];
+  const late = runs.filter((c) => c.late !== null), holes = runs.filter((c) => c.missing > 0);
+  if (late.length) {
+    const t = Math.max(...late.map((c) => c.late)).toLocaleString("en-US"), at = timeWord === "period" ? `period ${t}` : `t = ${t}`;
+    out.push(one ? `This run's samples start at ${at}, so ${x} counts only from there.`
+      : `${late.length} of ${runs.length} runs start${late.length === 1 ? "s" : ""} late, the latest at ${at}, so ${x} counts only from there.`);
+    if (band && !one) out.push(`So at a given total ${late.length === 1 ? "that run" : "these runs"} may be at later ${timeWord}s than the others, in the ${band} and band too.`);
+  }
+  if (holes.length) {
+    const m = holes.reduce((n, c) => n + c.missing, 0), few = m === 1, where = one ? "" : `, in ${holes.length} of the ${runs.length} runs,`;
+    out.push(`${m} missing sample${few ? "" : "s"}${where} add${few ? "s" : ""} nothing to ${x}: the total leaves out whatever happened at ${few ? `that ${timeWord}` : `those ${timeWord}s`}.`);
+  }
+  return out.join(" ");
 }
 
 // The x column for a choice: a declared clock's running total, else the column. xChoices offers a clock from the
