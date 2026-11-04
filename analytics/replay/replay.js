@@ -4,7 +4,7 @@ import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryPa
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { axisControls, badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin } from "../lib/ui.js";
-import { logNote, pairPoints, scalarCol, sumDropped } from "../lib/xaxis.js";
+import { clockCover, clockNote, clockRefused, logNote, pairPoints, sumDropped, traceChoices, traceTable, xColumn } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -63,7 +63,7 @@ async function onOpen({ source, rel, label, name }) {
     state.market = isMarketTrace(tr);
     state.unit = state.market ? "period" : "tick";
     dataLine(name, "code unknown (a lone trace has no run record)");
-    state.runs = [{ label: name, seed: null, status: null, trace: tr, reference: referenceOf(null, doc) }];
+    state.runs = [{ label: name, seed: null, status: null, trace: tr, tab: traceTable(tr.frames), reference: referenceOf(null, doc) }];
     notices([["warn", "One trace file, opened on its own: it has no run record, so its setting, code and " +
       "status are not shown. Open the batch folder to see its seeds side by side."]]);
     start();
@@ -123,7 +123,7 @@ async function loadConfig(configId, only = null) {
   for (const r of shown) {
     const raw = await readListed(state.source, r.files.trace, r.run_id);
     const tr = prep(projectTrace(raw, r.files.trace.path));
-    state.runs.push({ label: only ? `run ${r.run_id}, seed ${r.seed}` : `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, trace: tr,
+    state.runs.push({ label: only ? `run ${r.run_id}, seed ${r.seed}` : `seed ${r.seed}`, seed: r.seed, status: r.status, reason: r.reason, run_id: r.run_id, tab: traceTable(tr.frames, state.manifest.design.every), trace: tr,
       reference: state.market ? referenceOf(r.reference, raw) : null });
   }
   const n = [];
@@ -208,8 +208,13 @@ function start() {
   state.series = names.includes(queryParam("series")) ? queryParam("series") : names[0] ?? null;
   $("series").value = state.series ?? "";
   $("series").onchange = () => { state.series = $("series").value; drawSeries(); keepPlace(); };
-  const askedX = axis.setOptions(names, state.unit);
-  if (askedX) substituted(`These traces record no scalar "${askedX}" to use as the x-axis; showing ${state.unit}s.`);
+  // a clock the manifest declares (a lone trace declares none); the runs' frames as tables, for the x column
+  const m = state.manifest;
+  const choices = m ? traceChoices(names, m.reporters, m.design.every, { timeWord: state.unit }) : names;
+  const askedX = axis.setOptions(choices, state.unit);
+  const lone = !m && askedX?.startsWith("cumulative ") && names.includes(askedX.slice("cumulative ".length));   // UX-003
+  if (askedX) substituted(`${clockRefused(choices, askedX) ?? (lone ? `A lone trace file declares no clocks, so "${askedX}" isn't offered; open its batch folder to use it`
+    : `These traces record no scalar "${askedX}" to use as the x-axis`)}; showing ${state.unit}s.`);
   const t0 = Number(queryParam("t"));
   if (queryParam("t") !== null && Number.isInteger(t0) && t0 >= state.tMin && t0 <= state.tMax) state.T = t0;
   if ([...$("speed").options].some((o) => o.value === queryParam("speed"))) $("speed").value = queryParam("speed");
@@ -245,15 +250,23 @@ function buildGrids() {
   const box = $("grids");
   box.replaceChildren();
   box.className = state.runs.length > 1 ? "strip" : "";
-  for (const r of spatial) {
-    const canvas = el("canvas", { class: "grid-canvas", role: "img" });
-    r.canvas = canvas;
-    r.caption = el("figcaption");
+  const headOf = (r) => {
     const head = el("div", {}, el("strong", { text: r.label }), " ");
     if (r.status) head.append(badge(r.status));
     // Each seed opens its run's record (path map: "Open run rNN"); one run's replay has "Back to run" instead.
     if (state.url && !state.only && r.run_id) head.append(" ", rowAction(`Open run ${r.run_id}`, runHref(state.config, r.run_id)));
-    box.append(el("figure", {}, head, canvas, r.caption));
+    return head;
+  };
+  for (const r of spatial) {
+    const canvas = el("canvas", { class: "grid-canvas", role: "img" });
+    r.canvas = canvas;
+    r.caption = el("figcaption");
+    box.append(el("figure", {}, headOf(r), canvas, r.caption));
+  }
+  // No grid and no market: each run's label and status still show, and the empty stage says why (UX-001, UX-004).
+  if (!spatial.length && !state.market) {
+    if (state.runs.some((r) => r.status)) box.append(...state.runs.map((r) => el("figure", {}, headOf(r))));
+    box.append(el("p", { class: "hint", id: "no-grid", text: "These traces record no grid, so playback moves only the current-tick mark on the series chart." }));
   }
   const tr = state.runs[0].trace;
   const leg = $("legend");
@@ -361,7 +374,8 @@ function drawSeries() {
   const style = { color: multi ? cssVar("--trace-line") : cssVar("--series-1"), width: multi ? 1.5 : 2 };
   const lines = state.runs.map((r) => ({ name: r.label, ...seriesOf(r), label: multi ? r.label : null, ...style }));
   // each run's samples paired with the x; what a log axis leaves out is counted over them, each on one axis (UX-006)
-  const paired = lines.map((l, k) => pairPoints(l.t, byTime ? l.t : scalarCol(state.runs[k].trace.frames, xName), l.y, { logX: ax.logX, logY: ax.logY }));
+  const xCols = byTime ? [] : state.runs.map((r) => xColumn(r.tab, xName));   // null: this run doesn't record that x
+  const paired = lines.map((l, k) => pairPoints(l.t, byTime ? l.t : xCols[k] ?? [], l.y, { logX: ax.logX, logY: ax.logY }));
   const logOff = sumDropped(paired);
   if (!byTime) {
     lines.forEach((l, k) => {
@@ -381,17 +395,26 @@ function drawSeries() {
       : l.now ? [l.name, `${xName} = ${fmt(l.now[0])}`, `${state.series} = ${fmt(l.now[1])}`]
         : [l.name, tOf(l.pts[i][2]), `${xName} = ${fmt(l.pts[i][0])}`, `${state.series} = ${fmt(l.pts[i][1])}`]) });
   const logText = logNote(logOff, byTime ? unit : xName, state.series);
+  const lacking = byTime ? [] : state.runs.filter((_, k) => !xCols[k]).map((r) => r.label);
+  const base = !byTime && lacking.length && xName.startsWith("cumulative ") ? xName.slice("cumulative ".length) : xName;   // UX-002: the count it totals
+  // why a line ends early, per run (UX-001); completed runs differ only when the model stops them
+  const endsDiffer = new Set(state.runs.filter((r) => r.status === "completed").map((r) => r.trace.frames.at(-1)?.t)).size > 1;
+  const stopped = state.runs.filter((r) => r.status === "censored" || r.status === "failed").map((r) => (r.status === "failed"
+    ? ` ${r.label} failed: ${r.reason}. Its line ends at its last sample.` : ` ${r.label} was cut short: ${r.reason}. Its line ends there.`));
+  const gaps = byTime ? "" : clockNote(state.runs.map((r) => clockCover(r.tab, xName)), xName, { timeWord: unit });   // UX-401, UX-501
   const now = byTime ? `the dashed line is the current ${unit}` : `the dark dot on each line is where it is at the current ${unit}, or at its last sample if it has ended${multi ? "; hover or focus a dot for its run" : ""}`;
   $("series-cap").textContent = (multi
     ? `${state.series} ${byTime ? "for each seed of this setting" : `against ${xName} for each seed of this setting`} (one line per run; ${now}). ` +
-      `Runs end at different ${unit}s when the model's stop condition holds.`
+      (endsDiffer ? `Runs end at different ${unit}s when the model's stop condition holds.` : "") + stopped.join("")
     : `${state.series} by ${byTime ? unit : xName} (${now}).`) +
     (byTime ? "" : ` Each line joins its samples in time order, so where ${xName} falls it doubles back.`) +
+    (lacking.length ? ` ${lacking.join(", ")} didn't record ${base}, so no line is drawn for ${lacking.length === 1 ? "it" : "them"}${base === xName ? "" : ` against ${xName}`}.` : "") +
+    (gaps ? ` ${gaps}` : "") +
     (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") +
     (logText ? ` ${logText}` : "");
   if (!byTime) {
     // the table: each run's samples by time, with the x and the series side by side
-    const rows = state.runs.flatMap((r) => r.trace.frames.map((f) => [r.label, f.t, f.scalars[xName] ?? null, f.scalars[state.series] ?? null]));
+    const rows = state.runs.flatMap((r, k) => r.trace.frames.map((f, i) => [r.label, f.t, xCols[k]?.[i] ?? null, f.scalars[state.series] ?? null]));
     seriesTwin(tableTwin({ caption: `${state.series} and ${xName} by ${unit}, each run`, columns: ["run", unit === "period" ? "period" : "t", xName, state.series],
       rows, numeric: [1, 2, 3], filename: `${state.series}-by-${xName}.csv` }));
     return;

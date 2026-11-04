@@ -263,7 +263,7 @@ offered are the ones the experiment's manifest (or, on Replay, the trace) declar
 every family shares. A reporter declared cumulative also gives a clock, "cumulative <name>", its running total,
 listed first; it is offered only when every tick is sampled (`every` = 1), since a running total of samples taken less
 often would undercount, and otherwise it is listed as unavailable, with a note under the choice saying why. On Compare
-families it is offered only when every family declares it and samples every tick. Replay doesn't offer it. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
+families it is offered only when every family declares it and samples every tick. On Replay it is offered for a batch's traces that carry the count; a lone trace file declares nothing, so there it isn't. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
 family and Compare families, "Reporter charts: x-axis" on One run), except on Replay, where they sit beside the series
 chart. The charts that don't follow them (one value per run, the running mean) say so while either is chosen.
 - **Each run's samples** are placed at the chosen reporter's value and joined in time order, so where that reporter
