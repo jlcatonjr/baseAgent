@@ -2,7 +2,7 @@
 
 > **Current state (2 November 2026).** The description below runs to version 15 (6 October, extended 8 October). Since then the T5-1
 > runs have used configurations v16 to v20 (`config/`), each model under its own hash-pinned baseAgent 0.2 release,
-> environment and approval file (`plan/T5-1-APPROVED*.json`). The latest pin is v0.2.7, in `config/experiment1_v20.json`.
+> environment and approval file (`plan/T5-1-APPROVED*.json`). The latest pin is v0.2.9, in `config/experiment1_v22.json`, for `gpt-6-luna` only.
 > Which configuration and pin each model ran under is in its row of `results/t51/README.md` (that file's header
 > table still shows v16 only). To add a model (Opus, Haiku, GPT
 > Luna or another), start with `../integration/kevin-new-models-2026-11-02/README.md`.

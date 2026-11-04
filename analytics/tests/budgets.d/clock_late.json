@@ -1,0 +1,21 @@
+{
+ "note": "A clock over tables that start late or skip a tick (tests/pages/clock_late.mjs; fixtures/xaxis-clock-late), recorded 2026-11-04 at 1280x900.",
+ "pages": {
+  "clock-late": {
+   "controls": 40,
+   "aboveFold": 24
+  },
+  "clock-late-run-none": {
+   "controls": 33,
+   "aboveFold": 20
+  },
+  "clock-late-run-start": {
+   "controls": 33,
+   "aboveFold": 19
+  },
+  "clock-late-run-skip": {
+   "controls": 33,
+   "aboveFold": 19
+  }
+ }
+}
