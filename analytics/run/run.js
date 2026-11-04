@@ -4,7 +4,7 @@ import { configLabels, experimentName, openManifest, parseJSON, projectTrace, qu
 import { lineChart } from "../lib/charts.js";
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { axisControls, pageContents, substituted, badge, codeOf, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, showRelease, status, tableTwin, wallTime } from "../lib/ui.js";
-import { columnOf, logNote, pairPoints } from "../lib/xaxis.js";
+import { clockGapNote, clockGaps, clockRefused, logNote, pairPoints, xChoices, xColumn } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "../replay/market.js";
 
 const $ = (id) => document.getElementById(id);
@@ -43,10 +43,11 @@ async function onOpen({ source, rel, label, name }) {
   state.exp = state.url ? (await experimentName(state.url)).name : name;
   const askedRun = queryParam("run"), askedCfg = queryParam("config");
   const unit = state.m.runs.some((r) => r.time_unit === "period") || state.market ? "period" : "tick";
-  const askedX = axis.setOptions(state.m.reporters.filter((r) => r.level === "model").map((r) => ({ value: r.name, text: r.unit ? `${r.name} (${r.unit})` : r.name })), unit);
+  const choices = xChoices(state.m.reporters, state.m.design.every, { timeWord: unit });
+  const askedX = axis.setOptions(choices, unit);
   substituted([askedRun && !want ? `There is no run ${askedRun} in ${state.exp}; showing run ${$("run").value}.`
     : !askedRun && askedCfg && cfg !== askedCfg ? `There is no family ${askedCfg} in ${state.exp}; showing ${labels.get(cfg)}.` : null,
-  askedX ? `${state.exp} records no reporter "${askedX}" to use as the x-axis; showing ${unit}s.` : null].filter(Boolean).join(" ") || null);
+  askedX ? `${clockRefused(choices, askedX) ?? `${state.exp} records no reporter "${askedX}" to use as the x-axis`}; showing ${unit}s.` : null].filter(Boolean).join(" ") || null);
   await showRun(want ? want.run_id : $("run").value);
   dataLine(state.exp, codeOf(state.m));
   status($("status"), `Opened ${state.exp}: ${plural(state.m.runs.length, "run")} of ${state.m.model}.`);
@@ -122,10 +123,11 @@ function drawSeries() {
     : empty0 ? `(${U} 0 has no values; it is before the first ${period ? "period" : "step"})` : `(t = 0 is before the first ${period ? "period" : "step"})`;
   // the x-axis: time, or a reporter chosen as x (lib/xaxis.js), each sample placed at that reporter's value
   const ax = axis.state, xName = ax.x;
-  const xs = xName ? columnOf(tab, xName) : null;
+  const xs = xName ? xColumn(tab, xName) : null;
   const byTime = !xs;
   // a reporter chosen as x that this run doesn't record: time, said so (UX-012)
   const lacks = xName && !xs ? ` Run ${state.run.run_id} records no ${xName}; its charts are by ${U}.` : "";
+  const gaps = xs ? clockGapNote(clockGaps(tab, xName), xName) : "";   // UX-401
   const X = byTime ? U : xName;
   $("series-h").textContent = byTime ? "Every reporter over time" : `Every reporter against ${xName}`;
   const each = byTime ? "One chart per reporter, each on its own scale."
@@ -134,7 +136,7 @@ function drawSeries() {
     ? `${plural(t.length, "sample")} from ${period ? "period" : "t ="} ${t[0]} to ${t[t.length - 1]}, taken at the end of each period ` +
       `${start}. ${each}`
     : `${plural(t.length, "sample")} from t = ${t[0]} to t = ${t[t.length - 1]}, taken after each step ` +
-      `${start}. ${each}`) + lacks + (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "");
+      `${start}. ${each}`) + lacks + (gaps ? ` ${gaps}` : "") + (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "");
   // Lay every figure out first, then draw, so each chart is measured at its final width in the grid.
   const figs = [];
   tab.columns.slice(1).forEach((name, i) => {
