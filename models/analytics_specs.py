@@ -6,7 +6,9 @@
 
 A spec sits BESIDE its model and edits nothing in it. The facets read what the model already exposes to its own
 observers (`SchellingModel.mean_same_kind_fraction`, `count_unhappy`, the grid's positions, each agent's public
-`kind` and its `happy()`), and return scalars only, so the analysis side never holds an agent or the grid.
+`kind` and its `happy()`), and return scalars only, so the analysis side never holds an agent or the grid. The one
+exception is DGA's facet, which calls the reporter functions the model registered, through the base class's private
+`Model._collectors` (`baseagent/model.py`), because `Model` has no public reader of them; it reads them and changes nothing.
 
 `CDA` runs the double-auction market (`CDAMarketModel`, institution "kevin_cda") with the plain ZI-family strategies
 only, one period per step, and records a market trace (quotes, trades, the end-of-period book) through the model's
@@ -308,7 +310,7 @@ def _dga(params: dict, seed: int):
 
 def _dga_value(m, name: str):
     """The collector's value now, or None when it isn't finite (no unit traded: the model records NaN)."""
-    v = m._collectors[name][0](m)   # noqa: SLF001 -- Model has no public reader of the function; models/ is the spec's own side
+    v = m._collectors[name][0](m)   # noqa: SLF001 -- baseagent.model.Model's private table; Model has no public reader of the function
     return v if isinstance(v, (int, float)) and math.isfinite(v) else None
 
 

@@ -4,7 +4,7 @@ import { configLabels, LoadError, openManifest, parseJSON, projectTrace, queryPa
 import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { axisControls, badge, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, nextSteps, onResize, openPanel, plural, rowAction, showRelease, status, tableTwin } from "../lib/ui.js";
-import { clockCover, clockNote, clockRefused, logNote, pairPoints, sumDropped, traceChoices, traceTable, xColumn } from "../lib/xaxis.js";
+import { clockBase, clockCover, clockNote, clockRefused, logNote, pairPoints, sumDropped, traceChoices, traceTable, xColumn } from "../lib/xaxis.js";
 import { isMarketPortrayal, isMarketTrace, referenceOf, renderMarket } from "./market.js";
 
 const d3 = window.d3;
@@ -212,7 +212,7 @@ function start() {
   const m = state.manifest;
   const choices = m ? traceChoices(names, m.reporters, m.design.every, { timeWord: state.unit }) : names;
   const askedX = axis.setOptions(choices, state.unit);
-  const lone = !m && askedX?.startsWith("cumulative ") && names.includes(askedX.slice("cumulative ".length));   // UX-003
+  const lone = !m && clockBase(askedX) !== null && names.includes(clockBase(askedX));   // UX-003
   if (askedX) substituted(`${clockRefused(choices, askedX) ?? (lone ? `A lone trace file declares no clocks, so "${askedX}" isn't offered; open its batch folder to use it`
     : `These traces record no scalar "${askedX}" to use as the x-axis`)}; showing ${state.unit}s.`);
   const t0 = Number(queryParam("t"));
@@ -396,13 +396,14 @@ function drawSeries() {
         : [l.name, tOf(l.pts[i][2]), `${xName} = ${fmt(l.pts[i][0])}`, `${state.series} = ${fmt(l.pts[i][1])}`]) });
   const logText = logNote(logOff, byTime ? unit : xName, state.series);
   const lacking = byTime ? [] : state.runs.filter((_, k) => !xCols[k]).map((r) => r.label);
-  const base = !byTime && lacking.length && xName.startsWith("cumulative ") ? xName.slice("cumulative ".length) : xName;   // UX-002: the count it totals
+  const base = !byTime && lacking.length && clockBase(xName) !== null ? clockBase(xName) : xName;   // UX-002: the count it totals
   // why a line ends early, per run (UX-001); completed runs differ only when the model stops them
   const endsDiffer = new Set(state.runs.filter((r) => r.status === "completed").map((r) => r.trace.frames.at(-1)?.t)).size > 1;
   const stopped = state.runs.filter((r) => r.status === "censored" || r.status === "failed").map((r) => (r.status === "failed"
     ? ` ${r.label} failed: ${r.reason}. Its line ends at its last sample.` : ` ${r.label} was cut short: ${r.reason}. Its line ends there.`));
-  const isClock = !byTime && Boolean(clockCover(state.runs.find((_, k) => xCols[k])?.tab ?? { columns: [], rows: [] }, xName));
-  const gaps = byTime ? "" : clockNote(state.runs.map((r) => clockCover(r.tab, xName)), xName, { timeWord: unit });   // UX-401, UX-501
+  const covers = byTime ? [] : state.runs.map((r) => clockCover(r.tab, xName));
+  const isClock = covers.some(Boolean);   // the page computes this x: some run's table totals its count
+  const gaps = byTime ? "" : clockNote(covers, xName, { timeWord: unit });   // UX-401, UX-501
   const now = byTime ? `the dashed line is the current ${unit}` : `the dark dot on each line is where it is at the current ${unit}, or at its last sample if it has ended${multi ? "; hover or focus a dot for its run" : ""}`;
   $("series-cap").textContent = (multi
     ? `${state.series} ${byTime ? "for each seed of this setting" : `against ${xName} for each seed of this setting`} (one line per run; ${now}). ` +
@@ -410,7 +411,7 @@ function drawSeries() {
     : `${state.series} by ${byTime ? unit : xName} (${now}).`) +
     (byTime || paired.every((p) => p.xDir === "up" || p.xDir === "flat") ? "" : ` Each line joins its samples in time order, so where ${xName} falls it doubles back.`) +   // UX-602: only when some run's x falls
     (lacking.length ? ` ${lacking.join(", ")} didn't record ${base}, so no line is drawn for ${lacking.length === 1 ? "it" : "them"}${base === xName ? "" : ` against ${xName}`}.` : "") +
-    (!byTime && isClock ? ` ${xName} is this page's running total of each run's ${xName.slice("cumulative ".length)}, from every ${unit}'s sample; no run records it.` : "") +   // UX-603
+    (isClock ? ` ${xName} is this page's running total of each run's ${clockBase(xName)}, from every ${unit}'s sample; no run records it.` : "") +   // UX-603
     (gaps ? ` ${gaps}` : "") +
     (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") +
     (logText ? ` ${logText}` : "");

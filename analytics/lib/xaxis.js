@@ -49,6 +49,8 @@ export function columnOf(tab, name) {
 // clockNote say so in the caption); a negative count makes the total fall. The total is the model's own only when every tick is sampled, so the
 // clock is offered only then, and a table sampled less often has no such column.
 const CUMULATIVE = "cumulative ";
+// The count a clock name totals ("cumulative trades" -> "trades"), or null when the name isn't a clock's.
+export const clockBase = (x) => (x?.startsWith(CUMULATIVE) ? x.slice(CUMULATIVE.length) : null);
 export function runningTotal(col) {
   let s = 0;
   return col.map((v) => (s += finite(v) ? v : 0));
