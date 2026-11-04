@@ -38,6 +38,8 @@ export function register({ check, ROOT, path, fs }) {
         check(P, "every run has the clock: no run said to lack it, and no missing sample", !cap.includes("didn't record") && !cap.includes("missing sample"), cap);
         const strip = await page.$$eval("#grids figure", (fs) => fs.length);
         check(P, "with no grid, each run still has its label and status, and the empty stage says why", strip === 3 && (await page.textContent("#no-grid")).includes("record no grid"), String(strip));
+        const w = await page.$eval("#no-grid", (e) => [e.getBoundingClientRect().width, e.parentElement.getBoundingClientRect().width]);
+        check(P, "the hint spans the strip rather than one narrow cell", w[0] >= w[1] - 1, JSON.stringify(w));
       },
     },
   };

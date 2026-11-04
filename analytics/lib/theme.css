@@ -154,6 +154,7 @@ figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; 
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
 .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; }
 .strip figure { margin: 0; }
+.strip .hint { grid-column: 1 / -1; margin: 0; }
 canvas.grid-canvas { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--border); }
 
 details.twin { margin-top: 6px; font-size: 0.85rem; }
