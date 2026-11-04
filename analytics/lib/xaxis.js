@@ -142,8 +142,17 @@ export function xColumn(tab, x) {
   return columnOf(tab, x);
 }
 
-// A trace's scalar `name` over its frames, with non-finite values as null.
-export const scalarCol = (frames, name) => frames.map((f) => (finite(f.scalars[name]) ? f.scalars[name] : null));
+// A run's trace frames as a table, so a trace's x-axis is read as a table's is (xColumn, clockCover): its scalars as columns, non-finite
+// as null by columnOf, a scalar no frame has as no column. `every` is the manifest's (undefined for a lone trace, which declares no clock).
+export function traceTable(frames, every) {
+  const names = [...new Set(frames.flatMap((f) => Object.keys(f.scalars)))];
+  return { columns: ["t", ...names], every, rows: frames.map((f) => [f.t, ...names.map((n) => f.scalars[n] ?? null)]) };
+}
+
+// The x choices a batch's traces offer after time: each clock the manifest declares on one of the traces' scalars, then the scalars.
+export function traceChoices(names, reporters, every, opts) {
+  return [...xChoices(reporters, every, opts).filter((c) => c.clock && names.includes(c.clock)), ...names];
+}
 
 // Pair x and y by sample index into [x, y, t, i] points (i: the sample's index). `pts`: the points a chart can draw
 // (finite, and positive on a log axis); `all`: every finite pair, which the statistics use whatever the scale. The

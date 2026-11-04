@@ -1,0 +1,17 @@
+{
+ "note": "A declared clock in Trace replay (tests/pages/clock_replay.mjs; fixtures/xaxis-clock-trace, -sparse), recorded 2026-11-04 at 1280x900.",
+ "pages": {
+  "clock-replay": {
+   "controls": 31,
+   "aboveFold": 27
+  },
+  "clock-replay-sparse": {
+   "controls": 31,
+   "aboveFold": 26
+  },
+  "clock-replay-lone": {
+   "controls": 24,
+   "aboveFold": 23
+  }
+ }
+}

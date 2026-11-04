@@ -171,6 +171,16 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
     "missingCounts: a null counts except at t = 0; times that repeat or fall add nothing");
   const cover = (...rows) => X.clockCover({ ...tab, rows }, "cumulative trades");
   ok(cover([0, 1, 1]).late === null && cover([1, 1, 1]).late === null && cover([5, 1, 1], [6, 1, 2]).late === 5 && cover().late === null, "clockCover: a late first row is after t = 1");
+  // a trace's clock (gap B): frames read as a table
+  const frames = [{ t: 0, scalars: { price: 1 } }, { t: 1, scalars: { trades: 2, price: 2 } }, { t: 2, scalars: { price: 3 } }, { t: 3, scalars: { trades: 1, price: NaN } }];
+  const ft = X.traceTable(frames, 1), reps2 = [{ name: "trades", level: "model", unit: null, cumulative: true }, { name: "other", level: "model", unit: null, cumulative: true }];
+  ok(JSON.stringify(X.xColumn(ft, "cumulative trades")) === "[0,2,2,3]" && JSON.stringify(X.xColumn(ft, "price")) === "[1,2,3,null]", "traceTable: a clock's running total and a scalar, from frames");
+  ok(X.xColumn(X.traceTable([{ t: 0, scalars: { price: 1 } }], 1), "cumulative trades") === null && X.xColumn(X.traceTable(frames, 2), "cumulative trades") === null && X.xColumn(X.traceTable(frames), "cumulative trades") === null,
+    "traceTable: no clock for a run lacking the scalar, not a false zero, or for frames not every tick, or a lone trace");
+  ok(X.clockCover(ft, "cumulative trades").missing === 1, "traceTable: a clock's missing samples, t = 0 aside");
+  const tc = X.traceChoices(["price", "trades"], reps2, 1);
+  ok(tc.length === 3 && tc[0].value === "cumulative trades" && tc[0].clock === "trades" && tc[1] === "price" && tc[2] === "trades", "traceChoices: only clocks on the traces' scalars, first");
+  ok(X.traceChoices(["trades"], reps2, 2)[0].disabled && X.traceChoices(["price"], reps2, 1).length === 1, "traceChoices: disabled when not every tick; none without its scalar");
   const CT = "cumulative trades", NONE = { late: null, missing: 0 };
   ok(X.clockNote([NONE, null], CT) === "" && X.clockNote([], CT) === "", "clockNote: nothing to say");
   ok(X.clockNote([{ late: 1000, missing: 0 }], CT) === "This run's samples start at t = 1,000, so cumulative trades counts only from there.", "clockNote: one run starts late");
