@@ -265,8 +265,8 @@ function buildGrids() {
   }
   // No grid and no market: each run's label and status still show, and the empty stage says why (UX-001, UX-004).
   if (!spatial.length && !state.market) {
-    if (state.runs.some((r) => r.status)) box.append(...state.runs.map((r) => el("figure", {}, headOf(r))));
-    box.append(el("p", { class: "hint", id: "no-grid", text: "These traces record no grid, so playback moves only the current-tick mark on the series chart." }));
+    if (state.runs.some((r) => r.status)) box.append(...state.runs.map((r) => el("figure", {}, el("figcaption", {}, headOf(r)))));   // UX-605: each figure is named
+    box.append(el("p", { class: "hint", id: "no-grid", role: "note", text: `These traces record no grid, so playback moves only the chart's mark for the current ${state.unit}: a dashed line against time, or a dot on each line against another x.` }));   // UX-601, UX-606
   }
   const tr = state.runs[0].trace;
   const leg = $("legend");
@@ -401,14 +401,16 @@ function drawSeries() {
   const endsDiffer = new Set(state.runs.filter((r) => r.status === "completed").map((r) => r.trace.frames.at(-1)?.t)).size > 1;
   const stopped = state.runs.filter((r) => r.status === "censored" || r.status === "failed").map((r) => (r.status === "failed"
     ? ` ${r.label} failed: ${r.reason}. Its line ends at its last sample.` : ` ${r.label} was cut short: ${r.reason}. Its line ends there.`));
+  const isClock = !byTime && Boolean(clockCover(state.runs.find((_, k) => xCols[k])?.tab ?? { columns: [], rows: [] }, xName));
   const gaps = byTime ? "" : clockNote(state.runs.map((r) => clockCover(r.tab, xName)), xName, { timeWord: unit });   // UX-401, UX-501
   const now = byTime ? `the dashed line is the current ${unit}` : `the dark dot on each line is where it is at the current ${unit}, or at its last sample if it has ended${multi ? "; hover or focus a dot for its run" : ""}`;
   $("series-cap").textContent = (multi
     ? `${state.series} ${byTime ? "for each seed of this setting" : `against ${xName} for each seed of this setting`} (one line per run; ${now}). ` +
       (endsDiffer ? `Runs end at different ${unit}s when the model's stop condition holds.` : "") + stopped.join("")
     : `${state.series} by ${byTime ? unit : xName} (${now}).`) +
-    (byTime ? "" : ` Each line joins its samples in time order, so where ${xName} falls it doubles back.`) +
+    (byTime || paired.every((p) => p.xDir === "up" || p.xDir === "flat") ? "" : ` Each line joins its samples in time order, so where ${xName} falls it doubles back.`) +   // UX-602: only when some run's x falls
     (lacking.length ? ` ${lacking.join(", ")} didn't record ${base}, so no line is drawn for ${lacking.length === 1 ? "it" : "them"}${base === xName ? "" : ` against ${xName}`}.` : "") +
+    (!byTime && isClock ? ` ${xName} is this page's running total of each run's ${xName.slice("cumulative ".length)}, from every ${unit}'s sample; no run records it.` : "") +   // UX-603
     (gaps ? ` ${gaps}` : "") +
     (ax.value !== "linear" ? ` Scale: ${ax.label}.` : "") +
     (logText ? ` ${logText}` : "");

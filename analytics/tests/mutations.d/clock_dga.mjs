@@ -10,5 +10,11 @@ export function register({ edit }) {
       apply: (r) => edit(r, "replay/replay.js", (s) => s.replace("const choices = m ? traceChoices(names, m.reporters, m.design.every, { timeWord: state.unit }) : names;", "const choices = names;")) },
     { name: "the no-grid hint fills one narrow cell", only: "clock-dga-replay", expect: "the hint spans the strip",
       apply: (r) => edit(r, "lib/theme.css", (s) => s.replace(".strip .hint { grid-column: 1 / -1; margin: 0; }", "")) },
+    { name: "the doubling-back sentence always shown", only: "clock-dga-replay", expect: "doesn't say the lines double back",
+      apply: (r) => edit(r, "replay/replay.js", (s) => s.replace('(byTime || paired.every((p) => p.xDir === "up" || p.xDir === "flat") ? ""', '(byTime ? ""')) },
+    { name: "the clock's provenance unsaid", only: "clock-dga-replay", expect: "the page's running total",
+      apply: (r) => edit(r, "replay/replay.js", (s) => s.replace("(!byTime && isClock ?", "(false ?")) },
+    { name: "no-grid figures unnamed", only: "clock-dga-replay", expect: "named by a caption",
+      apply: (r) => edit(r, "replay/replay.js", (s) => s.replace('el("figure", {}, el("figcaption", {}, headOf(r)))', 'el("figure", {}, headOf(r))')) },
   ];
 }

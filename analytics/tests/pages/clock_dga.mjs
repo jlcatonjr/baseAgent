@@ -40,6 +40,12 @@ export function register({ check, ROOT, path, fs }) {
         check(P, "with no grid, each run still has its label and status, and the empty stage says why", strip === 3 && (await page.textContent("#no-grid")).includes("record no grid"), String(strip));
         const w = await page.$eval("#no-grid", (e) => [e.getBoundingClientRect().width, e.parentElement.getBoundingClientRect().width]);
         check(P, "the hint spans the strip rather than one narrow cell", w[0] >= w[1] - 1, JSON.stringify(w));
+        const badges = await page.$$eval("#grids figure figcaption .badge", (bs) => bs.length);
+        check(P, "each run's figure is named by a caption holding its status", badges === 3, String(badges));
+        const hint = await page.textContent("#no-grid");
+        check(P, "the hint names both marks and the model's unit", hint.includes("current tick: a dashed line against time, or a dot on each line"), hint);
+        check(P, "exchanges only rise, so the caption doesn't say the lines double back", !cap.includes("doubles back"), cap);
+        check(P, "the caption says the clock is the page's running total, not a recorded reporter", cap.includes(`${CUM} is this page's running total of each run's exchanges`), cap);
       },
     },
   };

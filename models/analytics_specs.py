@@ -2,6 +2,7 @@
 
     python -m baseagent.analytics.batch --spec models.analytics_specs:SCHELLING --design design.json --out runs/x
     python -m baseagent.analytics.batch --spec models.analytics_specs:CDA --design design.json --out runs/m
+    python -m baseagent.analytics.batch --spec models.analytics_specs:DGA --design design.json --out runs/d
 
 A spec sits BESIDE its model and edits nothing in it. The facets read what the model already exposes to its own
 observers (`SchellingModel.mean_same_kind_fraction`, `count_unhappy`, the grid's positions, each agent's public

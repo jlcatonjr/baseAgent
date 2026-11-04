@@ -260,7 +260,7 @@ Results, Versions, the analysis file and Conformance have no chart settings to p
 **The x-axis.** On One family, Compare families, One run and Replay, an x-axis choice draws the over-time charts
 against time (the default: ticks, or periods) or against any model-level reporter the data declare, and a scale choice
 draws them linear, with a log y-axis, a log x-axis, or log on both axes. Nothing is model-specific: the reporters
-offered are the ones the experiment's manifest (or, on Replay, the trace) declares, and on Compare families the ones
+offered are the ones the experiment's manifest declares (on Replay, the ones the trace records), and on Compare families the ones
 every family shares. A reporter declared cumulative also gives a clock, "cumulative <name>", its running total,
 listed first; it is offered only when every tick is sampled (`every` = 1), since a running total of samples taken less
 often would undercount, and otherwise it is listed as unavailable, with a note under the choice saying why. On Compare

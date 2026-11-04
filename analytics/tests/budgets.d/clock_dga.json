@@ -1,5 +1,5 @@
 {
- "note": "The DGA's transactions clock (tests/pages/clock_dga.mjs; fixtures/dga-clock), recorded 2026-11-04 at 1280x900.",
+ "note": "The DGA's transactions clock (tests/pages/clock_dga.mjs; fixtures/dga-clock), recorded 2026-11-04 at 1280x900; clock-dga-replay recorded after UX-601 to UX-607.",
  "pages": {
   "clock-dga": {
    "controls": 41,
@@ -8,6 +8,10 @@
   "clock-dga-run": {
    "controls": 66,
    "aboveFold": 21
+  },
+  "clock-dga-replay": {
+   "controls": 31,
+   "aboveFold": 27
   }
  }
 }

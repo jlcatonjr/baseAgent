@@ -21,7 +21,7 @@ export function register({ edit }) {
     { name: "no grid: no statuses", only: "clock-replay", expect: "each run's label and status still show",
       apply: (r) => edit(r, R, (s) => s.replace("if (state.runs.some((r) => r.status)) box.append(", "if (false) box.append(")) },
     { name: "no grid: the empty stage unexplained", only: "clock-replay", expect: "the empty stage says why",
-      apply: (r) => edit(r, R, (s) => s.replace('box.append(el("p", { class: "hint", id: "no-grid", text: "These traces record no grid, so playback moves only the current-tick mark on the series chart." }));', 'box.append(el("p", { class: "hint", id: "no-grid", text: "" }));')) },
+      apply: (r) => edit(r, R, (s) => s.replace('text: `These traces record no grid, so playback moves only', 'text: ``, x: `These traces record no grid, so playback moves only')) },
     { name: "sparse traces offered the clock", only: "clock-replay-sparse", expect: "listed as unavailable",
       apply: (r) => edit(r, X, (s) => s.replace("    if (every === 1) return { value, text: text(value, r.unit), clock };", "    if (every >= 1) return { value, text: text(value, r.unit), clock };")) },
     { name: "the table's x left as the raw scalar", only: "clock-replay", expect: "the table's x is seed 1's running total",
