@@ -62,7 +62,7 @@ export function register({ edit }) {
     { name: "a refused clock blamed on a missing reporter", only: "x-clock-sparse", expect: "an address naming it falls back to time, and says why",
       apply: (r) => edit(r, "ensemble/ensemble.js", (s) => s.replace("askedX ? `${clockRefused(choices, askedX) ?? ", "askedX ? `${null ?? ")) },
     { name: "Compare families offers a clock one family can't", only: "x-clock-compare", expect: "a clock one family can't offer is not offered for both",
-      apply: (r) => edit(r, X, (s) => s.replace(".map((c) => lists.map((l) => l.find((o) => o.value === c.value)).find((o) => o.disabled) ?? c);", ".map((c) => c);")) },
+      apply: (r) => edit(r, X, (s) => s.replace(".map((c) => lists.map((l) => l.find(same(c))).find((o) => o.disabled) ?? c);", ".map((c) => c);")) },
     { name: "One run reads the clock as a plain column", only: "x-clock-run", expect: "One run offers the clock and draws every reporter against it",
       apply: (r) => edit(r, "run/run.js", (s) => s.replace("  const xs = xName ? xColumn(tab, xName) : null;", "  const xs = xName ? columnOf(tab, xName) : null;").replace('import { clockRefused, logNote', 'import { columnOf, clockRefused, logNote')) },
     { name: "missing clock samples counted as 0 without a word", only: "x-clock", expect: "the caption counts the missing sample",
