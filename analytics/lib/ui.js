@@ -545,8 +545,10 @@ export function runMarks(container, scope, { opacity = 100, sync = null, onApply
 // (UX-004: "Trajectories" on One family, where other charts don't follow them). `sync({x, scale})` keeps them in the
 // address (x=<reporter>, scale=logy|logx|loglog; the defaults are left out); `onChange(state)` redraws.
 // `setOptions(names, timeWord)` fills the x choice: time first, named by the data's own unit (tick or period), then
-// `names` (strings, or {value, text} to show a unit). A choice the data don't offer (an address naming another
-// experiment's reporter) falls back to time, and `setOptions` returns the name it couldn't use, for the page to say so.
+// `names` (strings, or {value, text} to show a unit; `disabled: true` lists a choice the data can't offer, e.g. a clock
+// for runs not sampled every tick, lib/xaxis.js xChoices, and its `why` is said in a note under the choice, UX-402).
+// A choice the data don't offer (an address naming another experiment's reporter, or a disabled one) falls back to
+// time, and `setOptions` returns the name it couldn't use, for the page to say so.
 let axisCount = 0;
 export function axisControls(container, { sync = null, onChange = null, what = null } = {}) {
   const id = `x-axis-${++axisCount}`;
@@ -565,14 +567,21 @@ export function axisControls(container, { sync = null, onChange = null, what = n
   xSel.addEventListener("change", changed);
   scaleSel.addEventListener("change", changed);
   const name = (t) => (what ? `${what}: ${t}` : `${t[0].toUpperCase()}${t.slice(1)}`);
-  container.append(el("label", { class: "x-axis" }, name("x-axis"), xSel), el("label", { class: "x-scale" }, name("scale"), scaleSel));
+  const hint = el("p", { id: `${id}-hint`, class: "hint x-hint", role: "note", hidden: true });
+  container.append(el("label", { class: "x-axis" }, name("x-axis"), xSel), el("label", { class: "x-scale" }, name("scale"), scaleSel), hint);
   return {
     state,
     setOptions(names, timeWord = "tick") {
       const want = asked ?? state.x;
       const opts = names.map((n) => (typeof n === "string" ? { value: n, text: n } : n));
-      xSel.replaceChildren(el("option", { value: TIME, text: `${timeWord} (time)` }), ...opts.map((o) => el("option", o)));
-      const missing = want && !opts.some((o) => o.value === want) ? want : null;
+      xSel.replaceChildren(el("option", { value: TIME, text: `${timeWord} (time)` }),
+        ...opts.map(({ value, text, disabled, why }) => el("option", { value, text, disabled, title: why })));
+      const off = opts.filter((o) => o.disabled && o.why);
+      hint.textContent = off.map((o) => `${o.value} is unavailable: ${o.why}.`).join(" ");
+      hint.hidden = !off.length;
+      if (off.length) xSel.setAttribute("aria-describedby", hint.id);
+      else xSel.removeAttribute("aria-describedby");
+      const missing = want && !opts.some((o) => o.value === want && !o.disabled) ? want : null;
       xSel.value = missing ? TIME : want;
       state.x = xSel.value;
       if (asked !== null && missing) sync?.({ x: null });

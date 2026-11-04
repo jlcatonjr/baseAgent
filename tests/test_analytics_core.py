@@ -106,10 +106,39 @@ def test_a_reporter_returning_an_object_is_refused():
     (dict(reporters=(Reporter("t"),), model_facet=lambda m: {}), "reserved"),
     (dict(stop=lambda f: True), "stop condition"),
     (dict(trace_start=lambda m: None), "trace_start and trace_frame"),
+    (dict(reporters=(Reporter("a", "agent", cumulative=True),), agent_facet=lambda m, a: {}), "only a model-level"),
+    (dict(reporters=(Reporter("a", cumulative="yes"),), model_facet=lambda m: {}), "cumulative is True or False"),
 ])
 def test_bad_declarations(kw, msg):
     with pytest.raises(DeclarationError, match=msg):
         Declaration("toy", **kw)
+
+
+# -- a cumulative reporter (a count per tick whose running total the analytics app offers as a clock) ----------------
+def test_cumulative_reporter_round_trips_and_validates(tmp_path):
+    d = Declaration("toy", reporters=(Reporter("trades", "model", "units", "count per tick", cumulative=True),
+                                      Reporter("price", "model")), model_facet=lambda m: {})
+    reps = d.to_dict()["reporters"]
+    assert reps[0] == {"name": "trades", "level": "model", "unit": "units", "description": "count per tick",
+                       "cumulative": True}
+    assert "cumulative" not in reps[1]            # written only when set: older declarations read as before
+    m = batch.run_batch(TOY, {"steps": 2, "seeds": {"base": 1, "replications": 1}}, OutputDir(tmp_path / "b"))
+    schema = _schema.load_schema("manifest")
+    good = json.loads(json.dumps(m))
+    good["declaration"]["reporters"][0]["cumulative"] = True          # "total" is model level
+    agent = json.loads(json.dumps(good))
+    agent["declaration"]["reporters"][0]["level"] = "agent"
+    not_bool = json.loads(json.dumps(m))
+    not_bool["declaration"]["reporters"][0]["cumulative"] = "yes"
+    off_agent = json.loads(json.dumps(agent))
+    off_agent["declaration"]["reporters"][0]["cumulative"] = False     # false is allowed at any level
+    cases = [(m, True), (good, True), (agent, False), (not_bool, False), (off_agent, True)]
+    for doc, valid in cases:
+        assert (not list(_schema.iter_errors(doc, schema))) == valid
+    jsonschema = pytest.importorskip("jsonschema")
+    v = jsonschema.Draft202012Validator(schema)
+    for doc, valid in cases:
+        assert v.is_valid(doc) == valid
 
 
 # -- F1: when samples are taken ------------------------------------------------------------------------------------
