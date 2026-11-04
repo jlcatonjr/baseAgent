@@ -451,3 +451,7 @@ The counts as of the last run (2026-10-30) are in report 06 §12.
 
 The authority view, parameter-sweep and sensitivity views, the performance view, and runs of the native ports through
 the batch runner. Report 06 §9 and §12 give the order and what is built.
+
+The over-time charts' axis titles don't carry units yet: an axis reads "cumulative exchanges" or "population", not
+"cumulative exchanges (units)" or "population (agents)", although the x-axis choice lists the manifest's units (UX-604,
+deferred from the 4 November 2026 Replay audit).
