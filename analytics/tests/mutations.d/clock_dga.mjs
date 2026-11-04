@@ -6,5 +6,7 @@ export function register({ edit }) {
       apply: (r) => edit(r, "lib/load.js", (s) => s.replace('cumulative: x.cumulative === true && x.level === "model"', "cumulative: false")) },
     { name: "the clock is the count, on the DGA", only: "clock-dga", expect: "the smallest run's total",
       apply: (r) => edit(r, X, (s) => s.replace("  return col.map((v) => (s += finite(v) ? v : 0));", "  return col.map((v) => (finite(v) ? v : 0));")) },
+    { name: "Replay doesn't offer the DGA's clock", only: "clock-dga-replay", expect: "Replay offers the DGA's clock",
+      apply: (r) => edit(r, "replay/replay.js", (s) => s.replace("const choices = m ? traceChoices(names, m.reporters, m.design.every, { timeWord: state.unit }) : names;", "const choices = names;")) },
   ];
 }

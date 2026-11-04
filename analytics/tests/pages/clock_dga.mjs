@@ -1,6 +1,6 @@
 // e2e checks for the DGA's transactions clock (fixtures/dga-clock, a small real run of models.analytics_specs:DGA; plan
 // tmp/by-week/2026-W45/clock-gap-c-dga-declaration-2026-11-04.plan.md). The clock's end of range is recomputed here from the
-// tables. mutations.d/clock_dga.mjs proves the choice and the total.
+// tables. mutations.d/clock_dga.mjs proves the choice, the total and Replay's offer.
 export function register({ check, ROOT, path, fs }) {
   const M = "../fixtures/dga-clock/manifest.json", CUM = "cumulative exchanges", cumQ = encodeURIComponent(CUM);
   const totals = ["r1", "r2", "r3"].map((r) => {
@@ -13,6 +13,7 @@ export function register({ check, ROOT, path, fs }) {
     pages: {
       "clock-dga": { url: `ensemble/index.html?manifest=${M}&reporter=population&x=${cumQ}` },
       "clock-dga-run": { url: `run/index.html?manifest=${M}&run=r1&x=${cumQ}` },
+      "clock-dga-replay": { url: `replay/index.html?manifest=${M}&series=population&x=${cumQ}` },
     },
     tests: {
       async "clock-dga"(page) {
@@ -28,6 +29,15 @@ export function register({ check, ROOT, path, fs }) {
       async "clock-dga-run"(page) {
         const h = await page.textContent("#series-h");
         check("clock-dga-run", "One run draws every reporter against the clock", h === `Every reporter against ${CUM}`, h);
+      },
+      async "clock-dga-replay"(page) {
+        const P = "clock-dga-replay";
+        const x = await page.$eval('[data-control="x"]', (e) => [e.value, [...e.options].map((o) => o.value)]);
+        check(P, "Replay offers the DGA's clock and draws against it", x[0] === CUM && x[1][1] === CUM, JSON.stringify(x));
+        const cap = await page.textContent("#series-cap");
+        check(P, "every run has the clock: no run said to lack it, and no missing sample", !cap.includes("didn't record") && !cap.includes("missing sample"), cap);
+        const strip = await page.$$eval("#grids figure", (fs) => fs.length);
+        check(P, "with no grid, each run still has its label and status, and the empty stage says why", strip === 3 && (await page.textContent("#no-grid")).includes("record no grid"), String(strip));
       },
     },
   };
