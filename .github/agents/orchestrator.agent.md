@@ -775,6 +775,7 @@ never weaken them. The rules:
 
 - These rules bind on every provider (2026-11-02)
 - The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+- `dev/main`: the pseudo-main until Experiment 1 is done (operator decision, 2026-11-04)
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 - Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)

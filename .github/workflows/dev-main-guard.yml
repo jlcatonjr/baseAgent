@@ -1,5 +1,5 @@
 # dev-main-guard: the rules of dev/main, the pseudo-main until Experiment 1 is done (Jim, 2026-11-04; rule: .claude/CLAUDE.md,
-# "dev/main"; plan: tmp/by-week/2026-W45/dev-main-branch-2026-11-04.plan.md). GitHub Free gives this private repository no
+# "`dev/main`: the pseudo-main until Experiment 1 is done"; plan: tmp/by-week/2026-W45/dev-main-branch-2026-11-04.plan.md). GitHub Free gives this private repository no
 # branch protection, so this check cannot be made required. It lives on dev/main, and reaches main only with the merge
 # back. Retire it, and dev/main in the other workflows' filters, after that merge.
 name: dev-main-guard

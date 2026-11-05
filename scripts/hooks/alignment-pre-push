@@ -10,7 +10,7 @@ BRANCH="dev/agenticcapital-alignment"
 REMOTE="${1:-origin}"
 ZERO="0000000000000000000000000000000000000000"
 refuse() { printf 'pre-push: REFUSED. %s\n' "$*" >&2
-  printf 'pre-push: the alignment branch is merged only when Jim and Kevin both confirm (see .claude/CLAUDE.md).\n' >&2
+  printf 'pre-push: the alignment branch never merges into dev/main; into main or release/*, only when Jim and Kevin both confirm (see .claude/CLAUDE.md).\n' >&2
   exit 1; }
 
 # The branch's own commits: reachable from the local or remote-tracking branch, not from origin/main.
