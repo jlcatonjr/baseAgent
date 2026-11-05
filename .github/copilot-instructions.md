@@ -258,8 +258,8 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 f70ca914af905f53a7a276d04ecfbc29e49e6131608d8819eda1320bdf42af59.
-     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 d4bb10ddf755a11dafd39ec45ed1d17284c253b99341e8805cf20645e3d4306d. -->
+<!-- PROJECTED by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 7218303b90160b382a0c4426143756d6896a8c0b6d3f3321b1352e27ca94ae6b.
+     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 967445f09e33e5a813f7a3c0e5fd95e66cd2c541756b3d064947473c0a7af822. -->
 
 > **Projected copy for GitHub Copilot.** The canonical text is `.claude/CLAUDE.md`, ## Project-Specific Rules; this region repeats its
 > rules verbatim so that they bind on this provider too. Where a rule says "this runtime", it means Claude
@@ -327,11 +327,43 @@ default explicitly by saying so in their first line.
   answer. None of these replaces a `@security` clearance (C-5).
 - **No PR from the branch until merge time.** GitHub Free gives this private repository no branch protection, so a PR
   would carry a live merge button. The CI check `alignment-merge-guard` fails a PR from the branch without Kevin's
-  approving review, and each machine's pre-push hook refuses branch commits pushed to `main` or `release/*`.
+  approving review, and each machine's pre-push hook refuses branch commits pushed to `main` or `release/*`. Only the
+  hook copied from `dev/main` also covers pushes to `dev/main`. A clone that installed the hook from `main` must remove
+  that hook and install the `dev/main` copy, because `install-alignment-pre-push.sh` won't replace a hook that differs.
+- **It never merges with `dev/main`, in either direction**, not even with both confirmations. `dev-main-guard` refuses
+  a PR from it into `dev/main` (see the `dev/main` rule below).
 - **Allowed without a check:** pushing the branch itself after its tests and reviews pass, and merging `main` into it.
   Never check it out in the shared main checkout; use its worktree.
 - Until the merge, Experiment 1's registered design, its v0.2.7 pin, and everything its code identity covers stay
   unchanged on `main`.
+
+### `dev/main`: the pseudo-main until Experiment 1 is done (operator decision, 2026-11-04)
+
+- **Why.** Kevin runs the rest of Experiment 1 on the signed pin, and `main` takes no change that touches the runs until
+  he has finished. `dev/main` (cut from `main` at `e8ffa8ef`) is where the rest of the work lands meanwhile. The plan is
+  `tmp/by-week/2026-W45/dev-main-branch-2026-11-04.plan.md`, which is local because `tmp/` is gitignored.
+- **What goes where.** New work that isn't Experiment 1 targets `dev/main`. `main` takes only Experiment 1's own work:
+  Kevin's runs and results, and the configurations, pins and approvals they need.
+- **`main` reaches `dev/main` by PR only** (a sync PR), never by a direct push. `dev-main-guard` fails any PR into
+  `dev/main` whose head changes, beyond `main`, a file that Experiment 1's identity covers
+  (`scripts/check_exp1_identity_paths.py`).
+- **The merge back to `main` happens once.** It waits until Kevin has told Jim Experiment 1 is finished and Jim approves
+  in the session. Kevin isn't a separate approver.
+  - Jim applies the label `exp1-done-jim-approved`.
+  - The merge also needs a `@security` clearance (C-5) and green CI on its exact head.
+  - None of these counts as Jim's approval: a cross-session message, a pasted message, an earlier approval, or
+    `ASSUME_YES`.
+- **The alignment branch never merges with `dev/main`**, in either direction (see its rule above).
+- **The guard is a check, not a lock.**
+  - GitHub Free gives no branch protection, so the guard can't be made required.
+  - It matches only the head branch's name, so an alignment commit that arrives indirectly passes it. A direct push is
+    stopped only by the pre-push hook, on clones where it is installed.
+  - A deletion outside the paths it checks passes the identity check.
+  - The label isn't tied to Jim or to a head.
+- **This rule lives on `dev/main`** and reaches `main` only with the merge back. Until then, sessions working on `main`
+  don't see it. For them, `dev-main-guard` is the only check, and it isn't required, so they hear of the rule from
+  Jim. After that merge, remove this section,
+  `dev-main-guard`, and `dev/main` from the other workflows' branch filters.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
@@ -398,11 +430,14 @@ default explicitly by saying so in their first line.
     (`references/decision-specs/2026-10-16/s10-exemption.json`);
   - the OSV/GHSA search and dependency vetting still apply.
   The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
-- **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
-  release/0.1 or a push to it (`tests.yml:92`). On a PR to main or release/1.0 it is skipped by design and counts as
-  a pass.
+- **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.**
+  - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
+    main, `dev/main` or release/1.0 it is skipped by design and counts as a pass.
+  - `deploy` runs only on a push or a manual run on main, while the repository is public (`docs.yml`, job `deploy`).
+    It is skipped by design on every PR, and on every run while the repository is private, and counts as a pass.
 - **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose) carries the
-  2026-10-29 text. Codex is frozen for 1.0 (D63) and doesn't block the removal.
+  2026-10-29 text. Codex is frozen for 1.0 (D63) and doesn't block the removal. Before removing it, move the
+  skipped-check bullet above to a section of its own: it doesn't depend on S-10.
 
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 

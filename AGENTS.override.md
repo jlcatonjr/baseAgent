@@ -165,8 +165,8 @@ In every pull request:
 
 ## Project-Specific Rules
 
-<!-- PROJECTED (reference) by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 f70ca914af905f53a7a276d04ecfbc29e49e6131608d8819eda1320bdf42af59.
-     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 f1db274ace74a79cf39ce016dc1a68653af753448ed07e870d5b52771cee9e28. -->
+<!-- PROJECTED (reference) by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 7218303b90160b382a0c4426143756d6896a8c0b6d3f3321b1352e27ca94ae6b.
+     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 a103559854ca27d0a10b7b439ae434be4eef41d15a4d28759bbffdb05015bed9. -->
 
 > **These rules bind Codex sessions too.** They are kept in `.claude/CLAUDE.md`, section ## Project-Specific Rules, and are
 > referenced here rather than copied, because a full copy would exceed Codex's 32 KiB budget for
@@ -176,6 +176,7 @@ In every pull request:
 
 - These rules bind on every provider (2026-11-02)
 - The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+- `dev/main`: the pseudo-main until Experiment 1 is done (operator decision, 2026-11-04)
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 - Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
