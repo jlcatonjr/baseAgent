@@ -9,7 +9,7 @@
 // A series is an array of numbers or nulls aligned to a tick array (index i <-> tick ticks[i]); the recorder keeps
 // that alignment (viz/index.html `record`).
 import { finite, mean as arithmeticMean } from "../analytics/lib/stats.js";
-import { bandAtX, direction, pairPoints as pairShared, sameOnEveryScale, xReason } from "../analytics/lib/xaxis.js";
+import { bandAtX, direction, pairPoints as pairShared, runningTotal, sameOnEveryScale, xReason } from "../analytics/lib/xaxis.js";
 
 export const TICK = "tick";
 // A derived clock: running total of `exchanges` (units settled per tick) — the paper's transactions time.
@@ -18,11 +18,8 @@ export const CUM_EXCHANGES = "cumulative exchanges";
 // series only `average_price` is one (price_dispersion is a spread, not a price, so it stays arithmetic).
 export const GEOMETRIC = new Set(["average_price"]);
 
-/** Running total of a per-tick count; a null (no record yet, e.g. tick 0) counts as 0. */
-export function cumulative(values) {
-  let s = 0;
-  return values.map((v) => (s += finite(v) ? v : 0));
-}
+/** Running total of a per-tick count; a null (no record yet, e.g. tick 0) counts as 0 (the analytics app's clock). */
+export const cumulative = runningTotal;
 
 /** The x options a set of series offers: tick, the derived clock when its input exists, then every series. */
 export function xOptions(seriesNames) {
@@ -57,10 +54,13 @@ export const isMonotone = (pts) => direction(pts.map((p) => p[0])) !== null;
 // The caption on a log scale, shared with the analytics app; the viewer's ensemble draws a mean and no band.
 export { sameOnEveryScale };
 
+// The values a geometric mean can use: finite and above zero.
+const aboveZero = (v) => finite(v) && v > 0;
+
 /** Mean of finite values; geometric when `geometric` (values must be > 0, others are skipped). */
 export function mean(values, geometric = false) {
   if (!geometric) return arithmeticMean(values);
-  const logs = values.filter((v) => finite(v) && v > 0).map(Math.log);
+  const logs = values.filter(aboveZero).map(Math.log);
   return logs.length ? Math.exp(logs.reduce((a, b) => a + b, 0) / logs.length) : null;
 }
 
@@ -73,23 +73,31 @@ export function mean(values, geometric = false) {
  *   every run covers;
  *   a point where some run has a gap gets no mean (y null), so the line breaks there instead of bridging it;
  * - otherwise (x rises and falls, e.g. population): no mean line, and the reason (xReason) for the chart to show.
- * Geometric for the series in GEOMETRIC. `runs` = [{ all | pts }] from pairPoints.
- * Returns { mode, line: [[x, y, nRuns]], reason, why, blank }: `why` is bandAtX's reason code ("rises and falls", …).
+ * Geometric for the series in GEOMETRIC: a geometric mean leaves out values at or below zero, so nRuns counts only the
+ * values above zero, a tick with none above zero gets no point (the line joins the ticks either side), and a grid
+ * point with none gets a null y. `runs` = [{ all | pts }] from pairPoints.
+ * Returns { mode, line: [[x, y, nRuns]], reason, why, blank, noMean, leftOut }: `why` is bandAtX's reason code ("rises
+ * and falls", …; null when there is a line); `blank` the grid points left blank because some run has a gap there,
+ * `noMean` the ticks or grid points with values but none a geometric mean can use, and `leftOut` the ticks or grid
+ * points with a mean that leaves out some value at or below zero.
  */
 export function ensembleMean(runs, { xName, yName, gridN = 200, logX = false } = {}) {
   const geometric = GEOMETRIC.has(yName);
+  const count = (ys) => (geometric ? ys.filter(aboveZero).length : ys.length);
   const live = runs.filter((r) => (r.all ?? r.pts).length);
-  if (!live.length) return { mode: "none", line: [], reason: xReason({ reason: "no values" }, xName, 0), why: "no values", blank: 0 };
+  if (!live.length) return { mode: "none", line: [], reason: xReason({ reason: "no values" }, xName, 0), why: "no values", blank: 0, noMean: 0, leftOut: 0 };
   if (xName === TICK) {
     const byTick = new Map();
     for (const r of live) for (const [, y, t] of r.all ?? r.pts) (byTick.get(t) || byTick.set(t, []).get(t)).push(y);
-    const line = [...byTick.entries()].sort((a, b) => a[0] - b[0])
-      .map(([t, ys]) => [t, mean(ys, geometric), ys.length]).filter((d) => d[1] !== null);
-    return { mode: "tick", line, reason: null, blank: 0 };
+    const all = [...byTick.entries()].sort((a, b) => a[0] - b[0]).map(([t, ys]) => [t, mean(ys, geometric), count(ys), ys.length]);
+    const line = all.filter((d) => d[1] !== null);
+    return { mode: "tick", line: line.map((d) => d.slice(0, 3)), reason: null, why: null, blank: 0,
+      noMean: all.length - line.length, leftOut: line.filter((d) => d[2] < d[3]).length };
   }
-  const atX = bandAtX(live, [], { gridN, mean: (ys) => mean(ys, geometric), logGrid: logX });
-  if (atX.mode === "none") return { mode: "none", line: [], reason: xReason(atX, xName, live.length), why: atX.reason, blank: 0 };
-  return { mode: "grid", line: atX.rows.map((r) => [r.t, r.mean, r.n]), reason: null, blank: atX.blank };
+  const atX = bandAtX(live, [], { gridN, mean: (ys) => mean(ys, geometric), count, logGrid: logX });
+  if (atX.mode === "none") return { mode: "none", line: [], reason: xReason(atX, xName, live.length), why: atX.reason, blank: 0, noMean: 0, leftOut: 0 };
+  return { mode: "grid", line: atX.rows.map((r) => [r.t, r.mean, r.n]), reason: null, why: null, blank: atX.blank - atX.noMean,
+    noMean: atX.noMean, leftOut: atX.rows.filter((r) => r.mean !== null && r.n < atX.N).length };
 }
 
 /**

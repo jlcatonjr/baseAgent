@@ -39,6 +39,12 @@ A facet value that is not a plain value (an agent, a capability, a list) is refu
 `models/analytics_specs.py` has the full Schelling declaration, with trace hooks, as a worked example. `models/` is
 not packaged, so `--spec models.analytics_specs:...` works from a repository checkout.
 
+A model-level reporter that is a count per tick (units exchanged, say) may be declared a clock:
+`Reporter("trades", "model", "units", cumulative=True)`. The manifest then says `"cumulative": true`, and the analytics
+pages offer its running total, "cumulative trades", as an x-axis (see "The x-axis" below). A missing or non-finite
+sample counts as 0 in that total, and the chart's caption says how many there were; a negative count makes the total
+fall. An agent-level reporter can't be declared cumulative.
+
 ## 2. Run it
 
 `Collector` drives a model from outside, through `model.step()`. It samples at t = 0, before the first step, and then
@@ -253,7 +259,10 @@ Results, Versions, the analysis file and Conformance have no chart settings to p
 against time (the default: ticks, or periods) or against any model-level reporter the data declare, and a scale choice
 draws them linear, with a log y-axis, a log x-axis, or log on both axes. Nothing is model-specific: the reporters
 offered are the ones the experiment's manifest (or, on Replay, the trace) declares, and on Compare families the ones
-every family shares. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
+every family shares. A reporter declared cumulative also gives a clock, "cumulative <name>", its running total,
+listed first; it is offered only when every tick is sampled (`every` = 1), since a running total of samples taken less
+often would undercount, and otherwise it is listed as unavailable, with a note under the choice saying why. On Compare
+families it is offered only when every family declares it and samples every tick. Replay doesn't offer it. The choices sit in the pinned settings, named for what they change ("Trajectories: x-axis" on One
 family and Compare families, "Reporter charts: x-axis" on One run), except on Replay, where they sit beside the series
 chart. The charts that don't follow them (one value per run, the running mean) say so while either is chosen.
 - **Each run's samples** are placed at the chosen reporter's value and joined in time order, so where that reporter

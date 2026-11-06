@@ -1,0 +1,20 @@
+{
+  "item": "T5-1",
+  "config_sha256": "bc775b66984f7274fba6dfe565ab1395897f5c2b00c0cc0ab4ed7aa0fff4a189",
+  "framework_commit": "6fac2e35fdef92b7b06818020e6155790b7a9640",
+  "wheel_sha256": "375ce763dbda7395d2da9a992f0af8826354d1a3c1a0f72a6f2d0703d4559cd0",
+  "simulation_code": "8321a1ec314fb0c36be9c9c9c55a676eb5506895cecbe711caddfbef2bf4d4cc",
+  "date": "2026-11-04",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-11-04",
+      "basis": "confirmed the four values and the analysis identity printed by kevin-setup-v22-environment.sh in my v22 environment (baseAgent 0.2.9); as PI, decided on 2026-11-03 to run gpt-6-luna under v22 rather than end it as incomplete under v21, and confirmed that nothing was running or in flight; accept the amendment addendum spec/AMENDMENT-T5-1-gpt-6-luna-addendum-v22-draft.md, which carries forward my two changes from the v21 entry; Luna's allocation stays $150, with cohort 1's spending counted against it; the v21 cohort is withdrawn and kept in cohort1/, and the v22 screen is run once"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-11-04",
+      "basis": "ran kevin-setup-v22-environment.sh end to end on 2026-11-04 against a disposable clone with no provider key: configuration bc775b66984f7274fba6dfe565ab1395897f5c2b00c0cc0ab4ed7aa0fff4a189, simulation_code 8321a1ec314fb0c36be9c9c9c55a676eb5506895cecbe711caddfbef2bf4d4cc, commit 6fac2e35fdef92b7b06818020e6155790b7a9640, wheel 375ce763dbda7395d2da9a992f0af8826354d1a3c1a0f72a6f2d0703d4559cd0, analysis identity 881628d9 under the registered analysis code; signed tag v0.2.9 and published its wheel; confirmed the decisions record (integration/decisions-2026-11-03-luna-0.2.9-v22.md), which makes one exception for gpt-6-luna's temperature key at Kevin Vallier's decision as PI (his email of 2026-11-03); supports the amendment addendum (spec/AMENDMENT-T5-1-gpt-6-luna-addendum-v22-draft.md); this entry replaces my advance approval in the v21 file, which does not carry over; Kevin Vallier decides every stop and all spending and does the close-out, as in integration/decisions-2026-11-03-kevin-autonomy-exp1.md"
+    }
+  ]
+}

@@ -291,8 +291,12 @@ well, so `analytics/` has its own version: any model-level reporter a manifest d
 Compare families, One run and Replay, with linear or log scales, kept in the address as `?x=` and `?scale=`. Its math,
 in `analytics/lib/xaxis.js`, carries no model names. It takes the band and average at a common x only where x moves one
 way in every run, and refuses them, with the reason, where x rises and falls, a run has no x, or the runs share no
-range; gaps are left blank, never bridged. It offers no derived clock: a DGA run's cumulative exchanges appear there
-only if the model records them as a reporter. It was merged on `feat/analytics-v1` (merges `c537b041` and `5605052d`)
+range; gaps are left blank, never bridged. It offered no derived clock at first: a DGA run's cumulative exchanges
+appeared there only if the model recorded them as a reporter. Since FU4 (Jim's decision of 3 November 2026), a model
+can declare a model-level reporter `cumulative` (a count per tick), and the app then offers its running total,
+"cumulative <name>", as an x-axis for runs sampled every tick (a missing sample counts as 0); plan
+`tmp/by-week/2026-W45/fu4-cumulative-clock-2026-11-03.{plan.md,steps.csv}`. The DGA's own declarations don't mark
+`exchanges` yet. It was merged on `feat/analytics-v1` (merges `c537b041` and `5605052d`)
 and reached `main` with PR #280 (`b6ce8597`); plan `tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.{plan.md,steps.csv}`.
 
 ## One module for both (3 November 2026)
@@ -301,7 +305,7 @@ Until both were on `main`, the viewer and the app each had their own copy of the
 `analytics/lib/xaxis.js` holds the model-agnostic part, and `viz/xaxis.mjs` imports it. That part pairs x and y by
 sample index, judges which way x moves, interpolates without bridging a gap, takes the average at a common x and
 gives the reason when there is none. The viewer keeps what is its own: the tick name, the cumulative-exchanges clock,
-the geometric mean for prices (passed to the shared `bandAtX` as its mean), burn-in, the cubic fit and the final
+the geometric mean for prices (passed to the shared `bandAtX` as its mean, with a `count` of the values it uses), burn-in, the cubic fit and the final
 values. Three things change in the viewer's ensemble mean, all to the app's rules:
 
 - **The mean no longer depends on the scale.** On a log x-axis it used to interpolate in log x, and the log axes
@@ -319,6 +323,13 @@ exchanges is given only when x rises and falls. CI now runs `viz/check_xaxis.mjs
 change to the shared math that breaks the viewer fails there. The cubic fit is unchanged: it is still fitted in
 the axes' own space, as the paper's Fig. 15 is, and the panel says so. Plan:
 `tmp/by-week/2026-W45/xaxis-one-module-2026-11-03.{plan.md,steps.csv}`.
+
+**The geometric mean's run count (FU2).** A geometric mean leaves out values at or below zero, so the run count shown
+with it (the tooltip, the table's "runs" column) counts only the values above zero. A tick with none gets no point,
+and a grid point with none gets no mean; `bandAtX` counts such points as `noMean`, apart from gaps. The panel's notes
+give each cause its own sentence. `average_price`, the only geometric series, is above zero throughout the committed
+ensemble, so its numbers are unchanged; `viz/check_xaxis.mjs` checks that none of its means leaves a value out. Plan:
+`tmp/by-week/2026-W45/fu2-viz-geomean-count-2026-11-03.{plan.md,steps.csv}`.
 
 ## Hand-off
 

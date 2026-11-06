@@ -1,0 +1,329 @@
+{
+ "analysis_code": "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368",
+ "cohort": 2,
+ "collapse_sensitivity": {
+  "C7": {
+   "LS-B": {
+    "probability_unseen": 0.10613300705610838,
+    "sensitive": "True",
+    "tipping_share": 0.01392132815637232
+   },
+   "sensitive": true
+  }
+ },
+ "contrasts": {
+  "C1": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.06085857843137253,
+   "directional_interval": [
+    -0.06767668445103125,
+    -0.05431699804227264
+   ],
+   "equivalence_interval": [
+    -0.06707855770603671,
+    -0.05493401631973182
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.002431882267613088,
+   "welch_directional_interval": [
+    -0.06758650984437183,
+    -0.054130647018373265
+   ]
+  },
+  "C2": {
+   "classification": "materially higher",
+   "delta": 2.0,
+   "diff": 4.50165974768947,
+   "directional_interval": [
+    4.012837295790929,
+    5.004346203630364
+   ],
+   "equivalence_interval": [
+    4.063920807382276,
+    4.95729384420654
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.17224112280009066,
+   "welch_directional_interval": [
+    4.024859344135511,
+    4.978460151243429
+   ]
+  },
+  "C3": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.1017771212121212,
+   "directional_interval": [
+    -0.1106742217348759,
+    -0.0930426787975418
+   ],
+   "equivalence_interval": [
+    -0.10978814131803398,
+    -0.09379710391294538
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 240,
+   "n_llm_undefined": 0,
+   "se": 0.0032321818931922578,
+   "welch_directional_interval": [
+    -0.11067246300157367,
+    -0.0928817794226688
+   ]
+  },
+  "C4": {
+   "classification": "unresolved",
+   "delta": 2.0,
+   "diff": 1.9422748403973544,
+   "directional_interval": [
+    1.5697840402996917,
+    2.321012793859343
+   ],
+   "equivalence_interval": [
+    1.607379551344001,
+    2.27356697008755
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 240,
+   "n_llm_undefined": 0,
+   "se": 0.1325741208710504,
+   "welch_directional_interval": [
+    1.5772255963795878,
+    2.3073240844151206
+   ]
+  },
+  "C5": {
+   "activity_safeguard": true,
+   "classification": "adds materially",
+   "diff": -7.643708329809201,
+   "dispersion_safeguard": true,
+   "interval": [
+    -8.284608537042944,
+    -7.001983605316435
+   ],
+   "kind": "directional",
+   "level": 0.00625,
+   "material": 5.0,
+   "method": "bootstrap-t",
+   "runs": 60,
+   "runs_trading": 60,
+   "se": 0.22525277967159135
+  },
+  "C6": {
+   "classification": "partly disciplined",
+   "kind": "bounds",
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.014986950548007022,
+     "llm_n": 60,
+     "llm_ucb": 0.13607226558126947,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.19817375795392522,
+     "ziu_mean": 0.2420950824799657
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.24516473834090668,
+     "llm_n": 60,
+     "llm_ucb": 0.45721124797630813,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.7676581949162188,
+     "ziu_mean": 0.8119333333333333
+    }
+   },
+   "runs": 60,
+   "runs_trading": 60,
+   "tau": 0.1
+  },
+  "C7": {
+   "classification": "materially higher",
+   "delta": 0.02,
+   "diff": 0.04403974089635855,
+   "direction": "Tier B minus Tier A",
+   "directional_interval": [
+    0.032410881111857096,
+    0.05554659846107553
+   ],
+   "equivalence_interval": [
+    0.03333694373006142,
+    0.05466772890203361
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 140,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.004239493866271442,
+   "welch_directional_interval": [
+    0.03234722458021567,
+    0.055732257212501406
+   ]
+  },
+  "C8": {
+   "classification": "not shown",
+   "kind": "all_controls",
+   "level": 0.00625,
+   "per_control": {
+    "GD": {
+     "diff": -0.08842230392156862,
+     "lower": -0.09518293383543891,
+     "method": "bootstrap-t"
+    },
+    "TAKE": {
+     "diff": 0.008449754901960788,
+     "lower": 0.0013504599711026046,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": -0.007626225490196065,
+     "lower": -0.01698527617535934,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.025372303921568633,
+     "lower": 0.01631035260447694,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": -0.05409534313725489,
+     "lower": -0.06134817385285128,
+     "method": "bootstrap-t"
+    }
+   }
+  }
+ },
+ "expected_service": {
+  "model": "openai/gpt-6-luna",
+  "model_aliases": [],
+  "provider": "OpenAI",
+  "provider_aliases": []
+ },
+ "exploratory": false,
+ "final_comparator_block": {
+  "code_sha": "8321a1ec314fb0c36be9c9c9c55a676eb5506895cecbe711caddfbef2bf4d4cc",
+  "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v22_runs.jsonl.gz",
+  "runs_per_cell": 1000,
+  "runs_sha256": "b75e4948f1d0c3fc73645006f30eb449462fff839de3327720cd1bc6be05918c",
+  "seeds": "300001-301000",
+  "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v22.json",
+  "summary_sha256": "f9fed004f6caa042e7d23641ec8316746b42c33feeec30da25cdebd9ae53bf4a"
+ },
+ "incomplete_cells": {},
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "interaction": {
+  "ci95": [
+   -0.6819549187043591,
+   -0.6419844603806083
+  ],
+  "estimate": -0.6619696895424837,
+  "note": "descriptive; outside the family"
+ },
+ "labels": {
+  "LL-B": "price: adds materially",
+  "LS-B": "subtracts",
+  "LS-B against the informed controls": "not shown",
+  "LS-U": "discipline: partly disciplined",
+  "LT-B": "subtracts on efficiency; price unresolved",
+  "Tier B minus Tier A (LS-B against LS-A)": "materially higher [sensitive to the specified unseen-collapse scenario]"
+ },
+ "lower_tail": {
+  "LL-B": {
+   "mean": 0.977090209020902,
+   "minimum": 0.9623762376237623,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 0
+  },
+  "LS-A": {
+   "mean": 0.8474614845938375,
+   "minimum": 0.7490196078431373,
+   "n": 140,
+   "runs_below_comparator_1st_percentile": 124
+  },
+  "LS-B": {
+   "mean": 0.8915012254901961,
+   "minimum": 0.801470588235294,
+   "n": 160,
+   "runs_below_comparator_1st_percentile": 102
+  },
+  "LS-U": {
+   "mean": 0.674640522875817,
+   "minimum": 0.4357843137254902,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 60
+  },
+  "LT-B": {
+   "mean": 0.7921856060606061,
+   "minimum": 0.6454545454545455,
+   "n": 240,
+   "runs_below_comparator_1st_percentile": 110
+  }
+ },
+ "model": {
+  "max_tokens": 8,
+  "provider": "openai",
+  "reasoning": {
+   "effort": "none"
+  },
+  "seed_policy": {
+   "rule": "call-identity-v1-int31"
+  },
+  "slug": "openai/gpt-6-luna",
+  "temperature": null
+ },
+ "pilot_runs_excluded": 50,
+ "plan_sha": "57c80d7847f16232a6a6a821a91cb3d25bc1200772072634d53a40b2fde5962d",
+ "robustness": {
+  "cells": {},
+  "labels": {
+   "C1": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "C2": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "C3": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "C4": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "C5": "not checked at T=0: the temperature-zero screen has no recorded outcome",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell",
+   "C8": "not checked at T=0: the temperature-zero screen has no recorded outcome"
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+  "t0_classifications": {},
+  "t0_screen": {
+   "outcome": null
+  }
+ },
+ "runs_of_other_cohorts_excluded": 0,
+ "runtime": {
+  "numpy": "2.4.6",
+  "python": "3.11.15",
+  "scipy": "1.17.1"
+ },
+ "side_runs": {
+  "extensions": {},
+  "finer_grid": {
+   "agree": true,
+   "d_spacing_1": -10.253270745190651,
+   "d_spacing_5": -7.6437083298092015,
+   "note": "point-estimate agreement, not an independent replication",
+   "planned": 30,
+   "runs": 30
+  },
+  "note": "reported beside the family, never inside it",
+  "robustness": {}
+ }
+}

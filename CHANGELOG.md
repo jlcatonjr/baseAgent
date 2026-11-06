@@ -364,6 +364,19 @@ goose, Codex under the launcher) follow in 1.1.0.
   (`docs/runbooks/confine-run-macos.md`); the committed copy is older and is replaced in the next release.
 - `wasm/README.md` no longer lists the in-component SES deny-probe as open (PASS 2026-08-30,
   `serve/deploy/denyprobe/README.md`).
+## [0.2.9] - 2026-11-03
+
+A correction to GPT-6 Luna's entry in the uniformity manifest. Its core profile now states `"temperature": null`, as
+`claude-haiku-4.5`'s does. No code changes. The request Luna sends, its `params_digest` and `context_digest`, and the
+policy pin are all unchanged: temperature is still not sent. A test now checks every manifest profile against the
+configuration's required keys.
+
+### Why
+
+Experiment 1's configuration requires the key `temperature` in a model profile. The 0.2.8 entry left it out, so
+`resolve_arm` refused Luna when a market run's manifest was built, a step the screen doesn't reach (Kevin Vallier's
+report of 3 November 2026). Environments on earlier wheels are unaffected.
+
 ## [0.2.8] - 2026-11-03
 
 A roster addition for Experiment 1: GPT-6 Luna (`openai/gpt-6-luna`) at OpenAI (`openai`), with reasoning effort
