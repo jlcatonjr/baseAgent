@@ -349,7 +349,7 @@ battery's dashboard and per-cell results. No hypothesis, margin, contrast or dec
 The question is simple: **do LLM traders act like zero-intelligence traders, and how far do they follow the
 intelligence built into the rules of the market they trade in?** Gode and Sunder showed that traders who quote
 at random, constrained only never to trade at a loss, capture nearly all the gains from trade in a double
-auction [verify: Gode and Sunder 1993]. Three answers are possible, and the design must tell them apart:
+auction (Gode and Sunder 1993, 119). Three answers are possible, and the design must tell them apart:
 
 1. **Follow.** LLM traders reproduce the outcomes random traders produce under the same rules.
 2. **Add.** LLM traders produce better outcomes than the rules supply, for example prices nearer the
