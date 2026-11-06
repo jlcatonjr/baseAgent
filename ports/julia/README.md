@@ -102,7 +102,7 @@ outputs byte-identical to 7da089dc, timing fields removed). **Facets (opt-in):**
 `expose = (:field, ...)`, `neighbours` returns `NamedTuple`s of `aid` plus those fields (values only
 Int/Float/String/Bool/`nothing` or tuples of these), never the agent, and `tally(view, :field)` returns
 counts only; the Schelling census uses `tally(:kind)`. Without `expose`, `neighbours` still returns the
-agent objects but warns once (deprecated; the default flips in 2.0). Tests:
+agent objects but warns once (deprecated; the default flips in 3.0). Tests:
 `julia --project=ports/julia ports/julia/test/reach_facets.jl`.
 
 ### Honest ceilings (doc 09 — `Projects/CapabilityArchitecture/09-julia-port-investigation.md`)

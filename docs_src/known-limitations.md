@@ -9,7 +9,7 @@ policy and the honest ceiling are in [Stability](stability.md); the security lim
 - **POLA in Python is discipline, not a runtime boundary.** See [Stability](stability.md), "Honest ceiling", and
   [Security model](security-model.md).
 - **`LocaleView.neighbours()` returns agent objects by default.** Facets (`expose=`) are opt-in in 1.1, every
-  in-repository model uses them, and the object default is deprecated; facets become the default in 2.0
+  in-repository model uses them, and the object default is deprecated; facets become the default in 3.0
   ([Concepts](concepts.md), "Space"). An augmented agent is already refused an object view, in Python
   and in Endo.js. In Endo.js the refusal depends on the augmentation being marked (`markAugmentation()`): the port has
   no built-in LLM capability, so a capability that reaches a model must mark itself, and a wrapper must be marked again.

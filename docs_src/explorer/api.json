@@ -1,6 +1,6 @@
 {
  "schema": "baseagent-api-reference/v1",
- "version": "1.1.0.dev0",
+ "version": "2.0.0.dev0",
  "repo": "https://github.com/jlcatonjr/baseAgent",
  "groups": [
   {
@@ -251,7 +251,7 @@
        "name": "locale_for",
        "kind": "method",
        "signature": "(agent: object, radius: int=1, moore: bool=True, *, move_radius: int | None=None, expose: tuple[str, ...] | None=None) -> 'LocaleView'",
-       "doc": "Mint the scoped capability an agent is endowed with for spatial interaction.\n\n`radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)\nbounds where it may move. `expose` names the neighbour attributes `neighbours()` may reveal, as read-only\n`Neighbour` facets (since 1.1); without it `neighbours()` returns agent objects (deprecated; facets become\nthe default in 2.0). All three are fixed here: the agent cannot widen them.",
+       "doc": "Mint the scoped capability an agent is endowed with for spatial interaction.\n\n`radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)\nbounds where it may move. `expose` names the neighbour attributes `neighbours()` may reveal, as read-only\n`Neighbour` facets (since 1.1); without it `neighbours()` returns agent objects (deprecated; facets become\nthe default in 3.0). All three are fixed here: the agent cannot widen them.",
        "summary": "Mint the scoped capability an agent is endowed with for spatial interaction."
       }
      ],
@@ -312,8 +312,8 @@
        "name": "neighbours",
        "kind": "method",
        "signature": "(radius: int | None=None) -> list[object]",
-       "doc": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects\n(deprecated in 1.1; facets become the default in 2.0).",
-       "summary": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects (deprecated in 1.1; facets become the default in 2.0)."
+       "doc": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects\n(deprecated in 1.1; facets become the default in 3.0).",
+       "summary": "The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects (deprecated in 1.1; facets become the default in 3.0)."
       },
       {
        "name": "tally",
@@ -557,7 +557,7 @@
      "kind": "constant",
      "defined_in": "baseagent._version",
      "source": "baseagent/_version.py",
-     "signature": " = \"1.1.0.dev0\"",
+     "signature": " = \"2.0.0.dev0\"",
      "doc": "The package version (single source: `baseagent/_version.py`).",
      "summary": "The package version (single source: `baseagent/_version.py`)."
     }

@@ -14,9 +14,10 @@ Each holds its own frozen bytes, and `_post` (not overridden) compares every req
 request may vary are the prompt-derived ones each class names in `_prompt_paths`; the roles, the message count, the
 single tool call and its name, the tools and every sampling setting are sealed.
 
-`ToolChat.offer(prompt)` sends S1 and returns (reply, tool_call or None); `ToolChat.finish(prompt, call, result)` sends
-S2. The caller (which reserves spend before each request) runs the tool in between. `parse_int_args` is the strict
-argument parser the executor uses.
+A `ToolChat` holds the pair. `ToolChat.offer_backend.answer(prompt)` sends S1; `ToolChat.call(reply)` returns the
+reply's one tool call, or None when the model answered directly; `ToolChat.finish_bundle(prompt, call_id, args, result)`
+builds S2's bundle, which `ToolChat.finish_backend.answer(bundle)` sends. The caller (which reserves spend before each
+request) runs the tool in between. `parse_int_args` is the strict argument parser the executor uses.
 """
 from __future__ import annotations
 
