@@ -3,7 +3,7 @@
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
 `tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 8, 2026-10-17). This file restates it for baseAgent
 and adds baseAgent's own rules; an addition may tighten the shared policy, never weaken it. Wherever this file is
-silent, the shared policy governs. Decisions: D51-D53, D63
+silent, the shared policy governs. Decisions: D51-D53, D63, D73
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`).
 
 How collaborators work within this policy (branches, installs, contributions, backports): [`CONTRIBUTING.md`](CONTRIBUTING.md).
@@ -47,10 +47,18 @@ How collaborators work within this policy (branches, installs, contributions, ba
 
 ## Codex and AGENTS.md (#210)
 - Frozen for 1.0 (D63; shared policy s5, operator ruling 2026-10-16): baseAgent's roster includes adopted agents, which
-  agentteams 1.0 cannot narrow on Codex, so the sync renders Copilot, Claude and Goose only and `.codex/` and
-  `AGENTS.md` stay as committed. They become orchestrator-only (D52) with agentteams' 1.0.x Codex `write_policy`
-  interop backport. Jim's Ed25519-signed #210 row records this. A cooperative opt-in needs a later signed operator
-  decision and is not part of 1.0.
+  agentteams 1.0 cannot narrow on Codex, so the 1.x sync rendered Copilot, Claude and Goose only.
+- **Unfrozen in 2.0.0** (D73, Jim, 6 November 2026; it partly supersedes D63, and Jim's Ed25519-signed row supersedes
+  the #210 row). agentteams v1.0.4 renders the team natively under `write_policy: "orchestrator-only"` (D52): a role
+  gate (`.agentteams/bin/codex-role-gate.py`, wired by `.codex/hooks.json`) limits every spawned agent, adopted ones
+  included, to the read-only `agentteams_readfs` tools. It holds only through agentteams' launcher,
+  `.codex/confined-run.example.sh`, which pins the hook files' digests and runs Codex with the bypass flags inside the
+  OS sandbox (D60, signed with D73). A direct `codex` start is unsupported. Operator guide and the confinement test:
+  `docs/operator/codex-confined-launch.md`.
+- Still deferred to 2.1.0 (agentteams' Codex interop for adopted agents, #319, in v1.1.0): native Codex files for the
+  adopted agents, and mathAgents' pipeline on Codex (D61, D67). Until then the adopted agents' committed Codex files
+  stay as they are, and the nine are not operational on Codex. `AGENTS.md` stays Goose's entry file; Codex reads
+  `AGENTS.override.md`.
 
 ## Joint cut (baseAgent is last: agentteams -> researchteam -> mathAgents -> baseAgent)
 - Phase R: sync from a detached checkout at the signed agentteams RC; the pinned `goose-readfs-mcp.py`;

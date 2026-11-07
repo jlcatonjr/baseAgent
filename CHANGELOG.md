@@ -17,6 +17,11 @@ toolchain finals comes in 2.1.0 (`docs/release-policy.md`). Experiment 1 v1.0 is
   on a view minted without `expose`, and removal of the 0.1 import aliases (`baseagent/_alias.py`). The deprecation
   warning's text, the docstrings, the docs and the Julia and Endo.js ports now say 3.0.
 - `baseagent.__version__` is `2.0.0.dev0` on `main`.
+- **Codex is unfrozen** (D73). agentteams v1.0.4 renders the team for Codex under `write_policy: "orchestrator-only"`.
+  A role gate limits every spawned agent to read-only tools, and it holds only through `.codex/confined-run.example.sh`.
+  Starting `codex` directly is unsupported. `.codex/hooks.json` now wires agentteams' role gate in place of
+  `scripts/codex_confine_hook.py`, as D59 decided. The adopted agents keep their committed Codex files until 2.1.0, and
+  mathAgents' pipeline is not operational on Codex. Guide and confinement test: `docs/operator/codex-confined-launch.md`.
 
 ### Added
 - **Experimental: `augment.backends.tool_chat`**, a tool-use chat backend: one sealed tool call per decision, built on
