@@ -1,0 +1,156 @@
+{
+  "status": "fresh reproduction; complete attempts retained in local gitignored scratch, not included in durable package",
+  "scratch_root": "tmp/by-week/2026-W45/bayesian-normal-reproduction-2026-11-06",
+  "files": [
+    {
+      "file": "fresh-results-v2/gemini-3.1-flash-lite/abs_err_A/attempt1_draws.rds",
+      "sha256": "3eeb24ce218c276713d15dc46269e0ea666669d3cb2b064b72f7d020ba9b8e3a",
+      "bytes": 1358384
+    },
+    {
+      "file": "fresh-results-v2/gemini-3.1-flash-lite/abs_err_B/attempt1_draws.rds",
+      "sha256": "07b85564d3c24c6d3ea8f4e1a5b0bf6eb9ae83d822de8bfe0cd89c8ce1fbebdc",
+      "bytes": 1357763
+    },
+    {
+      "file": "fresh-results-v2/gemini-3.1-flash-lite/eff_A/attempt1_draws.rds",
+      "sha256": "f095b0c60e448aab6f8b6eb85f953eb3fbd25debbd69aae69022355a0d9907df",
+      "bytes": 2033463
+    },
+    {
+      "file": "fresh-results-v2/gemini-3.1-flash-lite/eff_B/attempt1_draws.rds",
+      "sha256": "485ce89dd50407ae904d76e7e1f57d4563b79d878506f615cb796a29aea27099",
+      "bytes": 2029952
+    },
+    {
+      "file": "fresh-results-v2/gemma-4-31b-it-deepinfra/abs_err_A/attempt1_draws.rds",
+      "sha256": "719b19d24532544de735bbaf421b865e2998a6b4ee609818f3078908d43f630d",
+      "bytes": 1360142
+    },
+    {
+      "file": "fresh-results-v2/gemma-4-31b-it-deepinfra/abs_err_B/attempt1_draws.rds",
+      "sha256": "23a114ee2ce738bd97d5a92ab7c687cfa843472501a264128070ab977161be3d",
+      "bytes": 1358927
+    },
+    {
+      "file": "fresh-results-v2/gemma-4-31b-it-deepinfra/eff_A/attempt1_draws.rds",
+      "sha256": "45914b60747ee589b24f0991f2b4b53bcffa8b19db35abe55b2285b745702204",
+      "bytes": 2031405
+    },
+    {
+      "file": "fresh-results-v2/gemma-4-31b-it-deepinfra/eff_B/attempt1_draws.rds",
+      "sha256": "bbbb9dd44b822f7049326bbb3fd9083c24c4012f0e16a646980884bfde6a4d69",
+      "bytes": 2029541
+    },
+    {
+      "file": "fresh-results-v2/gpt-4o-mini/abs_err_A/attempt1_draws.rds",
+      "sha256": "6f53815afdc5212402ecd0351cbf6fc5c610a4dd79eb85b4ff8b3f04d1e111fa",
+      "bytes": 1361235
+    },
+    {
+      "file": "fresh-results-v2/gpt-4o-mini/abs_err_B/attempt1_draws.rds",
+      "sha256": "1059ea2ce7279852ab94b2a3ce3283120e4f956cf9053e24289a79f8f6ed1028",
+      "bytes": 1359263
+    },
+    {
+      "file": "fresh-results-v2/gpt-4o-mini/eff_A/attempt1_draws.rds",
+      "sha256": "d1c185bddfa08cb2a57651ba27b79794b919534aeb2d912723c5b3ac289626e6",
+      "bytes": 2034370
+    },
+    {
+      "file": "fresh-results-v2/gpt-4o-mini/eff_B/attempt1_draws.rds",
+      "sha256": "94dfa175cd3f0b5056a92baef68be7424145d7f401dacd1f32807e1e3dc687ba",
+      "bytes": 2032160
+    },
+    {
+      "file": "fresh-results-v2/jev-1.13/abs_err_A/attempt1_draws.rds",
+      "sha256": "69fddc4f2e0ecdcf7bd3e182454be0ca62709003d61e72d55a95ddcedfe290ae",
+      "bytes": 1353001
+    },
+    {
+      "file": "fresh-results-v2/jev-1.13/abs_err_B/attempt1_draws.rds",
+      "sha256": "2f22637370c2ff564df955ec0e2caa43f2371b924e8ab3a41a01a428b90a3522",
+      "bytes": 1352212
+    },
+    {
+      "file": "fresh-results-v2/jev-1.13/eff_A/attempt1_draws.rds",
+      "sha256": "26cc55fe2d73e8390623dd72f426a1ef84a0950f30aec97bb8508612daa4d11e",
+      "bytes": 2032817
+    },
+    {
+      "file": "fresh-results-v2/jev-1.13/eff_B/attempt1_draws.rds",
+      "sha256": "6ca06aa7660c78328bdd65017107e51d46445c96d95e4a4ca90e96110fa8d3c8",
+      "bytes": 2030169
+    },
+    {
+      "file": "fresh-results-geometry-retry/gemini-3.1-flash-lite/abs_err_B/attempt2_draws.rds",
+      "sha256": "14445ff43854df509b87dca346ea646be8a314a2a6a545b4e5ed15e9b267e774",
+      "bytes": 1356281
+    },
+    {
+      "file": "fresh-results-geometry-retry/gemma-4-31b-it-deepinfra/eff_A/attempt2_draws.rds",
+      "sha256": "ac8c0ce178eb73b8fd9b8ea31642dca88c7571af741b0e5b579b51e983d29790",
+      "bytes": 2031127
+    },
+    {
+      "file": "fresh-results-geometry-retry/gemma-4-31b-it-deepinfra/eff_B/attempt2_draws.rds",
+      "sha256": "70e78a92fd93642df166a92be1cf43706fc2f3f6c3c14ebb237a7d2cb9aa1ff2",
+      "bytes": 2024247
+    },
+    {
+      "file": "fresh-results-geometry-retry/gpt-4o-mini/abs_err_A/attempt2_draws.rds",
+      "sha256": "3d9179f42616856c3f1fb1108e8b82032779c37c3e9cf073aca993a462fb8497",
+      "bytes": 1360990
+    },
+    {
+      "file": "fresh-results-geometry-retry/gpt-4o-mini/eff_A/attempt2_draws.rds",
+      "sha256": "ebc6b72f842387049b2be3e1ce5ac6cf8b4df467dc1d22969b3d4aae26b5ae5f",
+      "bytes": 2032395
+    },
+    {
+      "file": "fresh-results-geometry-retry/gpt-4o-mini/eff_B/attempt2_draws.rds",
+      "sha256": "f77ecf398fdd5b268e719fa43e3144836c3878add4f7040e8c47632fa4647d0b",
+      "bytes": 2031505
+    },
+    {
+      "file": "fresh-results-geometry-retry/jev-1.13/abs_err_A/attempt2_draws.rds",
+      "sha256": "cf94d92a5794a789477594a39bf6d1ebb969a2e38e7542680e625523e80f3408",
+      "bytes": 1352790
+    },
+    {
+      "file": "fresh-results-geometry-retry/jev-1.13/eff_A/attempt2_draws.rds",
+      "sha256": "3aaf00924c3773d17b687511a80ef1265aa82275827a9958605fa755f8227f16",
+      "bytes": 2031309
+    },
+    {
+      "file": "fresh-results-centered-refinement/gemma-4-31b-it-deepinfra/eff_B/attempt3_draws.rds",
+      "sha256": "738bd6d0775caca351929fe5da7995c1a283ebad6bc6f4c1a9f2e60215ce0011",
+      "bytes": 2028381
+    },
+    {
+      "file": "fresh-results-centered-refinement/gpt-4o-mini/abs_err_A/attempt3_draws.rds",
+      "sha256": "6042078fe706b56bd0424665d4221f0cb9128f6a4368ea4a430ce8602222f9f0",
+      "bytes": 1359159
+    },
+    {
+      "file": "fresh-results-centered-refinement/gpt-4o-mini/eff_A/attempt3_draws.rds",
+      "sha256": "29a5b82f63d805315466a9304efac89af9fe50032bba34067376dacfc16ff577",
+      "bytes": 2032473
+    },
+    {
+      "file": "fresh-results-centered-refinement/gpt-4o-mini/eff_B/attempt3_draws.rds",
+      "sha256": "11849580fb38c1750835ecab63c19e2f7b4647edf2db7e868a547771cba22520",
+      "bytes": 2030530
+    },
+    {
+      "file": "fresh-results-centered-refinement/jev-1.13/abs_err_A/attempt3_draws.rds",
+      "sha256": "926ac1ffc295058c6025216ba46d166b0608c456332fcacad426a5c244235624",
+      "bytes": 1352255
+    },
+    {
+      "file": "fresh-results-centered-refinement/jev-1.13/eff_A/attempt3_draws.rds",
+      "sha256": "709b303d89f0a4c2997dad14907bb069a1700c9eca730002f9cf481316f3bd67",
+      "bytes": 2032950
+    }
+  ]
+}

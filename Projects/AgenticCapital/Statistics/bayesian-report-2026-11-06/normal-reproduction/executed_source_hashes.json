@@ -1,0 +1,40 @@
+{
+  "status": "Hashes of executed source before comment-only lifecycle annotations to durable copies; source snapshots retained in local scratch",
+  "files": [
+    {
+      "file": "centered_refinement.R",
+      "executed_source_sha256": "565093c5f21614a5e1c3852947ee53d4ab6858e4571f290114994423a6e15f69",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    },
+    {
+      "file": "grouped_normal.stan",
+      "executed_source_sha256": "fa6ef6d5ea7ebe7eae02d7c062c20c8fbd1034dca80c750835fbd327991bb00b",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    },
+    {
+      "file": "grouped_normal_centered.stan",
+      "executed_source_sha256": "1d282264adfe3b57d3dfa3a3f44073ce0fae433dcd1359705df83e6b72f02168",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    },
+    {
+      "file": "postprocess_final.R",
+      "executed_source_sha256": "7d4ec75a0d4cb251a9ebdd1dbd96f85f169f156fb8286e078249e78f55ce7be5",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    },
+    {
+      "file": "prepare_inputs.py",
+      "executed_source_sha256": "f30f8d5d05b627b3a5ad0a29c9f1dc810fb9fca9f9a3033d625085e8a0dfaa6a",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    },
+    {
+      "file": "retry_geometry.R",
+      "executed_source_sha256": "b9e1fc3a440ddc03f8e79b91ccc65b9c1e69e594219dc4ff65a666b87cd98484",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    },
+    {
+      "file": "run.R",
+      "executed_source_sha256": "e9fc9bc1ae34180ba00605ed7f4224ce052364b91780261f5667e8a6d1e6a216",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    }
+  ]
+}

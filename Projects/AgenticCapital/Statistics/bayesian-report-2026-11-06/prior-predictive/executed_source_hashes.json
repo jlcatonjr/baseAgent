@@ -1,0 +1,10 @@
+{
+  "status": "Hashes of executed source before comment-only lifecycle annotations to durable copies; source snapshots retained in local scratch",
+  "files": [
+    {
+      "file": "run.R",
+      "executed_source_sha256": "1f85fbfefc5897c04295b1f9d5a4dc9e769e3a98185850b4fad9073a6a0e7431",
+      "durable_change": "Purpose/Lifecycle/Created comment headers only; executable statements unchanged"
+    }
+  ]
+}
