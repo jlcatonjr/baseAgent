@@ -8,16 +8,21 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 ## Version policy
 
-baseAgent is at **1.x** (currently `1.1.0.dev0` on `main`; `1.0.1` is the latest release, on `release/1.0`; single source `baseagent/_version.py`). From 1.0.0 it follows Semantic
-Versioning for the public surface below: a patch release (1.0.x) only fixes defects; a minor release (1.x.0) only adds;
-a change that breaks a public name, signature, documented behaviour or file format waits for 2.0.0. Every change to
-the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and every `_name`, may still change in any
-release. Maintenance: `release/1.0` is cut at the first release candidate and takes backports only; `main` is the next
-release's line (`docs/release-policy.md`). `0.1` stays maintained on
+baseAgent is at **2.x** (currently `2.0.0.dev0` on `main`; `1.0.1` is the latest 1.x release, on `release/1.0`; single
+source `baseagent/_version.py`). **1.1 was never released:** everything this file and `CHANGELOG.md` mark "since 1.1"
+or "in 1.1" first ships in 2.0.0. From 1.0.0 baseAgent follows Semantic Versioning for the public surface below:
+- a patch release (2.0.x) only fixes defects;
+- a minor release (2.x.0) only adds;
+- a change that breaks a public name, signature, documented behaviour or file format waits for 3.0.0.
+
+Every change to the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and every `_name`, may still
+change in any release. Maintenance: `release/2.0` is cut at the 2.0.0 release and takes backports only; `release/1.0`
+takes fixes on request; `main` is the next release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
 v0.2.9 for the replacement, moved and added models, configurations v17 to v22), with fixes on `release/0.2`. The 0.1
-import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0
-(D29).
+import aliases (`baseagent/_alias.py`) are deprecated and kept through 2.x; they are removed no earlier than 3.0 (D29;
+extended from 2.0 on 6 November 2026, when 2.0.0 was released without breaking changes). Experiment 1 is reproduced
+from its 0.2.x tags and wheels, never from `main` (`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
 
 ## Public (documented) surface
 
@@ -27,8 +32,9 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   `NO_ENDOWMENT`, `Grid`, `LocaleView`, `Model`, `RNGStream`, `Scheduler`, `RandomActivation`,
   `SimultaneousActivation`; and `baseagent.__version__`. Since 1.1, `Grid.locale_for(..., move_radius=, expose=)`,
   `LocaleView.tally` and the `Neighbour` facets `neighbours()` returns for a view minted with `expose`.
-- **Deprecated in 1.1, changed in 2.0:** `LocaleView.neighbours()` on a view minted without `expose` returns agent
-  objects and warns (`DeprecationWarning`, once per process); in 2.0 it returns facets. Already in 1.1, an `Endowment`
+- **Deprecated since 2.0 (marked "1.1" in the source), changed in 3.0:** `LocaleView.neighbours()` on a view minted
+  without `expose` returns agent objects and warns (`DeprecationWarning`, once per process); in 3.0 it returns facets.
+  This was announced for 2.0; on 6 November 2026 it moved to 3.0, because 2.0.0 carries no breaking change. Already in 1.1, an `Endowment`
   refuses an `Augmentation` together with such a view (Jim's ruling of 2026-10-22).
 - `augment.__all__`, **except** `augmented_goose_backend`: `Ask`, `AskError`, `CapabilityManager`, `ModelAccess`,
   `ModelBackend`, `assert_tier_ran`, `fallback_share`, `outcome_shift`, `exceeds_noise`, `two_control`,
@@ -161,7 +167,7 @@ that chooses to reach around it. One known exception in the object graph itself:
 neighbouring agent objects, whose `endowment` is a public attribute, so a holder of a raw `LocaleView` can reach their
 capabilities (within their own minted bounds) and replace their endowment. A view minted with `expose` (1.1) returns
 read-only facets instead, and every in-repository model uses it; the object default is deprecated, refused for an
-augmented holder, and replaced by facets in 2.0 (`docs_src/concepts.md`, "Space"). The runtime boundary for the augmented tier is the operator's OS/WASM confinement
+augmented holder, and replaced by facets in 3.0 (`docs_src/concepts.md`, "Space"). The runtime boundary for the augmented tier is the operator's OS/WASM confinement
 layer. Nothing in 0.1 or 0.2 hands a backend to an agent or widens a grant. The one 0.2 constructor of a
 backend, `augment.sealed.sealed_backend`, builds it for its caller (the authority root), who gives it to one
 `CapabilityManager`; the gateway client holds only a session handle.

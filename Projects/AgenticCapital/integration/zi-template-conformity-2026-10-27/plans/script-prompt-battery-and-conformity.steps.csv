@@ -1,0 +1,12 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,orchestrator,Check constraints: D9 exposure; baseline model; key handling; 0.2 model files,PLAN.md; configs; llm_uniformity.json,notes,done,read-only,
+2,orchestrator,Write basic script-prompt renderer and golden prompts,cda/strategies.py ZIC/ZIU; zi_traders._settle,exploratory/script_prompt_battery/,done,price reply per Kevin decision 3; goldens regenerated after audit,1
+3,orchestrator,Review prompt and battery design with Jim,step 2,Jim's decisions,in_progress,"Kevin answered decisions 1-5 (27 Oct); Jim: model, size, spend cap, D9 timing outstanding",2
+4,orchestrator,Build battery driver (offline; scripted backend test),step 3 decisions,driver + tests,pending,blocked on step 3,3
+5,orchestrator,Run small battery with approved model under spend cap,driver; .env key,records under exploratory/,pending,blocked on step 3; D9 view from John and Kevin,4
+6,orchestrator,Compare per approved comparison design,step 5 records,comparison note,pending,prose-arm comparison waits for v1.0 release (D9),5
+7,agent-computation-expert,Enumerate Experiment 1 (0.2) model features,ac_sim02; cda; config v20,feature table,done,read-only; parallel with 8,1
+8,agent-computation-expert,Enumerate baseAgent template ZI model features,zi_traders.py; framework,feature table,done,read-only; parallel with 7,1
+9,orchestrator,Write feature comparison and conformity plan,steps 7-8; integration plan 2026-10-12,integration/zi-template-conformity-2026-10-27/,done,CONFORMITY_PLAN.md,7;8
+10,adversarial,Challenge conformity plan presuppositions,step 9,findings,done,6 findings applied,9
+11,conflict-auditor,Close-out consistency check,all outputs,verdict,done,6 findings applied; proposal dated note added,10

@@ -120,7 +120,7 @@ class Grid:
         `radius` bounds what the agent perceives; `move_radius` (default `radius`; 0 = perceive but never move)
         bounds where it may move. `expose` names the neighbour attributes `neighbours()` may reveal, as read-only
         `Neighbour` facets (since 1.1); without it `neighbours()` returns agent objects (deprecated; facets become
-        the default in 2.0). All three are fixed here: the agent cannot widen them."""
+        the default in 3.0). All three are fixed here: the agent cannot widen them."""
         return LocaleView(self, agent, radius, moore, move_radius, expose=expose)
 
 
@@ -143,7 +143,7 @@ def _warn_object_neighbours() -> None:
     if not _warned_object_neighbours:
         warnings.warn("LocaleView.neighbours() returns agent objects, through which their capabilities are "
                       "reachable; mint the view with locale_for(..., expose=(...)) to get read-only facets. "
-                      "Facets become the default in baseAgent 2.0.", DeprecationWarning, stacklevel=3)
+                      "Facets become the default in baseAgent 3.0.", DeprecationWarning, stacklevel=3)
         _warned_object_neighbours = True
 
 
@@ -272,7 +272,7 @@ class LocaleView(Capability):
 
     def neighbours(self, radius: int | None = None) -> list[object]:
         """The neighbours out to `radius`: `Neighbour` facets when minted with `expose`, else agent objects
-        (deprecated in 1.1; facets become the default in 2.0)."""
+        (deprecated in 1.1; facets become the default in 3.0)."""
         occupants = [o for c in self.neighbour_cells(radius) if (o := self._grid.occupant(c)) is not None]
         if self._facet is not None:
             return _facets(occupants, self._expose, *self._facet)

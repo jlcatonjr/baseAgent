@@ -122,7 +122,7 @@ export class Grid {
  * throws. The grid + agent references are captured in the closure.
  *
  * neighbours() returns read-only facets for a view minted with { expose } (since 1.1); without it, neighbour OBJECTS
- * (and their public endowments): deprecated, and replaced by facets in 2.0. Without SES lockdown() this is closure capture, not a hardened realm.
+ * (and their public endowments): deprecated, and replaced by facets in 3.0. Without SES lockdown() this is closure capture, not a hardened realm.
  */
 // -- neighbour facets (since 1.1; mirrors baseagent/space.py) -----------------------------------------------------
 let warnedObjectNeighbours = false;
@@ -193,14 +193,14 @@ export function makeLocaleView(grid, agent, radius, moore, moveRadius = radius, 
     here,
     neighbourCells,
     /** Neighbours out to `r`: read-only facets (aid + exposed names) when minted with `expose`; otherwise agent
-     *  OBJECTS, a wide authority, deprecated in 1.1 (facets become the default in 2.0). */
+     *  OBJECTS, a wide authority, deprecated in 1.1 (facets become the default in 3.0). */
     neighbours: (r) => {
       const occ = neighbourCells(r).map((c) => grid.occupant(c)).filter((o) => o !== null);
       if (fields) return occ.map((o) => facetOf(o, fields));
       if (!warnedObjectNeighbours) {
         warnedObjectNeighbours = true;
         globalThis.process?.emitWarning?.("LocaleView.neighbours() returns agent objects; mint the view with " +
-          "{ expose: [...] } for read-only facets. Facets become the default in baseAgent 2.0.", "DeprecationWarning");
+          "{ expose: [...] } for read-only facets. Facets become the default in baseAgent 3.0.", "DeprecationWarning");
       }
       return occ;
     },

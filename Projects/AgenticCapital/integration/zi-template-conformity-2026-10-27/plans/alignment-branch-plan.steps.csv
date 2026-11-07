@@ -1,0 +1,10 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,orchestrator,Gather repo facts: branches; worktrees; CI triggers; versions; hooks; merge scripts,git; .github/workflows,notes,done,read-only,
+2,orchestrator,Write merge-confirmation note in .claude/CLAUDE.md Project-Specific Rules,Jim's instruction,.claude/CLAUDE.md,done,user-editable section; not committed,1
+3,orchestrator,Correct release target in CONFORMITY_PLAN.md,versions,CONFORMITY_PLAN.md,done,,1
+4,orchestrator,Draft BRANCH_PLAN.md,steps 1-3,BRANCH_PLAN.md,done,,3
+5,security,Review push/merge guards and destructive-operation rules,BRANCH_PLAN.md; note,findings,done,CONDITIONAL PASS; log row pending via tooling,4
+6,adversarial,Challenge plan presuppositions,BRANCH_PLAN.md,findings,done,read-only; parallel with 5,4
+7,orchestrator,Revise plan and note,findings 5-6,revised files,done,,5;6
+8,conflict-auditor,Close-out consistency check,all outputs,verdict,done,read-only,7
+9,orchestrator,Review plan with Jim,revised plan,Jim's decisions,done,no git changes before this,8

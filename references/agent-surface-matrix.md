@@ -13,7 +13,8 @@ Every provider's instruction file points here from its `## Project-Specific Rule
   advisory until `@orchestrator` performs the write.
 - **This does not apply where a rule confines an agent to certain providers.** For example, the nine mathAgents
   pipeline agents are not operational on Goose or Codex (`.claude/CLAUDE.md`, mathAgents proof pipeline).
-- **Codex is frozen for 1.0** (D63): its files stay as committed and aren't regenerated.
+- **Codex is unfrozen in 2.0.0** (D73): agentteams renders the team, and it runs only through
+  `.codex/confined-run.example.sh`. The adopted agents' Codex files stay as committed until 2.1.0.
 
 ## Agents missing on at least one provider (15 of 56)
 

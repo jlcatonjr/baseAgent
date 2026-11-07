@@ -1,0 +1,674 @@
+{
+ "spend": {
+  "committed_usd": 0.66242095,
+  "cap_usd": 5.0,
+  "stopped": null,
+  "stops": 0
+ },
+ "decisions": {
+  "gemini-3.1-flash-lite ZI-C": {
+   "calls": 300,
+   "usable": 300,
+   "reasons": {},
+   "losing_quotes": 0,
+   "mean_claimed_surplus": 10.883333333333333,
+   "zi_mean_claimed_surplus": 26.5,
+   "mean_menu_position": 0.539037100271344,
+   "menu_end_share": 0.5285714285714286,
+   "reasoning_replies": 0
+  },
+  "gemini-3.1-flash-lite ZI-U": {
+   "calls": 300,
+   "usable": 300,
+   "reasons": {},
+   "losing_quotes": 24,
+   "mean_claimed_surplus": 12.516666666666667,
+   "zi_mean_claimed_surplus": 1.0,
+   "mean_menu_position": 0.5265,
+   "menu_end_share": 0.13333333333333333,
+   "reasoning_replies": 0
+  },
+  "gpt-4o-mini ZI-C": {
+   "calls": 300,
+   "usable": 300,
+   "reasons": {},
+   "losing_quotes": 0,
+   "mean_claimed_surplus": 20.85,
+   "zi_mean_claimed_surplus": 26.5,
+   "mean_menu_position": 0.4246057455616279,
+   "menu_end_share": 0.11785714285714285,
+   "reasoning_replies": 0
+  },
+  "gpt-4o-mini ZI-U": {
+   "calls": 300,
+   "usable": 299,
+   "reasons": {
+    "off_menu": 1
+   },
+   "losing_quotes": 111,
+   "mean_claimed_surplus": 1.5618729096989967,
+   "zi_mean_claimed_surplus": 1.0936454849498327,
+   "mean_menu_position": 0.4327759197324415,
+   "menu_end_share": 0.026755852842809364,
+   "reasoning_replies": 0
+  }
+ },
+ "markets": {
+  "control ZI-C rule": {
+   "runs": 5,
+   "mean_efficiency": 0.9551960784313724,
+   "mean_abs_price_error": 11.286808200307917,
+   "mean_trades": 42.6,
+   "calls": null,
+   "no_quote_share": null
+  },
+  "market gemini-3.1-flash-lite": {
+   "runs": 5,
+   "mean_efficiency": 0.8673529411764707,
+   "mean_abs_price_error": 21.452952775313026,
+   "mean_trades": 46.8,
+   "calls": 6335,
+   "no_quote_share": 0.0007892659826361484
+  },
+  "market gpt-4o-mini": {
+   "runs": 5,
+   "mean_efficiency": 0.9601960784313726,
+   "mean_abs_price_error": 11.331442909074488,
+   "mean_trades": 38.6,
+   "calls": 8357,
+   "no_quote_share": 0.0005983008256551394
+  }
+ },
+ "runs": [
+  {
+   "part": "control",
+   "model": "ZI-C rule",
+   "seed": 910001,
+   "periods": 5,
+   "efficiency": 0.9411764705882353,
+   "trades": 43,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 10.813953488372093,
+   "per_period": [
+    {
+     "eff": 0.9191176470588235,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9705882352941176,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9362745098039216,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9142156862745098,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9656862745098039,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ]
+  },
+  {
+   "part": "control",
+   "model": "ZI-C rule",
+   "seed": 910002,
+   "periods": 5,
+   "efficiency": 0.9504901960784313,
+   "trades": 42,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 11.785714285714286,
+   "per_period": [
+    {
+     "eff": 0.9485294117647058,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9485294117647058,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9534313725490197,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9019607843137255,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ]
+  },
+  {
+   "part": "control",
+   "model": "ZI-C rule",
+   "seed": 910003,
+   "periods": 5,
+   "efficiency": 0.9490196078431372,
+   "trades": 44,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 10.0,
+   "per_period": [
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9534313725490197,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9534313725490197,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8382352941176471,
+     "trades": 10,
+     "stop": "turn_limit"
+    }
+   ]
+  },
+  {
+   "part": "control",
+   "model": "ZI-C rule",
+   "seed": 910004,
+   "periods": 5,
+   "efficiency": 0.9632352941176471,
+   "trades": 41,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 12.439024390243903,
+   "per_period": [
+    {
+     "eff": 0.9828431372549019,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9534313725490197,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9191176470588235,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9656862745098039,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ]
+  },
+  {
+   "part": "control",
+   "model": "ZI-C rule",
+   "seed": 910005,
+   "periods": 5,
+   "efficiency": 0.9720588235294118,
+   "trades": 43,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 11.395348837209303,
+   "per_period": [
+    {
+     "eff": 0.9705882352941176,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9362745098039216,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9828431372549019,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9705882352941176,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ]
+  },
+  {
+   "part": "market",
+   "model": "gemini-3.1-flash-lite",
+   "seed": 910003,
+   "periods": 5,
+   "efficiency": 0.8269607843137254,
+   "trades": 49,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 22.653061224489797,
+   "per_period": [
+    {
+     "eff": 0.8897058823529411,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9362745098039216,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8382352941176471,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.7647058823529411,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.7058823529411765,
+     "trades": 11,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1190
+  },
+  {
+   "part": "market",
+   "model": "gemini-3.1-flash-lite",
+   "seed": 910001,
+   "periods": 5,
+   "efficiency": 0.847549019607843,
+   "trades": 49,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 20.102040816326532,
+   "per_period": [
+    {
+     "eff": 0.8676470588235294,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8553921568627451,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8553921568627451,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8382352941176471,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.821078431372549,
+     "trades": 10,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1194
+  },
+  {
+   "part": "market",
+   "model": "gemini-3.1-flash-lite",
+   "seed": 910005,
+   "periods": 5,
+   "efficiency": 0.8686274509803921,
+   "trades": 46,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 22.065217391304348,
+   "per_period": [
+    {
+     "eff": 0.9019607843137255,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8161764705882353,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8553921568627451,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9019607843137255,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8676470588235294,
+     "trades": 9,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1306
+  },
+  {
+   "part": "market",
+   "model": "gemini-3.1-flash-lite",
+   "seed": 910002,
+   "periods": 5,
+   "efficiency": 0.8882352941176471,
+   "trades": 45,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 21.11111111111111,
+   "per_period": [
+    {
+     "eff": 0.8333333333333334,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.7745098039215687,
+     "trades": 11,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9828431372549019,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8848039215686274,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9656862745098039,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1312
+  },
+  {
+   "part": "market",
+   "model": "gemini-3.1-flash-lite",
+   "seed": 910004,
+   "periods": 5,
+   "efficiency": 0.9053921568627452,
+   "trades": 45,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 21.333333333333332,
+   "per_period": [
+    {
+     "eff": 0.9705882352941176,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.821078431372549,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8382352941176471,
+     "trades": 10,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8970588235294118,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1333
+  },
+  {
+   "part": "market",
+   "model": "gpt-4o-mini",
+   "seed": 910005,
+   "periods": 5,
+   "efficiency": 0.9299019607843138,
+   "trades": 42,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 13.095238095238095,
+   "per_period": [
+    {
+     "eff": 0.9313725490196079,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8284313725490197,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9362745098039216,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9534313725490197,
+     "trades": 9,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1555
+  },
+  {
+   "part": "market",
+   "model": "gpt-4o-mini",
+   "seed": 910001,
+   "periods": 5,
+   "efficiency": 0.9588235294117646,
+   "trades": 40,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 9.875,
+   "per_period": [
+    {
+     "eff": 0.9828431372549019,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9313725490196079,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9485294117647058,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9313725490196079,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1649
+  },
+  {
+   "part": "market",
+   "model": "gpt-4o-mini",
+   "seed": 910003,
+   "periods": 5,
+   "efficiency": 0.967156862745098,
+   "trades": 38,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 13.026315789473685,
+   "per_period": [
+    {
+     "eff": 0.9436274509803921,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9485294117647058,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9779411764705882,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9705882352941176,
+     "trades": 9,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1703
+  },
+  {
+   "part": "market",
+   "model": "gpt-4o-mini",
+   "seed": 910004,
+   "periods": 5,
+   "efficiency": 0.9857843137254901,
+   "trades": 36,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 9.444444444444445,
+   "per_period": [
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9607843137254902,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 1.0,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9779411764705882,
+     "trades": 7,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1752
+  },
+  {
+   "part": "market",
+   "model": "gpt-4o-mini",
+   "seed": 910002,
+   "periods": 5,
+   "efficiency": 0.9593137254901961,
+   "trades": 37,
+   "ce_price": 60.0,
+   "ce_q": 8,
+   "mean_abs_price_error": 11.216216216216216,
+   "per_period": [
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9950980392156863,
+     "trades": 7,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.9485294117647058,
+     "trades": 8,
+     "stop": "turn_limit"
+    },
+    {
+     "eff": 0.8627450980392157,
+     "trades": 8,
+     "stop": "turn_limit"
+    }
+   ],
+   "calls": 1698
+  }
+ ],
+ "efficiency_vs_zi_control_exact_mann_whitney": {
+  "gpt-4o-mini": {
+   "U": 15.0,
+   "p_two_sided": 0.6904761904761905
+  },
+  "gemini-3.1-flash-lite": {
+   "U": 0.0,
+   "p_two_sided": 0.007936507936507936
+  }
+ }
+}

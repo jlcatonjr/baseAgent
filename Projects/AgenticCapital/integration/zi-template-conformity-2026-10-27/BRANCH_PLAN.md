@@ -192,7 +192,8 @@ The merge starts only when Jim and Kevin both say so, recorded as in "The rule".
 | Planning documents, note and merge guard | To `main` through a docs PR (Jim, 27 October 2026) |
 | Backups | `~/Backups/baseAgent-alignment`, weekly bundles (Jim, 27 October 2026) |
 | Kevin informed | Jim's email of 27 October 2026, 8:46 AM, to Kevin and John |
-| Kevin's agreement to merge | Not yet; required at merge time |
+| Kevin's agreement to merge | Given by email on 6 November 2026, as Jim stated in session that day: "Yes, I agree to merging dev/agenticcapital-alignment into main for a new major release, on the steps you described. I'll give the approving review on the PR's head commit when you ask." He asked that his open v1.0 PRs #257, #272 and #273 go onto `main` first. His approving GitHub review on the PR's exact head commit is still required at merge time |
+| Jim's decision to merge | Jim, in session on 6 November 2026: proceed with the merge for a new major release, once Kevin's three PRs are on `main` and section 7's preconditions and reviews pass |
 | Starting commit | Recorded at creation |
 
 ## 11. Changes after review

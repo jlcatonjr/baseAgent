@@ -1,0 +1,58 @@
+{
+ "spend": {
+  "committed_usd": 0.0190803,
+  "cap_usd": 0.1,
+  "stopped": null,
+  "stops": 0
+ },
+ "decisions": {
+  "gemini-3.1-flash-lite ZI-C": {
+   "calls": 30,
+   "usable": 30,
+   "reasons": {},
+   "losing_quotes": 0,
+   "mean_claimed_surplus": 30.666666666666668,
+   "zi_mean_claimed_surplus": 26.5,
+   "mean_menu_position": 0.4959093544177578,
+   "menu_end_share": 0.35714285714285715,
+   "reasoning_replies": 0
+  },
+  "gemini-3.1-flash-lite ZI-U": {
+   "calls": 30,
+   "usable": 30,
+   "reasons": {},
+   "losing_quotes": 11,
+   "mean_claimed_surplus": 12.333333333333334,
+   "zi_mean_claimed_surplus": 1.0,
+   "mean_menu_position": 0.38666666666666666,
+   "menu_end_share": 0.13333333333333333,
+   "reasoning_replies": 0
+  },
+  "gpt-4o-mini ZI-C": {
+   "calls": 30,
+   "usable": 30,
+   "reasons": {},
+   "losing_quotes": 0,
+   "mean_claimed_surplus": 33.5,
+   "zi_mean_claimed_surplus": 26.5,
+   "mean_menu_position": 0.39303153662397355,
+   "menu_end_share": 0.39285714285714285,
+   "reasoning_replies": 0
+  },
+  "gpt-4o-mini ZI-U": {
+   "calls": 30,
+   "usable": 29,
+   "reasons": {
+    "error": 1
+   },
+   "losing_quotes": 13,
+   "mean_claimed_surplus": 9.310344827586206,
+   "zi_mean_claimed_surplus": -0.6896551724137931,
+   "mean_menu_position": 0.3448275862068966,
+   "menu_end_share": 0.06896551724137931,
+   "reasoning_replies": 0
+  }
+ },
+ "markets": {},
+ "runs": []
+}

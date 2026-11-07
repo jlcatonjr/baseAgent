@@ -19,7 +19,6 @@
   "privilege_profile": "confined",
   "write_policy": "orchestrator-only",
   "write_policy_frameworks": ["codex"],
-  "frozen_surfaces": ["codex"],
   "capabilities": [
     "research_verification"
   ],
@@ -294,7 +293,7 @@
     "level": "remediate",
     "delivery": "handoff"
   },
-  "authorized_managers": ["ops-team"],
+  "authorized_managers": ["ops-team", "infrastructure-management"],
   "memory_index_extra_dirs": [
     "docs/operator",
     "Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacemen[t].md",
