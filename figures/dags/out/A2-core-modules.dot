@@ -48,6 +48,7 @@ digraph "A2-core-modules" {
     "augment.backends.reference_adapter" [label="augment.backends.reference_adapter" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/reference_adapter.py:"];
     "augment.backends.reply" [label="augment.backends.reply" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/reply.py:"];
     "augment.backends.sklearn_markup_backend" [label="augment.backends.sklearn_markup_backend" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/sklearn_markup_backend.py:"];
+    "augment.backends.tool_chat" [label="augment.backends.tool_chat" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/tool_chat.py:"];
     "augment.backends.uniformity" [label="augment.backends.uniformity" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/uniformity.py:"];
     "augment.backends.uniformity_manifest" [label="augment.backends.uniformity_manifest" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/uniformity_manifest.py:"];
   }
@@ -59,6 +60,7 @@ digraph "A2-core-modules" {
   "augment.backends.augmented_goose_backend" -> "augment.backends.goose_adapter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.augmented_goose_backend" -> "augment.backends.reference_adapter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.openrouter" -> "augment.backends.reply" [style=solid color="#52514e" arrowhead=normal];
+  "augment.backends.tool_chat" -> "augment.backends.openrouter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.uniformity" -> "augment.backends.openrouter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.uniformity" -> "augment.backends.uniformity_manifest" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.uniformity_manifest" -> "augment.backends.openrouter" [style=solid color="#52514e" arrowhead=normal];

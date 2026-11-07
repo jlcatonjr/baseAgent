@@ -650,7 +650,7 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "2f56d8c57ed6038dc68a481d3de2075538791b88ec6e8fd94e8bf38bcba91e55",
+  "inputs_sha256": "70eb4e5fbfbc5cd8c07fdf8d5b35d1d7bb2ce19da4d0b1e04f1a5e98a9fb0589",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

@@ -1,4 +1,4 @@
-# Release policy (coordinated v1.0.0)
+# Release policy (coordinated v1.0.0; the 2.x line from v2.0.0)
 
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
 `tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 8, 2026-10-17). This file restates it for baseAgent
@@ -9,13 +9,17 @@ silent, the shared policy governs. Decisions: D51-D53, D63
 How collaborators work within this policy (branches, installs, contributions, backports): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Versions and branches
-- Semantic versioning; the 1.x line supports agentteams 1.x. The PEP 440 version in `baseagent/_version.py` maps to
-  the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.0.0` is `v1.0.0`.
-- `main` is the trunk. `release/1.0` is cut at the first 1.0 RC and takes backports only (a cherry-pick PR of a fix
-  already merged to `main`). After `v1.0.0`, `main` moves to `1.1.0.dev0`. Patch releases `v1.0.N` are tagged on
-  `release/1.0`.
+- Semantic versioning. The 1.x line supports agentteams 1.x. The 2.x line supports agentteams 1.0.x and 1.1.x
+  (Jim's ruling D-4, fallback BA-7f, 6 November 2026: 2.0.0 is tagged on the current pins, and adopting the 1.1.0
+  toolchain finals comes in 2.1.0). The PEP 440 version in `baseagent/_version.py` maps to the tag: `1.0.0rc1` is
+  `v1.0.0-rc.1`, `2.0.0` is `v2.0.0`.
+- `main` is the trunk. A line's release branch is cut at its first release and takes backports only (a cherry-pick PR
+  of a fix already merged to `main`). `release/2.0` is cut at `v2.0.0`, and patch releases `v2.0.N` are tagged on it.
+  After `v2.0.0`, `main` moves to `2.1.0.dev0`. `release/1.0` (`v1.0.N`) takes fixes on request.
+- 1.1 was never released; 2.0.0 is the release after 1.0.1. It carries no breaking change: the breaks announced for
+  2.0 (facets by default, removal of the 0.1 import aliases) move to 3.0 (`STABILITY.md`).
 - Older lines take fixes only on request: `release/0.1` (Experiment 1's 0.1 record) and `release/0.2` (Experiment 1's
-  final runs, pinned to v0.2.1; a fix there would be v0.2.2).
+  final runs, pinned per configuration to v0.2.3 to v0.2.9; `Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
 
 ## Tags
 - Annotated and SSH-signed by the operator (`git tag -s`, `gpg.format=ssh`) with the agentteams release key
@@ -32,7 +36,7 @@ How collaborators work within this policy (branches, installs, contributions, ba
   with repository config neutralised:
   `git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c gpg.ssh.allowedSignersFile=$HOME/.config/agentteams/allowed_signers verify-tag <tag>`,
   and the key fingerprint is checked, not only "Good signature".
-- baseAgent addition: Experiment 1's own pins (the v0.2.1 wheel hash and commit in `config/experiment1_v16.json`) are
+- baseAgent addition: Experiment 1's own pins (the wheel hash and commit in each `config/experiment1_vNN.json`) are
   not moved by any release; they change only through the T5-1 amendment process.
 
 ## Autosync

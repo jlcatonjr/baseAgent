@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "8fc64623c6c5be50545efd5655c981999dc6e15931cad29c79d2c7ef17bb5c24",
+   "dot_sha256": "15c4913b3a9479558307621596b1dc1c8c5e8bd30e41df81354555b6586b05f7",
    "edges": 45,
    "errors": [],
    "level": "architecture",
@@ -43,6 +43,7 @@
      "augment/backends/reference_adapter.py",
      "augment/backends/reply.py",
      "augment/backends/sklearn_markup_backend.py",
+     "augment/backends/tool_chat.py",
      "augment/backends/uniformity.py",
      "augment/backends/uniformity_manifest.py",
      "augment/caveat.py",
@@ -139,6 +140,7 @@
      "experiments/harness/t51_index_price_misreads.py",
      "experiments/harness/t51_jev_argmax_census.py",
      "experiments/harness/t51_preflight.py",
+     "experiments/harness/t51_reasoning_sensitivity.py",
      "experiments/harness/t51_reasoning_set_asides.py",
      "experiments/harness/t51_run_model.py",
      "experiments/harness/uniformity_policy_pin.py",
@@ -167,10 +169,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "3bf1a73b54ff6b06c6d6d16704a3b99ebdd9e33c88fd1cc5c4d8f5b81664c3f1",
+    "inputs_sha256": "c593e48cee0ae759c59dd86c1dc43277d555d5b167153b930df3ea99d64605c5",
     "kind": "extracted"
    },
-   "sha256": "8d85f0c9e607f592a3d9bb575cab0d25a244744e7bc5b8e8e6e32c884a5b3a4f",
+   "sha256": "04f02962f1dfc29a9a32138db2ca43898e6cd6fc2abda2c58c50ecc0acfd2abf",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "cd4245534cc23a95ad644c9fdac6c9f87a4c7befc459617fcc441fa9fb4abfe3",
@@ -180,11 +182,11 @@
   "A2-core-modules": {
    "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "db388d76562d27f87adf4ca1c614d89248b4f5bb25c469604c1e54394bdcb9f8",
-   "edges": 66,
+   "dot_sha256": "4d778bfd77c858c67d6a93cd0faeba009cd35995cc1785639b68075c0377f103",
+   "edges": 67,
    "errors": [],
    "level": "architecture",
-   "nodes": 41,
+   "nodes": 42,
    "provenance": {
     "findings": [
      {
@@ -206,6 +208,7 @@
      "augment/backends/reference_adapter.py",
      "augment/backends/reply.py",
      "augment/backends/sklearn_markup_backend.py",
+     "augment/backends/tool_chat.py",
      "augment/backends/uniformity.py",
      "augment/backends/uniformity_manifest.py",
      "augment/caveat.py",
@@ -242,10 +245,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "ca5898893ceb6d5a691e177732e7eb3f55aebd65a555759815ade5ed8f2d235c",
+    "inputs_sha256": "a4376fbe574f773908c2926ff524e24f9e3e2d7668a8654adcde010adc7fe029",
     "kind": "extracted"
    },
-   "sha256": "b00c89ad7d791971e0ef22487cab37128202a16ade332f50a52e8cec47de66ce",
+   "sha256": "4f7f75273e29c5b722c69e6cfe865dd75bd030d7429d649ddf203db08caf7d29",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "38cb82473fdfd2531ddc975ffba493eea596c2ea2d1759efdf2a2b5186c19635",
@@ -333,6 +336,7 @@
      "augment/backends/reference_adapter.py",
      "augment/backends/reply.py",
      "augment/backends/sklearn_markup_backend.py",
+     "augment/backends/tool_chat.py",
      "augment/backends/uniformity.py",
      "augment/backends/uniformity_manifest.py",
      "augment/caveat.py",
@@ -429,6 +433,7 @@
      "experiments/harness/t51_index_price_misreads.py",
      "experiments/harness/t51_jev_argmax_census.py",
      "experiments/harness/t51_preflight.py",
+     "experiments/harness/t51_reasoning_sensitivity.py",
      "experiments/harness/t51_reasoning_set_asides.py",
      "experiments/harness/t51_run_model.py",
      "experiments/harness/uniformity_policy_pin.py",
@@ -457,10 +462,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "1d1c1fd0444dac4b7ae86fecdd11c889f10e5deec8ff7c4d62fb9afa15cc893b",
+    "inputs_sha256": "4beb53cf18766cbf2276b165ad89a4a8d46c5946932002fce5425e381ebb0820",
     "kind": "extracted"
    },
-   "sha256": "9083289860f2218dd974185f0561b2f0672e1baaf9a88a0746a45b6d9087469f",
+   "sha256": "56632ad5d125d43547454b0d98923e157c06ad6c2b654c17337dc1c69fd063a7",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "f474cc4be03f5d6dbbca29c1496886f702e681aabed137d411836d2612b8d5f7",
@@ -565,7 +570,7 @@
     "inputs_sha256": "f25dfbc6cfeae5037c263c29d8fd41d75b3a72697a9077125ac5e624373fd3ec",
     "kind": "extracted"
    },
-   "sha256": "6786e423581d061d935794a4673483f14b55059e6c8237779ac5abe1eb8e9158",
+   "sha256": "c52236af18d7f705ee866b86248ed6f98210faff8651ab3b1872014fd6933e6b",
    "source": "figures/dags/out/extracted/M-AX-calls.json",
    "status": "ok",
    "svg_sha256": "653f69359fea91d68f7a74820e4761f60d98fcbded4cc5a74dc5d9cc1370f05e",
@@ -637,7 +642,7 @@
     "inputs_sha256": "a3d3d89cff8737bf32f9e6cd83d50237e83ab24749465cb2c5663d5863e31aed",
     "kind": "extracted"
    },
-   "sha256": "c7c6ba6771d416d5e2a3f129df579580339e45aa3088faee420f02ee5c327c5d",
+   "sha256": "7717c46f3c0a68acac79490055524826d79845c1b7c82dba45d0c0fc33b1e33b",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
    "svg_sha256": "eae1ce6dd12ae0fe30ff207c6ac3eb05b6998b38c40d4497c3eef5da583bc34c",
@@ -689,7 +694,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
+   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -699,15 +704,15 @@
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
@@ -737,7 +742,7 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "deecfb2d8a78dc8e5e2fe0866b0ca9d4058e3b35a4fc6796f0c58dd7fc187d53",
+   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
@@ -839,10 +844,10 @@
      "figures/dags/extract/calltrace.py",
      "models/schelling.py"
     ],
-    "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
+    "inputs_sha256": "034f0f55851af161fce9c60815204cf05491f8a9ea4daf309067d700d9881016",
     "kind": "extracted"
    },
-   "sha256": "e875055ace0c14efded0431f268c6f33024a62bd77c86fe5533eb8770807090a",
+   "sha256": "3cfd552c095b22733ac92d71050b8040b3bef87434dd699ce241f5b7c437203e",
    "source": "figures/dags/out/extracted/M-SCH-calls.json",
    "status": "ok",
    "svg_sha256": "3fef20c552ba4391ace0ade07c545dd36203ba038d9a3985bbce1dfaded84d1f",
@@ -908,10 +913,10 @@
      "models/sugarscape_agents.py",
      "models/sugarscape_genetics.py"
     ],
-    "inputs_sha256": "2f56d8c57ed6038dc68a481d3de2075538791b88ec6e8fd94e8bf38bcba91e55",
+    "inputs_sha256": "70eb4e5fbfbc5cd8c07fdf8d5b35d1d7bb2ce19da4d0b1e04f1a5e98a9fb0589",
     "kind": "extracted"
    },
-   "sha256": "019a837b79122351f2b5510d9c590e658469599c7d4c945811bcf21ee0c185c5",
+   "sha256": "288531313729d697b07c1a4ebde57bc809c66fc101bdc4bbecbc4ebb9e7c3715",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
    "svg_sha256": "c11df71c4a26de0260402fbec222061a72a15e4550af1e5247dfb93c3b287c3e",
@@ -969,7 +974,7 @@
     "inputs_sha256": "e5b975e6163f205af15fd4941cb5a11144a1bbbabda35dbc772f30372ed7915c",
     "kind": "extracted"
    },
-   "sha256": "cdbd75a90d19e297c2ede280c34f68c8cf2a4084e24ffb1626ecd3f2b7793c61",
+   "sha256": "f50c68d8c92ffab4b856f9c0429ce3edd4f3697ee96f23d2c420f2a180b5c283",
    "source": "figures/dags/out/extracted/M-ZI-calls.json",
    "status": "ok",
    "svg_sha256": "d0e1db145bcafbf1168b4cec63caf3ef189d48bbcbea9f9df0b70330e75a9576",
@@ -1017,6 +1022,6 @@
    "warnings": []
   }
  },
- "renderer": "dot - graphviz version 2.50.0 (0)",
+ "renderer": "none",
  "schema": "baseagent-dag-audit/v1"
 }
