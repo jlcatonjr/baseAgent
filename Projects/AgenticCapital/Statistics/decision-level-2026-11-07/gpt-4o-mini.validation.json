@@ -1,0 +1,26 @@
+{
+  "model": "gpt-4o-mini",
+  "cohort": 1,
+  "configuration": 16,
+  "archive_sha256": "218072f73fd93bb221b118e32e5ce34235649217535168584ab4b358ee43b5f9",
+  "extractor_sha256": "8864e14eb132e335b8cb6d10ac234b8280e865c69bf1bde0553cf665c1463ffb",
+  "prompt_renderer_sha256": "ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf",
+  "journal_validator_sha256": "886c8c9c23d7b0ebda56ebde203b3f44282f8a0f2ff3e6367d90fcc12a6a978a",
+  "reply_parser_sha256": "f93c1b289f433ff92b2c311f26fc9a393140ef2141e1e2799930997e988d442b",
+  "manifest_journals": 770,
+  "validated_confirmatory_runs": 510,
+  "cells": {
+    "LL-B": 60,
+    "LS-A": 160,
+    "LS-B": 160,
+    "LS-U": 60,
+    "LT-B": 70
+  },
+  "runs_sha256": "0726e18923e90b067dea1106a93f5e5d21cdd8dcd02f5dd4914d400a6407bf22",
+  "analysis_sha256": "792d7e2530af6ea1e8f430d670afae2f14dfe64b4cd18302e69449998ebe428d",
+  "plan_sha256": "7c744509fa54a5f21ba3d3b05fd04e0191e5036d3647c8495441a92d01ec3f0f",
+  "configuration_sha256": "36333465549a521d4bfd0d0f101501ac4b01bac25f4193ebf4372202cb7b2df7",
+  "checks": "archive/member/journal/trace/code hashes; exact planned seeds; request/receipt integrity; prompt re-render; reply parse; activation RNG; quote/book/trade/wealth replay; saved native measure reconciliation",
+  "historical_code_replay": false,
+  "independent_agent_review": false
+}

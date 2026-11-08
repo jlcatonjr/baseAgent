@@ -89,19 +89,28 @@ for Gemma, Gemini and Jev. These comparisons do not alter the primary classifica
 
 - Bayesian C6's event was approved after data collection on 6 November:
   `D = {e_L < .10, r_L < .10, e_L < e_ZIU, r_L < r_ZIU}`, with strict `P(D | data) > .95`.
-  Here `e` and `r` denote exposure and realized-loss rates. Development of a joint model is authorized
-  for review only; its likelihood, dependence structure and priors remain unapproved. The
-  [joint-model proposal](C6_MODEL_PROPOSAL.md) is pending review. No C6 fit or posterior decision is reported.
+  Here `e` and `r` denote exposure and realized-loss rates. The operator approved the joint-DP model
+  and six prior candidates on 7 November; the completed five-model post-data sensitivity is reported in
+  [the separate C6 package](../bayesian-c6-dp-2026-11-07/run_manifest.json) and the manuscript. It supports
+  the joint event for Gemma, Gemini and Jev under all six candidates and does not establish it for
+  GPT-4o-mini or Luna. This does not replace the primary bounds-based classifications or the recovered
+  Normal model. The [joint-model proposal](C6_MODEL_PROPOSAL.md) preserves the model-development context.
 - The original posterior archive, joint-event tables and full fit metadata are not recovered here.
   The handoff's original-fit diagnostics and joint probabilities are source reports, not independently
   recalculated results from this summary package.
 - The logistic-Normal sensitivity is complete within the specified post-data grid; endpoint-prior
   means, exchangeability, the grid approximation and posterior-predictive adequacy remain unresolved.
   Posterior-predictive checks are completed for the fresh Normal fits and reveal concerns rather than
-  establish adequacy; the remaining temperature-zero/collapse qualifications are unfinished.
-- The additional post-data decision-departure analysis needs verified matched baseline/state journals
-  or extracts, an identified baseline RNG rule and a declared decision metric.
+  establish adequacy. The existing primary temperature-zero/collapse qualifications and saved cell
+  labels are now reported in [the current-practice package](../qualified-results-2026-11-07/README.md).
+  At the operator's direction, no Bayesian temperature-zero fits or separate posterior collapse-bound
+  calculation were added; primary checks remain labeled as primary evidence.
+- The additional post-data decision-level analysis is computed and integrated into the manuscript;
+  see [its report](../decision-level-2026-11-07/REPORT.md). It uses exact uniform-menu expectations at
+  observed states, with ZI-C or ZI-U determined by menu constraints, and separates usable-quote
+  metrics from unusable replies. Local reconstruction checks passed; this is not original-wheel
+  replay, and independent and author review remain pending.
 - The weighting error and post-data outcome-cell/family decisions remain disclosed; primary Bonferroni
   results are unchanged. C8's zero sampled all-controls events do not prove exact posterior probability
-  zero, parity or inferiority to every control. No final qualified cell labels or publication acceptance
-  are asserted.
+  zero, parity or inferiority to every control. The saved primary cell labels are reported separately;
+  no consolidated cross-outcome Bayesian verdict or publication acceptance is asserted.

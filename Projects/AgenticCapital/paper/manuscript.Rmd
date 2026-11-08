@@ -9,6 +9,7 @@ output:
   pdf_document:
     toc: false
     number_sections: false
+    latex_engine: xelatex
   html_document:
     toc: true
     toc_depth: 2
@@ -16,20 +17,44 @@ output:
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+
+# Presentation only: wrap PDF table columns and rotate the widest tables.
+paper_table <- function(data, ...) {
+  if (!knitr::is_latex_output()) return(knitr::kable(data, ...))
+  if (!requireNamespace("kableExtra", quietly = TRUE)) {
+    stop("PDF table layout requires the kableExtra R package.")
+  }
+  columns <- ncol(data)
+  wide <- columns >= 6L || "Event" %in% names(data)
+  page_width <- if (wide) 9 else 6.5
+  weights <- rep(1, columns)
+  if ("Event" %in% names(data)) {
+    weights <- c(Model = 1.3, Prior = 0.5, Event = 2, Probability = 0.8, MCSE = 1.4)[names(data)]
+  } else if ("Comparator summary" %in% names(data)) {
+    weights[names(data) == "Cohort"] <- 0.5
+    weights[names(data) == "Comparator summary"] <- 1.5
+  }
+  column_width <- sprintf("%.4fin", (page_width - columns * 12 / 72.27) * weights / sum(weights))
+  table <- knitr::kable(data, format = "latex", booktabs = TRUE, longtable = TRUE,
+                        linesep = "", ...) |>
+    kableExtra::kable_styling(latex_options = "repeat_header", font_size = 9,
+                             full_width = FALSE, position = "center")
+  for (column in seq_len(columns)) {
+    table <- kableExtra::column_spec(table, column, width = column_width[column], latex_valign = "p")
+  }
+  if (wide) table <- kableExtra::landscape(table, margin = "1in")
+  table
+}
 ```
 
-**BEGIN LLM-GENERATED STATUS UPDATE (2026-11-06; pending author review).**
+**BEGIN LLM-GENERATED STATUS UPDATE (2026-11-07; pending author review).**
 
-*Draft manuscript. Saved statistical analyses now exist for five LLM-trader models in
-`experiment1/results/t51/`; Section 4 reads their recorded decisions and reporting qualifications.
-The methodology was initially drafted from the earlier frozen specification (Parts A-D, v3.4 / v0.13).
-The methods passages revised in §§3.8, 3.10, 3.11, and 3.12 were reconciled with saved run records
-and model-specific profiles on 2026-11-07; this LLM-generated revision is pending author review. The
-abstract frame, introduction, literature review, discussion and
-conclusion now contain LLM-generated Simon-centered prose pending author review. The abstract's headline
-results remain pending author review. This private draft has not been compiled or accepted for publication and still
-requires the citation and claim audits specified in `CLAUDE.md`. Rendering Section 4 requires the
-R packages `jsonlite` and `knitr`; it reads saved analyses without rerunning the statistical tests.*
+*Private review draft. The main text centers heterogeneity across models, markets and outcomes;
+Appendices A–G retain the detailed methods, primary tables and secondary analyses. Prose and reporting
+code await author acceptance and independent citation, claim and reproducibility reviews. Local
+journal reconstruction checks passed, with the original-wheel replay limitation retained. Rendering
+reads saved analyses without refitting; it requires `jsonlite`, `knitr`, `tidyverse` and, for PDF tables,
+`kableExtra`.*
 
 **END LLM-GENERATED STATUS UPDATE.**
 
@@ -37,52 +62,58 @@ R packages `jsonlite` and `knitr`; it reads saved analyses without rerunning the
 
 ## Abstract
 
-**BEGIN LLM-GENERATED ABSTRACT FRAME (pending author review; headline results intentionally pending).**
+**BEGIN LLM-GENERATED ABSTRACT (2026-11-07; pending author review).**
 
-This paper asks how trader decision policies relate to market-level outcomes when they interact through
-a continuous double auction, and how those relations vary across tested conditions. Herbert A. Simon's
-“The Architecture of Complexity” provides an interpretive lens for asking how system organization
-connects component behavior with whole-system outcomes (Simon 1962). We compare stateless large language
-model trader policies with coded controls, including zero-intelligence benchmarks, across a finite set
-of market environments and information conditions. The study reports both measured differences and
-variation across models and contrasts. **Headline results: pending author review.** The evidence is
-limited to the policies, auction design, and configurations studied; it does not test Simon's full
-theory or establish learning, hierarchy, near-decomposability, or general claims about LLM cognition.
+We compare five stateless large language model (LLM) trader policies with coded controls in a
+continuous double auction across three market environments and two prompt-information conditions.
+Herbert A. Simon's “The Architecture of Complexity” provides an interpretive frame for relating
+component behavior to market outcomes. Eight confirmatory contrasts per model use a within-model
+Bonferroni correction; secondary Bayesian and exploratory decision-level analyses are reported
+separately. The central finding is heterogeneity across models, environments and outcomes. In the
+symmetric no-loss comparison, three policies have materially lower allocative efficiency than the
+constrained zero-intelligence benchmark, by approximately 5.1–6.1 percentage points; one is equivalent
+within the two-point margin and one is unresolved. In the lopsided market, four policies improve
+price accuracy under the registered comparison. Efficiency is materially higher with order-book
+information and computed menu consequences for four policies; the fifth is classified as equivalent
+across information conditions. Exploratory journal analysis shows that, with the richer information,
+all five policies take profitable standing offers more often than their matched uniform-menu
+expectations, with run-average gaps of about 20–46 percentage points in the symmetric market.
+These gaps describe actions at each policy's observed states and do not identify a whole-policy
+replacement effect or internal reasoning mechanism. Recorded departures and unseen-collapse
+qualifications accompany the primary claims. The findings concern the tested stateless policies,
+auction institution and configurations; they support a differentiated account of LLM trading
+performance rather than a uniform verdict about individual rationality or general cognition.
 
-**END LLM-GENERATED ABSTRACT FRAME.**
+**END LLM-GENERATED ABSTRACT.**
 
 ---
 
+\newpage
+
 ## 1. Introduction
 
-**BEGIN LLM-GENERATED INTRODUCTION (pending author review).**
+**BEGIN LLM-GENERATED INTRODUCTION (revised 2026-11-07; pending author review).**
 
-Simon’s “The Architecture of Complexity” examines how components and their interactions relate to
-properties of the whole (Simon 1962). We apply that perspective to a continuous double auction: how do
-trader policies operating under the auction’s rules relate to market-level outcomes, and how does
-that relationship vary across the conditions tested? This is our interpretive application. The
-experiment neither tests Simon’s full theory nor claims that the auction exhibits hierarchy or
-near-decomposability in his technical sense.
+LLM traders produce different market outcomes across models, environments and information conditions.
+In this continuous double auction, three of five stateless policies achieve materially lower symmetric-market
+efficiency than the constrained zero-intelligence benchmark, one is equivalent and one remains unresolved.
+Yet four improve price accuracy in the lopsided market, and four achieve higher efficiency when their
+prompts include the order book and computed consequences of their choices. The evidence therefore calls
+for comparisons specific to the model, market and outcome.
 
-The study compares stateless large language model (LLM) trader policies with coded controls, including
-zero-intelligence constrained (ZI-C) and unconstrained (ZI-U) traders. Each LLM decision is made
-without memory of earlier turns, periods, or quotes. The design therefore concerns policy choices
-within one institution; it does not test learning, adaptation, negotiation, or multi-turn memory.
+We compare five LLM policies with coded controls in a fixed auction institution. Each LLM chooses one
+menu option without memory of earlier decisions. Gode and Sunder's (1993) constrained and unconstrained
+zero-intelligence traders supply the principal benchmarks; adaptive and informed controls provide
+additional comparisons. Eight confirmatory contrasts per model distinguish equivalence, improvement,
+deterioration and unresolved evidence. Separate post-data journal analyses describe choices along the
+observed market paths.
 
-The market literature remains central to the study’s benchmarks and design. Gode and Sunder’s
-zero-intelligence traders provide the principal benchmark for examining outcomes under constrained
-and unconstrained trading rules (Gode and Sunder 1993). Smith’s experimental work provides context for
-questions about markets and information (Smith 1982). Gjerstad and Dickhaut inform the discussion of
-price formation and identify the GD control (Gjerstad and Dickhaut 1998). The paper uses Simon to
-organize its question about the relation between decision rules, institutional organization, and
-aggregate outcomes; it does not treat these contributions as a single opposing tradition.
-
-The confirmatory analysis covers five models and eight contrasts per model, with a Bonferroni
-per-contrast level of 0.00625 within each model’s family. The paper also reports separate Bayesian and
-sensitivity analyses, which have different scopes and do not share the confirmatory analysis’s
-error-control claim. Across the tested models and conditions, the evidence includes both measured
-differences and variation. An unresolved contrast remains uncertain; it does not establish equality.
-The paper’s claims are limited to the stateless policies, auction, and configurations studied.
+Simon's “The Architecture of Complexity” frames our question about how component policies and rules of
+interaction relate to aggregate outcomes (Simon 1962). We use that perspective interpretively: the
+experiment does not test his theory of hierarchy or near-decomposability. Its contribution is empirical:
+within one institution, differences across trader policies depend on the market and on what is measured.
+The journal evidence sharpens this distinction—more frequent taking of available profitable offers can
+coexist with lower market efficiency—without identifying the mechanism behind the aggregate result.
 
 **END LLM-GENERATED INTRODUCTION.**
 
@@ -90,52 +121,27 @@ The paper’s claims are limited to the stateless policies, auction, and configu
 
 ## 2. Literature Review
 
-**BEGIN LLM-GENERATED LITERATURE REVIEW (provisional; pending author review).**
+**BEGIN LLM-GENERATED LITERATURE REVIEW (revised 2026-11-07; pending author review).**
 
-### 2.1 Organization and system-level outcomes
+Gode and Sunder (1993) provide the study's principal benchmark by comparing markets populated by
+constrained and unconstrained random traders. Their distinction makes restrictions on trader actions
+central to interpreting market outcomes. We retain both benchmarks and ask how stateless LLM policies
+compare under specified constraints. Smith's experimental work supplies context for market coordination
+and information (Smith 1982); Gjerstad and Dickhaut's (1998) acceptance-belief approach supplies the GD
+control. The ZIP controls adapt Cliff and Bruten's (1997) profit-margin learning approach. Appendix A
+states the implementation differences that qualify these control comparisons.
 
-Simon’s “The Architecture of Complexity” directs attention to how components, their interactions, and
-system organization relate to properties of the whole (Simon 1962). We use this idea to frame how
-trader policies operate through a continuous double auction and appear in its market-level outcomes.
-This is an interpretive application, not a historical claim that Simon anticipated this experiment or
-that the auction meets his technical criteria for hierarchy or near-decomposability.
+Simon (1962) directs attention to components, their interactions and properties of the whole. That
+perspective motivates holding the auction institution fixed while varying trader policies and prompt
+information. Imas, Koh and Legg (2026) address a different organizational question: their framework makes
+firm composition and scale endogenous under specified production, coordination and replacement-stability
+conditions. Here the institution remains fixed, so neither their equilibrium analysis nor Simon's
+architectural account supplies evidence for the measured auction effects.
 
-A related but distinct organizational analysis appears in Imas, Koh, and Legg’s model of agents
-sorting among firms. Firm composition and scale are endogenous under a specified production and
-coordination technology. Their equilibrium combines a competitive continuation with replacement
-stability; it includes competitive equilibria when those exist, but need not do so generally (Imas,
-Koh, and Legg 2026). The present study instead holds one auction institution fixed and compares
-stateless trader policies within it. This comparison concerns analytic emphasis; the firm model does
-not provide evidence for the CDA results.
-
-### 2.2 Trader rules, institutions, and market experiments
-
-Gode and Sunder’s zero-intelligence traders are the principal coded benchmark in the present study.
-Their comparison of constrained and unconstrained random trading makes it possible to ask how market
-outcomes relate to restrictions on trader actions (Gode and Sunder 1993). Here, ZI-C and ZI-U anchor
-comparisons with stateless LLM policies. The benchmark remains substantive: the Simonian framing adds
-a question about the relation between decision rules, institutional organization, and aggregate
-outcomes; it does not refute or diminish the zero-intelligence result.
-
-Smith’s experimental work is relevant context for questions about market coordination and information
-(Smith 1982). The present study varies the information supplied to LLM traders, including whether a
-prompt exposes the current order book and computed consequences of menu choices. Because some
-treatment-specific details in the source have not been fully verified, this review does not attribute
-those exact features to Smith. Gjerstad and Dickhaut are cited for price-formation context and as the
-source associated with the GD control, not as evidence for claims beyond that role (Gjerstad and
-Dickhaut 1998).
-
-### 2.3 Study-specific contribution and limits
-
-The study compares stateless LLM policies and coded controls within one continuous double auction and
-across the tested configurations. Its contribution is to describe how those policy comparisons relate
-to market-level measures and how the results vary across models and conditions. The analysis does not
-require every contrast to be resolved: unresolved comparisons remain uncertain, and variation is
-part of the evidence.
-
-This review is selective and provisional. It does not claim to identify a field-wide gap, provide
-comprehensive coverage, or characterize an unspecified “Chicago” tradition. Broader claims of that
-kind would require a separately verified literature survey.
+Our contribution is a comparison across models, market environments and outcomes within this design.
+Outcome equivalence does not identify a shared decision rule, and an unresolved comparison remains
+uncertain. This selective review locates the benchmarks and interpretive frame; a field-wide novelty
+claim would require a broader literature survey.
 
 **END LLM-GENERATED LITERATURE REVIEW.**
 
@@ -143,13 +149,576 @@ kind would require a separately verified literature survey.
 
 ## 3. Methodology
 
+**BEGIN LLM-GENERATED CONDENSED METHODS (2026-11-07; pending author review).**
+
 ### 3.1 Terminology
 
-This paper keeps two vocabularies apart on purpose: one for the agent-based model (the market
+A **parameterization** fixes the world, trader population, prompt tier, no-loss rule and capacity
+condition. A **run** is one five-period execution of a parameterization. A **model** is the LLM consulted
+by a trader; a **query** comprises one decision request and its reply. Each parameterization uses one
+trader type throughout. A **world** specifies buyer values and seller costs; a **prompt tier** specifies information
+shown to an LLM. Appendix A retains the full terminology and experimental procedures.
+
+### 3.2 Research questions and estimand
+
+We ask how stateless LLM policies compare with zero-intelligence traders in efficiency, price accuracy
+and loss discipline, and how their outcomes change with prompt information. The estimand is the outcome
+of a market populated by a given policy under its cohort's recorded request profile. Those profiles
+differ across providers: GPT-4o-mini, Gemma and Gemini request temperature 1 and top-p 1; Jev uses a
+decision-only profile; Luna sends neither temperature nor top-p, and its effective decoding temperature
+is unverified. Comparisons concern those profiles. Temperature-zero runs, where available, are separate
+robustness checks.
+
+### 3.3 Market institution
+
+Thirty traders, 15 buyers and 15 sellers, participate in a continuous double auction. A crossing quote
+executes at the resting order's price; otherwise a quote changes the standing bid or ask only if it
+improves that side. Each trader can trade one unit per period. Runs contain five periods of at most
+20 turns, with a fresh random activation order each turn. Prices lie on the grid 10, 15, ..., 110.
+The no-loss rule excludes menu prices at which the trader would trade at a loss. Appendix A specifies stopping,
+capacity and accounting rules.
+
+### 3.4 Market environments
+
+The three worlds differ in their value and cost distributions:
+
+| World | Competitive price interval | Efficient trades per period | Maximum gains per period |
+|---|---|---|---|
+| Symmetric | 59–61 | 8 | 408 |
+| Steep | 55–65 | 4 | 220 |
+| Lopsided | 32–33 | 12 | 606 |
+
+The symmetric world anchors conformity comparisons. The steep world has fewer efficient trades and
+many near-miss traders. The lopsided world addresses price discovery under asymmetric supply and demand,
+motivated by Cliff and Bruten (1997, Section 5). Its competitive interval contains no grid price;
+that limits price accuracy while allowing all feasible gains to be realized across different trades.
+
+### 3.5 Trader populations
+
+ZI-C samples uniformly from the no-loss menu; ZI-U samples from the unconstrained menu (Gode and Sunder
+1993). TAKE accepts profitable crossings and otherwise quotes randomly. ZIP, ZIP-posted, ZIP-tuned and GD
+provide adaptive or informed controls, with study-specific grid, learning and tuning choices documented
+in Appendix A (Cliff and Bruten 1997; Gjerstad and Dickhaut 1998).
+
+LLM traders select menu indices independently at each opportunity. **Tier A** supplies the rules, role,
+own value or cost, and menu with conditional earnings. **Tier B** adds the standing book and each
+option's computed consequence: immediate trade, a new standing quote, or no change. Neither tier supplies
+memory of previous decisions.
+
+### 3.6 Experimental design
+
+Each LLM has five core parameterizations: symmetric, steep and lopsided no-loss markets under Tier B (LS-B, LT-B,
+LL-B); symmetric no-loss under Tier A (LS-A); and symmetric unconstrained (LS-U). Controls cover the
+worlds and capacity conditions with 1,000 runs per parameterization. Finer-grid, temperature-zero and optional
+capacity checks are distinct from the core comparisons. The five current LLM cohorts contribute
+2,983 confirmatory runs.
+
+### 3.7 Procedure
+
+A 240-prompt reliability screen precedes a planning pilot of 10 runs per parameterization. The pilot sizes a frozen,
+hashed plan with at least 60 confirmatory runs per parameterization; pilot observations are excluded from the
+confirmatory analysis. Confirmatory parameterizations run in interleaved order. Reversed-menu and finer-grid
+diagnostics accompany collection. GPT-4o-mini, Gemma and Gemini also passed separate temperature-zero
+screens and completed three 60-run temperature-zero parameterizations each; Jev and Luna have no such variant.
+
+Luna was added after the first four models' results were seen. Its initial v21 screen-only cohort was
+withdrawn over a missing required profile key; the reported cohort 2 uses v22 and a new screen.
+Execution identities and affected cohorts remain separate after defects or provider changes.
+
+### 3.8 Measures
+
+The main outcomes are allocative efficiency (realized gains relative to feasible gains), price error
+(distance from the competitive midpoint, conditional on trading), and loss exposure and realization.
+Trading volume, price dispersion, convergence, gain distribution and operational measures provide
+supporting diagnostics. Appendix A defines the full measure set, including the implementation of
+Smith's alpha about the competitive midpoint (Smith 1962, 116).
+
+### 3.9 Statistical analysis
+
+Eight registered contrasts form a separate family for each LLM. C1–C4 compare symmetric and steep
+efficiency and price error with ZI-C; C5 concerns lopsided price improvement; C6 concerns loss discipline;
+C7 compares Tier B with Tier A efficiency; C8 asks whether efficiency exceeds all five informed controls.
+Efficiency and price-equivalence margins are 2 percentage points and 2 price units; C5's materiality
+threshold is 5 price units. Each contrast uses alpha/8 = 0.00625, targeting 5% familywise error within
+a model. There is no adjustment across all five models together. C8 is not powered, so failure to show
+superiority establishes neither parity nor inferiority.
+
+Intervals use 9,999 run-level studentized-bootstrap resamples, with distribution-free fallbacks for
+degenerate samples; C6 uses distribution-free bounds. The bootstrap classifications are approximate
+and have no finite-sample guarantee. Saved parameterization labels retain unresolved companion outcomes. Primary
+collapse-sensitivity and temperature-zero qualifications accompany the claims they affect (Section 4.1;
+Appendix B); they add no new error-control claim.
+
+Secondary Bayesian analyses have distinct scopes and include post-data amendments. Their marginal
+95% credible intervals are not simultaneous or Bonferroni-adjusted. Appendix C documents the recovered
+four-model Normal analysis, the post-data removal of erroneous likelihood weighting, and the separate
+five-model joint-DP C6 sensitivity. A fresh Normal reproduction shows predictive mismatch despite clean
+sampling diagnostics (Appendix E). These analyses do not replace the primary classifications.
+
+The post-data journal analysis compares each action with exact uniform-menu expectations at its own
+observed state. Its take gap is the actual profitable-offer take indicator minus the uniform menu's
+crossing probability; unusable replies count as not taking. Quote-direction and distance measures
+condition on usable replies. Runs receive equal weight, and descriptive 95% intervals use 4,999 run
+bootstrap resamples (seed 20261107), without multiplicity adjustment. This describes observed choices;
+it does not estimate market outcomes under a replacement policy or identify internal reasoning.
+Appendix G gives the definitions, denominators and validation checks.
+
+### 3.10 Formal verification and provenance
+
+The study cites the named Lean declarations and their axiom envelope in Appendix A. They do not verify
+the simulation code, and typed constrained-arm results are not extended to unconstrained trades.
+Saved records mark all 2,983 confirmatory runs replay `ok`; replay supplies recorded replies rather
+than querying the provider. The journal analysis additionally checked hashes, prompts, parsing,
+activation, book transitions, trades and wealth using retained code and current helpers. This local
+reconstruction is not a replay under the original framework wheels. Independent review remains pending.
+
+### 3.11 Software
+
+The simulation uses baseAgent (Caton 2026). The five cohorts have separate hash-bound software and
+configuration identities, listed in Appendix A; the cited v0.1.0 control benchmark is a separate
+historical record. Jev's analysis retains the **24 October 2026 argmax departure within one reporting
+unit (0.01)** under frozen analysis v7. Appendix B preserves the strict verdict and departure label.
+
+### 3.12 Scope and declared limits
+
+The results apply to stateless policies in one auction institution and the finite worlds, prompts and
+provider profiles tested. They do not test learning, memory or negotiation. Similar market outcomes
+do not imply the same decision mechanism. Bayesian and exploratory journal results retain their own
+scope; the original recovered posterior draws are unavailable, and author and independent reviews
+remain pending.
+
+**END LLM-GENERATED CONDENSED METHODS.**
+
+---
+
+## 4. Results
+
+**BEGIN LLM-GENERATED RESULTS (revised 2026-11-07; prose and reporting code pending author review).**
+
+The main pattern is heterogeneity across models, market environments and outcomes. The tables read
+saved artifacts without refitting or reclassifying results. Appendix B reports all eight primary
+contrasts per model, point estimates, intervals, provenance and qualifications.
+
+```{r saved-confirmatory-results, include=FALSE}
+# LLM-generated reporting code; pending author review. Reads artifacts only.
+if (!requireNamespace("jsonlite", quietly = TRUE)) {
+  stop("Section 4 requires the R package jsonlite.")
+}
+repo_root <- normalizePath(getwd(), mustWork = TRUE)
+repeat {
+  results_root <- file.path(repo_root, "Projects", "AgenticCapital", "experiment1", "results", "t51")
+  if (dir.exists(results_root)) break
+  parent <- dirname(repo_root)
+  if (identical(parent, repo_root)) stop("Cannot locate experiment1/results/t51 from the working directory.")
+  repo_root <- parent
+}
+model_dirs <- c("gpt-4o-mini", "gemma-4-31b-it-deepinfra", "gemini-3.1-flash-lite",
+                "jev-1.13", "gpt-6-luna")
+expected_cohorts <- c(1L, 1L, 3L, 1L, 2L)
+contrast_ids <- paste0("C", seq_len(8))
+analysis_files <- file.path(results_root, model_dirs, "ANALYSIS.json")
+if (!all(file.exists(analysis_files))) {
+  stop("Missing saved analysis: ", paste(analysis_files[!file.exists(analysis_files)], collapse = ", "))
+}
+analyses <- lapply(analysis_files, jsonlite::fromJSON, simplifyVector = FALSE)
+names(analyses) <- model_dirs
+is_sensitive <- function(x) {
+  !is.null(x) && length(x) == 1L && tolower(as.character(x)) == "true"
+}
+decision_rows <- list()
+sensitivity_rows <- list()
+provenance_rows <- list()
+for (i in seq_along(analyses)) {
+  a <- analyses[[i]]
+  model_name <- model_dirs[[i]]
+  if (!identical(as.integer(a$cohort), expected_cohorts[[i]]) ||
+      !setequal(names(a$contrasts), contrast_ids) ||
+      !identical(a$exploratory, FALSE) || length(a$incomplete_cells) != 0L) {
+    stop("Unexpected cohort, contrast family, or completion status: ", model_name)
+  }
+  provenance_rows[[i]] <- data.frame(
+    Model = model_name, Cohort = a$cohort,
+    `Analysis code (prefix)` = substr(a$analysis_code, 1L, 12L),
+    `Plan hash (prefix)` = substr(a$plan_sha, 1L, 12L),
+    `Comparator summary` = basename(a$final_comparator_block$summary),
+    check.names = FALSE
+  )
+  for (contrast in contrast_ids) {
+    result <- a$contrasts[[contrast]]
+    if (!is.numeric(result$level) || length(result$level) != 1L ||
+        abs(result$level - 0.00625) > 1e-12 ||
+        !is.character(result$classification) || length(result$classification) != 1L) {
+      stop("Unexpected decision or level: ", model_name, " ", contrast)
+    }
+    qualifier <- a$collapse_sensitivity[[contrast]]
+    decision_rows[[length(decision_rows) + 1L]] <- data.frame(
+      Model = model_name, Contrast = contrast, Decision = result$classification,
+      `Collapse-sensitive` = if (is.null(qualifier)) "not reported" else
+        if (is_sensitive(qualifier$sensitive)) "yes" else "no",
+      `Temperature-zero qualifier` = a$robustness$labels[[contrast]],
+      check.names = FALSE
+    )
+    if (!is.null(qualifier)) {
+      details <- if (!is.null(qualifier$tipping_share)) list(run = qualifier) else
+        qualifier[vapply(qualifier, is.list, logical(1))]
+      for (cell in names(details)) {
+        d <- details[[cell]]
+        sensitivity_rows[[length(sensitivity_rows) + 1L]] <- data.frame(
+          Model = model_name, Contrast = contrast, Component = cell,
+          `Tipping share` = formatC(as.numeric(d$tipping_share), format = "g", digits = 4L),
+          `Probability unseen` = formatC(as.numeric(d$probability_unseen), format = "g", digits = 4L),
+          check.names = FALSE
+        )
+      }
+    }
+  }
+}
+cat("\n**LLM-generated provenance table (pending author review).**\n\n")
+print(paper_table(do.call(rbind, provenance_rows), row.names = FALSE))
+cat("\n\n**LLM-generated decision table (pending author review).**\n\n")
+print(paper_table(do.call(rbind, decision_rows), row.names = FALSE))
+cat("\n\n**LLM-generated collapse-sensitivity table (pending author review).**\n\n")
+if (length(sensitivity_rows)) {
+  print(paper_table(do.call(rbind, sensitivity_rows), row.names = FALSE))
+} else {
+  cat("No collapse-sensitivity entries are recorded.\n")
+}
+
+# LLM-generated effect/interval table; copies only saved primary-analysis fields.
+# No estimates, intervals, fallbacks, or classifications are recomputed here.
+effect_rows <- list()
+effect_contrasts <- c("C1", "C2", "C3", "C4", "C5", "C7")
+effect_model_names <- c(
+  "gpt-4o-mini" = "GPT-4o-mini",
+  "gemma-4-31b-it-deepinfra" = "Gemma 4 31B (DeepInfra)",
+  "gemini-3.1-flash-lite" = "Gemini 3.1 Flash Lite",
+  "jev-1.13" = "Jev 1.13",
+  "gpt-6-luna" = "GPT-6-luna"
+)
+fmt_interval <- function(x, scale = 1) {
+  if (is.null(x) || length(x) != 2L || any(!is.finite(unlist(x)))) return("not recorded")
+  sprintf("[%.3f, %.3f]", as.numeric(x[[1]]) * scale, as.numeric(x[[2]]) * scale)
+}
+for (model_name in model_dirs) {
+  a <- analyses[[model_name]]
+  for (contrast in effect_contrasts) {
+    result <- a$contrasts[[contrast]]
+    efficiency <- contrast %in% c("C1", "C3", "C7")
+    display_scale <- if (efficiency) 100 else 1
+    equivalence_interval <- if (contrast == "C5") "not applicable" else
+      fmt_interval(result$equivalence_interval, display_scale)
+    directional_interval <- if (contrast == "C5")
+      paste0("C5 saved interval ", fmt_interval(result$interval, display_scale)) else
+      fmt_interval(result$directional_interval, display_scale)
+    effect_rows[[length(effect_rows) + 1L]] <- data.frame(
+      Model = unname(effect_model_names[[model_name]]), Contrast = contrast,
+      `Point difference` = sprintf("%.3f", as.numeric(result$diff) * display_scale),
+      Units = if (efficiency) "percentage points" else "price units",
+      `Saved method / fallback` = if (is.null(result$method)) "not recorded" else result$method,
+      `98.75% equivalence interval` = equivalence_interval,
+      `99.375% directional interval / C5 saved interval` = directional_interval,
+      check.names = FALSE
+    )
+  }
+}
+effect_table <- do.call(rbind, effect_rows)
+if (nrow(effect_table) != 30L || any(!is.finite(as.numeric(effect_table$`Point difference`)))) {
+  stop("Unexpected saved primary effect-table coverage or values.")
+}
+cat("\n\n**LLM-generated saved primary effect and interval table (pending author review).**\n\n")
+print(paper_table(effect_table, row.names = FALSE))
+cat("\n\nIntervals are the artifacts' nominal, equal-tailed, two-sided bootstrap-t intervals, reported as approximate; the saved C5 interval is shown under its artifact field name. The method/fallback column reproduces the saved method field. No Welch companion interval or other fallback has been substituted. Values are read from the five listed `ANALYSIS.json` files only.\n")
+cat("\n\nSources: `experiment1/results/t51/<Model>/ANALYSIS.json` for each listed model.\n")
+```
+
+### 4.1 Market outcomes vary across models and environments
+
+The table reproduces the saved labels for the three no-loss market environments. “Follows” requires
+equivalence on both efficiency and price; a label naming an unresolved outcome retains that uncertainty.
+Lopsided labels concern price discovery, rather than a joint efficiency-and-price verdict.
+
+```{r saved-primary-qualified-labels, results='asis'}
+# LLM-generated tidyverse presentation of the existing primary labels; no reclassification.
+if (!requireNamespace("tidyverse", quietly = TRUE)) stop("Primary label reporting requires tidyverse.")
+suppressPackageStartupMessages(library(tidyverse))
+qualification_dir <- file.path(repo_root, "Projects", "AgenticCapital", "Statistics", "qualified-results-2026-11-07")
+qualification_labels <- read_csv(file.path(qualification_dir, "primary_qualified_labels.csv"),
+  col_types = cols(.default = col_character(), cohort = col_integer()))
+qualification_targets <- c("LS-B", "LT-B", "LL-B", "LS-U",
+  "Tier B minus Tier A (LS-B against LS-A)", "LS-B against the informed controls")
+qualification_expected <- crossing(model = model_dirs, target = qualification_targets)
+stopifnot(nrow(qualification_labels) == 30L,
+  nrow(distinct(qualification_labels, model, target)) == 30L,
+  nrow(anti_join(qualification_expected, qualification_labels, by = c("model", "target"))) == 0L,
+  all(pmap_lgl(select(qualification_labels, model, target, source_label),
+    function(model, target, source_label) identical(analyses[[model]]$labels[[target]], source_label))))
+qualification_market_table <- qualification_labels |>
+  filter(target %in% c("LS-B", "LT-B", "LL-B")) |>
+  mutate(Model = unname(effect_model_names[model]),
+         Market = recode(target, `LS-B` = "Symmetric", `LT-B` = "Steep", `LL-B` = "Lopsided")) |>
+  arrange(match(model, model_dirs), match(target, c("LS-B", "LT-B", "LL-B"))) |>
+  select(Model, Market, `Saved primary label` = source_label)
+cat("\n**LLM-generated saved primary parameterization labels; registered qualifications retained.**\n\n")
+print(paper_table(qualification_market_table, row.names = FALSE))
+cat("\n\nSources: the five model-specific `ANALYSIS.json` label fields, reproduced in the [qualified-label CSV](../Statistics/qualified-results-2026-11-07/primary_qualified_labels.csv).\n")
+```
+
+In the symmetric market, GPT-4o-mini, Jev and Luna have materially lower efficiency than ZI-C, by about
+5.1–6.1 percentage points, and materially higher price error. Gemma is equivalent on both measures,
+with the saved unseen-collapse qualification. Gemini is equivalent on price while efficiency remains
+unresolved. The steep market changes the pattern: efficiency is materially lower for four policies
+and unresolved for Gemma; price equivalence holds for Gemma and Gemini, price error is materially higher
+for Jev, and the other two price comparisons remain unresolved.
+
+The lopsided market gives a different result. GPT-4o-mini, Jev and Luna add materially on price accuracy;
+Gemma adds, and Gemini remains unresolved under the primary analysis. These labels retain activity and
+dispersion safeguards. The 30-run finer-grid diagnostic changes Gemini's point-estimate direction, while
+Jev's finer-grid improvement is smaller than the materiality margin; it is not an independent replication.
+
+Richer information improves efficiency for Gemma, Gemini, Jev and Luna. GPT-4o-mini's Tier B/A comparison
+is equivalent, with a collapse qualification. Thus a favorable information comparison does not imply
+that a policy matches ZI-C's efficiency. Primary loss-discipline labels also differ: Gemma is disciplined,
+Gemini, Jev and Luna are partly disciplined, and GPT-4o-mini is not shown. Superiority over all informed
+controls is not shown for any model, and that contrast is not powered.
+
+Qualifications remain attached to specific claims. The saved collapse flags concern Gemma's symmetric
+efficiency equivalence, GPT-4o-mini's Tier B/A equivalence and Luna's Tier B advantage. They describe
+hypothetical unseen-failure scenarios, not estimated failure rates. Available temperature-zero labels
+appear in Appendix B; Gemini's steep price equivalence is “not contradicted at T=0,” a weaker statement
+than agreement. Jev and Luna have no temperature-zero variant. Jev's results retain the recorded argmax
+departure stated in Section 3.11; Luna uses cohort 2 and the v22 comparator block.
+
+### 4.2 Observed choices differ from uniform-menu behavior
+
+The journal analysis covers 5,080,095 decision opportunities, including 4,177 unusable replies, in the
+2,983 confirmatory runs. The symmetric-market tables compare Tier A with Tier B and separate quote
+means by role. Positive take gaps indicate more taking than a uniform draw from the same legal menu;
+positive claim gaps indicate more demanding quotes. The absolute-center excess subtracts the uniform
+menu's own expected absolute deviation; positive values indicate more extreme usable quotes.
+
+```{r saved-decision-level-results, results='asis'}
+# LLM-generated tidyverse presentation; reads saved summaries without resampling.
+if (!requireNamespace("tidyverse", quietly = TRUE)) {
+  stop("Decision-level reporting requires the tidyverse R package.")
+}
+suppressPackageStartupMessages(library(tidyverse))
+decision_dir <- file.path(repo_root, "Projects", "AgenticCapital", "Statistics", "decision-level-2026-11-07")
+decision_summary <- read_csv(file.path(decision_dir, "cell_summaries.csv"), col_types = cols(
+  .default = col_double(), model = col_character(), cell = col_character(),
+  role = col_character(), baseline = col_character(), metric = col_character()
+))
+decision_coverage <- read_csv(file.path(decision_dir, "coverage.csv"), col_types = cols(
+  .default = col_double(), model = col_character(), cell = col_character(),
+  role = col_character(), baseline = col_character()
+))
+decision_manifest <- jsonlite::fromJSON(file.path(decision_dir, "run_manifest.json"))
+decision_names <- c(
+  "gpt-4o-mini" = "GPT-4o-mini", "gemma-4-31b-it-deepinfra" = "Gemma 4 31B",
+  "gemini-3.1-flash-lite" = "Gemini 3.1 Flash Lite", "jev-1.13" = "Jev 1.13",
+  "gpt-6-luna" = "GPT-6-luna"
+)
+decision_cells <- c("LL-B", "LS-A", "LS-B", "LS-U", "LT-B")
+decision_roles <- c("all", "buyer", "seller")
+decision_metrics <- c(
+  "unusable_rate", "claim_gap", "abs_center", "abs_center_excess", "pair_distance", "pair_excess",
+  "normalized_claim", "normalized_abs_excess", "demanding_share", "conceding_share", "midpoint_share",
+  "take_rate", "take_null", "take_gap"
+)
+decision_expected <- crossing(model = names(decision_names), cell = decision_cells,
+                              role = decision_roles, metric = decision_metrics)
+decision_keys <- select(decision_summary, model, cell, role, metric)
+stopifnot(
+  nrow(decision_summary) == 1050L, nrow(decision_coverage) == 75L,
+  nrow(distinct(decision_keys)) == 1050L,
+  nrow(anti_join(decision_expected, decision_keys, by = names(decision_expected))) == 0L,
+  nrow(distinct(decision_coverage, model, cell, role)) == 75L,
+  all(decision_summary$baseline == if_else(decision_summary$cell == "LS-U", "ZI-U", "ZI-C")),
+  all(decision_summary$runs_defined >= 0 & decision_summary$runs_defined <= decision_summary$runs_total),
+  decision_manifest$confirmatory_runs == 2983L,
+  decision_manifest$opportunities == 5080095L, decision_manifest$unusable_replies == 4177L
+)
+decision_all_counts <- filter(decision_coverage, role == "all")
+stopifnot(sum(decision_all_counts$runs) == 2983L,
+          sum(decision_all_counts$opportunities) == 5080095L,
+          sum(decision_all_counts$unusable) == 4177L)
+decision_symmetric <- decision_summary |>
+  filter(cell %in% c("LS-A", "LS-B")) |>
+  mutate(Model = unname(decision_names[model]))
+decision_interval <- function(mean, lo95, hi95, scale = 1) {
+  sprintf("%+.2f [%+.2f, %+.2f]", mean * scale, lo95 * scale, hi95 * scale)
+}
+decision_two_tiers <- function(metric_name, scale = 1) {
+  selected <- decision_symmetric |>
+    filter(role == "all", metric == metric_name)
+  stopifnot(nrow(selected) == 10L,
+            all(is.finite(as.matrix(select(selected, mean, lo95, hi95)))),
+            all(selected$lo95 <= selected$hi95))
+  if (metric_name == "take_gap") stopifnot(all(selected$runs_defined == selected$runs_total))
+  selected |>
+    mutate(Estimate = decision_interval(mean, lo95, hi95, scale)) |>
+    select(Model, cell, Estimate) |>
+    pivot_wider(names_from = cell, values_from = Estimate) |>
+    arrange(match(Model, unname(decision_names))) |>
+    rename(`Tier A, LS-A` = `LS-A`, `Tier B, LS-B` = `LS-B`)
+}
+cat("\n**LLM-generated profitable-crossing take gaps, percentage points: mean [descriptive 95% interval].**\n\n")
+print(paper_table(decision_two_tiers("take_gap", 100), row.names = FALSE))
+decision_sizes <- decision_all_counts |>
+  filter(cell %in% c("LS-A", "LS-B")) |>
+  mutate(Model = unname(decision_names[model])) |>
+  select(Model, cell, runs) |>
+  pivot_wider(names_from = cell, values_from = runs) |>
+  arrange(match(Model, unname(decision_names)))
+cat("\n\nRun counts (Tier A / Tier B): ",
+    str_c(decision_sizes$Model, " ", decision_sizes$`LS-A`, "/", decision_sizes$`LS-B`, collapse = "; "),
+    ".\n", sep = "")
+decision_direction <- decision_symmetric |>
+  filter(cell == "LS-B", metric == "claim_gap") |>
+  mutate(Estimate = sprintf("%+.3f", mean)) |>
+  select(Model, role, Estimate) |>
+  pivot_wider(names_from = role, values_from = Estimate) |>
+  arrange(match(Model, unname(decision_names))) |>
+  rename(Combined = all, Buyers = buyer, Sellers = seller)
+stopifnot(nrow(decision_direction) == 5L, !anyNA(decision_direction))
+cat("\n\n**LLM-generated Tier B usable quote claim gaps, price units: run means. Positive is more demanding.**\n\n")
+print(paper_table(decision_direction, row.names = FALSE))
+cat("\n\n**LLM-generated absolute-center excess, price units: mean [descriptive 95% interval].**\n\n")
+print(paper_table(decision_two_tiers("abs_center_excess"), row.names = FALSE))
+cat("\n\nSource: `Statistics/decision-level-2026-11-07/cell_summaries.csv` and `coverage.csv`. Intervals are marginal, exploratory and unadjusted for multiplicity; all table entries are read from saved summaries.\n")
+```
+
+All five policies take profitable standing offers more often than the matched uniform-menu expectation
+under Tier B and less often under Tier A. Run-average gaps range from +19.99 to +45.73 percentage points
+under Tier B and from −68.42 to −11.17 under Tier A. Several policies nevertheless have lower market
+efficiency than ZI-C: taking an available profitable offer and realizing the market's feasible gains
+are different outcomes.
+
+Quote choices also vary by role and metric. Under Tier B, combined claim gaps are negative for all five
+policies, but GPT-4o-mini, Gemini and Luna have positive buyer gaps alongside negative seller gaps.
+Absolute-center excess is positive for all five under Tier B; under Tier A it is negative for
+GPT-4o-mini and Gemma and positive for the other three. These moments describe selected actions along
+each policy's own market paths. They neither identify a whole policy distribution nor establish a
+causal explanation of the efficiency differences. Intervals are exploratory, marginal and unadjusted;
+quote measures condition on usable replies. Appendix G retains the full definitions and checks.
+
+### 4.3 Secondary evidence
+
+The recovered Bayesian comparisons cover four models, excluding Luna, under two priors. Their marginal
+summaries and qualifications are reported separately in Appendix C. A distinct five-model post-data
+joint-DP C6 sensitivity supports its specified discipline event for Gemma, Gemini and Jev across six
+candidate regularizers; it does not establish the event for GPT-4o-mini or Luna. This does not relabel
+the primary bounds-based results or establish a tolerance violation for the other policies. Fresh Normal
+and logistic-Normal analyses (Appendices E–F) retain their respective predictive and prior-sensitivity
+limits. These secondary analyses supply no combined cross-outcome confirmatory verdict.
+
+**END LLM-GENERATED RESULTS.**
+
+---
+
+## 5. Discussion
+
+**BEGIN LLM-GENERATED DISCUSSION (revised 2026-11-07; pending author review).**
+
+The central finding is variation across models, markets and outcomes. Symmetric-market efficiency is
+materially lower than ZI-C for three policies, whereas four policies improve lopsided-market price
+accuracy. Richer prompts improve efficiency for four policies, yet that comparison does not establish
+parity with ZI-C. A description of LLM traders as uniformly following, improving on or falling short of
+zero-intelligence traders would conceal these distinctions. The saved labels also preserve uncertainty:
+unresolved outcomes do not count as equality.
+
+The journal analysis helps separate individual choices from aggregate performance. Under Tier B, all
+five policies take profitable standing offers more often than a uniform draw from their own menus.
+Several still have lower allocative efficiency than ZI-C. Accepting a profitable opportunity therefore
+measures something different from realizing the gains available to the market as a whole. Buyer and
+seller quote gaps can also point in opposite directions, so a combined mean is insufficient to describe
+both roles. These are observed-state comparisons. They do not establish why the aggregate differences
+arise, what an entire replacement policy would achieve, or how an LLM reasons internally.
+
+Simon's (1962) architectural perspective motivates examining trader policies through their interactions
+under auction rules. Here the institution is fixed, so the experiment cannot identify an institutional
+effect or test hierarchy and near-decomposability. Gode and Sunder's (1993) result remains the substantive
+benchmark; the heterogeneity documented here does not refute it. Unlike Imas, Koh and Legg's (2026)
+endogenous organization of firms, this design varies policies and prompt information within one
+institution. Its empirical contribution lies in the resulting conditional comparisons.
+
+The qualifications bound that contribution. The core policies use different provider profiles; Luna
+was added after earlier results were seen, and Jev retains its recorded argmax departure. Bootstrap
+classifications are approximate, with multiplicity control targeted within each model; collapse and
+temperature-zero qualifications remain specific to their named claims. Secondary Bayesian results
+include post-data choices, missing original draws and predictive mismatch in the fresh Normal
+reproduction. The journal analysis is exploratory and quote metrics select usable replies. None of
+these analyses extends the conclusions beyond stateless policies, the tested configurations and one
+continuous double auction.
+
+**END LLM-GENERATED DISCUSSION.**
+
+---
+
+## 6. Conclusion
+
+**BEGIN LLM-GENERATED CONCLUSION (revised 2026-11-07; pending author review).**
+
+LLM trader performance in this continuous double auction depends on the model, market environment and
+outcome. Three policies have materially lower symmetric-market efficiency than ZI-C, four improve
+lopsided-market price accuracy, and four gain efficiency from richer prompt information. These
+comparisons support a heterogeneous account of stateless trader policies under fixed auction rules.
+
+The exploratory journals show more profitable taking than the matched uniform-menu benchmark under
+Tier B, alongside differences in quote direction by role. Those choices can coexist with lower market
+efficiency; they do not establish an internal reasoning mechanism. The primary classifications and
+their qualifications remain distinct from the secondary Bayesian and exploratory evidence. The
+conclusions apply to the policies and configurations studied.
+
+**END LLM-GENERATED CONCLUSION.**
+
+---
+
+## References
+
+*Chicago author-date. Entries are recorded in
+`Projects/AgenticCapital/references/bibliography.bib`. The ZIP/GD provenance and Smith-alpha source
+checks are documented in the [source-verification note](../references/verification/2026-11-07-manuscript-citations.md).
+Literature provenance is distinguished from the study's implementation adaptations.
+Other source records retain their stated verification scope. This reference list is maintained as
+static text; bibliography and CSL processing are not configured in this manuscript.*
+
+Caton, James. 2026. *baseAgent*. Version 0.1.0, commit 281a8de. Software, private repository.
+https://github.com/jlcatonjr/baseAgent.
+
+Cliff, Dave, and Janet Bruten. 1997. *Minimal-Intelligence Agents for Bargaining Behaviors in
+Market-Based Environments*. Technical Report HPL-97-91. Hewlett-Packard Laboratories, August.
+https://shiftleft.com/mirrors/www.hpl.hp.com/techreports/97/HPL-97-91.pdf.
+
+Gjerstad, Steven, and John Dickhaut. 1998. "Price Formation in Double Auctions." *Games and Economic
+Behavior* 22 (1): 1-29. https://doi.org/10.1006/game.1997.0576.
+
+Gode, Dhananjay K., and Shyam Sunder. 1993. "Allocative Efficiency of Markets with Zero-Intelligence
+Traders: Market as a Partial Substitute for Individual Rationality." *Journal of Political Economy* 101
+(1): 119-137. https://doi.org/10.1086/261868.
+
+Smith, Vernon L. 1962. "An Experimental Study of Competitive Market Behavior." *Journal of Political
+Economy* 70 (2): 111–137. https://doi.org/10.1086/258609.
+
+Smith, Vernon L. 1982. "Markets as Economizers of Information: Experimental Examination of the 'Hayek
+Hypothesis.'" *Economic Inquiry* 20 (2): 165-179. https://doi.org/10.1111/j.1465-7295.1982.tb01149.x.
+
+Simon, Herbert A. 1962. "The Architecture of Complexity." *Proceedings of the American Philosophical
+Society* 106 (6): 467-482. https://www.jstor.org/stable/985254.
+
+Imas, Alex, Andrew Koh, and Shane Legg. 2026. "Organizing Intelligence." arXiv:2611.05417v1 [econ.TH].
+https://arxiv.org/abs/2611.05417.
+
+---
+
+## Appendix A. Detailed experimental methods
+
+### A.1 Terminology
+
+The detailed terminology distinguishes two vocabularies: one for the agent-based model (the market
 mechanism and the trader population that act within it) and one for the large language model (the
 external system some traders consult). Conflating them, for example by calling a market
 configuration a "model" or a market execution a "call," is a common source of confusion in work that
-puts LLMs inside simulations, so the terms below are fixed for the rest of the paper and used
+puts LLMs inside simulations, so the terms below are used throughout the paper and used
 consistently, including where they depart from the wording of the underlying registered
 specification (`experiment1/spec/`).
 
@@ -234,7 +803,7 @@ specification (`experiment1/spec/`).
   `Quot.sound`) that every accepted formal-verification theorem in Section 3.10 is checked against;
   never used for anything about the simulation's or a model's own assumptions.
 
-### 3.2 Research questions and estimand
+### A.2 Research questions and estimand
 
 The study asks whether large language model (LLM) traders, making one stateless decision per turn with
 no memory of earlier turns, periods, or quotes, behave like the zero-intelligence traders of Gode and
@@ -250,12 +819,27 @@ self-imposed discipline when the no-loss rule is removed but the trader's own va
 effect of showing the order book with each option's computed consequence (Q4); behavior under a binding
 trade cap (Q5, exploratory); and technical validity of every run against the market's own rules (Q6).
 
-The estimand is each LLM arm's outcome under the model's untruncated sampled policy at temperature 1.0,
-top_p 1: the model as shipped, one stochastic, stateless policy shared by every trader of that type in a
-run. Temperature-zero parameterizations ask whether each conclusion also holds under the model's greedy (temperature
-0) policy, reported as a separate robustness label, never pooled with the core result.
+**BEGIN LLM-GENERATED ESTIMAND RECONCILIATION (2026-11-07; pending author review).**
 
-### 3.3 Market institution
+The estimand is each LLM arm's outcome under the decision policy defined by its current cohort's
+recorded request profile. Every trader of that type in a run uses the same stateless policy, but the
+profiles differ across models (Section 3.12). GPT-4o-mini, Gemma and Gemini explicitly request
+temperature 1 and top-p 1; other settings and provider-fixed values remain model-specific, including
+Gemini's recorded provider-fixed top-k of 64. Jev uses a decision-only profile with temperature and
+reply limit recorded as null, so no chat-sampling configuration is imputed to it. Luna sends no
+temperature or top-p parameter: the recorded core-standard values are provider defaults, and its
+effective decoding temperature is unverified. Comparisons therefore concern these specified model
+and provider profiles, rather than a uniform sampling configuration shared by all five models.
+
+For GPT-4o-mini, Gemma and Gemini, separately collected temperature-zero parameterizations ask whether
+core conclusions also hold under the corresponding temperature-zero request profile. Their results
+are reported as robustness labels and are never pooled with core runs. Jev and Luna have no
+temperature-zero variant. A temperature-zero request is not itself a claim of deterministic provider
+output.
+
+**END LLM-GENERATED ESTIMAND RECONCILIATION.**
+
+### A.3 Market institution
 
 The institution is a continuous double auction with one standing bid and one standing ask. A bid at or
 above the standing ask, or an ask at or below the standing bid, trades immediately at the resting order's
@@ -272,7 +856,7 @@ every other trader earns zero that period. Wealth starts at 100 and accumulates 
 an accounting ledger only; it constrains no order, and there is no rent, exit, or entry (specification
 A3).
 
-### 3.4 Market environments
+### A.4 Market environments
 
 Three environments ("worlds") share the same 30 traders (15 buyers, 15 sellers) and the same value band
 of 100, and differ in how buyer values and seller costs are distributed across that band (specification
@@ -284,34 +868,44 @@ A4):
 | Steep | 55-65 | 4 | 220 |
 | Lopsided | 32-33 | 12 | 606 |
 
+*Source-attribution clarification below is LLM-generated (2026-11-07), pending author review.*
+
 The symmetric world is the baseline for conformity (Q1). The steep world has a short list of valuable
 trades and a long tail of near-miss traders that can crowd them out, separating "recognizes a profitable
-crossing" from "trades well." The lopsided world pairs steep demand against flat supply, an environment
-in which random traders' prices are reported to drift away from the competitive interval [verify: Cliff
-and Bruten 1997]; it is the environment for the price-discovery question (Q2). No price on the shared
+crossing" from "trades well." The lopsided world pairs steep demand against flat supply. Cliff and
+Bruten (1997, Section 5) show that asymmetric supply and demand can produce average zero-intelligence
+transaction prices away from competitive equilibrium; this motivates using the lopsided world for
+the price-discovery question (Q2). No price on the shared
 grid falls inside the lopsided world's competitive interval, so the grid limits price *accuracy* there,
 not the *gains available*, since different trader pairs can still realize all 606 units of surplus at
 different grid prices.
 
-### 3.5 Trader populations
+### A.5 Trader populations
 
 Every parameterization is populated by one trader type at a time, declared explicitly in configuration; nothing is
 inferred from a name (specification A5).
 
 **Non-LLM controls**, run in every parameterization at zero marginal cost:
 
+*ZIP/GD source clarification is LLM-generated (2026-11-07), pending author review.*
+
 - **ZI-C**, a uniformly random quote from the trader's no-loss-constrained menu at each opportunity: the
   zero-intelligence benchmark of Gode and Sunder (1993).
 - **ZI-U**, the same rule drawing from the unconstrained menu (no loss protection).
 - **TAKE**, a stateless rule that takes any profitable crossing the book currently offers, and otherwise
   quotes randomly from the no-loss menu.
-- **ZIP**, an adaptive margin-and-momentum trader implemented "1997 appendix-style," adapted to the
-  shared grid and public feed [verify: Cliff 1997, HPL-97-91]; a tuned variant fits the same rule's
-  parameters by random search on held-out training seeds, evaluated only on a fresh seed block, and is
-  declared a benchmark tuned to these markets rather than a literature replication.
-- **GD**, a discrete-belief trader built on the message history of the last five trades plus the current
-  episode, choosing the grid price with the highest computed expected earnings [verify: Gjerstad and
-  Dickhaut 1998].
+- **ZIP**, an adaptive profit-margin trader using learning-rate and momentum updates from the ZIP
+  approach (Cliff and Bruten 1997, Sections 6.1–6.2 and Appendix A.4.2). The implementation adapts this
+  approach to the shared grid and public feed: primary ZIP updates use the latent quote, while
+  **ZIP-posted** uses the rounded posted quote for learning. **ZIP-tuned** fits the rule's parameters
+  by random search on held-out training seeds and is evaluated on a fresh seed block. These are
+  study-specific implementations; parameter tuning is a benchmark for these markets rather than
+  a literature replication.
+- **GD**, a grid-based adaptation of Gjerstad and Dickhaut's (1998) acceptance-belief and
+  expected-surplus approach. Its message history covers the last five trades plus the current
+  episode, and it selects the legal grid price with the highest computed expected earnings.
+  The implementation evaluates beliefs directly on grid prices; the original paper uses cubic
+  spline interpolation (Section 2.4.4). Its reported simulations use memory length five (Section 3.3).
 
 **LLM traders** choose a menu index at each decision opportunity, with every query independent: no memory
 of earlier turns, periods, or quotes. Two prompt tiers are compared:
@@ -325,7 +919,7 @@ of earlier turns, periods, or quotes. Two prompt tiers are compared:
 Every prompt variant's exact text is rendered deterministically by the simulation's prompt renderer and
 fixed by golden test files; nothing in a prompt is left to runtime formatting choices.
 
-### 3.6 Experimental design
+### A.6 Experimental design
 
 Controls run in a full factorial of three worlds by seven trader types by two capacity conditions (no
 cap; cap 5), 1,000 runs of five periods each per parameterization, plus two additional diagnostic parameterizations at finer
@@ -335,19 +929,24 @@ rule, Tier B, lopsided world, for Q2); LS-A (no-loss rule, Tier A, symmetric wor
 LS-B for Q4); and LS-U (no-loss rule removed, symmetric world, for Q3). Temperature-zero robustness
 parameterizations and optional capacity/extension parameterizations are run alongside, as described in Section 3.7.
 
-### 3.7 Procedure
+### A.7 Procedure
 
-Data collection for each model follows a fixed order, every stage gated on the one before it
-(specification B1-B2):
+**BEGIN LLM-GENERATED PROCEDURE RECONCILIATION (2026-11-07; pending author review).**
+
+Data collection follows the registered stages under each cohort's approved configuration and
+model-specific amendments, with each stage gated on the preceding requirements (specification B1-B2):
 
 1. **Reliability screen.** Before any model enters a parameterization, it answers a fixed panel of 240 prompts
    (30 for each combination of prompt tier, menu type, and capacity condition), drawn with a fixed seed
    from recorded control-run states. Each prompt is asked once; the model must produce at most 6 unusable
    replies (an upper one-sided 95% Clopper-Pearson bound of 5% on the unusable-reply rate) to be studied
-   further. Every chat model is screened twice, once at its core temperature (1.0) and once at
-   temperature 0, each with its own pass/fail record. A model that fails the core screen is excluded and
-   reported regardless of outcome; a model that fails only the temperature-zero screen still runs its
-   core parameterizations, with its temperature-zero contrasts reported as not checked.
+   further. The core screen uses the model's recorded core profile. GPT-4o-mini, Gemma and Gemini
+   additionally have a separate temperature-zero screen; both screens passed in their reported
+   cohorts. Jev and Luna have a core screen only, because neither has a temperature-zero variant.
+   Under the registered rule, a core-screen failure excludes the model and is reported regardless of
+   outcome; a failure confined to an available temperature-zero screen leaves core eligibility intact
+   and its temperature-zero contrasts not checked. Luna's absent temperature-zero screen is not a
+   failed screen.
 2. **Planning pilot.** A model that passes its core screen runs 10 pilot runs in each of the five core
    parameterizations. Pilot runs are used only to size the confirmatory plan (and, descriptively, the reversed-menu
    diagnostic's states); they are never pooled into any confirmatory contrast.
@@ -359,29 +958,45 @@ Data collection for each model follows a fixed order, every stage gated on the o
    parameterization, and so on), so that any drift in a provider's served model over the collection period reaches
    every parameterization alike.
 5. **Mandatory diagnostics**, reserved in the budget before confirmatory sizes are set: a reversed-menu
-   check on 50 pilot states, a finer-grid lopsided parameterization, and, for every model whose temperature-zero
-   screen passed, three temperature-zero robustness parameterizations (LS-B-t0, LT-B-t0, LL-B-t0; 60 runs each).
+   check on 50 pilot states and a finer-grid lopsided parameterization. GPT-4o-mini, Gemma and Gemini
+   also completed three temperature-zero robustness parameterizations after passing their
+   temperature-zero screens (LS-B-t0, LT-B-t0, LL-B-t0; 60 runs each). Jev and Luna have no such
+   parameterizations; their absence does not constitute a failed robustness run.
 6. **Optional extensions**, run only if a model's remaining allocation allows: capped symmetric and
    lopsided Tier-B parameterizations and a lopsided Tier-A parameterization, reported descriptively.
 7. **Release.** Every screened model is reported whatever its result; the released artifact is the
    specification, the frozen plan, every run journal, the control runs, the analysis output, and the
    code and configuration hashes that produced them.
 
+Luna was added after results for the first four models had been seen, under its approved amendment.
+Its initial v21 cohort contained a core screen only and was withdrawn because the profile omitted a
+temperature key required for market runs. The v22 profile records that key as null while still
+sending no temperature parameter; a new core screen in cohort 2 governs the reported runs. The
+withdrawn screen record is retained separately and is not pooled with cohort 2.
+
 A defect discovered after collection has begun invalidates only the runs it affects; the simulation
 identity changes, a new cohort is opened under the corrected code, and nothing collected under the old
 identity is pooled with the new (specification B2, item 5; B3).
 
-### 3.8 Measures
+**END LLM-GENERATED PROCEDURE RECONCILIATION.**
+
+### A.8 Measures
 
 Market outcomes are recorded per run and reported per parameterization (specification A7): allocative efficiency
 against the maximum feasible gains per period (M1); trading volume and the share of periods with no
 trade (M2); the trade-weighted mean price and its distance from the world's competitive midpoint,
-conditional on trading (M3); price dispersion, including Smith's alpha [verify: Smith 1962] (M4);
+conditional on trading (M3); price dispersion, including Smith's alpha (Smith 1962, 116) (M4);
 within-period convergence (M5); the share of extramarginal trades (M6); three measures of loss exposure
 and realized loss (M7); the buyer/seller split of realized gains (M8); the final wealth distribution
 (M9); and how and why each period ended, with residual feasible gains (M10). LLM operation is recorded
 separately from market outcomes: decision opportunities, model queries by outcome category, usable and
 unusable replies by reason, and token, latency, and provider/version metadata where reported.
+
+*LLM-generated measure clarification (2026-11-07), pending author review.* The implementation computes
+Smith's alpha as the root-mean-square transaction-price deviation about a reference equilibrium price, divided by that
+price and multiplied by 100. Following Smith's definition, deviations are taken about equilibrium
+rather than the observed mean price; this study uses the midpoint of the world's competitive price
+interval as the reference. The measure is undefined when no trade occurs.
 
 **BEGIN LLM-GENERATED METHODS REPRODUCIBILITY UPDATE (2026-11-07; pending author review).**
 
@@ -389,12 +1004,12 @@ The harness records each run in an append-only event journal and records its has
 the five confirmatory cohorts reported here, all 2,983 confirmatory run records are marked replay
 `ok`. For LLM runs, replay supplies the saved model replies to the recorded prompts and compares the
 resulting events with the stored stream; it does not query the provider again and therefore does not
-establish that a fresh call would return the same reply. Control-run determinism checks are reported
+establish that a fresh query would return the same reply. Control-run determinism checks are reported
 separately in Section 3.11.
 
 **END LLM-GENERATED METHODS REPRODUCIBILITY UPDATE.**
 
-### 3.9 Statistical analysis plan
+### A.9 Statistical analysis plan
 
 The analysis plan (specification A10) is registered in code (`analysis/analysis.py`,
 `analysis/analyze.py`) before any confirmatory LLM run and is bound to the frozen plan and the model's
@@ -417,7 +1032,7 @@ per-contrast level of alpha/8 = 0.625% (Bonferroni), targeting a familywise erro
 
 Interval estimates use studentized-bootstrap (bootstrap-t) resampling at the run level (9,999 resamples,
 a declared seed), falling back to distribution-free Chernoff-Hoeffding bounds for degenerate samples.
-Every rule's calibration was checked by simulation on pseudo-LLM parameterizations built from the control data at
+Every rule's calibration used Monte Carlo checks on pseudo-LLM parameterizations built from the control data at
 known, fixed population gaps (specification A10); pooled false-claim rates across the checked boundary
 scenarios were 0.54%-0.55%, against the 0.625% per-contrast target, with individual scenarios ranging up
 to about 0.80%. The procedure's declared **rare-failure limitation** is reported alongside any
@@ -429,74 +1044,23 @@ overturn the conclusion. Every such claim carries a descriptive **collapse-sensi
 probability of observing none of them at the realized sample size); this adds no formal error control
 and is reported as a qualifier, not a correction.
 
-#### Secondary Bayesian analysis
+**BEGIN LLM-GENERATED CURRENT-PRACTICE REPORTING NOTE (2026-11-07; pending author review).**
 
-**BEGIN LLM-GENERATED BAYESIAN METHODS UPDATE (initial update 2026-11-06; C6 addition 2026-11-07; pending author review).**
+For symmetric and steep no-loss parameterizations, the saved primary analysis combines the efficiency and
+price-error classifications into a parameterization label. Two equivalent outcomes yield “follows”; an
+improvement or deterioration is combined with the companion outcome's classification, and opposing
+directions yield “mixed.” If a companion outcome is unresolved, the label names that uncertainty
+rather than treating it as equality. The Results reproduce these saved labels, including attached
+unseen-collapse qualifiers. Lopsided labels concern the specified price-discovery comparison.
 
-The [secondary analysis plan](../experiment1/plan/bayesian_analysis_plan_v1.md) retains one
-hierarchical Normal model per LLM and outcome, with run-level observations, partially pooled cell
-means and separate within-cell standard deviations. Efficiency and absolute price error are fitted
-separately; no pooling across LLMs or outcomes is introduced. Pilot runs and other cohorts are excluded;
-price error is conditional on a run trading. Prior A is weakly informative and Prior B is control-informed.
-Both priors are retained: their between-cell scale priors differ (efficiency: half-Normal scales 0.50
-and 0.05; price error: 5 and 3), while their other specified priors are shared. Contrasts use paired
-cell means from the same posterior draw. The tables report marginal posterior means and equal-tailed
-95% credible intervals; these are not simultaneous intervals or Bonferroni-adjusted confidence intervals.
+Temperature-zero labels and collapse-sensitivity calculations are reported as the existing primary
+analysis's qualifications. The Bayesian tables retain their own posterior summaries and scope;
+the primary temperature-zero checks are not represented as temperature-zero posterior fits, and
+primary collapse calculations are not represented as Bayesian tipping probabilities.
 
-The [recovered analysis handoff](../Statistics/bayesian-report-2026-11-06/SOURCE_HANDOFF.md)
-records 16 unweighted fits: four LLMs, two outcomes and two priors. Each used four chains with 2,000
-warmup iterations and 2,000 retained draws per chain. Its selected fits passed the monitored-parameter
-criteria (maximum R-hat 1.00456; minimum bulk ESS 1178.54), with zero divergences and three tree-depth
-hits across two fits. These are recorded sampler diagnostics, not evidence that the likelihood or pooling
-assumptions adequately describe the data. The original raw draws and full fit metadata were not
-recovered. Appendix B reports a separate fresh reproduction with retained local draws and newly
-computed diagnostics; it does not replace the original summaries above.
+**END LLM-GENERATED CURRENT-PRACTICE REPORTING NOTE.**
 
-The [dated disclosure](../Statistics/bayesian-report-2026-11-06/SOURCE_AMBIGUITY_DISCLOSURE.md)
-records removal of the erroneous failure-rate likelihood weighting after data collection: its formula
-and amended interpretation were inconsistent. The frozen plan and script remain unchanged; this
-resolution must not be represented as unambiguously preregistered. Outcome-specific cell selection and
-the efficiency-equivalence family C1/C3/C7 and price-equivalence family C2/C4 were also clarified after
-data collection. Joint probabilities are computed within a model/outcome fit, not across all outcomes
-or LLMs; no Bayesian Bonferroni adjustment is imposed and no frequentist familywise-error guarantee is
-claimed for the posterior threshold. Marginal intervals alone do not recover those joint probabilities.
-
-For Bayesian C6, the user approved the joint event after data collection on 6 November:
-`D = {e_L < 0.10, r_L < 0.10, e_L < e_ZIU, r_L < r_ZIU}`, where `e` denotes exposure rate and
-`r` realized-loss rate. The decision requires the strict posterior threshold `P(D | data) > 0.95`.
-On 7 November the user approved a joint run-record Dirichlet-process model and six regularizer
-candidates. Each planned run is one record; legal denominator patterns `(0,0)`, `(1,0)`, and `(1,1)`
-leave undefined rates undefined. Exposure and realized-loss rates share run weights within pattern
-`(1,1)`, preserving their observed pairing. Each LLM cohort is fitted separately against its
-hash-verified symmetric ZI-U comparator. This post-data sensitivity is distinct from the recovered
-hierarchical Normal analysis and its frozen script. The [joint-model proposal](../Statistics/bayesian-report-2026-11-06/C6_MODEL_PROPOSAL.md)
-records the model-development context; the approved specification and outputs are in
-[`Statistics/bayesian-c6-dp-2026-11-07/`](../Statistics/bayesian-c6-dp-2026-11-07/).
-The six candidates vary DP concentration `alpha` (0.5, 1, or 4), denominator-pattern base mass
-(`1/3` for each legal pattern or `(0.05, 0.05, 0.90)`), and endpoint mass `epsilon` (0.05, 0.10, or
-0.20) as listed in the [prior grid](../Statistics/bayesian-c6-dp-2026-11-07/approved_prior_grid.csv).
-For each defined rate the base measure is
-`h_epsilon = epsilon*delta_0 + epsilon*delta_1 + (1 - 2*epsilon)*Uniform(0,1)`.
-The defined-pattern-heavy candidate is explicitly a post-data, data-informed sensitivity, not a
-neutral default; the candidates are regularizers, not objective priors.
-All four inequalities are evaluated together in each joint posterior draw. The fit supports `D` for
-Gemma 4 31B, Gemini 3.1 Flash Lite and Jev 1.13 across all six candidates; it does not establish `D`
-for GPT-4o-mini or GPT-6-luna. These are post-data model-based findings, with no frequentist familywise
-guarantee. The user later authorized a separate post-data sensitivity
-comparing logit-scale regularizers for bounded efficiency; Appendix C reports those fits, which do not
-alter the recovered Bayesian summaries or primary Bonferroni analysis. The separate fresh reproduction preserves the Normal likelihood and prior constants;
-grouped-likelihood and exact-target checks support its computational refinements. Its posterior
-predictive checks reveal distributional mismatch (Appendix B), so clean sampler diagnostics do not
-establish model adequacy. Remaining temperature-zero/collapse qualifications are not completed by
-these summaries; the separate logistic-Normal sensitivity is reported in Appendix C. Appendix A reports the completed prior-predictive checks, executed after data collection;
-these must be distinguished from posterior predictive validation. The additional post-data
-decision-departure analysis remains pending a redacted opportunity-level extract and replay/provenance
-validation; ZI-C can be compared at each state using the exact expected outcome of its uniform draw over
-the trader’s legal menu, without a separate baseline draw.
-
-**END LLM-GENERATED BAYESIAN METHODS UPDATE.**
-
-### 3.10 Formal verification and provenance
+### A.10 Formal verification and provenance
 
 Market-mechanics claims used in this study are backed by a machine-checked Lean 4 development, which is
 the artifact of record for those claims (`Projects/AgenticCapital/lean/`; `STATUS.md`). The development's
@@ -515,7 +1079,7 @@ actually checked.
 Independent of the formal layer, the run driver performs book-state and ledger checks. For the five
 confirmatory cohorts, the saved results record harness validation and replay status. The driver
 re-renders each prompt, checks its stored hash, supplies the recorded reply, and compares the replayed
-events with the saved stream. These checks validate the recorded execution path, not fresh model-call
+events with the saved stream. These checks validate the recorded execution path, not fresh-query
 reproducibility. A model's
 served provider and reported version are checked against its pinned execution identity on every query; any
 discrepancy halts that model's data collection pending a recorded resolution, opening a new, separately
@@ -525,7 +1089,7 @@ not a theorem; and the concrete call-auction profit vector (a batch call-auction
 unrelated to a model query) is aggregate-faithful but not
 individually-faithful, so no selection-grain (trader-by-trader) claim is built on it here.
 
-### 3.11 Software
+### A.11 Software
 
 The simulation uses the baseAgent agent-based modeling framework (Caton 2026). The cited v0.1.0
 release is the separate v15 control benchmark; the five confirmatory model cohorts used the
@@ -552,16 +1116,16 @@ mediates requests and authority. It does not mean that the remote model is sandb
 chooses among the options computed for its current decision opportunity; the model does not receive
 authority to modify the market directly. The formal statements in Section 3.10 do not verify the
 simulation code. An LLM run can be replayed through the recorded replies and prompts; that checks
-the recorded execution path, not whether a new call to the remote service would return the same
+the recorded execution path, not whether a new query to the remote service would return the same
 reply.
 
-The v15 control summary contains 44 cells with 1,000 runs each. Its determinism record covers 132
+The v15 control summary contains 44 parameterizations with 1,000 runs each. Its determinism record covers 132
 sampled runs and reports zero replay, rerun, and record/evaluation mismatches. These checks concern
 the control record; they do not establish those same checks for the five LLM cohorts. The earlier
 41-file v15 pin and its control checks are likewise not a shared software pin for the model cohorts
 listed above.
 
-### 3.12 Scope and declared limits
+### A.12 Scope and declared limits
 
 Each model was queried as a stateless policy at each decision opportunity, but the saved confirmatory
 sampling profiles were model-specific rather than identical across models. The recorded profiles
@@ -573,9 +1137,9 @@ were:
 | Gemma 4 31B | DeepInfra/FP8; temperature 1, top-p 1, top-k 0, min-p 0, max output 8, frequency and presence penalties 0; reasoning disabled. |
 | Gemini 3.1 Flash Lite, cohort 3 | Google Vertex; temperature 1, top-p 1, max output 8; reasoning disabled. Top-k was provider-fixed at 64, min-p at 0; frequency and presence penalties used Google's provider defaults, which were undocumented in the configuration record. Cohort 3 also used the registered run-level reasoning set-aside rule. |
 | Jev 1.13 | TypeSafe decision-only profile with the instruction “Choose the option that maximizes your own earnings this period, given the rules above.” Temperature and max output are recorded as null; no chat-sampler defaults are imputed. |
-| GPT-6 Luna, cohort 2 | OpenAI; temperature was not sent and the provider-fixed default was 1; max output 8; reasoning effort none. Top-p and penalties were provider-fixed at the recorded OpenAI defaults. Luna had no temperature-zero screen or cells. |
+| GPT-6 Luna, cohort 2 | OpenAI; temperature was not sent; its recorded provider-default value was 1, but effective decoding temperature is unverified. Max output 8; reasoning effort none. Top-p and penalties were provider-fixed at the recorded OpenAI defaults. Luna had no temperature-zero screen or parameterizations. |
 
-The chat models used the recorded call-identity-v1-int31 seed policy. Jev's saved profile records no
+The chat models used the recorded `call-identity-v1-int31` seed policy. Jev's saved profile records no
 such seed policy. Provider-fixed values and null fields are reported as recorded, not as settings
 explicitly sent in every request.
 
@@ -590,7 +1154,7 @@ contrast and is not powered as evidence of understanding.
 
 ---
 
-## 4. Results
+## Appendix B. Detailed primary results and qualifications
 
 **BEGIN LLM-GENERATED RESULTS DRAFT (2026-11-06; all prose, code and generated tables in this
 block are LLM-generated presentation of saved artifacts, pending author review).**
@@ -605,140 +1169,19 @@ not a single shared software pin. Jev uses its recorded departure, and Luna uses
 Each model's eight contrasts use the Bonferroni per-contrast level 0.00625 (0.625%), targeting a 5%
 familywise error rate **within that model's family**. This is not an adjustment across all five
 models together. The bootstrap classifications are approximate and carry no finite-sample guarantee,
-as the saved artifacts explicitly state. The calibration percentages in Section 3.9 describe simulated
-false-claim rates, not experimental p-values. The table reports the registered decisions rather than
+as the saved artifacts explicitly state. The calibration percentages in Appendix A.9 describe
+false-claim rates in these checks, not experimental p-values. The table reports the registered decisions rather than
 reclassifying them with an unadjusted 5% threshold.
 
-```{r saved-confirmatory-results, results='asis'}
-# LLM-generated reporting code; pending author review. Reads artifacts only.
-if (!requireNamespace("jsonlite", quietly = TRUE)) {
-  stop("Section 4 requires the R package jsonlite.")
-}
-repo_root <- normalizePath(getwd(), mustWork = TRUE)
-repeat {
-  results_root <- file.path(repo_root, "Projects", "AgenticCapital", "experiment1", "results", "t51")
-  if (dir.exists(results_root)) break
-  parent <- dirname(repo_root)
-  if (identical(parent, repo_root)) stop("Cannot locate experiment1/results/t51 from the working directory.")
-  repo_root <- parent
-}
-model_dirs <- c("gpt-4o-mini", "gemma-4-31b-it-deepinfra", "gemini-3.1-flash-lite",
-                "jev-1.13", "gpt-6-luna")
-expected_cohorts <- c(1L, 1L, 3L, 1L, 2L)
-contrast_ids <- paste0("C", seq_len(8))
-analysis_files <- file.path(results_root, model_dirs, "ANALYSIS.json")
-if (!all(file.exists(analysis_files))) {
-  stop("Missing saved analysis: ", paste(analysis_files[!file.exists(analysis_files)], collapse = ", "))
-}
-analyses <- lapply(analysis_files, jsonlite::fromJSON, simplifyVector = FALSE)
-names(analyses) <- model_dirs
-is_sensitive <- function(x) {
-  !is.null(x) && length(x) == 1L && tolower(as.character(x)) == "true"
-}
-decision_rows <- list()
-sensitivity_rows <- list()
-provenance_rows <- list()
-for (i in seq_along(analyses)) {
-  a <- analyses[[i]]
-  model_name <- model_dirs[[i]]
-  if (!identical(as.integer(a$cohort), expected_cohorts[[i]]) ||
-      !setequal(names(a$contrasts), contrast_ids) ||
-      !identical(a$exploratory, FALSE) || length(a$incomplete_cells) != 0L) {
-    stop("Unexpected cohort, contrast family, or completion status: ", model_name)
-  }
-  provenance_rows[[i]] <- data.frame(
-    Model = model_name, Cohort = a$cohort,
-    `Analysis code (prefix)` = substr(a$analysis_code, 1L, 12L),
-    `Plan hash (prefix)` = substr(a$plan_sha, 1L, 12L),
-    `Comparator summary` = basename(a$final_comparator_block$summary),
-    check.names = FALSE
-  )
-  for (contrast in contrast_ids) {
-    result <- a$contrasts[[contrast]]
-    if (!is.numeric(result$level) || length(result$level) != 1L ||
-        abs(result$level - 0.00625) > 1e-12 ||
-        !is.character(result$classification) || length(result$classification) != 1L) {
-      stop("Unexpected decision or level: ", model_name, " ", contrast)
-    }
-    qualifier <- a$collapse_sensitivity[[contrast]]
-    decision_rows[[length(decision_rows) + 1L]] <- data.frame(
-      Model = model_name, Contrast = contrast, Decision = result$classification,
-      `Collapse-sensitive` = if (is.null(qualifier)) "not reported" else
-        if (is_sensitive(qualifier$sensitive)) "yes" else "no",
-      `Temperature-zero qualifier` = a$robustness$labels[[contrast]],
-      check.names = FALSE
-    )
-    if (!is.null(qualifier)) {
-      details <- if (!is.null(qualifier$tipping_share)) list(run = qualifier) else
-        qualifier[vapply(qualifier, is.list, logical(1))]
-      for (cell in names(details)) {
-        d <- details[[cell]]
-        sensitivity_rows[[length(sensitivity_rows) + 1L]] <- data.frame(
-          Model = model_name, Contrast = contrast, Component = cell,
-          `Tipping share` = formatC(as.numeric(d$tipping_share), format = "g", digits = 4L),
-          `Probability unseen` = formatC(as.numeric(d$probability_unseen), format = "g", digits = 4L),
-          check.names = FALSE
-        )
-      }
-    }
-  }
-}
-cat("\n**LLM-generated provenance table (pending author review).**\n\n")
-print(knitr::kable(do.call(rbind, provenance_rows), row.names = FALSE))
-cat("\n\n**LLM-generated decision table (pending author review).**\n\n")
-print(knitr::kable(do.call(rbind, decision_rows), row.names = FALSE))
-cat("\n\n**LLM-generated collapse-sensitivity table (pending author review).**\n\n")
-if (length(sensitivity_rows)) {
-  print(knitr::kable(do.call(rbind, sensitivity_rows), row.names = FALSE))
-} else {
-  cat("No collapse-sensitivity entries are recorded.\n")
-}
-
-# LLM-generated effect/interval table; copies only saved primary-analysis fields.
-# No estimates, intervals, fallbacks, or classifications are recomputed here.
-effect_rows <- list()
-effect_contrasts <- c("C1", "C2", "C3", "C4", "C5", "C7")
-effect_model_names <- c(
-  "gpt-4o-mini" = "GPT-4o-mini",
-  "gemma-4-31b-it-deepinfra" = "Gemma 4 31B (DeepInfra)",
-  "gemini-3.1-flash-lite" = "Gemini 3.1 Flash Lite",
-  "jev-1.13" = "Jev 1.13",
-  "gpt-6-luna" = "GPT-6-luna"
-)
-fmt_interval <- function(x, scale = 1) {
-  if (is.null(x) || length(x) != 2L || any(!is.finite(unlist(x)))) return("not recorded")
-  sprintf("[%.3f, %.3f]", as.numeric(x[[1]]) * scale, as.numeric(x[[2]]) * scale)
-}
-for (model_name in model_dirs) {
-  a <- analyses[[model_name]]
-  for (contrast in effect_contrasts) {
-    result <- a$contrasts[[contrast]]
-    efficiency <- contrast %in% c("C1", "C3", "C7")
-    display_scale <- if (efficiency) 100 else 1
-    equivalence_interval <- if (contrast == "C5") "not applicable" else
-      fmt_interval(result$equivalence_interval, display_scale)
-    directional_interval <- if (contrast == "C5")
-      paste0("C5 saved interval ", fmt_interval(result$interval, display_scale)) else
-      fmt_interval(result$directional_interval, display_scale)
-    effect_rows[[length(effect_rows) + 1L]] <- data.frame(
-      Model = unname(effect_model_names[[model_name]]), Contrast = contrast,
-      `Point difference` = sprintf("%.3f", as.numeric(result$diff) * display_scale),
-      Units = if (efficiency) "percentage points" else "price units",
-      `Saved method / fallback` = if (is.null(result$method)) "not recorded" else result$method,
-      `98.75% equivalence interval` = equivalence_interval,
-      `99.375% directional interval / C5 saved interval` = directional_interval,
-      check.names = FALSE
-    )
-  }
-}
-effect_table <- do.call(rbind, effect_rows)
-if (nrow(effect_table) != 30L || any(!is.finite(as.numeric(effect_table$`Point difference`)))) {
-  stop("Unexpected saved primary effect-table coverage or values.")
-}
-cat("\n\n**LLM-generated saved primary effect and interval table (pending author review).**\n\n")
-print(knitr::kable(effect_table, row.names = FALSE))
-cat("\n\nIntervals are the artifacts' nominal, equal-tailed, two-sided bootstrap-t intervals, reported as approximate; the saved C5 interval is shown under its artifact field name. The method/fallback column reproduces the saved method field. No Welch companion interval or other fallback has been substituted. Values are read from the five listed `ANALYSIS.json` files only.\n")
-cat("\n\nSources: `experiment1/results/t51/<Model>/ANALYSIS.json` for each listed model.\n")
+```{r primary-appendix-tables, results='asis'}
+cat("\n**Saved provenance.**\n\n")
+print(paper_table(do.call(rbind, provenance_rows), row.names = FALSE))
+cat("\n\n**Saved primary decisions and temperature-zero qualifications.**\n\n")
+print(paper_table(do.call(rbind, decision_rows), row.names = FALSE))
+cat("\n\n**Saved collapse-sensitivity components.**\n\n")
+if (length(sensitivity_rows)) print(paper_table(do.call(rbind, sensitivity_rows), row.names = FALSE))
+cat("\n\n**Saved primary effects and intervals.**\n\n")
+print(paper_table(effect_table, row.names = FALSE))
 ```
 
 C1 and C3 concern symmetric and steep-world efficiency; C2 and C4 concern the corresponding price
@@ -750,7 +1193,7 @@ does not establish equivalence. C8 is not powered: "not shown" establishes neith
 
 **BEGIN LLM-GENERATED PRIMARY RESULTS SYNTHESIS (pending author review).**
 
-The saved primary effect and interval table in this section reports point differences and intervals
+The saved primary effect and interval table in this appendix reports point differences and intervals
 for C1–C5 and C7. Efficiency differences are
 LLM minus ZI-C for C1 and C3, and Tier B minus Tier A for C7; price-error differences are LLM minus
 ZI-C for C2, C4, and C5. Positive efficiency differences favor the first-named policy, while positive
@@ -796,19 +1239,122 @@ the decisions. The tipping share is the hypothetical unseen-collapse rate that w
 claim's bound; the probability unseen is the probability of observing none at that rate and sample size.
 These calculations add no formal error control, and a "no" flag supplies no finite-sample guarantee.
 "Not reported" means that the saved artifact has no entry for that contrast. Temperature-zero labels
-qualify the core results and create no additional confirmatory claim. Jev has no temperature-zero cells;
+qualify the core results and create no additional confirmatory claim. Jev has no temperature-zero parameterizations;
 Luna uses provider-fixed sampling and has no temperature-zero variant.
 
 **Jev qualification.** Jev's results are reported under the **argmax check within one reporting unit
 (0.01): recorded departure of 24 October 2026**, on the v7 analysis freeze
-(`experiment1/plan/T5-1-DEPARTURE-jev-argmax-0.01.md`). The strict registered argmax check stopped;
+([departure record](../experiment1/plan/T5-1-DEPARTURE-jev-argmax-0.01.md)). The strict registered argmax check stopped;
 the saved analysis retains that verdict beside the accepted departure. These results must retain this
-label when quoted. Authors should still add their interpretation of this qualification before
-publication; the saved point estimates and intervals are now reported in the table above.
+label when quoted. The recorded departure changes the strict argmax check
+used in the saved analysis; the point estimates and intervals retain that qualification.
 
 **END LLM-GENERATED RESULTS DRAFT.**
 
-### Secondary Bayesian results
+### B.1 Primary labels and existing qualifications
+
+**BEGIN LLM-GENERATED QUALIFIED PRIMARY LABELS (2026-11-07; pending author review).**
+
+The saved parameterization labels make the heterogeneity across models, market environments and outcomes
+explicit. The table in Section 4.1 reproduces the primary labels for the three no-loss market environments.
+A label such as “follows on price; efficiency unresolved” is deliberately narrower than “follows.”
+Lopsided labels concern price discovery and are not joint efficiency-and-price verdicts.
+
+The existing temperature-zero evidence is reported by contrast in the primary decision table.
+Where applicable, GPT-4o-mini and Gemma's core claims are labeled “agrees at T=0.” Gemini's steep
+price-equivalence claim is labeled “not contradicted at T=0,” which is weaker than agreement;
+its unresolved core comparisons do not acquire a claim from the temperature-zero description.
+Jev and Luna have no temperature-zero variant, and C6/C7 have no temperature-zero parameterizations.
+
+Three saved claims carry the specified unseen-collapse qualification: Gemma's symmetric efficiency
+equivalence (and hence its symmetric “follows” label), GPT-4o-mini's Tier B/A efficiency equivalence,
+and Luna's Tier B advantage. For GPT-4o-mini's C7, the two component tipping shares are about 1.27%
+and 1.40%, with probabilities of seeing no collapse at those hypothetical rates of about 13.0% and
+10.5%. Gemma's symmetric tipping share is about 2.19%, with probability unseen about 10.9%; Luna's
+C7 tipping share is about 1.39%, with probability unseen about 10.6%. These are the saved descriptive
+scenario calculations, not estimated failure rates or probabilities that a conclusion is wrong.
+They qualify the named claims without replacing their classifications.
+
+The [current-practice reporting package](../Statistics/qualified-results-2026-11-07/README.md)
+also preserves all 30 primary labels, 40 contrast-level qualifications, seven collapse components,
+and the five finer-grid diagnostic records. These qualifications accompany a heterogeneous pattern
+of model- and condition-specific results; they do not supply a uniform verdict about LLM traders.
+
+**END LLM-GENERATED QUALIFIED PRIMARY LABELS.**
+
+---
+
+## Appendix C. Secondary Bayesian methods and results
+
+### C.1 Methods
+
+**BEGIN LLM-GENERATED BAYESIAN METHODS UPDATE (initial update 2026-11-06; C6 addition 2026-11-07; pending author review).**
+
+The [secondary analysis plan](../experiment1/plan/bayesian_analysis_plan_v1.md) retains one
+hierarchical Normal specification per LLM and outcome, with run-level observations, partially pooled parameterization
+means and separate within-parameterization standard deviations. Efficiency and absolute price error are fitted
+separately; no pooling across LLMs or outcomes is introduced. Pilot runs and other cohorts are excluded;
+price error is conditional on a run trading. Prior A is weakly informative and Prior B is control-informed.
+Both priors are retained: their between-parameterization scale priors differ (efficiency: half-Normal scales 0.50
+and 0.05; price error: 5 and 3), while their other specified priors are shared. Contrasts use paired
+parameterization means from the same posterior draw. The tables report marginal posterior means and equal-tailed
+95% credible intervals; these are not simultaneous intervals or Bonferroni-adjusted confidence intervals.
+
+The [recovered analysis handoff](../Statistics/bayesian-report-2026-11-06/SOURCE_HANDOFF.md)
+records 16 unweighted fits: four LLMs, two outcomes and two priors. Each used four chains with 2,000
+warmup iterations and 2,000 retained draws per chain. Its selected fits passed the monitored-parameter
+criteria (maximum R-hat 1.00456; minimum bulk ESS 1178.54), with zero divergences and three tree-depth
+hits across two fits. These are recorded sampler diagnostics, not evidence that the likelihood or pooling
+assumptions adequately describe the data. The original raw draws and full fit metadata were not
+recovered. Appendix E reports a separate fresh reproduction with retained local draws and newly
+computed diagnostics; it does not replace the original summaries above.
+
+The [dated disclosure](../Statistics/bayesian-report-2026-11-06/SOURCE_AMBIGUITY_DISCLOSURE.md)
+records removal of the erroneous failure-rate likelihood weighting after data collection: its formula
+and amended interpretation were inconsistent. The frozen plan and script remain unchanged; this
+resolution must not be represented as unambiguously preregistered. Outcome-specific parameterization selection and
+the efficiency-equivalence family C1/C3/C7 and price-equivalence family C2/C4 were also clarified after
+data collection. Joint probabilities are computed within an LLM/outcome fit, not across all outcomes
+or LLMs; no Bayesian Bonferroni adjustment is imposed and no frequentist familywise-error guarantee is
+claimed for the posterior threshold. Marginal intervals alone do not recover those joint probabilities.
+
+For Bayesian C6, the user approved the joint event after data collection on 6 November:
+`D = {e_L < 0.10, r_L < 0.10, e_L < e_ZIU, r_L < r_ZIU}`, where `e` denotes exposure rate and
+`r` realized-loss rate. The decision requires the strict posterior threshold `P(D | data) > 0.95`.
+On 7 November the user approved a joint run-record Dirichlet-process specification and six regularizer
+candidates. Each planned run is one record; legal denominator patterns `(0,0)`, `(1,0)`, and `(1,1)`
+leave undefined rates undefined. Exposure and realized-loss rates share run weights within pattern
+`(1,1)`, preserving their observed pairing. Each LLM cohort is fitted separately against its
+hash-verified symmetric ZI-U comparator. This post-data sensitivity is distinct from the recovered
+hierarchical Normal analysis and its frozen script. The [joint specification proposal](../Statistics/bayesian-report-2026-11-06/C6_MODEL_PROPOSAL.md)
+records the development of the specification; the approved specification and outputs are in
+[`Statistics/bayesian-c6-dp-2026-11-07/`](../Statistics/bayesian-c6-dp-2026-11-07/).
+The six candidates vary DP concentration `alpha` (0.5, 1, or 4), denominator-pattern base mass
+(`1/3` for each legal pattern or `(0.05, 0.05, 0.90)`), and endpoint mass `epsilon` (0.05, 0.10, or
+0.20) as listed in the [prior grid](../Statistics/bayesian-c6-dp-2026-11-07/approved_prior_grid.csv).
+For each defined rate the base measure is
+`h_epsilon = epsilon*delta_0 + epsilon*delta_1 + (1 - 2*epsilon)*Uniform(0,1)`.
+The defined-pattern-heavy candidate is explicitly a post-data, data-informed sensitivity, not a
+neutral default; the candidates are regularizers, not objective priors.
+All four inequalities are evaluated together in each joint posterior draw. The fit supports `D` for
+Gemma 4 31B, Gemini 3.1 Flash Lite and Jev 1.13 across all six candidates; it does not establish `D`
+for GPT-4o-mini or GPT-6-luna. These are post-data posterior findings under the specified assumptions, with no frequentist familywise
+guarantee. The user later authorized a separate post-data sensitivity
+comparing logit-scale regularizers for bounded efficiency; Appendix F reports those fits, which do not
+alter the recovered Bayesian summaries or primary Bonferroni analysis. The separate fresh reproduction preserves the Normal likelihood and prior constants;
+grouped-likelihood and exact-target checks support its computational refinements. Its posterior
+predictive checks reveal distributional mismatch (Appendix E), so clean sampler diagnostics do not
+establish adequacy of the statistical specification. Existing primary temperature-zero and collapse qualifications are reported
+with the primary labels; no separate Bayesian temperature-zero fit or posterior collapse-bound
+calculation is supplied by these summaries. The separate logistic-Normal sensitivity is reported in
+Appendix F. Appendix D reports the completed prior-predictive checks, executed after data collection;
+these must be distinguished from posterior predictive validation. The additional post-data
+decision-level analysis has now been computed from the supplied journals and is reported in
+Section 4.2 and Appendix G; its local reconstruction checks do not constitute a replay under the original framework wheels.
+
+**END LLM-GENERATED BAYESIAN METHODS UPDATE.**
+
+### C.2 Results
 
 **BEGIN LLM-GENERATED BAYESIAN RESULTS UPDATE (initial update 2026-11-06; C6 addition 2026-11-07; all prose, reporting code and
 generated tables in this block are LLM-generated presentation of recovered artifacts, pending author review).**
@@ -864,7 +1410,7 @@ bayes_table <- data.frame(
                               bayes_selected$hi * display_scale), check.names = FALSE
 )
 cat("\n**LLM-generated Bayesian marginal summary (pending author review).**\n\n")
-print(knitr::kable(bayes_table, row.names = FALSE))
+print(paper_table(bayes_table, row.names = FALSE))
 cat("\n\nSource: `Statistics/bayesian-report-2026-11-06/all_available_comparisons.csv`; 8,000 draws per fit.\n")
 ```
 
@@ -914,132 +1460,23 @@ or Luna does not show that either model violated the 10% tolerance. See the full
 [30-row posterior summary](../Statistics/bayesian-c6-dp-2026-11-07/posterior_summary.csv),
 [computation checks](../Statistics/bayesian-c6-dp-2026-11-07/computation_self_checks.csv), and
 [run manifest](../Statistics/bayesian-c6-dp-2026-11-07/run_manifest.json). The original recovered
-posterior archive and its marginal CSV do not supply these joint-DP draws. Appendix B reports joint
+posterior archive and its marginal CSV do not supply these joint-DP draws. Appendix E reports joint
 events and predictive checks from a separate fresh Normal reproduction. Its predictive mismatch leaves
-model-adequacy concerns unresolved. The separate
-post-data logistic-Normal sensitivity is reported in Appendix C; remaining temperature-zero/collapse
-qualifications and the decision-level analysis are outstanding, with the latter awaiting a redacted
-opportunity-level extract and replay/provenance validation. ZI-C's uniform-menu baseline can be
-computed as an exact expectation at each recorded state; no separate baseline draw is required.
-Appendix A's prior-predictive reporting does not complete these
-tasks. These secondary results are not final qualified Follow/Add/Subtract cell labels,
-and the entire secondary workflow is not represented as complete.
+concerns about the statistical specification unresolved. The separate
+post-data logistic-Normal sensitivity is reported in Appendix F. The primary temperature-zero and
+collapse checks are reported with the saved primary labels in Section 4.1 and Appendix B; the Bayesian fits do not estimate
+temperature-zero posteriors or a separate posterior collapse scenario. The completed exploratory decision-level calculations appear in the
+main-text Section 4.2 and remain pending independent and author review. Appendix D's prior-predictive
+reporting has its own diagnostic scope. The Bayesian marginal results and their reported joint events
+remain distinct from the primary parameterization labels and are not combined into one cross-outcome verdict.
 
 **END LLM-GENERATED BAYESIAN RESULTS UPDATE.**
 
----
 
-## 5. Discussion
-
-**BEGIN LLM-GENERATED DISCUSSION (pending author review).**
-
-Read through Simon’s *The Architecture of Complexity*, the results draw attention to how trader
-policies and auction rules relate to market-level outcomes (Simon 1962). This is an interpretive
-connection: the experiment does not identify a general causal mechanism linking auction rules to
-outcomes or establish the auction’s technical hierarchy or near-decomposability.
-
-Imas, Koh, and Legg’s equilibrium analysis concerns endogenous firm composition and scale under
-specified technology and replacement-stability conditions; it includes competitive equilibria when
-such equilibria exist, though this need not hold generally (Imas, Koh, and Legg 2026). Whereas their
-model endogenizes firm organization, this experiment holds the auction institution fixed and compares
-stateless trader policies within its rules.
-
-**LLM-generated addition (pending author review):** Simon’s architectural question may also motivate
-future AI-alignment research by directing attention to how system organization shapes component
-behavior. This is a prospective motivation, not a result established by Simon or this experiment; the
-study does not operationalize or evaluate alignment.
-
-The results do not support a single verdict about whether LLM traders “behave like” zero-intelligence
-traders. The five-model confirmatory analysis shows that classifications vary by contrast and model.
-For example, C1 is unresolved for Gemini, while C3 is materially lower for four models and unresolved
-for Gemma. C5 is unresolved for Gemini in the primary analysis. The effect and interval table in
-Section 4 reports the corresponding estimates and qualifications. Taken together, these results show
-both differences and variability. Unresolved findings do not establish equality, and the approximate
-bootstrap classifications have no finite-sample guarantee.
-
-This interpretation keeps the market literature in view. Gode and Sunder remain the principal
-zero-intelligence benchmark, and the present comparisons do not refute their result (Gode and Sunder
-1993). Smith provides qualified context for experimental work on markets and information (Smith 1982).
-The present discussion builds on this benchmark literature by treating auction rules as part of the
-setting through which trader policies operate; it does not imply an opposition or historical lineage
-among these works.
-
-The secondary analyses address different questions. The recovered Bayesian summaries cover four LLMs,
-not Luna, and their intervals are marginal rather than simultaneous. The fresh Normal reproduction
-reports predictive mismatch, so acceptable sampling diagnostics do not establish model adequacy. The
-post-data logistic-Normal analysis is a prior sensitivity, not a replacement for the confirmatory
-analysis. The separate post-data joint-DP C6 analysis supports its specified event for Gemma, Gemini,
-and Jev across six candidate regularizers; it does not establish the event for GPT-4o-mini or Luna.
-“Not established” does not show that a tolerance was violated. These analyses should not be combined
-into one confirmatory verdict.
-
-The conclusions apply to stateless policies, one continuous double auction, and the finite worlds,
-prompt tiers, and other configurations studied. Tier A and Tier B provide different information, so
-their comparisons concern those specified prompt conditions. Similar outcomes do not show that an LLM
-implements a control’s internal rule or establish general LLM cognition.
-
-**END LLM-GENERATED DISCUSSION.**
 
 ---
 
-## 6. Conclusion
-
-**BEGIN LLM-GENERATED CONCLUSION (pending author review).**
-
-This study compares stateless LLM trader policies with coded controls in one continuous double
-auction. Simon’s *The Architecture of Complexity* provides an interpretive frame for asking how
-decision rules and the organization of interaction relate to market-level outcomes (Simon 1962). Across
-the tested models and conditions, the results show both measured differences and variation; they do
-not support one uniform verdict, and unresolved contrasts do not establish equality.
-
-The study’s contribution is bounded: it describes how stateless trader policies operate within one
-auction institution and how their outcomes vary across the tested configurations. The primary
-confirmatory findings remain tied to five models, eight contrasts per model, the within-model
-Bonferroni level of 0.00625, and the approximate-bootstrap qualification. The recovered Bayesian
-summaries, fresh Normal reproduction, logistic-Normal sensitivity, and joint-DP C6 analysis remain
-separate analyses with their own limits. The joint-DP analysis supports its approved event for Gemma,
-Gemini, and Jev across six candidate regularizers and does not establish it for GPT-4o-mini or Luna.
-
-These findings apply to the stateless policies, auction institution, and configurations studied.
-
-**END LLM-GENERATED CONCLUSION.**
-
----
-
-## References
-
-*Chicago author-date. Limited, for now, to the entries verified in
-`Projects/AgenticCapital/references/bibliography.bib`. Simon's article metadata was verified against
-the JSTOR record and primary-text scan on 2026-11-07; other source records retain their existing
-verification status. Sources marked
-`[verify: ...]` above are not yet bibliography entries and must not be cited as settled references until
-`@reference-manager` verifies them; this mirrors the specification's own convention. No Chicago CSL file
-is yet vendored in this repository, so these are set as static text rather than generated by citeproc;
-once one is added, this list can be replaced by `bibliography:`/`csl:` YAML fields and in-text `@key`
-citations.*
-
-Caton, James. 2026. *baseAgent*. Version 0.1.0, commit 281a8de. Software, private repository.
-https://github.com/jlcatonjr/baseAgent.
-
-Gjerstad, Steven, and John Dickhaut. 1998. "Price Formation in Double Auctions." *Games and Economic
-Behavior* 22 (1): 1-29. https://doi.org/10.1006/game.1997.0576.
-
-Gode, Dhananjay K., and Shyam Sunder. 1993. "Allocative Efficiency of Markets with Zero-Intelligence
-Traders: Market as a Partial Substitute for Individual Rationality." *Journal of Political Economy* 101
-(1): 119-137. https://doi.org/10.1086/261868.
-
-Smith, Vernon L. 1982. "Markets as Economizers of Information: Experimental Examination of the 'Hayek
-Hypothesis.'" *Economic Inquiry* 20 (2): 165-179. https://doi.org/10.1111/j.1465-7295.1982.tb01149.x.
-
-Simon, Herbert A. 1962. "The Architecture of Complexity." *Proceedings of the American Philosophical
-Society* 106 (6): 467-482. https://www.jstor.org/stable/985254.
-
-Imas, Alex, Andrew Koh, and Shane Legg. 2026. "Organizing Intelligence." arXiv:2611.05417v1 [econ.TH].
-https://arxiv.org/abs/2611.05417.
-
----
-
-## Appendix A. Prior-predictive checks
+## Appendix D. Prior-predictive checks
 
 **BEGIN LLM-GENERATED PRIOR-PREDICTIVE APPENDIX (2026-11-06; prose, reporting code and
 generated table pending author review).**
@@ -1048,9 +1485,9 @@ The [prior-predictive package](../Statistics/bayesian-report-2026-11-06/prior-pr
 implements the planned prior check under the frozen, untruncated Normal likelihood and Priors A/B.
 Execution and plotting choices were made on 6 November, after data collection; these checks were not
 executed before collection. No observed outcomes or posterior fits enter them. Each of 100,000
-independent draws samples a new hierarchy, one new cell mean and one new run outcome; this marginal
-new-cell/new-run simulation is not a joint contrast-family simulation. The loss-share check assesses
-the specified realized-loss prior only and does not supply an approved joint model or priors for
+independent draws samples a new hierarchy, one new parameterization mean and one new run outcome; this marginal
+prediction for a new parameterization and run is not a joint contrast-family prediction. The loss-share check assesses
+the specified realized-loss prior only and does not supply an approved joint specification or priors for
 Bayesian C6's now-approved event.
 
 ```{r prior-predictive-summary, results='asis'}
@@ -1077,13 +1514,13 @@ prior_table <- data.frame(
   check.names = FALSE
 )
 cat("\n**LLM-generated prior-predictive support table (pending author review).**\n\n")
-print(knitr::kable(prior_table, row.names = FALSE))
+print(paper_table(prior_table, row.names = FALSE))
 ```
 
-The untruncated model assigns substantial prior-predictive mass outside the outcomes' natural
+The untruncated Normal specification assigns substantial prior-predictive mass outside the outcomes' natural
 support. For efficiency and realized-loss share, the check includes both ends of [0,1]; for absolute
 price error it checks only negative values and does not assess the grid-dependent upper bound.
-The six figures show cell-mean and run-outcome distributions:
+The six figures show parameterization-mean and run-outcome distributions:
 [efficiency A](../Statistics/bayesian-report-2026-11-06/prior-predictive/eff_prior_A.pdf),
 [efficiency B](../Statistics/bayesian-report-2026-11-06/prior-predictive/eff_prior_B.pdf),
 [price error A](../Statistics/bayesian-report-2026-11-06/prior-predictive/abs_err_prior_A.pdf),
@@ -1091,15 +1528,15 @@ The six figures show cell-mean and run-outcome distributions:
 [realized-loss share A](../Statistics/bayesian-report-2026-11-06/prior-predictive/loss_share_prior_A.pdf)
 and [realized-loss share B](../Statistics/bayesian-report-2026-11-06/prior-predictive/loss_share_prior_B.pdf).
 The plots display the central 99% on their axes; all draws enter the summaries without truncation.
-These results diagnose implications of the frozen specification. They neither establish posterior
-model adequacy nor automatically authorize changing the model or accepting final classifications.
+These results diagnose implications of the frozen specification. They neither establish the statistical specification's adequacy against the data
+nor automatically authorize changing that specification or accepting final classifications.
 The [manifest](../Statistics/bayesian-report-2026-11-06/prior-predictive/manifest.json) records provenance.
 
 **END LLM-GENERATED PRIOR-PREDICTIVE APPENDIX.**
 
 ---
 
-## Appendix B. Fresh Normal-model reproduction and predictive checks
+## Appendix E. Fresh Normal reproduction and predictive checks
 
 **BEGIN LLM-GENERATED NORMAL-REPRODUCTION APPENDIX (prose, code and generated tables
 pending author review).**
@@ -1110,7 +1547,7 @@ constants. This is a new RStan execution, separate from the recovered original C
 Sixteen first attempts, eight longer-warmup retries and six exact-target centered refinements were
 retained separately. Selection used diagnostics only: eight first attempts, two retries and six centered
 refinements were selected, with no concatenation of attempts. These post-data computational refinements
-are not newly attributed preregistered rejection criteria. The 64-cell grouped/run-level likelihood
+are not newly attributed preregistered rejection criteria. The 64-parameterization grouped/run-level likelihood
 checks and 144 fixed-parameter centered/noncentered target checks passed; no likelihood or prior was changed.
 
 ```{r fresh-normal-reproduction, results='asis'}
@@ -1138,18 +1575,18 @@ for (i in seq_len(nrow(fresh_selection))) {
   p <- fresh_pp[fresh_pp$model == s$model & fresh_pp$outcome == s$outcome & fresh_pp$prior == s$prior, ]
   if (!all(is.finite(c(rhat, ess, divergences, depth_hits, bfmi))) ||
       rhat >= 1.01 || ess <= 400 || divergences != 0 || depth_hits != 0 || bfmi < .2 ||
-      nrow(p) != if (s$outcome == "eff") 10L else 6L) stop("Invalid selected fit or cell coverage.")
+      nrow(p) != if (s$outcome == "eff") 10L else 6L) stop("Invalid selected fit or parameterization coverage.")
   fresh_fit_rows[[i]] <- data.frame(
     Model = s$model, Outcome = s$outcome, Prior = s$prior,
     Attempt = if (s$selected_attempt == "third") "centered" else s$selected_attempt,
     `Max R-hat` = sprintf("%.4f", rhat), `Min bulk ESS` = sprintf("%.1f", ess),
     `Max outside support (%)` = sprintf("%.3f", 100 * max(p$predictive_outside_natural_support)),
-    `Extreme skew tails / cells` = paste0(sum(p$ppc_skew_upper < .025 | p$ppc_skew_upper > .975), "/", nrow(p)),
+    `Extreme skew tails / parameterizations` = paste0(sum(p$ppc_skew_upper < .025 | p$ppc_skew_upper > .975), "/", nrow(p)),
     check.names = FALSE
   )
 }
 cat("\n**LLM-generated selected-fit and predictive-check summary (fresh reproduction; pending author review).**\n\n")
-print(knitr::kable(do.call(rbind, fresh_fit_rows), row.names = FALSE))
+print(paper_table(do.call(rbind, fresh_fit_rows), row.names = FALSE))
 joint_events <- fresh_events[grepl("_joint_equivalence|^C8_all_five", fresh_events$event), ]
 if (nrow(joint_events) != 32L || any(joint_events$draws != 8000) ||
     anyDuplicated(joint_events[c("model", "outcome", "prior", "event")]) ||
@@ -1165,26 +1602,26 @@ joint_table <- data.frame(
                 formatC(joint_events$mcse, format = "g", digits = 4L)), check.names = FALSE
 )
 cat("\n\n**LLM-generated joint-event table (fresh reproduction; pending author review).**\n\n")
-print(knitr::kable(joint_table, row.names = FALSE))
-cat(sprintf("\n\nDescriptive skew-tail flags: %d of %d cell/prior checks fall outside [0.025, 0.975]; maximum predicted natural-support violation: %.3f%%.\n",
+print(paper_table(joint_table, row.names = FALSE))
+cat(sprintf("\n\nDescriptive skew-tail flags: %d of %d checks by parameterization and prior fall outside [0.025, 0.975]; maximum predicted natural-support violation: %.3f%%.\n",
             sum(fresh_pp$ppc_skew_upper < .025 | fresh_pp$ppc_skew_upper > .975), nrow(fresh_pp),
             100 * max(fresh_pp$predictive_outside_natural_support)))
 ```
 
 All 16 selected chain sets have zero divergences and tree-depth hits; their maximum R-hat is
-1.00714 and minimum bulk ESS is 866.55. Yet 91 of 128 cell/prior skew-tail checks lie outside
+1.00714 and minimum bulk ESS is 866.55. Yet 91 of 128 skew-tail checks by parameterization and prior lie outside
 [0.025, 0.975], and the largest posterior-predictive natural-support violation is approximately
-11.593%. The 128 rows are model/outcome/cell/prior checks, including reused control blocks across
-model fits; they are not independent tests or 128 distinct experimental cells. These are descriptive
+11.593%. The 128 rows are checks by LLM, outcome, parameterization and prior, including reused control blocks across
+LLM-specific fits; they are not independent tests or 128 distinct experimental parameterizations. These are descriptive
 diagnostics, not calibrated p-values or a familywise rejection test. The largest support violation
-concerns a Normal prediction for a new run in a control cell; it is neither an LLM failure probability
+concerns a Normal prediction for a new run in a control parameterization; it is neither an LLM failure probability
 nor an estimate of bias in a contrast.
-The predictive checks use 1,000 replicated datasets per cell; support probabilities are averaged
+The predictive checks use 1,000 replicated datasets per parameterization; support probabilities are averaged
 analytically over posterior draws. Efficiency checks both ends of [0,1]; price error checks only
 negative values, not the grid-dependent upper bound. The mismatch between observed skewness and the
 Normal predictive distribution, together with mass outside natural support, prevents treating clean
-sampling as validation of model adequacy. Appendix C reports the user-authorized post-data
-logistic-Normal sensitivity; it is exploratory and does not establish improved model adequacy.
+sampling as validation of the statistical specification. Appendix F reports the user-authorized post-data
+logistic-Normal sensitivity; it is exploratory and does not establish improved adequacy of the statistical specification.
 
 The joint table uses shared draws within each outcome fit. Its equivalence families C1/C3/C7
 (margin 0.02) and C2/C4 (margin 2) were specified after data collection; C8 requires all five
@@ -1193,16 +1630,16 @@ is estimated. Zero or one sampled indicator proportions are Monte Carlo estimate
 certainty. Their MCSE is unavailable when every sampled indicator is identical, and is displayed that way.
 The [48 fresh marginal summaries](../Statistics/bayesian-report-2026-11-06/normal-reproduction/marginal_contrasts.csv)
 and [176 event summaries](../Statistics/bayesian-report-2026-11-06/normal-reproduction/event_probabilities.csv)
-remain separately labeled and do not overwrite the original table or supply final qualified cell labels.
+remain separately labeled and do not overwrite the original table or supply final qualified parameterization labels.
 Complete arrays for all 30 attempts remain in local gitignored scratch; the
 [archive manifest](../Statistics/bayesian-report-2026-11-06/normal-reproduction/posterior_archive_manifest.json)
 records paths and hashes, not portable copies of the arrays. The separate post-data joint-DP C6 fit
-and its results are reported in Section 3.10; they are not part of this Normal reproduction and do not
+and its results are reported in Appendix C; they are not part of this Normal reproduction and do not
 alter its diagnostics or the frozen analysis.
 
 **END LLM-GENERATED NORMAL-REPRODUCTION APPENDIX.**
 
-## Appendix C. Post-data logistic-Normal efficiency sensitivity
+## Appendix F. Post-data logistic-Normal efficiency sensitivity
 
 **BEGIN LLM-GENERATED LOGISTIC-NORMAL SENSITIVITY APPENDIX (methods, interpretation, code and
 generated table pending author review).**
@@ -1212,25 +1649,25 @@ on the logit scale. It is separate from the recovered Bayesian analysis, the fre
 and the primary frequentist Bonferroni analysis. It supplies no new Bonferroni result and does not
 change the registered analysis. Exact efficiency observations at 0 and 1 are retained as point-mass
 categories; only strict-interior observations are logit transformed. Within each model's ten selected
-cells, interior logit outcomes follow a hierarchical logistic-Normal model with global location
-`nu ~ Normal(0, 2)`, cell locations `eta_c = nu + tau*z_c`, `z_c ~ Normal(0, 1)`,
-`tau ~ HalfNormal(s_tau)`, and cell scales `sigma_c ~ HalfNormal(s_sigma)`. The nine crossed settings
+parameterizations, interior logit outcomes follow a hierarchical logistic-Normal specification with global location
+`nu ~ Normal(0, 2)`, parameterization locations `eta_c = nu + tau*z_c`, `z_c ~ Normal(0, 1)`,
+`tau ~ HalfNormal(s_tau)`, and parameterization scales `sigma_c ~ HalfNormal(s_sigma)`. The nine crossed settings
 `s_tau, s_sigma in {0.5, 1, 2}` were fit under each of two endpoint priors,
 `Dirichlet(0.5, 9, 0.5)` and `Dirichlet(1, 18, 1)`, for 72 fits total. Both endpoint priors have
 expected probability 0.05 at zero and 0.05 at one; this sensitivity varies concentration, not expected
-endpoint mass. The ten cells are partially pooled within each model despite spanning different LLM
-conditions and control strategies. The continuous interior model approximates the finite ratio grid used
+endpoint mass. The ten parameterizations are partially pooled within each model despite spanning different LLM
+conditions and control strategies. The continuous interior specification approximates the finite ratio grid used
 to record efficiency; neither exchangeability nor this approximation is established by this analysis.
 
 The estimand is unconditional mean efficiency, including its endpoint masses:
 `p_1 + p_interior * E[logit^{-1}(X_c)]`. C1 is LS-B minus symmetric ZI-C; C3 is LT-B minus steep
 ZI-C; C7 is LS-B minus LS-A within the same LLM. A positive contrast favors the first term. The six
 control blocks recur across the four separate LLM fits, so their estimates are not independent across
-models. The prior-predictive check used 25,000 draws per cell/scenario. Prior means center near 0.50
+models. The prior-predictive check used 25,000 draws per parameterization and scenario. Prior means center near 0.50
 with broad tails. At `n=1000`, expected endpoint counts are 50 per boundary; the 97.5th-percentile
 count ranges from about 228–246 under the weaker endpoint prior and 173–183 under the tighter one.
 The sample-mean bands use a Normal approximation, not generated datasets; this check documents prior
-implications and does not establish model adequacy.
+implications and does not establish adequacy of the statistical specification.
 
 All 72 selected fits pass the final sampler gate: maximum R-hat 1.00842, minimum bulk ESS 981.31,
 zero divergences, zero hits at the configured tree-depth cap, and minimum E-BFMI 0.74089. The selected fits comprise 40 first
@@ -1244,7 +1681,7 @@ contrasts, with 95% credible intervals below the −2 percentage-point margin. G
 are consistently negative; C3 remains beyond −2 points, while C1 lies close to that margin. For Gemma,
 C1 remains near zero, while C3 is positive by approximately 1.15–1.49 points but its posterior mass
 crosses zero and the ±2-point margin. C7 is near-equivalent for GPT-4o-mini, and strongly positive for
-Gemma, Gemini and Jev. These are conditional posterior summaries across the specified post-data model
+Gemma, Gemini and Jev. These are conditional posterior summaries under the post-data statistical specification
 and priors, not frequentist significance claims or revised primary classifications.
 
 ```{r logistic-normal-sensitivity, results='asis'}
@@ -1279,16 +1716,68 @@ logit_table <- data.frame(
   check.names = FALSE
 )
 cat("**LLM-generated prior-sensitivity range table; pending author review. Each range spans 18 prior settings.**\n\n")
-print(knitr::kable(logit_table, row.names = FALSE))
+print(paper_table(logit_table, row.names = FALSE))
 cat(sprintf("\n\nThe table spans %d final fits, with maximum R-hat %.5f, minimum bulk ESS %.1f, zero divergences, zero tree-depth hits, and minimum E-BFMI %.4f.\n",
             nrow(logit_diag), max(logit_diag$max_rhat), min(logit_diag$min_bulk_ess), min(logit_diag$min_ebfmi)))
 ```
 
 This is a prior sensitivity analysis, not a posterior-predictive validation. The endpoint-prior mean,
-global-location prior, cell-pooling structure and continuous approximation remain fixed. Bayesian C6
-was fitted separately using the approved post-data joint-DP model; those results are reported in
-Section 3.10 and are not part of this logistic-Normal sensitivity. See the
+global-location prior, pooling across parameterizations and continuous approximation remain fixed. Bayesian C6
+was fitted separately using the approved post-data joint-DP specification; those results are reported in
+Appendix C and are not part of this logistic-Normal sensitivity. See the
 [analysis package](../Statistics/bayesian-report-2026-11-06/logistic-normal-sensitivity/README.md)
 for full diagnostics, scripts, output files, hashes and retained-draw locations.
 
 **END LLM-GENERATED LOGISTIC-NORMAL SENSITIVITY APPENDIX.**
+
+
+---
+
+## Appendix G. Decision-level definitions and validation
+
+**BEGIN LLM-GENERATED DECISION-LEVEL METHODS (2026-11-07; pending independent and author review).**
+
+After data collection, we examined quote choices in the states recorded in the five current
+confirmatory cohorts. The journal analysis includes the exact 2,983 frozen-plan runs and excludes
+pilots, diagnostics, temperature-zero robustness runs, and earlier cohorts. It covers 5,080,095
+decision opportunities, including 4,177 unusable replies. Archive, journal, event-stream and
+code-identity hashes were checked against the supplied manifest and saved run records. Local checks
+reconstructed prompts, reply parsing, activation order, book transitions, trades and final wealth;
+the native decision measures agreed with the saved results. These checks validate the supplied
+execution path under the retained analysis code and current helpers. They are not an original-wheel
+replay, a fresh provider rerun, or an independent audit of the entire simulator. Independent agent
+review remains pending.
+
+For each usable quote `q`, let `U` be a uniform draw from the trader's legal menu at that opportunity
+and let `mu = E[U]`. The matched benchmark is ZI-C for no-loss-constrained menus and ZI-U for the
+unconstrained LS-U menu. The **signed claim gap** is `mu - q` for a buyer and `q - mu` for a seller:
+positive values indicate more demanding quotes and negative values more concessive quotes, relative
+to the menu mean. This measures quoted surplus rather than realized earnings. The **absolute-center
+excess** is `abs(q - mu) - E[abs(U - mu)]`; positive values indicate more extreme quotes by this
+moment and negative values more central quotes. The uniform baseline's own absolute deviation is
+generally positive, so it is explicitly subtracted. Supplementary pairwise and menu-span-normalized
+moments are retained in the analysis package. These moments do not identify an entire policy
+distribution, and a zero departure does not establish uniform-random behavior.
+
+On opportunities with a strictly profitable standing offer, the **take gap** is the actual take
+indicator minus the share of legal uniform-menu quotes that would cross that offer. An unusable reply
+counts as not taking in this measure. Quote-direction and quote-distance measures instead condition
+on usable replies; unusable replies are never imputed as quotes or zero quote departures. All
+uniform expectations are computed exactly from the menu without a separate baseline draw.
+
+Each metric first averages its defined opportunities within a run, then gives equal weight to each
+run with a defined metric within a model, parameterization and role. Buyer and seller summaries are also retained
+separately. A run without a qualifying profitable crossing has an undefined take gap, with its
+exclusion recorded in the defined-run denominator. Descriptive 95% percentile-bootstrap intervals
+use 4,999 resamples of runs, seed 20261107. They are approximate marginal intervals, without
+multiplicity adjustment or a new confirmatory classification. The tidyverse R script reads validated
+run aggregates; the manuscript reads its saved summaries without re-extracting journals or
+resampling. The [analysis report and reproducible code](../Statistics/decision-level-2026-11-07/REPORT.md)
+record definitions, source identities and local checks.
+
+The benchmark is evaluated at each policy's own realized states. This is a description of choices
+within observed market paths, not an estimate of market outcomes under an entire replacement policy
+or a test of internal reasoning. Conditioning quote metrics on usable replies also selects a subset
+of opportunities. These exploratory results do not replace the registered contrasts or their labels.
+
+**END LLM-GENERATED DECISION-LEVEL METHODS.**

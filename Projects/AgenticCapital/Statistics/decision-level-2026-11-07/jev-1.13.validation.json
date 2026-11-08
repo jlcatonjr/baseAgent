@@ -1,0 +1,26 @@
+{
+  "model": "jev-1.13",
+  "cohort": 1,
+  "configuration": 16,
+  "archive_sha256": "87a4d6fdd2affa80f482094fcd4f83dbc7404ab7242fd9811f8779735e8cfa4d",
+  "extractor_sha256": "8864e14eb132e335b8cb6d10ac234b8280e865c69bf1bde0553cf665c1463ffb",
+  "prompt_renderer_sha256": "ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf",
+  "journal_validator_sha256": "886c8c9c23d7b0ebda56ebde203b3f44282f8a0f2ff3e6367d90fcc12a6a978a",
+  "reply_parser_sha256": "f93c1b289f433ff92b2c311f26fc9a393140ef2141e1e2799930997e988d442b",
+  "manifest_journals": 940,
+  "validated_confirmatory_runs": 860,
+  "cells": {
+    "LL-B": 60,
+    "LS-A": 160,
+    "LS-B": 160,
+    "LS-U": 240,
+    "LT-B": 240
+  },
+  "runs_sha256": "6a5792d29bddf44077ab84bc3e4129454044e4acffd9b28c9585e87707a227c3",
+  "analysis_sha256": "66faeeb8022ba840f44a40610d1f4ef6b527fdbe962ff6f6baf74608b86822d6",
+  "plan_sha256": "987f3713fa94553febbba0ce24922d35107a1334d84ddab37ff50a228de491c3",
+  "configuration_sha256": "36333465549a521d4bfd0d0f101501ac4b01bac25f4193ebf4372202cb7b2df7",
+  "checks": "archive/member/journal/trace/code hashes; exact planned seeds; request/receipt integrity; prompt re-render; reply parse; activation RNG; quote/book/trade/wealth replay; saved native measure reconciliation",
+  "historical_code_replay": false,
+  "independent_agent_review": false
+}

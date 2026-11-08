@@ -1,26 +1,56 @@
 % Bibliography: AgenticCapital (continuous double auction / call auction models, models/cda)
 %
 % Verification legend (see the note on each entry):
-%   VERIFIED = bibliographic record confirmed 2026-09-29 against the CrossRef API (by the orchestrator)
+%   VERIFIED = bibliographic or claim-level evidence checked as specified in the entry's dated note
 %   UNVERIFIED = the claim or content named in the note has not been confirmed against the source body
 %
 % Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
 % human to confirm, NOT proof. A verified record confirms that the source exists and that its
 % metadata is correct. It does not confirm any particular reading of the source's content.
 %
-% ---------------------------------------------------------------------------
-% PENDING VERIFICATION (deliberately NOT entered as a BibTeX record)
-% ---------------------------------------------------------------------------
-%   Cliff, Dave. 1997. HP Labs technical report HPL-97-91 (the ZIP trading strategy).
-%   Status: UNVERIFIED. The record could not be verified from this environment on 2026-09-29
-%   (HP Labs host unreachable; the registries returned no record). It is a technical report
-%   and is not peer-reviewed. Kevin's config labels its ZIP parameters
-%   "BSE reference parameters [verify]". Do not cite it and do not add an entry until the
-%   record has been confirmed against a primary source.
+% Claim-level source checks and implementation distinctions for Cliff--Bruten,
+% Gjerstad--Dickhaut and Smith 1962 are recorded in
+% references/verification/2026-11-07-manuscript-citations.md.
 
 % ---------------------------------------------------------------------------
 % Experimental and computational double-auction market literature
 % ---------------------------------------------------------------------------
+
+@article{Smith1962Competitive,
+  author       = {Smith, Vernon L.},
+  title        = {An Experimental Study of Competitive Market Behavior},
+  journal      = {Journal of Political Economy},
+  year         = {1962},
+  month        = apr,
+  volume       = {70},
+  number       = {2},
+  pages        = {111--137},
+  doi          = {10.1086/258609},
+  url          = {https://www.jstor.org/stable/1861810},
+  note         = {VERIFIED 2026-11-07: University of Chicago publisher record and JSTOR issue record
+                  confirm metadata. Original article scan, p. 116, defines the convergence coefficient
+                  using transaction-price deviations about equilibrium, expressed relative to that
+                  equilibrium price. The study uses its competitive-interval midpoint as the reference.}
+}
+
+@techreport{CliffBruten1997HPL9791,
+  author       = {Cliff, Dave and Bruten, Janet},
+  title        = {Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments},
+  institution  = {Hewlett-Packard Laboratories},
+  type         = {Technical Report},
+  number       = {HPL-97-91},
+  year         = {1997},
+  month        = aug,
+  url          = {https://shiftleft.com/mirrors/www.hpl.hp.com/techreports/97/HPL-97-91.pdf},
+  urldate      = {2026-11-07},
+  note         = {VERIFIED 2026-11-07 against the original HP report scan: cover names Dave Cliff and
+                  Janet Bruten, HPL-97-91, August 1997. The HP metadata mirror agrees; Bristol's
+                  single-author June record is not used to identify this version. Cover abstract
+                  supports asymmetric-market motivation; sections 6.1--6.2 and Appendix A.4.2,
+                  pp. 80--83, supply ZIP adaptation and momentum code. Technical report, not peer-reviewed.
+                  Study-specific grid, public-feed and latent-versus-posted learning adaptations
+                  are documented separately; no exact literature-replication claim is made.}
+}
 
 @article{Smith1982Hayek,
   author       = {Smith, Vernon L.},
@@ -61,8 +91,12 @@
   number       = {1},
   pages        = {1--29},
   doi          = {10.1006/game.1997.0576},
-  note         = {VERIFIED (CrossRef API, 2026-09-29). Used for the GD strategy in models/cda.
-                  Declared deviation: beliefs are evaluated on grid points, not on a cubic spline.}
+  url          = {https://www.sciencedirect.com/science/article/pii/S0899825697905765},
+  note         = {VERIFIED (CrossRef API, 2026-09-29; publisher record and original article body,
+                  2026-11-07). Sections 2.4.1--2.4.2 describe acceptance beliefs and trade-history
+                  memory; section 2.4.4 uses cubic spline interpolation; section 3.3 reports L=5.
+                  The study's GD comparator evaluates beliefs and expected earnings on its legal
+                  grid, without the original spline interpolation.}
 }
 
 % ---------------------------------------------------------------------------
