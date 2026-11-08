@@ -1,0 +1,7 @@
+{
+  "seed": 20261108,
+  "resamples": 4999,
+  "inference": "Post-data marginal percentile run bootstrap; no multiplicity adjustment; independent resampling across parameterizations; shared control blocks are reused",
+  "max_primary_mean_difference": 7.5495e-15,
+  "provider_calls": 0
+}

@@ -1,0 +1,11 @@
+{
+  "seed": 20261109,
+  "resamples": 4999,
+  "role_records": 8266,
+  "matched_confirmatory_runs": 2983,
+  "max_any_loss_error": 2.7756e-17,
+  "uncertainty": "Marginal percentile run bootstrap; roles share run weights; independent parameterizations; no multiplicity adjustment",
+  "accounting_identity_max_error": 1.7764e-14,
+  "no_primary_reclassification": true,
+  "provider_calls": 0
+}

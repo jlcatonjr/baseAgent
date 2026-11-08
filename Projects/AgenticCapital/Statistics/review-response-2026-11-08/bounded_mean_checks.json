@@ -1,0 +1,62 @@
+[
+  {
+    "model": "gpt-4o-mini",
+    "metric": "exposure_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gpt-4o-mini",
+    "metric": "realized_loss_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gemma-4-31b-it-deepinfra",
+    "metric": "exposure_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gemma-4-31b-it-deepinfra",
+    "metric": "realized_loss_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gemini-3.1-flash-lite",
+    "metric": "exposure_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gemini-3.1-flash-lite",
+    "metric": "realized_loss_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "jev-1.13",
+    "metric": "exposure_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "jev-1.13",
+    "metric": "realized_loss_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gpt-6-luna",
+    "metric": "exposure_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  },
+  {
+    "model": "gpt-6-luna",
+    "metric": "realized_loss_share",
+    "upper_bound_matches_primary_tail": true,
+    "new_lower_bound_validated": true
+  }
+]
