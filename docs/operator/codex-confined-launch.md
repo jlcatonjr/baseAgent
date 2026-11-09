@@ -1,6 +1,6 @@
 # Running Codex on baseAgent: the confined launcher, and the confinement test (CX-5)
 
-From baseAgent 2.0.0, Codex is unfrozen (D73, Jim, 6 November 2026). agentteams v1.0.4 renders the team for Codex
+From baseAgent 2.0.0, Codex is unfrozen (D73, Jim, 6 November 2026). agentteams renders the team for Codex (v1.0.4 at D73, v1.1.0 from the 2.0.0 lock)
 under `write_policy: "orchestrator-only"`. These are the rules for running it, and the test that shows the
 confinement holds. The test is John's to run and report.
 

@@ -1,7 +1,7 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 # SETUP-REQUIRED.md
 
-The following **15 placeholder(s)** could not be automatically resolved
+The following **21 placeholder(s)** could not be automatically resolved
 for project **baseAgent** and require manual attention.
 
 ---
@@ -150,6 +150,66 @@ agent files and replace with the correct value.
 
 **Found in:** `references/ref-bibtex-reference.md`
 **Context:** The reference file for 'BibTeX' is missing a tool-specific usage patterns and pitfalls. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
+
+**Action required:** Search for `{MANUAL:TOOL_COMMON_PATTERNS}` across all generated
+agent files and replace with the correct value.
+
+---
+
+## 16. `{TOOL_DOCS_URL}`
+
+**Found in:** `references/ref-wit-bindgen-rt-reference.md`
+**Context:** The reference file for 'wit-bindgen-rt' is missing a official documentation URL. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
+
+**Action required:** Search for `{MANUAL:TOOL_DOCS_URL}` across all generated
+agent files and replace with the correct value.
+
+---
+
+## 17. `{TOOL_API_SURFACE}`
+
+**Found in:** `references/ref-wit-bindgen-rt-reference.md`
+**Context:** The reference file for 'wit-bindgen-rt' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
+
+**Action required:** Search for `{MANUAL:TOOL_API_SURFACE}` across all generated
+agent files and replace with the correct value.
+
+---
+
+## 18. `{TOOL_COMMON_PATTERNS}`
+
+**Found in:** `references/ref-wit-bindgen-rt-reference.md`
+**Context:** The reference file for 'wit-bindgen-rt' is missing a tool-specific usage patterns and pitfalls. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
+
+**Action required:** Search for `{MANUAL:TOOL_COMMON_PATTERNS}` across all generated
+agent files and replace with the correct value.
+
+---
+
+## 19. `{TOOL_DOCS_URL}`
+
+**Found in:** `references/ref-baseagent-reference.md`
+**Context:** The reference file for 'baseagent' is missing a official documentation URL. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
+
+**Action required:** Search for `{MANUAL:TOOL_DOCS_URL}` across all generated
+agent files and replace with the correct value.
+
+---
+
+## 20. `{TOOL_API_SURFACE}`
+
+**Found in:** `references/ref-baseagent-reference.md`
+**Context:** The reference file for 'baseagent' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
+
+**Action required:** Search for `{MANUAL:TOOL_API_SURFACE}` across all generated
+agent files and replace with the correct value.
+
+---
+
+## 21. `{TOOL_COMMON_PATTERNS}`
+
+**Found in:** `references/ref-baseagent-reference.md`
+**Context:** The reference file for 'baseagent' is missing a tool-specific usage patterns and pitfalls. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
 
 **Action required:** Search for `{MANUAL:TOOL_COMMON_PATTERNS}` across all generated
 agent files and replace with the correct value.

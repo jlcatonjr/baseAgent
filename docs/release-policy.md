@@ -49,7 +49,7 @@ How collaborators work within this policy (branches, installs, contributions, ba
 - Frozen for 1.0 (D63; shared policy s5, operator ruling 2026-10-16): baseAgent's roster includes adopted agents, which
   agentteams 1.0 cannot narrow on Codex, so the 1.x sync rendered Copilot, Claude and Goose only.
 - **Unfrozen in 2.0.0** (D73, Jim, 6 November 2026; it partly supersedes D63, and Jim's Ed25519-signed row supersedes
-  the #210 row). agentteams v1.0.4 renders the team natively under `write_policy: "orchestrator-only"` (D52): a role
+  the #210 row). agentteams (v1.0.4 at D73, v1.1.0 from the 2.0.0 lock) renders the team natively under `write_policy: "orchestrator-only"` (D52): a role
   gate (`.agentteams/bin/codex-role-gate.py`, wired by `.codex/hooks.json`) limits every spawned agent, adopted ones
   included, to the read-only `agentteams_readfs` tools. It holds only through agentteams' launcher,
   `.codex/confined-run.example.sh`, which pins the hook files' digests and runs Codex with the bypass flags inside the
