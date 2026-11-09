@@ -258,8 +258,8 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 635307cd731d26b1bd1351db97a8ce834dc5a8bfbce83286f5b850470b6b7029.
-     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 4559e8095e4328cb258a2bafb96d233734f041cadea7a451bff0d0cff2679f46. -->
+<!-- PROJECTED by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 0679b08e08493142b7b6311c0a5da3b8d7497f3cb7662dc6dcb6143163f87a9f.
+     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 d46e92b134c9711bf9ed19c0d3a3dda12628286ebd531367b55a331bcdc9f9e8. -->
 
 > **Projected copy for GitHub Copilot.** The canonical text is `.claude/CLAUDE.md`, ## Project-Specific Rules; this region repeats its
 > rules verbatim so that they bind on this provider too. Where a rule says "this runtime", it means Claude
@@ -402,7 +402,7 @@ default explicitly by saying so in their first line.
   release/0.1 or a push to it (`tests.yml:92`). On a PR to main or release/1.0 it is skipped by design and counts as
   a pass.
 - **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose, and Codex since
-  baseAgent 2.0.0, D73) carries the 2026-10-29 text. `.codex/agents/security.toml` (agentteams v1.0.4) carries the
+  baseAgent 1.1.0, D73) carries the 2026-10-29 text. `.codex/agents/security.toml` (agentteams v1.0.4) carries the
   outdated text too, and the same rule applies to it.
 
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
@@ -554,8 +554,8 @@ decides departures*.
   - **Surfaces.** Copilot (`.github/agents/`), Claude (`.claude/agents/`) and Goose (`.goose/recipes/`) are rendered,
     scoped to each agent's `tools:`, and locked by `mathagents sync --write` (`[agents] surfaces = ["claude", "goose"]`,
     D67, Jim, 2026-10-18; it partly supersedes the three-surface signed decision of 2026-10-06). Codex
-    (`.codex/agents/`): the team is unfrozen in baseAgent 2.0.0 (D73), but mathagents still refuses a codex surface
-    (D67 stands), so the nine's committed Codex files stay as they are until 2.1.0. Codex is `read-only` for all nine,
+    (`.codex/agents/`): the team is unfrozen in baseAgent 1.1.0 (D73), but mathagents still refuses a codex surface
+    (D67 stands), so the nine's committed Codex files stay as they are until 1.2.0. Codex is `read-only` for all nine,
     and the role gate confines them to read-only tools. Never derive them by hand:
     a second writer makes them conflict.
   - **Known limitation (D68).** mathAgents v1.0.0-rc.1 and v1.0.0 carry their own M6 pilot notes, unconditionally,
@@ -580,7 +580,7 @@ decides departures*.
         - **Codex waits (Jim, 2026-10-07).** It stays not operational until Codex itself supports per-agent sandbox
           ceilings that spawned agents can't exceed. Re-check on each codex-cli release. The orchestrator's writes
           are not redesigned, and the surface is not dropped.
-        - **Since baseAgent 2.0.0 (D73, D59), `.codex/hooks.json` wires agentteams' role gate instead**, under its
+        - **Since baseAgent 1.1.0 (D73, D59), `.codex/hooks.json` wires agentteams' role gate instead**, under its
           confined launcher (`docs/operator/codex-confined-launch.md`). The hook below no longer runs from the
           project; its script and tests stay for D59's codex-cli version tripwire in `CODEX_HOME`. The history:
         - **A defence layer is prepared, not relied on (Jim, 2026-10-07): a Codex `PreToolUse` hook,** `scripts/codex_confine_hook.py`,

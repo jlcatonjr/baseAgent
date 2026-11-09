@@ -8,10 +8,10 @@
 >
 > **Status.** Project-owned. The team is available to Codex as **custom agents** in `.codex/agents/<name>.toml`
 > (`references/agent-surface-matrix.md` lists them). Codex was frozen for 1.0 (D63, 2026-10-16) and is **unfrozen in
-> baseAgent 2.0.0** (D73, Jim, 2026-11-06): agentteams v1.0.4 renders the team natively under
+> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams v1.0.4 renders the team natively under
 > `write_policy: "orchestrator-only"`, with a role gate, and it runs **only through agentteams' confined launcher**
 > (below). The adopted agents' files (the bespoke specialists and mathAgents' nine) stay as committed until the
-> agentteams interop fix in 2.1.0; the role gate confines them like every other spawned agent. mathAgents' nine are
+> agentteams interop fix in 1.2.0; the role gate confines them like every other spawned agent. mathAgents' nine are
 > not operational on Codex (D61, D67). This file stays as the Codex entry point, because agentteams never
 > overwrites it. It must never be committed empty: an empty file here would still hide `AGENTS.md` from Codex.
 >
@@ -199,7 +199,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED (reference) by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 635307cd731d26b1bd1351db97a8ce834dc5a8bfbce83286f5b850470b6b7029.
+<!-- PROJECTED (reference) by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 0679b08e08493142b7b6311c0a5da3b8d7497f3cb7662dc6dcb6143163f87a9f.
      Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 f1db274ace74a79cf39ce016dc1a68653af753448ed07e870d5b52771cee9e28. -->
 
 > **These rules bind Codex sessions too.** They are kept in `.claude/CLAUDE.md`, section ## Project-Specific Rules, and are

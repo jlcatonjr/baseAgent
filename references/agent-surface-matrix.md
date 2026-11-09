@@ -9,14 +9,14 @@ Every provider's instruction file points here from its `## Project-Specific Rule
   a grant. Work within the narrower of your own session's tools and the tools that file declares (C-3). Writes
   and commands still go through `@orchestrator` and the usual clearances. This is advisory, not adoption: it
   adds no agent to any roster and grants no routing (adoption stays Jim's signed decision).
-- **Agents with a gap that hold a tool which writes or runs:** `bridge-orchestrator`, `module-doc-author`, `post-production-auditor`, `style-guardian`, `wasm-wat-expert`, `ztree-expert`. Their role on another provider is
+- **Agents with a gap that hold a tool which writes or runs:** `bridge-orchestrator`, `wasm-wat-expert`, `ztree-expert`. Their role on another provider is
   advisory until `@orchestrator` performs the write.
 - **This does not apply where a rule confines an agent to certain providers.** For example, the nine mathAgents
   pipeline agents are not operational on Goose or Codex (`.claude/CLAUDE.md`, mathAgents proof pipeline).
-- **Codex is unfrozen in 2.0.0** (D73): agentteams renders the team, and it runs only through
-  `.codex/confined-run.example.sh`. The adopted agents' Codex files stay as committed until 2.1.0.
+- **Codex is unfrozen in 1.1.0** (D73): agentteams renders the team, and it runs only through
+  `.codex/confined-run.example.sh`. The adopted agents' Codex files stay as committed until 1.2.0.
 
-## Agents missing on at least one provider (15 of 56)
+## Agents missing on at least one provider (11 of 56)
 
 | Agent | Declared tools | Missing on |
 |---|---|---|
@@ -27,10 +27,6 @@ Every provider's instruction file points here from its `## Project-Specific Rule
 | `data-exploration-expert` | Read, Grep, Glob | Copilot, Goose, Codex |
 | `interpretation-advisor` | Read, Grep, Glob, Task | Goose |
 | `lean-informalization` | Read, Grep, Glob | Goose |
-| `module-doc-author` | ['read', 'edit', 'search'] | Claude |
-| `module-doc-validator` | ['read', 'search'] | Claude |
-| `post-production-auditor` | ['read', 'search', 'execute'] | Claude |
-| `style-guardian` | ['read', 'edit', 'search'] | Claude |
 | `ux-designer` | Read, Grep, Glob | Copilot, Goose, Codex |
 | `wasm-wat-expert` | Read, Grep, Glob, Write, Edit, Bash | Goose |
 | `workstream-expert` | Read, Grep, Glob, Task | Copilot, Goose, Codex |
@@ -68,12 +64,12 @@ Every provider's instruction file points here from its `## Project-Specific Rule
 | `literature-review-expert` | `.claude/agents/literature-review-expert.md` | `.github/agents/literature-review-expert.agent.md` | `.goose/recipes/literature-review-expert.yaml` | `.codex/agents/literature-review-expert.toml` |
 | `logic-articulator` | `.claude/agents/logic-articulator.md` | `.github/agents/logic-articulator.agent.md` | `.goose/recipes/logic-articulator.yaml` | `.codex/agents/logic-articulator.toml` |
 | `main-analysis-expert` | `.claude/agents/main-analysis-expert.md` | `.github/agents/main-analysis-expert.agent.md` | `.goose/recipes/main-analysis-expert.yaml` | `.codex/agents/main-analysis-expert.toml` |
-| `module-doc-author` | — | `.github/agents/module-doc-author.agent.md` | `.goose/recipes/module-doc-author.yaml` | `.codex/agents/module-doc-author.toml` |
-| `module-doc-validator` | — | `.github/agents/module-doc-validator.agent.md` | `.goose/recipes/module-doc-validator.yaml` | `.codex/agents/module-doc-validator.toml` |
+| `module-doc-author` | `.claude/agents/module-doc-author.md` | `.github/agents/module-doc-author.agent.md` | `.goose/recipes/module-doc-author.yaml` | `.codex/agents/module-doc-author.toml` |
+| `module-doc-validator` | `.claude/agents/module-doc-validator.md` | `.github/agents/module-doc-validator.agent.md` | `.goose/recipes/module-doc-validator.yaml` | `.codex/agents/module-doc-validator.toml` |
 | `navigator` | `.claude/agents/navigator.md` | `.github/agents/navigator.agent.md` | `.goose/recipes/navigator.yaml` | `.codex/agents/navigator.toml` |
 | `orchestrator` | `.claude/agents/orchestrator.md` | `.github/agents/orchestrator.agent.md` | `.goose/recipes/orchestrator.yaml` | `.codex/agents/orchestrator.toml` |
 | `output-compiler` | `.claude/agents/output-compiler.md` | `.github/agents/output-compiler.agent.md` | `.goose/recipes/output-compiler.yaml` | `.codex/agents/output-compiler.toml` |
-| `post-production-auditor` | — | `.github/agents/post-production-auditor.agent.md` | `.goose/recipes/post-production-auditor.yaml` | `.codex/agents/post-production-auditor.toml` |
+| `post-production-auditor` | `.claude/agents/post-production-auditor.md` | `.github/agents/post-production-auditor.agent.md` | `.goose/recipes/post-production-auditor.yaml` | `.codex/agents/post-production-auditor.toml` |
 | `primary-producer` | `.claude/agents/primary-producer.md` | `.github/agents/primary-producer.agent.md` | `.goose/recipes/primary-producer.yaml` | `.codex/agents/primary-producer.toml` |
 | `proof-strategist` | `.claude/agents/proof-strategist.md` | `.github/agents/proof-strategist.agent.md` | `.goose/recipes/proof-strategist.yaml` | `.codex/agents/proof-strategist.toml` |
 | `quality-auditor` | `.claude/agents/quality-auditor.md` | `.github/agents/quality-auditor.agent.md` | `.goose/recipes/quality-auditor.yaml` | `.codex/agents/quality-auditor.toml` |
@@ -83,7 +79,7 @@ Every provider's instruction file points here from its `## Project-Specific Rule
 | `retrieval-integrator` | `.claude/agents/retrieval-integrator.md` | `.github/agents/retrieval-integrator.agent.md` | `.goose/recipes/retrieval-integrator.yaml` | `.codex/agents/retrieval-integrator.toml` |
 | `security` | `.claude/agents/security.md` | `.github/agents/security.agent.md` | `.goose/recipes/security.yaml` | `.codex/agents/security.toml` |
 | `statement-formalizer` | `.claude/agents/statement-formalizer.md` | `.github/agents/statement-formalizer.agent.md` | `.goose/recipes/statement-formalizer.yaml` | `.codex/agents/statement-formalizer.toml` |
-| `style-guardian` | — | `.github/agents/style-guardian.agent.md` | `.goose/recipes/style-guardian.yaml` | `.codex/agents/style-guardian.toml` |
+| `style-guardian` | `.claude/agents/style-guardian.md` | `.github/agents/style-guardian.agent.md` | `.goose/recipes/style-guardian.yaml` | `.codex/agents/style-guardian.toml` |
 | `tactic-planner` | `.claude/agents/tactic-planner.md` | `.github/agents/tactic-planner.agent.md` | `.goose/recipes/tactic-planner.yaml` | `.codex/agents/tactic-planner.toml` |
 | `team-builder` | `.claude/agents/team-builder.md` | `.github/agents/team-builder.agent.md` | `.goose/recipes/team-builder.yaml` | `.codex/agents/team-builder.toml` |
 | `technical-validator` | `.claude/agents/technical-validator.md` | `.github/agents/technical-validator.agent.md` | `.goose/recipes/technical-validator.yaml` | `.codex/agents/technical-validator.toml` |
@@ -96,7 +92,7 @@ Every provider's instruction file points here from its `## Project-Specific Rule
 | `work-summarizer` | `.claude/agents/work-summarizer.md` | `.github/agents/work-summarizer.agent.md` | `.goose/recipes/work-summarizer.yaml` | `.codex/agents/work-summarizer.toml` |
 | `workstream-expert` | `.claude/agents/workstream-expert.md` | — | — | — |
 | `ztree-expert` | `.claude/agents/ztree-expert.md` | `.github/agents/ztree-expert.agent.md` | — | `.codex/agents/ztree-expert.toml` |
-| **Total** | 51 | 49 | 46 | 49 |
+| **Total** | 55 | 49 | 46 | 49 |
 
 ## Project-Specific Notes that differ by provider
 

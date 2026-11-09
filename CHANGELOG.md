@@ -6,21 +6,20 @@ private and is never published.
 
 ## [Unreleased]
 
-The next release is **2.0.0** (Jim's ruling D-4, 6 November 2026). 1.1 was never released, so every entry below, and
-every "since 1.1" or "in 1.1" in the source and docs, first ships in 2.0.0. 2.0.0 carries no breaking change: the
-breaks announced for 2.0 move to 3.0 (`STABILITY.md`). It is tagged on the current toolchain pins; adopting the 1.1.0
-toolchain finals comes in 2.1.0 (`docs/release-policy.md`). Experiment 1 v1.0 is closed and is reproduced from its
-0.2.x tags and wheels (`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
+The next release is **1.1.0** (Jim, 9 November 2026), so that baseAgent's number matches the agentteams,
+researchteam and mathAgents v1.1.0 releases it pins. It replaces the 2.0.0 label of 6 November (D-4); no 2.0.0 was
+ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 2.0 stay announced for 2.0
+(`STABILITY.md`). Experiment 1 v1.0 is closed and is reproduced from its 0.2.x tags and wheels
+(`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
 
 ### Changed
-- **The breaking changes announced for 2.0 move to 3.0.** These are facets by default from `LocaleView.neighbours()`
-  on a view minted without `expose`, and removal of the 0.1 import aliases (`baseagent/_alias.py`). The deprecation
-  warning's text, the docstrings, the docs and the Julia and Endo.js ports now say 3.0.
-- `baseagent.__version__` is `2.0.0.dev0` on `main`.
+- `baseagent.__version__` is `1.1.0.dev0` on `main`. (It was `2.0.0.dev0` from 6 to 9 November, when the release
+  was labelled 2.0.0 and the breaks announced for 2.0 were moved to 3.0; both are undone, and the deprecation text,
+  docs and ports say 2.0 again.)
 - **Codex is unfrozen** (D73). agentteams v1.0.4 renders the team for Codex under `write_policy: "orchestrator-only"`.
   A role gate limits every spawned agent to read-only tools, and it holds only through `.codex/confined-run.example.sh`.
   Starting `codex` directly is unsupported. `.codex/hooks.json` now wires agentteams' role gate in place of
-  `scripts/codex_confine_hook.py`, as D59 decided. The adopted agents keep their committed Codex files until 2.1.0, and
+  `scripts/codex_confine_hook.py`, as D59 decided. The adopted agents keep their committed Codex files until 1.2.0, and
   mathAgents' pipeline is not operational on Codex. Guide and confinement test: `docs/operator/codex-confined-launch.md`.
 
 ### Added

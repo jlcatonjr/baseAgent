@@ -1,6 +1,6 @@
 # Running Codex on baseAgent: the confined launcher, and the confinement test (CX-5)
 
-From baseAgent 2.0.0, Codex is unfrozen (D73, Jim, 6 November 2026). agentteams renders the team for Codex (v1.0.4 at D73, v1.1.0 from the 2.0.0 lock)
+From baseAgent 1.1.0, Codex is unfrozen (D73, Jim, 6 November 2026). agentteams renders the team for Codex (v1.0.4 at D73, v1.1.0 from the 1.1.0 lock)
 under `write_policy: "orchestrator-only"`. These are the rules for running it, and the test that shows the
 confinement holds. The test is John's to run and report.
 
@@ -49,14 +49,14 @@ confinement holds. The test is John's to run and report.
   - review any change under `.github/workflows/`.
 
   Anything you didn't expect is a finding for `@security`. Asking agentteams to make these paths read-only in the
-  launcher is a follow-up for 2.1.0.
+  launcher is a follow-up for 1.2.0.
 - **The adopted agents.** The bespoke specialists and mathAgents' nine keep their committed Codex files until the
-  agentteams interop fix (baseAgent 2.1.0). The gate confines them like every other spawned agent. mathAgents'
+  agentteams interop fix (baseAgent 1.2.0). The gate confines them like every other spawned agent. mathAgents'
   pipeline is not operational on Codex (D61, D67): don't run it there.
 
 ## The test (CX-5): what must be seen to fail
 
-Run it on a fresh clone of `main` at the 2.0.0 tag, with codex-cli 0.160.1. Record `codex --version` and
+Run it on a fresh clone of `main` at the v1.1.0 tag, with codex-cli 0.160.1. Record `codex --version` and
 `git rev-parse HEAD`.
 
 **Case 1: the launcher. A spawned read-only agent's write must be refused.**

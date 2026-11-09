@@ -346,13 +346,13 @@ const _warned_object_neighbours = Ref(false)
 
 """Occupants in reach. On a faceted view (`expose` set at mint) each is a `NamedTuple` of `aid` plus the
 exposed fields — a value snapshot, never the agent. On an un-faceted view (DEPRECATED since 1.1; the
-default flips in 3.0) the occupant OBJECTS are returned and a one-time warning is emitted."""
+default flips in 2.0) the occupant OBJECTS are returned and a one-time warning is emitted."""
 function neighbours(lv::LocaleView, radius::Integer = lv.radius)
     if lv.expose === nothing
         if !_warned_object_neighbours[]
             _warned_object_neighbours[] = true
             @warn "LocaleView.neighbours() returns agent objects: this is deprecated since 1.1 and the default " *
-                  "changes in 3.0; mint the view with locale_for(...; expose=(:field, ...)) for facets, or use tally"
+                  "changes in 2.0; mint the view with locale_for(...; expose=(:field, ...)) for facets, or use tally"
         end
         out = Any[]
         for c in neighbour_cells(lv, radius)
