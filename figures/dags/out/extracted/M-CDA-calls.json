@@ -402,7 +402,7 @@
  "schema": "baseagent-dag/v1",
  "title": "M-CDA-calls \u00b7 CDA package (baseagent.markets.cda): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.14.6",
+  "python": "3.12.7",
   "runs": [
    "from models.cda.model import CDAMarketModel\nS=([110,103,96,89,82,75,68,61,54,47],[10,17,24,31,38,45,52,59,66,73])\nm=CDAMarketModel(S,institution='kevin_cda',strategies='GD',seed=3,c_min=10,v_max=110)\nTRACE_ON()\nm.run(2)\nTRACE_OFF()",
    "from models.cda.model import CDAMarketModel\nS=([110,103,96,89,82,75,68,61,54,47],[10,17,24,31,38,45,52,59,66,73])\nm=CDAMarketModel(S,institution='call',strategies='ZI-C',seed=4,c_min=10,v_max=110)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()"

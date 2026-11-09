@@ -327,7 +327,7 @@
    "figures/dags/extract/calltrace.py",
    "models/schelling.py"
   ],
-  "inputs_sha256": "034f0f55851af161fce9c60815204cf05491f8a9ea4daf309067d700d9881016",
+  "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
