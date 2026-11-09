@@ -480,6 +480,23 @@
       ]
     },
     {
+      "agent": "style-guardian",
+      "handoffs": [
+        {
+          "label": "Route Style Corrections",
+          "agent": "primary-producer",
+          "prompt": "Style audit findings attached. Please correct style deviations.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Style audit complete.",
+          "send": false
+        }
+      ]
+    },
+    {
       "agent": "technical-validator",
       "handoffs": [
         {
@@ -595,6 +612,121 @@
       ]
     },
     {
+      "agent": "content-enricher",
+      "handoffs": [
+        {
+          "label": "Validate Enriched Content",
+          "agent": "technical-validator",
+          "prompt": "Content enrichment complete. Verify that filled-in values are technically accurate against project source files.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Content enrichment complete. All auto-fillable placeholders have been resolved.",
+          "send": false
+        }
+      ]
+    },
+    {
+      "agent": "tool-doc-researcher",
+      "handoffs": [
+        {
+          "label": "Update Brief and Generated Docs",
+          "agent": "agent-updater",
+          "prompt": "Tool documentation research complete. Populate findings into project brief and affected agent files.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Tool documentation research complete.",
+          "send": false
+        }
+      ]
+    },
+    {
+      "agent": "module-doc-author",
+      "handoffs": [
+        {
+          "label": "Validate Documentation Accuracy",
+          "agent": "module-doc-validator",
+          "prompt": "Documentation draft complete. Verify source-docs parity and coverage.",
+          "send": false
+        },
+        {
+          "label": "Conflict Audit",
+          "agent": "conflict-auditor",
+          "prompt": "Documentation updated. Run consistency check across README, CHANGELOG, and pyproject.toml.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Module documentation production is complete.",
+          "send": false
+        }
+      ]
+    },
+    {
+      "agent": "module-doc-validator",
+      "handoffs": [
+        {
+          "label": "Route Corrections to Module Doc Author",
+          "agent": "module-doc-author",
+          "prompt": "Documentation parity findings attached. Please correct flagged coverage gaps and stale entries.",
+          "send": false
+        },
+        {
+          "label": "Log Conflict",
+          "agent": "conflict-auditor",
+          "prompt": "Cross-document inconsistency detected. Logging and routing.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Module documentation validation complete. See findings.",
+          "send": false
+        }
+      ]
+    },
+    {
+      "agent": "post-production-auditor",
+      "handoffs": [
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Post-production audit is complete. Review verdict, defects, and remediation requirements.",
+          "send": false
+        },
+        {
+          "label": "Adversarial Review",
+          "agent": "adversarial",
+          "prompt": "Challenge assumptions in audit design, sampling logic, and closure decision.",
+          "send": false
+        },
+        {
+          "label": "Conflict Audit",
+          "agent": "conflict-auditor",
+          "prompt": "Verify audit findings and closure claims are consistent with authority files and plan artifacts.",
+          "send": false
+        },
+        {
+          "label": "Technical Validation",
+          "agent": "technical-validator",
+          "prompt": "Verify source-of-truth query logic, counts, and evidence linkage used in this audit.",
+          "send": false
+        },
+        {
+          "label": "Security Review",
+          "agent": "security",
+          "prompt": "A follow-up remediation requires destructive mutation. Review and clear before execution.",
+          "send": false
+        }
+      ]
+    },
+    {
       "agent": "retrieval-integrator",
       "handoffs": [
         {
@@ -642,23 +774,6 @@
           "label": "Return to Orchestrator",
           "agent": "orchestrator",
           "prompt": "Research task complete.",
-          "send": false
-        }
-      ]
-    },
-    {
-      "agent": "tool-doc-researcher",
-      "handoffs": [
-        {
-          "label": "Update Brief and Generated Docs",
-          "agent": "agent-updater",
-          "prompt": "Tool documentation research complete. Populate findings into project brief and affected agent files.",
-          "send": false
-        },
-        {
-          "label": "Return to Orchestrator",
-          "agent": "orchestrator",
-          "prompt": "Tool documentation research complete.",
           "send": false
         }
       ]

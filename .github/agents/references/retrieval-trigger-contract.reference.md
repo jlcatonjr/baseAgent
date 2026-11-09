@@ -27,6 +27,7 @@ No retrieval query entrypoints declared.
 ### Maintenance
 
 - scripts/check_source_corpus_integrity.sh
+- scripts/sync_project_rules.py
 - scripts/validate_agentteams_update.sh
 - scripts/agentteams_autosync_gate.sh
 - scripts/claude_researchteam_bridge.sh
