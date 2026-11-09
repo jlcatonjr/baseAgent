@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "0.0.0+local",
+  "agentteams_version": "1.1.0",
   "agentteams_source": {
-    "kind": "package",
-    "commit": null,
+    "kind": "vcs-pin",
+    "commit": "9b16fb544c03aad636d3839c37873624f6efbd37",
     "branch": null,
-    "dirty": null
+    "dirty": false
   },
-  "generated_at": "2026-11-09T19:59:26.887357+00:00",
+  "generated_at": "2026-11-09T20:18:08.668391+00:00",
   "project_name": "baseAgent",
   "framework": "goose",
   "project_type": "mixed",
@@ -37,9 +37,7 @@
     "architecture-specification",
     "conclusion"
   ],
-  "files_written": [
-    ".goose/recipes/references/sandbox-handoff.reference.md"
-  ],
+  "files_written": [],
   "manual_required": 21,
   "template_hashes": {
     "universal/orchestrator.template.md": "7e350d6cb17aac72",
@@ -622,17 +620,13 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "b00e185018178049",
+  "manifest_fingerprint": "7b94532ceeb6331d",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/sandbox-handoff.reference.md": "a36ba34ff4c2589a",
-    "references/security-vulnerability-watch.reference.md": "dd2e5413fbb5f391",
-    "references/security-vulnerability-watch.json": "ab96a158487dc372",
-    "references/parallelization.reference.md": "fbd84bddbf5f6c13",
-    "references/retrieval-integration.reference.md": "e9d2f2720220179f",
-    "references/retrieval-trigger-contract.reference.md": "d7d720e1c84c4a03",
+    "references/security-vulnerability-watch.reference.md": "eb54aa229c5bca29",
+    "references/security-vulnerability-watch.json": "d3a39be5cfb04a97",
+    "security.yaml": "113af9977ca060db",
     "../../AGENTS.md": "e2e64f5013a784d6",
-    "security.yaml": "41df6799ae31f279",
     "references/ref-pandoc-reference.md": "441afe924858a440",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
     "references/code-hygiene-rules.reference.md": "6e6215782f3c0ef3",
@@ -680,10 +674,13 @@
     "references/work-summary-spec.reference.md": "96232231a1f7c6be",
     "references/work-summary-tooling.reference.md": "f3656972717153a9",
     "references/work-summary-backfill.reference.md": "1433855fe6d28215",
+    "references/parallelization.reference.md": "fbd84bddbf5f6c13",
     "references/instruction-authority.reference.md": "1accf9a52fc82062",
     "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
     "references/skill-generation.reference.md": "d469b0a68c848180",
     "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
+    "references/retrieval-integration.reference.md": "e9d2f2720220179f",
+    "references/retrieval-trigger-contract.reference.md": "d7d720e1c84c4a03",
     "topic-scoping-expert.yaml": "4528a7d8d3ac9c2c",
     "literature-review-expert.yaml": "c550393954ea9a7e",
     "main-analysis-expert.yaml": "d67c5c3c8f45e241",
@@ -846,7 +843,7 @@
       "output_format": "a15951d79a700a498c1ce3eeda68c4c05e62937869a967a89387eda544c66474"
     },
     ".goose/recipes/security.yaml": {
-      "threat_intelligence": "4fbc652a3c161fcbde677bf37f820926c437e6ddf27ce83289bcd2d49c2c96c6",
+      "threat_intelligence": "dad47f8ade6258ccdaf6ef12e9b61f1da24d5b4b4f3e0fa6e5af68137250a311",
       "security_verdict_contract": "fb08967379300b925085e84ba199f412171139dc5df667b53c4783b54bb3c8e5",
       "security_authority": "f9fbea04a51c4d0a998c7817aee3b1d40d0e0b8359f687642d18400acaca675e",
       "invariant_core": "261698fd146e5c0234b49d1cdc195a7025cae1b1190fbe47cd80cc40f0492a37",
