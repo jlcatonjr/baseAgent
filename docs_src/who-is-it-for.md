@@ -22,7 +22,7 @@ exceptions in 1.x. First, a `LocaleView` can hand an agent its neighbours' objec
 1.0.1 release `LocaleView.neighbours()` returns agent objects and an augmented agent may hold such a view; from 1.1
 (now on `main`, not yet released) a view minted with `expose` returns read-only
 [facets](security-model.md#what-each-layer-enforces) and an endowment refuses an augmentation together with a raw view
-(facets become the default in 3.0). Second, in Python, code can reach around the object graph by reflection. Plain
+(facets become the default in 2.0). Second, in Python, code can reach around the object graph by reflection. Plain
 agents hold no LLM capability, so there is no LLM mediation on them.
 <!-- source: docs_src/concepts.md:40 (collect), "Agent", "Schedulers", "Space"; docs_src/models/index.md:3-14; docs/modeling-vs-production.md:24-26; docs_src/security-model.md:25, :27, :32, :55-56; STABILITY.md:26-32, :146-150; CHANGELOG.md [Unreleased] (expose and the Endowment refusal; absent from [1.0.1]) -->
 

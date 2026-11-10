@@ -288,7 +288,7 @@ def test_unbalanced_quotes_are_refused(tmp_path):
 
 
 # --- .codex/hooks.json wires agentteams' role gate, not this hook (D59, D73) ----------------------------------------
-# Since baseAgent 2.0.0 the launcher (.codex/confined-run.example.sh) pins hooks.json, the role gate and the read-only
+# Since baseAgent 1.1.0 the launcher (.codex/confined-run.example.sh) pins hooks.json, the role gate and the read-only
 # server by sha256 and refuses to start if one differs. This hook leaves hooks.json (D59); it stays as a script, with
 # the tests above, for the codex-cli version tripwire D59 places in CODEX_HOME.
 
