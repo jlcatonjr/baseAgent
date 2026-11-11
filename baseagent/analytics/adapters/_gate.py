@@ -13,7 +13,8 @@
     tree only when the folder is gitignored there, or, for synthetic sources only, under this repository's
     analytics/fixtures/.
 
-Every refusal is `AdapterRefused` (one class for all adapters). Nothing here writes.
+Every refusal is `AdapterRefused` (one class for all adapters); the release gate's refusals are its subclass
+`NotReleased`, so a caller can tell "not released yet" from any other refusal. Nothing here writes.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 # Opening Experiment 1's results in baseAgent's analytics app
 
-**For:** Kevin and John. **Date:** 11 November 2026. **Version:** baseAgent `main`, the code that ships as v1.1.0.
+**For:** Kevin and John. **Date:** 11 November 2026. **Version:** baseAgent `main` (1.2.0.dev0, after v1.1.0).
 
 baseAgent's analytics app can open Experiment 1's results: the control runs and each T51 model. The **Compare
 families** page then sets families (cells) side by side, from one experiment or several. It shows medians and bands,
@@ -79,15 +79,17 @@ Once Jim has told you the release id:
 
 2. **Import the default results.** One command imports every released entry of the default results catalogue,
    straight from the repository's results folder, into `~/.baseagent/results/defaults`. It registers that folder
-   as `defaults` and, the first time, selects it, so the app opens on it. Nothing in the repository changes:
+   as `defaults` (under its own folder name if another folder already has that label) and, the first time, selects
+   it, so the app opens on it. Nothing in the repository changes:
 
    ```bash
    python -m baseagent.analytics.defaults sync        # add --events if the release includes the event files
    python -m baseagent.analytics.defaults list        # what is in the catalogue, and what is imported
    ```
 
-   An entry is imported only if every file it reads is in a verified release with exactly the hash listed there;
-   otherwise it is reported as "not released yet" and skipped, and the others go on. Running `sync` again imports
+   An entry is imported only if every file it reads is in one verified release with exactly the hash listed there;
+   otherwise it is reported as "not released yet" and skipped, and the others go on. An entry whose files are split
+   across two releases is refused (REFUSED, exit 1). Running `sync` again imports
    only what changed or was newly released.
 
    Before 1.2.0.dev0 this step was a results folder registered by hand and one importer command per source

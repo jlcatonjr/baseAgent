@@ -6,8 +6,18 @@ private and is never published.
 
 ## [Unreleased]
 
+### Added
+- `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
+  `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
+  control record and five T51 models), imported straight from the repository into a `defaults` results root, only
+  while a verified release covers every file read (#342). Adapters gain `exp1.read_controls`, `exp1_t51.read_t51` and
+  `_gate.NotReleased`.
+
 ### Changed
 - `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+
+### Fixed
+- `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).
 
 ## [1.1.0] - 2026-11-11
 
