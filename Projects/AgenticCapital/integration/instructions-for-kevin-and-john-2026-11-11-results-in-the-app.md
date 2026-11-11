@@ -45,7 +45,9 @@ Jim's steps, in his own terminal (agents can't write or sign a release):
        $R/t51/gpt-4o-mini $R/t51/gpt-6-luna $R/t51/jev-1.13
    ```
 
-   The helper uses the importers' own file selection, so the list matches what the import reads. Every T51 folder
+   The helper is a local, gitignored script on Jim's Mac. It isn't in the repository, so `git pull` doesn't bring it.
+   Without it, follow `references/releases/README.md` and hash each file with `shasum -a 256`; the import's list of
+   files is given in `docs_src/guides/analytics.md` §7. The helper uses the importers' own file selection, so the list matches what the import reads. Every T51 folder
    Kevin and John import must be listed here, or that import stops. The T51 output runs to several hundred files
    per model. For an earlier `controls_vN.json` with event files released, add `--events`.
 2. Copy `references/releases/TEMPLATE.json` to `references/releases/<id>.json`. Fill in `released_by` (both of you,
