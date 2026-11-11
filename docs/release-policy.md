@@ -40,10 +40,12 @@ How collaborators work within this policy (branches, installs, contributions, ba
   not moved by any release; they change only through the T5-1 amendment process.
 
 ## Autosync
-- Paused (D49) until researchteam's blocker 1 lands and all four `v1.0.0` tags exist. Under shared-policy draft 9 (operator ruling
-  2026-10-18) it stays paused until researchteam v1.0.1 is tagged and consumers pin it. Then the managed gate follows
-  verified `v1.0.*` tags on the release line, never moves a release pin to `main`, and refuses to rewrite a
-  release-locked lock.
+- **Re-enabled on 10 November 2026** under researchteam v1.1.1 (its first run, 42735899937, was a no-op). It was paused
+  (D49) through the 1.0 cut and until researchteam v1.0.1 (shared-policy draft 9, operator ruling 2026-10-18).
+  researchteam v1.1.1's gate offers a stable lock only final releases (the v1.1.0 gate had offered `v1.1.1-rc.1`,
+  #324, closed unmerged). The managed gate follows verified tags on the release line (`v1.1.*` now), never moves a
+  release pin to `main`, and refuses to rewrite a release-locked lock. Its pull requests are merged only after the
+  test workflow passes on their exact head (see "Operator-only actions").
 
 ## Codex and AGENTS.md (#210)
 - Frozen for 1.0 (D63; shared policy s5, operator ruling 2026-10-16): baseAgent's roster includes adopted agents, which
