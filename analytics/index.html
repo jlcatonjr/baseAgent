@@ -39,6 +39,9 @@
       <p>Every experiment in your registered results folders. Open one to reach its families, its runs and every view of
         them.</p>
       <p><a class="cta primary" id="cta-results" href="results/index.html">Open your results</a></p>
+      <p>The default results, Experiment 1, are the folder <code>defaults</code>: imported from the repository with
+        <code>python -m baseagent.analytics.defaults sync</code>, which opens here first. Only released files are
+        imported.</p>
     </section>
     <section class="panel route" aria-labelledby="r-examples">
       <h2 id="r-examples">Try the examples</h2>
@@ -83,6 +86,7 @@
     <pre><code>python -m baseagent.analytics.results roots add ~/results --label main
 python -m baseagent.analytics.results record --root main --name "threshold sweep" \
     --spec models.analytics_specs:SCHELLING --design design.json --question "Does segregation rise with the threshold?"
+python -m baseagent.analytics.defaults sync      # the default results (Experiment 1), as releases allow
 python -m baseagent.analytics.results serve      # then open http://127.0.0.1:8765/</code></pre>
     <p>The server reads only your registered folders, and only their results files; it writes nothing.</p>
   </details>

@@ -297,6 +297,21 @@ def test_status_and_reference_are_taken_as_the_data_says(tmp_path, root, monkeyp
 
 
 # -- the CLI ------------------------------------------------------------------------------------------------------
+def test_events_are_found_beside_a_final_record(tmp_path, monkeypatch):
+    d = tmp_path / "final"
+    shutil.copytree(SHAPES, d)
+    (d / "controls_v99.json").rename(d / "controls_final_v99.json")
+    (d / "controls_v99_runs.jsonl.gz").rename(d / "controls_final_v99_runs.jsonl.gz")
+    (d / "events_v99").rename(d / "events_final_v99")
+    _release(monkeypatch)
+    out = tmp_path / "out"
+    out.mkdir()
+    made = exp1.import_controls(d / "controls_final_v99.json", out, events=True)
+    runs = [json.loads(x) for x in gzip.decompress((out / made["experiment"] / "runs.jsonl.gz").read_bytes())
+            .decode().splitlines() if x]
+    assert any(r["files"] for r in runs)
+
+
 def test_cli_imports_into_a_registered_root(tmp_path, root, monkeypatch, capsys):
     monkeypatch.setenv("BASEAGENT_RESULTS_REGISTRY", str(tmp_path / "reg.json"))
     results.add_root(str(root), "imports")

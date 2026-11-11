@@ -17,8 +17,7 @@ Reply to Jim, by e-mail or in a meeting, and say:
 - **which results** to release. The candidates, all on `main` under `Projects/AgenticCapital/experiment1/results/`:
   - the control runs: `final/controls_final_vN.json` (v12–v16, v19, v20, v22) or the earlier `controls_vN.json`
     (v8, v11–v16). For an earlier record, say whether to include each run's event file, which the run-by-run event
-    views need. For a final record the importer can't yet find the event files (see §3), so its runs import without
-    them;
+    views need. Since 1.2.0.dev0 the importer also finds a final record's event files (`final/events_final_vN/`);
   - the T51 models with an analysis: `t51/gemini-3.1-flash-lite`, `t51/gemma-4-31b-it-deepinfra`, `t51/gpt-4o-mini`,
     `t51/gpt-6-luna` and `t51/jev-1.13`;
 - **who may see it** (the recipients). The default is the two of you, plus anyone else you name;
@@ -40,16 +39,18 @@ Jim's steps, in his own terminal (agents can't write or sign a release):
    R=Projects/AgenticCapital/experiment1/results
    git status --porcelain -- $R          # must print nothing; stop if it does
 
-   python3 -I tmp/operator/exp1-release-files.py controls $R/final/controls_final_v22.json
-   python3 -I tmp/operator/exp1-release-files.py t51 $R/t51/gemini-3.1-flash-lite $R/t51/gemma-4-31b-it-deepinfra \
-       $R/t51/gpt-4o-mini $R/t51/gpt-6-luna $R/t51/jev-1.13
+   python -m baseagent.analytics.defaults release-files            # every default entry
+   python -m baseagent.analytics.defaults release-files --only exp1-controls-final-v22 exp1-t51-gpt-4o-mini   # or some
    ```
 
-   The helper is a local, gitignored script on Jim's Mac. It isn't in the repository, so `git pull` doesn't bring it.
-   Without it, follow `references/releases/README.md` and hash each file with `shasum -a 256`; the import's list of
-   files is given in `docs_src/guides/analytics.md` §7. The helper uses the importers' own file selection, so the list matches what the import reads. Every T51 folder
-   Kevin and John import must be listed here, or that import stops. The T51 output runs to several hundred files
-   per model. For an earlier `controls_vN.json` with event files released, add `--events`.
+   Since 1.2.0.dev0 this is a tracked command (`baseagent/analytics/defaults.py`). It lists the files of the default
+   results catalogue, `baseagent/analytics/catalogs/default-results.json`: the latest final control record (v22)
+   and the five T51 models above. It uses the importers' own file selection, so the list matches what the import
+   reads, and it prints only paths and hashes. An entry whose files aren't all in the release is skipped at import;
+   the others still import. The T51 output runs to several hundred files per model. Add `--events` if the release
+   includes the control runs' event files. A result outside the catalogue (an earlier `controls_vN.json`, say) still
+   goes through the importers directly (`python -m baseagent.analytics.adapters.exp1`), and its files are hashed by
+   hand as `references/releases/README.md` describes.
 2. Copy `references/releases/TEMPLATE.json` to `references/releases/<id>.json`. Fill in `released_by` (both of you,
    with date and channel), `recipients`, `publication`, `expires` and `files`, and delete `_about` and `_fields`.
 3. Sign it: `CHECK_ONLY=1 /bin/bash -p scripts/operator/sign-release.sh references/releases/<id>.json`, then the
@@ -76,39 +77,29 @@ Once Jim has told you the release id:
 
    These versions had no OSV or GitHub advisory on 11 November 2026, when this guide was written.
 
-2. **Make a results folder outside the repository and register it once.** The importer refuses a folder inside
-   the repository unless it is gitignored:
+2. **Import the default results.** One command imports every released entry of the default results catalogue,
+   straight from the repository's results folder, into `~/.baseagent/results/defaults`. It registers that folder
+   as `defaults` and, the first time, selects it, so the app opens on it. Nothing in the repository changes:
 
    ```bash
-   mkdir -p ~/baseagent-results
-   python -m baseagent.analytics.results roots add ~/baseagent-results --label exp1
+   python -m baseagent.analytics.defaults sync        # add --events if the release includes the event files
+   python -m baseagent.analytics.defaults list        # what is in the catalogue, and what is imported
    ```
 
-3. **Import what was released.** Each command writes new experiments into the folder; nothing in the repository
-   changes:
+   An entry is imported only if every file it reads is in a verified release with exactly the hash listed there;
+   otherwise it is reported as "not released yet" and skipped, and the others go on. Running `sync` again imports
+   only what changed or was newly released.
 
-   ```bash
-   R=Projects/AgenticCapital/experiment1/results
-   python -m baseagent.analytics.adapters.exp1 controls --source $R/final/controls_final_v22.json --root exp1 --release <id>
-   for m in gemini-3.1-flash-lite gemma-4-31b-it-deepinfra gpt-4o-mini gpt-6-luna jev-1.13; do
-     python -m baseagent.analytics.adapters.exp1 t51 --source $R/t51/$m --root exp1 --release <id>
-   done
-   ```
-
-   An import stops, writing nothing, if any file it reads isn't in the release with exactly the hash listed there.
-
-   **Event files.** `--events` also copies each run's event file. It works for the earlier `controls_vN.json`
-   records, when the release includes their `events_vN/` files. For a final record (`controls_final_vN.json`) it
-   currently finds nothing and says nothing: the importer looks for `final/events_vN/`, but the folder is
-   `final/events_final_vN/`. Until that is fixed, final records import without event files. Compare families reads
-   the runs table, not the event files.
-4. **Open the app:**
+   Before 1.2.0.dev0 this step was a results folder registered by hand and one importer command per source
+   (`python -m baseagent.analytics.adapters.exp1 controls|t51 --source … --root … --release <id>`). Those commands
+   still work, for results outside the catalogue.
+3. **Open the app:**
 
    ```bash
    python -m baseagent.analytics.results serve       # then open http://127.0.0.1:8765/
    ```
 
-   On **Results**, choose the `exp1` folder and open an experiment. Tick **compare** beside two or more families,
+   **Open your results** opens the `defaults` folder (or choose it on **Results**); open an experiment. Tick **compare** beside two or more families,
    from the same experiment or from several (controls and a T51 model, say), then open **Compare families**.
 
 ## What the pages do with the data

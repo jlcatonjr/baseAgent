@@ -318,7 +318,7 @@ def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
     summary = Source(summary_path, folder)
     runs = Source(folder / f"{stem}_runs.jsonl.gz", folder)
     regs = [Source(p, folder) for p in sorted(folder.glob(f"regression_v*_{version}.json"))]
-    evdir = folder / f"events_{version}"
+    evdir = folder / f"events{m.group(1) or ''}_{version}"     # events_vN, or events_final_vN beside a final record
     evs = {}
     if events and evdir.is_dir() and not evdir.is_symlink():
         for p in sorted(evdir.glob("*.jsonl.gz")):
@@ -326,12 +326,22 @@ def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
     return version, summary, runs, regs, evs
 
 
+def read_controls(source, *, events: bool = False) -> tuple:
+    """Read one control record's files once. Returns (sources, build): `build(root, release=None)` gates them, then
+    imports them into a new experiment under `root`, and returns [the experiment's summary]."""
+    version, summary, runs, regs, evs = _controls_sources(pathlib.Path(source), events)
+    srcs = [summary, runs, *regs, *evs.values()]
+
+    def build(root, release: Optional[str] = None) -> list:
+        rel = gate_sources(srcs, release)
+        return [_build_controls(version, summary, runs, regs, evs, check_root(pathlib.Path(root), synthetic=rel is None),
+                                rel)]
+    return srcs, build
+
+
 def import_controls(source, root, *, release: Optional[str] = None, events: bool = False) -> dict:
     """Gate, then import one control record into a new experiment under `root`. Returns the experiment's summary."""
-    version, summary, runs, regs, evs = _controls_sources(pathlib.Path(source), events)
-    rel = gate_sources([summary, runs, *regs, *evs.values()], release)
-    root = check_root(pathlib.Path(root), synthetic=rel is None)
-    return _build_controls(version, summary, runs, regs, evs, root, rel)
+    return read_controls(source, events=events)[1](root, release)[0]
 
 
 def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dict, root: pathlib.Path,

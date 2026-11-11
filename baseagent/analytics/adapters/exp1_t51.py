@@ -54,13 +54,21 @@ def _t51_sources(folder: pathlib.Path) -> list:
     return [Source(p, folder.parent) for p in files]
 
 
+def read_t51(source) -> tuple:
+    """Read a T51 model folder's result files once. Returns (sources, build): `build(root, release=None)` gates them,
+    then imports them as one experiment per (phase, tier, cohort), and returns the experiments' summaries."""
+    srcs = _t51_sources(pathlib.Path(source))
+
+    def build(root, release: Optional[str] = None) -> list:
+        rel = gate_sources(srcs, release)
+        return _build_t51(srcs, check_root(pathlib.Path(root), synthetic=rel is None), rel)
+    return srcs, build
+
+
 def import_t51(source, root, *, release: Optional[str] = None) -> list:
     """Gate, then import a T51 model folder as one experiment per (phase, tier, cohort). Returns the experiments'
     summaries."""
-    srcs = _t51_sources(pathlib.Path(source))
-    rel = gate_sources(srcs, release)
-    root = check_root(pathlib.Path(root), synthetic=rel is None)
-    return _build_t51(srcs, root, rel)
+    return read_t51(source)[1](root, release)
 
 
 def _llm(r: dict, where: str, c: _Counter) -> dict:
