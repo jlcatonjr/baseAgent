@@ -169,10 +169,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "6efeae9d0187fcc912f89b7a358e1f928a2f60f5a7831206d4fd49229de81e4d",
+    "inputs_sha256": "c9f9db880ef58cc98a852faf0e9a7693bf61bd42964b36c795f8be13eaa3cb82",
     "kind": "extracted"
    },
-   "sha256": "a2b5487a7aea64cd7a2cdfd8a69817347052dd5f70d71c93d5bcfc2f818eb85e",
+   "sha256": "83458acf6474beb2b7e193357d9d7df768e46bc6371ea029b1081cf1a096a13d",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "cd4245534cc23a95ad644c9fdac6c9f87a4c7befc459617fcc441fa9fb4abfe3",
@@ -245,10 +245,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "bb178928c20f13b79f0060df9c2dffbbe875be0e4ced6921a74714b3de174b45",
+    "inputs_sha256": "ca3b871917252a14cceb027a56f9a6112ab4f732cf380ed5f546057cd7931462",
     "kind": "extracted"
    },
-   "sha256": "38c588e9adcd915a9060c041cc5bf48563200f791b2a44e31621dfc5a031404d",
+   "sha256": "4e07ef8f5569c9d1ad5bb26a4dd553e37f411016ad7c2149ebcdc8b0c31764de",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "38cb82473fdfd2531ddc975ffba493eea596c2ea2d1759efdf2a2b5186c19635",
@@ -462,10 +462,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "13f319fd12d2404eb51c0aa3de9aa300d971b65adcb8f1c00a24eab1e70d3b0d",
+    "inputs_sha256": "3bf9ade5af48362c268bbe1d66ad1158e76f181b7a3893429adf40c46f3428a6",
     "kind": "extracted"
    },
-   "sha256": "fd9b269b2cfc3e3bfb76d9f0975aa8e49ed5bdb34bfdfd415ee80e3e708eec45",
+   "sha256": "5749c39f8dd66d3970dd743f7b86548ce11cb451d9c8c0fb672fb636ccea8610",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "f474cc4be03f5d6dbbca29c1496886f702e681aabed137d411836d2612b8d5f7",
