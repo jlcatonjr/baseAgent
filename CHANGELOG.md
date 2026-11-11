@@ -37,7 +37,8 @@ was ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 
   generated fence, inside GitHub's 30,000-character agent body limit.
 - D68 is resolved: under mathAgents v1.1.0 the nine pipeline agents' M6 pilot text is conditional on `mcp_grants`,
   and baseAgent grants none (VERIFIED row, #334).
-- **Codex is unfrozen** (D73). agentteams v1.0.4 renders the team for Codex under `write_policy: "orchestrator-only"`.
+- **Codex is unfrozen** (D73). agentteams (v1.0.4 at D73, v1.1.0 from the 1.1.0 lock) renders the team for Codex under
+  `write_policy: "orchestrator-only"`.
   A role gate limits every spawned agent to read-only tools, and it holds only through `.codex/confined-run.example.sh`.
   Starting `codex` directly is unsupported. `.codex/hooks.json` now wires agentteams' role gate in place of
   `scripts/codex_confine_hook.py`, as D59 decided. The adopted agents keep their committed Codex files until 1.2.0, and
