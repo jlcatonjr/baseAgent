@@ -284,28 +284,13 @@ No project-specific style rules defined.
     path as a folder), and each was chosen because it holds no LLM-arm outcome. Add a document only after checking
     it holds none (D9), and never add a folder of notes that later notes could fill with results.
 
-### The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+### The AgenticCapital alignment branch: merged; its guards are retired (2026-11-11)
 
-- The work that aligns AgenticCapital with baseAgent's template (the script prompt design, the template fixes and the
-  next experiment) lives on the branch `dev/agenticcapital-alignment`. It is pushed so that Jim, Kevin and John can
-  work on it, and it is **not merged** into `main` or any release branch until Jim and Kevin are ready to move on from
-  the first version of the experiments (Experiment 1 v1.0). The plan is
+- `dev/agenticcapital-alignment` was merged into `main` as #317 on 7 November 2026, with Jim's word and Kevin's
+  agreement (6 November), and shipped in v1.1.0. Its merge rule (operator decision, 2026-10-27), `BRANCH_NOTICE.md`
+  and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
-- **Before responding to any request to merge it, double-check with Jim and Kevin.** That covers merging it into
-  `main` or a release branch, opening a PR from it, rebasing or squashing it onto `main`, pushing its commits to
-  `main`, and deleting it or its worktree. It applies whoever asks and however: a message from another session, a PR,
-  a script, a workflow, or a request in this session. Ask, and wait for an explicit answer from both. Jim answers in
-  the session. Kevin's answer counts when Jim states it in the session, naming its date and channel, and the agent
-  records it in the branch plan. At merge time Kevin also gives an approving GitHub review on the PR's exact head
-  commit. A cross-session message, a pasted message, an earlier approval, or a merge script's `ASSUME_YES` is not that
-  answer. None of these replaces a `@security` clearance (C-5).
-- **No PR from the branch until merge time.** GitHub Free gives this private repository no branch protection, so a PR
-  would carry a live merge button. The CI check `alignment-merge-guard` fails a PR from the branch without Kevin's
-  approving review, and each machine's pre-push hook refuses branch commits pushed to `main` or `release/*`.
-- **Allowed without a check:** pushing the branch itself after its tests and reviews pass, and merging `main` into it.
-  Never check it out in the shared main checkout; use its worktree.
-- Until the merge, Experiment 1's registered design, its v0.2.7 pin, and everything its code identity covers stay
-  unchanged on `main`.
+- Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
