@@ -228,8 +228,9 @@ repository **variable** `MATHAGENTS_CI`, which switches the job on:
   runs.
 - While it is unset, the `Lean gates` job shows as **skipped**, never as passed.
 
-**Jim, one time, after the v1.1.0 pin lands:** delete the `MATHAGENTS_DEPLOY_KEY` secret here, and the
-`baseagent-ci` deploy key on mathAgents (Settings → Deploy keys). Nothing reads either of them now.
+**Removed on 2026-11-11, after the v1.1.0 pin landed (#328):** the `MATHAGENTS_DEPLOY_KEY` secret here, and the
+read-only deploy key `baseAgent-lean-gates-ci` on `jlcatonjr/mathAgents-private`, the old private repository. Nothing
+read either of them.
 
 **Other rules:**
 - Keep it a non-required check unless Kevin agrees otherwise, since it runs on his Lean changes.
