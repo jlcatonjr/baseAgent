@@ -1,6 +1,6 @@
 """Import Experiment 1's control records and T51 run results as baseagent experiments (metaplan P1, P4, P5, P7).
 
-    python -m baseagent.analytics.adapters.exp1 controls --source controls_vN.json --root ROOT_REF
+    python -m baseagent.analytics.adapters.exp1 controls --source controls[_final]_vN.json --root ROOT_REF
                                                          [--release ID] [--events]
     python -m baseagent.analytics.adapters.exp1 t51 --source T51_MODEL_FOLDER --root ROOT_REF [--release ID]
                                                          (the T51 import lives in exp1_t51.py)
@@ -12,13 +12,14 @@ What it makes. Each import writes NEW experiment folders `<root>/experiments/<UT
 `experiment.json`, then `manifest.json` last (its presence marks the import finished). The manifest's `runs` is empty
 and its `runs_table` names the runs file (metaplan C2), which the pages read eagerly.
 
-  * controls: one experiment per control record (`controls_vN.json` with `controls_vN_runs.jsonl.gz` beside it). A
+  * controls: one experiment per control record (`controls_vN.json` or `controls_final_vN.json`, with its
+    `_runs.jsonl.gz` beside it). A
     family is a cell (world|arm|Q[|gN]); a run is one line of the runs file. Its `outputs` are the 39 measures, its
     `periods` the per-period rows inline ({columns, rows}; `time_unit` "period"), its `reference` the line's reference
     values when it has them, its code identity the line's `code_sha` (the manifest's `code` carries the record's
     harness identity and file hashes). The manifest's `checks` carry the record's determinism block and every
-    `regression_vX_vN.json` beside it. With `--events`, each run's `events_vN/<world>_<arm>_<Q>_g<grid>_<seed>.jsonl.gz`
-    is copied into `runs/<run_id>/events.jsonl.gz` and listed in the run's `files` with its sha256; without it, event
+    `regression_vX_vN.json` beside it. With `--events`, each run's
+    `events_vN/<world>_<arm>_<Q>_g<grid>_<seed>.jsonl.gz` (`events_final_vN/` beside a final record) is copied into `runs/<run_id>/events.jsonl.gz` and listed in the run's `files` with its sha256; without it, event
     files are not read at all.
     The summary's cell keys must include at least one key built from the runs (world|arm|Q[|gN]), else the import halts.
   * t51 (`exp1_t51.py`): one experiment per (phase, tier, cohort) in a model's folder of

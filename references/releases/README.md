@@ -33,7 +33,9 @@ contents of a released file.
 ## Making a release (operator)
 
 1. Copy `TEMPLATE.json` to `references/releases/<id>.json`. Fill every field from John's and Kevin's release, list each
-   released file with its sha256 (`shasum -a 256 <file>`), and delete `_about` and `_fields`.
+   released file with its sha256 (`shasum -a 256 <file>`), and delete `_about` and `_fields`. For entries of the
+   default results catalogue, `python -m baseagent.analytics.defaults release-files [--only ID ...] [--events]` prints
+   the `files` list (path and sha256) for exactly what `defaults sync` reads.
 2. In your own terminal, not an agent session:
    `CHECK_ONLY=1 /bin/bash -p scripts/operator/sign-release.sh references/releases/<id>.json`, then the same command
    with `ASSUME_YES=1` instead (or neither, to answer the prompt yourself). The script reads the Ed25519 private key

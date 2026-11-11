@@ -123,7 +123,7 @@ experiments, `--study NAME` groups those of one study and `--supersedes ID` mark
 Existing batch folders need no moving: any folder with a `manifest.json`, up to four levels inside a root, is found
 and listed (without a name or question, which only `record` keeps).
 
-**Experiment 1's data is never registered, recorded into, listed or served.** Any folder inside an
+**Experiment 1's data is never registered, recorded into, listed or served in place** (inside an `AgenticCapital/experiment1` folder); released data imported elsewhere is served as described in §7. Any folder inside an
 `AgenticCapital/experiment1` folder is refused by `roots add` and `record`, and skipped by discovery under any root.
 The guard goes by path name only; Experiment 1's exposure rule still binds data copied anywhere else.
 
@@ -367,10 +367,10 @@ experiments into a registered results root.
 **Default results.** `baseagent/analytics/catalogs/default-results.json` lists the results the app offers by default
 (Experiment 1: the final v22 control record and the five T51 models with an analysis), as repository-relative sources,
 each with its adapter. `python -m baseagent.analytics.defaults sync [--events]` imports each entry straight from the
-repository into `~/.baseagent/results/defaults` (or `--root`), registered as `defaults` and selected the first time;
+repository into `~/.baseagent/results/defaults` (or `--root`), registered as `defaults` (under its folder name if that label is taken) and selected the first time;
 so **Open your results** opens it.
-- It goes through the same adapters and gates: an entry no verified release fully covers is reported as not released
-  and skipped, and the others go on.
+- It goes through the same adapters and gates: an entry no single verified release fully covers is reported as not
+  released and skipped, and the others go on; one whose files are split across two releases is refused.
 - An entry already imported from the same bytes is not imported again (the root's `.defaults-state.json`); a changed
   source is imported again and the earlier experiments are kept and named.
 - `defaults list` shows the entries and what is imported, reading no source file. `defaults release-files [--only ID
