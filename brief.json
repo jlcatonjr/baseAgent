@@ -19,6 +19,7 @@
   "privilege_profile": "confined",
   "write_policy": "orchestrator-only",
   "write_policy_frameworks": ["codex"],
+  "project_rules_source": ".claude/CLAUDE.md",
   "capabilities": [
     "research_verification"
   ],
