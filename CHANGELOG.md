@@ -6,16 +6,37 @@ private and is never published.
 
 ## [Unreleased]
 
-The next release is **1.1.0** (Jim, 9 November 2026), so that baseAgent's number matches the agentteams,
-researchteam and mathAgents v1.1.0 releases it pins. It replaces the 2.0.0 label of 6 November (D-4); no 2.0.0 was
-ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 2.0 stay announced for 2.0
+### Changed
+- `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+
+## [1.1.0] - 2026-11-11
+
+Tagged `v1.1.0` on `release/1.1` (tag object `6ea7cdb2`, peeled `28a09815`), signed by the operator with the release
+key. The first release on `release/1.1`, cut from `main` at `653ee67a`. Its number matches the agentteams, researchteam and
+mathAgents v1.1.0 releases it pins (Jim, 9 November 2026). It replaces the 2.0.0 label of 6 November (D-4); no 2.0.0
+was ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 2.0 stay announced for 2.0
 (`STABILITY.md`). Experiment 1 v1.0 is closed and is reproduced from its 0.2.x tags and wheels
-(`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
+(`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`); no Experiment 1 pin moves with this release.
 
 ### Changed
-- `baseagent.__version__` is `1.1.0.dev0` on `main`. (It was `2.0.0.dev0` from 6 to 9 November, when the release
-  was labelled 2.0.0 and the breaks announced for 2.0 were moved to 3.0; both are undone, and the deprecation text,
-  docs and ports say 2.0 again.)
+- `baseagent.__version__` is `1.1.0`. (It was `2.0.0.dev0` on `main` from 6 to 9 November, when the release was
+  labelled 2.0.0 and the breaks announced for 2.0 were moved to 3.0; both are undone, and the deprecation text, docs
+  and ports say 2.0 again.)
+- **Toolchain pins move to the coordinated 1.1 releases**, each a verified signed tag pinned by its peeled commit:
+  agentteams `v1.1.0` (`9b16fb54`) and researchteam `v1.1.0` (#323, `b5e892a9`), then researchteam `v1.1.1`
+  (`8f4dfd51`; #326, `3659ae90`) in `toolchain.lock`; the `proofs` extra pins mathAgents `v1.1.0` (`274bceaa`), now
+  installed from the public `jlcatonjr/mathAgents` repository, and CI no longer uses a deploy key (#328, `b9b0d959`).
+  Jim's Ed25519-signed line-move rows `release-line-agentteams-1.1` and `release-line-researchteam-1.1` record the
+  move from the 1.0 line (#334, `35d7ef31`).
+- **agentteams projects the project rules itself** (BA-9a; #333, `653ee67a`). `brief.json` names `.claude/CLAUDE.md`
+  as `project_rules_source`, and `agentteams --sync-project-rules` writes the copies into
+  `.github/copilot-instructions.md` and `.goosehints`, a reference into `AGENTS.override.md`, the pointers in the
+  orchestrator and security agent files, and `references/agent-surface-matrix.md`. The interim
+  `scripts/sync_project_rules.py` and its hand-made matrix are retired; `tests/test_project_rules_projection.py` checks
+  agentteams' blocks. On Copilot the orchestrator's and security's Project-Specific Notes now sit before the first
+  generated fence, inside GitHub's 30,000-character agent body limit.
+- D68 is resolved: under mathAgents v1.1.0 the nine pipeline agents' M6 pilot text is conditional on `mcp_grants`,
+  and baseAgent grants none (VERIFIED row, #334).
 - **Codex is unfrozen** (D73). agentteams v1.0.4 renders the team for Codex under `write_policy: "orchestrator-only"`.
   A role gate limits every spawned agent to read-only tools, and it holds only through `.codex/confined-run.example.sh`.
   Starting `codex` directly is unsupported. `.codex/hooks.json` now wires agentteams' role gate in place of
@@ -274,6 +295,18 @@ ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 2.0 
 - `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
   commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
   229 -> 249); the stale test count dropped.
+
+### Known issues
+- Deferred to 1.1.x or `main` (Jim, 11 November 2026): CX-4b; the researchteam Layer 2 sync at the 1.1 pins; removing
+  the S-10 section from `.claude/CLAUDE.md` once every rendered surface carries the 2026-10-29 text; the stale
+  `"frozen_surfaces": ["codex"]` entry in `brief.json` (Codex is unfrozen by D73); and a re-check of the
+  orchestrator roster.
+- The eight `retrieval-*.reference.md` files still name the retired `scripts/sync_project_rules.py`; agentteams' shrink
+  policy keeps them until a later render.
+- `baseagent.analytics.adapters.exp1` looks for final events under `final/events_vN/`, but the folder is
+  `final/events_final_vN/`, so `--events` copies nothing for final records (found 11 November; not fixed in 1.1.0).
+- The `test_lean_roles_keep_their_commands` cases of `tests/test_codex_confine_hook.py` fail where the `mathagents`
+  package is absent or older than the pin, by design (the hook fails closed); CI deselects them.
 
 ## [1.0.1] - 2026-10-19
 

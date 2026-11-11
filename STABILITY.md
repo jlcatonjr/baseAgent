@@ -1,23 +1,23 @@
 # Stability
 
 **The repository is private; this package is never published.** `pyproject.toml` carries the trove classifier
-`Private :: Do Not Upload`, which makes PyPI reject an upload. Install a signed release tag (currently `v1.0.1`; later
-`v1.0.N`), never the `release/1.0` branch, or develop from a checkout of `main` (`pip install -e .`); see `docs/CONTRIBUTING.md`.
+`Private :: Do Not Upload`, which makes PyPI reject an upload. Install a signed release tag (currently `v1.1.0`; later
+`v1.1.N`), never the `release/1.1` branch, or develop from a checkout of `main` (`pip install -e .`); see `docs/CONTRIBUTING.md`.
 Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built from a commit and pinned by its SHA-256
 (`docs/operator/install-0.2.md`, plan item T3-2).
 
 ## Version policy
 
-baseAgent is at **1.x** (currently `1.1.0.dev0` on `main`; `1.0.1` is the latest release, on `release/1.0`; single
-source `baseagent/_version.py`). The next release is 1.1.0, matching the agentteams, researchteam and mathAgents
-v1.1.0 releases it is to pin (Jim, 9 November 2026; it replaces the 2.0.0 label of 6 November, under which no release
+baseAgent is at **1.x** (currently `1.2.0.dev0` on `main`; `1.1.0` is the latest release, on `release/1.1`; `1.0.1`
+is the latest on `release/1.0`; single source `baseagent/_version.py`). 1.1.0 matches the agentteams, researchteam and mathAgents
+v1.1.0 releases it pins (Jim, 9 November 2026; it replaces the 2.0.0 label of 6 November, under which no release
 was made). From 1.0.0 baseAgent follows Semantic Versioning for the public surface below:
 - a patch release (1.1.x) only fixes defects;
 - a minor release (1.x.0) only adds;
 - a change that breaks a public name, signature, documented behaviour or file format waits for 2.0.0.
 
 Every change to the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and every `_name`, may still
-change in any release. Maintenance: `release/1.1` is cut at the 1.1.0 release and takes backports only; `release/1.0`
+change in any release. Maintenance: `release/1.1` was cut at the 1.1.0 release and takes backports only; `release/1.0`
 takes fixes on request; `main` is the next release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
 v0.2.9 for the replacement, moved and added models, configurations v17 to v22), with fixes on `release/0.2`. The 0.1
