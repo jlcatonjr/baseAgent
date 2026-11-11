@@ -258,7 +258,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=f9daf01995f31982f1351b1813f7955432d2ab8fa9a41e44446403fc73630d92 copy-sha256=782564f5266f5e66254fb9f66fcef1388a3f53a8cfcfdd1267edf99c7d8de9f5 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=1051270986034f827e92fd1e04ea8cb1e1e7179955173cf26f77328573cc634d copy-sha256=3a127fcfca6d9b4da97024425b855d90d07320fe810fa238d32236de65286770 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -310,6 +310,7 @@ default explicitly by saying so in their first line.
   agreement (6 November), and shipped in v1.1.0. Its merge rule (operator decision, 2026-10-27), `BRANCH_NOTICE.md`
   and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
+- The branch is closed to new commits: later AgenticCapital work goes to `main` through ordinary review.
 - Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)

@@ -290,6 +290,7 @@ No project-specific style rules defined.
   agreement (6 November), and shipped in v1.1.0. Its merge rule (operator decision, 2026-10-27), `BRANCH_NOTICE.md`
   and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
+- The branch is closed to new commits: later AgenticCapital work goes to `main` through ordinary review.
 - Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
