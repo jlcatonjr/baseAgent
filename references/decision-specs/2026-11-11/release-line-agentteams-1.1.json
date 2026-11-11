@@ -1,0 +1,19 @@
+{
+ "date": "2026-11-11",
+ "verdict": "PASS",
+ "requesting_agent": "security",
+ "author": "operator",
+ "key_id": "jim-operator-2026-10",
+ "derives_from": "release-policy-1.0",
+ "effect_grants": "",
+ "effect_relaxes": "",
+ "effect_destructive": "false",
+ "effect_cross_repo": "false",
+ "effect_bulk": "false",
+ "effect_targets": "toolchain.lock",
+ "conditions_verified": "verified",
+ "action_reviewed": "release-line-agentteams-1.1",
+ "scope": "release-line-agentteams-1.1",
+ "conditions": "baseAgent's toolchain.lock leaves the agentteams 1.0 line for the 1.1 line on main: the agentteams.tag= line moved from v1.0.4 to v1.1.0 (peeled 9b16fb544c03aad636d3839c37873624f6efbd37) in PR #323 (merge b5e892a9, 9 Nov 2026). The lock then follows only verified tags on the agentteams v1.1 line (latest stable, S-10; D54 for the cooldown, by full fingerprint SHA256:IPdnLwlFdHNhr7QGKVWU40BOKyYzv2u8qxP/qxnzTNM); never an rc, never main. release/1.0 keeps agentteams v1.0.x for v1.0.N patches. Each pin move still needs its own @security row. This row records the line move itself; it grants and relaxes nothing. Recorded after the fact: the move itself was cleared before it ran by rows 598 (2026-11-09T20:01:04Z), 600 (20:21:10Z) and 602 (20:35:26Z), scope agentteams-cross-line-1.1.0, and 605 (2026-11-10T00:34:29Z), scope researchteam-pin-1.1.1; this row is not that clearance.",
+ "evidence": "#323 (b5e892a9); docs/release-policy.md (1.x supports agentteams 1.x; next release v1.1.0, Jim 9 Nov 2026); mathAgents release-line-agentteams-1.1 (same shape); infrastructure-management cr-baseagent-release BA-8"
+}
