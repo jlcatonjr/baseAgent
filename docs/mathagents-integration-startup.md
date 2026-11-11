@@ -14,7 +14,8 @@ baseAgent is the main repository. The **mathAgents integration is optional on ev
 - **G-NAME:** it checks that every `[Lean: name]` cited in a dossier resolves to a real declaration.
 - **Registry and preference checks.**
 
-It comes from the private `mathagents` package, pinned in `pyproject.toml` (the `proofs` extra).
+It comes from the `mathagents` package, public since v1.1.0 (2026-11-10), pinned in `pyproject.toml` (the `proofs`
+extra).
 
 **The nine pipeline agents are live on Copilot and Claude** (§11), under Jim's signed decision of 2026-10-05. These
 are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. Goose and Codex copies are
@@ -35,17 +36,14 @@ Moving to another version is Kevin's decision and a separate, reviewed change
 
 | Need | Why | Check |
 |---|---|---|
-| Git, and SSH access to baseAgent and, **for the gates**, to the private `jlcatonjr/mathAgents` | the `proofs` extra installs from `git+ssh` | `ssh -T git@github.com` greets you, and `git ls-remote git@github.com:jlcatonjr/mathAgents.git` lists refs |
+| Git, and access to baseAgent | the `proofs` extra installs from the public `jlcatonjr/mathAgents` over HTTPS, with no credentials | `git ls-remote https://github.com/jlcatonjr/mathAgents.git` lists refs |
 | Python **3.11 or later** | baseAgent and mathagents both require it | `python3.11 --version` (macOS's own `python3` is often older) |
 | **elan** (the Lean version manager) | installs the pinned Lean (v4.34.1) automatically from `lean-toolchain` | `elan --version` |
 | About **11 GB of disk** and a good connection | the pinned toolchain (about 3 GB) plus Mathlib and its prebuilt cache in `lean/.lake` (about 7.6 GB at v4.34.1) | |
 
 **About access:**
-- You need mathAgents access and elan only for the gates, or to build the Lean project.
-- **Kevin and John:** mathAgents is private, so the `proofs` extra won't install for you until Jim grants you
-  read access. Until then the gates are simply absent on your machine. Ask Jim if you want them.
-- **If you use GitHub over HTTPS** rather than SSH, load an SSH key for GitHub (`ssh-add`), or install the extra
-  from an HTTPS URL with a token. The pin in `pyproject.toml` uses SSH.
+- You need elan only for the gates, or to build the Lean project.
+- mathAgents is public since v1.1.0, so the `proofs` extra installs for anyone, with no GitHub key or token.
 
 ## 3. Install
 
@@ -73,10 +71,9 @@ Moving to another version is Kevin's decision and a separate, reviewed change
    pip install -e .             # without them
    ```
 
-   - The `proofs` extra pins `mathagents` to commit `05a7f37`, tagged `v0.2.7`. A commit is pinned, not the tag,
-     because a tag can be moved.
-   - If pip reports `Permission denied (publickey)` or `Repository not found`, your SSH key can't read the private
-     mathAgents repo (§9).
+   - The `proofs` extra pins `mathagents` to commit `274bceaa`, tagged `v1.1.0`. A commit is pinned, not the
+     tag, because a tag can be moved.
+   - If pip can't fetch mathAgents, see §9.
 4. **Install elan,** if it's missing. Use the official installer, the same pinned version baseAgent's CI uses.
    Download it outside the repository:
 
@@ -221,28 +218,23 @@ excluded.
 
 ## 8. CI (Jim, one time; best after Kevin agrees)
 
-**Done on 2026-10-05,** after Kevin agreed to an advisory check: a read-only deploy key on mathAgents, the secret
-and the variable are set, and the first run passed (run 37349823865). Branch protection isn't available on this
-plan, so the check can't be made required. The steps below are kept for re-keying.
+**Enabled on 2026-10-05,** after Kevin agreed to an advisory check; the first run passed (run 37349823865). Branch
+protection isn't available on this plan, so the check can't be made required.
 
-Both repositories are private, so CI needs read access to mathAgents:
-1. **Make a key pair for CI only, outside the repository:**
-   `ssh-keygen -t ed25519 -f ~/.ssh/mathagents_ci -N "" -C baseagent-ci`.
-2. **In mathAgents,** add `~/.ssh/mathagents_ci.pub` as a **deploy key** (Settings → Deploy keys) with "Allow write access"
-   **unchecked**.
-3. **In baseAgent,** store the contents of `~/.ssh/mathagents_ci` (the private half) as the repository **secret**
-   `MATHAGENTS_DEPLOY_KEY`. Then **delete both key files**:
-   `rm ~/.ssh/mathagents_ci ~/.ssh/mathagents_ci.pub`.
-4. **In baseAgent,** set the repository **variable** `MATHAGENTS_CI` to `true`.
+**Since mathAgents v1.1.0 (2026-11-10), mathAgents is public,** so CI installs the `proofs` extra over HTTPS with no
+credentials. The deploy key and the `MATHAGENTS_DEPLOY_KEY` secret are no longer used. The one setting left is the
+repository **variable** `MATHAGENTS_CI`, which switches the job on:
+- While it is `true`, the job runs on pushes to `main`, on pull requests that touch the Lean paths, and on manual
+  runs.
+- While it is unset, the `Lean gates` job shows as **skipped**, never as passed.
 
-**Skipped vs failing:**
-- While `MATHAGENTS_CI` is unset, the `Lean gates` job shows as **skipped**, never as passed.
-- If you set the variable without the secret, the job **fails** with "MATHAGENTS_DEPLOY_KEY secret is missing".
+**Jim, one time, after the v1.1.0 pin lands:** delete the `MATHAGENTS_DEPLOY_KEY` secret here, and the
+`baseagent-ci` deploy key on mathAgents (Settings → Deploy keys). Nothing reads either of them now.
 
 **Other rules:**
 - Keep it a non-required check unless Kevin agrees otherwise, since it runs on his Lean changes.
 - To stop it later, unset the variable.
-- The workflow pins GitHub's published SSH host key and its actions to commit SHAs. It must never set
+- The workflow pins its actions to commit SHAs. It must never set
   `MATHAGENTS_ENABLED=0`: a switched-off gate exits 3 and fails the job, by design.
 - It also runs the dossier validator from the first run, even with no dossiers, against the last successful run, so
   a verified baseline exists before the first dossier. That needs `actions: read`. G-BLUEPRINT runs once a
@@ -252,7 +244,7 @@ Both repositories are private, so CI needs read access to mathAgents:
 
 | Symptom | Cause, and what to do |
 |---|---|
-| pip: `Permission denied (publickey)` / `Repository not found` for mathAgents | Your SSH key can't read the private repository. Ask Jim for access, or install without the extra (`pip install -e .`). |
+| pip can't fetch mathAgents | The pin uses the public HTTPS URL, which needs no credentials. Check `git ls-remote https://github.com/jlcatonjr/mathAgents.git`. An older checkout may still pin `git+ssh`: pull baseAgent. Otherwise install without the extra (`pip install -e .`). |
 | `mathagents: command not found` | The `proofs` extra isn't installed in the active environment. Activate the right environment, or treat the gates as off on this machine. |
 | `mathagents status` exits 3 unexpectedly | Check `.env` and the environment for `MATHAGENTS_ENABLED`. An unrecognised value counts as off. |
 | `doctor` reports a lock or harness mismatch | The installed version differs from the one that wrote the lock. Re-run `pip install -e ".[proofs]"`. If the pin changed, follow §10. |
