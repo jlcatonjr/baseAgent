@@ -1,8 +1,10 @@
 # Starting up baseAgent and its mathAgents integration on another machine
 
 **For:** anyone setting up baseAgent on a new machine (Jim on the Mac, Kevin, John). It covers both the
-mathAgents proof gates and how to switch them off. **Last checked:** 2026-10-05, on Linux, with mathagents 0.2.1
-and Lean v4.32.1. That was before the 2026-10-06 move to v4.34.1; see the addendum in
+mathAgents proof gates and how to switch them off. **Last checked:** 2026-11-10, on macOS, with mathagents 1.1.0
+(the public v1.1.0 pin, #328): a clean install, the provenance check, `mathagents sync` and `doctor` passed, and CI ran
+G-KERNEL on Lean v4.34.1 (`references/pin-evidence/2026-11-10-mathagents-v1.1.0.md`). The first full walk-through was on
+2026-10-05, on Linux, with mathagents 0.2.1 and Lean v4.32.1; see the addendum in
 `docs/lean-toolchain-dual-version.report.md`.
 
 ## 1. What you're setting up, and what's optional
@@ -18,8 +20,10 @@ It comes from the `mathagents` package, public since v1.1.0 (2026-11-10), pinned
 extra).
 
 **The nine pipeline agents are live on Copilot and Claude** (§11), under Jim's signed decision of 2026-10-05. These
-are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. Goose and Codex copies are
-generated (v0.2.5) but not operational; see the mathAgents block in `.claude/CLAUDE.md`. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
+are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. `mathagents sync` also
+renders Goose copies, which are generated but not operational. The Codex copies are committed but not re-rendered:
+baseAgent unfroze Codex in 1.1.0 (D73), but mathagents still refuses a Codex surface (D67). See the mathAgents block in
+`.claude/CLAUDE.md`. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
 
 **If you don't want it,** you have two choices:
 - skip the `proofs` extra entirely (§3, step 3);
@@ -228,8 +232,9 @@ repository **variable** `MATHAGENTS_CI`, which switches the job on:
   runs.
 - While it is unset, the `Lean gates` job shows as **skipped**, never as passed.
 
-**Jim, one time, after the v1.1.0 pin lands:** delete the `MATHAGENTS_DEPLOY_KEY` secret here, and the
-`baseagent-ci` deploy key on mathAgents (Settings → Deploy keys). Nothing reads either of them now.
+**Removed on 2026-11-11, after the v1.1.0 pin landed (#328):** the `MATHAGENTS_DEPLOY_KEY` secret here, and the
+read-only deploy key `baseAgent-lean-gates-ci` on `jlcatonjr/mathAgents-private`, the old private repository. Nothing
+read either of them.
 
 **Other rules:**
 - Keep it a non-required check unless Kevin agrees otherwise, since it runs on his Lean changes.
@@ -250,7 +255,7 @@ repository **variable** `MATHAGENTS_CI`, which switches the job on:
 | `doctor` reports a lock or harness mismatch | The installed version differs from the one that wrote the lock. Re-run `pip install -e ".[proofs]"`. If the pin changed, follow §10. |
 | `doctor` reports a vendored file "missing or edited" | Restore it with `git checkout -- <file>`. Fix it upstream in mathAgents, never locally. |
 | `lake build` recompiles Mathlib for a long time | The cache wasn't fetched. Run `lake exe cache get` in `Projects/AgenticCapital/lean` first. |
-| A Lean template error in G-KERNEL or the name index | The harness's Lean templates were first verified on v4.34.1. They passed here on v4.32.1 (2026-10-05) and on v4.34.1 (2026-10-06). Report any new error, with its exact Lean message, to mathAgents (a harness fix in a v0.2.x release). Don't patch the harness in baseAgent, and don't bump Lean to work around it. |
+| A Lean template error in G-KERNEL or the name index | The harness's Lean templates were first verified on v4.34.1. They passed here on v4.32.1 (2026-10-05) and on v4.34.1 (2026-10-06). Report any new error, with its exact Lean message, to mathAgents (a harness fix in a mathAgents release). Don't patch the harness in baseAgent, and don't bump Lean to work around it. |
 
 ## 10. Updating the mathAgents pin (Jim)
 
@@ -262,9 +267,10 @@ repository **variable** `MATHAGENTS_CI`, which switches the job on:
 
 **Before any `mathagents sync` (since 2026-10-07):** run `python3 scripts/lib/agentteams_provenance.py` with the
 agentteams the sync will use first on `PATH` (the `MATHAGENTS_AGENTTEAMS` launcher's directory, if set). It must
-exit 0. It refuses an editable install whose shared checkout is off `origin/main` or has uncommitted sources; a
-VCS-pinned install of agentteams `main` passes (for example `pip install "agentteams @ git+ssh://git@github.com/jlcatonjr/agentteams.git@<main sha>"`
-into its own venv). Avoid the researchteam venv's agentteams: on 2026-10-07 it was a stale local snapshot (agentteams
+exit 0. Since mathAgents v1.1.0 the script checks `toolchain.lock`: only the agentteams commit the lock pins passes, as a VCS
+install at that commit or an editable checkout whose `HEAD` is that commit. For example, use
+`pip install --no-deps "agentteams @ git+https://github.com/jlcatonjr/agentteams.git@<toolchain.lock sha>"` into its
+own venv. `MATHAGENTS_ALLOW_UNLOCKED_AGENTTEAMS=1` accepts a mismatch knowingly, with a warning. Avoid the researchteam venv's agentteams: on 2026-10-07 it was a stale local snapshot (agentteams
 `5090eb0`, before #106), which is what dropped mathAgents' adopted routing rows (CA-033). `agentteams/.venv-ci` is rc7
 and can't project every Codex agent. The script is vendored from mathAgents; re-copy it on
 each mathagents pin bump.
