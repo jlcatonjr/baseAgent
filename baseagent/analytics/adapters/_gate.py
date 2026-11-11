@@ -39,6 +39,10 @@ class AdapterRefused(ValueError):
     nothing is written."""
 
 
+class NotReleased(AdapterRefused):
+    """The release gate refused: no verified release covers a source file, or the named release does not verify."""
+
+
 def inside(p: pathlib.Path, base: pathlib.Path) -> bool:
     try:
         p.relative_to(base)
@@ -119,12 +123,12 @@ def gate_sources(sources: list, release: Optional[str]) -> Optional[dict]:
     if release:
         v = releases.check(release)
         if not getattr(v, "ok", False):
-            raise AdapterRefused(f"release {release!r} does not verify: {getattr(v, 'reason', 'no verdict')}")
+            raise NotReleased(f"release {release!r} does not verify: {getattr(v, 'reason', 'no verdict')}")
     found = {}
     for s in sources:
         v = releases.covers(release_path(s.path), s.sha256)
         if v is None or not getattr(v, "ok", False):
-            raise AdapterRefused(f"refused: {s.rel}: no verified release covers this file with sha256 {s.sha256[:16]}…"
+            raise NotReleased(f"refused: {s.rel}: no verified release covers this file with sha256 {s.sha256[:16]}…"
                                  + (f" ({v.reason})" if v is not None else "")
                                  + " (metaplan C4: only released files are read; a synthetic fixture must be listed in "
                                  "analytics/fixtures/index.json)")

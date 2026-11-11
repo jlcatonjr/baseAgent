@@ -1,0 +1,18 @@
+{
+ "schema": "baseagent-default-results/v1",
+ "about": "The results the analytics app offers by default. Experiment 1: the latest final control record and the five T51 models with an analysis. `python -m baseagent.analytics.defaults sync` imports each entry, through its adapter, straight from the repository-relative `source` into the local default results root, registered as `defaults`. An entry is imported only while a verified release (references/releases/) covers every file it reads; until then it is listed as not released and skipped. Add a later experiment by adding its adapter to defaults.ADAPTERS and its rows here. Paths only: nothing here holds a result.",
+ "entries": [
+  {"id": "exp1-controls-final-v22", "study": "exp1", "label": "Experiment 1: control record, final v22",
+   "adapter": "exp1-controls", "source": "Projects/AgenticCapital/experiment1/results/final/controls_final_v22.json"},
+  {"id": "exp1-t51-gemini-3.1-flash-lite", "study": "exp1", "label": "Experiment 1: T51, gemini-3.1-flash-lite",
+   "adapter": "exp1-t51", "source": "Projects/AgenticCapital/experiment1/results/t51/gemini-3.1-flash-lite"},
+  {"id": "exp1-t51-gemma-4-31b-it-deepinfra", "study": "exp1", "label": "Experiment 1: T51, gemma-4-31b-it (DeepInfra)",
+   "adapter": "exp1-t51", "source": "Projects/AgenticCapital/experiment1/results/t51/gemma-4-31b-it-deepinfra"},
+  {"id": "exp1-t51-gpt-4o-mini", "study": "exp1", "label": "Experiment 1: T51, gpt-4o-mini",
+   "adapter": "exp1-t51", "source": "Projects/AgenticCapital/experiment1/results/t51/gpt-4o-mini"},
+  {"id": "exp1-t51-gpt-6-luna", "study": "exp1", "label": "Experiment 1: T51, gpt-6-luna",
+   "adapter": "exp1-t51", "source": "Projects/AgenticCapital/experiment1/results/t51/gpt-6-luna"},
+  {"id": "exp1-t51-jev-1.13", "study": "exp1", "label": "Experiment 1: T51, jev-1.13",
+   "adapter": "exp1-t51", "source": "Projects/AgenticCapital/experiment1/results/t51/jev-1.13"}
+ ]
+}

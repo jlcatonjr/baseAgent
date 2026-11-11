@@ -364,6 +364,19 @@ experiments into a registered results root.
   - a results root inside the repository, unless gitignored (`analytics/fixtures/` takes synthetic imports only);
   - any key it doesn't know. Nothing is written in that case.
 
+**Default results.** `baseagent/analytics/catalogs/default-results.json` lists the results the app offers by default
+(Experiment 1: the final v22 control record and the five T51 models with an analysis), as repository-relative sources,
+each with its adapter. `python -m baseagent.analytics.defaults sync [--events]` imports each entry straight from the
+repository into `~/.baseagent/results/defaults` (or `--root`), registered as `defaults` and selected the first time;
+so **Open your results** opens it.
+- It goes through the same adapters and gates: an entry no verified release fully covers is reported as not released
+  and skipped, and the others go on.
+- An entry already imported from the same bytes is not imported again (the root's `.defaults-state.json`); a changed
+  source is imported again and the earlier experiments are kept and named.
+- `defaults list` shows the entries and what is imported, reading no source file. `defaults release-files [--only ID
+  ...] [--events]` prints the `files` list (path and sha256) a release record needs for those entries.
+- A later experiment follows the same path: an adapter in `defaults.ADAPTERS` and its rows in the catalogue.
+
 **Releases.** Imported Experiment 1 data is usable only while a release record in `references/releases/<id>.json` is in
 force. The operator writes the record, naming John and Kevin as releasers with date and channel, every file with its
 sha256, and the terms, and signs it with the pinned key. The record must also be unexpired and unrevoked.
