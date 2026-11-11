@@ -258,7 +258,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=1051270986034f827e92fd1e04ea8cb1e1e7179955173cf26f77328573cc634d copy-sha256=3a127fcfca6d9b4da97024425b855d90d07320fe810fa238d32236de65286770 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=11ff9a7caf4e2731c47f5c4bfd550237216c8d523bd5b3ebb0e4af5eae7d1061 copy-sha256=2ebed0dc7d303f4bc569c7c96298d630678dd8fe373c5bea7d877874882913f9 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -379,8 +379,8 @@ default explicitly by saying so in their first line.
   - the OSV/GHSA search and dependency vetting still apply.
   The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
 - **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
-  release/0.1 or a push to it (`tests.yml:92`). On a PR to main or release/1.0 it is skipped by design and counts as
-  a pass.
+  release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to main, release/1.0 or release/1.1 it is
+  skipped by design and counts as a pass.
 - **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose, and Codex since
   baseAgent 1.1.0, D73) carries the 2026-10-29 text. `.codex/agents/security.toml` (agentteams v1.0.4) carries the
   outdated text too, and the same rule applies to it.

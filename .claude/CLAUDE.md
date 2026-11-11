@@ -359,8 +359,8 @@ No project-specific style rules defined.
   - the OSV/GHSA search and dependency vetting still apply.
   The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
 - **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
-  release/0.1 or a push to it (`tests.yml:92`). On a PR to main or release/1.0 it is skipped by design and counts as
-  a pass.
+  release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to main, release/1.0 or release/1.1 it is
+  skipped by design and counts as a pass.
 - **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose, and Codex since
   baseAgent 1.1.0, D73) carries the 2026-10-29 text. `.codex/agents/security.toml` (agentteams v1.0.4) carries the
   outdated text too, and the same rule applies to it.
