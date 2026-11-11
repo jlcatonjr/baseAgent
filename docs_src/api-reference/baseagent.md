@@ -314,7 +314,7 @@ other agents' *this-tick* moves while deciding (e.g. cellular-automaton-style up
 *constant* · defined in `baseagent._version` · source [`baseagent/_version.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/_version.py)
 
 ```python
-__version__ = "1.1.0.dev0"
+__version__ = "1.1.0"
 ```
 
 The package version (single source: `baseagent/_version.py`).
