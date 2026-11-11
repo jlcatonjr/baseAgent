@@ -22,7 +22,7 @@ authoritative source; the table below is a human-readable projection
 re-rendered on every `--update --merge`.
 
 <!-- AGENTTEAMS:BEGIN framework_data v=1 -->
-> ⚠️ **STALE DATA** — snapshot is 31.0 days old (threshold 7 days). Run the daily research stage online.
+> ⚠️ **STALE DATA** — snapshot is 35.0 days old (threshold 7 days). Run the daily research stage online.
 
 Generated on: `2026-10-07`
 Source: https://docs.anthropic.com/en/docs/claude-code/sub-agents

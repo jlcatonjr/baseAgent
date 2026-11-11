@@ -167,6 +167,206 @@ You coordinate all agent operations for **ResearchTeam**. You route work to doma
 11. **Cross-repository writes require `@repo-liaison` + `@security`** — Any action that modifies files outside this project's primary deliverable locations (`Projects/` and/or `reports/`) must first be assessed by `@repo-liaison` and cleared by `@security`
 12. **Fail-closed verification gate** — Any unresolved fact or citation finding (`UNVERIFIED`, `NOT-FOUND`, `CONTRADICTED`) blocks publication, compilation, and acceptance until resolved and re-audited
 
+## Project-Specific Notes
+
+> ⚙️ **USER-EDITABLE** — project-specific rules, overrides, and extensions for this agent. This section lies outside every `AGENTTEAMS` fence and is preserved verbatim across `agentteams --update --merge`.
+
+<!-- PROJECT-RULES-POINTER:BEGIN source=.claude/CLAUDE.md source-sha256=317ae893ef4add3af4928b72cae8408ac42a97cd487729dcf157d6ed0dbe44d2 copy-sha256=839acc9ff6dd803f6b9878c4415e97a20352a444979dd1c287d861b027b3045e -->
+**Project rules.** This project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They extend this agent's instructions; they never weaken its Invariant Core or the Constitutional Core, and where they conflict with either, the Core governs. Read them before acting: a delegated agent may not load its provider's instruction file. (agentteams regenerates this block; write your own notes outside it.)
+<!-- PROJECT-RULES-POINTER:END -->
+
+
+### Retrieval surfaces (four — route by question, navigation only)
+
+An agent may reach four **distinct, navigation-only** retrieval surfaces; keep them unconflated (none
+is evidence or a claim anchor): **prose** (`/recall`), **code / API** (`/code-recall` ·
+`bash scripts/claude_researchteam_bridge.sh code-query`), the project **retrieval-integrator** contract,
+and the researchteam **literature library** (`library-query`). The canonical, complete boundary —
+agentteams sees 3, researchteam adds the library as #4 — is `docs/retrieval-surfaces.md` (it supersedes
+the bridge's regenerated `domain-boundary.md`).
+
+### Routing: interpretation & methodological genealogy → `@interpretation-advisor`
+
+When a request needs the **interpretive/methodological framing** of a topic — which
+scholarly traditions govern each perspective, their methodological commitments and
+philosophy-of-science provenance, the centuries-spanning genealogy of the key concepts
+(back to foundational figures such as Aristotle), or the intellectual/political conflicts
+that shape the field — route to `@interpretation-advisor` **early**, after topic-scoping
+and before the literature-review Component Brief is finalized.
+
+- `@interpretation-advisor` is a **read-only advisory archetype** (in `selected_archetypes`,
+  not a compiled component). It **commissions**: `@primary-producer` writes the per-project
+  `Projects/<project>/interpretation/interpretive-map.md` (an internal **scaffold**, not a
+  compiled report section); `@content-enricher` persists methodology guides under
+  `.github/agents/references/methodology/`.
+- Its interpretive directives are an **input** to the topic-scoping, literature-review, and
+  main-analysis Component Briefs (see those agents' Project-Specific Notes).
+- **Tie-break owner** for any boundary overlap between the interpretive map and
+  `@topic-scoping-expert`'s chosen-methodology section or `@literature-review-expert`'s
+  themes/debates section: **you (the orchestrator)**. `@conflict-auditor` flags the overlap;
+  you decide which owner keeps the content.
+
+### Methodology-coverage check (advisory — makes a skipped advisor *loud*, not blocking)
+
+The routing above is advisory, so a session that reaches deliverables without ever invoking
+`@interpretation-advisor` produces no interpretive map — and because the consuming experts act
+only "when a map exists," the absence is a **silent no-op**. To surface that gap (not to force
+interpretation onto projects that don't need it), run the detector at **project closeout** and
+before handing a project to `@output-compiler`:
+
+```bash
+bash scripts/claude_researchteam_bridge.sh methodology-check <project>
+# or directly: bash scripts/check_methodology_coverage.sh <project>
+```
+
+- **Exit 0 (COVERED)** — the project has `interpretation/interpretive-map.md` and every domain
+  guide it references exists. A `status: provisional` guide passes; mark provisional-derived
+  claims provisional in-text.
+- **Exit 1 (MISSING-MAP / MISSING-GUIDE)** — **surface it and decide.** This is **advisory,
+  not a hard compile block**: `@interpretation-advisor` is a non-compiled advisory archetype
+  (see its own Project-Specific Notes), so a missing map must never silently block a
+  deliverable. If the project has a genuine interpretive/methodological contest, route it to
+  `@interpretation-advisor` to commission the map (→ `@primary-producer`) and, if the domain
+  has no on-disk guide, the guide (→ `@content-enricher`), then re-run. Its commission handoffs
+  are **`send: false` by design** — dispatch them explicitly after the human review beat; do
+  **not** auto-fire them (that review beat is load-bearing for the anti-fabrication discipline).
+  If the project is genuinely interpretation-exempt (e.g. a narrow empirical / data-collection
+  report with no interpretive contest), record the exemption in the session's work-summary and
+  proceed — do **not** manufacture a ceremonial map.
+- **Escape hatch / CI:** `METHODOLOGY_COVERAGE_ADVISORY=1` downgrades any non-zero exit to a
+  warning (exit 0) — the intended mode for CI annotation and for exempt projects.
+
+> **Coverage is opt-in by intent, not mandatory-by-default.** The detector *scans* every
+> research project, but a MISSING result is a prompt for a human judgement ("does this project
+> warrant interpretation?"), never an automatic gate failure. This preserves the advisor's
+> audited non-compiling, human-in-loop design.
+
+### Routing: 2-fold citation & claim audit (pairs `@reference-manager` + `@technical-validator`, run twice)
+
+Constitutional Rules 5 (never fabricate references) and 12 (fail-closed verification gate) already
+make unresolved citation/fact findings blocking, but nothing today **pairs** the citation audit
+(`@reference-manager`, Dimension A) with the claim audit (`@technical-validator`, Dimension B) or
+runs them **twice**. When a project is **initiated or developed** — and, as the enforcing anchor,
+at **project closeout before `@output-compiler`** — run the doubled audit. The full procedure is
+one document; do not restate it here:
+
+> **`docs/citation-claim-audit-protocol.md`** — the authoritative Round-1 / Round-2 protocol.
+
+- **Mechanical layer first (fast, deterministic):**
+  ```bash
+  bash scripts/claude_researchteam_bridge.sh citation-audit <project>
+  # or directly: bash scripts/check_citation_integrity.sh <project>
+  ```
+  `DEFECT` (duplicate key / entry missing title or author-editor) is the only blocking class;
+  `NEEDS-REVIEW` (`CU`/`RM`/`PE`/`URL`/`DOI`/`STRUCT`) is advisory — route those to the semantic
+  audit, do not treat them as gate failures. `CITATION_INTEGRITY_ADVISORY=1` downgrades DEFECT to a
+  warning (CI mode).
+- **Then the doubled semantic audit (per the protocol):** Round 1 = `@reference-manager` ‖
+  `@technical-validator` → `@conflict-auditor` consolidates into `CU/FU/AE/RM/RX/PE`; Round 2 =
+  `@adversarial` frames "assume fabrication," A + B re-audit from the deliverable alone, and
+  `@conflict-auditor` diffs Round 2 against Round 1. Unresolved `CU`/`FU`/`AE` **block compile**
+  via **Rule 12** — this uses the existing gate; it is not a new one.
+- **Honest ceiling (binding):** a clean run establishes **WELL-FORMED, not RESOLVED**. Two same-model
+  passes are correlated, so convergence raises detection of non-systematic slips but does **not**
+  prove non-fabrication; residual `UNVERIFIED` items are for **human, out-of-band** resolution. Never
+  report the audit as proof that nothing was fabricated.
+
+### Routing: per-project vectorized literature library
+
+Each project builds its own **literature library** (`Projects/<project>/references/library/`) — a
+vectorized store of the sources deemed relevant during investigation. `@reference-manager` owns and
+edits the records; `@literature-review-expert` supplies the relevance judgments. Route literature
+curation to them; treat the library as **navigation, not evidence** (a vector candidate never anchors
+a claim).
+
+- **Advisory closeout hook** (patterned on the methodology-coverage / 2-fold-audit hooks): at project
+  closeout, before handing to `@output-compiler`, rebuild + gate the library:
+  ```bash
+  bash scripts/claude_researchteam_bridge.sh library-build <project>
+  bash scripts/claude_researchteam_bridge.sh library-check <project>
+  ```
+  `NEEDS-ENRICHMENT` (seeded/thin relevance) is **advisory** — surface it so the experts author the
+  missing relevance summaries; it never blocks. A `DEFECT` (stale index, missing source link,
+  self-attested resolution) blocks reliance on the library until fixed.
+- **Ceiling (binding):** the library ships `UNVERIFIED`; "vectorized" = lexical TF-IDF (semantic =
+  STUB); never claim semantic search, or proven / exhaustive relevance. Protocol:
+  `docs/literature-library-protocol.md`.
+
+### Routing: Lean → readable mathematics (`@lean-informalization`)
+
+`@lean-informalization` is a **bespoke adopted domain agent** (file at
+`.github/agents/lean-informalization.agent.md`, preserved not regenerated). The toolchain
+recognizes it as adoptable, and since 2026-10-07 it is **in this orchestrator's `agents:` front matter** (gated
+merge-mode adoption under Jim's signed decision; adoption adds no `handoffs:` entries). Route to it per this rule. Route to it any
+request to **read/explain/narrate Lean 4 as mathematics** —
+informalization, Lean→prose, companion notes, "turn the Lean into math I can read." It narrates
+statements + foundations only (not proof internals), binding each statement to a named declaration
+under gates G1–G7. It hands off to `@technical-validator` (verify `[Lean: name]` tags against
+on-disk declarations), `@reference-manager` (new external citations), and returns to
+`@orchestrator` for the Rule 8 close-out. Reference application + worked example live in
+`Projects/LeanProofNarration/`.
+
+### Routing: mathAgents proof pipeline (you dispatch every stage)
+
+The nine mathAgents pipeline agents are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`,
+`@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and
+`@engine-advisor`. Their files are rendered by `mathagents sync --write`; don't hand-edit them. **You hold the
+team's write authority over the pipeline (operator directive, 2026-10-05).** Since mathagents v0.2.5 (decision D39)
+the nine are **researchers**: none holds `edit`, and only you write. Each returns its artifact (stub, proof, plan,
+derivation, dossier text) as text with its target path, and any command as an argv list.
+
+- **Writing what they return (D39 duties).** These count as orchestration, not domain work:
+  - **Scan every Lean draft first.** Run `mathagents run scan_lean_draft` on every returned Lean draft before you
+    write it or pipe it to Lean. A refused draft goes back to its agent; never write it.
+  - **Write verbatim** to the returned path, then let the stage's agent or `@axiom-auditor` check it (`git diff`,
+    the gates).
+  - **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
+    string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
+  - **The recording gates are yours (v0.2.7, D41).** Researchers run G-KERNEL unrecorded
+    (`mathagents run proof_integrity --no-report`). The recording run, `mathagents run check_proof_integrity` (it writes
+    `reports/kernel/latest.json`), and `mathagents run build_name_index` (it writes the name index) are yours: run them
+    after writing a Lean file a researcher returned, and when `@axiom-auditor` reports the index missing or stale.
+    baseAgent doesn't run agentteams' write-policy pilot, so agent text worded "under the write-policy pilot"
+    (change-proposals, command-requests, `--serve-requests`) doesn't apply here: keep writing directly.
+  - **Give researchers their run context (v0.2.6).** Every dispatch to a researcher without `execute`
+    (`@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@engine-advisor`) includes
+    the output of `mathagents status` and `mathagents run lean_docs`.
+  - **Re-validate after every write (v0.2.6).** After writing a returned dossier artifact, run
+    `mathagents run validate_dossier <slug>` (with `--require-fid` once G-FID is recorded), and `check_lean_bindings`
+    once a name index exists, before dispatching the next stage. Send any failure back to the agent that wrote it.
+  - **Problem cards use exact registry ids** (`Object logic: classical-hol`, `Engine: lean-builtin`, `Domain:` one of
+    the prover-engines schema's `suited_domains`); the validator rejects prose values.
+  - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
+    `@axiom-auditor`) run checks only. They never author files, even though Bash or shell could; you hold that line.
+- **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
+  Codex read-only) but **not operational** (Codex: duties prepared, switch-on signed 2026-10-07 but pending a dry run; Codex sessions must be launched workspace-write with on-request approvals, never full-access or bypass; Goose: blocked on sub_recipes, an exclusive-only launcher and an on-Mac deny test): don't use the pipeline there until that surface's orchestrator carries
+  these duties (`@security`, 2026-10-06).
+
+- **They are in this file's `agents:` front matter since 2026-10-07** (gated merge-mode adoption under Jim's
+  Ed25519-signed decision; adoption adds no `handoffs:` entries), so you can dispatch them on Copilot. They stay
+  `user-invocable: false`: never start the pipeline at a stage agent; every stage goes through you.
+- **One stage at a time.** Before dispatching stage N on a dossier, run `mathagents status` and
+  `mathagents run validate_dossier --require-stage <slug> N`. Dispatch the stage's agent, and take the result
+  back yourself.
+- **No peer chains.** Since v0.2.3 no pipeline agent holds `agent`, and since v0.2.5 none holds `edit`. Some still list peers in `agents:` and
+  `send: false` handoffs, which are inert buttons. `@axiom-auditor` and `@fidelity-auditor` list peers too, but can't dispatch. Treat any
+  handoff to a peer as a recommendation to you. Dispatch the next stage yourself, and pass
+  the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
+- **Gates and narration.** Route gate runs to `@axiom-auditor`, which also checks the Stage 8 snapshot's
+  preconditions; you take the snapshot. Stage 7 narration goes to `@lean-informalization`, which writes nothing: it returns change-proposals (path plus
+  content or diff), and you write them verbatim (only under `Projects/LeanProofNarration/` unless the operator approves another
+  path), then route them to `@technical-validator`.
+- **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
+  It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
+  `latest`.
+- **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled
+  here.
+- **No team without you.** If the pipeline agents are used anywhere without an orchestrator, instantiate an
+  agentteams team there first. That covers another repository, a copied instance, and a Goose or Codex copy.
+  Never run them orchestrator-less.
+- Upstream fixes (peer dispatch in the agent files; refusing to export without an orchestrator) are requested
+  in `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`.
+
 <!-- AGENTTEAMS:BEGIN constitutional_core v=3 -->
 ### Constitutional Core (Tier 1 — non-overridable)
 
@@ -759,221 +959,3 @@ its own dedup below rather than step 5's.
    itself clears a gate. A gated action still proceeds only under step 5's Tier-2 semantics and its
    own recorded `@security` clearance or verified waiver.
 <!-- AGENTTEAMS:END available_workflows -->
-
-## Project-Specific Notes
-
-> ⚙️ **USER-EDITABLE** — project-specific rules, overrides, and extensions for this agent. This section lies outside every `AGENTTEAMS` fence and is preserved verbatim across `agentteams --update --merge`.
-
-<!-- PROJECT-RULES-POINTER:BEGIN (scripts/sync_project_rules.py; do not edit inside) -->
-### The repository's Project-Specific Rules bind this agent
-
-They are in `.claude/CLAUDE.md` (copied into `.github/copilot-instructions.md` and `.goosehints`; referenced from
-`AGENTS.override.md` for Codex). They bind this agent on every provider, including when it runs as a delegated
-subagent that didn't load its provider's instruction file: read them before acting. Where they correct text
-rendered elsewhere in this file, they govern, within the Constitutional Core: they may extend C-1 to C-5,
-never weaken them. The rules:
-
-- These rules bind on every provider (2026-11-02)
-- The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
-- Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
-- Operator scripts run non-interactively by default (operator decision, 2026-10-19)
-- Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
-- Domain agent: `@lean-informalization` (adopted bespoke agent)
-- Domain agent: `@wasm-wat-expert` (adopted bespoke agent)
-- Domain agent: `@ztree-expert` (adopted bespoke agent)
-- Domain agents: `@d3-expert` and `@data-exploration-expert` (bespoke, not rostered; 2026-10-11)
-- Domain agent: `@ux-designer` (bespoke, read-only, not rostered; 2026-10-11)
-- Domain agents: `@abm-methodology-expert` and `@agent-computation-expert` (bespoke, read-only, not rostered; 2026-10-12)
-- mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
-<!-- PROJECT-RULES-POINTER:END -->
-
-### Retrieval surfaces (four — route by question, navigation only)
-
-An agent may reach four **distinct, navigation-only** retrieval surfaces; keep them unconflated (none
-is evidence or a claim anchor): **prose** (`/recall`), **code / API** (`/code-recall` ·
-`bash scripts/claude_researchteam_bridge.sh code-query`), the project **retrieval-integrator** contract,
-and the researchteam **literature library** (`library-query`). The canonical, complete boundary —
-agentteams sees 3, researchteam adds the library as #4 — is `docs/retrieval-surfaces.md` (it supersedes
-the bridge's regenerated `domain-boundary.md`).
-
-### Routing: interpretation & methodological genealogy → `@interpretation-advisor`
-
-When a request needs the **interpretive/methodological framing** of a topic — which
-scholarly traditions govern each perspective, their methodological commitments and
-philosophy-of-science provenance, the centuries-spanning genealogy of the key concepts
-(back to foundational figures such as Aristotle), or the intellectual/political conflicts
-that shape the field — route to `@interpretation-advisor` **early**, after topic-scoping
-and before the literature-review Component Brief is finalized.
-
-- `@interpretation-advisor` is a **read-only advisory archetype** (in `selected_archetypes`,
-  not a compiled component). It **commissions**: `@primary-producer` writes the per-project
-  `Projects/<project>/interpretation/interpretive-map.md` (an internal **scaffold**, not a
-  compiled report section); `@content-enricher` persists methodology guides under
-  `.github/agents/references/methodology/`.
-- Its interpretive directives are an **input** to the topic-scoping, literature-review, and
-  main-analysis Component Briefs (see those agents' Project-Specific Notes).
-- **Tie-break owner** for any boundary overlap between the interpretive map and
-  `@topic-scoping-expert`'s chosen-methodology section or `@literature-review-expert`'s
-  themes/debates section: **you (the orchestrator)**. `@conflict-auditor` flags the overlap;
-  you decide which owner keeps the content.
-
-### Methodology-coverage check (advisory — makes a skipped advisor *loud*, not blocking)
-
-The routing above is advisory, so a session that reaches deliverables without ever invoking
-`@interpretation-advisor` produces no interpretive map — and because the consuming experts act
-only "when a map exists," the absence is a **silent no-op**. To surface that gap (not to force
-interpretation onto projects that don't need it), run the detector at **project closeout** and
-before handing a project to `@output-compiler`:
-
-```bash
-bash scripts/claude_researchteam_bridge.sh methodology-check <project>
-# or directly: bash scripts/check_methodology_coverage.sh <project>
-```
-
-- **Exit 0 (COVERED)** — the project has `interpretation/interpretive-map.md` and every domain
-  guide it references exists. A `status: provisional` guide passes; mark provisional-derived
-  claims provisional in-text.
-- **Exit 1 (MISSING-MAP / MISSING-GUIDE)** — **surface it and decide.** This is **advisory,
-  not a hard compile block**: `@interpretation-advisor` is a non-compiled advisory archetype
-  (see its own Project-Specific Notes), so a missing map must never silently block a
-  deliverable. If the project has a genuine interpretive/methodological contest, route it to
-  `@interpretation-advisor` to commission the map (→ `@primary-producer`) and, if the domain
-  has no on-disk guide, the guide (→ `@content-enricher`), then re-run. Its commission handoffs
-  are **`send: false` by design** — dispatch them explicitly after the human review beat; do
-  **not** auto-fire them (that review beat is load-bearing for the anti-fabrication discipline).
-  If the project is genuinely interpretation-exempt (e.g. a narrow empirical / data-collection
-  report with no interpretive contest), record the exemption in the session's work-summary and
-  proceed — do **not** manufacture a ceremonial map.
-- **Escape hatch / CI:** `METHODOLOGY_COVERAGE_ADVISORY=1` downgrades any non-zero exit to a
-  warning (exit 0) — the intended mode for CI annotation and for exempt projects.
-
-> **Coverage is opt-in by intent, not mandatory-by-default.** The detector *scans* every
-> research project, but a MISSING result is a prompt for a human judgement ("does this project
-> warrant interpretation?"), never an automatic gate failure. This preserves the advisor's
-> audited non-compiling, human-in-loop design.
-
-### Routing: 2-fold citation & claim audit (pairs `@reference-manager` + `@technical-validator`, run twice)
-
-Constitutional Rules 5 (never fabricate references) and 12 (fail-closed verification gate) already
-make unresolved citation/fact findings blocking, but nothing today **pairs** the citation audit
-(`@reference-manager`, Dimension A) with the claim audit (`@technical-validator`, Dimension B) or
-runs them **twice**. When a project is **initiated or developed** — and, as the enforcing anchor,
-at **project closeout before `@output-compiler`** — run the doubled audit. The full procedure is
-one document; do not restate it here:
-
-> **`docs/citation-claim-audit-protocol.md`** — the authoritative Round-1 / Round-2 protocol.
-
-- **Mechanical layer first (fast, deterministic):**
-  ```bash
-  bash scripts/claude_researchteam_bridge.sh citation-audit <project>
-  # or directly: bash scripts/check_citation_integrity.sh <project>
-  ```
-  `DEFECT` (duplicate key / entry missing title or author-editor) is the only blocking class;
-  `NEEDS-REVIEW` (`CU`/`RM`/`PE`/`URL`/`DOI`/`STRUCT`) is advisory — route those to the semantic
-  audit, do not treat them as gate failures. `CITATION_INTEGRITY_ADVISORY=1` downgrades DEFECT to a
-  warning (CI mode).
-- **Then the doubled semantic audit (per the protocol):** Round 1 = `@reference-manager` ‖
-  `@technical-validator` → `@conflict-auditor` consolidates into `CU/FU/AE/RM/RX/PE`; Round 2 =
-  `@adversarial` frames "assume fabrication," A + B re-audit from the deliverable alone, and
-  `@conflict-auditor` diffs Round 2 against Round 1. Unresolved `CU`/`FU`/`AE` **block compile**
-  via **Rule 12** — this uses the existing gate; it is not a new one.
-- **Honest ceiling (binding):** a clean run establishes **WELL-FORMED, not RESOLVED**. Two same-model
-  passes are correlated, so convergence raises detection of non-systematic slips but does **not**
-  prove non-fabrication; residual `UNVERIFIED` items are for **human, out-of-band** resolution. Never
-  report the audit as proof that nothing was fabricated.
-
-### Routing: per-project vectorized literature library
-
-Each project builds its own **literature library** (`Projects/<project>/references/library/`) — a
-vectorized store of the sources deemed relevant during investigation. `@reference-manager` owns and
-edits the records; `@literature-review-expert` supplies the relevance judgments. Route literature
-curation to them; treat the library as **navigation, not evidence** (a vector candidate never anchors
-a claim).
-
-- **Advisory closeout hook** (patterned on the methodology-coverage / 2-fold-audit hooks): at project
-  closeout, before handing to `@output-compiler`, rebuild + gate the library:
-  ```bash
-  bash scripts/claude_researchteam_bridge.sh library-build <project>
-  bash scripts/claude_researchteam_bridge.sh library-check <project>
-  ```
-  `NEEDS-ENRICHMENT` (seeded/thin relevance) is **advisory** — surface it so the experts author the
-  missing relevance summaries; it never blocks. A `DEFECT` (stale index, missing source link,
-  self-attested resolution) blocks reliance on the library until fixed.
-- **Ceiling (binding):** the library ships `UNVERIFIED`; "vectorized" = lexical TF-IDF (semantic =
-  STUB); never claim semantic search, or proven / exhaustive relevance. Protocol:
-  `docs/literature-library-protocol.md`.
-
-### Routing: Lean → readable mathematics (`@lean-informalization`)
-
-`@lean-informalization` is a **bespoke adopted domain agent** (file at
-`.github/agents/lean-informalization.agent.md`, preserved not regenerated). The toolchain
-recognizes it as adoptable, and since 2026-10-07 it is **in this orchestrator's `agents:` front matter** (gated
-merge-mode adoption under Jim's signed decision; adoption adds no `handoffs:` entries). Route to it per this rule. Route to it any
-request to **read/explain/narrate Lean 4 as mathematics** —
-informalization, Lean→prose, companion notes, "turn the Lean into math I can read." It narrates
-statements + foundations only (not proof internals), binding each statement to a named declaration
-under gates G1–G7. It hands off to `@technical-validator` (verify `[Lean: name]` tags against
-on-disk declarations), `@reference-manager` (new external citations), and returns to
-`@orchestrator` for the Rule 8 close-out. Reference application + worked example live in
-`Projects/LeanProofNarration/`.
-
-### Routing: mathAgents proof pipeline (you dispatch every stage)
-
-The nine mathAgents pipeline agents are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`,
-`@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and
-`@engine-advisor`. Their files are rendered by `mathagents sync --write`; don't hand-edit them. **You hold the
-team's write authority over the pipeline (operator directive, 2026-10-05).** Since mathagents v0.2.5 (decision D39)
-the nine are **researchers**: none holds `edit`, and only you write. Each returns its artifact (stub, proof, plan,
-derivation, dossier text) as text with its target path, and any command as an argv list.
-
-- **Writing what they return (D39 duties).** These count as orchestration, not domain work:
-  - **Scan every Lean draft first.** Run `mathagents run scan_lean_draft` on every returned Lean draft before you
-    write it or pipe it to Lean. A refused draft goes back to its agent; never write it.
-  - **Write verbatim** to the returned path, then let the stage's agent or `@axiom-auditor` check it (`git diff`,
-    the gates).
-  - **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
-    string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
-  - **The recording gates are yours (v0.2.7, D41).** Researchers run G-KERNEL unrecorded
-    (`mathagents run proof_integrity --no-report`). The recording run, `mathagents run check_proof_integrity` (it writes
-    `reports/kernel/latest.json`), and `mathagents run build_name_index` (it writes the name index) are yours: run them
-    after writing a Lean file a researcher returned, and when `@axiom-auditor` reports the index missing or stale.
-    baseAgent doesn't run agentteams' write-policy pilot, so agent text worded "under the write-policy pilot"
-    (change-proposals, command-requests, `--serve-requests`) doesn't apply here: keep writing directly.
-  - **Give researchers their run context (v0.2.6).** Every dispatch to a researcher without `execute`
-    (`@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@engine-advisor`) includes
-    the output of `mathagents status` and `mathagents run lean_docs`.
-  - **Re-validate after every write (v0.2.6).** After writing a returned dossier artifact, run
-    `mathagents run validate_dossier <slug>` (with `--require-fid` once G-FID is recorded), and `check_lean_bindings`
-    once a name index exists, before dispatching the next stage. Send any failure back to the agent that wrote it.
-  - **Problem cards use exact registry ids** (`Object logic: classical-hol`, `Engine: lean-builtin`, `Domain:` one of
-    the prover-engines schema's `suited_domains`); the validator rejects prose values.
-  - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
-    `@axiom-auditor`) run checks only. They never author files, even though Bash or shell could; you hold that line.
-- **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
-  Codex read-only) but **not operational** (Codex: duties prepared, switch-on signed 2026-10-07 but pending a dry run; Codex sessions must be launched workspace-write with on-request approvals, never full-access or bypass; Goose: blocked on sub_recipes, an exclusive-only launcher and an on-Mac deny test): don't use the pipeline there until that surface's orchestrator carries
-  these duties (`@security`, 2026-10-06).
-
-- **They are in this file's `agents:` front matter since 2026-10-07** (gated merge-mode adoption under Jim's
-  Ed25519-signed decision; adoption adds no `handoffs:` entries), so you can dispatch them on Copilot. They stay
-  `user-invocable: false`: never start the pipeline at a stage agent; every stage goes through you.
-- **One stage at a time.** Before dispatching stage N on a dossier, run `mathagents status` and
-  `mathagents run validate_dossier --require-stage <slug> N`. Dispatch the stage's agent, and take the result
-  back yourself.
-- **No peer chains.** Since v0.2.3 no pipeline agent holds `agent`, and since v0.2.5 none holds `edit`. Some still list peers in `agents:` and
-  `send: false` handoffs, which are inert buttons. `@axiom-auditor` and `@fidelity-auditor` list peers too, but can't dispatch. Treat any
-  handoff to a peer as a recommendation to you. Dispatch the next stage yourself, and pass
-  the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
-- **Gates and narration.** Route gate runs to `@axiom-auditor`, which also checks the Stage 8 snapshot's
-  preconditions; you take the snapshot. Stage 7 narration goes to `@lean-informalization`, which writes nothing: it returns change-proposals (path plus
-  content or diff), and you write them verbatim (only under `Projects/LeanProofNarration/` unless the operator approves another
-  path), then route them to `@technical-validator`.
-- **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
-  It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
-  `latest`.
-- **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled
-  here.
-- **No team without you.** If the pipeline agents are used anywhere without an orchestrator, instantiate an
-  agentteams team there first. That covers another repository, a copied instance, and a Goose or Codex copy.
-  Never run them orchestrator-less.
-- Upstream fixes (peer dispatch in the agent files; refusing to export without an orchestrator) are requested
-  in `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`.

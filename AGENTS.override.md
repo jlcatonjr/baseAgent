@@ -199,24 +199,23 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED (reference) by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 0679b08e08493142b7b6311c0a5da3b8d7497f3cb7662dc6dcb6143163f87a9f.
-     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 f1db274ace74a79cf39ce016dc1a68653af753448ed07e870d5b52771cee9e28. -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=9833c2f281d33db69308652a4a0ddaa7f85138b070f75608c108d8e8d0e72f02 copy-sha256=98cc4c29ab508c41681f8259b81ff975b03c5ec5b0e0a3c4a735dce0c1800b9f mode=reference -->
+> **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
-> **These rules bind Codex sessions too.** They are kept in `.claude/CLAUDE.md`, section ## Project-Specific Rules, and are
-> referenced here rather than copied, because a full copy would exceed Codex's 32 KiB budget for
-> project instructions. **Before your first action in a session, read that section in full.** Its rules are
-> listed below. They may extend the Constitutional Rules but never weaken the Constitutional Core (C-1 to C-5).
-> Agent availability by provider is in `references/agent-surface-matrix.md`.
+The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
+
+Rules:
 
 - These rules bind on every provider (2026-11-02)
-- The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+- The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, …
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 - Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
-- Domain agent: `@lean-informalization` (adopted bespoke agent)
-- Domain agent: `@wasm-wat-expert` (adopted bespoke agent)
-- Domain agent: `@ztree-expert` (adopted bespoke agent)
-- Domain agents: `@d3-expert` and `@data-exploration-expert` (bespoke, not rostered; 2026-10-11)
-- Domain agent: `@ux-designer` (bespoke, read-only, not rostered; 2026-10-11)
-- Domain agents: `@abm-methodology-expert` and `@agent-computation-expert` (bespoke, read-only, not rostered; 2026-10-12)
-- mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
+- Domain agent: @lean-informalization (adopted bespoke agent)
+- Domain agent: @wasm-wat-expert (adopted bespoke agent)
+- Domain agent: @ztree-expert (adopted bespoke agent)
+- Domain agents: @d3-expert and @data-exploration-expert (bespoke, not rostered; 2026-10-11)
+- Domain agent: @ux-designer (bespoke, read-only, not rostered; 2026-10-11)
+- Domain agents: @abm-methodology-expert and @agent-computation-expert (bespoke, read-only, not roste…
+- mathAgents proof pipeline (mathagents module; gates live; researcher agents live on Copilot and Cla…
+<!-- PROJECTED-RULES:END -->

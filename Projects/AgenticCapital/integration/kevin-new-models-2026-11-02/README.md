@@ -14,6 +14,7 @@ environment, its v0.2.7 pin and its approval are as they were.
 | 1 | [`01-agent-architecture-guide.md`](01-agent-architecture-guide.md) | What your agents load on each provider (Claude Code, Copilot, Codex, Goose), where the rules and learning live, and how to stay current |
 | 2 | [`02-adding-opus-haiku-luna.md`](02-adding-opus-haiku-luna.md) | What the repository already knows about the three models, what blocks a paid run today, and the decisions that are yours |
 | 3 | [`03-remediation-report-2026-11-02.md`](03-remediation-report-2026-11-02.md) | The audit behind this folder, what was fixed in the agent architecture, and how it was checked |
+| 4 | [`04-erratum-rules-projection.md`](04-erratum-rules-projection.md) | Erratum (11 Nov 2026): from v1.1.0, agentteams projects the rules itself, and the interim script is gone |
 
 Read 2 first if you only want to know whether the models can run. Read 1 before you start a session on a provider
 other than Claude Code.
