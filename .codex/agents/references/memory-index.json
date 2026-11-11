@@ -2,7 +2,7 @@
 "artifact_type":"memory-index",
 "memory_index_schema_version":"1.3",
 "index_format_version":"json-bm25-postings-v3",
-"index_build_id":"e1dcd6181de5c25d5f397c4b6ea313d90f9b17237da5539f9b7e0f3fccbb0408",
+"index_build_id":"659d4c338034517d01abcb1431f32b71553d64616f842cb1ddf2c3a241499bed",
 "index_write_owner":"agentteams.build_team",
 "vector_runtime_mode":"sparse-tfidf-cosine",
 "vector_model_id":null,
@@ -11,7 +11,7 @@
 "source_fingerprint":"5c8064e070d356243af43a1708c006fb1b0f9e8bce641e7c52e3417007475e13",
 "project_name":"baseAgent",
 "framework":"codex",
-"built_at":"2026-11-11T03:45:16.051791Z",
+"built_at":"2026-11-11T03:53:20.364418Z",
 "source_count":138,
 "documents":[
 {"doc_id":0,"path":"workSummaries/daily/2026-08-27.md","title":"Daily Work Summary \u2014 2026-08-27","length":421,"snippet":"- **Date:** 2026-08-27 - **Window Start:** 2026-08-27T00:00 (local midnight) - **Window End:** 2026-08-27T23:59 (local) - **Commits Count:** 1 (`072b325` chore: initialize from researchteam template \u2014 unrelated to the plan below; the confin","paragraphs":[
