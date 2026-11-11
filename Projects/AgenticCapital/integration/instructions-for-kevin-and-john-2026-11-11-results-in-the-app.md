@@ -31,10 +31,15 @@ Each of you needs to send this. Jim records both answers, with the date and chan
 ## 2. Jim: write and sign the release
 
 Jim's steps, in his own terminal (agents can't write or sign a release):
-1. Make the file list, which prints only paths and hashes, for each source you released:
+1. Make the file list, which prints only paths and hashes, for each source you released. First check out the
+   committed `main` head that Kevin and John will pull. The helper hashes the files on disk, so any local change under
+   the results folder would give hashes theirs don't match:
 
    ```bash
+   git switch main && git pull
    R=Projects/AgenticCapital/experiment1/results
+   git status --porcelain -- $R          # must print nothing; stop if it does
+
    python3 -I tmp/operator/exp1-release-files.py controls $R/final/controls_final_v22.json
    python3 -I tmp/operator/exp1-release-files.py t51 $R/t51/gemini-3.1-flash-lite $R/t51/gemma-4-31b-it-deepinfra \
        $R/t51/gpt-4o-mini $R/t51/gpt-6-luna $R/t51/jev-1.13
@@ -55,14 +60,19 @@ The record holds paths, hashes, names and terms only. It contains no results.
 
 Once Jim has told you the release id:
 
-1. **Update baseAgent and install it** (Python 3.11 or later). `cryptography` checks the release's signature:
+1. **Update baseAgent and install it** (Python 3.11 or later). `cryptography` checks the release's signature. It is
+   installed from the hash-locked lines in the CI requirements, so pip refuses any file whose hash isn't listed:
 
    ```bash
    cd baseAgent && git switch main && git pull
    python3.11 -m venv .venv && . .venv/bin/activate
-   pip install -e . "cryptography==50.0.1"
+   pip install -e .
+   awk '/^[A-Za-z]/{p=($0 ~ /^(cffi|cryptography|pycparser)==/)} p' .github/ci-requirements.txt > /tmp/crypto-req.txt
+   pip install --require-hashes --only-binary :all: -r /tmp/crypto-req.txt   # cryptography 50.0.1, cffi 2.1.1, pycparser 3.0
    python -m baseagent.analytics.releases check <id>      # must say the release verifies
    ```
+
+   These versions had no OSV or GitHub advisory on 11 November 2026, when this guide was written.
 
 2. **Make a results folder outside the repository and register it once.** The importer refuses a folder inside
    the repository unless it is gitignored:
