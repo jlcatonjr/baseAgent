@@ -150,6 +150,12 @@ The merge starts only when Jim and Kevin both say so, recorded as in "The rule".
    The script's y/N prompts never stand in for these confirmations.
 6. **Afterwards:** retire the CLAUDE.md note, `BRANCH_NOTICE.md` and the merge guard in a follow-up change. Deleting
    the branch or the worktree each needs its own logged `@security` clearance and Jim's word.
+   - **Done, 11 November 2026:** after the merge (#317, 7 November) and v1.1.0, the CLAUDE.md note was replaced by a
+     short retirement note, and `BRANCH_NOTICE.md`, `.github/workflows/alignment-merge-guard.yml` and the pre-push hook
+     scripts (`scripts/hooks/alignment-pre-push`, `install-alignment-pre-push.sh`) were removed. The installer copied the hook
+     (`install -m 0755`), so an installed `.git/hooks/pre-push` is a plain file, not a link to the removed script. It
+     refuses nothing now, since every branch commit is on `main`; remove it on each machine (`rm .git/hooks/pre-push`,
+     after checking that it is this hook). The branch is closed to new commits.
 
 ## 8. Never
 

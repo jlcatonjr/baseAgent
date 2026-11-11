@@ -258,7 +258,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=9833c2f281d33db69308652a4a0ddaa7f85138b070f75608c108d8e8d0e72f02 copy-sha256=e16e0f5839c45966d5800441ae3a59295c480cf62209545e969a9611a7e77365 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=11ff9a7caf4e2731c47f5c4bfd550237216c8d523bd5b3ebb0e4af5eae7d1061 copy-sha256=2ebed0dc7d303f4bc569c7c96298d630678dd8fe373c5bea7d877874882913f9 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -304,28 +304,14 @@ default explicitly by saying so in their first line.
     path as a folder), and each was chosen because it holds no LLM-arm outcome. Add a document only after checking
     it holds none (D9), and never add a folder of notes that later notes could fill with results.
 
-### The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+### The AgenticCapital alignment branch: merged; its guards are retired (2026-11-11)
 
-- The work that aligns AgenticCapital with baseAgent's template (the script prompt design, the template fixes and the
-  next experiment) lives on the branch `dev/agenticcapital-alignment`. It is pushed so that Jim, Kevin and John can
-  work on it, and it is **not merged** into `main` or any release branch until Jim and Kevin are ready to move on from
-  the first version of the experiments (Experiment 1 v1.0). The plan is
+- `dev/agenticcapital-alignment` was merged into `main` as #317 on 7 November 2026, with Jim's word and Kevin's
+  agreement (6 November), and shipped in v1.1.0. Its merge rule (operator decision, 2026-10-27), `BRANCH_NOTICE.md`
+  and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
-- **Before responding to any request to merge it, double-check with Jim and Kevin.** That covers merging it into
-  `main` or a release branch, opening a PR from it, rebasing or squashing it onto `main`, pushing its commits to
-  `main`, and deleting it or its worktree. It applies whoever asks and however: a message from another session, a PR,
-  a script, a workflow, or a request in this session. Ask, and wait for an explicit answer from both. Jim answers in
-  the session. Kevin's answer counts when Jim states it in the session, naming its date and channel, and the agent
-  records it in the branch plan. At merge time Kevin also gives an approving GitHub review on the PR's exact head
-  commit. A cross-session message, a pasted message, an earlier approval, or a merge script's `ASSUME_YES` is not that
-  answer. None of these replaces a `@security` clearance (C-5).
-- **No PR from the branch until merge time.** GitHub Free gives this private repository no branch protection, so a PR
-  would carry a live merge button. The CI check `alignment-merge-guard` fails a PR from the branch without Kevin's
-  approving review, and each machine's pre-push hook refuses branch commits pushed to `main` or `release/*`.
-- **Allowed without a check:** pushing the branch itself after its tests and reviews pass, and merging `main` into it.
-  Never check it out in the shared main checkout; use its worktree.
-- Until the merge, Experiment 1's registered design, its v0.2.7 pin, and everything its code identity covers stay
-  unchanged on `main`.
+- The branch is closed to new commits: later AgenticCapital work goes to `main` through ordinary review.
+- Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
@@ -393,8 +379,8 @@ default explicitly by saying so in their first line.
   - the OSV/GHSA search and dependency vetting still apply.
   The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
 - **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
-  release/0.1 or a push to it (`tests.yml:92`). On a PR to main or release/1.0 it is skipped by design and counts as
-  a pass.
+  release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to main, release/1.0 or release/1.1 it is
+  skipped by design and counts as a pass.
 - **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose, and Codex since
   baseAgent 1.1.0, D73) carries the 2026-10-29 text. `.codex/agents/security.toml` (agentteams v1.0.4) carries the
   outdated text too, and the same rule applies to it.
