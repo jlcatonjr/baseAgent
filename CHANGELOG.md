@@ -6,9 +6,13 @@ private and is never published.
 
 ## [Unreleased]
 
+### Changed
+- `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+
 ## [1.1.0] - 2026-11-11
 
-The first release on `release/1.1`, cut from `main` at `653ee67a`. Its number matches the agentteams, researchteam and
+Tagged `v1.1.0` on `release/1.1` (tag object `6ea7cdb2`, peeled `28a09815`), signed by the operator with the release
+key. The first release on `release/1.1`, cut from `main` at `653ee67a`. Its number matches the agentteams, researchteam and
 mathAgents v1.1.0 releases it pins (Jim, 9 November 2026). It replaces the 2.0.0 label of 6 November (D-4); no 2.0.0
 was ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 2.0 stay announced for 2.0
 (`STABILITY.md`). Experiment 1 v1.0 is closed and is reproduced from its 0.2.x tags and wheels

@@ -9,13 +9,13 @@ silent, the shared policy governs. Decisions: D51-D53, D63, D73
 How collaborators work within this policy (branches, installs, contributions, backports): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Versions and branches
-- Semantic versioning. The 1.x line supports agentteams 1.x. The next release is 1.1.0, so that baseAgent's
+- Semantic versioning. The 1.x line supports agentteams 1.x. 1.1.0 (tagged `v1.1.0` on 11 November 2026, peeled `28a09815`) is numbered so that baseAgent's
   number matches the agentteams, researchteam and mathAgents v1.1.0 releases it pins (Jim, 9 November 2026). This
   replaces the 2.0.0 label of 6 November (D-4); no 2.0.0 was ever tagged. The PEP 440 version in
   `baseagent/_version.py` maps to the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.1.0` is `v1.1.0`.
 - `main` is the trunk. A line's release branch is cut at its first release and takes backports only (a cherry-pick PR
-  of a fix already merged to `main`). `release/1.1` is cut at `v1.1.0`, and patch releases `v1.1.N` are tagged on it.
-  After `v1.1.0`, `main` moves to `1.2.0.dev0`. `release/1.0` (`v1.0.N`) takes fixes on request.
+  of a fix already merged to `main`). `release/1.1` was cut at `v1.1.0`, and patch releases `v1.1.N` are tagged on it.
+  After `v1.1.0`, `main` is `1.2.0.dev0`. `release/1.0` (`v1.0.N`) takes fixes on request.
 - 1.1.0 is the release after 1.0.1 and carries no breaking change. The breaks announced for 2.0 (facets by default,
   removal of the 0.1 import aliases) stay announced for 2.0 (`STABILITY.md`).
 - Older lines take fixes only on request: `release/0.1` (Experiment 1's 0.1 record) and `release/0.2` (Experiment 1's
