@@ -371,8 +371,20 @@ repository into `~/.baseagent/results/defaults` (or `--root`), registered as `de
 so **Open your results** opens it.
 - It goes through the same adapters and gates: an entry no single verified release fully covers is reported as not
   released and skipped, and the others go on; one whose files are split across two releases is refused.
-- An entry already imported from the same bytes is not imported again (the root's `.defaults-state.json`); a changed
-  source is imported again and the earlier experiments are kept and named.
+- An entry already imported from the same bytes is not imported again (the root's `.defaults-state.json`). A changed
+  source is imported again; the earlier experiments are kept, and each new one's `supersedes` names the one it replaces
+  (the **Versions** page follows these links).
+- Each import records the code that made it in `source.importer`: the package version, a sha256 over the importer's
+  module closure and the measure dictionary (provenance), and a narrower `format_sha256` over the files that decide
+  the mapping. It shows edits to those files on disk, not edits made only in memory. When `format_sha256` has changed
+  since an entry was imported, `sync` and `list` say so and nothing is imported; `sync --reimport ID` imports it anew
+  (the earlier experiments are kept and superseded, nothing is deleted). Re-importing adds copies, so use it when the
+  change matters to you, not routinely.
+- `sync --dry-run` checks every entry without importing and exits 1 unless all are clean. It lists unknown keys as key
+  paths (file names, line numbers and bracketed names masked) with how many files each occurs in. For T51 entries it
+  lists every unknown key; for a control record a value refusal stops that entry's check, and is printed with its
+  quoted values masked. Use it before a first sync, after a pull, and before announcing a release
+  (`references/releases/README.md`, step 4). It reads the same files `sync` reads.
 - `defaults list` shows the entries and what is imported, reading no source file. `defaults release-files [--only ID
   ...] [--events]` prints the `files` list (path and sha256) a release record needs for those entries.
 - A later experiment follows the same path: an adapter in `defaults.ADAPTERS` and its rows in the catalogue.

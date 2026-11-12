@@ -2,6 +2,7 @@
 
     python -m baseagent.analytics.defaults list   [--catalogue FILE] [--root PATH]
     python -m baseagent.analytics.defaults sync   [--catalogue FILE] [--root PATH] [--events] [--only ID ...]
+                                                  [--dry-run | --reimport ID ...]
     python -m baseagent.analytics.defaults release-files [--catalogue FILE] [--events] [--only ID ...]
 
 The catalogue (`catalogs/default-results.json`, `baseagent-default-results/v1`) lists entries `{id, label, study,
@@ -18,8 +19,24 @@ Each entry goes through its adapter's own gates (`adapters/_gate.py`), unchanged
 The server then withholds anything whose release stops verifying. Nothing here weakens either rule.
 
 An entry already imported from the same bytes is not imported again: the root's `.defaults-state.json` keeps each
-entry's fingerprint (sha256 over its files' paths and hashes) and the experiments made from it. When the source
-changes, `sync` imports it again and keeps the earlier experiments; it says which ones they are.
+entry's fingerprint (sha256 over its files' paths and hashes), the importer that made it (`format_sha256`: the
+adapters, the run record and the JSON reader; see `adapters/_gate.importer`) and the experiments made from it. When the source changes, `sync` imports it again and keeps
+the earlier experiments; each new experiment's `supersedes`, written with it, names the earlier one it replaces (the
+one earlier experiment of the same kind, phase, tier and cohort), and `sync` names any earlier experiment nothing
+superseded. When only the importer changed, `sync` imports nothing and says so (as `list` does); `--reimport ID`
+imports that entry anew in the same way. Re-importing adds copies, so use it when an importer change matters to
+you, not routinely. Nothing is ever deleted. An entry imported before the
+importer was recorded is not reported as changed.
+
+`sync --dry-run` checks every entry without importing it: it reads and gates the sources as `sync` does, builds into
+a temporary folder outside the repository that is deleted afterwards, and reports unknown keys as key paths (file
+names, line numbers and bracketed names masked) with the number of files each occurs in, instead of stopping at the
+first. For T51 entries every key check of every file runs before any value check, so all unknown keys are listed.
+For control records a value refusal (a wrong type, a bad cell key) stops that entry's check: the keys found before it
+are listed, and the refusal is printed with its quoted values masked. The dry run exits 1 unless every entry is
+clean (an unreleased entry counts). It writes nothing to the default root, the state file or the registry; it reads
+the same files `sync` reads, so the same operator-only rule applies. It is for the command line only: the key
+collection it switches on is process-wide.
 
 Later experiments follow the same path: add an adapter to ADAPTERS (a function that reads the sources once and returns
 them with a build step, like `exp1.read_controls`) and the experiment's rows to the catalogue. The sources resolve
@@ -39,6 +56,7 @@ create-only, and the state file) and the results registry (`results roots`). `li
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
 import hashlib
 import json
@@ -68,6 +86,8 @@ def default_root() -> pathlib.Path:
 # -- adapters: name -> read(path, events) -> (sources read once, build(root) -> made experiments' summaries) ---------
 ADAPTERS = {"exp1-controls": lambda path, events: exp1.read_controls(path, events=events),
             "exp1-t51": lambda path, events: exp1_t51.read_t51(path)}
+# name -> the importer's identity (`source.importer`); its closure_sha256 is what the state file compares
+IMPORTERS = {"exp1-controls": exp1.importer_identity, "exp1-t51": exp1_t51.importer_identity}
 
 
 # -- the catalogue --------------------------------------------------------------------------------------------------
@@ -127,6 +147,92 @@ def _current(root: pathlib.Path, rec: Optional[dict], fp: str) -> bool:
         (root / x / "manifest.json").is_file() for x in rec.get("experiments") or [])
 
 
+def _format(adapter: str) -> Optional[str]:
+    """The importer's format_sha256 (see `adapters/_gate.importer`), or None when it isn't recorded."""
+    imp = IMPORTERS[adapter]()
+    return imp.get("format_sha256") if imp else None
+
+
+def _importer_changed(rec: dict, now: Optional[str]) -> bool:
+    """Only when both are recorded and differ: an import made before the importer was recorded is not flagged."""
+    was = rec.get("importer")
+    return bool(was) and bool(now) and was != now
+
+
+def _earlier(root: pathlib.Path, earlier: list) -> dict:
+    """{supersedes_key: earlier experiment id} for each key exactly one readable earlier experiment has. The ids go to
+    the adapter's build, which records them in the new experiments' `supersedes` as it first writes them (an
+    experiment's id is its folder's name); `sync` names the earlier experiments nothing superseded."""
+    by = collections.defaultdict(list)
+    for rel in earlier:
+        try:
+            src = json.loads((root / rel / "experiment.json").read_text(encoding="utf-8")).get("source") or {}
+        except (OSError, ValueError, AttributeError):
+            continue
+        by[exp1.supersedes_key(src)].append(rel)
+    return {k: pathlib.PurePosixPath(rels[0]).name for k, rels in by.items() if len(rels) == 1}
+
+
+_FILE = re.compile(r"^(\S+?\.(?:jsonl\.gz|jsonl|json|gz))(?P<line> line \d+)?")
+_BRACKETS = re.compile(r"""\[(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|[^\]'"])*\]""")
+_QUOTED = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*\"""")
+
+
+def key_path(where: str) -> tuple:
+    """(masked key path, the file it was found in) for a `where` string of an adapter's key check: the file name becomes
+    <file>, a line number `line *`, and anything in brackets (cell names, cost sources, period indexes; a quoted name
+    may itself hold `]`) `[*]`, so the report names key paths, not values."""
+    m = _FILE.match(where)
+    f = m.group(1) if m else ""
+    rest = where[m.end():] if m else where
+    path = ("<file>" if m else "") + (" line *" if m and m.group("line") else "") + rest
+    return _BRACKETS.sub("[*]", path), f
+
+
+def masked_refusal(msg: str) -> str:
+    """A refusal message as the dry run prints it: its location masked as key_path does, and every quoted value in
+    the rest replaced by '...' (a refusal may quote a status, a cell key or a file's value)."""
+    loc, sep, rest = msg.partition(": ")
+    return (key_path(loc)[0] if sep else "") + sep + _QUOTED.sub("'...'", _BRACKETS.sub("[*]", rest if sep else msg))
+
+
+def _dry_run(e: dict, src: pathlib.Path, events: bool, out) -> tuple:
+    """One entry, checked without importing it (see the module docstring)."""
+    eid = e["id"]
+    found, refusal, sources = [], None, []
+    try:
+        sources, build = ADAPTERS[e["adapter"]](src, events)
+        with tempfile.TemporaryDirectory(prefix="baseagent-dry-run-") as tmp, exp1.collecting() as found:
+            try:
+                build(pathlib.Path(tmp))
+            except AdapterRefused as x:
+                refusal = x
+    except AdapterRefused as x:
+        refusal = x
+    except Exception as x:                         # a check: one entry's failure doesn't end the others' checks
+        refusal = x
+    if isinstance(refusal, NotReleased):
+        out(f"  {eid}: not released yet, skipped: {masked_refusal(str(refusal))}")
+        return "not-released", str(refusal)
+    paths = collections.defaultdict(lambda: [set(), set()])        # path -> [keys, files]
+    for where, keys in found:
+        p, f = key_path(where)
+        paths[p][0].update(keys)
+        paths[p][1].add(f)
+    for p in sorted(paths):
+        keys, files = paths[p]
+        out(f"  {eid}: unknown key(s) {sorted(keys)} at {p} (in {len(files)} file{'s' if len(files) != 1 else ''})")
+    if refusal is not None:
+        what = "REFUSED" if isinstance(refusal, AdapterRefused) else f"ERROR ({type(refusal).__name__})"
+        out(f"  {eid}: {what}, other than an unknown key; the check of this entry stopped here: "
+            f"{masked_refusal(str(refusal))}")
+        return "refused", str(refusal)
+    if paths:
+        return "unknown-keys", {p: sorted(v[0]) for p, v in paths.items()}
+    out(f"  {eid}: clean ({len(sources)} files)")
+    return "clean", len(sources)
+
+
 # -- the root -------------------------------------------------------------------------------------------------------
 def ensure_root(root: Optional[pathlib.Path] = None) -> tuple:
     """Make the default root if needed and register it under LABEL. Returns (path, registry entry, newly registered)."""
@@ -163,9 +269,22 @@ def _chosen(catalogue: Optional[pathlib.Path], only: Optional[list]) -> list:
 
 
 def sync(*, catalogue: Optional[pathlib.Path] = None, root: Optional[pathlib.Path] = None, events: bool = False,
-         only: Optional[list] = None, repo: pathlib.Path = _gate.REPO, out=print) -> dict:
-    """Import every catalogue entry that a release covers and that is not already imported. Returns {id: outcome}."""
+         only: Optional[list] = None, repo: Optional[pathlib.Path] = None, out=print, dry_run: bool = False,
+         reimport: Optional[list] = None) -> dict:
+    """Import every catalogue entry that a release covers and that is not already imported. Returns {id: outcome}.
+    `dry_run`: check every entry without importing (see the module docstring). `reimport`: entry ids to import anew even
+    when up to date; the earlier experiments are kept and superseded. `repo`: default `_gate.REPO`, read at call time."""
+    repo = repo or _gate.REPO
     entries = _chosen(catalogue, only)
+    reimport = set(reimport or ())
+    unknown = sorted(reimport - {e["id"] for e in entries})
+    if unknown:
+        raise results.ResultsError(f"--reimport names entries not being synced: {unknown}")
+    if dry_run:
+        if reimport:
+            raise results.ResultsError("--dry-run and --reimport don't go together")
+        out("dry run: nothing is imported; every unknown key is listed")
+        return {e["id"]: _dry_run(e, repo / e["source"], events, out) for e in entries}
     rootp, reg_entry, new = ensure_root(root)
     out(f"default root {reg_entry['label']} ({reg_entry['id']}){' — registered and selected' if new else ''}")
     state = _load_state(rootp)
@@ -176,31 +295,44 @@ def sync(*, catalogue: Optional[pathlib.Path] = None, root: Optional[pathlib.Pat
             sources, build = ADAPTERS[e["adapter"]](src, events)
             fp = fingerprint(sources)
             rec = state["entries"].get(eid)
-            if _current(rootp, rec, fp):
-                outcome[eid] = ("current", rec["experiments"])
-                out(f"  {eid}: up to date ({len(rec['experiments'])} experiments)")
+            now = _format(e["adapter"])
+            if _current(rootp, rec, fp) and eid not in reimport:
+                if _importer_changed(rec, now):
+                    outcome[eid] = ("importer-changed", rec["experiments"])
+                    out(f"  {eid}: up to date with its source, but the importer has changed since it was imported "
+                        f"({len(rec['experiments'])} experiments); `sync --reimport {eid}` imports it anew")
+                else:
+                    outcome[eid] = ("current", rec["experiments"])
+                    out(f"  {eid}: up to date ({len(rec['experiments'])} experiments)")
                 continue
-            made = build(rootp)
+            earlier = [x for x in (rec or {}).get("experiments") or []]
+            links = _earlier(rootp, earlier) if earlier else {}
+            made = build(rootp, None, links)
         except AdapterRefused as x:
             kind = "not-released" if isinstance(x, NotReleased) else "refused"
             outcome[eid] = (kind, str(x))
             out(f"  {eid}: {'not released yet, skipped' if kind == 'not-released' else 'REFUSED'}: {x}")
             continue
         exps = [m["experiment"] for m in made]
-        earlier = [x for x in (rec or {}).get("experiments") or [] if x not in exps]
-        state["entries"][eid] = {"fingerprint": fp, "experiments": exps, "source": e["source"],
+        replaced = {m.get("supersedes") for m in made} - {None}
+        kept = [x for x in earlier if pathlib.PurePosixPath(x).name not in replaced]
+        state["entries"][eid] = {"fingerprint": fp, "importer": now, "experiments": exps, "source": e["source"],
                                  "imported": datetime.datetime.now(datetime.timezone.utc)
                                  .isoformat(timespec="seconds").replace("+00:00", "Z")}
         _save_state(rootp, state)
         outcome[eid] = ("imported", exps)
+        why = "reimported" if eid in reimport else "the source changed"
         out(f"  {eid}: imported {len(exps)} experiments" +
-            (f"; the source changed, earlier imports kept: {', '.join(earlier)}" if earlier else ""))
+            (f"; {why}, earlier imports kept, {len(replaced)} of {len(earlier)} superseded" if earlier else "") +
+            (f"; not superseded (no single new experiment of the same kind, phase, tier and cohort): "
+             f"{', '.join(kept)}" if kept else ""))
     return outcome
 
 
 def listing(*, catalogue: Optional[pathlib.Path] = None, root: Optional[pathlib.Path] = None,
-            repo: pathlib.Path = _gate.REPO, out=print) -> list:
-    """The entries and whether each is imported. Reads no source file."""
+            repo: Optional[pathlib.Path] = None, out=print) -> list:
+    """The entries, whether each is imported, and whether the importer has changed since. Reads no source file."""
+    repo = repo or _gate.REPO
     entries = load_catalogue(catalogue)
     rootp = pathlib.Path(root or default_root()).expanduser()
     state = _load_state(rootp) if rootp.is_dir() else {"entries": {}}
@@ -208,15 +340,19 @@ def listing(*, catalogue: Optional[pathlib.Path] = None, root: Optional[pathlib.
         rec = state["entries"].get(e["id"])
         here = (repo / e["source"]).exists()
         e["imported"] = rec["experiments"] if rec else []
+        e["importer_changed"] = bool(rec) and _importer_changed(rec, _format(e["adapter"]))
         out(f"{e['id']}\t{e['adapter']}\t{'present' if here else 'MISSING'}\t"
-            f"{len(e['imported'])} experiments imported\t{e['label']}")
+            f"{len(e['imported'])} experiments imported"
+            f"{' (by an older importer: sync --reimport ' + e['id'] + ')' if e['importer_changed'] else ''}"
+            f"\t{e['label']}")
     return entries
 
 
 def release_files(*, catalogue: Optional[pathlib.Path] = None, events: bool = False, only: Optional[list] = None,
-                  repo: pathlib.Path = _gate.REPO) -> list:
+                  repo: Optional[pathlib.Path] = None) -> list:
     """The `files` list for a release record covering the entries: each file `sync` would read, as the release lists
     it (repository-relative path, sha256). For the operator writing a release; it prints paths and hashes only."""
+    repo = repo or _gate.REPO
     entries = _chosen(catalogue, only)
     files, seen = [], set()
     for e in entries:
@@ -245,6 +381,12 @@ def main(argv: Optional[list] = None) -> int:
         if name != "list":
             p.add_argument("--events", action="store_true", help="also the control runs' event files")
             p.add_argument("--only", nargs="+", metavar="ID", help="only these catalogue entries")
+        if name == "sync":
+            g = p.add_mutually_exclusive_group()
+            g.add_argument("--dry-run", action="store_true",
+                           help="check every entry and list every unknown key; import nothing")
+            g.add_argument("--reimport", nargs="+", metavar="ID",
+                           help="import these entries anew even when up to date (earlier imports kept, superseded)")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "list":
@@ -255,11 +397,13 @@ def main(argv: Optional[list] = None) -> int:
             print(json.dumps(files, indent=1))
             print(f"{len(files)} files", file=sys.stderr)
             return 0
-        res = sync(catalogue=a.catalogue, root=a.root, events=a.events, only=a.only)
+        res = sync(catalogue=a.catalogue, root=a.root, events=a.events, only=a.only, dry_run=a.dry_run,
+                   reimport=a.reimport)
     except results.ResultsError as x:
         print(f"error: {x}", file=sys.stderr)
         return 2
-    return 1 if any(k == "refused" for k, _ in res.values()) else 0
+    bad = ("refused", "unknown-keys") + (("not-released",) if a.dry_run else ())   # a dry run must be clean throughout
+    return 1 if any(k in bad for k, _ in res.values()) else 0
 
 
 if __name__ == "__main__":

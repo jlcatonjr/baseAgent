@@ -183,3 +183,145 @@ def test_release_files_lists_exactly_what_sync_asks_the_release_about(tmp_path, 
 def test_release_files_are_repository_relative(tmp_path):
     files = defaults.release_files(catalogue=_catalogue(tmp_path, ENTRIES), repo=ROOT)
     assert files and all(f["path"].startswith(f"{SHAPES}/") for f in files)
+
+
+# -- sync --dry-run, the importer, --reimport (the T51 remediation plan, R2 and R4; 2026-11-12) --------------------
+def _surprise_copy(tmp_path) -> pathlib.Path:
+    """A copy of the shapes whose T51 results carry two unknown keys each, at two key paths."""
+    repo = tmp_path / "repo"
+    shutil.copytree(ROOT / SHAPES, repo / SHAPES)
+    for f in sorted((repo / SHAPES / "t51" / "synthetic-model").glob("*.result.json")):
+        r = json.loads(f.read_text())
+        r["surprise_top"] = 1
+        r["model"]["surprise_model"] = 2
+        r["cost_by_source"]["a-cost-source-name"] = {"receipts": 1, "usd": 0.1, "surprise_cost": 3}
+        f.write_text(json.dumps(r))
+    return repo
+
+
+def test_dry_run_lists_every_unknown_key_once_and_writes_nothing(tmp_path, monkeypatch):
+    repo, root, lines = _surprise_copy(tmp_path), tmp_path / "defaults", []
+    _release(monkeypatch)
+    res = defaults.sync(catalogue=_catalogue(tmp_path, ENTRIES), root=root, repo=repo, out=lines.append, dry_run=True)
+    assert res["syn-controls"] == ("clean", 3)
+    kind, paths = res["syn-t51"]
+    assert kind == "unknown-keys"
+    assert paths == {"<file>": ["surprise_top"], "<file>.model": ["surprise_model"],
+                     "<file>.cost_by_source[*]": ["surprise_cost"]}           # the cost source's name is masked
+    assert not any("a-cost-source-name" in x for x in lines)
+    assert any("(in 24 files)" in x for x in lines)
+    assert not root.exists() and not (tmp_path / "reg.json").exists()        # no root, no state, no registry
+
+
+def test_dry_run_reports_other_refusals_and_unreleased_entries(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    shutil.copytree(ROOT / SHAPES, repo / SHAPES)
+    res = defaults.sync(catalogue=_catalogue(tmp_path, ENTRIES), repo=repo, out=lambda *_: None, dry_run=True)
+    assert {k: v[0] for k, v in res.items()} == {"syn-controls": "not-released", "syn-t51": "not-released"}
+    f = sorted((repo / SHAPES / "t51" / "synthetic-model").glob("*.result.json"))[0]
+    r = json.loads(f.read_text())
+    r["seed"] = "not a seed"
+    f.write_text(json.dumps(r))
+    _release(monkeypatch)
+    res = defaults.sync(catalogue=_catalogue(tmp_path, ENTRIES[1:]), repo=repo, out=lambda *_: None, dry_run=True)
+    assert res["syn-t51"][0] == "refused" and "seed" in res["syn-t51"][1]
+
+
+def test_dry_run_cli_exit_codes_and_flags(tmp_path, monkeypatch):
+    _release(monkeypatch)
+    repo = _surprise_copy(tmp_path)
+    monkeypatch.setattr(defaults._gate, "REPO", repo)
+    cat = _catalogue(tmp_path, ENTRIES)
+    assert defaults.main(["sync", "--catalogue", str(cat), "--dry-run", "--only", "syn-controls"]) == 0
+    assert defaults.main(["sync", "--catalogue", str(cat), "--dry-run"]) == 1
+    with pytest.raises(SystemExit):
+        defaults.main(["sync", "--catalogue", str(cat), "--dry-run", "--reimport", "syn-t51"])
+    with pytest.raises(results.ResultsError, match="not being synced"):
+        defaults.sync(catalogue=cat, root=tmp_path / "d", reimport=["nope"], out=lambda *_: None)
+
+
+def _importer(monkeypatch, closure):
+    monkeypatch.setattr(defaults, "IMPORTERS", {k: (lambda: {"format_sha256": closure} if closure else None)
+                                                for k in defaults.ADAPTERS})
+
+
+def test_an_importer_change_is_reported_and_reimport_supersedes(tmp_path, monkeypatch):
+    cat, root = _catalogue(tmp_path, ENTRIES[1:]), tmp_path / "defaults"
+    _importer(monkeypatch, "a" * 64)
+    monkeypatch.setenv("BASEAGENT_FIXED_TIME", "2026-11-01T00:00:00Z")
+    first = defaults.sync(catalogue=cat, root=root, out=lambda *_: None)["syn-t51"][1]
+    assert json.loads((root / defaults.STATE_FILE).read_text())["entries"]["syn-t51"]["importer"] == "a" * 64
+    _importer(monkeypatch, "b" * 64)
+    lines = []
+    res = defaults.sync(catalogue=cat, root=root, out=lines.append)
+    assert res["syn-t51"] == ("importer-changed", first) and any("--reimport syn-t51" in x for x in lines)
+    assert sorted(x.name for x in (root / "experiments").iterdir()) == sorted(pathlib.Path(x).name for x in first)
+    monkeypatch.setenv("BASEAGENT_FIXED_TIME", "2026-11-02T00:00:00Z")
+    kind, again = defaults.sync(catalogue=cat, root=root, out=lambda *_: None, reimport=["syn-t51"])["syn-t51"]
+    assert kind == "imported" and len(again) == len(first) == 2 and not set(again) & set(first)
+    by = {json.loads((root / x / "experiment.json").read_text())["source"]["phase"]: x for x in first}
+    for x in again:
+        e = json.loads((root / x / "experiment.json").read_text())
+        assert e["supersedes"] == pathlib.Path(by[e["source"]["phase"]]).name    # same phase, tier and cohort
+    for x in first:                                                          # nothing deleted
+        assert (root / x / "manifest.json").is_file()
+    assert defaults.sync(catalogue=cat, root=root, out=lambda *_: None)["syn-t51"][0] == "current"
+
+
+def test_an_import_with_no_recorded_importer_is_not_flagged(tmp_path, monkeypatch):
+    cat, root = _catalogue(tmp_path, ENTRIES[1:]), tmp_path / "defaults"
+    _importer(monkeypatch, None)                 # as an import made before the importer was recorded
+    defaults.sync(catalogue=cat, root=root, out=lambda *_: None)
+    _importer(monkeypatch, "b" * 64)
+    assert defaults.sync(catalogue=cat, root=root, out=lambda *_: None)["syn-t51"][0] == "current"
+
+
+def test_key_path_masks_files_lines_and_bracketed_names():
+    assert defaults.key_path("m/LS-A_pilot_5.result.json.model.reasoning") == ("<file>.model.reasoning",
+                                                                               "m/LS-A_pilot_5.result.json")
+    assert defaults.key_path("final/controls_final_v22_runs.jsonl.gz line 7.periods[3]") == (
+        "<file> line *.periods[*]", "final/controls_final_v22_runs.jsonl.gz")
+    assert defaults.key_path("final/controls_final_v22.json.cells['symmetric|ZI-C|Q5']")[0] == "<file>.cells[*]"
+
+
+def test_dry_run_lists_t51_keys_in_every_file_past_a_value_refusal(tmp_path, monkeypatch):
+    """Every T51 key check runs before any value check: a bad served_by in the first file still lets the dry run list
+    the unknown call_accounting key in all 24 files."""
+    repo = tmp_path / "repo"
+    shutil.copytree(ROOT / SHAPES, repo / SHAPES)
+    for i, f in enumerate(sorted((repo / SHAPES / "t51" / "synthetic-model").glob("*.result.json"))):
+        r = json.loads(f.read_text())
+        r["call_accounting"]["retries"] = 1
+        if i == 0:
+            r["served_by"] = "not a list"
+        f.write_text(json.dumps(r))
+    _release(monkeypatch)
+    lines = []
+    res = defaults.sync(catalogue=_catalogue(tmp_path, ENTRIES[1:]), repo=repo, out=lines.append, dry_run=True)
+    assert res["syn-t51"][0] == "refused" and "served_by" in res["syn-t51"][1]
+    assert any("['retries'] at <file>.call_accounting (in 24 files)" in x for x in lines)
+
+
+def test_dry_run_masks_quoted_values_in_a_refusal_and_exits_1_when_unreleased(tmp_path, monkeypatch):
+    assert defaults.masked_refusal("final/c_v22.json.cells['a|b']: status 'secret' is not one of ['x']") == \
+        "<file>.cells[*]: status '...' is not one of [*]"
+    repo = tmp_path / "repo"
+    shutil.copytree(ROOT / SHAPES, repo / SHAPES)                 # a copy needs a release, and has none
+    monkeypatch.setattr(defaults._gate, "REPO", repo)
+    assert defaults.main(["sync", "--catalogue", str(_catalogue(tmp_path, ENTRIES)), "--dry-run"]) == 1
+
+
+def test_key_path_handles_jsonl_and_a_bracketed_name_holding_a_bracket():
+    assert defaults.key_path("x/runs.jsonl line 5.measures") == ("<file> line *.measures", "x/runs.jsonl")
+    assert defaults.key_path("f.json.cost_by_source['a]b'].usd")[0] == "<file>.cost_by_source[*].usd"
+
+
+def test_list_reports_an_importer_change(tmp_path, monkeypatch):
+    cat, root = _catalogue(tmp_path, ENTRIES[1:]), tmp_path / "defaults"
+    _importer(monkeypatch, "a" * 64)
+    defaults.sync(catalogue=cat, root=root, out=lambda *_: None)
+    assert defaults.listing(catalogue=cat, root=root, out=lambda *_: None)[0]["importer_changed"] is False
+    _importer(monkeypatch, "b" * 64)
+    lines = []
+    [e] = defaults.listing(catalogue=cat, root=root, out=lines.append)
+    assert e["importer_changed"] is True and "sync --reimport syn-t51" in lines[0]

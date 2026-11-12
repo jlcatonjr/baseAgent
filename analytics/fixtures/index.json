@@ -398,6 +398,36 @@
    "bytes": 2916
   },
   {
+   "path": "exp1-shapes/t51/synthetic-model-v11/LS-A_confirmatory_510001.result.json",
+   "sha256": "0d630c0bb0fa6e7478726981f444d5110f822380c81d1ad6f796d3d57cc33496",
+   "bytes": 3275
+  },
+  {
+   "path": "exp1-shapes/t51/synthetic-model-v11/LS-A_confirmatory_510002.result.json",
+   "sha256": "184093b6407cb09ef555630fdc319f49c21285aab1e97fdc58e1682a427f4c6e",
+   "bytes": 3267
+  },
+  {
+   "path": "exp1-shapes/t51/synthetic-model-v11/LS-A_confirmatory_510003.result.json",
+   "sha256": "4abe827187810a654748cdf25e606fcadc7650d12e7f63017c0a5304ed1f1bbf",
+   "bytes": 3335
+  },
+  {
+   "path": "exp1-shapes/t51/synthetic-model-v11/LS-B_confirmatory_510001.result.json",
+   "sha256": "c410ef59998291549714624be92344b6f2be3e0ae848189a1c47849966bd70bd",
+   "bytes": 3271
+  },
+  {
+   "path": "exp1-shapes/t51/synthetic-model-v11/LS-B_confirmatory_510002.result.json",
+   "sha256": "3a66092999921eae871090fe33d51139139c006314840cea4c76acfc65e0ad59",
+   "bytes": 3275
+  },
+  {
+   "path": "exp1-shapes/t51/synthetic-model-v11/LS-B_confirmatory_510003.result.json",
+   "sha256": "26ed18e319496c47611a121521bd3f2071d33c75f401b1016987c5037f6065b0",
+   "bytes": 3330
+  },
+  {
    "path": "hostile.trace.json",
    "sha256": "0eed3b731d7ec99db7792398ad303e0e065b9616779f9a6c78244e12a54bd379",
    "bytes": 394
