@@ -408,6 +408,43 @@ def test_t51_groups_by_phase_tier_and_cohort_and_carries_the_records_own_flags(t
     assert len(kinds) == 3                                      # the fixture covers all three cases
 
 
+def test_t51_accepts_the_writers_manifest_fields_and_keeps_unconstrained(tmp_path, root, monkeypatch):
+    """The result writer copies its manifest (world, tier, unconstrained among them) into the record's top level and
+    under `manifest`; the 2026-10-30 fixture predates `unconstrained`. A record with them imports, and each run's
+    source keeps `unconstrained`."""
+    def change(name, r):
+        r["unconstrained"] = name.startswith("LS-A")
+        r["manifest"].update(world=r["world"], tier=r["tier"], unconstrained=r["unconstrained"])
+    d = _t51_copy(tmp_path, change)
+    _release(monkeypatch)
+    made = exp1_t51.import_t51(d, root)
+    seen = set()
+    for m in made:
+        for r in _runs(root / m["experiment"]):
+            assert r["source"]["unconstrained"] is r["run_id"].startswith("LS-A")
+            assert "unconstrained" not in r["params"]          # provenance only: config ids are unchanged
+            seen.add(r["source"]["unconstrained"])
+    assert seen == {True, False}
+    d2 = _t51_copy(tmp_path / "bad", lambda name, r: r.update(unconstrained="yes"))
+    (tmp_path / "root2").mkdir()
+    with pytest.raises(exp1.AdapterRefused, match="unconstrained: expected true or false"):
+        exp1_t51.import_t51(d2, tmp_path / "root2")
+
+
+def test_t51_allowlists_cover_the_result_writers_manifest_keys():
+    """Drift guard: llm_runner.result_record copies MANIFEST_KEYS into the record, top level and under `manifest`.
+    Read from the writer's source text (importing it binds the experiment's simulation)."""
+    import ast
+    import re as _re
+    text = (ROOT / "baseagent" / "production" / "llm_runner.py").read_text()
+    m = _re.search(r"^MANIFEST_KEYS = (\(.*?\))$", text, _re.M)
+    assert m, "MANIFEST_KEYS is no longer a one-line tuple in llm_runner.py; update this guard"
+    keys = set(ast.literal_eval(m.group(1)))
+    assert "unconstrained" in keys and len(keys) == 11
+    assert keys <= exp1_t51.RESULT_KEYS
+    assert keys <= exp1_t51.RESULT_MANIFEST_KEYS
+
+
 def test_controls_halt_when_no_declared_cell_key_matches_the_runs(tmp_path, root, monkeypatch):
     """A6: the summary's cell keys in another format would make the runs-per-cell check compare nothing."""
     d = _copy_shapes(tmp_path)
