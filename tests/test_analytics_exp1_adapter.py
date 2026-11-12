@@ -445,6 +445,47 @@ def test_t51_allowlists_cover_the_result_writers_manifest_keys():
     assert keys <= exp1_t51.RESULT_MANIFEST_KEYS
 
 
+def test_t51_accepts_every_model_profile_key_and_checks_reasoning(tmp_path, root, monkeypatch):
+    """A model profile may carry the config's optional keys (min_p, top_k, reasoning, jev_instruction); the run's
+    source keeps the profile as written; a reasoning object with a key outside llm.reasoning_values is refused."""
+    extra = {"min_p": 0.05, "top_k": 40, "reasoning": {"effort": "low", "exclude": True},
+             "jev_instruction": "synthetic instruction"}
+
+    def change(name, r):
+        r["model"].update(extra)
+        r["manifest"]["model"].update(extra)
+        if name.startswith("LS-A"):                       # decider.started records an opt-out in place of a budget
+            r["limits"].update(trader_budget=None, trader_budget_opt_out="synthetic reason")
+            r["served_by"] = [[None, "synthetic-model"], ["synthetic-provider", None]]   # a reply that named neither
+    d = _t51_copy(tmp_path, change)
+    _release(monkeypatch)
+    made = exp1_t51.import_t51(d, root)
+    nulls = 0
+    for m in made:
+        assert _check(root / m["experiment"])[0] == []          # the run schema takes strings in served_by
+        for r in _runs(root / m["experiment"]):
+            assert {k: r["source"]["model"][k] for k in extra} == extra
+            nulls += r["llm"]["served_by"] == [["(unreported)", "synthetic-model"], ["synthetic-provider", "(unreported)"]]
+    assert nulls == 12                                          # the LS-A cell: 2 tiers x 6 seeds
+    d2 = _t51_copy(tmp_path / "bad", lambda name, r: r["model"].update(reasoning={"effort": "low", "budget": 9}))
+    (tmp_path / "root2").mkdir()
+    with pytest.raises(exp1.AdapterRefused, match=r"\.model\.reasoning: unknown key.*budget"):
+        exp1_t51.import_t51(d2, tmp_path / "root2")
+
+
+def test_t51_model_profile_allowlists_cover_every_experiment_config():
+    """Drift guard: the writer accepts exactly llm.profile_keys + llm.optional_profile_keys of the experiment config
+    (llm_runner, `unknown = sorted(set(frozen) - ...)`), and reasoning over llm.reasoning_values. Every config version
+    is checked, so results written under an older one are covered too."""
+    cfgs = sorted((ROOT / "Projects" / "AgenticCapital" / "experiment1" / "config").glob("experiment1_v*.json"))
+    assert cfgs, "no experiment1 config found"
+    for p in cfgs:
+        llm = json.loads(p.read_text()).get("llm") or {}
+        assert set(llm.get("profile_keys", ())) | set(llm.get("optional_profile_keys", ())) <= exp1_t51.LLM_MODEL_KEYS, \
+            p.name
+        assert set(llm.get("reasoning_values") or ()) <= exp1_t51.REASONING_KEYS, p.name
+
+
 def test_controls_halt_when_no_declared_cell_key_matches_the_runs(tmp_path, root, monkeypatch):
     """A6: the summary's cell keys in another format would make the runs-per-cell check compare nothing."""
     d = _copy_shapes(tmp_path)

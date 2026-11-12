@@ -5,7 +5,9 @@ One experiment per (phase, tier, cohort) in a model's folder of `<cell>_<tier>_<
 joins the experiment's name only when the folder holds more than one). A family is a cell; a run is one result file,
 with `phase`, `tier` and `cohort`, the 39 measures as outputs, and `llm` (F7) from the study's call accounting:
 attempts, denied_before_provider, provider_or_transport_errors, successes and unknown; usable, no_quote and
-model_calls; cost_usd (the sum over cost_by_source) and cost_source; served_by; unreported.
+model_calls; cost_usd (the sum over cost_by_source) and cost_source; served_by (a provider or model the reply didn't
+name, null in the record, is written "(unreported)", a label no provider or model is named, as the run schema takes
+strings; the record's own `unreported.provider` / `.model` count the receipts behind it); unreported.
 
 What "completed" means here. Every imported run has status "completed": a result file exists. The study's own
 exclusions (pilot runs, other cohorts, ...) are in the folder's ANALYSIS.json, which is not read here (exp1_analysis
@@ -40,9 +42,14 @@ RESULT_DROPPED = ("amendments", "fingerprints", "journal", "limits", "manifest",
 CALL_KEYS = {"attempts", "denied_before_provider", "provider_or_transport_errors", "successes", "unknown"}
 UNREPORTED_KEYS = {"identity_missing", "model", "provider", "receipts_with_meta", "successful_receipts"}
 COST_KEYS = {"receipts", "usd"}
+# A model profile: the experiment config's llm.profile_keys and llm.optional_profile_keys (identical v15-v22; jev_instruction,
+# min_p, reasoning and top_k added 2026-11-12 from experiment1_v22.json; a test keeps them in step with the newest config).
 LLM_MODEL_KEYS = {"slug", "provider", "temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty",
-                  "seed_policy"}
-LIMIT_KEYS = {"fixture", "harness_verified", "max_calls", "trader_budget"}
+                  "seed_policy", "jev_instruction", "min_p", "reasoning", "top_k"}
+REASONING_KEYS = {"effort", "max_tokens", "exclude", "enabled"}   # the config's llm.reasoning_values
+SERVED_UNREPORTED = "(unreported)"   # served_by's label for a provider or model the reply didn't name (Jim, 2026-11-12)
+LIMIT_KEYS = {"fixture", "harness_verified", "max_calls", "trader_budget",
+              "trader_budget_opt_out"}   # the opt-out (decider.started, T2-5) added 2026-11-12
 RESULT_MANIFEST_KEYS = {"Q", "arm", "cell", "grid_step", "model", "periods", "phase", "seed", "tier", "unconstrained",
                         "world"}
 RESULT_NAME = re.compile(r"^[A-Za-z0-9_.\-]+\.result\.json$")
@@ -87,8 +94,11 @@ def _llm(r: dict, where: str, c: _Counter) -> dict:
         if isinstance(x, (int, float)) and not isinstance(x, bool):
             usd.append(x)
     served = r.get("served_by") or []
-    if not isinstance(served, list) or not all(isinstance(s, list) and all(isinstance(x, str) for x in s) for s in served):
-        raise AdapterRefused(f"{where}.served_by: expected a list of lists of names")
+    # a [provider, model] pair per receipt kind; either may be null when the reply didn't name it (llm_runner._served_pairs)
+    if not isinstance(served, list) or not all(isinstance(s, list) and all(x is None or isinstance(x, str) for x in s)
+                                               for s in served):
+        raise AdapterRefused(f"{where}.served_by: expected a list of lists of names (or nulls)")
+    served = [[SERVED_UNREPORTED if x is None else x for x in s] for s in served]   # the run schema takes strings only
 
     def count(v, k):
         v = c.scalar(v, f"{where}.{k}")
@@ -131,6 +141,10 @@ def _build_t51(srcs: list, root: pathlib.Path, release) -> list:
                 _keys(r[k], allowed, f"{s.rel}.{k}")
         if isinstance((r.get("manifest") or {}).get("model"), dict):
             _keys(r["manifest"]["model"], LLM_MODEL_KEYS, f"{s.rel}.manifest.model")
+        for where, prof in ((f"{s.rel}.model", r.get("model")), (f"{s.rel}.manifest.model",
+                                                                  (r.get("manifest") or {}).get("model"))):
+            if isinstance(prof, dict) and prof.get("reasoning") is not None:
+                _keys(prof["reasoning"], REASONING_KEYS, f"{where}.reasoning")
         phase = r.get("phase") if isinstance(r.get("phase"), str) else None
         tier = r.get("tier") if isinstance(r.get("tier"), str) else None
         groups.setdefault((phase, tier, _cohort(r.get("cohort"))), []).append((s, r))
