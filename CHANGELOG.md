@@ -12,9 +12,21 @@ private and is never published.
   control record and five T51 models), imported straight from the repository into a `defaults` results root, only
   while a verified release covers every file read (#342). Adapters gain `exp1.read_controls`, `exp1_t51.read_t51` and
   `_gate.NotReleased`.
+- `defaults sync --dry-run`: checks every catalogue entry without importing and lists unknown keys as masked key paths
+  with file counts, instead of stopping at the first (all of them for T51 entries, whose key checks now all run before
+  any value check). Exits 1 unless every entry is clean.
+- Imported Experiment 1 experiments record `source.importer`: the package version, `closure_sha256` (the importer's
+  module closure and the measure dictionary) and `format_sha256` (the files that decide the mapping). `defaults sync`
+  and `list` report an entry whose `format_sha256` has changed, and `sync --reimport ID` imports it anew. The earlier
+  experiments are kept and the new ones' `supersedes` names them, as a changed source now does too.
+- A second synthetic T51 fixture, `exp1-shapes/t51/synthetic-model-v11`, in the result writer's full shape.
 
 ### Changed
 - `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+- A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
+  (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
+- The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
+  announcing a release.
 
 ### Fixed
 - `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).

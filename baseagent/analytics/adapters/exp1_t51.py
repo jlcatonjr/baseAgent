@@ -25,9 +25,20 @@ import re
 from typing import Optional
 
 from ..record import RUN_SCHEMA, config_id, fixed_time
-from ._gate import AdapterRefused, Source, check_root, gate_sources
-from .exp1 import (ADAPTER, MODEL, _Counter, _RunsWriter, _experiment, _experiment_dir, _keys, _loads, _manifest,
+from ._gate import AdapterRefused, Source, check_root, gate_sources, importer
+from .exp1 import (ADAPTER, DICTIONARY, MODEL, _Counter, _RunsWriter, _experiment, _experiment_dir, _loads, _manifest,
                    _now, _outputs, _run_code, _slug, _utc, declaration)
+from .exp1 import _keys as _exp1_keys
+
+
+def _keys(obj, allowed: set, where: str, required: tuple = ()) -> dict:
+    """exp1's key check; a refusal names this module, where the T51 allowlists live."""
+    return _exp1_keys(obj, allowed, where, required, home="exp1_t51.py")
+
+
+def importer_identity() -> Optional[dict]:
+    """This module's import, as `source.importer` records it (see `_gate.importer`)."""
+    return importer(__name__, (DICTIONARY,))
 
 # -- the allowlists (key names as listed on 2026-10-30 under the exposure rule; see analytics/fixtures_gen/exp1_shapes) --
 # `unconstrained` (top level) and world, tier, unconstrained (under `manifest`) added 2026-11-12 from the writer's code,
@@ -65,13 +76,14 @@ def _t51_sources(folder: pathlib.Path) -> list:
 
 
 def read_t51(source) -> tuple:
-    """Read a T51 model folder's result files once. Returns (sources, build): `build(root, release=None)` gates them,
-    then imports them as one experiment per (phase, tier, cohort), and returns the experiments' summaries."""
+    """Read a T51 model folder's result files once. Returns (sources, build): `build(root, release=None,
+    supersedes=None)` gates them, then imports them as one experiment per (phase, tier, cohort), and returns the
+    experiments' summaries."""
     srcs = _t51_sources(pathlib.Path(source))
 
-    def build(root, release: Optional[str] = None) -> list:
+    def build(root, release: Optional[str] = None, supersedes: Optional[dict] = None) -> list:
         rel = gate_sources(srcs, release)
-        return _build_t51(srcs, check_root(pathlib.Path(root), synthetic=rel is None), rel)
+        return _build_t51(srcs, check_root(pathlib.Path(root), synthetic=rel is None), rel, supersedes)
     return srcs, build
 
 
@@ -129,16 +141,21 @@ def _cohort(v):
     return v if isinstance(v, int) and not isinstance(v, bool) else None
 
 
-def _build_t51(srcs: list, root: pathlib.Path, release) -> list:
-    """Write one experiment per (phase, tier, cohort) (no gate here: `import_t51` gates; this is its second half)."""
+def _build_t51(srcs: list, root: pathlib.Path, release, supersedes: Optional[dict] = None) -> list:
+    """Write one experiment per (phase, tier, cohort) (no gate here: `import_t51` gates; this is its second half).
+    Every key check of every file runs in this first pass, before any value check, so a dry run lists them all."""
     synthetic = release is None          # gate_sources returns no release only when every source is synthetic
     c = _Counter()
     groups = {}
     for s in srcs:
         r = _keys(_loads(s.data, s.rel), RESULT_KEYS, s.rel, required=("cell", "seed", "measures"))
-        for k, allowed in (("limits", LIMIT_KEYS), ("manifest", RESULT_MANIFEST_KEYS), ("model", LLM_MODEL_KEYS)):
+        for k, allowed in (("limits", LIMIT_KEYS), ("manifest", RESULT_MANIFEST_KEYS), ("model", LLM_MODEL_KEYS),
+                           ("call_accounting", CALL_KEYS), ("unreported", UNREPORTED_KEYS)):
             if r.get(k) is not None:
                 _keys(r[k], allowed, f"{s.rel}.{k}")
+        if isinstance(r.get("cost_by_source"), dict):
+            for name, v in r["cost_by_source"].items():
+                _keys(v, COST_KEYS, f"{s.rel}.cost_by_source[{name!r}]")
         if isinstance((r.get("manifest") or {}).get("model"), dict):
             _keys(r["manifest"]["model"], LLM_MODEL_KEYS, f"{s.rel}.manifest.model")
         for where, prof in ((f"{s.rel}.model", r.get("model")), (f"{s.rel}.manifest.model",
@@ -151,11 +168,13 @@ def _build_t51(srcs: list, root: pathlib.Path, release) -> list:
     cohorts = {k[2] for k in groups}
     made = []
     for (phase, tier, cohort), items in sorted(groups.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
-        made.append(_t51_experiment(phase, tier, cohort, len(cohorts) > 1, items, root, release, synthetic, c))
+        made.append(_t51_experiment(phase, tier, cohort, len(cohorts) > 1, items, root, release, synthetic, c,
+                                    supersedes))
     return made
 
 
-def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release, synthetic, c: _Counter) -> dict:
+def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release, synthetic, c: _Counter,
+                    supersedes: Optional[dict] = None) -> dict:
     first = items[0][1]
     llm_model = first.get("model") or {}
     slug_model = str(llm_model.get("slug") or "unknown-model")
@@ -205,9 +224,10 @@ def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release
         writer.add(rec)
     out = _experiment_dir(root, exp_id)
     table = writer.finish(out)
+    imp = importer_identity()                 # None when generating fixtures: the key is then left out
     source = {"adapter": ADAPTER, "kind": "t51", "model": c.clean(llm_model), "phase": phase, "tier": tier,
               "cohort": cohort,
-              "synthetic": synthetic, "files": [s.entry() for s, _ in sorted(items, key=lambda x: x[0].rel)],
+              "synthetic": synthetic, **({"importer": imp} if imp else {}), "files": [s.entry() for s, _ in sorted(items, key=lambda x: x[0].rel)],
               "dropped": list(RESULT_DROPPED), "nonfinite_to_null": c.nonfinite,
               "timing": "the source records no start or wall time: started is each result file's modification time, "
                         "wall_s is 0",
@@ -219,8 +239,8 @@ def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release
                     source=source)
     exp = _experiment(exp_id, f"{'SYNTHETIC ' if synthetic else ''}Experiment 1 T51 {slug_model} {label}",
                       kind="t51", release=release, source=source, code=code, host=host, design=man["design"],
-                      synthetic=synthetic)
+                      synthetic=synthetic, supersedes=supersedes)
     out.write_text("experiment.json", json.dumps(exp, indent=1, allow_nan=False))
     out.write_text("manifest.json", json.dumps(man, indent=1, allow_nan=False))
     return {"experiment": f"experiments/{exp_id}", "runs": writer.rows, "counts": writer.counts, "phase": phase,
-            "tier": tier, "cohort": cohort}
+            "tier": tier, "cohort": cohort, "supersedes": exp["supersedes"]}

@@ -48,6 +48,7 @@ Journals are never read.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime
 import gzip
 import hashlib
@@ -65,6 +66,7 @@ from ..outdir import OutputDir
 from ..record import RUN_SCHEMA, STATUSES, config_id, fixed_time
 from ..results import EXPERIMENT_SCHEMA, ResultsError, find_root, load_registry, restricted
 from ._gate import REPO, AdapterRefused, Source, check_root, gate_sources, release_path  # noqa: F401 (re-exported)
+from ._gate import importer as _gate_importer
 
 ADAPTER = "exp1"
 MODEL = "exp1-cda"
@@ -98,13 +100,36 @@ CONTROLS_NAME = re.compile(r"^controls(_final)?_(v[A-Za-z0-9]+)\.json$")
 
 
 # -- small helpers ------------------------------------------------------------------------------------------------
-def _keys(obj, allowed: set, where: str, required: tuple = ()) -> dict:
+_COLLECT: Optional[list] = None      # set by collecting(): unknown keys are gathered here instead of halting
+
+
+@contextlib.contextmanager
+def collecting():
+    """Within it, an unknown key no longer halts: `_keys` appends (where, [keys]) to the yielded list and goes on, so
+    one pass finds every unknown key (`defaults sync --dry-run`). Any other refusal still halts. Only for a build into
+    a throwaway root: the experiments it writes are incomplete by construction."""
+    global _COLLECT
+    prev, _COLLECT = _COLLECT, []
+    try:
+        yield _COLLECT
+    finally:
+        _COLLECT = prev
+
+
+def importer_identity() -> Optional[dict]:
+    """This module's import, as `source.importer` records it (see `_gate.importer`)."""
+    return _gate_importer(__name__, (DICTIONARY,))
+
+
+def _keys(obj, allowed: set, where: str, required: tuple = (), home: str = "exp1.py") -> dict:
     if not isinstance(obj, dict):
         raise AdapterRefused(f"{where}: expected an object, found {type(obj).__name__}")
     unknown = sorted(set(obj) - set(allowed))
-    if unknown:
+    if unknown and _COLLECT is not None:
+        _COLLECT.append((where, unknown))
+    elif unknown:
         raise AdapterRefused(f"{where}: unknown key(s) {unknown}. The adapter maps only the keys it knows (an "
-                            "allowlist); extend it in baseagent/analytics/adapters/exp1.py before importing this record")
+                            f"allowlist); extend it in baseagent/analytics/adapters/{home} before importing this record")
     missing = [k for k in required if k not in obj]
     if missing:
         raise AdapterRefused(f"{where}: missing key(s) {missing}")
@@ -260,13 +285,21 @@ def _manifest(*, decl: dict, steps: int, seeds: set, configs: dict, code: dict, 
             "source": source}
 
 
+def supersedes_key(source: dict) -> tuple:
+    """What a re-import must share with an earlier experiment to supersede it: (kind, phase, tier, cohort) of its
+    `source` (unique among the experiments one import writes)."""
+    return tuple(source.get(k) for k in ("kind", "phase", "tier", "cohort"))
+
+
 def _experiment(exp_id: str, name: str, *, kind: str, release, source: dict, code: dict, host: dict, design: dict,
-                synthetic: bool, question: Optional[str] = None) -> dict:
+                synthetic: bool, question: Optional[str] = None, supersedes: Optional[dict] = None) -> dict:
+    """`supersedes`: {supersedes_key: earlier experiment id} (defaults.sync); the matching id, if any, is recorded."""
     return {"schema": EXPERIMENT_SCHEMA, "id": exp_id, "name": name, "question": question,
             "tags": ["imported", "exp1", kind] + (["synthetic"] if synthetic else []),
             "notes": ("SYNTHETIC: invented values in the shape of Experiment 1's files; they describe no result. "
                       if synthetic else "") + f"Imported by python -m baseagent.analytics.adapters.exp1 {kind}.",
-            "study": "exp1-synthetic" if synthetic else "exp1", "supersedes": None,
+            "study": "exp1-synthetic" if synthetic else "exp1",
+            "supersedes": (supersedes or {}).get(supersedes_key(source)),
             "started": _now().isoformat(timespec="seconds").replace("+00:00", "Z"),
             "spec": {"target": f"adapter:exp1:{kind}", "model": MODEL}, "design": design, "code": code, "host": host,
             "release": release, "source": source}
@@ -289,6 +322,12 @@ class _RunsWriter:
     def finish(self, out: OutputDir) -> dict:
         self.gz.close()
         return out.write_bytes("runs.jsonl.gz", self.buf.getvalue())
+
+    def __del__(self) -> None:
+        # a refused build drops the writer unfinished: close the gzip stream while its buffer is still alive, so the
+        # collector doesn't finalize it after the buffer ("I/O operation on closed file")
+        with contextlib.suppress(Exception):
+            self.gz.close()
 
 
 def _gunzip_lines(src: Source) -> tuple:
@@ -328,15 +367,15 @@ def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
 
 
 def read_controls(source, *, events: bool = False) -> tuple:
-    """Read one control record's files once. Returns (sources, build): `build(root, release=None)` gates them, then
-    imports them into a new experiment under `root`, and returns [the experiment's summary]."""
+    """Read one control record's files once. Returns (sources, build): `build(root, release=None, supersedes=None)`
+    gates them, then imports them into a new experiment under `root`, and returns [the experiment's summary]."""
     version, summary, runs, regs, evs = _controls_sources(pathlib.Path(source), events)
     srcs = [summary, runs, *regs, *evs.values()]
 
-    def build(root, release: Optional[str] = None) -> list:
+    def build(root, release: Optional[str] = None, supersedes: Optional[dict] = None) -> list:
         rel = gate_sources(srcs, release)
         return [_build_controls(version, summary, runs, regs, evs, check_root(pathlib.Path(root), synthetic=rel is None),
-                                rel)]
+                                rel, supersedes)]
     return srcs, build
 
 
@@ -346,7 +385,7 @@ def import_controls(source, root, *, release: Optional[str] = None, events: bool
 
 
 def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dict, root: pathlib.Path,
-                    release) -> dict:
+                    release, supersedes: Optional[dict] = None) -> dict:
     """Write the experiment (no gate here: `import_controls` gates; this is its second half)."""
     synthetic = release is None          # gate_sources returns no release only when every source is synthetic
     c = _Counter()
@@ -446,8 +485,9 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
                                for k in sorted(set(declared) | set(found))}
     files = [summary.entry(), runs.entry(), *(s.entry() for s in regs),
              *(ev.entry() for ev in used_events.values())]
+    imp = importer_identity()                 # None when generating fixtures: the key is then left out
     source = {"adapter": ADAPTER, "kind": "controls", "version": doc.get("version", version), "synthetic": synthetic,
-              "files": files, "dropped": list(LINE_DROPPED), "nonfinite_to_null": c.nonfinite,
+              **({"importer": imp} if imp else {}), "files": files, "dropped": list(LINE_DROPPED), "nonfinite_to_null": c.nonfinite,
               "timing": "the source records no start or wall time: started is the runs file's modification time, "
                         "wall_s is 0",
               "summary": c.clean({k: doc.get(k) for k in ("mode", "seeds", "runs_per_cell", "tuning",
@@ -458,10 +498,11 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
                     source=source)
     exp = _experiment(exp_id, f"{'SYNTHETIC ' if synthetic else ''}Experiment 1 {stem} {source['version']}",
                       kind="controls", release=release, source=source, code=code, host=host,
-                      design=man["design"], synthetic=synthetic)
+                      design=man["design"], synthetic=synthetic, supersedes=supersedes)
     out.write_text("experiment.json", json.dumps(exp, indent=1, allow_nan=False))
     out.write_text("manifest.json", json.dumps(man, indent=1, allow_nan=False))
-    return {"experiment": f"experiments/{exp_id}", "runs": writer.rows, "counts": writer.counts}
+    return {"experiment": f"experiments/{exp_id}", "runs": writer.rows, "counts": writer.counts,
+            "supersedes": exp["supersedes"]}
 
 
 # -- CLI ----------------------------------------------------------------------------------------------------------

@@ -43,3 +43,10 @@ contents of a released file.
    `jim-operator-2026-10`), checks it is the pinned key, signs, and verifies the result. It never prints the key.
 3. Review and commit the signed record yourself. To withdraw a release, set `revoked: true` and sign it again, or
    delete the record.
+4. Before announcing a release of default-results entries, run
+   `python -m baseagent.analytics.defaults sync --dry-run [--only ID ...]` from `main` with the record merged. It
+   imports nothing, and must report every entry `clean` (exit 0). Any unknown key or refusal is fixed in the importer
+   first, then the dry run is repeated: a control record's check stops at its first value refusal, so one run may not
+   show everything.
+   Say in the release letter that it ran clean, and on which commit. This step was added on 2026-11-12, after the
+   first release's T51 entries were refused on keys the importer didn't know.
