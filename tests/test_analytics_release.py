@@ -256,11 +256,19 @@ def test_the_defaults_are_the_pinned_operator_key():
         releases.PINNED_KEYS["jim-operator-2026-10"]
 
 
-def test_the_shipped_template_never_verifies_and_no_real_record_is_committed():
+def test_the_shipped_template_never_verifies_and_every_committed_record_is_signed():
     tpl = json.loads((ROOT / "references" / "releases" / "TEMPLATE.json").read_text())
     assert tpl["id"] == "TEMPLATE" and "signature" not in tpl
     assert not releases.verify(tpl).ok and not releases.check("TEMPLATE").ok
-    assert releases.release_ids() == ["TEMPLATE"]
+    # Since exp1-defaults-2026-11-12 (Jim, 12 Nov 2026) real records are committed. Each must carry a valid signature
+    # by the pinned operator key: it verifies, or it fails only on revocation or expiry, which `verify` checks after
+    # the signature. An unsigned, tampered or agent-written record fails here.
+    for rid in releases.release_ids():
+        if rid == "TEMPLATE":
+            continue
+        v = releases.check(rid)
+        assert v.ok or v.reason == f"release {rid!r} is revoked" or v.reason.startswith(f"release {rid!r} expired ("), \
+            (rid, v.reason)
 
 
 # -- the CLI ------------------------------------------------------------------------------------------------------------
