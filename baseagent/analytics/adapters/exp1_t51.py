@@ -6,8 +6,8 @@ joins the experiment's name only when the folder holds more than one). A family 
 with `phase`, `tier` and `cohort`, the 39 measures as outputs, and `llm` (F7) from the study's call accounting:
 attempts, denied_before_provider, provider_or_transport_errors, successes and unknown; usable, no_quote and
 model_calls; cost_usd (the sum over cost_by_source) and cost_source; served_by (a provider or model the reply didn't
-name, null in the record, is written "unreported", as the run schema takes strings; the record's own `unreported`
-counts them); unreported.
+name, null in the record, is written "(unreported)", a label no provider or model is named, as the run schema takes
+strings; the record's own `unreported.provider` / `.model` count the receipts behind it); unreported.
 
 What "completed" means here. Every imported run has status "completed": a result file exists. The study's own
 exclusions (pilot runs, other cohorts, ...) are in the folder's ANALYSIS.json, which is not read here (exp1_analysis
@@ -47,6 +47,7 @@ COST_KEYS = {"receipts", "usd"}
 LLM_MODEL_KEYS = {"slug", "provider", "temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty",
                   "seed_policy", "jev_instruction", "min_p", "reasoning", "top_k"}
 REASONING_KEYS = {"effort", "max_tokens", "exclude", "enabled"}   # the config's llm.reasoning_values
+SERVED_UNREPORTED = "(unreported)"   # served_by's label for a provider or model the reply didn't name (Jim, 2026-11-12)
 LIMIT_KEYS = {"fixture", "harness_verified", "max_calls", "trader_budget",
               "trader_budget_opt_out"}   # the opt-out (decider.started, T2-5) added 2026-11-12
 RESULT_MANIFEST_KEYS = {"Q", "arm", "cell", "grid_step", "model", "periods", "phase", "seed", "tier", "unconstrained",
@@ -97,7 +98,7 @@ def _llm(r: dict, where: str, c: _Counter) -> dict:
     if not isinstance(served, list) or not all(isinstance(s, list) and all(x is None or isinstance(x, str) for x in s)
                                                for s in served):
         raise AdapterRefused(f"{where}.served_by: expected a list of lists of names (or nulls)")
-    served = [["unreported" if x is None else x for x in s] for s in served]   # the run schema takes strings only
+    served = [[SERVED_UNREPORTED if x is None else x for x in s] for s in served]   # the run schema takes strings only
 
     def count(v, k):
         v = c.scalar(v, f"{where}.{k}")

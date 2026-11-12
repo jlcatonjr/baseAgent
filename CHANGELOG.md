@@ -24,7 +24,7 @@ private and is never published.
 - The T51 importer accepts every model-profile key the experiment config allows (`min_p`, `top_k`, `reasoning` and
   `jev_instruction` were missing), and checks a `reasoning` object's keys against `llm.reasoning_values`. Four of the
   five T51 models were refused on these. `limits` may carry `trader_budget_opt_out`. A `served_by` provider or model
-  that the reply didn't name (null in the record) is imported as "unreported" instead of refusing the record.
+  that the reply didn't name (null in the record) is imported as "(unreported)" instead of refusing the record.
 
 ## [1.1.0] - 2026-11-11
 

@@ -465,7 +465,7 @@ def test_t51_accepts_every_model_profile_key_and_checks_reasoning(tmp_path, root
         assert _check(root / m["experiment"])[0] == []          # the run schema takes strings in served_by
         for r in _runs(root / m["experiment"]):
             assert {k: r["source"]["model"][k] for k in extra} == extra
-            nulls += r["llm"]["served_by"] == [["unreported", "synthetic-model"], ["synthetic-provider", "unreported"]]
+            nulls += r["llm"]["served_by"] == [["(unreported)", "synthetic-model"], ["synthetic-provider", "(unreported)"]]
     assert nulls == 12                                          # the LS-A cell: 2 tiers x 6 seeds
     d2 = _t51_copy(tmp_path / "bad", lambda name, r: r["model"].update(reasoning={"effort": "low", "budget": 9}))
     (tmp_path / "root2").mkdir()
