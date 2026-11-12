@@ -18,6 +18,9 @@ private and is never published.
 
 ### Fixed
 - `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).
+- The T51 importer accepts the manifest fields the result writer records (`unconstrained` at the top level; `world`,
+  `tier` and `unconstrained` under `manifest`), so `defaults sync` imports the five T51 models instead of refusing
+  them. `unconstrained` is kept in each run's `source`.
 
 ## [1.1.0] - 2026-11-11
 

@@ -28,11 +28,13 @@ from .exp1 import (ADAPTER, MODEL, _Counter, _RunsWriter, _experiment, _experime
                    _now, _outputs, _run_code, _slug, _utc, declaration)
 
 # -- the allowlists (key names as listed on 2026-10-30 under the exposure rule; see analytics/fixtures_gen/exp1_shapes) --
+# `unconstrained` (top level) and world, tier, unconstrained (under `manifest`) added 2026-11-12 from the writer's code,
+# baseagent/production/llm_runner.py MANIFEST_KEYS, which result_record copies into both places; a test keeps them in step.
 RESULT_KEYS = {"Q", "amendments", "arm", "cell", "code_sha", "cohort", "call_accounting", "cost_by_source",
                "fingerprints", "fixture", "grid_step", "harness_verified", "journal", "journal_sha", "limits",
                "manifest", "measures", "model", "model_calls", "n_events", "no_quote", "opportunities", "periods",
-               "phase", "published", "replay", "seed", "served_by", "sessions", "tier", "trace_sha", "unreported",
-               "usable", "version", "violation_detail", "violations", "wealth", "world", "writer_sha"}
+               "phase", "published", "replay", "seed", "served_by", "sessions", "tier", "trace_sha", "unconstrained",
+               "unreported", "usable", "version", "violation_detail", "violations", "wealth", "world", "writer_sha"}
 RESULT_DROPPED = ("amendments", "fingerprints", "journal", "limits", "manifest", "published", "replay", "sessions",
                   "violation_detail", "wealth")
 CALL_KEYS = {"attempts", "denied_before_provider", "provider_or_transport_errors", "successes", "unknown"}
@@ -41,7 +43,8 @@ COST_KEYS = {"receipts", "usd"}
 LLM_MODEL_KEYS = {"slug", "provider", "temperature", "top_p", "max_tokens", "frequency_penalty", "presence_penalty",
                   "seed_policy"}
 LIMIT_KEYS = {"fixture", "harness_verified", "max_calls", "trader_budget"}
-RESULT_MANIFEST_KEYS = {"Q", "arm", "cell", "grid_step", "model", "periods", "phase", "seed"}
+RESULT_MANIFEST_KEYS = {"Q", "arm", "cell", "grid_step", "model", "periods", "phase", "seed", "tier", "unconstrained",
+                        "world"}
 RESULT_NAME = re.compile(r"^[A-Za-z0-9_.\-]+\.result\.json$")
 
 
@@ -169,7 +172,9 @@ def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release
         seeds.add(r["seed"])
         src = {"adapter": ADAPTER, "path": s.rel, "sha256": s.sha256, "model": c.clean(llm_model)}
         for k in ("trace_sha", "journal_sha", "writer_sha", "n_events", "opportunities", "fixture", "harness_verified",
-                  "violations"):
+                  "violations", "unconstrained"):
+            if k == "unconstrained" and r.get(k) is not None and not isinstance(r[k], bool):
+                raise AdapterRefused(f"{where}.unconstrained: expected true or false")
             if r.get(k) is not None:
                 src[k] = c.scalar(r[k], f"{where}.{k}")
         run_id = s.path.name[:-len(".result.json")]

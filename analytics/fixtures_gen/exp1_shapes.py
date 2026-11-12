@@ -120,6 +120,9 @@ def _events(rng: random.Random, world: str, arm: str, q: str, g: int, seed: int)
 
 
 def _result(rng: random.Random, cell: str, tier: str, seed: int) -> dict:
+    # NOTE (2026-11-12): this shape predates the writer's `unconstrained` (top level) and `world`, `tier`,
+    # `unconstrained` under `manifest` (baseagent/production/llm_runner.py MANIFEST_KEYS). The committed fixture is left
+    # as generated; tests add those keys to a copy. Add them here at the next regeneration.
     # the record's own flags, varied so the importer's `excluded` mapping meets each case: pilot runs are fixtures (and
     # unverified); confirmatory runs are not, and one of them is unverified
     fixture = tier == "pilot"
