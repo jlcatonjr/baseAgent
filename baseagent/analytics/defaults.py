@@ -86,7 +86,7 @@ def default_root() -> pathlib.Path:
 # -- adapters: name -> read(path, events) -> (sources read once, build(root) -> made experiments' summaries) ---------
 ADAPTERS = {"exp1-controls": lambda path, events: exp1.read_controls(path, events=events),
             "exp1-t51": lambda path, events: exp1_t51.read_t51(path)}
-# name -> the importer's identity (`source.importer`); its closure_sha256 is what the state file compares
+# name -> the importer's identity (`source.importer`); its format_sha256 is what the state file compares
 IMPORTERS = {"exp1-controls": exp1.importer_identity, "exp1-t51": exp1_t51.importer_identity}
 
 
