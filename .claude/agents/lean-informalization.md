@@ -2,6 +2,7 @@
 name: Lean Informalization — ResearchTeam
 description: "Turns Lean 4 formal developments into faithful, readable mathematics (informalization) under a name-binding faithfulness contract — narrates statements and foundations, never inventing a claim the kernel did not check"
 tools: Read, Grep, Glob
+model: opus
 ---
 
 <!-- Materialized native Claude agent. Team-facing persona of the Lean informalization agent;

@@ -2,6 +2,7 @@
 name: Module Doc Validator — baseAgent
 description: "Read-only audit agent that verifies documentation-source parity for baseAgent — detects undocumented API, stale entries, version mismatches, and produces change-impact reports"
 tools: Read, Grep, Glob
+model: opus
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 

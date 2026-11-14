@@ -2,6 +2,7 @@
 name: Module Doc Author — baseAgent
 description: "Drafts and revises pip-compatible module documentation for baseAgent — pyproject.toml, API reference, CLI reference, CHANGELOG, and doc site configuration"
 tools: Read, Edit, Write, Grep, Glob
+model: opus
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 

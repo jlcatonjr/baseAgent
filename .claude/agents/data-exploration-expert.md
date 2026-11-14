@@ -2,6 +2,7 @@
 name: Data Exploration Expert — baseAgent
 description: "Exploratory and inferential data analyst for baseAgent's experiment records (battery runs.jsonl / calls.jsonl, Experiment 1 call accounting, screens, probes) — maps record semantics before counting, separates infrastructure failure from unusable output, tests independence from model, prompt, cell and time, and states what the data cannot show"
 tools: Read, Grep, Glob
+model: opus
 ---
 
 <!-- Bespoke Claude agent created 2026-10-11 (plan tmp/by-week/2026-W41/failure-explorer-2026-10-11.plan.md).

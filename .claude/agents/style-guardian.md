@@ -2,6 +2,7 @@
 name: Style Guardian — baseAgent
 description: "Enforces voice and style fidelity in baseAgent deliverables using calibrated voice samples; sole arbiter of style deviation rulings"
 tools: Read, Edit, Write, Grep, Glob
+model: opus
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 
