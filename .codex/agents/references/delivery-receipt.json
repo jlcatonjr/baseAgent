@@ -1,11 +1,11 @@
 {
   "artifact_type": "delivery-receipt",
   "receipt_schema_version": "1.0",
-  "delivered_at": "2026-11-11T03:42:56Z",
+  "delivered_at": "2026-11-14T21:46:08Z",
   "project_name": "baseAgent",
   "framework": "codex",
-  "manifest_fingerprint": "ed9408dda0e693dd",
+  "manifest_fingerprint": "7bfc75b59daa3278",
   "fingerprint_algo_version": 1,
   "output_dir": ".codex/agents",
-  "agentteams_version": "1.1.0"
+  "agentteams_version": "1.1.3"
 }

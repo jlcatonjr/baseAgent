@@ -2,7 +2,7 @@
 # against (researchteam update + validate + gates). Written by the AgentTeams Autosync after a green
 # sync (scripts/check_toolchain.py --write-lock); read by scripts/bootstrap_toolchain.sh (builds .venv)
 # and scripts/check_toolchain.py (SessionStart hook, researchteam doctor). Bump only after a green sync.
-researchteam=jlcatonjr/researchteam@8f4dfd512a956267c11465bfbbbe1b0529fd2e31
-researchteam.tag=v1.1.1
-agentteams=jlcatonjr/agentteams@9b16fb544c03aad636d3839c37873624f6efbd37
-agentteams.tag=v1.1.0
+researchteam=jlcatonjr/researchteam@5fd8ec3b374f77e0d574cfffe4f5907eaed03ee3
+researchteam.tag=v1.1.4
+agentteams=jlcatonjr/agentteams@cbd41a74f3e8bedd516c3a32581be47eb7d6152b
+agentteams.tag=v1.1.3

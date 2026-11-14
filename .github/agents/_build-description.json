@@ -308,5 +308,6 @@
     "Projects/AgenticCapital/experiment1/READM[E].md",
     "Projects/AgenticCapital/experiment1/BRIEF-what-experiment-1-can-sho[w].md",
     "Projects/AgenticCapital/experiment1/EXPLAINER-what-experiment-1-measure[s].md"
-  ]
+  ],
+  "project_rules_source": ".claude/CLAUDE.md"
 }
