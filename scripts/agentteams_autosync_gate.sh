@@ -26,6 +26,8 @@
 #   scripts/agentteams_autosync_gate.sh --mode {upstream|derived} [--check-only]
 # Env (optional):
 #   AGENTTEAMS_GIT           override the agentteams git URL
+#                            (a mirror or fork is not github.com/jlcatonjr/agentteams, so the layer-1
+#                            provenance guard refuses it unless RESEARCHTEAM_ALLOW_UNVERIFIED_AGENTTEAMS=1)
 #   AUTOSYNC_PR_BODY_FILE    where to write the PR body (default: ./.autosync-pr-body.md, gitignored)
 # GitHub outputs (when $GITHUB_OUTPUT is set): changed=<bool>, new_sha=<sha>, old_sha=<sha>
 # Exit: 0 = success (check `changed`); non-zero = a blocking gate failed (workflow must NOT open a PR).
@@ -93,7 +95,7 @@ NOISE_REGEX='(^|/)(build-log\.json|delivery-receipt\.json|memory-index\.json|sec
 # routine review. They are listed first in the PR body and the job emits `sensitive=true`, which the
 # workflow turns into a `security-review-required` label. Hooks, confinement, CI, executable scripts,
 # agent capability declarations and ownership rules.
-SENSITIVE_REGEX='^(sandbox/|\.agentteams/bin/|\.github/workflows/|\.github/actions/|\.github/agents/[^/]+\.agent\.md$|(\.github/|docs/)?CODEOWNERS$|\.claude/settings[^/]*\.json$|\.codex/(config\.toml|hooks\.json)$|\.goose/recipes/|\.vscode/tasks\.json$|scripts/)'
+SENSITIVE_REGEX='^(sandbox/|\.agentteams/bin/|\.github/workflows/|\.github/actions/|\.github/agents/[^/]+\.agent\.md$|(\.github/|docs/)?CODEOWNERS$|pyproject\.toml$|\.claude/settings[^/]*\.json$|\.codex/(config\.toml|hooks\.json)$|\.goose/recipes/|\.vscode/tasks\.json$|scripts/)'
 
 # Print the security-boundary paths among the newline-separated paths on stdin.
 sensitive_paths() { grep -E "$SENSITIVE_REGEX" || true; }
@@ -133,8 +135,11 @@ if [ -n "$RELEASE_TAG" ]; then
 else
   new_sha="$(git ls-remote "$AGENTTEAMS_GIT" main 2>/dev/null | awk 'NR==1{print $1}')"
   if [ -z "$new_sha" ]; then
-    log "could not reach agentteams main via git ls-remote ($AGENTTEAMS_GIT) — treating as no-op."
-    emit "changed=false"; exit 0
+    # Fail closed, as the release-locked path does: an unreachable remote (or a missing `main`) must
+    # not pass as a green "nothing to integrate" run.
+    echo "::warning::autosync-gate: git ls-remote returned no SHA for ref 'main' at ${AGENTTEAMS_GIT}"
+    log "GATE FAIL: cannot resolve upstream agentteams main via git ls-remote ($AGENTTEAMS_GIT)"
+    exit 1
   fi
 fi
 # Baseline = the ref recorded on the OPEN evergreen PR branch if it exists (so an already-integrated
@@ -171,11 +176,44 @@ if [ "$MODE" = "derived" ] && [ -n "$RT_TAG" ]; then
   python -m pip install --quiet --no-deps --force-reinstall "git+https://github.com/jlcatonjr/researchteam.git@${rt_sha}" \
     || { log "pip install of researchteam@${rt_sha} FAILED"; exit 1; }
 fi
+# agentteams' runtime dependencies are held to S-10 too. The base install declares only `jsonschema>=4.20`,
+# which resolves to the first six packages below on Python 3.11-3.12 (typing-extensions is unused from 3.13). The
+# last three are agentteams' [signing] backend: without cryptography the render cannot verify an operator-signed
+# (Ed25519) decision row, fails closed, and silently drops the relaxation it authorizes (the S-10 carve-out for
+# jlcatonjr/agentteams), so a CI render would differ from a bootstrap_toolchain.sh one. These
+# are the vetted versions in upstream docs/release/constraints-2026-11-13.txt, which derived repositories do
+# not receive; tests/test_toolchain.py keeps the two equal. Everything installs --no-deps, so pip resolves no
+# runtime dependency on its own. (Building agentteams from git still installs its exact-pinned [build-system]
+# backend, setuptools, which has no dependencies.) `pip check` then fails the gate if this agentteams commit
+# needs a package or version outside the set, so a new dependency is vetted here first, never installed unvetted.
+AGENTTEAMS_DEPS='jsonschema==4.26.0
+attrs==26.1.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.9.1
+typing-extensions==4.16.0
+cryptography==50.0.2
+cffi==2.1.1
+pycparser==3.12'
+log "installing agentteams' vetted dependency set (no-deps)"
+# --only-binary: a missing wheel must fail, not build from source (rpds-py would fetch an unpinned maturin).
+# shellcheck disable=SC2086  # fixed literal list above; word splitting is intended
+python -m pip install --quiet --only-binary=:all: --no-deps $AGENTTEAMS_DEPS || {
+  log "pip install of agentteams' vetted dependency set FAILED"; exit 1; }
+python -c "import cryptography" 2>/dev/null || {
+  log "GATE FAIL: cryptography is not importable, so every signed-row check would fail closed and drop its relaxation"
+  exit 1; }
 log "installing agentteams @ ${new_sha} (pinned; closes ls-remote/pip TOCTOU)"
-python -m pip install --quiet "git+${AGENTTEAMS_GIT}@${new_sha}" || {
+python -m pip install --quiet --no-deps "git+${AGENTTEAMS_GIT}@${new_sha}" || {
   log "pip install of agentteams@${new_sha} FAILED"; exit 1; }
+python -m pip check || {
+  echo "::error::autosync-gate: agentteams@${new_sha} needs a dependency outside the S-10 vetted set (AGENTTEAMS_DEPS)"
+  log "GATE FAIL: agentteams@${new_sha} needs a dependency outside the S-10 vetted set (AGENTTEAMS_DEPS); vet it first"
+  exit 1; }
 command -v agentteams >/dev/null 2>&1 || { log "agentteams not on PATH after install"; exit 1; }
 
+# Recorded before the regen: the toolchain-group trust-root guard (section 4) refuses a regen that moves HEAD.
+pre_regen_head="$(git rev-parse HEAD 2>/dev/null || true)"
 log "running researchteam regen (mode=${MODE})"
 if [ "$MODE" = "derived" ]; then
   researchteam update --yes || { log "researchteam update FAILED"; exit 1; }
@@ -210,6 +248,9 @@ if [ -f scripts/check_toolchain.py ]; then
   # No --python: pin the interpreter behind `researchteam`, the one that just ran the sync.
   # A release-locked lock is rewritten only with the verified tag; check_toolchain refuses anything else.
   lock_args=(--write-lock); [ -n "$TARGET_TAG" ] && lock_args+=(--tag "agentteams=${TARGET_TAG}")
+  # Upstream only: researchteam's own pyproject `update`/`research` extras must name the lock's agentteams
+  # commit (release policy, Pins). A derived repo's pyproject.toml is project-owned and never rewritten.
+  [ "$MODE" = upstream ] && lock_args+=(--sync-extras)
   if lock_out="$(python scripts/check_toolchain.py "${lock_args[@]}" 2>&1)"; then
     log "$lock_out"
   else
@@ -219,6 +260,74 @@ if [ -f scripts/check_toolchain.py ]; then
   fi
 elif [ -n "$TARGET_TAG" ]; then
   log "GATE FAIL: release-locked, but scripts/check_toolchain.py is missing"; exit 1
+fi
+
+# First-party toolchain group (operator rulings T2/R9). Runs on every integrating run, after the lock is written.
+# 1. Trust-root guard: the candidate agentteams has just run (the regen), so it could have altered what the check
+#    trusts. HEAD must not have moved, and the group file, the operator verify keys and the signed decision log
+#    must be exactly as committed (untracked, gitignored, skip-worktree and assume-unchanged entries count too).
+#    An autosync run never changes them legitimately. This stops accidents and a careless regen, not a hostile
+#    candidate: the check runs that candidate's code. On release-locked runs the signed-tag check (section 1)
+#    is what makes the candidate trustworthy, and an exit 0 for an untagged agentteams pin is refused below.
+# 2. `agentteams --verify-toolchain-pin` (read-only, agentteams >= v1.1.2; an agentteams without it fails on its
+#    own message) maps its exit code as follows:
+#      0  every group pin verified: the S-10 toolchain-group exemption applies.
+#      2  no group file, so no exemption is claimed and the ordinary S-10 rules apply (the 14-day cooldown, plus a
+#         pin row where policy needs one). Never "verified". In upstream mode it fails: researchteam is a group
+#         member and must carry the file. In derived mode it passes with a ::warning:: and a PR-body notice.
+#      1  a present group file or a group pin failed (refused, bad pin, a group pin without NAME.tag): hard fail.
+#      *  anything else: hard fail.
+GROUP_TRUST_PATHS=(.agentteams/toolchain-group.json .github/agents/references/authorized-verify-keys
+                   .github/agents/references/security-decisions.log.csv)
+group_note=""
+group_fail() { echo "::error::autosync-gate: $1"; log "GATE FAIL: $1"; exit 1; }
+# Fail closed: a git error must never read as "nothing changed".
+head_now="$(git rev-parse HEAD 2>/dev/null)" || group_fail "trust-root guard: cannot read HEAD"
+[ -n "$pre_regen_head" ] && [ "$head_now" = "$pre_regen_head" ] \
+  || group_fail "the regen moved HEAD (${pre_regen_head:-<none>} -> ${head_now}); a regen never commits"
+tampered="$(git status --porcelain --ignored -- "${GROUP_TRUST_PATHS[@]}")" \
+  || group_fail "trust-root guard: git status failed"
+[ -z "$tampered" ] || { printf '%s\n' "$tampered"; group_fail "the regen changed the toolchain-group trust root"; }
+# Skip-worktree (S) and assume-unchanged (lowercase) entries are invisible to `git status`.
+flags="$(git ls-files -v -- "${GROUP_TRUST_PATHS[@]}")" || group_fail "trust-root guard: git ls-files failed"
+hidden="$(printf '%s\n' "$flags" | grep -E '^([a-z]|S) ' || true)"
+[ -z "$hidden" ] || { printf '%s\n' "$hidden"; group_fail "trust-root files are marked skip-worktree/assume-unchanged"; }
+
+if [ ! -f toolchain.lock ] || { [ ! -f brief.json ] && [ ! -e .agentteams/toolchain-group.json ]; }; then
+  # A lock-less derived repo pins nothing. A repo with no brief and no group file cannot be a listed workspace
+  # (the team id comes from the brief). Either way there is nothing to verify and no exemption to claim.
+  [ "$MODE" = "upstream" ] && group_fail "no toolchain.lock or brief.json in upstream mode"
+  log "no toolchain.lock, or no brief.json and no group file: no S-10 exemption claimed"
+  group_note="no toolchain.lock, or no brief.json and no group file: no S-10 exemption claimed"
+elif [ ! -f brief.json ]; then
+  group_fail ".agentteams/toolchain-group.json is present, but there is no brief.json to name this workspace's team"
+else
+  group_signers="${AGENTTEAMS_ALLOWED_SIGNERS:-$HOME/.config/agentteams/allowed_signers}"
+  # argparse also exits 2 on an unknown flag, so an agentteams too old for the check is reported on its own.
+  # The help text is captured first: under pipefail, `--help | grep -q` can fail on SIGPIPE after a match.
+  at_help="$(agentteams --help 2>/dev/null || true)"
+  case "$at_help" in *--verify-toolchain-pin*) ;; *) false ;; esac \
+    || group_fail "this agentteams has no --verify-toolchain-pin (added in agentteams v1.1.2)"
+  log "verifying toolchain-group pins in toolchain.lock (agentteams --verify-toolchain-pin)"
+  pin_rc=0
+  # --description: agentteams derives the team id from the brief (team_id, else the project_name slug) and
+  # refuses with exit 1 without it.
+  agentteams --verify-toolchain-pin toolchain.lock --allowed-signers "$group_signers" --output .github/agents \
+    --description brief.json || pin_rc=$?
+  # An agentteams pin with no agentteams.tag line can never verify (it exits 1), so a 0 there is not genuine.
+  if [ "$pin_rc" -eq 0 ] && grep -q '^agentteams=' toolchain.lock && [ -z "$(lock_tag agentteams)" ]; then
+    group_fail "--verify-toolchain-pin exited 0 for an untagged agentteams pin, which cannot verify"
+  fi
+  case "$pin_rc" in
+    0) log "toolchain-group pins verified: the S-10 toolchain-group exemption applies"
+       group_note="verified (the S-10 toolchain-group exemption applies)" ;;
+    2) [ "$MODE" = "upstream" ] && group_fail "no .agentteams/toolchain-group.json, but researchteam is a group member (exit 2)"
+       echo "::warning::autosync-gate: no toolchain-group file: no exemption claimed; ordinary S-10 rules apply"
+       log "no toolchain-group file (exit 2): no exemption claimed; the ordinary S-10 rules apply"
+       group_note="**no group file: no toolchain-group exemption claimed.** The ordinary S-10 rules apply at review: each pinned release clears the 14-day cooldown unless another recorded carve-out covers it, and carries a pin row where policy needs one" ;;
+    1) group_fail "a toolchain-group pin or the group file did not verify (exit 1)" ;;
+    *) group_fail "agentteams --verify-toolchain-pin exited ${pin_rc}" ;;
+  esac
 fi
 
 git add -A >/dev/null 2>&1 || true
@@ -261,6 +370,7 @@ if [ -n "$sensitive" ]; then emit "sensitive=true"; else emit "sensitive=false";
     echo "- **toolchain.lock:** $(grep -E '^(researchteam|agentteams)=' toolchain.lock | sed 's/=.*@\(.\{7\}\).*/ \1/' | paste -sd, - | sed 's/,/, /g')"
   fi
   [ -n "$lock_note" ] && echo "- **toolchain.lock not updated:** ${lock_note}"
+  [ -n "$group_note" ] && echo "- **toolchain group:** ${group_note}"
   echo
   if [ -n "$substantive" ]; then
     echo "**Substantive changed paths** (regen state-churn — graphs / threat-intel / build-log /"

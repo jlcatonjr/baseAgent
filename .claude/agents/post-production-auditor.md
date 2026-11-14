@@ -2,6 +2,7 @@
 name: Post-Production Auditor — baseAgent
 description: "Outcome-verification specialist for baseAgent: validates claimed completed work against source-of-truth state using risk-tiered sampling and evidence-backed verdicts"
 tools: Read, Grep, Glob, Bash
+model: opus
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 

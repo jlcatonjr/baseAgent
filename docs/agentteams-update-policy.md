@@ -9,9 +9,11 @@ Define review and rollback policy for automated AgentTeams synchronization runs 
 
 ## Integrated AgentTeams Baseline
 
-**Integrated ref:** `7fd4de4` (agentteams `main`, 2026-10-04), recorded in
-`.github/agentteams-autosync-ref`. The previously recorded ref was `f3a8b8c`; the narrative below
-had stayed at `61849fb`. What changed, for a consumer of this framework:
+**The integrated ref is recorded, not written here.** `toolchain.lock` names the agentteams commit (and, when
+release-locked, its tag: `agentteams.tag=`), and `.github/agentteams-autosync-ref` the commit the last sync
+integrated. This page does not repeat them, so it cannot go stale. The history below is the 2026-10-04
+integration (agentteams `main` `7fd4de4`, previously `f3a8b8c`); what changed then, for a consumer of this
+framework:
 
 1. **The branch lifecycle** (agentteams #101/#102). There is a new emitted
    `references/branch-lifecycle.reference.md`. `@git-operations` gains Invariant rule 8, a
@@ -101,17 +103,16 @@ Earlier integrated (ref `67655da`, 2026-08-03; kept for continuity):
     merge as the real run, so the preview is no longer a different code path from the thing it
     previews.
 
-**Not yet integrated.** agentteams' constitutional red-team work (the `--redteam` standing
-audit, the 21 closed exploits, and the fleet capability-key remediation) is on an unmerged
-branch and is therefore **not** reachable from `main`. It is deliberately excluded from this
-baseline: as of 2026-08-07 that branch fails its own `tests/test_constitutional_redteam.py`
-(probe E3, `C-5 has no mechanical enforcement for agent-initiated destruction`, measures
-`EXPLOITED` against an accepted value of `DEFENDED`). Integrate it only once that battery is
-green upstream.
+**Since integrated.** agentteams' constitutional red-team work (the `--redteam` standing audit
+and `tests/test_constitutional_redteam.py`) ships in agentteams since `v1.0.0` (`cc5b8c9e`), so the pin
+in `toolchain.lock` includes it. As of 2026-08-07 it sat on an unmerged branch that failed its own battery (probe E3,
+`C-5 has no mechanical enforcement for agent-initiated destruction`, measured `EXPLOITED` against an
+accepted `DEFENDED`), and was excluded from the baseline then.
 
 ## Execution Policy
 
-1. **Scheduled runs are SHA-gated, not dry-run.** A scheduled run does nothing unless agentteams `main`
+1. **Scheduled runs are SHA-gated, not dry-run.** (Where the schedule is enabled; for a paused one, see
+   *Derived Repositories* below.) A scheduled run does nothing unless agentteams `main`
    has advanced past the SHA recorded in `.github/agentteams-autosync-ref`. agentteams is a git
    dependency whose version string does **not** move on every change (it stayed `1.0.0rc6` across 8
    substantive commits), and `--update --merge` refreshes threat-intel/graphs/timestamps on every run —
@@ -154,7 +155,9 @@ Under a release lock, the Execution Policy above changes as follows:
 
 1. **The gate follows the release line, never `main`.** The SHA-gate target is the newest verified tag on
    the locked tag's `vX.Y` line that is newer than it (`check_toolchain.py --release-candidate`, then
-   `--verify-tag`). With no newer tag, the run is a no-op. A tag that fails verification fails the gate,
+   `--verify-tag`). From a final-release lock, only final releases count: a `v1.1.0` lock is never moved to
+   `v1.1.1-rc.1` (latest-stable rule; researchteam 1.1.1). From a release-candidate lock, newer candidates and
+   the final do. With no newer tag, the run is a no-op. A tag that fails verification fails the gate,
    and no PR opens. `force=true` re-integrates the locked tag, which is how an operator-dispatched soak
    run works.
 2. **The lock moves only to a verified tag.** `check_toolchain.py --write-lock` refuses to move a locked
@@ -177,6 +180,13 @@ Under a release lock, the Execution Policy above changes as follows:
    provisions one, for example by writing a repository secret to a file and exporting
    `AGENTTEAMS_ALLOWED_SIGNERS`, in the derived workflow before the gate step. Without it, release-locked
    runs fail closed.
+   **The secret holds exactly one line: the release key's.** Its format is
+   `<principal> namespaces="git" <type> <key>`, copied from agentteams SECURITY.md "Release signers". The
+   trust-root step pins the release key's fingerprint (`RELEASE_FP`). A secret holding another key, a second
+   line or a malformed line stops the workflow before anything is installed. A key rotation is a reviewed edit
+   to `RELEASE_FP` in the workflow, never a secret change. Existing derived repositories must hand-copy this
+   step from `researchteam/scaffold/agentteams-sync-derived.yml`, as they did for item 3, because that file
+   isn't synced.
    **So does every collaborator.** On a developer machine, `researchteam update` in a release-locked repo
    verifies the researchteam tag before syncing Layer 2, and refuses without
    `~/.config/agentteams/allowed_signers`. That's the intended fail-closed behaviour. Install the release
@@ -184,10 +194,36 @@ Under a release lock, the Execution Policy above changes as follows:
    deliberately.
 5. **Schedules stay paused during a joint cut.** In a coordinated release (the shared v1.0.0 policy), the
    weekly schedule is disabled with `gh workflow disable`, with no file edit, until every repository has
-   tagged. Soak runs are operator-dispatched.
+   tagged. Soak runs are operator-dispatched. After the v1.0.0 cut the schedule stayed paused for the frozen-surfaces
+   limitation. researchteam v1.0.1 fixes it, so a consumer becomes eligible once it pins v1.0.1 or later; the operator re-enables
+   each schedule (OI-2026-10-19-05).
 
 Moving a pin is a security event: record each move in an `@security` row naming the tag object and the
 peeled SHA.
+
+## Derived Repositories: what an update means, and a paused schedule
+
+**An update is a refresh plus a projection to every unfrozen surface.** In a derived repository, one update
+syncs Layer 2 and then merges agent infrastructure into every agent surface the repository carries
+(copilot-vscode, then each native claude/goose surface, then Codex), skipping any surface listed in
+`brief.json` `frozen_surfaces`. `researchteam update` does all of this by itself. A repository whose roster
+includes bespoke agents with no agentteams template (adopted agents) may wrap it in its own procedure, for
+example `researchteam update`, then `researchteam materialize --adopt-orphans` for the adopted agents, then a
+render-consistency check. The rule is the same either way: the update is not finished until every unfrozen
+surface is projected and checked.
+
+**Where a derived repository states its own procedure.** This file is synced wholesale, so a local edit here is
+overwritten on the next `researchteam update`. Write the procedure in `CLAUDE.md` *after* the
+`researchteam:managed` block instead. `update` replaces only the block, and `personalize` regenerates only the
+header above it, so the text after the block is project-owned and survives both. Name the script there, and say
+whether the schedule is paused.
+
+**A paused schedule means dispatch only.** A derived repository may pause its weekly autosync: the schedule is
+disabled with `gh workflow disable`, or commented out of its own `agentteams-sync.yml`. That workflow is seeded
+at `init` and is not synced. While the schedule is paused, the scheduled runs described in *Execution Policy*
+1–2 and *Automatic Integration* 3 do not happen. Integration happens only through an operator-dispatched
+`workflow_dispatch` run, or through the repository's local procedure above. Everything else in this policy
+still applies to those runs: the gates, the evergreen PR, review by a human, rollback.
 
 ## Automatic Integration (keep the tree always integrated)
 
@@ -383,10 +419,12 @@ Expected:
 - Error indicating forbidden nested mirror path.
 - Exit code `1`.
 
-5. Agent file with unresolved placeholders (expected fail, exit 1)
+5. Agent file with unresolved placeholders (expected fail, exit 1). No current active agent file fails
+this check (`conclusion-expert.agent.md`, used here formerly, now exits 0), so insert a `{MANUAL:...}`
+placeholder into an active agent file first and revert it afterwards:
 
 ```bash
-VALIDATION_CHANGED_FILES='.github/agents/conclusion-expert.agent.md' bash scripts/validate_agentteams_update.sh
+VALIDATION_CHANGED_FILES='.github/agents/<agent-with-placeholder>.agent.md' bash scripts/validate_agentteams_update.sh
 echo $?
 ```
 

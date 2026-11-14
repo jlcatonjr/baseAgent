@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-10-19T12:34:23.827065+00:00",
+  "generated_at": "2026-11-14T21:46:26.777232+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "generic",
   "source_dir": ".github/agents",
@@ -23,7 +23,7 @@
     },
     {
       "path": "agents/axiom-auditor.agent.md",
-      "sha256": "6909ff41fa3e8f61b25656a1e8c12eb05887414ba17dd42f7edbb70da08f9f8c"
+      "sha256": "ebea73fc68f9fb9bcbf26a1dcaebff0b49a7ecfa5f628cfca9f750cc0f6f4e34"
     },
     {
       "path": "agents/cleanup.agent.md",
@@ -55,15 +55,15 @@
     },
     {
       "path": "agents/counterexample-hunter.agent.md",
-      "sha256": "1c3aa6450964563872de73434a9e61460cb0ce939963ee8240a9479f43bd10c8"
+      "sha256": "87e3bf196f1567815ba3ca92ad73c7bb119d195d0f5daa32e7ba77b616468daa"
     },
     {
       "path": "agents/engine-advisor.agent.md",
-      "sha256": "a0127670e2b47e7f7594b5ffce9d97ace4d317cda5448b9f3f4b5ff17241e48c"
+      "sha256": "2d2df6fc7de8ea126cd3d8705f6906be866758ea82dbbd50ff122537c08f22a1"
     },
     {
       "path": "agents/fidelity-auditor.agent.md",
-      "sha256": "8d96046f38661dc596766830adf27e6d10d27d0e25e9ed8969e4f7a4c67ee3b3"
+      "sha256": "b8cd0190874c725908555874ef5578f437b095a22c3b90228be0dcc1b11a5098"
     },
     {
       "path": "agents/format-converter.agent.md",
@@ -83,7 +83,7 @@
     },
     {
       "path": "agents/lean-prover.agent.md",
-      "sha256": "8515dc295922d67aaef73492279e4dba19f3aaf27a117b165a4d5eecab55b9ec"
+      "sha256": "e542b40566b1d5f02f405c77682c14510889bea649763d652c8b70843a4bdcb8"
     },
     {
       "path": "agents/literature-review-expert.agent.md",
@@ -91,7 +91,7 @@
     },
     {
       "path": "agents/logic-articulator.agent.md",
-      "sha256": "a5eb7d4a22942a3cb91089175445a2f65fc51ba3fd0b558bed81b49ea0c53181"
+      "sha256": "6126243ddd895247a54b414d5d872b3ce9a93c7dbc17efb0c11866fcd7a266ec"
     },
     {
       "path": "agents/main-analysis-expert.agent.md",
@@ -111,7 +111,7 @@
     },
     {
       "path": "agents/orchestrator.agent.md",
-      "sha256": "96f30fdcd40ecbbe8cf00e1227a23ab51d15083c0ee7892dffdcc4f26b58d5a4"
+      "sha256": "86cc7af7934174d04212916feb60c9c6414e188c86045cc220b2944d78891f4d"
     },
     {
       "path": "agents/output-compiler.agent.md",
@@ -127,7 +127,7 @@
     },
     {
       "path": "agents/proof-strategist.agent.md",
-      "sha256": "a4a3d0364aad8483f9c2e16020e3aaae66670c6667dbdc100c110ebc6c43e18b"
+      "sha256": "1ea3574aa460baf0e99a1d3399b3fa2a32c0069f40e8d44af1f20754c15b0b85"
     },
     {
       "path": "agents/quality-auditor.agent.md",
@@ -151,11 +151,11 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "c31de04d0ce0835c5723cce64f25e4d1f35788edfd493e87707734adf9aab26b"
+      "sha256": "8cef3cb8c0c2a60b9f82a880d1adf74c54fd358fe9c8c7aa6dbc6e77d3663c0a"
     },
     {
       "path": "agents/statement-formalizer.agent.md",
-      "sha256": "4d2b51b6baccf8f90b17d9298a68aca7d221007e0b054f346085dec249ebe2e7"
+      "sha256": "7d6845efa9bf4b3a6f9cadd2f49bc23529dc34eafb7bd67b0134eba1899a8fe4"
     },
     {
       "path": "agents/style-guardian.agent.md",
@@ -163,7 +163,7 @@
     },
     {
       "path": "agents/tactic-planner.agent.md",
-      "sha256": "8af55732cc6035fd72685eda8152df3607d6fb83e7bd6783ac814b5e10e4e2b6"
+      "sha256": "ce14c9e91e3fefa94f3a950a1ec78c82c1ffefc8e142fad8f8a2127d5723236a"
     },
     {
       "path": "agents/team-builder.agent.md",
@@ -203,7 +203,7 @@
     },
     {
       "path": "copilot-instructions.md",
-      "sha256": "9c24644bcecaa6567b901f5fc2332d57d6f0b42fdd30a7e43ef64c2230a3e710"
+      "sha256": "e50c2ac79e333190c270ed61add5f337e66f1fd8b6b18861123292ff53b0460a"
     }
   ],
   "inventory_count": 49,

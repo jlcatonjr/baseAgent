@@ -16,14 +16,18 @@ touching your research content.
 
 ```bash
 # base CLI only — layer-2 file sync, no agent regeneration
-pip install "git+https://github.com/jlcatonjr/researchteam.git"
+pip install "researchteam @ git+https://github.com/jlcatonjr/researchteam.git@v1.0.2"
 
 # recommended — pulls agentteams in, enabling the layer-1 (agent-team) pass
-pip install "researchteam[update] @ git+https://github.com/jlcatonjr/researchteam.git"
+pip install "researchteam[update] @ git+https://github.com/jlcatonjr/researchteam.git@v1.0.2"
 
 # adds agentteams' research extra (web search, curated-source rating, claim verification)
-pip install "researchteam[research] @ git+https://github.com/jlcatonjr/researchteam.git"
+pip install "researchteam[research] @ git+https://github.com/jlcatonjr/researchteam.git@v1.0.2"
 ```
+
+These install the signed `v1.0.2` tag, the newest `v1.0.N` (1.0.1 or later is required to resume the
+AgentTeams Autosync). For a verified install (a separate checkout of the tag, its
+signature checked with repository config neutralised), see researchteam `docs/CONTRIBUTING.md`, "Using researchteam".
 
 `agentteams` is not on PyPI and is never installed standalone — routing it through the `[update]`
 extra keeps the two pinned to a compatible pair in one environment. Run `researchteam doctor` to
@@ -40,7 +44,9 @@ python3 scripts/check_toolchain.py           # installed vs toolchain.lock vs up
 ```
 
 The bootstrap installs researchteam *without* the `[update]` extra, because that extra pins the
-agentteams commit researchteam was released with, which can differ from this repo's lock. researchteam runs the `agentteams` installed beside it, so
+agentteams commit researchteam was released with, which can differ from this repo's lock. It installs
+agentteams *with* its `[signing]` extra (`cryptography`, under the S-10 vetted pins), so signed decision rows
+verify in `.venv`. researchteam runs the `agentteams` installed beside it, so
 `.venv/bin/researchteam` works without activating the venv; it falls back to `PATH` only when none
 is installed beside it, and says so. To be warned at the start of each Claude session, merge
 `.claude/settings.toolchain.example.json` into `.claude/settings.json` (an operator step;
@@ -65,6 +71,12 @@ researchteam never edits `settings.json`). `researchteam doctor` reports both.
 | **Layer-2** (researchteam-managed) | framework `docs/`, `scripts/`, `.claude/`, the managed block of `CLAUDE.md`, `.gitignore`; for scholarly instances also the interpretation-advisor above its Notes (`above-notes`), the methodology-guide template, and the `researchteam:notes` blocks inside the Notes of four agents on `.github`/`.claude`/`.goose` (agentteams preserves Notes, so the two layers never write the same region) | `researchteam update --layer2-only` |
 
 **User-owned, never overwritten:** `brief.json`, `Projects/`, `references/`.
+
+**Layer-2-only repositories.** A repository whose agent files are maintained by hand has no
+agentteams descriptor (`brief.json` / `.github/agents/_build-description.json`). It can declare
+`layer1 = off` in `.researchteam`. `update` (including the derived autosync) then syncs layer 2
+only, `materialize` refuses, and `doctor` says so. Without that line, a missing descriptor is an
+error that names both ways out: describe the project in `brief.json`, or add `layer1 = off`.
 
 **Project identity — generated, not synced:** `README.md` and the title + *Project Purpose* header
 of `CLAUDE.md` are generated from `brief.json` and are **not** part of layer-2 sync. `update` will
@@ -102,13 +114,6 @@ historical-context, literature-library and news-perspective protocols and the in
 directives. They live in a block at the top of the Notes section:
 
 ```markdown
-
-**Layer-2-only repositories.** A repository whose agent files are maintained by hand has no
-agentteams descriptor (`brief.json` / `.github/agents/_build-description.json`). It can declare
-`layer1 = off` in `.researchteam`. `update` (including the derived autosync) then syncs layer 2
-only, `materialize` refuses, and `doctor` says so. Without that line, a missing descriptor is an
-error that names both ways out: describe the project in `brief.json`, or add `layer1 = off`.
-
 ## Project-Specific Notes
 
 > ⚙️ **USER-EDITABLE** — ...
@@ -127,7 +132,8 @@ For example, a bridge-generated `.claude` advisor stub has none, so it is skippe
 
 - **Where it is written.** `update` writes the block into each of these agents on every surface
   the repo carries: `.github/agents`, `.claude/agents`, and `.goose/recipes`, where it is indented
-  inside `instructions:`. Codex follows from `.github`.
+  inside `instructions:`. researchteam does not write the block into Codex: since agentteams #210, Codex is
+  rendered natively from the brief, not projected from `.github`.
 - **First adoption.** Hand-copied duplicates are removed: any `###` subsection with a heading that
   matches one in the block, and any top-level bullet identical to one in the block. Nothing else
   outside the block changes.
@@ -185,6 +191,20 @@ For example, a bridge-generated `.claude` advisor stub has none, so it is skippe
   - **Log schema.** agentteams treats signing as active whenever a decisions log has a `signature`
     column, whatever the flag says.
 
+- **`vulnerability_scanning`** (object; agentteams 1.1). This project's own dependency-scanning intent. `level` is
+  `off`, `scan` (dependency names and versions are checked against OSV.dev) or `remediate` (findings may also
+  be offered to the operator's remediation agent, inside a signed grant). Optional keys: `exclude_paths`,
+  `private_packages` (names never sent to OSV, PyPI or npm), `include_dev`, `delivery` (`pr` | `plan`) and
+  `base_branch`. The scaffold ships `{"level": "scan"}`, and `researchteam init --vulnscan-level off|scan`
+  sets it. A brief without the block is reported as *unanswered*.
+  - **Who may change it.** `brief.json` is user-owned: no update layer writes the block. The operator command
+    `agentteams --set-vulnscan` edits only this block (it shows the diff and asks y/N). That is an operator
+    action, the only one that writes `remediate`, and it is not part of `researchteam update`.
+  - **Where it is read.** `update` copies brief fields into `.github/agents/_build-description.json`
+    (`_reconcile_manifest_back`), so the block appears there too. agentteams' scanner reads the rich
+    `brief.json` first and the stub only when there is no brief.
+  - The block holds intent only: no host names, URLs, IP addresses or absolute paths (agentteams refuses them).
+
 ### Rosters across surfaces (known 1.0 limitation)
 
 The native renders (claude, goose, codex) pass `--project .`, so agentteams scans the repo and fills in
@@ -197,8 +217,9 @@ omits can therefore give the surfaces different agent rosters. The two that matt
   and `package.json`.
 
 `researchteam update` warns when either is missing and a native surface is present. Declare both in
-`brief.json` to get one roster everywhere. 1.0.1 applies one scan rule to every surface (masterTeacher
-ticket 4.4).
+`brief.json` to get one roster everywhere. One scan rule for every surface (masterTeacher ticket 4.4)
+was planned for 1.0.1 but has not shipped (not in 1.0.1, 1.0.2 or the 1.1.0 release candidates); until it does,
+declare both fields.
 
 ### Decision signing: the first `materialize`
 
@@ -240,7 +261,8 @@ This is a contract shared with agentteams 1.0.x, so both tools read the key the 
   bridges, Notes-syncs or managed-syncs into the paths that surface owns:
   - `copilot-*`: `.github/agents/`;
   - `claude`: `.claude/agents/`;
-  - `goose`: `.goose/`;
+  - `goose`: `.goose/`, `.goosehints`, `scripts/goose-run-resilient.py`, `scripts/goose-openrouter-route-proxy.py`
+    and `scripts/goose-coordination-mcp.py` (the Goose emitter writes these outside `.goose/`);
   - `codex`: `.codex/` and `.agents/skills/` (the same as `--no-codex`);
   - `grok`: `.grok/`.
   The root `AGENTS.md` is frozen whenever `codex`, `goose` or `agents-md` is listed. Every bridge merge writes
@@ -258,8 +280,9 @@ This is a contract shared with agentteams 1.0.x, so both tools read the key the 
   - it is Ed25519-signed by the operator;
   - it is a decision row, not a waiver.
 
-  Until agentteams ships its frozen-surfaces support, no agentteams can derive that, so researchteam refuses every
-  unfreeze. That is the intended fail-closed behaviour.
+  researchteam asks the pinned agentteams to derive that and refuses the unfreeze if it cannot. agentteams v1.0.0
+  (which researchteam v1.0.2's extras pin) cannot, so under it every unfreeze is refused; frozen-surfaces support
+  ships in agentteams from v1.0.1 on the 1.0 line and in every 1.1 tag. That is the intended fail-closed behaviour.
 - **Known limitation.** A reviewed commit that removes a surface from `frozen_surfaces` and drops its
   `.researchteam` record in the same commit bypasses the check. Reviewers must treat any removal as an unfreeze that
   needs a signed row. agentteams' hash-tracked freeze manifest (1.0.x) and its aggregate cap close this on the
@@ -286,12 +309,20 @@ The overwrite carries every user-editable `## Project-Specific Notes` (agents) a
 `## Project-Specific Rules` (instruction files) region into the re-rendered files (agentteams P5a,
 f113f5d); `--discard-user-regions` drops them instead. Before the confirmation prompt, `materialize`
 refuses an agentteams that predates P5a. Every layer-1 run (`update` and `materialize`) also checks
-the provenance of the `agentteams` that will execute (the first one on `PATH`) and prints its source
+the provenance of the `agentteams` that will execute (the one installed beside this researchteam,
+else the first one on `PATH`) and prints its source
 and commit: an editable checkout must be on `origin/main` with no uncommitted sources, and a checkout
-that shadows the installed copy is refused. A VCS install pinned to a merged commit (the `update`
-extra) always passes; a local-folder snapshot (no commit recorded) is refused unless
-`RESEARCHTEAM_ALLOW_AGENTTEAMS_SNAPSHOT=1` is set, which runs it with a warning. `researchteam doctor` does not
-run this check.
+that shadows the installed copy is refused. A VCS install from `github.com/jlcatonjr/agentteams` pinned to
+a commit on its `main` or a `release/*` branch (the `update` extra) passes; GitHub also serves a fork's commits
+under that URL, so a commit GitHub reports is on neither is treated as unverified (refused unless
+`RESEARCHTEAM_ALLOW_UNVERIFIED_AGENTTEAMS=1`), and one it cannot check (offline or
+rate-limited) runs with a warning; a local-folder snapshot (no commit recorded) is refused unless
+`RESEARCHTEAM_ALLOW_AGENTTEAMS_SNAPSHOT=1` is set, which runs it with a warning. A VCS install from any other
+repository (a fork or mirror, including a non-default `AGENTTEAMS_GIT` in the autosync gate), a remote archive
+install and an index install (agentteams is not on PyPI) are refused unless
+`RESEARCHTEAM_ALLOW_UNVERIFIED_AGENTTEAMS=1` is set, which also runs it with a warning. Plain `researchteam doctor`
+does not run this check; `doctor --drift` runs it when it checks bridges
+not covered by `write_policy: orchestrator-only`.
 
 ### Codex is orchestrator-only
 
@@ -371,11 +402,15 @@ it:
   gone. Neither command deletes them: review them, then remove them through `@cleanup` with a
   recorded clearance.
 
-All drift findings are warnings. They never fail `doctor`.
+Drift findings are warnings and never fail `doctor`, with one exception: under
+`write_policy: orchestrator-only`, bridge agents left in a covered framework fail `doctor --drift`
+(above).
 
 ## Derived-repo CI
 
 Projects created with `researchteam init` receive `.github/workflows/agentteams-sync.yml`, which
-runs both layers on a schedule and on `workflow_dispatch`: installs the CLIs, runs
-`researchteam update --layer2-only --yes` and `agentteams --update --merge --yes`, validates
-changed paths and fence integrity, and can open a PR with the combined diff.
+runs weekly (Monday 06:00 UTC) and on `workflow_dispatch`: it installs the CLI and runs the managed
+`scripts/agentteams_autosync_gate.sh --mode derived`. The gate SHA-gates on agentteams, installs the
+pinned commit, runs a full `researchteam update --yes` and the blocking validation gates, and the
+workflow then opens or updates one evergreen PR (`chore/agentteams-autosync`). See
+`docs/agentteams-update-policy.md`.

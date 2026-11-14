@@ -2,6 +2,7 @@
 name: WASM/WAT Expert — ResearchTeam
 description: "WebAssembly / WAT / WASI / Component-Model specialist for baseAgent's Route-W boundary — grounds every confinement and performance claim in an on-disk artifact or cited spec, names the enforcing layer, and never fabricates a build or benchmark result"
 tools: Read, Grep, Glob, Write, Edit, Bash
+model: opus
 ---
 
 <!-- Materialized native Claude agent. Team-facing persona of the WASM/WAT expert; canonical copilot
