@@ -390,9 +390,13 @@ No project-specific style rules defined.
   them if a HALT ended the group. Whether to retract D54, or keep it as a stated fallback with its own sunset and cap
   slot, is an open operator decision. No agent retracts it. Until it is decided, if a HALT ends the group, no agent
   uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
-- **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
-  release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to main, release/1.0 or release/1.1 it is
-  skipped by design and counts as a pass.
+- **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
+  - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
+    main, release/1.0 or release/1.1 it is skipped and counts as a pass.
+  - `deploy` (`docs.yml`, job `deploy`) runs only on a push to main in a public repository. On every PR, and always
+    while baseAgent is private, it is skipped and counts as a pass (Jim, 2026-11-14).
+
+  No agent adds another exception.
 
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
