@@ -8,16 +8,19 @@
 >
 > **Status.** Project-owned. The team is available to Codex as **custom agents** in `.codex/agents/<name>.toml`
 > (`references/agent-surface-matrix.md` lists them). Codex was frozen for 1.0 (D63, 2026-10-16) and is **unfrozen in
-> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams v1.0.4 renders the team natively under
+> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams (v1.0.4 at D73, now v1.1.3) renders the team natively under
 > `write_policy: "orchestrator-only"`, with a role gate, and it runs **only through agentteams' confined launcher**
 > (below). The adopted agents' files (the bespoke specialists and mathAgents' nine) stay as committed until the
 > agentteams interop fix in 1.2.0; the role gate confines them like every other spawned agent. mathAgents' nine are
 > not operational on Codex (D61, D67). This file stays as the Codex entry point, because agentteams never
 > overwrites it. It must never be committed empty: an empty file here would still hide `AGENTS.md` from Codex.
 >
-> **Reconciled** 2026-09-29 against `main` at `03d7ead` (`AGENTS.md`, `.claude/CLAUDE.md`) and against the
-> generated bridge `references/bridges/copilot-vscode-to-generic/bridge-manifest.json`
-> (`generated_at` 2026-09-29T15:29:05Z). Re-review this file whenever any of those change, or when `.codex/agents/` is regenerated.
+> **Reconciled** 2026-11-14 against `main` at `8dfe8dc6` (`AGENTS.md`, now agentteams 1.1.3's Goose render, #355) and
+> `.claude/CLAUDE.md` (this PR's edit). The generated bridge
+> `references/bridges/copilot-vscode-to-generic/bridge-manifest.json` was last reconciled on 2026-09-29.
+> `AGENTS.md` now also carries agentteams' `codex_write_policy` fence (`write_policy: "orchestrator-only"`). It matches
+> `brief.json` (`write_policy_frameworks: ["codex"]`) and this file's own Codex text; Codex reads this file, not that one.
+> Re-review this file whenever any of those change, or when `.codex/agents/` is regenerated.
 
 ## Start here
 
@@ -94,7 +97,7 @@ and LLM augmentation are in `augment/`; AgenticCapital work, including the harne
 Also: run `bash scripts/claude_researchteam_bridge.sh citation-audit <Project>` before compiling a cited
 deliverable (a DEFECT blocks), prefer non-destructive changes, never edit `brief.json` from a Codex session (operator-requested
 edits go through the orchestrator and `@security`, as on 2 November 2026), and never
-hand-edit text inside `<!-- AGENTTEAMS:BEGIN … -->` fences, which is regenerated.
+hand-edit text inside `AGENTTEAMS` fences (`BEGIN`/`END` comment markers), which is regenerated.
 
 ## Taking on an agent's role from Codex
 
@@ -199,7 +202,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=11ff9a7caf4e2731c47f5c4bfd550237216c8d523bd5b3ebb0e4af5eae7d1061 copy-sha256=32465e22c7c56f6e71a44927ff5d009d676eba37a1f7d674b3405f22bd3e3bb7 mode=reference -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=0bcf94f45409e13c83287c40f5f4ebb271f3bdfc6dfb53b0731b353228c00c97 copy-sha256=964ea579a22261b1dd0e57ad22ec4ad5c724353eb8a4f082bb4ae6b1ec4828f7 mode=reference -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
@@ -210,7 +213,7 @@ Rules:
 - The AgenticCapital alignment branch: merged; its guards are retired (2026-11-11)
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
-- Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
+- Rule S-10 and the first-party toolchain group (2026-11-14)
 - Domain agent: @lean-informalization (adopted bespoke agent)
 - Domain agent: @wasm-wat-expert (adopted bespoke agent)
 - Domain agent: @ztree-expert (adopted bespoke agent)

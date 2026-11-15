@@ -27,6 +27,16 @@ private and is never published.
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
 - The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
   announcing a release.
+- Toolchain: researchteam v1.1.4 and agentteams v1.1.3 (#352), which also completes the researchteam Layer 2 sync at the
+  1.1 pins that 1.1.0's known issues deferred. baseAgent adopts the operator-signed S-10 first-party toolchain group
+  (`.agentteams/toolchain-group.json`, sequence 1). Releases of agentteams, researchteam and mathAgents skip the 14-day
+  cooldown and the per-release operator row; the vulnerability search, Rule S-9's signed-tag check and the
+  latest-stable rule still apply.
+- The root `AGENTS.md` is now agentteams' Goose render (#355), replacing the hand-restored `content v=1` bridge. With
+  Codex unfrozen (D73) every `--update` and autosync re-renders it, so the F1 restore is retired. Goose now reads the
+  same v3 constitutional core as the other surfaces.
+- `.claude/CLAUDE.md`: the "Rule S-10: the 14-day cooldown stands" section, deferred in 1.1.0's known issues, is
+  replaced by a short section on Rule S-10 and the group; the projection rule's `AGENTS.md` wording is corrected.
 
 ### Fixed
 - `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).
@@ -327,8 +337,9 @@ was ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 
   229 -> 249); the stale test count dropped.
 
 ### Known issues
-- Deferred to 1.1.x or `main` (Jim, 11 November 2026): CX-4b; the researchteam Layer 2 sync at the 1.1 pins; removing
-  the S-10 section from `.claude/CLAUDE.md` once every rendered surface carries the 2026-10-29 text; the stale
+- Deferred to 1.1.x or `main` (Jim, 11 November 2026): CX-4b; the researchteam Layer 2 sync at the 1.1 pins (done on `main`, #352); removing
+  the S-10 section from `.claude/CLAUDE.md` once every rendered surface carries the 2026-10-29 text (done on `main`;
+  see [Unreleased]); the stale
   `"frozen_surfaces": ["codex"]` entry in `brief.json` (Codex is unfrozen by D73); and a re-check of the
   orchestrator roster.
 - The eight `retrieval-*.reference.md` files still name the retired `scripts/sync_project_rules.py`; agentteams' shrink

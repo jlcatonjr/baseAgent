@@ -288,16 +288,17 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=11ff9a7caf4e2731c47f5c4bfd550237216c8d523bd5b3ebb0e4af5eae7d1061 copy-sha256=2ebed0dc7d303f4bc569c7c96298d630678dd8fe373c5bea7d877874882913f9 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=0bcf94f45409e13c83287c40f5f4ebb271f3bdfc6dfb53b0731b353228c00c97 copy-sha256=73ded32ed670b2328cc58d20260283a450a367a13b59c7e0edd0786b6e0267f2 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
 
 - **One source, projected.** This region is the only place these rules are edited (`brief.json`:
-  `project_rules_source: ".claude/CLAUDE.md"`). agentteams (v1.1.0) carries it to the other providers' entry files on
+  `project_rules_source: ".claude/CLAUDE.md"`). agentteams (since v1.1.0) carries it to the other providers' entry files on
   every `--update` and on `--sync-project-rules`, between `PROJECTED-RULES` markers:
   - Copilot, `.github/copilot-instructions.md`, and Goose, `.goosehints`: a verbatim copy. Goose also loads
-    `AGENTS.md`, which agentteams generates and leaves alone.
+    the root `AGENTS.md`, which agentteams renders for Goose on every `--update` (and autosync); edit it only
+    outside its `AGENTTEAMS` fences.
   - Codex, `AGENTS.override.md`: a binding reference and this region's table of contents. Codex loads that file in
     place of `AGENTS.md`, and reads at most 32 KiB of project instructions.
   - A `PROJECT-RULES-POINTER` block in the Project-Specific Notes of `@security` and `@orchestrator` on Claude, Copilot
@@ -387,33 +388,35 @@ default explicitly by saying so in their first line.
   `security-review-required` also needs @security. #173 (2026-10-20) merged on @security's review alone, accepted once
   for generated churn; not a precedent.
 
-### Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
+### Rule S-10 and the first-party toolchain group (2026-11-14)
 
-- **Rule S-10 follows the 2026-10-29 operator ruling** (agentteams `1ec3a632`, PR #332), which reverses the
-  2026-10-26 deprecation. Its terms:
-  - a 14-day release cooldown, in every ecosystem;
-  - adopt only the latest stable release that has cleared it;
-  - a carve-out: a release that fixes a vulnerability the vulnerability scan detected may be installed at once.
-    It still has to pass the known-vulnerability search and Rule S-9's identity check.
-  Holding below the latest stable release, or a fresh install outside the carve-out, needs a recorded `@security`
-  clearance that names the reason.
-- **Where the rendered @security text says the cooldown is deprecated, that text is outdated and does not apply.**
-  agentteams v1.0.4 (`release/1.0`) rendered it into `.claude/agents/security.md`, `.github/agents/security.agent.md`
-  and `.goose/recipes/security.yaml` (PR #275). As of 2026-10-31 the restore is only on agentteams main, in no tag; agentteams is backporting it to release/1.0
-  (v1.0.5) and release/1.1. Don't hand-edit those files:
-  the fix is upstream (`references/handoffs/to-agentteams/2026-10-31-s10-restore-backport.md`).
-- **D54 stands** (Jim, 2026-10-31). A first-party tag (agentteams, researchteam, mathAgents) signed with the release
-  key is exempt from the cooldown, under D54's own conditions:
-  - it is verified by full fingerprint, with repository config neutralised
-    (`references/decision-specs/2026-10-16/s10-exemption.json`);
-  - the OSV/GHSA search and dependency vetting still apply.
-  The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
-- **A skipped CI check is a fail, with one exception: `pinned-guard`.** That job runs only on a PR based on
-  release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to main, release/1.0 or release/1.1 it is
-  skipped by design and counts as a pass.
-- **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose, and Codex since
-  baseAgent 1.1.0, D73) carries the 2026-10-29 text. `.codex/agents/security.toml` (agentteams v1.0.4) carries the
-  outdated text too, and the same rule applies to it.
+- **Rule S-10 is the rendered text in `@security`** (on Claude, Copilot, Goose and Codex since #352): a 14-day release
+  cooldown, the latest-stable rule, and the carve-out for a release that fixes a vulnerability the scan detected. It
+  replaces this section's earlier text (the 2026-10-29 ruling, confirmed by Jim on 2026-10-31), which it now carries.
+- **The first-party toolchain group** is `.agentteams/toolchain-group.json` (version 2, sequence 1, signed with the
+  operator key `op-2026`; adopted in #352). It lists agentteams, researchteam, baseAgent and mathAgents; this workspace's
+  own repository is excluded from its own exemption.
+  - It lifts only two things, for releases of the other three: the cooldown, and a pin move's per-release operator
+    decision row.
+  - It never lifts the vulnerability search, Rule S-9's signed-tag check (`agentteams --verify-toolchain-pin`, which
+    fails closed), the latest-stable rule, or the `@security` review.
+  - Only a new operator signature changes it.
+- **The first-party tag check is a project rule in its own right** (2026-11-14). Before a pin moves to an agentteams,
+  researchteam or mathAgents tag, it is checked with `git verify-tag` against the release key by full fingerprint,
+  with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
+  of it. It no longer rests on D54.
+- **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
+  unretracted. It overlaps the group: both exempt the same three repositories from the cooldown. D54 would still exempt
+  them if a HALT ended the group. Whether to retract D54, or keep it as a stated fallback with its own sunset and cap
+  slot, is an open operator decision. No agent retracts it. Until it is decided, if a HALT ends the group, no agent
+  uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
+- **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
+  - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
+    main, release/1.0 or release/1.1 it is skipped and counts as a pass.
+  - `deploy` (`docs.yml`, job `deploy`) runs only on a push to main in a public repository. On every PR, and always
+    while baseAgent is private, it is skipped and counts as a pass (Jim, 2026-11-14).
+
+  No agent adds another exception.
 
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
