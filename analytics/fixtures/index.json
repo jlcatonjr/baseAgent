@@ -223,6 +223,76 @@
    "bytes": 5937
   },
   {
+   "path": "dga-clock/README.md",
+   "sha256": "8809ed1d6edc69a4e36048ff60f5ba69e11a12e6f4fab47f50202a0cd4ca34d6",
+   "bytes": 177
+  },
+  {
+   "path": "dga-clock/manifest.json",
+   "sha256": "83bb146afb8618c446fab2ae1ad2bcc798537ea4c758ec69c2d7bea247e9fc5f",
+   "bytes": 7424
+  },
+  {
+   "path": "dga-clock/runs/r1/model.table.csv",
+   "sha256": "d9fd8f564dafedb320ba32eaf7f9a0bcb4b6208ec7501f63602fa08e31947906",
+   "bytes": 3959
+  },
+  {
+   "path": "dga-clock/runs/r1/model.table.json",
+   "sha256": "dd04cc4e1be6b6cc3a56220109c1bedc98e518a7ea826c56c1c32589f6133a93",
+   "bytes": 5310
+  },
+  {
+   "path": "dga-clock/runs/r1/run.json",
+   "sha256": "aa885a3badd526e40e4d42e7b62b4dd6a8ff1c20f8eae7ff51b652ba21f8aaee",
+   "bytes": 1505
+  },
+  {
+   "path": "dga-clock/runs/r1/trace.json",
+   "sha256": "ba8ef08d16d397b3cf871440b2d11137343f13aa93c964a6f674e0fff29c539c",
+   "bytes": 9712
+  },
+  {
+   "path": "dga-clock/runs/r2/model.table.csv",
+   "sha256": "250edc6b1a76788b197f5fa06e180f4959268bc7d0f354be804b25123ca344a9",
+   "bytes": 4028
+  },
+  {
+   "path": "dga-clock/runs/r2/model.table.json",
+   "sha256": "d1892f2cb73abdf2129a3b2fe4a35dca2d43f19b29f3d2506c45e9c1434d0680",
+   "bytes": 5379
+  },
+  {
+   "path": "dga-clock/runs/r2/run.json",
+   "sha256": "108dc9f8c9e7a7e1f99c1f4dd347f91b494e6833d08de62ab30f678ccc03e744",
+   "bytes": 1506
+  },
+  {
+   "path": "dga-clock/runs/r2/trace.json",
+   "sha256": "d4c7e8bfe1468e37ea233c9ea849c202678db84990a755b51394959c4ff059f6",
+   "bytes": 9772
+  },
+  {
+   "path": "dga-clock/runs/r3/model.table.csv",
+   "sha256": "d4e5d2f630b2802cdd91931828baf543dc9f38d5649deb29f2d278a4d5d1bd87",
+   "bytes": 4045
+  },
+  {
+   "path": "dga-clock/runs/r3/model.table.json",
+   "sha256": "41fb92c21f082563db65ec2b2f4ccf18b022acd25c19241eaeb5c9dfd69d5f9f",
+   "bytes": 5396
+  },
+  {
+   "path": "dga-clock/runs/r3/run.json",
+   "sha256": "0c0a58ce7df379473d6c451da56300305233bc356124d4478f39ebd81dc92cc6",
+   "bytes": 1510
+  },
+  {
+   "path": "dga-clock/runs/r3/trace.json",
+   "sha256": "2f6f585d607382125f7589dcc8653dfcf097c121802095489c080c47ca626c9b",
+   "bytes": 9822
+  },
+  {
    "path": "example.analysis.json",
    "sha256": "c1738b898e8818e83a601db25267c03de3a76f20f2be0362c7bfb7c8b7d248f7",
    "bytes": 1908
@@ -1713,6 +1783,61 @@
    "bytes": 1123
   },
   {
+   "path": "xaxis-clock-late/README.md",
+   "sha256": "5d8a0ec6e38eacd7861c25181da6d7729dc3906b6f54d7f9d0eda952287bc665",
+   "bytes": 231
+  },
+  {
+   "path": "xaxis-clock-late/manifest.json",
+   "sha256": "5f5dd7e102d0e70a74c7549422674dd94d251a677e26b7d00bf927b77dae9408",
+   "bytes": 5073
+  },
+  {
+   "path": "xaxis-clock-late/runs/r1/model.table.csv",
+   "sha256": "67eafb9eab24bcc085750dcac05879d0b349436ce2361afeb7b7228b5903b545",
+   "bytes": 134
+  },
+  {
+   "path": "xaxis-clock-late/runs/r1/model.table.json",
+   "sha256": "0e9b0d9cf9d8de3629b2b210eb58b89d4c1a85319156a344f48ffcef743f0b89",
+   "bytes": 606
+  },
+  {
+   "path": "xaxis-clock-late/runs/r1/run.json",
+   "sha256": "c44b7492543234cd5c3163b23350457fad03c5d8af682bf5f2dc0348c3bcf107",
+   "bytes": 1127
+  },
+  {
+   "path": "xaxis-clock-late/runs/r2/model.table.csv",
+   "sha256": "49bfb271dc14fb5c81b1e98732f30d9f745c8e20d03c38487d6709c1e428695e",
+   "bytes": 140
+  },
+  {
+   "path": "xaxis-clock-late/runs/r2/model.table.json",
+   "sha256": "4c82c7243c2afaa044f69d3540945d85cf408dafe8869a1c1bd9504f410aafae",
+   "bytes": 608
+  },
+  {
+   "path": "xaxis-clock-late/runs/r2/run.json",
+   "sha256": "f098079578e1225b967470bdaf9fcc17f5fadd6256fd44608c9d81f5cf221a8b",
+   "bytes": 1127
+  },
+  {
+   "path": "xaxis-clock-late/runs/r3/model.table.csv",
+   "sha256": "8a140b78ba1b0de8a494cb82a511f11a2731aaacc75f23a5573d4f5b1c23aec9",
+   "bytes": 135
+  },
+  {
+   "path": "xaxis-clock-late/runs/r3/model.table.json",
+   "sha256": "9b658cd2f21e5af50419eabfb5a11abea1198df164aaaf04924ebff0944185df",
+   "bytes": 607
+  },
+  {
+   "path": "xaxis-clock-late/runs/r3/run.json",
+   "sha256": "88f1d92c4d8a5bb63f7cdc4e53dc905e57d9247f5e0ba1c56ab4cdc32818063b",
+   "bytes": 1127
+  },
+  {
    "path": "xaxis-clock-plain/README.md",
    "sha256": "729ddb44998cbaf2dcaf27c413094b60f2f9de3cdea4c3997d961e4345916597",
    "bytes": 218
@@ -1821,6 +1946,146 @@
    "path": "xaxis-clock-sparse/runs/r3/run.json",
    "sha256": "324fbaf8b5654b11616ce202bda3c53d994fd1eb5b5d40b0a4c5e25ecd016dad",
    "bytes": 1122
+  },
+  {
+   "path": "xaxis-clock-trace/README.md",
+   "sha256": "c41fac2e761e8ad083a5c929775bf1d9d13f237deb64112552180f7f79e0852a",
+   "bytes": 211
+  },
+  {
+   "path": "xaxis-clock-trace/manifest.json",
+   "sha256": "970491971ef15d5562bb12c8b14884b1ff9e18ed06d0422816383810c6046fc9",
+   "bytes": 5659
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r1/model.table.csv",
+   "sha256": "082f851bee9f5ff236df01ad225f214252e528c5838c23cc0fa4dae4a41975a7",
+   "bytes": 133
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r1/model.table.json",
+   "sha256": "be29ae94da8a5258870e5237c206727b5edf1443f75eee712fdebdc7ba88ccd3",
+   "bytes": 610
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r1/run.json",
+   "sha256": "ca7e38a9a7cbad6def1cde86d5f3f89ba6acf188588106795e19c6b7f2bbdf51",
+   "bytes": 1277
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r1/trace.json",
+   "sha256": "751ae0ca3c2ccfb1ba7c28c7fc5a27466339c0d294c6c00a55b14ce5e947949d",
+   "bytes": 921
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r2/model.table.csv",
+   "sha256": "6aabd6557d0dd7fd97392d69631d017bde31cbc8ba846ad145a94bc0da4f9e95",
+   "bytes": 114
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r2/model.table.json",
+   "sha256": "d38fbc74f551c8c80ec38c01e6cf14a3f16d37a52321527f587c69ff0bc864d9",
+   "bytes": 583
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r2/run.json",
+   "sha256": "34c522992ab7a927c0562da66efba11b9165cd70d71192be1f8714bdbedb7da6",
+   "bytes": 1372
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r2/trace.json",
+   "sha256": "f6134982144c51072a37761b0699ceaf36fb09ed55c5782a90809a863b96e3c9",
+   "bytes": 809
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r3/model.table.csv",
+   "sha256": "622a77a3b143f41108091b06f4416ad8b6ba811821c2301955809344d8bd27e2",
+   "bytes": 134
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r3/model.table.json",
+   "sha256": "5732d1854bb92dca3fac323f08dac6dc182214603b2712da213d04934f85bb6a",
+   "bytes": 607
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r3/run.json",
+   "sha256": "c17d4171aa304b18efc0cd2829778f5a20e4e4515eda7c1680dbf8396e2574f1",
+   "bytes": 1277
+  },
+  {
+   "path": "xaxis-clock-trace/runs/r3/trace.json",
+   "sha256": "c583d2110aeb3c330454d65d727c4c62c989c42d3e16d8bcea0948410ad72344",
+   "bytes": 721
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/README.md",
+   "sha256": "e80cc651f419899a3917b1a3fda66a9539d2fb5a23635b368e5fa474a257b0c3",
+   "bytes": 212
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/manifest.json",
+   "sha256": "4c42028fe3f4741941b0d5ecd84f5212b71f561e272b1a6f3b2bde004c52e055",
+   "bytes": 5656
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r1/model.table.csv",
+   "sha256": "7ca1451a46c4e469bb7b20b3f80ec1e0ab3a37be5b848444632e77cfea33c374",
+   "bytes": 79
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r1/model.table.json",
+   "sha256": "4634a3587fbe8a122abeba5c9dde9dd5118079cee5ff27d9740455c8ea701f7c",
+   "bytes": 540
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r1/run.json",
+   "sha256": "0505252a57fcb09ea9f434f81cc180eac0537a7664f1d0f8a2bf8055160d727f",
+   "bytes": 1276
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r1/trace.json",
+   "sha256": "a94d396dd9ee22e2fadb53f22f93aaf7fc7848320fd6bf3d942991bf6d94df6c",
+   "bytes": 570
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r2/model.table.csv",
+   "sha256": "6ed2c2bd79f6695730c5af84f38a8d4b06f33e9e98430ae5e7e1f99d55c0fe19",
+   "bytes": 69
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r2/model.table.json",
+   "sha256": "fc96abd4b6aed2ebe4592f65197ec339fad079249f9029842b1ecba40b07793d",
+   "bytes": 528
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r2/run.json",
+   "sha256": "d381d3652cf68342aab9c1baaf0cf609a10e9fb25dae94ef2957df348291ce44",
+   "bytes": 1371
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r2/trace.json",
+   "sha256": "57df371bff359c692201dd6676d2d17cccf869d7fdda48e0ec0e72d13a305d9b",
+   "bytes": 509
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r3/model.table.csv",
+   "sha256": "8b99dca5ec6808cec1773888b40ea428e3b7a79a622ab90d6068f1252327c9bf",
+   "bytes": 79
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r3/model.table.json",
+   "sha256": "2884b64addf6e664eeb6b6d306c1ff63864096cca828e7d14e1ec0e8b97cb966",
+   "bytes": 540
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r3/run.json",
+   "sha256": "45639e4421444400c73db248402df8829be54983d0d1b8377f614da25d972509",
+   "bytes": 1276
+  },
+  {
+   "path": "xaxis-clock-trace-sparse/runs/r3/trace.json",
+   "sha256": "3eca5efd7273286be4cd10c8cbbbe9e1feb64ba495ca2869f1a6bc9c76ae5222",
+   "bytes": 456
   },
   {
    "path": "xaxis-edges/README.md",

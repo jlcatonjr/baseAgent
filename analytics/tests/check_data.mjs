@@ -160,11 +160,35 @@ ok(S.runStatistic([0, 1, 2, 3], [5, 6, 7, 8], "window", 2).value === 7.5, "windo
     && JSON.stringify(X.xColumn({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades")) === "[1,2,3,4]",
     "xColumn: a clock's running total, only for a table sampled every tick; a column of that name is used as it is");
   const gappy = { ...tab, rows: [[0, null, 1], ...tab.rows.slice(1), [4, NaN, 5]] };
-  ok(X.clockGaps(tab, "cumulative trades") === 1 && X.clockGaps(gappy, "cumulative trades") === 2 && X.clockGaps(tab, "price") === 0 && X.clockGaps(tab, "")=== 0
-    && X.clockGaps({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades") === 0 && X.clockGaps({ ...gappy, every: 2 }, "cumulative trades") === 0,
-    "clockGaps: missing or non-finite counts after t = 0, only for a computed clock on a table sampled every tick");
-  ok(X.clockGapNote(1, "cumulative trades") === "1 missing sample counted as 0 in cumulative trades: the total leaves out whatever they counted."
-    && X.clockGapNote(2, "x").startsWith("2 missing samples") && X.clockGapNote(0, "x") === "", "clockGapNote");
+  ok(X.clockCover(tab, "cumulative trades").missing === 1 && X.clockCover(gappy, "cumulative trades").missing === 2 && X.clockCover(tab, "price") === null && X.clockCover(tab, "") === null
+    && X.clockCover({ ...tab, columns: ["t", "trades", "cumulative trades"] }, "cumulative trades") === null && X.clockCover({ ...gappy, every: 2 }, "cumulative trades") === null,
+    "clockCover: missing or non-finite counts after t = 0, only for a computed clock on a table sampled every tick");
+  // a table that starts late or skips ticks (gap A)
+  const miss = (ts, col = ts.map(() => 1)) => X.missingCounts(ts, col);
+  ok(miss([0, 1, 2]) === 0 && miss([1, 2, 3]) === 0 && miss([5, 6, 7]) === 0 && miss([0, 1, 3, 4]) === 1 && miss([5, 8]) === 2 && miss([]) === 0,
+    "missingCounts: times skipped between rows count; times before the first row aren't samples passed over");
+  ok(miss([0, 1, 2], [null, 1, 1]) === 0 && miss([0, 1, 2], [0, null, 1]) === 1 && miss([1, 2], [null, 1]) === 1 && miss([0, 1, 1, 2]) === 0 && miss([3, 2, 4]) === 0,
+    "missingCounts: a null counts except at t = 0; times that repeat or fall add nothing");
+  const cover = (...rows) => X.clockCover({ ...tab, rows }, "cumulative trades");
+  ok(cover([0, 1, 1]).late === null && cover([1, 1, 1]).late === null && cover([5, 1, 1], [6, 1, 2]).late === 5 && cover().late === null, "clockCover: a late first row is after t = 1");
+  // a trace's clock (gap B): frames read as a table
+  const frames = [{ t: 0, scalars: { price: 1 } }, { t: 1, scalars: { trades: 2, price: 2 } }, { t: 2, scalars: { price: 3 } }, { t: 3, scalars: { trades: 1, price: NaN } }];
+  const ft = X.traceTable(frames, 1), reps2 = [{ name: "trades", level: "model", unit: null, cumulative: true }, { name: "other", level: "model", unit: null, cumulative: true }];
+  ok(JSON.stringify(X.xColumn(ft, "cumulative trades")) === "[0,2,2,3]" && JSON.stringify(X.xColumn(ft, "price")) === "[1,2,3,null]", "traceTable: a clock's running total and a scalar, from frames");
+  ok(X.xColumn(X.traceTable([{ t: 0, scalars: { price: 1 } }], 1), "cumulative trades") === null && X.xColumn(X.traceTable(frames, 2), "cumulative trades") === null && X.xColumn(X.traceTable(frames), "cumulative trades") === null,
+    "traceTable: no clock for a run lacking the scalar, not a false zero, or for frames not every tick, or a lone trace");
+  ok(X.clockCover(ft, "cumulative trades").missing === 1, "traceTable: a clock's missing samples, t = 0 aside");
+  const tc = X.traceChoices(["price", "trades"], reps2, 1);
+  ok(tc.length === 3 && tc[0].value === "cumulative trades" && tc[0].clock === "trades" && tc[1] === "price" && tc[2] === "trades", "traceChoices: only clocks on the traces' scalars, first");
+  ok(X.traceChoices(["trades"], reps2, 2)[0].disabled && X.traceChoices(["price"], reps2, 1).length === 1, "traceChoices: disabled when not every tick; none without its scalar");
+  const CT = "cumulative trades", NONE = { late: null, missing: 0 };
+  ok(X.clockNote([NONE, null], CT) === "" && X.clockNote([], CT) === "", "clockNote: nothing to say");
+  ok(X.clockNote([{ late: 1000, missing: 0 }], CT) === "This run's samples start at t = 1,000, so cumulative trades counts only from there.", "clockNote: one run starts late");
+  ok(X.clockNote([{ late: 5, missing: 0 }], CT, { timeWord: "period" }) === "This run's samples start at period 5, so cumulative trades counts only from there.", "clockNote: the data's time word");
+  ok(X.clockNote([{ late: 5, missing: 0 }, { late: 9, missing: 0 }, NONE], CT, { band: "median" }) === "2 of 3 runs start late, the latest at t = 9, so cumulative trades counts only from there. So at a given total these runs may be at later ticks than the others, in the median and band too.", "clockNote: several runs, with a band");
+  ok(X.clockNote([{ late: 5, missing: 0 }, NONE], CT).endsWith("counts only from there."), "clockNote: no band, no band sentence");
+  ok(X.clockNote([{ late: null, missing: 1 }], CT) === "1 missing sample adds nothing to cumulative trades: the total leaves out whatever happened at that tick.", "clockNote: one run, one sample");
+  ok(X.clockNote([{ late: null, missing: 2 }, { late: null, missing: 1 }, NONE], CT) === "3 missing samples, in 2 of the 3 runs, add nothing to cumulative trades: the total leaves out whatever happened at those ticks.", "clockNote: several runs");
 }
 
 // 2. the path rule (load.js reads `location` only inside its classes, so importing it in Node is safe)

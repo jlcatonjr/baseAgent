@@ -9,7 +9,7 @@ import { configLabels, experimentName, LoadError, openManifest, runTable, UrlSou
 import { dotInterval, lineChart } from "../lib/charts.js";
 import { contextBar, crumbsOnly, resultsHref, serverPlace, setTitle, syncAddress, viewHref } from "../lib/context.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runStatistic, WELCH_METHOD, welch } from "../lib/stats.js";
-import { bandAtX, clockGapNote, clockGaps, clockRefused, columnOf, commonChoices, logNote, pairPoints, sameOnEveryScale, sumDropped, xChoices, xColumn, xReason } from "../lib/xaxis.js";
+import { bandAtX, clockCover, clockNote, clockRefused, columnOf, commonChoices, logNote, pairPoints, sameOnEveryScale, sumDropped, xChoices, xColumn, xReason } from "../lib/xaxis.js";
 import { axisControls, BASKET_KEY, codeOf, cssVar, dataLine, drawCompareNav, el, fitChoice, fmt, initHeader, nextSteps, readBasket, rowAction, runMarks, store, keepFocus, onResize, plural, showRelease, status, substituted, tableTwin } from "../lib/ui.js";
 
 const d3 = window.d3;
@@ -347,7 +347,10 @@ function render() {
     (noBand.length ? `Choose ${U} as the x-axis for ${noBand.length === per.length ? "the" : "every family's"} ${avg} and band. ` : "") +
     (withBand.length && ax.value !== "linear" ? `${sameOnEveryScale(avg)} ` : "");
   const logText = logNote(logOff, X, rep);
-  const gaps = byTime ? "" : clockGapNote(per.reduce((n, p) => n + p.s.reduce((m, x) => m + clockGaps(p.f.tables.get(x.run.run_id), ax.x), 0), 0), ax.x);   // UX-401: the runs drawn
+  const gaps = byTime ? "" : per.map((p) => {   // UX-401, UX-501: each family's runs drawn
+    const note = clockNote(p.s.map((x) => clockCover(p.f.tables.get(x.run.run_id), ax.x)), ax.x, { timeWord: U, band: p.atX.mode === "grid" ? avg : null });
+    return note && `${p.f.label}: ${note}`;
+  }).filter(Boolean).join(" ");
   const opening = !byTime && !withBand.length ? `Runs only: no family has a ${avg} or band by ${ax.x}. `
     : `Each family's ${avg} ${rep} (thick line) and 10th–90th percentile (band) by ${X}, over its runs. `;
   state.trajCap = (shown) => opening + atXText +
