@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.1.3",
+  "agentteams_version": "1.1.4",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "cbd41a74f3e8bedd516c3a32581be47eb7d6152b",
+    "commit": "b82d78e74382ceeec560b2198c96430ffcedcf21",
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-11-14T21:42:49.023911+00:00",
+  "generated_at": "2026-11-16T15:28:23.939718+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -539,12 +539,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "5d0e41bd27e0c721",
+  "manifest_fingerprint": "06faf3d9406573cb",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "8cef3cb8c0c2a60b",
-    "references/security-vulnerability-watch.reference.md": "422058ccf3c5e02e",
-    "references/security-vulnerability-watch.json": "77ef8724881d2428",
+    "security.agent.md": "170c0bc82d1628cd",
+    "references/security-vulnerability-watch.reference.md": "c81ec5bf1bdb7967",
+    "references/security-vulnerability-watch.json": "d2350f52ccdb3268",
     "references/pipeline-graph.md": "0070fae6d1eb2609",
     "references/pipeline-graph.svg": "995312860952c32f",
     "orchestrator.agent.md": "86cc7af7934174d0",
@@ -586,7 +586,7 @@
     "main-analysis-expert.agent.md": "add5df8e830907d2",
     "architecture-specification-expert.agent.md": "9697e41d19be31e6",
     "conclusion-expert.agent.md": "dcc12e07659f143c",
-    "../copilot-instructions.md": "e50c2ac79e333190",
+    "../copilot-instructions.md": "34802875834ab9fa",
     "team-builder.agent.md": "9a669a657b7afbd9",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
     "content-enricher.agent.md": "f41b56525416201d",
@@ -926,7 +926,7 @@
       "output_format": "e4df9c1a28d1b6e98e6b5f32314f029582dbc702862314bac792b4a4b998dfab"
     },
     ".github/agents/security.agent.md": {
-      "threat_intelligence": "c1565a23bbc9d1a9117c60f609ffee02d7155738bc4518015896441380dfad4b",
+      "threat_intelligence": "30407756d3d11203fcfb28bb2e2726ec4bb0b8bb38bea158568d8f784572b635",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501",
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
@@ -994,7 +994,7 @@
       "tone_and_style": "d0b42a0c3d2c045dbbe4e980eb42023b1b31915d93e219545a8f78de1dcece24"
     },
     "AGENTS.override.md": {
-      "*": "c22892fd9a52a85c626f949809aa7e31983467aa57133b749bb3ac2ff04c1044"
+      "*": "ca55a26b69bbc0c4bba6970e22c2c1182f59fe3d55d1d69909890707a9730f59"
     }
   }
 }

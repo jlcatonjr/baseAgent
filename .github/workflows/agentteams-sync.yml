@@ -23,22 +23,59 @@ on:
   schedule:
     - cron: "0 6 * * 1"   # weekly Monday 06:00 UTC — SHA-gated, so a no-change week does nothing
 
-permissions:
-  contents: write
-  pull-requests: write
+# No workflow-wide grant: each job states the least it needs (#179; ported by hand from researchteam v1.1.6's scaffold).
+permissions: {}
 
 concurrency:
   group: agentteams-autosync
   cancel-in-progress: false
 
 jobs:
-  autosync:
+  # The gate trusts the evergreen branch's ref only while an open PR has that branch as its head (#172). The
+  # lookup runs in its own job with a read-only token (#179), so the gate step, which runs the integrated code,
+  # never holds a token. A failed lookup leaves `open` empty: the gate treats that as unknown and uses the
+  # current branch's ref.
+  evergreen_pr:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      open: ${{ steps.evergreen.outputs.open }}
     steps:
+      - name: Is the evergreen PR open?
+        id: evergreen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if n="$(gh pr list --head chore/agentteams-autosync --state open --json number --jq 'length')"; then
+            # Only a count is an answer; anything else leaves `open` empty (unknown), as the gate does.
+            case "$n" in
+              0) echo "open=false" >> "$GITHUB_OUTPUT" ;;
+              ''|*[!0-9]*) echo "::warning::unexpected PR count '$n'; the gate will use the current branch's ref" ;;
+              *) echo "open=true" >> "$GITHUB_OUTPUT" ;;
+            esac
+          else
+            echo "::warning::could not list open PRs for chore/agentteams-autosync; the gate will use the current branch's ref"
+          fi
+
+  autosync:
+    needs: evergreen_pr
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # fetch-depth 0 fetches every branch, so origin/chore/agentteams-autosync (the SHA-gate baseline) is here.
+      # persist-credentials false: the write token is not left in .git/config while the gate runs integrated
+      # code (#179). The PR step authenticates with its own token input.
       - name: Checkout (full history for the SHA-gate baseline)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (same pin as tests.yml)
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (same pin as tests.yml)
@@ -52,14 +89,34 @@ jobs:
           # A release-locked toolchain.lock verifies signed tags against allowed_signers. The runner has
           # none, so the operator stores the line from agentteams SECURITY.md "Release signers" as this
           # secret. Without it, release-locked runs fail closed; unlocked runs never read it.
+          # Only the agentteams release key is trusted here, by its pinned fingerprint (SECURITY.md "Release
+          # signers"): a secret holding another key, or more than that one line, would let that key's tags
+          # verify as releases. A key rotation is a reviewed change to RELEASE_FP, never a secret edit.
           if [ -n "$ALLOWED_SIGNERS" ]; then
-            printf '%s\n' "$ALLOWED_SIGNERS" > "$RUNNER_TEMP/allowed_signers"
-            echo "AGENTTEAMS_ALLOWED_SIGNERS=$RUNNER_TEMP/allowed_signers" >> "$GITHUB_ENV"
+            RELEASE_FP="SHA256:IPdnLwlFdHNhr7QGKVWU40BOKyYzv2u8qxP/qxnzTNM"
+            signers="$RUNNER_TEMP/allowed_signers"
+            printf '%s\n' "$ALLOWED_SIGNERS" | sed '/^[[:space:]]*$/d' > "$signers"
+            if [ "$(wc -l < "$signers" | tr -d ' ')" != 1 ]; then
+              echo "AGENTTEAMS_ALLOWED_SIGNERS must hold exactly one line, the release key's; refusing" >&2; exit 1
+            fi
+            read -r principal opts ktype kdata rest < "$signers"
+            if [ -z "$principal" ] || [ "$opts" != 'namespaces="git"' ] || [ -z "$kdata" ] || [ -n "$rest" ]; then
+              echo 'AGENTTEAMS_ALLOWED_SIGNERS is not "<principal> namespaces="git" <type> <key>"; refusing' >&2; exit 1
+            fi
+            printf '%s %s\n' "$ktype" "$kdata" > "$signers.pub"
+            fp="$(ssh-keygen -l -E sha256 -f "$signers.pub" 2>/dev/null | awk '{print $2}')"
+            if [ "$fp" != "$RELEASE_FP" ]; then
+              echo "AGENTTEAMS_ALLOWED_SIGNERS holds key ${fp:-<unreadable>}, not the release key $RELEASE_FP; refusing" >&2
+              exit 1
+            fi
+            echo "AGENTTEAMS_ALLOWED_SIGNERS=$signers" >> "$GITHUB_ENV"
           fi
 
       - name: Install ResearchTeam CLI
         run: |
-          python -m pip install --upgrade pip
+          # pip itself is held to S-10: an unpinned self-upgrade takes whatever release is newest, even one inside the
+          # 14-day cooldown. 26.2.2 is the pin scripts/bootstrap_toolchain.sh uses (OSV none; re-checked 2026-11-12).
+          python -m pip install "pip==26.2.2"
           # A release-locked repo (toolchain.lock has `researchteam.tag=`) installs researchteam at the
           # lock's PR-reviewed commit, so the code that verifies release tags in the gate below is the
           # pinned release, not whatever is on researchteam main (release policy §3). The gate re-verifies
@@ -108,13 +165,11 @@ jobs:
           python -m pip install "git+${RT_GIT}${RT_REF}"
           researchteam --version
 
-      - name: Fetch evergreen branch (SHA-gate baseline while a PR is open)
-        run: git fetch origin "chore/agentteams-autosync" || true
-
       - name: Autosync gate — SHA-gate → pinned install → full update → BLOCKING gates
         id: gate
         env:
           AUTOSYNC_PR_BODY_FILE: ${{ runner.temp }}/autosync-pr-body.md
+          AUTOSYNC_EVERGREEN_PR_OPEN: ${{ needs.evergreen_pr.outputs.open }}
         run: |
           # If the managed gate script has not synced into this repo yet, do a one-time layer-2 sync
           # to fetch it, then run it.
