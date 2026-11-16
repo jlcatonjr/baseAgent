@@ -8,7 +8,7 @@
 >
 > **Status.** Project-owned. The team is available to Codex as **custom agents** in `.codex/agents/<name>.toml`
 > (`references/agent-surface-matrix.md` lists them). Codex was frozen for 1.0 (D63, 2026-10-16) and is **unfrozen in
-> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams (v1.0.4 at D73, now v1.1.3) renders the team natively under
+> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams (v1.0.4 at D73, now v1.1.4) renders the team natively under
 > `write_policy: "orchestrator-only"`, with a role gate, and it runs **only through agentteams' confined launcher**
 > (below). The adopted agents' files (the bespoke specialists and mathAgents' nine) stay as committed until the
 > agentteams interop fix in 1.2.0; the role gate confines them like every other spawned agent. mathAgents' nine are
