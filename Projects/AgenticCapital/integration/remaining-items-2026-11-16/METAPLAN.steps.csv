@@ -1,0 +1,18 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+M0,orchestrator,Jim reviews the metaplan and plans; records engineering decisions; science items sent to Kevin with a target date,METAPLAN.md; P01-P11,decisions in session,done,this review,
+M1,orchestrator,P02a: the X-E1 script (experiments/exp2/check_exp1_identity_unchanged.py) as a standalone PR,P02,merged PR,pending,W0; the first code PR,M0
+M2,orchestrator,P05: retire the lane guard (PR),P05,merged PR,pending,W0,M0
+M3,orchestrator;security,P06: cross-language card check in conformance.yml (clearance first; PR),P06,merged PR,pending,W0,M0
+M4,orchestrator;security,P10b: roster adoption (Jim signs; dry run; PR),P10,merged PR,pending,W0,M0
+M5,orchestrator,P01 phase 1: decision memo to Kevin; Jim answers engineering items,P01,memo; decisions.csv,pending,W0; calendar-bound,M0
+M5k,Kevin;Jim,Kevin's science decisions (dated gate; if missed W3 and W4 wait),M5,decisions recorded,pending,gate,M5
+M6,operator;security,P08: shared-checkout housekeeping (inventory; decisions TSV; cleared script; quiet time),P08,cleaned checkout,pending,W0 out of band; blocks nothing,M0
+M7,orchestrator,P07 then P04 on one branch (PR),P07; P04,merged PR,pending,W1; soft after M3,M1;M2
+M8,orchestrator;security,P02 machinery (pins; identity schema): build and review in W1; HOLD unmerged; after P10a#1 re-merge dev/main and re-run closure and extras=() pin tests and the exposure test; then merge,P02,merged PR,pending,W1 build; merge after M11,M1;M7;M11
+M9,orchestrator,Integration on the dev/main head: full suite; goldens; conformance; cross-feature test (script mode x period_rules x llm_on_unusable x llm_membership),M7,green integration (+ test PR if added),pending,,M7
+M10,orchestrator;security,P09: public-site exposure (role nouns; exposure test; PR),P09,merged PR + exposure gate,pending,W2,M9
+M11,orchestrator;security,P10a#1: promote dev/main to main (P02a P05 P06 P10b P07+P04 P09; P02 machinery excluded per Jim's scope choice),P10,promotion merged,pending,first promotion,M1;M2;M3;M4;M7;M10
+M12,orchestrator;security,P03 driver + P02 template-pin values,P03; P02; X1-X3 X4b X5 X8 X10 X13 X17-X20,merged PRs,pending,W3,M8;M5k
+M13,orchestrator;security,P11 tool arm (only if X4a = tools; otherwise mark skipped),P11; X4a X15 X18,merged PR or skipped,pending,W4 conditional,M12
+M14,orchestrator;security,Identity freeze: mint the Experiment 2 approval after the last closure-touching merge,M12;M13,approval artifact,pending,,M12;M13
+M15,orchestrator;security,P10a#2: second promotion,P10,promotion merged,pending,proceeds when M13 is merged or skipped,M14
