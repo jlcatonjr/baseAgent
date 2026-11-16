@@ -64,7 +64,7 @@ requests (e.g. cross-repo coordination). Defence, in order:
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=0bcf94f45409e13c83287c40f5f4ebb271f3bdfc6dfb53b0731b353228c00c97 copy-sha256=73ded32ed670b2328cc58d20260283a450a367a13b59c7e0edd0786b6e0267f2 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=335d52d20f47f8406b02e7fcf5a2b1521a343adf4d69514a2242da8f198e0057 copy-sha256=bbc549a63c7703c33d81bad097dee568dc612d688703526ed68b7771e35b9085 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -118,7 +118,22 @@ requests (e.g. cross-repo coordination). Defence, in order:
   and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
 - The branch is closed to new commits: later AgenticCapital work goes to `main` through ordinary review.
-- Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
+- The branch and its worktree were deleted on 2026-11-16, under `@security` row `2026-11-16T18:12:50Z` and Jim's word
+  (a bundle of its tip `d3ed102f` is kept in `tmp/operator/backups/`).
+
+### `dev/main`: the persistent development branch (operator decision, 2026-11-16)
+
+- **What it is.** `dev/main` is baseAgent's long-lived development branch (Jim, 2026-11-16). It replaces the
+  2026-11-04 "pseudo-main until Experiment 1 is done": that branch merged back as #360, was deleted under its clearance
+  (`references/security-decisions.log.csv` row `2026-11-16T18:12:50Z`), and `dev/main` was re-created from `main` at
+  `998632d7`. It is not deleted or retired without its own logged `@security` clearance and Jim's word.
+- **How work reaches it.** New development targets `dev/main` by PR, with CI on the exact head (the `tests`, `docs`,
+  `conformance` and `lean-gates` PR filters include it). Never push to it directly.
+- **How it reaches `main`.** By a PR from `dev/main` into `main`, merged with a merge commit (never a squash), with
+  `@security` clearance (C-5) and green CI on its exact head. A fix made directly on `main` reaches `dev/main` by a sync
+  PR.
+- **Not yet decided:** whether `dev/main` becomes agentteams' integration branch, with local merges behind a local gate
+  (CR 2026-W45 §2). Until Jim decides that, the PR path above holds.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
