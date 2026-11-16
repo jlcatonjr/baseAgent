@@ -21,8 +21,7 @@ digraph "A1-packages" {
     "baseagent.checks" [label="baseagent.checks\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/__init__.py:"];
   }
   subgraph "cluster_models" { label="Models" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "baseagent.markets" [label="baseagent.markets\n(zi_traders)\n(2 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/__init__.py:"];
-    "baseagent.markets.cda" [label="baseagent.markets.cda\n(9 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/__init__.py:"];
+    "cycle:baseagent.markets+baseagent.markets.cda" [label="CYCLE:\nbaseagent.markets\nbaseagent.markets.cda\n(13 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/__init__.py:"];
     "models.ask_entry" [label="models/ask_entry\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/ask_entry.py:"];
     "models.axtell_firms" [label="models/axtell_firms\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:"];
     "models.schelling" [label="models/schelling\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:"];
@@ -33,7 +32,7 @@ digraph "A1-packages" {
     "augment.backends" [label="augment.backends\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/__init__.py:"];
   }
   subgraph "cluster_core" { label="Core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "baseagent" [label="baseagent (core)\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/__init__.py:"];
+    "baseagent" [label="baseagent (core)\n(12 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/__init__.py:"];
   }
   "__L0" [shape=point style=invis width=0];
   { rank=same; "__L0"; "experiment1.analysis"; "experiment1.sim"; }
@@ -46,7 +45,7 @@ digraph "A1-packages" {
   "__L4" [shape=point style=invis width=0];
   { rank=same; "__L4"; "baseagent.checks"; }
   "__L5" [shape=point style=invis width=0];
-  { rank=same; "__L5"; "baseagent.markets"; "baseagent.markets.cda"; "models.ask_entry"; "models.axtell_firms"; "models.schelling"; "models.sugarscape"; }
+  { rank=same; "__L5"; "cycle:baseagent.markets+baseagent.markets.cda"; "models.ask_entry"; "models.axtell_firms"; "models.schelling"; "models.sugarscape"; }
   "__L6" [shape=point style=invis width=0];
   { rank=same; "__L6"; "augment"; "augment.backends"; }
   "__L7" [shape=point style=invis width=0];
@@ -60,23 +59,20 @@ digraph "A1-packages" {
   "__L6" -> "__L7" [style=invis weight=50];
   "augment" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="6"];
   "augment" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
+  "baseagent" -> "augment" [style=dashed color="#b42323" arrowhead=normal constraint=false label="1"];
   "baseagent.checks" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="4"];
   "baseagent.checks" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="9"];
-  "baseagent.markets" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="6"];
-  "baseagent.markets" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="4"];
-  "baseagent.markets.cda" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="3"];
-  "baseagent.markets.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
-  "baseagent.markets.cda" -> "baseagent.markets" [style=solid color="#52514e" arrowhead=normal label="5"];
   "baseagent.production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="4"];
   "baseagent.production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="11"];
+  "cycle:baseagent.markets+baseagent.markets.cda" -> "augment" [style=solid color="#52514e" arrowhead=normal label="13"];
+  "cycle:baseagent.markets+baseagent.markets.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="12"];
   "experiment1.analysis" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiment1.sim" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiment1.sim" -> "baseagent.markets" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiment1.sim" -> "baseagent.markets.cda" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiment1.sim" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="10"];
+  "experiment1.sim" -> "cycle:baseagent.markets+baseagent.markets.cda" [style=solid color="#52514e" arrowhead=normal label="5"];
   "experiments.battery" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiments.battery" -> "baseagent.markets" [style=dotted color="#8a8984" arrowhead=normal label="1"];
+  "experiments.battery" -> "cycle:baseagent.markets+baseagent.markets.cda" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.battery" -> "models.ask_entry" [style=solid color="#52514e" arrowhead=normal label="1"];
   "experiments.battery" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.battery" -> "models.sugarscape" [style=dotted color="#8a8984" arrowhead=normal label="3"];
@@ -84,27 +80,26 @@ digraph "A1-packages" {
   "experiments.harness" -> "augment" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiments.harness" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="8"];
   "experiments.harness" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiments.harness" -> "baseagent.markets" [style=dotted color="#8a8984" arrowhead=normal label="1"];
-  "experiments.harness" -> "baseagent.markets.cda" [style=solid color="#52514e" arrowhead=normal label="5"];
   "experiments.harness" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="14"];
+  "experiments.harness" -> "cycle:baseagent.markets+baseagent.markets.cda" [style=solid color="#52514e" arrowhead=normal label="6"];
   "experiments.harness" -> "models.axtell_firms" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.harness" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.harness" -> "models.sugarscape" [style=dotted color="#8a8984" arrowhead=normal label="4"];
   "models.ask_entry" -> "augment" [style=solid color="#52514e" arrowhead=normal label="1"];
-  "models.ask_entry" -> "baseagent.markets" [style=dotted color="#8a8984" arrowhead=normal label="2"];
+  "models.ask_entry" -> "cycle:baseagent.markets+baseagent.markets.cda" [style=dotted color="#8a8984" arrowhead=normal label="2"];
   "models.ask_entry" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="2"];
   "models.ask_entry" -> "models.sugarscape" [style=dotted color="#8a8984" arrowhead=normal label="3"];
-  "models.axtell_firms" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="5"];
-  "models.axtell_firms" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="5"];
-  "models.schelling" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="6"];
-  "models.schelling" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="5"];
-  "models.sugarscape" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="21"];
+  "models.axtell_firms" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="7"];
+  "models.axtell_firms" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
+  "models.schelling" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="8"];
+  "models.schelling" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
+  "models.sugarscape" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="23"];
   "models.sugarscape" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="2"];
-  "models.sugarscape" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="8"];
+  "models.sugarscape" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="10"];
   "serve" -> "augment" [style=solid color="#52514e" arrowhead=normal label="13"];
   "serve" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="1"];
   subgraph cluster_legend { label="" style=invis;
-    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>imports</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#8a8984'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>imports inside a function</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>package (folder)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Edges are collapsed from module-level imports; imports inside a package are not drawn.<BR ALIGN='LEFT'/>Edge label = import sites.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: A1-packages.json</FONT></TD></TR></TABLE>>];
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>imports</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#8a8984'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>imports inside a function</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#b42323'>- - -&#9654;</FONT></TD><TD ALIGN='LEFT'>points up a layer (disclosed; not used for layout or the acyclic check)</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>package (folder)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Edges are collapsed from module-level imports; imports inside a package are not drawn.<BR ALIGN='LEFT'/>Edge label = import sites.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Red dashed edge points up a layer (a layering violation, drawn but not used for the<BR ALIGN='LEFT'/>acyclic check): baseagent → augment at baseagent/script_mode.py:28 (deferred)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Cycle on the full graph before any exclusion: augment ↔ baseagent</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Cycle on the full graph before any exclusion: baseagent.markets ↔ baseagent.markets.cda</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: A1-packages.json</FONT></TD></TR></TABLE>>];
   }
   { rank=sink; legend; }
 }

@@ -27,7 +27,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "421",
+     "lines": "457",
      "expect": "self.market.reset_period()"
     }
    ],
@@ -40,7 +40,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "427",
+     "lines": "463",
      "expect": "self.scheduler.step(self.agents, self.rng)"
     }
    ],
@@ -53,7 +53,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "188",
+     "lines": "202",
      "expect": "if not self.active:"
     }
    ],
@@ -66,7 +66,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "194",
+     "lines": "208",
      "expect": "fill = market.my_fill()"
     }
    ],
@@ -79,7 +79,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "196",
+     "lines": "210",
      "expect": "self._settle(fill)"
     }
    ],
@@ -92,8 +92,8 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "206",
-     "expect": "rng.randint(1, self.valuation)"
+     "lines": "170",
+     "expect": "rng.randint(1, valuation)"
     }
    ],
    "cluster": "agent"
@@ -105,7 +105,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "207",
+     "lines": "222",
      "expect": "result = market.post_bid"
     }
    ],
@@ -118,7 +118,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "112",
+     "lines": "116",
      "expect": "def _execute"
     }
    ],
@@ -131,7 +131,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "214",
+     "lines": "227",
      "expect": "self._settle(result)"
     }
    ],
@@ -144,7 +144,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "436",
+     "lines": "473",
      "expect": "stale >= quiescence"
     }
    ],
@@ -159,7 +159,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "427",
+     "lines": "463",
      "expect": "self.scheduler.step"
     }
    ]
@@ -183,7 +183,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "190",
+     "lines": "204",
      "expect": "market = self.cap(\"market\")"
     }
    ],
@@ -196,7 +196,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "188-189",
+     "lines": "202-203",
      "expect": "if not self.active:"
     }
    ],
@@ -209,7 +209,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "195",
+     "lines": "209",
      "expect": "if fill is not None:"
     }
    ],
@@ -222,7 +222,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "204",
+     "lines": "221",
      "expect": "if self.role == \"buyer\":"
     }
    ],
@@ -235,7 +235,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "207",
+     "lines": "222",
      "expect": "self._harness_price(rule)"
     }
    ]
@@ -247,7 +247,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "95",
+     "lines": "99",
      "expect": "self._execute(buyer=agent"
     }
    ]
@@ -259,7 +259,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "213",
+     "lines": "226",
      "expect": "if result is not None:"
     }
    ],
@@ -272,7 +272,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "99",
+     "lines": "103",
      "expect": "return None"
     }
    ],
@@ -285,7 +285,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "439",
+     "lines": "460",
      "expect": "stale = 0"
     }
    ]
@@ -297,7 +297,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "197",
+     "lines": "203",
      "expect": "return"
     }
    ]

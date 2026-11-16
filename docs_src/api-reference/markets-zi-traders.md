@@ -35,6 +35,9 @@ edits the frozen core (avoids conflicts with sibling model builders).
 Honest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —
 plain agents are trusted modeler code. Nothing here claims otherwise.
 
+Script mode (experimental since 1.2): `ZIMarketModel(..., llm_prompt="script", llm_script={...})` hands each LLM
+trader the `zi.quote` script card (`augment.script`): `quote_price`'s source, its inputs, the payoff `_settle`.
+
 Opt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endows some/all traders as
 `LLMTrader`, whose posted PRICE is a mediated LLM choice via `request_value` over the no-loss range
 (`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI
@@ -137,7 +140,7 @@ surplus from it. Authority comes solely from the endowed `market` handle + `rng`
 
 ## `LLMTrader` {#llmtrader}
 
-*class* · bases `ZITrader` · source [`baseagent/markets/zi_traders.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/zi_traders.py)
+*class* · bases `ScriptModeMixin`, `ZITrader` · source [`baseagent/markets/zi_traders.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/zi_traders.py)
 
 ```python
 class LLMTrader(aid: object, role: str, valuation: int) -> None
@@ -162,7 +165,7 @@ its own range; no other trader's private valuation is exposed. `decided_by` feed
 *class* · bases `Model` · source [`baseagent/markets/zi_traders.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/zi_traders.py)
 
 ```python
-class ZIMarketModel(seed: int=0, ceiling: int=200, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, agentic_harness: bool=False, harness_prob: float=0.0) -> None
+class ZIMarketModel(seed: int=0, ceiling: int=200, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, agentic_harness: bool=False, harness_prob: float=0.0, llm_prompt: str='prose', llm_script: object=None) -> None
 ```
 
 Owns the Market and a population of ZI-C traders; grants each a MarketHandle + RNG stream.

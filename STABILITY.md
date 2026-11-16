@@ -131,6 +131,20 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   `stream.schema.json` (`baseagent-stream/v1`: a format the ports already emit, written down on 2026-10-30 and not yet
   checked against the native ports' streams), and the applications in `analytics/`. They may change in any release
   until they are listed above.
+- **The script harness, experimental since 2026-11-16** (contract `docs/specs/script-card.spec.md`):
+  - the package `augment.script` and `python -m augment.script`;
+  - the seam modules `baseagent.markets.script_seams` and `models/script_seams.py`;
+  - `baseagent.markets.cda.script_trader.ScriptCDATrader`;
+  - the `llm_prompt` and `llm_script` parameters of `ZIMarketModel`, `CDAMarketModel`, `SchellingModel`,
+    `SugarscapeModel` and `AxtellModel`;
+  - the `prompt_style`, `script_options` and `last_script` attributes of the LLM agents;
+  - the rule functions `quote_price`, `relocation_target`, `tied_alternatives` and `choose_among`;
+  - `augment.llm_choice.tally_outcomes` and `strict_int`;
+  - `request_value`'s `on_unusable` parameter;
+  - the models' `no_decisions` counters.
+
+  Card text and template hashes may change in any release until these are listed above. A registered experiment
+  pins the hashes it ran.
 
 ## Check runners: exit codes
 

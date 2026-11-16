@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "906",
+     "lines": "919",
      "path": "models/sugarscape.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "973",
+     "lines": "986",
      "path": "models/sugarscape.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "907",
+     "lines": "920",
      "path": "models/sugarscape.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "797",
+     "lines": "808",
      "path": "models/sugarscape.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "791",
+     "lines": "802",
      "path": "models/sugarscape.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "427",
+     "lines": "435",
      "path": "models/sugarscape.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "437",
+     "lines": "445",
      "path": "models/sugarscape.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "816",
+     "lines": "827",
      "path": "models/sugarscape.py"
     }
    ],
@@ -162,7 +162,7 @@
   {
    "evidence": [
     {
-     "lines": "796",
+     "lines": "807",
      "path": "models/sugarscape.py"
     }
    ],
@@ -174,7 +174,7 @@
   {
    "evidence": [
     {
-     "lines": "947",
+     "lines": "960",
      "path": "models/sugarscape.py"
     }
    ],
@@ -186,7 +186,7 @@
   {
    "evidence": [
     {
-     "lines": "834",
+     "lines": "845",
      "path": "models/sugarscape.py"
     }
    ],
@@ -198,7 +198,7 @@
   {
    "evidence": [
     {
-     "lines": "946",
+     "lines": "958",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -210,7 +210,7 @@
   {
    "evidence": [
     {
-     "lines": "991",
+     "lines": "1003",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -222,7 +222,7 @@
   {
    "evidence": [
     {
-     "lines": "190",
+     "lines": "191",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -234,7 +234,7 @@
   {
    "evidence": [
     {
-     "lines": "187",
+     "lines": "188",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -246,7 +246,7 @@
   {
    "evidence": [
     {
-     "lines": "123",
+     "lines": "124",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -258,7 +258,7 @@
   {
    "evidence": [
     {
-     "lines": "736",
+     "lines": "748",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -270,7 +270,7 @@
   {
    "evidence": [
     {
-     "lines": "531",
+     "lines": "543",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -282,7 +282,7 @@
   {
    "evidence": [
     {
-     "lines": "522",
+     "lines": "534",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -294,7 +294,7 @@
   {
    "evidence": [
     {
-     "lines": "505",
+     "lines": "517",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -306,7 +306,7 @@
   {
    "evidence": [
     {
-     "lines": "507",
+     "lines": "519",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -318,7 +318,7 @@
   {
    "evidence": [
     {
-     "lines": "724",
+     "lines": "736",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -330,7 +330,7 @@
   {
    "evidence": [
     {
-     "lines": "726",
+     "lines": "738",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -464,7 +464,7 @@
    "cluster": "model",
    "evidence": [
     {
-     "lines": "420",
+     "lines": "428",
      "path": "models/sugarscape.py"
     }
    ],
@@ -477,7 +477,7 @@
    "evidence": [
     {
      "expect": "def _price_dispersion",
-     "lines": "1132-1135",
+     "lines": "1145-1148",
      "path": "models/sugarscape.py"
     }
    ],
@@ -490,7 +490,7 @@
    "evidence": [
     {
      "expect": "def _total_factor_productivity",
-     "lines": "1142-1145",
+     "lines": "1155-1158",
      "path": "models/sugarscape.py"
     }
    ],
@@ -514,7 +514,7 @@
    "evidence": [
     {
      "expect": "def run",
-     "lines": "954-957",
+     "lines": "966-969",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -527,7 +527,7 @@
    "evidence": [
     {
      "expect": "def look",
-     "lines": "184-187",
+     "lines": "185-188",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -540,7 +540,7 @@
    "evidence": [
     {
      "expect": "def grow",
-     "lines": "81-84",
+     "lines": "82-85",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -553,7 +553,7 @@
    "evidence": [
     {
      "expect": "def here",
-     "lines": "122-125",
+     "lines": "123-126",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -566,7 +566,7 @@
    "evidence": [
     {
      "expect": "def step",
-     "lines": "501-504",
+     "lines": "513-516",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -650,7 +650,7 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "2f56d8c57ed6038dc68a481d3de2075538791b88ec6e8fd94e8bf38bcba91e55",
+  "inputs_sha256": "cfa1d30e8fe1f8c9dcd939c359fa4efd6c057e2b456539a60a85d373edc2bd90",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

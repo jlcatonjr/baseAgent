@@ -19,6 +19,7 @@ from typing import Optional
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from baseagent import Agent, Capability, Endowment, Grid
+from baseagent.script_mode import ScriptModeMixin
 from models.sugarscape_genetics import (  # noqa: E402
     mutate_continuous, mutate_boolean, draw_mut_rate, inherit_theta, mutate_weight, score_candidate,
     POLICY_FEATURES,
@@ -308,7 +309,7 @@ class SugarAgent(Agent):
 # NOT hold vision/metabolism/growback as authority, so it cannot change a movement-governing rule —
 # only its choice among candidates. Any model failure degrades to the deterministic Rule-M default.
 # ----------------------------------------------------------------------------------------------
-class LLMSugarAgent(SugarAgent):
+class LLMSugarAgent(ScriptModeMixin, SugarAgent):
     """A Sugarscape agent whose movement CHOICE is delegated to an LLM via the mediated `model` cap.
 
     POLA: its only added authority is `model` (a `ModelAccess` handle). It can influence solely which
@@ -317,7 +318,11 @@ class LLMSugarAgent(SugarAgent):
     fail-closed default decided this step (telemetry for the H4 "did the LLM actually run" detector).
     """
 
-    __slots__ = ("decided_by", "decide_reason", "agreed")
+    __slots__ = ("decided_by", "decide_reason", "agreed", "script_options", "last_script")
+
+    #: "prose" (default) or "script" (experimental since 1.2: seam ``sugarscape.rule_m``; the legal set is every
+    #: candidate cell; an unusable reply means the agent stays at `view.here()` and still harvests and pays
+    #: metabolism; agreement is scored RNG-free by `rule_m_optimal`, as in prose mode).
 
     def __init__(self, aid, vision, metabolism, sugar, endowment) -> None:
         super().__init__(aid=aid, vision=vision, metabolism=metabolism, sugar=sugar,
@@ -325,12 +330,19 @@ class LLMSugarAgent(SugarAgent):
         self.decided_by: Optional[str] = None
         self.decide_reason: Optional[str] = None
         self.agreed: Optional[bool] = None   # per-tick accuracy marker: LLM pick ∈ Rule-M optimal set
+        self._init_script_markers()
 
     def _choose(self, candidates: list[tuple[tuple[int, int], int, int]]) -> tuple[int, int]:
         # Use the shared, model-agnostic choice protocol. It is mediated, validated, and fail-closed: the
         # LLM picks a candidate INDEX; anything invalid degrades to the deterministic Rule-M default, so
         # the model never crashes on an agent's LLM behaviour and the pick is always a legal candidate.
         # Lazily imported so the plain model (and `tests/test_sugarscape.py`) need not pull `augment`.
+        if self.prompt_style == "script":
+            from augment.script import ask_card                  # lazy: script mode only
+            from models.script_seams import SUGARSCAPE
+            ch = ask_card(self, SUGARSCAPE, ctx={"candidates": candidates})
+            self.agreed = (ch.value in rule_m_optimal(candidates)) if ch.decided_by == "llm" else None
+            return ch.value if ch.value is not None else self.cap("sugar").here()   # no decision: stay
         from augment.llm_choice import request_choice
         rng = self.cap("rng")
 

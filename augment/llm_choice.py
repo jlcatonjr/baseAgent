@@ -21,8 +21,9 @@ The contract (POLA + fail-closed), identical across models:
   reason `classify_reply` gives ("empty", "out_of_range" or "unparseable"; or the mediated error kind, or
   "exception"). Use it when the failure rate is part of what a study measures (AgenticCapital's Experiment 1
   records such an opportunity as a no-quote); substituting a rule-based default would mix the rule's behaviour
-  into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` only.
-  `tally_decisions` counts "llm" and "default" markers; a model using this mode counts its no-quotes itself.
+  into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` and, since 1.2,
+  on `request_value`.
+  `tally_decisions` counts "llm" and "default" markers; `tally_outcomes` (since 1.2) also counts "none".
   Experiment 1's 0.1 driver (sim/ac_sim.py) keeps its own copy of `classify_reply`, because its files are its
   recorded code identity; its 0.2 driver (sim/ac_sim02.py, plan item T3-1) uses this `classify_reply`.
 
@@ -76,6 +77,18 @@ def _strict_int(answer: str) -> Optional[int]:
             return None
         tok = first
     return int(tok)
+
+
+#: Public name for the strict whole-token extractor (since 1.2; `augment.script` uses it). Same function object.
+strict_int = _strict_int
+
+
+def strip_reply(answer: str) -> str:
+    """The strict parser's cleaning step, public since 1.2: bounded to 8192 characters, the first think block and every
+    code fence removed, whitespace trimmed (`augment.script` parses tuple replies after it)."""
+    s = str(answer)[:_STRICT_INPUT_CAP]
+    s = _STRICT_THINK.sub("", s, count=1)
+    return _STRICT_FENCE.sub("", s).replace("```", "").strip()
 
 
 @dataclass(frozen=True)
@@ -186,6 +199,11 @@ def _mediated_reason(result: object) -> Optional[str]:
         return None
     kind = getattr(getattr(result, "error", None), "kind", None)
     return kind if isinstance(kind, str) else None
+
+
+def mediated_reason(result: object) -> Optional[str]:
+    """Public name (since 1.2) of `_mediated_reason`: the `Ask` error kind of a failed call, else None."""
+    return _mediated_reason(result)
 
 
 def _record(recorder: Optional[Callable[["Choice", str], None]], choice: "Choice", raw: str) -> None:
@@ -370,6 +388,23 @@ def request_value_with_tool(
     return ch, state["called"]
 
 
+def tally_outcomes(agents) -> tuple[int, int, int]:
+    """`tally_decisions` plus the third outcome (since 1.2): `(llm, default, none)`, where "none" counts the
+    no-substitution decisions (`on_unusable=NO_QUOTE`, script mode). Resets every marker, as `tally_decisions` does."""
+    llm = fallback = none = 0
+    for a in agents:
+        dec = getattr(a, "decided_by", None)
+        if dec == "llm":
+            llm += 1
+        elif dec == "default":
+            fallback += 1
+        elif dec == "none":
+            none += 1
+        if dec is not None:
+            a.decided_by = None
+    return llm, fallback, none
+
+
 def tally_decisions(agents) -> tuple[int, int]:
     """Count and RESET the per-agent `decided_by` markers a model's LLM agents set each tick.
 
@@ -404,6 +439,42 @@ def tally_agreement(agents) -> int:
     return agree
 
 
+def _request_value_no_quote(model_cap, lo, hi, prompt, recorder) -> Choice:
+    """The no-substitution path of `request_value`: nothing is chosen unless the answer is a strict in-range integer."""
+    try:
+        result = model_cap.ask(prompt)
+    except Exception:  # noqa: BLE001 - fail-closed by design
+        ch = Choice(None, None, "none", "exception")
+        _record(recorder, ch, "")
+        return ch
+    mediated = _mediated_reason(result)
+    if mediated is not None:
+        ch = Choice(None, None, "none", mediated)
+        _record(recorder, ch, "")
+        return ch
+    try:
+        answer = result.unwrap_or("")
+    except Exception:  # noqa: BLE001
+        ch = Choice(None, None, "none", "exception")
+        _record(recorder, ch, "")
+        return ch
+    if not isinstance(answer, str):
+        ch = Choice(None, None, "none", "unparseable")
+        _record(recorder, ch, "")
+        return ch
+    try:
+        v = _strict_int(answer) if answer.strip() else None
+    except ValueError:
+        v, why = None, "out_of_range"
+    else:
+        why = ("empty" if not answer.strip() else
+               "unparseable" if v is None else
+               None if lo <= v <= hi else "out_of_range")
+    ch = Choice(v, None, "llm", "ok") if why is None else Choice(None, None, "none", why)
+    _record(recorder, ch, answer)
+    return ch
+
+
 def request_value(
     model_cap: object,
     lo: int,
@@ -413,8 +484,14 @@ def request_value(
     context: str = "",
     clamp: bool = False,
     recorder: Optional[Callable[["Choice", str], None]] = None,
+    on_unusable: str = SUBSTITUTE,
 ) -> Choice:
     """Ask the LLM to pick an INTEGER in `[lo, hi]` (e.g. a price); fail-closed to `default()`.
+
+    `on_unusable=NO_QUOTE` (no-substitution mode, since 1.2; template fix 1.1 of the AgenticCapital conformity plan)
+    substitutes nothing: an unusable answer returns `Choice(None, None, "none", reason)` with reason "empty",
+    "out_of_range" or "unparseable" (or the mediated error kind, or "exception"), `default` is never called (so it
+    draws nothing from the caller's stream), and `clamp` must be False. The default mode is unchanged.
 
     The model supplies the legal range (already constraint-bounded, e.g. a ZI-buyer's `[floor, value]`),
     so an in-range answer cannot violate the constraint. An out-of-range answer is rejected to `default()`
@@ -433,6 +510,12 @@ def request_value(
         if context else
         f"Reply with ONLY a single integer between {lo} and {hi} (inclusive)."
     )
+    if on_unusable not in (SUBSTITUTE, NO_QUOTE):
+        raise ValueError(f"on_unusable must be {SUBSTITUTE!r} or {NO_QUOTE!r}")
+    if on_unusable == NO_QUOTE:
+        if clamp:
+            raise ValueError("clamp=True is not allowed with on_unusable=NO_QUOTE (a clamp would invent a value)")
+        return _request_value_no_quote(model_cap, lo, hi, prompt, recorder)
     try:
         result = model_cap.ask(prompt)
         answer = result.unwrap_or("")

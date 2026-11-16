@@ -2,14 +2,44 @@
  "graphs": {
   "A1-packages": {
    "depth": 4,
-   "disclosed_exceptions": 0,
-   "dot_sha256": "15c4913b3a9479558307621596b1dc1c8c5e8bd30e41df81354555b6586b05f7",
-   "edges": 45,
+   "disclosed_exceptions": 1,
+   "dot_sha256": "03388d030834c49926be74cadd07b59c1ec537a6959c197f8219ff9fdc0caaf3",
+   "edges": 41,
    "errors": [],
    "level": "architecture",
-   "nodes": 17,
+   "nodes": 16,
    "provenance": {
-    "findings": [],
+    "findings": [
+     {
+      "kind": "cycle-before-exclusions",
+      "members": [
+       "augment",
+       "baseagent"
+      ]
+     },
+     {
+      "kind": "cycle-before-exclusions",
+      "members": [
+       "baseagent.markets",
+       "baseagent.markets.cda"
+      ]
+     },
+     {
+      "from": "baseagent",
+      "kind": "upward-dependency",
+      "sites": [
+       "baseagent/script_mode.py:28 (deferred)"
+      ],
+      "to": "augment"
+     },
+     {
+      "kind": "cycle",
+      "members": [
+       "baseagent.markets",
+       "baseagent.markets.cda"
+      ]
+     }
+    ],
     "generator": "figures/dags/extract/imports.py",
     "inputs": [
      "Projects/AgenticCapital/experiment1/analysis/analysis.py",
@@ -80,8 +110,10 @@
      "baseagent/markets/cda/institutions.py",
      "baseagent/markets/cda/market.py",
      "baseagent/markets/cda/model.py",
+     "baseagent/markets/cda/script_trader.py",
      "baseagent/markets/cda/strategies.py",
      "baseagent/markets/cda/v15.py",
+     "baseagent/markets/script_seams.py",
      "baseagent/markets/zi_traders.py",
      "baseagent/model.py",
      "baseagent/mutation.py",
@@ -96,6 +128,7 @@
      "baseagent/production/plans.py",
      "baseagent/production/service.py",
      "baseagent/scheduler.py",
+     "baseagent/script_mode.py",
      "baseagent/space.py",
      "baseagent/trace.py",
      "experiments/battery/_keys.py",
@@ -169,24 +202,24 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "c45f56c27723eb77f6213b1f63c323b8f5ce39e050b0772bb8a620dae358b0c9",
+    "inputs_sha256": "f18503a7112f5e8716b177d5d80cc3073fdf41f2098ff0a4f7a45218b1922759",
     "kind": "extracted"
    },
-   "sha256": "26d8ca691926ed71a965c9dc9843e77f8fde9aa59da9d4f77fdbf3dd470c9a81",
+   "sha256": "6a5d13bcefb76c25dd85e98398f65bacb71cdcce339160e1d2486913100e7bcc",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "cd4245534cc23a95ad644c9fdac6c9f87a4c7befc459617fcc441fa9fb4abfe3",
+   "svg_sha256": "cd51dcd57d1aa0aebe182f13a63b04f663d6b7b552a1a9daf474def860ae97e7",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
   "A2-core-modules": {
    "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "4d778bfd77c858c67d6a93cd0faeba009cd35995cc1785639b68075c0377f103",
-   "edges": 67,
+   "dot_sha256": "d6d635daf21e83fc75f9ce905caafcb313ef665f4ccd166fb304d96f5e139ec8",
+   "edges": 68,
    "errors": [],
    "level": "architecture",
-   "nodes": 42,
+   "nodes": 43,
    "provenance": {
     "findings": [
      {
@@ -240,25 +273,26 @@
      "baseagent/model.py",
      "baseagent/mutation.py",
      "baseagent/scheduler.py",
+     "baseagent/script_mode.py",
      "baseagent/space.py",
      "baseagent/trace.py",
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "07836065c95ca475bb21c1a595c0a47e3b0836cd0423b43414bd317437b81c99",
+    "inputs_sha256": "e301ab3fbd23fc379d4a320055e36fc7f7884116b27dce01db699adb56403f62",
     "kind": "extracted"
    },
-   "sha256": "e16f206aa3a2542c28a18d1ca093edf1bcf809931787e480ed9c38500d585b76",
+   "sha256": "1b8d81935d956597f169483287cf04a309e9aba70b04a535caa85acf225ec6e5",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
-   "svg_sha256": "38cb82473fdfd2531ddc975ffba493eea596c2ea2d1759efdf2a2b5186c19635",
+   "svg_sha256": "daba9a9c08fb1c7dd1d95d9c39a226cdad51e7ecabe74a2908d95f159761ec84",
    "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)",
    "warnings": []
   },
   "A3-authority-flow": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "7b52e70c5d1ed03a3eba950ba481888268e30decb71acf619fa50d9c185c57ec",
+   "dot_sha256": "577cabf9a1fc0093892497ca8155c84b9bee044bdc688128ee768711dc7fe178",
    "edges": 17,
    "errors": [],
    "level": "architecture",
@@ -267,10 +301,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "202720322812abe9017693bbeb5208c31223d771c23519b3a7fd5a39f9e6ec79",
+   "sha256": "89579449c18c510cd87e945b2fdf115cb0d11c9939ccd76030b919823494ced5",
    "source": "figures/dags/specs/A3-authority-flow.json",
    "status": "ok",
-   "svg_sha256": "ec80c66eaab4cdbddcba3bf3405a47eaed607f8b8bf250eb2af079c2df804f43",
+   "svg_sha256": "920068a19c7e4ea50e0c69b6458f7e82ed7d4bb24191071306dbc7e86a4b5813",
    "title": "A3 \u00b7 Where an agent's authority comes from (curated)",
    "warnings": []
   },
@@ -296,11 +330,11 @@
   "A5-extension-points": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "86b67f2b2dce038c398787f98182ac29f5b9650f15d8c8025cb1c3868639267e",
-   "edges": 45,
+   "dot_sha256": "34de9c74e13f43e5b8958317916c60a91d12791a99b0042a3c86aa63e20cc417",
+   "edges": 46,
    "errors": [],
    "level": "architecture",
-   "nodes": 50,
+   "nodes": 51,
    "provenance": {
     "findings": [],
     "generator": "figures/dags/extract/classes.py",
@@ -373,8 +407,10 @@
      "baseagent/markets/cda/institutions.py",
      "baseagent/markets/cda/market.py",
      "baseagent/markets/cda/model.py",
+     "baseagent/markets/cda/script_trader.py",
      "baseagent/markets/cda/strategies.py",
      "baseagent/markets/cda/v15.py",
+     "baseagent/markets/script_seams.py",
      "baseagent/markets/zi_traders.py",
      "baseagent/model.py",
      "baseagent/mutation.py",
@@ -389,6 +425,7 @@
      "baseagent/production/plans.py",
      "baseagent/production/service.py",
      "baseagent/scheduler.py",
+     "baseagent/script_mode.py",
      "baseagent/space.py",
      "baseagent/trace.py",
      "experiments/battery/_keys.py",
@@ -462,22 +499,22 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "6fb8c6db4523f3dba4d807db4d620b2ef1a8b7475a856a86a11e8951a13c5c41",
+    "inputs_sha256": "71be3a51d6648f8812a29f05a8bc036cbd984e59ae3d9cf2c398ece3c7b0e990",
     "kind": "extracted"
    },
-   "sha256": "49ee1335913b291394a4b8576b8ac7865c432165b6511a0b18f6c561b6f4b71b",
+   "sha256": "c65ada9e6125f43b09a4e1ab8ff8cbdcf5570a61c7e34a6a6c537c318f71783b",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "f474cc4be03f5d6dbbca29c1496886f702e681aabed137d411836d2612b8d5f7",
+   "svg_sha256": "6063f3898cecd8fddf28fcd40509dc8540809d38876a28f91ce690e7649472e5",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
-    "50 nodes exceeds the size budget of 45; consider splitting by level"
+    "51 nodes exceeds the size budget of 45; consider splitting by level"
    ]
   },
   "A6-plain-vs-augmented": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "b4571fc6ae9696f27563e9e7d2732cb3a91629a0d032f07accd932c1fa0b2530",
+   "dot_sha256": "392de882edede93cf5c9ec739aea23e7baff94e4a57f7ddbcd876dbf8bfec5ce",
    "edges": 9,
    "errors": [],
    "level": "architecture",
@@ -486,10 +523,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "46905b08251c35725cfebe67f06f86789a0867b2f484dd52eb32497f2a8d751c",
+   "sha256": "a515189c60adb0a739f96cbbaf34791ecfb18ffe3061f0c8454a7bb06bf1fc96",
    "source": "figures/dags/specs/A6-plain-vs-augmented.json",
    "status": "ok",
-   "svg_sha256": "149fa092508b2a40a9110ff0395fd4f671a2ed30d43c328c1ab3e4bddcce5e88",
+   "svg_sha256": "530eca6905e91c147f867df81d988d799ca8aa932d70640f49c5c13ae89d1b44",
    "title": "A6 \u00b7 Plain and LLM-augmented agents share one class; only the augmented one crosses the mediated boundary (curated)",
    "warnings": []
   },
@@ -543,11 +580,11 @@
   "M-AX-calls": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "0a7afc993dc495869375734bbbadc56de113fe0e438639bde6cf0b029cb4bf17",
-   "edges": 10,
+   "dot_sha256": "ba664324afefe5a513e168c17ce97847d90fea046b541c4e53b9353c3caf36bf",
+   "edges": 12,
    "errors": [],
    "level": "model",
-   "nodes": 11,
+   "nodes": 12,
    "provenance": {
     "findings": [
      {
@@ -567,20 +604,20 @@
      "figures/dags/extract/calltrace.py",
      "models/axtell_firms.py"
     ],
-    "inputs_sha256": "f25dfbc6cfeae5037c263c29d8fd41d75b3a72697a9077125ac5e624373fd3ec",
+    "inputs_sha256": "0412ab8b3c1812db3034031ac043dc73534611dd2658beeb1465d209218f20ce",
     "kind": "extracted"
    },
-   "sha256": "c52236af18d7f705ee866b86248ed6f98210faff8651ab3b1872014fd6933e6b",
+   "sha256": "dbbc6d1bc97b3cf7922eb7ae49578161e645f9d4891855ac92c376fc4f1c6790",
    "source": "figures/dags/out/extracted/M-AX-calls.json",
    "status": "ok",
-   "svg_sha256": "653f69359fea91d68f7a74820e4761f60d98fcbded4cc5a74dc5d9cc1370f05e",
+   "svg_sha256": "23aa20996b636d9c38e8bd91a54963d92db8ef923bb0a0fe4e2430df4b81788b",
    "title": "M-AX-calls \u00b7 Axtell firms (models/axtell_firms.py): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-AX-period": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "d025cf1207dd17a220aac60295d529fe14071d734c5e17ccd14dc2ff61dc792b",
+   "dot_sha256": "19b8b1e7f0abcbbff4ddeb05403dc3437811793c97af035a86f2b4bd4c6c3a23",
    "edges": 6,
    "errors": [],
    "level": "model",
@@ -589,17 +626,17 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "eaff66169f7e4c17c50aa84277e83865daabb97e30fee898077be679a41de885",
+   "sha256": "38f9ef2d9758e28723611d3bc7c6912f5fa74915e7f3d3aae33137983e409f49",
    "source": "figures/dags/specs/M-AX-period.json",
    "status": "ok",
-   "svg_sha256": "031042d7dadee0762e0766f9ef738e0e230c9786d406ce8ed31e6ebc11295cbb",
+   "svg_sha256": "4d093938f93a8d613a55f1b00dcaee6e82ecbd42060535be3fd3e62fff4cae33",
    "title": "M-AX-period \u00b7 One Axtell reporting period (curated)",
    "warnings": []
   },
   "M-CDA-calls": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "6e38f75e857f09dafe1129db7deaebae674f50d807c257d7cf3d1d2556e12712",
+   "dot_sha256": "bf719218d7c7a962defb724565e5dba0f146d927ce24541934bf8262b6328806",
    "edges": 15,
    "errors": [],
    "level": "model",
@@ -639,20 +676,20 @@
      "figures/dags/extract/calltrace.py",
      "figures/dags/extract/calltrace.py"
     ],
-    "inputs_sha256": "a3d3d89cff8737bf32f9e6cd83d50237e83ab24749465cb2c5663d5863e31aed",
+    "inputs_sha256": "968622d45cac0c13a950b28f514e62587590b621ce8fc456a8599f3c7071238d",
     "kind": "extracted"
    },
-   "sha256": "7717c46f3c0a68acac79490055524826d79845c1b7c82dba45d0c0fc33b1e33b",
+   "sha256": "ad5c0c669311bd742d4a9bc046bb7d3a38ab2dd0479c2a8ea4f8a426e7a4d04d",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
-   "svg_sha256": "eae1ce6dd12ae0fe30ff207c6ac3eb05b6998b38c40d4497c3eef5da583bc34c",
+   "svg_sha256": "722d1b974edb3282491995cc53d828d9a8878deff0855f62b69f78193d945a3a",
    "title": "M-CDA-calls \u00b7 CDA package (baseagent.markets.cda): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-CDA-information": {
    "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "229c498693e2653ece1115d6fae44e5b60bd13ccac6cbb008dfa20b29950073d",
+   "dot_sha256": "97fd2672c6fb6d7c4f3cd396e6fb4ec47eefe180e1703413798fcb53e309b9af",
    "edges": 25,
    "errors": [],
    "level": "model",
@@ -661,19 +698,19 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "aee0873405594a7e65aa61dfd51942f9e18d398a5373c9249f3ab9a26da401c3",
+   "sha256": "da5c785f027c6ba5f31385dc8907b549773c5ed49f2e0357b403c3204607110f",
    "source": "figures/dags/specs/M-CDA-information.json",
    "status": "ok",
-   "svg_sha256": "5278d82c5212fce1af62db7707fcb6667577d19daf44b09ea7fc85eebfd2089b",
+   "svg_sha256": "f8ac728d1d6d11adb19ec6031002f9def0145db4463022663011febab8ec98c5",
    "title": "M-CDA-information \u00b7 Information as capabilities in the CDA package (curated)",
    "warnings": [
-    "one citation supports several edges: {'baseagent/markets/cda/model.py:244-246': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow', 'rules->endow', 'book->endow', 'flags->endow', 'count->endow']}"
+    "one citation supports several edges: {'baseagent/markets/cda/model.py:264-266': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow', 'rules->endow', 'book->endow', 'flags->endow', 'count->endow']}"
    ]
   },
   "M-CDA-period": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "5e7a8cd6662f617ceec583e7503f5c733b2c4ba7f3ea420c4205c0ec41d80b85",
+   "dot_sha256": "6b7df6b049ce6b99a1879b72286e67530044692cb2958a3b34a6389524467349",
    "edges": 8,
    "errors": [],
    "level": "model",
@@ -682,13 +719,13 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "58660d8930feaa64ced257629fd0c46d334d1aa9751b5a35b837f2d01d4d6d0c",
+   "sha256": "dc4ba3d71b9c4b61b4421715400f62ce808c3c5762a85a26a47508072a3d11a9",
    "source": "figures/dags/specs/M-CDA-period.json",
    "status": "ok",
-   "svg_sha256": "7aab3d920d031357674eea67dfd23cf74e7306ab1c2665118244d89857c18659",
+   "svg_sha256": "bc7c7a7b946acc122e02c32d63b43b6449442a874f6f7961da6b9ae939ea4520",
    "title": "M-CDA-period \u00b7 One period of the CDA package (curated)",
    "warnings": [
-    "one citation supports several edges: {'baseagent/markets/cda/model.py:270': ['harness->wealth', 'kevin->wealth', 'call->wealth']}"
+    "one citation supports several edges: {'baseagent/markets/cda/model.py:290': ['harness->wealth', 'kevin->wealth', 'call->wealth']}"
    ]
   },
   "M-EXP1-calls": {
@@ -752,7 +789,7 @@
   "M-EXP1-information": {
    "depth": 2,
    "disclosed_exceptions": 0,
-   "dot_sha256": "6ec82e0f0ed58b159e0913be5a6b38c675567253447b0995b64d7a8e0795d661",
+   "dot_sha256": "13f745f12e5aff2e2a1b2f627097b7647c5d722f0b596d850eed906ebd758e95",
    "edges": 19,
    "errors": [],
    "level": "model",
@@ -761,10 +798,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "37c9f225573ee8f9b2102901f4e2f09ad767dae8c93cba96763df74657d915e7",
+   "sha256": "196dc1e909f90e9eecb1824b709ef041a204f18d09e6c1e4bafb87518d50248e",
    "source": "figures/dags/specs/M-EXP1-information.json",
    "status": "ok",
-   "svg_sha256": "f503e867d5eea5cdfdbd492ee2357c08f84430d6377403682a5abe9f4abfddf7",
+   "svg_sha256": "2d4d80e7f3fbcfa9c365162e6f50ae786f1a0eeac3ad1ec7c4bf50b67ee664dd",
    "title": "M-EXP1-information \u00b7 What a trader's decision reads in Experiment 1 (curated)",
    "warnings": [
     "edges implied by a longer path: ['val->take']",
@@ -774,7 +811,7 @@
   "M-EXP1-period": {
    "depth": 13,
    "disclosed_exceptions": 0,
-   "dot_sha256": "14124d669f9d6c5076e65d33121a6a6f6c9804aa2209aca01212911e777cf4c3",
+   "dot_sha256": "1fffdf5524505047d1ce63c8959b7028f39f7222af9fd98a61d967d489037f98",
    "edges": 20,
    "errors": [],
    "level": "model",
@@ -783,10 +820,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "1106cbd6cbcf2c3e99bf3caf7e88aab91fd440405a72af4443ef70290d85cb21",
+   "sha256": "2ff023b35d96e9bd0f2ce221e0ee0c47e3f4101900ad16f59130d1efb4d3da3c",
    "source": "figures/dags/specs/M-EXP1-period.json",
    "status": "ok",
-   "svg_sha256": "e317c4c1734afee17f64111621a869e14ba212329598d845d8ad65810f508638",
+   "svg_sha256": "55d2d48b088bd732fa5be0feb485c103f9733fb037eaab837026d8ae47d2dd87",
    "title": "M-EXP1-period \u00b7 One period of Experiment 1's own driver, and where it uses baseAgent (curated)",
    "warnings": []
   },
@@ -815,11 +852,11 @@
   "M-SCH-calls": {
    "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "bbc25669f2536c58a6ee28dd270eefec1057957dfa96e6eea3d4960367ca4561",
-   "edges": 11,
+   "dot_sha256": "05889815cc84b4b28176b22a4b6157d6a34f5dcbb779329f751cc6c8bf7231a8",
+   "edges": 12,
    "errors": [],
    "level": "model",
-   "nodes": 11,
+   "nodes": 12,
    "provenance": {
     "findings": [
      {
@@ -844,20 +881,20 @@
      "figures/dags/extract/calltrace.py",
      "models/schelling.py"
     ],
-    "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
+    "inputs_sha256": "7b11c800c42e7445c1eaf8c1e226587c81cb907498267914e718d79f80aae682",
     "kind": "extracted"
    },
-   "sha256": "5a13f716080d44153b579814d05570c3690b4ab7ced6e9b60bfa8c5d83fb73de",
+   "sha256": "cb12add57f794d2e2da0a712f2e47ddb055638640e3b7b103fe3d35dffb7ed5f",
    "source": "figures/dags/out/extracted/M-SCH-calls.json",
    "status": "ok",
-   "svg_sha256": "3fef20c552ba4391ace0ade07c545dd36203ba038d9a3985bbce1dfaded84d1f",
+   "svg_sha256": "96acc5e16857e719fea84475526d64731fe4e9cea1c2317c6823984b03f0c6e9",
    "title": "M-SCH-calls \u00b7 Schelling (models/schelling.py): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-SCH-period": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "8377f332ce423c987b7cafa140839051f0157ab062269da6e4f6918287747b09",
+   "dot_sha256": "3650217eaf5cc078c58704dcaaa7f9c4579fd892c97407398bee145d105bc5b0",
    "edges": 8,
    "errors": [],
    "level": "model",
@@ -866,10 +903,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "1335e77b89c4e1dad64a1f8d4d756423b42be0a1784117045c6caf091e8b4c8a",
+   "sha256": "a4e74d5368e9bef5b2bf68c58e585f328b49bb7bd4bc1106d7f272a1c825d9b2",
    "source": "figures/dags/specs/M-SCH-period.json",
    "status": "ok",
-   "svg_sha256": "4949603b2eb50f93f99d7143dd012aeede5996d3cb1d140e84857996e35862f2",
+   "svg_sha256": "538be566bec5d8572bcfe99a2b0730d027a273326d0c3285755f5b2b1d3c83cc",
    "title": "M-SCH-period \u00b7 One Schelling tick (curated)",
    "warnings": [
     "edges implied by a longer path: ['happy->next', 'empt->next']"
@@ -878,7 +915,7 @@
   "M-SUG-calls": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "b4b689b2d9ed559d6420f20344e8a3cc5df7aee288ee34c32f73540d9cbcba79",
+   "dot_sha256": "332935f4f0534db6bc849dc1295d62829c5a518141c9e48db026d761c0a1a0b1",
    "edges": 30,
    "errors": [],
    "level": "model",
@@ -913,20 +950,20 @@
      "models/sugarscape_agents.py",
      "models/sugarscape_genetics.py"
     ],
-    "inputs_sha256": "2f56d8c57ed6038dc68a481d3de2075538791b88ec6e8fd94e8bf38bcba91e55",
+    "inputs_sha256": "cfa1d30e8fe1f8c9dcd939c359fa4efd6c057e2b456539a60a85d373edc2bd90",
     "kind": "extracted"
    },
-   "sha256": "2fe3b8c45084d4b6e929bd957172fa4f885a68edc3256bbbe6bbcf85168cc3c2",
+   "sha256": "ceb426232d13e3b71b4127177dbf77591b1b97413803333415d87025d7a7516c",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
-   "svg_sha256": "c11df71c4a26de0260402fbec222061a72a15e4550af1e5247dfb93c3b287c3e",
+   "svg_sha256": "0e06b6ba039b2c65d24ca9e354f29d94af2324c1fbf851588ff2e3962dcdfe1a",
    "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-SUG-period": {
    "depth": 10,
    "disclosed_exceptions": 0,
-   "dot_sha256": "5277f824881d8dc4938592c6a768d7afd8b74e5490c4891d533b4be3c9f48bd4",
+   "dot_sha256": "ef6a92af3398f97487e1dc1feef6474a88223248b72729be49345198d4ace924",
    "edges": 10,
    "errors": [],
    "level": "model",
@@ -935,21 +972,21 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "cf68733a2557c9c5379a481be1130f23724f96ede6d6355db0bf1ca3e6197d17",
+   "sha256": "9bd5640eb319b28c29eac0d33547500a3321ee1b3a1f6e45341e8316fc54313f",
    "source": "figures/dags/specs/M-SUG-period.json",
    "status": "ok",
-   "svg_sha256": "8dce97056cd09c1ad34d2f238d3fdffaea7d6676e4ad80d89b119dcdd81ddd04",
+   "svg_sha256": "b1741dd2acdfc34e4266571401e0dd6d2126267246fde8769d69bfe998c813a7",
    "title": "M-SUG-period \u00b7 One Sugarscape tick (curated)",
    "warnings": []
   },
   "M-ZI-calls": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "73881379e20a9a3305adb101eb01733dddd1205b6ecefba9bc7a0359736fe7db",
-   "edges": 8,
+   "dot_sha256": "d35e5aada0dabc498c88dc7236eb528e0425146fe6cc5f3386052fdec382d7ba",
+   "edges": 9,
    "errors": [],
    "level": "model",
-   "nodes": 8,
+   "nodes": 9,
    "provenance": {
     "findings": [
      {
@@ -971,20 +1008,20 @@
      "figures/dags/extract/calltrace.py",
      "figures/dags/extract/calltrace.py"
     ],
-    "inputs_sha256": "e5b975e6163f205af15fd4941cb5a11144a1bbbabda35dbc772f30372ed7915c",
+    "inputs_sha256": "f2ead9e2ed5d6bed4500cf87175ae7a99362ec1e6db5985f15a4edca189812c0",
     "kind": "extracted"
    },
-   "sha256": "f50c68d8c92ffab4b856f9c0429ce3edd4f3697ee96f23d2c420f2a180b5c283",
+   "sha256": "702c40e9005a09b8e61b6fcd59353127747cd4e88cb3afe0a5682c56c4b683b1",
    "source": "figures/dags/out/extracted/M-ZI-calls.json",
    "status": "ok",
-   "svg_sha256": "d0e1db145bcafbf1168b4cec63caf3ef189d48bbcbea9f9df0b70330e75a9576",
+   "svg_sha256": "6ea060b7c739cd2d142408ad7516ca5c9fd1f8b1bbda40703d983385681af107",
    "title": "M-ZI-calls \u00b7 ZI traders (baseagent/markets/zi_traders.py): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-ZI-period": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "6c3aa91bc7b27dbb1c630e6bea69f4784bce7f4fc88ea59ef0ff5d89da2de962",
+   "dot_sha256": "23c89aeaef7ec761dce87e33b666c3c4b0fd9efb43478d6bb0fbe93dc0536bdc",
    "edges": 12,
    "errors": [],
    "level": "model",
@@ -993,10 +1030,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "0e0f4379523b07f277a63644b16c936e0e00910c1989f12915aab1b3def2fc4f",
+   "sha256": "75aa651f8fa7acd6faf7bd141f450ef3044008c14b0895225b0e0c6f6adfc828",
    "source": "figures/dags/specs/M-ZI-period.json",
    "status": "ok",
-   "svg_sha256": "91983987ac173cf3e982de08fb8aedd09e19ab963e184859275b8c1811c2b9cc",
+   "svg_sha256": "475aca152c76235a842a586917ae389bb1a4f3b1b0ba60743d12374242178e81",
    "title": "M-ZI-period \u00b7 One trading period of the ZI market, as baseAgent runs it (curated)",
    "warnings": [
     "edges implied by a longer path: ['active->stop', 'match->stop']"
@@ -1022,6 +1059,6 @@
    "warnings": []
   }
  },
- "renderer": "none",
+ "renderer": "dot - graphviz version 2.50.0 (0)",
  "schema": "baseagent-dag-audit/v1"
 }

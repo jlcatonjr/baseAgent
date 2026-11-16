@@ -22,7 +22,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "796",
+     "lines": "807",
      "expect": "self.field.grow()"
     }
    ],
@@ -35,7 +35,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "797",
+     "lines": "808",
      "expect": "self.scheduler.step(self.agents, self.rng)"
     }
    ],
@@ -48,7 +48,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "815",
+     "lines": "826",
      "expect": "a.decide_markup(public_price)"
     }
    ],
@@ -61,7 +61,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "816",
+     "lines": "827",
      "expect": "self._market.run("
     }
    ],
@@ -74,7 +74,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "827",
+     "lines": "838",
      "expect": "self._herd()"
     }
    ],
@@ -87,7 +87,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "831",
+     "lines": "842",
      "expect": "a.reservation_check()"
     }
    ],
@@ -100,7 +100,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "834",
+     "lines": "845",
      "expect": "a.pay_metabolism()"
     }
    ],
@@ -113,7 +113,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "852",
+     "lines": "865",
      "expect": "self._control_operators()"
     }
    ],
@@ -126,7 +126,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "853",
+     "lines": "866",
      "expect": "self._reap()"
     }
    ],
@@ -139,7 +139,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "855",
+     "lines": "868",
      "expect": "self._reproduce()"
     }
    ],
@@ -152,7 +152,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "857",
+     "lines": "870",
      "expect": "self._record()"
     }
    ],
@@ -167,7 +167,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "797",
+     "lines": "808",
      "expect": "self.scheduler.step(self.agents, self.rng)"
     }
    ]
@@ -179,7 +179,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "815",
+     "lines": "826",
      "expect": "a.decide_markup(public_price)"
     }
    ]
@@ -191,7 +191,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "816",
+     "lines": "827",
      "expect": "self._market.run("
     }
    ]
@@ -203,7 +203,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "827",
+     "lines": "838",
      "expect": "self._herd()"
     }
    ]
@@ -215,7 +215,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "831",
+     "lines": "842",
      "expect": "a.reservation_check()"
     }
    ]
@@ -227,7 +227,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "834",
+     "lines": "845",
      "expect": "a.pay_metabolism()"
     }
    ]
@@ -239,7 +239,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "852",
+     "lines": "865",
      "expect": "self._control_operators()"
     }
    ]
@@ -251,7 +251,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "853",
+     "lines": "866",
      "expect": "self._reap()"
     }
    ]
@@ -263,7 +263,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "855",
+     "lines": "868",
      "expect": "self._reproduce()"
     }
    ]
@@ -275,7 +275,7 @@
    "evidence": [
     {
      "path": "models/sugarscape.py",
-     "lines": "857",
+     "lines": "870",
      "expect": "self._record()"
     }
    ]

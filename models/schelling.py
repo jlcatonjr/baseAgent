@@ -64,6 +64,15 @@ def build_schelling_prompt(n: int, fracs, mode: str = "rich") -> str:
     )
 
 from baseagent import Agent, Capability, Grid, Model, RandomActivation  # noqa: E402
+from baseagent.script_mode import ScriptModeMixin, script_options_from
+
+
+def relocation_target(empties, rng):
+    """The relocation rule: an unhappy agent moves to a uniformly random nearby empty cell (`rng.choice`).
+
+    The rule `SchellingAgent.step` runs, and the script a script-mode `LLMSchellingAgent` is shown (seam
+    `schelling.relocate`)."""
+    return rng.choice(empties)
 
 
 class NeighbourCensus(Capability):
@@ -175,7 +184,7 @@ class SchellingAgent(Agent):
         empties = census.empty_cells()
         if empties:
             rng = self.cap("rng")
-            rule = lambda: rng.choice(empties)   # noqa: E731 - sole rng consumer of this decision
+            rule = lambda: relocation_target(empties, rng)   # noqa: E731 - sole rng consumer of this decision
             if self.uses_harness:
                 from augment.harness import minimal_decide   # lazy: plain path never imports it
                 census.move_to(minimal_decide(rule))
@@ -183,7 +192,7 @@ class SchellingAgent(Agent):
                 census.move_to(rule())
 
 
-class LLMSchellingAgent(SchellingAgent):
+class LLMSchellingAgent(ScriptModeMixin, SchellingAgent):
     """A Schelling agent whose relocation TARGET is chosen by an LLM via the shared choice protocol.
 
     The rule "unhappy => relocate to a nearby empty cell" is MODEL-owned; the LLM only picks WHICH empty
@@ -193,12 +202,16 @@ class LLMSchellingAgent(SchellingAgent):
     `decided_by`/`decide_reason` feed the shared H4 "did the LLM actually run" telemetry.
     """
 
-    __slots__ = ("decided_by", "decide_reason")
+    __slots__ = ("decided_by", "decide_reason", "script_options", "last_script")
+
+    #: "prose" (default) or "script" (experimental since 1.2: seam ``schelling.relocate``; the legal set is the
+    #: census's empty cells, with no STAY and no cap of 8; an unusable reply means the agent stays).
 
     def __init__(self, aid, kind: int, threshold: float, endowment=None) -> None:
         super().__init__(aid=aid, kind=kind, threshold=threshold, endowment=endowment)
         self.decided_by = None
         self.decide_reason = None
+        self._init_script_markers()
 
     def step(self) -> None:
         self.decided_by = None          # no decision unless we actually invoke the LLM this tick
@@ -207,6 +220,13 @@ class LLMSchellingAgent(SchellingAgent):
         census = self.cap("census")
         empties = census.empty_cells()
         if not empties:
+            return
+        if self.prompt_style == "script":
+            from augment.script import ask_card                  # lazy: script mode only
+            from models.script_seams import SCHELLING
+            target = ask_card(self, SCHELLING, ctx={"empties": empties}).value
+            if target is not None:                               # no decision: the agent stays
+                census.move_to(target)
             return
         target = self._choose_move()
         if target is not _STAY:                              # wire index 0 = STAY (no relocation)
@@ -271,9 +291,14 @@ class SchellingModel(Model):
         llm_agent_cls: object = None,
         agentic_harness: bool = False,
         harness_prob: float = 0.0,
+        llm_prompt: str = "prose",
+        llm_script: object = None,
     ) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
+        # Script mode (experimental since 1.2; `augment.script`): `llm_prompt="script"` hands each LLM agent its
+        # script card; `llm_script` = {"tools", "draws", "extras"}. Prose (the default) is unchanged.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
         self.threshold = threshold
         # MINIMAL AGENT HARNESS (opt-in, default OFF) — see augment/harness.py + SchellingAgent.step.
         # Master switch off ⇒ prob must be 0, every uses_harness False (no draw). Membership is drawn
@@ -299,6 +324,7 @@ class SchellingModel(Model):
             self._manager = None
         self.llm_decisions = 0
         self.fallback_decisions = 0
+        self.no_decisions = 0   # script mode / no-substitution: decisions that chose nothing
 
         cells = [(x, y) for x in range(width) for y in range(height)]
         self.rng.shuffle(cells)
@@ -333,6 +359,9 @@ class SchellingModel(Model):
             )
             if is_llm:
                 caps["model"] = self._manager.grant(i, budget=llm_budget)
+                if self._llm_script is not None:
+                    from augment.script import configure_agent
+                    configure_agent(agent, self._llm_script)
             agent.endowment = self.endow(**caps)
             self.add(agent)
 
@@ -382,8 +411,9 @@ class SchellingModel(Model):
     def step(self) -> None:
         super().step()
         if self._manager is not None:
-            from augment.llm_choice import tally_decisions
-            l, f = tally_decisions(self.agents)
+            from augment.llm_choice import tally_outcomes
+            l, f, n_none = tally_outcomes(self.agents)
+            self.no_decisions += n_none
             self.llm_decisions += l
             self.fallback_decisions += f
 

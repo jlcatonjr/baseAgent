@@ -30,7 +30,19 @@
   {
    "evidence": [
     {
-     "lines": "311",
+     "lines": "330",
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "from": "axtell_firms:AxtellAgent",
+   "label": "1,100",
+   "rel": "calls",
+   "to": "axtell_firms:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "324",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -42,7 +54,19 @@
   {
    "evidence": [
     {
-     "lines": "313",
+     "lines": "334",
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "from": "axtell_firms:AxtellAgent",
+   "label": "1,100",
+   "rel": "calls",
+   "to": "axtell_firms:choose_among"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "326",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -54,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "314",
+     "lines": "327",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -66,19 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "322",
-     "path": "models/axtell_firms.py"
-    }
-   ],
-   "from": "axtell_firms:AxtellAgent",
-   "label": "1,100",
-   "rel": "calls",
-   "to": "model:RNGStream"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "511",
+     "lines": "553",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -90,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "508",
+     "lines": "550",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -102,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "250",
+     "lines": "251",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -114,7 +126,19 @@
   {
    "evidence": [
     {
-     "lines": "158",
+     "lines": "294",
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "from": "axtell_firms:choose_among",
+   "label": "1,100",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "159",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -126,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "140",
+     "lines": "141",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -171,7 +195,7 @@
    "evidence": [
     {
      "expect": "def step",
-     "lines": "305-308",
+     "lines": "318-321",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -184,7 +208,7 @@
    "evidence": [
     {
      "expect": "def run_period",
-     "lines": "505-508",
+     "lines": "547-550",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -197,7 +221,7 @@
    "evidence": [
     {
      "expect": "def record",
-     "lines": "203-206",
+     "lines": "204-207",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -210,7 +234,7 @@
    "evidence": [
     {
      "expect": "def candidate_firms",
-     "lines": "248-251",
+     "lines": "249-252",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -223,7 +247,7 @@
    "evidence": [
     {
      "expect": "def activations",
-     "lines": "95-98",
+     "lines": "96-99",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -235,8 +259,21 @@
    "cluster": "model",
    "evidence": [
     {
+     "expect": "def choose_among",
+     "lines": "292-295",
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "id": "axtell_firms:choose_among",
+   "kind": "class",
+   "label": "axtell_firms\nchoose_among"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
      "expect": "def optimal_effort",
-     "lines": "146-149",
+     "lines": "147-150",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -249,7 +286,7 @@
    "evidence": [
     {
      "expect": "def utility",
-     "lines": "132-135",
+     "lines": "133-136",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -287,7 +324,7 @@
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
   "Calls between methods of the same object are not drawn (15,924 calls; class pairs: AxtellAgent\u2192Agent).",
-  "1 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
+  "2 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
  ],
  "provenance": {
@@ -309,7 +346,7 @@
    "figures/dags/extract/calltrace.py",
    "models/axtell_firms.py"
   ],
-  "inputs_sha256": "f25dfbc6cfeae5037c263c29d8fd41d75b3a72697a9077125ac5e624373fd3ec",
+  "inputs_sha256": "0412ab8b3c1812db3034031ac043dc73534611dd2658beeb1465d209218f20ce",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

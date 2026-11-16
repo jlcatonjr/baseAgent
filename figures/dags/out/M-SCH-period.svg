@@ -37,7 +37,7 @@
 <!-- happy -->
 <g id="node3" class="node">
 <title>happy</title>
-<g id="a_node3"><a xlink:title="models/schelling.py:154">
+<g id="a_node3"><a xlink:title="models/schelling.py:163">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="452,-480 252,-448 452,-416 652,-448 452,-480"/>
 <text text-anchor="middle" x="452" y="-451.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">happy()? share of like neighbours</text>
 <text text-anchor="middle" x="452" y="-439.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">≥ threshold (via the census capability)</text>
@@ -64,7 +64,7 @@
 <!-- empt -->
 <g id="node4" class="node">
 <title>empt</title>
-<g id="a_node4"><a xlink:title="models/schelling.py:175">
+<g id="a_node4"><a xlink:title="models/schelling.py:184">
 <path fill="#ffffff" stroke="#3a3a37" d="M440.5,-370C440.5,-370 343.5,-370 343.5,-370 337.5,-370 331.5,-364 331.5,-358 331.5,-358 331.5,-346 331.5,-346 331.5,-340 337.5,-334 343.5,-334 343.5,-334 440.5,-334 440.5,-334 446.5,-334 452.5,-340 452.5,-346 452.5,-346 452.5,-358 452.5,-358 452.5,-364 446.5,-370 440.5,-370"/>
 <text text-anchor="middle" x="392" y="-349.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">census.empty_cells()</text>
 </a>
@@ -96,7 +96,7 @@
 <!-- pick -->
 <g id="node5" class="node">
 <title>pick</title>
-<g id="a_node5"><a xlink:title="models/schelling.py:178">
+<g id="a_node5"><a xlink:title="models/schelling.py:179">
 <path fill="#ffffff" stroke="#3a3a37" d="M390,-288C390,-288 264,-288 264,-288 258,-288 252,-282 252,-276 252,-276 252,-264 252,-264 252,-258 258,-252 264,-252 264,-252 390,-252 390,-252 396,-252 402,-258 402,-264 402,-264 402,-276 402,-276 402,-282 396,-288 390,-288"/>
 <text text-anchor="middle" x="327" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">pick a target with cap(&#39;rng&#39;)</text>
 <text text-anchor="middle" x="327" y="-261.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(or the LLM tier)</text>
@@ -120,7 +120,7 @@
 <!-- move -->
 <g id="node6" class="node">
 <title>move</title>
-<g id="a_node6"><a xlink:title="models/schelling.py:183">
+<g id="a_node6"><a xlink:title="models/schelling.py:192">
 <path fill="#ffffff" stroke="#3a3a37" d="M386,-206C386,-206 276,-206 276,-206 270,-206 264,-200 264,-194 264,-194 264,-182 264,-182 264,-176 270,-170 276,-170 276,-170 386,-170 386,-170 392,-170 398,-176 398,-182 398,-182 398,-194 398,-194 398,-200 392,-206 386,-206"/>
 <text text-anchor="middle" x="331" y="-185.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">census.move_to(target)</text>
 </a>

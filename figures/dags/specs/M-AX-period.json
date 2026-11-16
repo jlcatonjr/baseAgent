@@ -27,7 +27,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "509",
+     "lines": "551",
      "expect": "aid = self.rng.randint(1, self.params.n_max)"
     }
    ],
@@ -40,7 +40,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "311",
+     "lines": "324",
      "expect": "for candidate in view.candidate_firms():"
     }
    ],
@@ -53,7 +53,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "312",
+     "lines": "325",
      "expect": "others, size = view.conditions(candidate)"
     }
    ],
@@ -66,7 +66,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "313",
+     "lines": "326",
      "expect": "effort = optimal_effort("
     }
    ],
@@ -79,8 +79,8 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "318",
-     "expect": "tied = [alt for alt in alternatives"
+     "lines": "330",
+     "expect": "tied = tied_alternatives(alternatives"
     }
    ],
    "cluster": "agent"
@@ -92,7 +92,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "329",
+     "lines": "340",
      "expect": "view.commit(candidate, effort)"
     }
    ],
@@ -105,7 +105,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "495",
+     "lines": "537",
      "expect": "def _apply_extensions"
     }
    ],
@@ -120,7 +120,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "511",
+     "lines": "553",
      "expect": "agent.step()"
     }
    ]
@@ -132,7 +132,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "312",
+     "lines": "325",
      "expect": "others, size = view.conditions(candidate)"
     }
    ]
@@ -144,7 +144,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "313",
+     "lines": "326",
      "expect": "effort = optimal_effort("
     }
    ]
@@ -156,7 +156,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "317",
+     "lines": "289",
      "expect": "max_welfare"
     }
    ]
@@ -168,8 +168,8 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "328",
-     "expect": "candidate, effort, _ = tied[tie_break]"
+     "lines": "339",
+     "expect": "candidate, effort, _ = rule()"
     }
    ]
   },
@@ -180,7 +180,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "523",
+     "lines": "567",
      "expect": "self._apply_extensions(aid)"
     }
    ]

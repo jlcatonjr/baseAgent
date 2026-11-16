@@ -531,6 +531,25 @@ decides departures*.
   They split the catalogue: methodology owns DOC, OUT, PAR, VER, VAL, LLM and the modelling side of AGT; computation
   owns how code realizes SCH, RNG, NUM, SPC and SWE.
 
+### The agent script harness and `@harness-architect` (bespoke, read-only, not rostered; 2026-11-16)
+
+- **Script mode.** An LLM-augmented agent in script mode is handed the script its plain twin runs, that script's
+  inputs and its expected output, all extracted from the model at decision time (`augment.script`; contract
+  `docs/specs/script-card.spec.md`). It is opt-in (`llm_prompt="script"`); prose stays the default, and the
+  cross-language prompt contracts stay as they are. Seams: `cda.zi` (the Experiment 2 core), `zi.quote`,
+  `schelling.relocate`, `sugarscape.rule_m` and `axtell.firm`.
+- **Never hand-write or hand-edit a card or a golden.** A rule change that changes a card regenerates the goldens
+  (`python -m augment.script check --write`) in the same commit, which says why. Jim's decisions of 16 November 2026:
+  - script plus declared extras;
+  - live draws by default;
+  - Axtell's unusable reply stays in its firm at best-response effort, as a declared fallback.
+- **`@harness-architect`** audits and designs seams (`.claude/agents/harness-architect.md`; skill
+  `.claude/skills/script-harness/`; contract `Projects/CapabilityArchitecture/agent-docs/harness-architect-agent.md`).
+  - It is read-only (`tools: Read, Grep, Glob`). It returns change-proposals for `@orchestrator`.
+  - Only the Claude runtime file exists, and it is not in the `@orchestrator` roster: adoption is Jim's signed
+    decision.
+  - D9 binds it.
+
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the public `mathagents` package (the `proofs`

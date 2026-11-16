@@ -1,0 +1,13 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,orchestrator,Write the language-neutral script-card contract,PLAN.md; script_prompt.py; llm_choice.py,docs/specs/script-card.spec.md,done,,
+2,orchestrator,Build augment/script core (spec/extract/contract/tools/decide/registry/card) with unit tests,step 1 spec,augment/script/*; tests/test_script_*.py,done,no model import in augment,1
+3,orchestrator,Additive template fix 1.1: request_value on_unusable=NO_QUOTE; public strict_int alias,augment/llm_choice.py,augment/llm_choice.py; tests,done,default mode unchanged,
+4,orchestrator,Extract rule functions quote_price / relocation_target / tied_alternatives + choose_among (draw-identical),zi_traders.py; schelling.py; axtell_firms.py,same files,done,full suite must pass unchanged,
+5,orchestrator,Seam specs + opt-in llm_prompt=script on LLMTrader / ScriptCDATrader / LLMSchellingAgent / LLMSugarAgent / LLMFirmAgent,steps 2-4,models/script_seams.py; baseagent/markets/script_seams.py; model files,done,prose stays default,2;3;4
+6,orchestrator,Goldens per seam; CDA byte-parity with battery goldens; tool-arm draw parity,step 5,tests/golden/script_cards/; tests/test_script_seams.py,done,,5
+7,orchestrator,CLI python -m augment.script (list/render/check/manifest) + tests,steps 2-6,augment/script/__main__.py; tests,done,,6
+8,orchestrator,Skill + read-only @harness-architect agent + CLAUDE.md rule + projection,steps 1-7,.claude/skills/script-harness/; .claude/agents/harness-architect.md; agent-doc; CLAUDE.md + projections,done,@security review,7
+9,orchestrator,Experiment 2 handoff note (what exists / what registration must decide),steps 1-7,EXPERIMENT2_HARNESS.md,done,decides nothing for Kevin,7
+10,orchestrator,CHANGELOG / STABILITY (experimental) / docs page,steps 1-9,CHANGELOG.md; STABILITY.md; docs_src page,done,,9
+11,code-hygiene;security;adversarial;conflict-auditor,Reviews and fixes,all changes,findings + fixes,done,,10
+12,orchestrator;work-summarizer,Full suite; commit; push branch; open PR; daily summary,all,PR; workSummaries/daily/2026-11-16.md,done,Jim merges,11

@@ -22,7 +22,7 @@ digraph "M-EXP1-period" {
     "rng" [label="rule arms: any random draw comes from\nthe trader's RNGStream\n[native]" shape=box style="rounded,filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:352"];
     "llm" [label="LLM arms: production layer →\nCapabilityManager → sealed backend\n[adapted]" shape=box style="rounded,filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:487"];
     "post" [label="post through the trader's MarketHandle\n[native]" shape=box style="rounded,filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:613"];
-    "run_period" [label="ZIMarketModel.run_period\n(not run)\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:419"];
+    "run_period" [label="ZIMarketModel.run_period\n(not run)\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:455"];
   }
   "driver" -> "reset" [style=solid color="#0b0b0b" arrowhead=normal];
   "reset" -> "order" [style=solid color="#0b0b0b" arrowhead=normal];

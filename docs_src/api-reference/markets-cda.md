@@ -23,7 +23,7 @@ docs/specs/cda-v15.spec.md). `baseagent/markets/zi_traders.py` is reused by impo
 *class* · bases `Model` · defined in `baseagent.markets.cda.model` · source [`baseagent/markets/cda/model.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/model.py)
 
 ```python
-class CDAMarketModel(schedule=None, *, institution: str='harness', strategies='ZI-C', strategy_params: dict | None=None, information: str='none', seed: int=0, ceiling: int | None=None, c_min: int | None=None, v_max: int | None=None, grid_low: int | None=None, grid_step: int=5, turns: int=20, quiescence: int=8, max_ticks: int=200, Q: int | None=None, k=Fraction(1, 2), price_pair: str='breakeven', initial_wealth=0, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, recorder: Callable[[str, dict], None] | None=None, llm_access: str='model') -> None
+class CDAMarketModel(schedule=None, *, institution: str='harness', strategies='ZI-C', strategy_params: dict | None=None, information: str='none', seed: int=0, ceiling: int | None=None, c_min: int | None=None, v_max: int | None=None, grid_low: int | None=None, grid_step: int=5, turns: int=20, quiescence: int=8, max_ticks: int=200, Q: int | None=None, k=Fraction(1, 2), price_pair: str='breakeven', initial_wealth=0, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, recorder: Callable[[str, dict], None] | None=None, llm_access: str='model', llm_prompt: str='prose', llm_script: object=None) -> None
 ```
 
 A double-auction (or call) market over a given schedule, with a per-trader strategy mix.
@@ -48,6 +48,9 @@ initial_wealth: starting wealth per trader for the cumulative wealth ledger.
 llm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).
 llm_access: "model" (the model grants the LLM traders' handles over `backend`) or "external" (the authority root
 that built the model grants them; no backend). See the module docstring.
+llm_prompt, llm_script: experimental since 1.2. "prose" (default) builds `llm_agent_cls`/`LLMTrader`; "script"
+builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card
+(`augment.script`); `llm_script` = {"tools": bool, "draws": "live"|"aligned", "extras": ()}.
 
 **Members**
 

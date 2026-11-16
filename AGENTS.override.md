@@ -202,7 +202,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=0bcf94f45409e13c83287c40f5f4ebb271f3bdfc6dfb53b0731b353228c00c97 copy-sha256=964ea579a22261b1dd0e57ad22ec4ad5c724353eb8a4f082bb4ae6b1ec4828f7 mode=reference -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=aa93775eb4e04b34a2435da8b19a0792877735247714e230a9bc0ea62d864bc2 copy-sha256=2427e623e9bd89fa0a95f37769df697e657ddfed9e006e5bc1f7d36bfa03dc84 mode=reference -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
@@ -220,5 +220,6 @@ Rules:
 - Domain agents: @d3-expert and @data-exploration-expert (bespoke, not rostered; 2026-10-11)
 - Domain agent: @ux-designer (bespoke, read-only, not rostered; 2026-10-11)
 - Domain agents: @abm-methodology-expert and @agent-computation-expert (bespoke, read-only, not roste…
+- The agent script harness and @harness-architect (bespoke, read-only, not rostered; 2026-11-16)
 - mathAgents proof pipeline (mathagents module; gates live; researcher agents live on Copilot and Cla…
 <!-- PROJECTED-RULES:END -->

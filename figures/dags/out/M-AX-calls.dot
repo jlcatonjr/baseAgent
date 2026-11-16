@@ -4,13 +4,14 @@ digraph "M-AX-calls" {
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "axtell_firms:(helpers)" [label="axtell_firms\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:"];
-    "axtell_firms:AxtellAgent" [label="axtell_firms\nAxtellAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:305-308"];
-    "axtell_firms:AxtellModel" [label="axtell_firms\nAxtellModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:505-508"];
-    "axtell_firms:FirmRegistry" [label="axtell_firms\nFirmRegistry" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:203-206"];
-    "axtell_firms:FirmView" [label="axtell_firms\nFirmView" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:248-251"];
-    "axtell_firms:ModelParams" [label="axtell_firms\nModelParams" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:95-98"];
-    "axtell_firms:optimal_effort" [label="axtell_firms\noptimal_effort" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:146-149"];
-    "axtell_firms:utility" [label="axtell_firms\nutility" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:132-135"];
+    "axtell_firms:AxtellAgent" [label="axtell_firms\nAxtellAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:318-321"];
+    "axtell_firms:AxtellModel" [label="axtell_firms\nAxtellModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:547-550"];
+    "axtell_firms:FirmRegistry" [label="axtell_firms\nFirmRegistry" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:204-207"];
+    "axtell_firms:FirmView" [label="axtell_firms\nFirmView" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:249-252"];
+    "axtell_firms:ModelParams" [label="axtell_firms\nModelParams" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:96-99"];
+    "axtell_firms:choose_among" [label="axtell_firms\nchoose_among" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:292-295"];
+    "axtell_firms:optimal_effort" [label="axtell_firms\noptimal_effort" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:147-150"];
+    "axtell_firms:utility" [label="axtell_firms\nutility" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:133-136"];
   }
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];
@@ -18,17 +19,19 @@ digraph "M-AX-calls" {
     "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:30-33"];
   }
   "agent:Agent" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="2,200"];
+  "axtell_firms:AxtellAgent" -> "axtell_firms:(helpers)" [style=solid color="#52514e" arrowhead=normal label="1,100"];
   "axtell_firms:AxtellAgent" -> "axtell_firms:FirmView" [style=solid color="#52514e" arrowhead=normal label="6,193"];
+  "axtell_firms:AxtellAgent" -> "axtell_firms:choose_among" [style=solid color="#52514e" arrowhead=normal label="1,100"];
   "axtell_firms:AxtellAgent" -> "axtell_firms:optimal_effort" [style=solid color="#52514e" arrowhead=normal label="3,993"];
   "axtell_firms:AxtellAgent" -> "axtell_firms:utility" [style=solid color="#52514e" arrowhead=normal label="3,993"];
-  "axtell_firms:AxtellAgent" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="1,100"];
   "axtell_firms:AxtellModel" -> "axtell_firms:AxtellAgent" [style=solid color="#52514e" arrowhead=normal label="1,100"];
   "axtell_firms:AxtellModel" -> "axtell_firms:ModelParams" [style=solid color="#52514e" arrowhead=normal label="4"];
   "axtell_firms:FirmView" -> "axtell_firms:FirmRegistry" [style=solid color="#52514e" arrowhead=normal label="21,017"];
+  "axtell_firms:choose_among" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="1,100"];
   "axtell_firms:optimal_effort" -> "axtell_firms:utility" [style=solid color="#52514e" arrowhead=normal label="395,307"];
   "axtell_firms:utility" -> "axtell_firms:(helpers)" [style=solid color="#52514e" arrowhead=normal label="399,300"];
   subgraph cluster_legend { label="" style=invis;
-    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these<BR ALIGN='LEFT'/>runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Calls between methods of the same object are not drawn (15,924 calls; class pairs:<BR ALIGN='LEFT'/>AxtellAgent→Agent).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• 1 leaf helper functions (calling no other repository code) are folded into one '(helpers)'<BR ALIGN='LEFT'/>node per module.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Return values are not edges (they would form cycles); recursion and callbacks between<BR ALIGN='LEFT'/>classes are condensed into one double-outlined node.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-AX-calls.json</FONT></TD></TR></TABLE>>];
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these<BR ALIGN='LEFT'/>runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Calls between methods of the same object are not drawn (15,924 calls; class pairs:<BR ALIGN='LEFT'/>AxtellAgent→Agent).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• 2 leaf helper functions (calling no other repository code) are folded into one '(helpers)'<BR ALIGN='LEFT'/>node per module.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Return values are not edges (they would form cycles); recursion and callbacks between<BR ALIGN='LEFT'/>classes are condensed into one double-outlined node.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-AX-calls.json</FONT></TD></TR></TABLE>>];
   }
   { rank=sink; legend; }
 }

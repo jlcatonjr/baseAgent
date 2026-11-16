@@ -7,6 +7,31 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
+  LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
+  output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,
+  notes, instruction, tool sentences) is declared once per seam and pinned by `template_sha256`:
+  - **Cards.** Each card holds the rule's source (by `ast`, under declared transformations that are asserted), the
+    payoff code where defined, the inputs, the legal set and a strict reply contract. Each card has template and
+    card hashes and a manifest.
+  - **Unusable replies.** An unusable reply is no decision; nothing is substituted.
+  - **The RNG tool.** The optional tool is the agent's own `rng`, accepted only with the rule's own arguments, once
+    per decision. Draws are live by default; `aligned` is optional.
+  - **Seams:** `cda.zi` (the Experiment 2 core; it renders the October 2026 battery's golden prompts exactly, except one line: the payoff
+    note, corrected because the trade price is the standing order's),
+    `zi.quote`, `schelling.relocate`, `sugarscape.rule_m` and `axtell.firm`.
+  - **Models.** Opt in with `llm_prompt="script"` and `llm_script={...}` on `ZIMarketModel`, `CDAMarketModel`
+    (`ScriptCDATrader`), `SchellingModel`, `SugarscapeModel` and `AxtellModel`. Prose stays the default.
+  - **CLI.** `python -m augment.script list|render|manifest|check`, with goldens in `tests/golden/script_cards/`.
+  - **Agent support.** The skill `.claude/skills/script-harness/` and the read-only, unrostered agent
+    `@harness-architect`.
+- `augment.llm_choice`:
+  - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1, partly: the prose `LLMTrader` still substitutes the
+    ZI draw; script mode never does);
+  - `tally_outcomes` (counts `none` as well);
+  - `strict_int` (the public name of the strict parser).
+
+  Every model counts `no_decisions`.
 - `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
   `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
   control record and five T51 models), imported straight from the repository into a `defaults` results root, only
@@ -22,6 +47,10 @@ private and is never published.
 - A second synthetic T51 fixture, `exp1-shapes/t51/synthetic-model-v11`, in the result writer's full shape.
 
 ### Changed
+- The plain rules of the ZI template, Schelling and Axtell are now named module functions (`quote_price`,
+  `relocation_target`, `tied_alternatives`, `choose_among`), called in the same order with the same draws, so a
+  script card can show the code that runs. Every trace, parity and placebo test is unchanged. `LLMFirmAgent`'s
+  prose fallback now calls these functions instead of a hand copy of the rule.
 - `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
 - A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
