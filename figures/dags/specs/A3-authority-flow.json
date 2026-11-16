@@ -226,7 +226,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "373",
+     "lines": "382",
      "expect": "self.market = Market(ceiling=ceiling)"
     }
    ]
@@ -238,7 +238,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "421",
+     "lines": "430",
      "expect": "market=MarketHandle(self.market, trader)"
     }
    ]
@@ -262,7 +262,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "387",
+     "lines": "396",
      "expect": "self._manager = CapabilityManager(backend)"
     }
    ],
@@ -325,7 +325,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "356",
+     "lines": "368",
      "expect": "census=NeighbourCensus(locale"
     }
    ],
@@ -338,7 +338,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "422",
+     "lines": "431",
      "expect": "rng=self.rng_substream(aid)"
     }
    ]
@@ -350,7 +350,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "429",
+     "lines": "438",
      "expect": "trader.endowment = Endowment(**caps)"
     }
    ]
@@ -362,7 +362,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "425",
+     "lines": "434",
      "expect": "caps[\"model\"] = self._manager.grant"
     }
    ],

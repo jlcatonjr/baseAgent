@@ -32,7 +32,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "192",
+     "lines": "195",
      "expect": "self.valuation = valuation"
     }
    ],

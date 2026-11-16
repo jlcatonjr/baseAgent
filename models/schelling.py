@@ -171,6 +171,18 @@ class SchellingAgent(Agent):
             return True
         return (same / total) >= self.threshold
 
+    #: The relocation rule this class runs: the plain path calls it, and a script card shows it and checks this binding.
+    RELOCATION_RULE = staticmethod(relocation_target)
+
+    def relocation_inputs(self):
+        """The inputs of this agent's relocation decision, or None when it does not decide (content, or no empty
+        cell nearby): {"empties": census.empty_cells()}. Shared by the plain path and the script-mode LLM path, so the
+        card shows exactly what `relocation_target` receives."""
+        if self.happy():
+            return None
+        empties = self.cap("census").empty_cells()
+        return {"empties": empties} if empties else None
+
     def step(self) -> None:
         """One activation: if unhappy, move to a random nearby empty cell (if any exists).
 
@@ -178,13 +190,12 @@ class SchellingAgent(Agent):
         relocate" rule stays model-owned; only the TARGET choice is the agent's decision, routed through
         `minimal_decide` when `uses_harness` (the SAME `rng.choice(empties)` — byte-identical placebo),
         matching the existing LLM target-choice seam."""
-        if self.happy():
-            return
-        census = self.cap("census")
-        empties = census.empty_cells()
-        if empties:
+        inp = self.relocation_inputs()     # the one input path, shared with the script-mode LLM agent
+        if inp is not None:
+            census = self.cap("census")
             rng = self.cap("rng")
-            rule = lambda: relocation_target(empties, rng)   # noqa: E731 - sole rng consumer of this decision
+            target_rule = type(self).RELOCATION_RULE
+            rule = lambda: target_rule(inp["empties"], rng)   # noqa: E731 - sole rng consumer of this decision
             if self.uses_harness:
                 from augment.harness import minimal_decide   # lazy: plain path never imports it
                 census.move_to(minimal_decide(rule))
@@ -204,6 +215,9 @@ class LLMSchellingAgent(ScriptModeMixin, SchellingAgent):
 
     __slots__ = ("decided_by", "decide_reason", "script_options", "last_script")
 
+    #: The methods that consult the script card; a subclass overriding one is refused script mode.
+    SCRIPT_ENTRY = ("step", "relocation_inputs", "happy", "prompt_style")
+
     #: "prose" (default) or "script" (experimental since 1.2: seam ``schelling.relocate``; the legal set is the
     #: census's empty cells, with no STAY and no cap of 8; an unusable reply means the agent stays).
 
@@ -215,16 +229,14 @@ class LLMSchellingAgent(ScriptModeMixin, SchellingAgent):
 
     def step(self) -> None:
         self.decided_by = None          # no decision unless we actually invoke the LLM this tick
-        if self.happy():
+        inp = self.relocation_inputs()
+        if inp is None:
             return
         census = self.cap("census")
-        empties = census.empty_cells()
-        if not empties:
-            return
         if self.prompt_style == "script":
             from augment.script import ask_card                  # lazy: script mode only
             from models.script_seams import SCHELLING
-            target = ask_card(self, SCHELLING, ctx={"empties": empties}).value
+            target = ask_card(self, SCHELLING, ctx=inp).value
             if target is not None:                               # no decision: the agent stays
                 census.move_to(target)
             return

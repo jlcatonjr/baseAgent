@@ -247,6 +247,9 @@ class SugarAgent(Agent):
     # is byte-identical (placebo). Never mutated to True while the master switch is off.
     __slots__ = ("vision", "metabolism", "sugar", "alive", "uses_harness")
 
+    #: Rule M as this class runs it: the plain path calls it, and a script card shows it and checks this binding.
+    MOVE_RULE = staticmethod(rule_m_choice)
+
     def __init__(self, aid: object, vision: int, metabolism: int, sugar: int,
                  endowment: Endowment) -> None:
         super().__init__(aid=aid, endowment=endowment)
@@ -289,7 +292,8 @@ class SugarAgent(Agent):
         replaces the `minimal_decide` dispatch on this branch.
         """
         rng = self.cap("rng")
-        return self._harnessed(lambda: rule_m_choice(candidates, rng))
+        move_rule = type(self).MOVE_RULE
+        return self._harnessed(lambda: move_rule(candidates, rng))
 
     def _harnessed(self, rule):
         """Route a once-per-tick decision through the minimal harness when this agent uses one — a
@@ -319,6 +323,9 @@ class LLMSugarAgent(ScriptModeMixin, SugarAgent):
     """
 
     __slots__ = ("decided_by", "decide_reason", "agreed", "script_options", "last_script")
+
+    #: The methods that consult the script card; a subclass overriding one is refused script mode.
+    SCRIPT_ENTRY = ("step", "_choose", "prompt_style")
 
     #: "prose" (default) or "script" (experimental since 1.2: seam ``sugarscape.rule_m``; the legal set is every
     #: candidate cell; an unusable reply means the agent stays at `view.here()` and still harvests and pays

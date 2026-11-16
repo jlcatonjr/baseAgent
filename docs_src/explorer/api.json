@@ -1639,6 +1639,13 @@
      "summary": "A ZI-C trader. Posts RANDOM prices, constrained only by its own budget (no-loss) rule.",
      "members": [
       {
+       "name": "QUOTE_RULE",
+       "kind": "attribute",
+       "signature": " = staticmethod(quote_price)",
+       "doc": "",
+       "summary": ""
+      },
+      {
        "name": "reset_period",
        "kind": "method",
        "signature": "() -> None",
@@ -1651,6 +1658,13 @@
        "signature": "() -> None",
        "doc": "",
        "summary": ""
+      },
+      {
+       "name": "quote_inputs",
+       "kind": "method",
+       "signature": "(market) -> dict",
+       "doc": "The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`).\nShared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives.",
+       "summary": "The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`). Shared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives."
       }
      ]
     },
@@ -1668,6 +1682,13 @@
      "doc": "A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).\n\nThe no-loss budget constraint is the MODEL-owned range — buyer `[1, value]`, seller `[cost, ceiling]`\n— passed to `request_value`. An out-of-range answer fails closed to the ZI random draw, so the LLM\ncan NEVER bid above its value or ask below its cost: the market's core invariant is enforced by the\nrange, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus\nits own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.",
      "summary": "A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).",
      "members": [
+      {
+       "name": "SCRIPT_ENTRY",
+       "kind": "attribute",
+       "signature": " = ('step', 'quote_inputs', 'prompt_style')",
+       "doc": "",
+       "summary": ""
+      },
       {
        "name": "step",
        "kind": "method",

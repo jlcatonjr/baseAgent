@@ -133,8 +133,10 @@ surplus from it. Authority comes solely from the endowed `market` handle + `rng`
 
 **Members**
 
+- `QUOTE_RULE = staticmethod(quote_price)` *(attribute)*
 - `reset_period() -> None`
 - `step() -> None`
+- `quote_inputs(market) -> dict` — The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`). Shared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives.
 
 ---
 
@@ -156,6 +158,7 @@ its own range; no other trader's private valuation is exposed. `decided_by` feed
 
 **Members**
 
+- `SCRIPT_ENTRY = ('step', 'quote_inputs', 'prompt_style')` *(attribute)*
 - `step() -> None`
 
 ---

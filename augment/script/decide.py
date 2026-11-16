@@ -37,6 +37,7 @@ class ScriptChoice:
     rule_value: object = None     # aligned mode: the rule's own result on the agent's stream
     raw: str = ""                 # the reply, bounded to 256 characters
     manifest: dict = field(default_factory=dict)
+    inputs: tuple = ()            # the (name, value) pairs the card showed
 
     @property
     def matched_rule(self) -> Optional[bool]:
@@ -50,7 +51,7 @@ def _make(card: Card, value, reason, raw="") -> ScriptChoice:
     idx = card.contract.index(value) if value is not None else None
     return ScriptChoice(value, idx, "llm" if value is not None else "none", reason, card.seam, card.card_sha256,
                         card.template_sha256, card.draws, tuple(dict(e) for e in card.tool_log), card.rule_value,
-                        (raw or "")[:256], dict(card.manifest))
+                        (raw or "")[:256], dict(card.manifest), tuple(card.inputs))
 
 
 def decide(model_cap, card: Card) -> ScriptChoice:
@@ -103,11 +104,29 @@ def check_style(llm_prompt: str, llm_script, llm_agents=True) -> dict:
     return opts
 
 
+def check_entry(agent) -> None:
+    """The agent still decides through the card: every method its class declares in `SCRIPT_ENTRY` (the methods
+    holding the script branch) is the declaring class's own, not overridden by a subclass that could skip the card
+    (for example `models/ask_entry.py`'s agents). Refused otherwise (TypeError)."""
+    cls = type(agent)
+    declared = {}                                   # name -> the base-most class that declared it in SCRIPT_ENTRY
+    for k in reversed(cls.__mro__):
+        for name in vars(k).get("SCRIPT_ENTRY", ()):
+            declared.setdefault(name, k)            # a subclass can add names, never remove or re-own one
+    if not declared:
+        raise TypeError(f"{cls.__name__} declares no SCRIPT_ENTRY, so it cannot show that it decides from the card")
+    for name, owner in declared.items():
+        if getattr(cls, name) is not getattr(owner, name) or name in getattr(agent, "__dict__", {}):
+            raise TypeError(f"{cls.__name__}.{name} overrides {owner.__name__}.{name}, which is on the script path "
+                            "(the card, its inputs or the mode): script mode is refused")
+
+
 def configure_agent(agent, options: dict) -> None:
-    """Put one LLM agent in script mode. Its class must declare `script_options` (None = prose) and derive
-    `prompt_style` from it."""
+    """Put one LLM agent in script mode. Its class must declare `script_options` (None = prose), derive
+    `prompt_style` from it, and keep its `SCRIPT_ENTRY` methods (`check_entry`)."""
     if not (hasattr(type(agent), "prompt_style") and hasattr(agent, "script_options")):
         raise TypeError(f"{type(agent).__name__} has no script mode (prompt_style/script_options)")
+    check_entry(agent)
     agent.script_options = dict(options)
 
 
@@ -115,6 +134,7 @@ def ask_card(agent, spec, ctx=None) -> ScriptChoice:
     """Render `spec` for `agent` with its script options, decide through its own `model` capability, and set its
     `decided_by` / `decide_reason` / `last_script` markers."""
     from .card import render
+    check_entry(agent)
     o = agent.script_options
     card = render(spec, agent, ctx=ctx, tools=o.get("tools", False), extras=o.get("extras", ()),
                   draws=o.get("draws", "live"))
@@ -123,4 +143,4 @@ def ask_card(agent, spec, ctx=None) -> ScriptChoice:
     return ch
 
 
-__all__ = ["ScriptChoice", "decide", "check_style", "configure_agent", "ask_card"]
+__all__ = ["ScriptChoice", "decide", "check_style", "check_entry", "configure_agent", "ask_card"]

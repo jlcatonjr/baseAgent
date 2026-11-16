@@ -74,7 +74,7 @@
 <!-- baseagent.markets.zi_traders:LLMTrader -->
 <g id="node19" class="node">
 <title>baseagent.markets.zi_traders:LLMTrader</title>
-<g id="a_node19"><a xlink:title="baseagent/markets/zi_traders.py:242">
+<g id="a_node19"><a xlink:title="baseagent/markets/zi_traders.py:252">
 <polygon fill="#ffffff" stroke="#3a3a37" points="537,-1617 375,-1617 375,-1581 537,-1581 537,-1617"/>
 <text text-anchor="middle" x="456" y="-1602.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMTrader</text>
 <text text-anchor="middle" x="456" y="-1590.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
@@ -398,7 +398,7 @@
 <!-- baseagent.markets.zi_traders:ZIMarketModel -->
 <g id="node21" class="node">
 <title>baseagent.markets.zi_traders:ZIMarketModel</title>
-<g id="a_node21"><a xlink:title="baseagent/markets/zi_traders.py:351">
+<g id="a_node21"><a xlink:title="baseagent/markets/zi_traders.py:360">
 <polygon fill="#ffffff" stroke="#3a3a37" points="1136,-702 974,-702 974,-666 1136,-666 1136,-702"/>
 <text text-anchor="middle" x="1055" y="-687.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ZIMarketModel</text>
 <text text-anchor="middle" x="1055" y="-675.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
@@ -446,7 +446,7 @@
 <!-- models.axtell_firms:AxtellModel -->
 <g id="node24" class="node">
 <title>models.axtell_firms:AxtellModel</title>
-<g id="a_node24"><a xlink:title="models/axtell_firms.py:426">
+<g id="a_node24"><a xlink:title="models/axtell_firms.py:439">
 <polygon fill="#ffffff" stroke="#3a3a37" points="1111,-641 999,-641 999,-605 1111,-605 1111,-641"/>
 <text text-anchor="middle" x="1055" y="-626.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">AxtellModel</text>
 <text text-anchor="middle" x="1055" y="-614.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.axtell_firms</text>
@@ -478,7 +478,7 @@
 <!-- models.axtell_firms:LLMFirmAgent -->
 <g id="node26" class="node">
 <title>models.axtell_firms:LLMFirmAgent</title>
-<g id="a_node26"><a xlink:title="models/axtell_firms.py:343">
+<g id="a_node26"><a xlink:title="models/axtell_firms.py:356">
 <polygon fill="#ffffff" stroke="#3a3a37" points="512,-763 400,-763 400,-727 512,-727 512,-763"/>
 <text text-anchor="middle" x="456" y="-748.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMFirmAgent</text>
 <text text-anchor="middle" x="456" y="-736.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.axtell_firms</text>
@@ -494,7 +494,7 @@
 <!-- models.schelling:LLMSchellingAgent -->
 <g id="node27" class="node">
 <title>models.schelling:LLMSchellingAgent</title>
-<g id="a_node27"><a xlink:title="models/schelling.py:195">
+<g id="a_node27"><a xlink:title="models/schelling.py:206">
 <polygon fill="#ffffff" stroke="#3a3a37" points="513,-702 399,-702 399,-666 513,-666 513,-702"/>
 <text text-anchor="middle" x="456" y="-687.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMSchellingAgent</text>
 <text text-anchor="middle" x="456" y="-675.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.schelling</text>
@@ -542,7 +542,7 @@
 <!-- models.schelling:SchellingModel -->
 <g id="node30" class="node">
 <title>models.schelling:SchellingModel</title>
-<g id="a_node30"><a xlink:title="models/schelling.py:269">
+<g id="a_node30"><a xlink:title="models/schelling.py:281">
 <polygon fill="#ffffff" stroke="#3a3a37" points="1104.5,-885 1005.5,-885 1005.5,-849 1104.5,-849 1104.5,-885"/>
 <text text-anchor="middle" x="1055" y="-870.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">SchellingModel</text>
 <text text-anchor="middle" x="1055" y="-858.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.schelling</text>
@@ -574,7 +574,7 @@
 <!-- models.sugarscape_agents:BasicTwoGoodAgent -->
 <g id="node32" class="node">
 <title>models.sugarscape_agents:BasicTwoGoodAgent</title>
-<g id="a_node32"><a xlink:title="models/sugarscape_agents.py:759">
+<g id="a_node32"><a xlink:title="models/sugarscape_agents.py:766">
 <polygon fill="#ffffff" stroke="#3a3a37" points="763.5,-1495 611.5,-1495 611.5,-1459 763.5,-1459 763.5,-1495"/>
 <text text-anchor="middle" x="687.5" y="-1480.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BasicTwoGoodAgent</text>
 <text text-anchor="middle" x="687.5" y="-1468.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
@@ -584,7 +584,7 @@
 <!-- models.sugarscape_agents:TwoGoodSugarAgent -->
 <g id="node38" class="node">
 <title>models.sugarscape_agents:TwoGoodSugarAgent</title>
-<g id="a_node38"><a xlink:title="models/sugarscape_agents.py:410">
+<g id="a_node38"><a xlink:title="models/sugarscape_agents.py:417">
 <polygon fill="#ffffff" stroke="#3a3a37" points="532,-580 380,-580 380,-544 532,-544 532,-580"/>
 <text text-anchor="middle" x="456" y="-565.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TwoGoodSugarAgent</text>
 <text text-anchor="middle" x="456" y="-553.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
@@ -600,7 +600,7 @@
 <!-- models.sugarscape_agents:LLMSugarAgent -->
 <g id="node33" class="node">
 <title>models.sugarscape_agents:LLMSugarAgent</title>
-<g id="a_node33"><a xlink:title="models/sugarscape_agents.py:312">
+<g id="a_node33"><a xlink:title="models/sugarscape_agents.py:316">
 <polygon fill="#ffffff" stroke="#3a3a37" points="532,-641 380,-641 380,-605 532,-605 532,-641"/>
 <text text-anchor="middle" x="456" y="-626.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMSugarAgent</text>
 <text text-anchor="middle" x="456" y="-614.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>
@@ -626,7 +626,7 @@
 <!-- models.sugarscape_agents:PolicyTwoGoodAgent -->
 <g id="node34" class="node">
 <title>models.sugarscape_agents:PolicyTwoGoodAgent</title>
-<g id="a_node34"><a xlink:title="models/sugarscape_agents.py:886">
+<g id="a_node34"><a xlink:title="models/sugarscape_agents.py:893">
 <polygon fill="#ffffff" stroke="#3a3a37" points="763.5,-1434 611.5,-1434 611.5,-1398 763.5,-1398 763.5,-1434"/>
 <text text-anchor="middle" x="687.5" y="-1419.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">PolicyTwoGoodAgent</text>
 <text text-anchor="middle" x="687.5" y="-1407.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.sugarscape_agents</text>

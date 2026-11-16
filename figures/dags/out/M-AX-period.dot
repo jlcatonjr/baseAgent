@@ -3,15 +3,15 @@ digraph "M-AX-period" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="AxtellModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "pick" [label="draw one agent uniformly, with replacement\n(repeats `activations` times)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:551"];
-    "ext" [label="_apply_extensions (inert unless switched on)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:537"];
+    "pick" [label="draw one agent uniformly, with replacement\n(repeats `activations` times)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:564"];
+    "ext" [label="_apply_extensions (inert unless switched on)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:550"];
   }
   subgraph "cluster_agent" { label="The activated agent's step()" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "cands" [label="list candidate firms via cap('firm')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:324"];
-    "cond" [label="view.conditions(firm): others' effort, size" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:325"];
-    "opt" [label="optimal effort and utility per candidate" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:326"];
-    "tie" [label="break utility ties with cap('rng')" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:330"];
-    "commit" [label="view.commit(firm, effort)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:340"];
+    "cands" [label="list candidate firms via cap('firm')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:329"];
+    "cond" [label="view.conditions(firm): others' effort, size" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:330"];
+    "opt" [label="optimal effort and utility per candidate" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:331"];
+    "tie" [label="break utility ties with cap('rng')" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:342"];
+    "commit" [label="view.commit(firm, effort)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:353"];
   }
   "pick" -> "cands" [style=solid color="#0b0b0b" arrowhead=normal];
   "cands" -> "cond" [style=solid color="#0b0b0b" arrowhead=normal];

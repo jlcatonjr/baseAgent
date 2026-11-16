@@ -155,7 +155,45 @@ order standing in the book when the two crossed. That equals the trader's quote 
 one. The October 2026 battery's note ("runs if a quote at that price trades") misstated this. It was corrected on
 16 November 2026 (Jim), which is the only line in which `cda.zi` differs from the battery's prompts.
 
-## 11. Conformance
+## 11. Assurance: what is enforced, and the residuals
+
+Enforced when every card is rendered, in production as in tests:
+- **The code is the running code** (`StaleSourceError`). The file is read once, and the code object compiled from it
+  must equal the running one, including constants, names and the exception table.
+- **The function is self-contained** (`TransformError`). It has no defaults, no closures, no non-builtin globals and no
+  shadowed builtins, so no code the decision uses is off the card.
+- **The card differs from the source only by the declared transformations** (a round-trip check).
+- **The card shows the function the agent's own plain path calls** (`BindingError`). Each plain class declares its
+  rule as a class attribute (`QUOTE_RULE`, `RELOCATION_RULE`, `MOVE_RULE`, `TIE_RULE`, `TIE_SET`). Its step calls
+  through that attribute, and `Source.bound` requires strict identity with it. The payoffs are bound the same way.
+- **The agent decides from its card** (`TypeError`). `SCRIPT_ENTRY`, the union over the class hierarchy, lists the
+  methods on the script path: the step, the input methods and `prompt_style`. A subclass overriding any of them is
+  refused, at configuration and at every decision.
+- **Inputs are exact.** Non-integers are refused, never rounded. The legal set of `zi.quote` is derived from the rule.
+- **Treatments are never silently dropped.** In script mode, an information treatment the card does not show is
+  refused.
+
+Checked by tests (`tests/test_script_binding.py`), not at runtime:
+- the plain model calls the card's code object (traced);
+- each card's inputs equal the plain rule's arguments decision by decision, on three seeds;
+- each backend request is exactly the card, in order;
+- both arms settle through the payoff shown.
+
+About 25 deliberate-break tests show each check fails when its guarantee is broken.
+
+Residuals, outside this assurance:
+- **Deliberate in-process tampering:** patching builtins, swapping a module's `__builtins__`, or a subclass
+  overriding `__getattribute__` or `cap`. Python is discipline here, not a boundary.
+- **The fixture sentinel.** `SCRIPT_FIXTURE = True` on a real class would skip binding.
+- **Code that produces the inputs is shown only as values,** for example Axtell's `utility` and `optimal_effort`.
+  Payoff code is shown only where the model defines one as a function (the ZI seams). Axtell relabels each firm object
+  as `k`, a declared mapping.
+- **"Prompt equals card" holds at the `ModelAccess`/backend boundary.** Provider chat templates are outside it.
+- **Card text depends on the Python version** (`ast.unparse`). The goldens are pinned per interpreter.
+- **Rules that draw more than once are refused** for tools and for `draw_range`. A future seam of that kind needs new
+  machinery.
+
+## 12. Conformance
 
 A conforming implementation:
 

@@ -139,14 +139,21 @@ def test_editing_a_rule_changes_its_template_hash():
 
 
 def test_cards_show_the_code_the_plain_agent_runs():
+    """Each plain class declares the rule it runs as a class attribute; its step calls through that attribute (the
+    tracing tests in tests/test_script_binding.py check the call at runtime), and each card's source is that function."""
     import inspect
-    from baseagent.markets.zi_traders import ZITrader
-    from models.axtell_firms import AxtellAgent
-    from models.schelling import SchellingAgent
-    assert "quote_price(" in inspect.getsource(ZITrader.step)
-    assert "relocation_target(" in inspect.getsource(SchellingAgent.step)
-    assert "choose_among(" in inspect.getsource(AxtellAgent.step)
-    assert "tied_alternatives(" in inspect.getsource(AxtellAgent.step)
+    from baseagent.markets.zi_traders import ZITrader, quote_price
+    from models.axtell_firms import AxtellAgent, choose_among, tied_alternatives
+    from models.schelling import SchellingAgent, relocation_target
+    from models.sugarscape_agents import SugarAgent, rule_m_choice
+    assert ZITrader.QUOTE_RULE is quote_price and "QUOTE_RULE" in inspect.getsource(ZITrader.step)
+    assert SchellingAgent.RELOCATION_RULE is relocation_target and "RELOCATION_RULE" in inspect.getsource(SchellingAgent.step)
+    assert SugarAgent.MOVE_RULE is rule_m_choice and "MOVE_RULE" in inspect.getsource(SugarAgent._choose)
+    assert AxtellAgent.TIE_RULE is choose_among and AxtellAgent.TIE_SET is tied_alternatives
+    assert "TIE_RULE" in inspect.getsource(AxtellAgent.step) and "TIE_SET" in inspect.getsource(AxtellAgent.step)
+    for sid, fn in (("zi.quote", quote_price), ("schelling.relocate", relocation_target),
+                    ("sugarscape.rule_m", rule_m_choice), ("axtell.firm", choose_among)):
+        assert registry.get(sid).script[0].fn is fn
 
 
 # ---------------------------------------------------------------- obedient model == plain model

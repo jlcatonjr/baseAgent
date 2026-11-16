@@ -186,6 +186,9 @@ class ZITrader(Agent):
     # reproduction). Meaningful on plain ZI traders only.
     __slots__ = ("role", "valuation", "active", "surplus", "uses_harness")
 
+    #: The quote rule this class runs: the plain path calls it, and a script card shows it and checks this binding.
+    QUOTE_RULE = staticmethod(quote_price)
+
     def __init__(self, aid: object, role: str, valuation: int) -> None:
         super().__init__(aid)
         self.role = role
@@ -217,7 +220,9 @@ class ZITrader(Agent):
         # seam). A filled/inactive trader returns above and never fires the seam.
         # The draw is `quote_price` (module level, so a script card can show it; same call, same draw). A buyer's
         # thunk also reads `market.ceiling()`, a constant read that draws nothing.
-        rule = lambda: quote_price(self.role, self.valuation, market.ceiling(), rng)   # noqa: E731
+        inp = self.quote_inputs(market)    # the one input path, shared with the script-mode LLMTrader
+        quote = type(self).QUOTE_RULE
+        rule = lambda: quote(inp["role"], inp["valuation"], inp["ceiling"], rng)   # noqa: E731
         if self.role == "buyer":
             result = market.post_bid(self._harness_price(rule))
         else:
@@ -225,6 +230,11 @@ class ZITrader(Agent):
 
         if result is not None:          # my own order crossed and executed immediately
             self._settle(result)
+
+    def quote_inputs(self, market) -> dict:
+        """The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`).
+        Shared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives."""
+        return {"role": self.role, "valuation": self.valuation, "ceiling": market.ceiling()}
 
     def _harness_price(self, rule):
         """Route the quote-price draw through the minimal harness when this trader uses one — the SAME
@@ -251,6 +261,9 @@ class LLMTrader(ScriptModeMixin, ZITrader):
 
     __slots__ = ("decided_by", "decide_reason", "script_options", "last_script")
 
+    #: The methods that consult the script card; a subclass overriding one is refused script mode.
+    SCRIPT_ENTRY = ("step", "quote_inputs", "prompt_style")
+
     #: "prose" (the default: the one-line prompt below) or "script" (experimental since 1.2: the trader is handed the
     #: script card of seam ``zi.quote``, i.e. `quote_price`'s source, its inputs, the payoff `_settle` and the price
     #: reply; an unusable reply posts nothing). Set per instance by `augment.script.configure_agent` (via `script_options`).
@@ -273,21 +286,17 @@ class LLMTrader(ScriptModeMixin, ZITrader):
         if self.prompt_style == "script":
             from augment.script import ask_card                      # lazy: script mode only
             from .script_seams import ZI_QUOTE
-            price = ask_card(self, ZI_QUOTE, ctx={"ceiling": market.ceiling()}).value
+            price = ask_card(self, ZI_QUOTE, ctx=self.quote_inputs(market)).value
             if price is None:                                        # no decision: no quote, nothing substituted
                 return
             result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
             if result is not None:
                 self._settle(result)
             return
-        if self.role == "buyer":
-            lo, hi = 1, self.valuation
-            price = self._choose_price(lo, hi, market)
-            result = market.post_bid(price)
-        else:
-            lo, hi = self.valuation, market.ceiling()
-            price = self._choose_price(lo, hi, market)
-            result = market.post_ask(price)
+        inp = self.quote_inputs(market)                              # the same input path as the plain rule
+        lo, hi = (1, inp["valuation"]) if inp["role"] == "buyer" else (inp["valuation"], inp["ceiling"])
+        price = self._choose_price(lo, hi, market)
+        result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
         if result is not None:
             self._settle(result)
 

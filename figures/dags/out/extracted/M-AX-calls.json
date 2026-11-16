@@ -30,7 +30,7 @@
   {
    "evidence": [
     {
-     "lines": "330",
+     "lines": "342",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -42,7 +42,7 @@
   {
    "evidence": [
     {
-     "lines": "324",
+     "lines": "329",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "334",
+     "lines": "347",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "326",
+     "lines": "331",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "327",
+     "lines": "332",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "553",
+     "lines": "566",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "550",
+     "lines": "563",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -195,7 +195,7 @@
    "evidence": [
     {
      "expect": "def step",
-     "lines": "318-321",
+     "lines": "336-339",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -208,7 +208,7 @@
    "evidence": [
     {
      "expect": "def run_period",
-     "lines": "547-550",
+     "lines": "560-563",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -323,7 +323,7 @@
  ],
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
-  "Calls between methods of the same object are not drawn (15,924 calls; class pairs: AxtellAgent\u2192Agent).",
+  "Calls between methods of the same object are not drawn (17,024 calls; class pairs: AxtellAgent\u2192Agent).",
   "2 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
  ],
@@ -346,7 +346,7 @@
    "figures/dags/extract/calltrace.py",
    "models/axtell_firms.py"
   ],
-  "inputs_sha256": "0412ab8b3c1812db3034031ac043dc73534611dd2658beeb1465d209218f20ce",
+  "inputs_sha256": "bf2e4dd87331e2b8da21c1a51893fbd71fa5d496f11ac02739c98fbabb6a699d",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

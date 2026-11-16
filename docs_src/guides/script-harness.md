@@ -171,6 +171,12 @@ commit, and say why the card changed. Never edit a card, a golden or a generated
 
 ## What a card does and does not guarantee
 
+- **Enforced at every render, and tested:**
+  - the card's code compiles to the running code;
+  - it is the function the agent's own plain path calls;
+  - the agent's class still decides through its card.
+
+  The [contract](../reference/script-card-spec.md), section 11, lists every check and the residuals.
 - **Guaranteed and tested:**
   - the code blocks are the code the plain agent runs;
   - the inputs are what that code reads;
@@ -197,12 +203,15 @@ The procedure is in the repository's `script-harness` skill (`.claude/skills/scr
 `@harness-architect` agent (`.claude/agents/harness-architect.md`) audits a seam against those rules. Both live with
 the agent team, not on this site. In short:
 
-1. Make the rule a named function that the plain agent calls, and check that its traces are unchanged.
+1. Make the rule a named function. Declare it as a class attribute that the plain step calls through
+   (`type(self).RULE`), and bind the card's `Source` to that attribute. Put the inputs in one method that the plain
+   and LLM paths share. Check that the traces are unchanged.
 2. Keep any arithmetic in code.
 3. Declare a `ScriptSpec`:
    - its code, inputs, legal set and wording;
    - its documentation facts: `model`, `legal_doc` and `no_decision`, which feed the generated table above;
    - fixtures.
-4. Wire the LLM agent through `ScriptModeMixin` and `ask_card`.
+4. Wire the LLM agent through `ScriptModeMixin` and `ask_card`. List its step, its input methods and `prompt_style`
+   in `SCRIPT_ENTRY`, so a subclass can't skip the card.
 5. Write goldens and an obedient-model parity test.
 6. Run `python -m augment.script check --write` and `python -m augment.script docs`.

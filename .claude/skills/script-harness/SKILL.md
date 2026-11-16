@@ -22,6 +22,12 @@ The contract is `docs/specs/script-card.spec.md`. The code is `augment/script/`.
 - `--module <dotted.path>` (repeatable) loads other spec modules.
 
 ## Adding a seam (follow in order)
+0. **Bind, don't copy.** Make the rule a class attribute on the plain class (for example
+   `RELOCATION_RULE = staticmethod(relocation_target)`), and call it through `type(self).<ATTR>`. Give its `Source` a
+   `bound=lambda a: getattr(type(a), "<ATTR>", None)`. Put the input computation in one method that both the plain
+   and LLM paths call. List the LLM class's step, its input methods and `prompt_style` in `SCRIPT_ENTRY`. Then add
+   the seam to `tests/test_script_binding.py`'s CASES, with a projector from the rule's arguments to the card's
+   inputs.
 1. **Make the rule a named function the plain agent calls.** If the rule is a lambda or inline code, move it to a
    module-level function and call it from `step` in the same order with the same arguments. Keep the
    `minimal_decide` thunk around the call. Then run the model's trace, parity and placebo tests: they must pass

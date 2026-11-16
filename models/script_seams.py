@@ -18,6 +18,7 @@ from __future__ import annotations
 import random
 
 from augment.script import ScriptSpec, Source, register, rng_choice, rng_randint
+from augment.script.card import exact_int
 
 from models.axtell_firms import choose_among, tied_alternatives
 from models.schelling import relocation_target
@@ -34,7 +35,7 @@ SCHELLING = register(ScriptSpec(
     legal_doc="the census's empty cells within move_radius, in its order, duplicates kept (no STAY, no cap of 8, "
               "unlike the prose mode)",
     no_decision="the agent stays where it is",
-    script=(Source(relocation_target),),
+    script=(Source(relocation_target, bound=lambda a: getattr(type(a), "RELOCATION_RULE", None)),),
     inputs=lambda a, ctx: [("empties", [tuple(c) for c in ctx["empties"]])],
     legal=lambda a, inp: inp["empties"],
     run_rule=lambda a, inp, rng: relocation_target(inp["empties"], rng),
@@ -53,8 +54,8 @@ SUGARSCAPE = register(ScriptSpec(
     legal_doc="every candidate cell in the agent's vision (Rule M's input domain); agreement with Rule M is scored "
               "RNG-free by rule_m_optimal",
     no_decision="the agent stays where it is, and still harvests and pays metabolism",
-    script=(Source(rule_m_choice),),
-    inputs=lambda a, ctx: [("candidates", [(tuple(c), int(s), int(d)) for c, s, d in ctx["candidates"]])],
+    script=(Source(rule_m_choice, bound=lambda a: getattr(type(a), "MOVE_RULE", None)),),
+    inputs=lambda a, ctx: [("candidates", [(tuple(c), exact_int(s), exact_int(d)) for c, s, d in ctx["candidates"]])],
     legal=lambda a, inp: [c for c, _s, _d in inp["candidates"]],
     run_rule=lambda a, inp, rng: rule_m_choice(inp["candidates"], rng),
     header="The Python code below runs for one agent in a simulation. Your reply is the cell "
@@ -74,7 +75,8 @@ AXTELL = register(ScriptSpec(
               "current firm); the 1e-12 tie test runs in code",
     no_decision="declared fallback: the agent stays in its current firm at best-response effort (decide_reason "
                 "prefixed 'stay:')",
-    script=(Source(choose_among), Source(tied_alternatives)),
+    script=(Source(choose_among, bound=lambda a: getattr(type(a), "TIE_RULE", None)),
+            Source(tied_alternatives, role="shown", bound=lambda a: getattr(type(a), "TIE_SET", None))),
     inputs=lambda a, ctx: [("tied", [(int(k), float(e), float(w)) for k, e, w in ctx["tied"]])],
     legal=lambda a, inp: [k for k, _e, _w in inp["tied"]],
     run_rule=lambda a, inp, rng: choose_among(inp["tied"], rng)[0],
@@ -92,6 +94,8 @@ AXTELL = register(ScriptSpec(
 
 
 class _Fixture:
+    SCRIPT_FIXTURE = True        # a stand-in agent: no plain path to bind to
+
     def __init__(self, seed=0) -> None:
         self._rng = random.Random(seed)
 

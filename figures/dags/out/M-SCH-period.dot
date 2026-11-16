@@ -8,9 +8,9 @@ digraph "M-SCH-period" {
   }
   subgraph "cluster_agent" { label="Each agent's step()" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "happy" [label="happy()? share of like neighbours\n≥ threshold (via the census capability)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:163"];
-    "empt" [label="census.empty_cells()" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:184"];
-    "pick" [label="pick a target with cap('rng')\n(or the LLM tier)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:179"];
-    "move" [label="census.move_to(target)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:192"];
+    "empt" [label="census.empty_cells()" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:183"];
+    "pick" [label="pick a target with cap('rng')\n(or the LLM tier)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:191"];
+    "move" [label="census.move_to(target)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:203"];
     "next" [label="next agent; after the last:" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:23"];
   }
   "order" -> "happy" [style=solid color="#0b0b0b" arrowhead=normal];

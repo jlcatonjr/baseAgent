@@ -17,6 +17,7 @@ checked against the legal set. The optional tool is `rng_randint`, accepted only
 from __future__ import annotations
 
 from augment.script import ScriptSpec, Source, register, rng_randint
+from augment.script.card import draw_range, exact_int
 
 from .cda.strategies import ZIC, grid_menu
 from .zi_traders import ZITrader, quote_price
@@ -37,19 +38,34 @@ class _RngView:
         return self._rng
 
 
+def _strategy_quote(t):
+    """The quote the trader's plain path (CDATrader.decide -> strategy.quote) would run; None for a fixture."""
+    if not hasattr(t, "strategy"):
+        return None
+    if "quote" in getattr(t.strategy, "__dict__", {}):
+        return t.strategy.__dict__["quote"]                       # an instance-level override: refused by the check
+    return type(t.strategy).quote
+
+
+def _settle_of(t):
+    """The payoff this trader books through; None for a fixture without one."""
+    return getattr(type(t), "_settle", None) if isinstance(t, ZITrader) else None
+
+
 CDA_ZI = register(ScriptSpec(
     seam="cda.zi",
     description="CDAMarketModel ZI-C/ZI-U quote over the trader's menu (Experiment 2 core)",
     model="CDAMarketModel(institution=\"kevin_cda\", llm_prompt=\"script\"), strategies ZI-C and ZI-U (ScriptCDATrader)",
     legal_doc="the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U)",
     no_decision="the trader posts no quote this turn",
-    script=(Source(ZIC.quote, renames=(("def quote(self, trader):", "def quote(trader):"),)),),   # T3
-    payoff=(Source(ZITrader._settle),),
-    inputs=lambda t, ctx: [("trader.role", t.role), ("trader.valuation", int(t.valuation)),
-                           ("trader.menu", [int(x) for x in t.menu])],
+    script=(Source(ZIC.quote, renames=(("def quote(self, trader):", "def quote(trader):"),),        # T3
+                   bound=_strategy_quote),),
+    payoff=(Source(ZITrader._settle, bound=_settle_of),),
+    inputs=lambda t, ctx: [("trader.role", t.role), ("trader.valuation", exact_int(t.valuation)),
+                           ("trader.menu", [exact_int(x) for x in t.menu])],
     inputs_layout="inline",
     legal=lambda t, inp: inp["trader.menu"],
-    run_rule=lambda t, inp, rng: (getattr(t, "strategy", None) or ZIC()).quote(_RngView(inp["trader.menu"], rng)),
+    run_rule=lambda t, inp, rng: ZIC.quote(getattr(t, "strategy", None) or ZIC(), _RngView(inp["trader.menu"], rng)),
     header="The Python code below runs for one trader in a market simulation. Your reply is the price quote(trader) "
            "returns.",
     notes=("trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was "
@@ -69,11 +85,11 @@ ZI_QUOTE = register(ScriptSpec(
     model="ZIMarketModel(llm_prompt=\"script\") (LLMTrader)",
     legal_doc="the no-loss integer range: 1 to value for a buyer, cost to ceiling for a seller",
     no_decision="the trader posts no quote this turn",
-    script=(Source(quote_price),),
-    payoff=(Source(ZITrader._settle),),
-    inputs=lambda t, ctx: [("role", t.role), ("valuation", int(t.valuation)), ("ceiling", int(ctx["ceiling"]))],
-    legal=lambda t, inp: (list(range(1, inp["valuation"] + 1)) if inp["role"] == "buyer"
-                          else list(range(inp["valuation"], inp["ceiling"] + 1))),
+    script=(Source(quote_price, bound=lambda t: getattr(type(t), "QUOTE_RULE", None)),),
+    payoff=(Source(ZITrader._settle, bound=_settle_of),),
+    inputs=lambda t, ctx: [("role", ctx["role"]), ("valuation", exact_int(ctx["valuation"])),
+                           ("ceiling", exact_int(ctx["ceiling"]))],
+    legal=lambda t, inp: draw_range(quote_price, inp["role"], inp["valuation"], inp["ceiling"]),   # from the rule
     run_rule=lambda t, inp, rng: quote_price(inp["role"], inp["valuation"], inp["ceiling"], rng),
     header="The Python code below runs for one trader in a market simulation. Your reply is the price "
            "quote_price(role, valuation, ceiling, rng) returns.",
@@ -91,6 +107,8 @@ ZI_QUOTE = register(ScriptSpec(
 
 class _Fixture:
     """A deterministic stand-in trader for goldens and the CLI (role, valuation, menu, an `rng` capability)."""
+
+    SCRIPT_FIXTURE = True        # a stand-in agent: no plain path to bind to
 
     def __init__(self, role, valuation, menu=None, seed=0) -> None:
         import random
@@ -120,9 +138,10 @@ def _cda_fixtures() -> dict:
 
 def _zi_fixtures() -> dict:
     return {
-        "buyer_200": (_Fixture("buyer", 200), {"ctx": {"ceiling": 200}}),
-        "seller_150": (_Fixture("seller", 150), {"ctx": {"ceiling": 200}}),
-        "seller_150_tool": (_Fixture("seller", 150), {"ctx": {"ceiling": 200}, "tools": True}),
+        "buyer_200": (_Fixture("buyer", 200), {"ctx": {"role": "buyer", "valuation": 200, "ceiling": 200}}),
+        "seller_150": (_Fixture("seller", 150), {"ctx": {"role": "seller", "valuation": 150, "ceiling": 200}}),
+        "seller_150_tool": (_Fixture("seller", 150), {"ctx": {"role": "seller", "valuation": 150, "ceiling": 200},
+                                                      "tools": True}),
     }
 
 

@@ -142,6 +142,10 @@ class CDAMarketModel(Model):
                                  "quote_price, not ZIC.quote); use ZIMarketModel's zi.quote seam or kevin_cda")
             if llm_agent_cls is not None:
                 raise ValueError("llm_prompt='script' builds ScriptCDATrader; llm_agent_cls must be None")
+            if information != "none":
+                raise ValueError(f"llm_prompt='script' with information={information!r}: the cda.zi card shows no "
+                                 "information views, so the treatment would be granted but never reach the LLM (a silent "
+                                 "null treatment). Declare it as a card extra block first")
         # The v15 event stream (docs/specs/cda-v15.spec.md §8; plan item T2-3): an optional callable
         # recorder(kind, fields) that receives every event, in order. kevin_cda only. Model-side observation: the
         # model, as the authority root, reads its own book and its traders' strategy state; no trader gains anything.

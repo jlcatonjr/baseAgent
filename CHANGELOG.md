@@ -28,6 +28,22 @@ private and is never published.
     the tests run. The contract is rendered as the page `reference/script-card-spec.md`.
   - **Agent support.** The skill `.claude/skills/script-harness/` and the read-only, unrostered agent
     `@harness-architect`.
+- **Script-card assurance** (`augment.script`). Each guarantee below is enforced at every render unless marked as a test:
+  - **The running code.** A card's code is read once from its file and must compile to the running code object
+    (`StaleSourceError`).
+  - **Self-contained.** The function has no defaults, closures, off-card helpers or shadowed builtins.
+  - **Only the declared transformations.** The card differs from the source by nothing else (a round-trip check).
+  - **The function the agent's plain path calls.** Each plain class declares its rule as a class attribute
+    (`QUOTE_RULE`, `RELOCATION_RULE`, `MOVE_RULE`, `TIE_RULE`, `TIE_SET`), and the card checks that binding
+    (`BindingError`). The payoffs are bound the same way.
+  - **The agent decides from its card.** `SCRIPT_ENTRY` and `check_entry` refuse a subclass that overrides the step,
+    an input method or `prompt_style`.
+  - **Exact inputs.** Non-integers are refused, never rounded. The plain and LLM paths share one input method
+    (`quote_inputs`, `relocation_inputs`, `firm_alternatives`).
+  - **No silent treatments.** Information treatments are refused in `cda.zi` script mode.
+  - **Runtime verifier (tests).** `augment.script.verify` and `tests/test_script_binding.py` check, decision by
+    decision, that the plain rule's arguments equal each card's inputs and that each backend request is the card. About
+    25 deliberate-break tests cover the checks.
 - `augment.llm_choice`:
   - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1, partly: the prose `LLMTrader` still substitutes the
     ZI draw; script mode never does);

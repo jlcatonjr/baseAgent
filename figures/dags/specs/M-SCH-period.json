@@ -53,8 +53,8 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "184",
-     "expect": "empties = census.empty_cells()"
+     "lines": "183",
+     "expect": "empties = self.cap(\"census\").empty_cells()"
     }
    ],
    "cluster": "agent"
@@ -66,7 +66,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "179",
+     "lines": "191",
      "expect": "rng.choice(empties)"
     }
    ],
@@ -79,7 +79,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "192",
+     "lines": "203",
      "expect": "census.move_to(rule())"
     }
    ],
@@ -158,8 +158,8 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "185",
-     "expect": "if empties:"
+     "lines": "184",
+     "expect": "if empties else None"
     }
    ],
    "label": "some empty"
@@ -171,8 +171,8 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "185",
-     "expect": "if empties:"
+     "lines": "184",
+     "expect": "if empties else None"
     }
    ],
    "label": "none"
@@ -184,7 +184,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "190-193",
+     "lines": "201-204",
      "expect": "census.move_to"
     }
    ]
@@ -196,7 +196,7 @@
    "evidence": [
     {
      "path": "models/schelling.py",
-     "lines": "192",
+     "lines": "203",
      "expect": "census.move_to(rule())"
     }
    ]

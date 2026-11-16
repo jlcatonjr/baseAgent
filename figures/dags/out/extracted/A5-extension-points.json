@@ -237,7 +237,7 @@
   {
    "evidence": [
     {
-     "lines": "242",
+     "lines": "252",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -259,7 +259,7 @@
   {
    "evidence": [
     {
-     "lines": "351",
+     "lines": "360",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -369,7 +369,7 @@
   {
    "evidence": [
     {
-     "lines": "426",
+     "lines": "439",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -391,7 +391,7 @@
   {
    "evidence": [
     {
-     "lines": "343",
+     "lines": "356",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -402,7 +402,7 @@
   {
    "evidence": [
     {
-     "lines": "195",
+     "lines": "206",
      "path": "models/schelling.py"
     }
    ],
@@ -435,7 +435,7 @@
   {
    "evidence": [
     {
-     "lines": "269",
+     "lines": "281",
      "path": "models/schelling.py"
     }
    ],
@@ -457,7 +457,7 @@
   {
    "evidence": [
     {
-     "lines": "759",
+     "lines": "766",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -468,7 +468,7 @@
   {
    "evidence": [
     {
-     "lines": "312",
+     "lines": "316",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -479,7 +479,7 @@
   {
    "evidence": [
     {
-     "lines": "886",
+     "lines": "893",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -523,7 +523,7 @@
   {
    "evidence": [
     {
-     "lines": "410",
+     "lines": "417",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -824,7 +824,7 @@
    "evidence": [
     {
      "expect": "class LLMTrader",
-     "lines": "242",
+     "lines": "252",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -850,7 +850,7 @@
    "evidence": [
     {
      "expect": "class ZIMarketModel",
-     "lines": "351",
+     "lines": "360",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -1019,7 +1019,7 @@
    "evidence": [
     {
      "expect": "class AxtellModel",
-     "lines": "426",
+     "lines": "439",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1045,7 +1045,7 @@
    "evidence": [
     {
      "expect": "class LLMFirmAgent",
-     "lines": "343",
+     "lines": "356",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1058,7 +1058,7 @@
    "evidence": [
     {
      "expect": "class LLMSchellingAgent",
-     "lines": "195",
+     "lines": "206",
      "path": "models/schelling.py"
     }
    ],
@@ -1097,7 +1097,7 @@
    "evidence": [
     {
      "expect": "class SchellingModel",
-     "lines": "269",
+     "lines": "281",
      "path": "models/schelling.py"
     }
    ],
@@ -1123,7 +1123,7 @@
    "evidence": [
     {
      "expect": "class BasicTwoGoodAgent",
-     "lines": "759",
+     "lines": "766",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1136,7 +1136,7 @@
    "evidence": [
     {
      "expect": "class LLMSugarAgent",
-     "lines": "312",
+     "lines": "316",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1149,7 +1149,7 @@
    "evidence": [
     {
      "expect": "class PolicyTwoGoodAgent",
-     "lines": "886",
+     "lines": "893",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1201,7 +1201,7 @@
    "evidence": [
     {
      "expect": "class TwoGoodSugarAgent",
-     "lines": "410",
+     "lines": "417",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1377,7 +1377,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "71be3a51d6648f8812a29f05a8bc036cbd984e59ae3d9cf2c398ece3c7b0e990",
+  "inputs_sha256": "73e3a1418a11710c566a2b5131d36fffa85893645d271cc587c5cb792af32507",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

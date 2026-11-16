@@ -13,13 +13,13 @@ of it, all taken from the model's code and the agent's state at decision time:
 
 Plain agents never import this package. `python -m augment.script` lists, renders and checks seams.
 """
-from .card import RENDERER_VERSION, Card, ProbeRNG, RecordingRNG, ScriptSpec, Source, render, template_sha256
+from .card import RENDERER_VERSION, BindingError, Card, ProbeRNG, RecordingRNG, ScriptSpec, Source, render, template_sha256
 from .contract import OneOf, one_of
 from .decide import ScriptChoice, ask_card, check_style, configure_agent, decide
-from .extract import TransformError
+from .extract import StaleSourceError, TransformError
 from .registry import register
 from .tools import ToolCallError, ToolDecl, rng_choice, rng_randint
 
-__all__ = ["RENDERER_VERSION", "Card", "ProbeRNG", "RecordingRNG", "ScriptSpec", "Source", "render", "template_sha256",
+__all__ = ["RENDERER_VERSION", "BindingError", "StaleSourceError", "Card", "ProbeRNG", "RecordingRNG", "ScriptSpec", "Source", "render", "template_sha256",
            "OneOf", "one_of", "ScriptChoice", "ask_card", "check_style", "configure_agent", "decide", "TransformError",
            "register", "ToolCallError", "ToolDecl", "rng_choice", "rng_randint"]

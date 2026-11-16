@@ -26,30 +26,64 @@ Layout (`docs/specs/script-card.spec.md`, section 3)::
 """
 from __future__ import annotations
 
+import inspect
 import json
 import platform
 from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional, Sequence
 
 from .contract import OneOf, one_of
-from .extract import apply_renames, check_banned, sha256_text, source_of
+from .extract import (TransformError, apply_renames, check_banned, check_round_trip, provenance, sha256_text,
+                      source_of)
 from .tools import ToolCallError, ToolDecl, jsonable
 
 RENDERER_VERSION = "1"
 
 
+class BindingError(TransformError):
+    """The agent's plain path would call a different function from the one the card shows: the card is refused."""
+
+
 @dataclass(frozen=True)
 class Source:
-    """One code block: a function or method, with declared T3 renames (each must apply exactly once)."""
+    """One code block: a function or method, read from its module file and proved to be the running code.
+
+    `renames`: declared T3 renames (each applies exactly once and must round-trip).
+    `role`: "called" when the decision runs this function on the card's inputs; "shown" when the model computed its
+    result in code and the card passes that result in (Axtell's `tied_alternatives`).
+    `bound(agent)`: optional; the function this agent's plain path would call now (for example
+    `type(trader.strategy).quote`), or None when the agent has no such path (a fixture). If it is not `fn` itself, the
+    card is refused (`BindingError`): the card must show the code the agent's own rule runs."""
 
     fn: Callable
     renames: tuple = ()
+    role: str = "called"
+    bound: Optional[Callable] = None
+
+    def __post_init__(self) -> None:
+        if self.role not in ("called", "shown"):
+            raise ValueError("Source.role must be 'called' or 'shown'")
 
     def text(self) -> str:
-        return apply_renames(source_of(self.fn), self.renames)
+        out = apply_renames(source_of(self.fn), self.renames)
+        check_round_trip(self.fn, out, self.renames)
+        return out
 
     def qualname(self) -> str:
         return f"{self.fn.__module__}.{self.fn.__qualname__}"
+
+    def check_bound(self, agent) -> None:
+        if self.bound is None:
+            return
+        actual = self.bound(agent)
+        if actual is None:
+            if getattr(agent, "SCRIPT_FIXTURE", False):    # a stand-in agent for goldens and the CLI
+                return
+            raise BindingError(f"{type(agent).__name__} declares no plain-path function for {self.fn.__qualname__}: "
+                               "the card cannot show that it is the code this agent's rule runs")
+        if not inspect.isfunction(actual) or actual is not self.fn:
+            raise BindingError(f"the agent's plain path calls {getattr(actual, '__qualname__', actual)!r}, "
+                               f"not {self.fn.__qualname__!r}: the card would show the wrong code")
 
 
 @dataclass(frozen=True)
@@ -104,6 +138,25 @@ def probe_calls(spec: "ScriptSpec", agent, inputs: dict) -> list:
     return rec.calls
 
 
+def draw_range(fn, *args) -> list:
+    """The values `randint` can return when `fn(*args, rng)` makes its one draw, found by probing (no draw is made):
+    a legal set derived from the rule itself rather than restated."""
+    rec = ProbeRNG()
+    fn(*args, rec)
+    calls = [c for c in rec.calls if c[0] == "randint"]
+    if len(calls) != 1:
+        raise TransformError(f"{fn.__qualname__} makes {len(calls)} randint draws; draw_range needs exactly one")
+    a, b = calls[0][1]
+    return list(range(a, b + 1))
+
+
+def exact_int(x) -> int:
+    """`x` as an int, refusing any value that is not exactly an integer (never rounded onto a card)."""
+    if isinstance(x, bool) or int(x) != x:
+        raise TransformError(f"{x!r} is not an exact integer; a card never rounds an input")
+    return int(x)
+
+
 class RecordingRNG:
     """Wraps an agent's `rng` capability and records every call (method, args, result), in order. Used by the
     draw-aligned mode: the harness runs the rule itself on the agent's real stream, so the stream advances exactly as
@@ -134,6 +187,7 @@ class Card:
     tool_specs: list
     draws: str
     rule_value: object = None                     # the rule's own result (draw-aligned mode), else None
+    inputs: tuple = ()                            # the (name, value) pairs the card shows, in order
     tool_log: list = field(default_factory=list)
     _executors: dict = field(default_factory=dict, repr=False)
     _replay: list = field(default_factory=list, repr=False)
@@ -219,6 +273,8 @@ def render(spec: ScriptSpec, agent, *, ctx=None, tools: bool = False, extras: Se
     if draws not in ("aligned", "live"):
         raise ValueError("draws must be 'aligned' or 'live'")
     extras = tuple(extras)
+    for src in spec.script + spec.payoff:          # the card must show the code this agent's own rule runs
+        src.check_bound(agent)
     head, blocks, pay, static = _template(spec, tools, extras)
     pairs = list(spec.inputs(agent, ctx))
     inputs = dict(pairs)
@@ -244,14 +300,18 @@ def render(spec: ScriptSpec, agent, *, ctx=None, tools: bool = False, extras: Se
     manifest = {
         "seam": spec.seam, "renderer": RENDERER_VERSION,
         "python": platform.python_version(), "implementation": platform.python_implementation(),
-        "sources": [{"qualname": s.qualname(), "sha256": sha256_text(t)}
+        "sources": [{**provenance(s.fn), "role": s.role, "card_text_sha256": sha256_text(t)}
                     for s, t in zip(spec.script + spec.payoff, blocks + pay)],
         "tools": [t.name for t in spec.tools] if tools else [], "extras": list(extras), "draws": draws,
         "template_sha256": template_hash, "card_sha256": sha256_text(text),
     }
     card = Card(spec.seam, text, contract, manifest, [t.spec() for t in spec.tools] if tools else [], draws,
-                rule_value=rule_value, _replay=replay)
+                rule_value=rule_value, inputs=tuple(pairs), _replay=replay)
     if tools:
+        n_draws = len(probe_calls(spec, agent, inputs))
+        if n_draws > 1:
+            raise TransformError(f"seam {spec.seam!r}: the rule draws {n_draws} times here; the exact-call RNG tool "
+                                 "is defined for rules that draw at most once")
         card._executors = {t.name: _executor(spec, t, agent, inputs, draws, replay) for t in spec.tools}
     return card
 
@@ -281,4 +341,4 @@ def _executor(spec, decl: ToolDecl, agent, inputs: dict, draws: str, replay: lis
     return run
 
 
-__all__ = ["RENDERER_VERSION", "Source", "ScriptSpec", "ProbeRNG", "probe_calls", "RecordingRNG", "Card", "render", "template_sha256"]
+__all__ = ["RENDERER_VERSION", "BindingError", "draw_range", "exact_int", "Source", "ScriptSpec", "ProbeRNG", "probe_calls", "RecordingRNG", "Card", "render", "template_sha256"]

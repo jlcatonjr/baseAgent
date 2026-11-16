@@ -18,6 +18,9 @@ class ScriptCDATrader(CDATrader):
 
     prompt_style = "script"
 
+    #: The methods that consult the script card; a subclass overriding one is refused.
+    SCRIPT_ENTRY = ("step", "decide", "prompt_style")
+
     def __init__(self, aid, role: str, valuation: int, strategy, legal, menu, script_options=None) -> None:
         if type(strategy) not in (ZIC, ZIU):
             raise ValueError(f"script mode is defined for ZI-C and ZI-U only (got {getattr(strategy, 'name', strategy)!r})")

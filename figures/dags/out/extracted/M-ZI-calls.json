@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "463",
+     "lines": "472",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "457",
+     "lines": "466",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "459",
+     "lines": "468",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "208",
+     "lines": "211",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "220",
+     "lines": "225",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -213,7 +213,7 @@
    "evidence": [
     {
      "expect": "def run_period",
-     "lines": "455-458",
+     "lines": "464-467",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -226,7 +226,7 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "197-200",
+     "lines": "200-203",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -275,7 +275,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "f2ead9e2ed5d6bed4500cf87175ae7a99362ec1e6db5985f15a4edca189812c0",
+  "inputs_sha256": "3b6f7b5d85a507fc916438e63dc8e249cd7d1eac4b3fcaef84ccd107e788c292",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

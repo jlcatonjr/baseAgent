@@ -198,7 +198,7 @@
   {
    "evidence": [
     {
-     "lines": "958",
+     "lines": "965",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -210,7 +210,7 @@
   {
    "evidence": [
     {
-     "lines": "1003",
+     "lines": "1010",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -258,7 +258,7 @@
   {
    "evidence": [
     {
-     "lines": "748",
+     "lines": "755",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -270,7 +270,7 @@
   {
    "evidence": [
     {
-     "lines": "543",
+     "lines": "550",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -282,7 +282,7 @@
   {
    "evidence": [
     {
-     "lines": "534",
+     "lines": "541",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -294,7 +294,7 @@
   {
    "evidence": [
     {
-     "lines": "517",
+     "lines": "524",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -306,7 +306,7 @@
   {
    "evidence": [
     {
-     "lines": "519",
+     "lines": "526",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -318,7 +318,7 @@
   {
    "evidence": [
     {
-     "lines": "736",
+     "lines": "743",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -330,7 +330,7 @@
   {
    "evidence": [
     {
-     "lines": "738",
+     "lines": "745",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -514,7 +514,7 @@
    "evidence": [
     {
      "expect": "def run",
-     "lines": "966-969",
+     "lines": "973-976",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -566,7 +566,7 @@
    "evidence": [
     {
      "expect": "def step",
-     "lines": "513-516",
+     "lines": "520-523",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -650,7 +650,7 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "cfa1d30e8fe1f8c9dcd939c359fa4efd6c057e2b456539a60a85d373edc2bd90",
+  "inputs_sha256": "e4d314f034c4c78a995066f35383b70a1554fb478d2d73cffa0f4985792998a0",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
