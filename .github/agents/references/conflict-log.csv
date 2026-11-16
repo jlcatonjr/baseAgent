@@ -22,3 +22,16 @@ date,category,code,severity,file,description,status,resolution
 2026-11-16,STALE_REFERENCE,SR,MINOR,augment/llm_choice.py:26,models count no-quotes themselves; tally_outcomes now does,FIXED,docstring updated
 2026-11-16,HISTORICAL,HC,MINOR,CONFORMITY_PLAN.md step 1.3; CHANGELOG.md,step 1.3 default superseded; 1.1 only partly done,FIXED,PLAN §9 supersession note; CHANGELOG says partly
 2026-11-16,CLAIM_CONFLICT,CC,MINOR,augment/script/tools.py:8,'integers only' vs rng_choice list arguments,FIXED,docstring corrected
+2026-11-16,CLAIM_CONFLICT,CC,MAJOR,P09; P10,Experiment 1 identity-diff-empty criterion impossible after P04/P07,FIXED,X-E1 passes for v20 and v22
+2026-11-16,CLAIM_CONFLICT,CC,MAJOR,P09; P10; METAPLAN,P09 sequencing differed across plans,FIXED,metaplan order everywhere
+2026-11-16,SEQUENCE,SD,MAJOR,METAPLAN; P02,X-E1 needed before it existed,FIXED,P02a standalone first PR; runs locally
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,METAPLAN.steps.csv; P01; P02,X-E1 ownership,FIXED,P02a owns it
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,METAPLAN; P04; P05; P07,P05 ride-along vs separate PR,FIXED,separate W0 PR
+2026-11-16,TERMINOLOGY,TM,MODERATE,METAPLAN; P01,Kevin's science list incomplete; X4 not an id,FIXED,full list with X4a/X4b
+2026-11-16,TERMINOLOGY,TM,MODERATE,P08; P09; P10,local decision ids collided with project ids,FIXED,per-plan prefixes
+2026-11-16,CONTENT,CN,MODERATE,METAPLAN,file-conflict matrix incomplete,FIXED,matrix completed
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,P01,agent recommendation in a science item (draws),FIXED,neutral presentation
+2026-11-16,SEQUENCE,SD,MINOR,METAPLAN.steps.csv,final promotion blocked by conditional P11,FIXED,proceeds if P11 skipped
+2026-11-16,STALE_REFERENCE,SR,MINOR,P06,outdated S-10 citation,FIXED,current rendered rule
+2026-11-16,CLAIM_CONFLICT,CC,MINOR,P04,1.2.x fix with no 1.2 release,FIXED,1.2.0
+2026-11-16,CLAIM_CONFLICT,CC,MINOR,P02,require_verified_v02 vs require_paid_exp2,FIXED,require_paid_exp2
