@@ -66,7 +66,9 @@ permissions:
 
 concurrency:
   group: docs-${{ github.ref }}
-  cancel-in-progress: false
+  # Cancel superseded runs on PRs only (agentteams CR 2026-W45 v3). Push and dispatch runs never cancel, so a deploy
+  # is never interrupted, and the group stays per ref so two deploys to main still queue.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

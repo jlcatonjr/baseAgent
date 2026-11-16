@@ -30,7 +30,10 @@ on:
       - "mathagents.toml"
       - "pyproject.toml"
       - ".github/workflows/lean-gates.yml"
+  # Bases filtered (agentteams CR 2026-W45 v3; @security 2026-11-07T03:11:26Z): main, the alignment branch and release
+  # lines. A PR into any other base no longer runs the 90-minute gates job.
   pull_request:
+    branches: [main, "dev/agenticcapital-alignment", "release/**"]
     paths:
       - "Projects/AgenticCapital/lean/**"
       - "Projects/AgenticCapital/references/**"
