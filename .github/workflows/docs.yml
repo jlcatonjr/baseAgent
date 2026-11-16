@@ -16,7 +16,7 @@ name: Docs (build; deploy to Pages once public)
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "dev/main"]   # dev/main: build only; deploy stays main-only
     paths:
       - "docs_src/**"
       - "mkdocs.yml"
