@@ -384,18 +384,17 @@ class LLMFirmAgent(ScriptModeMixin, AxtellAgent):
         self._init_script_markers()
 
     def step(self) -> None:
-        from augment.llm_choice import request_choice
         view: FirmView = self.cap("firm")
         if self.prompt_style == "script":
             self._script_step(view)
             return
+        from augment.llm_choice import request_choice   # lazy: prose path only
         rng = self.cap("rng")
         p = self.params
 
         # alt = (candidate, effort*, welfare, others_effort, size); effort* is best-response for that firm
         # the same input path as the plain rule, plus the aggregate conditions the prose describe line shows
         alts = [(c, e, w, *view.conditions(c)) for c, e, w in self.firm_alternatives(view)]
-
 
         def _default():
             """Plain AxtellAgent behaviour: argmax welfare, ties broken by the private rng draw (the rule's own

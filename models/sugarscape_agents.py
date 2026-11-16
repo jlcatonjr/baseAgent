@@ -356,7 +356,7 @@ class LLMSugarAgent(ScriptModeMixin, SugarAgent):
         def _default():
             # The Rule-M default, returned as the SAME shape as an option (a candidate tuple) so the
             # caller's `value[0]` is always the cell — on both the LLM and the fallback path.
-            cell = rule_m_choice(candidates, rng)
+            cell = type(self).MOVE_RULE(candidates, rng)
             return next(c for c in candidates if c[0] == cell)
 
         choice = request_choice(

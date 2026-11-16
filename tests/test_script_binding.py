@@ -194,7 +194,9 @@ def test_break_source_edited_after_import_is_refused(tmp_path, monkeypatch):
             return xs[rng.randint(0, len(xs) - 1)]
     '''))
     monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "stale_rule_mod", raising=False)
     m = importlib.import_module("stale_rule_mod")
+    monkeypatch.delitem(sys.modules, "stale_rule_mod", raising=False)
     assert "len(xs) - 1" in source_of(m.rule)
     mod.write_text(mod.read_text().replace("len(xs) - 1", "len(xs) - 2"))      # edited on disk; old code still runs
     with pytest.raises(StaleSourceError):
@@ -205,7 +207,9 @@ def test_break_wrong_file_or_function_is_refused(tmp_path, monkeypatch):
     mod = tmp_path / "moved_rule_mod.py"
     mod.write_text("def rule(xs, rng):\n    return xs[0]\n")
     monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "moved_rule_mod", raising=False)
     m = importlib.import_module("moved_rule_mod")
+    monkeypatch.delitem(sys.modules, "moved_rule_mod", raising=False)
     mod.write_text("def other(xs, rng):\n    return xs[0]\n")                    # the function is no longer there
     with pytest.raises(StaleSourceError):
         source_of(m.rule)
@@ -294,7 +298,9 @@ def test_break_rule_calling_an_off_card_helper_is_refused(tmp_path, monkeypatch)
     (tmp_path / "helper_rule_mod.py").write_text(
         "def helper(x):\n    return x + 1\n\n\ndef rule(xs, rng):\n    return helper(xs[0])\n")
     monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "helper_rule_mod", raising=False)
     m = importlib.import_module("helper_rule_mod")
+    monkeypatch.delitem(sys.modules, "helper_rule_mod", raising=False)
     with pytest.raises(TransformError):
         source_of(m.rule)
 
@@ -363,7 +369,9 @@ def test_break_shadowed_builtin_is_refused(tmp_path, monkeypatch):
     (tmp_path / "shadow_rule_mod.py").write_text(
         "def max(*a):\n    return 0\n\n\ndef rule(xs, rng):\n    return max(xs)\n")
     monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "shadow_rule_mod", raising=False)
     m = importlib.import_module("shadow_rule_mod")
+    monkeypatch.delitem(sys.modules, "shadow_rule_mod", raising=False)
     with pytest.raises(TransformError):
         source_of(m.rule)
 

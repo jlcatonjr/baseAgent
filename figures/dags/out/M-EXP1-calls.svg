@@ -743,41 +743,41 @@
 <!-- legend -->
 <g id="node38" class="node">
 <title>legend</title>
-<text text-anchor="start" x="1436" y="-1108.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Legend</text>
-<text text-anchor="start" x="1436" y="-1089.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">───▶</text>
+<text text-anchor="start" x="1442" y="-1108.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Legend</text>
+<text text-anchor="start" x="1442" y="-1089.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">───▶</text>
 <text text-anchor="start" x="1654" y="-1089.2" font-family="Helvetica,sans-Serif" font-size="11.00">calls</text>
-<polygon fill="#ffffff" stroke="transparent" points="1434,-1064 1434,-1082 1650,-1082 1650,-1064 1434,-1064"/>
-<polygon fill="none" stroke="#c9c8c2" points="1434,-1064 1434,-1082 1650,-1082 1650,-1064 1434,-1064"/>
-<text text-anchor="start" x="1532.5" y="-1070.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
+<polygon fill="#ffffff" stroke="transparent" points="1440,-1064 1440,-1082 1650,-1082 1650,-1064 1440,-1064"/>
+<polygon fill="none" stroke="#c9c8c2" points="1440,-1064 1440,-1082 1650,-1082 1650,-1064 1440,-1064"/>
+<text text-anchor="start" x="1535.5" y="-1070.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
 <text text-anchor="start" x="1654" y="-1070.2" font-family="Helvetica,sans-Serif" font-size="11.00">class (box)</text>
-<polygon fill="#fff3c4" stroke="transparent" points="1434,-1044 1434,-1062 1650,-1062 1650,-1044 1434,-1044"/>
-<polygon fill="none" stroke="#c9c8c2" points="1434,-1044 1434,-1062 1650,-1062 1650,-1044 1434,-1044"/>
-<text text-anchor="start" x="1532.5" y="-1050.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
+<polygon fill="#fff3c4" stroke="transparent" points="1440,-1044 1440,-1062 1650,-1062 1650,-1044 1440,-1044"/>
+<polygon fill="none" stroke="#c9c8c2" points="1440,-1044 1440,-1062 1650,-1062 1650,-1044 1440,-1044"/>
+<text text-anchor="start" x="1535.5" y="-1050.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
 <text text-anchor="start" x="1654" y="-1050.2" font-family="Helvetica,sans-Serif" font-size="11.00">cycle (box)</text>
-<polygon fill="#f4f3f0" stroke="transparent" points="1434,-1024 1434,-1042 1650,-1042 1650,-1024 1434,-1024"/>
-<polygon fill="none" stroke="#c9c8c2" points="1434,-1024 1434,-1042 1650,-1042 1650,-1024 1434,-1024"/>
-<text text-anchor="start" x="1532.5" y="-1030.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
+<polygon fill="#f4f3f0" stroke="transparent" points="1440,-1024 1440,-1042 1650,-1042 1650,-1024 1440,-1024"/>
+<polygon fill="none" stroke="#c9c8c2" points="1440,-1024 1440,-1042 1650,-1042 1650,-1024 1440,-1024"/>
+<text text-anchor="start" x="1535.5" y="-1030.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
 <text text-anchor="start" x="1654" y="-1030.2" font-family="Helvetica,sans-Serif" font-size="11.00">experiment (box)</text>
-<polygon fill="#fbe3e3" stroke="transparent" points="1434,-1004 1434,-1022 1650,-1022 1650,-1004 1434,-1004"/>
-<polygon fill="none" stroke="#c9c8c2" points="1434,-1004 1434,-1022 1650,-1022 1650,-1004 1434,-1004"/>
-<text text-anchor="start" x="1532.5" y="-1010.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
+<polygon fill="#fbe3e3" stroke="transparent" points="1440,-1004 1440,-1022 1650,-1022 1650,-1004 1440,-1004"/>
+<polygon fill="none" stroke="#c9c8c2" points="1440,-1004 1440,-1022 1650,-1022 1650,-1004 1440,-1004"/>
+<text text-anchor="start" x="1535.5" y="-1010.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
 <text text-anchor="start" x="1654" y="-1010.2" font-family="Helvetica,sans-Serif" font-size="11.00">stub (box)</text>
-<text text-anchor="start" x="1436" y="-992.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">What this graph leaves out or transforms</text>
-<text text-anchor="start" x="1436" y="-973.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Traced against an offline export of the pinned harness 281a8de; baseAgent files are cited</text>
-<text text-anchor="start" x="1490" y="-961.2" font-family="Helvetica,sans-Serif" font-size="11.00">at v0.1.0 (that commit), Experiment 1&#39;s own files in the working tree.</text>
-<text text-anchor="start" x="1436" y="-943.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Observed in 2 short runs (ZI&#45;C and GD control runs, and a scripted&#45;model run, at harness</text>
-<text text-anchor="start" x="1436" y="-931.2" font-family="Helvetica,sans-Serif" font-size="11.00">281a8de); a branch these runs did not take is absent. Edge label = calls; &#39;(k/2 runs)&#39; =</text>
-<text text-anchor="start" x="1607" y="-919.2" font-family="Helvetica,sans-Serif" font-size="11.00">seen in only k runs.</text>
-<text text-anchor="start" x="1436" y="-901.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Calls between methods of the same object are not drawn (63,871 calls; class pairs:</text>
-<text text-anchor="start" x="1533.5" y="-889.2" font-family="Helvetica,sans-Serif" font-size="11.00">ZIMarketModel→Model, ZITrader→Agent).</text>
-<text text-anchor="start" x="1436" y="-871.2" font-family="Helvetica,sans-Serif" font-size="11.00">• 12 leaf helper functions (calling no other repository code) are folded into one</text>
-<text text-anchor="start" x="1553.5" y="-859.2" font-family="Helvetica,sans-Serif" font-size="11.00">&#39;(helpers)&#39; node per module.</text>
-<text text-anchor="start" x="1436" y="-841.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Return values are not edges (they would form cycles); recursion and callbacks between</text>
-<text text-anchor="start" x="1519" y="-829.2" font-family="Helvetica,sans-Serif" font-size="11.00">classes are condensed into one double&#45;outlined node.</text>
-<text text-anchor="start" x="1436" y="-811.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Condensed: ac_sim:market_model ↔ zi_traders:ZIMarketModel; manager:CapabilityManager ↔</text>
-<text text-anchor="start" x="1540" y="-799.2" font-family="Helvetica,sans-Serif" font-size="11.00">manager:ModelAccess; ac_sim:Run ↔ ac_sim:Trader</text>
-<text text-anchor="start" x="1436" y="-781.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">source: M&#45;EXP1&#45;calls.json</text>
-<polygon fill="none" stroke="#c9c8c2" points="1431,-773 1431,-1121 1909,-1121 1909,-773 1431,-773"/>
+<text text-anchor="start" x="1442" y="-992.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">What this graph leaves out or transforms</text>
+<text text-anchor="start" x="1442" y="-973.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Traced against an offline export of the pinned harness 281a8de; baseAgent files are cited</text>
+<text text-anchor="start" x="1496" y="-961.2" font-family="Helvetica,sans-Serif" font-size="11.00">at v0.1.0 (that commit), Experiment 1&#39;s own files in the working tree.</text>
+<text text-anchor="start" x="1442" y="-943.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Observed in 2 short runs (ZI&#45;C and GD control runs, and a scripted&#45;model run, at harness</text>
+<text text-anchor="start" x="1442" y="-931.2" font-family="Helvetica,sans-Serif" font-size="11.00">281a8de); a branch these runs did not take is absent. Edge label = calls; &#39;(k/2 runs)&#39; =</text>
+<text text-anchor="start" x="1613" y="-919.2" font-family="Helvetica,sans-Serif" font-size="11.00">seen in only k runs.</text>
+<text text-anchor="start" x="1442" y="-901.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Calls between methods of the same object are not drawn (63,871 calls; class pairs:</text>
+<text text-anchor="start" x="1539.5" y="-889.2" font-family="Helvetica,sans-Serif" font-size="11.00">ZIMarketModel→Model, ZITrader→Agent).</text>
+<text text-anchor="start" x="1442" y="-871.2" font-family="Helvetica,sans-Serif" font-size="11.00">• 12 leaf helper functions (calling no other repository code) are folded into one</text>
+<text text-anchor="start" x="1559.5" y="-859.2" font-family="Helvetica,sans-Serif" font-size="11.00">&#39;(helpers)&#39; node per module.</text>
+<text text-anchor="start" x="1442" y="-841.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Return values are not edges (they would form cycles); recursion and callbacks between</text>
+<text text-anchor="start" x="1525" y="-829.2" font-family="Helvetica,sans-Serif" font-size="11.00">classes are condensed into one double&#45;outlined node.</text>
+<text text-anchor="start" x="1442" y="-811.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Condensed: manager:CapabilityManager ↔ manager:ModelAccess; ac_sim:market_model ↔</text>
+<text text-anchor="start" x="1533.5" y="-799.2" font-family="Helvetica,sans-Serif" font-size="11.00">zi_traders:ZIMarketModel; ac_sim:Run ↔ ac_sim:Trader</text>
+<text text-anchor="start" x="1442" y="-781.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">source: M&#45;EXP1&#45;calls.json</text>
+<polygon fill="none" stroke="#c9c8c2" points="1437,-773 1437,-1121 1903,-1121 1903,-773 1437,-773"/>
 </g>
 </g>
 </svg>

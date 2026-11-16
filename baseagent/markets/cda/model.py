@@ -142,6 +142,9 @@ class CDAMarketModel(Model):
                                  "quote_price, not ZIC.quote); use ZIMarketModel's zi.quote seam or kevin_cda")
             if llm_agent_cls is not None:
                 raise ValueError("llm_prompt='script' builds ScriptCDATrader; llm_agent_cls must be None")
+            _names = [strategies] if isinstance(strategies, str) else list(strategies)
+            if any(n not in ("ZI-C", "ZI-U") for n in _names):
+                raise ValueError("llm_prompt='script' is defined for strategies ZI-C and ZI-U only (cda.zi)")
             if information != "none":
                 raise ValueError(f"llm_prompt='script' with information={information!r}: the cda.zi card shows no "
                                  "information views, so the treatment would be granted but never reach the LLM (a silent "

@@ -5,7 +5,7 @@ digraph "M-AX-calls" {
   subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "axtell_firms:(helpers)" [label="axtell_firms\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:"];
     "axtell_firms:AxtellAgent" [label="axtell_firms\nAxtellAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:336-339"];
-    "axtell_firms:AxtellModel" [label="axtell_firms\nAxtellModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:560-563"];
+    "axtell_firms:AxtellModel" [label="axtell_firms\nAxtellModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:559-562"];
     "axtell_firms:FirmRegistry" [label="axtell_firms\nFirmRegistry" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:204-207"];
     "axtell_firms:FirmView" [label="axtell_firms\nFirmView" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:249-252"];
     "axtell_firms:ModelParams" [label="axtell_firms\nModelParams" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:96-99"];

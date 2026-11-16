@@ -5,7 +5,7 @@ digraph "M-CDA-information" {
   subgraph "cluster_model" { label="CDAMarketModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "mint" [label="information.mint(treatment)\n(nothing under 'none')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:365"];
     "mintx" [label="mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:391"];
-    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:268-270"];
+    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:271-273"];
     "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:497-498"];
   }
   subgraph "cluster_caps" { label="Information capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;

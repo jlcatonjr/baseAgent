@@ -369,7 +369,7 @@
   {
    "evidence": [
     {
-     "lines": "439",
+     "lines": "438",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1019,7 +1019,7 @@
    "evidence": [
     {
      "expect": "class AxtellModel",
-     "lines": "439",
+     "lines": "438",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1377,7 +1377,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "73e3a1418a11710c566a2b5131d36fffa85893645d271cc587c5cb792af32507",
+  "inputs_sha256": "ed5cd29305e6688c7b91d0dd1e6cce99b8b0f666e9377617e6e6274679da2cb1",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

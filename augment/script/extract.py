@@ -6,8 +6,10 @@ Nothing here is copied by hand, and nothing is read twice. For a function `fn` t
 2. parses that text and finds the function's node by qualname (classes and functions nested as in `__qualname__`);
 3. compiles the whole module from the same text (`dont_inherit=True`, the running optimize level), finds the code
    object whose `co_qualname` is the function's, and requires it to equal the running `fn.__code__`. The comparison
-   is recursive over `co_code`, the non-code constants, `co_names`, `co_varnames`, `co_freevars`, `co_cellvars`, the
-   argument counts and `co_flags`, and ignores line and position tables. If the file on disk is not the code that is
+   is recursive over `co_code`, the non-code constants (by type and `repr`), `co_names`, `co_varnames`,
+   `co_freevars`, `co_cellvars`, `co_argcount`, `co_posonlyargcount`, `co_kwonlyargcount`, `co_flags` and
+   `co_exceptiontable`, and ignores line and position tables. The file is re-read at every render and the cache is
+   keyed on its SHA-256, so any edit is seen. If the file on disk is not the code that is
    running (it was edited after import, or the wrong file was found), the card is refused (`StaleSourceError`);
 4. renders the node under the declared transformations:
    - T1: docstrings removed at every nesting level; `ast.unparse` drops comments;
@@ -118,12 +120,11 @@ def _load(fn: Callable):
     """(raw node text, stripped node, provenance) for `fn`, from one read of its file, after the code-object check."""
     code = fn.__code__
     path = os.path.abspath(code.co_filename)
-    st = os.stat(path)
-    key = (code, path, st.st_mtime_ns, st.st_size)
+    with open(path, "rb") as f:                     # read every time: the cache is keyed on the bytes, so an edit of
+        data = f.read()                             # the same size within one timestamp tick is still seen
+    key = (code, path, hashlib.sha256(data).hexdigest())
     if key in _CACHE:
         return _CACHE[key]
-    with open(path, "rb") as f:
-        data = f.read()
     text = data.decode("utf-8")
     qualname = fn.__qualname__
     tree = ast.parse(text, filename=path)

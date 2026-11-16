@@ -84,7 +84,7 @@ class RecordingBackend:
 
     def answer(self, prompt, **kw):
         self.requests.append({"prompt": prompt, "tools": None})
-        return self.inner.answer(prompt)
+        return self.inner.answer(prompt, **kw)
 
     def answer_with_tools(self, prompt, *, tools, tool_exec, sampling=None):
         self.requests.append({"prompt": prompt, "tools": tools})

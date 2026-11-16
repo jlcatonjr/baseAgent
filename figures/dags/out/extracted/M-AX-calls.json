@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "566",
+     "lines": "565",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "563",
+     "lines": "562",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -208,7 +208,7 @@
    "evidence": [
     {
      "expect": "def run_period",
-     "lines": "560-563",
+     "lines": "559-562",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -346,7 +346,7 @@
    "figures/dags/extract/calltrace.py",
    "models/axtell_firms.py"
   ],
-  "inputs_sha256": "bf2e4dd87331e2b8da21c1a51893fbd71fa5d496f11ac02739c98fbabb6a699d",
+  "inputs_sha256": "e483e67b6ff67b93520d70a55cdd99f0abeb623e35bf5f13bdec84bd5ce1138c",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

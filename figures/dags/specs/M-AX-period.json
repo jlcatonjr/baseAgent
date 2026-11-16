@@ -27,7 +27,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "564",
+     "lines": "563",
      "expect": "aid = self.rng.randint(1, self.params.n_max)"
     }
    ],
@@ -105,7 +105,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "550",
+     "lines": "549",
      "expect": "def _apply_extensions"
     }
    ],
@@ -120,7 +120,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "566",
+     "lines": "565",
      "expect": "agent.step()"
     }
    ]
@@ -180,7 +180,7 @@
    "evidence": [
     {
      "path": "models/axtell_firms.py",
-     "lines": "580",
+     "lines": "579",
      "expect": "self._apply_extensions(aid)"
     }
    ]

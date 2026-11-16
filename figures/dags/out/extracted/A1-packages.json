@@ -432,7 +432,7 @@
   {
    "evidence": [
     {
-     "lines": "387",
+     "lines": "391",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -932,7 +932,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "c68eb6c3427607c9af4d829bf1ab744eb23b16d30745bc4584e1265d457a5efb",
+  "inputs_sha256": "505b46470ff5945e91d21fef527758dc07f0f439f22d12ff9b48659ee3f3a25d",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
