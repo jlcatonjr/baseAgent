@@ -60,6 +60,7 @@ from typing import Callable
 
 from baseagent import Endowment, Model, RandomActivation  # noqa: E402
 from baseagent.trace import Trace  # noqa: E402
+from ...script_mode import script_options_from
 from ..zi_traders import (LLMTrader, MarketHandle, ZITrader, competitive_equilibrium,  # noqa: E402
                                make_schedule)
 
@@ -118,6 +119,9 @@ class CDAMarketModel(Model):
     llm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).
     llm_access: "model" (the model grants the LLM traders' handles over `backend`) or "external" (the authority root
         that built the model grants them; no backend). See the module docstring.
+    llm_prompt, llm_script: experimental since 1.2. "prose" (default) builds `llm_agent_cls`/`LLMTrader`; "script"
+        builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card
+        (`augment.script`); `llm_script` = {"tools": bool, "draws": "live"|"aligned", "extras": ()}.
     """
 
     def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
@@ -127,8 +131,24 @@ class CDAMarketModel(Model):
                  max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
                  initial_wealth=0, llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None,
-                 llm_access: str = "model") -> None:
+                 llm_access: str = "model", llm_prompt: str = "prose", llm_script: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        # Script mode (experimental since 1.2; the Experiment 2 core): LLM traders are `ScriptCDATrader`s over their
+        # ZI-C/ZI-U strategy's menu, deciding from the `cda.zi` script card. Prose (the default) is unchanged.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
+        if self._llm_script is not None:
+            if institution == "harness":
+                raise ValueError("llm_prompt='script' is not defined for institution='harness' (its plain ZI-C trader runs "
+                                 "quote_price, not ZIC.quote); use ZIMarketModel's zi.quote seam or kevin_cda")
+            if llm_agent_cls is not None:
+                raise ValueError("llm_prompt='script' builds ScriptCDATrader; llm_agent_cls must be None")
+            _names = [strategies] if isinstance(strategies, str) else list(strategies)
+            if any(n not in ("ZI-C", "ZI-U") for n in _names):
+                raise ValueError("llm_prompt='script' is defined for strategies ZI-C and ZI-U only (cda.zi)")
+            if information != "none":
+                raise ValueError(f"llm_prompt='script' with information={information!r}: the cda.zi card shows no "
+                                 "information views, so the treatment would be granted but never reach the LLM (a silent "
+                                 "null treatment). Declare it as a card extra block first")
         # The v15 event stream (docs/specs/cda-v15.spec.md §8; plan item T2-3): an optional callable
         # recorder(kind, fields) that receives every event, in order. kevin_cda only. Model-side observation: the
         # model, as the authority root, reads its own book and its traders' strategy state; no trader gains anything.
@@ -186,6 +206,7 @@ class CDAMarketModel(Model):
             self._manager = None
         self.llm_decisions = 0
         self.fallback_decisions = 0
+        self.no_decisions = 0   # script mode / no-substitution: decisions that chose nothing
 
         self.period = -1
         self.period_records: list[dict] = []
@@ -223,7 +244,13 @@ class CDAMarketModel(Model):
     def _make_trader(self, aid: int, role: str, valuation: int, sname: str) -> None:
         strategy = None
         is_llm = self._select_llm()
-        if is_llm:
+        if is_llm and self._llm_script is not None:
+            from .script_trader import ScriptCDATrader     # lazy: script mode only
+            strategy = make_strategy(sname, self._strategy_params.get(sname))
+            legal = self._legal(role, valuation, strategy.unconstrained)
+            trader = ScriptCDATrader(aid=aid, role=role, valuation=valuation, strategy=strategy, legal=legal,
+                                     menu=self._menu(*legal), script_options=self._llm_script)
+        elif is_llm:
             trader = (self._llm_agent_cls or LLMTrader)(aid=aid, role=role, valuation=valuation)
         elif self.institution == "harness" and sname == "ZI-C":
             trader = ZITrader(aid=aid, role=role, valuation=valuation)       # the harness trader itself
@@ -415,8 +442,9 @@ class CDAMarketModel(Model):
     # -- LLM tier telemetry (as ZIMarketModel) ----------------------------------------------------
     def _tally_llm(self) -> None:
         if self._manager is not None or (self._llm_external and self._llm_agents):
-            from augment.llm_choice import tally_decisions
-            n_llm, n_fb = tally_decisions(self.agents)
+            from augment.llm_choice import tally_outcomes
+            n_llm, n_fb, n_none = tally_outcomes(self.agents)
+            self.no_decisions += n_none
             self.llm_decisions += n_llm
             self.fallback_decisions += n_fb
 

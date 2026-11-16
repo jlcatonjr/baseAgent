@@ -3,13 +3,13 @@ digraph "M-CDA-period" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="CDAMarketModel (baseagent/markets/cda/model.py)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "start" [label="period += 1" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:261"];
-    "inst" [label="which institution?" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:264"];
-    "harness" [label="harness: ZIMarketModel.run_period,\nstep for step" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:286"];
-    "kevin" [label="kevin_cda: Kevin's driver semantics (v8)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:267"];
-    "call" [label="call: a uniform-price call market" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:269"];
-    "wealth" [label="add each trader's surplus to its wealth" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:272"];
-    "rec" [label="record: trades, gains, efficiency,\nstop cause, late bookings" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:274"];
+    "start" [label="period += 1" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:288"];
+    "inst" [label="which institution?" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:291"];
+    "harness" [label="harness: ZIMarketModel.run_period,\nstep for step" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:313"];
+    "kevin" [label="kevin_cda: Kevin's driver semantics (v8)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:294"];
+    "call" [label="call: a uniform-price call market" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:296"];
+    "wealth" [label="add each trader's surplus to its wealth" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:299"];
+    "rec" [label="record: trades, gains, efficiency,\nstop cause, late bookings" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:301"];
   }
   "start" -> "inst" [style=solid color="#0b0b0b" arrowhead=normal];
   "inst" -> "harness" [style=solid color="#0b0b0b" arrowhead=normal label="harness"];

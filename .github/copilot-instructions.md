@@ -288,7 +288,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=335d52d20f47f8406b02e7fcf5a2b1521a343adf4d69514a2242da8f198e0057 copy-sha256=bbc549a63c7703c33d81bad097dee568dc612d688703526ed68b7771e35b9085 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c335480ce147cecbf152fe5ff692099d1d0221e590ee5053e3b0bb791ec2a768 copy-sha256=e6632a0ad57ebd127757e92b2438e9d4dafb006d7c963c002b8abe450c274da1 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -565,6 +565,25 @@ decides departures*.
   tiers, scheduler, RNG and data-structure design, and parallel-execution questions to `@agent-computation-expert`.
   They split the catalogue: methodology owns DOC, OUT, PAR, VER, VAL, LLM and the modelling side of AGT; computation
   owns how code realizes SCH, RNG, NUM, SPC and SWE.
+
+### The agent script harness and `@harness-architect` (bespoke, read-only, not rostered; 2026-11-16)
+
+- **Script mode.** An LLM-augmented agent in script mode is handed the script its plain twin runs, that script's
+  inputs and its expected output, all extracted from the model at decision time (`augment.script`; contract
+  `docs/specs/script-card.spec.md`). It is opt-in (`llm_prompt="script"`); prose stays the default, and the
+  cross-language prompt contracts stay as they are. Seams: `cda.zi` (the Experiment 2 core), `zi.quote`,
+  `schelling.relocate`, `sugarscape.rule_m` and `axtell.firm`.
+- **Never hand-write or hand-edit a card or a golden.** A rule change that changes a card regenerates the goldens
+  (`python -m augment.script check --write`) in the same commit, which says why. Jim's decisions of 16 November 2026:
+  - script plus declared extras;
+  - live draws by default;
+  - Axtell's unusable reply stays in its firm at best-response effort, as a declared fallback.
+- **`@harness-architect`** audits and designs seams (`.claude/agents/harness-architect.md`; skill
+  `.claude/skills/script-harness/`; contract `Projects/CapabilityArchitecture/agent-docs/harness-architect-agent.md`).
+  - It is read-only (`tools: Read, Grep, Glob`). It returns change-proposals for `@orchestrator`.
+  - Only the Claude runtime file exists, and it is not in the `@orchestrator` roster: adoption is Jim's signed
+    decision.
+  - D9 binds it.
 
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 

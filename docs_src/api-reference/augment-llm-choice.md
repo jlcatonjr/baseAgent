@@ -26,8 +26,9 @@ crash the caller.
   reason `classify_reply` gives ("empty", "out_of_range" or "unparseable"; or the mediated error kind, or
   "exception"). Use it when the failure rate is part of what a study measures (AgenticCapital's Experiment 1
   records such an opportunity as a no-quote); substituting a rule-based default would mix the rule's behaviour
-  into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` only.
-  `tally_decisions` counts "llm" and "default" markers; a model using this mode counts its no-quotes itself.
+  into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` and, since 1.2,
+  on `request_value`.
+  `tally_decisions` counts "llm" and "default" markers; `tally_outcomes` (since 1.2) also counts "none".
   Experiment 1's 0.1 driver (sim/ac_sim.py) keeps its own copy of `classify_reply`, because its files are its
   recorded code identity; its 0.2 driver (sim/ac_sim02.py, plan item T3-1) uses this `classify_reply`.
 
@@ -81,8 +82,9 @@ crash the caller.
   reason `classify_reply` gives ("empty", "out_of_range" or "unparseable"; or the mediated error kind, or
   "exception"). Use it when the failure rate is part of what a study measures (AgenticCapital's Experiment 1
   records such an opportunity as a no-quote); substituting a rule-based default would mix the rule's behaviour
-  into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` only.
-  `tally_decisions` counts "llm" and "default" markers; a model using this mode counts its no-quotes itself.
+  into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` and, since 1.2,
+  on `request_value`.
+  `tally_decisions` counts "llm" and "default" markers; `tally_outcomes` (since 1.2) also counts "none".
   Experiment 1's 0.1 driver (sim/ac_sim.py) keeps its own copy of `classify_reply`, because its files are its
   recorded code identity; its 0.2 driver (sim/ac_sim02.py, plan item T3-1) uses this `classify_reply`.
 
@@ -142,10 +144,15 @@ cannot affect the result).
 *function* · source [`augment/llm_choice.py`](https://github.com/jlcatonjr/baseAgent/blob/main/augment/llm_choice.py)
 
 ```python
-def request_value(model_cap: object, lo: int, hi: int, *, default: Callable[[], int], context: str='', clamp: bool=False, recorder: Optional[Callable[['Choice', str], None]]=None) -> Choice
+def request_value(model_cap: object, lo: int, hi: int, *, default: Callable[[], int], context: str='', clamp: bool=False, recorder: Optional[Callable[['Choice', str], None]]=None, on_unusable: str=SUBSTITUTE) -> Choice
 ```
 
 Ask the LLM to pick an INTEGER in `[lo, hi]` (e.g. a price); fail-closed to `default()`.
+
+`on_unusable=NO_QUOTE` (no-substitution mode, since 1.2; template fix 1.1 of the AgenticCapital conformity plan)
+substitutes nothing: an unusable answer returns `Choice(None, None, "none", reason)` with reason "empty",
+"out_of_range" or "unparseable" (or the mediated error kind, or "exception"), `default` is never called (so it
+draws nothing from the caller's stream), and `clamp` must be False. The default mode is unchanged.
 
 The model supplies the legal range (already constraint-bounded, e.g. a ZI-buyer's `[floor, value]`),
 so an in-range answer cannot violate the constraint. An out-of-range answer is rejected to `default()`

@@ -3,14 +3,14 @@ digraph "A6-plain-vs-augmented" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_plain" { label="Every trader (plain path: native, no LLM cost)" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "model" [label="ZIMarketModel\nselects which traders are augmented" shape=doubleoctagon style="filled" fillcolor="#e3f3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:378"];
-    "plain" [label="ZITrader\n(state + step())" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:160"];
-    "caps" [label="Endowment: market handle\n+ private RNG stream" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:387-389"];
+    "model" [label="ZIMarketModel\nselects which traders are augmented" shape=doubleoctagon style="filled" fillcolor="#e3f3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:420"];
+    "plain" [label="ZITrader\n(state + step())" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:174"];
+    "caps" [label="Endowment: market handle\n+ private RNG stream" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:430-432"];
   }
   subgraph "cluster_aug" { label="Added only for an LLM-augmented trader" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "llmt" [label="LLMTrader\n(the same base class)" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:229"];
-    "access" [label="+ ModelAccess in the endowment" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:392"];
-    "req" [label="request_value over the no-loss range\n(fails closed to the ZI draw)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:273"];
+    "llmt" [label="LLMTrader\n(the same base class)" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:252"];
+    "access" [label="+ ModelAccess in the endowment" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:434"];
+    "req" [label="request_value over the no-loss range\n(fails closed to the ZI draw)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:310"];
   }
   subgraph "cluster_boundary" { label="The mediated boundary" style="rounded,filled" fillcolor="#fff8e0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "mgr" [label="CapabilityManager._ask:\nrevocation → budget → caveats" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:261"];

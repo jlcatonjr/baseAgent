@@ -27,7 +27,7 @@
 <!-- reset -->
 <g id="node1" class="node">
 <title>reset</title>
-<g id="a_node1"><a xlink:title="baseagent/markets/zi_traders.py:421">
+<g id="a_node1"><a xlink:title="baseagent/markets/zi_traders.py:466">
 <path fill="#ffffff" stroke="#3a3a37" d="M484.5,-829C484.5,-829 337.5,-829 337.5,-829 331.5,-829 325.5,-823 325.5,-817 325.5,-817 325.5,-805 325.5,-805 325.5,-799 331.5,-793 337.5,-793 337.5,-793 484.5,-793 484.5,-793 490.5,-793 496.5,-799 496.5,-805 496.5,-805 496.5,-817 496.5,-817 496.5,-823 490.5,-829 484.5,-829"/>
 <text text-anchor="middle" x="411" y="-808.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">reset the book and every trader</text>
 </a>
@@ -36,7 +36,7 @@
 <!-- order -->
 <g id="node2" class="node">
 <title>order</title>
-<g id="a_node2"><a xlink:title="baseagent/markets/zi_traders.py:427">
+<g id="a_node2"><a xlink:title="baseagent/markets/zi_traders.py:472">
 <path fill="#ffffff" stroke="#3a3a37" d="M496,-672C496,-672 326,-672 326,-672 320,-672 314,-666 314,-660 314,-660 314,-648 314,-648 314,-642 320,-636 326,-636 326,-636 496,-636 496,-636 502,-636 508,-642 508,-648 508,-648 508,-660 508,-660 508,-666 502,-672 496,-672"/>
 <text text-anchor="middle" x="411" y="-657.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">each tick: RandomActivation steps</text>
 <text text-anchor="middle" x="411" y="-645.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">every trader in a fresh random order</text>
@@ -52,7 +52,7 @@
 <!-- active -->
 <g id="node5" class="node">
 <title>active</title>
-<g id="a_node5"><a xlink:title="baseagent/markets/zi_traders.py:188">
+<g id="a_node5"><a xlink:title="baseagent/markets/zi_traders.py:205">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="677,-580 531.66,-562 677,-544 822.34,-562 677,-580"/>
 <text text-anchor="middle" x="677" y="-559.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">active? (holds an untraded unit)</text>
 </a>
@@ -67,7 +67,7 @@
 <!-- match -->
 <g id="node3" class="node">
 <title>match</title>
-<g id="a_node3"><a xlink:title="baseagent/markets/zi_traders.py:112">
+<g id="a_node3"><a xlink:title="baseagent/markets/zi_traders.py:116">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="507.5,-235 246.5,-235 242.5,-231 242.5,-199 503.5,-199 507.5,-203 507.5,-235"/>
 <polyline fill="none" stroke="#3a3a37" points="503.5,-231 242.5,-231 "/>
 <polyline fill="none" stroke="#3a3a37" points="503.5,-231 503.5,-199 "/>
@@ -80,7 +80,7 @@
 <!-- stop -->
 <g id="node4" class="node">
 <title>stop</title>
-<g id="a_node4"><a xlink:title="baseagent/markets/zi_traders.py:436">
+<g id="a_node4"><a xlink:title="baseagent/markets/zi_traders.py:482">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="262,-80 16,-48 262,-16 508,-48 262,-80"/>
 <text text-anchor="middle" x="262" y="-51.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">after the tick: stop once 8+ ticks without a trade</text>
 <text text-anchor="middle" x="262" y="-39.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">end with an empty book, or at max_ticks (200)</text>
@@ -97,7 +97,7 @@
 <!-- settle2 -->
 <g id="node10" class="node">
 <title>settle2</title>
-<g id="a_node10"><a xlink:title="baseagent/markets/zi_traders.py:214">
+<g id="a_node10"><a xlink:title="baseagent/markets/zi_traders.py:232">
 <path fill="#ffffff" stroke="#3a3a37" d="M700,-153C700,-153 544,-153 544,-153 538,-153 532,-147 532,-141 532,-141 532,-129 532,-129 532,-123 538,-117 544,-117 544,-117 700,-117 700,-117 706,-117 712,-123 712,-129 712,-129 712,-141 712,-141 712,-147 706,-153 700,-153"/>
 <text text-anchor="middle" x="622" y="-132.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">settle own surplus (crossing side)</text>
 </a>
@@ -120,7 +120,7 @@
 <!-- fill -->
 <g id="node6" class="node">
 <title>fill</title>
-<g id="a_node6"><a xlink:title="baseagent/markets/zi_traders.py:194">
+<g id="a_node6"><a xlink:title="baseagent/markets/zi_traders.py:211">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="671,-498 532.26,-480 671,-462 809.74,-480 671,-498"/>
 <text text-anchor="middle" x="671" y="-477.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">my_fill(): filled while standing?</text>
 </a>
@@ -136,7 +136,7 @@
 <!-- settle -->
 <g id="node7" class="node">
 <title>settle</title>
-<g id="a_node7"><a xlink:title="baseagent/markets/zi_traders.py:196">
+<g id="a_node7"><a xlink:title="baseagent/markets/zi_traders.py:213">
 <path fill="#ffffff" stroke="#3a3a37" d="M810,-362C810,-362 658,-362 658,-362 652,-362 646,-356 646,-350 646,-350 646,-338 646,-338 646,-332 652,-326 658,-326 658,-326 810,-326 810,-326 816,-326 822,-332 822,-338 822,-338 822,-350 822,-350 822,-356 816,-362 810,-362"/>
 <text text-anchor="middle" x="734" y="-341.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">settle own surplus (passive side)</text>
 </a>
@@ -152,7 +152,7 @@
 <!-- draw -->
 <g id="node8" class="node">
 <title>draw</title>
-<g id="a_node8"><a xlink:title="baseagent/markets/zi_traders.py:206">
+<g id="a_node8"><a xlink:title="baseagent/markets/zi_traders.py:170">
 <path fill="#ffffff" stroke="#3a3a37" d="M700.5,-416C700.5,-416 547.5,-416 547.5,-416 541.5,-416 535.5,-410 535.5,-404 535.5,-404 535.5,-392 535.5,-392 535.5,-386 541.5,-380 547.5,-380 547.5,-380 700.5,-380 700.5,-380 706.5,-380 712.5,-386 712.5,-392 712.5,-392 712.5,-404 712.5,-404 712.5,-410 706.5,-416 700.5,-416"/>
 <text text-anchor="middle" x="624" y="-401.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">draw a price in the no&#45;loss range</text>
 <text text-anchor="middle" x="624" y="-389.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">from cap(&#39;rng&#39;)</text>
@@ -175,7 +175,7 @@
 <!-- post -->
 <g id="node9" class="node">
 <title>post</title>
-<g id="a_node9"><a xlink:title="baseagent/markets/zi_traders.py:207">
+<g id="a_node9"><a xlink:title="baseagent/markets/zi_traders.py:227">
 <path fill="#ffffff" stroke="#3a3a37" d="M715.5,-308C715.5,-308 544.5,-308 544.5,-308 538.5,-308 532.5,-302 532.5,-296 532.5,-296 532.5,-284 532.5,-284 532.5,-278 538.5,-272 544.5,-272 544.5,-272 715.5,-272 715.5,-272 721.5,-272 727.5,-278 727.5,-284 727.5,-284 727.5,-296 727.5,-296 727.5,-302 721.5,-308 715.5,-308"/>
 <text text-anchor="middle" x="630" y="-287.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">post_bid / post_ask via cap(&#39;market&#39;)</text>
 </a>

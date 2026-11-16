@@ -30,6 +30,9 @@ edits the frozen core (avoids conflicts with sibling model builders).
 Honest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —
 plain agents are trusted modeler code. Nothing here claims otherwise.
 
+Script mode (experimental since 1.2): `ZIMarketModel(..., llm_prompt="script", llm_script={...})` hands each LLM
+trader the `zi.quote` script card (`augment.script`): `quote_price`'s source, its inputs, the payoff `_settle`.
+
 Opt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endows some/all traders as
 `LLMTrader`, whose posted PRICE is a mediated LLM choice via `request_value` over the no-loss range
 (`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI
@@ -44,6 +47,7 @@ from __future__ import annotations
 import baseagent.markets  # noqa: F401  (the parent package, named so that a static import reader reaches it)
 
 from baseagent import Agent, Capability, Endowment, Model, RandomActivation
+from ..script_mode import ScriptModeMixin, script_options_from
 
 
 # ---------------------------------------------------------------------------------------------
@@ -157,6 +161,16 @@ class MarketHandle(Capability):
 # ---------------------------------------------------------------------------------------------
 # The agent: a plain, POLA-endowed Zero-Intelligence-Constrained trader.
 # ---------------------------------------------------------------------------------------------
+def quote_price(role: str, valuation: int, ceiling: int, rng) -> int:
+    """The ZI-C quote: a buyer bids ~ Uniform[1, value] (never above its redemption value); a seller asks
+    ~ Uniform[cost, ceiling] (never below its cost). One `randint` on the trader's own stream.
+
+    The rule `ZITrader.step` runs, and the script a script-mode `LLMTrader` is shown (seam `zi.quote`)."""
+    if role == "buyer":
+        return rng.randint(1, valuation)
+    return rng.randint(valuation, ceiling)
+
+
 class ZITrader(Agent):
     """A ZI-C trader. Posts RANDOM prices, constrained only by its own budget (no-loss) rule.
 
@@ -171,6 +185,9 @@ class ZITrader(Agent):
     # `augment.harness.minimal_decide` (the SAME rng draw — byte-identical placebo). Not heritable (no
     # reproduction). Meaningful on plain ZI traders only.
     __slots__ = ("role", "valuation", "active", "surplus", "uses_harness")
+
+    #: The quote rule this class runs: the plain path calls it, and a script card shows it and checks this binding.
+    QUOTE_RULE = staticmethod(quote_price)
 
     def __init__(self, aid: object, role: str, valuation: int) -> None:
         super().__init__(aid)
@@ -201,17 +218,23 @@ class ZITrader(Agent):
         # owned; only the price draw is the agent's decision, routed through `minimal_decide` when
         # `uses_harness` — the SAME `rng.randint`, byte-identical placebo (matches the LLM `request_value`
         # seam). A filled/inactive trader returns above and never fires the seam.
+        # The draw is `quote_price` (module level, so a script card can show it; same call, same draw). A buyer's
+        # thunk also reads `market.ceiling()`, a constant read that draws nothing.
+        inp = self.quote_inputs(market)    # the one input path, shared with the script-mode LLMTrader
+        quote = type(self).QUOTE_RULE
+        rule = lambda: quote(inp["role"], inp["valuation"], inp["ceiling"], rng)   # noqa: E731
         if self.role == "buyer":
-            # bid ~ Uniform[1, value]; a ZI-C buyer never bids above its redemption value.
-            rule = lambda: rng.randint(1, self.valuation)                 # noqa: E731
             result = market.post_bid(self._harness_price(rule))
         else:
-            # ask ~ Uniform[cost, ceiling]; a ZI-C seller never asks below its cost.
-            rule = lambda: rng.randint(self.valuation, market.ceiling())  # noqa: E731
             result = market.post_ask(self._harness_price(rule))
 
         if result is not None:          # my own order crossed and executed immediately
             self._settle(result)
+
+    def quote_inputs(self, market) -> dict:
+        """The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`).
+        Shared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives."""
+        return {"role": self.role, "valuation": self.valuation, "ceiling": market.ceiling()}
 
     def _harness_price(self, rule):
         """Route the quote-price draw through the minimal harness when this trader uses one — the SAME
@@ -226,7 +249,7 @@ class ZITrader(Agent):
         self.active = False
 
 
-class LLMTrader(ZITrader):
+class LLMTrader(ScriptModeMixin, ZITrader):
     """A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).
 
     The no-loss budget constraint is the MODEL-owned range — buyer `[1, value]`, seller `[cost, ceiling]`
@@ -236,12 +259,20 @@ class LLMTrader(ZITrader):
     its own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.
     """
 
-    __slots__ = ("decided_by", "decide_reason")
+    __slots__ = ("decided_by", "decide_reason", "script_options", "last_script")
+
+    #: The methods that consult the script card; a subclass overriding one is refused script mode.
+    SCRIPT_ENTRY = ("step", "quote_inputs", "prompt_style")
+
+    #: "prose" (the default: the one-line prompt below) or "script" (experimental since 1.2: the trader is handed the
+    #: script card of seam ``zi.quote``, i.e. `quote_price`'s source, its inputs, the payoff `_settle` and the price
+    #: reply; an unusable reply posts nothing). Set per instance by `augment.script.configure_agent` (via `script_options`).
 
     def __init__(self, aid: object, role: str, valuation: int) -> None:
         super().__init__(aid=aid, role=role, valuation=valuation)
         self.decided_by = None
         self.decide_reason = None
+        self._init_script_markers()
 
     def step(self) -> None:
         self.decided_by = None
@@ -252,14 +283,20 @@ class LLMTrader(ZITrader):
         if fill is not None:
             self._settle(fill)
             return
-        if self.role == "buyer":
-            lo, hi = 1, self.valuation
-            price = self._choose_price(lo, hi, market)
-            result = market.post_bid(price)
-        else:
-            lo, hi = self.valuation, market.ceiling()
-            price = self._choose_price(lo, hi, market)
-            result = market.post_ask(price)
+        if self.prompt_style == "script":
+            from augment.script import ask_card                      # lazy: script mode only
+            from .script_seams import ZI_QUOTE
+            price = ask_card(self, ZI_QUOTE, ctx=self.quote_inputs(market)).value
+            if price is None:                                        # no decision: no quote, nothing substituted
+                return
+            result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
+            if result is not None:
+                self._settle(result)
+            return
+        inp = self.quote_inputs(market)                              # the same input path as the plain rule
+        lo, hi = (1, inp["valuation"]) if inp["role"] == "buyer" else (inp["valuation"], inp["ceiling"])
+        price = self._choose_price(lo, hi, market)
+        result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
         if result is not None:
             self._settle(result)
 
@@ -326,8 +363,12 @@ class ZIMarketModel(Model):
     def __init__(self, seed: int = 0, ceiling: int = 200,
                  llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None,
-                 agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
+                 agentic_harness: bool = False, harness_prob: float = 0.0,
+                 llm_prompt: str = "prose", llm_script: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        # Script mode (experimental since 1.2): `llm_prompt="script"` hands each LLM trader its script card
+        # (`augment.script`, seam `zi.quote`); `llm_script` = {"tools", "draws", "extras"}. Prose is the default.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
         values, costs = make_schedule()
         self.ceiling = ceiling
         # MINIMAL AGENT HARNESS (opt-in, default OFF) — see augment/harness.py + ZITrader.step. Master
@@ -357,6 +398,7 @@ class ZIMarketModel(Model):
             self._manager = None
         self.llm_decisions = 0
         self.fallback_decisions = 0
+        self.no_decisions = 0   # script mode / no-substitution: decisions that chose nothing
 
         # Integer aids: `rng_substream` keys the per-agent RNG on hash((seed, aid)); integers hash
         # to themselves, so the substreams are reproducible ACROSS processes (string/tuple keys
@@ -390,6 +432,9 @@ class ZIMarketModel(Model):
         )
         if is_llm:
             caps["model"] = self._manager.grant(aid, budget=self._llm_budget)
+            if self._llm_script is not None:
+                from augment.script import configure_agent
+                configure_agent(trader, self._llm_script)
         trader.endowment = Endowment(**caps)
         self.add(trader)
 
@@ -426,8 +471,9 @@ class ZIMarketModel(Model):
             before = len(self.market.transactions)
             self.scheduler.step(self.agents, self.rng)
             if self._manager is not None:
-                from augment.llm_choice import tally_decisions
-                l, f = tally_decisions(self.agents)
+                from augment.llm_choice import tally_outcomes
+                l, f, n_none = tally_outcomes(self.agents)
+                self.no_decisions += n_none
                 self.llm_decisions += l
                 self.fallback_decisions += f
             self.ticks += 1

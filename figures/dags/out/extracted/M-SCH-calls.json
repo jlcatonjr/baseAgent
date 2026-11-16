@@ -23,7 +23,7 @@
     }
    ],
    "from": "agent:Agent",
-   "label": "26,790",
+   "label": "28,665",
    "rel": "calls",
    "to": "capability:Endowment"
   },
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "122",
+     "lines": "131",
      "path": "models/schelling.py"
     }
    ],
@@ -78,19 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "178",
-     "path": "models/schelling.py"
-    }
-   ],
-   "from": "schelling:SchellingAgent",
-   "label": "1,875",
-   "rel": "calls",
-   "to": "model:RNGStream"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "159",
+     "lines": "168",
      "path": "models/schelling.py"
     }
    ],
@@ -102,7 +90,19 @@
   {
    "evidence": [
     {
-     "lines": "371",
+     "lines": "198",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:SchellingAgent",
+   "label": "1,875",
+   "rel": "calls",
+   "to": "schelling:relocation_target"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "412",
      "path": "models/schelling.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "358",
+     "lines": "399",
      "path": "models/schelling.py"
     }
    ],
@@ -122,6 +122,18 @@
    "label": "220,320",
    "rel": "calls",
    "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "75",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:relocation_target",
+   "label": "1,875",
+   "rel": "calls",
+   "to": "model:RNGStream"
   },
   {
    "evidence": [
@@ -224,7 +236,7 @@
    "evidence": [
     {
      "expect": "def same_other_counts",
-     "lines": "117-120",
+     "lines": "126-129",
      "path": "models/schelling.py"
     }
    ],
@@ -237,7 +249,7 @@
    "evidence": [
     {
      "expect": "def happy",
-     "lines": "154-157",
+     "lines": "163-166",
      "path": "models/schelling.py"
     }
    ],
@@ -249,13 +261,26 @@
    "cluster": "model",
    "evidence": [
     {
-     "lines": "341",
+     "lines": "382",
      "path": "models/schelling.py"
     }
    ],
    "id": "schelling:SchellingModel",
    "kind": "class",
    "label": "schelling\nSchellingModel"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def relocation_target",
+     "lines": "70-73",
+     "path": "models/schelling.py"
+    }
+   ],
+   "id": "schelling:relocation_target",
+   "kind": "class",
+   "label": "schelling\nrelocation_target"
   },
   {
    "cluster": "core",
@@ -299,7 +324,7 @@
  ],
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
-  "Calls between methods of the same object are not drawn (690,347 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
+  "Calls between methods of the same object are not drawn (703,022 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
   "0 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
  ],
@@ -327,7 +352,7 @@
    "figures/dags/extract/calltrace.py",
    "models/schelling.py"
   ],
-  "inputs_sha256": "f445a0d3766f55a4d4699059d72c72a976e323d567b0ce2124de6323fa777a94",
+  "inputs_sha256": "0313c3880fc5b1aa9e1945353294425277f359d0f2c86d45655f6c821a61d0e9",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

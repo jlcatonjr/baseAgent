@@ -11,3 +11,14 @@ date,category,code,severity,file,description,status,resolution
 2026-11-10,CLAIM_CONFLICT,CC,MINOR,tmp/by-week/2026-W45/alignment-merge-major-release-2026-11-06.steps.csv (step 13b); workSummaries/daily/2026-11-09.md,"9 Nov close-out audit: both listed '2.x policy wording' as open work, contradicting the relabel",FIXED,Item closed in 13b (release-policy.md carries the 1.x wording) and removed from the daily summary
 2026-11-12,CLAIM_CONFLICT,CC,MINOR,baseagent/analytics/defaults.py:89,"12 Nov close-out audit: the IMPORTERS comment says closure_sha256 is what the state file compares; the code, docstring, _gate, CHANGELOG, guide and summary say format_sha256",FIXED,Comment corrected in its own PR (docs/defaults-importers-comment-2026-11-12)
 2026-11-12,CLAIM_CONFLICT,CC,MINOR,tmp/by-week/2026-W46/kevin-t51-remediation-2026-11-12.steps.csv (R3; R4),"12 Nov close-out audit: R3 and R4 describe the earlier design (closure hash stored and compared); the shipped code stores and compares format_sha256 and records both hashes",FIXED,R3 and R4 text and notes updated to the shipped design
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,CHANGELOG.md; PLAN.md; tests/test_script_seams.py,script harness close-out: 'byte for byte' battery claims vs the corrected payoff note,FIXED,wording now 'exactly except the corrected payoff note'
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,docs/specs/script-card.spec.md; augment/script/decide.py,'no draw is made' vs PLAN v2 'no substituted draw' (a live tool call may have drawn),FIXED,v2 wording in both
+2026-11-16,TERMINOLOGY,TM,MODERATE,PLAN.md; PLAN.steps.csv,constructor parameter called prompt_style; code uses llm_prompt/llm_script,FIXED,PLAN and CSV use llm_prompt
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,PLAN.md,Axtell fallback recorded as fallback='stay'; code uses decide_reason prefix stay:,FIXED,PLAN matches code
+2026-11-16,CLAIM_CONFLICT,CC,MODERATE,docs/specs/script-card.spec.md §9; augment/harness.py,sugarscape.rule_m leaves an integer argmax to the model vs math-via-tools,FIXED,declared carve-out for comparisons of pre-computed integers (spec §9)
+2026-11-16,STALE_REFERENCE,SR,MINOR,PLAN.steps.csv,old names zi_quote / choose_alternative,FIXED,quote_price / tied_alternatives + choose_among
+2026-11-16,STALE_REFERENCE,SR,MINOR,PLAN.md §3,v1 API sketch (on_unusable on decide; bounded tools),FIXED,section 9 records the supersession
+2026-11-16,CLAIM_CONFLICT,CC,MINOR,PLAN.md,seller-only ceiling() read; buyers now read it too (no draw),FIXED,PLAN declares the change
+2026-11-16,STALE_REFERENCE,SR,MINOR,augment/llm_choice.py:26,models count no-quotes themselves; tally_outcomes now does,FIXED,docstring updated
+2026-11-16,HISTORICAL,HC,MINOR,CONFORMITY_PLAN.md step 1.3; CHANGELOG.md,step 1.3 default superseded; 1.1 only partly done,FIXED,PLAN §9 supersession note; CHANGELOG says partly
+2026-11-16,CLAIM_CONFLICT,CC,MINOR,augment/script/tools.py:8,'integers only' vs rng_choice list arguments,FIXED,docstring corrected

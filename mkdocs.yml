@@ -17,6 +17,7 @@ exclude_docs: |
   snippets/
   models/_generated/
   reference/_generated/
+  guides/_generated/
 
 theme:
   name: material
@@ -78,6 +79,7 @@ nav:
       - Writing a model: guides/writing-a-model.md
       - Designing capabilities: guides/designing-capabilities.md
       - Adding an LLM: guides/adding-an-llm.md
+      - 'The script harness': guides/script-harness.md
       - Reproducibility: guides/reproducibility.md
       - Porting: guides/porting.md
       - Visualizing: guides/visualizing.md
@@ -112,6 +114,7 @@ nav:
               - baseagent.production.conformance: api-reference/production-conformance.md
               - baseagent.production.calllog: api-reference/production-calllog.md
       - Command-line checks: reference/cli.md
+      - Script-card contract: reference/script-card-spec.md
       - Trace format: trace-format.md
       - JSON Schemas: api-reference/schemas.md
       - WIT interface: reference/wit.md

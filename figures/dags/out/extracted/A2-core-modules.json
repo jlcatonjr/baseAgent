@@ -762,6 +762,17 @@
    "from": "baseagent.scheduler",
    "rel": "imports",
    "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "from": "baseagent.script_mode",
+   "rel": "imports_deferred",
+   "to": "augment"
   }
  ],
  "id": "A2-core-modules",
@@ -1215,6 +1226,17 @@
    "cluster": "baseagent",
    "evidence": [
     {
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "id": "baseagent.script_mode",
+   "kind": "module",
+   "label": "baseagent.script_mode"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
      "path": "baseagent/trace.py"
     }
    ],
@@ -1291,12 +1313,13 @@
    "baseagent/model.py",
    "baseagent/mutation.py",
    "baseagent/scheduler.py",
+   "baseagent/script_mode.py",
    "baseagent/space.py",
    "baseagent/trace.py",
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "07836065c95ca475bb21c1a595c0a47e3b0836cd0423b43414bd317437b81c99",
+  "inputs_sha256": "e301ab3fbd23fc379d4a320055e36fc7f7884116b27dce01db699adb56403f62",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",
