@@ -17,6 +17,7 @@ exclude_docs: |
   snippets/
   models/_generated/
   reference/_generated/
+  guides/_generated/
 
 theme:
   name: material
@@ -113,6 +114,7 @@ nav:
               - baseagent.production.conformance: api-reference/production-conformance.md
               - baseagent.production.calllog: api-reference/production-calllog.md
       - Command-line checks: reference/cli.md
+      - Script-card contract: reference/script-card-spec.md
       - Trace format: trace-format.md
       - JSON Schemas: api-reference/schemas.md
       - WIT interface: reference/wit.md

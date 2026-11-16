@@ -16,6 +16,9 @@ The contract is `docs/specs/script-card.spec.md`. The code is `augment/script/`.
 - `python -m augment.script check`: compare every fixture with `tests/golden/script_cards/`; exit 1 on drift.
 - `python -m augment.script check --write`: regenerate the goldens, **only** after a deliberate rule change.
   Commit the regenerated goldens together with that change, and say in the commit why the card changed.
+- `python -m augment.script docs` (`--check` to verify): regenerate the docs site's seam reference
+  (`docs_src/guides/_generated/script-seams.md`) from the seam declarations. Fill each spec's `model`, `legal_doc` and
+  `no_decision`: the page is built from them, never written by hand.
 - `--module <dotted.path>` (repeatable) loads other spec modules.
 
 ## Adding a seam (follow in order)
@@ -44,7 +47,7 @@ The contract is `docs/specs/script-card.spec.md`. The code is `augment/script/`.
    - accept `llm_prompt` and `llm_script`, validated with `check_style`;
    - call `configure_agent` where the LLM grant is made;
    - count `none` outcomes (`tally_outcomes`, `no_decisions`).
-5. **Test:** goldens (`check --write`, then review the text); an obedient model reproduces the plain run
+5. **Test:** goldens (`check --write`, then review the text) and the seam reference (`docs`); an obedient model reproduces the plain run
    (`tests/test_script_seams.py::Obedient`); the no-decision behaviour; prose stays the default.
 6. **Review:**
    - `@harness-architect` audits the seam (read-only);

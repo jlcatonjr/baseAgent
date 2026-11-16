@@ -7,6 +7,9 @@
             render every fixture of every seam and compare it with DIR/<seam>/<fixture>.txt (exit 1 on any
             difference or missing golden); --write regenerates the goldens instead. DIR defaults to
             tests/golden/script_cards.
+  docs      [--out PATH] [--check] [--module M ...]
+            write (or, with --check, verify) the generated seam reference page
+            docs_src/guides/_generated/script-seams.md (summary table, each seam's script and wording).
 
 Spec modules are loaded by explicit module path (`--module`, repeatable); the default is the in-repository list
 (`augment.script.registry.DEFAULT_MODULES`), which needs a source checkout on `sys.path`. Rendering a fixture never
@@ -39,12 +42,16 @@ def _card(seam, fixture):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m augment.script", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("list", "render", "manifest", "check"):
+    for name in ("list", "render", "manifest", "check", "docs"):
         p = sub.add_parser(name)
         p.add_argument("--module", action="append", default=[])
         if name in ("render", "manifest"):
             p.add_argument("seam")
             p.add_argument("fixture")
+        if name == "docs":
+            from .docs import DEFAULT_OUT
+            p.add_argument("--out", default=DEFAULT_OUT)
+            p.add_argument("--check", action="store_true")
         if name == "check":
             p.add_argument("--golden", default=os.path.join("tests", "golden", "script_cards"))
             p.add_argument("--write", action="store_true")
@@ -60,6 +67,9 @@ def main(argv=None) -> int:
     if a.cmd == "render":
         print(_card(a.seam, a.fixture).text)
         return 0
+    if a.cmd == "docs":
+        from .docs import write_or_check
+        return write_or_check(seams, a.out, check=a.check)
     if a.cmd == "manifest":
         print(json.dumps(_card(a.seam, a.fixture).manifest, indent=2, sort_keys=True))
         return 0

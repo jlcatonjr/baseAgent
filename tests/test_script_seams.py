@@ -365,3 +365,8 @@ def test_trade_price_is_the_standing_orders_price_as_the_payoff_note_says():
     assert MarketHandle(m, b).post_bid(120) == 80             # the crossing bid trades at the standing ask
     note = registry.get("cda.zi").notes[0] + registry.get("zi.quote").notes[0]
     assert note.count("standing") >= 4
+
+
+def test_seam_reference_page_is_current():
+    """The guide's seam reference is generated from the code (`python -m augment.script docs`); it must not go stale."""
+    assert cli(["docs", "--check", "--out", str(ROOT / "docs_src/guides/_generated/script-seams.md")]) == 0

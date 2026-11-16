@@ -68,6 +68,11 @@ class ScriptSpec:
     tools: tuple = ()                             # ToolDecls the card may offer
     extras: Mapping = field(default_factory=dict) # name -> (agent -> text): declared opt-in context blocks
     description: str = ""
+    # Documentation facts (not on the card, not in the template hash): the generated seam page
+    # (`python -m augment.script docs`) reads them, so each seam's facts are written once, beside its code.
+    model: str = ""                               # which model and configuration build this seam
+    legal_doc: str = ""                           # the legal set, in words
+    no_decision: str = ""                         # what an unusable reply means for the agent
 
     def __post_init__(self) -> None:
         if self.inputs_layout not in ("lines", "inline"):

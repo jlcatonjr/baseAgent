@@ -30,6 +30,10 @@ _TOOL_CHOICE_TIES = _TOOL_CHOICE + " The code calls it only when several cells t
 SCHELLING = register(ScriptSpec(
     seam="schelling.relocate",
     description="Schelling: an unhappy agent's relocation target (relocation_target)",
+    model="SchellingModel(llm_prompt=\"script\") (LLMSchellingAgent)",
+    legal_doc="the census's empty cells within move_radius, in its order, duplicates kept (no STAY, no cap of 8, "
+              "unlike the prose mode)",
+    no_decision="the agent stays where it is",
     script=(Source(relocation_target),),
     inputs=lambda a, ctx: [("empties", [tuple(c) for c in ctx["empties"]])],
     legal=lambda a, inp: inp["empties"],
@@ -45,6 +49,10 @@ SCHELLING = register(ScriptSpec(
 SUGARSCAPE = register(ScriptSpec(
     seam="sugarscape.rule_m",
     description="Sugarscape Rule M: the cell an agent moves to (rule_m_choice)",
+    model="SugarscapeModel(llm_prompt=\"script\"), single-good only (LLMSugarAgent); refused with exchange=True",
+    legal_doc="every candidate cell in the agent's vision (Rule M's input domain); agreement with Rule M is scored "
+              "RNG-free by rule_m_optimal",
+    no_decision="the agent stays where it is, and still harvests and pays metabolism",
     script=(Source(rule_m_choice),),
     inputs=lambda a, ctx: [("candidates", [(tuple(c), int(s), int(d)) for c, s, d in ctx["candidates"]])],
     legal=lambda a, inp: [c for c, _s, _d in inp["candidates"]],
@@ -61,6 +69,11 @@ SUGARSCAPE = register(ScriptSpec(
 AXTELL = register(ScriptSpec(
     seam="axtell.firm",
     description="Axtell firms: which tied best-welfare firm to join (choose_among over tied_alternatives)",
+    model="AxtellModel(llm_prompt=\"script\") (LLMFirmAgent)",
+    legal_doc="the labels k of the tied best-welfare firms (k is the position in the candidate list; k = 0 is the "
+              "current firm); the 1e-12 tie test runs in code",
+    no_decision="declared fallback: the agent stays in its current firm at best-response effort (decide_reason "
+                "prefixed 'stay:')",
     script=(Source(choose_among), Source(tied_alternatives)),
     inputs=lambda a, ctx: [("tied", [(int(k), float(e), float(w)) for k, e, w in ctx["tied"]])],
     legal=lambda a, inp: [k for k, _e, _w in inp["tied"]],

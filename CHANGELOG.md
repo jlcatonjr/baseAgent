@@ -22,7 +22,10 @@ private and is never published.
     `zi.quote`, `schelling.relocate`, `sugarscape.rule_m` and `axtell.firm`.
   - **Models.** Opt in with `llm_prompt="script"` and `llm_script={...}` on `ZIMarketModel`, `CDAMarketModel`
     (`ScriptCDATrader`), `SchellingModel`, `SugarscapeModel` and `AxtellModel`. Prose stays the default.
-  - **CLI.** `python -m augment.script list|render|manifest|check`, with goldens in `tests/golden/script_cards/`.
+  - **CLI.** `python -m augment.script list|render|manifest|check|docs`, with goldens in `tests/golden/script_cards/`.
+  - **Docs that import from the code.** The guide `docs_src/guides/script-harness.md` includes a golden card, a seam
+    reference generated from the seam declarations and rule functions (`docs --check` is tested), and a usage example
+    the tests run. The contract is rendered as the page `reference/script-card-spec.md`.
   - **Agent support.** The skill `.claude/skills/script-harness/` and the read-only, unrostered agent
     `@harness-architect`.
 - `augment.llm_choice`:

@@ -40,6 +40,9 @@ class _RngView:
 CDA_ZI = register(ScriptSpec(
     seam="cda.zi",
     description="CDAMarketModel ZI-C/ZI-U quote over the trader's menu (Experiment 2 core)",
+    model="CDAMarketModel(institution=\"kevin_cda\", llm_prompt=\"script\"), strategies ZI-C and ZI-U (ScriptCDATrader)",
+    legal_doc="the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U)",
+    no_decision="the trader posts no quote this turn",
     script=(Source(ZIC.quote, renames=(("def quote(self, trader):", "def quote(trader):"),)),),   # T3
     payoff=(Source(ZITrader._settle),),
     inputs=lambda t, ctx: [("trader.role", t.role), ("trader.valuation", int(t.valuation)),
@@ -63,6 +66,9 @@ CDA_ZI = register(ScriptSpec(
 ZI_QUOTE = register(ScriptSpec(
     seam="zi.quote",
     description="ZIMarketModel template quote (quote_price) with the payoff ZITrader._settle",
+    model="ZIMarketModel(llm_prompt=\"script\") (LLMTrader)",
+    legal_doc="the no-loss integer range: 1 to value for a buyer, cost to ceiling for a seller",
+    no_decision="the trader posts no quote this turn",
     script=(Source(quote_price),),
     payoff=(Source(ZITrader._settle),),
     inputs=lambda t, ctx: [("role", t.role), ("valuation", int(t.valuation)), ("ceiling", int(ctx["ceiling"]))],
