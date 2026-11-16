@@ -78,6 +78,7 @@ nav:
       - Writing a model: guides/writing-a-model.md
       - Designing capabilities: guides/designing-capabilities.md
       - Adding an LLM: guides/adding-an-llm.md
+      - 'The script harness': guides/script-harness.md
       - Reproducibility: guides/reproducibility.md
       - Porting: guides/porting.md
       - Visualizing: guides/visualizing.md
