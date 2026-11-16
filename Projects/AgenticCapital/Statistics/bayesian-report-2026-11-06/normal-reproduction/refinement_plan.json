@@ -1,0 +1,141 @@
+{
+  "status": "LLM-generated exact-target centered refinement, pending author review",
+  "jobs": {
+    "gpt-4o-mini/eff/A": {
+      "model": "gpt-4o-mini",
+      "outcome": "eff",
+      "prior": "A",
+      "attempt": 3,
+      "seed": 202611072,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "parameterization": "centered_mu",
+      "previous_divergences": [11, 2]
+    },
+    "gpt-4o-mini/eff/B": {
+      "model": "gpt-4o-mini",
+      "outcome": "eff",
+      "prior": "B",
+      "attempt": 3,
+      "seed": 202611073,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "parameterization": "centered_mu",
+      "previous_divergences": [1, 2]
+    },
+    "gpt-4o-mini/abs_err/A": {
+      "model": "gpt-4o-mini",
+      "outcome": "abs_err",
+      "prior": "A",
+      "attempt": 3,
+      "seed": 202611074,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "parameterization": "centered_mu",
+      "previous_divergences": [9, 1]
+    },
+    "gemma-4-31b-it-deepinfra/eff/B": {
+      "model": "gemma-4-31b-it-deepinfra",
+      "outcome": "eff",
+      "prior": "B",
+      "attempt": 3,
+      "seed": 202611083,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "parameterization": "centered_mu",
+      "previous_divergences": [1, 76]
+    },
+    "jev-1.13/eff/A": {
+      "model": "jev-1.13",
+      "outcome": "eff",
+      "prior": "A",
+      "attempt": 3,
+      "seed": 202611102,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "parameterization": "centered_mu",
+      "previous_divergences": [2, 2]
+    },
+    "jev-1.13/abs_err/A": {
+      "model": "jev-1.13",
+      "outcome": "abs_err",
+      "prior": "A",
+      "attempt": 3,
+      "seed": 202611104,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "parameterization": "centered_mu",
+      "previous_divergences": [5, 2]
+    }
+  },
+  "source_hashes": {
+    "gpt-4o-mini/eff/A": {
+      "attempt1_metadata_sha256": "d5effd34082cce1e69c2617b127792e8b4a6f547336d3a8d186e72f30d4ab9e9",
+      "attempt1_draws_sha256": "d1c185bddfa08cb2a57651ba27b79794b919534aeb2d912723c5b3ac289626e6",
+      "attempt2_metadata_sha256": "14ddc0086641e6c3e7a0de0ef6fe532b424a9c75e505568b2c6f14494e341f6e",
+      "attempt2_draws_sha256": "ebc6b72f842387049b2be3e1ce5ac6cf8b4df467dc1d22969b3d4aae26b5ae5f"
+    },
+    "gpt-4o-mini/eff/B": {
+      "attempt1_metadata_sha256": "5865fb19294f8f329e37e4cd2e70ab4e795ee43d86eb3a5986c7601115738b1d",
+      "attempt1_draws_sha256": "94dfa175cd3f0b5056a92baef68be7424145d7f401dacd1f32807e1e3dc687ba",
+      "attempt2_metadata_sha256": "9e12ac0e5e146b6d02bd56754473d0d4a947ed937e9084be60d1fbb03e1111af",
+      "attempt2_draws_sha256": "f77ecf398fdd5b268e719fa43e3144836c3878add4f7040e8c47632fa4647d0b"
+    },
+    "gpt-4o-mini/abs_err/A": {
+      "attempt1_metadata_sha256": "97a812e5d82ff12b48d83476d0cadd6003770199e2c18843f0e82c01a8b1b09a",
+      "attempt1_draws_sha256": "6f53815afdc5212402ecd0351cbf6fc5c610a4dd79eb85b4ff8b3f04d1e111fa",
+      "attempt2_metadata_sha256": "20339ebb2a1c842ecb1d316be7a136a05b7ae67cc1d8c1e853ae7cab426f7a4e",
+      "attempt2_draws_sha256": "3d9179f42616856c3f1fb1108e8b82032779c37c3e9cf073aca993a462fb8497"
+    },
+    "gemma-4-31b-it-deepinfra/eff/B": {
+      "attempt1_metadata_sha256": "ea5a940323345d28663f9844cfb9c7ef63873fb26a4f8a04b5153fdd1150c19f",
+      "attempt1_draws_sha256": "bbbb9dd44b822f7049326bbb3fd9083c24c4012f0e16a646980884bfde6a4d69",
+      "attempt2_metadata_sha256": "0a1619816acd5062fca075b1f2e52901fe2cc7895525937baf80d8c88beec50b",
+      "attempt2_draws_sha256": "70e78a92fd93642df166a92be1cf43706fc2f3f6c3c14ebb237a7d2cb9aa1ff2"
+    },
+    "jev-1.13/eff/A": {
+      "attempt1_metadata_sha256": "31baef84c9ff4aa37d335db0f1ce408f2ab329648e7a8abf0cd3985211a9be0c",
+      "attempt1_draws_sha256": "26cc55fe2d73e8390623dd72f426a1ef84a0950f30aec97bb8508612daa4d11e",
+      "attempt2_metadata_sha256": "a89362f558b480fd6ebdc4650071a22b87a0017b55d43b7d624875f11dd80c5d",
+      "attempt2_draws_sha256": "3aaf00924c3773d17b687511a80ef1265aa82275827a9958605fa755f8227f16"
+    },
+    "jev-1.13/abs_err/A": {
+      "attempt1_metadata_sha256": "5b4a0ce236eb9071ba92f954c68d09897d5c6957a7013e7c66bbde57803507fb",
+      "attempt1_draws_sha256": "69fddc4f2e0ecdcf7bd3e182454be0ca62709003d61e72d55a95ddcedfe290ae",
+      "attempt2_metadata_sha256": "05074c7ba78c828322f6cde41cebf96350a1bfcbb984e62856f96d1542b01ff5",
+      "attempt2_draws_sha256": "cf94d92a5794a789477594a39bf6d1ebb969a2e38e7542680e625523e80f3408"
+    }
+  },
+  "input_sha256": "1997bc376673777c902803bde85ccf0e2de0059a07f7f7b692ebdf6e371ff3fc",
+  "previous_selection_sha256": "51b5d31f33064e89a9931a1344e5be707ea5ea918aabb9180fb32c3afa619201",
+  "centered_model_sha256": "1d282264adfe3b57d3dfa3a3f44073ce0fae433dcd1359705df83e6b72f02168",
+  "noncentered_model_sha256": "fa6ef6d5ea7ebe7eae02d7c062c20c8fbd1034dca80c750835fbd327991bb00b",
+  "script_sha256": "565093c5f21614a5e1c3852947ee53d4ab6858e4571f290114994423a6e15f69",
+  "selection_rule": "One centered attempt3 per exactly six persistent jobs. Select only a complete chain set with Rhat<1.01, bulkESS>400, zero divergences/depth hits, all chain E-BFMI>=.2. If none clean, retain all attempts and make no sampling-qualified inference. No fourth attempt; no concatenation or posterior-outcome selection.",
+  "target_relation": "centered log density + C*log(tau) equals noncentered log density at mu=nu+tau*z; no manual Jacobian or extra z prior appears in centered Stan target.",
+  "scope": "Post-data computational reparameterization, not an amended statistical likelihood, prior, or original rejection criterion."
+}

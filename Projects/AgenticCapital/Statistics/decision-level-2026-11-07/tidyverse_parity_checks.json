@@ -1,0 +1,17 @@
+{
+  "run_summaries.csv": {
+    "rows": 8949,
+    "maximum_absolute_numeric_difference": 5.684341886080802e-14,
+    "parity": "PASS"
+  },
+  "cell_summaries.csv": {
+    "rows": 1050,
+    "maximum_absolute_numeric_difference": 4.973799150320701e-14,
+    "parity": "PASS"
+  },
+  "coverage.csv": {
+    "rows": 75,
+    "maximum_absolute_numeric_difference": 0.0,
+    "parity": "PASS"
+  }
+}

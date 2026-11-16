@@ -1,0 +1,14 @@
+[
+  {
+    "model": "gpt-4o-mini",
+    "upper_candidate_count_matches_previous_diagnostic": true
+  },
+  {
+    "model": "gemma-4-31b-it-deepinfra",
+    "upper_candidate_count_matches_previous_diagnostic": true
+  },
+  {
+    "model": "gemini-3.1-flash-lite",
+    "upper_candidate_count_matches_previous_diagnostic": true
+  }
+]

@@ -1,26 +1,56 @@
 % Bibliography: AgenticCapital (continuous double auction / call auction models, models/cda)
 %
 % Verification legend (see the note on each entry):
-%   VERIFIED = bibliographic record confirmed 2026-09-29 against the CrossRef API (by the orchestrator)
+%   VERIFIED = bibliographic or claim-level evidence checked as specified in the entry's dated note
 %   UNVERIFIED = the claim or content named in the note has not been confirmed against the source body
 %
 % Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
 % human to confirm, NOT proof. A verified record confirms that the source exists and that its
 % metadata is correct. It does not confirm any particular reading of the source's content.
 %
-% ---------------------------------------------------------------------------
-% PENDING VERIFICATION (deliberately NOT entered as a BibTeX record)
-% ---------------------------------------------------------------------------
-%   Cliff, Dave. 1997. HP Labs technical report HPL-97-91 (the ZIP trading strategy).
-%   Status: UNVERIFIED. The record could not be verified from this environment on 2026-09-29
-%   (HP Labs host unreachable; the registries returned no record). It is a technical report
-%   and is not peer-reviewed. Kevin's config labels its ZIP parameters
-%   "BSE reference parameters [verify]". Do not cite it and do not add an entry until the
-%   record has been confirmed against a primary source.
+% Claim-level source checks and implementation distinctions for Cliff--Bruten,
+% Gjerstad--Dickhaut and Smith 1962 are recorded in
+% references/verification/2026-11-07-manuscript-citations.md.
 
 % ---------------------------------------------------------------------------
 % Experimental and computational double-auction market literature
 % ---------------------------------------------------------------------------
+
+@article{Smith1962Competitive,
+  author       = {Smith, Vernon L.},
+  title        = {An Experimental Study of Competitive Market Behavior},
+  journal      = {Journal of Political Economy},
+  year         = {1962},
+  month        = apr,
+  volume       = {70},
+  number       = {2},
+  pages        = {111--137},
+  doi          = {10.1086/258609},
+  url          = {https://www.jstor.org/stable/1861810},
+  note         = {VERIFIED 2026-11-07: University of Chicago publisher record and JSTOR issue record
+                  confirm metadata. Original article scan, p. 116, defines the convergence coefficient
+                  using transaction-price deviations about equilibrium, expressed relative to that
+                  equilibrium price. The study uses its competitive-interval midpoint as the reference.}
+}
+
+@techreport{CliffBruten1997HPL9791,
+  author       = {Cliff, Dave and Bruten, Janet},
+  title        = {Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments},
+  institution  = {Hewlett-Packard Laboratories},
+  type         = {Technical Report},
+  number       = {HPL-97-91},
+  year         = {1997},
+  month        = aug,
+  url          = {https://shiftleft.com/mirrors/www.hpl.hp.com/techreports/97/HPL-97-91.pdf},
+  urldate      = {2026-11-07},
+  note         = {VERIFIED 2026-11-07 against the original HP report scan: cover names Dave Cliff and
+                  Janet Bruten, HPL-97-91, August 1997. The HP metadata mirror agrees; Bristol's
+                  single-author June record is not used to identify this version. Cover abstract
+                  supports asymmetric-market motivation; sections 6.1--6.2 and Appendix A.4.2,
+                  pp. 80--83, supply ZIP adaptation and momentum code. Technical report, not peer-reviewed.
+                  Study-specific grid, public-feed and latent-versus-posted learning adaptations
+                  are documented separately; no exact literature-replication claim is made.}
+}
 
 @article{Smith1982Hayek,
   author       = {Smith, Vernon L.},
@@ -61,8 +91,12 @@
   number       = {1},
   pages        = {1--29},
   doi          = {10.1006/game.1997.0576},
-  note         = {VERIFIED (CrossRef API, 2026-09-29). Used for the GD strategy in models/cda.
-                  Declared deviation: beliefs are evaluated on grid points, not on a cubic spline.}
+  url          = {https://www.sciencedirect.com/science/article/pii/S0899825697905765},
+  note         = {VERIFIED (CrossRef API, 2026-09-29; publisher record and original article body,
+                  2026-11-07). Sections 2.4.1--2.4.2 describe acceptance beliefs and trade-history
+                  memory; section 2.4.4 uses cubic spline interpolation; section 3.3 reports L=5.
+                  The study's GD comparator evaluates beliefs and expected earnings on its legal
+                  grid, without the original spline interpolation.}
 }
 
 % ---------------------------------------------------------------------------
@@ -73,9 +107,82 @@
   author       = {Caton, James},
   title        = {{baseAgent}},
   year         = {2026},
-  version      = {0.1.0},
+  version      = {0.1.0; 0.2.3; 0.2.6; 0.2.7; 0.2.9},
   url          = {https://github.com/jlcatonjr/baseAgent},
   note         = {Commit 281a8def88e91143d6722989c0718cadc51548ed (tags v0.1.0, harness-a12-v5). Private repository.
                   VERIFIED 2026-10-12: the commit exists on the repository and both tags resolve to it
-                  (git ls-remote). Not a CrossRef record; software has no DOI.}
+                  (git ls-remote). Not a CrossRef record; software has no DOI. VERIFIED 2026-11-08: cohort-specific versions and commits are recorded in the hash-bound approvals and run records, as listed in manuscript Appendix A.11. The v0.1.0 identity is the separate historical control benchmark.}
+}
+% ---------------------------------------------------------------------------
+% Complexity and system architecture
+% ---------------------------------------------------------------------------
+
+@article{Simon1962,
+  author       = {Simon, Herbert A.},
+  title        = {The Architecture of Complexity},
+  journal      = {Proceedings of the American Philosophical Society},
+  year         = {1962},
+  volume       = {106},
+  number       = {6},
+  pages        = {467--482},
+  url          = {https://www.jstor.org/stable/985254},
+  note         = {VERIFIED (JSTOR issue record and Carnegie Mellon University archival scan, 2026-11-07; bibliographic metadata and title-page text). Interpretive claims must be checked against the essay itself.}
+}
+
+@misc{ImasKohLegg2026,
+  author       = {Imas, Alex and Koh, Andrew and Legg, Shane},
+  title        = {Organizing Intelligence},
+  year         = {2026},
+  eprint       = {2611.05417},
+  archivePrefix = {arXiv},
+  primaryClass = {econ.TH},
+  url          = {https://arxiv.org/abs/2611.05417},
+  note         = {Version 1 submitted October 31, 2026; verified against the arXiv record and primary manuscript on 2026-11-07.}
+}
+
+% Sources verified for the 2026-11-08 referee response; scope specified per entry.
+@article{GodeSunder1997,
+ author = {Gode, Dhananjay K. and Sunder, Shyam},
+ title = {What Makes Markets Allocationally Efficient?},
+ journal = {The Quarterly Journal of Economics}, year = {1997}, volume = {112}, number = {2}, pages = {603--630},
+ doi = {10.1162/003355397555307}, url = {https://academic.oup.com/qje/article-abstract/112/2/603/1870942},
+ note = {VERIFIED 2026-11-08: publisher metadata and abstract; abstract supports discussion of market rules and the shape of extramarginal demand and supply. No claim of replication.}
+}
+@article{RustMillerPalmer1994,
+ author = {Rust, John and Miller, John H. and Palmer, Richard},
+ title = {Characterizing Effective Trading Strategies: Insights from a Computerized Double Auction Tournament},
+ journal = {Journal of Economic Dynamics and Control}, year = {1994}, volume = {18}, number = {1}, pages = {61--96},
+ doi = {10.1016/0165-1889(94)90069-8}, url = {https://www.sciencedirect.com/science/article/pii/0165188994900698},
+ note = {VERIFIED 2026-11-08: publisher metadata and abstract, describing comparative analysis of 30 trading programs.}
+}
+@misc{Horton2023HomoSilicus,
+ author = {Horton, John J.}, title = {Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?},
+ year = {2023}, eprint = {2301.07543v1}, archivePrefix = {arXiv}, url = {https://arxiv.org/abs/2301.07543v1},
+ note = {VERIFIED 2026-11-08: arXiv v1 metadata and abstract, 18 January 2023. This pinned single-author version is distinct from the February 2026 revision with additional authors. Claims limited to the abstract's economic-agent experiments.}
+}
+@inproceedings{AherArriagaKalai2023,
+ author = {Aher, Gati V. and Arriaga, Rosa I. and Kalai, Adam Tauman},
+ title = {Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies},
+ booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+ series = {Proceedings of Machine Learning Research}, volume = {202}, pages = {337--371}, year = {2023},
+ url = {https://proceedings.mlr.press/v202/aher23a.html},
+ note = {VERIFIED 2026-11-08: PMLR metadata and abstract. Claims limited to study-specific behavioral replication and documented distortions.}
+}
+@article{ChenEtAl2023Rationality,
+ author = {Chen, Yiting and Liu, Tracy Xiao and Shan, You and Zhong, Songfa},
+ title = {The Emergence of Economic Rationality of GPT}, journal = {Proceedings of the National Academy of Sciences},
+ year = {2023}, volume = {120}, number = {51}, pages = {e2316205120}, doi = {10.1073/pnas.2316205120},
+ url = {https://doi.org/10.1073/pnas.2316205120},
+ note = {VERIFIED 2026-11-08: metadata/abstract at arXiv 2305.12763v3; journal volume, issue, article and DOI confirmed by the original PNAS PDF hosted by Tsinghua NCER. Claims limited to revealed-preference consistency and framing sensitivity.}
+}
+@misc{FishGonczarowskiShorrer2024,
+ author = {Fish, Sara and Gonczarowski, Yannai A. and Shorrer, Ran I.},
+ title = {Algorithmic Collusion by Large Language Models}, year = {2024}, eprint = {2404.00806v1}, archivePrefix = {arXiv},
+ url = {https://arxiv.org/abs/2404.00806v1},
+ note = {VERIFIED 2026-11-08: pinned arXiv v1 metadata and abstract; supports pricing/prompt sensitivity context. Does not establish collusion in the present experiment. Later revisions exist.}
+}
+@misc{LopezLira2025Trade,
+ author = {Lopez-Lira, Alejandro}, title = {Can Large Language Models Trade? Testing Financial Theories with LLM Agents in Market Simulations},
+ year = {2025}, eprint = {2504.10789v1}, archivePrefix = {arXiv}, url = {https://arxiv.org/abs/2504.10789v1},
+ note = {VERIFIED 2026-11-08: arXiv metadata and abstract, 15 April 2025. Supports comparison with a stock-market framework using heterogeneous agents and a persistent book, not a claim about this experiment's outcomes.}
 }

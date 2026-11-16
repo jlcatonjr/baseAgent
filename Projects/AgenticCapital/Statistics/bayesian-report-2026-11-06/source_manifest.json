@@ -1,0 +1,117 @@
+{
+  "source_commit": "f73c0b661c00eb335b852a9365e80deedf4846e5",
+  "source_package": "tmp/by-week/2026-W44/john-bayesian-analysis/results-2026-11-01-selected",
+  "plot_script": "tmp/by-week/2026-W45/all-available-comparisons/plot_all.R",
+  "plot_script_sha256": "3e9e3bc2a9b797e72f2422d553a4ebefeb9ae39073c16fd1e1e6e9d7b58aaf89",
+  "comparisons_csv_rows": 136,
+  "posterior_draws_per_fit": 8000,
+  "interval": "marginal equal-tailed 95% credible interval",
+  "inputs": [
+    {
+      "source": "gemini-3.1-flash-lite/abs_err_A/mu_draws.rds",
+      "sha256": "37767114ee701db1b5b90d2f60978aebc8b528a29aa4830739bab4e2d130da6a"
+    },
+    {
+      "source": "gemini-3.1-flash-lite/abs_err_B/mu_draws.rds",
+      "sha256": "10ce3823732d3c93326784ac11a6c1d3d230df6247d6e7ab3cc83b51f0f8614c"
+    },
+    {
+      "source": "gemini-3.1-flash-lite/eff_A/mu_draws.rds",
+      "sha256": "b1c57f745a84ee8a287287038806ae70fb6eaa10ae36660670f1de788665a766"
+    },
+    {
+      "source": "gemini-3.1-flash-lite/eff_B/mu_draws.rds",
+      "sha256": "e402ec1c12b32e27229eac06acb033ce1d174235528afe8955e74564428e87e2"
+    },
+    {
+      "source": "gemma-4-31b-it-deepinfra/abs_err_A/mu_draws.rds",
+      "sha256": "9c88f18b23d492ac2b9ad34646cf012bdbc7f6cc89d6fa8efc50b65cc94fc062"
+    },
+    {
+      "source": "gemma-4-31b-it-deepinfra/abs_err_B/mu_draws.rds",
+      "sha256": "30452059f0a1d0a4902ba676ee49afd89ce36bf67b4ac059916a1c3884bb9722"
+    },
+    {
+      "source": "gemma-4-31b-it-deepinfra/eff_A/mu_draws.rds",
+      "sha256": "1ebb0bb73ce7f43607f8e56b881a8a11f965260fd2c89e0ae51aee18b512c89e"
+    },
+    {
+      "source": "gemma-4-31b-it-deepinfra/eff_B/mu_draws.rds",
+      "sha256": "7086e4decc24e77d2f24b4fbf140b7eddded418a4fcb92fba350eb977c18b2f3"
+    },
+    {
+      "source": "gpt-4o-mini/abs_err_A/mu_draws.rds",
+      "sha256": "8fcdfd37f23c1e1d2609c84b8fd5900e9c4b77209c7e40840dc019026d25ec63"
+    },
+    {
+      "source": "gpt-4o-mini/abs_err_B/mu_draws.rds",
+      "sha256": "5b96d6d8198c39b34496177edeaddf8e6de16c76dbf63b9e5ff4984b99f77f3b"
+    },
+    {
+      "source": "gpt-4o-mini/eff_A/mu_draws.rds",
+      "sha256": "615120479e60abd9a4bb975cbf03a4b4934776336548607327a49c194863f0ee"
+    },
+    {
+      "source": "gpt-4o-mini/eff_B/mu_draws.rds",
+      "sha256": "a5cd87235f3d0c6046012c17c9d918ea87e3d95fb32cc43bc4ab2331e313e043"
+    },
+    {
+      "source": "jev-1.13/abs_err_A/mu_draws.rds",
+      "sha256": "72349a796612beda44a25ef4f19837725be1bb39f4fef0d13690d29d50b95716"
+    },
+    {
+      "source": "jev-1.13/abs_err_B/mu_draws.rds",
+      "sha256": "2a984ce0f203b6e3d077ea753df3a43508cce47c5f610fbf9c0a8a4e638e7e4f"
+    },
+    {
+      "source": "jev-1.13/eff_A/mu_draws.rds",
+      "sha256": "d3c7f0349ff34c701142bead4eb8f49ee20eda6c70cbe8e26835998745be62b5"
+    },
+    {
+      "source": "jev-1.13/eff_B/mu_draws.rds",
+      "sha256": "0a70aee0a1a083b2ba6d3f38dca384b6c4222444486f8fa39503dd89c37845da"
+    }
+  ],
+  "outputs": [
+    {
+      "file": "all-models-all-comparisons.pdf",
+      "sha256": "f3ddd36c8e2100c569d23c606167b4873b2bafe2ff61651501e2e52c0d3a7697",
+      "bytes": 26227
+    },
+    {
+      "file": "all-models-efficiency.pdf",
+      "sha256": "44930767c15eaa60c1d356b377d9e75b5806ada090fd222585856b3d3ff8221b",
+      "bytes": 22841
+    },
+    {
+      "file": "all-models-price-error.pdf",
+      "sha256": "fbeb0b65c29177f4e19ec8c57e6be936ba7df2832b5c9dd24793cbefb151e9cc",
+      "bytes": 11682
+    },
+    {
+      "file": "gemini-3.1-flash-lite-all-comparisons.pdf",
+      "sha256": "4cfd210d06f80024b6ccac636aa5d97bc981f7cdc65765085ecfe4831b574264",
+      "bytes": 9509
+    },
+    {
+      "file": "gemma-4-31b-it-deepinfra-all-comparisons.pdf",
+      "sha256": "4c47eadaa9d0c07fb0c157b5030087b889c0576919da3bd9308a62fcfb9d0dd8",
+      "bytes": 9459
+    },
+    {
+      "file": "gpt-4o-mini-all-comparisons.pdf",
+      "sha256": "c05f53dade6420437e4c6fbd3f2ecdf3a26c4acc4c5a0c85323450117a82907a",
+      "bytes": 9434
+    },
+    {
+      "file": "jev-1.13-all-comparisons.pdf",
+      "sha256": "e80e0a5e64c260058bc4485fcdbf37822d566f680980a492a9bcefce01d1c7fa",
+      "bytes": 9433
+    },
+    {
+      "file": "all_available_comparisons.csv",
+      "sha256": "19588698b515810e92ca07f94cf33f219a92b8cfed55a9c17657ffcb52ce25d8",
+      "bytes": 23732
+    }
+  ]
+}

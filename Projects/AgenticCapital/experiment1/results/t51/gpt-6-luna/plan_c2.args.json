@@ -1,0 +1,26 @@
+{
+ "allocation_usd": 150.0,
+ "cost_per_run": {
+  "LL-B": 0.04747490249999992,
+  "LS-A": 0.07652836999999992,
+  "LS-B": 0.07369229999999993,
+  "LS-U": 0.10164365449999986,
+  "LT-B": 0.10463117999999964
+ },
+ "diagnostics_share_usd": 6.59,
+ "diagnostics_usd": 6.59,
+ "draws": null,
+ "execution_sha": "0421bf3e7be6d6b05ca0b7f45d4b4b436a466aada0d671a79d9c9423de60a32d",
+ "expected_service": {
+  "model": "openai/gpt-6-luna",
+  "model_aliases": [],
+  "provider": "OpenAI",
+  "provider_aliases": []
+ },
+ "pilot_rows": "<50 pilot results of this cohort>",
+ "plan": "plan_c2.json",
+ "plan_sha": "57c80d7847f16232a6a6a821a91cb3d25bc1200772072634d53a40b2fde5962d",
+ "profile": "openai/gpt-6-luna",
+ "screen_record_sha": "34ba40a61490164ce755f01fca98366658a53db627b79a95698edec9773be16d",
+ "spent_usd": 4.074571170000527
+}

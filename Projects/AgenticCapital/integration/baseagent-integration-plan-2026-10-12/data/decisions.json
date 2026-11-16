@@ -363,6 +363,11 @@
    "id": "D72",
    "topic": "Main-run plans are approved by Kevin alone",
    "choice": "Kevin (2026-10-19, decided at the meeting of 19 October): main-run plans are approved by Kevin; John's approval is not required. John's confirmation of the sentence is requested, since his approval of the amendment predates it."
+  },
+  {
+   "id": "D73",
+   "topic": "Codex and Goose unfrozen in baseAgent 2.0.0",
+   "choice": "Jim (baseAgent session, 2026-11-06, options): unfreeze Codex and Goose in 2.0.0 and remediate after. Codex: a separate PR to main after #317; brief.json and .researchteam drop frozen_surfaces codex; agentteams v1.0.4 renders the team natively under write_policy orchestrator-only, and its role gate limits every spawned agent, adopted ones included, to the read-only agentteams_readfs tools; it holds only through .codex/confined-run.example.sh, so a direct codex start is unsupported; the hook is trusted once per fresh checkout so a direct start is denied (Jim, Accept + launcher check, trust once). Partly supersedes D63 (the Codex render, D59's hook swap and D60's launcher-flags row now apply; D61's pipeline switch-on does not). D67 stands: mathAgents' nine are not operational on Codex. Goose: the team stays on; mathAgents' pipeline stays off there (D68 HALT on the v1.0.0 pin). Jim's Ed25519-signed rows supersede the #210 row and sign D60. Deferred to 2.1.0 (CX-4b): agentteams' interop for the adopted agents (#319) and mathAgents' codex and goose unfreeze. Confinement test: John (CX-5, docs/operator/codex-confined-launch.md)."
   }
  ]
 }

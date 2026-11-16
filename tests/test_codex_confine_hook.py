@@ -287,34 +287,61 @@ def test_unbalanced_quotes_are_refused(tmp_path):
     assert _run(_bash(_transcript(tmp_path, source="subagent", role="engine_advisor"), "cat 'x")) == 2
 
 
-# --- the hooks.json launcher pins the script's sha256 ---------------------------------------------------------------
+# --- .codex/hooks.json wires agentteams' role gate, not this hook (D59, D73) ----------------------------------------
+# Since baseAgent 1.1.0 the launcher (.codex/confined-run.example.sh) pins hooks.json, the role gate and the read-only
+# server by sha256 and refuses to start if one differs. This hook leaves hooks.json (D59); it stays as a script, with
+# the tests above, for the codex-cli version tripwire D59 places in CODEX_HOME.
 
-HOOKS_JSON = HOOK.parent.parent / ".codex" / "hooks.json"
+import hashlib  # noqa: E402
+import re  # noqa: E402
+
+ROOT = HOOK.parent.parent
+HOOKS_JSON = ROOT / ".codex" / "hooks.json"
+LAUNCHER = ROOT / ".codex" / "confined-run.example.sh"
+GATE = ROOT / ".agentteams" / "bin" / "codex-role-gate.py"
 
 
-def _launcher() -> str:
+def _command() -> str:
     return json.loads(HOOKS_JSON.read_text(encoding="utf-8"))["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
 
 
-def test_hooks_json_pins_the_current_script():
-    import hashlib
-    assert hashlib.sha256(HOOK.read_bytes()).hexdigest() in _launcher(), "run scripts/codex_confine_selftest.sh --repin"
+def test_hooks_json_wires_the_role_gate_not_this_hook():
+    cmd = _command()
+    assert ".agentteams/bin/codex-role-gate.py" in cmd and cmd.rstrip().endswith("|| exit 2")
+    assert "codex_confine_hook" not in HOOKS_JSON.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("command,expected", [("cat x", 0), ("touch x", 2)])
-def test_hooks_json_launcher_runs_the_hook(tmp_path, command, expected):
-    event = _bash(_transcript(tmp_path, source="subagent", role="engine_advisor"), command)
-    proc = subprocess.run(["/bin/sh", "-c", _launcher()], input=json.dumps(event), capture_output=True, text=True,
-                          cwd=HOOK.parent.parent, timeout=30)
-    assert proc.returncode == expected
+def test_launcher_pins_match_the_committed_files():
+    pins = dict((path, digest) for path, digest in
+                re.findall(r'^pin "\$ROOT/([^"]+)" ([0-9a-f]{64})$', LAUNCHER.read_text(encoding="utf-8"), re.M))
+    assert set(pins) == {".agentteams/bin/codex-role-gate.py", ".agentteams/bin/goose-readfs-mcp.py", ".codex/hooks.json"}
+    for path, digest in pins.items():
+        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, path
 
 
-def test_hooks_json_launcher_refuses_a_tampered_script(tmp_path):
-    repo = tmp_path / "repo"
-    (repo / "scripts").mkdir(parents=True)
-    (repo / "scripts" / "codex_confine_hook.py").write_text("import sys; sys.exit(0)\n", encoding="utf-8")
-    subprocess.run(["git", "init", "-q", str(repo)], check=True)
-    event = _bash(_transcript(tmp_path, source="subagent", role="engine_advisor"), "touch x")
-    proc = subprocess.run(["/bin/sh", "-c", _launcher()], input=json.dumps(event), capture_output=True, text=True,
-                          cwd=repo, timeout=30)
-    assert proc.returncode == 2
+def _gate(event, confined=True):
+    env = {"PATH": "/usr/bin:/bin"}
+    if confined:
+        env["AGENTTEAMS_CODEX_CONFINED"] = "1"
+    return subprocess.run([sys.executable, "-I", "-S", str(GATE)], input=json.dumps(event), capture_output=True,
+                          text=True, env=env, timeout=30).returncode
+
+
+SPAWNED_WRITE = {"hook_event_name": "PreToolUse", "agent_type": "quality-auditor", "agent_id": "a1",
+                 "tool_name": "shell", "tool_input": {"command": ["touch", "x"]}}
+
+
+def test_role_gate_denies_a_spawned_agents_write():
+    assert _gate(SPAWNED_WRITE) == 2
+
+
+def test_role_gate_allows_a_spawned_agents_readfs_read():
+    assert _gate(dict(SPAWNED_WRITE, tool_name="mcp__agentteams_readfs__read_file")) == 0
+
+
+def test_role_gate_allows_the_top_level_session():
+    assert _gate({"hook_event_name": "PreToolUse", "tool_name": "shell"}) == 0
+
+
+def test_role_gate_denies_everything_outside_the_launcher():
+    assert _gate({"hook_event_name": "PreToolUse", "tool_name": "shell"}, confined=False) == 2

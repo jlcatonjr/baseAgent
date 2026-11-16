@@ -1,0 +1,94 @@
+model,parameterization,phase,role,opportunities,usable,candidates,caught_prices,candidate_share,scope
+control,ZI-U,control,all,275268,275268,0,0,0,"Candidates are possible ambiguous replies, not verified errors"
+control,ZI-U,control,buyer,137607,137607,0,0,0,"Candidates are possible ambiguous replies, not verified errors"
+control,ZI-U,control,seller,137661,137661,0,0,0,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LL-B,confirmatory,all,44366,44021,526,10,0.011948842597851025,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LL-B,confirmatory,buyer,22183,21840,411,10,0.018818681318681318,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LL-B,confirmatory,seller,22183,22181,115,0,0.0051846174653983135,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LL-B-g1,diagnostic,all,24944,24944,7198,0,0.288566388710712,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LL-B-g1,diagnostic,buyer,12486,12486,2866,0,0.22953708153131508,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LL-B-g1,diagnostic,seller,12458,12458,4332,0,0.3477283673141756,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-A,confirmatory,all,150299,150291,1040,0,0.006919908710435089,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-A,confirmatory,buyer,75253,75246,910,0,0.012093666108497462,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-A,confirmatory,seller,75046,75045,130,0,0.0017322939569591577,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-B,confirmatory,all,101458,101032,1393,26,0.013787710824293293,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-B,confirmatory,buyer,50772,50551,1266,6,0.025044014955193764,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-B,confirmatory,seller,50686,50481,127,20,0.0025157980230185615,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-U,confirmatory,all,191422,191412,37859,0,0.19778801747016905,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-U,confirmatory,buyer,95660,95659,2213,0,0.02313425814612321,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LS-U,confirmatory,seller,95762,95753,35646,0,0.37227032051215103,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LT-B,confirmatory,all,433172,432742,1499,2,0.003463957739253412,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LT-B,confirmatory,buyer,216661,216393,1083,2,0.005004782964328791,"Candidates are possible ambiguous replies, not verified errors"
+gemini-3.1-flash-lite,LT-B,confirmatory,seller,216511,216349,416,0,0.0019228191486903106,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LL-B,confirmatory,all,47993,47980,363,1,0.007565652355147979,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LL-B,confirmatory,buyer,24042,24041,238,0,0.009899754585915728,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LL-B,confirmatory,seller,23951,23939,125,1,0.005221604912485901,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LL-B-g1,diagnostic,all,26521,26510,10220,9,0.3855149000377216,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LL-B-g1,diagnostic,buyer,13254,13243,6775,9,0.5115910292229857,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LL-B-g1,diagnostic,seller,13267,13267,3445,0,0.2596668425416447,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-A,confirmatory,all,223561,223558,471,1,0.002106835809946412,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-A,confirmatory,buyer,111892,111890,450,1,0.004021807132004647,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-A,confirmatory,seller,111669,111668,21,0,1.8805745603037575e-4,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-B,confirmatory,all,156215,156207,1238,4,0.007925381064869052,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-B,confirmatory,buyer,78245,78238,993,4,0.012692042230118357,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-B,confirmatory,seller,77970,77969,245,0,0.003142274493709038,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-U,confirmatory,all,89827,89756,17222,3,0.19187575203886093,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-U,confirmatory,buyer,44947,44944,1024,3,0.022783908864364544,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LS-U,confirmatory,seller,44880,44812,16198,0,0.36146567883602604,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LT-B,confirmatory,all,203277,203272,506,2,0.0024892754535794405,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LT-B,confirmatory,buyer,101691,101686,299,2,0.0029404244438762466,"Candidates are possible ambiguous replies, not verified errors"
+gemma-4-31b-it-deepinfra,LT-B,confirmatory,seller,101586,101586,207,0,0.0020376823578052094,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LL-B,confirmatory,all,39525,38611,116,911,0.0030043251923027115,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LL-B,confirmatory,buyer,19829,18915,108,911,0.0057097541633624104,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LL-B,confirmatory,seller,19696,19696,8,0,4.0617384240454913e-4,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LL-B-g1,diagnostic,all,22416,22263,3432,73,0.15415712168171405,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LL-B-g1,diagnostic,buyer,11306,11302,2229,3,0.19722173066713855,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LL-B-g1,diagnostic,seller,11110,10961,1203,70,0.10975275978469118,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-A,confirmatory,all,290778,290748,4205,28,0.014462696218030735,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-A,confirmatory,buyer,145353,145328,3875,23,0.02666382252559727,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-A,confirmatory,seller,145425,145420,330,5,0.0022692889561270802,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-B,confirmatory,all,214468,213098,1936,888,0.009085021914799764,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-B,confirmatory,buyer,107512,106143,1902,887,0.017919222181396795,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-B,confirmatory,seller,106956,106955,34,1,3.1789070169697535e-4,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-U,confirmatory,all,30107,30107,4048,0,0.13445378151260504,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-U,confirmatory,buyer,14931,14931,510,0,0.034157122764717704,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LS-U,confirmatory,seller,15176,15176,3538,0,0.23313125988402741,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LT-B,confirmatory,all,146916,146424,368,0,0.002513249194121182,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LT-B,confirmatory,buyer,73532,73040,361,0,0.00494249726177437,"Candidates are possible ambiguous replies, not verified errors"
+gpt-4o-mini,LT-B,confirmatory,seller,73384,73384,7,0,9.538864057560232e-5,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LL-B,confirmatory,all,44530,44529,344,1,0.007725302611781087,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LL-B,confirmatory,buyer,22325,22324,278,1,0.012452965418383801,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LL-B,confirmatory,seller,22205,22205,66,0,0.0029723035352398107,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LL-B-g1,diagnostic,all,27627,27626,7495,0,0.27130239629334685,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LL-B-g1,diagnostic,buyer,13895,13895,2278,0,0.1639438646995322,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LL-B-g1,diagnostic,seller,13732,13731,5217,0,0.3799431942320297,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-A,confirmatory,all,220826,220789,3466,37,0.015698245836522653,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-A,confirmatory,buyer,110539,110539,3105,0,0.02808963352300998,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-A,confirmatory,seller,110287,110250,361,37,0.00327437641723356,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-B,confirmatory,all,221653,221651,2719,2,0.012267032406801683,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-B,confirmatory,buyer,111056,111054,2562,2,0.02306985790696418,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-B,confirmatory,seller,110597,110597,157,0,0.0014195683427217737,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-U,confirmatory,all,69053,69041,12408,0,0.17971929722918267,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-U,confirmatory,buyer,34577,34577,664,0,0.01920351678861671,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LS-U,confirmatory,seller,34476,34464,11744,0,0.34076137418755803,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LT-B,confirmatory,all,500747,500747,2983,0,0.005957100092461862,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LT-B,confirmatory,buyer,250506,250506,2864,0,0.011432859891579444,"Candidates are possible ambiguous replies, not verified errors"
+gpt-6-luna,LT-B,confirmatory,seller,250241,250241,119,0,4.755415779188862e-4,"Candidates are possible ambiguous replies, not verified errors"
+jev-1.13,LL-B,confirmatory,all,43968,43968,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LL-B,confirmatory,buyer,22127,22127,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LL-B,confirmatory,seller,21841,21841,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LL-B-g1,diagnostic,all,23100,23100,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LL-B-g1,diagnostic,buyer,11622,11622,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LL-B-g1,diagnostic,seller,11478,11478,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-A,confirmatory,all,470498,470498,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-A,confirmatory,buyer,235139,235139,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-A,confirmatory,seller,235359,235359,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-B,confirmatory,all,239514,239514,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-B,confirmatory,buyer,120111,120111,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-B,confirmatory,seller,119403,119403,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-U,confirmatory,all,387323,387323,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-U,confirmatory,buyer,193614,193614,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LS-U,confirmatory,seller,193709,193709,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LT-B,confirmatory,all,518599,518599,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LT-B,confirmatory,buyer,259547,259547,0,0,0,Structured index field; chat-ambiguity rule excluded
+jev-1.13,LT-B,confirmatory,seller,259052,259052,0,0,0,Structured index field; chat-ambiguity rule excluded

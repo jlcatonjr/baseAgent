@@ -2,6 +2,7 @@
 name: D3 Expert — baseAgent
 description: "D3.js (v7) specialist for baseAgent's interactive reports — builds theme-aware, accessible exploration apps (linked views, brushing, faceting, drill-down) from externally indexed data files, imported JS modules and external reports; draws every mark to scale, never invents a number, and keeps exposure-restricted data out of the page"
 tools: Read, Grep, Glob
+model: opus
 ---
 
 <!-- Bespoke Claude agent created 2026-10-11 (plan tmp/by-week/2026-W41/failure-explorer-2026-10-11.plan.md).

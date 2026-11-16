@@ -2,6 +2,7 @@
 name: Agent-Based Computation Expert — baseAgent
 description: "Agent-based computation specialist for baseAgent — maps how ABM frameworks (NetLogo, MASON, Mesa, Repast, Agents.jl, FLAME, GAMA, Helipad and peers) and baseAgent's core, language ports and Wasm guests realize schedules, spaces, randomness, identity and data collection; advises on porting, parity tiers, data structures, parallel execution and the capability layer's cost; never fabricates a build, benchmark or parity result"
 tools: Read, Grep, Glob
+model: opus
 ---
 
 <!-- Bespoke Claude agent created 2026-10-12 (plan tmp/by-week/2026-W42/abm-experts-and-best-practices-audit-2026-10-12.plan.md).

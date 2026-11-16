@@ -1,0 +1,15 @@
+{
+  "artifact_type": "literature-index",
+  "ceiling_banner": "A green library audit certifies STRUCTURE, not truth. Records ship UNVERIFIED; vector similarity is navigation, not evidence, and never anchors a claim; this is a LEXICAL TF-IDF layer (semantic = STUB). This is not 'semantic search over all the literature.'",
+  "coverage_statement": "Coverage = the sources the agents surfaced and deemed relevant so far (each with acquired:true below). This is NOT a completeness proof and does NOT claim to be exhaustive.",
+  "inclusion_criterion": "One record per source the agents deemed relevant during investigation, keyed to the project bibliography; the record's relevance summary is the vectorized text.",
+  "project": "AgenticCapital",
+  "record_count": 15,
+  "records_sha256": "18c4855b61d8f4db09056bbecce775bea8847800c448624e51e1d67dc30e1909",
+  "schema_version": "1.0",
+  "seeded_this_build": 7,
+  "source_bib_sha256": "a0a32f25024755dacc30840942114587f37f5a88264e4dbe99e2c9ca9584f4d3",
+  "vector_method": "lexical-baseline",
+  "vector_model_id": "researchteam-tfidf-v1",
+  "vector_state": "lexical-operational; dense/semantic cross-language layer = STUB (deferred)"
+}

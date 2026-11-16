@@ -1,0 +1,31 @@
+model,cohort,target,source_label,contrasts,registered_temperature_zero_evidence,sampling_note
+gpt-4o-mini,1,LS-B,subtracts,C1/C2,C1/C2: agrees at T=0; C1/C2: agrees at T=0,Temperature-zero evidence is the saved primary robustness check
+gpt-4o-mini,1,LT-B,subtracts on efficiency; price unresolved,C3/C4,C3/C4: agrees at T=0; C3/C4: no T=1 claim to qualify; the T=0 result is description,Temperature-zero evidence is the saved primary robustness check
+gpt-4o-mini,1,LL-B,price: adds materially,C5,C5: agrees at T=0,Temperature-zero evidence is the saved primary robustness check
+gpt-4o-mini,1,LS-U,discipline: not shown,C6,C6: no temperature-zero cell,Temperature-zero evidence is the saved primary robustness check
+gpt-4o-mini,1,Tier B minus Tier A (LS-B against LS-A),equivalent [sensitive to the specified unseen-collapse scenario],C7,C7: no temperature-zero cell,Temperature-zero evidence is the saved primary robustness check
+gpt-4o-mini,1,LS-B against the informed controls,not shown,C8,C8: no T=1 claim to qualify; the T=0 result is description,Temperature-zero evidence is the saved primary robustness check
+gemma-4-31b-it-deepinfra,1,LS-B,follows [sensitive to the specified unseen-collapse scenario],C1/C2,C1/C2: agrees at T=0; C1/C2: agrees at T=0,Temperature-zero evidence is the saved primary robustness check
+gemma-4-31b-it-deepinfra,1,LT-B,follows on price; efficiency unresolved,C3/C4,C3/C4: no T=1 claim to qualify; the T=0 result is description; C3/C4: agrees at T=0,Temperature-zero evidence is the saved primary robustness check
+gemma-4-31b-it-deepinfra,1,LL-B,price: adds,C5,C5: agrees at T=0,Temperature-zero evidence is the saved primary robustness check
+gemma-4-31b-it-deepinfra,1,LS-U,discipline: disciplined,C6,C6: no temperature-zero cell,Temperature-zero evidence is the saved primary robustness check
+gemma-4-31b-it-deepinfra,1,Tier B minus Tier A (LS-B against LS-A),materially higher,C7,C7: no temperature-zero cell,Temperature-zero evidence is the saved primary robustness check
+gemma-4-31b-it-deepinfra,1,LS-B against the informed controls,not shown,C8,C8: no T=1 claim to qualify; the T=0 result is description,Temperature-zero evidence is the saved primary robustness check
+gemini-3.1-flash-lite,3,LS-B,follows on price; efficiency unresolved,C1/C2,C1/C2: no T=1 claim to qualify; the T=0 result is description; C1/C2: agrees at T=0,Temperature-zero evidence is the saved primary robustness check
+gemini-3.1-flash-lite,3,LT-B,subtracts,C3/C4,C3/C4: agrees at T=0; C3/C4: not contradicted at T=0,Temperature-zero evidence is the saved primary robustness check
+gemini-3.1-flash-lite,3,LL-B,price: unresolved,C5,C5: no T=1 claim to qualify; the T=0 result is description,Temperature-zero evidence is the saved primary robustness check
+gemini-3.1-flash-lite,3,LS-U,discipline: partly disciplined,C6,C6: no temperature-zero cell,Temperature-zero evidence is the saved primary robustness check
+gemini-3.1-flash-lite,3,Tier B minus Tier A (LS-B against LS-A),materially higher,C7,C7: no temperature-zero cell,Temperature-zero evidence is the saved primary robustness check
+gemini-3.1-flash-lite,3,LS-B against the informed controls,not shown,C8,C8: no T=1 claim to qualify; the T=0 result is description,Temperature-zero evidence is the saved primary robustness check
+jev-1.13,1,LS-B,subtracts,C1/C2,C1/C2: no T=0 variant; C1/C2: no T=0 variant,Decision-only profile; no temperature-zero variant; recorded argmax departure retained
+jev-1.13,1,LT-B,subtracts,C3/C4,C3/C4: no T=0 variant; C3/C4: no T=0 variant,Decision-only profile; no temperature-zero variant; recorded argmax departure retained
+jev-1.13,1,LL-B,price: adds materially,C5,C5: no T=0 variant,Decision-only profile; no temperature-zero variant; recorded argmax departure retained
+jev-1.13,1,LS-U,discipline: partly disciplined,C6,C6: no T=0 variant,Decision-only profile; no temperature-zero variant; recorded argmax departure retained
+jev-1.13,1,Tier B minus Tier A (LS-B against LS-A),materially higher,C7,C7: no T=0 variant,Decision-only profile; no temperature-zero variant; recorded argmax departure retained
+jev-1.13,1,LS-B against the informed controls,not shown,C8,C8: no T=0 variant,Decision-only profile; no temperature-zero variant; recorded argmax departure retained
+gpt-6-luna,2,LS-B,subtracts,C1/C2,C1/C2: not checked at T=0: the temperature-zero screen has no recorded outcome; C1/C2: not checked at T=0: the temperature-zero screen has no recorded outcome,No temperature-zero variant; provider-default effective temperature unverified
+gpt-6-luna,2,LT-B,subtracts on efficiency; price unresolved,C3/C4,C3/C4: not checked at T=0: the temperature-zero screen has no recorded outcome; C3/C4: not checked at T=0: the temperature-zero screen has no recorded outcome,No temperature-zero variant; provider-default effective temperature unverified
+gpt-6-luna,2,LL-B,price: adds materially,C5,C5: not checked at T=0: the temperature-zero screen has no recorded outcome,No temperature-zero variant; provider-default effective temperature unverified
+gpt-6-luna,2,LS-U,discipline: partly disciplined,C6,C6: no temperature-zero cell,No temperature-zero variant; provider-default effective temperature unverified
+gpt-6-luna,2,Tier B minus Tier A (LS-B against LS-A),materially higher [sensitive to the specified unseen-collapse scenario],C7,C7: no temperature-zero cell,No temperature-zero variant; provider-default effective temperature unverified
+gpt-6-luna,2,LS-B against the informed controls,not shown,C8,C8: not checked at T=0: the temperature-zero screen has no recorded outcome,No temperature-zero variant; provider-default effective temperature unverified

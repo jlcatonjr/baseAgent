@@ -1,0 +1,41 @@
+model,contrast,core_classification,temperature_zero_classification,registered_temperature_zero_qualifier,collapse_reported,collapse_sensitive
+gpt-4o-mini,C1,materially lower,materially lower,agrees at T=0,FALSE,
+gpt-4o-mini,C2,materially higher,materially higher,agrees at T=0,FALSE,
+gpt-4o-mini,C3,materially lower,materially lower,agrees at T=0,FALSE,
+gpt-4o-mini,C4,unresolved,unresolved,no T=1 claim to qualify; the T=0 result is description,FALSE,
+gpt-4o-mini,C5,adds materially,adds materially,agrees at T=0,FALSE,
+gpt-4o-mini,C6,not shown,,no temperature-zero cell,FALSE,
+gpt-4o-mini,C7,equivalent,,no temperature-zero cell,TRUE,TRUE
+gpt-4o-mini,C8,not shown,not shown,no T=1 claim to qualify; the T=0 result is description,FALSE,
+gemma-4-31b-it-deepinfra,C1,equivalent,equivalent,agrees at T=0,TRUE,TRUE
+gemma-4-31b-it-deepinfra,C2,equivalent,equivalent,agrees at T=0,FALSE,
+gemma-4-31b-it-deepinfra,C3,unresolved,unresolved,no T=1 claim to qualify; the T=0 result is description,FALSE,
+gemma-4-31b-it-deepinfra,C4,equivalent,equivalent,agrees at T=0,FALSE,
+gemma-4-31b-it-deepinfra,C5,adds,adds,agrees at T=0,FALSE,
+gemma-4-31b-it-deepinfra,C6,disciplined,,no temperature-zero cell,FALSE,
+gemma-4-31b-it-deepinfra,C7,materially higher,,no temperature-zero cell,TRUE,FALSE
+gemma-4-31b-it-deepinfra,C8,not shown,not shown,no T=1 claim to qualify; the T=0 result is description,FALSE,
+gemini-3.1-flash-lite,C1,unresolved,unresolved,no T=1 claim to qualify; the T=0 result is description,FALSE,
+gemini-3.1-flash-lite,C2,equivalent,equivalent,agrees at T=0,FALSE,
+gemini-3.1-flash-lite,C3,materially lower,materially lower,agrees at T=0,FALSE,
+gemini-3.1-flash-lite,C4,equivalent,unresolved,not contradicted at T=0,FALSE,
+gemini-3.1-flash-lite,C5,unresolved,subtracts,no T=1 claim to qualify; the T=0 result is description,FALSE,
+gemini-3.1-flash-lite,C6,partly disciplined,,no temperature-zero cell,FALSE,
+gemini-3.1-flash-lite,C7,materially higher,,no temperature-zero cell,TRUE,FALSE
+gemini-3.1-flash-lite,C8,not shown,not shown,no T=1 claim to qualify; the T=0 result is description,FALSE,
+jev-1.13,C1,materially lower,,no T=0 variant,FALSE,
+jev-1.13,C2,materially higher,,no T=0 variant,FALSE,
+jev-1.13,C3,materially lower,,no T=0 variant,FALSE,
+jev-1.13,C4,materially higher,,no T=0 variant,FALSE,
+jev-1.13,C5,adds materially,,no T=0 variant,FALSE,
+jev-1.13,C6,partly disciplined,,no T=0 variant,FALSE,
+jev-1.13,C7,materially higher,,no T=0 variant,TRUE,FALSE
+jev-1.13,C8,not shown,,no T=0 variant,FALSE,
+gpt-6-luna,C1,materially lower,,not checked at T=0: the temperature-zero screen has no recorded outcome,FALSE,
+gpt-6-luna,C2,materially higher,,not checked at T=0: the temperature-zero screen has no recorded outcome,FALSE,
+gpt-6-luna,C3,materially lower,,not checked at T=0: the temperature-zero screen has no recorded outcome,FALSE,
+gpt-6-luna,C4,unresolved,,not checked at T=0: the temperature-zero screen has no recorded outcome,FALSE,
+gpt-6-luna,C5,adds materially,,not checked at T=0: the temperature-zero screen has no recorded outcome,FALSE,
+gpt-6-luna,C6,partly disciplined,,no temperature-zero cell,FALSE,
+gpt-6-luna,C7,materially higher,,no temperature-zero cell,TRUE,TRUE
+gpt-6-luna,C8,not shown,,not checked at T=0: the temperature-zero screen has no recorded outcome,FALSE,

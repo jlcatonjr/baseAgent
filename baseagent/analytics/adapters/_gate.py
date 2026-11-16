@@ -13,10 +13,14 @@
     tree only when the folder is gitignored there, or, for synthetic sources only, under this repository's
     analytics/fixtures/.
 
-Every refusal is `AdapterRefused` (one class for all adapters). Nothing here writes.
+  * `importer`: the importing code's identity, which an import records as `source.importer`.
+
+Every refusal is `AdapterRefused` (one class for all adapters); the release gate's refusals are its subclass
+`NotReleased`, so a caller can tell "not released yet" from any other refusal. Nothing here writes.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import os
 import pathlib
@@ -37,6 +41,54 @@ INDEX = FIXTURES / "index.json"
 class AdapterRefused(ValueError):
     """A source, path or record an adapter refuses (a gate failed, or a key or value it does not know). FATAL:
     nothing is written."""
+
+
+class NotReleased(AdapterRefused):
+    """The release gate refused: no verified release covers a source file, or the named release does not verify."""
+
+
+#: The files that decide how a source is mapped (the adapters, the run record, the strict JSON reader): what
+#: `format_sha256` covers, so `defaults sync` flags an importer change only when one of them changed.
+FORMAT_FILES = ("baseagent/analytics/adapters/*.py", "baseagent/analytics/record.py", "baseagent/checks/_json.py")
+
+
+def importer(module: str, data_files: tuple = ()) -> Optional[dict]:
+    """The importing code, as an import records it (`source.importer`):
+    {package_version, closure_sha256, files, format_sha256}.
+
+    Each hash is a sha256 over `<path>\\t<sha256>` lines, sorted. `closure_sha256` (provenance) covers every repository
+    module in `module`'s static import closure (`baseagent.production.identity.v02_closure`, which reads files and runs
+    no module's code) and `data_files` (repository files the import reads besides its sources, such as the measure
+    dictionary). `format_sha256` (what `defaults sync` compares) covers only FORMAT_FILES and `data_files`.
+    They tell apart imports made by different code ON DISK, as it was when this process first asked (the result is
+    cached for the process: a command-line run); an edit made only in memory cannot be seen. None while
+    $BASEAGENT_FIXED_TIME is set: fixtures regenerate byte-identically, as they carry no commit or host either."""
+    if os.environ.get("BASEAGENT_FIXED_TIME"):
+        return None
+    return dict(_importer(module, tuple(str(p) for p in data_files)))
+
+
+def _digest(files: dict) -> str:
+    lines = []
+    for rel, path in sorted(files.items()):
+        with open(path, "rb") as fh:
+            lines.append(f"{rel}\t{hashlib.sha256(fh.read()).hexdigest()}")
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
+@functools.lru_cache(maxsize=None)
+def _importer(module: str, data_files: tuple) -> tuple:
+    from baseagent import __version__
+    from baseagent.production import identity    # stdlib-only; binds no simulation (its package docstring says so)
+    data = {os.path.relpath(p, REPO): p for p in data_files}
+    fmt = {p.relative_to(REPO).as_posix(): str(p) for g in FORMAT_FILES for p in REPO.glob(g) if p.is_file()}
+    out = [("package_version", __version__), ("format_sha256", _digest({**fmt, **data}))]
+    try:
+        files = {**identity.v02_closure(REPO, roots=(module,)), **data}
+    except RuntimeError as x:
+        return tuple(out + [("closure_sha256", None), ("files", 0),
+                            ("note", f"the import closure could not be resolved: {x}")])
+    return tuple(out + [("closure_sha256", _digest(files)), ("files", len(files))])
 
 
 def inside(p: pathlib.Path, base: pathlib.Path) -> bool:
@@ -119,12 +171,12 @@ def gate_sources(sources: list, release: Optional[str]) -> Optional[dict]:
     if release:
         v = releases.check(release)
         if not getattr(v, "ok", False):
-            raise AdapterRefused(f"release {release!r} does not verify: {getattr(v, 'reason', 'no verdict')}")
+            raise NotReleased(f"release {release!r} does not verify: {getattr(v, 'reason', 'no verdict')}")
     found = {}
     for s in sources:
         v = releases.covers(release_path(s.path), s.sha256)
         if v is None or not getattr(v, "ok", False):
-            raise AdapterRefused(f"refused: {s.rel}: no verified release covers this file with sha256 {s.sha256[:16]}…"
+            raise NotReleased(f"refused: {s.rel}: no verified release covers this file with sha256 {s.sha256[:16]}…"
                                  + (f" ({v.reason})" if v is not None else "")
                                  + " (metaplan C4: only released files are read; a synthetic fixture must be listed in "
                                  "analytics/fixtures/index.json)")

@@ -17,7 +17,7 @@ name: Conformance (v15 market in every port)
 
 on:
   pull_request:
-    branches: [main, "dev/main", "release/1.0"]
+    branches: [main, "release/1.0"]
     paths:
       - "ports/**"
       - "conformance/**"

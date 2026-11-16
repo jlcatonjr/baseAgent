@@ -7,6 +7,89 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
+  `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
+  control record and five T51 models), imported straight from the repository into a `defaults` results root, only
+  while a verified release covers every file read (#342). Adapters gain `exp1.read_controls`, `exp1_t51.read_t51` and
+  `_gate.NotReleased`.
+- `defaults sync --dry-run`: checks every catalogue entry without importing and lists unknown keys as masked key paths
+  with file counts, instead of stopping at the first (all of them for T51 entries, whose key checks now all run before
+  any value check). Exits 1 unless every entry is clean.
+- Imported Experiment 1 experiments record `source.importer`: the package version, `closure_sha256` (the importer's
+  module closure and the measure dictionary) and `format_sha256` (the files that decide the mapping). `defaults sync`
+  and `list` report an entry whose `format_sha256` has changed, and `sync --reimport ID` imports it anew. The earlier
+  experiments are kept and the new ones' `supersedes` names them, as a changed source now does too.
+- A second synthetic T51 fixture, `exp1-shapes/t51/synthetic-model-v11`, in the result writer's full shape.
+
+### Changed
+- `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+- A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
+  (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
+- The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
+  announcing a release.
+- Toolchain: researchteam v1.1.4 and agentteams v1.1.3 (#352), which also completes the researchteam Layer 2 sync at the
+  1.1 pins that 1.1.0's known issues deferred. baseAgent adopts the operator-signed S-10 first-party toolchain group
+  (`.agentteams/toolchain-group.json`, sequence 1). Releases of agentteams, researchteam and mathAgents skip the 14-day
+  cooldown and the per-release operator row; the vulnerability search, Rule S-9's signed-tag check and the
+  latest-stable rule still apply.
+- The root `AGENTS.md` is now agentteams' Goose render (#355), replacing the hand-restored `content v=1` bridge. With
+  Codex unfrozen (D73) every `--update` and autosync re-renders it, so the F1 restore is retired. Goose now reads the
+  same v3 constitutional core as the other surfaces.
+- `.claude/CLAUDE.md`: the "Rule S-10: the 14-day cooldown stands" section, deferred in 1.1.0's known issues, is
+  replaced by a short section on Rule S-10 and the group; the projection rule's `AGENTS.md` wording is corrected.
+
+### Fixed
+- `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).
+- The T51 importer accepts the manifest fields the result writer records (`unconstrained` at the top level; `world`,
+  `tier` and `unconstrained` under `manifest`), so `defaults sync` imports the five T51 models instead of refusing
+  them. `unconstrained` is kept in each run's `source`.
+- The T51 importer accepts every model-profile key the experiment config allows (`min_p`, `top_k`, `reasoning` and
+  `jev_instruction` were missing), and checks a `reasoning` object's keys against `llm.reasoning_values`. Four of the
+  five T51 models were refused on these. `limits` may carry `trader_budget_opt_out`. A `served_by` provider or model
+  that the reply didn't name (null in the record) is imported as "(unreported)" instead of refusing the record.
+
+## [1.1.0] - 2026-11-11
+
+Tagged `v1.1.0` on `release/1.1` (tag object `6ea7cdb2`, peeled `28a09815`), signed by the operator with the release
+key. The first release on `release/1.1`, cut from `main` at `653ee67a`. Its number matches the agentteams, researchteam and
+mathAgents v1.1.0 releases it pins (Jim, 9 November 2026). It replaces the 2.0.0 label of 6 November (D-4); no 2.0.0
+was ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 2.0 stay announced for 2.0
+(`STABILITY.md`). Experiment 1 v1.0 is closed and is reproduced from its 0.2.x tags and wheels
+(`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`); no Experiment 1 pin moves with this release.
+
+### Changed
+- `baseagent.__version__` is `1.1.0`. (It was `2.0.0.dev0` on `main` from 6 to 9 November, when the release was
+  labelled 2.0.0 and the breaks announced for 2.0 were moved to 3.0; both are undone, and the deprecation text, docs
+  and ports say 2.0 again.)
+- **Toolchain pins move to the coordinated 1.1 releases**, each a verified signed tag pinned by its peeled commit:
+  agentteams `v1.1.0` (`9b16fb54`) and researchteam `v1.1.0` (#323, `b5e892a9`), then researchteam `v1.1.1`
+  (`8f4dfd51`; #326, `3659ae90`) in `toolchain.lock`; the `proofs` extra pins mathAgents `v1.1.0` (`274bceaa`), now
+  installed from the public `jlcatonjr/mathAgents` repository, and CI no longer uses a deploy key (#328, `b9b0d959`).
+  Jim's Ed25519-signed line-move rows `release-line-agentteams-1.1` and `release-line-researchteam-1.1` record the
+  move from the 1.0 line (#334, `35d7ef31`).
+- **agentteams projects the project rules itself** (BA-9a; #333, `653ee67a`). `brief.json` names `.claude/CLAUDE.md`
+  as `project_rules_source`, and `agentteams --sync-project-rules` writes the copies into
+  `.github/copilot-instructions.md` and `.goosehints`, a reference into `AGENTS.override.md`, the pointers in the
+  orchestrator and security agent files, and `references/agent-surface-matrix.md`. The interim
+  `scripts/sync_project_rules.py` and its hand-made matrix are retired; `tests/test_project_rules_projection.py` checks
+  agentteams' blocks. On Copilot the orchestrator's and security's Project-Specific Notes now sit before the first
+  generated fence, inside GitHub's 30,000-character agent body limit.
+- D68 is resolved: under mathAgents v1.1.0 the nine pipeline agents' M6 pilot text is conditional on `mcp_grants`,
+  and baseAgent grants none (VERIFIED row, #334).
+- **Codex is unfrozen** (D73). agentteams (v1.0.4 at D73, v1.1.0 from the 1.1.0 lock) renders the team for Codex under
+  `write_policy: "orchestrator-only"`.
+  A role gate limits every spawned agent to read-only tools, and it holds only through `.codex/confined-run.example.sh`.
+  Starting `codex` directly is unsupported. `.codex/hooks.json` now wires agentteams' role gate in place of
+  `scripts/codex_confine_hook.py`, as D59 decided. The adopted agents keep their committed Codex files until 1.2.0, and
+  mathAgents' pipeline is not operational on Codex. Guide and confinement test: `docs/operator/codex-confined-launch.md`.
+
+### Added
+- **Experimental: `augment.backends.tool_chat`**, a tool-use chat backend: one sealed tool call per decision, built on
+  the OpenRouter `ChatBackend`, for the AgenticCapital alignment work (`dev/agenticcapital-alignment`). It isn't in
+  `augment.__all__` and isn't part of the public surface (`STABILITY.md`). Its only caller is the exploratory
+  script-prompt battery, `Projects/AgenticCapital/experiment1/exploratory/script_prompt_battery/`. The battery and
+  its records are exploratory, not part of Experiment 1, and outside its identity; its own tests run from that folder,
+  not in CI.
 - Analytics as a framework feature, version 1 (experimental; report
   `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md` §6, F1–F4 and S3, M1, M4, R1):
   `baseagent.analytics` (declarations with read-only scalar facets, a collector that records when each value was
@@ -252,6 +335,19 @@ private and is never published.
 - `ports/README.md`, `ports/endojs/README.md`: stale figures re-measured, each labelled with its settings, command and
   commit (Endo.js Schelling 0.917 -> 0.928 since `8b906111`; Sugarscape 211 -> 241 since `fefebe62`; C Sugarscape
   229 -> 249); the stale test count dropped.
+
+### Known issues
+- Deferred to 1.1.x or `main` (Jim, 11 November 2026): CX-4b; the researchteam Layer 2 sync at the 1.1 pins (done on `main`, #352); removing
+  the S-10 section from `.claude/CLAUDE.md` once every rendered surface carries the 2026-10-29 text (done on `main`;
+  see [Unreleased]); the stale
+  `"frozen_surfaces": ["codex"]` entry in `brief.json` (Codex is unfrozen by D73); and a re-check of the
+  orchestrator roster.
+- The eight `retrieval-*.reference.md` files still name the retired `scripts/sync_project_rules.py`; agentteams' shrink
+  policy keeps them until a later render.
+- `baseagent.analytics.adapters.exp1` looks for final events under `final/events_vN/`, but the folder is
+  `final/events_final_vN/`, so `--events` copies nothing for final records (found 11 November; not fixed in 1.1.0).
+- The `test_lean_roles_keep_their_commands` cases of `tests/test_codex_confine_hook.py` fail where the `mathagents`
+  package is absent or older than the pin, by design (the hook fails closed); CI deselects them.
 
 ## [1.0.1] - 2026-10-19
 

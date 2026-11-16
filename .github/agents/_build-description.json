@@ -292,6 +292,22 @@
     "delivery": "handoff"
   },
   "authorized_managers": [
-    "ops-team"
-  ]
+    "ops-team",
+    "infrastructure-management"
+  ],
+  "memory_index_extra_dirs": [
+    "docs/operator",
+    "Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacemen[t].md",
+    "Projects/AgenticCapital/integration/kevin-2026-09-30/K2-conformance-tabl[e].md",
+    "Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-3[0].md",
+    "Projects/AgenticCapital/integration/kevin-2026-09-30/K10-temperature-evaluatio[n].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/READM[E].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/01-agent-architecture-guid[e].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/02-adding-opus-haiku-lun[a].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/03-remediation-report-2026-11-0[2].md",
+    "Projects/AgenticCapital/experiment1/READM[E].md",
+    "Projects/AgenticCapital/experiment1/BRIEF-what-experiment-1-can-sho[w].md",
+    "Projects/AgenticCapital/experiment1/EXPLAINER-what-experiment-1-measure[s].md"
+  ],
+  "project_rules_source": ".claude/CLAUDE.md"
 }

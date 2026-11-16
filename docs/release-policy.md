@@ -1,21 +1,25 @@
-# Release policy (coordinated v1.0.0)
+# Release policy (coordinated v1.0.0; v1.1.0 with the 1.1.0 toolchain)
 
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
 `tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 8, 2026-10-17). This file restates it for baseAgent
 and adds baseAgent's own rules; an addition may tighten the shared policy, never weaken it. Wherever this file is
-silent, the shared policy governs. Decisions: D51-D53, D63
+silent, the shared policy governs. Decisions: D51-D53, D63, D73
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`).
 
 How collaborators work within this policy (branches, installs, contributions, backports): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Versions and branches
-- Semantic versioning; the 1.x line supports agentteams 1.x. The PEP 440 version in `baseagent/_version.py` maps to
-  the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.0.0` is `v1.0.0`.
-- `main` is the trunk. `release/1.0` is cut at the first 1.0 RC and takes backports only (a cherry-pick PR of a fix
-  already merged to `main`). After `v1.0.0`, `main` moves to `1.1.0.dev0`. Patch releases `v1.0.N` are tagged on
-  `release/1.0`.
+- Semantic versioning. The 1.x line supports agentteams 1.x. 1.1.0 (tagged `v1.1.0` on 11 November 2026, peeled `28a09815`) is numbered so that baseAgent's
+  number matches the agentteams, researchteam and mathAgents v1.1.0 releases it pins (Jim, 9 November 2026). This
+  replaces the 2.0.0 label of 6 November (D-4); no 2.0.0 was ever tagged. The PEP 440 version in
+  `baseagent/_version.py` maps to the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.1.0` is `v1.1.0`.
+- `main` is the trunk. A line's release branch is cut at its first release and takes backports only (a cherry-pick PR
+  of a fix already merged to `main`). `release/1.1` was cut at `v1.1.0`, and patch releases `v1.1.N` are tagged on it.
+  After `v1.1.0`, `main` is `1.2.0.dev0`. `release/1.0` (`v1.0.N`) takes fixes on request.
+- 1.1.0 is the release after 1.0.1 and carries no breaking change. The breaks announced for 2.0 (facets by default,
+  removal of the 0.1 import aliases) stay announced for 2.0 (`STABILITY.md`).
 - Older lines take fixes only on request: `release/0.1` (Experiment 1's 0.1 record) and `release/0.2` (Experiment 1's
-  final runs, pinned to v0.2.1; a fix there would be v0.2.2).
+  final runs, pinned per configuration to v0.2.3 to v0.2.9; `Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
 
 ## Tags
 - Annotated and SSH-signed by the operator (`git tag -s`, `gpg.format=ssh`) with the agentteams release key
@@ -32,21 +36,31 @@ How collaborators work within this policy (branches, installs, contributions, ba
   with repository config neutralised:
   `git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c gpg.ssh.allowedSignersFile=$HOME/.config/agentteams/allowed_signers verify-tag <tag>`,
   and the key fingerprint is checked, not only "Good signature".
-- baseAgent addition: Experiment 1's own pins (the v0.2.1 wheel hash and commit in `config/experiment1_v16.json`) are
+- baseAgent addition: Experiment 1's own pins (the wheel hash and commit in each `config/experiment1_vNN.json`) are
   not moved by any release; they change only through the T5-1 amendment process.
 
 ## Autosync
-- Paused (D49) until researchteam's blocker 1 lands and all four `v1.0.0` tags exist. Under shared-policy draft 9 (operator ruling
-  2026-10-18) it stays paused until researchteam v1.0.1 is tagged and consumers pin it. Then the managed gate follows
-  verified `v1.0.*` tags on the release line, never moves a release pin to `main`, and refuses to rewrite a
-  release-locked lock.
+- **Re-enabled on 10 November 2026** under researchteam v1.1.1 (its first run, 42735899937, was a no-op). It was paused
+  (D49) through the 1.0 cut and until researchteam v1.0.1 (shared-policy draft 9, operator ruling 2026-10-18).
+  researchteam v1.1.1's gate offers a stable lock only final releases (the v1.1.0 gate had offered `v1.1.1-rc.1`,
+  #324, closed unmerged). The managed gate follows verified tags on the release line (`v1.1.*` now), never moves a
+  release pin to `main`, and refuses to rewrite a release-locked lock. Its pull requests are merged only after the
+  test workflow passes on their exact head (see "Operator-only actions").
 
 ## Codex and AGENTS.md (#210)
 - Frozen for 1.0 (D63; shared policy s5, operator ruling 2026-10-16): baseAgent's roster includes adopted agents, which
-  agentteams 1.0 cannot narrow on Codex, so the sync renders Copilot, Claude and Goose only and `.codex/` and
-  `AGENTS.md` stay as committed. They become orchestrator-only (D52) with agentteams' 1.0.x Codex `write_policy`
-  interop backport. Jim's Ed25519-signed #210 row records this. A cooperative opt-in needs a later signed operator
-  decision and is not part of 1.0.
+  agentteams 1.0 cannot narrow on Codex, so the 1.x sync rendered Copilot, Claude and Goose only.
+- **Unfrozen in 1.1.0** (D73, which named it 2.0.0; Jim, 6 November 2026; it partly supersedes D63, and Jim's Ed25519-signed row supersedes
+  the #210 row). agentteams (v1.0.4 at D73, v1.1.0 from the 1.1.0 lock) renders the team natively under `write_policy: "orchestrator-only"` (D52): a role
+  gate (`.agentteams/bin/codex-role-gate.py`, wired by `.codex/hooks.json`) limits every spawned agent, adopted ones
+  included, to the read-only `agentteams_readfs` tools. It holds only through agentteams' launcher,
+  `.codex/confined-run.example.sh`, which pins the hook files' digests and runs Codex with the bypass flags inside the
+  OS sandbox (D60, signed with D73). A direct `codex` start is unsupported. Operator guide and the confinement test:
+  `docs/operator/codex-confined-launch.md`.
+- Still deferred to 1.2.0 (agentteams' Codex interop for adopted agents, #319, in v1.1.0): native Codex files for the
+  adopted agents, and mathAgents' pipeline on Codex (D61, D67). Until then the adopted agents' committed Codex files
+  stay as they are, and the nine are not operational on Codex. `AGENTS.md` stays Goose's entry file; Codex reads
+  `AGENTS.override.md`.
 
 ## Joint cut (baseAgent is last: agentteams -> researchteam -> mathAgents -> baseAgent)
 - Phase R: sync from a detached checkout at the signed agentteams RC; the pinned `goose-readfs-mcp.py`;

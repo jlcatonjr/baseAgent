@@ -30,6 +30,7 @@ from baseagent.checks import runs as runs_check  # noqa: E402
 SHAPES = ROOT / "analytics" / "fixtures" / "exp1-shapes"
 CONTROLS = SHAPES / "controls_v99.json"
 T51 = SHAPES / "t51" / "synthetic-model"
+T51_V11 = SHAPES / "t51" / "synthetic-model-v11"   # the writer's full shape (2026-11-12)
 
 
 shapes = _shared_shapes()
@@ -297,6 +298,21 @@ def test_status_and_reference_are_taken_as_the_data_says(tmp_path, root, monkeyp
 
 
 # -- the CLI ------------------------------------------------------------------------------------------------------
+def test_events_are_found_beside_a_final_record(tmp_path, monkeypatch):
+    d = tmp_path / "final"
+    shutil.copytree(SHAPES, d)
+    (d / "controls_v99.json").rename(d / "controls_final_v99.json")
+    (d / "controls_v99_runs.jsonl.gz").rename(d / "controls_final_v99_runs.jsonl.gz")
+    (d / "events_v99").rename(d / "events_final_v99")
+    _release(monkeypatch)
+    out = tmp_path / "out"
+    out.mkdir()
+    made = exp1.import_controls(d / "controls_final_v99.json", out, events=True)
+    runs = [json.loads(x) for x in gzip.decompress((out / made["experiment"] / "runs.jsonl.gz").read_bytes())
+            .decode().splitlines() if x]
+    assert any(r["files"] for r in runs)
+
+
 def test_cli_imports_into_a_registered_root(tmp_path, root, monkeypatch, capsys):
     monkeypatch.setenv("BASEAGENT_RESULTS_REGISTRY", str(tmp_path / "reg.json"))
     results.add_root(str(root), "imports")
@@ -393,6 +409,77 @@ def test_t51_groups_by_phase_tier_and_cohort_and_carries_the_records_own_flags(t
     assert len(kinds) == 3                                      # the fixture covers all three cases
 
 
+def test_t51_imports_the_writers_full_shape(root):
+    """The v11 fixture (exp1_shapes._result_v11) carries what the writer records beyond the 2026-10-30 listing:
+    `unconstrained` (top level and under `manifest`, with world and tier), every optional profile key, a budget opt-out
+    and nulls in served_by. It imports as a synthetic source; each run keeps `unconstrained` and the profile in its
+    source, and a null in served_by becomes "(unreported)" (the run schema takes strings)."""
+    made = exp1_t51.import_t51(T51_V11, root)
+    seen, profiles, unreported = set(), set(), 0
+    for m in made:
+        assert _check(root / m["experiment"])[0] == []
+        for r in _runs(root / m["experiment"]):
+            src = json.loads((T51_V11 / f"{r['run_id']}.result.json").read_text())
+            assert r["source"]["unconstrained"] is src["unconstrained"] is r["run_id"].startswith("LS-A")
+            assert "unconstrained" not in r["params"]          # provenance only: config ids are unchanged
+            assert r["source"]["model"] == src["model"]         # one profile per folder
+            seen.add(r["source"]["unconstrained"])
+            profiles |= set(src["model"]) - {"slug", "provider", "temperature", "top_p", "max_tokens",
+                                             "frequency_penalty", "presence_penalty", "seed_policy"}
+            unreported += r["llm"]["served_by"] == [["(unreported)", "synthetic-model"],
+                                                    ["synthetic-provider", "(unreported)"]]
+    assert seen == {True, False}
+    assert profiles == {"min_p", "top_k", "reasoning", "jev_instruction"}
+    assert unreported == 2                                      # one run per cell has the nulls
+
+
+def _v11_copy(tmp_path, change) -> pathlib.Path:
+    d = _copy_shapes(tmp_path) / "t51" / "synthetic-model-v11"
+    for f in sorted(d.glob("*.result.json")):
+        r = json.loads(f.read_text())
+        change(f.name, r)
+        f.write_text(json.dumps(r))
+    return d
+
+
+@pytest.mark.parametrize("change, match", [
+    (lambda name, r: r.update(unconstrained="yes"), "unconstrained: expected true or false"),
+    (lambda name, r: r["model"].update(reasoning={"effort": "low", "budget": 9}), r"\.model\.reasoning: unknown key.*budget"),
+])
+def test_t51_refuses_a_bad_unconstrained_or_reasoning_key(tmp_path, root, monkeypatch, change, match):
+    d = _v11_copy(tmp_path, change)
+    _release(monkeypatch)
+    with pytest.raises(exp1.AdapterRefused, match=match):
+        exp1_t51.import_t51(d, root)
+
+
+def test_t51_allowlists_cover_the_result_writers_manifest_keys():
+    """Drift guard: llm_runner.result_record copies MANIFEST_KEYS into the record, top level and under `manifest`.
+    Read from the writer's source text (importing it binds the experiment's simulation)."""
+    import ast
+    import re as _re
+    text = (ROOT / "baseagent" / "production" / "llm_runner.py").read_text()
+    m = _re.search(r"^MANIFEST_KEYS = (\(.*?\))$", text, _re.M)
+    assert m, "MANIFEST_KEYS is no longer a one-line tuple in llm_runner.py; update this guard"
+    keys = set(ast.literal_eval(m.group(1)))
+    assert "unconstrained" in keys and len(keys) == 11
+    assert keys <= exp1_t51.RESULT_KEYS
+    assert keys <= exp1_t51.RESULT_MANIFEST_KEYS
+
+
+def test_t51_model_profile_allowlists_cover_every_experiment_config():
+    """Drift guard: the writer accepts exactly llm.profile_keys + llm.optional_profile_keys of the experiment config
+    (llm_runner, `unknown = sorted(set(frozen) - ...)`), and reasoning over llm.reasoning_values. Every config version
+    is checked, so results written under an older one are covered too."""
+    cfgs = sorted((ROOT / "Projects" / "AgenticCapital" / "experiment1" / "config").glob("experiment1_v*.json"))
+    assert cfgs, "no experiment1 config found"
+    for p in cfgs:
+        llm = json.loads(p.read_text()).get("llm") or {}
+        assert set(llm.get("profile_keys", ())) | set(llm.get("optional_profile_keys", ())) <= exp1_t51.LLM_MODEL_KEYS, \
+            p.name
+        assert set(llm.get("reasoning_values") or ()) <= exp1_t51.REASONING_KEYS, p.name
+
+
 def test_controls_halt_when_no_declared_cell_key_matches_the_runs(tmp_path, root, monkeypatch):
     """A6: the summary's cell keys in another format would make the runs-per-cell check compare nothing."""
     d = _copy_shapes(tmp_path)
@@ -470,3 +557,31 @@ def test_the_real_release_check_covers_both_adapters(tmp_path, root, monkeypatch
         exp1.import_controls(src / "controls_v99.json", root)
     with pytest.raises(exp1.AdapterRefused, match="no verified release covers"):
         exp1_analysis.convert_file(src / "t51" / "synthetic-model" / "ANALYSIS.json")
+
+
+def test_an_import_records_its_importer(root, monkeypatch):
+    """source.importer (the T51 remediation plan, R3): the package version and a sha256 over the import closure's files;
+    left out while BASEAGENT_FIXED_TIME is set, so fixtures regenerate byte-identically."""
+    from baseagent import __version__
+    monkeypatch.delenv("BASEAGENT_FIXED_TIME", raising=False)
+    [m] = [x for x in exp1_t51.import_t51(T51_V11, root)]
+    for name in ("experiment.json", "manifest.json"):
+        imp = json.loads((root / m["experiment"] / name).read_text())["source"]["importer"]
+        assert imp["package_version"] == __version__ and len(imp["closure_sha256"]) == 64 and imp["files"] > 20
+        assert len(imp["format_sha256"]) == 64 and imp["format_sha256"] != imp["closure_sha256"]
+    assert exp1.importer_identity() == exp1_t51.importer_identity()          # exp1 reaches exp1_t51 (its CLI)
+    monkeypatch.setenv("BASEAGENT_FIXED_TIME", "2026-10-30T00:00:00Z")
+    assert exp1_t51.importer_identity() is None
+
+
+def test_a_refusal_names_the_module_that_holds_the_allowlist(tmp_path, root, monkeypatch):
+    d = _v11_copy(tmp_path, lambda name, r: r.update(surprise=1))
+    _release(monkeypatch)
+    with pytest.raises(exp1.AdapterRefused, match=r"extend it in baseagent/analytics/adapters/exp1_t51\.py"):
+        exp1_t51.import_t51(d, root)
+    c = _copy_shapes(tmp_path / "c")
+    s = json.loads((c / "controls_v99.json").read_text())
+    s["surprise"] = 1
+    (c / "controls_v99.json").write_text(json.dumps(s))
+    with pytest.raises(exp1.AdapterRefused, match=r"extend it in baseagent/analytics/adapters/exp1\.py"):
+        exp1.import_controls(c / "controls_v99.json", root)

@@ -1,0 +1,36 @@
+{
+  "source_ref": "origin/docs/bayesian-meeting-2026-11-02",
+  "source_commit": "4d616aea3a57d3f77c1a6606e849fdffdaeccdb2",
+  "files": [
+    {
+      "file": "all_available_comparisons.csv",
+      "source_path": "Statistics/figures/2026-11-02/all_available_comparisons.csv",
+      "sha256": "19588698b515810e92ca07f94cf33f219a92b8cfed55a9c17657ffcb52ce25d8"
+    },
+    {
+      "file": "source_manifest.json",
+      "source_path": "Statistics/figures/2026-11-02/manifest.json",
+      "sha256": "e64b1d19444896f08ca06c668bf5fc2efb23392e5b98d397f78b12e274cd8590"
+    },
+    {
+      "file": "SOURCE_FIGURES_README.md",
+      "source_path": "Statistics/figures/2026-11-02/README.md",
+      "sha256": "9d3c914b84f9e153aadaf97706ecd40bdedeed62e5833b3f846ca30ad72b71d6"
+    },
+    {
+      "file": "SOURCE_HANDOFF.md",
+      "source_path": "Statistics/BAYESIAN_ANALYSIS_HANDOFF_2026-11-01.md",
+      "sha256": "038f7c6a55af2b32df5e10e2f023431cedc88bc05f2e4434ed3a0bdceddca51a"
+    },
+    {
+      "file": "SOURCE_AMBIGUITY_DISCLOSURE.md",
+      "source_path": "experiment1/plan/BAYESIAN_PREREGISTRATION_AMBIGUITY_2026-10-28.md",
+      "sha256": "56542a848a6fbb91c9eade6710b9f9e297834ae4ddca24c69226c16c75dd37a7"
+    },
+    {
+      "file": "all-models-all-comparisons.pdf",
+      "source_path": "Statistics/figures/2026-11-02/all-models-all-comparisons.pdf",
+      "sha256": "f3ddd36c8e2100c569d23c606167b4873b2bafe2ff61651501e2e52c0d3a7697"
+    }
+  ]
+}

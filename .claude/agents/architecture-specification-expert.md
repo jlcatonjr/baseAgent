@@ -2,6 +2,7 @@
 name: Architecture and Object-Capability Specification Expert — baseAgent
 description: "Component expert for Architecture and Object-Capability Specification in baseAgent — prepares Component Briefs, reviews drafts against brief checklist, approves deliverables"
 tools: Read, Grep, Glob, Task
+model: opus
 ---
 
 <!--

@@ -1,0 +1,6 @@
+model,confirmatory_runs,opportunities,usable,possible_ambiguous,caught_prices,definition
+gemini-3.1-flash-lite,541,920717,919498,42317,38,Chat integer reply is both a legal price and usable index but decodes to a different price; Jev structured indices excluded
+gemma-4-31b-it-deepinfra,412,720873,720773,19800,11,Chat integer reply is both a legal price and usable index but decodes to a different price; Jev structured indices excluded
+gpt-4o-mini,510,721794,718988,10673,1827,Chat integer reply is both a legal price and usable index but decodes to a different price; Jev structured indices excluded
+gpt-6-luna,660,1056809,1056757,21920,40,Chat integer reply is both a legal price and usable index but decodes to a different price; Jev structured indices excluded
+jev-1.13,860,1659902,1659902,0,0,Chat integer reply is both a legal price and usable index but decodes to a different price; Jev structured indices excluded

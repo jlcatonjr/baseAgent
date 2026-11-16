@@ -33,7 +33,9 @@ contents of a released file.
 ## Making a release (operator)
 
 1. Copy `TEMPLATE.json` to `references/releases/<id>.json`. Fill every field from John's and Kevin's release, list each
-   released file with its sha256 (`shasum -a 256 <file>`), and delete `_about` and `_fields`.
+   released file with its sha256 (`shasum -a 256 <file>`), and delete `_about` and `_fields`. For entries of the
+   default results catalogue, `python -m baseagent.analytics.defaults release-files [--only ID ...] [--events]` prints
+   the `files` list (path and sha256) for exactly what `defaults sync` reads.
 2. In your own terminal, not an agent session:
    `CHECK_ONLY=1 /bin/bash -p scripts/operator/sign-release.sh references/releases/<id>.json`, then the same command
    with `ASSUME_YES=1` instead (or neither, to answer the prompt yourself). The script reads the Ed25519 private key
@@ -41,3 +43,10 @@ contents of a released file.
    `jim-operator-2026-10`), checks it is the pinned key, signs, and verifies the result. It never prints the key.
 3. Review and commit the signed record yourself. To withdraw a release, set `revoked: true` and sign it again, or
    delete the record.
+4. Before announcing a release of default-results entries, run
+   `python -m baseagent.analytics.defaults sync --dry-run [--only ID ...]` from `main` with the record merged. It
+   imports nothing, and must report every entry `clean` (exit 0). Any unknown key or refusal is fixed in the importer
+   first, then the dry run is repeated: a control record's check stops at its first value refusal, so one run may not
+   show everything.
+   Say in the release letter that it ran clean, and on which commit. This step was added on 2026-11-12, after the
+   first release's T51 entries were refused on keys the importer didn't know.

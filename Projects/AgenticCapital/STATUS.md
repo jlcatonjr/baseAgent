@@ -32,8 +32,8 @@ AgenticCapital`, then `ZITAudit`'s `#print axioms`, and confirm the envelope abo
 the cache fetch downloads GBs; not runnable in the egress-restricted dev sandbox.)**
 
 ## Bibliography discipline
-Verified and in `references/bibliography.bib` (2026-09-29): Smith (1982), Gode & Sunder (1993), Gjerstad &
-Dickhaut (1998). Still **`@reference-manager`-pending**, and to be verified and added before appearing in any
+Verified and in `references/bibliography.bib` (2026-09-29): Smith (1982; https://doi.org/10.1111/j.1465-7295.1982.tb01149.x), Gode & Sunder (1993), Gjerstad &
+Dickhaut (1998; https://doi.org/10.1006/game.1997.0576). Still **`@reference-manager`-pending**, and to be verified and added before appearing in any
 compiled deliverable: Cliff & Bruten (ZIP, 1997) and Smith (1962, convergence coefficient α).
 
 ## Integration with baseAgent (2026-09-29)

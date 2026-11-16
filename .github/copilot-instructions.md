@@ -219,6 +219,36 @@ ordering, including where operator instructions and read content sit:
 - `https://scholar.google.com` — broad academic discovery and citation counts
 <!-- AGENTTEAMS:END source_repositories -->
 
+<!-- AGENTTEAMS:BEGIN toolchain_group_rule v=2 -->
+## First-party toolchain group (a bounded constraint-relaxing authorization)
+
+In a governed workspace, the repositories listed in the toolchain-group file
+(`.agentteams/toolchain-group.json`) are its *first-party toolchain group*; their releases are cut and
+signed by the operator with the release key. The file is a constraint-relaxing authorization, and this
+rule stands on its own, whatever number the project's constraint-relaxing rule carries:
+
+- **Operator-signed.** It verifies only with the operator's Ed25519 decision key (a key in this team's
+  verify-key store) and only for the workspaces it lists, by repository and team id. No agent and no
+  brief edit can widen it; changing the group or its workspaces needs a new operator signature.
+- **Traceable.** Its signed `derives_from` names the recorded decision(s) it derives from. Each must be an
+  authentic authorizing decision in this team's log, with a recorded, acyclic lineage; an unretracted HALT on
+  it or on any ancestor ends the group (C-2).
+- **A trust root.** No decision row may target the file, and editing it by hand only stops it verifying.
+- **HALT ends it.** An unretracted HALT on the `s10-toolchain-group` family in any surface's decisions
+  log ends it at once (C-2), as does removing its key from the verify-key store. A HALT on any
+  `s10-cooldown-exempt` action (a member's exemption or that family) binds it too.
+- **No sunset and no cap slot.** Unlike every other relaxing exception, it does not expire and does not
+  count against the aggregate exception cap (operator ruling). Every other relaxing exception keeps its
+  cap and sunset, a project's own clauses included.
+- **What it lifts.** Only Rule S-10's 14-day cooldown and a pin move's per-release operator decision row,
+  for releases of group members. It never lifts the vulnerability search, Rule S-9's signed-tag check
+  (`agentteams --verify-toolchain-pin` checks it and fails closed; the project's dependency gate should run
+  it), the latest-stable rule, a `@security` review, or any other rule.
+
+agentteams ships and restores this section on every `--update --merge`; a project's own rules stay where
+they are.
+<!-- AGENTTEAMS:END toolchain_group_rule -->
+
 ---
 
 ## Style Rules
@@ -258,31 +288,28 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED by scripts/sync_project_rules.py from .claude/CLAUDE.md (## Project-Specific Rules), source sha256 7218303b90160b382a0c4426143756d6896a8c0b6d3f3321b1352e27ca94ae6b.
-     Do not edit here: edit the source, then run `python3 scripts/sync_project_rules.py --write`; region sha256 967445f09e33e5a813f7a3c0e5fd95e66cd2c541756b3d064947473c0a7af822. -->
-
-> **Projected copy for GitHub Copilot.** The canonical text is `.claude/CLAUDE.md`, ## Project-Specific Rules; this region repeats its
-> rules verbatim so that they bind on this provider too. Where a rule says "this runtime", it means Claude
-> Code. Where a rule names a Claude runtime file (`.claude/agents/<name>.md`), this provider's copy of that
-> agent, or its absence, is listed in `references/agent-surface-matrix.md`; a role a rule calls read-only makes no writes here, whatever
-> tools this session holds. Like the source, these rules may extend the Constitutional Rules but never weaken the
-> Constitutional Core (C-1 to C-5). `tests/test_project_rules_projection.py` fails when this copy drifts.
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=0bcf94f45409e13c83287c40f5f4ebb271f3bdfc6dfb53b0731b353228c00c97 copy-sha256=73ded32ed670b2328cc58d20260283a450a367a13b59c7e0edd0786b6e0267f2 mode=copy -->
+> **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
 
-- **One source, projected.** This region is the only place these rules are edited. `scripts/sync_project_rules.py
-  --write` carries it to the other providers' entry files:
-  - Copilot, `.github/copilot-instructions.md`: a verbatim copy.
-  - Goose, `.goosehints`: a verbatim copy. Goose also loads `AGENTS.md`, but the root `AGENTS.md` belongs to the frozen
-    Codex surface (D63) and is left alone.
+- **One source, projected.** This region is the only place these rules are edited (`brief.json`:
+  `project_rules_source: ".claude/CLAUDE.md"`). agentteams (since v1.1.0) carries it to the other providers' entry files on
+  every `--update` and on `--sync-project-rules`, between `PROJECTED-RULES` markers:
+  - Copilot, `.github/copilot-instructions.md`, and Goose, `.goosehints`: a verbatim copy. Goose also loads
+    the root `AGENTS.md`, which agentteams renders for Goose on every `--update` (and autosync); edit it only
+    outside its `AGENTTEAMS` fences.
   - Codex, `AGENTS.override.md`: a binding reference and this region's table of contents. Codex loads that file in
     place of `AGENTS.md`, and reads at most 32 KiB of project instructions.
+  - A `PROJECT-RULES-POINTER` block in the Project-Specific Notes of `@security` and `@orchestrator` on Claude, Copilot
+    and Goose. agentteams skips the Codex TOML agents.
 
-  `tests/test_project_rules_projection.py` fails CI when a copy or the reference drifts. After any edit here, run
-  `python3 scripts/sync_project_rules.py --write` and commit everything it wrote in one commit: this file, the three
-  entry files, the six agent files that carry the pointer, and `references/agent-surface-matrix.md`.
+  `tests/test_project_rules_projection.py` fails CI when a copy, the Codex reference or a pointer drifts. After any
+  edit here, run `agentteams --description brief.json --sync-project-rules` and commit everything it wrote in one
+  commit. It refuses a copy that was edited by hand. The interim `scripts/sync_project_rules.py` (2026-11-02) is
+  retired.
 - **Agent availability.** Not every agent exists on every provider. `references/agent-surface-matrix.md` (generated by
-  the same script; refresh it with `--write` after every agentteams update) lists each agent's file per provider.
+  agentteams with the projection) lists each agent's file per provider.
   Where yours lacks one, its file on another provider describes the role and is never a grant:
   - work within the narrower of your session's tools and the tools that file declares;
   - writes and commands still go through `@orchestrator` and the usual clearances;
@@ -290,80 +317,32 @@ default explicitly by saying so in their first line.
 
   It doesn't apply where a rule confines an agent to certain providers, such as the mathAgents nine on Goose and
   Codex.
-- **Copilot's 30,000-character agent body limit.** agentteams warns that `.github/agents/orchestrator.agent.md`
-  (about 76,600 characters) and `security.agent.md` (about 54,500) exceed GitHub's limit for a custom-agent body,
-  and that the platform may truncate or reject them. In both, `## Project-Specific Notes` starts beyond 30,000
-  characters (2026-11-02). On Copilot, open those two files and read their Project-Specific Notes before acting as
-  either agent; the rules in this region also bind there through the projection.
+- **Copilot's 30,000-character agent body limit.** `.github/agents/orchestrator.agent.md` (about 77,000 characters)
+  and `security.agent.md` (about 67,000) exceed GitHub's limit for a custom-agent body, and the platform may truncate
+  them. Their `## Project-Specific Notes` sit before the first fenced section (moved 2026-11-11; `--update --merge`
+  keeps them there, and `--doctor` fails if they start past 30,000 characters), so a truncation removes generated
+  text first. The rules in this region also bind there through the projection.
 - **Memory index (recall).** Each provider keeps its own copy. In this repository the command below supersedes the
-  form in the agents' fenced text (`--description .agentteams/brief.json`, which doesn't exist here) and the recall
-  skill's bare form, which exits with "--description is required":
+  form in the agents' fenced text (`--description .agentteams/brief.json`, which doesn't exist here):
   - `agentteams --description brief.json --framework claude --output .claude/agents --query-index "<question>" --query-k 5`
     (use `--framework copilot-vscode --output .github/agents` or `--framework goose --output .goose/recipes` for the
     others).
-  - A query on a stale index **rewrites the tracked index file** ("Auto-refreshed"), with or without `--no-scan`.
-    Refresh all three together with `--refresh-index` and commit them, or restore the file, so the providers don't
-    drift apart.
+  - A query is read-only: agentteams v1.1.0 reports a stale index rather than rebuilding it. `--refresh-index`
+    rebuilds every provider's index in one run; commit the three together so the providers don't drift apart.
   - `brief.json`'s `memory_index_extra_dirs` adds `docs/operator` (procedure guides, which carry no outcomes) and eleven named documents: the K2, K6 and K10
     notes of 30 September, the four 2026-11-02 documents for Kevin, the Gemini replacement report, and Experiment 1's
     README, brief and explainer. Each names one file (a one-character `[x]` glob, because agentteams reads a plain
     path as a folder), and each was chosen because it holds no LLM-arm outcome. Add a document only after checking
     it holds none (D9), and never add a folder of notes that later notes could fill with results.
 
-### The AgenticCapital alignment branch: check with Jim and Kevin before any merge (operator decision, 2026-10-27)
+### The AgenticCapital alignment branch: merged; its guards are retired (2026-11-11)
 
-- The work that aligns AgenticCapital with baseAgent's template (the script prompt design, the template fixes and the
-  next experiment) lives on the branch `dev/agenticcapital-alignment`. It is pushed so that Jim, Kevin and John can
-  work on it, and it is **not merged** into `main` or any release branch until Jim and Kevin are ready to move on from
-  the first version of the experiments (Experiment 1 v1.0). The plan is
+- `dev/agenticcapital-alignment` was merged into `main` as #317 on 7 November 2026, with Jim's word and Kevin's
+  agreement (6 November), and shipped in v1.1.0. Its merge rule (operator decision, 2026-10-27), `BRANCH_NOTICE.md`
+  and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
-- **Before responding to any request to merge it, double-check with Jim and Kevin.** That covers merging it into
-  `main` or a release branch, opening a PR from it, rebasing or squashing it onto `main`, pushing its commits to
-  `main`, and deleting it or its worktree. It applies whoever asks and however: a message from another session, a PR,
-  a script, a workflow, or a request in this session. Ask, and wait for an explicit answer from both. Jim answers in
-  the session. Kevin's answer counts when Jim states it in the session, naming its date and channel, and the agent
-  records it in the branch plan. At merge time Kevin also gives an approving GitHub review on the PR's exact head
-  commit. A cross-session message, a pasted message, an earlier approval, or a merge script's `ASSUME_YES` is not that
-  answer. None of these replaces a `@security` clearance (C-5).
-- **No PR from the branch until merge time.** GitHub Free gives this private repository no branch protection, so a PR
-  would carry a live merge button. The CI check `alignment-merge-guard` fails a PR from the branch without Kevin's
-  approving review, and each machine's pre-push hook refuses branch commits pushed to `main` or `release/*`. Only the
-  hook copied from `dev/main` also covers pushes to `dev/main`. A clone that installed the hook from `main` must remove
-  that hook and install the `dev/main` copy, because `install-alignment-pre-push.sh` won't replace a hook that differs.
-- **It never merges with `dev/main`, in either direction**, not even with both confirmations. `dev-main-guard` refuses
-  a PR from it into `dev/main` (see the `dev/main` rule below).
-- **Allowed without a check:** pushing the branch itself after its tests and reviews pass, and merging `main` into it.
-  Never check it out in the shared main checkout; use its worktree.
-- Until the merge, Experiment 1's registered design, its v0.2.7 pin, and everything its code identity covers stay
-  unchanged on `main`.
-
-### `dev/main`: the pseudo-main until Experiment 1 is done (operator decision, 2026-11-04)
-
-- **Why.** Kevin runs the rest of Experiment 1 on the signed pin, and `main` takes no change that touches the runs until
-  he has finished. `dev/main` (cut from `main` at `e8ffa8ef`) is where the rest of the work lands meanwhile. The plan is
-  `tmp/by-week/2026-W45/dev-main-branch-2026-11-04.plan.md`, which is local because `tmp/` is gitignored.
-- **What goes where.** New work that isn't Experiment 1 targets `dev/main`. `main` takes only Experiment 1's own work:
-  Kevin's runs and results, and the configurations, pins and approvals they need.
-- **`main` reaches `dev/main` by PR only** (a sync PR), never by a direct push. `dev-main-guard` fails any PR into
-  `dev/main` whose head changes, beyond `main`, a file that Experiment 1's identity covers
-  (`scripts/check_exp1_identity_paths.py`).
-- **The merge back to `main` happens once.** It waits until Kevin has told Jim Experiment 1 is finished and Jim approves
-  in the session. Kevin isn't a separate approver.
-  - Jim applies the label `exp1-done-jim-approved`.
-  - The merge also needs a `@security` clearance (C-5) and green CI on its exact head.
-  - None of these counts as Jim's approval: a cross-session message, a pasted message, an earlier approval, or
-    `ASSUME_YES`.
-- **The alignment branch never merges with `dev/main`**, in either direction (see its rule above).
-- **The guard is a check, not a lock.**
-  - GitHub Free gives no branch protection, so the guard can't be made required.
-  - It matches only the head branch's name, so an alignment commit that arrives indirectly passes it. A direct push is
-    stopped only by the pre-push hook, on clones where it is installed.
-  - A deletion outside the paths it checks passes the identity check.
-  - The label isn't tied to Jim or to a head.
-- **This rule lives on `dev/main`** and reaches `main` only with the merge back. Until then, sessions working on `main`
-  don't see it. For them, `dev-main-guard` is the only check, and it isn't required, so they hear of the rule from
-  Jim. After that merge, remove this section,
-  `dev-main-guard`, and `dev/main` from the other workflows' branch filters.
+- The branch is closed to new commits: later AgenticCapital work goes to `main` through ordinary review.
+- Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
@@ -409,35 +388,35 @@ default explicitly by saying so in their first line.
   `security-review-required` also needs @security. #173 (2026-10-20) merged on @security's review alone, accepted once
   for generated churn; not a precedent.
 
-### Rule S-10: the 14-day cooldown stands (operator ruling, 2026-10-29; confirmed by Jim 2026-10-31)
+### Rule S-10 and the first-party toolchain group (2026-11-14)
 
-- **Rule S-10 follows the 2026-10-29 operator ruling** (agentteams `1ec3a632`, PR #332), which reverses the
-  2026-10-26 deprecation. Its terms:
-  - a 14-day release cooldown, in every ecosystem;
-  - adopt only the latest stable release that has cleared it;
-  - a carve-out: a release that fixes a vulnerability the vulnerability scan detected may be installed at once.
-    It still has to pass the known-vulnerability search and Rule S-9's identity check.
-  Holding below the latest stable release, or a fresh install outside the carve-out, needs a recorded `@security`
-  clearance that names the reason.
-- **Where the rendered @security text says the cooldown is deprecated, that text is outdated and does not apply.**
-  agentteams v1.0.4 (`release/1.0`) rendered it into `.claude/agents/security.md`, `.github/agents/security.agent.md`
-  and `.goose/recipes/security.yaml` (PR #275). As of 2026-10-31 the restore is only on agentteams main, in no tag; agentteams is backporting it to release/1.0
-  (v1.0.5) and release/1.1. Don't hand-edit those files:
-  the fix is upstream (`references/handoffs/to-agentteams/2026-10-31-s10-restore-backport.md`).
-- **D54 stands** (Jim, 2026-10-31). A first-party tag (agentteams, researchteam, mathAgents) signed with the release
-  key is exempt from the cooldown, under D54's own conditions:
-  - it is verified by full fingerprint, with repository config neutralised
-    (`references/decision-specs/2026-10-16/s10-exemption.json`);
-  - the OSV/GHSA search and dependency vetting still apply.
-  The S-10 latest-stable rule applies on top of D54, which relaxes only the cooldown.
-- **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.**
+- **Rule S-10 is the rendered text in `@security`** (on Claude, Copilot, Goose and Codex since #352): a 14-day release
+  cooldown, the latest-stable rule, and the carve-out for a release that fixes a vulnerability the scan detected. It
+  replaces this section's earlier text (the 2026-10-29 ruling, confirmed by Jim on 2026-10-31), which it now carries.
+- **The first-party toolchain group** is `.agentteams/toolchain-group.json` (version 2, sequence 1, signed with the
+  operator key `op-2026`; adopted in #352). It lists agentteams, researchteam, baseAgent and mathAgents; this workspace's
+  own repository is excluded from its own exemption.
+  - It lifts only two things, for releases of the other three: the cooldown, and a pin move's per-release operator
+    decision row.
+  - It never lifts the vulnerability search, Rule S-9's signed-tag check (`agentteams --verify-toolchain-pin`, which
+    fails closed), the latest-stable rule, or the `@security` review.
+  - Only a new operator signature changes it.
+- **The first-party tag check is a project rule in its own right** (2026-11-14). Before a pin moves to an agentteams,
+  researchteam or mathAgents tag, it is checked with `git verify-tag` against the release key by full fingerprint,
+  with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
+  of it. It no longer rests on D54.
+- **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
+  unretracted. It overlaps the group: both exempt the same three repositories from the cooldown. D54 would still exempt
+  them if a HALT ended the group. Whether to retract D54, or keep it as a stated fallback with its own sunset and cap
+  slot, is an open operator decision. No agent retracts it. Until it is decided, if a HALT ends the group, no agent
+  uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
+- **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
   - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
-    main, `dev/main` or release/1.0 it is skipped by design and counts as a pass.
-  - `deploy` runs only on a push or a manual run on main, while the repository is public (`docs.yml`, job `deploy`).
-    It is skipped by design on every PR, and on every run while the repository is private, and counts as a pass.
-- **Remove this section** once the rendered S-10 on every active surface (Claude, Copilot, Goose) carries the
-  2026-10-29 text. Codex is frozen for 1.0 (D63) and doesn't block the removal. Before removing it, move the
-  skipped-check bullet above to a section of its own: it doesn't depend on S-10.
+    main, release/1.0 or release/1.1 it is skipped and counts as a pass.
+  - `deploy` (`docs.yml`, job `deploy`) runs only on a push to main in a public repository. On every PR, and always
+    while baseAgent is private, it is skipped and counts as a pass (Jim, 2026-11-14).
+
+  No agent adds another exception.
 
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
@@ -574,9 +553,10 @@ decides departures*.
 
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
-- **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to the peeled commit of a verified mathAgents release tag; the comment above the
-  `proofs` line names the tag). It provides the Lean gates
+- **What it is.** The mathAgents proof harness, installed from the public `mathagents` package (the `proofs`
+  extra in `pyproject.toml`, from `git+https://github.com/jlcatonjr/mathAgents.git` since v1.1.0, #328), pinned to
+  the peeled commit of a verified mathAgents release tag; the comment above the `proofs` line names the tag. It
+  provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
@@ -588,13 +568,16 @@ decides departures*.
   - **Surfaces.** Copilot (`.github/agents/`), Claude (`.claude/agents/`) and Goose (`.goose/recipes/`) are rendered,
     scoped to each agent's `tools:`, and locked by `mathagents sync --write` (`[agents] surfaces = ["claude", "goose"]`,
     D67, Jim, 2026-10-18; it partly supersedes the three-surface signed decision of 2026-10-06). Codex
-    (`.codex/agents/`) is frozen for 1.0 (D63): mathagents refuses a codex surface, the committed files stay as they are,
-    and codex returns at the 1.0.x write_policy backport. Codex is `read-only` for all nine. Never derive them by hand:
+    (`.codex/agents/`): the team is unfrozen in baseAgent 1.1.0 (D73), but mathagents still refuses a codex surface
+    (D67 stands), so the nine's committed Codex files stay as they are until 1.2.0. Codex is `read-only` for all nine,
+    and the role gate confines them to read-only tools. Never derive them by hand:
     a second writer makes them conflict.
-  - **Known limitation (D68).** mathAgents v1.0.0-rc.1 and v1.0.0 carry their own M6 pilot notes, unconditionally,
-    into `@statement-formalizer`, `@proof-strategist` and `@tactic-planner` (write with `agentteams_runner`
-    `write_file`). baseAgent grants none of those tools, so D39 holds; granting any write-capable tool, MCP server or
-    settings entry to the nine before baseAgent pins mathAgents v1.0.1 (#53) is a HALT (@security, 2026-10-18).
+  - **D68 (resolved 2026-11-11).** mathAgents v1.0.0-rc.1 and v1.0.0 carried their M6 pilot notes unconditionally
+    into `@statement-formalizer`, `@proof-strategist` and `@tactic-planner`. baseAgent now pins mathAgents v1.1.0
+    (#328), where those notes apply only where `brief.json` grants the agent `agentteams_runner` tools
+    (`mcp_grants`). baseAgent grants none, so D39 holds (VERIFIED row `d68-text-check-mathagents-1.1.0`). Granting a
+    write-capable tool, MCP server or settings entry to the nine still needs its own `@security` row and Jim's signed
+    decision.
   - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
     orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
     - **Codex: prepared and signed, not yet operational (2026-10-07).** The duties are in
@@ -613,6 +596,9 @@ decides departures*.
         - **Codex waits (Jim, 2026-10-07).** It stays not operational until Codex itself supports per-agent sandbox
           ceilings that spawned agents can't exceed. Re-check on each codex-cli release. The orchestrator's writes
           are not redesigned, and the surface is not dropped.
+        - **Since baseAgent 1.1.0 (D73, D59), `.codex/hooks.json` wires agentteams' role gate instead**, under its
+          confined launcher (`docs/operator/codex-confined-launch.md`). The hook below no longer runs from the
+          project; its script and tests stay for D59's codex-cli version tripwire in `CODEX_HOME`. The history:
         - **A defence layer is prepared, not relied on (Jim, 2026-10-07): a Codex `PreToolUse` hook,** `scripts/codex_confine_hook.py`,
           launched from `.codex/hooks.json`. It confines only the nine; the root thread (the orchestrator) and other
           subagents pass through. It identifies the calling thread from its transcript's `session_meta`.
@@ -760,3 +746,4 @@ decides departures*.
 - **The next release after v0.2.7 (Jim, 2026-10-08).** When mathAgents hands it off (it carries the wording fix for
   the `agent_policies` / Return Proposals text), run the whole pin move up to an open PR with CI `lean-gates` green,
   under `@security`, then stop. Jim merges. This covers that one release, not later ones.
+<!-- PROJECTED-RULES:END -->

@@ -13,7 +13,7 @@ python -m http.server -d analytics -b 127.0.0.1 8000    # then open http://127.0
 
 | Path | What |
 |---|---|
-| `index.html` | the hub: whether the results server is running, three routes (your results, the examples, your own files), the words the pages use |
+| `index.html` | the hub: whether the results server is running, three routes (your results, with the default results folder `defaults` filled by `python -m baseagent.analytics.defaults sync`; the examples; your own files), the words the pages use |
 | `results/` | the results browser: registered folders, experiments, families and runs, a basket of families to compare (needs `python -m baseagent.analytics.results serve`) |
 | `run/` | one run: record, every reporter over time, outputs and files |
 | `families/` | Compare families: two or more families from one or several experiments: medians and bands, means (Student t), differences from a reference (Welch); descriptive |

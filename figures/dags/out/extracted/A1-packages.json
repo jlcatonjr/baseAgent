@@ -389,7 +389,7 @@
     }
    ],
    "from": "experiments.harness",
-   "label": "13",
+   "label": "14",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -623,7 +623,7 @@
    ],
    "id": "augment.backends",
    "kind": "package",
-   "label": "augment.backends\n(9 modules)"
+   "label": "augment.backends\n(10 modules)"
   },
   {
    "cluster": "core",
@@ -733,7 +733,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(36 modules)"
+   "label": "experiments/harness\n(37 modules)"
   },
   {
    "cluster": "models",
@@ -829,6 +829,7 @@
    "augment/backends/reference_adapter.py",
    "augment/backends/reply.py",
    "augment/backends/sklearn_markup_backend.py",
+   "augment/backends/tool_chat.py",
    "augment/backends/uniformity.py",
    "augment/backends/uniformity_manifest.py",
    "augment/caveat.py",
@@ -925,6 +926,7 @@
    "experiments/harness/t51_index_price_misreads.py",
    "experiments/harness/t51_jev_argmax_census.py",
    "experiments/harness/t51_preflight.py",
+   "experiments/harness/t51_reasoning_sensitivity.py",
    "experiments/harness/t51_reasoning_set_asides.py",
    "experiments/harness/t51_run_model.py",
    "experiments/harness/uniformity_policy_pin.py",
@@ -953,7 +955,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "382374d564a8c9081899da6bcf07bcc91717f7e8ed96ecd5767128f9b65d25ba",
+  "inputs_sha256": "c45f56c27723eb77f6213b1f63c323b8f5ce39e050b0772bb8a620dae358b0c9",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

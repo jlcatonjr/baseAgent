@@ -1,0 +1,101 @@
+{
+ "live": true,
+ "models": [
+  "gpt-4o-mini",
+  "gemini-3.1-flash-lite"
+ ],
+ "parts": [
+  "decisions"
+ ],
+ "reps": 1,
+ "runs": 5,
+ "cap_usd": 0.1,
+ "world": "symmetric",
+ "config": "experiment1_v20.json",
+ "tool": true,
+ "started": 1793147340.293736,
+ "profiles": {
+  "gpt-4o-mini": {
+   "provider": "openai",
+   "slug": "openai/gpt-4o-mini",
+   "temperature": 1.0,
+   "top_p": 1,
+   "frequency_penalty": 0,
+   "presence_penalty": 0,
+   "seed_policy": {
+    "rule": "call-identity-v1-int31"
+   },
+   "max_tokens": 8,
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "rng_randint",
+      "description": "Runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the integer drawn.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "a": {
+         "type": "integer"
+        },
+        "b": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "a",
+        "b"
+       ],
+       "additionalProperties": false
+      }
+     }
+    }
+   ],
+   "tool_choice": "auto",
+   "tool_max_tokens": 48
+  },
+  "gemini-3.1-flash-lite": {
+   "provider": "google-vertex/global",
+   "slug": "google/gemini-3.1-flash-lite",
+   "temperature": 1.0,
+   "top_p": 1,
+   "seed_policy": {
+    "rule": "call-identity-v1-int31"
+   },
+   "max_tokens": 8,
+   "reasoning": {
+    "enabled": false
+   },
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "rng_randint",
+      "description": "Runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the integer drawn.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "a": {
+         "type": "integer"
+        },
+        "b": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "a",
+        "b"
+       ],
+       "additionalProperties": false
+      }
+     }
+    }
+   ],
+   "tool_choice": "auto",
+   "tool_max_tokens": 48
+  }
+ },
+ "deviations": [
+  "tool arm: S1 max_tokens = 48 (standard 8) to leave room for a tool call"
+ ]
+}

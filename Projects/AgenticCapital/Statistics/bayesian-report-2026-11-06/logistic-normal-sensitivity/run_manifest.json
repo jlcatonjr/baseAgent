@@ -1,0 +1,72 @@
+{
+  "status": "post-data exploratory sensitivity; pending author review",
+  "input_sha256": "1997bc376673777c902803bde85ccf0e2de0059a07f7f7b692ebdf6e371ff3fc",
+  "input_rows": 29580,
+  "models": [
+    "gpt-4o-mini",
+    "gemma-4-31b-it-deepinfra",
+    "gemini-3.1-flash-lite",
+    "jev-1.13"
+  ],
+  "endpoint_priors": {
+    "D05_weak": [
+      0.5,
+      9,
+      0.5
+    ],
+    "D05_tighter": [
+      1,
+      18,
+      1
+    ]
+  },
+  "tau_scales": [
+    0.5,
+    1,
+    2
+  ],
+  "sigma_scales": [
+    0.5,
+    1,
+    2
+  ],
+  "primary_chains": 4,
+  "primary_warmup": 2000,
+  "retained_per_chain": 2000,
+  "retry": "Attempt 1: 2,000 warmup + 2,000 retained; if failed, attempt 2: 4,000 warmup + 2,000 retained; if still failed, one attempt 3 at adapt_delta=.999, max treedepth=17, 6,000 warmup + 2,000 retained.",
+  "seed_base": 2026110608,
+  "targeted_retry": {
+    "settings": 19,
+    "attempts": 19,
+    "selected_clean": 19,
+    "seed_formula": "2030000000 + 1-based row index in diagnostics.csv",
+    "seed_min": 2030000006,
+    "seed_max": 2030000072,
+    "manifest_sha256": "fb4cf3f14dec899b3f31709b53ba2ad5b9526ff08d03d5f17f9c7b0d9bedbca4",
+    "adapt_delta": 0.999,
+    "max_treedepth": 17,
+    "warmup": 6000,
+    "retained_per_chain": 2000
+  },
+  "final_diagnostics": {
+    "fits": 72,
+    "clean": 72,
+    "attempt1": 40,
+    "attempt2": 13,
+    "attempt3": 19,
+    "max_rhat": 1.00842169527114,
+    "min_bulk_ess": 981.30716690566601,
+    "divergences": 0,
+    "tree_depth_hits": 0,
+    "min_ebfmi": 0.74088531394897705
+  },
+  "seed_note": "The original base_seed + 1 warmup retry can coincide with another grid setting primary seed; exact per-attempt seeds are retained in metadata/diagnostics, and this may correlate Monte Carlo error across configurations. Third-stage retries use a disjoint seed range.",
+  "source_sha256": {
+    "tmp/by-week/2026-W45/logit-sensitivity/prior_predictive.R": "5c87fce505e7c01d11d258d8221dc45abbd6e19c8fc7f9414d375fda72af973d",
+    "tmp/by-week/2026-W45/logit-sensitivity/zero_one_logistic_normal.stan": "948ee7b2dab8f26b56bfbd4eef8072249006f47d0b0d04511dbcc7300977e634",
+    "tmp/by-week/2026-W45/logit-sensitivity/run_sensitivity.R": "d78454de7256d580c2038e03de6d88107fc1612dbe0da94722e604160d2d04df",
+    "tmp/by-week/2026-W45/logit-sensitivity/retry_failed_executed.R": "4b9539f8407ef8e84915b52c5576bd61014fd1a4531aef1527c7f6b54ff5362d",
+    "tmp/by-week/2026-W45/logit-sensitivity/retry_failed.R": "75bcffbf732fcae038a3e6b31a0fc6cc3d41900d0ad09d8191e618cce92855b6",
+    "tmp/by-week/2026-W45/logit-sensitivity/postprocess_sensitivity.R": "c536e69bcb4552927acde11b3a0dad1995a98e7b302d979deaa0c97c85301a5e"
+  }
+}

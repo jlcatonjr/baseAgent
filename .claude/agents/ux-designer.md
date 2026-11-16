@@ -2,6 +2,7 @@
 name: UX Designer — baseAgent
 description: "Read-only UI/UX auditor for baseAgent's interactive research reports and explorer pages: audits layout, interaction, data-viz legibility, copy and accessibility against .claude/skills/ux-audit/references/ui-ux-research-reports.reference.md (WCAG 2.2 AA, five-point writing test, research-honesty UX) and returns UX-NNN findings; does not edit"
 tools: Read, Grep, Glob
+model: opus
 ---
 
 <!-- Bespoke Claude agent created 2026-10-11 (plan tmp/by-week/2026-W41/failure-explorer-ux-audit.plan.md). Adapted from
