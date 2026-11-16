@@ -2,9 +2,9 @@
 """Fail when a path given is in the set of files Experiment 1's code identity hashes.
 
 Usage: check_exp1_identity_paths.py ROOT [PATH ...]. Exit 0 with no hits, 1 with any. The set comes from
-baseagent/production/identity.py's own functions, for both drivers, plus the science files beside them. dev-main-guard
-runs it on what a dev/main head adds beyond main: until the alignment merge, main keeps everything the identity covers
-unchanged (.claude/CLAUDE.md). The whole of the production package, the harness directories, sim/ and config/ count by
+baseagent/production/identity.py's own functions, for both drivers, plus the science files beside them. It is a manual
+check: nothing in CI runs it. dev-main-guard ran it on what a dev/main head added beyond main while main was frozen for
+Experiment 1 (2026-11-04 to 2026-11-16); both were retired at the merge-back (#360). The whole of the production package, the harness directories, sim/ and config/ count by
 prefix, so a file deleted from them (absent from this tree) is still a hit. A deleted file elsewhere in the driver's
 closure is not caught: the closure is computed from the tree being checked.
 """

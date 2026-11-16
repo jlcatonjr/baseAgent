@@ -296,8 +296,8 @@ appeared there only if the model recorded them as a reporter. Since FU4 (Jim's d
 can declare a model-level reporter `cumulative` (a count per tick), and the app then offers its running total,
 "cumulative <name>", as an x-axis for runs sampled every tick (a missing sample adds nothing, and the caption says how many); plan
 `tmp/by-week/2026-W45/fu4-cumulative-clock-2026-11-03.{plan.md,steps.csv}`. FU4 reached `main` with PR #299 (`eb68d88d`).
-On `dev/main` only (4 November 2026, clock gap C, PR #308, `480eec1f`), the DGA's analytics spec
-(`models.analytics_specs:DGA`) marks `exchanges` cumulative, so its runs get the clock in the app; it is not on `main`. The analytics x-axis itself was merged on
+On `dev/main` (4 November 2026, clock gap C, PR #308, `480eec1f`), the DGA's analytics spec
+(`models.analytics_specs:DGA`) marks `exchanges` cumulative, so its runs get the clock in the app; it reached `main` with the `dev/main` merge-back, PR #360 (`5c6cf054`, 16 November 2026). The analytics x-axis itself was merged on
 `feat/analytics-v1` (merges `c537b041` and `5605052d`) and reached `main` with PR #280 (`b6ce8597`); plan `tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.{plan.md,steps.csv}`.
 
 ## One module for both (3 November 2026)
