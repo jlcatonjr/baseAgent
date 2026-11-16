@@ -322,7 +322,22 @@ No project-specific style rules defined.
   and the CI check `alignment-merge-guard` are retired, as `BRANCH_PLAN.md` §7 step 6 provides. The plan stays at
   `Projects/AgenticCapital/integration/zi-template-conformity-2026-10-27/BRANCH_PLAN.md`.
 - The branch is closed to new commits: later AgenticCapital work goes to `main` through ordinary review.
-- Deleting the branch or its worktree still needs its own logged `@security` clearance and Jim's word.
+- The branch and its worktree were deleted on 2026-11-16, under `@security` row `2026-11-16T18:12:50Z` and Jim's word
+  (a bundle of its tip `d3ed102f` is kept in `tmp/operator/backups/`).
+
+### `dev/main`: the persistent development branch (operator decision, 2026-11-16)
+
+- **What it is.** `dev/main` is baseAgent's long-lived development branch (Jim, 2026-11-16). It replaces the
+  2026-11-04 "pseudo-main until Experiment 1 is done": that branch merged back as #360, was deleted under its clearance
+  (`references/security-decisions.log.csv` row `2026-11-16T18:12:50Z`), and `dev/main` was re-created from `main` at
+  `998632d7`. It is not deleted or retired without its own logged `@security` clearance and Jim's word.
+- **How work reaches it.** New development targets `dev/main` by PR, with CI on the exact head (the `tests`, `docs`,
+  `conformance` and `lean-gates` PR filters include it). Never push to it directly.
+- **How it reaches `main`.** By a PR from `dev/main` into `main`, merged with a merge commit (never a squash), with
+  `@security` clearance (C-5) and green CI on its exact head. A fix made directly on `main` reaches `dev/main` by a sync
+  PR.
+- **Not yet decided:** whether `dev/main` becomes agentteams' integration branch, with local merges behind a local gate
+  (CR 2026-W45 §2). Until Jim decides that, the PR path above holds.
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 

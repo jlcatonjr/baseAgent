@@ -8,7 +8,7 @@
 >
 > **Status.** Project-owned. The team is available to Codex as **custom agents** in `.codex/agents/<name>.toml`
 > (`references/agent-surface-matrix.md` lists them). Codex was frozen for 1.0 (D63, 2026-10-16) and is **unfrozen in
-> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams (v1.0.4 at D73, now v1.1.3) renders the team natively under
+> baseAgent 1.1.0** (D73, Jim, 2026-11-06): agentteams (v1.0.4 at D73, now v1.1.4) renders the team natively under
 > `write_policy: "orchestrator-only"`, with a role gate, and it runs **only through agentteams' confined launcher**
 > (below). The adopted agents' files (the bespoke specialists and mathAgents' nine) stay as committed until the
 > agentteams interop fix in 1.2.0; the role gate confines them like every other spawned agent. mathAgents' nine are
@@ -202,7 +202,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=aa93775eb4e04b34a2435da8b19a0792877735247714e230a9bc0ea62d864bc2 copy-sha256=2427e623e9bd89fa0a95f37769df697e657ddfed9e006e5bc1f7d36bfa03dc84 mode=reference -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c335480ce147cecbf152fe5ff692099d1d0221e590ee5053e3b0bb791ec2a768 copy-sha256=372e5e7485869c2fe52c658b86334eb9ba5ecbe534a883495e577c31ab729ee0 mode=reference -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
@@ -211,6 +211,7 @@ Rules:
 
 - These rules bind on every provider (2026-11-02)
 - The AgenticCapital alignment branch: merged; its guards are retired (2026-11-11)
+- dev/main: the persistent development branch (operator decision, 2026-11-16)
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 - Rule S-10 and the first-party toolchain group (2026-11-14)

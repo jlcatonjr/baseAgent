@@ -7,7 +7,7 @@ import { contextBar, syncAddress, viewHref } from "../lib/context.js";
 import { lineChart } from "../lib/charts.js";
 import { bandByTick, MEAN_CI_METHOD, meanCI, runningMean, runStatistic } from "../lib/stats.js";
 import { axisControls, bindTip, substituted, codeOf, cssVar, dataLine, el, fitChoice, fmt, initHeader, keepFocus, nextSteps, onResize, openPanel, plural, runMarks, showRelease, status, tableTwin } from "../lib/ui.js";
-import { bandAtX, clockGapNote, clockGaps, clockRefused, logNote, pairPoints, sameOnEveryScale, sumDropped, xChoices, xColumn, xReason } from "../lib/xaxis.js";
+import { bandAtX, clockCover, clockNote, clockRefused, logNote, pairPoints, sameOnEveryScale, sumDropped, xChoices, xColumn, xReason } from "../lib/xaxis.js";
 
 const d3 = window.d3;
 const $ = (id) => document.getElementById(id);
@@ -237,7 +237,7 @@ function render() {
   const summary = byTime
     ? `Thick line: the ${avg} of the ${plural(N, "run")}; band: their ${pct} (linear interpolation). ` + (firstDrop
       ? `Both end at ${U} ${band.length ? band[band.length - 1].t : firstDrop.t}, the last ${U} every run reached; from ${U} ` +
-        `${firstDrop.t} some runs have stopped, and a band over the rest would describe only the slower ones.`
+        `${firstDrop.t} not every run has a sample (one has stopped, not started, or skipped it), and a band over the rest would describe only some of them.`
       : `Every run is sampled at every ${U} shown.`)
     : noBand
       ? `${noBand} Each run is joined in time order. Choose ${U} as the x-axis for the ${avg} and band.`
@@ -248,7 +248,8 @@ function render() {
         (ax.value !== "linear" ? ` ${sameOnEveryScale(avg)}` : "");
   const goesOn = !byTime && !noBand && kept.some((s) => s.all.some((q) => q[0] < atX.range[0] || q[0] > atX.range[1]));
   const logText = logNote(logOff, X, state.reporter);
-  const gaps = byTime ? "" : clockGapNote(series.reduce((n, s) => n + clockGaps(state.tables.get(s.run.run_id), xName), 0), xName);   // UX-401: the runs drawn
+  const gaps = byTime ? "" : clockNote(series.map((s) => clockCover(state.tables.get(s.run.run_id), xName)), xName,   // UX-401, UX-501: the runs drawn
+    { timeWord: U, band: noBand ? null : avg });
   state.trajCap = (shown) => (shown ? `${runsAre}: each run's ${state.reporter} by ${X}${style === "points" ? ", a dot at each sample" : ""}` +
       (runEvery > 1 ? ` (every ${runEvery}th sample, to keep the chart quick)` : "") + ". " : `Each run's ${style === "points" ? "dots are" : "line is"} hidden (Show each run). `) +
     summary + (shown && (firstDrop || goesOn) ? " The runs go on." : "") +
