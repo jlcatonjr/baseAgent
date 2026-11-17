@@ -88,7 +88,7 @@ preference, not a gate. Both must land before P02 machinery merges (it takes Exp
 | 6 | orchestrator | then P04 on the same branch; PR to `dev/main` | | PR | 5, P02a, P05 |
 | C1 | @orchestrator | closing block (standard, every plan) (shared with P04: one block for the one P07+P04 PR): merge `origin/dev/main` in; resolve any `references/security-decisions.log.csv` conflict append-only (dev/main's exact bytes plus this branch's own rows; verify 0 lines removed) | branch | merged branch | 6 |
 | C2 | @orchestrator | regenerate artifacts: `python -m augment.script check` and `docs`, `scripts/build_api_site.py`, `figures/dags/build_all.py` with the evidence re-pointer | C1 | regenerated files | C1 |
-| C3 | @orchestrator | full pytest with `--basetemp=<worktree>/.pytest-tmp` | C2 | log | C2 |
+| C3 | @orchestrator | full pytest with `--basetemp="${TMPDIR:-/tmp}/pytest-<slug>"` (outside the repository; corrected 2026-11-17) | C2 | log | C2 |
 | C4 | @orchestrator | X-E1 (`experiments/exp2/check_exp1_identity_unchanged.py`) run **locally** before the P07+P04 PR, log attached to it; it needs the pinned wheels and is not a CI job | C3 | log | C3 |
 | C5 | @orchestrator | once P09 has landed: `tests/test_public_site_exposure.py` green; role nouns, not personal names, in docstrings and CHANGELOG bullets | C3 | pass | C3 |
 | C6 | @orchestrator | merge with `gh pr merge --merge --match-head-commit <sha>` after every required check is green on the exact head; any security-log merge append-only, 0 lines removed | C4, C5 | merge | C4, C5 |
@@ -122,7 +122,7 @@ preference, not a gate. Both must land before P02 machinery merges (it takes Exp
 - **Closing block (standard, every plan).** Shared with P04 (one P07+P04 PR).
   - `origin/dev/main` merged in last; the regenerated artifacts (`python -m augment.script check|docs`,
     `scripts/build_api_site.py`, `figures/dags/build_all.py` with the evidence re-pointer) are committed and clean;
-  - the full suite passes with `--basetemp=<worktree>/.pytest-tmp`;
+  - the full suite passes with `--basetemp="${TMPDIR:-/tmp}/pytest-<slug>"` (outside the repository; corrected 2026-11-17);
   - X-E1 (`experiments/exp2/check_exp1_identity_unchanged.py`) passes for v20 and v22, run locally before
     the P07+P04 PR, with its log attached (it needs the pinned wheels; it is not a CI job);
   - once P09 has landed, `tests/test_public_site_exposure.py` is green, with role nouns, not personal names,
