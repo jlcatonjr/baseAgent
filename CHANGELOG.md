@@ -7,6 +7,22 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- **Experiment 2 identity and card pins** (experimental; plan P02). Additive; Experiment 1's checks are unchanged:
+  - **Identity.** `identity.EXP2_SCHEMA` (`exp2-code-identity/0.1`), stamped by `compose_v02(..., schema=...)`. The
+    import closure already covers the script harness, so a change to any harness file changes the identity.
+  - **Card pins.** `augment.script.pins`: a per-arm pin record `{seam, tools, extras, draws, template_sha256}`.
+    `require_pins` recomputes each pin from the seam modules now and refuses a card template that differs. `draws` is
+    a run parameter recorded in the pin, not hashed into the template.
+  - **Extras' text is pinned.** A requested extra block's extractor source and declared `wording` enter
+    `template_sha256`, not only its name. Templates without extras hash exactly as before.
+  - **The paid gate.** `identity.require_paid_exp2`, reached from `llm_runner.require_verified`, refuses a draft
+    configuration, open `pending_decisions`, a pin mismatch, another Python or renderer version, a missing spend cap,
+    an Experiment 1 identity or approval, and an approval that does not bind `APPROVAL_FIELDS_EXP2` (the 0.2 fields plus
+    the card pins, the Python and renderer versions and `spend_cap_usd_per_run`). `require_approval` gains keyword-only
+    `fields` and `extra_want`; its defaults keep today's check.
+  - **Configuration skeleton.** `Projects/AgenticCapital/experiment2/config/experiment2_v0.json`: a draft with neutral
+    placeholders and the open registration decisions listed; approvers named by role (the science owner, the
+    co-investigator and the operator). No approval artifact is created.
 - **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
   LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
   output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,

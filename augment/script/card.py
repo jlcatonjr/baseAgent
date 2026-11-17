@@ -8,7 +8,8 @@ the declared transformations, the optional tools and any opt-in context blocks (
 `render(spec, agent, ...)` turns a spec and the agent's current state into a `Card`: the text the model is sent, the
 output contract, the tool executor, and a manifest. Rendering is deterministic: the same source, transformations and
 inputs give the same bytes. `template_sha256` hashes everything that does not depend on the state (the extracted code,
-the wording, the transformations, the tools and extras offered), so a registered experiment can pin it the way
+the wording, the transformations, the tools and extras offered, and each requested extra's extractor source and fixed
+wording), so a registered experiment can pin it the way
 Experiment 1 pins `PROMPTS_SHA256`; `card_sha256` hashes the full text sent.
 
 Layout (`docs/specs/script-card.spec.md`, section 3)::
@@ -252,7 +253,26 @@ def _template(spec: ScriptSpec, tools: bool, extras: Sequence[str]):
         "banned": list(spec.banned), "tools": [t.spec() for t in spec.tools] if tools else [],
         "extras": list(extras),
     }
+    if extras:                                     # P02: an extra's text is pinned, not only its name; with no extras
+        static["extras_text"] = {name: extra_text_hashes(spec.extras[name]) for name in extras}   # nothing moves
     return head, blocks, pay, static
+
+
+def extra_text_hashes(extractor) -> dict:
+    """The state-independent text of one extra block, hashed: the SHA-256 of its extractor's source (the code its
+    text is built by, read from its file now) and of its declared fixed wording (the extractor's optional `wording`
+    attribute, a string; None when it declares none). The state-dependent text stays in `card_sha256`. An extractor
+    whose source cannot be read (a builtin, a `functools.partial`) is refused: its text could not be pinned."""
+    fn = inspect.unwrap(extractor)
+    try:
+        src = inspect.getsource(fn)
+    except (OSError, TypeError):
+        raise TransformError(f"the extra block extractor {extractor!r} has no readable source; its text cannot be "
+                             "pinned") from None
+    wording = getattr(extractor, "wording", None)
+    if wording is not None and not isinstance(wording, str):
+        raise TransformError(f"an extra block's `wording` must be a string, not {type(wording).__name__}")
+    return {"source_sha256": sha256_text(src), "wording_sha256": None if wording is None else sha256_text(wording)}
 
 
 def template_sha256(spec: ScriptSpec, *, tools: bool = False, extras: Sequence[str] = ()) -> str:
@@ -341,4 +361,5 @@ def _executor(spec, decl: ToolDecl, agent, inputs: dict, draws: str, replay: lis
     return run
 
 
-__all__ = ["RENDERER_VERSION", "BindingError", "draw_range", "exact_int", "Source", "ScriptSpec", "ProbeRNG", "probe_calls", "RecordingRNG", "Card", "render", "template_sha256"]
+__all__ = ["RENDERER_VERSION", "BindingError", "draw_range", "exact_int", "Source", "ScriptSpec", "ProbeRNG", "probe_calls", "RecordingRNG", "Card", "render", "template_sha256",
+           "extra_text_hashes"]
