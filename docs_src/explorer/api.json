@@ -1510,7 +1510,7 @@
    "group": "Markets",
    "module": "baseagent.markets.zi_traders",
    "source": "baseagent/markets/zi_traders.py",
-   "doc": "Zero-Intelligence Traders (Gode & Sunder 1993) on the baseAgent POLA core.\n\nReproduces the central Gode-Sunder result: **ZI-C** (Zero-Intelligence-Constrained) traders in a\n**continuous double auction (CDA)** — agents that post *random* prices, subject only to a no-loss\nbudget constraint (a buyer never bids above its redemption value; a seller never asks below its\ncost) — nonetheless drive the market to **high allocative efficiency** and transaction prices that\n**converge toward the competitive-equilibrium (CE) price**. The intelligence lives in the market\ninstitution (the CDA + the budget constraint), not in the traders.\n\n    Gode, D. K., & Sunder, S. (1993). \"Allocative Efficiency of Markets with Zero-Intelligence\n    Traders: Market as a Partial Substitute for Individual Rationality.\" Journal of Political\n    Economy 101(1), 119-137.\n\nPOLA / capability structure (doc 01, `baseagent/capability.py`)\n--------------------------------------------------------------\nA `ZITrader` is a *plain* agent (trusted, native, no LLM augmentation). It is ENDOWED with exactly:\n\n  * a `MarketHandle` capability  — post_bid / post_ask + observe best bid/ask + read the ceiling +\n                                   check its own fill. It does NOT expose the order book, the market\n                                   object, other traders, or anyone's private value/cost.\n  * an `rng` (`RNGStream`)        — its private randomness (reproducibility + POLA for stochasticity).\n  * its own private valuation     — the buyer's redemption VALUE or the seller's COST, held as agent\n                                    state, never surfaced to the market or to other agents.\n\nA trader therefore CANNOT touch the order book directly, CANNOT see another trader's private value,\nand CANNOT reach the model — it acts only through the handle it was granted. The `Market` (order\nbook) and the `MarketHandle` capability are defined HERE, not in `baseagent/`, so this example never\nedits the frozen core (avoids conflicts with sibling model builders).\n\nHonest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —\nplain agents are trusted modeler code. Nothing here claims otherwise.\n\nScript mode (experimental since 1.2): `ZIMarketModel(..., llm_prompt=\"script\", llm_script={...})` hands each LLM\ntrader the `zi.quote` script card (`augment.script`): `quote_price`'s source, its inputs, the payoff `_settle`.\n\nOpt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endows some/all traders as\n`LLMTrader`, whose posted PRICE is a mediated LLM choice via `request_value` over the no-loss range\n(`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI\nrandom price, the LLM can never bid above its value or ask below its cost — the market's core invariant\nstays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.\n\nRun:  python3 -m baseagent.markets.zi_traders       (prints efficiency + CE-vs-realized price)\nTest: python3 tests/test_zi_traders.py",
+   "doc": "Zero-Intelligence Traders (Gode & Sunder 1993) on the baseAgent POLA core.\n\nReproduces the central Gode-Sunder result: **ZI-C** (Zero-Intelligence-Constrained) traders in a\n**continuous double auction (CDA)** — agents that post *random* prices, subject only to a no-loss\nbudget constraint (a buyer never bids above its redemption value; a seller never asks below its\ncost) — nonetheless drive the market to **high allocative efficiency** and transaction prices that\n**converge toward the competitive-equilibrium (CE) price**. The intelligence lives in the market\ninstitution (the CDA + the budget constraint), not in the traders.\n\n    Gode, D. K., & Sunder, S. (1993). \"Allocative Efficiency of Markets with Zero-Intelligence\n    Traders: Market as a Partial Substitute for Individual Rationality.\" Journal of Political\n    Economy 101(1), 119-137.\n\nPOLA / capability structure (doc 01, `baseagent/capability.py`)\n--------------------------------------------------------------\nA `ZITrader` is a *plain* agent (trusted, native, no LLM augmentation). It is ENDOWED with exactly:\n\n  * a `MarketHandle` capability  — post_bid / post_ask + observe best bid/ask + read the ceiling +\n                                   check its own fill. It does NOT expose the order book, the market\n                                   object, other traders, or anyone's private value/cost.\n  * an `rng` (`RNGStream`)        — its private randomness (reproducibility + POLA for stochasticity).\n  * its own private valuation     — the buyer's redemption VALUE or the seller's COST, held as agent\n                                    state, never surfaced to the market or to other agents.\n\nA trader therefore CANNOT touch the order book directly, CANNOT see another trader's private value,\nand CANNOT reach the model — it acts only through the handle it was granted. The `Market` (order\nbook) and the `MarketHandle` capability are defined HERE, not in `baseagent/`, so this example never\nedits the frozen core (avoids conflicts with sibling model builders).\n\nHonest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —\nplain agents are trusted modeler code. Nothing here claims otherwise.\n\nScript mode (experimental since 1.2): `ZIMarketModel(..., llm_prompt=\"script\", llm_script={...})` hands each LLM\ntrader the `zi.quote` script card (`augment.script`): `quote_price`'s source, its inputs, the payoff `_settle`.\n\nOpt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endows some/all traders as\n`LLMTrader`, whose posted PRICE is a mediated LLM choice via `request_value` over the no-loss range\n(`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI\nrandom price, the LLM can never bid above its value or ask below its cost — the market's core invariant\nstays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.\nOpt-in no-substitution (since 1.2): `llm_on_unusable=\"no_quote\"` makes a prose `LLMTrader` post nothing on an\nunusable reply (no random price, no draw from its stream; recorded `decided_by=\"none\"` with the reason). The\ndefault, `\"default\"`, keeps the fail-closed ZI random price above.\n\nPeriod rules (since 1.2; default `period_rules=None`, the rules above unchanged). `run_period` stops after\n`quiescence` tradeless ticks only when the book is also empty, and books a resting order's fill on its owner's next\n`step`, so a fill made after its owner's last step in a period capped by `max_ticks` is never booked (the `zi.quote`\ncard's payoff note does not hold at that boundary). `period_rules=\"booked\"` stops after `quiescence` tradeless ticks\nwhatever the book (it expires with the period) and books every outstanding fill at the end of the period\n(`late_bookings`). `llm_membership=\"substream\"` draws each trader's fractional LLM membership from its own\n`(\"llm\", aid)` substream instead of the model stream. Both are Python-only: the ports, the Wasm demo host and\n`wasm_cda_draw_parity.py` implement the defaults only (`ports/README.md`).\n\nRun:  python3 -m baseagent.markets.zi_traders       (prints efficiency + CE-vs-realized price)\nTest: python3 tests/test_zi_traders.py",
    "summary": "Zero-Intelligence Traders (Gode & Sunder 1993) on the baseAgent POLA core.",
    "symbols": [
     {
@@ -1679,13 +1679,20 @@
       "ZITrader"
      ],
      "decorators": [],
-     "doc": "A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).\n\nThe no-loss budget constraint is the MODEL-owned range — buyer `[1, value]`, seller `[cost, ceiling]`\n— passed to `request_value`. An out-of-range answer fails closed to the ZI random draw, so the LLM\ncan NEVER bid above its value or ask below its cost: the market's core invariant is enforced by the\nrange, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus\nits own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.",
+     "doc": "A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).\n\nThe no-loss budget constraint is the MODEL-owned range — buyer `[1, value]`, seller `[cost, ceiling]`\n— passed to `request_value`. An out-of-range answer fails closed to the ZI random draw, so the LLM\ncan NEVER bid above its value or ask below its cost: the market's core invariant is enforced by the\nrange, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus\nits own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.\n\n`on_unusable` (since 1.2; set by the model's `llm_on_unusable`, \"default\" otherwise): \"default\" substitutes the\nZI random price for an unusable reply, as above; \"no_quote\" posts nothing and draws nothing (`decided_by=\"none\"`).",
      "summary": "A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).",
      "members": [
       {
        "name": "SCRIPT_ENTRY",
        "kind": "attribute",
        "signature": " = ('step', 'quote_inputs', 'prompt_style')",
+       "doc": "",
+       "summary": ""
+      },
+      {
+       "name": "NO_QUOTE_ENTRY",
+       "kind": "attribute",
+       "signature": " = ('step', '_choose_price')",
        "doc": "",
        "summary": ""
       },
@@ -1703,7 +1710,7 @@
      "defined_in": "baseagent.markets.zi_traders",
      "source": "baseagent/markets/zi_traders.py",
      "kind": "class",
-     "signature": "(seed: int=0, ceiling: int=200, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, agentic_harness: bool=False, harness_prob: float=0.0, llm_prompt: str='prose', llm_script: object=None) -> None",
+     "signature": "(seed: int=0, ceiling: int=200, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, agentic_harness: bool=False, harness_prob: float=0.0, llm_prompt: str='prose', llm_script: object=None, llm_on_unusable: str='default', period_rules: str | None=None, llm_membership: str='main') -> None",
      "bases": [
       "Model"
      ],
@@ -1726,6 +1733,13 @@
        "summary": ""
       },
       {
+       "name": "no_decision_rate",
+       "kind": "method",
+       "signature": "() -> float",
+       "doc": "Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes.",
+       "summary": "Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes."
+      },
+      {
        "name": "assert_llm_ran",
        "kind": "method",
        "signature": "() -> None",
@@ -1736,7 +1750,7 @@
        "name": "run_period",
        "kind": "method",
        "signature": "(max_ticks: int=200, quiescence: int=8) -> list[int]",
-       "doc": "Run one trading period until the market goes quiet (no trade for `quiescence` ticks).",
+       "doc": "Run one trading period until the market goes quiet (no trade for `quiescence` ticks).\n\nDefault rules: the quiet stop also needs an empty book, which only a trade or a population with no active\nquoting trader leaves, and a fill is booked on its owner's next step, so a fill made after that step in a\nperiod ended by `max_ticks` is not booked. `period_rules=\"booked\"`: stop after `quiescence` tradeless ticks\nwhatever the book, then book every outstanding fill (counted in `late_bookings`).",
        "summary": "Run one trading period until the market goes quiet (no trade for `quiescence` ticks)."
       }
      ]
@@ -1766,12 +1780,12 @@
      "defined_in": "baseagent.markets.cda.model",
      "source": "baseagent/markets/cda/model.py",
      "kind": "class",
-     "signature": "(schedule=None, *, institution: str='harness', strategies='ZI-C', strategy_params: dict | None=None, information: str='none', seed: int=0, ceiling: int | None=None, c_min: int | None=None, v_max: int | None=None, grid_low: int | None=None, grid_step: int=5, turns: int=20, quiescence: int=8, max_ticks: int=200, Q: int | None=None, k=Fraction(1, 2), price_pair: str='breakeven', initial_wealth=0, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, recorder: Callable[[str, dict], None] | None=None, llm_access: str='model', llm_prompt: str='prose', llm_script: object=None) -> None",
+     "signature": "(schedule=None, *, institution: str='harness', strategies='ZI-C', strategy_params: dict | None=None, information: str='none', seed: int=0, ceiling: int | None=None, c_min: int | None=None, v_max: int | None=None, grid_low: int | None=None, grid_step: int=5, turns: int=20, quiescence: int=8, max_ticks: int=200, Q: int | None=None, k=Fraction(1, 2), price_pair: str='breakeven', initial_wealth=0, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, recorder: Callable[[str, dict], None] | None=None, llm_access: str='model', llm_prompt: str='prose', llm_script: object=None, llm_on_unusable: str='default', period_rules: str | None=None, llm_membership: str='main') -> None",
      "bases": [
       "Model"
      ],
      "decorators": [],
-     "doc": "A double-auction (or call) market over a given schedule, with a per-trader strategy mix.\n\nParameters\n----------\nschedule: (values, costs); default the harness's symmetric `make_schedule()`.\ninstitution: \"harness\" | \"kevin_cda\" | \"call\".\nstrategies: one name for every trader, or a sequence with one name per trader in population order (buyers\n    first). Names: ZI-C, ZI-U, TAKE, ZIP, GD.\nstrategy_params: {name: params}, e.g. {\"ZIP\": {\"params\": {...eight keys...}, \"learning\": \"posted\"}}.\ninformation: treatment passed to `baseagent.markets.cda.information.mint` (\"none\" by default).\nseed: model seed (scheduler RNG and per-trader substreams).\nceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.\nc_min, v_max: the price band for grid menus (defaults: min cost, max value).\ngrid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).\nturns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).\nmax_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).\nQ: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.\nk, price_pair: call-market price weight and marginal pair (see `clear_call`).\ninitial_wealth: starting wealth per trader for the cumulative wealth ledger.\nllm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).\nllm_access: \"model\" (the model grants the LLM traders' handles over `backend`) or \"external\" (the authority root\n    that built the model grants them; no backend). See the module docstring.\nllm_prompt, llm_script: experimental since 1.2. \"prose\" (default) builds `llm_agent_cls`/`LLMTrader`; \"script\"\n    builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card\n    (`augment.script`); `llm_script` = {\"tools\": bool, \"draws\": \"live\"|\"aligned\", \"extras\": ()}.",
+     "doc": "A double-auction (or call) market over a given schedule, with a per-trader strategy mix.\n\nParameters\n----------\nschedule: (values, costs); default the harness's symmetric `make_schedule()`.\ninstitution: \"harness\" | \"kevin_cda\" | \"call\".\nstrategies: one name for every trader, or a sequence with one name per trader in population order (buyers\n    first). Names: ZI-C, ZI-U, TAKE, ZIP, GD.\nstrategy_params: {name: params}, e.g. {\"ZIP\": {\"params\": {...eight keys...}, \"learning\": \"posted\"}}.\ninformation: treatment passed to `baseagent.markets.cda.information.mint` (\"none\" by default).\nseed: model seed (scheduler RNG and per-trader substreams).\nceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.\nc_min, v_max: the price band for grid menus (defaults: min cost, max value).\ngrid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).\nturns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).\nmax_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).\nQ: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.\nk, price_pair: call-market price weight and marginal pair (see `clear_call`).\ninitial_wealth: starting wealth per trader for the cumulative wealth ledger.\nllm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).\nllm_access: \"model\" (the model grants the LLM traders' handles over `backend`) or \"external\" (the authority root\n    that built the model grants them; no backend). See the module docstring.\nllm_prompt, llm_script: experimental since 1.2. \"prose\" (default) builds `llm_agent_cls`/`LLMTrader`; \"script\"\n    builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card\n    (`augment.script`); `llm_script` = {\"tools\": bool, \"draws\": \"live\"|\"aligned\", \"extras\": ()}.\nperiod_rules: since 1.2, harness only. None (the default rules above) or \"booked\" (stop after `quiescence`\n    trade-less ticks whatever the book; book every outstanding fill at the end of the period; `late_bookings`).\nllm_membership: since 1.2. \"main\" (a fractional `llm_agents` draws each trader's membership from the model stream)\n    or \"substream\" (from the trader's own `(\"llm\", aid)` substream, so the model stream is untouched).\nllm_on_unusable: since 1.2. \"default\" (an unusable prose reply posts the ZI random price) or \"no_quote\" (it posts\n    nothing and draws nothing; `decided_by=\"none\"`). Prose LLM traders only; script mode never substitutes.",
      "summary": "A double-auction (or call) market over a given schedule, with a per-trader strategy mix.",
      "members": [
       {
@@ -1801,6 +1815,13 @@
        "signature": "() -> float",
        "doc": "",
        "summary": ""
+      },
+      {
+       "name": "no_decision_rate",
+       "kind": "method",
+       "signature": "() -> float",
+       "doc": "Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes.",
+       "summary": "Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes."
       },
       {
        "name": "assert_llm_ran",
@@ -2167,9 +2188,16 @@
       "LLMTrader"
      ],
      "decorators": [],
-     "doc": "An `LLMTrader` whose price prompt adds `render_information` of its granted information views.\n\nIt reads only the views in its own endowment (names in `VIEW_NAMES`); with none, its prompt is\nbyte-identical to `LLMTrader`'s. The price range, fail-closed default and `request_value` seam are unchanged.\n\n`_choose_price` duplicates `LLMTrader._choose_price`'s context line (`baseagent/markets/zi_traders.py`, which P3 does not\nedit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public\ncontext hook on `LLMTrader` (so subclasses only append) is a follow-up.",
+     "doc": "An `LLMTrader` whose price prompt adds `render_information` of its granted information views.\n\nIt reads only the views in its own endowment (names in `VIEW_NAMES`); with none, its prompt is\nbyte-identical to `LLMTrader`'s. The price range, fail-closed default and `request_value` seam are unchanged.\n\n`_choose_price` duplicates `LLMTrader._choose_price`'s context line (`baseagent/markets/zi_traders.py`, which P3 does not\nedit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public\ncontext hook on `LLMTrader` (so subclasses only append) is a follow-up.\n\nIt declares `NO_QUOTE_ENTRY` for its own `_choose_price`, which passes `on_unusable` as `LLMTrader`'s does, so\n`llm_on_unusable=\"no_quote\"` (since 1.2) reaches it.",
      "summary": "An `LLMTrader` whose price prompt adds `render_information` of its granted information views.",
      "members": [
+      {
+       "name": "NO_QUOTE_ENTRY",
+       "kind": "attribute",
+       "signature": " = ('_choose_price',)",
+       "doc": "",
+       "summary": ""
+      },
       {
        "name": "information_views",
        "kind": "method",

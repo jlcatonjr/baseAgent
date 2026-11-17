@@ -174,8 +174,12 @@ byte-identical to `LLMTrader`'s. The price range, fail-closed default and `reque
 edit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public
 context hook on `LLMTrader` (so subclasses only append) is a follow-up.
 
+It declares `NO_QUOTE_ENTRY` for its own `_choose_price`, which passes `on_unusable` as `LLMTrader`'s does, so
+`llm_on_unusable="no_quote"` (since 1.2) reaches it.
+
 **Members**
 
+- `NO_QUOTE_ENTRY = ('_choose_price',)` *(attribute)*
 - `information_views() -> dict`
 
 ---

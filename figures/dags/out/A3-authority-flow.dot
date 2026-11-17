@@ -17,8 +17,8 @@ digraph "A3-authority-flow" {
     "access" [label="ModelAccess\n(one agent's handle; holds the manager,\nnot the backend)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:111"];
   }
   subgraph "cluster_inst" { label="An institution a model owns (example: the ZI double auction)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "market" [label="Market\n(order book)" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:56"];
-    "handle" [label="MarketHandle\n(bound to one trader)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:127"];
+    "market" [label="Market\n(order book)" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:68"];
+    "handle" [label="MarketHandle\n(bound to one trader)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:139"];
   }
   "model" -> "grid" [style=solid color="#0b6e4f" arrowhead=diamond];
   "grid" -> "locale" [style=bold color="#7a3e9d" arrowhead=vee];

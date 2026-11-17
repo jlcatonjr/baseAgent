@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "158",
+     "lines": "170",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "341",
+     "lines": "373",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "435",
+     "lines": "467",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "300",
+     "lines": "325",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "347",
+     "lines": "379",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "437",
+     "lines": "469",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "377",
+     "lines": "409",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "343",
+     "lines": "375",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -266,7 +266,7 @@
    "evidence": [
     {
      "expect": "def _period_kevin",
-     "lines": "338-341",
+     "lines": "370-373",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -331,7 +331,7 @@
    "evidence": [
     {
      "expect": "def fill_for",
-     "lines": "90-93",
+     "lines": "102-105",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -344,7 +344,7 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "200-203",
+     "lines": "212-215",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -395,7 +395,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "ecf5da683530164add384d12e0d2a56187ab7ad746d64e54445582e318335c6a",
+  "inputs_sha256": "a1b66c7c0b858f3a4b1204280cd112489d31f543ee7aa3a581ed7a84aff891d6",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
