@@ -113,7 +113,7 @@
     }
    ],
    "from": "baseagent.production",
-   "label": "4",
+   "label": "6",
    "rel": "imports",
    "to": "augment"
   },
@@ -932,7 +932,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "0d8c03a0276afeaac38fec0cceb949105355019e5229bea6b9af16f183bbeafd",
+  "inputs_sha256": "db23d3b41ccfa19f76eb4c5c38749938bac3debe4ef7512c39ed4e866d281901",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

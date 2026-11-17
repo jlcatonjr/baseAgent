@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 1,
-   "dot_sha256": "0544c8fa51df9b1c1afe8052b02f2f77df6db0aef4c1a727a199317881a34b56",
+   "dot_sha256": "7cdc94ba0bb9d7aa531517691bef843ff6e65826acb3102ec149d96fc0c37a62",
    "edges": 41,
    "errors": [],
    "level": "architecture",
@@ -202,10 +202,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "0d8c03a0276afeaac38fec0cceb949105355019e5229bea6b9af16f183bbeafd",
+    "inputs_sha256": "db23d3b41ccfa19f76eb4c5c38749938bac3debe4ef7512c39ed4e866d281901",
     "kind": "extracted"
    },
-   "sha256": "2e77772d62afaf4c3732cd10c2a36f6d847a03f482324bbad9e61ec7788655a1",
+   "sha256": "1ad8a39ac35e8d88b2b02e594ff12a1bb0fa69a556d705445f83ee38e06c6fa5",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "c92e44d73d70eb5119402e355126881d549d361b036ced8365f92f1b0d33ea67",
@@ -499,10 +499,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "b857e9d6e6d64213d09c2d407ac8c7013586a98d6297d55c628b31db62a25b7b",
+    "inputs_sha256": "7ed3c3f97a410d4a54820440c90a838269613bde5374c0c8e9a799d94b260770",
     "kind": "extracted"
    },
-   "sha256": "1ca057cfde9a00c1908cc83b5d152b9f881f47e5180c835a886394436585c22b",
+   "sha256": "a79029072b3f1205666971e60f2cc6c9cfaa734497b415408ac95306024591cb",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "d97a8b309e434ac005bfa45b0a90e8907f5068d416b5141ca357ef6ba74381ac",
@@ -731,7 +731,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -741,15 +741,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -779,7 +779,7 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",

@@ -143,6 +143,12 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   - `augment.llm_choice.tally_outcomes` and `strict_int`;
   - `request_value`'s `on_unusable` parameter;
   - the models' `no_decisions` counters.
+  - `augment.script.pins` (`TemplatePin`, `PinMismatch`, `pin_for`, `require_pin`, `require_pins`) and
+    `augment.script.card.extra_text_hashes`; a requested extra's extractor source and declared `wording` enter
+    `template_sha256` (a template without extras hashes as before);
+  - Experiment 2's identity and paid gate in `baseagent.production.identity`: `EXP2_SCHEMA`, `APPROVAL_FIELDS_EXP2`,
+    `require_paid_exp2`, the keyword-only `schema` of `compose_v02` and the keyword-only `fields` and `extra_want` of
+    `require_approval` (their defaults keep Experiment 1's checks unchanged).
 
   Card text and template hashes may change in any release until these are listed above. A registered experiment
   pins the hashes it ran.

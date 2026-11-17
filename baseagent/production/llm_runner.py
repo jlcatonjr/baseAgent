@@ -288,7 +288,8 @@ def require_verified():
     """The paid path's identity check (T5-1). The 0.2 driver (its CODE_ID carries identity.V02_SCHEMA):
     identity.require_paid_v02, which reads the declared commit, wheel SHA-256 and approval from the configuration
     file, checks the approval artifact and verifies the installed wheel and the recomputed identity; without a T5-1
-    configuration and approval it refuses. Otherwise the 0.1 check (identity.require_verified_harness), unchanged."""
+    configuration and approval it refuses. An Experiment 2 driver (identity.EXP2_SCHEMA, P02):
+    identity.require_paid_exp2. Otherwise the 0.1 check (identity.require_verified_harness), unchanged."""
     try:
         S = science()
     except RuntimeError:
@@ -296,6 +297,8 @@ def require_verified():
     cid = getattr(S, 'CODE_ID', None)
     if isinstance(cid, dict) and cid.get('identity') == ID.V02_SCHEMA:
         return ID.require_paid_v02(S)
+    if isinstance(cid, dict) and cid.get('identity') == ID.EXP2_SCHEMA:
+        return ID.require_paid_exp2(S)            # P02: an Experiment 2 driver (card pins, spend cap, approval)
     return ID.require_verified_harness()
 
 
