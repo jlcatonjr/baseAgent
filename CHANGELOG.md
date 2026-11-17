@@ -73,6 +73,12 @@ private and is never published.
   locally and attaches its log. Its logic is tested without the wheels (`tests/test_exp2_check_exp1_identity.py`).
 
 ### Changed
+- **CI checks the script-card follower against every port.** The `port` job of `conformance.yml` now runs
+  `tests/test_script_smoke.py` Part B (the `cda.zi` card follower against that port's v15 stream hashes) on the binary
+  its conformance step just built, in all seven ports. With `SCRIPT_SMOKE_REQUIRE_PORT` set to the job's port, a cell
+  that cannot run fails instead of skipping; elsewhere it still skips. The job now installs the hash-locked
+  `.github/ci-requirements.txt` from PyPI (new egress for this job, cleared by the security reviewer), and the workflow
+  also triggers on changes to `augment/script/**`, `baseagent/script_mode.py` and the two script tests.
 - The plain rules of the ZI template, Schelling and Axtell are now named module functions (`quote_price`,
   `relocation_target`, `tied_alternatives`, `choose_among`), called in the same order with the same draws, so a
   script card can show the code that runs. Every trace, parity and placebo test is unchanged. `LLMFirmAgent`'s

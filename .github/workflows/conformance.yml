@@ -14,6 +14,15 @@ name: Conformance (v15 market in every port)
 # 36.0.16 (2026-09-24) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
 # ports build offline (no crates, no packages). Inputs are control arms only
 # (D9): a guard fails the run if conformance/ holds a pilot, LLM-arm or final-results path.
+#
+# Script-card check (plan P06; @security CONDITIONAL PASS 2026-11-16T21:40:00Z): after its conformance step, each port job
+# runs tests/test_script_smoke.py Part B against the binary that step just built, with SCRIPT_SMOKE_REQUIRE_PORT set to
+# the job's port, so the cell fails, never skips, if it cannot run. NEW EGRESS for this job: it now also installs
+# .github/ci-requirements.txt from PyPI with --require-hashes (every transitive dependency pinned and hashed, the same
+# file and command as tests.yml; no new lock file), only to run that one pytest node per port. The port builds stay
+# offline. The step's inputs are the three synthetic v15 runs in the test (no Experiment 1 record); the D9 corpus guard
+# is unchanged. The wider path list below (augment/script/**, baseagent/script_mode.py and the two script tests) makes
+# the whole 7-job matrix run on pull requests touching only those paths; that is intended.
 
 on:
   pull_request:
@@ -24,6 +33,10 @@ on:
       - "docs/specs/**"
       - "baseagent/markets/**"
       - "experiments/harness/cda_v15_*"
+      - "augment/script/**"
+      - "baseagent/script_mode.py"
+      - "tests/test_script_smoke.py"
+      - "tests/test_script_seams.py"
       - ".github/workflows/conformance.yml"
   push:
     branches: ["release/1.0"]   # full record on each release candidate's head
@@ -86,3 +99,11 @@ jobs:
       - name: Full record (nightly; pushes to release/1.0)
         if: github.event_name == 'schedule' || github.event_name == 'push'
         run: python experiments/harness/cda_v15_port_conformance.py --port ${{ matrix.port }} --build --rng --shards 4
+      - name: Test dependencies (hash-locked, as tests.yml)
+        run: python -m pip install --require-hashes -r .github/ci-requirements.txt
+      - name: Script-card follower matches this port (tests/test_script_smoke.py Part B)
+        env:
+          SCRIPT_SMOKE_REQUIRE_PORT: ${{ matrix.port }}
+        run: >-
+          python -m pytest -q -rs -p no:cacheprovider
+          "tests/test_script_smoke.py::test_cda_zi_card_follower_matches_each_language[${{ matrix.port }}]"
