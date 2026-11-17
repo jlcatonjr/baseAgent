@@ -82,14 +82,14 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 <!-- PROJECT-RULES-POINTER:END -->
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-11-16T15:27:45Z`
+Generated at: `2026-11-17T11:34:36Z`
 
 **Sources:**
 
 - CISA KEV: ok (catalog 2026.11.13, items 1781) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 - MITRE CVE: metadata_only — https://cveawg.mitre.org/api/cve/
 - FIRST EPSS: ok (items 15) — https://api.first.org/data/v1/epss
-- NVD (NIST): ok (items 5) — https://services.nvd.nist.gov/rest/json/cves/2.0
+- NVD (NIST): ok (items 4) — https://services.nvd.nist.gov/rest/json/cves/2.0
 - OSV.dev: skipped — https://api.osv.dev/v1/querybatch
 - OWASP LLM Top 10: static — https://owasp.org/www-project-top-10-for-large-language-model-applications/
 - MITRE ATLAS: static — https://atlas.mitre.org/
@@ -101,7 +101,7 @@ Generated at: `2026-11-16T15:27:45Z`
 
 - `CVE-2026-114713` | UnrealIRCd UnrealIRCd | UnrealIRCd Improper Neutralization of Delimiters Vulnerability | added 2026-11-13 | EPSS 0.005080000, percentile 0.438720000 | CVSS 8.6 HIGH
 - `CVE-2026-123039` | Check Point Multiple Products | Check Point Multiple Products Incorrect Permission Assignment for Critical Resource Vulnerability | added 2026-11-13 | EPSS 0.021910000, percentile 0.827410000 | CVSS 7.8 HIGH
-- `CVE-2026-124194` | Microsoft Office | Microsoft Office Outlook Missing User Interaction for Potentially Unsafe Action Vulnerability | added 2026-11-10 | EPSS 0.016200000, percentile 0.764770000 | CVSS 6.5 MEDIUM
+- `CVE-2026-124194` | Microsoft Office | Microsoft Office Outlook Missing User Interaction for Potentially Unsafe Action Vulnerability | added 2026-11-10 | EPSS 0.016200000, percentile 0.764770000
 - `CVE-2026-111793` | Openwave Messaging Limited Webtop Media Transcoder | Openwave Messaging Limited Webtop Media Transcoder Incorrect Resource Transfer Between Spheres Vulnerability | added 2026-11-10 | EPSS 0.006380000, percentile 0.511510000 | CVSS 4.3 MEDIUM
 - `CVE-2026-20320` | Cisco BroadWorks | Cisco BroadWorks Improper Restriction of XML External Entity Reference Vulnerability | added 2026-11-10 | EPSS 0.009760000, percentile 0.626610000 | CVSS 7.5 HIGH
 - `CVE-2026-111560` | Barracuda Networks Multiple Products | Barracuda Networks Multiple Products OS Command Injection Vulnerability | added 2026-11-10 | EPSS 0.090820000, percentile 0.953780000

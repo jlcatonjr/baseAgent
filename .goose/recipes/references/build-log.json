@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-11-16T15:29:52.986718+00:00",
+  "generated_at": "2026-11-17T11:36:44.699782+00:00",
   "project_name": "baseAgent",
   "framework": "goose",
   "project_type": "mixed",
@@ -576,12 +576,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "096cbdeef9d4d94b",
+  "manifest_fingerprint": "c0929b51af2eb71f",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.reference.md": "c81ec5bf1bdb7967",
-    "references/security-vulnerability-watch.json": "8b1491580121e914",
-    "security.yaml": "f9dc06d88ab8eaac",
+    "references/security-vulnerability-watch.reference.md": "2ceb63bbbfd2180e",
+    "references/security-vulnerability-watch.json": "1439bfd4ffb26948",
+    "security.yaml": "2b006531e67e30e8",
     "references/ref-pandoc-reference.md": "441afe924858a440",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
     "references/code-hygiene-rules.reference.md": "6e6215782f3c0ef3",
@@ -636,11 +636,11 @@
     "main-analysis-expert.yaml": "d67c5c3c8f45e241",
     "architecture-specification-expert.yaml": "0edfaabc448294a0",
     "conclusion-expert.yaml": "44b143415a0f73a0",
-    "../../AGENTS.md": "de829812ed0d8bf3",
+    "../../AGENTS.md": "b3c21e5aab090533",
     "team-builder.yaml": "9969da2c23509c84",
     "content-enricher.yaml": "caa4bc7aed63c70d",
     "references/authorized-verify-keys/README.md": "badf32b421079acf",
-    "../../.goosehints": "7c9d1c4eb5d8edcd",
+    "../../.goosehints": "0527f48d51832877",
     "references/goose-capabilities-reference.md": "905f2ed95799c457",
     "references/pipeline-graph.md": "0951f943009b4f63"
   },
@@ -795,7 +795,7 @@
       "output_format": "a15951d79a700a498c1ce3eeda68c4c05e62937869a967a89387eda544c66474"
     },
     ".goose/recipes/security.yaml": {
-      "threat_intelligence": "d7652e4e02177f94377c3ce99d06e359fe59c921a2effef2da3f6df877eaf863",
+      "threat_intelligence": "68275920f95d8dfbf0a34d6af55dbff74063e55694b1b5cfdaa70374d7637de6",
       "security_verdict_contract": "fb08967379300b925085e84ba199f412171139dc5df667b53c4783b54bb3c8e5",
       "security_authority": "f9fbea04a51c4d0a998c7817aee3b1d40d0e0b8359f687642d18400acaca675e",
       "invariant_core": "261698fd146e5c0234b49d1cdc195a7025cae1b1190fbe47cd80cc40f0492a37",
@@ -862,7 +862,7 @@
       "codex_write_policy": "903bf63811c39668446020c28b86f4e7b145e5530d2d159f1f307ae2f3a5d11b"
     },
     "AGENTS.override.md": {
-      "*": "ca55a26b69bbc0c4bba6970e22c2c1182f59fe3d55d1d69909890707a9730f59"
+      "*": "fbd2e33a11616e3ebe2d3860974ff5a35380918c48819af31f49e7191969d884"
     }
   }
 }
