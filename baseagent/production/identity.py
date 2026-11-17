@@ -525,13 +525,16 @@ def require_approval(path, *, item, config_path, required_approvers, declared_co
     shown (approval_provenance: on origin/main, or signed by a key of `signature_keys`). Returns the record with
     `provenance` added; raises RuntimeError otherwise. P02: `fields` (default APPROVAL_FIELDS) are the fields that must
     match, and `extra_want` (a dict) adds expected values to the five above (Experiment 2: APPROVAL_FIELDS_EXP2, with
-    the card pins, the Python and renderer versions and the spend cap); a field with no expected value refuses."""
+    the card pins, the Python and renderer versions and the spend cap); a field with no expected value refuses. An
+    approver's `name` may be a role (Experiment 2 names its approvers by role); what shows the approval is the
+    operator's is its provenance, not the names it lists."""
     import json
     if not set(APPROVAL_FIELDS) <= set(fields):
         raise RuntimeError(f'the approval fields must include {list(APPROVAL_FIELDS)}; got {list(fields)}')
     if not os.path.isfile(path):
-        raise RuntimeError(f'paid runs refuse: no approval artifact at {path} ({item}: Kevin\'s, John\'s and Jim\'s '
-                           'approval, committed by the operator; no agent creates it)')
+        raise RuntimeError(f'paid runs refuse: no approval artifact at {path} ({item}: the approval of '
+                           f'{", ".join(required_approvers) or "the required approvers"}, committed by the operator; no '
+                           'agent creates it)')
     try:
         with open(path) as f:
             rec = json.load(f)
@@ -540,7 +543,10 @@ def require_approval(path, *, item, config_path, required_approvers, declared_co
     if not isinstance(rec, dict):
         raise RuntimeError(f'paid runs refuse: the approval artifact {path} is not a JSON object')
     want = dict(item=item, config_sha256=_sha_file(config_path), framework_commit=declared_commit,
-                wheel_sha256=declared_wheel_sha256, simulation_code=simulation_code, **(extra_want or {}))
+                wheel_sha256=declared_wheel_sha256, simulation_code=simulation_code)
+    if set(extra_want or {}) & set(want):
+        raise RuntimeError(f'extra_want may not override the approval fields {sorted(set(extra_want) & set(want))}')
+    want.update(extra_want or {})
     unset = [k for k in fields if k not in want]
     if unset:
         raise RuntimeError(f'paid runs refuse: no expected value for the approval field(s) {", ".join(unset)}')
@@ -717,8 +723,10 @@ def v02_installed_head(installed, framework_paths, science_files=(), declared_co
 # work needs, besides the 0.2 checks, the configuration's `script` block and spend cap, matched by the approval:
 #   * `pending_decisions`: a list, empty before paid work. A configuration that still names an open design decision
 #     (the skeleton lists the ones its placeholder values wait for) is refused, as is a `draft` one;
-#   * `script.pins` ({arm: {seam, tools, extras, draws, template_sha256}}, augment.script.pins): each pin is recomputed
-#     now from the seam modules `script.modules` names; any difference refuses (a run whose card template differs);
+#   * `script.pins` ({arm: {seam, tools, extras, draws, template_sha256}}, augment.script.pins): once the approval is
+#     checked, each pin is recomputed now from the seam modules `script.modules` names (imported only from an approved
+#     configuration); any difference refuses (a run whose card template differs). The driver renders with the
+#     returned pins' options (`template_pins`), so the options a run renders with are the pinned ones;
 #   * `script.python` and `harness.python` (the interpreter, exactly: ast.unparse output can differ between versions)
 #     and `script.renderer` (augment.script.RENDERER_VERSION);
 #   * `spend_cap_usd_per_run`: a positive number, in the configuration and in the approval (P02 decision 5a);
@@ -738,11 +746,13 @@ def require_paid_exp2(science):
     compose_identity, FRAMEWORK_SOURCE). Refuses, in this order: an identity that is not EXP2_SCHEMA (an Experiment 1
     driver); a configuration changed since the driver was loaded; a `draft` configuration; open `pending_decisions`;
     a configuration without a framework commit, wheel SHA-256 and approval; an interpreter other than `harness.python`
-    and `script.python`; a renderer other than RENDERER_VERSION; any card pin that differs when recomputed now; a
-    missing or non-positive spend cap; then the approval artifact (require_approval with APPROVAL_FIELDS_EXP2) and the
-    verified identity (require_verified_v02). Returns the approval record."""
+    and `script.python`; a renderer other than RENDERER_VERSION; a missing or non-positive spend cap; then the approval
+    artifact (require_approval with APPROVAL_FIELDS_EXP2); then any card pin that differs when recomputed now (the seam
+    modules are imported only once the configuration is approved); then the verified identity (require_verified_v02).
+    Returns the approval record with `template_pins` ({arm: augment.script.pins.TemplatePin}): the driver takes every
+    render's options (tools, extras, draws) from them, so the run renders what was pinned."""
     import json
-    from augment.script import RENDERER_VERSION
+    from augment.script import card as CARD
     from augment.script.pins import PinMismatch, require_pins
     cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
     if not isinstance(code_id, dict) or code_id.get('identity') != EXP2_SCHEMA:
@@ -770,13 +780,9 @@ def require_paid_exp2(science):
     if h.get('python') != py or sc['python'] != py:
         raise RuntimeError(f'paid runs need the interpreter the configuration declares (harness.python '
                            f'{h.get("python")!r}, script.python {sc["python"]!r}); this is Python {py}')
-    if sc['renderer'] != RENDERER_VERSION:
-        raise RuntimeError(f'paid runs refuse: the card renderer is version {RENDERER_VERSION}, the configuration '
+    if sc['renderer'] != CARD.RENDERER_VERSION:
+        raise RuntimeError(f'paid runs refuse: the card renderer is version {CARD.RENDERER_VERSION}, the configuration '
                            f'pins {sc["renderer"]!r}')
-    try:
-        require_pins(sc['pins'], modules=sc['modules'])
-    except PinMismatch as e:
-        raise RuntimeError(f'paid runs refuse: {e}') from None
     cap = cfg.get('spend_cap_usd_per_run')
     if not _spend_cap(cap):
         raise RuntimeError(f'paid runs refuse: spend_cap_usd_per_run must be a positive number, not {cap!r}')
@@ -790,10 +796,14 @@ def require_paid_exp2(science):
                            signature_keys=ap.get('signature_keys') or {}, fields=APPROVAL_FIELDS_EXP2,
                            extra_want=dict(card_pins=sc['pins'], python=py, renderer=sc['renderer'],
                                            spend_cap_usd_per_run=cap))
+    try:                                       # after the approval: the seam modules are imported only from an
+        pins = require_pins(sc['pins'], modules=sc['modules'])   # approved configuration (@security, P02)
+    except PinMismatch as e:
+        raise RuntimeError(f'paid runs refuse: {e}') from None
     installed = v02_installed() if science.FRAMEWORK_SOURCE == 'installed' else None
     require_verified_v02(code_id, science.compose_identity, declared_commit=commit, declared_wheel_sha256=wheel,
                          installed=installed)
-    return rec
+    return dict(rec, template_pins=pins)
 
 
 # The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.

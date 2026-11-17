@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from augment.script import (PinMismatch, ScriptSpec, Source, TemplatePin, TransformError, pin_for, registry,
+from augment.script import (PinMismatch, ScriptSpec, Source, StaleSourceError, TemplatePin, TransformError, pin_for, registry,
                             require_pin, require_pins, template_sha256)
 from augment.script.card import _template
 from augment.script.extract import sha256_text
@@ -65,7 +65,11 @@ def test_an_extras_extractor_source_change_moves_the_template_hash(tmp_path):
         assert before != template_sha256(spec)                       # an extra moves the pin
         assert _template(spec, False, ("history",))[3]["extras_text"]["history"]["wording_sha256"] is None
         path.write_text("def history(agent):\n    return 'Previous price: ' + str(agent.last)\n")
-        assert template_sha256(spec, extras=("history",)) != before   # same name, other text: another pin
+        with pytest.raises(StaleSourceError):                        # edited after import: not the running code
+            template_sha256(spec, extras=("history",))
+        _, mod = _extra_module(tmp_path, path.read_text())           # the edited extractor, loaded
+        after = template_sha256(ScriptSpec(**BASE, extras={"history": mod.history}), extras=("history",))
+        assert after != before                                       # same name, other text: another pin
     finally:
         sys.modules.pop("p02_extra_mod", None)
 
@@ -83,8 +87,9 @@ def test_an_extras_declared_wording_is_pinned():
         template_sha256(spec, extras=("history",))
 
 
-def test_an_extractor_without_readable_source_is_refused():
-    spec = ScriptSpec(**BASE, extras={"p": functools.partial(str)})
+@pytest.mark.parametrize("extractor", [functools.partial(str), str, lambda agent: "x"])
+def test_an_extractor_without_pinnable_source_is_refused(extractor):
+    spec = ScriptSpec(**BASE, extras={"p": extractor})
     with pytest.raises(TransformError):
         template_sha256(spec, extras=("p",))
 

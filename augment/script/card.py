@@ -34,8 +34,8 @@ from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional, Sequence
 
 from .contract import OneOf, one_of
-from .extract import (TransformError, apply_renames, check_banned, check_round_trip, provenance, sha256_text,
-                      source_of)
+from .extract import (TransformError, apply_renames, check_banned, check_round_trip, provenance, running_source,
+                      sha256_text, source_of)
 from .tools import ToolCallError, ToolDecl, jsonable
 
 RENDERER_VERSION = "1"
@@ -260,15 +260,11 @@ def _template(spec: ScriptSpec, tools: bool, extras: Sequence[str]):
 
 def extra_text_hashes(extractor) -> dict:
     """The state-independent text of one extra block, hashed: the SHA-256 of its extractor's source (the code its
-    text is built by, read from its file now) and of its declared fixed wording (the extractor's optional `wording`
-    attribute, a string; None when it declares none). The state-dependent text stays in `card_sha256`. An extractor
-    whose source cannot be read (a builtin, a `functools.partial`) is refused: its text could not be pinned."""
-    fn = inspect.unwrap(extractor)
-    try:
-        src = inspect.getsource(fn)
-    except (OSError, TypeError):
-        raise TransformError(f"the extra block extractor {extractor!r} has no readable source; its text cannot be "
-                             "pinned") from None
+    text is built by, read from its file now and proved to be the running code, `extract.running_source`) and of its
+    declared fixed wording (the extractor's optional `wording` attribute, a string; None when it declares none). The
+    state-dependent text stays in `card_sha256`. An extractor that is not a named function defined in a file (a
+    lambda, a builtin, a `functools.partial`) is refused: its text could not be pinned."""
+    src = running_source(inspect.unwrap(extractor))
     wording = getattr(extractor, "wording", None)
     if wording is not None and not isinstance(wording, str):
         raise TransformError(f"an extra block's `wording` must be a string, not {type(wording).__name__}")

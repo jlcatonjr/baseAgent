@@ -78,6 +78,8 @@ print(json.dumps(cid['framework_files'], sort_keys=True))
 """
 
 
+# With test_the_gate_refuses_a_changed_identity_and_a_checkout below (a recomputed identity that differs is refused),
+# this shows the acceptance item: a mutated harness file changes the Experiment 2 identity, and require_paid_exp2 refuses.
 @pytest.mark.parametrize("victim", ["baseagent/markets/script_seams.py", "baseagent/markets/cda/strategies.py"])
 def test_mutating_a_harness_file_in_a_copy_changes_the_exp2_identity(tmp_path, victim):
     tree = tmp_path / "tree"
@@ -169,6 +171,7 @@ def test_the_gate_accepts_a_matching_exp2_approval(staged):
     write_approval()
     rec = ID.require_paid_exp2(sci)
     assert rec["provenance"] == "origin/main" and set(rec["card_pins"]) == {"zic-script", "zic-script-tool"}
+    assert rec["template_pins"]["zic-script-tool"].tools and rec["template_pins"]["zic-script"].draws == "live"
 
 
 def test_the_skeleton_is_refused_as_a_draft_with_open_decisions():
@@ -232,8 +235,8 @@ def test_the_gate_refuses_another_interpreter_and_renderer(staged, monkeypatch):
     with pytest.raises(RuntimeError, match="interpreter"):
         ID.require_paid_exp2(sci)
     monkeypatch.undo()
-    import augment.script as AS
-    monkeypatch.setattr(AS, "RENDERER_VERSION", "2")
+    from augment.script import card as CARD
+    monkeypatch.setattr(CARD, "RENDERER_VERSION", "2")
     with pytest.raises(RuntimeError, match="renderer"):
         ID.require_paid_exp2(sci)
 
@@ -281,6 +284,8 @@ def test_require_approval_fields_and_extra_want(staged):
         ID.require_approval(str(p), **kw, fields=ID.APPROVAL_FIELDS_EXP2)
     with pytest.raises(RuntimeError, match="must include"):
         ID.require_approval(str(p), **kw, fields=("card_pins",))
+    with pytest.raises(RuntimeError, match="may not override"):
+        ID.require_approval(str(p), **kw, extra_want={"item": "T5-1"})
     with pytest.raises(TypeError):
         ID.require_approval(str(p), "EXP2")                                            # keyword-only
 
