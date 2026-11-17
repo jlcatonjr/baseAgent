@@ -4,7 +4,7 @@
 **Plan:** `P01-exp2-registration-decisions.md` (v3) in this folder, item ids X1–X20. **Record:** `decisions.csv`
 beside this memo.
 
-**Answer by (target date):** ____________________ *(Jim fills this in before sending.)*
+**Answer by:** no fixed date. Experiment 2's code waves (W3 and W4) wait for your answers; the framework, CI and documentation work (W0–W2) and the first promotion proceed meanwhile.
 **If the date passes:** the framework work that doesn't depend on your answers goes ahead (waves W0–W2 and the first
 `dev/main` → `main` promotion). The Experiment 2 production driver (W3) and the tool arm (W4) wait for your answers.
 Nothing is decided for you by default.
