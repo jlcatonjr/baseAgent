@@ -87,3 +87,18 @@ Sandbox rehearsal (a synthetic disposable repository with mirrored paths): 35 of
   - `at110/wt` and `ba8b/wt` still have directories, without their `.git` files, in another session's
     `/private/tmp`. The prune leaves those directories alone.
 - Branches: 85 local, 51 merged into `origin/main`, 34 not.
+
+## Amendments to the decisions file (2026-11-17)
+
+The operator's CHECK_ONLY runs stopped twice, failing closed, on state that other sessions created after the
+decisions were recorded. Each amendment adds one line to `tmp/operator/housekeeping-2026-W47.decisions.tsv`. The
+script is unchanged (sha256 `b6011b5c…`).
+
+1. **A `keep` row for `workSummaries/daily/2026-11-17.md`.** This is an untracked daily summary that the
+   toolchain-v1.1.8 session wrote at 16:19. It stays in place. The new tsv sha256 is `7ef33c5d…`, bound by the
+   `@security` row `2026-11-17T21:37:32Z`.
+2. **A `prune` row for the worktree entry `fu3probe`.** Its gitdir was in another session's scratchpad, which has
+   since been cleared. Its HEAD `133e4205` (the #354 merge) is on `origin/main`. The operator confirmed it in the
+   session on 2026-11-17, under P08-Q3(a); that decision had covered five entries, and this is a sixth. The new tsv
+   sha256 is `45cd4e8ef71b55ac69e29cf5e809dab5b299b7c3a8c7879fd7e15797c3548982`, bound by the `@security` row of the
+   same date (second amendment).
