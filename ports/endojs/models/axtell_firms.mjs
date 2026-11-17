@@ -1,12 +1,12 @@
 // axtell_firms.mjs — Axtell firm-formation model on the Endo.js/SES baseAgent core (canonical
-// augmented/confined-tier anchor, strongest POLA). Faithful port of Schuler's continuous-effort
+// augmented/confined-tier anchor, strongest POLA). Faithful port of the upstream continuous-effort
 // semantic baseline (github.com/jsschuler/firmsAgents) and a mirror of models/axtell_firms.py.
 //
 // Firms emerge from a population of heterogeneous agents with local increasing returns to effort
 // (O(E)=aE+bE^β) and EQUAL profit sharing; equal sharing makes a large firm's per-member payoff
 // insensitive to any one member's effort, so effort collapses to free-riding, agents migrate, and
 // large firms decline — yielding a right-skewed aggregate firm-size distribution over perpetual
-// micro-churn. Economics match Schuler line-for-line (Production/Utility/BestResponse/Candidates).
+// micro-churn. Economics match upstream line-for-line (Production/Utility/BestResponse/Candidates).
 //
 // POLA (wit `interface firm`): an AxtellAgent is PLAIN and endowed with EXACTLY a `firm` capability
 // (its attenuated window on firm formation — enumerate candidate firms = own ∪ neighbours' ∪ a fresh
@@ -20,7 +20,7 @@
 
 import { Agent, Model, RandomActivation, Trace, maybeHarden } from "../core/index.mjs";
 
-// -- parameters + feature config (Schuler Params.jl / Config.jl) ---------------------------------
+// -- parameters + feature config (upstream Params.jl / Config.jl) --------------------------------
 export const baseParams = () => ({
   nMax: 1000, a: 1.0, b: 1.0, beta: 2.0, neighborsPerAgent: 2,
   initialEffort: 0.5, optimizationTolerance: 1e-10, utilityTolerance: 1e-12,
@@ -36,7 +36,7 @@ export const allExtensionsEnabled = () => ({
   allowComputeInheritance: true, allowAgentMutation: true,
 });
 
-// -- pure economic primitives (verbatim-equivalent to Schuler's Julia) ---------------------------
+// -- pure economic primitives (verbatim-equivalent to the upstream Julia) ------------------------
 export function production(totalEffort, p) {
   return p.a * totalEffort + p.b * totalEffort ** p.beta;
 }
@@ -191,7 +191,7 @@ export class AxtellModel extends Model {
     }
   }
 
-  // nine agentic operators (Transition.jl order) — INERT identities (Schuler Extensions.jl). Present
+  // nine agentic operators (Transition.jl order) — INERT identities (upstream Extensions.jl). Present
   // for exact-pathwise recovery + future milestones; NOT invented economics. See the .py oracle.
   _applyExtensions() { /* inert: any flag ON leaves the state unchanged (recovery invariant) */ }
 

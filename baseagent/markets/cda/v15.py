@@ -1,4 +1,4 @@
-"""`baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3; decision D14).
+"""`baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3).
 
 `run(world, arm, Q, seed, grid_step=5)` builds `CDAMarketModel(institution="kevin_cda")` with the v15 parameters
 (docs/specs/cda-v15.spec.md §2) and returns its event stream (§8). The stream's `start` event carries `code=None`; the
@@ -7,6 +7,9 @@ identity substituted) are the two comparisons the specification defines. Conform
 by tests/test_cda_v15_conformance.py (the 132 saved streams) and by experiments/harness/cda_v15_conformance.py (all
 44,000 control runs, at draw level).
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the market's design is decision D14 (integration plan items T2-1 to T2-3).
 from __future__ import annotations
 
 import hashlib

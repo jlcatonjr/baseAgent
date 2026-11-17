@@ -11,9 +11,12 @@ Imported only on the LLM path: plain traders never import this module.
 * ``zi.quote``: the minimal template's quote, `quote_price` (the rule `ZITrader.step` runs), with the payoff
   `ZITrader._settle`.
 
-Both seams state a payoff and an objective (Kevin Vallier's feature for any aligned design) and reply with a price
+Both seams state a payoff and an objective (the Experiment 1 PI's feature for any aligned design) and reply with a price
 checked against the legal set. The optional tool is `rng_randint`, accepted only with the rule's own bounds, once.
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the payoff-and-objective feature is Kevin Vallier's (the Experiment 1 PI).
 from __future__ import annotations
 
 from augment.script import ScriptSpec, Source, register, rng_randint

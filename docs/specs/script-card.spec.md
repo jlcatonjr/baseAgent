@@ -2,8 +2,8 @@
 
 **Status:** experimental · 2026-11-16 · reference implementation `augment/script/` · seams
 `baseagent/markets/script_seams.py`, `models/script_seams.py` · goldens `tests/golden/script_cards/` · tests
-`tests/test_script_harness.py`, `tests/test_script_seams.py` · plan
-`Projects/AgenticCapital/integration/agent-script-harness-2026-11-16/PLAN.md`
+`tests/test_script_harness.py`, `tests/test_script_seams.py` · plan: the agent script harness plan of 16 November 2026
+<!-- source: Projects/AgenticCapital/integration/agent-script-harness-2026-11-16/PLAN.md -->
 
 ## 1. Purpose
 
@@ -104,7 +104,9 @@ Each model's "no decision":
 | `zi.quote`, `cda.zi` | no quote this turn |
 | `schelling.relocate` | the agent stays |
 | `sugarscape.rule_m` | the agent stays at `view.here()`, and still harvests and pays metabolism |
-| `axtell.firm` | **declared fallback** (Jim, 16 Nov 2026): the agent stays in its current firm at best-response effort; `decide_reason` is prefixed `stay:` |
+| `axtell.firm` | **declared fallback** (the operator, 16 Nov 2026): the agent stays in its current firm at best-response effort; `decide_reason` is prefixed `stay:` |
+
+<!-- source: the axtell.firm fallback is Jim's decision of 16 Nov 2026 -->
 
 Models count `llm`, `default` and `none` outcomes (`no_decisions`; `augment.llm_choice.tally_outcomes`).
 
@@ -125,8 +127,10 @@ Draws mode:
 
 | Mode | Behaviour |
 |---|---|
-| `live` (default; Jim, 16 Nov 2026) | Nothing is drawn unless the model calls the tool, which then draws on the agent's stream (the October 2026 battery's semantics). A model that answers directly leaves its stream behind its plain twin's (parity tier C3: "tool equals plain" holds for obedient agents in the same language) |
+| `live` (default; the operator, 16 Nov 2026) | Nothing is drawn unless the model calls the tool, which then draws on the agent's stream (the October 2026 battery's semantics). A model that answers directly leaves its stream behind its plain twin's (parity tier C3: "tool equals plain" holds for obedient agents in the same language) |
 | `aligned` | The harness runs the rule first on the agent's real stream through a recording wrapper, so the stream advances exactly as the plain twin's whatever the model does. A tool call replays the recorded draw. `ScriptChoice.matched_rule` reports whether the reply equals the rule's own value |
+
+<!-- source: the live default is Jim's decision of 16 Nov 2026 -->
 
 ## 9. "Math via tools"
 
@@ -153,7 +157,8 @@ arithmetic, and any float comparison, stays in code.
 **The payoff note.** The ZI seams state that `_settle(p)` runs if the trader trades, and that `p` is the price of the
 order standing in the book when the two crossed. That equals the trader's quote only if its quote was the standing
 one. The October 2026 battery's note ("runs if a quote at that price trades") misstated this. It was corrected on
-16 November 2026 (Jim), which is the only line in which `cda.zi` differs from the battery's prompts.
+16 November 2026 (the operator), which is the only line in which `cda.zi` differs from the battery's prompts.
+<!-- source: the correction of 16 November 2026 is Jim's -->
 
 ## 11. Assurance: what is enforced, and the residuals
 

@@ -106,8 +106,9 @@ that it is stable across seeds, not that it takes a set value.
 
 ## Background
 
-The design, the breed pseudocode and the experiments are in the repository's
-[Distributed Genetic Algorithms project](https://github.com/jlcatonjr/baseAgent/blob/main/Projects/DistributedGeneticAlgorithms/00-README.md).
+The design, the breed pseudocode and the experiments are in the
+[repository](https://github.com/jlcatonjr/baseAgent)'s Distributed Genetic Algorithms project (`DistributedGeneticAlgorithms`).
+<!-- source: Projects/DistributedGeneticAlgorithms/00-README.md -->
 
 ## Source
 

@@ -12,11 +12,6 @@
 <text text-anchor="middle" x="402.5" y="-2011.2" font-family="Helvetica,sans-Serif" font-size="16.00">A5 · What builds on baseAgent&#39;s extension points (extracted from the code)</text>
 <text text-anchor="middle" x="402.5" y="-1993.2" font-family="Helvetica,sans-Serif" font-size="16.00">Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass →</text>
 <text text-anchor="middle" x="402.5" y="-1975.2" font-family="Helvetica,sans-Serif" font-size="16.00">base.</text>
-<g id="clust1" class="cluster">
-<title>cluster_exp1</title>
-<path fill="#f4f3f0" stroke="#c9c8c2" d="M617.5,-1654C617.5,-1654 1125,-1654 1125,-1654 1131,-1654 1137,-1660 1137,-1666 1137,-1666 1137,-1776 1137,-1776 1137,-1782 1131,-1788 1125,-1788 1125,-1788 617.5,-1788 617.5,-1788 611.5,-1788 605.5,-1782 605.5,-1776 605.5,-1776 605.5,-1666 605.5,-1666 605.5,-1660 611.5,-1654 617.5,-1654"/>
-<text text-anchor="middle" x="1091" y="-1774.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Experiment 1</text>
-</g>
 <g id="clust2" class="cluster">
 <title>cluster_models</title>
 <path fill="#fdf8ec" stroke="#c9c8c2" d="M164,-536C164,-536 1133.5,-536 1133.5,-536 1139.5,-536 1145.5,-542 1145.5,-548 1145.5,-548 1145.5,-1634 1145.5,-1634 1145.5,-1640 1139.5,-1646 1133.5,-1646 1133.5,-1646 164,-1646 164,-1646 158,-1646 152,-1640 152,-1634 152,-1634 152,-548 152,-548 152,-542 158,-536 164,-536"/>
@@ -34,6 +29,11 @@
 </g>
 <g id="clust5" class="cluster">
 <title>cluster_legend</title>
+</g>
+<g id="clust1" class="cluster">
+<title>cluster_exp1</title>
+<path fill="#f4f3f0" stroke="#c9c8c2" d="M617.5,-1654C617.5,-1654 1125,-1654 1125,-1654 1131,-1654 1137,-1660 1137,-1666 1137,-1666 1137,-1776 1137,-1776 1137,-1782 1131,-1788 1125,-1788 1125,-1788 617.5,-1788 617.5,-1788 611.5,-1788 605.5,-1782 605.5,-1776 605.5,-1776 605.5,-1666 605.5,-1666 605.5,-1660 611.5,-1654 617.5,-1654"/>
+<text text-anchor="middle" x="1091" y="-1774.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Experiment 1</text>
 </g>
 <!-- experiment1.sim.ac_sim02:Exp1Decision -->
 <g id="node1" class="node">
@@ -122,7 +122,7 @@
 <!-- baseagent.markets.cda.information:BookView -->
 <g id="node5" class="node">
 <title>baseagent.markets.cda.information:BookView</title>
-<g id="a_node5"><a xlink:title="baseagent/markets/cda/information.py:241">
+<g id="a_node5"><a xlink:title="baseagent/markets/cda/information.py:242">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-824 593,-824 593,-788 782,-788 782,-824"/>
 <text text-anchor="middle" x="687.5" y="-809.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BookView</text>
 <text text-anchor="middle" x="687.5" y="-797.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -138,7 +138,7 @@
 <!-- baseagent.markets.cda.information:HistoryView -->
 <g id="node6" class="node">
 <title>baseagent.markets.cda.information:HistoryView</title>
-<g id="a_node6"><a xlink:title="baseagent/markets/cda/information.py:115">
+<g id="a_node6"><a xlink:title="baseagent/markets/cda/information.py:116">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-763 593,-763 593,-727 782,-727 782,-763"/>
 <text text-anchor="middle" x="687.5" y="-748.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">HistoryView</text>
 <text text-anchor="middle" x="687.5" y="-736.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -154,7 +154,7 @@
 <!-- baseagent.markets.cda.information:InformedLLMTrader -->
 <g id="node7" class="node">
 <title>baseagent.markets.cda.information:InformedLLMTrader</title>
-<g id="a_node7"><a xlink:title="baseagent/markets/cda/information.py:476">
+<g id="a_node7"><a xlink:title="baseagent/markets/cda/information.py:477">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-1617 593,-1617 593,-1581 782,-1581 782,-1617"/>
 <text text-anchor="middle" x="687.5" y="-1602.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">InformedLLMTrader</text>
 <text text-anchor="middle" x="687.5" y="-1590.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -170,7 +170,7 @@
 <!-- baseagent.markets.cda.information:OwnQuoteFlagsView -->
 <g id="node8" class="node">
 <title>baseagent.markets.cda.information:OwnQuoteFlagsView</title>
-<g id="a_node8"><a xlink:title="baseagent/markets/cda/information.py:257">
+<g id="a_node8"><a xlink:title="baseagent/markets/cda/information.py:258">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-702 593,-702 593,-666 782,-666 782,-702"/>
 <text text-anchor="middle" x="687.5" y="-687.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteFlagsView</text>
 <text text-anchor="middle" x="687.5" y="-675.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -186,7 +186,7 @@
 <!-- baseagent.markets.cda.information:OwnQuoteView -->
 <g id="node9" class="node">
 <title>baseagent.markets.cda.information:OwnQuoteView</title>
-<g id="a_node9"><a xlink:title="baseagent/markets/cda/information.py:171">
+<g id="a_node9"><a xlink:title="baseagent/markets/cda/information.py:172">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-641 593,-641 593,-605 782,-605 782,-641"/>
 <text text-anchor="middle" x="687.5" y="-626.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteView</text>
 <text text-anchor="middle" x="687.5" y="-614.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -202,7 +202,7 @@
 <!-- baseagent.markets.cda.information:OwnValuationView -->
 <g id="node10" class="node">
 <title>baseagent.markets.cda.information:OwnValuationView</title>
-<g id="a_node10"><a xlink:title="baseagent/markets/cda/information.py:95">
+<g id="a_node10"><a xlink:title="baseagent/markets/cda/information.py:96">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-580 593,-580 593,-544 782,-544 782,-580"/>
 <text text-anchor="middle" x="687.5" y="-565.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnValuationView</text>
 <text text-anchor="middle" x="687.5" y="-553.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -218,7 +218,7 @@
 <!-- baseagent.markets.cda.information:RulesView -->
 <g id="node11" class="node">
 <title>baseagent.markets.cda.information:RulesView</title>
-<g id="a_node11"><a xlink:title="baseagent/markets/cda/information.py:292">
+<g id="a_node11"><a xlink:title="baseagent/markets/cda/information.py:293">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-1373 593,-1373 593,-1337 782,-1337 782,-1373"/>
 <text text-anchor="middle" x="687.5" y="-1358.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">RulesView</text>
 <text text-anchor="middle" x="687.5" y="-1346.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -234,7 +234,7 @@
 <!-- baseagent.markets.cda.information:ScheduleView -->
 <g id="node12" class="node">
 <title>baseagent.markets.cda.information:ScheduleView</title>
-<g id="a_node12"><a xlink:title="baseagent/markets/cda/information.py:189">
+<g id="a_node12"><a xlink:title="baseagent/markets/cda/information.py:190">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-1312 593,-1312 593,-1276 782,-1276 782,-1312"/>
 <text text-anchor="middle" x="687.5" y="-1297.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ScheduleView</text>
 <text text-anchor="middle" x="687.5" y="-1285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -250,7 +250,7 @@
 <!-- baseagent.markets.cda.information:ShoutView -->
 <g id="node13" class="node">
 <title>baseagent.markets.cda.information:ShoutView</title>
-<g id="a_node13"><a xlink:title="baseagent/markets/cda/information.py:157">
+<g id="a_node13"><a xlink:title="baseagent/markets/cda/information.py:158">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-1251 593,-1251 593,-1215 782,-1215 782,-1251"/>
 <text text-anchor="middle" x="687.5" y="-1236.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ShoutView</text>
 <text text-anchor="middle" x="687.5" y="-1224.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>
@@ -266,7 +266,7 @@
 <!-- baseagent.markets.cda.information:TradeCountView -->
 <g id="node14" class="node">
 <title>baseagent.markets.cda.information:TradeCountView</title>
-<g id="a_node14"><a xlink:title="baseagent/markets/cda/information.py:279">
+<g id="a_node14"><a xlink:title="baseagent/markets/cda/information.py:280">
 <polygon fill="#ffffff" stroke="#3a3a37" points="782,-1190 593,-1190 593,-1154 782,-1154 782,-1190"/>
 <text text-anchor="middle" x="687.5" y="-1175.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TradeCountView</text>
 <text text-anchor="middle" x="687.5" y="-1163.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.information</text>

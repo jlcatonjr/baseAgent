@@ -36,12 +36,12 @@ seed and getting the same hash.
 
 ### 1. Get the code at the commit that made the record
 
-Experiment 1 lives in `Projects/AgenticCapital/experiment1/`, and it imports baseAgent from a nested checkout at
-`./baseAgent`, at the commit its configuration pins:
+Experiment 1 lives in the Agentic Capital project's `experiment1/` folder (the `cd` below), and it imports baseAgent
+from a nested checkout at `./baseAgent`, at the commit its configuration pins: <!-- source: the folder is Projects/AgenticCapital/experiment1 -->
 
 ```bash
 git clone https://github.com/jlcatonjr/baseAgent.git
-cd baseAgent/Projects/AgenticCapital/experiment1
+cd "$(find baseAgent -type d -path '*/AgenticCapital/experiment1' -print -quit)"   # the Experiment 1 folder
 git clone https://github.com/jlcatonjr/baseAgent.git baseAgent
 git -C baseAgent checkout --detach v0.1.0          # the same commit as harness-a12-v5 (281a8de)
 python3 -c "import json; print(json.load(open('config/experiment1_v15.json'))['harness']['commit'])"
@@ -90,7 +90,7 @@ runs from their seeds, and the 132 saved event streams by replay. Run it from th
 oracle comes with plan item T0-3 (pull request #89).
 
 ```bash
-cd ../../..                                         # from Projects/AgenticCapital/experiment1
+cd ../../..                                         # from the Experiment 1 folder to the clone's root
 python3 experiments/harness/exp1_replay_oracle.py --workdir /tmp/exp1-oracle --all --replay
 ```
 
@@ -98,8 +98,8 @@ python3 experiments/harness/exp1_replay_oracle.py --workdir /tmp/exp1-oracle --a
 
 - The LLM arms need API keys and paid calls, and run through Experiment 1's production layer under its runbook
   (README, Parts B to D). They can be re-run under that runbook, but not reproduced to a trace hash as the control
-  runs are: a model's replies are not reproduced from a seed. Until John and Kevin release the results, LLM-arm
-  records are not part of this tutorial.
+  runs are: a model's replies are not reproduced from a seed. Until the Experiment 1 investigators release the results,
+  LLM-arm records are not part of this tutorial. <!-- source: the releasers are John and Kevin -->
 - Running Experiment 1 on baseAgent 0.2 was integration plan item T3-1. Its final runs (T5-1) each pinned the 0.2.x
   wheel their configuration names: v16 on baseAgent 0.2.3; v17 to v20 on 0.2.4 to 0.2.7 (the four analysed models
   ran under v16, v19 and v20; see the version note).
@@ -132,7 +132,7 @@ Experiment 1's v15 event stream (`docs/specs/cda-v15.spec.md`): the test suite r
 and `experiments/harness/cda_v15_conformance.py` checks control runs at draw level. The full check against the record
 (plan item T2-10) reported 0 mismatches: all 44,000 control runs and all 132 saved streams reproduce on `models/cda`
 at commit `da59d8f`
-(`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T2-10-cda-reproduces-record.json`).
+(the integration plan's evidence file `T2-10-cda-reproduces-record.json`). <!-- source: Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T2-10-cda-reproduces-record.json -->
 T2-8 then packaged that code as `baseagent.markets.cda` (`models.cda` is now its alias); the test suite's 132 saved
 streams re-check it on every run.
 A Route B study can therefore use the v15 market as Experiment 1's market. Experiment 1's v15 control record was made

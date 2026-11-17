@@ -3,7 +3,7 @@
 
 > *Markets* · source [`baseagent/markets/cda/__init__.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/__init__.py) · [open in the explorer](../explorer/index.html#/api/baseagent.markets.cda)
 
-`baseagent.markets.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4).
+`baseagent.markets.cda` — Experiment 1's CDA variant, strategies and a call market as reusable baseAgent models (P4).
 
 Modules: `market` (ObservedMarket, ShoutEvent), `capabilities` (ShoutFeed), `strategies` (CDATrader; ZI-C, ZI-U,
 TAKE, ZIP, GD), `institutions` (clear_call), `model` (CDAMarketModel), `information` (the P3
@@ -39,8 +39,8 @@ information: treatment passed to `baseagent.markets.cda.information.mint` ("none
 seed: model seed (scheduler RNG and per-trader substreams).
 ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
 c_min, v_max: the price band for grid menus (defaults: min cost, max value).
-grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).
-turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).
+grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Experiment 1's config).
+turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Experiment 1's 20 and 8).
 max_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).
 Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
 k, price_pair: call-market price weight and marginal pair (see `clear_call`).

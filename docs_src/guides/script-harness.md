@@ -195,13 +195,15 @@ commit, and say why the card changed. Never edit a card, a golden or a generated
 `cda.zi` is the core of the next ZI-trader experiment. It is the October 2026 exploratory battery's card, made a
 framework facility, with one correction: the battery's payoff note misstated the trade price. What the framework
 provides, and what Experiment 2's registration must still decide, are listed in
-`Projects/AgenticCapital/integration/agent-script-harness-2026-11-16/EXPERIMENT2_HARNESS.md`.
+the script harness plan's Experiment 2 note (`EXPERIMENT2_HARNESS.md`).
+<!-- source: Projects/AgenticCapital/integration/agent-script-harness-2026-11-16/EXPERIMENT2_HARNESS.md -->
 
 ## Adding a seam, and the agent that audits seams
 
-The procedure is in the repository's `script-harness` skill (`.claude/skills/script-harness/SKILL.md`). The read-only
-`@harness-architect` agent (`.claude/agents/harness-architect.md`) audits a seam against those rules. Both live with
+The procedure is in the repository's `script-harness` skill. The read-only
+`@harness-architect` agent audits a seam against those rules. Both live with
 the agent team, not on this site. In short:
+<!-- source: .claude/skills/script-harness/SKILL.md; .claude/agents/harness-architect.md -->
 
 1. Make the rule a named function. Declare it as a class attribute that the plain step calls through
    (`type(self).RULE`), and bind the card's `Source` to that attribute. Put the inputs in one method that the plain

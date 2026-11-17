@@ -8,7 +8,7 @@ Institutions (P4 plan §3):
   transactions are byte-identical to `ZIMarketModel` (the golden test). `period_rules="booked"` (since 1.2, harness
   only) stops after `quiescence` trade-less ticks whatever the book and books every outstanding fill at the end of the
   period through `strategies.settle`, as `ZIMarketModel(period_rules="booked")` does (a second golden test).
-* `"kevin_cda"` — Kevin Vallier's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
+* `"kevin_cda"` — Experiment 1's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
   grid menus (buyer `[c_min, value]`, seller `[cost, v_max]`), `turns` quote turns, the quiescence stop,
   first-come-first-served stop at capacity `Q`, and end-of-period expiry of standing quotes and booking of late
   fills.
@@ -18,7 +18,7 @@ Institutions (P4 plan §3):
 
 The model is built with its own `__init__` (no monkeypatching of `zi_traders`); it reuses `MarketHandle`,
 `ZITrader`, `competitive_equilibrium`, `make_schedule` and `RandomActivation`. Trader ids are integers, buyers
-first (`0..nb-1`) then sellers, as in `ZIMarketModel`, so per-trader RNG substreams match the harness and Kevin's
+first (`0..nb-1`) then sellers, as in `ZIMarketModel`, so per-trader RNG substreams match the harness and Experiment 1's
 runs.
 
 Information hook (composition sentence shared by the metaplan, P3 and P4): P4 step 1 ships
@@ -32,7 +32,7 @@ Bernoulli draw per trader from the model RNG) and an injected `backend`, selecte
 endowed with a mediated model handle `CapabilityManager(backend).grant(aid, budget=llm_budget)` — their only added
 authority. `llm_agents` without a backend fails closed. With `llm_agents` off, selection makes no RNG draw, so
 golden and parity results are unchanged. LLM traders use `LLMTrader`'s own no-loss ranges (`[1, value]` /
-`[cost, ceiling]`; `ceiling = v_max` under kevin_cda), not Kevin's grid menus, and the `call` institution refuses
+`[cost, ceiling]`; `ceiling = v_max` under kevin_cda), not Experiment 1's grid menus, and the `call` institution refuses
 them (they have no sealed-quote method). The CDA period drivers tally `decided_by` each tick
 (`llm_decisions`, `fallback_decisions`, `no_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
 `llm_on_unusable` (since 1.2): "default" (an unusable reply posts the trader's ZI random price) or "no_quote" (it
@@ -57,6 +57,9 @@ one event per trade, and a `metadata` block (institution, information treatment,
 attribution; since 1.2 also `period_rules`, `llm_membership`, `llm_on_unusable`, `quiescence`, `max_ticks`, `turns`
 and `stop_codes`).
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the kevin_cda institution is Kevin Vallier's CDA variant, Projects/AgenticCapital/experiment1/sim/ac_sim.py.
 from __future__ import annotations
 
 import hashlib
@@ -122,8 +125,8 @@ class CDAMarketModel(Model):
     seed: model seed (scheduler RNG and per-trader substreams).
     ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
     c_min, v_max: the price band for grid menus (defaults: min cost, max value).
-    grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).
-    turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).
+    grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Experiment 1's config).
+    turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Experiment 1's 20 and 8).
     max_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).
     Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
     k, price_pair: call-market price weight and marginal pair (see `clear_call`).
@@ -376,7 +379,7 @@ class CDAMarketModel(Model):
         return list(mk.transactions), stop, ticks
 
     def _period_kevin(self):
-        """Kevin's `Run.run_period` + the settlement part of `end_period` (same draws)."""
+        """Experiment 1's `Run.run_period` + the settlement part of `end_period` (same draws)."""
         mk = self.market
         mk.reset_period()
         for a in self.agents:

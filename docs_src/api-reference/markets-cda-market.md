@@ -10,7 +10,7 @@ every submission goes through `Market.submit_bid` / `Market.submit_ask` unchange
 transaction prices are exactly the harness's. On top of that it keeps two model-side records and one public one.
 
 * **Quote lifecycle mirror** (model-side, `quotes`): one record per submission, `qid` in submission order, with
-  the owner's `aid`, side, price and a status in Kevin Vallier's vocabulary (`ac_sim.py`, commit `84042e9`):
+  the owner's `aid`, side, price and a status in the Experiment 1 simulation's vocabulary (`ac_sim.py`, commit `84042e9`):
   `crossed` (the submission traded at once), `taken` (a standing quote that was hit), `cleared` (a same-side
   standing quote removed by a trade), `displaced` (a standing quote improved upon), `standing`, `ignored`
   (did not improve the book), `expired` (still standing when the period ended).
@@ -18,7 +18,7 @@ transaction prices are exactly the harness's. On top of that it keeps two model-
 * **Public shout events** (`ShoutEvent`, delivered through the `ShoutFeed` capability): the quote id, side,
   price and outcome, plus the period and turn. They carry **no identity and no valuation**. In an oral double
   auction every shout is public, so ignored shouts are published too (outcome `rejected`); the learners that
-  follow Kevin's feed rule ("ignored quotes are logged but not announced") simply do not react to them.
+  follow Experiment 1's feed rule ("ignored quotes are logged but not announced") simply do not react to them.
 
 Event order within one submission (learners rely on it): first the `resolve` events for earlier quotes whose
 status changed (`accepted` for the standing quote that was hit, `rejected` for a cleared same-side quote,
@@ -52,7 +52,7 @@ class ObservedMarket(ceiling: int) -> None
 - `standing_qid(side: str) -> int | None` — The quote id standing on `side` ("bid" or "ask"), or None. Model-side read (the quote mirror).
 - `set_clock(period: int | None, turn: int | None) -> None`
 - `subscribe(listener: Callable[[ShoutEvent], None]) -> None` — Register a public-event listener. Delivery is synchronous, in subscription order.
-- `expire_standing(clear_book: bool=False) -> list[int]` — Mark still-standing quotes `expired` (public outcome `rejected`). With `clear_book`, also empty the harness book now (Kevin's end-of-period rule); otherwise the next `reset_period` empties it.
+- `expire_standing(clear_book: bool=False) -> list[int]` — Mark still-standing quotes `expired` (public outcome `rejected`). With `clear_book`, also empty the harness book now (Experiment 1's end-of-period rule); otherwise the next `reset_period` empties it.
 - `reset_period() -> None`
 - `submit_bid(agent: object, price: int) -> int | None`
 - `submit_ask(agent: object, price: int) -> int | None`

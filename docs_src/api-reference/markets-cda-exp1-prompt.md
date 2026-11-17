@@ -5,7 +5,7 @@
 
 Experiment 1's tier A and tier B prompts, rendered from a trader's granted views only (plan item T2-4).
 
-Kevin Vallier's renderer (`Projects/AgenticCapital/experiment1/sim/prompts.py`, `render`) is reused unchanged. It is
+The Experiment 1 simulation's renderer (`sim/prompts.py`, `render`) is reused unchanged. It is
 loaded by path, from the bytes whose SHA-256 is checked against `PROMPTS_SHA256` (the `prompts` entry of Experiment
 1's recorded code identity, docs/specs/cda-v15-vectors/vectors.json, which is also its hash at v0.1.0), so a changed
 renderer fails closed instead of silently changing the prompts. `ac_sim.py` is never imported (it composes a code
@@ -76,7 +76,7 @@ def renderer(path: pathlib.Path | str=PROMPTS_PATH, sha256: str=PROMPTS_SHA256) 
 
 A `prompts` module loaded (once per path and hash) from bytes whose SHA-256 must equal `sha256`.
 
-The defaults are Kevin's renderer and Experiment 1's recorded hash; a mismatch raises RuntimeError.
+The defaults are Experiment 1's renderer and its recorded hash; a mismatch raises RuntimeError.
 
 ---
 
