@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-11-16T15:28:23.939718+00:00",
+  "generated_at": "2026-11-17T11:35:14.187987+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -539,12 +539,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "06faf3d9406573cb",
+  "manifest_fingerprint": "d87635e1b26769be",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "170c0bc82d1628cd",
-    "references/security-vulnerability-watch.reference.md": "c81ec5bf1bdb7967",
-    "references/security-vulnerability-watch.json": "d2350f52ccdb3268",
+    "security.agent.md": "b044ccb2b1dfb292",
+    "references/security-vulnerability-watch.reference.md": "b97b1ae91a001cea",
+    "references/security-vulnerability-watch.json": "04f9640c413eb3a4",
     "references/pipeline-graph.md": "0070fae6d1eb2609",
     "references/pipeline-graph.svg": "995312860952c32f",
     "orchestrator.agent.md": "86cc7af7934174d0",
@@ -586,7 +586,7 @@
     "main-analysis-expert.agent.md": "add5df8e830907d2",
     "architecture-specification-expert.agent.md": "9697e41d19be31e6",
     "conclusion-expert.agent.md": "dcc12e07659f143c",
-    "../copilot-instructions.md": "34802875834ab9fa",
+    "../copilot-instructions.md": "6883d59b31ebb5b6",
     "team-builder.agent.md": "9a669a657b7afbd9",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
     "content-enricher.agent.md": "f41b56525416201d",
@@ -926,7 +926,7 @@
       "output_format": "e4df9c1a28d1b6e98e6b5f32314f029582dbc702862314bac792b4a4b998dfab"
     },
     ".github/agents/security.agent.md": {
-      "threat_intelligence": "30407756d3d11203fcfb28bb2e2726ec4bb0b8bb38bea158568d8f784572b635",
+      "threat_intelligence": "33461c8faf9ed250033e16b6fcc7d2f365333f18d59be37a3fca8f154da9c555",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501",
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
@@ -994,7 +994,7 @@
       "tone_and_style": "d0b42a0c3d2c045dbbe4e980eb42023b1b31915d93e219545a8f78de1dcece24"
     },
     "AGENTS.override.md": {
-      "*": "ca55a26b69bbc0c4bba6970e22c2c1182f59fe3d55d1d69909890707a9730f59"
+      "*": "fbd2e33a11616e3ebe2d3860974ff5a35380918c48819af31f49e7191969d884"
     }
   }
 }
