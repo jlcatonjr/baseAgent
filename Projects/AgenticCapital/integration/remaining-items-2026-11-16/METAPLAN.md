@@ -104,7 +104,8 @@ C-5 row (§7).
    - merge `origin/dev/main`;
    - regenerate artifacts (`augment.script check|docs`, `build_api_site.py`, `build_all.py` with the evidence
      re-pointer);
-   - run the full suite with `--basetemp=<worktree>/.pytest-tmp`;
+   - run the full suite with `--basetemp="${TMPDIR:-/tmp}/pytest-<slug>"`, a directory outside the repository (a basetemp
+     inside it is refused by the analytics output gate, which caused 37 false failures in W0; corrected 2026-11-17);
    - run the strict docs build;
    - run **X-E1 locally** with its log attached to the PR. It needs the pinned wheels and is not a CI job;
    - run the exposure test once P09 has landed.
