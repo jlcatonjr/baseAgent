@@ -57,6 +57,8 @@ llm_membership: since 1.2. "main" (a fractional `llm_agents` draws each trader's
 or "substream" (from the trader's own `("llm", aid)` substream, so the model stream is untouched).
 llm_on_unusable: since 1.2. "default" (an unusable prose reply posts the ZI random price) or "no_quote" (it posts
 nothing and draws nothing; `decided_by="none"`). Prose LLM traders only; script mode never substitutes.
+Under "no_quote", declines can trigger the default quiet stop, so period length depends on the LLM failure
+rate; report stop and ticks alongside efficiency (each trace frame carries them).
 
 **Members**
 

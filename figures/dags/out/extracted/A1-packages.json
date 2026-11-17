@@ -144,7 +144,7 @@
   {
    "evidence": [
     {
-     "lines": "61",
+     "lines": "63",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -932,7 +932,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "be25f7de34250f231b97b02b0428d95641d8ed2e98813aeee4ee16a8ca78d491",
+  "inputs_sha256": "ebb2bb4fadebb4c03cf8bd71cad81076c2981211a9be2d8c6ed2c7b112a8c720",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

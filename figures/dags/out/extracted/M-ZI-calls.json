@@ -42,7 +42,7 @@
   {
    "evidence": [
     {
-     "lines": "170",
+     "lines": "172",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "571",
+     "lines": "573",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "565",
+     "lines": "567",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "567",
+     "lines": "569",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "223",
+     "lines": "225",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "237",
+     "lines": "239",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "183",
+     "lines": "185",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -187,7 +187,7 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "86-89",
+     "lines": "88-91",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -200,7 +200,7 @@
    "evidence": [
     {
      "expect": "def my_fill",
-     "lines": "169-172",
+     "lines": "171-174",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -213,7 +213,7 @@
    "evidence": [
     {
      "expect": "def run_period",
-     "lines": "557-560",
+     "lines": "559-562",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -226,7 +226,7 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "212-215",
+     "lines": "214-217",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -239,7 +239,7 @@
    "evidence": [
     {
      "expect": "def quote_price",
-     "lines": "176-179",
+     "lines": "178-181",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -275,7 +275,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "3949e98e8b55375d69d2bb0288998dbcbe3492934c1e532d01772a4ba6f24a0d",
+  "inputs_sha256": "cdd455ce7fbc91876c3930fd386d24a2f5346a0b43b82aff856149c8ea1373e8",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

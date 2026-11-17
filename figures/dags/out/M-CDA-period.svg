@@ -22,7 +22,7 @@
 <!-- start -->
 <g id="node1" class="node">
 <title>start</title>
-<g id="a_node1"><a xlink:title="baseagent/markets/cda/model.py:313">
+<g id="a_node1"><a xlink:title="baseagent/markets/cda/model.py:321">
 <path fill="#ffffff" stroke="#3a3a37" d="M369,-406C369,-406 317,-406 317,-406 311,-406 305,-400 305,-394 305,-394 305,-382 305,-382 305,-376 311,-370 317,-370 317,-370 369,-370 369,-370 375,-370 381,-376 381,-382 381,-382 381,-394 381,-394 381,-400 375,-406 369,-406"/>
 <text text-anchor="middle" x="343" y="-385.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">period += 1</text>
 </a>
@@ -31,7 +31,7 @@
 <!-- inst -->
 <g id="node2" class="node">
 <title>inst</title>
-<g id="a_node2"><a xlink:title="baseagent/markets/cda/model.py:316">
+<g id="a_node2"><a xlink:title="baseagent/markets/cda/model.py:324">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="343,-288 256.01,-270 343,-252 429.99,-270 343,-288"/>
 <text text-anchor="middle" x="343" y="-267.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">which institution?</text>
 </a>
@@ -46,7 +46,7 @@
 <!-- harness -->
 <g id="node3" class="node">
 <title>harness</title>
-<g id="a_node3"><a xlink:title="baseagent/markets/cda/model.py:338">
+<g id="a_node3"><a xlink:title="baseagent/markets/cda/model.py:346">
 <path fill="#ffffff" stroke="#3a3a37" d="M199.5,-206C199.5,-206 28.5,-206 28.5,-206 22.5,-206 16.5,-200 16.5,-194 16.5,-194 16.5,-182 16.5,-182 16.5,-176 22.5,-170 28.5,-170 28.5,-170 199.5,-170 199.5,-170 205.5,-170 211.5,-176 211.5,-182 211.5,-182 211.5,-194 211.5,-194 211.5,-200 205.5,-206 199.5,-206"/>
 <text text-anchor="middle" x="114" y="-191.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">harness: ZIMarketModel.run_period,</text>
 <text text-anchor="middle" x="114" y="-179.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">step for step</text>
@@ -63,7 +63,7 @@
 <!-- kevin -->
 <g id="node4" class="node">
 <title>kevin</title>
-<g id="a_node4"><a xlink:title="baseagent/markets/cda/model.py:319">
+<g id="a_node4"><a xlink:title="baseagent/markets/cda/model.py:327">
 <path fill="#ffffff" stroke="#3a3a37" d="M437,-206C437,-206 249,-206 249,-206 243,-206 237,-200 237,-194 237,-194 237,-182 237,-182 237,-176 243,-170 249,-170 249,-170 437,-170 437,-170 443,-170 449,-176 449,-182 449,-182 449,-194 449,-194 449,-200 443,-206 437,-206"/>
 <text text-anchor="middle" x="343" y="-185.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">kevin_cda: Kevin&#39;s driver semantics (v8)</text>
 </a>
@@ -79,7 +79,7 @@
 <!-- call -->
 <g id="node5" class="node">
 <title>call</title>
-<g id="a_node5"><a xlink:title="baseagent/markets/cda/model.py:321">
+<g id="a_node5"><a xlink:title="baseagent/markets/cda/model.py:329">
 <path fill="#ffffff" stroke="#3a3a37" d="M631.5,-206C631.5,-206 486.5,-206 486.5,-206 480.5,-206 474.5,-200 474.5,-194 474.5,-194 474.5,-182 474.5,-182 474.5,-176 480.5,-170 486.5,-170 486.5,-170 631.5,-170 631.5,-170 637.5,-170 643.5,-176 643.5,-182 643.5,-182 643.5,-194 643.5,-194 643.5,-200 637.5,-206 631.5,-206"/>
 <text text-anchor="middle" x="559" y="-185.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">call: a uniform&#45;price call market</text>
 </a>
@@ -95,7 +95,7 @@
 <!-- wealth -->
 <g id="node6" class="node">
 <title>wealth</title>
-<g id="a_node6"><a xlink:title="baseagent/markets/cda/model.py:324">
+<g id="a_node6"><a xlink:title="baseagent/markets/cda/model.py:332">
 <path fill="#ffffff" stroke="#3a3a37" d="M431.5,-133C431.5,-133 254.5,-133 254.5,-133 248.5,-133 242.5,-127 242.5,-121 242.5,-121 242.5,-109 242.5,-109 242.5,-103 248.5,-97 254.5,-97 254.5,-97 431.5,-97 431.5,-97 437.5,-97 443.5,-103 443.5,-109 443.5,-109 443.5,-121 443.5,-121 443.5,-127 437.5,-133 431.5,-133"/>
 <text text-anchor="middle" x="343" y="-112.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">add each trader&#39;s surplus to its wealth</text>
 </a>
@@ -122,7 +122,7 @@
 <!-- rec -->
 <g id="node7" class="node">
 <title>rec</title>
-<g id="a_node7"><a xlink:title="baseagent/markets/cda/model.py:326">
+<g id="a_node7"><a xlink:title="baseagent/markets/cda/model.py:334">
 <path fill="#f4f3f0" stroke="#3a3a37" d="M429,-56C429,-58.21 390.45,-60 343,-60 295.55,-60 257,-58.21 257,-56 257,-56 257,-20 257,-20 257,-17.79 295.55,-16 343,-16 390.45,-16 429,-17.79 429,-20 429,-20 429,-56 429,-56"/>
 <path fill="none" stroke="#3a3a37" d="M429,-56C429,-53.79 390.45,-52 343,-52 295.55,-52 257,-53.79 257,-56"/>
 <text text-anchor="middle" x="343" y="-41.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">record: trades, gains, efficiency,</text>

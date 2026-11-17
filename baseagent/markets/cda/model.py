@@ -52,8 +52,10 @@ Numbers. Under the call market the uniform price is an exact `Fraction` (e.g. k 
 (when integral) or `float` (`plain_number`).
 
 Trace: `trace()` returns a `baseagent-trace/v1` document (`baseagent/trace.py`) with one frame per period
-(efficiency, trades, mean price), one event per trade, and a `metadata` block (institution, information treatment,
-strategy mix, Q, k, source attribution).
+(efficiency, trades, mean price; since 1.2 also the stop reason as a `STOP_CODES` number, ticks and late bookings),
+one event per trade, and a `metadata` block (institution, information treatment, strategy mix, Q, k, source
+attribution; since 1.2 also `period_rules`, `llm_membership`, `llm_on_unusable`, `quiescence`, `max_ticks`, `turns`
+and `stop_codes`).
 """
 from __future__ import annotations
 
@@ -83,6 +85,10 @@ def plain_number(x):
     if isinstance(x, Fraction) and x.denominator == 1:
         return int(x)
     return float(x)
+
+
+#: Each period's stop reason as a number, for trace frame scalars (which hold numbers only); recorded in `metadata()`.
+STOP_CODES = {"max_ticks": 0, "quiet": 1, "turn_limit": 2, "capacity": 3, "cleared": 4}
 
 
 SOURCE = ("Kevin Vallier, Projects/AgenticCapital/experiment1/sim/ac_sim.py (commit 84042e9), ported in "
@@ -134,6 +140,8 @@ class CDAMarketModel(Model):
         or "substream" (from the trader's own `("llm", aid)` substream, so the model stream is untouched).
     llm_on_unusable: since 1.2. "default" (an unusable prose reply posts the ZI random price) or "no_quote" (it posts
         nothing and draws nothing; `decided_by="none"`). Prose LLM traders only; script mode never substitutes.
+        Under "no_quote", declines can trigger the default quiet stop, so period length depends on the LLM failure
+        rate; report stop and ticks alongside efficiency (each trace frame carries them).
     """
 
     def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
@@ -510,7 +518,8 @@ class CDAMarketModel(Model):
                     grid=None if self.institution == "harness" else {"low": self.grid_low, "step": self.grid_step},
                     c_min=self.c_min, v_max=self.v_max, ce_price=self.ce_price, ce_quantity=self.ce_quantity,
                     max_surplus=self.max_surplus, source=SOURCE, period_rules=self.period_rules,
-                    llm_membership=self.llm_membership, llm_on_unusable=self.llm_on_unusable)
+                    llm_membership=self.llm_membership, llm_on_unusable=self.llm_on_unusable,
+                    quiescence=self.quiescence, max_ticks=self.max_ticks, turns=self.turns, stop_codes=dict(STOP_CODES))
 
     def trace(self) -> CDATrace:
         tr = CDATrace("cda-market", seed=self.seed, cell_kind="categorical", metadata=self.metadata())
@@ -518,7 +527,10 @@ class CDAMarketModel(Model):
             prices = r["prices"]
             tr.frame(r["period"], scalars={
                 "efficiency": r["efficiency"], "trades": r["trades"],
-                "mean_price": (sum(prices) / len(prices)) if prices else None})
+                "mean_price": (sum(prices) / len(prices)) if prices else None,
+                # since 1.2: how the period ended (frame scalars are numbers, so `stop` is its code in metadata's
+                # `stop_codes`), its length and its end-of-period bookings
+                "stop": STOP_CODES[r["stop"]], "ticks": r["ticks"], "late_bookings": r["late_bookings"]})
             for p in prices:
                 tr.event(t=r["period"], kind="trade", price=p)
         return tr

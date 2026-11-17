@@ -45,7 +45,9 @@ random price, the LLM can never bid above its value or ask below its cost — th
 stays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.
 Opt-in no-substitution (since 1.2): `llm_on_unusable="no_quote"` makes a prose `LLMTrader` post nothing on an
 unusable reply (no random price, no draw from its stream; recorded `decided_by="none"` with the reason). The
-default, `"default"`, keeps the fail-closed ZI random price above.
+default, `"default"`, keeps the fail-closed ZI random price above. Under `llm_on_unusable="no_quote"`, declines can
+trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside
+efficiency.
 
 Period rules (since 1.2; default `period_rules=None`, the rules above unchanged). `run_period` stops after
 `quiescence` tradeless ticks only when the book is also empty, and books a resting order's fill on its owner's next

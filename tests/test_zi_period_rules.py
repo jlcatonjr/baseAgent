@@ -63,7 +63,8 @@ def test_golden_booked_harness_matches_zimarketmodel(seed):
     assert [r["gains"] for r in ref] == [r["gains"] for r in recs]
     assert [r["ticks"] for r in ref] == [r["ticks"] for r in recs]
     assert [r["late"] for r in ref] == [r["late_bookings"] for r in recs]
-    assert [("quiet" if r["ticks"] < 200 else r2["stop"]) for r, r2 in zip(ref, recs)] == [r["stop"] for r in recs]
+    assert all(r["ticks"] < 200 for r in ref)                # independent: every booked period here ends quiet
+    assert [r["stop"] for r in recs] == ["quiet"] * 25
 
 
 def test_harness_books_a_cdatrader_late_fill_through_settle(monkeypatch):
@@ -140,10 +141,27 @@ def test_shares_compare_smoke():
         m.assert_llm_ran()
 
 
+def test_trace_frames_carry_stop_ticks_and_late_bookings():
+    from baseagent.markets.cda.model import STOP_CODES
+    for kw in ({}, {"period_rules": "booked"}):
+        m = CDAMarketModel(seed=0, max_ticks=3, **kw)
+        recs = m.run(3)
+        doc = m.trace().to_dict()
+        assert doc["metadata"]["stop_codes"] == STOP_CODES
+        for f, r in zip(doc["frames"], recs):
+            s = f["scalars"]
+            assert (s["stop"], s["ticks"], s["late_bookings"]) == (STOP_CODES[r["stop"]], r["ticks"],
+                                                                   r["late_bookings"])
+    k = CDAMarketModel(institution="kevin_cda", seed=0)
+    k.run(2)
+    assert all(f["scalars"]["stop"] in STOP_CODES.values() for f in k.trace().to_dict()["frames"])
+
+
 # -- the trace declares the rules ---------------------------------------------------------------------------------
 def test_metadata_records_the_rules():
     md = CDAMarketModel(seed=0).metadata()
     assert (md["period_rules"], md["llm_membership"], md["llm_on_unusable"]) == (None, "main", "default")
+    assert (md["quiescence"], md["max_ticks"], md["turns"]) == (8, 200, 20)
     md = CDAMarketModel(seed=0, period_rules="booked", llm_membership="substream", llm_agents=0.5, backend=Stub(),
                         llm_on_unusable="no_quote").trace().to_dict()["metadata"]
     assert (md["period_rules"], md["llm_membership"], md["llm_on_unusable"]) == ("booked", "substream", "no_quote")

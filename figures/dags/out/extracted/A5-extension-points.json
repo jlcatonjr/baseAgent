@@ -193,7 +193,7 @@
   {
    "evidence": [
     {
-     "lines": "105",
+     "lines": "111",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "92",
+     "lines": "98",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -237,7 +237,7 @@
   {
    "evidence": [
     {
-     "lines": "316",
+     "lines": "318",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -248,7 +248,7 @@
   {
    "evidence": [
     {
-     "lines": "139",
+     "lines": "141",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -259,7 +259,7 @@
   {
    "evidence": [
     {
-     "lines": "435",
+     "lines": "437",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -270,7 +270,7 @@
   {
    "evidence": [
     {
-     "lines": "186",
+     "lines": "188",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -772,7 +772,7 @@
    "evidence": [
     {
      "expect": "class CDAMarketModel",
-     "lines": "105",
+     "lines": "111",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -785,7 +785,7 @@
    "evidence": [
     {
      "expect": "class CDATrace",
-     "lines": "92",
+     "lines": "98",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -824,7 +824,7 @@
    "evidence": [
     {
      "expect": "class LLMTrader",
-     "lines": "316",
+     "lines": "318",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -837,7 +837,7 @@
    "evidence": [
     {
      "expect": "class MarketHandle",
-     "lines": "139",
+     "lines": "141",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -850,7 +850,7 @@
    "evidence": [
     {
      "expect": "class ZIMarketModel",
-     "lines": "435",
+     "lines": "437",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -863,7 +863,7 @@
    "evidence": [
     {
      "expect": "class ZITrader",
-     "lines": "186",
+     "lines": "188",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -1377,7 +1377,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "9db1c5649ef88e61f444681e2eafff25369abb007e038c717251e818c7843b38",
+  "inputs_sha256": "c4a0d813bd22ce751b7b06ec6b64406125c7ba741cda351c660cd2519664e71c",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

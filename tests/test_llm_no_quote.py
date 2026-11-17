@@ -49,7 +49,7 @@ def _state(trader):
 
 
 def _one_decision(trader):
-    """Run one decision of `trader` and return (rng state before, after, book before, after, transactions)."""
+    """Run one decision of `trader`; return ((rng state, best bid, best ask) before, the same triple after)."""
     mk = trader.cap("market")
     before = (_state(trader), mk.best_bid(), mk.best_ask())
     trader.step()
@@ -121,6 +121,12 @@ def test_llmtrader_built_directly_defaults_to_substitution():
     t = LLMTrader(aid=0, role="buyer", valuation=100)
     assert t.on_unusable == "default"
     assert not hasattr(ScriptCDATrader, "on_unusable") and "on_unusable" not in ZITrader.__slots__
+
+
+def test_modes_are_the_protocol_constants():
+    from augment.llm_choice import NO_QUOTE, SUBSTITUTE
+    from baseagent.markets.zi_traders import ON_UNUSABLE_MODES
+    assert ON_UNUSABLE_MODES == (SUBSTITUTE, NO_QUOTE)
 
 
 def test_unknown_value_is_refused():

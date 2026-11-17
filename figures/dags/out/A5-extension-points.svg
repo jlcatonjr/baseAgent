@@ -74,7 +74,7 @@
 <!-- baseagent.markets.zi_traders:LLMTrader -->
 <g id="node19" class="node">
 <title>baseagent.markets.zi_traders:LLMTrader</title>
-<g id="a_node19"><a xlink:title="baseagent/markets/zi_traders.py:316">
+<g id="a_node19"><a xlink:title="baseagent/markets/zi_traders.py:318">
 <polygon fill="#ffffff" stroke="#3a3a37" points="537,-1617 375,-1617 375,-1581 537,-1581 537,-1617"/>
 <text text-anchor="middle" x="456" y="-1602.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMTrader</text>
 <text text-anchor="middle" x="456" y="-1590.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
@@ -282,7 +282,7 @@
 <!-- baseagent.markets.cda.model:CDAMarketModel -->
 <g id="node15" class="node">
 <title>baseagent.markets.cda.model:CDAMarketModel</title>
-<g id="a_node15"><a xlink:title="baseagent/markets/cda/model.py:105">
+<g id="a_node15"><a xlink:title="baseagent/markets/cda/model.py:111">
 <polygon fill="#ffffff" stroke="#3a3a37" points="1137.5,-763 972.5,-763 972.5,-727 1137.5,-727 1137.5,-763"/>
 <text text-anchor="middle" x="1055" y="-748.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CDAMarketModel</text>
 <text text-anchor="middle" x="1055" y="-736.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.model</text>
@@ -308,7 +308,7 @@
 <!-- baseagent.markets.cda.model:CDATrace -->
 <g id="node16" class="node">
 <title>baseagent.markets.cda.model:CDATrace</title>
-<g id="a_node16"><a xlink:title="baseagent/markets/cda/model.py:92">
+<g id="a_node16"><a xlink:title="baseagent/markets/cda/model.py:98">
 <polygon fill="#ffffff" stroke="#3a3a37" points="1137.5,-580 972.5,-580 972.5,-544 1137.5,-544 1137.5,-580"/>
 <text text-anchor="middle" x="1055" y="-565.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CDATrace</text>
 <text text-anchor="middle" x="1055" y="-553.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda.model</text>
@@ -360,7 +360,7 @@
 <!-- baseagent.markets.zi_traders:ZITrader -->
 <g id="node22" class="node">
 <title>baseagent.markets.zi_traders:ZITrader</title>
-<g id="a_node22"><a xlink:title="baseagent/markets/zi_traders.py:186">
+<g id="a_node22"><a xlink:title="baseagent/markets/zi_traders.py:188">
 <polygon fill="#ffffff" stroke="#3a3a37" points="322,-1556 160,-1556 160,-1520 322,-1520 322,-1556"/>
 <text text-anchor="middle" x="241" y="-1541.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ZITrader</text>
 <text text-anchor="middle" x="241" y="-1529.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
@@ -382,7 +382,7 @@
 <!-- baseagent.markets.zi_traders:MarketHandle -->
 <g id="node20" class="node">
 <title>baseagent.markets.zi_traders:MarketHandle</title>
-<g id="a_node20"><a xlink:title="baseagent/markets/zi_traders.py:139">
+<g id="a_node20"><a xlink:title="baseagent/markets/zi_traders.py:141">
 <polygon fill="#ffffff" stroke="#3a3a37" points="768.5,-1129 606.5,-1129 606.5,-1093 768.5,-1093 768.5,-1129"/>
 <text text-anchor="middle" x="687.5" y="-1114.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">MarketHandle</text>
 <text text-anchor="middle" x="687.5" y="-1102.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>
@@ -398,7 +398,7 @@
 <!-- baseagent.markets.zi_traders:ZIMarketModel -->
 <g id="node21" class="node">
 <title>baseagent.markets.zi_traders:ZIMarketModel</title>
-<g id="a_node21"><a xlink:title="baseagent/markets/zi_traders.py:435">
+<g id="a_node21"><a xlink:title="baseagent/markets/zi_traders.py:437">
 <polygon fill="#ffffff" stroke="#3a3a37" points="1136,-702 974,-702 974,-666 1136,-666 1136,-702"/>
 <text text-anchor="middle" x="1055" y="-687.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ZIMarketModel</text>
 <text text-anchor="middle" x="1055" y="-675.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.zi_traders</text>

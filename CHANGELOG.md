@@ -64,21 +64,25 @@ private and is never published.
     streams diverge, so runs in the two modes are not common-random-number paired from there.
 
   `no_decision_rate()` sits beside `fallback_rate()` on both models. Known, left for a recorder fix: the v15
-  recorder (`kevin_cda` only) labels every LLM decline `opp … who="rule"`.
+  recorder (`kevin_cda` only) labels every LLM decline `opp … who="rule"`. Under `llm_on_unusable="no_quote"`, declines can trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside efficiency.
 - **ZI market period rules and LLM membership stream** (experimental, additive; defaults unchanged, both 2.0
   candidates only). Both are keywords on `ZIMarketModel` and `CDAMarketModel`:
   - `period_rules=None|"booked"` (`CDAMarketModel`: `institution="harness"` only). Under the default rules the quiet
-    stop also needs an empty book, so with any ZI-C trader active it rarely fires and periods run to `max_ticks`.
+    stop also needs an empty book, so it fires only when no active trader posts a quote, and periods otherwise run to `max_ticks`.
     A fill is booked only on its owner's next step, so a fill made after that step in a period ended by `max_ticks`
     is lost; for example, seed 0 with a 3-tick period books surplus 684 of 700. `"booked"` stops after `quiescence`
     tradeless ticks whatever the book, then books every outstanding fill and counts it in `late_bookings`. The CDA
-    harness books through `strategies.settle`, so a `CDATrader` is booked too. Over 5 seeds × 25 periods,
-    efficiency is 0.9555 at 17 ticks a period, against 0.9582 at 200.
+    harness books through `strategies.settle`, so a `CDATrader` is booked too. Exploratory, 5 seeds × 25 periods,
+    not paired across rules: the quiet stop, not the booking, shortens periods (mean 17.0 ticks vs 200); efficiency
+    is not compared.
   - `llm_membership="main"|"substream"`. `"substream"` draws a fractional `llm_agents` membership from each trader's
     `("llm", aid)` substream rather than the model stream, so the share no longer shifts the activation order.
     Membership is nested across shares for one seed.
 
-  `CDAMarketModel.metadata()` (and so each trace) records `period_rules`, `llm_membership` and `llm_on_unusable`.
+  `CDAMarketModel.metadata()` (and so each trace) records `period_rules`, `llm_membership`, `llm_on_unusable`,
+  `quiescence`, `max_ticks`, `turns` and `stop_codes`, and each trace frame carries its period's `stop` (as a
+  `stop_codes` number, since frame scalars are numeric), `ticks` and `late_bookings`, even at the defaults.
+  Under `llm_on_unusable="no_quote"`, declines can trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside efficiency.
   `ZIMarketModel` gains them as attributes, with `late_bookings`. Documented, not changed: the `zi.quote` card's
   payoff note (`_settle` runs if the quote trades) does not hold for a fill at the `max_ticks` boundary under the
   default rules. Changing the note would move the card goldens, so it waits for a card-version change. The ports,
