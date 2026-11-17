@@ -288,7 +288,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c335480ce147cecbf152fe5ff692099d1d0221e590ee5053e3b0bb791ec2a768 copy-sha256=e6632a0ad57ebd127757e92b2438e9d4dafb006d7c963c002b8abe450c274da1 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=23644cb48483324b2d05f274a2bd9caf854a4e2853b00bbdd98b2943449ea21c copy-sha256=cb3fae98201f3d09a7baff6231783802a00ae8de2f11051a51882eac0e423129 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -517,7 +517,7 @@ decides departures*.
   - `@wasm-wat-expert`: runtime confinement of augmented subjects;
   - `@orchestrator`: close-out.
 
-### Domain agents: `@d3-expert` and `@data-exploration-expert` (bespoke, not rostered; 2026-10-11)
+### Domain agents: `@d3-expert` and `@data-exploration-expert` (bespoke, read-only; 2026-10-11; rostered 2026-11-17)
 
 - **`@d3-expert`** builds interactive D3 v7 exploration pages from externally indexed data files, imported JS modules and external reports (skill
   `.claude/skills/d3-explorer/`). **`@data-exploration-expert`** maps record semantics, separates infrastructure
@@ -526,17 +526,18 @@ decides departures*.
   (`Projects/AgenticCapital/integration/failure-explorer-2026-10-11/`).
 - **Read-only** (`@security`, 2026-10-11): `tools: Read, Grep, Glob`. They return files and commands as
   change-proposals for `@orchestrator` to write or run.
-- **Not in the `@orchestrator` roster.** Adoption is Jim's signed decision. Only the Claude runtime files exist
-  (`.claude/agents/`); there is no copilot or Codex copy. The exposure rule for Experiment 1 pilot data binds both.
+- **Roster.** Both were adopted into the `@orchestrator` roster on 2026-11-17 (Jim's Ed25519-signed decision `adopt-orphans-merge`, key `jim-operator-2026-10`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`). Each has a Claude runtime file (`.claude/agents/`) and a Copilot copy
+  (`.github/agents/`, `tools: ['read', 'search']`); there is no Codex copy. The exposure rule for Experiment 1 pilot
+  data binds both.
 
-### Domain agent: `@ux-designer` (bespoke, read-only, not rostered; 2026-10-11)
+### Domain agent: `@ux-designer` (bespoke, read-only; 2026-10-11; rostered 2026-11-17)
 
 - Read-only UI/UX auditor (`tools: Read, Grep, Glob`) for interactive research reports, explorers and dashboards.
   Binding reference: `.claude/skills/ux-audit/references/ui-ux-research-reports.reference.md`; skill
   `.claude/skills/ux-audit/`. Adapted from the biographies repository's staged `ux-designer` draft and UI/UX reference,
   which adapt collector-management's message UX standard.
 - It returns UX-NNN findings and proposed text; `@orchestrator` applies them and runs the instrumented checks (axe-core,
-  keyboard, reflow). Not in the `@orchestrator` roster: adoption is Jim's signed decision.
+  keyboard, reflow). It was adopted into the `@orchestrator` roster on 2026-11-17 (Jim's Ed25519-signed decision `adopt-orphans-merge`, key `jim-operator-2026-10`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`); a Copilot copy exists with `tools: ['read', 'search']`.
 - **Playwright end-to-end over HTTP is required** before any explorer or report page is published or republished
   (Jim, 2026-10-11). `@orchestrator` runs it, because `@d3-expert`, `@ux-designer` and `@data-exploration-expert` are
   read-only. It is iterated until it gives PASS with 0 failures on the exact file, and the harness is mutation-checked
@@ -544,7 +545,7 @@ decides departures*.
   `Projects/AgenticCapital/integration/failure-explorer-2026-10-11/tests/explorer_e2e.mjs`. Never test from `file://`
   only: it hides HTTP failures such as a `/favicon.ico` 404.
 
-### Domain agents: `@abm-methodology-expert` and `@agent-computation-expert` (bespoke, read-only, not rostered; 2026-10-12)
+### Domain agents: `@abm-methodology-expert` and `@agent-computation-expert` (bespoke, read-only; 2026-10-12; rostered 2026-11-17)
 
 - **`@abm-methodology-expert`** audits models, experiments and the framework against the ABM error catalogue (v1.1: 71 errors)
   (`Projects/ABMBestPracticesAudit/data/error-catalogue.json`) under its protocol (`AUDIT-PROTOCOL.md` there), advises
@@ -557,16 +558,16 @@ decides departures*.
   `Projects/ABMComputation/agent-docs/abm-methodology-expert-agent.md` and `agent-computation-expert-agent.md`; the
   runtime files' Invariant Core and Gates are copied verbatim from them.
 - **Read-only** (`tools: Read, Grep, Glob`), as `@data-exploration-expert`: they return probes, findings and edits as
-  change-proposals for `@orchestrator` to write or run. Only the Claude runtime files exist (`.claude/agents/`); there
-  is no copilot or Codex copy. Not in the `@orchestrator` roster: adoption is Jim's signed decision. The exposure rule
+  change-proposals for `@orchestrator` to write or run. The Claude runtime files are in `.claude/agents/`; there
+  is a Copilot copy (`tools: ['read', 'search']`) and no Codex copy. Both were adopted into the `@orchestrator` roster on 2026-11-17 (Jim's Ed25519-signed decision `adopt-orphans-merge`, key `jim-operator-2026-10`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`). The exposure rule
   for Experiment 1 pilot data binds both (their gates M7 and C7).
-- **Routing (manual until adoption).** Send ABM design reviews, model and experiment audits, replication or validation
+- **Routing.** Send ABM design reviews, model and experiment audits, replication or validation
   questions and claim scoping to `@abm-methodology-expert`. Send framework comparisons, port semantics and parity
   tiers, scheduler, RNG and data-structure design, and parallel-execution questions to `@agent-computation-expert`.
   They split the catalogue: methodology owns DOC, OUT, PAR, VER, VAL, LLM and the modelling side of AGT; computation
   owns how code realizes SCH, RNG, NUM, SPC and SWE.
 
-### The agent script harness and `@harness-architect` (bespoke, read-only, not rostered; 2026-11-16)
+### The agent script harness and `@harness-architect` (bespoke, read-only; 2026-11-16; rostered 2026-11-17)
 
 - **Script mode.** An LLM-augmented agent in script mode is handed the script its plain twin runs, that script's
   inputs and its expected output, all extracted from the model at decision time (`augment.script`; contract
@@ -581,8 +582,7 @@ decides departures*.
 - **`@harness-architect`** audits and designs seams (`.claude/agents/harness-architect.md`; skill
   `.claude/skills/script-harness/`; contract `Projects/CapabilityArchitecture/agent-docs/harness-architect-agent.md`).
   - It is read-only (`tools: Read, Grep, Glob`). It returns change-proposals for `@orchestrator`.
-  - Only the Claude runtime file exists, and it is not in the `@orchestrator` roster: adoption is Jim's signed
-    decision.
+  - It was adopted into the `@orchestrator` roster on 2026-11-17 (Jim's Ed25519-signed decision `adopt-orphans-merge`, key `jim-operator-2026-10`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`). It has a Claude runtime file and a Copilot copy (`tools: ['read', 'search']`).
   - D9 binds it.
 
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)

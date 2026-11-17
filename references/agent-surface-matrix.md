@@ -8,9 +8,9 @@
 
 | Agent | claude | copilot | goose | codex |
 |---|---|---|---|---|
-| `abm-methodology-expert` | ✓ | — | — | — |
+| `abm-methodology-expert` | ✓ | ✓ | — | — |
 | `adversarial` | ✓ | ✓ | ✓ | ✓ |
-| `agent-computation-expert` | ✓ | — | — | — |
+| `agent-computation-expert` | ✓ | ✓ | — | — |
 | `agent-refactor` | ✓ | ✓ | ✓ | ✓ |
 | `agent-updater` | ✓ | ✓ | ✓ | ✓ |
 | `architecture-specification-expert` | ✓ | ✓ | ✓ | ✓ |
@@ -24,13 +24,13 @@
 | `conflict-resolution` | ✓ | ✓ | ✓ | ✓ |
 | `content-enricher` | ✓ | ✓ | ✓ | ✓ |
 | `counterexample-hunter` | ✓ | ✓ | ✓ | ✓ |
-| `d3-expert` | ✓ | — | — | — |
-| `data-exploration-expert` | ✓ | — | — | — |
+| `d3-expert` | ✓ | ✓ | — | — |
+| `data-exploration-expert` | ✓ | ✓ | — | — |
 | `engine-advisor` | ✓ | ✓ | ✓ | ✓ |
 | `fidelity-auditor` | ✓ | ✓ | ✓ | ✓ |
 | `format-converter` | ✓ | ✓ | ✓ | ✓ |
 | `git-operations` | ✓ | ✓ | ✓ | ✓ |
-| `harness-architect` | ✓ | — | — | — |
+| `harness-architect` | ✓ | ✓ | — | — |
 | `interpretation-advisor` | ✓ | ✓ | — | ✓ |
 | `lean-informalization` | ✓ | ✓ | — | ✓ |
 | `lean-prover` | ✓ | ✓ | ✓ | ✓ |
@@ -59,7 +59,7 @@
 | `tool-doc-researcher` | ✓ | ✓ | ✓ | ✓ |
 | `tool-pandoc` | ✓ | ✓ | ✓ | ✓ |
 | `topic-scoping-expert` | ✓ | ✓ | ✓ | ✓ |
-| `ux-designer` | ✓ | — | — | — |
+| `ux-designer` | ✓ | ✓ | — | — |
 | `visual-designer` | ✓ | ✓ | ✓ | ✓ |
 | `wasm-wat-expert` | ✓ | ✓ | — | ✓ |
 | `work-summarizer` | ✓ | ✓ | ✓ | ✓ |
@@ -68,29 +68,34 @@
 
 ## Gaps (12 of 57 agents)
 
-### `abm-methodology-expert` — missing on copilot, goose, codex
+### `abm-methodology-expert` — missing on goose, codex
 
 - claude: Read, Grep, Glob — read-only
+- copilot: read, search — read-only
 
-### `agent-computation-expert` — missing on copilot, goose, codex
+### `agent-computation-expert` — missing on goose, codex
 
 - claude: Read, Grep, Glob — read-only
+- copilot: read, search — read-only
 
 ### `bridge-orchestrator` — missing on claude, copilot, codex
 
 - goose: developer — may write and run commands (assume so)
 
-### `d3-expert` — missing on copilot, goose, codex
+### `d3-expert` — missing on goose, codex
 
 - claude: Read, Grep, Glob — read-only
+- copilot: read, search — read-only
 
-### `data-exploration-expert` — missing on copilot, goose, codex
-
-- claude: Read, Grep, Glob — read-only
-
-### `harness-architect` — missing on copilot, goose, codex
+### `data-exploration-expert` — missing on goose, codex
 
 - claude: Read, Grep, Glob — read-only
+- copilot: read, search — read-only
+
+### `harness-architect` — missing on goose, codex
+
+- claude: Read, Grep, Glob — read-only
+- copilot: read, search — read-only
 
 ### `interpretation-advisor` — missing on goose
 
@@ -104,9 +109,10 @@
 - copilot: read, search — read-only
 - codex: sandbox_mode=read-only — no file writes (read-only sandbox); may still run commands
 
-### `ux-designer` — missing on copilot, goose, codex
+### `ux-designer` — missing on goose, codex
 
 - claude: Read, Grep, Glob — read-only
+- copilot: read, search — read-only
 
 ### `wasm-wat-expert` — missing on goose
 
