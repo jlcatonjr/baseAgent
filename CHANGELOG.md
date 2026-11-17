@@ -45,12 +45,49 @@ private and is never published.
     decision, that the plain rule's arguments equal each card's inputs and that each backend request is the card. About
     25 deliberate-break tests cover the checks.
 - `augment.llm_choice`:
-  - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1, partly: the prose `LLMTrader` still substitutes the
-    ZI draw; script mode never does);
+  - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1; the prose `LLMTrader` reaches it through the opt-in
+    `llm_on_unusable` below; script mode never substitutes);
   - `tally_outcomes` (counts `none` as well);
   - `strict_int` (the public name of the strict parser).
 
   Every model counts `no_decisions`.
+- **No-substitution for the prose `LLMTrader`** (experimental, additive; template fix 1.1, second half). The keyword
+  `llm_on_unusable="default"|"no_quote"` on `ZIMarketModel` and `CDAMarketModel` (default `"default"`, unchanged;
+  a flip is a 2.0 candidate only). Under `"no_quote"`:
+  - an unusable reply posts nothing and draws nothing from the trader's stream. It is recorded as
+    `decided_by="none"`, with the reason. This covers `LLMTrader` and `InformedLLMTrader`, through the new slot
+    `LLMTrader.on_unusable`.
+  - each prose LLM trader is checked fail-closed (`check_no_quote_entry`, the `check_entry` pattern). Every method on
+    the no-quote path (`step`, `_choose_price`) must be listed in the `NO_QUOTE_ENTRY` of the class that defines it.
+    A subclass that overrides one undeclared is refused (TypeError); Experiment 1's trader overrides `step`.
+  - valid replies give the same prices as the default mode, but after the first unusable reply the two modes' trader
+    streams diverge, so runs in the two modes are not common-random-number paired from there.
+
+  `no_decision_rate()` sits beside `fallback_rate()` on both models. Known, left for a recorder fix: the v15
+  recorder (`kevin_cda` only) labels every LLM decline `opp … who="rule"`. Under `llm_on_unusable="no_quote"`, declines can trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside efficiency.
+- **ZI market period rules and LLM membership stream** (experimental, additive; defaults unchanged, both 2.0
+  candidates only). Both are keywords on `ZIMarketModel` and `CDAMarketModel`:
+  - `period_rules=None|"booked"` (`CDAMarketModel`: `institution="harness"` only). Under the default rules the quiet
+    stop also needs an empty book, so it fires only when no active trader posts a quote, and periods otherwise run to `max_ticks`.
+    A fill is booked only on its owner's next step, so a fill made after that step in a period ended by `max_ticks`
+    is lost; for example, seed 0 with a 3-tick period books surplus 684 of 700. `"booked"` stops after `quiescence`
+    tradeless ticks whatever the book, then books every outstanding fill and counts it in `late_bookings`. The CDA
+    harness books through `strategies.settle`, so a `CDATrader` is booked too. Exploratory, 5 seeds × 25 periods,
+    not paired across rules: the quiet stop, not the booking, shortens periods (mean 17.0 ticks vs 200); efficiency
+    is not compared.
+  - `llm_membership="main"|"substream"`. `"substream"` draws a fractional `llm_agents` membership from each trader's
+    `("llm", aid)` substream rather than the model stream, so the share no longer shifts the activation order.
+    Membership is nested across shares for one seed.
+
+  `CDAMarketModel.metadata()` (and so each trace) records `period_rules`, `llm_membership`, `llm_on_unusable`,
+  `quiescence`, `max_ticks`, `turns` and `stop_codes`, and each trace frame carries its period's `stop` (as a
+  `stop_codes` number, since frame scalars are numeric), `ticks` and `late_bookings`, even at the defaults.
+  Under `llm_on_unusable="no_quote"`, declines can trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside efficiency.
+  `ZIMarketModel` gains them as attributes, with `late_bookings`. Documented, not changed: the `zi.quote` card's
+  payoff note (`_settle` runs if the quote trades) does not hold for a fill at the `max_ticks` boundary under the
+  default rules. Changing the note would move the card goldens, so it waits for a card-version change. The ports,
+  the Wasm demo host and `wasm_cda_draw_parity.py` implement the default rules only (`ports/README.md`).
+  Also fixed: a stale comment on `rng_substream` keying.
 - `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
   `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
   control record and five T51 models), imported straight from the repository into a `defaults` results root, only

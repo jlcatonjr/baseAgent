@@ -3,11 +3,11 @@ digraph "M-ZI-calls" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:74-77"];
-    "zi_traders:MarketHandle" [label="zi_traders\nMarketHandle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:157-160"];
-    "zi_traders:ZIMarketModel" [label="zi_traders\nZIMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:464-467"];
-    "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:200-203"];
-    "zi_traders:quote_price" [label="zi_traders\nquote_price" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:164-167"];
+    "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:88-91"];
+    "zi_traders:MarketHandle" [label="zi_traders\nMarketHandle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:171-174"];
+    "zi_traders:ZIMarketModel" [label="zi_traders\nZIMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:559-562"];
+    "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:214-217"];
+    "zi_traders:quote_price" [label="zi_traders\nquote_price" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:178-181"];
   }
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];

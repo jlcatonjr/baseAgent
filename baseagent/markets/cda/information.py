@@ -482,14 +482,20 @@ class InformedLLMTrader(LLMTrader):
     `_choose_price` duplicates `LLMTrader._choose_price`'s context line (`baseagent/markets/zi_traders.py`, which P3 does not
     edit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public
     context hook on `LLMTrader` (so subclasses only append) is a follow-up.
+
+    It declares `NO_QUOTE_ENTRY` for its own `_choose_price`, which passes `on_unusable` as `LLMTrader`'s does, so
+    `llm_on_unusable="no_quote"` (since 1.2) reaches it.
     """
 
     __slots__ = ()
 
+    #: This class's override on the no-quote path (`baseagent.markets.zi_traders.check_no_quote_entry`).
+    NO_QUOTE_ENTRY = ("_choose_price",)
+
     def information_views(self) -> dict:
         return {n: self.cap(n) for n in VIEW_NAMES if self.endowment.has(n)}
 
-    def _choose_price(self, lo: int, hi: int, market) -> int:
+    def _choose_price(self, lo: int, hi: int, market) -> int | None:
         from augment.llm_choice import request_value
         rng = self.cap("rng")
         context = (
@@ -503,6 +509,7 @@ class InformedLLMTrader(LLMTrader):
             self.cap("model"), lo, hi,
             default=lambda: rng.randint(lo, hi),
             context=context,
+            on_unusable=self.on_unusable,
         )
         self.decided_by = choice.decided_by
         self.decide_reason = choice.reason
