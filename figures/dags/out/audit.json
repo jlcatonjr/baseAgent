@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 1,
-   "dot_sha256": "0544c8fa51df9b1c1afe8052b02f2f77df6db0aef4c1a727a199317881a34b56",
+   "dot_sha256": "7cdc94ba0bb9d7aa531517691bef843ff6e65826acb3102ec149d96fc0c37a62",
    "edges": 41,
    "errors": [],
    "level": "architecture",
@@ -202,13 +202,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "505b46470ff5945e91d21fef527758dc07f0f439f22d12ff9b48659ee3f3a25d",
+    "inputs_sha256": "bed1342e60e22d21c8555f79b82ec81eff4fd354cba01f1554f610ef394f3c2d",
     "kind": "extracted"
    },
-   "sha256": "b0b1a5563c127f6e374ba0bf6bcf548e50925f83eeb647903c5950b69e0e415f",
+   "sha256": "52443ab2458ea8cecc9e193ea8059adabe4d305f14a8a965471430e7a98786ff",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "c92e44d73d70eb5119402e355126881d549d361b036ced8365f92f1b0d33ea67",
+   "svg_sha256": "448008ae30a8b74e3dc3d4e6d2065cfb2f922ee17d9a964d03c3d4dcffbe9d2d",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -499,13 +499,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "ed5cd29305e6688c7b91d0dd1e6cce99b8b0f666e9377617e6e6274679da2cb1",
+    "inputs_sha256": "0b819d8a29ad94fe5012dd5d861f701693c8cd77bedd136479970d3a65927f33",
     "kind": "extracted"
    },
-   "sha256": "e80e48d3a701f549b4f5bfaaa14cada2a90270152bcc758486b6e9659d0fe52d",
+   "sha256": "c80c7d79972e23e05b213b18db6dd3ffab2197577f0621a714bdcfb777439cc0",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "0a18b50066a6cf8ac01e7863319038751de1d7fac1eba6565d070db82de49744",
+   "svg_sha256": "64ce5d372bd218d8da9dbfe6a5c7e90d807726461872cef57a7ee9bd916d1b25",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
     "51 nodes exceeds the size budget of 45; consider splitting by level"
