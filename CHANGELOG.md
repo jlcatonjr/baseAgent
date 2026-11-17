@@ -65,6 +65,25 @@ private and is never published.
 
   `no_decision_rate()` sits beside `fallback_rate()` on both models. Known, left for a recorder fix: the v15
   recorder (`kevin_cda` only) labels every LLM decline `opp … who="rule"`.
+- **ZI market period rules and LLM membership stream** (experimental, additive; defaults unchanged, both 2.0
+  candidates only). Both are keywords on `ZIMarketModel` and `CDAMarketModel`:
+  - `period_rules=None|"booked"` (`CDAMarketModel`: `institution="harness"` only). Under the default rules the quiet
+    stop also needs an empty book, so with any ZI-C trader active it rarely fires and periods run to `max_ticks`.
+    A fill is booked only on its owner's next step, so a fill made after that step in a period ended by `max_ticks`
+    is lost; for example, seed 0 with a 3-tick period books surplus 684 of 700. `"booked"` stops after `quiescence`
+    tradeless ticks whatever the book, then books every outstanding fill and counts it in `late_bookings`. The CDA
+    harness books through `strategies.settle`, so a `CDATrader` is booked too. Over 5 seeds × 25 periods,
+    efficiency is 0.9555 at 17 ticks a period, against 0.9582 at 200.
+  - `llm_membership="main"|"substream"`. `"substream"` draws a fractional `llm_agents` membership from each trader's
+    `("llm", aid)` substream rather than the model stream, so the share no longer shifts the activation order.
+    Membership is nested across shares for one seed.
+
+  `CDAMarketModel.metadata()` (and so each trace) records `period_rules`, `llm_membership` and `llm_on_unusable`.
+  `ZIMarketModel` gains them as attributes, with `late_bookings`. Documented, not changed: the `zi.quote` card's
+  payoff note (`_settle` runs if the quote trades) does not hold for a fill at the `max_ticks` boundary under the
+  default rules. Changing the note would move the card goldens, so it waits for a card-version change. The ports,
+  the Wasm demo host and `wasm_cda_draw_parity.py` implement the default rules only (`ports/README.md`).
+  Also fixed: a stale comment on `rng_substream` keying.
 - `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
   `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
   control record and five T51 models), imported straight from the repository into a `defaults` results root, only

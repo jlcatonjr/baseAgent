@@ -42,6 +42,15 @@ Opt-in no-substitution (since 1.2): `llm_on_unusable="no_quote"` makes a prose `
 unusable reply (no random price, no draw from its stream; recorded `decided_by="none"` with the reason). The
 default, `"default"`, keeps the fail-closed ZI random price above.
 
+Period rules (since 1.2; default `period_rules=None`, the rules above unchanged). `run_period` stops after
+`quiescence` tradeless ticks only when the book is also empty, and books a resting order's fill on its owner's next
+`step`, so a fill made after its owner's last step in a period capped by `max_ticks` is never booked (the `zi.quote`
+card's payoff note does not hold at that boundary). `period_rules="booked"` stops after `quiescence` tradeless ticks
+whatever the book (it expires with the period) and books every outstanding fill at the end of the period
+(`late_bookings`). `llm_membership="substream"` draws each trader's fractional LLM membership from its own
+`("llm", aid)` substream instead of the model stream. Both are Python-only: the ports, the Wasm demo host and
+`wasm_cda_draw_parity.py` implement the defaults only (`ports/README.md`).
+
 Run:  python3 -m baseagent.markets.zi_traders       (prints efficiency + CE-vs-realized price)
 Test: python3 tests/test_zi_traders.py
 """
@@ -264,6 +273,25 @@ def check_on_unusable(value: object) -> str:
     return value
 
 
+#: The values of the `period_rules` and `llm_membership` model keywords (since 1.2).
+PERIOD_RULES = (None, "booked")
+LLM_MEMBERSHIPS = ("main", "substream")
+
+
+def check_period_rules(value: object) -> object:
+    """Validate a `period_rules` keyword: None (the default rules) or "booked"."""
+    if value is not None and value != "booked":
+        raise ValueError(f"period_rules must be one of {PERIOD_RULES}, got {value!r}")
+    return value
+
+
+def check_llm_membership(value: object) -> str:
+    """Validate an `llm_membership` keyword: "main" (the model stream) or "substream"."""
+    if value not in LLM_MEMBERSHIPS:
+        raise ValueError(f"llm_membership must be one of {LLM_MEMBERSHIPS}, got {value!r}")
+    return value
+
+
 def check_no_quote_entry(trader: object) -> None:
     """The no-quote setting still reaches this trader's decision: every method named in a `NO_QUOTE_ENTRY` of its
     class's MRO (`LLMTrader`: `step` and `_choose_price`) is defined by a class that lists it in its OWN
@@ -412,8 +440,13 @@ class ZIMarketModel(Model):
                  llm_agent_cls: object = None,
                  agentic_harness: bool = False, harness_prob: float = 0.0,
                  llm_prompt: str = "prose", llm_script: object = None,
-                 llm_on_unusable: str = "default") -> None:
+                 llm_on_unusable: str = "default", period_rules: str | None = None,
+                 llm_membership: str = "main") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        # Period rules and LLM membership (since 1.2; see the module docstring). Defaults: today's rules.
+        self.period_rules = check_period_rules(period_rules)
+        self.llm_membership = check_llm_membership(llm_membership)
+        self.late_bookings = 0   # fills booked at the end of a period (period_rules="booked")
         # No-substitution (since 1.2): "no_quote" makes each prose LLMTrader post nothing on an unusable reply.
         self.llm_on_unusable = check_on_unusable(llm_on_unusable)
         # Script mode (experimental since 1.2): `llm_prompt="script"` hands each LLM trader its script card
@@ -450,24 +483,26 @@ class ZIMarketModel(Model):
         self.fallback_decisions = 0
         self.no_decisions = 0   # script mode / no-substitution: decisions that chose nothing
 
-        # Integer aids: `rng_substream` keys the per-agent RNG on hash((seed, aid)); integers hash
-        # to themselves, so the substreams are reproducible ACROSS processes (string/tuple keys
-        # would be subject to PYTHONHASHSEED randomization and reproduce only within one process).
+        # Integer aids, buyers first: `rng_substream` seeds each per-agent RNG with the string
+        # f"{seed}\x00{aid!r}" (`baseagent/model.py`), which `random.Random` hashes with SHA-512, so the
+        # substreams reproduce across processes whatever the key's type (PYTHONHASHSEED plays no part).
         for k, value in enumerate(values):
             self._make_trader(k, role="buyer", valuation=value)
         for k, cost in enumerate(costs):
             self._make_trader(len(values) + k, role="seller", valuation=cost)
 
-    def _select_llm(self, llm_agents: object) -> bool:
-        """False/0 -> no draw (plain rng stream preserved); True/1 -> all LLM; a fraction -> Bernoulli."""
+    def _select_llm(self, llm_agents: object, aid: object = None) -> bool:
+        """False/0 -> no draw (plain rng stream preserved); True/1 -> all LLM; a fraction -> Bernoulli, drawn from the
+        model stream (`llm_membership="main"`) or from the trader's own `("llm", aid)` substream ("substream")."""
         if llm_agents is False or llm_agents == 0:
             return False
         if llm_agents is True or llm_agents == 1:
             return True
-        return self.rng.random() < float(llm_agents)
+        rng = self.rng_substream(("llm", aid)) if self.llm_membership == "substream" else self.rng
+        return rng.random() < float(llm_agents)
 
     def _make_trader(self, aid, role: str, valuation: int) -> None:
-        is_llm = self._select_llm(self._llm_agents)
+        is_llm = self._select_llm(self._llm_agents, aid)
         cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader
         trader = cls(aid=aid, role=role, valuation=valuation)
         if is_llm and self._llm_script is None and self.llm_on_unusable == "no_quote":
@@ -520,7 +555,13 @@ class ZIMarketModel(Model):
         return not any(a.active for a in self.agents)
 
     def run_period(self, max_ticks: int = 200, quiescence: int = 8) -> list[int]:
-        """Run one trading period until the market goes quiet (no trade for `quiescence` ticks)."""
+        """Run one trading period until the market goes quiet (no trade for `quiescence` ticks).
+
+        Default rules: the quiet stop also needs an empty book, which only a trade or a population with no active
+        quoting trader leaves, and a fill is booked on its owner's next step, so a fill made after that step in a
+        period ended by `max_ticks` is not booked. `period_rules="booked"`: stop after `quiescence` tradeless ticks
+        whatever the book, then book every outstanding fill (counted in `late_bookings`)."""
+        booked = self.period_rules == "booked"
         self.market.reset_period()
         for a in self.agents:
             a.reset_period()
@@ -537,10 +578,17 @@ class ZIMarketModel(Model):
             self.ticks += 1
             if len(self.market.transactions) == before:
                 stale += 1
-                if stale >= quiescence and self.market.best_bid is None and self.market.best_ask is None:
+                if stale >= quiescence and (booked or (self.market.best_bid is None
+                                                       and self.market.best_ask is None)):
                     break
             else:
                 stale = 0
+        if booked:                                         # end-of-period booking: no fill is lost at the cap
+            for a in self.agents:
+                f = self.market.fill_for(a)
+                if f is not None and a.active:
+                    a._settle(f)
+                    self.late_bookings += 1
         return list(self.market.transactions)
 
 

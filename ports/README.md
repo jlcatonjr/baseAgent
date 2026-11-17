@@ -42,6 +42,14 @@ density 0.8, seed 42, 40 ticks, threshold 0.55 (C's `run.sh` trace path: 0.50, `
 `node ports/endojs/run.mjs` (node v24.22.1); `bash ports/c/run.sh` (Apple clang 17.0.0). Each is internally
 deterministic; ports are not expected to match bit for bit (trace-schema rule 5).
 
+**Parity tier of the ZI market's 1.2 options: Python-only.** `period_rules="booked"` (the quiet stop by tradeless
+ticks, whatever the book, plus end-of-period booking of late fills) and `llm_membership="substream"` exist only in
+`baseagent.markets.zi_traders` and `baseagent.markets.cda.model`. The ports (`c/`, `cpp/`, `rust/`, `julia/`,
+`endojs/`), the Wasm demo host (`../wasm/demo/model-hosts.mjs`, `zi` and `cdaWorld`) and
+`../experiments/harness/wasm_cda_draw_parity.py` implement the default rules only (stop after `quiescence` tradeless
+ticks with an empty book; a fill is booked on its owner's next step). Compare them with Python at the defaults only.
+The v15 ports (`*/cda_v15`) run `kevin_cda`, which already books late fills.
+
 "OOB" = operator-out-of-band: the in-session sandbox blocks that toolchain (network / `$HOME` /
 xcrun writes), so the source is authored for correctness against the spine + the Python reference,
 and the operator's first build is the real check. Each port's `README.md` carries its exact build
