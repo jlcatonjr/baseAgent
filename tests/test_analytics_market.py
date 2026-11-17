@@ -5,13 +5,17 @@ its public API and its `recorder`; the dictionary (`baseagent/analytics/dictiona
 from the specifications only. These tests read no Experiment 1 result: the measure names come from the synthetic
 shapes generator, and the only Experiment 1 files opened are its specification documents, to check that each cited
 line exists.
+
+History: the lane guard `test_the_market_model_module_is_unchanged_by_this_lane` (added in 6b83f95d, enforcing the
+analytics-v2 metaplan's per-lane rule that no CDA model module is edited) was retired on 2026-11-17 (P05, option A).
+Its lane has merged, it always skipped in CI's shallow checkout, and it failed locally on dev/main and on any branch
+that edits `baseagent/markets/`.
 """
 from __future__ import annotations
 
 import json
 import pathlib
 import re
-import subprocess
 import sys
 
 import pytest
@@ -167,14 +171,3 @@ def test_the_committed_market_fixture_passes_its_checks(capsys):
         assert trace_check.run(str(root / r["files"]["trace"]["path"])) == 0
         capsys.readouterr()
 
-
-def test_the_market_model_module_is_unchanged_by_this_lane():
-    """The analytics work reads `baseagent/markets/**` through its public API only (metaplan rule): this branch makes
-    no change there since it left main. Skipped where origin/main is not available (e.g. a shallow CI clone)."""
-    mb = subprocess.run(["git", "merge-base", "HEAD", "origin/main"], cwd=ROOT, capture_output=True, text=True)
-    if mb.returncode != 0:
-        pytest.skip("origin/main is not available here")
-    base = mb.stdout.strip()
-    diff = subprocess.run(["git", "diff", "--name-only", base, "--", "baseagent/markets/"], cwd=ROOT,
-                          capture_output=True, text=True)
-    assert diff.returncode == 0 and diff.stdout.strip() == ""

@@ -86,6 +86,11 @@ private and is never published.
 - `.claude/CLAUDE.md`: the "Rule S-10: the 14-day cooldown stands" section, deferred in 1.1.0's known issues, is
   replaced by a short section on Rule S-10 and the group; the projection rule's `AGENTS.md` wording is corrected.
 
+### Removed
+- The analytics lane guard `test_the_market_model_module_is_unchanged_by_this_lane`
+  (`tests/test_analytics_market.py`). It enforced a per-lane rule of a merged metaplan, always skipped in CI's shallow
+  checkout, and failed locally on `dev/main` and on any branch that edits `baseagent/markets/`.
+
 ### Fixed
 - `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).
 - The T51 importer accepts the manifest fields the result writer records (`unconstrained` at the top level; `world`,
