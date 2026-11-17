@@ -12,13 +12,16 @@ Part B, per language. Only `cda.zi` (the Experiment 2 core, the v15 market's ZI-
 that match Python draw for draw in every language (conformance/PROTOCOL.md). For each language the test runs that
 port's own ZI trader and checks that its event-stream hash equals the hash of a Python run in which every trader is
 in script mode and follows its card. In other words, an agent following the card behaves exactly like that language's
-trader. A port whose binary is not built, or whose toolchain is missing, is skipped with the build command.
+trader. A port whose binary is not built, or whose toolchain is missing, is skipped with the build command, except
+where SCRIPT_SMOKE_REQUIRE_PORT names that port (conformance.yml's port job sets it to the port it just built): there
+the cell fails instead, so CI can never pass it by skipping.
 
 The other four seams have ports in C, C++, Rust, Julia and Endo.js, but those ports have no script mode, and their
 runs are not expected to match Python bit for bit (viz/trace-schema.md, rule 5). Their cells are listed and skipped
 with that reason, so the matrix shows what is and is not covered.
 """
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -140,12 +143,38 @@ def _runnable(name):
 def test_cda_zi_card_follower_matches_each_language(port, script_mode_shas):
     why = _runnable(port)
     if why:
+        if os.environ.get("SCRIPT_SMOKE_REQUIRE_PORT") == port:
+            pytest.fail(why)          # required here (conformance.yml's port job): never a skip
         pytest.skip(why)
     r = subprocess.run(PORTS[port]["run"], input="\n".join([CODE, *RUNS]) + "\n", capture_output=True, text=True,
                        cwd=ROOT, timeout=600)
     assert r.returncode == 0, r.stdout[-500:] + r.stderr[-500:]
     got = [ln.split()[0] for ln in r.stdout.splitlines() if ln.strip()]
     assert got == [script_mode_shas[line] for line in RUNS], f"{port}: stream hashes differ from the card follower's"
+
+
+def _outcome(fn):
+    try:
+        fn()
+    except pytest.fail.Exception:
+        return "failed"
+    except pytest.skip.Exception:
+        return "skipped"
+    return "passed"
+
+
+@pytest.mark.parametrize("port", sorted(PORTS))
+def test_required_port_fails_never_skips(port, monkeypatch):
+    """The CI gate: a cell that cannot run fails when SCRIPT_SMOKE_REQUIRE_PORT is its port, and skips otherwise."""
+    monkeypatch.setattr(sys.modules[__name__], "_runnable", lambda name: "not built: stand-in")
+    run = lambda: test_cda_zi_card_follower_matches_each_language(port, {})    # noqa: E731
+    monkeypatch.setenv("SCRIPT_SMOKE_REQUIRE_PORT", port)
+    assert _outcome(run) == "failed"
+    for other in ["", port.upper(), port + " ", *(p for p in PORTS if p != port)]:
+        monkeypatch.setenv("SCRIPT_SMOKE_REQUIRE_PORT", other)
+        assert _outcome(run) == "skipped", other
+    monkeypatch.delenv("SCRIPT_SMOKE_REQUIRE_PORT")
+    assert _outcome(run) == "skipped"
 
 
 OTHER_LANGS = ["c", "cpp", "rust", "julia", "endojs"]
