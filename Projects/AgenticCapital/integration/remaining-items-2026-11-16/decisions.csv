@@ -1,0 +1,23 @@
+id,item,owner,kind,options,default,status,answer,date,channel
+X1,Arms,Kevin,science,(a) ZI-C and ZI-U script arms against their rules (2x2) | (b) (a) plus mixed populations | (c) ZI-C only,,pending,,,
+X2,Tier B computed consequences,Kevin,science,"(a) an extra block and its own arm (a new contrast, not C7) | (b) a later registration | (c) drop",,pending,,,
+X3,Market rules stated,Kevin,science,(a) none | (b) an extra block in the X2 arm only | (c) an extra block in every arm,,pending,,,
+X4a,Tools (a treatment),Kevin,science,(a) off | (b) on (needs P11) | (c) both as arms,,pending,,,
+X4b,"Draws (a design device; recorded in run parameters, not template_sha256)",Kevin,science,(a) aligned: common random numbers and matched_rule | (b) live: the October battery's semantics,,pending,,,
+X5,Objective,Kevin,science,"(a) trader.surplus (resets each period; stated in the registration) | (b) wealth across periods (new text, new pin)",,pending,,,
+X6,Comprehension gate,Kevin,science,(a) gate before paid runs with a pass rule fixed in advance | (b) diagnostic only,,pending,,,
+X7,Contamination probe,Kevin,science,"(a) neutral-identifier variant reported per model (model x variant), own pin | (b) none",,pending,,,
+X8,Position diagnostic,Kevin,science,"(a) reversed menu, own pin, per-state sign test on menu rank of price replies | (b) none",,pending,,,
+X9,Screens,Jim,engineering,new screens keyed to template_sha256 | other,new screens keyed to template_sha256 (prose screens don't transfer),decided,new screens keyed to template_sha256 (prose screens don't transfer),2026-11-16,Jim in session (all recommended defaults accepted; METAPLAN §9)
+X10,Wording,Kevin,science,(a) freeze after the gate | (b) revise first,,pending,,,
+X11,Index misreads,Jim,engineering,report misread share | other,report per arm and model the share of usable replies equal to a menu price that is also a valid index,decided,report per arm and model the share of usable replies equal to a menu price that is also a valid index,2026-11-16,Jim in session (all recommended defaults accepted; METAPLAN §9)
+X12,Roster and spend,Kevin (roster); Jim (spend cap per run),science,(a) the run manifest's roster | (b) the subset that passes X6,,pending,,,
+X13,Unit of analysis,Kevin,science,(a) the run is the replicate (decisions nest in the run) | (b) other,,pending,,,
+X14,Primary outcomes and analysis,Kevin,science,"primary: (a) efficiency per period | (b) price path | (c) no-quote rate; also fix warm-up handling, no-quote denominator, intention-to-treat for unusable replies",,pending,,,
+X15,Replications and power,Kevin,science,minimum detectable effect; (a) planning pilot on fresh seeds (never Experiment 1 seeds) | (b) fixed counts without a pilot,,pending,,,
+X16,Multiplicity,Kevin,science,"(a) one primary family, rest exploratory | (b) correction across all",,pending,,,
+X17,Stopping rules,Kevin,science,fixed counts; truncation by budget or rate limit: (a) complete blocks only | (b) report partial,,pending,,,
+X18,Sampling,Kevin,science,temperature; snapshot or provider; output-token cap (a) 8 | (b) larger,,pending,,,
+X19,Run order,Kevin,science,(a) randomized and interleaved across models and arms | (b) blocked,,pending,,,
+X20,Controls,Kevin,science,any of: (a) obedient exact-replay control | (b) minimal-harness placebo via the mediated path | (c) random and informed controls,,pending,,,
+P01-Q1,Offline prototypes before Kevin's answers,Jim,engineering,"(a) yes, offline, by PR, gated on P02a (X-E1) | (b) no",(a),decided,(a),2026-11-16,Jim in session (all recommended defaults accepted; METAPLAN §9)
