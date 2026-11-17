@@ -64,6 +64,13 @@ private and is never published.
   and `list` report an entry whose `format_sha256` has changed, and `sync --reimport ID` imports it anew. The earlier
   experiments are kept and the new ones' `supersedes` names them, as a changed source now does too.
 - A second synthetic T51 fixture, `exp1-shapes/t51/synthetic-model-v11`, in the result writer's full shape.
+- **X-E1, the Experiment 1 identity check** (`experiments/exp2/check_exp1_identity_unchanged.py`; operator tool, not a
+  CI job). For configurations v20 (0.2.7) and v22 (0.2.9) it installs the pinned wheel offline with
+  `--require-hashes` into a throwaway venv on the declared Python, imports the `exp1-v1.0` anchor's driver from a
+  scratch clone (no results checked out), and asserts that the composed identity equals each approval's
+  `simulation_code`. A missing wheel or interpreter is reported as unverified and exits 2; a mismatch exits 1. It also
+  reports, for information, that the current checkout's Experiment 1 identity differs. Every Experiment 2 PR runs it
+  locally and attaches its log. Its logic is tested without the wheels (`tests/test_exp2_check_exp1_identity.py`).
 
 ### Changed
 - The plain rules of the ZI template, Schelling and Axtell are now named module functions (`quote_price`,
