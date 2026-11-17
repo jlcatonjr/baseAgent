@@ -12,3 +12,8 @@
 | `llm_agent_cls` | `object` | `None` |
 | `agentic_harness` | `bool` | `False` |
 | `harness_prob` | `float` | `0.0` |
+| `llm_prompt` | `str` | `'prose'` |
+| `llm_script` | `object` | `None` |
+| `llm_on_unusable` | `str` | `'default'` |
+| `period_rules` | `str \| None` | `None` |
+| `llm_membership` | `str` | `'main'` |

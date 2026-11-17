@@ -42,6 +42,12 @@ agents:
   - tactic-planner
   - wasm-wat-expert
   - ztree-expert
+  - abm-methodology-expert
+  - agent-computation-expert
+  - d3-expert
+  - data-exploration-expert
+  - harness-architect
+  - ux-designer
 model: ["auto"]
 handoffs:
   - label: Produce / Revise Deliverable
@@ -446,6 +452,12 @@ including where operator instructions and read content sit: `references/instruct
 | Coordinated concurrent dispatch of overlapping plan steps | `@orchestrator` → Workflow 0B | Overlapping footprints without shared mutable state; "work these together"; steps that would otherwise serialize on file overlap |
 | User-facing query from a delegated (spawned) orchestrator | `@orchestrator` → Workflow 12 | A sub-orchestrator or adjacent-repo orchestrator this session spawned needs a decision; prime resolves or consolidates before any user prompt |
 | Spawn a scoped child orchestrator for a coordinating sub-body-of-work (in-repo) | `@orchestrator` → Workflow 13 | "Spin up an orchestrator for X"; a delegated body of work that itself needs coordination, not a single domain subagent |
+| ABM Methodology Expert: Agent-based-modelling methodology specialist for baseAgent — audits models, experiments and the framework against the ABM error catalogue (v1.1: 71 errors) (description/ODD, scheduling, randomness, n… | `@abm-methodology-expert` *(adopted)* | Adopted agent; canonical file `./abm-methodology-expert.agent.md` — edit it there, never via a template |
+| Agent-Based Computation Expert: Agent-based computation specialist for baseAgent — maps how ABM frameworks (NetLogo, MASON, Mesa, Repast, Agents.jl, FLAME, GAMA, Helipad and peers) and baseAgent's core, language ports and Wasm gues… | `@agent-computation-expert` *(adopted)* | Adopted agent; canonical file `./agent-computation-expert.agent.md` — edit it there, never via a template |
+| D3 Expert: D3.js (v7) specialist for baseAgent's interactive reports — builds theme-aware, accessible exploration apps (linked views, brushing, faceting, drill-down) from externally indexed data files, imported… | `@d3-expert` *(adopted)* | Adopted agent; canonical file `./d3-expert.agent.md` — edit it there, never via a template |
+| Data Exploration Expert: Exploratory and inferential data analyst for baseAgent's experiment records (battery runs.jsonl / calls.jsonl, Experiment 1 call accounting, screens, probes) — maps record semantics before counting,… | `@data-exploration-expert` *(adopted)* | Adopted agent; canonical file `./data-exploration-expert.agent.md` — edit it there, never via a template |
+| Harness Architect: Script-harness specialist for baseAgent (augment.script): audits and designs the script cards that hand an LLM-augmented agent its rule's real source, its inputs and its expected output; checks that… | `@harness-architect` *(adopted)* | Adopted agent; canonical file `./harness-architect.agent.md` — edit it there, never via a template |
+| UX Designer: Read-only UI/UX auditor for baseAgent's interactive research reports and explorer pages: audits layout, interaction, data-viz legibility, copy and accessibility against .claude/skills/ux-audit/refere… | `@ux-designer` *(adopted)* | Adopted agent; canonical file `./ux-designer.agent.md` — edit it there, never via a template |
 <!-- AGENTTEAMS:END routing_table_rows -->
 
 <!-- AGENTTEAMS:BEGIN update_compatibility_source_pack v=1 -->

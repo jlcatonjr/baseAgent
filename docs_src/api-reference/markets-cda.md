@@ -3,7 +3,7 @@
 
 > *Markets* · source [`baseagent/markets/cda/__init__.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/__init__.py) · [open in the explorer](../explorer/index.html#/api/baseagent.markets.cda)
 
-`baseagent.markets.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4).
+`baseagent.markets.cda` — Experiment 1's CDA variant, strategies and a call market as reusable baseAgent models (P4).
 
 Modules: `market` (ObservedMarket, ShoutEvent), `capabilities` (ShoutFeed), `strategies` (CDATrader; ZI-C, ZI-U,
 TAKE, ZIP, GD), `institutions` (clear_call), `model` (CDAMarketModel), `information` (the P3
@@ -23,7 +23,7 @@ docs/specs/cda-v15.spec.md). `baseagent/markets/zi_traders.py` is reused by impo
 *class* · bases `Model` · defined in `baseagent.markets.cda.model` · source [`baseagent/markets/cda/model.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/model.py)
 
 ```python
-class CDAMarketModel(schedule=None, *, institution: str='harness', strategies='ZI-C', strategy_params: dict | None=None, information: str='none', seed: int=0, ceiling: int | None=None, c_min: int | None=None, v_max: int | None=None, grid_low: int | None=None, grid_step: int=5, turns: int=20, quiescence: int=8, max_ticks: int=200, Q: int | None=None, k=Fraction(1, 2), price_pair: str='breakeven', initial_wealth=0, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, recorder: Callable[[str, dict], None] | None=None, llm_access: str='model') -> None
+class CDAMarketModel(schedule=None, *, institution: str='harness', strategies='ZI-C', strategy_params: dict | None=None, information: str='none', seed: int=0, ceiling: int | None=None, c_min: int | None=None, v_max: int | None=None, grid_low: int | None=None, grid_step: int=5, turns: int=20, quiescence: int=8, max_ticks: int=200, Q: int | None=None, k=Fraction(1, 2), price_pair: str='breakeven', initial_wealth=0, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, recorder: Callable[[str, dict], None] | None=None, llm_access: str='model', llm_prompt: str='prose', llm_script: object=None, llm_on_unusable: str='default', period_rules: str | None=None, llm_membership: str='main') -> None
 ```
 
 A double-auction (or call) market over a given schedule, with a per-trader strategy mix.
@@ -39,8 +39,8 @@ information: treatment passed to `baseagent.markets.cda.information.mint` ("none
 seed: model seed (scheduler RNG and per-trader substreams).
 ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
 c_min, v_max: the price band for grid menus (defaults: min cost, max value).
-grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).
-turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).
+grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Experiment 1's config).
+turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Experiment 1's 20 and 8).
 max_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).
 Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
 k, price_pair: call-market price weight and marginal pair (see `clear_call`).
@@ -48,6 +48,17 @@ initial_wealth: starting wealth per trader for the cumulative wealth ledger.
 llm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).
 llm_access: "model" (the model grants the LLM traders' handles over `backend`) or "external" (the authority root
 that built the model grants them; no backend). See the module docstring.
+llm_prompt, llm_script: experimental since 1.2. "prose" (default) builds `llm_agent_cls`/`LLMTrader`; "script"
+builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card
+(`augment.script`); `llm_script` = {"tools": bool, "draws": "live"|"aligned", "extras": ()}.
+period_rules: since 1.2, harness only. None (the default rules above) or "booked" (stop after `quiescence`
+trade-less ticks whatever the book; book every outstanding fill at the end of the period; `late_bookings`).
+llm_membership: since 1.2. "main" (a fractional `llm_agents` draws each trader's membership from the model stream)
+or "substream" (from the trader's own `("llm", aid)` substream, so the model stream is untouched).
+llm_on_unusable: since 1.2. "default" (an unusable prose reply posts the ZI random price) or "no_quote" (it posts
+nothing and draws nothing; `decided_by="none"`). Prose LLM traders only; script mode never substitutes.
+Under "no_quote", declines can trigger the default quiet stop, so period length depends on the LLM failure
+rate; report stop and ticks alongside efficiency (each trace frame carries them).
 
 **Members**
 
@@ -55,6 +66,7 @@ that built the model grants them; no backend). See the module docstring.
 - `run_period() -> list` — Run one period under the model's institution; return its transaction prices.
 - `run(periods: int) -> list[dict]`
 - `fallback_rate() -> float`
+- `no_decision_rate() -> float` — Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes.
 - `assert_llm_ran() -> None` — H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices.
 - `efficiency() -> float | None` — Mean per-period efficiency over the periods run so far.
 - `metadata() -> dict`

@@ -28,20 +28,21 @@ exp1      := "exp1:A" | "exp1:B"
   content choice travels **inside the treatment string** so that it reaches `mint` without any change to
   `model.py`, and P4's trace metadata (`information=`) records it verbatim. A bare ``"complete"`` is an error:
   what subjects saw under complete information in Smith (1982) is UNVERIFIED (the paper is closed-access; see
-  `Projects/AgenticCapital/integration/P3-smith1982-verification.md`), so the content must be chosen explicitly.
-* ``"<arm>+tierb"`` — the arm plus Kevin Vallier's **Tier-B** additions, which are not part of Smith's design:
+  Agentic Capital's integration note P3-smith1982-verification), so the content must be chosen explicitly.
+* ``"<arm>+tierb"`` — the arm plus the Experiment 1 PI's **Tier-B** additions, which are not part of Smith's design:
   `shouts` (`ShoutView`: every public shout, including rejected ones) and `own_quote` (`OwnQuoteView`: whether the
-  standing quote on the holder's side is its own; Kevin's prompt marks quotes "yours" / "not yours"). Keeping them
+  standing quote on the holder's side is its own; Experiment 1's prompt marks quotes "yours" / "not yours"). Keeping them
   behind an explicit suffix keeps the none-vs-private contrast free of Tier-B confounds.
 
 * ``"exp1:A"`` / ``"exp1:B"`` (plan item T2-4; docs/specs/cda-v15.spec.md §9) — exactly the inputs of Experiment 1's
-  tier A and tier B prompts (Kevin Vallier's `sim/prompts.py`), each a read-only view. Tier A: `own_valuation` (role
+  tier A and tier B prompts (Experiment 1's `sim/prompts.py`), each a read-only view. Tier A: `own_valuation` (role
   and value; the id is not revealed) and `rules` (`RulesView`: the holder's own price menu, whether it is
   unconstrained, the capacity Q, the turns and quiescence settings). Tier B adds `book` (`BookView`: the standing bid
   and ask prices), `own_quote_flags` (`OwnQuoteFlagsView.is_mine(side)`: whether the standing quote on each side is
   the holder's) and `trade_count` (`TradeCountView`: trades so far this period). The v15 prompts take **no quote or
   trade history**, so none is minted. `baseagent.markets.cda.exp1_prompt.render_prompt` assembles the prompt from these views only
-  and calls Kevin's renderer. Kevin's institution only (``institution="kevin_cda"``); a plain LLM trader is refused.
+  and calls Experiment 1's renderer. Experiment 1's institution only (``institution="kevin_cda"``); a plain LLM
+  trader is refused.
 
 `ScheduleView` content: ``"named"`` returns every trader's value or cost list tagged by trader id;
 ``"aggregate"`` returns only the sorted demand and supply steps, with no identities. ``"aggregate"`` is
@@ -100,7 +101,7 @@ def mint_exp1(model, trader, tier: str) -> dict
 
 Experiment 1's tier A or B views for `trader` (see the module docstring). Consumes no random draws.
 
-Only under Kevin's institution (the prompts state its rules).
+Only under Experiment 1's institution (the prompts state its rules).
 
 ``READS_EXP1_VIEWS`` is the opt-in hook for LLM traders: an `LLMTrader` subclass sets the class attribute
 ``READS_EXP1_VIEWS = True`` to declare that it renders its prompt with `baseagent.markets.cda.exp1_prompt.render_prompt`
@@ -174,8 +175,12 @@ byte-identical to `LLMTrader`'s. The price range, fail-closed default and `reque
 edit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public
 context hook on `LLMTrader` (so subclasses only append) is a follow-up.
 
+It declares `NO_QUOTE_ENTRY` for its own `_choose_price`, which passes `on_unusable` as `LLMTrader`'s does, so
+`llm_on_unusable="no_quote"` (since 1.2) reaches it.
+
 **Members**
 
+- `NO_QUOTE_ENTRY = ('_choose_price',)` *(attribute)*
 - `information_views() -> dict`
 
 ---

@@ -7,6 +7,10 @@ name: Docs (build; deploy to Pages once public)
 # - deploy: ONLY on a push to main or a manual run, and ONLY when the repository is public. While baseAgent is private
 #   (planned to change within 1-2 weeks of 2026-10-22) the condition is false and the job is skipped, so merging this
 #   publishes nothing. Before the first deploy: Settings -> Pages -> Source "GitHub Actions" (an operator step).
+# - exposure gate (P09; @security 2026-11-16T21:40:02Z): after the build, tests/test_public_site_exposure.py scans the
+#   exact _site this job uploads for names, internal paths, decision ids and home directories. It fails on any
+#   finding, on a scan of zero files, and when the search index or the public changelog was not scanned; deploy
+#   needs this job, so nothing that fails it is published. It runs on every PR this workflow runs on.
 #
 # Security (as tests.yml): least-privilege token per job (build: contents read; deploy: pages write + id-token write,
 # nothing else), no secrets, actions pinned to commit SHAs, no persisted credentials, timeouts and a concurrency group.
@@ -22,6 +26,7 @@ on:
       - "mkdocs.yml"
       - "scripts/build_api_site.py"
       - "docs_hooks/**"
+      - "tests/test_public_site_exposure.py"
       - "baseagent/**"
       - "augment/**"
       - "ports/endojs/**"
@@ -33,6 +38,8 @@ on:
       - "docs/glossary.md"
       - "docs/CONTRIBUTING.md"
       - "docs/tutorials/**"
+      - "docs/specs/script-card.spec.md"
+      - "tests/golden/script_cards/**"
       - "wit/**"
       - "LICENSE"
       - ".github/docs-requirements.txt"
@@ -44,6 +51,7 @@ on:
       - "mkdocs.yml"
       - "scripts/build_api_site.py"
       - "docs_hooks/**"
+      - "tests/test_public_site_exposure.py"
       - "baseagent/**"
       - "augment/**"
       - "ports/endojs/**"
@@ -55,6 +63,8 @@ on:
       - "docs/glossary.md"
       - "docs/CONTRIBUTING.md"
       - "docs/tutorials/**"
+      - "docs/specs/script-card.spec.md"
+      - "tests/golden/script_cards/**"
       - "wit/**"
       - "LICENSE"
       - ".github/docs-requirements.txt"
@@ -97,6 +107,8 @@ jobs:
           test -s _site/explorer/ses.umd.js
           test -s _site/models/schelling/index.html
           test -s _site/guides/index.html
+      - name: Public-site exposure gate (fail-closed)
+        run: python tests/test_public_site_exposure.py _site
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9   # v5.0.0

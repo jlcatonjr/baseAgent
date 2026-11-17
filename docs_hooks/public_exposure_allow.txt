@@ -1,0 +1,25 @@
+# Exceptions to the public-site exposure gate (tests/test_public_site_exposure.py). One entry per line:
+#
+#   <files> | <exact string> | <security-log row> | <reason>
+#
+# <files>: comma-separated globs over paths in the built site. <exact string>: a hit is excused only when it lies inside
+# an occurrence of this string in one of those files. <security-log row>: the `timestamp` of the
+# references/security-decisions.log.csv row that approved the entry; the test fails if the row does not exist or an
+# entry lacks one. @security owns this file: add an entry only with its ruling, and cite that ruling's row.
+#
+# Row 2026-11-17T14:43:37Z is @security's PASS of these entries (PR #384; it derives from 2026-11-16T21:40:02Z, the
+# CONDITIONAL PASS of the P09 plan): third-party strings and D3-library / system-/tmp over-matches only.
+
+# Third-party code the site ships verbatim.
+explorer/ses.umd.js | /Users/markmiller/ | 2026-11-17T14:43:37Z | vendored SES (Agoric/Endo) source: an upstream example stack trace in a comment
+assets/javascripts/lunr/wordcut.js | John Resig | 2026-11-17T14:43:37Z | mkdocs-material's vendored lunr: credit to a third-party author
+
+# D3, the visualization library.
+trace-format/index.html, search/search_index.json, explorer/endojs/core/trace.mjs | D3 template | 2026-11-17T14:43:37Z | D3 the library (viz/index.html)
+trace-format/index.html, search/search_index.json | D3 ramps | 2026-11-17T14:43:37Z | D3 the library
+trace-format/index.html, search/search_index.json | D3 line-chart | 2026-11-17T14:43:37Z | D3 the library
+trace-format/index.html, search/search_index.json | D3 can overlay | 2026-11-17T14:43:37Z | D3 the library
+guides/visualizing/index.html, search/search_index.json | D3 charts | 2026-11-17T14:43:37Z | D3 the library
+
+# A system temporary directory in the reproduction tutorial's command, not the repository's tmp/.
+tutorial/index.html, search/search_index.json | /tmp/exp1-oracle | 2026-11-17T14:43:37Z | an over-match of the tmp/ pattern: the system temporary directory

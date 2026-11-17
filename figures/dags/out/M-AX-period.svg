@@ -27,7 +27,7 @@
 <!-- pick -->
 <g id="node1" class="node">
 <title>pick</title>
-<g id="a_node1"><a xlink:title="models/axtell_firms.py:509">
+<g id="a_node1"><a xlink:title="models/axtell_firms.py:563">
 <path fill="#ffffff" stroke="#3a3a37" d="M238,-552C238,-552 32,-552 32,-552 26,-552 20,-546 20,-540 20,-540 20,-528 20,-528 20,-522 26,-516 32,-516 32,-516 238,-516 238,-516 244,-516 250,-522 250,-528 250,-528 250,-540 250,-540 250,-546 244,-552 238,-552"/>
 <text text-anchor="middle" x="135" y="-537.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">draw one agent uniformly, with replacement</text>
 <text text-anchor="middle" x="135" y="-525.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(repeats `activations` times)</text>
@@ -37,7 +37,7 @@
 <!-- cands -->
 <g id="node3" class="node">
 <title>cands</title>
-<g id="a_node3"><a xlink:title="models/axtell_firms.py:311">
+<g id="a_node3"><a xlink:title="models/axtell_firms.py:329">
 <path fill="#ffffff" stroke="#3a3a37" d="M446,-412C446,-412 294,-412 294,-412 288,-412 282,-406 282,-400 282,-400 282,-388 282,-388 282,-382 288,-376 294,-376 294,-376 446,-376 446,-376 452,-376 458,-382 458,-388 458,-388 458,-400 458,-400 458,-406 452,-412 446,-412"/>
 <text text-anchor="middle" x="370" y="-391.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">list candidate firms via cap(&#39;firm&#39;)</text>
 </a>
@@ -52,7 +52,7 @@
 <!-- ext -->
 <g id="node2" class="node">
 <title>ext</title>
-<g id="a_node2"><a xlink:title="models/axtell_firms.py:495">
+<g id="a_node2"><a xlink:title="models/axtell_firms.py:549">
 <path fill="#ffffff" stroke="#3a3a37" d="M238,-52C238,-52 28,-52 28,-52 22,-52 16,-46 16,-40 16,-40 16,-28 16,-28 16,-22 22,-16 28,-16 28,-16 238,-16 238,-16 244,-16 250,-22 250,-28 250,-28 250,-40 250,-40 250,-46 244,-52 238,-52"/>
 <text text-anchor="middle" x="133" y="-31.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">_apply_extensions (inert unless switched on)</text>
 </a>
@@ -61,7 +61,7 @@
 <!-- cond -->
 <g id="node4" class="node">
 <title>cond</title>
-<g id="a_node4"><a xlink:title="models/axtell_firms.py:312">
+<g id="a_node4"><a xlink:title="models/axtell_firms.py:330">
 <path fill="#ffffff" stroke="#3a3a37" d="M488.5,-340C488.5,-340 303.5,-340 303.5,-340 297.5,-340 291.5,-334 291.5,-328 291.5,-328 291.5,-316 291.5,-316 291.5,-310 297.5,-304 303.5,-304 303.5,-304 488.5,-304 488.5,-304 494.5,-304 500.5,-310 500.5,-316 500.5,-316 500.5,-328 500.5,-328 500.5,-334 494.5,-340 488.5,-340"/>
 <text text-anchor="middle" x="396" y="-319.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">view.conditions(firm): others&#39; effort, size</text>
 </a>
@@ -76,7 +76,7 @@
 <!-- opt -->
 <g id="node5" class="node">
 <title>opt</title>
-<g id="a_node5"><a xlink:title="models/axtell_firms.py:313">
+<g id="a_node5"><a xlink:title="models/axtell_firms.py:331">
 <path fill="#ffffff" stroke="#3a3a37" d="M492.5,-268C492.5,-268 317.5,-268 317.5,-268 311.5,-268 305.5,-262 305.5,-256 305.5,-256 305.5,-244 305.5,-244 305.5,-238 311.5,-232 317.5,-232 317.5,-232 492.5,-232 492.5,-232 498.5,-232 504.5,-238 504.5,-244 504.5,-244 504.5,-256 504.5,-256 504.5,-262 498.5,-268 492.5,-268"/>
 <text text-anchor="middle" x="405" y="-247.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">optimal effort and utility per candidate</text>
 </a>
@@ -91,7 +91,7 @@
 <!-- tie -->
 <g id="node6" class="node">
 <title>tie</title>
-<g id="a_node6"><a xlink:title="models/axtell_firms.py:318">
+<g id="a_node6"><a xlink:title="models/axtell_firms.py:342">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="414,-196 273.86,-178 414,-160 554.14,-178 414,-196"/>
 <text text-anchor="middle" x="414" y="-175.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">break utility ties with cap(&#39;rng&#39;)</text>
 </a>
@@ -106,7 +106,7 @@
 <!-- commit -->
 <g id="node7" class="node">
 <title>commit</title>
-<g id="a_node7"><a xlink:title="models/axtell_firms.py:329">
+<g id="a_node7"><a xlink:title="models/axtell_firms.py:353">
 <path fill="#ffffff" stroke="#3a3a37" d="M433.5,-124C433.5,-124 322.5,-124 322.5,-124 316.5,-124 310.5,-118 310.5,-112 310.5,-112 310.5,-100 310.5,-100 310.5,-94 316.5,-88 322.5,-88 322.5,-88 433.5,-88 433.5,-88 439.5,-88 445.5,-94 445.5,-100 445.5,-100 445.5,-112 445.5,-112 445.5,-118 439.5,-124 433.5,-124"/>
 <text text-anchor="middle" x="378" y="-103.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">view.commit(firm, effort)</text>
 </a>

@@ -1,0 +1,13 @@
+The Python code below runs for one agent in a simulation. Your reply is the cell rule_m_choice(candidates, rng) returns.
+
+def rule_m_choice(candidates: list[tuple[tuple[int, int], int, int]], rng: object) -> tuple[int, int]:
+    max_sugar = max((sugar for _, sugar, _ in candidates))
+    min_dist = min((dist for _, sugar, dist in candidates if sugar == max_sugar))
+    winners = [cell for cell, sugar, dist in candidates if sugar == max_sugar and dist == min_dist]
+    return winners[0] if len(winners) == 1 else rng.choice(winners)
+
+Inputs for this call:
+candidates = [((10, 10), 0, 0), ((10, 11), 3, 1), ((12, 10), 2, 2)]
+Each candidate is (cell, sugar, distance). The agent moves to the returned cell and harvests its sugar.
+
+Reply with ONLY the cell rule_m_choice(candidates, rng) returns, written (x, y): one of the cells in candidates.

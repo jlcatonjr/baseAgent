@@ -7,6 +7,87 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
+  LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
+  output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,
+  notes, instruction, tool sentences) is declared once per seam and pinned by `template_sha256`:
+  - **Cards.** Each card holds the rule's source (by `ast`, under declared transformations that are asserted), the
+    payoff code where defined, the inputs, the legal set and a strict reply contract. Each card has template and
+    card hashes and a manifest.
+  - **Unusable replies.** An unusable reply is no decision; nothing is substituted.
+  - **The RNG tool.** The optional tool is the agent's own `rng`, accepted only with the rule's own arguments, once
+    per decision. Draws are live by default; `aligned` is optional.
+  - **Seams:** `cda.zi` (the Experiment 2 core; it renders the October 2026 battery's golden prompts exactly, except one line: the payoff
+    note, corrected because the trade price is the standing order's),
+    `zi.quote`, `schelling.relocate`, `sugarscape.rule_m` and `axtell.firm`.
+  - **Models.** Opt in with `llm_prompt="script"` and `llm_script={...}` on `ZIMarketModel`, `CDAMarketModel`
+    (`ScriptCDATrader`), `SchellingModel`, `SugarscapeModel` and `AxtellModel`. Prose stays the default.
+  - **CLI.** `python -m augment.script list|render|manifest|check|docs`, with goldens in `tests/golden/script_cards/`.
+  - **Docs that import from the code.** The guide `docs_src/guides/script-harness.md` includes a golden card, a seam
+    reference generated from the seam declarations and rule functions (`docs --check` is tested), and a usage example
+    the tests run. The contract is rendered as the page `reference/script-card-spec.md`.
+  - **Agent support.** The skill `.claude/skills/script-harness/` and the read-only, unrostered agent
+    `@harness-architect`.
+- **Script-card assurance** (`augment.script`). Each guarantee below is enforced at every render unless marked as a test:
+  - **The running code.** A card's code is read once from its file and must compile to the running code object
+    (`StaleSourceError`).
+  - **Self-contained.** The function has no defaults, closures, off-card helpers or shadowed builtins.
+  - **Only the declared transformations.** The card differs from the source by nothing else (a round-trip check).
+  - **The function the agent's plain path calls.** Each plain class declares its rule as a class attribute
+    (`QUOTE_RULE`, `RELOCATION_RULE`, `MOVE_RULE`, `TIE_RULE`, `TIE_SET`), and the card checks that binding
+    (`BindingError`). The payoffs are bound the same way.
+  - **The agent decides from its card.** `SCRIPT_ENTRY` and `check_entry` refuse a subclass that overrides the step,
+    an input method or `prompt_style`.
+  - **Exact inputs.** Non-integers are refused, never rounded. The plain and LLM paths share one input method
+    (`quote_inputs`, `relocation_inputs`, `firm_alternatives`).
+  - **No silent treatments.** Information treatments are refused in `cda.zi` script mode.
+  - **Runtime verifier (tests).** `augment.script.verify` and `tests/test_script_binding.py` check, decision by
+    decision, that the plain rule's arguments equal each card's inputs and that each backend request is the card. About
+    25 deliberate-break tests cover the checks.
+- `augment.llm_choice`:
+  - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1; the prose `LLMTrader` reaches it through the opt-in
+    `llm_on_unusable` below; script mode never substitutes);
+  - `tally_outcomes` (counts `none` as well);
+  - `strict_int` (the public name of the strict parser).
+
+  Every model counts `no_decisions`.
+- **No-substitution for the prose `LLMTrader`** (experimental, additive; template fix 1.1, second half). The keyword
+  `llm_on_unusable="default"|"no_quote"` on `ZIMarketModel` and `CDAMarketModel` (default `"default"`, unchanged;
+  a flip is a 2.0 candidate only). Under `"no_quote"`:
+  - an unusable reply posts nothing and draws nothing from the trader's stream. It is recorded as
+    `decided_by="none"`, with the reason. This covers `LLMTrader` and `InformedLLMTrader`, through the new slot
+    `LLMTrader.on_unusable`.
+  - each prose LLM trader is checked fail-closed (`check_no_quote_entry`, the `check_entry` pattern). Every method on
+    the no-quote path (`step`, `_choose_price`) must be listed in the `NO_QUOTE_ENTRY` of the class that defines it.
+    A subclass that overrides one undeclared is refused (TypeError); Experiment 1's trader overrides `step`.
+  - valid replies give the same prices as the default mode, but after the first unusable reply the two modes' trader
+    streams diverge, so runs in the two modes are not common-random-number paired from there.
+
+  `no_decision_rate()` sits beside `fallback_rate()` on both models. Known, left for a recorder fix: the v15
+  recorder (`kevin_cda` only) labels every LLM decline `opp … who="rule"`. Under `llm_on_unusable="no_quote"`, declines can trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside efficiency.
+- **ZI market period rules and LLM membership stream** (experimental, additive; defaults unchanged, both 2.0
+  candidates only). Both are keywords on `ZIMarketModel` and `CDAMarketModel`:
+  - `period_rules=None|"booked"` (`CDAMarketModel`: `institution="harness"` only). Under the default rules the quiet
+    stop also needs an empty book, so it fires only when no active trader posts a quote, and periods otherwise run to `max_ticks`.
+    A fill is booked only on its owner's next step, so a fill made after that step in a period ended by `max_ticks`
+    is lost; for example, seed 0 with a 3-tick period books surplus 684 of 700. `"booked"` stops after `quiescence`
+    tradeless ticks whatever the book, then books every outstanding fill and counts it in `late_bookings`. The CDA
+    harness books through `strategies.settle`, so a `CDATrader` is booked too. Exploratory, 5 seeds × 25 periods,
+    not paired across rules: the quiet stop, not the booking, shortens periods (mean 17.0 ticks vs 200); efficiency
+    is not compared.
+  - `llm_membership="main"|"substream"`. `"substream"` draws a fractional `llm_agents` membership from each trader's
+    `("llm", aid)` substream rather than the model stream, so the share no longer shifts the activation order.
+    Membership is nested across shares for one seed.
+
+  `CDAMarketModel.metadata()` (and so each trace) records `period_rules`, `llm_membership`, `llm_on_unusable`,
+  `quiescence`, `max_ticks`, `turns` and `stop_codes`, and each trace frame carries its period's `stop` (as a
+  `stop_codes` number, since frame scalars are numeric), `ticks` and `late_bookings`, even at the defaults.
+  Under `llm_on_unusable="no_quote"`, declines can trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside efficiency.
+  `ZIMarketModel` gains them as attributes, with `late_bookings`. Documented, not changed: the `zi.quote` card's
+  payoff note (`_settle` runs if the quote trades) does not hold for a fill at the `max_ticks` boundary under the
+  default rules. Changing the note would move the card goldens, so it waits for a card-version change. The ports,
+  the Wasm demo host and `wasm_cda_draw_parity.py` implement the default rules only (`ports/README.md`).
+  Also fixed: a stale comment on `rng_substream` keying.
 - `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
   `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
   control record and five T51 models), imported straight from the repository into a `defaults` results root, only
@@ -20,8 +101,25 @@ private and is never published.
   and `list` report an entry whose `format_sha256` has changed, and `sync --reimport ID` imports it anew. The earlier
   experiments are kept and the new ones' `supersedes` names them, as a changed source now does too.
 - A second synthetic T51 fixture, `exp1-shapes/t51/synthetic-model-v11`, in the result writer's full shape.
+- **X-E1, the Experiment 1 identity check** (`experiments/exp2/check_exp1_identity_unchanged.py`; operator tool, not a
+  CI job). For configurations v20 (0.2.7) and v22 (0.2.9) it installs the pinned wheel offline with
+  `--require-hashes` into a throwaway venv on the declared Python, imports the `exp1-v1.0` anchor's driver from a
+  scratch clone (no results checked out), and asserts that the composed identity equals each approval's
+  `simulation_code`. A missing wheel or interpreter is reported as unverified and exits 2; a mismatch exits 1. It also
+  reports, for information, that the current checkout's Experiment 1 identity differs. Every Experiment 2 PR runs it
+  locally and attaches its log. Its logic is tested without the wheels (`tests/test_exp2_check_exp1_identity.py`).
 
 ### Changed
+- **CI checks the script-card follower against every port.** The `port` job of `conformance.yml` now runs
+  `tests/test_script_smoke.py` Part B (the `cda.zi` card follower against that port's v15 stream hashes) on the binary
+  its conformance step just built, in all seven ports. With `SCRIPT_SMOKE_REQUIRE_PORT` set to the job's port, a cell
+  that cannot run fails instead of skipping; elsewhere it still skips. The job now installs the hash-locked
+  `.github/ci-requirements.txt` from PyPI (new egress for this job, cleared by the security reviewer), and the workflow
+  also triggers on changes to `augment/script/**`, `baseagent/script_mode.py` and the two script tests.
+- The plain rules of the ZI template, Schelling and Axtell are now named module functions (`quote_price`,
+  `relocation_target`, `tied_alternatives`, `choose_among`), called in the same order with the same draws, so a
+  script card can show the code that runs. Every trace, parity and placebo test is unchanged. `LLMFirmAgent`'s
+  prose fallback now calls these functions instead of a hand copy of the rule.
 - `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
 - A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
@@ -37,6 +135,11 @@ private and is never published.
   same v3 constitutional core as the other surfaces.
 - `.claude/CLAUDE.md`: the "Rule S-10: the 14-day cooldown stands" section, deferred in 1.1.0's known issues, is
   replaced by a short section on Rule S-10 and the group; the projection rule's `AGENTS.md` wording is corrected.
+
+### Removed
+- The analytics lane guard `test_the_market_model_module_is_unchanged_by_this_lane`
+  (`tests/test_analytics_market.py`). It enforced a per-lane rule of a merged metaplan, always skipped in CI's shallow
+  checkout, and failed locally on `dev/main` and on any branch that edits `baseagent/markets/`.
 
 ### Fixed
 - `--events` now finds a final control record's event files in `final/events_final_vN/` (the 1.1.0 known issue; #342).

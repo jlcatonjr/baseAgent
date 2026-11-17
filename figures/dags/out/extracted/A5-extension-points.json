@@ -83,7 +83,7 @@
   {
    "evidence": [
     {
-     "lines": "241",
+     "lines": "246",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -94,7 +94,7 @@
   {
    "evidence": [
     {
-     "lines": "115",
+     "lines": "120",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -105,7 +105,7 @@
   {
    "evidence": [
     {
-     "lines": "476",
+     "lines": "481",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -116,7 +116,7 @@
   {
    "evidence": [
     {
-     "lines": "257",
+     "lines": "262",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -127,7 +127,7 @@
   {
    "evidence": [
     {
-     "lines": "171",
+     "lines": "176",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "95",
+     "lines": "100",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -149,7 +149,7 @@
   {
    "evidence": [
     {
-     "lines": "292",
+     "lines": "297",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -160,7 +160,7 @@
   {
    "evidence": [
     {
-     "lines": "189",
+     "lines": "194",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -171,7 +171,7 @@
   {
    "evidence": [
     {
-     "lines": "157",
+     "lines": "162",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -182,7 +182,7 @@
   {
    "evidence": [
     {
-     "lines": "279",
+     "lines": "284",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -193,7 +193,7 @@
   {
    "evidence": [
     {
-     "lines": "98",
+     "lines": "114",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "85",
+     "lines": "101",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -215,7 +215,18 @@
   {
    "evidence": [
     {
-     "lines": "69",
+     "lines": "16",
+     "path": "baseagent/markets/cda/script_trader.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.script_trader:ScriptCDATrader",
+   "rel": "subclasses",
+   "to": "baseagent.markets.cda.strategies:CDATrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "73",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -226,7 +237,7 @@
   {
    "evidence": [
     {
-     "lines": "229",
+     "lines": "318",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -237,7 +248,7 @@
   {
    "evidence": [
     {
-     "lines": "123",
+     "lines": "141",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -248,7 +259,7 @@
   {
    "evidence": [
     {
-     "lines": "323",
+     "lines": "437",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -259,7 +270,7 @@
   {
    "evidence": [
     {
-     "lines": "160",
+     "lines": "188",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -347,7 +358,7 @@
   {
    "evidence": [
     {
-     "lines": "284",
+     "lines": "297",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -358,7 +369,7 @@
   {
    "evidence": [
     {
-     "lines": "391",
+     "lines": "438",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -369,7 +380,7 @@
   {
    "evidence": [
     {
-     "lines": "234",
+     "lines": "235",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -380,7 +391,7 @@
   {
    "evidence": [
     {
-     "lines": "332",
+     "lines": "356",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -391,7 +402,7 @@
   {
    "evidence": [
     {
-     "lines": "186",
+     "lines": "206",
      "path": "models/schelling.py"
     }
    ],
@@ -402,7 +413,7 @@
   {
    "evidence": [
     {
-     "lines": "69",
+     "lines": "78",
      "path": "models/schelling.py"
     }
    ],
@@ -413,7 +424,7 @@
   {
    "evidence": [
     {
-     "lines": "134",
+     "lines": "143",
      "path": "models/schelling.py"
     }
    ],
@@ -424,7 +435,7 @@
   {
    "evidence": [
     {
-     "lines": "249",
+     "lines": "281",
      "path": "models/schelling.py"
     }
    ],
@@ -435,7 +446,7 @@
   {
    "evidence": [
     {
-     "lines": "36",
+     "lines": "37",
      "path": "models/sugarscape.py"
     }
    ],
@@ -446,7 +457,7 @@
   {
    "evidence": [
     {
-     "lines": "747",
+     "lines": "766",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -457,7 +468,7 @@
   {
    "evidence": [
     {
-     "lines": "311",
+     "lines": "316",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -468,7 +479,7 @@
   {
    "evidence": [
     {
-     "lines": "874",
+     "lines": "893",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -479,7 +490,7 @@
   {
    "evidence": [
     {
-     "lines": "174",
+     "lines": "175",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -490,7 +501,7 @@
   {
    "evidence": [
     {
-     "lines": "235",
+     "lines": "236",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -501,7 +512,7 @@
   {
    "evidence": [
     {
-     "lines": "95",
+     "lines": "96",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -512,7 +523,7 @@
   {
    "evidence": [
     {
-     "lines": "398",
+     "lines": "417",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -631,7 +642,7 @@
    "evidence": [
     {
      "expect": "class BookView",
-     "lines": "241",
+     "lines": "246",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -644,7 +655,7 @@
    "evidence": [
     {
      "expect": "class HistoryView",
-     "lines": "115",
+     "lines": "120",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -657,7 +668,7 @@
    "evidence": [
     {
      "expect": "class InformedLLMTrader",
-     "lines": "476",
+     "lines": "481",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -670,7 +681,7 @@
    "evidence": [
     {
      "expect": "class OwnQuoteFlagsView",
-     "lines": "257",
+     "lines": "262",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -683,7 +694,7 @@
    "evidence": [
     {
      "expect": "class OwnQuoteView",
-     "lines": "171",
+     "lines": "176",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -696,7 +707,7 @@
    "evidence": [
     {
      "expect": "class OwnValuationView",
-     "lines": "95",
+     "lines": "100",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -709,7 +720,7 @@
    "evidence": [
     {
      "expect": "class RulesView",
-     "lines": "292",
+     "lines": "297",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -722,7 +733,7 @@
    "evidence": [
     {
      "expect": "class ScheduleView",
-     "lines": "189",
+     "lines": "194",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -735,7 +746,7 @@
    "evidence": [
     {
      "expect": "class ShoutView",
-     "lines": "157",
+     "lines": "162",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -748,7 +759,7 @@
    "evidence": [
     {
      "expect": "class TradeCountView",
-     "lines": "279",
+     "lines": "284",
      "path": "baseagent/markets/cda/information.py"
     }
    ],
@@ -761,7 +772,7 @@
    "evidence": [
     {
      "expect": "class CDAMarketModel",
-     "lines": "98",
+     "lines": "114",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -774,7 +785,7 @@
    "evidence": [
     {
      "expect": "class CDATrace",
-     "lines": "85",
+     "lines": "101",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -786,8 +797,21 @@
    "cluster": "models",
    "evidence": [
     {
+     "expect": "class ScriptCDATrader",
+     "lines": "16",
+     "path": "baseagent/markets/cda/script_trader.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.script_trader:ScriptCDATrader",
+   "kind": "class",
+   "label": "ScriptCDATrader\nbaseagent.markets.cda.script_trader"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
      "expect": "class CDATrader",
-     "lines": "69",
+     "lines": "73",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -800,7 +824,7 @@
    "evidence": [
     {
      "expect": "class LLMTrader",
-     "lines": "229",
+     "lines": "318",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -813,7 +837,7 @@
    "evidence": [
     {
      "expect": "class MarketHandle",
-     "lines": "123",
+     "lines": "141",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -826,7 +850,7 @@
    "evidence": [
     {
      "expect": "class ZIMarketModel",
-     "lines": "323",
+     "lines": "437",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -839,7 +863,7 @@
    "evidence": [
     {
      "expect": "class ZITrader",
-     "lines": "160",
+     "lines": "188",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -982,7 +1006,7 @@
    "evidence": [
     {
      "expect": "class AxtellAgent",
-     "lines": "284",
+     "lines": "297",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -995,7 +1019,7 @@
    "evidence": [
     {
      "expect": "class AxtellModel",
-     "lines": "391",
+     "lines": "438",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1008,7 +1032,7 @@
    "evidence": [
     {
      "expect": "class FirmView",
-     "lines": "234",
+     "lines": "235",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1021,7 +1045,7 @@
    "evidence": [
     {
      "expect": "class LLMFirmAgent",
-     "lines": "332",
+     "lines": "356",
      "path": "models/axtell_firms.py"
     }
    ],
@@ -1034,7 +1058,7 @@
    "evidence": [
     {
      "expect": "class LLMSchellingAgent",
-     "lines": "186",
+     "lines": "206",
      "path": "models/schelling.py"
     }
    ],
@@ -1047,7 +1071,7 @@
    "evidence": [
     {
      "expect": "class NeighbourCensus",
-     "lines": "69",
+     "lines": "78",
      "path": "models/schelling.py"
     }
    ],
@@ -1060,7 +1084,7 @@
    "evidence": [
     {
      "expect": "class SchellingAgent",
-     "lines": "134",
+     "lines": "143",
      "path": "models/schelling.py"
     }
    ],
@@ -1073,7 +1097,7 @@
    "evidence": [
     {
      "expect": "class SchellingModel",
-     "lines": "249",
+     "lines": "281",
      "path": "models/schelling.py"
     }
    ],
@@ -1086,7 +1110,7 @@
    "evidence": [
     {
      "expect": "class SugarscapeModel",
-     "lines": "36",
+     "lines": "37",
      "path": "models/sugarscape.py"
     }
    ],
@@ -1099,7 +1123,7 @@
    "evidence": [
     {
      "expect": "class BasicTwoGoodAgent",
-     "lines": "747",
+     "lines": "766",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1112,7 +1136,7 @@
    "evidence": [
     {
      "expect": "class LLMSugarAgent",
-     "lines": "311",
+     "lines": "316",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1125,7 +1149,7 @@
    "evidence": [
     {
      "expect": "class PolicyTwoGoodAgent",
-     "lines": "874",
+     "lines": "893",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1138,7 +1162,7 @@
    "evidence": [
     {
      "expect": "class ResourceView",
-     "lines": "174",
+     "lines": "175",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1151,7 +1175,7 @@
    "evidence": [
     {
      "expect": "class SugarAgent",
-     "lines": "235",
+     "lines": "236",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1164,7 +1188,7 @@
    "evidence": [
     {
      "expect": "class SugarView",
-     "lines": "95",
+     "lines": "96",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1177,7 +1201,7 @@
    "evidence": [
     {
      "expect": "class TwoGoodSugarAgent",
-     "lines": "398",
+     "lines": "417",
      "path": "models/sugarscape_agents.py"
     }
    ],
@@ -1261,8 +1285,10 @@
    "baseagent/markets/cda/institutions.py",
    "baseagent/markets/cda/market.py",
    "baseagent/markets/cda/model.py",
+   "baseagent/markets/cda/script_trader.py",
    "baseagent/markets/cda/strategies.py",
    "baseagent/markets/cda/v15.py",
+   "baseagent/markets/script_seams.py",
    "baseagent/markets/zi_traders.py",
    "baseagent/model.py",
    "baseagent/mutation.py",
@@ -1277,6 +1303,7 @@
    "baseagent/production/plans.py",
    "baseagent/production/service.py",
    "baseagent/scheduler.py",
+   "baseagent/script_mode.py",
    "baseagent/space.py",
    "baseagent/trace.py",
    "experiments/battery/_keys.py",
@@ -1350,7 +1377,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "6fb8c6db4523f3dba4d807db4d620b2ef1a8b7475a856a86a11e8951a13c5c41",
+  "inputs_sha256": "b857e9d6e6d64213d09c2d407ac8c7013586a98d6297d55c628b31db62a25b7b",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

@@ -20,6 +20,8 @@
 | `backend` | `object` | `None` |
 | `llm_budget` | `Optional[int]` | `None` |
 | `llm_agent_cls` | `object` | `None` |
+| `llm_prompt` | `str` | `'prose'` |
+| `llm_script` | `object` | `None` |
 | `llm_provider` | `Optional[str]` | `None` |
 | `llm_model` | `Optional[str]` | `None` |
 | `exchange` | `bool` | `False` |

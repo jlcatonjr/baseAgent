@@ -3,7 +3,7 @@
 
 > *Markets* · source [`baseagent/markets/cda/v15.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/v15.py) · [open in the explorer](../explorer/index.html#/api/baseagent.markets.cda.v15)
 
-`baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3; decision D14).
+`baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3).
 
 `run(world, arm, Q, seed, grid_step=5)` builds `CDAMarketModel(institution="kevin_cda")` with the v15 parameters
 (docs/specs/cda-v15.spec.md §2) and returns its event stream (§8). The stream's `start` event carries `code=None`; the

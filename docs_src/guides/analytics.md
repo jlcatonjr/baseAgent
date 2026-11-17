@@ -6,7 +6,8 @@ covers the data side (declaring what a model reports, running a batch, checking 
 batch runner refuses any declaration marked `augmented`.
 
 The design, and what is built and what is not, is in
-`Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md` (§12).
+the VisualizationAndTrace analytics report, doc 06 (§12).
+<!-- source: Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md -->
 
 ## 1. Declare what the model reports
 
@@ -392,8 +393,9 @@ so **Open your results** opens it.
 - A later experiment follows the same path: an adapter in `defaults.ADAPTERS` and its rows in the catalogue.
 
 **Releases.** Imported Experiment 1 data is usable only while a release record in `references/releases/<id>.json` is in
-force. The operator writes the record, naming John and Kevin as releasers with date and channel, every file with its
+force. The operator writes the record, naming the Experiment 1 investigators as releasers with date and channel, every file with its
 sha256, and the terms, and signs it with the pinned key. The record must also be unexpired and unrevoked.
+<!-- source: the releasers are John and Kevin -->
 - An agent can neither write nor sign one.
 - Check a record with `python -m baseagent.analytics.releases check <id>`.
 - The server re-checks the release on every request for imported files.

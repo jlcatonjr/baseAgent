@@ -5,8 +5,10 @@ Institutions (P4 plan §3):
 * `"harness"` — the harness CDA exactly as `baseagent.markets.zi_traders.ZIMarketModel.run_period` runs it (ported here
   step for step: random activation each tick, stop after `quiescence` trade-less ticks with an empty book, at most
   `max_ticks` ticks; no end-of-period booking). With the symmetric `make_schedule()`, all ZI-C and the same seed,
-  transactions are byte-identical to `ZIMarketModel` (the golden test).
-* `"kevin_cda"` — Kevin Vallier's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
+  transactions are byte-identical to `ZIMarketModel` (the golden test). `period_rules="booked"` (since 1.2, harness
+  only) stops after `quiescence` trade-less ticks whatever the book and books every outstanding fill at the end of the
+  period through `strategies.settle`, as `ZIMarketModel(period_rules="booked")` does (a second golden test).
+* `"kevin_cda"` — Experiment 1's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
   grid menus (buyer `[c_min, value]`, seller `[cost, v_max]`), `turns` quote turns, the quiescence stop,
   first-come-first-served stop at capacity `Q`, and end-of-period expiry of standing quotes and booking of late
   fills.
@@ -16,7 +18,7 @@ Institutions (P4 plan §3):
 
 The model is built with its own `__init__` (no monkeypatching of `zi_traders`); it reuses `MarketHandle`,
 `ZITrader`, `competitive_equilibrium`, `make_schedule` and `RandomActivation`. Trader ids are integers, buyers
-first (`0..nb-1`) then sellers, as in `ZIMarketModel`, so per-trader RNG substreams match the harness and Kevin's
+first (`0..nb-1`) then sellers, as in `ZIMarketModel`, so per-trader RNG substreams match the harness and Experiment 1's
 runs.
 
 Information hook (composition sentence shared by the metaplan, P3 and P4): P4 step 1 ships
@@ -30,9 +32,12 @@ Bernoulli draw per trader from the model RNG) and an injected `backend`, selecte
 endowed with a mediated model handle `CapabilityManager(backend).grant(aid, budget=llm_budget)` — their only added
 authority. `llm_agents` without a backend fails closed. With `llm_agents` off, selection makes no RNG draw, so
 golden and parity results are unchanged. LLM traders use `LLMTrader`'s own no-loss ranges (`[1, value]` /
-`[cost, ceiling]`; `ceiling = v_max` under kevin_cda), not Kevin's grid menus, and the `call` institution refuses
+`[cost, ceiling]`; `ceiling = v_max` under kevin_cda), not Experiment 1's grid menus, and the `call` institution refuses
 them (they have no sealed-quote method). The CDA period drivers tally `decided_by` each tick
-(`llm_decisions`, `fallback_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
+(`llm_decisions`, `fallback_decisions`, `no_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
+`llm_on_unusable` (since 1.2): "default" (an unusable reply posts the trader's ZI random price) or "no_quote" (it
+posts nothing and draws nothing); "no_quote" is checked against each prose LLM trader's `NO_QUOTE_ENTRY`
+(`baseagent.markets.zi_traders.check_no_quote_entry`) and refused for a class that overrides its decision path.
 
 Who grants the model handle (`llm_access`, plan item T3-1). `"model"` (the default, above): the model holds the
 `CapabilityManager` and grants each LLM trader its handle at construction. `"external"`: the model builds the LLM
@@ -47,9 +52,14 @@ Numbers. Under the call market the uniform price is an exact `Fraction` (e.g. k 
 (when integral) or `float` (`plain_number`).
 
 Trace: `trace()` returns a `baseagent-trace/v1` document (`baseagent/trace.py`) with one frame per period
-(efficiency, trades, mean price), one event per trade, and a `metadata` block (institution, information treatment,
-strategy mix, Q, k, source attribution).
+(efficiency, trades, mean price; since 1.2 also the stop reason as a `STOP_CODES` number, ticks and late bookings),
+one event per trade, and a `metadata` block (institution, information treatment, strategy mix, Q, k, source
+attribution; since 1.2 also `period_rules`, `llm_membership`, `llm_on_unusable`, `quiescence`, `max_ticks`, `turns`
+and `stop_codes`).
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the kevin_cda institution is Kevin Vallier's CDA variant, Projects/AgenticCapital/experiment1/sim/ac_sim.py.
 from __future__ import annotations
 
 import hashlib
@@ -60,8 +70,10 @@ from typing import Callable
 
 from baseagent import Endowment, Model, RandomActivation  # noqa: E402
 from baseagent.trace import Trace  # noqa: E402
-from ..zi_traders import (LLMTrader, MarketHandle, ZITrader, competitive_equilibrium,  # noqa: E402
-                               make_schedule)
+from ...script_mode import script_options_from
+from ..zi_traders import (LLMTrader, MarketHandle, ZITrader, check_llm_membership,  # noqa: E402
+                          check_no_quote_entry, check_on_unusable, check_period_rules, competitive_equilibrium,
+                          make_schedule)
 
 from . import information as _information  # noqa: E402  (P3 replaces the module; looked up at call)
 from .capabilities import ShoutFeed  # noqa: E402
@@ -76,6 +88,10 @@ def plain_number(x):
     if isinstance(x, Fraction) and x.denominator == 1:
         return int(x)
     return float(x)
+
+
+#: Each period's stop reason as a number, for trace frame scalars (which hold numbers only); recorded in `metadata()`.
+STOP_CODES = {"max_ticks": 0, "quiet": 1, "turn_limit": 2, "capacity": 3, "cleared": 4}
 
 
 SOURCE = ("Kevin Vallier, Projects/AgenticCapital/experiment1/sim/ac_sim.py (commit 84042e9), ported in "
@@ -109,8 +125,8 @@ class CDAMarketModel(Model):
     seed: model seed (scheduler RNG and per-trader substreams).
     ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
     c_min, v_max: the price band for grid menus (defaults: min cost, max value).
-    grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).
-    turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).
+    grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Experiment 1's config).
+    turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Experiment 1's 20 and 8).
     max_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).
     Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
     k, price_pair: call-market price weight and marginal pair (see `clear_call`).
@@ -118,6 +134,17 @@ class CDAMarketModel(Model):
     llm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).
     llm_access: "model" (the model grants the LLM traders' handles over `backend`) or "external" (the authority root
         that built the model grants them; no backend). See the module docstring.
+    llm_prompt, llm_script: experimental since 1.2. "prose" (default) builds `llm_agent_cls`/`LLMTrader`; "script"
+        builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card
+        (`augment.script`); `llm_script` = {"tools": bool, "draws": "live"|"aligned", "extras": ()}.
+    period_rules: since 1.2, harness only. None (the default rules above) or "booked" (stop after `quiescence`
+        trade-less ticks whatever the book; book every outstanding fill at the end of the period; `late_bookings`).
+    llm_membership: since 1.2. "main" (a fractional `llm_agents` draws each trader's membership from the model stream)
+        or "substream" (from the trader's own `("llm", aid)` substream, so the model stream is untouched).
+    llm_on_unusable: since 1.2. "default" (an unusable prose reply posts the ZI random price) or "no_quote" (it posts
+        nothing and draws nothing; `decided_by="none"`). Prose LLM traders only; script mode never substitutes.
+        Under "no_quote", declines can trigger the default quiet stop, so period length depends on the LLM failure
+        rate; report stop and ticks alongside efficiency (each trace frame carries them).
     """
 
     def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
@@ -127,8 +154,32 @@ class CDAMarketModel(Model):
                  max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
                  initial_wealth=0, llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None,
-                 llm_access: str = "model") -> None:
+                 llm_access: str = "model", llm_prompt: str = "prose", llm_script: object = None,
+                 llm_on_unusable: str = "default", period_rules: str | None = None,
+                 llm_membership: str = "main") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        self.period_rules = check_period_rules(period_rules)             # since 1.2
+        self.llm_membership = check_llm_membership(llm_membership)       # since 1.2
+        if period_rules is not None and institution != "harness":
+            raise ValueError(f"period_rules={period_rules!r} is defined for institution='harness' only "
+                             "(kevin_cda already books late fills; call clears once)")
+        self.llm_on_unusable = check_on_unusable(llm_on_unusable)   # since 1.2; prose LLM traders only
+        # Script mode (experimental since 1.2; the Experiment 2 core): LLM traders are `ScriptCDATrader`s over their
+        # ZI-C/ZI-U strategy's menu, deciding from the `cda.zi` script card. Prose (the default) is unchanged.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
+        if self._llm_script is not None:
+            if institution == "harness":
+                raise ValueError("llm_prompt='script' is not defined for institution='harness' (its plain ZI-C trader runs "
+                                 "quote_price, not ZIC.quote); use ZIMarketModel's zi.quote seam or kevin_cda")
+            if llm_agent_cls is not None:
+                raise ValueError("llm_prompt='script' builds ScriptCDATrader; llm_agent_cls must be None")
+            _names = [strategies] if isinstance(strategies, str) else list(strategies)
+            if any(n not in ("ZI-C", "ZI-U") for n in _names):
+                raise ValueError("llm_prompt='script' is defined for strategies ZI-C and ZI-U only (cda.zi)")
+            if information != "none":
+                raise ValueError(f"llm_prompt='script' with information={information!r}: the cda.zi card shows no "
+                                 "information views, so the treatment would be granted but never reach the LLM (a silent "
+                                 "null treatment). Declare it as a card extra block first")
         # The v15 event stream (docs/specs/cda-v15.spec.md §8; plan item T2-3): an optional callable
         # recorder(kind, fields) that receives every event, in order. kevin_cda only. Model-side observation: the
         # model, as the authority root, reads its own book and its traders' strategy state; no trader gains anything.
@@ -186,11 +237,12 @@ class CDAMarketModel(Model):
             self._manager = None
         self.llm_decisions = 0
         self.fallback_decisions = 0
+        self.no_decisions = 0   # script mode / no-substitution: decisions that chose nothing
 
         self.period = -1
         self.period_records: list[dict] = []
         self.turn_orders: list[tuple] = []           # (period, turn, [aid, ...]) — model-side record
-        self.late_bookings = 0                       # cumulative end-of-period bookings (kevin_cda)
+        self.late_bookings = 0                       # cumulative end-of-period bookings (kevin_cda; harness "booked")
         self.last_call = None                        # CallResult of the latest call-market period
         self.initial_wealth = initial_wealth
         roles = [("buyer", v) for v in self.values] + [("seller", c) for c in self.costs]
@@ -211,20 +263,31 @@ class CDAMarketModel(Model):
             return list(range(lo, hi + 1))
         return grid_menu(lo, hi, self.grid_low, self.grid_step)
 
-    def _select_llm(self) -> bool:
-        """False/0 -> no draw (the model RNG stream is untouched); True/1 -> all LLM; a fraction -> Bernoulli."""
+    def _select_llm(self, aid: object = None) -> bool:
+        """False/0 -> no draw (the model RNG stream is untouched); True/1 -> all LLM; a fraction -> Bernoulli, from
+        the model stream (`llm_membership="main"`) or the trader's own `("llm", aid)` substream ("substream")."""
         llm = self._llm_agents
         if llm is False or llm is None or llm == 0:
             return False
         if llm is True or llm == 1:
             return True
-        return self.rng.random() < float(llm)
+        rng = self.rng_substream(("llm", aid)) if self.llm_membership == "substream" else self.rng
+        return rng.random() < float(llm)
 
     def _make_trader(self, aid: int, role: str, valuation: int, sname: str) -> None:
         strategy = None
-        is_llm = self._select_llm()
-        if is_llm:
+        is_llm = self._select_llm(aid)
+        if is_llm and self._llm_script is not None:
+            from .script_trader import ScriptCDATrader     # lazy: script mode only
+            strategy = make_strategy(sname, self._strategy_params.get(sname))
+            legal = self._legal(role, valuation, strategy.unconstrained)
+            trader = ScriptCDATrader(aid=aid, role=role, valuation=valuation, strategy=strategy, legal=legal,
+                                     menu=self._menu(*legal), script_options=self._llm_script)
+        elif is_llm:
             trader = (self._llm_agent_cls or LLMTrader)(aid=aid, role=role, valuation=valuation)
+            if self.llm_on_unusable == "no_quote":
+                check_no_quote_entry(trader)                               # fail closed (TypeError)
+                trader.on_unusable = "no_quote"
         elif self.institution == "harness" and sname == "ZI-C":
             trader = ZITrader(aid=aid, role=role, valuation=valuation)       # the harness trader itself
         else:
@@ -284,7 +347,8 @@ class CDAMarketModel(Model):
         return self.period_records
 
     def _period_harness(self):
-        """`ZIMarketModel.run_period`, step for step (same scheduler and trader draws)."""
+        """`ZIMarketModel.run_period`, step for step (same scheduler and trader draws), under the same period rules."""
+        booked = self.period_rules == "booked"
         mk = self.market
         mk.reset_period()
         for a in self.agents:
@@ -299,17 +363,23 @@ class CDAMarketModel(Model):
             ticks += 1
             if len(mk.transactions) == before:
                 stale += 1
-                if stale >= self.quiescence and mk.best_bid is None and mk.best_ask is None:
+                if stale >= self.quiescence and (booked or (mk.best_bid is None and mk.best_ask is None)):
                     stop = "quiet"
                     break
             else:
                 stale = 0
         mk.set_clock(self.period, None)
         mk.expire_standing()                     # mirror bookkeeping only; the harness book resets next period
+        if booked:                               # end-of-period booking (a CDATrader too: through settle)
+            for a in self.agents:
+                f = mk.fill_for(a)
+                if f is not None and a.active:
+                    settle(a, f)
+                    self.late_bookings += 1
         return list(mk.transactions), stop, ticks
 
     def _period_kevin(self):
-        """Kevin's `Run.run_period` + the settlement part of `end_period` (same draws)."""
+        """Experiment 1's `Run.run_period` + the settlement part of `end_period` (same draws)."""
         mk = self.market
         mk.reset_period()
         for a in self.agents:
@@ -415,14 +485,20 @@ class CDAMarketModel(Model):
     # -- LLM tier telemetry (as ZIMarketModel) ----------------------------------------------------
     def _tally_llm(self) -> None:
         if self._manager is not None or (self._llm_external and self._llm_agents):
-            from augment.llm_choice import tally_decisions
-            n_llm, n_fb = tally_decisions(self.agents)
+            from augment.llm_choice import tally_outcomes
+            n_llm, n_fb, n_none = tally_outcomes(self.agents)
+            self.no_decisions += n_none
             self.llm_decisions += n_llm
             self.fallback_decisions += n_fb
 
     def fallback_rate(self) -> float:
         total = self.llm_decisions + self.fallback_decisions
         return (self.fallback_decisions / total) if total else 0.0
+
+    def no_decision_rate(self) -> float:
+        """Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes."""
+        total = self.llm_decisions + self.fallback_decisions + self.no_decisions
+        return (self.no_decisions / total) if total else 0.0
 
     def assert_llm_ran(self) -> None:
         """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""
@@ -444,7 +520,9 @@ class CDAMarketModel(Model):
                     price_pair=self.price_pair if self.institution == "call" else None,
                     grid=None if self.institution == "harness" else {"low": self.grid_low, "step": self.grid_step},
                     c_min=self.c_min, v_max=self.v_max, ce_price=self.ce_price, ce_quantity=self.ce_quantity,
-                    max_surplus=self.max_surplus, source=SOURCE)
+                    max_surplus=self.max_surplus, source=SOURCE, period_rules=self.period_rules,
+                    llm_membership=self.llm_membership, llm_on_unusable=self.llm_on_unusable,
+                    quiescence=self.quiescence, max_ticks=self.max_ticks, turns=self.turns, stop_codes=dict(STOP_CODES))
 
     def trace(self) -> CDATrace:
         tr = CDATrace("cda-market", seed=self.seed, cell_kind="categorical", metadata=self.metadata())
@@ -452,7 +530,10 @@ class CDAMarketModel(Model):
             prices = r["prices"]
             tr.frame(r["period"], scalars={
                 "efficiency": r["efficiency"], "trades": r["trades"],
-                "mean_price": (sum(prices) / len(prices)) if prices else None})
+                "mean_price": (sum(prices) / len(prices)) if prices else None,
+                # since 1.2: how the period ended (frame scalars are numbers, so `stop` is its code in metadata's
+                # `stop_codes`), its length and its end-of-period bookings
+                "stop": STOP_CODES[r["stop"]], "ticks": r["ticks"], "late_bookings": r["late_bookings"]})
             for p in prices:
                 tr.event(t=r["period"], kind="trade", price=p)
         return tr

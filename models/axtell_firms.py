@@ -73,6 +73,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from baseagent import Agent, Capability, Model, RandomActivation
 from baseagent.trace import Trace
+from baseagent.script_mode import ScriptModeMixin, script_options_from
 
 
 # =================================================================================================
@@ -281,6 +282,18 @@ class FirmView(Capability):
 # =================================================================================================
 # The agent: a plain, POLA-endowed Axtell agent.
 # =================================================================================================
+def tied_alternatives(alternatives, tolerance):
+    """The argmax-welfare set: every alternative (candidate, effort, welfare, ...) within `tolerance` of the best welfare.
+    Floating-point arithmetic, so a script-mode agent is handed its result (the "math via tools" contract)."""
+    max_welfare = max(alt[2] for alt in alternatives)
+    return [alt for alt in alternatives if max_welfare - alt[2] <= tolerance]
+
+
+def choose_among(tied, rng):
+    """The tie-break: one uniform `randint` over the tied alternatives (seam `axtell.firm`'s script)."""
+    return tied[rng.randint(0, len(tied) - 1)]
+
+
 class AxtellAgent(Agent):
     """A plain agent. Its whole authority is a `FirmView` + an `rng` stream; θ is private state.
 
@@ -302,34 +315,45 @@ class AxtellAgent(Agent):
         self.params = params
         self.uses_harness = False   # model overrides after construction when agentic_harness is on
 
+    #: The tie set and tie-break rule this class runs: the plain path calls them, and a script card shows them and
+    #: checks these bindings.
+    TIE_SET = staticmethod(tied_alternatives)
+    TIE_RULE = staticmethod(choose_among)
+
+    def firm_alternatives(self, view) -> list:
+        """The (candidate, best-response effort, welfare) of every candidate firm: the computed inputs of this agent's
+        firm decision. Shared by the plain path and the script-mode LLM path, so the card's tied set is computed from
+        exactly what the rule uses."""
+        p = self.params
+        out = []
+        for candidate in view.candidate_firms():
+            others, size = view.conditions(candidate)
+            effort = optimal_effort(self.theta, others, size, p)
+            welfare = utility(self.theta, effort, others, size, p)
+            out.append((candidate, effort, welfare))
+        return out
+
     def step(self) -> None:
         view: FirmView = self.cap("firm")
         rng = self.cap("rng")
         p = self.params
 
-        alternatives = []
-        for candidate in view.candidate_firms():
-            others, size = view.conditions(candidate)
-            effort = optimal_effort(self.theta, others, size, p)
-            welfare = utility(self.theta, effort, others, size, p)
-            alternatives.append((candidate, effort, welfare))
-
-        max_welfare = max(w for _, _, w in alternatives)
-        tied = [alt for alt in alternatives if max_welfare - alt[2] <= p.utility_tolerance]
+        alternatives = self.firm_alternatives(view)   # the one input path, shared with the script-mode LLM agent
+        tied = type(self).TIE_SET(alternatives, p.utility_tolerance)
         # MINIMAL HARNESS (the once-per-activation, sole-rng-consumer tie-break seam): the argmax-welfare
         # enumeration stays the rule; only the tie-break draw is the agent's decision, routed through
-        # `minimal_decide` when `uses_harness` — the SAME `rng.randint`, byte-identical placebo.
-        rule = lambda: rng.randint(0, len(tied) - 1)   # noqa: E731 - private tie-break draw
+        # `minimal_decide` when `uses_harness` — the SAME `rng.randint` (inside `choose_among`), byte-identical placebo.
+        tie_rule = type(self).TIE_RULE
+        rule = lambda: tie_rule(tied, rng)   # noqa: E731 - private tie-break draw
         if self.uses_harness:
             from augment.harness import minimal_decide  # lazy: plain path never imports it
-            tie_break = minimal_decide(rule)
+            candidate, effort, _ = minimal_decide(rule)
         else:
-            tie_break = rule()
-        candidate, effort, _ = tied[tie_break]
+            candidate, effort, _ = rule()
         view.commit(candidate, effort)
 
 
-class LLMFirmAgent(AxtellAgent):
+class LLMFirmAgent(ScriptModeMixin, AxtellAgent):
     """An Axtell agent whose FIRM choice (which firm to migrate to) is a mediated LLM pick over the
     same host-enumerated candidate set, via the shared `request_choice` protocol.
 
@@ -344,32 +368,38 @@ class LLMFirmAgent(AxtellAgent):
     plain `AxtellAgent.step` — so a degraded run is a plain Axtell run, never an illegal move.
     """
 
-    __slots__ = ("decided_by", "decide_reason")
+    __slots__ = ("decided_by", "decide_reason", "script_options", "last_script")
+
+    #: The methods that consult the script card; a subclass overriding one is refused script mode.
+    SCRIPT_ENTRY = ("step", "_script_step", "firm_alternatives", "prompt_style")
+
+    #: "prose" (default) or "script" (experimental since 1.2: seam ``axtell.firm``; the agent picks among the tied
+    #: best-welfare firms, computed in code; an unusable reply keeps its current firm at best-response effort, a
+    #: declared fallback recorded as decided_by "none", reason prefixed "stay:").
 
     def __init__(self, aid: int, theta: float, params: ModelParams) -> None:
         super().__init__(aid, theta, params)
         self.decided_by = None
         self.decide_reason = None
+        self._init_script_markers()
 
     def step(self) -> None:
-        from augment.llm_choice import request_choice
         view: FirmView = self.cap("firm")
+        if self.prompt_style == "script":
+            self._script_step(view)
+            return
+        from augment.llm_choice import request_choice   # lazy: prose path only
         rng = self.cap("rng")
         p = self.params
 
         # alt = (candidate, effort*, welfare, others_effort, size); effort* is best-response for that firm
-        alts = []
-        for candidate in view.candidate_firms():
-            others, size = view.conditions(candidate)
-            effort = optimal_effort(self.theta, others, size, p)
-            welfare = utility(self.theta, effort, others, size, p)
-            alts.append((candidate, effort, welfare, others, size))
+        # the same input path as the plain rule, plus the aggregate conditions the prose describe line shows
+        alts = [(c, e, w, *view.conditions(c)) for c, e, w in self.firm_alternatives(view)]
 
         def _default():
-            """Plain AxtellAgent behaviour: argmax welfare, ties broken by the private rng draw."""
-            max_w = max(a[2] for a in alts)
-            tied = [a for a in alts if max_w - a[2] <= p.utility_tolerance]
-            return tied[rng.randint(0, len(tied) - 1)]
+            """Plain AxtellAgent behaviour: argmax welfare, ties broken by the private rng draw (the rule's own
+            functions, so the fallback cannot drift from the rule)."""
+            return type(self).TIE_RULE(type(self).TIE_SET(alts, p.utility_tolerance), rng)
 
         choice = request_choice(
             self.cap("model"),
@@ -383,6 +413,23 @@ class LLMFirmAgent(AxtellAgent):
         candidate, effort, _w, _o, _s = choice.value
         view.commit(candidate, effort)
 
+    def _script_step(self, view) -> None:
+        """Script mode: the card shows `choose_among` over the tied set (computed by `tied_alternatives`), each
+        alternative labelled by its position k in `alts`; the reply is k. Unusable reply: stay in the current firm
+        (`alts[0]`) at its best-response effort (Jim's decision of 16 November 2026; a declared fallback)."""
+        from augment.script import ask_card                  # lazy: script mode only
+        from models.script_seams import AXTELL
+        alts = self.firm_alternatives(view)                  # the same input path as the plain rule
+        labelled = [(k, a[1], a[2]) for k, a in enumerate(alts)]
+        tied = type(self).TIE_SET(labelled, self.params.utility_tolerance)
+        ch = ask_card(self, AXTELL, ctx={"tied": tied})
+        if ch.value is not None:
+            candidate, effort = alts[ch.value][0], alts[ch.value][1]
+        else:
+            candidate, effort = alts[0][0], alts[0][1]       # stay (current firm is candidate 0)
+            self.decide_reason = "stay:" + ch.reason
+        view.commit(candidate, effort)
+
 
 # =================================================================================================
 # The model (authority root): owns the registry + population; runs event-based asynchronous
@@ -393,7 +440,8 @@ class AxtellModel(Model):
                  config: ModelConfig | None = None,
                  llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None,
-                 agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
+                 agentic_harness: bool = False, harness_prob: float = 0.0,
+                 llm_prompt: str = "prose", llm_script: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.params = params if params is not None else ModelParams()
         self.config = config if config is not None else ModelConfig()
@@ -413,6 +461,8 @@ class AxtellModel(Model):
         # (H4): `llm_agents` set with no injected backend REFUSES rather than silently running plain.
         self._llm_agents = llm_agents
         self._llm_agent_cls = llm_agent_cls
+        # Script mode (experimental since 1.2; `augment.script`, seam `axtell.firm`). Prose (default) is unchanged.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
         if llm_agents and backend is None:
             raise ValueError(
                 "llm_agents is set but no backend was injected — refusing to run plain while claiming "
@@ -425,6 +475,7 @@ class AxtellModel(Model):
             self._manager = None
         self.llm_decisions = 0
         self.fallback_decisions = 0
+        self.no_decisions = 0   # script mode: unusable replies (the declared stay fallback ran)
 
         # -- initialize: every agent a singleton firm; ν distinct random fixed neighbours;
         #    θ ~ U[0,1]; effort = initial_effort (Initialization.jl) ------------------------------
@@ -457,6 +508,9 @@ class AxtellModel(Model):
             )
             if is_llm:
                 caps["model"] = self._manager.grant(aid, budget=llm_budget)
+                if self._llm_script is not None:
+                    from augment.script import configure_agent
+                    configure_agent(agent, self._llm_script)
             agent.endowment = self.endow(**caps)
             self.add(agent)
         self._by_id = {a.aid: a for a in self.agents}
@@ -518,6 +572,8 @@ class AxtellModel(Model):
                     self.llm_decisions += 1
                 elif dec == "default":
                     self.fallback_decisions += 1
+                elif dec == "none":
+                    self.no_decisions += 1
                 if dec is not None:
                     agent.decided_by = None
             self._apply_extensions(aid)                    # nine inert operators

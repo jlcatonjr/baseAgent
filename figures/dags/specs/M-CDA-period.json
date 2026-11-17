@@ -22,7 +22,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "261",
+     "lines": "324",
      "expect": "self.period += 1"
     }
    ],
@@ -35,7 +35,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "264",
+     "lines": "327",
      "expect": "if self.institution == \"harness\":"
     }
    ],
@@ -48,7 +48,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "286",
+     "lines": "349",
      "expect": "def _period_harness"
     }
    ],
@@ -61,7 +61,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "267",
+     "lines": "330",
      "expect": "prices, stop, ticks = self._period_kevin()"
     }
    ],
@@ -74,7 +74,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "269",
+     "lines": "332",
      "expect": "prices, stop, ticks = self._period_call()"
     }
    ],
@@ -87,7 +87,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "272",
+     "lines": "335",
      "expect": "self.wealth[a.aid] += a.surplus"
     }
    ],
@@ -100,7 +100,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "274",
+     "lines": "337",
      "expect": "self.period_records.append(dict("
     }
    ],
@@ -115,7 +115,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "264",
+     "lines": "327",
      "expect": "if self.institution == \"harness\":"
     }
    ]
@@ -127,7 +127,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "265",
+     "lines": "328",
      "expect": "prices, stop, ticks = self._period_harness()"
     }
    ],
@@ -140,7 +140,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "266",
+     "lines": "329",
      "expect": "elif self.institution == \"kevin_cda\":"
     }
    ],
@@ -153,7 +153,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "269-270",
+     "lines": "332-333",
      "expect": "prices, stop, ticks = self._period_call()"
     }
    ],
@@ -166,7 +166,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "270",
+     "lines": "333",
      "expect": "gains = sum(a.surplus for a in self.agents)"
     }
    ]
@@ -178,7 +178,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "270",
+     "lines": "333",
      "expect": "gains = sum(a.surplus for a in self.agents)"
     }
    ]
@@ -190,7 +190,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "270",
+     "lines": "333",
      "expect": "gains = sum(a.surplus for a in self.agents)"
     }
    ]
@@ -202,7 +202,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "274",
+     "lines": "337",
      "expect": "self.period_records.append(dict("
     }
    ]

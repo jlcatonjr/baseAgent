@@ -28,3 +28,8 @@
 | `llm_agent_cls` | `object` | `None` |
 | `recorder` | `Callable[[str, dict], None] \| None` | `None` |
 | `llm_access` | `str` | `'model'` |
+| `llm_prompt` | `str` | `'prose'` |
+| `llm_script` | `object` | `None` |
+| `llm_on_unusable` | `str` | `'default'` |
+| `period_rules` | `str \| None` | `None` |
+| `llm_membership` | `str` | `'main'` |

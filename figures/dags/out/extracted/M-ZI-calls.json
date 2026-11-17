@@ -42,7 +42,7 @@
   {
    "evidence": [
     {
-     "lines": "154",
+     "lines": "172",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "427",
+     "lines": "573",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "421",
+     "lines": "567",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "423",
+     "lines": "569",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -90,26 +90,38 @@
   {
    "evidence": [
     {
-     "lines": "210",
+     "lines": "225",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:ZITrader",
+   "label": "25,929",
+   "rel": "calls",
+   "to": "zi_traders:MarketHandle"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "239",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
    "from": "zi_traders:ZITrader",
    "label": "8,632",
    "rel": "calls",
-   "to": "model:RNGStream"
+   "to": "zi_traders:quote_price"
   },
   {
    "evidence": [
     {
-     "lines": "194",
+     "lines": "185",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
-   "from": "zi_traders:ZITrader",
-   "label": "21,611",
+   "from": "zi_traders:quote_price",
+   "label": "8,632",
    "rel": "calls",
-   "to": "zi_traders:MarketHandle"
+   "to": "model:RNGStream"
   }
  ],
  "id": "M-ZI-calls",
@@ -175,7 +187,7 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "70-73",
+     "lines": "88-91",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -188,7 +200,7 @@
    "evidence": [
     {
      "expect": "def my_fill",
-     "lines": "153-156",
+     "lines": "171-174",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -201,7 +213,7 @@
    "evidence": [
     {
      "expect": "def run_period",
-     "lines": "419-422",
+     "lines": "559-562",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -214,13 +226,26 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "183-186",
+     "lines": "214-217",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
    "id": "zi_traders:ZITrader",
    "kind": "class",
    "label": "zi_traders\nZITrader"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def quote_price",
+     "lines": "178-181",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "id": "zi_traders:quote_price",
+   "kind": "class",
+   "label": "zi_traders\nquote_price"
   }
  ],
  "notes": [
@@ -250,7 +275,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "e5b975e6163f205af15fd4941cb5a11144a1bbbabda35dbc772f30372ed7915c",
+  "inputs_sha256": "cdd455ce7fbc91876c3930fd386d24a2f5346a0b43b82aff856149c8ea1373e8",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

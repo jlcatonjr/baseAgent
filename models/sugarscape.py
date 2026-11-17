@@ -17,6 +17,7 @@ from typing import Optional
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from baseagent import Endowment, Grid, Model, RandomActivation
+from baseagent.script_mode import script_options_from
 # Pure operator library (re-exported so callers/tests may import these from `models.sugarscape`).
 from models.sugarscape_genetics import (  # noqa: E402,F401
     mutate_continuous, mutate_boolean, draw_mut_rate, draw_theta, draw_gamma, draw_delta, inherit_theta,
@@ -50,6 +51,7 @@ class SugarscapeModel(Model):
                  sugar_min: int = 5, sugar_max: int = 25, seed: int = 0,
                  llm_agents: object = False, backend: object = None,
                  llm_budget: Optional[int] = None, llm_agent_cls: object = None,
+                 llm_prompt: str = "prose", llm_script: object = None,
                  llm_provider: Optional[str] = None, llm_model: Optional[str] = None,
                  exchange: bool = False, decisions: str = "rule", separation: int = 0,
                  sugar_bias: float = 0.0, landscape: str = "peaks",
@@ -395,6 +397,11 @@ class SugarscapeModel(Model):
         # can NEVER masquerade as a plain one (adversarial H4). Confinement + harness live inside the
         # injected backend; this model stays backend-agnostic and testable with a stub at zero spend.
         self._llm_agents = llm_agents
+        # Script mode (experimental since 1.2; `augment.script`, seam `sugarscape.rule_m`; single-good LLMSugarAgent
+        # movement only). Prose (default) is unchanged.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
+        if self._llm_script is not None and exchange:
+            raise ValueError("llm_prompt='script' is defined for single-good LLMSugarAgent movement only (exchange=False)")
         if llm_agents and backend is None:
             raise ValueError(
                 "llm_agents is set but no backend was injected — refusing to run plain while claiming "
@@ -407,6 +414,7 @@ class SugarscapeModel(Model):
             self._manager = None
         self.llm_decisions = 0        # H4 telemetry: LLM-decided agent-steps over the run
         self.fallback_decisions = 0   # agent-steps that fell back to the deterministic Rule-M default
+        self.no_decisions = 0         # script-mode agent-steps with an unusable reply (no move; no substitute)
         self.agree_decisions = 0      # LLM-decided steps whose pick was in the Rule-M optimal set (accuracy)
 
         cells = [(x, y) for x in range(width) for y in range(height)]
@@ -482,6 +490,9 @@ class SugarscapeModel(Model):
             if is_llm:
                 # the ONLY added authority: a mediated model handle (budget-bounded, revocable).
                 caps["model"] = self._manager.grant(i, budget=llm_budget)
+                if self._llm_script is not None:
+                    from augment.script import configure_agent
+                    configure_agent(a, self._llm_script)
             a.endowment = Endowment(**caps)
             self.add(a)
 
@@ -843,6 +854,8 @@ class SugarscapeModel(Model):
                         self.llm_decisions += 1
                         if getattr(a, "agreed", None):   # accuracy: pick ∈ Rule-M optimal set (single-good only)
                             self.agree_decisions += 1
+                    elif a.decided_by == "none":
+                        self.no_decisions += 1        # script mode: no decision (the agent stayed)
                     else:
                         self.fallback_decisions += 1
                     a.decided_by = None

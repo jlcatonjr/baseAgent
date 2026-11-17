@@ -3,9 +3,9 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **57**
+- Modules mapped: **60**
 - Packages: **7**
-- Internal import edges: **119**
+- Internal import edges: **127**
 - Distinct external dependencies: **1**
 
 ---
@@ -22,12 +22,12 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 | Package | Modules | Depends on |
 | --- | --- | --- |
-| `baseagent` | 15 | `baseagent.analytics`, `baseagent.checks`, `baseagent.production` |
+| `baseagent` | 16 | `baseagent.analytics`, `baseagent.checks`, `baseagent.production` |
 | `baseagent.analytics` | 9 | `baseagent`, `baseagent.analytics.adapters`, `baseagent.checks` |
 | `baseagent.analytics.adapters` | 5 | `baseagent`, `baseagent.analytics`, `baseagent.checks`, `baseagent.production` |
 | `baseagent.checks` | 9 | `baseagent`, `baseagent.analytics` |
-| `baseagent.markets` | 2 | `baseagent`, `baseagent.markets.cda` |
-| `baseagent.markets.cda` | 8 | `baseagent`, `baseagent.markets` |
+| `baseagent.markets` | 3 | `baseagent`, `baseagent.markets.cda` |
+| `baseagent.markets.cda` | 9 | `baseagent`, `baseagent.markets` |
 | `baseagent.production` | 9 | `baseagent` |
 
 ---
@@ -82,10 +82,12 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.markets.cda.information` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.market`, `baseagent.markets.zi_traders` | `baseagent.markets.cda.model` |
 | `baseagent.markets.cda.institutions` | — | `baseagent.markets.cda.model` |
 | `baseagent.markets.cda.market` | `baseagent.markets.zi_traders` | `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.model` |
-| `baseagent.markets.cda.model` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.institutions`, `baseagent.markets.cda.market`, `baseagent.markets.cda.strategies`, `baseagent.markets.zi_traders`, `baseagent.trace` | `baseagent.markets.cda`, `baseagent.markets.cda.v15` |
-| `baseagent.markets.cda.strategies` | `baseagent.markets.zi_traders` | `baseagent.markets.cda.model`, `baseagent.markets.cda.v15` |
+| `baseagent.markets.cda.model` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.institutions`, `baseagent.markets.cda.market`, `baseagent.markets.cda.script_trader`, `baseagent.markets.cda.strategies`, `baseagent.markets.zi_traders`, `baseagent.script_mode`, `baseagent.trace` | `baseagent.markets.cda`, `baseagent.markets.cda.v15` |
+| `baseagent.markets.cda.script_trader` | `baseagent.markets.cda.strategies`, `baseagent.markets.script_seams` | `baseagent.markets.cda.model` |
+| `baseagent.markets.cda.strategies` | `baseagent.markets.zi_traders` | `baseagent.markets.cda.model`, `baseagent.markets.cda.script_trader`, `baseagent.markets.cda.v15`, `baseagent.markets.script_seams` |
 | `baseagent.markets.cda.v15` | `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` | — |
-| `baseagent.markets.zi_traders` | `baseagent`, `baseagent.markets` | `baseagent.markets.cda.information`, `baseagent.markets.cda.market`, `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` |
+| `baseagent.markets.script_seams` | `baseagent.markets.cda.strategies`, `baseagent.markets.zi_traders` | `baseagent.markets.cda.script_trader`, `baseagent.markets.zi_traders` |
+| `baseagent.markets.zi_traders` | `baseagent`, `baseagent.markets`, `baseagent.markets.script_seams`, `baseagent.script_mode` | `baseagent.markets.cda.information`, `baseagent.markets.cda.market`, `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies`, `baseagent.markets.script_seams` |
 | `baseagent.model` | `baseagent.agent`, `baseagent.capability`, `baseagent.scheduler` | `baseagent` |
 | `baseagent.mutation` | — | — |
 | `baseagent.production` | `baseagent.production.calllog` | `baseagent.production.calllog`, `baseagent.production.decider`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
@@ -99,6 +101,7 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.production.plans` | — | `baseagent.production.llm_runner` |
 | `baseagent.production.service` | — | `baseagent.production.llm_runner` |
 | `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
+| `baseagent.script_mode` | — | `baseagent.markets.cda.model`, `baseagent.markets.zi_traders` |
 | `baseagent.space` | `baseagent.capability` | `baseagent`, `baseagent.capability` |
 | `baseagent.trace` | — | `baseagent.markets.cda.model` |
 
@@ -632,9 +635,24 @@ digraph "baseagent architecture" {
         "baseagent.markets.cda.information",
         "baseagent.markets.cda.institutions",
         "baseagent.markets.cda.market",
+        "baseagent.markets.cda.script_trader",
         "baseagent.markets.cda.strategies",
         "baseagent.markets.zi_traders",
+        "baseagent.script_mode",
         "baseagent.trace"
+      ],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
+    "baseagent.markets.cda.script_trader": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/script_trader.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.markets.cda.strategies",
+        "baseagent.markets.script_seams"
       ],
       "external": [],
       "repo_local": [
@@ -662,13 +680,28 @@ digraph "baseagent architecture" {
       "external": [],
       "repo_local": []
     },
+    "baseagent.markets.script_seams": {
+      "package": "baseagent.markets",
+      "path": "baseagent/markets/script_seams.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.markets.cda.strategies",
+        "baseagent.markets.zi_traders"
+      ],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
     "baseagent.markets.zi_traders": {
       "package": "baseagent.markets",
       "path": "baseagent/markets/zi_traders.py",
       "is_package": false,
       "imports_internal": [
         "baseagent",
-        "baseagent.markets"
+        "baseagent.markets",
+        "baseagent.markets.script_seams",
+        "baseagent.script_mode"
       ],
       "external": [],
       "repo_local": [
@@ -820,6 +853,16 @@ digraph "baseagent architecture" {
       ],
       "external": [],
       "repo_local": []
+    },
+    "baseagent.script_mode": {
+      "package": "baseagent",
+      "path": "baseagent/script_mode.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
     },
     "baseagent.space": {
       "package": "baseagent",
@@ -1265,6 +1308,10 @@ digraph "baseagent architecture" {
     },
     {
       "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.cda.script_trader"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
       "target": "baseagent.markets.cda.strategies"
     },
     {
@@ -1273,7 +1320,19 @@ digraph "baseagent architecture" {
     },
     {
       "source": "baseagent.markets.cda.model",
+      "target": "baseagent.script_mode"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
       "target": "baseagent.trace"
+    },
+    {
+      "source": "baseagent.markets.cda.script_trader",
+      "target": "baseagent.markets.cda.strategies"
+    },
+    {
+      "source": "baseagent.markets.cda.script_trader",
+      "target": "baseagent.markets.script_seams"
     },
     {
       "source": "baseagent.markets.cda.strategies",
@@ -1288,12 +1347,28 @@ digraph "baseagent architecture" {
       "target": "baseagent.markets.cda.strategies"
     },
     {
+      "source": "baseagent.markets.script_seams",
+      "target": "baseagent.markets.cda.strategies"
+    },
+    {
+      "source": "baseagent.markets.script_seams",
+      "target": "baseagent.markets.zi_traders"
+    },
+    {
       "source": "baseagent.markets.zi_traders",
       "target": "baseagent"
     },
     {
       "source": "baseagent.markets.zi_traders",
       "target": "baseagent.markets"
+    },
+    {
+      "source": "baseagent.markets.zi_traders",
+      "target": "baseagent.markets.script_seams"
+    },
+    {
+      "source": "baseagent.markets.zi_traders",
+      "target": "baseagent.script_mode"
     },
     {
       "source": "baseagent.model",

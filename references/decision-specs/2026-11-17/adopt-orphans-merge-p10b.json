@@ -1,0 +1,14 @@
+{
+ "date": "2026-11-17",
+ "verdict": "PASS",
+ "requesting_agent": "security",
+ "author": "operator",
+ "key_id": "jim-operator-2026-10",
+ "derives_from": "security-review-roster-adoption-p10b",
+ "action_reviewed": "adopt-orphans-merge",
+ "scope": "adopt-orphans-merge",
+ "effect_grants": "agents:abm-methodology-expert;agents:agent-computation-expert;agents:d3-expert;agents:data-exploration-expert;agents:harness-architect;agents:ux-designer",
+ "conditions": "P10b roster adoption of exactly these six read-only bespoke agents, on two surfaces, by agentteams v1.1.4 --adopt-only in a git-less scratch copy. Copilot: .github/agents/orchestrator.agent.md front-matter agents: gains exactly these six (append-only) and its routing_table_rows fence gains exactly their six adopted rows (git numstat 12 0). Claude: .claude/agents/orchestrator.md routing_table_rows fence gains exactly the six adopted rows (git numstat 6 0); Claude has no agents: list, so this same decision covers it and the Claude run happens only after this decision is consumed on Copilot. Nothing else in either orchestrator changes. Only the two orchestrators, this log (the consumed decision) and the gate receipt adopt-orphans-merge.log.csv come back. tools: unchanged: Claude Read, Grep, Glob; the six Copilot copies exactly ['read', 'search'] with no fetch, web, edit, execute or MCP; D9 and the Experiment 1 exposure rule bind all six. mathagents doctor PASS after; DD-30 stays disabled.",
+ "conditions_verified": "yes",
+ "evidence": "Pre-signing --adopt-only --dry-run --json on both surfaces (agentteams v1.1.4, commit b82d78e74382, built by scripts/bootstrap_toolchain.sh outside any work tree; scripts/lib/agentteams_provenance.py exit 0): slugs and agents_to_add exactly these six; routing rows +6 -0 per surface; every tools: line read-only; the adopt-orphans-merge gate reached on Copilot. Copilot copies generated with --interop-from (claude to copilot-vscode), Claude body kept verbatim plus a binding block (D9, the exposure rule). @security P10 CONDITIONAL PASS 2026-11-16T21:40:03Z (references/security-decisions.log.csv), conditions 4 to 7; plan Projects/AgenticCapital/integration/remaining-items-2026-11-16/P10-governance-promotion-and-roster.md; precedent PR #39 (2026-10-07)."
+}

@@ -205,7 +205,7 @@
   {
    "evidence": [
     {
-     "lines": "41",
+     "lines": "44",
      "path": "augment/gateway_client.py"
     }
    ],
@@ -348,7 +348,7 @@
   {
    "evidence": [
     {
-     "lines": "27",
+     "lines": "30",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -359,7 +359,7 @@
   {
    "evidence": [
     {
-     "lines": "19",
+     "lines": "22",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -370,7 +370,7 @@
   {
    "evidence": [
     {
-     "lines": "20",
+     "lines": "23",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -381,7 +381,7 @@
   {
    "evidence": [
     {
-     "lines": "22",
+     "lines": "25",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -392,7 +392,7 @@
   {
    "evidence": [
     {
-     "lines": "23",
+     "lines": "26",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -403,7 +403,7 @@
   {
    "evidence": [
     {
-     "lines": "21",
+     "lines": "24",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -762,6 +762,17 @@
    "from": "baseagent.scheduler",
    "rel": "imports",
    "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "from": "baseagent.script_mode",
+   "rel": "imports_deferred",
+   "to": "augment"
   }
  ],
  "id": "A2-core-modules",
@@ -1215,6 +1226,17 @@
    "cluster": "baseagent",
    "evidence": [
     {
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "id": "baseagent.script_mode",
+   "kind": "module",
+   "label": "baseagent.script_mode"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
      "path": "baseagent/trace.py"
     }
    ],
@@ -1291,12 +1313,13 @@
    "baseagent/model.py",
    "baseagent/mutation.py",
    "baseagent/scheduler.py",
+   "baseagent/script_mode.py",
    "baseagent/space.py",
    "baseagent/trace.py",
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "07836065c95ca475bb21c1a595c0a47e3b0836cd0423b43414bd317437b81c99",
+  "inputs_sha256": "b4574356fc75af52f2b4cf4c72b80aa0b9e0907fc52632270f92257cf8cae30f",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",

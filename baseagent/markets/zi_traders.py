@@ -30,11 +30,28 @@ edits the frozen core (avoids conflicts with sibling model builders).
 Honest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —
 plain agents are trusted modeler code. Nothing here claims otherwise.
 
+Script mode (experimental since 1.2): `ZIMarketModel(..., llm_prompt="script", llm_script={...})` hands each LLM
+trader the `zi.quote` script card (`augment.script`): `quote_price`'s source, its inputs, the payoff `_settle`.
+
 Opt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endows some/all traders as
 `LLMTrader`, whose posted PRICE is a mediated LLM choice via `request_value` over the no-loss range
 (`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI
 random price, the LLM can never bid above its value or ask below its cost — the market's core invariant
 stays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.
+Opt-in no-substitution (since 1.2): `llm_on_unusable="no_quote"` makes a prose `LLMTrader` post nothing on an
+unusable reply (no random price, no draw from its stream; recorded `decided_by="none"` with the reason). The
+default, `"default"`, keeps the fail-closed ZI random price above. Under `llm_on_unusable="no_quote"`, declines can
+trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside
+efficiency.
+
+Period rules (since 1.2; default `period_rules=None`, the rules above unchanged). `run_period` stops after
+`quiescence` tradeless ticks only when the book is also empty, and books a resting order's fill on its owner's next
+`step`, so a fill made after its owner's last step in a period capped by `max_ticks` is never booked (the `zi.quote`
+card's payoff note does not hold at that boundary). `period_rules="booked"` stops after `quiescence` tradeless ticks
+whatever the book (it expires with the period) and books every outstanding fill at the end of the period
+(`late_bookings`). `llm_membership="substream"` draws each trader's fractional LLM membership from its own
+`("llm", aid)` substream instead of the model stream. Both are Python-only: the ports, the Wasm demo host and
+`wasm_cda_draw_parity.py` implement the defaults only (`ports/README.md`).
 
 Run:  python3 -m baseagent.markets.zi_traders       (prints efficiency + CE-vs-realized price)
 Test: python3 tests/test_zi_traders.py
@@ -44,6 +61,7 @@ from __future__ import annotations
 import baseagent.markets  # noqa: F401  (the parent package, named so that a static import reader reaches it)
 
 from baseagent import Agent, Capability, Endowment, Model, RandomActivation
+from ..script_mode import ScriptModeMixin, script_options_from
 
 
 # ---------------------------------------------------------------------------------------------
@@ -157,6 +175,16 @@ class MarketHandle(Capability):
 # ---------------------------------------------------------------------------------------------
 # The agent: a plain, POLA-endowed Zero-Intelligence-Constrained trader.
 # ---------------------------------------------------------------------------------------------
+def quote_price(role: str, valuation: int, ceiling: int, rng) -> int:
+    """The ZI-C quote: a buyer bids ~ Uniform[1, value] (never above its redemption value); a seller asks
+    ~ Uniform[cost, ceiling] (never below its cost). One `randint` on the trader's own stream.
+
+    The rule `ZITrader.step` runs, and the script a script-mode `LLMTrader` is shown (seam `zi.quote`)."""
+    if role == "buyer":
+        return rng.randint(1, valuation)
+    return rng.randint(valuation, ceiling)
+
+
 class ZITrader(Agent):
     """A ZI-C trader. Posts RANDOM prices, constrained only by its own budget (no-loss) rule.
 
@@ -171,6 +199,9 @@ class ZITrader(Agent):
     # `augment.harness.minimal_decide` (the SAME rng draw — byte-identical placebo). Not heritable (no
     # reproduction). Meaningful on plain ZI traders only.
     __slots__ = ("role", "valuation", "active", "surplus", "uses_harness")
+
+    #: The quote rule this class runs: the plain path calls it, and a script card shows it and checks this binding.
+    QUOTE_RULE = staticmethod(quote_price)
 
     def __init__(self, aid: object, role: str, valuation: int) -> None:
         super().__init__(aid)
@@ -201,17 +232,23 @@ class ZITrader(Agent):
         # owned; only the price draw is the agent's decision, routed through `minimal_decide` when
         # `uses_harness` — the SAME `rng.randint`, byte-identical placebo (matches the LLM `request_value`
         # seam). A filled/inactive trader returns above and never fires the seam.
+        # The draw is `quote_price` (module level, so a script card can show it; same call, same draw). A buyer's
+        # thunk also reads `market.ceiling()`, a constant read that draws nothing.
+        inp = self.quote_inputs(market)    # the one input path, shared with the script-mode LLMTrader
+        quote = type(self).QUOTE_RULE
+        rule = lambda: quote(inp["role"], inp["valuation"], inp["ceiling"], rng)   # noqa: E731
         if self.role == "buyer":
-            # bid ~ Uniform[1, value]; a ZI-C buyer never bids above its redemption value.
-            rule = lambda: rng.randint(1, self.valuation)                 # noqa: E731
             result = market.post_bid(self._harness_price(rule))
         else:
-            # ask ~ Uniform[cost, ceiling]; a ZI-C seller never asks below its cost.
-            rule = lambda: rng.randint(self.valuation, market.ceiling())  # noqa: E731
             result = market.post_ask(self._harness_price(rule))
 
         if result is not None:          # my own order crossed and executed immediately
             self._settle(result)
+
+    def quote_inputs(self, market) -> dict:
+        """The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`).
+        Shared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives."""
+        return {"role": self.role, "valuation": self.valuation, "ceiling": market.ceiling()}
 
     def _harness_price(self, rule):
         """Route the quote-price draw through the minimal harness when this trader uses one — the SAME
@@ -226,7 +263,59 @@ class ZITrader(Agent):
         self.active = False
 
 
-class LLMTrader(ZITrader):
+#: The values of the `llm_on_unusable` model keyword (since 1.2): `augment.llm_choice.SUBSTITUTE` and `NO_QUOTE`,
+#: spelled here so that a plain model validates the keyword without importing `augment`.
+ON_UNUSABLE_MODES = ("default", "no_quote")
+
+
+def check_on_unusable(value: object) -> str:
+    """Validate an `llm_on_unusable` keyword: "default" (substitute the ZI random price) or "no_quote"."""
+    if value not in ON_UNUSABLE_MODES:
+        raise ValueError(f"llm_on_unusable must be one of {ON_UNUSABLE_MODES}, got {value!r}")
+    return value
+
+
+#: The values of the `period_rules` and `llm_membership` model keywords (since 1.2).
+PERIOD_RULES = (None, "booked")
+LLM_MEMBERSHIPS = ("main", "substream")
+
+
+def check_period_rules(value: object) -> object:
+    """Validate a `period_rules` keyword: None (the default rules) or "booked"."""
+    if value is not None and value != "booked":
+        raise ValueError(f"period_rules must be one of {PERIOD_RULES}, got {value!r}")
+    return value
+
+
+def check_llm_membership(value: object) -> str:
+    """Validate an `llm_membership` keyword: "main" (the model stream) or "substream"."""
+    if value not in LLM_MEMBERSHIPS:
+        raise ValueError(f"llm_membership must be one of {LLM_MEMBERSHIPS}, got {value!r}")
+    return value
+
+
+def check_no_quote_entry(trader: object) -> None:
+    """The no-quote setting still reaches this trader's decision: every method named in a `NO_QUOTE_ENTRY` of its
+    class's MRO (`LLMTrader`: `step` and `_choose_price`) is defined by a class that lists it in its OWN
+    `NO_QUOTE_ENTRY`, and is not shadowed on the instance. A subclass overriding `step` (e.g. a trader that renders its
+    own prompt) or `_choose_price` without declaring it could substitute or ignore the setting silently, so it is
+    refused (TypeError). The pattern of `augment.script.decide.check_entry`."""
+    cls = type(trader)
+    if not isinstance(trader, LLMTrader):
+        raise TypeError(f"llm_on_unusable='no_quote' is defined for LLMTrader and its subclasses, not {cls.__name__}")
+    names: set[str] = set()
+    for k in cls.__mro__:
+        names.update(vars(k).get("NO_QUOTE_ENTRY", ()))
+    for name in sorted(names):
+        owner = next((k for k in cls.__mro__ if name in vars(k)), None)
+        if (owner is None or name not in vars(owner).get("NO_QUOTE_ENTRY", ())
+                or name in getattr(trader, "__dict__", {})):
+            where = owner.__name__ if owner is not None else cls.__name__
+            raise TypeError(f"{cls.__name__}.{name} (defined by {where}) is on the no-quote path but {where} does not "
+                            f"declare it in its own NO_QUOTE_ENTRY: llm_on_unusable='no_quote' is refused")
+
+
+class LLMTrader(ScriptModeMixin, ZITrader):
     """A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).
 
     The no-loss budget constraint is the MODEL-owned range — buyer `[1, value]`, seller `[cost, ceiling]`
@@ -234,14 +323,30 @@ class LLMTrader(ZITrader):
     can NEVER bid above its value or ask below its cost: the market's core invariant is enforced by the
     range, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus
     its own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.
+
+    `on_unusable` (since 1.2; set by the model's `llm_on_unusable`, "default" otherwise): "default" substitutes the
+    ZI random price for an unusable reply, as above; "no_quote" posts nothing and draws nothing (`decided_by="none"`).
     """
 
-    __slots__ = ("decided_by", "decide_reason")
+    __slots__ = ("decided_by", "decide_reason", "script_options", "last_script", "on_unusable")
+
+    #: The methods that consult the script card; a subclass overriding one is refused script mode.
+    SCRIPT_ENTRY = ("step", "quote_inputs", "prompt_style")
+
+    #: The methods the no-quote setting passes through (`check_no_quote_entry`); a subclass overriding one must list it
+    #: in its own `NO_QUOTE_ENTRY`, or `llm_on_unusable="no_quote"` is refused.
+    NO_QUOTE_ENTRY = ("step", "_choose_price")
+
+    #: "prose" (the default: the one-line prompt below) or "script" (experimental since 1.2: the trader is handed the
+    #: script card of seam ``zi.quote``, i.e. `quote_price`'s source, its inputs, the payoff `_settle` and the price
+    #: reply; an unusable reply posts nothing). Set per instance by `augment.script.configure_agent` (via `script_options`).
 
     def __init__(self, aid: object, role: str, valuation: int) -> None:
         super().__init__(aid=aid, role=role, valuation=valuation)
         self.decided_by = None
         self.decide_reason = None
+        self.on_unusable = "default"      # the model sets "no_quote" when llm_on_unusable="no_quote"
+        self._init_script_markers()
 
     def step(self) -> None:
         self.decided_by = None
@@ -252,18 +357,26 @@ class LLMTrader(ZITrader):
         if fill is not None:
             self._settle(fill)
             return
-        if self.role == "buyer":
-            lo, hi = 1, self.valuation
-            price = self._choose_price(lo, hi, market)
-            result = market.post_bid(price)
-        else:
-            lo, hi = self.valuation, market.ceiling()
-            price = self._choose_price(lo, hi, market)
-            result = market.post_ask(price)
+        if self.prompt_style == "script":
+            from augment.script import ask_card                      # lazy: script mode only
+            from .script_seams import ZI_QUOTE
+            price = ask_card(self, ZI_QUOTE, ctx=self.quote_inputs(market)).value
+            if price is None:                                        # no decision: no quote, nothing substituted
+                return
+            result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
+            if result is not None:
+                self._settle(result)
+            return
+        inp = self.quote_inputs(market)                              # the same input path as the plain rule
+        lo, hi = (1, inp["valuation"]) if inp["role"] == "buyer" else (inp["valuation"], inp["ceiling"])
+        price = self._choose_price(lo, hi, market)
+        if price is None:                                            # on_unusable="no_quote": no quote, no draw
+            return
+        result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
         if result is not None:
             self._settle(result)
 
-    def _choose_price(self, lo: int, hi: int, market) -> int:
+    def _choose_price(self, lo: int, hi: int, market) -> int | None:
         from augment.llm_choice import request_value
         rng = self.cap("rng")
         context = (
@@ -274,6 +387,7 @@ class LLMTrader(ZITrader):
             self.cap("model"), lo, hi,
             default=lambda: rng.randint(lo, hi),   # fail-closed to the ZI-C random price (in range)
             context=context,
+            on_unusable=self.on_unusable,          # "no_quote": an unusable reply returns None, never calls default
         )
         self.decided_by = choice.decided_by
         self.decide_reason = choice.reason
@@ -326,8 +440,20 @@ class ZIMarketModel(Model):
     def __init__(self, seed: int = 0, ceiling: int = 200,
                  llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None,
-                 agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
+                 agentic_harness: bool = False, harness_prob: float = 0.0,
+                 llm_prompt: str = "prose", llm_script: object = None,
+                 llm_on_unusable: str = "default", period_rules: str | None = None,
+                 llm_membership: str = "main") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        # Period rules and LLM membership (since 1.2; see the module docstring). Defaults: today's rules.
+        self.period_rules = check_period_rules(period_rules)
+        self.llm_membership = check_llm_membership(llm_membership)
+        self.late_bookings = 0   # fills booked at the end of a period (period_rules="booked")
+        # No-substitution (since 1.2): "no_quote" makes each prose LLMTrader post nothing on an unusable reply.
+        self.llm_on_unusable = check_on_unusable(llm_on_unusable)
+        # Script mode (experimental since 1.2): `llm_prompt="script"` hands each LLM trader its script card
+        # (`augment.script`, seam `zi.quote`); `llm_script` = {"tools", "draws", "extras"}. Prose is the default.
+        self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
         values, costs = make_schedule()
         self.ceiling = ceiling
         # MINIMAL AGENT HARNESS (opt-in, default OFF) — see augment/harness.py + ZITrader.step. Master
@@ -357,27 +483,33 @@ class ZIMarketModel(Model):
             self._manager = None
         self.llm_decisions = 0
         self.fallback_decisions = 0
+        self.no_decisions = 0   # script mode / no-substitution: decisions that chose nothing
 
-        # Integer aids: `rng_substream` keys the per-agent RNG on hash((seed, aid)); integers hash
-        # to themselves, so the substreams are reproducible ACROSS processes (string/tuple keys
-        # would be subject to PYTHONHASHSEED randomization and reproduce only within one process).
+        # Integer aids, buyers first: `rng_substream` seeds each per-agent RNG with the string
+        # f"{seed}\x00{aid!r}" (`baseagent/model.py`), which `random.Random` hashes with SHA-512, so the
+        # substreams reproduce across processes whatever the key's type (PYTHONHASHSEED plays no part).
         for k, value in enumerate(values):
             self._make_trader(k, role="buyer", valuation=value)
         for k, cost in enumerate(costs):
             self._make_trader(len(values) + k, role="seller", valuation=cost)
 
-    def _select_llm(self, llm_agents: object) -> bool:
-        """False/0 -> no draw (plain rng stream preserved); True/1 -> all LLM; a fraction -> Bernoulli."""
+    def _select_llm(self, llm_agents: object, aid: object = None) -> bool:
+        """False/0 -> no draw (plain rng stream preserved); True/1 -> all LLM; a fraction -> Bernoulli, drawn from the
+        model stream (`llm_membership="main"`) or from the trader's own `("llm", aid)` substream ("substream")."""
         if llm_agents is False or llm_agents == 0:
             return False
         if llm_agents is True or llm_agents == 1:
             return True
-        return self.rng.random() < float(llm_agents)
+        rng = self.rng_substream(("llm", aid)) if self.llm_membership == "substream" else self.rng
+        return rng.random() < float(llm_agents)
 
     def _make_trader(self, aid, role: str, valuation: int) -> None:
-        is_llm = self._select_llm(self._llm_agents)
+        is_llm = self._select_llm(self._llm_agents, aid)
         cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader
         trader = cls(aid=aid, role=role, valuation=valuation)
+        if is_llm and self._llm_script is None and self.llm_on_unusable == "no_quote":
+            check_no_quote_entry(trader)                   # fail closed: the setting must reach the decision
+            trader.on_unusable = "no_quote"                # prose LLM traders only (script mode never substitutes)
         if self._agentic_harness:                          # off-sequence draw; no-op when switch off
             from augment.harness import assign_uses_harness
             trader.uses_harness = assign_uses_harness(
@@ -390,6 +522,9 @@ class ZIMarketModel(Model):
         )
         if is_llm:
             caps["model"] = self._manager.grant(aid, budget=self._llm_budget)
+            if self._llm_script is not None:
+                from augment.script import configure_agent
+                configure_agent(trader, self._llm_script)
         trader.endowment = Endowment(**caps)
         self.add(trader)
 
@@ -402,6 +537,11 @@ class ZIMarketModel(Model):
     def fallback_rate(self) -> float:
         total = self.llm_decisions + self.fallback_decisions
         return (self.fallback_decisions / total) if total else 0.0
+
+    def no_decision_rate(self) -> float:
+        """Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes."""
+        total = self.llm_decisions + self.fallback_decisions + self.no_decisions
+        return (self.no_decisions / total) if total else 0.0
 
     def assert_llm_ran(self) -> None:
         """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""
@@ -417,7 +557,13 @@ class ZIMarketModel(Model):
         return not any(a.active for a in self.agents)
 
     def run_period(self, max_ticks: int = 200, quiescence: int = 8) -> list[int]:
-        """Run one trading period until the market goes quiet (no trade for `quiescence` ticks)."""
+        """Run one trading period until the market goes quiet (no trade for `quiescence` ticks).
+
+        Default rules: the quiet stop also needs an empty book, which only a trade or a population with no active
+        quoting trader leaves, and a fill is booked on its owner's next step, so a fill made after that step in a
+        period ended by `max_ticks` is not booked. `period_rules="booked"`: stop after `quiescence` tradeless ticks
+        whatever the book, then book every outstanding fill (counted in `late_bookings`)."""
+        booked = self.period_rules == "booked"
         self.market.reset_period()
         for a in self.agents:
             a.reset_period()
@@ -426,17 +572,25 @@ class ZIMarketModel(Model):
             before = len(self.market.transactions)
             self.scheduler.step(self.agents, self.rng)
             if self._manager is not None:
-                from augment.llm_choice import tally_decisions
-                l, f = tally_decisions(self.agents)
+                from augment.llm_choice import tally_outcomes
+                l, f, n_none = tally_outcomes(self.agents)
+                self.no_decisions += n_none
                 self.llm_decisions += l
                 self.fallback_decisions += f
             self.ticks += 1
             if len(self.market.transactions) == before:
                 stale += 1
-                if stale >= quiescence and self.market.best_bid is None and self.market.best_ask is None:
+                if stale >= quiescence and (booked or (self.market.best_bid is None
+                                                       and self.market.best_ask is None)):
                     break
             else:
                 stale = 0
+        if booked:                                         # end-of-period booking: no fill is lost at the cap
+            for a in self.agents:
+                f = self.market.fill_for(a)
+                if f is not None and a.active:
+                    a._settle(f)
+                    self.late_bookings += 1
         return list(self.market.transactions)
 
 
