@@ -43,6 +43,20 @@ Opt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endo
 (`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI
 random price, the LLM can never bid above its value or ask below its cost — the market's core invariant
 stays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.
+Opt-in no-substitution (since 1.2): `llm_on_unusable="no_quote"` makes a prose `LLMTrader` post nothing on an
+unusable reply (no random price, no draw from its stream; recorded `decided_by="none"` with the reason). The
+default, `"default"`, keeps the fail-closed ZI random price above. Under `llm_on_unusable="no_quote"`, declines can
+trigger the default quiet stop, so period length depends on the LLM failure rate; report stop and ticks alongside
+efficiency.
+
+Period rules (since 1.2; default `period_rules=None`, the rules above unchanged). `run_period` stops after
+`quiescence` tradeless ticks only when the book is also empty, and books a resting order's fill on its owner's next
+`step`, so a fill made after its owner's last step in a period capped by `max_ticks` is never booked (the `zi.quote`
+card's payoff note does not hold at that boundary). `period_rules="booked"` stops after `quiescence` tradeless ticks
+whatever the book (it expires with the period) and books every outstanding fill at the end of the period
+(`late_bookings`). `llm_membership="substream"` draws each trader's fractional LLM membership from its own
+`("llm", aid)` substream instead of the model stream. Both are Python-only: the ports, the Wasm demo host and
+`wasm_cda_draw_parity.py` implement the defaults only (`ports/README.md`).
 
 Run:  python3 -m baseagent.markets.zi_traders       (prints efficiency + CE-vs-realized price)
 Test: python3 tests/test_zi_traders.py
@@ -156,9 +170,13 @@ can NEVER bid above its value or ask below its cost: the market's core invariant
 range, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus
 its own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.
 
+`on_unusable` (since 1.2; set by the model's `llm_on_unusable`, "default" otherwise): "default" substitutes the
+ZI random price for an unusable reply, as above; "no_quote" posts nothing and draws nothing (`decided_by="none"`).
+
 **Members**
 
 - `SCRIPT_ENTRY = ('step', 'quote_inputs', 'prompt_style')` *(attribute)*
+- `NO_QUOTE_ENTRY = ('step', '_choose_price')` *(attribute)*
 - `step() -> None`
 
 ---
@@ -168,7 +186,7 @@ its own range; no other trader's private valuation is exposed. `decided_by` feed
 *class* · bases `Model` · source [`baseagent/markets/zi_traders.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/zi_traders.py)
 
 ```python
-class ZIMarketModel(seed: int=0, ceiling: int=200, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, agentic_harness: bool=False, harness_prob: float=0.0, llm_prompt: str='prose', llm_script: object=None) -> None
+class ZIMarketModel(seed: int=0, ceiling: int=200, llm_agents: object=False, backend: object=None, llm_budget=None, llm_agent_cls: object=None, agentic_harness: bool=False, harness_prob: float=0.0, llm_prompt: str='prose', llm_script: object=None, llm_on_unusable: str='default', period_rules: str | None=None, llm_membership: str='main') -> None
 ```
 
 Owns the Market and a population of ZI-C traders; grants each a MarketHandle + RNG stream.
@@ -177,6 +195,7 @@ Owns the Market and a population of ZI-C traders; grants each a MarketHandle + R
 
 - `harness_share() -> float` — Share of the fixed trader population that uses a minimal harness (the slider's observable; 0.0 when the master switch is off). No per-decision counter: the quote seam is conditional (a filled/inactive trader skips it), so membership share is the exact, primary telemetry.
 - `fallback_rate() -> float`
+- `no_decision_rate() -> float` — Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes.
 - `assert_llm_ran() -> None` — H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices.
 - `run_period(max_ticks: int=200, quiescence: int=8) -> list[int]` — Run one trading period until the market goes quiet (no trade for `quiescence` ticks).
 

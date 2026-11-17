@@ -132,7 +132,7 @@
   {
    "evidence": [
     {
-     "lines": "19",
+     "lines": "22",
      "path": "baseagent/markets/script_seams.py"
     }
    ],
@@ -144,7 +144,7 @@
   {
    "evidence": [
     {
-     "lines": "49",
+     "lines": "63",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -932,7 +932,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "bed1342e60e22d21c8555f79b82ec81eff4fd354cba01f1554f610ef394f3c2d",
+  "inputs_sha256": "db23d3b41ccfa19f76eb4c5c38749938bac3debe4ef7512c39ed4e866d281901",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

@@ -69,9 +69,9 @@ The Python reference is documented there, not run.
 
 Its agents are modelled on theirs: an object with state and a `step()` the model schedules. The project's comparative
 review of ABM frameworks covers these and others on six axes, one of them agent privilege and isolation, with sources
-for each claim:
-[ABM frameworks literature review](https://github.com/jlcatonjr/baseAgent/blob/main/Projects/ABMFrameworks/01-literature-review.md)
-*(repository)*.
+for each claim: the ABM frameworks literature review (`ABMFrameworks`, doc 01) in the
+[repository](https://github.com/jlcatonjr/baseAgent).
+<!-- source: https://github.com/jlcatonjr/baseAgent/blob/main/Projects/ABMFrameworks/01-literature-review.md -->
 <!-- source: Projects/ABMFrameworks/01-literature-review.md:111-134 -->
 
 ## Is it safe to run untrusted LLM agents in production with it?
@@ -83,7 +83,7 @@ report says not to deploy the reference implementation as-is as the safety bound
 
 ## Where is Experiment 1?
 
-In `Projects/AgenticCapital/experiment1/`. Its design, its control arms and the baseAgent versions its runs pin are
+In the Agentic Capital project's `experiment1/` folder in the repository. Its design, its control arms and the baseAgent versions its runs pin are
 described under [Economists running LLM-trader experiments](who-is-it-for.md#llm-experiments). In short: its v15
 control record was made at baseAgent v0.1.0 (`281a8de`); its final runs pin the 0.2.x wheel their configuration
 names, by SHA-256: v16 on 0.2.3, v17 to v20 on 0.2.4 to 0.2.7 (the four analysed models ran under v16, v19 and v20);

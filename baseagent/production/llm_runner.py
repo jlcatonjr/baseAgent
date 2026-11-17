@@ -105,8 +105,9 @@ class ReasoningBreach(Halted):
     is halted; the receipt (an error receipt of kind reasoning-breach, its meta kept) and a halt record are on disk."""
 
 
+# Provenance (P09): the run-level rule is Kevin Vallier's (the Experiment 1 PI), 22 Oct 2026.
 class ReasoningSetAside(Exception):
-    """0.2.7 (Experiment 1, Kevin Vallier's run-level rule of 22 Oct 2026): a reply in a MARKET RUN reported reasoning.
+    """0.2.7 (Experiment 1, the PI's run-level rule of 22 Oct 2026): a reply in a MARKET RUN reported reasoning.
     The run stops (the reply never reaches the market), its journal is set aside as 'reasoning' with a set_aside record,
     the case is counted in REASONING_SET_ASIDE.jsonl, and run_task starts a fresh run on the same seed. The directory is
     NOT halted, unless the cell's set-asides exceed REASONING_SET_ASIDE_SHARE of its planned runs. A standalone call

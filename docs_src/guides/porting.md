@@ -52,7 +52,8 @@ timing fields removed. It is never a claim that two ports agree, because ports a
 ([Reproducibility](reproducibility.md#parity-tiers)).
 
 The reach-bound work for 1.1 is the worked example; its record is
-`Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md`. For each port it did four things:
+the ABM best-practices audit's remediation note for KF-01 (22 October 2026). <!-- source: Projects/ABMBestPracticesAudit/remediation/2026-10-22-kf01.md -->
+For each port it did four things:
 
 1. **Fixed the arguments.** Every model, seeds 1, 7 and 42, in trace and stream modes.
 2. **Compared before and after, byte for byte,** with timing fields removed: C 42 of 42 pairs, C++ 80 of 80 files,

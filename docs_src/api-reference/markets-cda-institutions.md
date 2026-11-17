@@ -3,13 +3,13 @@
 
 > *Markets* · source [`baseagent/markets/cda/institutions.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/institutions.py) · [open in the explorer](../explorer/index.html#/api/baseagent.markets.cda.institutions)
 
-Institutions for `CDAMarketModel` that are not the harness CDA: Kevin's CDA variant and the call market.
+Institutions for `CDAMarketModel` that are not the harness CDA: Experiment 1's CDA variant and the call market.
 
-* `kevin_cda` — Kevin Vallier's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`;
+* `kevin_cda` — Experiment 1's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`;
   `config/experiment1_v8.json`): the harness book and matching rule, grid menus, a fixed number of quote turns,
   the quiescence stop, a first-come-first-served stop at capacity `Q`, and end-of-period expiry and booking of
   late fills. Its period driver lives in `CDAMarketModel._period_kevin` (settings are model parameters).
-* `call` — a uniform-price call market, as formalized in `Projects/AgenticCapital/lean/AgenticCapital/`
+* `call` — a uniform-price call market, as formalized in Agentic Capital's Lean development,
   `ZITCallAuction.lean` (`bookPairs`, `mstar`, `pstar`, `cleared`, `executed`) and `ZITOwnedProfits.lean`
   (`ownedAllocations`, `ownedProfits_sum_eq_callProfits`), with the attribution fence of
   `HARNESS_ALIGNMENT.md` §2 discharged by carrying owners through the sort (`clear_call`).
@@ -37,7 +37,7 @@ can differ from the Lean ledger.
 
 | Name | Kind | Summary |
 |---|---|---|
-| [`INSTITUTIONS`](#institutions) | constant | The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market. |
+| [`INSTITUTIONS`](#institutions) | constant | The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Experiment 1's CDA variant and the call market. |
 | [`clear_call`](#clear-call) | function | Clear one call-market round. |
 | [`CallResult`](#callresult) | class | Outcome of one call-market clearing. Owners are the caller's owner keys (population indices). |
 
@@ -51,7 +51,7 @@ can differ from the Lean ledger.
 INSTITUTIONS = ('harness', 'kevin_cda', 'call')
 ```
 
-The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Kevin's CDA variant and the call market.
+The institutions `CDAMarketModel(institution=...)` accepts: the harness CDA, Experiment 1's CDA variant and the call market.
 
 ---
 

@@ -77,7 +77,7 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
    institution, grid and competitive equilibrium (`CDATrace` in `baseagent/markets/cda/model.py`).
    Renderers ignore it. Before 2026-10-30 the schema did not list it, so CDA traces failed
    `python -m baseagent.checks.trace`; the schema now allows it (report
-   `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`, F4).
+   VisualizationAndTrace doc 06, F4). <!-- source: Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md -->
 
 ## How a port emits it
 
