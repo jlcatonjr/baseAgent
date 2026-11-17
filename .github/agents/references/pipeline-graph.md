@@ -31,7 +31,9 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Type | User-Invokable | Tools |
 | --- | --- | --- | --- |
+| `abm-methodology-expert` | workstream_expert | No | read, search |
 | `adversarial` | governance | Yes | read, search |
+| `agent-computation-expert` | workstream_expert | No | read, search |
 | `agent-refactor` | governance | No | edit, search, agent |
 | `agent-updater` | governance | No | edit, search, execute, agent |
 | `architecture-specification-expert` | workstream_expert | No | read, search, agent |
@@ -44,10 +46,13 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-resolution` | governance | No | edit, search, read |
 | `content-enricher` | domain | Yes | read, edit, search |
 | `counterexample-hunter` | unknown | No | read, search, execute |
+| `d3-expert` | workstream_expert | No | read, search |
+| `data-exploration-expert` | workstream_expert | No | read, search |
 | `engine-advisor` | unknown | No | read, search |
 | `fidelity-auditor` | unknown | No | read, search |
 | `format-converter` | domain | No | read, edit, execute |
 | `git-operations` | governance | Yes | read, execute, search |
+| `harness-architect` | unknown | No | read, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
 | `lean-informalization` | unknown | No | read, search |
 | `lean-prover` | unknown | No | read, search, execute |
@@ -76,6 +81,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `tool-doc-researcher` | tool_specialist | No | read, search, retrieval |
 | `tool-pandoc` | tool_specialist | No | read, edit, execute, search |
 | `topic-scoping-expert` | workstream_expert | No | read, search, agent |
+| `ux-designer` | unknown | No | read, search |
 | `visual-designer` | domain | No | read, edit, execute, search |
 | `wasm-wat-expert` | workstream_expert | No | read, search, edit, runCommands |
 | `work-summarizer` | domain | Yes | read, search, execute, edit, agent |
@@ -87,7 +93,9 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Receives from | Hands off to |
 | --- | --- | --- |
+| `abm-methodology-expert` | `orchestrator` | — |
 | `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `proof-strategist`, `research-analyst`, `retrieval-integrator`, `statement-formalizer`, `topic-scoping-expert`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
+| `agent-computation-expert` | `orchestrator` | — |
 | `agent-refactor` | `agent-updater`, `code-hygiene`, `orchestrator` | `conflict-auditor`, `orchestrator` |
 | `agent-updater` | `conflict-auditor`, `conflict-resolution`, `git-operations`, `orchestrator`, `tool-doc-researcher` | `adversarial`, `agent-refactor`, `conflict-auditor`, `orchestrator` |
 | `architecture-specification-expert` | — | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
@@ -100,10 +108,13 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-resolution` | `conflict-auditor`, `git-operations`, `orchestrator` | `agent-updater`, `orchestrator` |
 | `content-enricher` | `interpretation-advisor` | `orchestrator`, `primary-producer`, `technical-validator` |
 | `counterexample-hunter` | `lean-prover`, `orchestrator`, `proof-strategist` | `lean-prover`, `orchestrator` |
+| `d3-expert` | `orchestrator` | — |
+| `data-exploration-expert` | `orchestrator` | — |
 | `engine-advisor` | `orchestrator` | `orchestrator` |
 | `fidelity-auditor` | `orchestrator` | `orchestrator`, `statement-formalizer` |
 | `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `orchestrator`, `output-compiler`, `quality-auditor` |
 | `git-operations` | `orchestrator` | `agent-updater`, `conflict-resolution`, `orchestrator`, `security` |
+| `harness-architect` | `orchestrator` | — |
 | `interpretation-advisor` | `orchestrator`, `statement-formalizer` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
 | `lean-informalization` | `orchestrator` | `orchestrator`, `reference-manager`, `technical-validator` |
 | `lean-prover` | `axiom-auditor`, `counterexample-hunter`, `orchestrator`, `tactic-planner` | `counterexample-hunter`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
@@ -113,7 +124,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `abm-methodology-expert`, `adversarial`, `agent-computation-expert`, `agent-refactor`, `agent-updater`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `counterexample-hunter`, `d3-expert`, `data-exploration-expert`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `harness-architect`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `ux-designer`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor`, `style-guardian` |
@@ -132,6 +143,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
 | `tool-pandoc` | `orchestrator` | `orchestrator`, `security`, `technical-validator` |
 | `topic-scoping-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `ux-designer` | `orchestrator` | — |
 | `visual-designer` | `orchestrator` | `format-converter`, `orchestrator`, `quality-auditor` |
 | `wasm-wat-expert` | `orchestrator`, `ztree-expert` | `adversarial`, `orchestrator`, `reference-manager`, `technical-validator` |
 | `work-summarizer` | `orchestrator` | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
@@ -151,8 +163,12 @@ flowchart LR
     classDef workstream_expert fill:#fff8e8,stroke:#ccaa44,color:#000
     classDef tool_specialist   fill:#ffe8e8,stroke:#cc6666,color:#000
     classDef unknown   fill:#f5f5f5,stroke:#999,color:#000
+    abm_methodology_expert["ABM Methodology Expert"]
+    class abm_methodology_expert workstream_expert
     adversarial["Adversarial"]
     class adversarial governance
+    agent_computation_expert["Agent-Based Computation Expert"]
+    class agent_computation_expert workstream_expert
     agent_refactor["Agent Refactor"]
     class agent_refactor governance
     agent_updater["Agent Updater"]
@@ -177,6 +193,10 @@ flowchart LR
     class content_enricher domain
     counterexample_hunter["Counterexample Hunter"]
     class counterexample_hunter unknown
+    d3_expert["D3 Expert"]
+    class d3_expert workstream_expert
+    data_exploration_expert["Data Exploration Expert"]
+    class data_exploration_expert workstream_expert
     engine_advisor["Engine Advisor"]
     class engine_advisor unknown
     fidelity_auditor["Fidelity Auditor"]
@@ -185,6 +205,8 @@ flowchart LR
     class format_converter domain
     git_operations["Git Operations"]
     class git_operations governance
+    harness_architect["Harness Architect"]
+    class harness_architect unknown
     interpretation_advisor["Interpretation Advisor"]
     class interpretation_advisor unknown
     lean_informalization["Lean Informalization"]
@@ -241,6 +263,8 @@ flowchart LR
     class tool_pandoc tool_specialist
     topic_scoping_expert["Topic Scoping and Research Plan Expert"]
     class topic_scoping_expert workstream_expert
+    ux_designer["UX Designer"]
+    class ux_designer unknown
     visual_designer["Visual Designer"]
     class visual_designer domain
     wasm_wat_expert["WASM/WAT Expert"]
@@ -399,7 +423,9 @@ flowchart LR
     orchestrator -->|"Validate Technical Accuracy"| technical_validator
     orchestrator -->|"Generate / Revise Diagram"| visual_designer
     orchestrator -->|"Summarize Work Period"| work_summarizer
+    orchestrator -.-> abm_methodology_expert
     orchestrator -.-> adversarial
+    orchestrator -.-> agent_computation_expert
     orchestrator -.-> agent_refactor
     orchestrator -.-> agent_updater
     orchestrator -.-> axiom_auditor
@@ -410,9 +436,12 @@ flowchart LR
     orchestrator -.-> conflict_auditor
     orchestrator -.-> conflict_resolution
     orchestrator -.-> counterexample_hunter
+    orchestrator -.-> d3_expert
+    orchestrator -.-> data_exploration_expert
     orchestrator -.-> engine_advisor
     orchestrator -.-> fidelity_auditor
     orchestrator -.-> format_converter
+    orchestrator -.-> harness_architect
     orchestrator -.-> interpretation_advisor
     orchestrator -.-> lean_informalization
     orchestrator -.-> lean_prover
@@ -434,6 +463,7 @@ flowchart LR
     orchestrator -.-> tool_doc_researcher
     orchestrator -.-> tool_pandoc
     orchestrator -.-> topic_scoping_expert
+    orchestrator -.-> ux_designer
     orchestrator -.-> visual_designer
     orchestrator -.-> wasm_wat_expert
     orchestrator -.-> ztree_expert
@@ -563,7 +593,9 @@ digraph "baseAgent Agent Team" {
     rankdir=LR;
     node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled"];
     edge [fontsize=9];
+    "abm-methodology-expert" [label="ABM Methodology Expert", fillcolor="#fff8e8"];
     "adversarial" [label="Adversarial", fillcolor="#e8e8ff"];
+    "agent-computation-expert" [label="Agent-Based Computation Expert", fillcolor="#fff8e8"];
     "agent-refactor" [label="Agent Refactor", fillcolor="#e8e8ff"];
     "agent-updater" [label="Agent Updater", fillcolor="#e8e8ff"];
     "architecture-specification-expert" [label="Architecture and Object-Capability Specification Expert", fillcolor="#fff8e8"];
@@ -576,10 +608,13 @@ digraph "baseAgent Agent Team" {
     "conflict-resolution" [label="Conflict Resolution", fillcolor="#e8e8ff"];
     "content-enricher" [label="Content Enricher", fillcolor="#e8ffe8"];
     "counterexample-hunter" [label="Counterexample Hunter", fillcolor="#f5f5f5"];
+    "d3-expert" [label="D3 Expert", fillcolor="#fff8e8"];
+    "data-exploration-expert" [label="Data Exploration Expert", fillcolor="#fff8e8"];
     "engine-advisor" [label="Engine Advisor", fillcolor="#f5f5f5"];
     "fidelity-auditor" [label="Fidelity Auditor", fillcolor="#f5f5f5"];
     "format-converter" [label="Format Converter", fillcolor="#e8ffe8"];
     "git-operations" [label="Git Operations", fillcolor="#e8e8ff"];
+    "harness-architect" [label="Harness Architect", fillcolor="#f5f5f5"];
     "interpretation-advisor" [label="Interpretation Advisor", fillcolor="#f5f5f5"];
     "lean-informalization" [label="Lean Informalization", fillcolor="#f5f5f5"];
     "lean-prover" [label="Lean Prover", fillcolor="#f5f5f5"];
@@ -608,6 +643,7 @@ digraph "baseAgent Agent Team" {
     "tool-doc-researcher" [label="Tool Documentation Researcher", fillcolor="#ffe8e8"];
     "tool-pandoc" [label="CLI Tool Specialist", fillcolor="#ffe8e8"];
     "topic-scoping-expert" [label="Topic Scoping and Research Plan Expert", fillcolor="#fff8e8"];
+    "ux-designer" [label="UX Designer", fillcolor="#f5f5f5"];
     "visual-designer" [label="Visual Designer", fillcolor="#e8ffe8"];
     "wasm-wat-expert" [label="WASM/WAT Expert", fillcolor="#fff8e8"];
     "work-summarizer" [label="Work Summarizer", fillcolor="#e8ffe8"];
@@ -715,11 +751,16 @@ digraph "baseAgent Agent Team" {
     "orchestrator" -> "technical-validator" [style=solid, label="Validate Technical Accuracy"];
     "orchestrator" -> "visual-designer" [style=solid, label="Generate / Revise Diagram"];
     "orchestrator" -> "work-summarizer" [style=solid, label="Summarize Work Period"];
+    "orchestrator" -> "abm-methodology-expert" [style=dashed];
+    "orchestrator" -> "agent-computation-expert" [style=dashed];
     "orchestrator" -> "axiom-auditor" [style=dashed];
     "orchestrator" -> "conclusion-expert" [style=dashed];
     "orchestrator" -> "counterexample-hunter" [style=dashed];
+    "orchestrator" -> "d3-expert" [style=dashed];
+    "orchestrator" -> "data-exploration-expert" [style=dashed];
     "orchestrator" -> "engine-advisor" [style=dashed];
     "orchestrator" -> "fidelity-auditor" [style=dashed];
+    "orchestrator" -> "harness-architect" [style=dashed];
     "orchestrator" -> "interpretation-advisor" [style=dashed];
     "orchestrator" -> "lean-informalization" [style=dashed];
     "orchestrator" -> "lean-prover" [style=dashed];
@@ -733,6 +774,7 @@ digraph "baseAgent Agent Team" {
     "orchestrator" -> "tool-doc-researcher" [style=dashed];
     "orchestrator" -> "tool-pandoc" [style=dashed];
     "orchestrator" -> "topic-scoping-expert" [style=dashed];
+    "orchestrator" -> "ux-designer" [style=dashed];
     "orchestrator" -> "wasm-wat-expert" [style=dashed];
     "orchestrator" -> "ztree-expert" [style=dashed];
     "output-compiler" -> "format-converter" [style=solid, label="Convert Missing Components"];
@@ -823,10 +865,28 @@ digraph "baseAgent Agent Team" {
 {
   "project_name": "baseAgent",
   "nodes": {
+    "abm-methodology-expert": {
+      "display_name": "ABM Methodology Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
     "adversarial": {
       "display_name": "Adversarial",
       "agent_type": "governance",
       "user_invokable": true,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
+    "agent-computation-expert": {
+      "display_name": "Agent-Based Computation Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
       "tools": [
         "read",
         "search"
@@ -950,6 +1010,24 @@ digraph "baseAgent Agent Team" {
         "execute"
       ]
     },
+    "d3-expert": {
+      "display_name": "D3 Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
+    "data-exploration-expert": {
+      "display_name": "Data Exploration Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
     "engine-advisor": {
       "display_name": "Engine Advisor",
       "agent_type": "unknown",
@@ -985,6 +1063,15 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "execute",
+        "search"
+      ]
+    },
+    "harness-architect": {
+      "display_name": "Harness Architect",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
         "search"
       ]
     },
@@ -1268,6 +1355,15 @@ digraph "baseAgent Agent Team" {
         "read",
         "search",
         "agent"
+      ]
+    },
+    "ux-designer": {
+      "display_name": "UX Designer",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
       ]
     },
     "visual-designer": {
@@ -2219,7 +2315,19 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "abm-methodology-expert",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "agent-computation-expert",
       "edge_type": "agents-list",
       "label": null
     },
@@ -2285,6 +2393,18 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "d3-expert",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "data-exploration-expert",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "engine-advisor",
       "edge_type": "agents-list",
       "label": null
@@ -2298,6 +2418,12 @@ digraph "baseAgent Agent Team" {
     {
       "source": "orchestrator",
       "target": "format-converter",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "harness-architect",
       "edge_type": "agents-list",
       "label": null
     },
@@ -2424,6 +2550,12 @@ digraph "baseAgent Agent Team" {
     {
       "source": "orchestrator",
       "target": "topic-scoping-expert",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "ux-designer",
       "edge_type": "agents-list",
       "label": null
     },
@@ -3161,10 +3293,12 @@ digraph "baseAgent Agent Team" {
     }
   ],
   "adjacency": {
+    "abm-methodology-expert": [],
     "adversarial": [
       "conflict-auditor",
       "orchestrator"
     ],
+    "agent-computation-expert": [],
     "agent-refactor": [
       "conflict-auditor",
       "orchestrator"
@@ -3226,6 +3360,8 @@ digraph "baseAgent Agent Team" {
       "lean-prover",
       "orchestrator"
     ],
+    "d3-expert": [],
+    "data-exploration-expert": [],
     "engine-advisor": [
       "orchestrator"
     ],
@@ -3244,6 +3380,7 @@ digraph "baseAgent Agent Team" {
       "orchestrator",
       "security"
     ],
+    "harness-architect": [],
     "interpretation-advisor": [
       "adversarial",
       "conflict-auditor",
@@ -3296,7 +3433,9 @@ digraph "baseAgent Agent Team" {
       "orchestrator"
     ],
     "orchestrator": [
+      "abm-methodology-expert",
       "adversarial",
+      "agent-computation-expert",
       "agent-refactor",
       "agent-updater",
       "axiom-auditor",
@@ -3307,10 +3446,13 @@ digraph "baseAgent Agent Team" {
       "conflict-auditor",
       "conflict-resolution",
       "counterexample-hunter",
+      "d3-expert",
+      "data-exploration-expert",
       "engine-advisor",
       "fidelity-auditor",
       "format-converter",
       "git-operations",
+      "harness-architect",
       "interpretation-advisor",
       "lean-informalization",
       "lean-prover",
@@ -3333,6 +3475,7 @@ digraph "baseAgent Agent Team" {
       "tool-doc-researcher",
       "tool-pandoc",
       "topic-scoping-expert",
+      "ux-designer",
       "visual-designer",
       "wasm-wat-expert",
       "work-summarizer",
@@ -3431,6 +3574,7 @@ digraph "baseAgent Agent Team" {
       "primary-producer",
       "reference-manager"
     ],
+    "ux-designer": [],
     "visual-designer": [
       "format-converter",
       "orchestrator",

@@ -211,7 +211,7 @@
 <!-- endow -->
 <g id="node3" class="node">
 <title>endow</title>
-<g id="a_node3"><a xlink:title="baseagent/markets/cda/model.py:271&#45;273">
+<g id="a_node3"><a xlink:title="baseagent/markets/cda/model.py:304&#45;306">
 <path fill="#cde2fb" stroke="#3a3a37" d="M197.5,-225C197.5,-225 68.5,-225 68.5,-225 62.5,-225 56.5,-219 56.5,-213 56.5,-213 56.5,-201 56.5,-201 56.5,-195 62.5,-189 68.5,-189 68.5,-189 197.5,-189 197.5,-189 203.5,-189 209.5,-195 209.5,-201 209.5,-201 209.5,-213 209.5,-213 209.5,-219 203.5,-225 197.5,-225"/>
 <text text-anchor="middle" x="133" y="-210.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">trader&#39;s Endowment</text>
 <text text-anchor="middle" x="133" y="-198.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(augmented with the views)</text>
@@ -252,7 +252,7 @@
 <!-- handle -->
 <g id="node4" class="node">
 <title>handle</title>
-<g id="a_node4"><a xlink:title="baseagent/markets/cda/information.py:497&#45;498">
+<g id="a_node4"><a xlink:title="baseagent/markets/cda/information.py:503&#45;504">
 <path fill="#cde2fb" stroke="#3a3a37" d="M198,-152C198,-152 28,-152 28,-152 22,-152 16,-146 16,-140 16,-140 16,-128 16,-128 16,-122 22,-116 28,-116 28,-116 198,-116 198,-116 204,-116 210,-122 210,-128 210,-128 210,-140 210,-140 210,-146 204,-152 198,-152"/>
 <text text-anchor="middle" x="113" y="-137.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">market handle: best bid / ask, ceiling</text>
 <text text-anchor="middle" x="113" y="-125.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(public state, every treatment)</text>

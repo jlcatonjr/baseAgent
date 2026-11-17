@@ -145,6 +145,22 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
 
   Card text and template hashes may change in any release until these are listed above. A registered experiment
   pins the hashes it ran.
+- **The market's no-substitution, period-rule and membership options, experimental since 1.2.0** (additive. At the
+  defaults, behaviour and random draws are unchanged, but `CDAMarketModel` traces gain additive keys even then:
+  metadata `period_rules`, `llm_membership`, `llm_on_unusable`, `quiescence`, `max_ticks`, `turns` and `stop_codes`,
+  and frame scalars `stop`, `ticks` and `late_bookings`):
+  - the `llm_on_unusable` parameter (`"default"` or `"no_quote"`) of `ZIMarketModel` and `CDAMarketModel`, and their
+    `llm_on_unusable` attribute;
+  - `LLMTrader.on_unusable`, the class attribute `NO_QUOTE_ENTRY` (on `LLMTrader` and `InformedLLMTrader`), and
+    `baseagent.markets.zi_traders.check_no_quote_entry`, `check_on_unusable` and `ON_UNUSABLE_MODES`;
+  - the models' `no_decision_rate()`;
+  - the `period_rules` (None or `"booked"`) and `llm_membership` (`"main"` or `"substream"`) parameters and attributes
+    of `ZIMarketModel` and `CDAMarketModel`, `ZIMarketModel.late_bookings`, `PERIOD_RULES`, `LLM_MEMBERSHIPS`,
+    `check_period_rules` and `check_llm_membership`;
+  - those metadata keys and frame scalars, and `baseagent.markets.cda.model.STOP_CODES`.
+
+  The defaults stay as they are through 1.x; `"no_quote"`, `"booked"` and `"substream"` as defaults are 2.0
+  candidates. The period-rule and membership options are Python-only (`ports/README.md`).
 
 ## Check runners: exit codes
 

@@ -202,7 +202,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c335480ce147cecbf152fe5ff692099d1d0221e590ee5053e3b0bb791ec2a768 copy-sha256=372e5e7485869c2fe52c658b86334eb9ba5ecbe534a883495e577c31ab729ee0 mode=reference -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=23644cb48483324b2d05f274a2bd9caf854a4e2853b00bbdd98b2943449ea21c copy-sha256=59046b614ae0e16d3bdb76c7ddd4e736d26334d6dd935a85a5ebdac394687f47 mode=reference -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
@@ -218,9 +218,9 @@ Rules:
 - Domain agent: @lean-informalization (adopted bespoke agent)
 - Domain agent: @wasm-wat-expert (adopted bespoke agent)
 - Domain agent: @ztree-expert (adopted bespoke agent)
-- Domain agents: @d3-expert and @data-exploration-expert (bespoke, not rostered; 2026-10-11)
-- Domain agent: @ux-designer (bespoke, read-only, not rostered; 2026-10-11)
-- Domain agents: @abm-methodology-expert and @agent-computation-expert (bespoke, read-only, not roste…
-- The agent script harness and @harness-architect (bespoke, read-only, not rostered; 2026-11-16)
+- Domain agents: @d3-expert and @data-exploration-expert (bespoke, read-only; 2026-10-11; rostered 20…
+- Domain agent: @ux-designer (bespoke, read-only; 2026-10-11; rostered 2026-11-17)
+- Domain agents: @abm-methodology-expert and @agent-computation-expert (bespoke, read-only; 2026-10-1…
+- The agent script harness and @harness-architect (bespoke, read-only; 2026-11-16; rostered 2026-11-1…
 - mathAgents proof pipeline (mathagents module; gates live; researcher agents live on Copilot and Cla…
 <!-- PROJECTED-RULES:END -->
