@@ -38,6 +38,9 @@ Opt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endo
 (`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI
 random price, the LLM can never bid above its value or ask below its cost — the market's core invariant
 stays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.
+Opt-in no-substitution (since 1.2): `llm_on_unusable="no_quote"` makes a prose `LLMTrader` post nothing on an
+unusable reply (no random price, no draw from its stream; recorded `decided_by="none"` with the reason). The
+default, `"default"`, keeps the fail-closed ZI random price above.
 
 Run:  python3 -m baseagent.markets.zi_traders       (prints efficiency + CE-vs-realized price)
 Test: python3 tests/test_zi_traders.py
@@ -249,6 +252,39 @@ class ZITrader(Agent):
         self.active = False
 
 
+#: The values of the `llm_on_unusable` model keyword (since 1.2): `augment.llm_choice.SUBSTITUTE` and `NO_QUOTE`,
+#: spelled here so that a plain model validates the keyword without importing `augment`.
+ON_UNUSABLE_MODES = ("default", "no_quote")
+
+
+def check_on_unusable(value: object) -> str:
+    """Validate an `llm_on_unusable` keyword: "default" (substitute the ZI random price) or "no_quote"."""
+    if value != "default" and value not in ON_UNUSABLE_MODES:
+        raise ValueError(f"llm_on_unusable must be one of {ON_UNUSABLE_MODES}, got {value!r}")
+    return value
+
+
+def check_no_quote_entry(trader: object) -> None:
+    """The no-quote setting still reaches this trader's decision: every method named in a `NO_QUOTE_ENTRY` of its
+    class's MRO (`LLMTrader`: `step` and `_choose_price`) is defined by a class that lists it in its OWN
+    `NO_QUOTE_ENTRY`, and is not shadowed on the instance. A subclass overriding `step` (e.g. a trader that renders its
+    own prompt) or `_choose_price` without declaring it could substitute or ignore the setting silently, so it is
+    refused (TypeError). The pattern of `augment.script.decide.check_entry`."""
+    cls = type(trader)
+    if not isinstance(trader, LLMTrader):
+        raise TypeError(f"llm_on_unusable='no_quote' is defined for LLMTrader and its subclasses, not {cls.__name__}")
+    names: set[str] = set()
+    for k in cls.__mro__:
+        names.update(vars(k).get("NO_QUOTE_ENTRY", ()))
+    for name in sorted(names):
+        owner = next((k for k in cls.__mro__ if name in vars(k)), None)
+        if (owner is None or name not in vars(owner).get("NO_QUOTE_ENTRY", ())
+                or name in getattr(trader, "__dict__", {})):
+            where = owner.__name__ if owner is not None else cls.__name__
+            raise TypeError(f"{cls.__name__}.{name} (defined by {where}) is on the no-quote path but {where} does not "
+                            f"declare it in its own NO_QUOTE_ENTRY: llm_on_unusable='no_quote' is refused")
+
+
 class LLMTrader(ScriptModeMixin, ZITrader):
     """A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).
 
@@ -257,12 +293,19 @@ class LLMTrader(ScriptModeMixin, ZITrader):
     can NEVER bid above its value or ask below its cost: the market's core invariant is enforced by the
     range, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus
     its own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.
+
+    `on_unusable` (since 1.2; set by the model's `llm_on_unusable`, "default" otherwise): "default" substitutes the
+    ZI random price for an unusable reply, as above; "no_quote" posts nothing and draws nothing (`decided_by="none"`).
     """
 
-    __slots__ = ("decided_by", "decide_reason", "script_options", "last_script")
+    __slots__ = ("decided_by", "decide_reason", "script_options", "last_script", "on_unusable")
 
     #: The methods that consult the script card; a subclass overriding one is refused script mode.
     SCRIPT_ENTRY = ("step", "quote_inputs", "prompt_style")
+
+    #: The methods the no-quote setting passes through (`check_no_quote_entry`); a subclass overriding one must list it
+    #: in its own `NO_QUOTE_ENTRY`, or `llm_on_unusable="no_quote"` is refused.
+    NO_QUOTE_ENTRY = ("step", "_choose_price")
 
     #: "prose" (the default: the one-line prompt below) or "script" (experimental since 1.2: the trader is handed the
     #: script card of seam ``zi.quote``, i.e. `quote_price`'s source, its inputs, the payoff `_settle` and the price
@@ -272,6 +315,7 @@ class LLMTrader(ScriptModeMixin, ZITrader):
         super().__init__(aid=aid, role=role, valuation=valuation)
         self.decided_by = None
         self.decide_reason = None
+        self.on_unusable = "default"      # the model sets "no_quote" when llm_on_unusable="no_quote"
         self._init_script_markers()
 
     def step(self) -> None:
@@ -296,11 +340,13 @@ class LLMTrader(ScriptModeMixin, ZITrader):
         inp = self.quote_inputs(market)                              # the same input path as the plain rule
         lo, hi = (1, inp["valuation"]) if inp["role"] == "buyer" else (inp["valuation"], inp["ceiling"])
         price = self._choose_price(lo, hi, market)
+        if price is None:                                            # on_unusable="no_quote": no quote, no draw
+            return
         result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
         if result is not None:
             self._settle(result)
 
-    def _choose_price(self, lo: int, hi: int, market) -> int:
+    def _choose_price(self, lo: int, hi: int, market) -> int | None:
         from augment.llm_choice import request_value
         rng = self.cap("rng")
         context = (
@@ -311,6 +357,7 @@ class LLMTrader(ScriptModeMixin, ZITrader):
             self.cap("model"), lo, hi,
             default=lambda: rng.randint(lo, hi),   # fail-closed to the ZI-C random price (in range)
             context=context,
+            on_unusable=self.on_unusable,          # "no_quote": an unusable reply returns None, never calls default
         )
         self.decided_by = choice.decided_by
         self.decide_reason = choice.reason
@@ -364,8 +411,11 @@ class ZIMarketModel(Model):
                  llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None,
                  agentic_harness: bool = False, harness_prob: float = 0.0,
-                 llm_prompt: str = "prose", llm_script: object = None) -> None:
+                 llm_prompt: str = "prose", llm_script: object = None,
+                 llm_on_unusable: str = "default") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        # No-substitution (since 1.2): "no_quote" makes each prose LLMTrader post nothing on an unusable reply.
+        self.llm_on_unusable = check_on_unusable(llm_on_unusable)
         # Script mode (experimental since 1.2): `llm_prompt="script"` hands each LLM trader its script card
         # (`augment.script`, seam `zi.quote`); `llm_script` = {"tools", "draws", "extras"}. Prose is the default.
         self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
@@ -420,6 +470,9 @@ class ZIMarketModel(Model):
         is_llm = self._select_llm(self._llm_agents)
         cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader
         trader = cls(aid=aid, role=role, valuation=valuation)
+        if is_llm and self._llm_script is None and self.llm_on_unusable == "no_quote":
+            check_no_quote_entry(trader)                   # fail closed: the setting must reach the decision
+            trader.on_unusable = "no_quote"                # prose LLM traders only (script mode never substitutes)
         if self._agentic_harness:                          # off-sequence draw; no-op when switch off
             from augment.harness import assign_uses_harness
             trader.uses_harness = assign_uses_harness(
@@ -447,6 +500,11 @@ class ZIMarketModel(Model):
     def fallback_rate(self) -> float:
         total = self.llm_decisions + self.fallback_decisions
         return (self.fallback_decisions / total) if total else 0.0
+
+    def no_decision_rate(self) -> float:
+        """Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes."""
+        total = self.llm_decisions + self.fallback_decisions + self.no_decisions
+        return (self.no_decisions / total) if total else 0.0
 
     def assert_llm_ran(self) -> None:
         """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""

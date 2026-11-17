@@ -145,6 +145,14 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
 
   Card text and template hashes may change in any release until these are listed above. A registered experiment
   pins the hashes it ran.
+- **The market's no-substitution option, experimental since 1.2.0** (additive; defaults unchanged):
+  - the `llm_on_unusable` parameter (`"default"` or `"no_quote"`) of `ZIMarketModel` and `CDAMarketModel`, and their
+    `llm_on_unusable` attribute;
+  - `LLMTrader.on_unusable`, the class attribute `NO_QUOTE_ENTRY` (on `LLMTrader` and `InformedLLMTrader`), and
+    `baseagent.markets.zi_traders.check_no_quote_entry`, `check_on_unusable` and `ON_UNUSABLE_MODES`;
+  - the models' `no_decision_rate()`.
+
+  The default stays `"default"` through 1.x; making `"no_quote"` the default is a 2.0 candidate.
 
 ## Check runners: exit codes
 

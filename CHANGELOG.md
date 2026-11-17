@@ -45,12 +45,26 @@ private and is never published.
     decision, that the plain rule's arguments equal each card's inputs and that each backend request is the card. About
     25 deliberate-break tests cover the checks.
 - `augment.llm_choice`:
-  - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1, partly: the prose `LLMTrader` still substitutes the
-    ZI draw; script mode never does);
+  - `request_value(..., on_unusable=NO_QUOTE)` (template fix 1.1; the prose `LLMTrader` reaches it through the opt-in
+    `llm_on_unusable` below; script mode never substitutes);
   - `tally_outcomes` (counts `none` as well);
   - `strict_int` (the public name of the strict parser).
 
   Every model counts `no_decisions`.
+- **No-substitution for the prose `LLMTrader`** (experimental, additive; template fix 1.1, second half). The keyword
+  `llm_on_unusable="default"|"no_quote"` on `ZIMarketModel` and `CDAMarketModel` (default `"default"`, unchanged;
+  a flip is a 2.0 candidate only). Under `"no_quote"`:
+  - an unusable reply posts nothing and draws nothing from the trader's stream. It is recorded as
+    `decided_by="none"`, with the reason. This covers `LLMTrader` and `InformedLLMTrader`, through the new slot
+    `LLMTrader.on_unusable`.
+  - each prose LLM trader is checked fail-closed (`check_no_quote_entry`, the `check_entry` pattern). Every method on
+    the no-quote path (`step`, `_choose_price`) must be listed in the `NO_QUOTE_ENTRY` of the class that defines it.
+    A subclass that overrides one undeclared is refused (TypeError); Experiment 1's trader overrides `step`.
+  - valid replies give the same prices as the default mode, but after the first unusable reply the two modes' trader
+    streams diverge, so runs in the two modes are not common-random-number paired from there.
+
+  `no_decision_rate()` sits beside `fallback_rate()` on both models. Known, left for a recorder fix: the v15
+  recorder (`kevin_cda` only) labels every LLM decline `opp … who="rule"`.
 - `python -m baseagent.analytics.defaults list|sync|release-files` and the catalogue
   `baseagent/analytics/catalogs/default-results.json`: the analytics app's default results (Experiment 1: the final v22
   control record and five T51 models), imported straight from the repository into a `defaults` results root, only

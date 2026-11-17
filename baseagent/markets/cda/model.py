@@ -32,7 +32,10 @@ authority. `llm_agents` without a backend fails closed. With `llm_agents` off, s
 golden and parity results are unchanged. LLM traders use `LLMTrader`'s own no-loss ranges (`[1, value]` /
 `[cost, ceiling]`; `ceiling = v_max` under kevin_cda), not Kevin's grid menus, and the `call` institution refuses
 them (they have no sealed-quote method). The CDA period drivers tally `decided_by` each tick
-(`llm_decisions`, `fallback_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
+(`llm_decisions`, `fallback_decisions`, `no_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
+`llm_on_unusable` (since 1.2): "default" (an unusable reply posts the trader's ZI random price) or "no_quote" (it
+posts nothing and draws nothing); "no_quote" is checked against each prose LLM trader's `NO_QUOTE_ENTRY`
+(`baseagent.markets.zi_traders.check_no_quote_entry`) and refused for a class that overrides its decision path.
 
 Who grants the model handle (`llm_access`, plan item T3-1). `"model"` (the default, above): the model holds the
 `CapabilityManager` and grants each LLM trader its handle at construction. `"external"`: the model builds the LLM
@@ -61,8 +64,8 @@ from typing import Callable
 from baseagent import Endowment, Model, RandomActivation  # noqa: E402
 from baseagent.trace import Trace  # noqa: E402
 from ...script_mode import script_options_from
-from ..zi_traders import (LLMTrader, MarketHandle, ZITrader, competitive_equilibrium,  # noqa: E402
-                               make_schedule)
+from ..zi_traders import (LLMTrader, MarketHandle, ZITrader, check_no_quote_entry,  # noqa: E402
+                          check_on_unusable, competitive_equilibrium, make_schedule)
 
 from . import information as _information  # noqa: E402  (P3 replaces the module; looked up at call)
 from .capabilities import ShoutFeed  # noqa: E402
@@ -122,6 +125,8 @@ class CDAMarketModel(Model):
     llm_prompt, llm_script: experimental since 1.2. "prose" (default) builds `llm_agent_cls`/`LLMTrader`; "script"
         builds `ScriptCDATrader`s (ZI-C/ZI-U strategies only) that decide from the `cda.zi` script card
         (`augment.script`); `llm_script` = {"tools": bool, "draws": "live"|"aligned", "extras": ()}.
+    llm_on_unusable: since 1.2. "default" (an unusable prose reply posts the ZI random price) or "no_quote" (it posts
+        nothing and draws nothing; `decided_by="none"`). Prose LLM traders only; script mode never substitutes.
     """
 
     def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
@@ -131,8 +136,10 @@ class CDAMarketModel(Model):
                  max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
                  initial_wealth=0, llm_agents: object = False, backend: object = None, llm_budget=None,
                  llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None,
-                 llm_access: str = "model", llm_prompt: str = "prose", llm_script: object = None) -> None:
+                 llm_access: str = "model", llm_prompt: str = "prose", llm_script: object = None,
+                 llm_on_unusable: str = "default") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        self.llm_on_unusable = check_on_unusable(llm_on_unusable)   # since 1.2; prose LLM traders only
         # Script mode (experimental since 1.2; the Experiment 2 core): LLM traders are `ScriptCDATrader`s over their
         # ZI-C/ZI-U strategy's menu, deciding from the `cda.zi` script card. Prose (the default) is unchanged.
         self._llm_script = script_options_from(llm_prompt, llm_script, llm_agents)
@@ -252,6 +259,9 @@ class CDAMarketModel(Model):
                                      menu=self._menu(*legal), script_options=self._llm_script)
         elif is_llm:
             trader = (self._llm_agent_cls or LLMTrader)(aid=aid, role=role, valuation=valuation)
+            if self.llm_on_unusable == "no_quote":
+                check_no_quote_entry(trader)                               # fail closed (TypeError)
+                trader.on_unusable = "no_quote"
         elif self.institution == "harness" and sname == "ZI-C":
             trader = ZITrader(aid=aid, role=role, valuation=valuation)       # the harness trader itself
         else:
@@ -451,6 +461,11 @@ class CDAMarketModel(Model):
     def fallback_rate(self) -> float:
         total = self.llm_decisions + self.fallback_decisions
         return (self.fallback_decisions / total) if total else 0.0
+
+    def no_decision_rate(self) -> float:
+        """Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes."""
+        total = self.llm_decisions + self.fallback_decisions + self.no_decisions
+        return (self.no_decisions / total) if total else 0.0
 
     def assert_llm_ran(self) -> None:
         """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""
