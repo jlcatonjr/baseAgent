@@ -5,7 +5,7 @@ every submission goes through `Market.submit_bid` / `Market.submit_ask` unchange
 transaction prices are exactly the harness's. On top of that it keeps two model-side records and one public one.
 
 * **Quote lifecycle mirror** (model-side, `quotes`): one record per submission, `qid` in submission order, with
-  the owner's `aid`, side, price and a status in Kevin Vallier's vocabulary (`ac_sim.py`, commit `84042e9`):
+  the owner's `aid`, side, price and a status in the Experiment 1 simulation's vocabulary (`ac_sim.py`, commit `84042e9`):
   `crossed` (the submission traded at once), `taken` (a standing quote that was hit), `cleared` (a same-side
   standing quote removed by a trade), `displaced` (a standing quote improved upon), `standing`, `ignored`
   (did not improve the book), `expired` (still standing when the period ended).
@@ -23,6 +23,9 @@ trade price, `standing`, or `rejected`). Expiry at period end publishes `resolve
 POLA: the market is the model's authority-bearing object; agents reach it only through `MarketHandle`
 (post/observe/own fill) and `ShoutFeed` (public events). Neither exposes `quotes` or `trades`.
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the status vocabulary is Kevin Vallier's, Projects/AgenticCapital/experiment1/sim/ac_sim.py.
 from __future__ import annotations
 
 from dataclasses import dataclass

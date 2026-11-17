@@ -1,6 +1,6 @@
 """Experiment 1's production layer (Agentic Capital), maintained by the harness (K9 step 3; spec Part A, A12).
 
-Kevin Vallier's Experiment 1 keeps its science in its own `experiment1/` directory: the market worlds and the
+Experiment 1 keeps its science in its own `experiment1/` directory: the market worlds and the
 period driver with its per-period checks (`sim/ac_sim.py`), the prompts, the reliability-screen panel and the
 diagnostics' statistics (`sim/screen.py`, `sim/diagnostics.py`), the control runs and the pre-registered analysis.
 This package holds the production layer that the experiment's own code used to carry, moved here unchanged in
@@ -35,6 +35,9 @@ same module object again (`importlib.reload`) is a no-op. A module object whose 
 kept by `sys.modules`; a new import of the same file under the same name replaces that stale binding, so a retry reports
 its own error rather than "already bound". The simulation composes its identity before it binds (N3).
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# Experiment 1's science owner (PI) is Kevin Vallier; its directory is Projects/AgenticCapital/experiment1/.
 import importlib
 import os
 import sys

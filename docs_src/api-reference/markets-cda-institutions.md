@@ -5,7 +5,7 @@
 
 Institutions for `CDAMarketModel` that are not the harness CDA: Experiment 1's CDA variant and the call market.
 
-* `kevin_cda` — Kevin Vallier's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`;
+* `kevin_cda` — Experiment 1's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`;
   `config/experiment1_v8.json`): the harness book and matching rule, grid menus, a fixed number of quote turns,
   the quiescence stop, a first-come-first-served stop at capacity `Q`, and end-of-period expiry and booking of
   late fills. Its period driver lives in `CDAMarketModel._period_kevin` (settings are model parameters).

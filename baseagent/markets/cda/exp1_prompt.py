@@ -1,6 +1,6 @@
 """Experiment 1's tier A and tier B prompts, rendered from a trader's granted views only (plan item T2-4).
 
-Kevin Vallier's renderer (Experiment 1's `sim/prompts.py`, `render`) is reused unchanged. It is
+The Experiment 1 simulation's renderer (`sim/prompts.py`, `render`) is reused unchanged. It is
 loaded by path, from the bytes whose SHA-256 is checked against `PROMPTS_SHA256` (the `prompts` entry of Experiment
 1's recorded code identity, docs/specs/cda-v15-vectors/vectors.json, which is also its hash at v0.1.0), so a changed
 renderer fails closed instead of silently changing the prompts. `ac_sim.py` is never imported (it composes a code
@@ -25,6 +25,9 @@ Default deny: a trader under ``"none"`` (the default) holds none of these views,
 `CapabilityError` on the first one it lacks. Nothing here reads the trader's `MarketHandle` (which can post), the
 model, or another trader.
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the renderer is Kevin Vallier's, Projects/AgenticCapital/experiment1/sim/prompts.py.
 from __future__ import annotations
 
 import hashlib

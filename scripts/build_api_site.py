@@ -811,13 +811,18 @@ def render_cli() -> str:
 # The public changelog edition (P09)
 # ---------------------------------------------------------------------------------------------------------------
 
-# Names to roles, most specific first. CHANGELOG.md keeps the names (it is a governance record and is never edited);
+# Names to roles, most specific first. KEEP IN STEP with PATTERNS in tests/test_public_site_exposure.py (the denylist
+# the built site is scanned with): every name it denies has a role here, and _INTERNAL and _DECISION mirror its path and
+# decision-id patterns. tests/test_public_site_exposure.py::test_changelog_roles_cover_every_denied_name checks the
+# names. Roles only, full names included (operator ruling of 2026-11-17). CHANGELOG.md keeps the names (it is a governance record and is never edited);
 # the site shows this edition. tests/test_public_site_exposure.py scans the built page.
 _ROLES = [
     (r"Jim\s+Caton\s+\(operator,\s*", "the operator ("),
     (r"Kevin\s+Vallier\s+\(PI\)", "the PI"),
     (r"Kevin\s+Vallier\s+as\s+PI", "the PI"),
     (r"Kevin\s+Vallier's\s+decision\s+as\s+PI", "the PI's decision"),
+    (r"John\s+Schuler's", "the co-investigator's"),
+    (r"John\s+Schuler", "the co-investigator"),
     (r"Kevin's\s+and\s+John's", "the investigators'"),
     (r"John\s+and\s+Kevin|Kevin\s+and\s+John", "the investigators"),
     (r"Jim\s+Caton's|Jim's", "the operator's"),
@@ -826,6 +831,10 @@ _ROLES = [
     (r"Kevin\s+Vallier|\bKevin\b", "the PI"),
     (r"John's", "the co-investigator's"),
     (r"\bJohn\b", "the co-investigator"),
+    (r"Vallier's", "the PI's"),
+    (r"\bVallier\b", "the PI"),
+    (r"Schuler's", "the co-investigator's"),
+    (r"\bSchuler\b", "the co-investigator"),
 ]
 _INTERNAL = r"(?:Projects/|tmp/|\.claude/|references/handoffs|workSummaries/)"
 _DECISION = r"D(?!3\b)\d{1,3}"          # a decision id; D3 is the library
@@ -852,6 +861,10 @@ def _sub(pattern: str, repl: str, text: str) -> str:
     return re.sub(pattern, f, text)
 
 
+# A string only this page carries: tests/test_public_site_exposure.py checks the built changelog page has it.
+PUBLIC_CHANGELOG_MARKER = "<!-- baseagent-public-changelog-edition (P09) -->"
+
+
 def render_public_changelog() -> str:
     """CHANGELOG.md with names replaced by roles, internal paths and decision ids removed (the site's edition)."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
@@ -866,7 +879,7 @@ def render_public_changelog() -> str:
     head = ("This is the public edition of the repository's `CHANGELOG.md`: people are named by role (the operator, "
             "the PI and co-investigator of Experiment 1), and internal paths and decision ids are left out. The "
             "repository's file is the record.\n")
-    return GENERATED + "\n" + head + text
+    return GENERATED + PUBLIC_CHANGELOG_MARKER + "\n\n" + head + text
 
 
 # ---------------------------------------------------------------------------------------------------------------

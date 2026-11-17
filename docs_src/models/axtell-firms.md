@@ -31,8 +31,8 @@ the highest utility; break ties within a tolerance with the agent's own `rng`. C
 
 **The schedule.** Not a per-tick scheduler. One period is a fixed number of activations (by default one per agent),
 each picking an agent uniformly at random with replacement and applying its rule. The model then applies nine extension
-operators from Schuler's configuration; upstream and here they are inert, so every flag setting gives the baseline
-trajectory.
+operators from the upstream configuration; upstream and here they are inert, so every flag setting gives the baseline
+trajectory. <!-- source: the upstream configuration is John Schuler's -->
 
 ## What each agent is granted
 
@@ -91,7 +91,7 @@ From the run above (`run_simulation(seed=0, periods=40, n_max=1000)`, every othe
 ## Research material
 
 This model has no formal citation here. The [repository](https://github.com/jlcatonjr/baseAgent)'s Axtell firm model project
-(`AxtellFirmModel`) holds the literature review, the design notes for the port from Schuler's code, and the cross-port results.
+(`AxtellFirmModel`) holds the literature review, the design notes for the port from the upstream code, and the cross-port results.
 <!-- source: Projects/SpecificABMModelResearchProjects/AxtellFirmModel/ -->
 
 [Open Axtell firms in the explorer](../explorer/index.html#/models/axtell)

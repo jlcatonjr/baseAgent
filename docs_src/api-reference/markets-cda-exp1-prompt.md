@@ -5,7 +5,7 @@
 
 Experiment 1's tier A and tier B prompts, rendered from a trader's granted views only (plan item T2-4).
 
-Kevin Vallier's renderer (Experiment 1's `sim/prompts.py`, `render`) is reused unchanged. It is
+The Experiment 1 simulation's renderer (`sim/prompts.py`, `render`) is reused unchanged. It is
 loaded by path, from the bytes whose SHA-256 is checked against `PROMPTS_SHA256` (the `prompts` entry of Experiment
 1's recorded code identity, docs/specs/cda-v15-vectors/vectors.json, which is also its hash at v0.1.0), so a changed
 renderer fails closed instead of silently changing the prompts. `ac_sim.py` is never imported (it composes a code

@@ -1,6 +1,6 @@
 """Trading strategies for `CDAMarketModel`: ZI-C, ZI-U, TAKE, ZIP, GD.
 
-Attribution. The menu-based ZI-C / ZI-U draws, TAKE, ZIP and GD are ported from Kevin Vallier's Experiment 1
+Attribution. The menu-based ZI-C / ZI-U draws, TAKE, ZIP and GD are ported from the Experiment 1
 simulation, `sim/ac_sim.py` at commit `84042e9` (`Run.policy_zi`,
 `policy_take`, `zip_latent` / `zip_posted` / `zip_alter` / `zip_event`, `gd_window` / `gd_belief` / `policy_gd`,
 and the ZIP initialization draws in `Run.__init__`), and follow their configuration `config/experiment1_v8.json`.
@@ -34,6 +34,10 @@ Declared deviations from the published strategies (inherited from Experiment 1's
 * (port) Each GD trader keeps its own copy of the public message history, built from `ShoutFeed` events; Experiment 1's
   run keeps one shared list. Both are functions of the same public events.
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the Experiment 1 simulation is Kevin Vallier's, Projects/AgenticCapital/experiment1/sim/ac_sim.py; the ZIP co-author is recorded in
+# Projects/IntegrationTierA-PersonasAndInformedControls/references/bibliography.bib.
 from __future__ import annotations
 
 import math

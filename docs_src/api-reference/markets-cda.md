@@ -3,7 +3,7 @@
 
 > *Markets* · source [`baseagent/markets/cda/__init__.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/markets/cda/__init__.py) · [open in the explorer](../explorer/index.html#/api/baseagent.markets.cda)
 
-`baseagent.markets.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4).
+`baseagent.markets.cda` — Experiment 1's CDA variant, strategies and a call market as reusable baseAgent models (P4).
 
 Modules: `market` (ObservedMarket, ShoutEvent), `capabilities` (ShoutFeed), `strategies` (CDATrader; ZI-C, ZI-U,
 TAKE, ZIP, GD), `institutions` (clear_call), `model` (CDAMarketModel), `information` (the P3

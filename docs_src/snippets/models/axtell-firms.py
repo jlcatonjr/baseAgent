@@ -1,4 +1,4 @@
-"""Axtell firm formation (Schuler's continuous-effort baseline) on the Python reference."""
+"""Axtell firm formation (the upstream continuous-effort baseline) on the Python reference."""
 from models.axtell_firms import run_simulation
 
 r = run_simulation(seed=0, periods=40, n_max=1000)

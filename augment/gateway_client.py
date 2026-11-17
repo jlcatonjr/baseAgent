@@ -28,6 +28,9 @@ request this client would have to send malformed raises `GatewayProtocolError` b
 The session handle is a bearer credential: it never appears in `repr`, and it is the only authority the client holds.
 The client holds no key and no backend.
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the gateway's placement is decision D25.
 from __future__ import annotations
 
 import hashlib

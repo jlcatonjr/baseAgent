@@ -5,7 +5,7 @@
 
 Trading strategies for `CDAMarketModel`: ZI-C, ZI-U, TAKE, ZIP, GD.
 
-Attribution. The menu-based ZI-C / ZI-U draws, TAKE, ZIP and GD are ported from Kevin Vallier's Experiment 1
+Attribution. The menu-based ZI-C / ZI-U draws, TAKE, ZIP and GD are ported from the Experiment 1
 simulation, `sim/ac_sim.py` at commit `84042e9` (`Run.policy_zi`,
 `policy_take`, `zip_latent` / `zip_posted` / `zip_alter` / `zip_event`, `gd_window` / `gd_belief` / `policy_gd`,
 and the ZIP initialization draws in `Run.__init__`), and follow their configuration `config/experiment1_v8.json`.

@@ -16,6 +16,9 @@ POLA is *by construction of the object graph* (an agent reaches only its endowme
 it is discipline+trust in Python, not a runtime boundary (doc 01 §2). The augmented (LLM) tier is
 where the runtime boundary lives; plain agents are trusted. See `capability.py` and the tests.
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the development metaplan is Projects/CapabilityArchitecture/15-development-metaplan.md.
 from ._version import __version__
 from .agent import Agent
 from .capability import Augmentation, Capability, CapabilityError, Endowment, NO_ENDOWMENT

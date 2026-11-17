@@ -10,7 +10,7 @@ every submission goes through `Market.submit_bid` / `Market.submit_ask` unchange
 transaction prices are exactly the harness's. On top of that it keeps two model-side records and one public one.
 
 * **Quote lifecycle mirror** (model-side, `quotes`): one record per submission, `qid` in submission order, with
-  the owner's `aid`, side, price and a status in Kevin Vallier's vocabulary (`ac_sim.py`, commit `84042e9`):
+  the owner's `aid`, side, price and a status in the Experiment 1 simulation's vocabulary (`ac_sim.py`, commit `84042e9`):
   `crossed` (the submission traded at once), `taken` (a standing quote that was hit), `cleared` (a same-side
   standing quote removed by a trade), `displaced` (a standing quote improved upon), `standing`, `ignored`
   (did not improve the book), `expired` (still standing when the period ended).

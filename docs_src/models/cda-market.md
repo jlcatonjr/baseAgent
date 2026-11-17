@@ -16,7 +16,7 @@ in `docs/specs/cda-v15.spec.md`.
 
 - `"harness"`: the ZI traders' period, step for step. With the same schedule, all ZI-C traders and the same seed, its
   transactions are byte-identical to `ZIMarketModel`.
-- `"kevin_cda"`: a port of Kevin Vallier's CDA variant. Prices come from a grid menu; a period has a fixed number of
+- `"kevin_cda"`: a port of Experiment 1's CDA variant. <!-- source: the variant is Kevin Vallier's --> Prices come from a grid menu; a period has a fixed number of
   quote turns, stops early when quiet or when an optional capacity `Q` is reached, and at the end expires standing
   quotes and books late fills.
 - `"call"`: a uniform-price call market. Each trader submits one sealed quote per period, and the market clears the
@@ -25,8 +25,8 @@ in `docs/specs/cda-v15.spec.md`.
 A posted-offer institution is deferred and refused.
 
 **Strategies.** `ZI-C`, `ZI-U`, `TAKE`, `ZIP` and `GD`, one name for all traders or one per trader. The strategies are
-ported from Kevin Vallier's Experiment 1 simulation, and their docstring lists the declared deviations from the
-published versions. `ZIP` and `GD` learn from public market events and are refused under the call market.
+ported from the Experiment 1 simulation, and their docstring lists the declared deviations from the
+published versions. <!-- source: the Experiment 1 simulation is Kevin Vallier's --> `ZIP` and `GD` learn from public market events and are refused under the call market.
 
 **The agents.** Under `"harness"` a ZI-C trader is the plain `ZITrader`. Otherwise a trader is a `CDATrader`: the same
 trader plus a strategy object, its legal price range and its price menu, which the model sets at construction. Every

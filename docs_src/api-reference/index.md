@@ -33,7 +33,7 @@ The double-auction markets packaged since 0.2 (`baseagent.markets`): zero-intell
 | Module | Public names | Summary |
 |---|---|---|
 | [`baseagent.markets.zi_traders`](markets-zi-traders.md) | 6 | Zero-Intelligence Traders (Gode &amp; Sunder 1993) on the baseAgent POLA core. |
-| [`baseagent.markets.cda`](markets-cda.md) | 1 | `baseagent.markets.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4). |
+| [`baseagent.markets.cda`](markets-cda.md) | 1 | `baseagent.markets.cda` — Experiment 1's CDA variant, strategies and a call market as reusable baseAgent models (P4). |
 | [`baseagent.markets.cda.strategies`](markets-cda-strategies.md) | 4 | Trading strategies for `CDAMarketModel`: ZI-C, ZI-U, TAKE, ZIP, GD. |
 | [`baseagent.markets.cda.institutions`](markets-cda-institutions.md) | 3 | Institutions for `CDAMarketModel` that are not the harness CDA: Experiment 1's CDA variant and the call market. |
 | [`baseagent.markets.cda.market`](markets-cda-market.md) | 2 | `ObservedMarket`: the harness CDA order book plus a quote lifecycle and public shout events. |

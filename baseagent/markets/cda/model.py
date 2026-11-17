@@ -8,7 +8,7 @@ Institutions (P4 plan §3):
   transactions are byte-identical to `ZIMarketModel` (the golden test). `period_rules="booked"` (since 1.2, harness
   only) stops after `quiescence` trade-less ticks whatever the book and books every outstanding fill at the end of the
   period through `strategies.settle`, as `ZIMarketModel(period_rules="booked")` does (a second golden test).
-* `"kevin_cda"` — Kevin Vallier's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
+* `"kevin_cda"` — Experiment 1's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
   grid menus (buyer `[c_min, value]`, seller `[cost, v_max]`), `turns` quote turns, the quiescence stop,
   first-come-first-served stop at capacity `Q`, and end-of-period expiry of standing quotes and booking of late
   fills.
@@ -57,6 +57,9 @@ one event per trade, and a `metadata` block (institution, information treatment,
 attribution; since 1.2 also `period_rules`, `llm_membership`, `llm_on_unusable`, `quiescence`, `max_ticks`, `turns`
 and `stop_codes`).
 """
+
+# Provenance (kept out of the public docs, which name roles only: P09):
+# the kevin_cda institution is Kevin Vallier's CDA variant, Projects/AgenticCapital/experiment1/sim/ac_sim.py.
 from __future__ import annotations
 
 import hashlib

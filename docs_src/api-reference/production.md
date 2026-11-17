@@ -5,7 +5,7 @@
 
 Experiment 1's production layer (Agentic Capital), maintained by the harness (K9 step 3; spec Part A, A12).
 
-Kevin Vallier's Experiment 1 keeps its science in its own `experiment1/` directory: the market worlds and the
+Experiment 1 keeps its science in its own `experiment1/` directory: the market worlds and the
 period driver with its per-period checks (`sim/ac_sim.py`), the prompts, the reliability-screen panel and the
 diagnostics' statistics (`sim/screen.py`, `sim/diagnostics.py`), the control runs and the pre-registered analysis.
 This package holds the production layer that the experiment's own code used to carry, moved here unchanged in
