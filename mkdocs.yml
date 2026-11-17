@@ -18,6 +18,7 @@ exclude_docs: |
   models/_generated/
   reference/_generated/
   guides/_generated/
+  project/_generated/
 
 theme:
   name: material

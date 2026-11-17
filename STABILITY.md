@@ -10,8 +10,8 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 baseAgent is at **1.x** (currently `1.2.0.dev0` on `main`; `1.1.0` is the latest release, on `release/1.1`; `1.0.1`
 is the latest on `release/1.0`; single source `baseagent/_version.py`). 1.1.0 matches the agentteams, researchteam and mathAgents
-v1.1.0 releases it pins (Jim, 9 November 2026; it replaces the 2.0.0 label of 6 November, under which no release
-was made). From 1.0.0 baseAgent follows Semantic Versioning for the public surface below:
+v1.1.0 releases it pins (the operator, 9 November 2026; it replaces the 2.0.0 label of 6 November, under which no release
+was made). <!-- source: Jim, 9 November 2026 --> From 1.0.0 baseAgent follows Semantic Versioning for the public surface below:
 - a patch release (1.1.x) only fixes defects;
 - a minor release (1.x.0) only adds;
 - a change that breaks a public name, signature, documented behaviour or file format waits for 2.0.0.
@@ -21,9 +21,10 @@ change in any release. Maintenance: `release/1.1` was cut at the 1.1.0 release a
 takes fixes on request; `main` is the next release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
 v0.2.9 for the replacement, moved and added models, configurations v17 to v22), with fixes on `release/0.2`. The 0.1
-import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0
-(D29). Experiment 1 is reproduced
-from its 0.2.x tags and wheels, never from `main` (`Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md`).
+import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0. <!-- source: decision D29 -->
+Experiment 1 is reproduced
+from its 0.2.x tags and wheels, never from `main` (Experiment 1's `REPRODUCING-v1.0.md`).
+<!-- source: Projects/AgenticCapital/experiment1/REPRODUCING-v1.0.md -->
 
 ## Public (documented) surface
 
@@ -35,7 +36,7 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   `LocaleView.tally` and the `Neighbour` facets `neighbours()` returns for a view minted with `expose`.
 - **Deprecated in 1.1, changed in 2.0:** `LocaleView.neighbours()` on a view minted without `expose` returns agent
   objects and warns (`DeprecationWarning`, once per process); in 2.0 it returns facets. Already in 1.1, an `Endowment`
-  refuses an `Augmentation` together with such a view (Jim's ruling of 2026-10-22).
+  refuses an `Augmentation` together with such a view (the operator's ruling of 2026-10-22). <!-- source: Jim's ruling of 2026-10-22 -->
 - `augment.__all__`, **except** `augmented_goose_backend`: `Ask`, `AskError`, `CapabilityManager`, `ModelAccess`,
   `ModelBackend`, `assert_tier_ran`, `fallback_share`, `outcome_shift`, `exceeds_noise`, `two_control`,
   `mechanism_report`, `MechanismReport`, `Caveat`, `CaveatSet`, `Decision`, `NO_CAVEATS`, `PINNED_VOCABULARY`,
@@ -118,7 +119,7 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   driver a 0.2 module or the reverse. Run each in its own process (`tests/test_api_02.py` checks that the clone wins
   when it is first on the path).
 - LLM-augmented paths (live model calls, Goose, the OpenRouter backends).
-- **Analytics, experimental since 2026-10-30** (report `Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md`):
+- **Analytics, experimental since 2026-10-30** (the VisualizationAndTrace analytics report, doc 06): <!-- source: Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md -->
   `baseagent.analytics` (declarations, collection, run records, the batch runner, `OutputDir`, and
   `baseagent.analytics.results`: the registry of results folders, `record` and the read-only server), the schemas
   `experiment.schema.json` (`baseagent-experiment/v1`), `release.schema.json` (`baseagent-release/v1`),

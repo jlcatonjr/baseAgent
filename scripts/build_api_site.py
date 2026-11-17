@@ -11,6 +11,8 @@ What it writes (and, with `--check`, verifies are current; exit 1 with a list of
   path outside `docs_src/`; `--check` fails when a copy differs from its source.
 - `docs_src/models/_generated/`: each Models page's grant table, parameter table and reference list.
 - `docs_src/reference/_generated/cli.md`: the check runners' command-line options.
+- `docs_src/project/_generated/changelog-public.md`: the public edition of `CHANGELOG.md` the site shows, with names
+  replaced by roles and internal paths and decision ids removed (P09; `CHANGELOG.md` itself is never edited).
 
 Scope is the public surface listed in STABILITY.md, held in `SURFACE` below; nothing else is documented. A name
 exported by a module's `__all__` but absent from STABILITY.md is listed on its page as "exported, not covered", never
@@ -147,6 +149,7 @@ MODEL_PAGES = [
 ]
 MODELS_GEN = DOCS / "models" / "_generated"
 REFERENCE_GEN = DOCS / "reference" / "_generated"
+PROJECT_GEN = DOCS / "project" / "_generated"
 CHECK_RUNNERS = ["trace", "manifest", "drift"]
 REFERENCED_PAGES = ["security-model.md", "known-limitations.md"]   # top-level pages with `<!-- cite:Key -->` markers
 
@@ -805,6 +808,68 @@ def render_cli() -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# The public changelog edition (P09)
+# ---------------------------------------------------------------------------------------------------------------
+
+# Names to roles, most specific first. CHANGELOG.md keeps the names (it is a governance record and is never edited);
+# the site shows this edition. tests/test_public_site_exposure.py scans the built page.
+_ROLES = [
+    (r"Jim\s+Caton\s+\(operator,\s*", "the operator ("),
+    (r"Kevin\s+Vallier\s+\(PI\)", "the PI"),
+    (r"Kevin\s+Vallier\s+as\s+PI", "the PI"),
+    (r"Kevin\s+Vallier's\s+decision\s+as\s+PI", "the PI's decision"),
+    (r"Kevin's\s+and\s+John's", "the investigators'"),
+    (r"John\s+and\s+Kevin|Kevin\s+and\s+John", "the investigators"),
+    (r"Jim\s+Caton's|Jim's", "the operator's"),
+    (r"Jim\s+Caton|\bJim\b", "the operator"),
+    (r"Kevin\s+Vallier's|Kevin's", "the PI's"),
+    (r"Kevin\s+Vallier|\bKevin\b", "the PI"),
+    (r"John's", "the co-investigator's"),
+    (r"\bJohn\b", "the co-investigator"),
+]
+_INTERNAL = r"(?:Projects/|tmp/|\.claude/|references/handoffs|workSummaries/)"
+_DECISION = r"D(?!3\b)\d{1,3}"          # a decision id; D3 is the library
+_DECISIONS = [
+    (rf"\s*\({_DECISION}(?:,\s*{_DECISION})*\)", ""),                                 # " (D73)"
+    (rf"\bdecisions\s+{_DECISION}(?:,\s*{_DECISION})*(?:,?\s*and\s+{_DECISION})?\b", "recorded decisions"),
+    (rf"\bdecision\s+{_DECISION}\b", "a recorded decision"),
+    (rf"\bas\s+{_DECISION}\s+decided\b", "as decided"),
+    (rf"(?<=\(){_DECISION},\s*", ""),                                                   # "(D51, Jim, ...)"
+    (rf"[,;]\s*{_DECISION}\b(?=[),;])", ""),                                            # "(T5-1, D32)"
+    (rf"\b{_DECISION}\b", "a recorded decision"),
+]
+
+
+def _sentence_start(text: str, i: int) -> bool:
+    line = text[text.rfind("\n", 0, i) + 1:i]
+    head = line.rstrip(" *_(")
+    return not head.strip(" -") or head.rstrip().endswith((".", "!", "?")) and not head.endswith("(")
+
+
+def _sub(pattern: str, repl: str, text: str) -> str:
+    def f(m: re.Match) -> str:
+        return repl[:1].upper() + repl[1:] if repl and _sentence_start(text, m.start()) else repl
+    return re.sub(pattern, f, text)
+
+
+def render_public_changelog() -> str:
+    """CHANGELOG.md with names replaced by roles, internal paths and decision ids removed (the site's edition)."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    text = text.split("\n", 1)[1] if text.startswith("# ") else text      # the page has its own title
+    for pat, repl in _ROLES:
+        text = _sub(pat, repl, text)
+    text = re.sub(rf"\(`[^`\n]*{_INTERNAL}[^`\n]*`\)", "*(internal)*", text)
+    text = re.sub(rf"`[^`\n]*{_INTERNAL}[^`\n]*`", "*(internal)*", text)
+    text = re.sub(rf"[\w./-]*{_INTERNAL}[\w./-]*", "*(internal)*", text)
+    for pat, repl in _DECISIONS:
+        text = _sub(pat, repl, text)
+    head = ("This is the public edition of the repository's `CHANGELOG.md`: people are named by role (the operator, "
+            "the PI and co-investigator of Experiment 1), and internal paths and decision ids are left out. The "
+            "repository's file is the record.\n")
+    return GENERATED + "\n" + head + text
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------------------------------------------
 
@@ -830,6 +895,7 @@ def outputs() -> dict[Path, bytes]:
         if refs is not None:
             files[REFERENCE_GEN / f"{Path(page).stem}-references.md"] = refs.encode()
     files[REFERENCE_GEN / "cli.md"] = render_cli().encode()
+    files[PROJECT_GEN / "changelog-public.md"] = render_public_changelog().encode()
     return files
 
 
@@ -844,7 +910,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     files = outputs()
     expected_dirs = {API_DIR, EXPLORER / "endojs", EXPLORER / "endojs" / "core", EXPLORER / "endojs" / "models",
-                     MODELS_GEN, REFERENCE_GEN}
+                     MODELS_GEN, REFERENCE_GEN, PROJECT_GEN}
     strays = [p for d in expected_dirs if d.is_dir() for p in d.iterdir()
               if p.is_file() and p not in files and p.suffix in (".md", ".mjs")]
     if a.check:

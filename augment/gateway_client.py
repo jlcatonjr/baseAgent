@@ -1,9 +1,9 @@
 """augment.gateway_client — the client side of the shared LLM gateway protocol, v1 (baseAgent 0.2, plan item T2-8).
 
-Decision D25 places the shared gateway (plan item T4-9, not built here) in one Python process on a Unix-domain socket
-(`docs/reviews/llm-gateway-placement-2026-10-12.security-review.md`). This module is the protocol's Python client and
-its pure encoders, so a language port, the Wasm host and the gateway agree on one wire format. The full protocol is
-`docs/specs/gateway-client-protocol.md`.
+A recorded design decision places the shared gateway (plan item T4-9, not built here) in one Python process on a
+Unix-domain socket (`docs/reviews/llm-gateway-placement-2026-10-12.security-review.md`). This module is the protocol's
+Python client and its pure encoders, so a language port, the Wasm host and the gateway agree on one wire format.
+The full protocol is `docs/specs/gateway-client-protocol.md`.
 
 Wire format (one request per connection):
   * the client connects to the socket (AF_UNIX, SOCK_STREAM), sends ONE request line and reads ONE reply line; the

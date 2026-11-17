@@ -39,8 +39,8 @@ information: treatment passed to `baseagent.markets.cda.information.mint` ("none
 seed: model seed (scheduler RNG and per-trader substreams).
 ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
 c_min, v_max: the price band for grid menus (defaults: min cost, max value).
-grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).
-turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).
+grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Experiment 1's config).
+turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Experiment 1's 20 and 8).
 max_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).
 Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
 k, price_pair: call-market price weight and marginal pair (see `clear_call`).

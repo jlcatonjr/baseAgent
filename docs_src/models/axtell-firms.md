@@ -8,8 +8,9 @@ distribution of firm sizes, while effort in large firms falls through free-ridin
 
 ## How it works
 
-`models/axtell_firms.py` ports John Schuler's continuous-effort baseline of Axtell's model (`firmsAgents`, commit
+`models/axtell_firms.py` ports the project's continuous-effort baseline of Axtell's model (`firmsAgents`, commit
 `9ec1b58`); its docstring maps each function to the Julia file it follows.
+<!-- source: firmsAgents is John Schuler's code -->
 
 **The economics.** Output is `O(E) = a*E + b*E^beta`, shared equally among a firm's members. An agent with preference
 `theta` and effort `e` has utility `U = (O(e + E_others) / N)^theta * (1 - e)^(1 - theta)`. Its optimal effort comes
@@ -89,8 +90,8 @@ From the run above (`run_simulation(seed=0, periods=40, n_max=1000)`, every othe
 
 ## Research material
 
-This model has no formal citation here. The repository's
-[Axtell firm model project](https://github.com/jlcatonjr/baseAgent/blob/main/Projects/SpecificABMModelResearchProjects/AxtellFirmModel/)
-holds the literature review, the design notes for the port from Schuler's code, and the cross-port results.
+This model has no formal citation here. The [repository](https://github.com/jlcatonjr/baseAgent)'s Axtell firm model project
+(`AxtellFirmModel`) holds the literature review, the design notes for the port from Schuler's code, and the cross-port results.
+<!-- source: Projects/SpecificABMModelResearchProjects/AxtellFirmModel/ -->
 
 [Open Axtell firms in the explorer](../explorer/index.html#/models/axtell)

@@ -86,10 +86,9 @@ contributors, and its handoff plan records that the check against a real z-Tree 
 **Choose your path.** ZTreeTranslation's pages are in the repository, so the first two links are readable by
 collaborators until the repository is made public.
 
-1. [ZTreeTranslation overview](https://github.com/jlcatonjr/baseAgent/blob/main/Projects/ZTreeTranslation/00-README.md)
-   *(repository)*
-2. [The translation guide](https://github.com/jlcatonjr/baseAgent/blob/main/Projects/ZTreeTranslation/02-translation-guide.md)
-   *(repository)*
+1. The ZTreeTranslation overview (`00-README.md`) in the [repository](https://github.com/jlcatonjr/baseAgent)
+2. The translation guide (`02-translation-guide.md`) in the [repository](https://github.com/jlcatonjr/baseAgent)
+   <!-- source: Projects/ZTreeTranslation/00-README.md; Projects/ZTreeTranslation/02-translation-guide.md -->
 3. [Concepts](concepts.md): how an endowment bounds what an agent can see and do
 4. [Designing capabilities](guides/designing-capabilities.md)
 5. [Adding an LLM](guides/adding-an-llm.md), for LLM-augmented subjects

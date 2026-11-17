@@ -1,8 +1,8 @@
 """baseAgent — a POLA-enforcing agent-based-modeling framework (runnable Python reference core).
 
 This package is the **runnable reference implementation of Tracks A (core ABM engine) + B (capability
-model & endowment)** from the development metaplan (`Projects/CapabilityArchitecture/15-development-
-metaplan.md`), realizing the base agent model of doc `01`. It is a *reference/validation* build in
+model & endowment)** from the development metaplan (CapabilityArchitecture doc `15`),
+realizing the base agent model of doc `01`. It is a *reference/validation* build in
 Python (a target language, doc `08`); the Endo.js and C anchors (Track E) and the WASM confinement of
 the augmented tier (Tracks C/D) remain operator-OOB / gated.
 

@@ -10,7 +10,7 @@
 // period_price), reproduction_criteria/can_reproduce/make_child, apply_crossover. Orchestration
 // (landscape peaks, step() order, collectors) is verbatim from models/sugarscape.py.
 //
-// CANONICAL CONFIG (plan D2): exchange=True, reproduction=True, herding=True, decisions="rule",
+// CANONICAL CONFIG (the DGA plan's): exchange=True, reproduction=True, herding=True, decisions="rule",
 // breeds="basic". decisions="rule" ⇒ no trade backend ⇒ every agent's reservation markup stays 1.0
 // (no augment). This file implements the Basic breed (what makes mean_r / basic_share / mean_gamma
 // meaningful) alongside the Optimizer it inherits from.
@@ -502,7 +502,7 @@ export class SugarscapeExchangeModel extends Model {
     visionMax = 6, metabolismMax = 4, spiceMetabolismMax = 4,
     sugarMin = 5, sugarMax = 25, spiceMin = 5, spiceMax = 25,
     seed = 0,
-    // canonical config (plan D2)
+    // canonical config (the DGA plan's)
     reproduction = true, herding = true, breeds = "basic",
     crossoverRate = 0.5, landscape = "peaks",
   } = {}) {
@@ -792,7 +792,7 @@ export class SugarscapeExchangeModel extends Model {
   }
 
   // -- render accessors (mirror the single-good sugarscape.mjs surface) ---------------------------
-  /** Combined-resource heatmap cells as [x, y, level] where level = sugar+spice at the cell (D7). */
+  /** Combined-resource heatmap cells as [x, y, level] where level = sugar+spice at the cell. */
   occupiedCells() {
     const combined = new Map(); // "x,y" -> sugar+spice
     for (const good of this.field.goods) {

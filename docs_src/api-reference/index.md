@@ -35,12 +35,12 @@ The double-auction markets packaged since 0.2 (`baseagent.markets`): zero-intell
 | [`baseagent.markets.zi_traders`](markets-zi-traders.md) | 6 | Zero-Intelligence Traders (Gode &amp; Sunder 1993) on the baseAgent POLA core. |
 | [`baseagent.markets.cda`](markets-cda.md) | 1 | `baseagent.markets.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4). |
 | [`baseagent.markets.cda.strategies`](markets-cda-strategies.md) | 4 | Trading strategies for `CDAMarketModel`: ZI-C, ZI-U, TAKE, ZIP, GD. |
-| [`baseagent.markets.cda.institutions`](markets-cda-institutions.md) | 3 | Institutions for `CDAMarketModel` that are not the harness CDA: Kevin's CDA variant and the call market. |
+| [`baseagent.markets.cda.institutions`](markets-cda-institutions.md) | 3 | Institutions for `CDAMarketModel` that are not the harness CDA: Experiment 1's CDA variant and the call market. |
 | [`baseagent.markets.cda.market`](markets-cda-market.md) | 2 | `ObservedMarket`: the harness CDA order book plus a quote lifecycle and public shout events. |
 | [`baseagent.markets.cda.capabilities`](markets-cda-capabilities.md) | 1 | `ShoutFeed`: the capability that delivers public market events to a learner (ZIP, GD). |
 | [`baseagent.markets.cda.information`](markets-cda-information.md) | 7 | Information treatments as capability grants (P3: the Hayek hypothesis, Smith 1982). |
 | [`baseagent.markets.cda.exp1_prompt`](markets-cda-exp1-prompt.md) | 4 | Experiment 1's tier A and tier B prompts, rendered from a trader's granted views only (plan item T2-4). |
-| [`baseagent.markets.cda.v15`](markets-cda-v15.md) | 6 | `baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3; decision D14). |
+| [`baseagent.markets.cda.v15`](markets-cda-v15.md) | 6 | `baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3). |
 
 ## Production layer
 
