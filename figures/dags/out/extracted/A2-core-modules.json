@@ -205,7 +205,7 @@
   {
    "evidence": [
     {
-     "lines": "41",
+     "lines": "44",
      "path": "augment/gateway_client.py"
     }
    ],
@@ -348,7 +348,7 @@
   {
    "evidence": [
     {
-     "lines": "27",
+     "lines": "30",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -359,7 +359,7 @@
   {
    "evidence": [
     {
-     "lines": "19",
+     "lines": "22",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -370,7 +370,7 @@
   {
    "evidence": [
     {
-     "lines": "20",
+     "lines": "23",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -381,7 +381,7 @@
   {
    "evidence": [
     {
-     "lines": "22",
+     "lines": "25",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -392,7 +392,7 @@
   {
    "evidence": [
     {
-     "lines": "23",
+     "lines": "26",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -403,7 +403,7 @@
   {
    "evidence": [
     {
-     "lines": "21",
+     "lines": "24",
      "path": "baseagent/__init__.py"
     }
    ],
@@ -1319,7 +1319,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "4ca343effbb2dd260e8069ebd0fb6e6565e593cb26a304decfeadd8153f22a52",
+  "inputs_sha256": "b4574356fc75af52f2b4cf4c72b80aa0b9e0907fc52632270f92257cf8cae30f",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",
