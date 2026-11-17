@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-16T15:30:54.961471+00:00",
+  "generated_at": "2026-11-17T11:37:36.915292+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "generic",
   "source_dir": ".github/agents",
@@ -151,7 +151,7 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "170c0bc82d1628cd764b4f3cd42e70443ab07d1d343efe225c6e90f0b81fef80"
+      "sha256": "b044ccb2b1dfb2927b481296834db3036ca549d4286114c4cc72ce94e8421daf"
     },
     {
       "path": "agents/statement-formalizer.agent.md",
@@ -203,7 +203,7 @@
     },
     {
       "path": "copilot-instructions.md",
-      "sha256": "34802875834ab9fa5fee6d5a0b1a986145fdcc3bae3783ca9ef60b62b375f07e"
+      "sha256": "6883d59b31ebb5b62e5d2eb0e471a075196d7a94a8e454b310f34b273f1fdb32"
     }
   ],
   "inventory_count": 49,
