@@ -1,0 +1,20 @@
+# pip constraints for baseAgent's `stats` extra (agenticstats @ 58071879), vetted under Rule S-10 on 2026-11-17:
+# every pin is the latest stable release past the 14-day cooldown, with no OSV entry (including MAL-*).
+# Evidence: references/pin-evidence/2026-11-17-agenticstats.md. Use it on every install of the extra:
+#   pip install -c Projects/AgenticCapital/Statistics/stats-constraints.txt -e ".[stats]"
+# Without it, pip picks numpy 2.5.5 (2 days old), pandas 3.1.1 (13 days), narwhals 2.29.0 (0 days) and, on
+# Python 3.13+, the pre-release wrapt 2.6.0.dev1 (formulaic requires wrapt>=1.17.0rc1 there).
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.0
+statsmodels==0.15.0
+PyYAML==6.0.3
+patsy==1.0.3
+formulaic==1.2.2
+interface_meta==2.0.1
+narwhals==2.28.0
+packaging==26.3
+python-dateutil==4.0.0
+typing_extensions==4.16.0
+tzdata==2026.6
+wrapt==2.5.2
