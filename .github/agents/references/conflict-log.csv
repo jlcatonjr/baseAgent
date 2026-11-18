@@ -35,3 +35,6 @@ date,category,code,severity,file,description,status,resolution
 2026-11-16,STALE_REFERENCE,SR,MINOR,P06,outdated S-10 citation,FIXED,current rendered rule
 2026-11-16,CLAIM_CONFLICT,CC,MINOR,P04,1.2.x fix with no 1.2 release,FIXED,1.2.0
 2026-11-16,CLAIM_CONFLICT,CC,MINOR,P02,require_verified_v02 vs require_paid_exp2,FIXED,require_paid_exp2
+2026-11-18,CLAIM_CONFLICT,CC,MINOR,docs/operator/agenticstats-access.md,Validation-status ladder omitted proposed and deprecated (agenticStats catalog/vocab/facets.yaml),FIXED,Ladder now lists all statuses
+2026-11-18,CLAIM_CONFLICT,CC,MINOR,docs/operator/agenticstats-access.md,Review rule weaker than agenticStats CONTRIBUTING.md (human non-author; agents never approve),FIXED,Wording aligned with CONTRIBUTING.md
+2026-11-18,CLAIM_CONFLICT,CC,MINOR,Projects/AgenticCapital/Statistics/AGENTICSTATS.md; .github/agents/references/adjacent-repos.md,"Called all methods ""validated"" though several entries are only documented",FIXED,"""each with a stated validation status"""
