@@ -1,13 +1,21 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-17T11:37:36.031382+00:00",
+  "generated_at": "2026-11-18T20:03:16.681841+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "claude",
   "source_dir": ".github/agents",
   "source_hashes": [
     {
+      "path": "agents/abm-methodology-expert.agent.md",
+      "sha256": "12a5475758bcdd134b9309a1e9d02a5b3ee8f6f15602c5127b39f571641bb82c"
+    },
+    {
       "path": "agents/adversarial.agent.md",
       "sha256": "0dc2c75319d0a128e5aa4367d7457e1a484fc7578a49ef4e6839d31021966856"
+    },
+    {
+      "path": "agents/agent-computation-expert.agent.md",
+      "sha256": "b1fbd05c2a6e7dffd3770d89a2505244da23559b3a96c1234acfde5296911c35"
     },
     {
       "path": "agents/agent-refactor.agent.md",
@@ -58,6 +66,14 @@
       "sha256": "87e3bf196f1567815ba3ca92ad73c7bb119d195d0f5daa32e7ba77b616468daa"
     },
     {
+      "path": "agents/d3-expert.agent.md",
+      "sha256": "2ea5b51a02eeb277ada679613fe773babd1b3e4f8441fb968d34f11fa2fa7b4f"
+    },
+    {
+      "path": "agents/data-exploration-expert.agent.md",
+      "sha256": "c3e211d78b958cab42ab23bf1401ef24ccf94cfd41824d6ab276f842a2b20175"
+    },
+    {
       "path": "agents/engine-advisor.agent.md",
       "sha256": "2d2df6fc7de8ea126cd3d8705f6906be866758ea82dbbd50ff122537c08f22a1"
     },
@@ -72,6 +88,10 @@
     {
       "path": "agents/git-operations.agent.md",
       "sha256": "23f7346525fe5fed97f7d9ac184742a996dc15721f86bf4eb6188b99aa1274b3"
+    },
+    {
+      "path": "agents/harness-architect.agent.md",
+      "sha256": "9a39324d05fa5fa75443afa41154ca9b6de8c89e90a3f3bdc9e063d0c6be09d2"
     },
     {
       "path": "agents/interpretation-advisor.agent.md",
@@ -111,7 +131,7 @@
     },
     {
       "path": "agents/orchestrator.agent.md",
-      "sha256": "86cc7af7934174d04212916feb60c9c6414e188c86045cc220b2944d78891f4d"
+      "sha256": "bc9b66a86addaed8e5b7de51f0aa7f22d39dd3f17473bd9998102f2ecd2b45d6"
     },
     {
       "path": "agents/output-compiler.agent.md",
@@ -151,7 +171,7 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "b044ccb2b1dfb2927b481296834db3036ca549d4286114c4cc72ce94e8421daf"
+      "sha256": "e5760e8a36e4677538e8a2e0e42e47306d0558cf836aedd762a67322724e7bc9"
     },
     {
       "path": "agents/statement-formalizer.agent.md",
@@ -186,6 +206,10 @@
       "sha256": "a89e82a6356844acf145846d99d2d77673dd7f13c76c86221873ca87b384e576"
     },
     {
+      "path": "agents/ux-designer.agent.md",
+      "sha256": "999f1f582b2177605362c3310c91a624852ba4c47a169dff7d2e3c231ac4450a"
+    },
+    {
       "path": "agents/visual-designer.agent.md",
       "sha256": "69a924b23497c5e01c489d4e14d29c520407a7e6342b466bfdf8de4620c01319"
     },
@@ -203,9 +227,9 @@
     },
     {
       "path": "copilot-instructions.md",
-      "sha256": "6883d59b31ebb5b62e5d2eb0e471a075196d7a94a8e454b310f34b273f1fdb32"
+      "sha256": "f6292b4fa6b4191d70e99260fb3a5a03e6afa80ba64281bcc419304e803f0229"
     }
   ],
-  "inventory_count": 49,
+  "inventory_count": 55,
   "bridge_version": "1"
 }

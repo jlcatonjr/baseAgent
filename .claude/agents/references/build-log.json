@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-11-17T11:35:59.078892+00:00",
+  "generated_at": "2026-11-18T20:01:46.890477+00:00",
   "project_name": "baseAgent",
   "framework": "claude",
   "project_type": "mixed",
@@ -576,12 +576,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "8aef26604f911932",
+  "manifest_fingerprint": "3483755825ca0581",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.reference.md": "79060c7f13c3feff",
-    "references/security-vulnerability-watch.json": "2c677c39fe2d21f5",
-    "security.md": "9bdb7b82cd42ad1f",
+    "references/security-vulnerability-watch.reference.md": "c1c512d8c76b3eb7",
+    "references/security-vulnerability-watch.json": "90b55a0e5ba7bba8",
+    "security.md": "7725d4d8696b1fdc",
     "../skills/tool-pandoc/SKILL.md": "334f1249b8bc816d",
     "references/security-linux-hardening.reference.md": "cf234dda730f9f5e",
     "references/security-macos-hardening.reference.md": "aacb0ff67e8c9738",
@@ -595,10 +595,10 @@
     "references/skill-generation.reference.md": "7fde17640c5bc1eb",
     "references/retrieval-integration.reference.md": "e9d2f2720220179f",
     "references/retrieval-trigger-contract.reference.md": "d7d720e1c84c4a03",
-    "../CLAUDE.md": "6defb76b6437e425",
+    "../CLAUDE.md": "b6ce8f00fbd9fb2c",
     "SETUP-REQUIRED.md": "ec5cc6c80bcbe2ea",
     "references/runtime-handoffs.json": "73db37071b0b8b4e",
-    "orchestrator.md": "bc2678268acb9471",
+    "orchestrator.md": "c23e5602cb997e84",
     "navigator.md": "723c418bb092c99f",
     "code-hygiene.md": "767f6d8084896d21",
     "adversarial.md": "cbc30e263c2eef91",
@@ -905,7 +905,7 @@
     ".claude/agents/orchestrator.md": {
       "constitutional_core": "f05ead693f33d316cc83453eb195d232f5ac76cd36d8cce45b3605e14747def4",
       "authority_hierarchy": "e32eb9500da1af2d0247640410c129472c9067796dbfeaf0df06c3d3be0c6d84",
-      "routing_table_rows": "904a24e847963bb5505d046e55ded75565d771ddf1b70218cd53815d676f3e78",
+      "routing_table_rows": "d19b1a8cab721570e8fdbfd1a95a92436a2290f85facf55863492c6e031039db",
       "update_compatibility_source_pack": "24662ea1c046bf2831dfa898b937114683aa5e9ca695b243aaf3241ca6ab34ea",
       "available_workflows": "51ab71f0c35721dc7204a09705fb7221f3337cb0dd688bef5deb7990f1e9b604"
     },
@@ -958,7 +958,7 @@
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
       "security_rules_invariant": "0e9afde28ab5057420cf7ed4e94bb92e29e3aec0a1fb58335bf95d35834ec2f6",
-      "threat_intelligence": "b861416a1b3cf7b6c79b8548039cf01403340288df30480456ec6a5c1c9815af",
+      "threat_intelligence": "c1438f9b652e1e256267d3e467b3ffb17c2955bb51d8485ef37ad3cf22b29778",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501"
     },
     ".claude/agents/statement-formalizer.md": {
@@ -1018,7 +1018,7 @@
       "*": "d752d4ab383a73e071cb7c35092a1d4536fa130bea5b0a301fa98d40e3291683"
     },
     "AGENTS.override.md": {
-      "*": "fbd2e33a11616e3ebe2d3860974ff5a35380918c48819af31f49e7191969d884"
+      "*": "98d36a755671401cba78718c5b017b60125e616fd7c171fbf0c403008f9c51c9"
     }
   }
 }
