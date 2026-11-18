@@ -10,6 +10,9 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- A `stats` extra pinned to agenticStats `58071879` (private, over SSH), with an S-10 constraints file
+  *(internal)* and a guide for the investigators
+  *(internal)*. It isn't in the base install or in CI.
 - **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
   LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
   output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,
