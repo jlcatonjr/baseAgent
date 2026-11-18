@@ -23,6 +23,9 @@ private and is never published.
   - **Configuration skeleton.** `Projects/AgenticCapital/experiment2/config/experiment2_v0.json`: a draft with neutral
     placeholders and the open registration decisions listed; approvers named by role (the science owner, the
     co-investigator and the operator). No approval artifact is created.
+- A `stats` extra pinned to agenticStats `58071879` (private, over SSH), with an S-10 constraints file
+  (`Projects/AgenticCapital/Statistics/stats-constraints.txt`) and a guide for John and Kevin
+  (`Projects/AgenticCapital/Statistics/AGENTICSTATS.md`). It isn't in the base install or in CI.
 - **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
   LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
   output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,
