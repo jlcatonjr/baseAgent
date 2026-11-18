@@ -4,10 +4,9 @@
 **Plan:** `P01-exp2-registration-decisions.md` (v3) in this folder, item ids X1–X20. **Record:** `decisions.csv`
 beside this memo.
 
-**Answer by:** no fixed date. Experiment 2's code waves (W3 and W4) wait for your answers; the framework, CI and documentation work (W0–W2) and the first promotion proceed meanwhile.
-**If the date passes:** the framework work that doesn't depend on your answers goes ahead (waves W0–W2 and the first
-`dev/main` → `main` promotion). The Experiment 2 production driver (W3) and the tool arm (W4) wait for your answers.
-Nothing is decided for you by default.
+**Answer by:** no fixed date. The framework, CI and documentation work (waves W0–W2) is done and on `main` (the first
+`dev/main` → `main` promotion, 17 November). The Experiment 2 production driver (W3) and the tool arm (W4) wait for
+your answers. Nothing is decided for you by default.
 
 **Exposure:** nothing here was written from Experiment 1's LLM-arm results, and no results file was read (D9). The
 evidence cited is code, the script proposal of 27 October, and the harness note of 16 November.
