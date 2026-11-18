@@ -46,3 +46,4 @@ strategies and a call market), the Hayek information treatments and the WASM `cd
 `Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md` (overlap analysis),
 `Projects/GLOSSARY-market-and-llm-experiments.md` (shared terms + the R2 institution decision),
 `Projects/DistributedGeneticAlgorithms/` (the simulated counterpart).
+Statistics methods: `Statistics/AGENTICSTATS.md` (the agenticStats package, via the `stats` extra).
