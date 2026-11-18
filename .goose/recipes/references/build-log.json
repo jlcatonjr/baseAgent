@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-11-17T11:36:44.699782+00:00",
+  "generated_at": "2026-11-18T20:02:28.614967+00:00",
   "project_name": "baseAgent",
   "framework": "goose",
   "project_type": "mixed",
@@ -576,12 +576,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "c0929b51af2eb71f",
+  "manifest_fingerprint": "51f5a71433178c8a",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "references/security-vulnerability-watch.reference.md": "2ceb63bbbfd2180e",
-    "references/security-vulnerability-watch.json": "1439bfd4ffb26948",
-    "security.yaml": "2b006531e67e30e8",
+    "references/security-vulnerability-watch.reference.md": "379b35083d8c81f9",
+    "references/security-vulnerability-watch.json": "551b3347e229309c",
+    "security.yaml": "e6e580cc86978307",
     "references/ref-pandoc-reference.md": "441afe924858a440",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
     "references/code-hygiene-rules.reference.md": "6e6215782f3c0ef3",
@@ -640,7 +640,7 @@
     "team-builder.yaml": "9969da2c23509c84",
     "content-enricher.yaml": "caa4bc7aed63c70d",
     "references/authorized-verify-keys/README.md": "badf32b421079acf",
-    "../../.goosehints": "0527f48d51832877",
+    "../../.goosehints": "57c88a2cfca23fce",
     "references/goose-capabilities-reference.md": "905f2ed95799c457",
     "references/pipeline-graph.md": "0951f943009b4f63"
   },
@@ -795,7 +795,7 @@
       "output_format": "a15951d79a700a498c1ce3eeda68c4c05e62937869a967a89387eda544c66474"
     },
     ".goose/recipes/security.yaml": {
-      "threat_intelligence": "68275920f95d8dfbf0a34d6af55dbff74063e55694b1b5cfdaa70374d7637de6",
+      "threat_intelligence": "2a47d63455e88350a0c16cec42276c35208a0226a973738dc7c7d90a5939500b",
       "security_verdict_contract": "fb08967379300b925085e84ba199f412171139dc5df667b53c4783b54bb3c8e5",
       "security_authority": "f9fbea04a51c4d0a998c7817aee3b1d40d0e0b8359f687642d18400acaca675e",
       "invariant_core": "261698fd146e5c0234b49d1cdc195a7025cae1b1190fbe47cd80cc40f0492a37",
@@ -862,7 +862,7 @@
       "codex_write_policy": "903bf63811c39668446020c28b86f4e7b145e5530d2d159f1f307ae2f3a5d11b"
     },
     "AGENTS.override.md": {
-      "*": "fbd2e33a11616e3ebe2d3860974ff5a35380918c48819af31f49e7191969d884"
+      "*": "98d36a755671401cba78718c5b017b60125e616fd7c171fbf0c403008f9c51c9"
     }
   }
 }

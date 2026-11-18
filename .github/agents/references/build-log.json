@@ -7,7 +7,7 @@
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-11-17T11:35:14.187987+00:00",
+  "generated_at": "2026-11-18T20:00:42.186896+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -539,15 +539,15 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "d87635e1b26769be",
+  "manifest_fingerprint": "5e871dcc858b5706",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "b044ccb2b1dfb292",
-    "references/security-vulnerability-watch.reference.md": "b97b1ae91a001cea",
-    "references/security-vulnerability-watch.json": "04f9640c413eb3a4",
-    "references/pipeline-graph.md": "0070fae6d1eb2609",
-    "references/pipeline-graph.svg": "995312860952c32f",
-    "orchestrator.agent.md": "86cc7af7934174d0",
+    "security.agent.md": "e5760e8a36e46775",
+    "references/security-vulnerability-watch.reference.md": "379b35083d8c81f9",
+    "references/security-vulnerability-watch.json": "21c0a814d0b3d4f2",
+    "references/pipeline-graph.md": "8beb0955ff15d539",
+    "references/pipeline-graph.svg": "4710557650780ede",
+    "orchestrator.agent.md": "bc9b66a86addaed8",
     "navigator.agent.md": "ec41b004d2b282b9",
     "code-hygiene.agent.md": "aa89618289b0fc55",
     "adversarial.agent.md": "0dc2c75319d0a128",
@@ -578,7 +578,7 @@
     "references/security-windows-hardening.reference.md": "3163dae31f352fbc",
     "references/ai-bad-habits-watch.reference.md": "f219fe89f7c75d72",
     "references/framework-watch.reference.md": "a989bfe037c80ea3",
-    "references/adjacent-repos.md": "d8d34ad9bbcfe82e",
+    "references/adjacent-repos.md": "940e25799a3d9066",
     "references/github-workflows-merge.reference.md": "752e3e0868cb9dde",
     "references/redteam-methodology.reference.md": "2e974a0e7bacbc75",
     "topic-scoping-expert.agent.md": "a89e82a6356844ac",
@@ -586,7 +586,7 @@
     "main-analysis-expert.agent.md": "add5df8e830907d2",
     "architecture-specification-expert.agent.md": "9697e41d19be31e6",
     "conclusion-expert.agent.md": "dcc12e07659f143c",
-    "../copilot-instructions.md": "6883d59b31ebb5b6",
+    "../copilot-instructions.md": "f6292b4fa6b4191d",
     "team-builder.agent.md": "9a669a657b7afbd9",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
     "content-enricher.agent.md": "f41b56525416201d",
@@ -775,8 +775,14 @@
   },
   "front_matter_baseline_version": 2,
   "prompt_root_hashes": {
+    ".github/agents/abm-methodology-expert.agent.md": {
+      "*": "12a5475758bcdd134b9309a1e9d02a5b3ee8f6f15602c5127b39f571641bb82c"
+    },
     ".github/agents/adversarial.agent.md": {
       "content": "2c860a69c8ba9dcb4dda5a39a5fa0c8562a3aa6055600c7291a9c74830eb9e8b"
+    },
+    ".github/agents/agent-computation-expert.agent.md": {
+      "*": "b1fbd05c2a6e7dffd3770d89a2505244da23559b3a96c1234acfde5296911c35"
     },
     ".github/agents/agent-refactor.agent.md": {
       "content": "c11ee4022a2a538635a5840d56b35ca415e880c5bc646725b564062405ff3f83"
@@ -827,6 +833,12 @@
     ".github/agents/counterexample-hunter.agent.md": {
       "*": "87e3bf196f1567815ba3ca92ad73c7bb119d195d0f5daa32e7ba77b616468daa"
     },
+    ".github/agents/d3-expert.agent.md": {
+      "*": "2ea5b51a02eeb277ada679613fe773babd1b3e4f8441fb968d34f11fa2fa7b4f"
+    },
+    ".github/agents/data-exploration-expert.agent.md": {
+      "*": "c3e211d78b958cab42ab23bf1401ef24ccf94cfd41824d6ab276f842a2b20175"
+    },
     ".github/agents/engine-advisor.agent.md": {
       "*": "2d2df6fc7de8ea126cd3d8705f6906be866758ea82dbbd50ff122537c08f22a1"
     },
@@ -838,6 +850,9 @@
     },
     ".github/agents/git-operations.agent.md": {
       "content": "f7c0d56c842def0f5098824952b31fd4bdaed9db7edefb8a1684a56fe26329a7"
+    },
+    ".github/agents/harness-architect.agent.md": {
+      "*": "9a39324d05fa5fa75443afa41154ca9b6de8c89e90a3f3bdc9e063d0c6be09d2"
     },
     ".github/agents/interpretation-advisor.agent.md": {
       "content": "8bef26b4cf0bb40067590341560c1cd0973866a6b964e6bbf6a616cb4dad3d56"
@@ -876,7 +891,7 @@
     ".github/agents/orchestrator.agent.md": {
       "constitutional_core": "f05ead693f33d316cc83453eb195d232f5ac76cd36d8cce45b3605e14747def4",
       "authority_hierarchy": "e32eb9500da1af2d0247640410c129472c9067796dbfeaf0df06c3d3be0c6d84",
-      "routing_table_rows": "a44aa3c7217a79532b7b08cb6c409ba8de86d0dc4e0c1a73ff6d2da77893af02",
+      "routing_table_rows": "cd1fa48e95bef17afd28a7ed3cf944dd7feacf281ec5007d96920236ea826f40",
       "update_compatibility_source_pack": "24662ea1c046bf2831dfa898b937114683aa5e9ca695b243aaf3241ca6ab34ea",
       "available_workflows": "a6772a76ecf906f9da75c0711476a86ac8a3c7227fd91e93969f3569e417bd2d"
     },
@@ -926,7 +941,7 @@
       "output_format": "e4df9c1a28d1b6e98e6b5f32314f029582dbc702862314bac792b4a4b998dfab"
     },
     ".github/agents/security.agent.md": {
-      "threat_intelligence": "33461c8faf9ed250033e16b6fcc7d2f365333f18d59be37a3fca8f154da9c555",
+      "threat_intelligence": "8045a2aaef6070436713c0df095e6955cbe493bf85cf967ba95475f199d4b1e9",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501",
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
@@ -970,6 +985,9 @@
       "component_spec": "68610b8d04d574128047c664f77cb0e15de5f239765177a7a7844fbf39378417",
       "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf"
     },
+    ".github/agents/ux-designer.agent.md": {
+      "*": "999f1f582b2177605362c3310c91a624852ba4c47a169dff7d2e3c231ac4450a"
+    },
     ".github/agents/visual-designer.agent.md": {
       "content": "c8daac225f5cd5bca7aac7371d35aaeaf4363bb4317786d8b554fd0f6d610180"
     },
@@ -994,7 +1012,7 @@
       "tone_and_style": "d0b42a0c3d2c045dbbe4e980eb42023b1b31915d93e219545a8f78de1dcece24"
     },
     "AGENTS.override.md": {
-      "*": "fbd2e33a11616e3ebe2d3860974ff5a35380918c48819af31f49e7191969d884"
+      "*": "98d36a755671401cba78718c5b017b60125e616fd7c171fbf0c403008f9c51c9"
     }
   }
 }
