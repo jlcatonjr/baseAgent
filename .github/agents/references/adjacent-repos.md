@@ -80,6 +80,20 @@ Entries for repositories whose agent infrastructure no longer exists at the regi
 
 > Log entries are stored in [`adjacent-repos-changelog.csv`](adjacent-repos-changelog.csv). Append one row per update: `date,repo_name,action,files_changed,summary`
 
+### agenticStats (agenticstats)
+
+| Field                | Value |
+|----------------------|-------|
+| **Local path**       | `~/githubrepositories/agenticStats` |
+| **Agent infra path** | `~/githubrepositories/agenticStats/.github/agents` |
+| **Relationship**     | Optional upstream dependency: the project's shared statistics methods, each with a stated validation status (method catalogue, the `agenticstats` Python package, practice standards, templates). Private repository `git@github.com:jlcatonjr/agenticStats.git`; John Schuler and Kevin Vallier are invited with Write access, and using it is optional. baseAgent installs it only through the opt-in `stats` extra, pinned to commit `58071879` (#395, 17 Nov 2026), kept out of the base install and every CI job; S-10 vetting in `references/pin-evidence/2026-11-17-agenticstats.md`, constraints in `Projects/AgenticCapital/Statistics/stats-constraints.txt`. A method fix goes upstream as an agenticStats PR, with synthetic data only; no project data or Experiment 1 records go there. agenticStats records baseAgent as a consumer (its PR #3). Access guide: `docs/operator/agenticstats-access.md`; for John and Kevin: `Projects/AgenticCapital/Statistics/AGENTICSTATS.md`. |
+| **Registered**       | 2026-11-18 |
+| **Orchestrator**     | `yes` |
+
+#### Changelog
+
+> Log entries are stored in [`adjacent-repos-changelog.csv`](adjacent-repos-changelog.csv). Append one row per update: `date,repo_name,action,files_changed,summary`
+
 ---
 
 ## Cross-Orchestrator Coordination Log
