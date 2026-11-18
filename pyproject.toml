@@ -50,6 +50,12 @@ dev = ["pytest", "build", "jsonschema>=4.18"]
 # references/pin-evidence/2026-11-10-mathagents-v1.1.0.md), a SHA, since a tag can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
 # Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
 proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@274bceaa31b6cc483e925eab8e78ec85455c7dfd"]
+# agenticStats: the project's shared, validated statistics methods (github.com/jlcatonjr/agenticStats, PRIVATE).
+# Pinned to a commit (58071879, agenticStats main after its PR #1), since a branch moves; move the pin only in a
+# reviewed PR. Installing it needs collaborator access and an SSH key registered with GitHub. It is not part of the
+# base install or of any CI job. Dependencies vetted under S-10: references/pin-evidence/2026-11-17-agenticstats.md.
+# Guide: Projects/AgenticCapital/Statistics/AGENTICSTATS.md.
+stats = ["agenticstats @ git+ssh://git@github.com/jlcatonjr/agenticStats.git@58071879b6882412083448a128b16d4517fd15cc"]
 
 [tool.setuptools.dynamic]
 version = {attr = "baseagent._version.__version__"}
