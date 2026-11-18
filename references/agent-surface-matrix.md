@@ -137,6 +137,4 @@ Rules in an agent's notes reach only the surfaces that carry them: `adversarial`
 ## Skills by surface
 
 - claude: code-recall, d3-explorer, failure-data-exploration, recall, script-harness, tool-c-toolchain-clang-llvm, tool-nodejs, tool-pandoc, ux-audit
-- codex: code-recall, d3-explorer, failure-data-exploration, recall, tool-c-toolchain-clang-llvm, tool-nodejs, tool-pandoc, ux-audit
-
-On some skill surfaces only: script-harness.
+- codex: code-recall, d3-explorer, failure-data-exploration, recall, script-harness, tool-c-toolchain-clang-llvm, tool-nodejs, tool-pandoc, ux-audit
