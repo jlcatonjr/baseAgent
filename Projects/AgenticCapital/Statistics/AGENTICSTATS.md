@@ -6,12 +6,17 @@ For John Schuler and Kevin Vallier. Checked against agenticStats at `58071879` (
 
 [agenticStats](https://github.com/jlcatonjr/agenticStats) (private) is the project's stable home for statistical
 methods. It holds:
-- a catalogue of validated methods;
+- a catalogue of methods, each with a stated validation status;
 - a tested Python package, `agenticstats`;
 - practice standards;
 - a verified canon of sources.
 
 It holds no project data. You are invited as collaborators with Write access.
+
+**Using it is optional.** You don't need agenticStats for any baseAgent work, and your existing R and Python code in
+this folder stays as it is. It's there if it saves you effort.
+
+**Getting access, browsing it and finding a method:** see `docs/operator/agenticstats-access.md`.
 
 ## Install, pinned
 
