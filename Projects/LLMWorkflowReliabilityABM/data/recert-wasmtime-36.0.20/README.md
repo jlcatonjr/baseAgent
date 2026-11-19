@@ -23,13 +23,15 @@ build skew would show on both engines alike.
 | in-guest python | 90/90, parity 30/30 | 90/90, parity 30/30 | yes |
 | in-guest js / endojs | 180/180, parity 60/60 | 180/180, parity 60/60 | yes |
 | Layer-4 traps (fuel, memory, timeout; 19 checks) | 19/19 trapped | 19/19 trapped | yes, same exits and engine messages |
+| in-guest julia (added 2026-11-19, `julia*.json`) | 90/90, parity 30/30 | 90/90, parity 30/30 | yes |
+| Layer-4 traps, julia (6 checks) | 6/6 trapped | 6/6 trapped | yes |
 
 "Same rows" means the per-row records are equal once wall times are removed.
 
 **Not covered.**
-- **Julia.** Julia isn't installed on the machine that ran this, so the Julia native legs and the Julia in-guest
-  rows weren't re-run. The earlier Julia results stand for 36.0.16. The conformance workflow's `julia` job is
-  separate and unaffected.
+- **Julia, added later.** The first run had no Julia on its PATH, because agent shells don't read `~/.zshrc`. The Julia
+  rows were then run with Julia 1.12.7 from `~/.local/bin` (the release tarball, sha256-checked) at a clean `d8f44263`
+  (the #425 head), over the same artifacts, with the same result on both engines (`julia.json`, `julia-layer4.json`).
 - **Linux.** The runs are darwin-arm64 only. Linux x86_64 is covered by the conformance workflow's `wasm` job on the
   pinned 36.0.20 tarball.
 - **Component counts.** The component profile's instance, memory and table counts were shown sufficient on 36.0.20,
