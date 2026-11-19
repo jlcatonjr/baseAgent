@@ -288,7 +288,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=3762ab832d1474e34420f05d81b825f227a345d9f39febf3903228f4f97ec2f0 copy-sha256=ff0b44920fe9ee30b98da4268f75185a3b2156b4168d6eab13a38d7a116552e0 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=321be2a8e336b4c7a844b2a7a592ef9cbe6203c32b9b5c68f63c21f5e5925f7e copy-sha256=6a9209009e2e56e9282507d583d01724d0b17d28309145ad1fe8a14412187f45 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -385,7 +385,8 @@ default explicitly by saying so in their first line.
 ### Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 
 - Every operator script an agent hands to Jim (merge, cut, sign, merge-forward) supports `ASSUME_YES=1`, and the
-  recommended command uses it: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
+  recommended command uses it. The exceptions are prompts that sign: the tracked signer refuses `ASSUME_YES` (below),
+  and the signing tool's "Sign this payload?" is always answered by Jim. The command: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
   `CHECK_ONLY=1` runs every check and stops before the first change; offer it alongside.
 - Under `ASSUME_YES=1` every y/N is answered `y`, printed as `<question> [y/N] y (ASSUME_YES)` and appended to the
   gitignored `tmp/operator/assume-yes.log`. Every check still runs and fails closed; a check is never skipped or
@@ -398,14 +399,16 @@ default explicitly by saying so in their first line.
     end-of-input and stops;
   - an auto-answered prompt is a confirmation only. It never replaces a recorded @security clearance (C-5), a signed
     waiver or a HALT (C-2), or a pin or PREV_HEAD check.
-- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256, so
-  its two prompts (sign, push) stay interactive until its own reviewed change adds `ASSUME_YES` support, effective
-  from the release after that change lands. A key passphrase or touch always stays interactive.
+- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256. Its
+  two prompts (sign, push) publish a signed tag, so the operator always types them, in every release: the signer
+  refuses `ASSUME_YES` (operator ruling 2026-11-19, which replaces the plan to add it). `CHECK_ONLY=1` runs every
+  check and stops before the sign prompt. A key passphrase or touch always stays interactive.
 - **Authentication: SSH key, never a username or password** (operator decision, 2026-10-19). Operator scripts reach
   GitHub over SSH (`git@github.com:…`) with `GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"`
   and `GIT_TERMINAL_PROMPT=0`, so git can never prompt for credentials; it fails instead. `gh` (its stored token) is
-  used only for the GitHub API (PR state, CI, releases). The tracked signer and agentteams' Phase T scripts still use
-  HTTPS with the `gh` credential helper (no prompt) until their reviewed change moves them to SSH.
+  used only for the GitHub API (PR state, CI, releases). The tracked signer moved to SSH on 2026-11-19, with a dedicated push
+  key, never the release key, and GitHub's host key pinned. agentteams' Phase T scripts still use HTTPS with the `gh`
+  credential helper (no prompt) until their reviewed change moves them to SSH.
 - Reference wrappers: `tmp/operator/phase-t-common.sh` (`ask`, `f3_run`, `check_only_stop`). Requested as an
   agentteams standard on 2026-10-19.
 - **Autosync PRs need CI before merge** (AUTOSYNC-PR-NO-CI, agentteams-d4, 2026-10-20). A PR opened by the autosync
