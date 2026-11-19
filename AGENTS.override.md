@@ -202,7 +202,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=e3be3e44661d44e2b478a21a02168859342ed28446d6bd22178b58f75972b6f7 copy-sha256=59046b614ae0e16d3bdb76c7ddd4e736d26334d6dd935a85a5ebdac394687f47 mode=reference -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=9ddaf8abe114fdceba6a98ee20ed1b55314279683e4c74c83fa9e7eb327c73c1 copy-sha256=6ac235581c6433f74c0d1a699bfb9a3d27d49c3d2b170e3a2a1451490b35139c mode=reference -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
@@ -214,7 +214,7 @@ Rules:
 - dev/main: the persistent development branch (operator decision, 2026-11-16)
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
-- Rule S-10 and the first-party toolchain group (2026-11-14)
+- Rule S-10 and the first-party toolchain group (2026-11-14; agenticStats added 2026-11-19)
 - Domain agent: @lean-informalization (adopted bespoke agent)
 - Domain agent: @wasm-wat-expert (adopted bespoke agent)
 - Domain agent: @ztree-expert (adopted bespoke agent)
