@@ -11,7 +11,7 @@ name: Conformance (v15 market in every port)
 # Security (@security conditions for T4-8): read-only token, no secrets, pull_request, schedule and push-to-release/1.0
 # triggers only; actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
 # least 14 days old: Rust 1.98.0 via the runner's rustup (manifest-hash checked), Julia 1.12.7 (2026-08-15) and wasmtime
-# 36.0.16 (2026-09-24) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
+# 36.0.20 (2026-10-29) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
 # ports build offline (no crates, no packages). Inputs are control arms only
 # (D9): a guard fails the run if conformance/ holds a pilot, LLM-arm or final-results path.
 #
@@ -73,14 +73,14 @@ jobs:
         run: |
           rustup toolchain install 1.98.0 --profile minimal --target wasm32-wasip1
           rustup default 1.98.0
-      - name: wasmtime 36.0.16 (release tarball, sha256 checked)
+      - name: wasmtime 36.0.20 (release tarball, sha256 checked)
         if: matrix.port == 'wasm'
         run: |
-          f=wasmtime-v36.0.16-x86_64-linux.tar.xz
-          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/bytecodealliance/wasmtime/releases/download/v36.0.16/$f"
-          echo "6ae81885838a4ebb379b20e4a6b949e02f0a2f96e88c7f16ee93d3d22c8e5f04  $RUNNER_TEMP/$f" | sha256sum -c -
+          f=wasmtime-v36.0.20-x86_64-linux.tar.xz
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/bytecodealliance/wasmtime/releases/download/v36.0.20/$f"
+          echo "66d843c88cd9ecd5ca31004301ee337b8750bf08a839d06c2e7598e531b06de8  $RUNNER_TEMP/$f" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/wasmtime-v36.0.16-x86_64-linux" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/wasmtime-v36.0.20-x86_64-linux" >> "$GITHUB_PATH"
       - name: Julia 1.12.7 (release tarball, sha256 checked)
         if: matrix.port == 'julia'
         run: |

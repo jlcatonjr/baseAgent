@@ -1,0 +1,314 @@
+{
+ "ghsa_ranges": {
+  "GHSA-2674-w29h-wqvj": [
+   {
+    "package": "wasmtime",
+    "patched_versions": "48.0.9",
+    "vulnerable_version_range": ">= 39.0.0, < 48.0.9"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "49.0.6",
+    "vulnerable_version_range": ">=49.0.0, <49.0.6"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "50.0.2",
+    "vulnerable_version_range": ">=50.0.0, <50.0.2"
+   }
+  ],
+  "GHSA-5m8g-xhq4-4h93": [
+   {
+    "package": "wasmtime-wasi",
+    "patched_versions": "36.0.21",
+    "vulnerable_version_range": "<36.0.21"
+   },
+   {
+    "package": "wasmtime-wasi",
+    "patched_versions": "48.0.9",
+    "vulnerable_version_range": ">=37.0.0, <48.0.9"
+   },
+   {
+    "package": "wasmtime-wasi",
+    "patched_versions": "49.0.6",
+    "vulnerable_version_range": ">=49.0.0, <49.0.6"
+   },
+   {
+    "package": "wasmtime-wasi",
+    "patched_versions": "50.0.2",
+    "vulnerable_version_range": ">=50.0.0, <50.0.2"
+   }
+  ],
+  "GHSA-f8mm-ggr3-89wh": [
+   {
+    "package": "wasmtime-wasi-http",
+    "patched_versions": "36.0.21",
+    "vulnerable_version_range": "<36.0.21"
+   },
+   {
+    "package": "wasmtime-wasi-http",
+    "patched_versions": "48.0.9",
+    "vulnerable_version_range": ">=37.0.0, <48.0.9"
+   },
+   {
+    "package": "wasmtime-wasi-http",
+    "patched_versions": "49.0.6",
+    "vulnerable_version_range": ">=49.0.0, <49.0.6"
+   },
+   {
+    "package": "wasmtime-wasi-http",
+    "patched_versions": "50.0.2",
+    "vulnerable_version_range": ">=50.0.0, <50.0.2"
+   }
+  ],
+  "GHSA-hj27-mpw9-ff4c": [
+   {
+    "package": "wasmtime",
+    "patched_versions": "36.0.21",
+    "vulnerable_version_range": "<36.0.21"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "48.0.9",
+    "vulnerable_version_range": ">=37.0.0, <48.0.9"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "49.0.6",
+    "vulnerable_version_range": ">=49.0.0, <49.0.6"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "50.0.2",
+    "vulnerable_version_range": ">=50.0.0, <50.0.2"
+   }
+  ],
+  "GHSA-wvgq-g5hf-6gm6": [
+   {
+    "package": "wasmtime",
+    "patched_versions": "50.0.2",
+    "vulnerable_version_range": ">=50.0.0, <=50.0.1"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "49.0.6",
+    "vulnerable_version_range": ">=49.0.0, <=49.0.5"
+   },
+   {
+    "package": "wasmtime",
+    "patched_versions": "48.0.9",
+    "vulnerable_version_range": ">=47.0.0, <=48.0.8"
+   }
+  ]
+ },
+ "osv_query": {
+  "wasmtime": [
+   {
+    "affected": [
+     {
+      "package": "wasmtime",
+      "ranges": [
+       {
+        "events": [
+         {
+          "introduced": "0.0.0-0"
+         },
+         {
+          "fixed": "36.0.21"
+         },
+         {
+          "introduced": "37.0.0"
+         },
+         {
+          "fixed": "48.0.9"
+         },
+         {
+          "introduced": "49.0.0"
+         },
+         {
+          "fixed": "49.0.6"
+         },
+         {
+          "introduced": "50.0.0"
+         },
+         {
+          "fixed": "50.0.2"
+         }
+        ],
+        "type": "SEMVER"
+       }
+      ]
+     }
+    ],
+    "aliases": [
+     "GHSA-5m8g-xhq4-4h93"
+    ],
+    "id": "RUSTSEC-2026-0566",
+    "summary": "wasmtime-wasi: Unbounded host memory growth via empty writes to `AsyncWriteStream`"
+   },
+   {
+    "affected": [
+     {
+      "package": "wasmtime",
+      "ranges": [
+       {
+        "events": [
+         {
+          "introduced": "0.0.0-0"
+         },
+         {
+          "fixed": "48.0.9"
+         },
+         {
+          "introduced": "49.0.0"
+         },
+         {
+          "fixed": "49.0.6"
+         },
+         {
+          "introduced": "50.0.0"
+         },
+         {
+          "fixed": "50.0.2"
+         }
+        ],
+        "type": "SEMVER"
+       }
+      ]
+     }
+    ],
+    "aliases": [
+     "GHSA-2674-w29h-wqvj"
+    ],
+    "id": "RUSTSEC-2026-0567",
+    "summary": "Abort in Wasmtime builds without the `threads` cargo feature"
+   },
+   {
+    "affected": [
+     {
+      "package": "wasmtime",
+      "ranges": [
+       {
+        "events": [
+         {
+          "introduced": "0.0.0-0"
+         },
+         {
+          "fixed": "36.0.21"
+         },
+         {
+          "introduced": "37.0.0"
+         },
+         {
+          "fixed": "48.0.9"
+         },
+         {
+          "introduced": "49.0.0"
+         },
+         {
+          "fixed": "49.0.6"
+         },
+         {
+          "introduced": "50.0.0"
+         },
+         {
+          "fixed": "50.0.2"
+         }
+        ],
+        "type": "SEMVER"
+       }
+      ]
+     }
+    ],
+    "aliases": [
+     "GHSA-hj27-mpw9-ff4c"
+    ],
+    "id": "RUSTSEC-2026-0569",
+    "summary": "Panic in `Caller::get_module_export` when a host function isn't called from WebAssembly"
+   },
+   {
+    "affected": [
+     {
+      "package": "wasmtime",
+      "ranges": [
+       {
+        "events": [
+         {
+          "introduced": "0.0.0-0"
+         },
+         {
+          "fixed": "36.0.21"
+         },
+         {
+          "introduced": "37.0.0"
+         },
+         {
+          "fixed": "48.0.9"
+         },
+         {
+          "introduced": "49.0.0"
+         },
+         {
+          "fixed": "49.0.6"
+         },
+         {
+          "introduced": "50.0.0"
+         },
+         {
+          "fixed": "50.0.2"
+         }
+        ],
+        "type": "SEMVER"
+       }
+      ]
+     }
+    ],
+    "aliases": [
+     "GHSA-f8mm-ggr3-89wh"
+    ],
+    "id": "RUSTSEC-2026-0571",
+    "summary": "wasmtime-wasi-http: Empty Body Writes can result in Unbound Heap Usage with HTTP/2"
+   },
+   {
+    "affected": [
+     {
+      "package": "wasmtime",
+      "ranges": [
+       {
+        "events": [
+         {
+          "introduced": "0.0.0-0"
+         },
+         {
+          "fixed": "48.0.9"
+         },
+         {
+          "introduced": "49.0.0"
+         },
+         {
+          "fixed": "49.0.6"
+         },
+         {
+          "introduced": "50.0.0"
+         },
+         {
+          "fixed": "50.0.2"
+         }
+        ],
+        "type": "SEMVER"
+       }
+      ]
+     }
+    ],
+    "aliases": [
+     "GHSA-wvgq-g5hf-6gm6"
+    ],
+    "id": "RUSTSEC-2026-0573",
+    "summary": "Process abort when a GC heap's reservation isn't a multiple of the page size"
+   }
+  ],
+  "wasmtime-cli": [],
+  "wasmtime-wasi": []
+ },
+ "retrieved": "2026-11-19"
+}
