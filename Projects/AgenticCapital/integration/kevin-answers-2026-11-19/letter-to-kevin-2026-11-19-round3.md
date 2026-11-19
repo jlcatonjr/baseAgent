@@ -66,16 +66,24 @@ send it to us.
 
 ## 4. The release: two milestones
 
-You were right to ask: my note and the letter disagreed. Here is the plan.
+You were right to ask: my note and the letter disagreed, because they ran two things together. One is the
+**software release**, baseAgent v1.2.0. The other is the point at which **Experiment 2 is ready for its confirmatory
+runs**. They are gated by different work, so they can't share a date.
 
-- **baseAgent v1.2.0 is the framework release.** It goes out as soon as its toolchain pins are ready. It waits on one
-  upstream release and on my signatures, so it may not be today after all, and my note was too quick on that.
-- **The pilots don't wait for it.** The reasoning pilot can run now. The comprehension battery is also a pilot, and it
-  comes after the reasoning pilot, once we've read its summary and fixed the reasoning setting (X18).
-- **The confirmatory experiment pins whichever release first carries what it needs:** the production driver, the
-  frozen wording and pins, and the counts from the planning pilot. That is v1.2.0 if they land before it, otherwise a
-  1.2.x shortly after. Either way, the confirmatory runs pin that release's tag and wheel, and no pilot run is pooled
-  with them.
+| | Milestone 1: baseAgent v1.2.0 | Milestone 2: Experiment 2's confirmatory runs |
+|---|---|---|
+| What it is | The framework release: toolchain pins, release files and a signed tag | The point at which the complete battery for publication can run |
+| What it waits on | My signatures on the release-line rows, and mathAgents v1.2.0 coming out | The production driver (not yet built); the wording frozen after the comprehension battery and its one revision (X10); the pins minted into the approval; the counts from the planning pilot, which needs the driver |
+| When | As soon as its pins are ready, so possibly not today; my note was too quick on that | When all four are in |
+| What waits for it | Nothing in Experiment 2 | The confirmatory runs only |
+
+"The battery" also meant two things:
+- **The comprehension battery** is a pilot (X6, X10). It needs no release. It runs from `dev/main` after the
+  reasoning pilot, once we've read its summary and fixed the reasoning setting (X18).
+- **The complete battery for publication** is the confirmatory run. It runs on the release that carries Milestone 2.
+  That is v1.2.0 if the driver, wording, pins and counts land before v1.2.0 is tagged; otherwise it is a 1.2.x
+  shortly after. Either way, the confirmatory runs pin that release's tag and wheel, and no pilot run is pooled with
+  them.
 
 So plan on this order: the reasoning pilot now, then the comprehension battery, then the planning pilot once the
 driver is in, then the confirmatory runs on the release that carries all of it.
