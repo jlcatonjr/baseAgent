@@ -1,8 +1,9 @@
 # Pin evidence: agenticstats v0.2.0-beta.1 (the `stats` extra), 2026-11-19
 
 Replaces the pin of 2026-11-17 (`58071879`, `references/pin-evidence/2026-11-17-agenticstats.md`, which stays as the
-record of that pin). Operator rulings, 2026-11-19, in session: "Add it to the signed group" (agenticStats joined the
-first-party toolchain group at sequence 3, #414) and "Yes, pin the beta".
+record of that pin). Operator rulings, 2026-11-19, Jim's exact words: in baseagent-b3's session, "Add it to the signed
+group" and "Yes, pin the beta"; in IM-8d's picker, "Add agenticStats" and "Pin the beta now". agenticStats joined the
+first-party toolchain group at sequence 3 (#414).
 
 ## The release
 
@@ -16,9 +17,17 @@ first-party toolchain group at sequence 3, #414) and "Yes, pin the beta".
   (SEC-IM-AS-TAG202-2026-11-19).
 - **Commit:** committed 2026-11-19T10:11:17-05:00 by jlcatonjr, 60 commits after `58071879`.
 - **A pre-release.** The version from the tag is `0.2.0b1` (setuptools-scm). The group exempts first-party releases from
-  the 14-day cooldown only; the latest-stable rule still applies, so this pin rests on its own `@security` clearance
-  for the `stats` extra (scope `stats-pin-agenticstats-0.2.0b1`). It lapses at agenticStats' first stable release, to
-  which the pin moves in a reviewed PR.
+  the 14-day cooldown only; the latest-stable rule still applies, so this pin rests on the `@security` clearance
+  `stats-pin-agenticstats-0.2.0b1` (root log, 2026-11-19), which covers:
+  - **scope:** the `stats` extra and commit `7a4dc22c` only;
+  - **sunset:** it lapses at agenticStats' first stable release, to which the pin moves in a reviewed PR;
+  - **no carry-over:** a move to `v0.2.0-beta.2`, an rc or any other pre-release needs a new clearance.
+- **S-9 check:** `agentteams --verify-toolchain-pin` reads `NAME=owner/repo@SHA` lines in a lockfile, and this pin is in
+  `pyproject.toml`, so it cannot check it in place. Run against a scratch lockfile holding the same pin
+  (`agenticstats=jlcatonjr/agenticStats@7a4dc22c…`, `agenticstats.tag=v0.2.0-beta.1`), it fails closed by design:
+  "v0.2.0-beta.1 is not a final release tag (the latest-stable rule: a pre-release needs a recorded @security clearance,
+  which this check does not read)". The tag's signature, name and peel are verified by the tag check above; the
+  clearance it asks for is this PR's `@security` row.
 
 ## The package at that commit
 
@@ -58,7 +67,14 @@ PyPI release dates and the OSV querybatch (PyPI, `MAL-*` included) on 2026-11-19
 | vcs-versioning (build) | 2.6.0 | 43 d | 2.6.0 | none |
 
 - **Constraints file:** `Projects/AgenticCapital/Statistics/stats-constraints.txt`. One change: pandas 3.1.0 → 3.1.1,
-  which cleared the cooldown on 2026-11-18 (the latest-stable rule). Everything else is unchanged.
+  which cleared the cooldown on 2026-11-18. It rides along because moving the pin re-vets the extra's whole set, and
+  S-10's latest-stable rule then takes the latest stable release past the cooldown; an unconstrained resolve of
+  `.[stats]` also picks 3.1.1. agenticStats `7a4dc22c` does not require it (its floor is `pandas>=2.2`). Everything
+  else is unchanged; numpy 2.5.5 and narwhals 2.29.0 stay held until they clear the cooldown.
+- **`vcs-versioning` is new to the set** (a build requirement since agenticStats moved to setuptools-scm). Its identity:
+  it is a package in the PyPA `pypa/setuptools-scm` repository (`vcs-versioning/pyproject.toml`, `name =
+  "vcs-versioning"`), released there as tag `vcs-versioning-v2.6.0`; PyPI lists the same author as setuptools-scm
+  (Ronny Pfannschmidt) and the same source repository.
 - **Build isolation** fetches the four build requirements at their exact versions from PyPI; the install does not use
   `--require-hashes` (the advisory of 2026-11-17 stands: acceptable for an optional extra).
 
