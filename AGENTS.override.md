@@ -202,7 +202,7 @@ Reference: the team's `references/write-policy.reference.md`.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=9ddaf8abe114fdceba6a98ee20ed1b55314279683e4c74c83fa9e7eb327c73c1 copy-sha256=6ac235581c6433f74c0d1a699bfb9a3d27d49c3d2b170e3a2a1451490b35139c mode=reference -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c279eb9004360bc721289ca0d9d680ac7ce4fd680d913b21e631a5e6a5e5023a copy-sha256=516dadd3bef40e2c9ad6f531ba770a29db2176e71283ef5530c3bcccc653d9b1 mode=reference -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 The project's operator rules are in `.claude/CLAUDE.md`, under `## Project-Specific Rules`. They bind this session as written there: read that section before acting. This is a reference, not a copy, because a copy would exceed Codex's 32 KiB project-instructions budget.
@@ -212,6 +212,7 @@ Rules:
 - These rules bind on every provider (2026-11-02)
 - The AgenticCapital alignment branch: merged; its guards are retired (2026-11-11)
 - dev/main: the persistent development branch (operator decision, 2026-11-16)
+- How agents ask Jim and hand him scripts (operator preference, 2026-11-19)
 - Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 - Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 - Rule S-10 and the first-party toolchain group (2026-11-14; agenticStats added 2026-11-19)
