@@ -288,7 +288,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=e3be3e44661d44e2b478a21a02168859342ed28446d6bd22178b58f75972b6f7 copy-sha256=6c491ae0f50039b96a238ec7ebf4ab75e0bd9c1b884254be03eb9d871a63a1aa mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=321be2a8e336b4c7a844b2a7a592ef9cbe6203c32b9b5c68f63c21f5e5925f7e copy-sha256=6a9209009e2e56e9282507d583d01724d0b17d28309145ad1fe8a14412187f45 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -358,6 +358,19 @@ default explicitly by saying so in their first line.
   PR.
 - **Not yet decided:** whether `dev/main` becomes agentteams' integration branch, with local merges behind a local gate
   (CR 2026-W45 §2). Until Jim decides that, the PR path above holds.
+
+### How agents ask Jim and hand him scripts (operator preference, 2026-11-19)
+
+- **Decisions come as clickable options.** When an agent needs Jim's input on a decision, it asks through the
+  interactive question interface, offering the options it thinks best, with its recommendation first and marked
+  "(Recommended)". It doesn't ask in prose and wait for a typed reply. An answer given there is Jim's live answer in
+  the session, so it can be the named approval a merge needs (name the PR and its head in the option).
+- **Scripts come as `.sh` files with a command that works from any directory.** When Jim has to run something outside
+  the agent's sandbox, the agent writes it as a `.sh` file (operator scripts go under the gitignored `tmp/operator/`)
+  and gives one command that runs it from any working directory, with an absolute or `~/` path, for example
+  `CHECK_ONLY=1 /bin/bash -p ~/githubrepositories/baseAgent/tmp/operator/<script>.sh`. It never relies on the current
+  directory, and never hands over a list of loose commands to paste. The script follows the operator-script rules below
+  (`CHECK_ONLY`, `ASSUME_YES`, and no auto-answer for signing prompts).
 
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
