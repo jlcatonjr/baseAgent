@@ -215,7 +215,7 @@
   {
    "evidence": [
     {
-     "lines": "16",
+     "lines": "17",
      "path": "baseagent/markets/cda/script_trader.py"
     }
    ],
@@ -798,7 +798,7 @@
    "evidence": [
     {
      "expect": "class ScriptCDATrader",
-     "lines": "16",
+     "lines": "17",
      "path": "baseagent/markets/cda/script_trader.py"
     }
    ],
@@ -1377,7 +1377,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "7ed3c3f97a410d4a54820440c90a838269613bde5374c0c8e9a799d94b260770",
+  "inputs_sha256": "517a8faf02198237923a5cfadb054e32b751b62ce9030a968248b3723e12e254",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
