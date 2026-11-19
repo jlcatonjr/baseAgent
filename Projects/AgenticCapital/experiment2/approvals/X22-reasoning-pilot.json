@@ -3,20 +3,20 @@
  "go": {
   "by": "Jim (operator)",
   "date": "2026-11-19",
-  "channel": "in session: his instruction to advise the PI that he can continue conducting pilots, then confirmed against this plan_sha256 ('Go on A now; offer B')"
+  "channel": "in session: after reading the PI's round-3 email, the operator instructed 'If his response justifies followup work, identify, plan for, and complete that work'; plan B is that work"
  },
  "d26": {
   "by": "Kevin (PI)",
   "date": "2026-11-19",
-  "channel": "email of 2026-11-19 08:25 (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/emails-2026-11-19-round2.md)"
+  "channel": "email, round 3 (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/email-2026-11-19-round3.md): the 1,200 calls plus the three cda.zi.code fixtures, 450 more calls, about $2.46, within the $5 cap"
  },
  "spend_cap_usd": 5,
- "plan_sha256": "ffe50a38be79900b38de42c3a24fddf3583da1663c4df233cbce175e32d44511",
- "security_row": "2026-11-19T14:34:40Z",
+ "plan_sha256": "afdd668b2d14aea830a903f18b322977fef13d866b90672b057a3655d6c0ded7",
+ "security_row": "2026-11-19T17:47:04Z",
  "plan": {
-  "command": "python experiments/exp2/reasoning_pilot.py --seam cda.zi.choose --live",
-  "calls": 1200,
-  "total_worst_case_usd": 1.7936,
+  "command": "python experiments/exp2/reasoning_pilot.py --seam cda.zi.choose --seam cda.zi.code --live",
+  "calls": 1650,
+  "total_worst_case_usd": 2.4653,
   "cards": [
    "cda.zi/zic_buyer_110",
    "cda.zi/zic_buyer_33",
@@ -25,7 +25,10 @@
    "cda.zi/ziu_buyer_33",
    "cda.zi.choose/zic_buyer_33",
    "cda.zi.choose/zic_seller_73",
-   "cda.zi.choose/ziu_buyer_33"
+   "cda.zi.choose/ziu_buyer_33",
+   "cda.zi.code/zic_buyer_33",
+   "cda.zi.code/zic_seller_73",
+   "cda.zi.code/ziu_buyer_33"
   ],
   "settings": {
    "none": {
@@ -42,7 +45,13 @@
    }
   },
   "calls_per_card_per_setting": 50,
-  "computed_on": "dev/main f8f6ce06 and PR #408 head a5b7e7a4 (identical plan_sha256)"
+  "computed_on": "dev/main 6f7a8016 plus PR #416 (the plan is unaffected by #416's changes)",
+  "drift_check": "python experiments/harness/check_snapshot_drift.py --pinned openai/gpt-6-luna (must exit 0)"
  },
- "scope": "one live run of this plan, by the PI, in a terminal, with the runner as reviewed in PR #408"
+ "scope": "one live run of this plan (resumes of the same run included), by the PI, in a terminal, with the runner as reviewed in PR #408 and PR #416",
+ "supersedes": {
+  "plan_sha256": "ffe50a38be79900b38de42c3a24fddf3583da1663c4df233cbce175e32d44511",
+  "security_row": "2026-11-19T14:34:40Z",
+  "run": false
+ }
 }

@@ -64,7 +64,7 @@ requests (e.g. cross-repo coordination). Defence, in order:
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=23644cb48483324b2d05f274a2bd9caf854a4e2853b00bbdd98b2943449ea21c copy-sha256=cb3fae98201f3d09a7baff6231783802a00ae8de2f11051a51882eac0e423129 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c279eb9004360bc721289ca0d9d680ac7ce4fd680d913b21e631a5e6a5e5023a copy-sha256=ae544ea1f3b2c8a29e82c9d9e18a33711793c93f4d9aa00d205481ff52decddf mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -135,6 +135,19 @@ requests (e.g. cross-repo coordination). Defence, in order:
 - **Not yet decided:** whether `dev/main` becomes agentteams' integration branch, with local merges behind a local gate
   (CR 2026-W45 §2). Until Jim decides that, the PR path above holds.
 
+### How agents ask Jim and hand him scripts (operator preference, 2026-11-19)
+
+- **Decisions come as clickable options.** When an agent needs Jim's input on a decision, it asks through the
+  interactive question interface, offering the options it thinks best, with its recommendation first and marked
+  "(Recommended)". It doesn't ask in prose and wait for a typed reply. An answer given there is Jim's live answer in
+  the session, so it can be the named approval a merge needs (name the PR and its head in the option).
+- **Scripts come as `.sh` files with a command that works from any directory.** When Jim has to run something outside
+  the agent's sandbox, the agent writes it as a `.sh` file (operator scripts go under the gitignored `tmp/operator/`)
+  and gives one command that runs it from any working directory, with an absolute or `~/` path, for example
+  `CHECK_ONLY=1 /bin/bash -p ~/githubrepositories/baseAgent/tmp/operator/<script>.sh`. It never relies on the current
+  directory, and never hands over a list of loose commands to paste. The script follows the operator-script rules below
+  (`CHECK_ONLY`, `ASSUME_YES`, and no auto-answer for signing prompts).
+
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
 - No baseAgent agent pushes to, or opens a PR in, another repository, even with a `@security` clearance and the
@@ -148,7 +161,8 @@ requests (e.g. cross-repo coordination). Defence, in order:
 ### Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 
 - Every operator script an agent hands to Jim (merge, cut, sign, merge-forward) supports `ASSUME_YES=1`, and the
-  recommended command uses it: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
+  recommended command uses it. The exceptions are prompts that sign: the tracked signer refuses `ASSUME_YES` (below),
+  and the signing tool's "Sign this payload?" is always answered by Jim. The command: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
   `CHECK_ONLY=1` runs every check and stops before the first change; offer it alongside.
 - Under `ASSUME_YES=1` every y/N is answered `y`, printed as `<question> [y/N] y (ASSUME_YES)` and appended to the
   gitignored `tmp/operator/assume-yes.log`. Every check still runs and fails closed; a check is never skipped or
@@ -161,14 +175,16 @@ requests (e.g. cross-repo coordination). Defence, in order:
     end-of-input and stops;
   - an auto-answered prompt is a confirmation only. It never replaces a recorded @security clearance (C-5), a signed
     waiver or a HALT (C-2), or a pin or PREV_HEAD check.
-- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256, so
-  its two prompts (sign, push) stay interactive until its own reviewed change adds `ASSUME_YES` support, effective
-  from the release after that change lands. A key passphrase or touch always stays interactive.
+- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256. Its
+  two prompts (sign, push) publish a signed tag, so the operator always types them, in every release: the signer
+  refuses `ASSUME_YES` (operator ruling 2026-11-19, which replaces the plan to add it). `CHECK_ONLY=1` runs every
+  check and stops before the sign prompt. A key passphrase or touch always stays interactive.
 - **Authentication: SSH key, never a username or password** (operator decision, 2026-10-19). Operator scripts reach
   GitHub over SSH (`git@github.com:…`) with `GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"`
   and `GIT_TERMINAL_PROMPT=0`, so git can never prompt for credentials; it fails instead. `gh` (its stored token) is
-  used only for the GitHub API (PR state, CI, releases). The tracked signer and agentteams' Phase T scripts still use
-  HTTPS with the `gh` credential helper (no prompt) until their reviewed change moves them to SSH.
+  used only for the GitHub API (PR state, CI, releases). The tracked signer moved to SSH on 2026-11-19, with a dedicated push
+  key, never the release key, and GitHub's host key pinned. agentteams' Phase T scripts still use HTTPS with the `gh`
+  credential helper (no prompt) until their reviewed change moves them to SSH.
 - Reference wrappers: `tmp/operator/phase-t-common.sh` (`ask`, `f3_run`, `check_only_stop`). Requested as an
   agentteams standard on 2026-10-19.
 - **Autosync PRs need CI before merge** (AUTOSYNC-PR-NO-CI, agentteams-d4, 2026-10-20). A PR opened by the autosync
@@ -179,21 +195,29 @@ requests (e.g. cross-repo coordination). Defence, in order:
   `security-review-required` also needs @security. #173 (2026-10-20) merged on @security's review alone, accepted once
   for generated churn; not a precedent.
 
-### Rule S-10 and the first-party toolchain group (2026-11-14)
+### Rule S-10 and the first-party toolchain group (2026-11-14; agenticStats added 2026-11-19)
 
 - **Rule S-10 is the rendered text in `@security`** (on Claude, Copilot, Goose and Codex since #352): a 14-day release
   cooldown, the latest-stable rule, and the carve-out for a release that fixes a vulnerability the scan detected. It
   replaces this section's earlier text (the 2026-10-29 ruling, confirmed by Jim on 2026-10-31), which it now carries.
-- **The first-party toolchain group** is `.agentteams/toolchain-group.json` (version 2, sequence 1, signed with the
-  operator key `op-2026`; adopted in #352). It lists agentteams, researchteam, baseAgent and mathAgents; this workspace's
-  own repository is excluded from its own exemption.
-  - It lifts only two things, for releases of the other three: the cooldown, and a pin move's per-release operator
+- **The first-party toolchain group** is `.agentteams/toolchain-group.json` (version 2, sequence 3, signed with the
+  operator key `op-2026`; sequence 1 adopted in #352, sequence 3 on 2026-11-19). It lists agentteams, researchteam,
+  baseAgent, mathAgents and agenticStats; this workspace's own repository is excluded from its own exemption.
+  - agenticStats joined at sequence 3 (operator rulings 2026-11-19, "Add agenticStats" and "Pin the beta now"), under
+    its own sibling parent row `s10-first-party-agenticstats-2026-11` (op-2026, in
+    `.github/agents/references/security-decisions.log.csv`); the four original members stay under
+    `s10-first-party-releases-2026-11`.
+  - It lifts only two things, for releases of the other four: the cooldown, and a pin move's per-release operator
     decision row.
   - It never lifts the vulnerability search, Rule S-9's signed-tag check (`agentteams --verify-toolchain-pin`, which
-    fails closed), the latest-stable rule, or the `@security` review.
+    fails closed), the latest-stable rule (a pre-release pin needs its own recorded `@security` clearance), or the
+    `@security` review.
+  - It never covers a member's own third-party dependencies or build requirements: those keep the full S-10 rule
+    (for agenticStats, its runtime dependencies and its exact build pins: setuptools, setuptools-scm, vcs-versioning,
+    packaging).
   - Only a new operator signature changes it.
 - **The first-party tag check is a project rule in its own right** (2026-11-14). Before a pin moves to an agentteams,
-  researchteam or mathAgents tag, it is checked with `git verify-tag` against the release key by full fingerprint,
+  researchteam, mathAgents or agenticStats tag, it is checked with `git verify-tag` against the release key by full fingerprint,
   with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
   of it. It no longer rests on D54.
 - **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
