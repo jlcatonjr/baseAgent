@@ -34,8 +34,8 @@ offered to the PI to adopt or replace. This report gives the numbers and does no
 
 - With the tool off (X4a), the choice between aligned and live draws changes no market path, so it changes no
   run-level outcome and no pairing with the plain twin. What aligned draws add is the rule's own value at every
-  decision: the placebo control (X20b) needs it, and `matched_rule` records it. Under the `choose` and `hole` wordings
-  of X21, `matched_rule` measures chance agreement with a draw the model cannot see (here 1/|menu| on average), not
+  decision: the placebo control (X20b) needs it, and `matched_rule` records it. Under the `choose` wording of X21 (and
+  the `hole` wording, since retired), `matched_rule` measures chance agreement with a draw the model cannot see (here 1/|menu| on average), not
   rule-following.
 - Pairing with the twin comes only from the shared scheduler stream. The paths split at about the second decision
   in every mode. Under ZI-C the turn orders stay common, because every period runs its 20 turns, and run-mean

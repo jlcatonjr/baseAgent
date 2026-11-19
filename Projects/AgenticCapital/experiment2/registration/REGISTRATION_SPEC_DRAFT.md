@@ -1,8 +1,8 @@
 # Experiment 2: registration draft (skeleton, from the PI's answers of 19 November 2026)
 
-*Draft 1 · 19 November 2026 · not registered · the plan is P01 (`../../integration/remaining-items-2026-11-16/`)*
+*Draft 2 · 19 November 2026 (the PI's second reply) · not registered · the plan is P01 (`../../integration/remaining-items-2026-11-16/`)*
 
-This draft lays out the PI's answers to X1–X20 (record: `decisions.csv` in that folder; his email:
+This draft lays out the PI's answers to X1–X22 (record: `decisions.csv` in that folder; his email:
 `../../integration/kevin-answers-2026-11-19/kevin-email-2026-11-19.md`) as the sections a registration needs. **OPEN**
 marks what is not yet decided. Nothing here comes from Experiment 1's LLM-arm results (D9). Experiment 2's runs are
 never pooled with Experiment 1's prose-prompt runs.
@@ -31,13 +31,19 @@ Rule arms: plain ZI-C and ZI-U on the same seeds. The reversed cells' rule arms 
 
 **X21, ruled `choose` (the operator, 19 November 2026; the PI's question):** `<w>` = `choose`. The code is shown as it
 runs, draw included, and the model chooses the menu price it expects to give the trader the highest earnings this
-period, in place of the draw. The `hole` seams are removed once the PI has read them.
+period, in place of the draw. The PI agreed the same day, and accepted the operator's caveat that asking for strategic
+behaviour departs from the baseline measure: the baseline is the plain ZI-C and ZI-U rule arms. The operator retired
+the third reading, the draw replaced by `return CHOICE`.
 
 **The original random-draw wording is kept for comparison (the operator, 19 November 2026).** The `code` seams
 (`cda.zi.code`, with and without the rules block, and its neutral and reversed variants) stay available, so results
 can be compared between `choose` and the original reading, in which the model reports what the random draw returns.
-Under `code`, `matched_rule` keeps its rule-following meaning. **OPEN (the PI):** whether the comparison enters this
-registration as cells, and in which family (it is outside the four primary contrasts unless he adds it).
+Under `code`, `matched_rule` keeps its rule-following meaning. The PI wrote that the two card types in the pilot give
+"a small look at what the code reading would have shown"; our reading, which the letter of 19 November asks him to
+confirm, is that `code` is a pilot comparison and not registered cells. The reasoning pilot (X22) runs the October
+`cda.zi` card (the code reading, without the X5 reset sentence and with the October instruction) beside
+`cda.zi.choose`, so its comparison mixes the wording change with the instruction's. A clean look would add
+`cda.zi.code`, which needs its own D26 approval.
 
 Not in this registration: mixed populations (X1), Tier B's computed consequences (X2), the RNG tool arm (X4a).
 
@@ -66,10 +72,10 @@ Not in this registration: mixed populations (X1), Tier B's computed consequences
 
 ## 5. Draws (X4b)
 
-**Conditional; criterion OPEN:** aligned if the draws probe shows the pairing holds long enough to be useful, otherwise live
-(the probe: `experiments/exp2/evidence/probe_crn_divergence_2026-11-19.md`). With the tool off the two modes give
-identical market paths. Only aligned draws carry the rule's value, which the placebo control (X20b) needs. The
-criterion stated before the probe ran is the PI's to adopt or replace.
+**Aligned** (the PI, 19 November 2026). He adopted the criterion stated before the probe ran, and the probe meets
+it (`experiments/exp2/evidence/probe_crn_divergence_2026-11-19.md`). With the tool off the two modes give identical
+market paths for every tool-free stub other than the placebo, and only aligned draws carry the rule's value, which
+the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 
 ## 6. Sampling (X18)
 
@@ -87,8 +93,10 @@ criterion stated before the probe ran is the PI's to adopt or replace.
   shown for the models that pass. The battery is `experiments/exp2/comprehension_battery.py`: synthetic states
   disjoint from the run world, and items scored only against what each card states. The sequence: revise the
   wording, run the battery, allow one revision in response, rerun it, then freeze before any paid screen.
-  **OPEN:** the pass rule used for "the models that pass".
-- **Contamination (X7):** LC-N and LU-N, reported per model outside the primary family.
+  **Deferred (the PI):** with Luna the only model, "the models that pass" selects nothing. Luna's score is reported
+  per item type beside the uniform-guess baseline, and a pass rule is set in the registration that adds models.
+- **Contamination (X7):** LC-N and LU-N, reported per model outside the primary family. The neutral card replaces
+  the identifiers and the prose words that cue double auctions (the PI: both cue that literature).
 - **Position (X8):** LC-V and LU-V as full market runs, plus the per-state sign test: for each state, the sign of
   the reply's menu rank under the reversed order minus its rank under the original order.
 - **Index misreads (X11):** the share of usable replies that are also valid indices, per arm, model and role.
@@ -108,7 +116,8 @@ criterion stated before the probe ran is the PI's to adopt or replace.
   - LC-R against LC-0;
   - LU-R against LU-0.
 
-  **OPEN:** one-sided or two-sided.
+  **Two-sided** (the PI: we don't know in advance whether the LLM arm beats or trails its rule, or whether stating
+  the rules helps or hurts).
 - **Secondary and diagnostic, unadjusted and labelled exploratory:** the price path, the no-quote rate,
   `matched_rule`, and cells N and V.
 - **Notes for the analysis plan:**
@@ -150,11 +159,8 @@ criterion stated before the probe ran is the PI's to adopt or replace.
 
 ## 12. Open items
 
-- X4b: the draws criterion (the answer is recorded as conditional).
-- X18: reasoning, after X22.
-- The `code` comparison: cells or not, and in which family.
-- X15: the counts.
-- X16: one- or two-sided tests.
-- X6: the pass rule.
+- X18: reasoning, after the reasoning pilot (X22; approved by the PI, cleared to run).
+- X15: the counts, after the planning pilot.
+- X6: the pass rule, deferred until models are added.
 - X11-n: the operator's adoption of the upper-bound note.
 - E-PAR-01, the sensitivity parameters: none named yet.
