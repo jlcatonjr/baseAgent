@@ -1,0 +1,11 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,orchestrator,Rule 9 plan and CSV,two emails; session,plan,done,,
+2,orchestrator,records: decisions.csv; emails verbatim,emails,decisions.csv; email files,pending,,1
+3,orchestrator,retire hole seams; regenerate goldens/seam page/API site/DAGs; spec table; tests,script_seams.py,code,pending,code seams kept,1
+4,orchestrator,registration draft updates,2,draft,pending,,2
+5,adversarial;conflict-auditor,review PR A diff,2-4,findings,pending,,4
+6,orchestrator,PR A to dev/main; CI; merge,5,merge,pending,Jim asked to complete the round,5
+7,security,verify earlier conditions; live-spend review of X22 on the merged plan sha,6,security rows,pending,,6
+8,orchestrator,approval file; letter; daily summary,7,files,pending,,7
+9,conflict-auditor,review letter and PR B,8,findings,pending,,8
+10,orchestrator,PR B to main; CI; merge; PR C sync main to dev/main; merge,9,merges,pending,append-only security log,9

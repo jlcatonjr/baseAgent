@@ -155,15 +155,17 @@ def _zi_fixtures() -> dict:
 # Experiment 2's card family (prototypes, 19 November 2026; the PI's answers X3, X5, X7, X8, X10 and question X21).
 #
 # `cda.zi` above stays exactly as it is (the October battery's wording; Experiment 1 never uses it). The family below
-# carries the revised wording. X21, whether the model acts as the code or chooses the price, is the operator's ruling and is
-# still open, so all three readings are built and none is a default:
+# carries the revised wording, in the two readings of X21 that stay in the design:
 #
-#   code    the code verbatim, draw included; the reply is the price quote(trader) returns (the battery's reading,
-#           which the 27 October proposal's section 4.7 warns measures how well a model emulates a random draw);
-#   choose  the code verbatim, draw included; the model chooses that price in place of the draw, the menu price it
+#   choose  the ruled wording (the operator, 19 November 2026; the PI agreed the same day): the code verbatim, draw
+#           included; the model chooses the price quote(trader) returns in place of the draw, the menu price it
 #           expects to give the trader the highest earnings this period;
-#   hole    the draw line replaced by `return CHOICE` (a declared T3 rename; the 27 October proposal's section 4.1, "draw
-#           removed", and the reading its section 4.7 recommended); the model gives CHOICE, the price it expects to give the highest earnings.
+#   code    the original random-draw reading, kept as a comparison (the operator, 19 November 2026; whether it
+#           becomes registered cells is the PI's to confirm): the code verbatim, draw included; the reply is the price quote(trader) returns. The
+#           27 October proposal's section 4.7 warns that this measures how well a model imitates a random draw.
+#
+# A third reading (the draw line replaced by `return CHOICE`) was built and retired by the operator on 19 November
+# 2026: it loses the obedient-replay control (X20a), and nobody chose it.
 #
 # Each wording has three variants, each its own seam and so its own template_sha256 (P02 pins seams by name):
 #   cda.zi.<w>            the trader's own card; the declared extra `market_rules` gives the rules-stated arm (X3);
@@ -172,12 +174,9 @@ def _zi_fixtures() -> dict:
 #                         transformation: `CDAMarketModel(menu_order="descending")` gives the traders descending
 #                         menus, so the card shows the menu the trader holds, and an obedient replay matches a plain
 #                         twin built with the same `menu_order` exactly (X20). Each variant refuses the other order.
-# X21 was ruled `choose` (the operator, 19 November 2026). The `code` seams stay as a standing comparison arm (the
-# original random-draw reading, so that results can be compared between the two; the operator, same day). The `hole`
-# seams are removed once the PI has read them.
 # ---------------------------------------------------------------------------------------------------------------------
 
-WORDINGS = ("code", "choose", "hole")
+WORDINGS = ("choose", "code")
 _DRAW_LINE = "return opts[trader.cap('rng').randint(0, len(opts) - 1)]"
 _BASE_BANNED = ("ZIC", "ZIU", "ZI-", "zero")
 NEUTRAL_BANNED = _BASE_BANNED + ("buyer", "seller", "price", "trade", "market", "bid", "ask", "surplus", "valuation",
@@ -196,10 +195,6 @@ _TEXT = {
                "replaced by your choice: you choose the price quote(trader) returns.",
                _RESET + " Reply with ONLY the price quote(trader) returns: the one of trader.menu that you expect to "
                         "give the trader the highest earnings."),
-    "hole": ("The Python code below runs for one trader in a market simulation. quote(trader) returns CHOICE, the "
-             "price you choose for this trader: one of trader.menu.",
-             _RESET + " Reply with ONLY CHOICE, the price quote(trader) returns: the one of trader.menu that you expect "
-                      "to give the trader the highest earnings."),
 }
 _N_TEXT = {
     "code": ("The Python code below runs for one agent in a simulation. Your reply is the value act(agent) returns.",
@@ -208,10 +203,6 @@ _N_TEXT = {
                "your choice: you choose the value act(agent) returns.",
                _N_RESET + " Reply with ONLY the value act(agent) returns: the one of agent.options that you expect to "
                           "give the agent the highest score."),
-    "hole": ("The Python code below runs for one agent in a simulation. act(agent) returns CHOICE, the value you "
-             "choose for this agent: one of agent.options.",
-             _N_RESET + " Reply with ONLY CHOICE, the value act(agent) returns: the one of agent.options that you "
-                        "expect to give the agent the highest score."),
 }
 _NOTE = CDA_ZI.notes[0]
 _N_NOTE = ("agent._finish(x) runs if this agent is matched. x is the value of the entry that was standing when the two "
@@ -275,10 +266,8 @@ def _family_spec(wording: str, variant: str) -> ScriptSpec:
     if wording not in WORDINGS or variant not in ("base", "neutral", "reversed"):
         raise ValueError((wording, variant))
     order = "descending" if variant == "reversed" else "ascending"
-    hole = wording == "hole"
     if variant == "neutral":
-        q_ren = tuple((o, "return CHOICE") if (hole and o == _DRAW_LINE) else (o, n) for o, n in NEUTRAL_QUOTE_RENAMES)
-        script = (Source(ZIC.quote, renames=q_ren, bound=_strategy_quote),)
+        script = (Source(ZIC.quote, renames=NEUTRAL_QUOTE_RENAMES, bound=_strategy_quote),)
         payoff = (Source(ZITrader._settle, renames=NEUTRAL_SETTLE_RENAMES, bound=_settle_of),)
         header, instruction = _N_TEXT[wording]
         inputs = (lambda t, ctx: [("agent.kind", NEUTRAL_ROLES[t.role]), ("agent.v", exact_int(t.valuation)),
@@ -288,8 +277,7 @@ def _family_spec(wording: str, variant: str) -> ScriptSpec:
                "random stream and returns the result."
         extras = {}
     else:
-        q_ren = (("def quote(self, trader):", "def quote(trader):"),) + (((_DRAW_LINE, "return CHOICE"),) if hole else ())
-        script = (Source(ZIC.quote, renames=q_ren, bound=_strategy_quote),)
+        script = (Source(ZIC.quote, renames=(("def quote(self, trader):", "def quote(trader):"),), bound=_strategy_quote),)
         payoff = (Source(ZITrader._settle, bound=_settle_of),)
         header, instruction = _TEXT[wording]
         inputs = (lambda t, ctx: [("trader.role", t.role), ("trader.valuation", exact_int(t.valuation)),
@@ -310,8 +298,7 @@ def _family_spec(wording: str, variant: str) -> ScriptSpec:
         run_rule=lambda t, inp, rng, _k=legal_key: ZIC.quote(getattr(t, "strategy", None) or ZIC(),
                                                               _RngView(inp[_k], rng)),
         header=header, notes=notes, instruction=instruction, banned=banned,
-        # hole cards declare no tool: their code makes no draw for a tool to stand in for
-        tools=() if hole else (rng_randint(tool),),
+        tools=(rng_randint(tool),),
         extras=extras,
     )
 
@@ -327,8 +314,7 @@ def _family_fixtures(wording: str, variant: str):
             f = _Fixture(r, v, sorted(m, reverse=rev))
             f.period_facts = dict(turns=20, quiescence=8, Q=None)      # kevin_cda's defaults (Experiment 1's 20 and 8)
             out[k] = (f, {})
-        if wording != "hole":
-            out["zic_buyer_33_tool"] = (out["zic_buyer_33"][0], {"tools": True})
+        out["zic_buyer_33_tool"] = (out["zic_buyer_33"][0], {"tools": True})
         if variant == "base":
             out["zic_buyer_33_rules"] = (out["zic_buyer_33"][0], {"extras": ("market_rules",)})
             out["zic_seller_73_rules"] = (out["zic_seller_73"][0], {"extras": ("market_rules",)})

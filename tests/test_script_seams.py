@@ -121,7 +121,7 @@ def test_every_seam_has_fixtures_and_a_tool_fixture():
     assert set(seams) >= {"cda.zi", "zi.quote", "schelling.relocate", "sugarscape.rule_m", "axtell.firm"}
     for sid in seams:
         fx = registry.fixtures(sid)
-        # a seam that declares a tool has a tool fixture (the hole cards of Experiment 2's family declare none)
+        # a seam that declares a tool has a tool fixture
         assert fx and (any(kw.get("tools") for _a, kw in fx.values()) or not seams[sid].tools), sid
 
 

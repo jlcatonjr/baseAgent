@@ -60,7 +60,7 @@ class Obedient(_Base):
         code = rest.split(_INPUT_LINE, 1)[0]
         m = _CALL.search(head)
         if m is None:
-            raise ValueError("the card's header names no call ending 'returns.' (a hole card cannot be obeyed)")
+            raise ValueError("the card's header names no call ending 'returns.' (a card whose code makes no draw cannot be obeyed)")
         fn, obj = m.group(1), m.group(2)
 
         class RNG:

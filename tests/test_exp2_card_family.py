@@ -1,6 +1,6 @@
 """Experiment 2's card family (prototypes, 19 November 2026; no model calls, no spend).
 
-* The nine seams `cda.zi.{code,choose,hole}`, `cda.zi.neutral.*` and `cda.zi.reversed.*` each have their own pin, and
+* The six seams `cda.zi.{choose,code}`, `cda.zi.neutral.*` and `cda.zi.reversed.*` each have their own pin, and
   `cda.zi` is unchanged.
 * The neutral variant's renames keep the code's meaning (the round-trip check proves only that the renames reverse).
 * The reversed variants show the menu the trader holds (`menu_order="descending"`), so an obedient replay matches a
@@ -36,7 +36,7 @@ VALUES = [110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12]
 COSTS = [10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108]
 WORLD = dict(institution="kevin_cda", c_min=10, v_max=110)
 FAMILY = sorted(SS.CDA_FAMILY)
-OBEYABLE = [s for s in FAMILY if not s.endswith(".hole")]
+OBEYABLE = FAMILY                                   # every card in the family runs its code
 
 
 def _model(seed, strategies="ZI-C", order="ascending", **kw):
@@ -48,10 +48,10 @@ def _runs(model, periods=3):
 
 
 # ---------------------------------------------------------------- pins and identity
-def test_nine_seams_each_with_its_own_pin_and_cda_zi_unchanged():
-    assert len(FAMILY) == 9
+def test_six_seams_each_with_its_own_pin_and_cda_zi_unchanged():
+    assert len(FAMILY) == 6 and not any(".hole" in s for s in FAMILY)        # the third reading is retired
     hashes = {template_sha256(registry.get(s)) for s in FAMILY} | {template_sha256(registry.get("cda.zi"))}
-    assert len(hashes) == 10
+    assert len(hashes) == 7
     assert SS.cda_seam() is SS.CDA_ZI and SS.CDA_ZI.extras == {} and SS.CDA_ZI.seam == "cda.zi"
     # the rules-stated arm's pin differs from the no-rules arm's (P02 hashes the extra's code and fixed wording)
     for w in SS.WORDINGS:
@@ -59,15 +59,13 @@ def test_nine_seams_each_with_its_own_pin_and_cda_zi_unchanged():
         assert template_sha256(spec) != template_sha256(spec, extras=("market_rules",))
 
 
-def test_every_wording_states_the_period_reset_and_only_hole_cards_remove_the_draw():
+def test_every_wording_states_the_period_reset_and_shows_the_draw():
     for sid in FAMILY:
         agent, kw = registry.fixtures(sid)["zic_buyer_33"]
         text = render(registry.get(sid), agent, **kw).text
         assert "it is set to 0 at the start of each period" in text, sid
         has_draw = "randint" in text.split("Inputs for this call:")[0]
-        assert has_draw == (not sid.endswith(".hole")), sid
-        assert ("return CHOICE" in text) == sid.endswith(".hole"), sid
-        assert bool(registry.get(sid).tools) == (not sid.endswith(".hole")), sid
+        assert has_draw and "CHOICE" not in text and registry.get(sid).tools, sid
 
 
 def test_every_seam_reaches_exactly_the_rules_draw_range():
@@ -252,3 +250,18 @@ def test_period_facts_on_the_card_hold_in_real_periods():
                      llm_prompt="script", llm_seam="cda.zi.code", llm_script={"tools": True})
         assert all(a.period_facts == dict(turns=turns, quiescence=quiescence, Q=Q) for a in arm.agents)
         assert _runs(arm, 4)[0] == [r["prices"] for r in m.period_records]
+
+
+@pytest.mark.parametrize("seam", [f"cda.zi.{w}" for w in SS.WORDINGS])
+@pytest.mark.parametrize("strategy", ["ZI-C", "ZI-U"])
+def test_placebo_reproduces_the_plain_run_on_the_rules_stated_card(seam, strategy):
+    """The rules-stated cell's control: with `market_rules` on the card, the placebo (aligned draws) still matches the
+    plain run exactly. (The obedient model executes the card's code blocks, and the rules block is code and prose, so
+    its control on this card is the placebo.)"""
+    plain = _model(9, strategy)
+    p = ST.Placebo()
+    arm = _model(9, strategy, llm_agents=True, backend=p, llm_prompt="script", llm_seam=seam,
+                 llm_script={"draws": "aligned", "extras": ("market_rules",)})
+    with ST.placebo_hook(p):
+        assert _runs(arm) == _runs(plain)
+    assert arm.no_decisions == 0 and all(a.period_facts for a in arm.agents)
