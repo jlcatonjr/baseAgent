@@ -25,8 +25,8 @@ spend a PASS. Plan A's hash no longer runs.
 
 I reproduced what you saw. The three blocking drifts are the endpoints amazon-bedrock/us-east-1, azure/eu and
 azure/us, which OpenRouter now lists as amazon-bedrock/global and azure. The run never calls them: fallbacks are off,
-and every call is pinned to the `openai` endpoint. That endpoint showed no drift, and its status had returned to
-normal when I checked.
+and every call is pinned to the `openai` endpoint. That endpoint showed no blocking drift, and the status advisory you
+saw on it had cleared when I checked.
 
 **Why not re-freeze.** Luna's frozen snapshot is pinned by Experiment 1's uniformity manifest, its tests and its
 recorded final controls. Rewriting it would change Experiment 1's recorded design inputs.
@@ -55,12 +55,14 @@ python experiments/exp2/reasoning_pilot.py --seam cda.zi.choose --seam cda.zi.co
 
 Your OpenRouter key goes in the repository-root `.env` as `OPENROUTER_API_KEY=`.
 
-**If the endpoint is degraded.** The run stops at the first call that fails. Running the same command again from the
-same checkout resumes: it skips the calls already recorded, so no call is repeated. A failed attempt stays counted
+**If the endpoint is degraded.** The run stops at the first call that fails, or that is served by another provider
+or model. Running the same command again from the same checkout resumes: it skips the calls already recorded, so no
+recorded call is repeated (a call stopped for its provider was paid for but not recorded, so it runs again). A failed attempt stays counted
 against the cap, so a badly degraded endpoint could push the total spend toward the $5 cap, though never past it.
 That is why I'd start when OpenRouter shows the `openai` endpoint healthy.
 
-The summary is `tmp/exp2-reasoning-pilot/calls-afdd668b2d14.summary.json`. Please send it to us.
+The summary is `tmp/exp2-reasoning-pilot/calls-afdd668b2d14.summary.json`, written when the run completes. Please
+send it to us.
 
 ## 4. The release: two milestones
 
