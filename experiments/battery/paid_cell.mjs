@@ -353,10 +353,12 @@ async function runInGuest(spec) {
   }
   const tail = [...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)];
   const r = await ig.runInGuestCell({ instantiate, args: tail, backend, promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
+  // C8 (@security 2026-11-19): a guest's own error text can carry absolute build-time paths; sanitize before any row.
+  const guestError = r.guestError == null ? r.guestError : sanitizeText(String(r.guestError), { root: ROOT, tmp: tmpdir() });
   return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
            accN: r.accN, agree: r.agree, chanceSum: r.chanceSum,
-           inguest: { code: r.code, guest_error: r.guestError, accuracy_provenance: r.accuracyProvenance, minted: r.minted,
+           inguest: { code: r.code, guest_error: guestError, accuracy_provenance: r.accuracyProvenance, minted: r.minted,
                       refused_mints: r.refusedMints, charged: r.charged, budget_denied: r.budgetDenied,
                       revoked_denied: r.revokedDenied, malformed: r.malformed, rebuild_errors: r.rebuildErrors },
-           ...(r.code !== 0 ? { error: `guest: ${String(r.guestError).slice(0, 100)}` } : {}) };
+           ...(r.code !== 0 ? { error: `guest: ${String(guestError).slice(0, 100)}` } : {}) };
 }
