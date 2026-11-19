@@ -64,11 +64,15 @@ Not in this registration: mixed populations (X1), Tier B's computed consequences
   hash covers the extra's code and its fixed wording.
 - `menu_order` and `llm_seam` are run parameters, recorded in the run's metadata.
 - Values are filled at freeze (X10) and minted into the Experiment 2 approval (P02, `require_paid_exp2`).
-- **The release (the operator, 19 November 2026).** baseAgent v1.2.0 is released once the infrastructure
-  works correctly for this experiment, and before any complete battery meant to produce results for publication.
-  The confirmatory runs pin that release's tag and wheel, as Experiment 1 pinned its 0.2.x wheels. Runs made on
-  `dev/main` before it (the comprehension battery, the reasoning pilot, the planning pilot) are pilots, and are
-  never pooled with the confirmatory runs.
+- **The release (the operator, 19 November 2026; revised the same day).** Two milestones:
+  - baseAgent v1.2.0 is the framework release. It goes out as soon as its toolchain pins are ready, and the pilots
+    don't wait for it.
+  - The confirmatory runs pin whichever release first carries the production driver (P03), the frozen wording and
+    pins, and the counts: v1.2.0 if they land before it, otherwise a later 1.2.x. They pin its tag and wheel, as
+    Experiment 1 pinned its own.
+
+  Runs made before that release (the reasoning pilot, the comprehension battery, the planning pilot) are pilots and
+  are never pooled with the confirmatory runs.
 
 ## 5. Draws (X4b)
 

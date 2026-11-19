@@ -228,3 +228,66 @@ def test_all_flag_checks_every_snapshot(monkeypatch):
     monkeypatch.setattr(D, "check", lambda slugs=None, **k: seen.append(list(slugs)) or 0)
     assert D.main(["--all"]) == 0 and seen[0] == D._snapshot_slugs()
     assert D.main(["--all", "x/y"]) == 2
+
+
+# ---------------------------------------------------------------- --pinned (Experiment 2, 19 November 2026)
+LUNA = "openai/gpt-6-luna"
+LUNA_FROZEN = OR.load_snapshot(LUNA)
+
+
+def luna_live(mutate=None):
+    body = copy.deepcopy(LUNA_FROZEN["response"])
+    if mutate:
+        mutate(body["data"])
+    return body
+
+
+def run_pinned(responses, slugs=(LUNA,)):
+    out = io.StringIO()
+    return D.check(list(slugs), fetch=lambda url: responses[url.split("/models/")[1].rsplit("/endpoints", 1)[0]],
+                   out=out, pinned=True), out.getvalue()
+
+
+def _drop(tag):
+    def m(d):
+        d["endpoints"] = [e for e in d["endpoints"] if e.get("tag") != tag]
+    return m
+
+
+def _set(tag, field, value):
+    def m(d):
+        next(e for e in d["endpoints"] if e.get("tag") == tag)[field] = value
+    return m
+
+
+def test_pinned_tag_comes_from_the_manifest_profile_as_the_backend_resolves_it():
+    assert D.pinned_tag(LUNA, LUNA_FROZEN) == "openai"
+    with pytest.raises(D.CheckError):
+        D.pinned_tag("nobody/none", LUNA_FROZEN)
+
+
+def test_pinned_mode_demotes_drift_on_endpoints_the_run_never_calls():
+    status, text = run_pinned({LUNA: luna_live(_drop("azure/eu"))})
+    assert status == 0 and "advisory azure/eu endpoint (not pinned)" in text and "pinned endpoint openai" in text
+    # the default still blocks on the same drift (Experiment 1's semantics are unchanged)
+    out = io.StringIO()
+    assert D.check([LUNA], fetch=lambda url: luna_live(_drop("azure/eu")), out=out) == 1
+
+
+@pytest.mark.parametrize("mutate", [_drop("openai"), _set("openai", "name", "OpenAI | openai/gpt-6-luna-20270101"),
+                                    _set("openai", "supported_parameters", ["max_tokens"]),
+                                    _set("openai", "provider_name", "Someone")])
+def test_pinned_mode_still_blocks_on_the_pinned_endpoint(mutate):
+    status, text = run_pinned({LUNA: luna_live(mutate)})
+    assert status == 1 and "blocking openai" in text
+
+
+def test_pinned_mode_still_blocks_on_the_model_level_reasoning_object():
+    def m(d):
+        d["reasoning"] = {"mandatory": True}
+    status, text = run_pinned({LUNA: luna_live(m)})
+    assert status == 1 and "blocking * reasoning" in text
+
+
+def test_pinned_mode_cli():
+    assert D.main(["--pinned"]) == 2 and D.main(["--pinned", "--all"]) == 2
