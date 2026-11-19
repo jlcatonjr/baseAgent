@@ -33,8 +33,8 @@
 //   .agentteams/sandbox-state.json, then unset = the behaviour above, unchanged). on: a language-only --substrate (c,
 //   cpp, rust) runs as <lang>-wasm-cmd on wasmtime; a native key, --runner node or a language without a wasm-cmd build
 //   refuses; wasm-inguest / wasm-actuator refuse unless --wasm-unenforced. off: a language-only key runs as <lang>-native.
-//   A projected "on" is lowered only by argv --wasm off with an operator-signed decision row (SANDBOX RELAXATION on
-//   stderr). Rows gain wasm_sandbox, wasm_sandbox_source, wasm_enforced, wasm_runner, os_sandbox ("unverified"), and
+//   A projected "on" cannot be lowered yet: argv --wasm off against it refuses (wasm-relaxation-unavailable; it will need
+//   a one-shot operator-signed decision). Refusal rows carry a fixed reason code only; details go to stderr. Rows gain wasm_sandbox, wasm_sandbox_source, wasm_enforced, wasm_runner, os_sandbox ("unverified"), and
 //   wasm_unenforced_ack / wasm_relaxation when used, appended after every other field; a refusal row carries the first two.
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -45,7 +45,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
 import { observeDiagnostics } from "./cell_diagnostics.mjs";
-import { resolveWasmSwitch, resolveWasmSubstrate, wasmStamps, checkMixedManifest, WasmSwitchError } from "./wasm_switch.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, wasmStamps, checkMixedManifest, refusalDetailLine, WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -80,16 +80,17 @@ if (STUB !== null && LIVE) refuseArgs(`--live with BATTERY_STUB_BACKEND=${STUB}:
 // exit 2, carrying wasm_sandbox and wasm_sandbox_source. Unset leaves --substrate and --runner exactly as given.
 let WASM = null, WSUB = null;
 {
-  const refuseWasm = (msg) => { console.log(JSON.stringify({ substrate: SUB_ARG ?? null, seam: SEAM, error: msg, calls: 0, cost: 0, unsettled: 0,
-    ...wasmStamps(WASM, null) })); process.exit(2); };
+  // C1: the row carries the fixed reason (e.message, "<code>: <fixed text>") only; the detail goes to stderr.
+  const refuseWasm = (e) => { console.error(refusalDetailLine(e));
+    console.log(JSON.stringify({ substrate: SUB_ARG ?? null, seam: SEAM, error: e.message, calls: 0, cost: 0, unsettled: 0,
+      ...wasmStamps(WASM, null) })); process.exit(2); };
   try {
     WASM = resolveWasmSwitch({ cli: flag("wasm", null), cliSource: flag("wasm-source", "cli") });
     if (SUB_ARG) WSUB = resolveWasmSubstrate(SUB_ARG, { mode: WASM.mode, source: WASM.source, runner: flag("runner", null),
       ack: process.argv.includes("--wasm-unenforced") });
     if (WASM.mode === "mixed") checkMixedManifest(flag("wasm-manifest", null), WSUB ? WSUB.key : SUB_ARG, { ack: !!(WSUB && WSUB.ack) });
-  } catch (e) { if (e instanceof WasmSwitchError) refuseWasm(e.message); throw e; }
-  if (process.argv.includes("--wasm-unenforced") && !(WSUB && WSUB.ack))
-    refuseWasm("--wasm-unenforced acknowledges an unenforced WASM arm under --wasm on|mixed; this cell has none");
+  } catch (e) { if (e instanceof WasmSwitchError) refuseWasm(e); throw e; }
+  if (process.argv.includes("--wasm-unenforced") && !(WSUB && WSUB.ack)) refuseWasm(new WasmSwitchError("wasm-unenforced-unused"));
 }
 const SUB = WSUB ? WSUB.key : SUB_ARG;
 // P0-NAMES: canonical key, kind and the legacy dispatch key (an actuator's new name runs its old key's path).

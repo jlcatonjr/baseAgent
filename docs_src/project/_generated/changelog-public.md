@@ -15,13 +15,18 @@ private and is never published.
   - **The switch.** `--wasm on|off`, a wave manifest's `"wasm": "on" | "off" | "mixed"` with
     `"wasm_unenforced_ack"`, and `BA_WASM`.
   - **The projected floor.** agentteams' `.agentteams/sandbox-state.json` is read with an exact-shape check against the
-    vendored, pinned `sandbox-state.schema.json`. A git-tracked floor marker makes a deleted projection refuse.
+    vendored, pinned `sandbox-state.schema.json`. A git-tracked floor marker makes a deleted projection refuse; it is
+    committed in the same PR that turns the brief's floor on.
   - **Under `on`.** A language-only key runs as `<lang>-wasm-cmd` on wasmtime. A native key, `--runner node`, or a
     language without a wasm-cmd build refuses. In-guest and actuator arms run only with `--wasm-unenforced`, stamped.
   - **Mixed waves.** Native arms run under a projected `on` only when the manifest declares `"mixed"`.
-  - **Lowering the floor.** `BA_WASM=off` and a manifest `"off"` never lower a projected `on`. `--wasm off` lowers it
-    only when an operator-signed decision row for `sandbox-wasm-off:model-substrate-run` verifies through agentteams'
-    own gate (`scripts/verify_wasm_relaxation.py`, fail-closed). The run then prints `SANDBOX RELAXATION`.
+  - **Lowering the floor is not yet available.** `BA_WASM=off` and a manifest `"off"` never lower a projected `on`.
+    `--wasm off` against it also refuses (`wasm-relaxation-unavailable`): it will need a one-shot operator-signed
+    decision, which isn't implemented yet. `scripts/verify_wasm_relaxation.py` (agentteams' gate) is kept, unused,
+    for that work.
+  - **Committed mixed manifests.** A `"mixed"` manifest forwarded with `--wasm-manifest` must lie inside the
+    repository, be git-tracked and have no uncommitted change.
+  - **Refusals.** Rows and run manifests carry a fixed reason code and repo-relative paths only; details go to stderr.
   - **Rows.** New fields are appended after every existing field: `wasm_sandbox`, `wasm_sandbox_source`,
     `wasm_enforced`, `wasm_runner`, `os_sandbox` (`"unverified"`), and, when used, `wasm_unenforced_ack` and
     `wasm_relaxation`.

@@ -12,7 +12,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, sy
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PROJECTION_FIELDS, PROJECTION_REL, FLOOR_MARKER_REL, RELAXATION_ACTION, RELAXATION_NOTICE, WasmSwitchError,
+import { PROJECTION_FIELDS, PROJECTION_REL, FLOOR_MARKER_REL, RELAXATION_NOTICE, REASONS, WasmSwitchError,
          readProjection, validateProjection, resolveWasmMode, resolveWasmSwitch, resolveWasmSubstrate, verifyRelaxation,
          checkMixedManifest, wasmStamps } from "./wasm_switch.mjs";
 
@@ -21,7 +21,11 @@ const ROOT = resolve(HERE, "..", "..");
 const PC = resolve(HERE, "paid_cell.mjs"), PS = resolve(HERE, "paid_schelling.mjs"), LW = resolve(HERE, "launch_wave.mjs");
 let fails = 0, passes = 0;
 const ok = (c, msg) => { if (c) passes++; else { fails++; console.log("FAIL " + msg); } return !!c; };
-const throwsSwitch = (fn, re) => { try { fn(); return false; } catch (e) { return e instanceof WasmSwitchError && (!re || re.test(e.message)); } };
+// a refusal with a fixed reason (C1): `code` when given, and the message is exactly "<code>: <fixed text>"
+const throwsSwitch = (fn, code) => { try { fn(); return false; } catch (e) {
+  return e instanceof WasmSwitchError && (!code || e.code === code) && e.message === `${e.code}: ${REASONS[e.code]}`; } };
+const FIXED = new Set(Object.entries(REASONS).map(([c, t]) => `${c}: ${t}`));
+const isFixed = (err, code) => FIXED.has(err) && (!code || err.startsWith(code + ": "));
 
 const T = mkdtempSync(join(tmpdir(), "ba-wasm-switch-test-"));
 const MARK = join(T, "CURL_CALLED");
@@ -75,7 +79,7 @@ try {
   for (const [what, spec] of Object.entries(bad)) ok(throwsSwitch(() => readProjection(root(spec))), `projection: ${what} refuses`);
   ok(throwsSwitch(() => validateProjection(null)), "validateProjection(null) refuses");
   // absence after on (the git-tracked floor marker; only an operator commit writes it)
-  ok(throwsSwitch(() => readProjection(root({ marker: { seen_on: true } })), /absent but/), "absent projection with marker seen_on true refuses");
+  ok(throwsSwitch(() => readProjection(root({ marker: { seen_on: true } })), "wasm-floor-deleted"), "absent projection with marker seen_on true refuses (wasm-floor-deleted)");
   ok(readProjection(root({ marker: { seen_on: false, note: "operator cleared" } })) === null, "absent projection with marker seen_on false = no projection");
   ok(throwsSwitch(() => readProjection(root({ marker: "{bad" }))), "a malformed marker refuses");
   ok(throwsSwitch(() => readProjection(root({ marker: { seen_on: true, extra: 1 } }))), "a marker with an extra key refuses");
@@ -99,25 +103,26 @@ try {
   ];
   for (const [o, want] of table) { const got = mode({ env: {}, ...o }); ok(got === want, `mode ${JSON.stringify(o)} -> ${want} (got ${got})`); }
 
-  // ---- 3. lowering a projected on (Q3): only with a verified signed decision -------------------------------------------
+  // ---- 3. lowering a projected on (Q3): NOT YET AVAILABLE (@security C2-C4, C7) -----------------------------------------
   const onRoot = root({ projection: REC() });
-  ok(throwsSwitch(() => resolveWasmSwitch({ cli: "off", env: {}, root: onRoot, verify: () => ({ ok: false, why: "no row" }) }), /operator-signed decision/),
-    "argv --wasm off under a projected on refuses when the decision does not verify");
+  ok(throwsSwitch(() => resolveWasmSwitch({ cli: "off", env: {}, root: onRoot }), "wasm-relaxation-unavailable"),
+    "argv --wasm off under a projected on refuses: wasm-relaxation-unavailable (the default check)");
+  ok(JSON.stringify(verifyRelaxation(ROOT)) === JSON.stringify({ ok: false, code: "wasm-relaxation-unavailable" }) && !/spawn|python/.test(verifyRelaxation.toString()),
+    "verifyRelaxation always refuses and spawns nothing (no python3 from PATH)");
+  ok(throwsSwitch(() => resolveWasmSwitch({ cli: "off", env: {}, root: onRoot, verify: () => ({ ok: false }) }), "wasm-relaxation-unavailable"),
+    "a failing check refuses with the fixed code");
+  // the future path's notice (an injected check; unreachable from any CLI while verifyRelaxation refuses)
   let notice = null;
   const lowered = resolveWasmSwitch({ cli: "off", env: {}, root: onRoot, verify: () => ({ ok: true, id: "op-2026@abcdef0123456789" }), notify: (m) => { notice = m; } });
   ok(lowered.mode === "off" && lowered.relaxation && lowered.relaxation.id === "op-2026@abcdef0123456789"
     && notice === RELAXATION_NOTICE("op-2026@abcdef0123456789") && /^SANDBOX RELAXATION: model-substrate WASM switch lowered from the projected on \(decision /.test(notice),
-    "a verified decision lowers it and prints the SANDBOX RELAXATION notice");
-  ok(throwsSwitch(() => resolveWasmSwitch({ env: { BA_WASM: "off" }, root: onRoot, verify: () => ({ ok: true, id: "x" }) })),
+    "future path: a verified decision lowers it and prints the SANDBOX RELAXATION notice");
+  ok(throwsSwitch(() => resolveWasmSwitch({ env: { BA_WASM: "off" }, root: onRoot, verify: () => ({ ok: true, id: "x" }) }), "wasm-floor-not-lowerable"),
     "BA_WASM=off never lowers a projected on, even when a decision would verify");
-  ok(throwsSwitch(() => resolveWasmSwitch({ manifest: "off", env: {}, root: onRoot, verify: () => ({ ok: true, id: "x" }) })),
+  ok(throwsSwitch(() => resolveWasmSwitch({ manifest: "off", env: {}, root: onRoot, verify: () => ({ ok: true, id: "x" }) }), "wasm-floor-not-lowerable"),
     "a manifest off never lowers a projected on, even when a decision would verify");
-  ok(throwsSwitch(() => resolveWasmSwitch({ env: {}, root: root({ raw: "{" }) })), "a malformed projection refuses the whole switch");
-  // the real check (scripts/verify_wasm_relaxation.py via agentteams' gate): no signed row exists, so it must refuse
-  const v0 = verifyRelaxation(join(T, "no-helper-here"));
-  ok(v0.ok === false && /missing/.test(v0.why), "the relaxation check refuses when its helper is missing");
-  const v1 = verifyRelaxation(ROOT);
-  ok(v1.ok === false && typeof v1.why === "string" && v1.why.length > 0, `the real relaxation check refuses (no signed ${RELAXATION_ACTION} row): ${v1.why.slice(0, 120)}`);
+  ok(throwsSwitch(() => resolveWasmSwitch({ env: {}, root: root({ raw: "{" }) }), "wasm-projection-unreadable"), "a malformed projection refuses the whole switch");
+  ok(throwsSwitch(() => resolveWasmSwitch({ env: {}, root: root({ projection: REC({ extra: 1 }) }) }), "wasm-projection-invalid"), "a misshapen projection refuses (wasm-projection-invalid)");
 
   // ---- 4. substrates under a mode ---------------------------------------------------------------------------------------
   const sub = (key, o) => { try { const r = resolveWasmSubstrate(key, o); return `${r.key}|${r.kind}|${r.runner}|${r.enforced}|${r.ack}`; } catch (e) { return e instanceof WasmSwitchError ? "REFUSE" : "THROW " + e; } };
@@ -141,14 +146,32 @@ try {
   ];
   for (const [k, o, want] of rows) { const got = sub(k, o); ok(got === want, `substrate ${k} ${JSON.stringify(o)} -> ${want} (got ${got})`); }
 
-  // ---- 5. "mixed" is bound to a manifest that declares it ---------------------------------------------------------------
-  const man = (patch) => { const p = join(T, `wave-${++n}.json`); writeFileSync(p, JSON.stringify({ schema: "baseagent-battery-wave/v1",
-    substrate_sets: { s: ["c-native", "c-wasm-cmd", "c-wasm-inguest"] }, wasm: "mixed", ...patch })); return p; };
-  ok(throwsSwitch(() => checkMixedManifest(null, "c-native")), "mixed without --wasm-manifest refuses");
-  ok(throwsSwitch(() => checkMixedManifest(man({ wasm: "on" }), "c-native")), "a manifest that does not declare mixed refuses");
-  ok(throwsSwitch(() => checkMixedManifest(man({}), "rust-native")), "a substrate the manifest does not list refuses");
-  ok(throwsSwitch(() => checkMixedManifest(man({}), "c-wasm-inguest", { ack: true })), "an acknowledgement the manifest does not make refuses");
-  ok(!!checkMixedManifest(man({ wasm_unenforced_ack: true }), "c-wasm-inguest", { ack: true }) && !!checkMixedManifest(man({}), "c-native"), "a declaring manifest passes");
+  // ---- 5. "mixed" is bound to a COMMITTED manifest that declares it (Q1, C5) --------------------------------------------
+  const G = join(T, "gitrepo"); mkdirSync(G);
+  const gitIn = (...a) => spawnSync("git", ["-c", "user.email=test@example.invalid", "-c", "user.name=test", "-c", "commit.gpgsign=false", ...a], { cwd: G, encoding: "utf8" });
+  gitIn("init", "-q");
+  const MAN = (patch) => JSON.stringify({ schema: "baseagent-battery-wave/v1", substrate_sets: { s: ["c-native", "c-wasm-cmd", "c-wasm-inguest"] }, wasm: "mixed", ...patch });
+  mkdirSync(join(G, "waves"));
+  writeFileSync(join(G, "waves", "mixed.json"), MAN({}));
+  writeFileSync(join(G, "waves", "acked.json"), MAN({ wasm_unenforced_ack: true }));
+  writeFileSync(join(G, "waves", "on.json"), MAN({ wasm: "on" }));
+  writeFileSync(join(G, "waves", "dirty.json"), MAN({}));
+  writeFileSync(join(G, "waves", "staged.json"), MAN({}));
+  gitIn("add", "waves"); gitIn("commit", "-q", "-m", "manifests");
+  writeFileSync(join(G, "waves", "untracked.json"), MAN({}));
+  writeFileSync(join(G, "waves", "dirty.json"), MAN({ note: "edited" }));
+  writeFileSync(join(G, "waves", "staged.json"), MAN({ note: "staged" })); gitIn("add", "waves/staged.json");
+  writeFileSync(join(T, "outside.json"), MAN({}));
+  const mixedCase = (path, key, o = {}) => { try { return checkMixedManifest(path, key, { root: G, ...o }); } catch (e) { return e instanceof WasmSwitchError ? e.code : "THROW " + e; } };
+  for (const [path, key, o, want] of [
+    ["waves/mixed.json", "c-native", {}, "waves/mixed.json"], ["waves/acked.json", "c-wasm-inguest", { ack: true }, "waves/acked.json"],
+    [join(G, "waves", "mixed.json"), "c-native", {}, "waves/mixed.json"],
+    [null, "c-native", {}, "wasm-manifest-missing"], ["waves/none.json", "c-native", {}, "wasm-manifest-outside-repo"],
+    [join(T, "outside.json"), "c-native", {}, "wasm-manifest-outside-repo"], ["../outside.json", "c-native", {}, "wasm-manifest-outside-repo"],
+    ["waves/untracked.json", "c-native", {}, "wasm-manifest-untracked"], ["waves/dirty.json", "c-native", {}, "wasm-manifest-dirty"],
+    ["waves/staged.json", "c-native", {}, "wasm-manifest-dirty"], ["waves/on.json", "c-native", {}, "wasm-manifest-not-mixed"],
+    ["waves/mixed.json", "rust-native", {}, "wasm-manifest-unlisted"], ["waves/mixed.json", "c-wasm-inguest", { ack: true }, "wasm-manifest-no-ack"],
+  ]) { const got = mixedCase(path, key, o); ok(got === want, `C5 manifest ${path} ${key} ${JSON.stringify(o)} -> ${want} (got ${got})`); }
 
   // ---- 6. stamps ---------------------------------------------------------------------------------------------------------
   const st = wasmStamps({ mode: "on", source: "cli" }, { kind: "wasm-cmd", runner: "wasmtime", enforced: true, ack: false });
@@ -187,18 +210,21 @@ try {
     [["--substrate", "c-native", "--wasm", "maybe"], {}, "an invalid --wasm"],
   ]) {
     c = cell(args, extra);
-    ok(c.status === 2 && c.row && c.row.error && c.row.calls === 0 && c.row.cost === 0 && "wasm_sandbox" in c.row && "wasm_sandbox_source" in c.row,
-      `paid_cell refuses ${what} (exit 2, zero-spend row with wasm_sandbox/wasm_sandbox_source; ${c.row && String(c.row.error).slice(0, 90)})`);
+    ok(c.status === 2 && c.row && isFixed(c.row.error) && c.row.calls === 0 && c.row.cost === 0 && "wasm_sandbox" in c.row && "wasm_sandbox_source" in c.row
+      && !c.row.error.includes(T) && !c.row.error.includes(ROOT) && /^wasm switch: /m.test(c.stderr),
+      `paid_cell refuses ${what} (exit 2, zero-spend row: a fixed reason only, wasm_sandbox/wasm_sandbox_source; detail on stderr; ${c.row && String(c.row.error).slice(0, 90)})`);
   }
   c = cell(["--substrate", "c-wasm-inguest", "--wasm", "on", "--wasm-unenforced"]);
   ok(c.status !== 2 && c.row && c.row.wasm_sandbox === "on" && c.row.wasm_enforced === false && c.row.wasm_unenforced_ack === true && c.row.wasm_runner === "node-jco",
     `--wasm-unenforced: the in-guest arm runs, stamped wasm_enforced false, wasm_unenforced_ack true (${c.row && c.row.error})`);
   c = cell(["--substrate", "c", "--wasm", "off"]);
   ok(c.row && c.row.substrate === "c-native" && c.row.wasm_sandbox === "off" && c.row.wasm_runner === null, "--wasm off: c runs as c-native");
-  const mixedManifest = man({ substrate_sets: { s: ["c-native"] } });
-  c = cell(["--substrate", "c-native", "--wasm", "mixed", "--wasm-source", "manifest", "--wasm-manifest", mixedManifest]);
-  ok(c.status !== 2 && c.row && c.row.wasm_sandbox === "mixed" && c.row.wasm_sandbox_source === "manifest" && c.row.wasm_runner === null,
-    `mixed with a declaring manifest: the native arm runs, stamped mixed/manifest (${c.row && c.row.error})`);
+  c = cell(["--substrate", "c-native", "--wasm", "mixed", "--wasm-source", "manifest", "--wasm-manifest", join(T, "outside.json")]);
+  ok(c.status === 2 && c.row && isFixed(c.row.error, "wasm-manifest-outside-repo") && !c.row.error.includes(T),
+    `mixed with a manifest outside the repository refuses with a fixed reason, no path in the row (${c.row && c.row.error})`);
+  c = cell(["--substrate", "c-native", "--wasm", "mixed", "--wasm-source", "manifest", "--wasm-manifest", "experiments/battery/waves/lean-2026-10.json"]);
+  ok(c.status === 2 && c.row && isFixed(c.row.error, "wasm-manifest-not-mixed"),
+    `mixed with a committed manifest that does not declare mixed refuses (wasm-manifest-not-mixed; ${c.row && c.row.error})`);
 
   // ---- 8. paid_schelling --plan-only and launch_wave --plan -------------------------------------------------------------
   const plan = (args, extra = {}) => { const r = run(PS, ["--out", join(T, `pool-${++n}`), "--stub", "last", "--models", "mistral-nemo", "--seeds", "1", "--plan-only", ...args], extra);
@@ -210,9 +236,11 @@ try {
   ok(p.status === 0 && p.plan && p.plan.wasm.mode === "unset" && p.plan.wasm.runner === null && JSON.stringify(p.plan.substrates) === JSON.stringify(["c-native", "c-wasm-cmd"]),
     "paid_schelling unset: substrates and runner exactly as given");
   p = plan(["--wasm", "on", "--substrates", "c-native"]);
-  ok(p.status === 2 && /native substrate/.test(p.stderr), "paid_schelling refuses a native key under --wasm on before any cell");
+  ok(p.status === 2 && /wasm-native-under-on/.test(p.stderr), "paid_schelling refuses a native key under --wasm on before any cell");
   p = plan(["--wasm", "on", "--substrates", "c-wasm-inguest", "--wasm-unenforced"]);
   ok(p.status === 0 && p.plan && JSON.stringify(p.plan.wasm.unenforced_ack) === JSON.stringify(["c-wasm-inguest"]), "paid_schelling records the acknowledged arm");
+  p = plan(["--wasm", "mixed", "--wasm-source", "manifest", "--wasm-manifest", join(T, "outside.json"), "--substrates", "c-native"]);
+  ok(p.status === 2 && /wasm-manifest-outside-repo/.test(p.stderr), "paid_schelling refuses a mixed manifest outside the repository (C5)");
 
   const LEAN = JSON.parse(readFileSync(resolve(HERE, "waves/lean-2026-10.json"), "utf8"));
   const wave = (patch, args = []) => { const f = join(T, `lean-${++n}.json`); writeFileSync(f, JSON.stringify({ ...structuredClone(LEAN), ...patch }));
@@ -220,13 +248,13 @@ try {
   let w = wave({});
   ok(w.status === 0, "launch_wave --plan: the lean wave without a wasm field plans as before");
   w = wave({ wasm: "on" });
-  ok(w.status === 2 && /native substrate/.test(w.out), "launch_wave: a wave with native arms under wasm on refuses");
+  ok(w.status === 2 && /wasm-native-under-on/.test(w.out), "launch_wave: a wave with native arms under wasm on refuses");
   w = wave({ wasm: "mixed" });
-  ok(w.status === 2 && /unenforced/.test(w.out), "launch_wave: mixed with unacknowledged in-guest arms refuses");
+  ok(w.status === 2 && /wasm-unenforced-needs-ack/.test(w.out), "launch_wave: mixed with unacknowledged in-guest arms refuses");
   w = wave({ wasm: "mixed", wasm_unenforced_ack: true });
   ok(w.status === 0, `launch_wave: mixed with the acknowledgement plans (${w.out.slice(-160)})`);
   w = wave({ wasm: "off" });
-  ok(w.status === 2 && /pick one/.test(w.out), "launch_wave: a wave with WASM arms under a chosen off refuses");
+  ok(w.status === 2 && /wasm-off-explicit-wasm-key/.test(w.out), "launch_wave: a wave with WASM arms under a chosen off refuses");
   w = wave({ wasm: "auto" });
   ok(w.status === 2, "launch_wave: an invalid manifest wasm refuses");
   w = wave({ wasm_unenforced_ack: true });
@@ -234,7 +262,7 @@ try {
   w = wave({ wasm: "mixed", wasm_unenforced_ack: true }, ["--wasm", "mixed"]);
   ok(w.status === 2 && /declared in its manifest/.test(w.out), "launch_wave: --wasm mixed on the command line refuses");
   w = wave({ wasm: "mixed", wasm_unenforced_ack: true }, ["--wasm", "on"]);
-  ok(w.status === 2 && /native substrate/.test(w.out), "launch_wave: --wasm on beats the manifest's mixed");
+  ok(w.status === 2 && /wasm-native-under-on/.test(w.out), "launch_wave: --wasm on beats the manifest's mixed");
 
   ok(!existsSync(MARK), "no curl ran (zero spend)");
 } finally {

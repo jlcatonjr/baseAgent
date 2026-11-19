@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ask agentteams' own sandbox relaxation gate whether a signed decision lowers the battery's WASM floor for a run.
 
-Reader: experiments/battery/wasm_switch.mjs (verifyRelaxation) spawns this when an argv ``--wasm off`` meets a projected
+Reader: the future lowering path of experiments/battery/wasm_switch.mjs, for when an argv ``--wasm off`` meets a projected
 model-substrate ``on`` (.agentteams/sandbox-state.json). The operator's decision of 2026-11-19 (Jim, Q3): that lowering
 is allowed ONLY when an operator-signed decision row authorizes it. This helper re-implements nothing: it calls
 ``agentteams.cli.sandbox_relaxation_gate.authorize`` for the relaxation ``sandbox-wasm-off:model-substrate-run``
@@ -14,8 +14,16 @@ Everything else exits 2 with ``{"ok": false, "why": ...}``: agentteams (or its g
 an unexpected record, and an UNGOVERNED workspace, where the gate would return ``notice-only`` without any decision.
 Notice-only is not a signed decision, so it never lowers the floor here.
 
-TODO(@security ruling pending, 2026-11-19): ``consume=False`` means one signed row authorizes every run until it is
-retracted or HALTed. Whether a per-run relaxation should spend its row is for baseAgent's @security to rule.
+NOT IN USE. @security (CONDITIONAL PASS on 134f7ee8, 2026-11-19) disabled lowering until its conditions are met:
+experiments/battery/wasm_switch.mjs verifyRelaxation() always refuses (wasm-relaxation-unavailable) and never spawns
+this helper. It is kept, with tests/test_wasm_switch.py, for that implementation:
+TODO(C2): one-shot. The top-level process spends the decision with ``authorize(..., consume=True)``; children verify
+  only the spent id ``key_id@sig16`` and never re-authorize. (Today this helper checks with ``consume=False``.)
+TODO(C3): run only under ``ROOT/.venv/bin/python`` (no PATH fallback), with agentteams' provenance checked against
+  toolchain.lock.
+TODO(C4): refuse on an unretracted HALT in any of the root ``references/``, ``.github/agents`` and ``.claude/agents``
+  decision logs (the gate reads only the team directory's).
+TODO(C7): an integration test against the real, pinned agentteams gate.
 
 Usage: python -I scripts/verify_wasm_relaxation.py [--team-dir .claude/agents]
 """

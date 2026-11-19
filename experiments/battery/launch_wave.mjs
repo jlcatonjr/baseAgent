@@ -45,7 +45,8 @@
 //   wasm-cmd on wasmtime (runner_cmd) or, with "wasm_unenforced_ack": true, an acknowledged in-guest arm; a native key
 //   refuses. Under mixed (manifest only) native arms run natively and every WASM arm must be enforced or acknowledged;
 //   it is the only way a wave with native arms runs under a projected on. A manifest "off" or BA_WASM=off never lowers a
-//   projected on; --wasm off does so only with an operator-signed decision row (SANDBOX RELAXATION). Checked in buildWave
+//   projected on, and --wasm off against it refuses too (wasm-relaxation-unavailable: lowering will need a one-shot
+//   operator-signed decision, not yet implemented). A "mixed" manifest must be committed (C5). Checked in buildWave
 //   (every mode, --plan included), forwarded to every pool (--wasm, --wasm-source manifest|cli, --wasm-manifest,
 //   --wasm-unenforced) and re-checked there and in every cell, recorded in the run manifest ("wasm"), and checked on every
 //   dry-run row (wasm_sandbox, wasm_enforced, wasm_runner, wasm_unenforced_ack).
@@ -116,7 +117,7 @@ import { priorSpend, fmtSpend, waveSpend as waveSpendOf, fmtRecon } from "./prio
 import { resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
 import { keyNamedVars, scrubEnv, makePosNum } from "./env_safety.mjs";
 import { armUsageWatchdog } from "./usage_watchdog_arm.mjs";
-import { resolveWasmSwitch, resolveWasmSubstrate, WasmSwitchError } from "./wasm_switch.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, refusalDetailLine, WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -170,11 +171,11 @@ try {
   const cli = flag("wasm", null);
   if (cli !== null && !["on", "off"].includes(cli)) refuse(`--wasm must be on|off (a wave's "mixed" is declared in its manifest), not ${JSON.stringify(cli)}`);
   WAVE_WASM = resolveWasmSwitch({ cli, manifest: M.wasm });
-} catch (e) { if (e instanceof WasmSwitchError) refuse(e.message); throw e; }
+} catch (e) { if (e instanceof WasmSwitchError) refuse(refusalDetailLine(e)); throw e; }
 if (WASM_ACK && !["on", "mixed"].includes(WAVE_WASM.mode)) refuse(`manifest "wasm_unenforced_ack": true needs "wasm" on or mixed (the wave's mode is ${WAVE_WASM.mode})`);
 // -> the substrate under the wave's mode (wasm_switch.mjs resolveWasmSubstrate), or refuse; unset: the key's own runner.
 const wasmOf = (s) => { try { return resolveWasmSubstrate(s, { mode: WAVE_WASM.mode, source: WAVE_WASM.source, runner: cmdRunner, ack: WASM_ACK }); }
-  catch (e) { if (e instanceof WasmSwitchError) refuse(`substrate ${s}: ${e.message}`); throw e; } };
+  catch (e) { if (e instanceof WasmSwitchError) refuse(`substrate ${s}: ${refusalDetailLine(e)}`); throw e; } };
 const runnerOf = (sub) => { const r = resolveSubstrate(sub); return r.kind === "wasm-cmd" ? cmdRunner : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
 function buildWave(manifest) {
   const pools = [], cells = [], seen = new Set();
@@ -617,7 +618,8 @@ function poolWasmArgs(p) {
   if (!["cli", "manifest"].includes(WAVE_WASM.source)) return [];
   const ack = WASM_ACK && p.substrates.some((s) => wasmOf(s).ack);
   return ["--wasm", WAVE_WASM.mode, "--wasm-source", WAVE_WASM.source,
-    ...(WAVE_WASM.mode === "mixed" ? ["--wasm-manifest", MANIFEST_PATH] : []), ...(ack ? ["--wasm-unenforced"] : [])];
+    // repo-relative (C1: it reaches the run manifest's live_argv); the pool and every cell re-check it is committed (C5)
+    ...(WAVE_WASM.mode === "mixed" ? ["--wasm-manifest", relative(ROOT, MANIFEST_PATH)] : []), ...(ack ? ["--wasm-unenforced"] : [])];
 }
 // Manifest "metadata": true -> every LIVE pool gets --metadata (paid_cell sends X-OpenRouter-Metadata, pushes receipts,
 // books the reported usage.cost; cell_diagnostics.mjs then has finish_reason etc.). A --dry-run keeps stub behaviour

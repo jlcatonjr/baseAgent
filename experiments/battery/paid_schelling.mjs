@@ -86,7 +86,7 @@ import { STUB_ENV, STUB_KINDS } from "./stub_backend.mjs";
 import { BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
 import { priorSpend, fmtSpend, findWaveReconciliation, fmtRecon } from "./prior_spend.mjs";
 import { KEY_NAME_RE, scrubEnv, makePosNum } from "./env_safety.mjs";
-import { resolveWasmSwitch, resolveWasmSubstrate, checkMixedManifest, WasmSwitchError } from "./wasm_switch.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, checkMixedManifest, refusalDetailLine, WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
@@ -125,13 +125,14 @@ const ALL_MODELS = ["gpt-5-nano","qwen-2.5-7b","llama-3.1-8b","mistral-nemo","je
 const SUBS_ARG = (flag("substrates") ? flag("substrates").split(",") : DEFAULT_SUBS);
 // Model-substrate WASM switch (header; wasm_switch.mjs). Unset: --substrates and --runner exactly as before.
 const WASM_UNENFORCED = process.argv.includes("--wasm-unenforced");
-let WASM, WRES;
+let WASM, WRES, WASM_MANIFEST_REL = null;
 try {
   WASM = resolveWasmSwitch({ cli: flag("wasm", null), cliSource: flag("wasm-source", "cli") });
   WRES = SUBS_ARG.map((k) => resolveWasmSubstrate(k, { mode: WASM.mode, source: WASM.source, runner: flag("runner", null), ack: WASM_UNENFORCED }));
-  if (WASM.mode === "mixed") for (const r of WRES) checkMixedManifest(flag("wasm-manifest", null), r.key, { ack: r.ack });
-} catch (e) { if (e instanceof WasmSwitchError) refuse(e.message); throw e; }
-if (WASM_UNENFORCED && !WRES.some((r) => r.ack)) refuse("--wasm-unenforced acknowledges an unenforced WASM arm under --wasm on|mixed; no substrate here needs it");
+  // C5: the manifest is inside the repository, git-tracked and unmodified; it is forwarded repo-relative (C1).
+  if (WASM.mode === "mixed") for (const r of WRES) WASM_MANIFEST_REL = checkMixedManifest(flag("wasm-manifest", null), r.key, { ack: r.ack });
+  if (WASM_UNENFORCED && !WRES.some((r) => r.ack)) throw new WasmSwitchError("wasm-unenforced-unused");
+} catch (e) { if (e instanceof WasmSwitchError) refuse(refusalDetailLine(e)); throw e; }
 const SUBS = WRES.map((r) => r.key);
 if (new Set(SUBS).size !== SUBS.length) refuse(`--substrates resolves to a substrate twice (${SUBS.join(",")})`);
 // --wasm on|mixed: wasm-cmd cells run on wasmtime (resolveWasmSubstrate refused any other --runner).
@@ -139,7 +140,7 @@ const RUNNER = flag("runner", null) ?? (WRES.some((r) => r.kind === "wasm-cmd" &
 // What every cell gets: the mode as this pool resolved it (argv only when it came from argv or a launcher's manifest;
 // BA_WASM and the projection reach the child through its own environment and checkout, and it re-resolves them).
 const WASM_ARGS = [...(flag("wasm", null) !== null ? ["--wasm", flag("wasm"), "--wasm-source", flag("wasm-source", "cli")] : []),
-  ...(WASM.mode === "mixed" ? ["--wasm-manifest", resolve(flag("wasm-manifest"))] : []),
+  ...(WASM.mode === "mixed" ? ["--wasm-manifest", WASM_MANIFEST_REL] : []),
   ...(WASM_UNENFORCED ? ["--wasm-unenforced"] : [])];
 { const unknown = SUBS.filter((k) => !Object.hasOwn(KNOWN_SUBS, k) && !Object.hasOwn(SUBSTRATE_ALIASES, k));
   if (unknown.length) { console.error(`unknown substrate(s): ${unknown.join(",")}`); process.exit(2); } }

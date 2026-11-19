@@ -4,9 +4,10 @@
 // re-implement it) and @security re-checking the floor. Design input: the 2026-W44 grant-spec request §4.3 (Request B,
 // items 1-8), with the operator's decisions of 2026-11-19 (Jim, in session): Q1 a wave that mixes native and WASM arms
 // runs under a projected `on` only with manifest "wasm": "mixed"; Q2 wasm-inguest / wasm-actuator never count as `on`
-// without an explicit `--wasm-unenforced` acknowledgement, stamped; Q3 an argv `--wasm off` lowers a projected `on` ONLY
-// when an operator-signed decision row authorizes it (verified by agentteams' own gate, scripts/verify_wasm_relaxation.py).
-// A library: no CLI, no backend, no network. Its only side effect is the relaxation check's child process.
+// without an explicit `--wasm-unenforced` acknowledgement, stamped; Q3 an argv `--wasm off` may lower a projected `on`
+// ONLY with an operator-signed decision row. @security (CONDITIONAL PASS on 134f7ee8, 2026-11-19): lowering stays
+// DISABLED until its conditions C2-C4 and C7 are met (see LOWERING below). A library: no CLI, no backend, no network;
+// its only child process is `git` (checkMixedManifest, C5).
 //
 // MODES
 //   on     model code runs WASM-confined under an ENFORCING runner: wasm-cmd on wasmtime (the pinned grant and the fuel,
@@ -20,17 +21,29 @@
 //   mixed  (a wave manifest's "wasm": "mixed" ONLY; Q1) native keys run natively; every WASM key must be enforced
 //          (wasm-cmd + wasmtime) or acknowledged (manifest "wasm_unenforced_ack": true, forwarded as --wasm-unenforced).
 //          A language-only key refuses (ambiguous). launch_wave forwards it to pools and cells as
-//          `--wasm mixed --wasm-source manifest --wasm-manifest <path>`, and each re-checks that manifest
-//          (checkMixedManifest): its "wasm" is "mixed", it lists the substrate, and it acknowledges any unenforced arm. So a
-//          hand-typed `--wasm mixed` cannot run a native arm under a projected on without a manifest that declares it.
+//          `--wasm mixed --wasm-source manifest --wasm-manifest <repo-relative path>`, and each re-checks that manifest
+//          (checkMixedManifest): it lies inside the repository, is git-tracked with no uncommitted change (C5), its "wasm"
+//          is "mixed", it lists the substrate, and it acknowledges any unenforced arm. So a hand-typed `--wasm mixed`
+//          cannot run a native arm under a projected on without a committed manifest that declares it.
 //   unset  today's behaviour, unchanged: keys as given, wasm-cmd runner default node. Only the stamps are added.
 //
 // RESOLUTION ORDER: argv --wasm > wave manifest "wasm" > BA_WASM > the projected file > unset. A projected `on` is a
-// floor: BA_WASM=off or a manifest "off" against it REFUSES (the environment and the manifest are not operator argv);
-// argv --wasm off against it needs the signed decision (Q3) and prints
+// floor: BA_WASM=off or a manifest "off" against it REFUSES (the environment and the manifest are not operator argv).
+// `--wasm-source manifest` marks an argv value that a launcher forwarded from its manifest (launch_wave -> paid_schelling
+// -> paid_cell), so the stamps say "manifest" and it cannot lower a projected `on` either.
+//
+// LOWERING (Q3) IS NOT YET AVAILABLE. Argv --wasm off against a projected on refuses with wasm-relaxation-unavailable:
+// it needs a ONE-SHOT operator-signed decision, which is not implemented. verifyRelaxation() always refuses and spawns
+// nothing. scripts/verify_wasm_relaxation.py (agentteams' gate) is kept, with its tests, for the implementation, which
+// must meet @security's conditions on 134f7ee8:
+//   C2 one-shot: the top-level process (launch_wave, or a hand-run paid_schelling / paid_cell) spends the decision with
+//      authorize(..., consume=True); its children verify only the spent id key_id@sig16, never re-authorize;
+//   C3 interpreter: require ROOT/.venv/bin/python (no PATH fallback), with its agentteams provenance checked against
+//      toolchain.lock;
+//   C4 HALTs: check for an unretracted HALT across the root references/, .github/agents and .claude/agents logs;
+//   C7 an integration test against the real, pinned agentteams gate.
+// Until then the notice below is printed only by that future path:
 //   SANDBOX RELAXATION: model-substrate WASM switch lowered from the projected on (decision <id>)
-// on stderr. `--wasm-source manifest` marks an argv value that a launcher forwarded from its manifest (launch_wave ->
-// paid_schelling -> paid_cell), so the stamps say "manifest" and it cannot lower a projected `on` either.
 //
 // THE PROJECTED FILE (.agentteams/sandbox-state.json, written by agentteams when brief.json sets
 // wasm_sandbox.model_substrate; schema agentteams-sandbox-state/v1, vendored and pinned as
@@ -38,18 +51,22 @@
 // mirrors agentteams.sandbox_projection.validate_record. Absent = no projection, UNLESS the git-tracked floor marker
 // experiments/battery/.wasm-floor.json says {"seen_on": true}: then absence refuses (a deleted file must not read as
 // "no floor"). A symlink, an unreadable, oversized or non-JSON file, or any shape violation refuses every run (it is
-// data, C-4: never guessed at). Only an operator commit writes the marker (when the brief turns the floor on); no run
-// ever writes it, and clearing it is an operator commit too.
+// data, C-4: never guessed at). C6: the marker ({"seen_on": true}) is committed in the same reviewed PR that sets
+// brief.json's wasm_sandbox.model_substrate to "on"; no run ever writes it, and clearing it is an operator commit too.
+//
+// REFUSALS (C1). A WasmSwitchError carries a fixed reason `code` and a fixed `message` ("<code>: <fixed text>"), which
+// is all that goes into a row's `error` or a run manifest; the dynamic `detail` (paths, keys, fs errors) goes to stderr
+// only. Paths that reach a row or manifest are repository-relative.
 //
 // STAMPS (appended after every existing row field; refusal rows carry the first two):
 //   wasm_sandbox "on"|"off"|"mixed"|"unset"   wasm_sandbox_source "cli"|"manifest"|"env"|"agentteams"|"default"
 //   wasm_enforced  true only for wasm-cmd on wasmtime     wasm_runner  the runner used (null for native)
 //   os_sandbox "unverified" (nothing here applies or observes an OS sandbox; never copied from the projected file)
 //   wasm_unenforced_ack true (only when the acknowledgement was used)
-//   wasm_relaxation {action, decision} (only when a signed decision lowered a projected on)
+//   wasm_relaxation {action, decision} (reserved for the lowering path; never written while it is unavailable)
 import { spawnSync } from "node:child_process";
-import { closeSync, constants as FS, existsSync, fstatSync, lstatSync, openSync, readSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { closeSync, constants as FS, existsSync, fstatSync, lstatSync, openSync, readSync, realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SUBSTRATES, SUBSTRATE_ALIASES } from "./substrate_keys.mjs";
 
@@ -65,11 +82,47 @@ export const PROJECTION_REL = ".agentteams/sandbox-state.json";
 export const FLOOR_MARKER_REL = "experiments/battery/.wasm-floor.json";
 export const PROJECTION_MAX_BYTES = 4096;
 export const RELAXATION_ACTION = "sandbox-wasm-off:model-substrate-run";
-export const RELAXATION_HELPER_REL = "scripts/verify_wasm_relaxation.py";
+export const RELAXATION_HELPER_REL = "scripts/verify_wasm_relaxation.py";   // kept for C2-C4/C7; never spawned today
 export const RELAXATION_NOTICE = (id) => `SANDBOX RELAXATION: model-substrate WASM switch lowered from the projected on (decision ${id})`;
 
-export class WasmSwitchError extends Error {}
-const fail = (msg) => { throw new WasmSwitchError(msg); };
+// Fixed reason codes (C1): the only refusal text a row or run manifest carries.
+export const REASONS = Object.freeze({
+  "wasm-projection-unreadable": ".agentteams/sandbox-state.json is a symlink, unreadable, oversized or not JSON",
+  "wasm-projection-invalid": ".agentteams/sandbox-state.json does not have the exact agentteams-sandbox-state/v1 shape",
+  "wasm-floor-deleted": "the projected file is absent but the floor marker records a projected on",
+  "wasm-floor-marker-invalid": "experiments/battery/.wasm-floor.json is unreadable or not the marker shape",
+  "wasm-value-invalid": "--wasm, --wasm-source, BA_WASM or the manifest's wasm has an invalid value",
+  "wasm-mixed-not-manifest": "mixed comes only from a wave manifest",
+  "wasm-floor-not-lowerable": "BA_WASM or a manifest off cannot lower the projected on",
+  "wasm-relaxation-unavailable": "lowering the projected on needs a one-shot operator-signed decision, which is not implemented yet",
+  "wasm-lang-no-cmd-build": "under on, this language has no certified wasm-cmd build (never a fallback to native)",
+  "wasm-lang-no-native": "under off, this language has no native substrate",
+  "wasm-lang-ambiguous": "under mixed, a language-only key is ambiguous; name the substrate",
+  "wasm-native-under-on": "under on, a native substrate would run model code unconfined",
+  "wasm-runner-not-enforcing": "under on or mixed, wasm-cmd must run on wasmtime",
+  "wasm-cert-missing": "the wasm-cmd substrate has no wasmtime certification report",
+  "wasm-unenforced-needs-ack": "an in-guest or actuator arm has no engine-enforced bounds; it needs --wasm-unenforced",
+  "wasm-unenforced-unused": "--wasm-unenforced was given but no arm needs it",
+  "wasm-off-explicit-wasm-key": "under a chosen off, an explicit WASM substrate is a contradiction; pick one",
+  "wasm-ack-without-on": "wasm_unenforced_ack needs wasm on or mixed",
+  "wasm-manifest-missing": "--wasm mixed needs --wasm-manifest",
+  "wasm-manifest-outside-repo": "--wasm-manifest must be a file inside the repository",
+  "wasm-manifest-untracked": "--wasm-manifest is not tracked by git",
+  "wasm-manifest-dirty": "--wasm-manifest has uncommitted changes",
+  "wasm-manifest-invalid": "--wasm-manifest is not a readable baseagent-battery-wave/v1 manifest",
+  "wasm-manifest-not-mixed": "--wasm-manifest does not declare wasm mixed",
+  "wasm-manifest-unlisted": "--wasm-manifest does not list this substrate",
+  "wasm-manifest-no-ack": "--wasm-manifest does not set wasm_unenforced_ack",
+});
+
+export class WasmSwitchError extends Error {
+  constructor(code, detail = "") {
+    super(`${code}: ${REASONS[code] ?? "refused"}`);
+    this.code = code;
+    this.detail = String(detail || "");   // stderr only (C1): may hold paths, keys and fs errors
+  }
+}
+const fail = (code, detail) => { throw new WasmSwitchError(code, detail); };
 
 // ---- the projected file ------------------------------------------------------------------------------------------------
 // Mirrors agentteams/sandbox_projection.py (FIELDS, validate_record, _is_team, _is_reason) at agentteams ad06059e.
@@ -82,12 +135,9 @@ const isTeam = (v) => typeof v === "string" && v.length > 0 && v.length <= 256 &
   && (v === "." || v.split("/").every((seg) => seg !== "" && seg !== "." && seg !== ".." && /^[A-Za-z0-9._-]+$/.test(seg)));
 
 export function validateProjection(obj) {
-  if (!obj || typeof obj !== "object" || Array.isArray(obj)) fail(`${PROJECTION_REL} is not a JSON object`);
-  const keys = Object.keys(obj);
-  const missing = PROJECTION_FIELDS.filter((k) => !Object.hasOwn(obj, k)), extra = keys.filter((k) => !PROJECTION_FIELDS.includes(k));
-  if (missing.length || extra.length)
-    fail(`${PROJECTION_REL} must have exactly the keys ${PROJECTION_FIELDS.join(", ")}`
-      + `${missing.length ? `; missing ${missing.join(", ")}` : ""}${extra.length ? `; extra ${extra.join(", ")}` : ""}`);
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) fail("wasm-projection-invalid", "not a JSON object");
+  const missing = PROJECTION_FIELDS.filter((k) => !Object.hasOwn(obj, k)), extra = Object.keys(obj).filter((k) => !PROJECTION_FIELDS.includes(k));
+  if (missing.length || extra.length) fail("wasm-projection-invalid", `missing [${missing.join(", ")}] extra [${extra.join(", ")}]`);
   const checks = {
     schema: obj.schema === "agentteams-sandbox-state/v1", producer: obj.producer === "agentteams",
     agentteams_version: typeof obj.agentteams_version === "string" && obj.agentteams_version.length > 0 && obj.agentteams_version.length <= 64,
@@ -99,66 +149,63 @@ export function validateProjection(obj) {
     require_enforced: obj.require_enforced === true,
   };
   const bad = PROJECTION_FIELDS.filter((k) => !checks[k]);
-  if (bad.length) fail(`${PROJECTION_REL}: invalid ${bad.join(", ")}`);
+  if (bad.length) fail("wasm-projection-invalid", `invalid ${bad.join(", ")}`);
   return obj;
 }
 
-// Bounded, no-follow read of a regular file: null when absent; refuses a symlink, a non-regular file or more than max bytes.
-function readRegularNoFollow(path, max, what) {
+// Bounded, no-follow read of a regular file: null when absent; refuses (`code`) a symlink, a non-regular file or more
+// than max bytes.
+function readRegularNoFollow(path, max, code) {
   let st;
-  try { st = lstatSync(path); } catch (e) { if (e && e.code === "ENOENT") return null; fail(`${what} is unreadable: ${e && e.message}`); }
-  if (st.isSymbolicLink() || !st.isFile()) fail(`${what} is a symlink or not a regular file`);
+  try { st = lstatSync(path); } catch (e) { if (e && e.code === "ENOENT") return null; fail(code, e && e.message); }
+  if (st.isSymbolicLink() || !st.isFile()) fail(code, `${path}: a symlink or not a regular file`);
   let fd;
-  try { fd = openSync(path, FS.O_RDONLY | (FS.O_NOFOLLOW ?? 0)); }
-  catch (e) { fail(`${what} is unreadable: ${e && e.message}`); }
+  try { fd = openSync(path, FS.O_RDONLY | (FS.O_NOFOLLOW ?? 0)); } catch (e) { fail(code, e && e.message); }
   try {
-    if (!fstatSync(fd).isFile()) fail(`${what} is not a regular file`);
+    if (!fstatSync(fd).isFile()) fail(code, `${path}: not a regular file`);
     const buf = Buffer.alloc(max + 1);
     let n = 0, r;
     while (n <= max && (r = readSync(fd, buf, n, max + 1 - n, null)) > 0) n += r;
-    if (n > max) fail(`${what} is larger than ${max} bytes`);
+    if (n > max) fail(code, `${path}: larger than ${max} bytes`);
     return buf.subarray(0, n).toString("utf8");
   } finally { closeSync(fd); }
 }
 
 function readFloorMarker(root) {
-  const text = readRegularNoFollow(join(root, FLOOR_MARKER_REL), PROJECTION_MAX_BYTES, FLOOR_MARKER_REL);
+  const text = readRegularNoFollow(join(root, FLOOR_MARKER_REL), PROJECTION_MAX_BYTES, "wasm-floor-marker-invalid");
   if (text === null) return false;
-  let m; try { m = JSON.parse(text); } catch { fail(`${FLOOR_MARKER_REL} is not valid JSON`); }
+  let m; try { m = JSON.parse(text); } catch (e) { fail("wasm-floor-marker-invalid", e.message); }
   if (!m || typeof m !== "object" || Array.isArray(m) || typeof m.seen_on !== "boolean"
       || Object.keys(m).some((k) => !["seen_on", "note"].includes(k)) || (m.note !== undefined && typeof m.note !== "string"))
-    fail(`${FLOOR_MARKER_REL} must be {"seen_on": true|false, "note"?: string}`);
+    fail("wasm-floor-marker-invalid", `must be {"seen_on": true|false, "note"?: string}`);
   return m.seen_on;
 }
 
 // -> null (no projection) | the validated record. Throws WasmSwitchError (refuse every run) on anything irregular.
 export function readProjection(root = REPO_ROOT) {
   const dir = join(root, ".agentteams");
-  try { const st = lstatSync(dir); if (st.isSymbolicLink() || !st.isDirectory()) fail(".agentteams is a symlink or not a directory"); }
-  catch (e) { if (e instanceof WasmSwitchError) throw e; if (!(e && e.code === "ENOENT")) fail(`.agentteams is unreadable: ${e && e.message}`); }
-  const text = readRegularNoFollow(join(root, PROJECTION_REL), PROJECTION_MAX_BYTES, PROJECTION_REL);
+  try { const st = lstatSync(dir); if (st.isSymbolicLink() || !st.isDirectory()) fail("wasm-projection-unreadable", ".agentteams is a symlink or not a directory"); }
+  catch (e) { if (e instanceof WasmSwitchError) throw e; if (!(e && e.code === "ENOENT")) fail("wasm-projection-unreadable", e && e.message); }
+  const text = readRegularNoFollow(join(root, PROJECTION_REL), PROJECTION_MAX_BYTES, "wasm-projection-unreadable");
   if (text === null) {
-    if (readFloorMarker(root))
-      fail(`${PROJECTION_REL} is absent but ${FLOOR_MARKER_REL} records that a projected "on" was seen: a deleted floor `
-        + `does not read as "no floor" (restore the file with agentteams, or lower it only with argv --wasm off and a signed decision)`);
+    if (readFloorMarker(root)) fail("wasm-floor-deleted", `restore ${PROJECTION_REL} with agentteams; the marker is ${FLOOR_MARKER_REL}`);
     return null;
   }
-  let obj; try { obj = JSON.parse(text); } catch (e) { fail(`${PROJECTION_REL} is not valid JSON: ${e.message}`); }
+  let obj; try { obj = JSON.parse(text); } catch (e) { fail("wasm-projection-unreadable", e.message); }
   return validateProjection(obj);
 }
 
 // ---- the mode ----------------------------------------------------------------------------------------------------------
-// -> { mode, source, projected, lowered }. `lowered` = argv off against a projected on: the caller MUST then call
-// verifyRelaxation() and refuse unless it returns ok. Throws WasmSwitchError on a refusal.
+// -> { mode, source, projected, lowered }. `lowered` = argv off against a projected on: the caller must then call
+// verifyRelaxation(), which refuses today. Throws WasmSwitchError on a refusal.
 //   cli: the argv --wasm value (or null); cliSource: "cli" | "manifest" (--wasm-source); manifest: a wave manifest's
 //   "wasm" (or undefined); env: process.env-like; projection: the readProjection() result (pass it in; null = none).
 export function resolveWasmMode({ cli = null, cliSource = "cli", manifest, env = process.env, projection = null } = {}) {
-  if (cli !== null && !WASM_CLI_VALUES.includes(cli)) fail(`--wasm must be ${WASM_CLI_VALUES.join("|")}, not ${JSON.stringify(cli)}`);
-  if (!WASM_SOURCES.includes(cliSource)) fail(`--wasm-source must be ${WASM_SOURCES.join("|")}, not ${JSON.stringify(cliSource)}`);
-  if (manifest !== undefined && !WASM_MANIFEST_VALUES.includes(manifest))
-    fail(`manifest "wasm" must be ${WASM_MANIFEST_VALUES.join("|")}, not ${JSON.stringify(manifest)}`);
+  if (cli !== null && !WASM_CLI_VALUES.includes(cli)) fail("wasm-value-invalid", `--wasm ${JSON.stringify(cli)}`);
+  if (!WASM_SOURCES.includes(cliSource)) fail("wasm-value-invalid", `--wasm-source ${JSON.stringify(cliSource)}`);
+  if (manifest !== undefined && !WASM_MANIFEST_VALUES.includes(manifest)) fail("wasm-value-invalid", `manifest wasm ${JSON.stringify(manifest)}`);
   const envRaw = env && Object.hasOwn(env, WASM_ENV) ? env[WASM_ENV] : undefined;
-  if (envRaw !== undefined && !WASM_ENV_VALUES.includes(envRaw)) fail(`${WASM_ENV} must be ${WASM_ENV_VALUES.join("|")}, not ${JSON.stringify(envRaw)}`);
+  if (envRaw !== undefined && !WASM_ENV_VALUES.includes(envRaw)) fail("wasm-value-invalid", `${WASM_ENV}=${JSON.stringify(envRaw)}`);
   const projected = projection ? projection.model_substrate_wasm : null;
   let mode, source;
   if (cli !== null) { mode = cli; source = cliSource; }
@@ -166,36 +213,23 @@ export function resolveWasmMode({ cli = null, cliSource = "cli", manifest, env =
   else if (envRaw !== undefined) { mode = envRaw; source = "env"; }
   else if (projected !== null) { mode = projected; source = "agentteams"; }
   else { mode = "unset"; source = "default"; }
-  if (mode === "mixed" && source !== "manifest") fail(`"mixed" comes only from a wave manifest ("wasm": "mixed"), not from ${source}`);
+  if (mode === "mixed" && source !== "manifest") fail("wasm-mixed-not-manifest", `from ${source}`);
   let lowered = false;
   if (projected === "on" && mode === "off") {
-    if (source !== "cli")
-      fail(`the projected model-substrate floor is "on" (${PROJECTION_REL}); ${source === "env" ? `${WASM_ENV}=off` : `a ${source} "off"`} `
-        + `cannot lower it (only argv --wasm off with an operator-signed decision row)`);
+    if (source !== "cli") fail("wasm-floor-not-lowerable", `a ${source} off against the projected on`);
     lowered = true;
   }
   return { mode, source, projected, lowered };
 }
 
-// ---- the relaxation (Q3) -----------------------------------------------------------------------------------------------
-// Runs scripts/verify_wasm_relaxation.py, which asks agentteams' own sandbox relaxation gate whether an operator-signed
-// (Ed25519) decision row authorizes RELAXATION_ACTION. -> { ok: true, id, record } | { ok: false, why }. Fail closed: a
-// missing helper or interpreter, a non-zero exit, unparseable output or anything but ok=true is a refusal.
-// TODO(@security ruling pending, 2026-11-19): the check is NON-CONSUMING (consume=False), so one signed row authorizes
-// every run until it is retracted or HALTed. Whether a per-run relaxation should spend its row (one row per run or per
-// wave) is for baseAgent's @security to rule; change `consume` in the helper only under that ruling.
-export function verifyRelaxation(root = REPO_ROOT) {
-  const helper = join(root, RELAXATION_HELPER_REL);
-  if (!existsSync(helper)) return { ok: false, why: `${RELAXATION_HELPER_REL} is missing` };
-  const venv = join(root, ".venv", "bin", "python");
-  const python = existsSync(venv) ? venv : "python3";
-  const r = spawnSync(python, ["-I", helper, "--team-dir", ".claude/agents"], { cwd: root, encoding: "utf8", timeout: 120000 });
-  if (r.error) return { ok: false, why: `the relaxation check could not run: ${r.error.message}` };
-  let out = null;
-  try { out = JSON.parse((r.stdout || "").trim().split("\n").pop()); } catch {}
-  if (r.status !== 0 || !out || out.ok !== true || typeof out.decision !== "string" || !out.decision)
-    return { ok: false, why: (out && typeof out.why === "string" ? out.why : `the relaxation check exited ${r.status}: ${(r.stderr || "").trim().slice(-300)}`) };
-  return { ok: true, id: out.decision, record: out };
+// ---- the relaxation (Q3): NOT YET AVAILABLE ----------------------------------------------------------------------------
+// Always refuses and spawns nothing (@security, CONDITIONAL PASS on 134f7ee8). TODO(C2, C3, C4, C7; header LOWERING):
+// spend a one-shot decision in the top-level process (authorize consume=True) and have children verify the spent id
+// key_id@sig16 (C2); run scripts/verify_wasm_relaxation.py only under ROOT/.venv/bin/python, no PATH fallback, with its
+// agentteams provenance checked against toolchain.lock (C3); refuse on an unretracted HALT in the root references/,
+// .github/agents and .claude/agents logs (C4); and test against the real pinned gate (C7).
+export function verifyRelaxation(_root = REPO_ROOT) {
+  return { ok: false, code: "wasm-relaxation-unavailable" };
 }
 
 // ---- substrates under a mode -------------------------------------------------------------------------------------------
@@ -214,14 +248,13 @@ export function resolveWasmSubstrate(key, { mode, source = "cli", runner = null,
   if (isLangOnly(key)) {
     if (mode === "on") {
       const k = `${key}-wasm-cmd`;
-      if (!Object.hasOwn(SUBSTRATES, k)) fail(`--wasm on: ${key} has no certified wasm-cmd build (wasm-cmd exists for `
-        + `${Object.keys(SUBSTRATES).filter((s) => SUBSTRATES[s].kind === "wasm-cmd").map((s) => SUBSTRATES[s].lang).join(", ")}); never a fallback to native`);
+      if (!Object.hasOwn(SUBSTRATES, k)) fail("wasm-lang-no-cmd-build", key);
       key = k;
     } else if (mode === "off") {
       const k = `${key}-native`;
-      if (!Object.hasOwn(SUBSTRATES, k)) fail(`--wasm off: ${key} has no native substrate`);
+      if (!Object.hasOwn(SUBSTRATES, k)) fail("wasm-lang-no-native", key);
       key = k;
-    } else if (mode === "mixed") fail(`--wasm mixed: ${JSON.stringify(key)} is a language, not a substrate key (ambiguous under mixed; name the substrate)`);
+    } else if (mode === "mixed") fail("wasm-lang-ambiguous", key);
     else return { key, kind: null, runner: null, enforced: false, ack: false };   // unset: unknown, exactly as before
   }
   if (!Object.hasOwn(SUBSTRATES, key) && !Object.hasOwn(SUBSTRATE_ALIASES, key))
@@ -230,41 +263,48 @@ export function resolveWasmSubstrate(key, { mode, source = "cli", runner = null,
   const spec = SUBSTRATES[canonical], kind = spec.kind;
   const wasmKind = kind !== "native";
   if (mode === "on" || mode === "mixed") {
-    if (kind === "native" && mode === "on") fail(`--wasm on: ${key} is a native substrate (model code would run unconfined); use ${spec.lang} or a wasm-cmd key, or --wasm off`);
+    if (kind === "native" && mode === "on") fail("wasm-native-under-on", key);
     if (kind === "wasm-cmd") {
-      if (runner !== null && runner !== "wasmtime") fail(`--wasm ${mode}: ${key} must run on wasmtime (the enforcing runner), not --runner ${runner} (node:wasi is not a sandbox)`);
+      if (runner !== null && runner !== "wasmtime") fail("wasm-runner-not-enforcing", `${key} --runner ${runner}`);
       runner = "wasmtime";
       const cert = spec.certification && spec.certification.wasmtime;
-      if (!cert || !existsSync(join(root, cert))) fail(`--wasm ${mode}: ${key} has no wasmtime certification report (${cert || "none named"})`);
+      if (!cert || !existsSync(join(root, cert))) fail("wasm-cert-missing", `${key}: ${cert || "none named"}`);
       return { key, kind, runner, enforced: true, ack: false };
     }
     if (wasmKind) {
-      if (!ack) fail(`--wasm ${mode}: ${key} (${kind}, runner ${runnerFor(kind, spec, runner)}) has no engine-enforced bounds; `
-        + `it counts only with an explicit --wasm-unenforced acknowledgement (stamped)`);
+      if (!ack) fail("wasm-unenforced-needs-ack", `${key} (${kind})`);
       return { key, kind, runner: runnerFor(kind, spec, runner), enforced: false, ack: true };
     }
     return { key, kind, runner: null, enforced: false, ack: false };   // native under mixed
   }
-  if (mode === "off" && wasmKind && source !== "agentteams")
-    fail(`--wasm off: ${key} is a ${kind} substrate; pick one (drop --wasm off, or use a native key)`);
+  if (mode === "off" && wasmKind && source !== "agentteams") fail("wasm-off-explicit-wasm-key", `${key} (${kind})`);
   const r = runnerFor(kind, spec, runner);
   return { key, kind, runner: r, enforced: kind === "wasm-cmd" && r === "wasmtime", ack: false };
 }
 
-// `--wasm mixed` (forwarded by launch_wave): the wave manifest at `path` must declare "wasm": "mixed", list `key` in one
-// of its substrate_sets, and set "wasm_unenforced_ack": true when `ack` is used. Throws WasmSwitchError otherwise.
+// ---- mixed: bound to a committed manifest that declares it (Q1, C5) ----------------------------------------------------
+// `path` (as given; resolved against `root`) must be a regular file inside the repository, git-tracked, with no unstaged
+// or staged change; the manifest must declare "wasm": "mixed", list `key` in one of its substrate_sets, and set
+// "wasm_unenforced_ack": true when `ack` is used. -> the repository-relative path. Throws WasmSwitchError otherwise.
 export const WAVE_MANIFEST_MAX_BYTES = 1 << 20;
-export function checkMixedManifest(path, key, { ack = false } = {}) {
-  if (typeof path !== "string" || !path) fail(`--wasm mixed needs --wasm-manifest <the wave manifest that declares "wasm": "mixed">`);
-  const text = readRegularNoFollow(resolve(path), WAVE_MANIFEST_MAX_BYTES, `--wasm-manifest ${path}`);
-  if (text === null) fail(`--wasm-manifest ${path} does not exist`);
-  let m; try { m = JSON.parse(text); } catch { fail(`--wasm-manifest ${path} is not valid JSON`); }
-  if (!m || m.schema !== "baseagent-battery-wave/v1") fail(`--wasm-manifest ${path} is not a baseagent-battery-wave/v1 manifest`);
-  if (m.wasm !== "mixed") fail(`--wasm-manifest ${path} does not declare "wasm": "mixed"`);
-  const listed = Object.values(m.substrate_sets || {}).some((set) => Array.isArray(set) && set.includes(key));
-  if (!listed) fail(`--wasm-manifest ${path} does not list ${key}`);
-  if (ack && m.wasm_unenforced_ack !== true) fail(`--wasm-manifest ${path} does not set "wasm_unenforced_ack": true`);
-  return m;
+const git = (root, args) => spawnSync("git", args, { cwd: root, encoding: "utf8", timeout: 60000 });
+export function checkMixedManifest(path, key, { ack = false, root = REPO_ROOT } = {}) {
+  if (typeof path !== "string" || !path) fail("wasm-manifest-missing");
+  let realRoot, real;
+  try { realRoot = realpathSync(root); real = realpathSync(resolve(root, path)); } catch (e) { fail("wasm-manifest-outside-repo", e && e.message); }
+  const rel = relative(realRoot, real);
+  if (!rel || rel.startsWith("..") || isAbsolute(rel) || rel.split(sep).includes("..")) fail("wasm-manifest-outside-repo", path);
+  if (git(realRoot, ["ls-files", "--error-unmatch", "--", rel]).status !== 0) fail("wasm-manifest-untracked", rel);
+  if (git(realRoot, ["diff", "--quiet", "--", rel]).status !== 0 || git(realRoot, ["diff", "--cached", "--quiet", "--", rel]).status !== 0)
+    fail("wasm-manifest-dirty", rel);
+  const text = readRegularNoFollow(real, WAVE_MANIFEST_MAX_BYTES, "wasm-manifest-invalid");
+  if (text === null) fail("wasm-manifest-invalid", rel);
+  let m; try { m = JSON.parse(text); } catch (e) { fail("wasm-manifest-invalid", e.message); }
+  if (!m || m.schema !== "baseagent-battery-wave/v1") fail("wasm-manifest-invalid", rel);
+  if (m.wasm !== "mixed") fail("wasm-manifest-not-mixed", rel);
+  if (!Object.values(m.substrate_sets || {}).some((set) => Array.isArray(set) && set.includes(key))) fail("wasm-manifest-unlisted", `${rel}: ${key}`);
+  if (ack && m.wasm_unenforced_ack !== true) fail("wasm-manifest-no-ack", rel);
+  return rel.split(sep).join("/");
 }
 
 // The row stamps (appended after every existing field). `res` is resolveWasmSubstrate's result (or null for a refusal).
@@ -276,8 +316,12 @@ export function wasmStamps(modeRes, res, relaxation = null) {
     ...(relaxation ? { wasm_relaxation: { action: RELAXATION_ACTION, decision: relaxation.id } } : {}) };
 }
 
-// The whole switch for one process: read the projection, resolve the mode, and verify a lowering (Q3). -> modeRes with
-// `relaxation` ({ id } or null). Throws WasmSwitchError on any refusal; prints the SANDBOX RELAXATION notice when allowed.
+// stderr line for a refusal: the fixed message plus the dynamic detail (C1: details never go into a row or manifest).
+export const refusalDetailLine = (e) => `wasm switch: ${e.message}${e.detail ? ` [${e.detail}]` : ""}`;
+
+// The whole switch for one process: read the projection, resolve the mode, and (Q3) refuse a lowering while it is
+// unavailable. -> modeRes with `relaxation` (always null today). Throws WasmSwitchError on any refusal. `verify` is the
+// lowering check (default verifyRelaxation, which refuses); `notify` prints the SANDBOX RELAXATION notice when allowed.
 export function resolveWasmSwitch({ cli = null, cliSource = "cli", manifest, env = process.env, root = REPO_ROOT,
                                      verify = verifyRelaxation, notify = (m) => console.error(m) } = {}) {
   const projection = readProjection(root);
@@ -285,8 +329,7 @@ export function resolveWasmSwitch({ cli = null, cliSource = "cli", manifest, env
   let relaxation = null;
   if (m.lowered) {
     const v = verify(root);
-    if (!v || v.ok !== true) fail(`argv --wasm off cannot lower the projected "on" without an operator-signed decision row for `
-      + `${RELAXATION_ACTION} (${(v && v.why) || "not verified"})`);
+    if (!v || v.ok !== true) fail("wasm-relaxation-unavailable", "argv --wasm off against the projected on");
     relaxation = { id: v.id };
     notify(RELAXATION_NOTICE(v.id));
   }

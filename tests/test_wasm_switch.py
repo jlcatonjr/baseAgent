@@ -5,6 +5,8 @@ the refusal matrix and the row stamps in paid_cell, paid_schelling and launch_wa
 the reader mirrors, and checks scripts/verify_wasm_relaxation.py's fail-closed logic against stand-in agentteams
 modules. Nothing is signed and no real decision is read: the helper must refuse when agentteams is absent, when its
 gate raises, and when the gate answers ``notice-only`` (an ungoverned workspace), and accept only an Ed25519 record.
+The helper is NOT used today: lowering a projected on is disabled (wasm-relaxation-unavailable) until @security's
+conditions C2-C4 and C7 on 134f7ee8 are met; these tests keep its logic ready for that implementation.
 
 To take a new schema: re-vendor agentteams/schemas/sandbox-state.schema.json, review the diff (@security), update
 wasm_switch.mjs validateProjection to match agentteams.sandbox_projection.validate_record, and re-pin the digest.
