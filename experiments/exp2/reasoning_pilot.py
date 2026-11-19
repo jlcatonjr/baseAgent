@@ -39,8 +39,12 @@ it settles at the reported `usage.cost`, else at the reservation.
 Then it reads ONLY the simulation key from the repository-root `.env` (`_live_spend.read_env_key`), never prints or
 stores it, and checks every reply's served provider ("OpenAI") and model (`openai/gpt-6-luna`, the id OpenRouter
 reports; the dated endpoint `openai/gpt-6-luna-20260922` is pinned by the frozen snapshot and its drift check, which
-the operator runs first: `experiments/harness/check_snapshot_drift.py`). Any other provider or model, or any
+the operator runs first: `experiments/harness/check_snapshot_drift.py --pinned openai/gpt-6-luna`, the pinned-endpoint
+mode, in which drift on endpoints the run never calls is advisory). Any other provider or model, or any
 transport error, stops the run.
+
+Resume: if a run stops (a transport error, a cap, an interrupt), the same command run again skips the calls already
+recorded for this plan in `tmp/exp2-reasoning-pilot/calls-<plan sha256[:12]>.jsonl` and goes on from there.
 
 Usage:
   python experiments/exp2/reasoning_pilot.py                      # dry run: plan, worst case, plan sha256
@@ -282,6 +286,15 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
     cs = {(c["seam"], c["fixture"]): c["card"] for c in cards(sorted({r["seam"] for r in p["rows"]}))}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     calls_path = OUT_DIR / f"calls-{p['plan_sha256'][:12]}.jsonl"
+    # Resume (19 Nov 2026): a run stopped by a transport error is rerun with the same command, and the calls already
+    # recorded for this plan are skipped, so no call is repeated. The call that failed was never recorded, so it is
+    # retried; its reservation stays in the ledger (settled at its worst case), so the cap still bounds the total.
+    done = set()
+    if calls_path.is_file():
+        for line in calls_path.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                done.add((r["setting"], r["seam"], r["fixture"], r["i"]))
     with open(calls_path, "a") as out:
         for si, s in enumerate(p["settings"]):
             be = OR.ChatBackend.from_profile(profile_for(s), key=key, transport=guarded)
@@ -289,6 +302,8 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
             for ci, row in enumerate(r for r in p["rows"] if r["setting"] == s):
                 card = cs[(row["seam"], row["fixture"])]
                 for i in range(row["calls"]):
+                    if (s, row["seam"], row["fixture"], i) in done:
+                        continue
                     rid = budget.reserve(row["worst_case_usd"], f"{s}/{row['seam']}/{row['fixture']}/{i}")
                     t0 = time.monotonic()
                     try:

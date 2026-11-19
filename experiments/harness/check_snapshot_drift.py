@@ -22,6 +22,14 @@ required); no file writes — the report goes to stdout and the verdict to the e
 injectable (`check(..., fetch=)`) so the comparison is tested offline.
 
 Usage:  python experiments/harness/check_snapshot_drift.py [--all | slug ...]
+        python experiments/harness/check_snapshot_drift.py --pinned slug ...
+
+`--pinned` (Experiment 2, the operator, 19 November 2026): the slug's PINNED endpoint (the uniformity manifest's
+core profile `provider`, resolved to its tag in the frozen snapshot, as the backend resolves it) keeps every
+blocking check, and so does the model-level `reasoning` object; a change on any other endpoint (one the run never
+calls, since provider fallbacks are off) is reported as ADVISORY, marked "not pinned". A pinned endpoint that is
+no longer served still blocks. The default, without `--pinned`, is unchanged (every endpoint blocks): Experiment 1's
+screens and records were made under it.
 
 By default it checks the ROSTER: the slugs of the uniformity manifest's entries
 (`experiments/harness/llm_uniformity.json` `models[].slug`) plus its declared-outside conditions
@@ -43,7 +51,8 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from augment.backends.openrouter import SNAPSHOT_DIR, ProfileMismatch, load_snapshot, snapshot_data  # noqa: E402
+from augment.backends.openrouter import (SNAPSHOT_DIR, ProfileMismatch, load_snapshot, pinned_endpoint,  # noqa: E402
+                                         snapshot_data)
 
 HOST = "openrouter.ai"
 URL_FMT = "https://openrouter.ai/api/v1/models/{slug}/endpoints"
@@ -115,12 +124,20 @@ def _norm(field: str, v):
     return v
 
 
-def compare(frozen: dict, live: dict) -> dict:
-    """{'blocking': [...], 'advisory': [...]} — each item {'tag', 'field', 'frozen', 'live'}. Pure."""
+def compare(frozen: dict, live: dict, pinned: Optional[str] = None) -> dict:
+    """{'blocking': [...], 'advisory': [...]} — each item {'tag', 'field', 'frozen', 'live'}. Pure.
+
+    `pinned` (a frozen endpoint tag): drift on any other endpoint is demoted to advisory and marked "not pinned"; the
+    pinned endpoint and the model-level reasoning object keep their blocking checks. None (the default): every
+    endpoint's blocking fields block."""
     fd, ld = _data(frozen), _data(live)
     out = {"blocking": [], "advisory": []}
+    if pinned is not None and pinned not in {e.get("tag") for e in fd["endpoints"] if isinstance(e, dict)}:
+        raise CheckError(f"pinned endpoint {pinned!r} is not in the frozen snapshot")
 
     def add(kind, tag, field, a, b):
+        if kind == "blocking" and pinned is not None and tag not in (pinned, "*"):
+            kind, field = "advisory", f"{field} (not pinned)"
         out[kind].append({"tag": tag, "field": field, "frozen": a, "live": b})
 
     if fd.get("reasoning") != ld.get("reasoning"):                          # the model-level reasoning object
@@ -171,15 +188,32 @@ def _short(v) -> str:
     return s if len(s) <= 120 else s[:117] + "..."
 
 
-def check(slugs: Optional[list] = None, *, fetch: Fetch = fetch_public, out=sys.stdout) -> int:
+def pinned_tag(slug: str, frozen: dict, manifest_path: pathlib.Path = MANIFEST) -> str:
+    """The tag of `slug`'s pinned endpoint: the manifest's core profile `provider`, resolved in the frozen snapshot
+    exactly as the backend resolves it (`pinned_endpoint`). Fails closed (CheckError) when it cannot be resolved."""
+    m = json.loads(pathlib.Path(manifest_path).read_text())
+    provs = {e["profile"]["provider"] for e in m.get("models", [])
+             if isinstance(e, dict) and e.get("slug") == slug and e.get("condition") == "core"
+             and isinstance(e.get("profile"), dict) and isinstance(e["profile"].get("provider"), str)}
+    if len(provs) != 1:
+        raise CheckError(f"{slug}: the manifest names {len(provs)} core providers; --pinned needs exactly one")
+    try:
+        return str(pinned_endpoint(_data(frozen), provs.pop()).get("tag"))
+    except ProfileMismatch as e:
+        raise CheckError(str(e)) from None
+
+
+def check(slugs: Optional[list] = None, *, fetch: Fetch = fetch_public, out=sys.stdout, pinned: bool = False,
+          manifest_path: pathlib.Path = MANIFEST) -> int:
     """Check each slug's frozen snapshot against one live fetch; print the report; return the exit status."""
-    slugs = list(slugs) if slugs else _roster_slugs()
+    slugs = list(slugs) if slugs else _roster_slugs(manifest_path)
     blocking = errors = 0
     for slug in slugs:
         try:
             url = endpoints_url(slug)
             frozen = load_snapshot(slug)
-            res = compare(frozen, fetch(url))                              # exactly one request per snapshot
+            pin = pinned_tag(slug, frozen, manifest_path) if pinned else None
+            res = compare(frozen, fetch(url), pin)                         # exactly one request per snapshot
         except (CheckError, ProfileMismatch) as e:
             errors += 1
             print(f"ERROR     {slug}: {e} (not checked)", file=out)
@@ -187,7 +221,7 @@ def check(slugs: Optional[list] = None, *, fetch: Fetch = fetch_public, out=sys.
         nb, na = len(res["blocking"]), len(res["advisory"])
         blocking += nb
         print(f"{'BLOCKING' if nb else 'ok':9s} {slug}: {nb} blocking, {na} advisory "
-              f"(frozen {frozen.get('fetched_at')})", file=out)
+              f"(frozen {frozen.get('fetched_at')}{'; pinned endpoint ' + pin if pin else ''})", file=out)
         for kind in ("blocking", "advisory"):
             for d in res[kind]:
                 print(f"  {kind:8s} {d['tag']} {d['field']}: {_short(d['frozen'])} -> {_short(d['live'])}", file=out)
@@ -199,6 +233,11 @@ def check(slugs: Optional[list] = None, *, fetch: Fetch = fetch_public, out=sys.
 
 def main(argv: Optional[list] = None) -> int:
     args = list(argv if argv is not None else sys.argv[1:])
+    if args and args[0] == "--pinned":
+        if len(args) < 2 or "--all" in args:
+            print("--pinned takes one or more slugs", file=sys.stderr)
+            return 2
+        return check(args[1:], pinned=True)
     if args == ["--all"]:
         return check(_snapshot_slugs())
     if "--all" in args:

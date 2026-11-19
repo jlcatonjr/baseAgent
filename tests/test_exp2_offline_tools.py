@@ -274,3 +274,25 @@ def test_the_fixed_ledger_is_shared_by_every_worktree():
     path = RP.ledger_path()
     assert path.parts[-3:] == ("tmp", "exp2-reasoning-pilot", "ledger.jsonl")
     assert (path.parents[2] / ".git").is_dir()                 # the main checkout, not this worktree
+
+
+def test_a_stopped_run_resumes_without_repeating_a_call(tmp_path, monkeypatch):
+    monkeypatch.setattr(RP, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(RP, "OUT_DIR", tmp_path)
+    p, a = _small_plan()                                       # 5 cards x 2 calls, setting none
+    good, n = _fake_transport(), {"calls": 0}
+
+    def flaky(*args):                                          # the 4th attempt fails, as a degraded endpoint might
+        n["calls"] += 1
+        if n["calls"] == 4:
+            raise OSError("connection reset")
+        return good(*args)
+    with pytest.raises(SystemExit, match="transport error"):
+        RP.run_live(p, a, "sk-test-not-a-key", transport=flaky)
+    calls = tmp_path / f"calls-{p['plan_sha256'][:12]}.jsonl"
+    assert len(calls.read_text().splitlines()) == 3
+    s = RP.run_live(p, a, "sk-test-not-a-key", transport=good)  # the same command again
+    keys = [(r["setting"], r["seam"], r["fixture"], r["i"]) for r in map(json.loads, calls.read_text().splitlines())]
+    assert len(keys) == 10 == len(set(keys)) and sum(c["calls"] for c in s["cells"]) == 10
+    led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text().splitlines()]
+    assert [r["kind"] for r in led].count("reserve") == 11      # 10 calls + the failed attempt, which stays reserved
