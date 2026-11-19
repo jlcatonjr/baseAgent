@@ -46,6 +46,9 @@ reference path. They are not drawn from the final node-path cells, which ran wit
 - `inguest-wasmtime/` — the in-guest models on wasmtime with Layer-4 bounds (not read by G2).
 - `recert-artifacts.sha256` — the gitignored build artifacts the latest re-certification ran, with sha256, and
   whether each matches the main checkout's copy.
+- `recert-wasmtime-36.0.20/` — the wasmtime 36.0.16 → 36.0.20 re-certification (2026-11-19): the deny probes,
+  the cmd and in-guest parity cells and the Layer-4 traps, run on both engines over identical artifacts (the JSON
+  reports and probe outputs; its README has the comparison and what it doesn't cover).
 
 ## Refresh
 The battery is complete; see report #16 (v2, 2026-10-02). After the v2 reruns all 11,000 cells meet the
