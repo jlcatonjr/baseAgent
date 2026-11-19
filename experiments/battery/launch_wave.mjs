@@ -38,6 +38,18 @@
 //   set, and the run manifest records the pairs and each pool's list. The field is in the manifest, so it is hashed
 //   (manifest_sha256) into every run manifest and, live, must be committed (S3). Absent = no pair (prior behaviour).
 //
+//   MODEL-SUBSTRATE WASM SWITCH (wasm_switch.mjs; operator decisions of 2026-11-19): optional manifest fields
+//     "wasm": "on" | "off" | "mixed"     and     "wasm_unenforced_ack": true | false
+//   and the launcher option --wasm on|off. Resolution: --wasm > manifest "wasm" > BA_WASM > the projected
+//   .agentteams/sandbox-state.json > unset (unset = the wave exactly as before). Under on every substrate must be
+//   wasm-cmd on wasmtime (runner_cmd) or, with "wasm_unenforced_ack": true, an acknowledged in-guest arm; a native key
+//   refuses. Under mixed (manifest only) native arms run natively and every WASM arm must be enforced or acknowledged;
+//   it is the only way a wave with native arms runs under a projected on. A manifest "off" or BA_WASM=off never lowers a
+//   projected on; --wasm off does so only with an operator-signed decision row (SANDBOX RELAXATION). Checked in buildWave
+//   (every mode, --plan included), forwarded to every pool (--wasm, --wasm-source manifest|cli, --wasm-manifest,
+//   --wasm-unenforced) and re-checked there and in every cell, recorded in the run manifest ("wasm"), and checked on every
+//   dry-run row (wasm_sandbox, wasm_enforced, wasm_runner, wasm_unenforced_ack).
+//
 // Modes (exactly one):
 //   --plan                 print the cell list summary and pools; no gates, no runs.
 //   --gates-only           run the preflight gates, print PASS/FAIL per gate, exit 0 iff all pass. Nothing runs.
@@ -52,6 +64,7 @@
 // Options: --manifest <path>  --cap <USD> (default manifest cap_usd)  --concurrency <n> (default manifest)
 //          --credit-limit-confirmed <USD>  --usage-watchdog  --ledger <path>  --deny-probe <path> (overrides the first G3 evidence path)
 //          --deny-probe-cmd <path> (the second)  --out-root <dir>  --blocks a,b  --substrates a,b (dry-run only)
+//          --wasm on|off (the model-substrate WASM switch; see above)
 //
 // PREFLIGHT GATES (each prints PASS/FAIL; --live refuses unless all PASS):
 //   G1 git: no tracked change; no untracked file under experiments/battery, wasm or ports; HEAD == origin/main (the
@@ -103,6 +116,7 @@ import { priorSpend, fmtSpend, waveSpend as waveSpendOf, fmtRecon } from "./prio
 import { resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
 import { keyNamedVars, scrubEnv, makePosNum } from "./env_safety.mjs";
 import { armUsageWatchdog } from "./usage_watchdog_arm.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -148,6 +162,19 @@ const watchdogEnv = liveChildEnv;
 // ---- the cell list ----------------------------------------------------------------------------------------------------
 const MODEL_KEYS = new Set(BATTERY_MODELS.map((m) => m.key));
 const cmdRunner = M.runner_cmd || "wasmtime";
+// Model-substrate WASM switch (header). The launcher's own --wasm is on|off only: "mixed" comes from the manifest (Q1).
+if (M.wasm_unenforced_ack !== undefined && typeof M.wasm_unenforced_ack !== "boolean") refuse(`manifest "wasm_unenforced_ack" must be true or false`);
+const WASM_ACK = M.wasm_unenforced_ack === true;
+let WAVE_WASM;
+try {
+  const cli = flag("wasm", null);
+  if (cli !== null && !["on", "off"].includes(cli)) refuse(`--wasm must be on|off (a wave's "mixed" is declared in its manifest), not ${JSON.stringify(cli)}`);
+  WAVE_WASM = resolveWasmSwitch({ cli, manifest: M.wasm });
+} catch (e) { if (e instanceof WasmSwitchError) refuse(e.message); throw e; }
+if (WASM_ACK && !["on", "mixed"].includes(WAVE_WASM.mode)) refuse(`manifest "wasm_unenforced_ack": true needs "wasm" on or mixed (the wave's mode is ${WAVE_WASM.mode})`);
+// -> the substrate under the wave's mode (wasm_switch.mjs resolveWasmSubstrate), or refuse; unset: the key's own runner.
+const wasmOf = (s) => { try { return resolveWasmSubstrate(s, { mode: WAVE_WASM.mode, source: WAVE_WASM.source, runner: cmdRunner, ack: WASM_ACK }); }
+  catch (e) { if (e instanceof WasmSwitchError) refuse(`substrate ${s}: ${e.message}`); throw e; } };
 const runnerOf = (sub) => { const r = resolveSubstrate(sub); return r.kind === "wasm-cmd" ? cmdRunner : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
 function buildWave(manifest) {
   const pools = [], cells = [], seen = new Set();
@@ -158,6 +185,7 @@ function buildWave(manifest) {
       const r = resolveSubstrate(s);
       if (!r || r.alias) refuse(`part ${part.name}: ${s} is not a canonical substrate key`);
       if (r.kind === "wasm-actuator") refuse(`part ${part.name}: ${s} is a retired wasm-actuator substrate`);
+      wasmOf(s);   // the model-substrate WASM switch (refuses under on / mixed / a chosen off as wasm_switch.mjs rules)
     }
     for (const m of part.models) if (!MODEL_KEYS.has(m)) refuse(`part ${part.name}: unknown model ${m}`);
     if (!(Number.isInteger(part.seeds) && part.seeds > 0)) refuse(`part ${part.name}: seeds must be a positive integer`);
@@ -501,6 +529,8 @@ const runManifest = {
   manifest_sha256: shaFile(MANIFEST_PATH), argv, node: process.version, platform: `${process.platform}-${process.arch}`,
   cells: WAVE.cells.length, cap_usd: CAP, concurrency: CONC, out_root: relative(ROOT, OUT_ROOT) || OUT_ROOT,
   accuracy_labels: accuracyLabels(), known_zero: KNOWN_ZERO,
+  wasm: { mode: WAVE_WASM.mode, source: WAVE_WASM.source, projected: WAVE_WASM.projected, unenforced_ack: WASM_ACK,
+          relaxation: WAVE_WASM.relaxation, substrates: Object.fromEntries(WAVE_SUBS.map((s) => [s, (({ enforced, runner, ack }) => ({ enforced, runner, ack }))(wasmOf(s))])) },
   end_line_note: "native and wasm-cmd: stdout is the ASK channel; the END parse takes the LAST END line; rows whose port printed more than one END line carry anomaly.end_lines (T0: ports trusted)",
   gates: {},
 };
@@ -577,9 +607,18 @@ const poolArgs = (p, { seeds, cap, planOnly, live = LIVE }) => [resolve(HERE, "p
   "--seeds", String(seeds), "--concurrency", String(CONC), "--percell", String(M.percell), "--ticks", String(M.ticks),
   "--cap", String(cap), "--cell-timeout", String(M.cell_timeout_s), "--max-body-bytes", String(M.max_body_bytes),
   "--runner", cmdRunner, "--prompt-mode", M.prompt_mode || "rich", ...(M.shuffle ? ["--shuffle"] : []), ...(M.maglev ? ["--maglev"] : []),
-  ...(p.known_zero.length ? ["--known-zero", p.known_zero.join(",")] : []),
+  ...(p.known_zero.length ? ["--known-zero", p.known_zero.join(",")] : []), ...poolWasmArgs(p),
   ...(live ? (METADATA ? ["--metadata"] : []) : ["--stub", STUB_KIND]), ...(planOnly ? ["--plan-only"] : [])];
 const NODE = [process.execPath, M.maglev ? [] : ["--no-maglev"]];
+// The wave's WASM mode as each pool gets it: argv when it came from --wasm or the manifest (BA_WASM and the projection
+// reach the pool through its environment and checkout, and it re-resolves them); "mixed" carries the manifest path, and
+// --wasm-unenforced goes only to a pool with an acknowledged arm.
+function poolWasmArgs(p) {
+  if (!["cli", "manifest"].includes(WAVE_WASM.source)) return [];
+  const ack = WASM_ACK && p.substrates.some((s) => wasmOf(s).ack);
+  return ["--wasm", WAVE_WASM.mode, "--wasm-source", WAVE_WASM.source,
+    ...(WAVE_WASM.mode === "mixed" ? ["--wasm-manifest", MANIFEST_PATH] : []), ...(ack ? ["--wasm-unenforced"] : [])];
+}
 // Manifest "metadata": true -> every LIVE pool gets --metadata (paid_cell sends X-OpenRouter-Metadata, pushes receipts,
 // books the reported usage.cost; cell_diagnostics.mjs then has finish_reason etc.). A --dry-run keeps stub behaviour
 // (stub pools never get it) but records the setting and the exact live argv of every pool in the run manifest.
@@ -696,6 +735,12 @@ if (DRY) {
       if (r.prompt_regime !== (p.contentless ? "contentless" : "informed")) bad.push(`prompt_regime ${r.prompt_regime}`);
       if (r.substrate_kind !== kind) bad.push(`substrate_kind ${r.substrate_kind}`);
       if (r.runner !== wantRunner) bad.push(`runner ${r.runner}`);
+      { const w = wasmOf(r.substrate);   // the model-substrate WASM stamps (wasm_switch.mjs wasmStamps) == the wave's resolution
+        if (r.wasm_sandbox !== WAVE_WASM.mode || r.wasm_sandbox_source !== WAVE_WASM.source) bad.push(`wasm_sandbox ${r.wasm_sandbox}/${r.wasm_sandbox_source}`);
+        if (r.wasm_enforced !== !!w.enforced) bad.push(`wasm_enforced ${r.wasm_enforced}`);
+        if (r.wasm_runner !== (w.kind === "native" ? null : (w.runner ?? null))) bad.push(`wasm_runner ${r.wasm_runner}`);
+        if ((r.wasm_unenforced_ack === true) !== !!w.ack) bad.push(`wasm_unenforced_ack ${r.wasm_unenforced_ack}`);
+        if (r.os_sandbox !== "unverified") bad.push(`os_sandbox ${r.os_sandbox}`); }
       if (!lab || r.accuracy_source !== lab.accuracy_source || r.accuracy_basis !== lab.accuracy_basis) bad.push(`accuracy labels ${r.accuracy_source}/${r.accuracy_basis}`);
       if (!(r.llm_calls > 0)) bad.push("no LLM call reached the (stub) backend");
       if (r.anomaly) anomalies++;

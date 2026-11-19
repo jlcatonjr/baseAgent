@@ -27,6 +27,15 @@
 // entirely (no backend constructed, no key, no network); refused when any OpenRouter env var is set; rows carry
 // `stub_backend`. A live cell needs --live (paid_schelling.mjs passes it); with neither, or with an unknown flag (e.g.
 // --stub), the cell is refused before any backend exists.
+//
+// Model-substrate WASM switch (wasm_switch.mjs; the one resolver paid_schelling.mjs and launch_wave.mjs share):
+//   --wasm on|off  [--wasm-unenforced]  (launch_wave forwards --wasm mixed --wasm-source manifest --wasm-manifest <path>)  (default: BA_WASM, then the projected
+//   .agentteams/sandbox-state.json, then unset = the behaviour above, unchanged). on: a language-only --substrate (c,
+//   cpp, rust) runs as <lang>-wasm-cmd on wasmtime; a native key, --runner node or a language without a wasm-cmd build
+//   refuses; wasm-inguest / wasm-actuator refuse unless --wasm-unenforced. off: a language-only key runs as <lang>-native.
+//   A projected "on" is lowered only by argv --wasm off with an operator-signed decision row (SANDBOX RELAXATION on
+//   stderr). Rows gain wasm_sandbox, wasm_sandbox_source, wasm_enforced, wasm_runner, os_sandbox ("unverified"), and
+//   wasm_unenforced_ack / wasm_relaxation when used, appended after every other field; a refusal row carries the first two.
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
@@ -36,6 +45,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
 import { observeDiagnostics } from "./cell_diagnostics.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, wasmStamps, checkMixedManifest, WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -43,8 +53,8 @@ const ROOT = resolve(HERE, "..", "..");
 // be a known flag, checked before any backend, key read or network; and a live (non-stub) cell needs an explicit --live,
 // which paid_schelling.mjs passes. A refusal is a zero-spend JSON row and exit 2, like the refusals below.
 const VALUE_FLAGS = new Set(["substrate", "model", "seed", "ticks", "percell", "cap", "seam", "strategy", "runner",
-  "wasmtime-timeout", "max-body-bytes", "provider", "prompt-mode"]);
-const BOOL_FLAGS = new Set(["temperature-null", "metadata", "capture", "contentless", "live"]);
+  "wasmtime-timeout", "max-body-bytes", "provider", "prompt-mode", "wasm", "wasm-source", "wasm-manifest"]);
+const BOOL_FLAGS = new Set(["temperature-null", "metadata", "capture", "contentless", "live", "wasm-unenforced"]);
 const refuseArgs = (msg) => { console.log(JSON.stringify({ error: msg, calls: 0, cost: 0, unsettled: 0 })); process.exit(2); };
 let LIVE = false;   // set only by a --live in flag position, never by a flag's value
 for (let i = 2; i < process.argv.length; i++) {
@@ -56,28 +66,44 @@ for (let i = 2; i < process.argv.length; i++) {
   refuseArgs(`unknown or incomplete argument ${JSON.stringify(a)}`);
 }
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
-const SUB = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0);
+const SUB_ARG = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0);
 const TICKS = +flag("ticks", 40), PERCELL = +flag("percell", 400), CAP = +flag("cap", 30);
 const SEAM = flag("seam", "schelling");   // schelling | sugarscape | zi | dga (node path) | cda (WASM substrates)
 const STRATEGY = flag("strategy", "ZI-C"); // cda only
 // Stub mode (fail-closed; see stub_backend.mjs) is decided before anything else, so a bad setting runs nothing.
 let STUB = null;
 try { STUB = stubModeFromEnv(); }
-catch (e) { console.log(JSON.stringify({ substrate: SUB ?? null, seam: SEAM, error: String(e.message), calls: 0, cost: 0, unsettled: 0 })); process.exit(2); }
+catch (e) { console.log(JSON.stringify({ substrate: SUB_ARG ?? null, seam: SEAM, error: String(e.message), calls: 0, cost: 0, unsettled: 0 })); process.exit(2); }
 if (STUB === null && !LIVE) refuseArgs("a live cell needs --live (paid_schelling.mjs passes it); for a zero-spend cell set BATTERY_STUB_BACKEND=empty|last|hash");
 if (STUB !== null && LIVE) refuseArgs(`--live with BATTERY_STUB_BACKEND=${STUB}: choose one`);
+// Model-substrate WASM switch (header; wasm_switch.mjs). Resolved before any backend: a refusal is a zero-spend row,
+// exit 2, carrying wasm_sandbox and wasm_sandbox_source. Unset leaves --substrate and --runner exactly as given.
+let WASM = null, WSUB = null;
+{
+  const refuseWasm = (msg) => { console.log(JSON.stringify({ substrate: SUB_ARG ?? null, seam: SEAM, error: msg, calls: 0, cost: 0, unsettled: 0,
+    ...wasmStamps(WASM, null) })); process.exit(2); };
+  try {
+    WASM = resolveWasmSwitch({ cli: flag("wasm", null), cliSource: flag("wasm-source", "cli") });
+    if (SUB_ARG) WSUB = resolveWasmSubstrate(SUB_ARG, { mode: WASM.mode, source: WASM.source, runner: flag("runner", null),
+      ack: process.argv.includes("--wasm-unenforced") });
+    if (WASM.mode === "mixed") checkMixedManifest(flag("wasm-manifest", null), WSUB ? WSUB.key : SUB_ARG, { ack: !!(WSUB && WSUB.ack) });
+  } catch (e) { if (e instanceof WasmSwitchError) refuseWasm(e.message); throw e; }
+  if (process.argv.includes("--wasm-unenforced") && !(WSUB && WSUB.ack))
+    refuseWasm("--wasm-unenforced acknowledges an unenforced WASM arm under --wasm on|mixed; this cell has none");
+}
+const SUB = WSUB ? WSUB.key : SUB_ARG;
 // P0-NAMES: canonical key, kind and the legacy dispatch key (an actuator's new name runs its old key's path).
 const RES = SUB ? resolveSubstrate(SUB) : null;
 const KIND = RES ? RES.kind : null;
 const DISPATCH = Object.hasOwn(LEGACY_ANALYSIS_ID, SUB ?? "") ? LEGACY_ANALYSIS_ID[SUB] : SUB;   // own keys only
-const RUNNER = flag("runner", "node");     // wasm-cmd only: node | wasmtime
+const RUNNER = flag("runner", WSUB && WSUB.kind === "wasm-cmd" && WSUB.runner ? WSUB.runner : "node");     // wasm-cmd only: node | wasmtime (--wasm on|mixed: wasmtime)
 // wasm-cmd under wasmtime: the engine's wall-clock -W timeout must outlast a LIVE cell (400 LLM calls take minutes;
 // the pinned 120 s default is sized for stub certification). Default 3300 s, inside paid_schelling's 3600 s per-cell
 // watchdog, so the watchdog stays the outer bound. Found 2026-10-03: the 120 s timeout interrupted live cells mid-ask.
 const WASMTIME_TIMEOUT = flag("wasmtime-timeout", "3300s");
 if (!/^\d+(ms|s)$/.test(WASMTIME_TIMEOUT)) { console.error(`--wasmtime-timeout must be <n>s or <n>ms, not ${WASMTIME_TIMEOUT}`); process.exit(2); }
 if (KIND === "wasm-cmd" || KIND === "wasm-inguest") {
-  const refuse = (msg) => { console.log(JSON.stringify({ substrate: SUB, seam: SEAM, substrate_kind: KIND, error: msg, calls: 0, cost: 0, unsettled: 0 })); process.exit(2); };
+  const refuse = (msg) => { console.log(JSON.stringify({ substrate: SUB, seam: SEAM, substrate_kind: KIND, error: msg, calls: 0, cost: 0, unsettled: 0, ...wasmStamps(WASM, null) })); process.exit(2); };
   if (SEAM === "dga") refuse(`seam dga on ${KIND} substrates is deferred (not wired; no certified dga leg) — use a native or wasm-actuator substrate`);
   if (!RES.spec.seams.includes(SEAM)) refuse(`seam ${SEAM} is not available on ${KIND} substrates (${RES.spec.seams.join(", ")})`);
   if (KIND === "wasm-cmd" && !RES.spec.runners.includes(RUNNER)) refuse(`--runner must be ${RES.spec.runners.join(" or ")}, not ${RUNNER}`);
@@ -253,6 +279,9 @@ console.log(JSON.stringify({
   // calls whose prompt shape cell_diagnostics.promptShape did not recognise (failure_label null for them); absent when 0.
   // Not an `anomaly` (that field flags cell integrity and is counted by the aggregators).
   ...(DIAG.unknownPrompts() > 0 ? { diag_unknown_prompts: DIAG.unknownPrompts() } : {}),
+  // Model-substrate WASM switch stamps (wasm_switch.mjs wasmStamps), appended last: the mode and its source, whether the
+  // engine enforced bounds (wasm-cmd on wasmtime only), the runner, os_sandbox "unverified", and the ack / relaxation.
+  ...wasmStamps(WASM, WSUB ?? { key: SUB, kind: KIND, runner: KIND === "wasm-cmd" ? RUNNER : null, enforced: false, ack: false }, WASM && WASM.relaxation),
 }));
 
 // --- WASM (string-ABI guest via the node host) ---------------------------------------------------

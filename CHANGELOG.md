@@ -7,6 +7,22 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- **The battery's model-substrate WASM switch** (`experiments/battery/wasm_switch.mjs`; operator decisions of
+  2026-11-19). One resolver serves `paid_cell.mjs`, `paid_schelling.mjs` and `launch_wave.mjs`:
+  - **The switch.** `--wasm on|off`, a wave manifest's `"wasm": "on" | "off" | "mixed"` with
+    `"wasm_unenforced_ack"`, and `BA_WASM`.
+  - **The projected floor.** agentteams' `.agentteams/sandbox-state.json` is read with an exact-shape check against the
+    vendored, pinned `sandbox-state.schema.json`. A git-tracked floor marker makes a deleted projection refuse.
+  - **Under `on`.** A language-only key runs as `<lang>-wasm-cmd` on wasmtime. A native key, `--runner node`, or a
+    language without a wasm-cmd build refuses. In-guest and actuator arms run only with `--wasm-unenforced`, stamped.
+  - **Mixed waves.** Native arms run under a projected `on` only when the manifest declares `"mixed"`.
+  - **Lowering the floor.** `BA_WASM=off` and a manifest `"off"` never lower a projected `on`. `--wasm off` lowers it
+    only when an operator-signed decision row for `sandbox-wasm-off:model-substrate-run` verifies through agentteams'
+    own gate (`scripts/verify_wasm_relaxation.py`, fail-closed). The run then prints `SANDBOX RELAXATION`.
+  - **Rows.** New fields are appended after every existing field: `wasm_sandbox`, `wasm_sandbox_source`,
+    `wasm_enforced`, `wasm_runner`, `os_sandbox` (`"unverified"`), and, when used, `wasm_unenforced_ack` and
+    `wasm_relaxation`.
+  - **Default.** Unset is today's behaviour. `brief.json` doesn't set the floor yet.
 - **Experiment 2 identity and card pins** (experimental; plan P02). Additive; Experiment 1's checks are unchanged:
   - **Identity.** `identity.EXP2_SCHEMA` (`exp2-code-identity/0.1`), stamped by `compose_v02(..., schema=...)`. The
     import closure already covers the script harness, so a change to any harness file changes the identity.
