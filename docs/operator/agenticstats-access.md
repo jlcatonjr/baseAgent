@@ -65,7 +65,8 @@ pip check                # should report no broken requirements
 
 - **Always use the constraints file.** It holds each dependency at a version vetted under baseAgent's 14-day cooldown
   rule (S-10). Without it, pip takes releases that are days old, and on Python 3.13+ a pre-release of `wrapt`.
-- **The pin and its vetting** are recorded in `references/pin-evidence/2026-11-17-agenticstats.md`.
+- **The pin and its vetting** are recorded in `references/pin-evidence/2026-11-19-agenticstats-0.2.0b1.md`. The pin is
+  agenticStats `v0.2.0-beta.1`, a pre-release.
 - **A newer version** comes only by moving the pin in a reviewed baseAgent pull request, with the constraints
   re-vetted.
 - **A test that imports agenticstats** should start with `pytest.importorskip("agenticstats")`, since CI doesn't
