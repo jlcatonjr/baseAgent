@@ -51,11 +51,13 @@ dev = ["pytest", "build", "jsonschema>=4.18"]
 # Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
 proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@274bceaa31b6cc483e925eab8e78ec85455c7dfd"]
 # agenticStats: the project's shared, validated statistics methods (github.com/jlcatonjr/agenticStats, PRIVATE).
-# Pinned to a commit (58071879, agenticStats main after its PR #1), since a branch moves; move the pin only in a
-# reviewed PR. Installing it needs collaborator access and an SSH key registered with GitHub. It is not part of the
-# base install or of any CI job. Dependencies vetted under S-10: references/pin-evidence/2026-11-17-agenticstats.md.
-# Guide: Projects/AgenticCapital/Statistics/AGENTICSTATS.md.
-stats = ["agenticstats @ git+ssh://git@github.com/jlcatonjr/agenticStats.git@58071879b6882412083448a128b16d4517fd15cc"]
+# Pinned to v0.2.0-beta.1: the tag's peeled commit 7a4dc22c (tag object 29587605, signed by the release key
+# SHA256:IPdnLwlF...), a SHA, since a tag can be moved. A PRE-RELEASE, pinned under its own @security clearance
+# (operator ruling 2026-11-19, "Pin the beta now"); agenticStats is a first-party toolchain-group member since
+# group sequence 3 (#414). Move the pin only in a reviewed PR. Installing it needs collaborator access and an SSH key
+# registered with GitHub. It is not part of the base install or of any CI job. Pin evidence and S-10 vetting:
+# references/pin-evidence/2026-11-19-agenticstats-0.2.0b1.md. Guide: docs/operator/agenticstats-access.md.
+stats = ["agenticstats @ git+ssh://git@github.com/jlcatonjr/agenticStats.git@7a4dc22c32bdff994dd8ae4c1c9519ac4902b1ff"]
 
 [tool.setuptools.dynamic]
 version = {attr = "baseagent._version.__version__"}
