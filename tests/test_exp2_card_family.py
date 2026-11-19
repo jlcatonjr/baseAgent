@@ -250,3 +250,18 @@ def test_period_facts_on_the_card_hold_in_real_periods():
                      llm_prompt="script", llm_seam="cda.zi.code", llm_script={"tools": True})
         assert all(a.period_facts == dict(turns=turns, quiescence=quiescence, Q=Q) for a in arm.agents)
         assert _runs(arm, 4)[0] == [r["prices"] for r in m.period_records]
+
+
+@pytest.mark.parametrize("seam", [f"cda.zi.{w}" for w in SS.WORDINGS])
+@pytest.mark.parametrize("strategy", ["ZI-C", "ZI-U"])
+def test_placebo_reproduces_the_plain_run_on_the_rules_stated_card(seam, strategy):
+    """The rules-stated cell's control: with `market_rules` on the card, the placebo (aligned draws) still matches the
+    plain run exactly. (The obedient model executes the card's code blocks, and the rules block is code and prose, so
+    its control on this card is the placebo.)"""
+    plain = _model(9, strategy)
+    p = ST.Placebo()
+    arm = _model(9, strategy, llm_agents=True, backend=p, llm_prompt="script", llm_seam=seam,
+                 llm_script={"draws": "aligned", "extras": ("market_rules",)})
+    with ST.placebo_hook(p):
+        assert _runs(arm) == _runs(plain)
+    assert arm.no_decisions == 0 and all(a.period_facts for a in arm.agents)
