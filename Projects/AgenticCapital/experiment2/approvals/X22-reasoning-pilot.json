@@ -1,0 +1,48 @@
+{
+ "item": "X22",
+ "go": {
+  "by": "Jim (operator)",
+  "date": "2026-11-19",
+  "channel": "in session: his instruction to advise the PI that he can continue conducting pilots, then confirmed against this plan_sha256 ('Go on A now; offer B')"
+ },
+ "d26": {
+  "by": "Kevin (PI)",
+  "date": "2026-11-19",
+  "channel": "email of 2026-11-19 08:25 (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/emails-2026-11-19-round2.md)"
+ },
+ "spend_cap_usd": 5,
+ "plan_sha256": "ffe50a38be79900b38de42c3a24fddf3583da1663c4df233cbce175e32d44511",
+ "security_row": "2026-11-19T14:34:40Z",
+ "plan": {
+  "command": "python experiments/exp2/reasoning_pilot.py --seam cda.zi.choose --live",
+  "calls": 1200,
+  "total_worst_case_usd": 1.7936,
+  "cards": [
+   "cda.zi/zic_buyer_110",
+   "cda.zi/zic_buyer_33",
+   "cda.zi/zic_seller_10",
+   "cda.zi/zic_seller_73",
+   "cda.zi/ziu_buyer_33",
+   "cda.zi.choose/zic_buyer_33",
+   "cda.zi.choose/zic_seller_73",
+   "cda.zi.choose/ziu_buyer_33"
+  ],
+  "settings": {
+   "none": {
+    "effort": "none",
+    "max_tokens": 64
+   },
+   "low": {
+    "effort": "low",
+    "max_tokens": 4096
+   },
+   "medium": {
+    "effort": "medium",
+    "max_tokens": 4096
+   }
+  },
+  "calls_per_card_per_setting": 50,
+  "computed_on": "dev/main f8f6ce06 and PR #408 head a5b7e7a4 (identical plan_sha256)"
+ },
+ "scope": "one live run of this plan, by the PI, in a terminal, with the runner as reviewed in PR #408"
+}
