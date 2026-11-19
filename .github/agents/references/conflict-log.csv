@@ -38,3 +38,6 @@ date,category,code,severity,file,description,status,resolution
 2026-11-18,CLAIM_CONFLICT,CC,MINOR,docs/operator/agenticstats-access.md,Validation-status ladder omitted proposed and deprecated (agenticStats catalog/vocab/facets.yaml),FIXED,Ladder now lists all statuses
 2026-11-18,CLAIM_CONFLICT,CC,MINOR,docs/operator/agenticstats-access.md,Review rule weaker than agenticStats CONTRIBUTING.md (human non-author; agents never approve),FIXED,Wording aligned with CONTRIBUTING.md
 2026-11-18,CLAIM_CONFLICT,CC,MINOR,Projects/AgenticCapital/Statistics/AGENTICSTATS.md; .github/agents/references/adjacent-repos.md,"Called all methods ""validated"" though several entries are only documented",FIXED,"""each with a stated validation status"""
+2026-11-19,CLAIM_CONFLICT,CC,MINOR,docs/release-policy.md,Signer prompts said to stay interactive until ASSUME_YES support lands; the signer now refuses ASSUME_YES,FIXED,Wording names the signer as the exception
+2026-11-19,CLAIM_CONFLICT,CC,MINOR,.claude/CLAUDE.md (+ projections),"Every operator script said to support ASSUME_YES, contradicting the signer rule",FIXED,Signing prompts named as the exception
+2026-11-19,CLAIM_CONFLICT,CC,MINOR,references/decision-specs/2026-11-19/release-line-mathagents-1.2.json,Move procedure omitted the agentteams provenance check,FIXED,Provenance check and feature-branch @security row added
