@@ -23,6 +23,12 @@ private and is never published.
   - **Configuration skeleton.** `Projects/AgenticCapital/experiment2/config/experiment2_v0.json`: a draft with neutral
     placeholders and the open registration decisions listed; approvers named by role (the science owner, the
     co-investigator and the operator). No approval artifact is created.
+- **A drift test for the wasmtime grant** (`tests/test_wasm_grant_parity.py`). agentteams owns the grant spec, which
+  was seeded from `experiments/battery/wasmtime_cmd_runner.mjs`. baseAgent now vendors its `--print-spec` output and
+  its 114-case accept/refuse corpus (`experiments/battery/wasm_grant_{spec,corpus}.json`, from agentteams `ad06059e`)
+  and pins both digests. The test checks that the runner's flags, defaults and bounds equal the spec and that
+  `assertGrantFlags` gives every corpus verdict. When an installed agentteams ships a different spec, the test skips
+  with a review notice. No runtime change; the argv-tail difference from agentteams is documented in the test.
 - A `stats` extra pinned to agenticStats `58071879` (private, over SSH), with an S-10 constraints file
   (`Projects/AgenticCapital/Statistics/stats-constraints.txt`) and a guide for John and Kevin
   (`Projects/AgenticCapital/Statistics/AGENTICSTATS.md`). It isn't in the base install or in CI.
