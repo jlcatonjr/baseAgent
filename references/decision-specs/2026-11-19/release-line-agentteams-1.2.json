@@ -1,0 +1,19 @@
+{
+ "date": "2026-11-19",
+ "verdict": "PASS",
+ "requesting_agent": "security",
+ "author": "operator",
+ "key_id": "jim-operator-2026-10",
+ "derives_from": "release-policy-1.0",
+ "effect_grants": "",
+ "effect_relaxes": "",
+ "effect_destructive": "false",
+ "effect_cross_repo": "false",
+ "effect_bulk": "false",
+ "effect_targets": "toolchain.lock",
+ "conditions_verified": "verified",
+ "action_reviewed": "release-line-agentteams-1.2",
+ "scope": "release-line-agentteams-1.2",
+ "conditions": "baseAgent's toolchain.lock leaves the agentteams 1.1 line for the 1.2 line on main: the agentteams= and agentteams.tag= lines move from v1.1.4 (peeled b82d78e74382ceeec560b2198c96430ffcedcf21) to v1.2.1 (tag object a72a844e7afa468edb69cf1bf99d6f5f74390c1a, peeled a7ab95e241244903339b6d54743f7c3366530071; annotated, good signature by the release key SHA256:IPdnLwlFdHNhr7QGKVWU40BOKyYzv2u8qxP/qxnzTNM, verified by baseAgent on 2026-11-19). Every *.tag= line is dropped before check_toolchain.py --write-lock --tag, because a cross-line --tag is refused. The lock then follows only verified tags on the agentteams v1.2 line (latest stable, S-10; D54 for the cooldown, by full fingerprint SHA256:IPdnLwlFdHNhr7QGKVWU40BOKyYzv2u8qxP/qxnzTNM); never an rc, never main. release/1.1 keeps agentteams v1.1.x for v1.1.N patches, and release/1.0 keeps v1.0.x. Signed before the move (C-5), unlike the 1.1 rows, which were recorded after the fact. It derives from release-policy-1.0, as a sibling of the 1.1 row, never an extension of its id (an extending id would become that row's newest decision at the gate). Each pin move still needs its own @security row, which checks the exact tag and peel. This row records and authorises the line move only; it grants and relaxes nothing.",
+ "evidence": "docs/release-policy.md (1.x supports agentteams 1.x; 1.2.0 in preparation); release-line-agentteams-1.1 (2026-11-11, same shape); @security ruling release-1.2-prep (2026-11-19); infrastructure-management 1.2 release lane (IM-8d, data under C-4)"
+}

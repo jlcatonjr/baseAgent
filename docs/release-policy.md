@@ -1,4 +1,4 @@
-# Release policy (coordinated v1.0.0; v1.1.0 with the 1.1.0 toolchain)
+# Release policy (coordinated v1.0.0; v1.1.0 with the 1.1.0 toolchain; 1.2.0 in preparation)
 
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
 `tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 8, 2026-10-17). This file restates it for baseAgent
@@ -16,6 +16,16 @@ How collaborators work within this policy (branches, installs, contributions, ba
 - `main` is the trunk. A line's release branch is cut at its first release and takes backports only (a cherry-pick PR
   of a fix already merged to `main`). `release/1.1` was cut at `v1.1.0`, and patch releases `v1.1.N` are tagged on it.
   After `v1.1.0`, `main` is `1.2.0.dev0`. `release/1.0` (`v1.0.N`) takes fixes on request.
+- **1.2.0 (in preparation, 19 November 2026).** It pins agentteams v1.2.1 and the researchteam and mathAgents 1.2.0
+  finals. The pace is `v1.2.0-rc.1` on a new `release/1.2`, then CI, then the final, with no fleet soak. Every tag
+  is signed by Jim, and every merge into `main` or `release/*` needs his live answer naming the PR and its head.
+  The 1.x policy already covers the line, so no amendment is needed for the move itself. Each toolchain line move
+  needs its own operator-signed row, though, signed **before** the move (C-5): `release-line-agentteams-1.2` and
+  `release-line-researchteam-1.2` (`toolchain.lock`), and `release-line-mathagents-1.2` (the `proofs` extra in
+  `pyproject.toml`). Each derives from `release-policy-1.0`; their specs are in
+  `references/decision-specs/2026-11-19/`. Sibling ids are used because an id that extends another row's id
+  becomes that row's newest decision at the gate. A signed `release-policy-1.2` is needed only if 1.2 relaxes
+  something (see "Codex and AGENTS.md").
 - 1.1.0 is the release after 1.0.1 and carries no breaking change. The breaks announced for 2.0 (facets by default,
   removal of the 0.1 import aliases) stay announced for 2.0 (`STABILITY.md`).
 - Older lines take fixes only on request: `release/0.1` (Experiment 1's 0.1 record) and `release/0.2` (Experiment 1's
@@ -43,7 +53,8 @@ How collaborators work within this policy (branches, installs, contributions, ba
 - **Re-enabled on 10 November 2026** under researchteam v1.1.1 (its first run, 42735899937, was a no-op). It was paused
   (D49) through the 1.0 cut and until researchteam v1.0.1 (shared-policy draft 9, operator ruling 2026-10-18).
   researchteam v1.1.1's gate offers a stable lock only final releases (the v1.1.0 gate had offered `v1.1.1-rc.1`,
-  #324, closed unmerged). The managed gate follows verified tags on the release line (`v1.1.*` now), never moves a
+  #324, closed unmerged). The managed gate follows verified tags on the release line (`v1.1.*` until the 1.2 line
+  rows are signed and the pins move, then `v1.2.*`), never moves a
   release pin to `main`, and refuses to rewrite a release-locked lock. Its pull requests are merged only after the
   test workflow passes on their exact head (see "Operator-only actions").
 
@@ -57,7 +68,9 @@ How collaborators work within this policy (branches, installs, contributions, ba
   `.codex/confined-run.example.sh`, which pins the hook files' digests and runs Codex with the bypass flags inside the
   OS sandbox (D60, signed with D73). A direct `codex` start is unsupported. Operator guide and the confinement test:
   `docs/operator/codex-confined-launch.md`.
-- Still deferred to 1.2.0 (agentteams' Codex interop for adopted agents, #319, in v1.1.0): native Codex files for the
+- Deferred to 1.2.0, and not yet decided for it (agentteams' Codex interop for adopted agents, #319, in v1.1.0). The
+  render of agentteams v1.2.1 decides whether they land in 1.2.0; if landing them relaxes anything, a signed
+  `release-policy-1.2` row comes first. The items are native Codex files for the
   adopted agents, and mathAgents' pipeline on Codex (D61, D67). Until then the adopted agents' committed Codex files
   stay as they are, and the nine are not operational on Codex. `AGENTS.md` stays Goose's entry file; Codex reads
   `AGENTS.override.md`.
