@@ -339,6 +339,19 @@ No project-specific style rules defined.
 - **Not yet decided:** whether `dev/main` becomes agentteams' integration branch, with local merges behind a local gate
   (CR 2026-W45 §2). Until Jim decides that, the PR path above holds.
 
+### How agents ask Jim and hand him scripts (operator preference, 2026-11-19)
+
+- **Decisions come as clickable options.** When an agent needs Jim's input on a decision, it asks through the
+  interactive question interface, offering the options it thinks best, with its recommendation first and marked
+  "(Recommended)". It doesn't ask in prose and wait for a typed reply. An answer given there is Jim's live answer in
+  the session, so it can be the named approval a merge needs (name the PR and its head in the option).
+- **Scripts come as `.sh` files with a command that works from any directory.** When Jim has to run something outside
+  the agent's sandbox, the agent writes it as a `.sh` file (operator scripts go under the gitignored `tmp/operator/`)
+  and gives one command that runs it from any working directory, with an absolute or `~/` path, for example
+  `CHECK_ONLY=1 /bin/bash -p ~/githubrepositories/baseAgent/tmp/operator/<script>.sh`. It never relies on the current
+  directory, and never hands over a list of loose commands to paste. The script follows the operator-script rules below
+  (`CHECK_ONLY`, `ASSUME_YES`, and no auto-answer for signing prompts).
+
 ### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
 
 - No baseAgent agent pushes to, or opens a PR in, another repository, even with a `@security` clearance and the
