@@ -2247,7 +2247,9 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
         # 0.2 driver) gets an EndowedClient: each LLM trader receives its own ModelAccess with the per-trader budget its
         # configuration declares (run_trader_budget). The manager is not kept: nothing revokes mid-run on this path.
         # Any other driver gets the factory's client. Screens and diagnostics ask without a market, so they call factory().
-        if getattr(S, 'CUSTODY', 'client') != 'endowment':
+        # P03: the Experiment 2 driver declares CUSTODY = 'script-endowment' (its script traders hold their handles and
+        # decide through the run's sealed seams); it gets the same endowment custody as the 0.2 driver.
+        if getattr(S, 'CUSTODY', 'client') not in ('endowment', 'script-endowment'):
             return factory()
         budget = run_trader_budget()
         client, _manager = DC.endowment_custody(sealed(), canonical(frozen), budget=budget)

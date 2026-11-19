@@ -16,13 +16,13 @@ Plain agents never import this package. `python -m augment.script` lists, render
 """
 from .card import RENDERER_VERSION, BindingError, Card, ProbeRNG, RecordingRNG, ScriptSpec, Source, render, template_sha256
 from .contract import OneOf, one_of
-from .decide import ScriptChoice, ask_card, check_style, configure_agent, decide
+from .decide import RunHalt, ScriptChoice, ask_card, check_style, configure_agent, decide, decide_via_seam
 from .extract import StaleSourceError, TransformError
 from .pins import PinMismatch, TemplatePin, pin_for, require_pin, require_pins
 from .registry import register
 from .tools import ToolCallError, ToolDecl, rng_choice, rng_randint
 
 __all__ = ["RENDERER_VERSION", "BindingError", "StaleSourceError", "Card", "ProbeRNG", "RecordingRNG", "ScriptSpec", "Source", "render", "template_sha256",
-           "OneOf", "one_of", "ScriptChoice", "ask_card", "check_style", "configure_agent", "decide", "TransformError",
+           "OneOf", "one_of", "ScriptChoice", "RunHalt", "decide_via_seam", "ask_card", "check_style", "configure_agent", "decide", "TransformError",
            "register", "ToolCallError", "ToolDecl", "rng_choice", "rng_randint",
            "PinMismatch", "TemplatePin", "pin_for", "require_pin", "require_pins"]

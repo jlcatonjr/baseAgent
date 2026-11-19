@@ -3,8 +3,8 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 1,
-   "dot_sha256": "18906ddd6debce92667206088a6e82582109f75b774a72787e46ae795538e477",
-   "edges": 41,
+   "dot_sha256": "1e9455e0309789b1cee321aac1983f015fda05ad3dc1c8a82c230553d18ca10c",
+   "edges": 42,
    "errors": [],
    "level": "architecture",
    "nodes": 16,
@@ -126,6 +126,8 @@
      "baseagent/production/journal.py",
      "baseagent/production/llm_runner.py",
      "baseagent/production/plans.py",
+     "baseagent/production/script_controls.py",
+     "baseagent/production/script_custody.py",
      "baseagent/production/service.py",
      "baseagent/scheduler.py",
      "baseagent/script_mode.py",
@@ -202,10 +204,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "a3a39899c8d93144257025d36e07d10d55229b00d794da33475bd507fef27f09",
+    "inputs_sha256": "7cb223f14f5b418c3507b40ffabeb1970efd05a2e0764f68922adf4b07493936",
     "kind": "extracted"
    },
-   "sha256": "2e119d11219c97a98ff1703056e04a3b84128cf8ab8fb81d63c33259d72704ae",
+   "sha256": "a465152f5b8bf72071aff897b9c1cd350de141eb3b770756fc2f884a2e1fefeb",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "c92e44d73d70eb5119402e355126881d549d361b036ced8365f92f1b0d33ea67",
@@ -330,11 +332,11 @@
   "A5-extension-points": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "4367a3b38e670dd61b2c8946833f27eed956a3992bf38f846b0c691b1b036a3d",
-   "edges": 46,
+   "dot_sha256": "844b7a79e224949ecd6d715c6f90d22f41704eb0cdbadd8806600d37911bfa18",
+   "edges": 47,
    "errors": [],
    "level": "architecture",
-   "nodes": 51,
+   "nodes": 52,
    "provenance": {
     "findings": [],
     "generator": "figures/dags/extract/classes.py",
@@ -423,6 +425,8 @@
      "baseagent/production/journal.py",
      "baseagent/production/llm_runner.py",
      "baseagent/production/plans.py",
+     "baseagent/production/script_controls.py",
+     "baseagent/production/script_custody.py",
      "baseagent/production/service.py",
      "baseagent/scheduler.py",
      "baseagent/script_mode.py",
@@ -499,16 +503,16 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "9e4d2f8696eea6fd43fc4457d5406ed357162d24ed74e1c243f8ee6ea45d0c37",
+    "inputs_sha256": "60ea11de3b9fd914fb4cdc087b44d2421a63c7d6c155d02efcde3a04c915af55",
     "kind": "extracted"
    },
-   "sha256": "c7d8fa9c1cc6fbd0627911f6d2d2524fca6c6b1e15e6e559e2bfddb659505fb1",
+   "sha256": "a153c072a7f811ed9ea9ebc390e0d10fcd81a286271680f9213621243e141949",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "d97a8b309e434ac005bfa45b0a90e8907f5068d416b5141ca357ef6ba74381ac",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
-    "51 nodes exceeds the size budget of 45; consider splitting by level"
+    "52 nodes exceeds the size budget of 45; consider splitting by level"
    ]
   },
   "A6-plain-vs-augmented": {
@@ -731,7 +735,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -741,15 +745,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -779,7 +783,7 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
