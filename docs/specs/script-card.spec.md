@@ -153,6 +153,15 @@ arithmetic, and any float comparison, stays in code.
 | `schelling.relocate` | `relocation_target` | the census's empty cells (no STAY, no cap of 8, unlike prose mode) | none |
 | `sugarscape.rule_m` | `rule_m_choice` (single-good only; refused with `exchange=True`) | every candidate cell | none |
 | `axtell.firm` | `choose_among` (with `tied_alternatives` shown) | the labels `k` of the tied alternatives | none |
+| `cda.zi.{code,choose,hole}` (Experiment 2 prototypes, 19 November 2026) | `ZIC.quote` as in `cda.zi`; `hole` adds a T3 rename of the draw line to `return CHOICE` and declares no tool | `trader.menu` (ascending; refused otherwise) | `ZITrader._settle`; optional extra `market_rules` (`Market.submit_bid` or `submit_ask`, `Market._execute`, and the period's length from `trader.period_facts`) |
+| `cda.zi.neutral.{code,choose,hole}` | `ZIC.quote` with whole-line T3 renames to neutral identifiers (`act(agent)`, `agent.options`); role values shown as `'A'`/`'B'`; extended T4 list; no extras | `agent.options` | `ZITrader._settle` renamed `_finish` (`self.score`, `self.v`, `self.kind`); a test checks the renamed code computes the same results |
+| `cda.zi.reversed.{code,choose,hole}` | as `cda.zi.<w>`, for traders built with `CDAMarketModel(menu_order="descending")` | `trader.menu` (descending; refused otherwise) | `ZITrader._settle` |
+
+**Experiment 2's card family.** `CDAMarketModel(llm_prompt="script", llm_seam=...)` picks the card: `cda.zi` (the
+default) or one of the nine above. The suffix is the open wording question X21 (act as the code; choose with the draw
+shown; choose with the draw removed). Once it is ruled, the seams of the other two wordings are removed. A reversed
+seam needs `menu_order="descending"`, and every other seam needs the default `"ascending"`, so the card always shows
+the menu the trader holds.
 
 **The payoff note.** The ZI seams state that `_settle(p)` runs if the trader trades, and that `p` is the price of the
 order standing in the book when the two crossed. That equals the trader's quote only if its quote was the standing

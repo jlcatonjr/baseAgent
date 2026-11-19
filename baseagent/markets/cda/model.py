@@ -139,6 +139,9 @@ class CDAMarketModel(Model):
         (`augment.script`); `llm_script` = {"tools": bool, "draws": "live"|"aligned", "extras": ()}.
     period_rules: since 1.2, harness only. None (the default rules above) or "booked" (stop after `quiescence`
         trade-less ticks whatever the book; book every outstanding fill at the end of the period; `late_bookings`).
+    llm_seam, menu_order: since 1.2 (Experiment 2 prototypes). `llm_seam` (script mode only) is the card:
+        "cda.zi" (default) or a seam of `script_seams.CDA_FAMILY`; `menu_order` "ascending" (default) or
+        "descending" (kevin_cda, ZI-C/ZI-U only), which the `cda.zi.reversed.*` seams require.
     llm_membership: since 1.2. "main" (a fractional `llm_agents` draws each trader's membership from the model stream)
         or "substream" (from the trader's own `("llm", aid)` substream, so the model stream is untouched).
     llm_on_unusable: since 1.2. "default" (an unusable prose reply posts the ZI random price) or "no_quote" (it posts
@@ -156,7 +159,8 @@ class CDAMarketModel(Model):
                  llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None,
                  llm_access: str = "model", llm_prompt: str = "prose", llm_script: object = None,
                  llm_on_unusable: str = "default", period_rules: str | None = None,
-                 llm_membership: str = "main") -> None:
+                 llm_membership: str = "main", llm_seam: str | None = None,
+                 menu_order: str = "ascending") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.period_rules = check_period_rules(period_rules)             # since 1.2
         self.llm_membership = check_llm_membership(llm_membership)       # since 1.2
@@ -180,6 +184,27 @@ class CDAMarketModel(Model):
                 raise ValueError(f"llm_prompt='script' with information={information!r}: the cda.zi card shows no "
                                  "information views, so the treatment would be granted but never reach the LLM (a silent "
                                  "null treatment). Declare it as a card extra block first")
+        # Since 1.2 (Experiment 2 prototypes, 19 Nov 2026): `llm_seam` picks the card from `cda.zi` (the default) or
+        # its Experiment 2 family (`baseagent.markets.script_seams.CDA_FAMILY`); `menu_order="descending"` gives every
+        # trader its menu in descending order (the reversed-menu arm). The reversed seams show descending menus and
+        # every other seam ascending ones, so the two must agree. Both defaults leave every run unchanged.
+        if menu_order not in ("ascending", "descending"):
+            raise ValueError(f"menu_order must be 'ascending' or 'descending', got {menu_order!r}")
+        if menu_order != "ascending":
+            _ms = [strategies] if isinstance(strategies, str) else list(strategies)
+            if institution != "kevin_cda" or any(n not in ("ZI-C", "ZI-U") for n in _ms):
+                raise ValueError("menu_order='descending' is defined for institution='kevin_cda' with ZI-C/ZI-U "
+                                 "traders only (their rule draws uniformly, so the order changes no distribution)")
+        self.menu_order = menu_order
+        if llm_seam is not None and self._llm_script is None:
+            raise ValueError("llm_seam is set but llm_prompt is not 'script'")
+        self.llm_seam = llm_seam
+        if self._llm_script is not None:
+            from ..script_seams import cda_seam, seam_menu_order    # lazy: script mode only
+            cda_seam(llm_seam or "cda.zi")                         # fail closed on an unknown seam
+            if seam_menu_order(llm_seam or "cda.zi") != menu_order:
+                raise ValueError(f"llm_seam {llm_seam or 'cda.zi'!r} shows {seam_menu_order(llm_seam or 'cda.zi')} "
+                                 f"menus but menu_order={menu_order!r}")
         # The v15 event stream (docs/specs/cda-v15.spec.md §8; plan item T2-3): an optional callable
         # recorder(kind, fields) that receives every event, in order. kevin_cda only. Model-side observation: the
         # model, as the authority root, reads its own book and its traders' strategy state; no trader gains anything.
@@ -261,7 +286,8 @@ class CDAMarketModel(Model):
     def _menu(self, lo: int, hi: int) -> list[int]:
         if self.institution == "harness":
             return list(range(lo, hi + 1))
-        return grid_menu(lo, hi, self.grid_low, self.grid_step)
+        menu = grid_menu(lo, hi, self.grid_low, self.grid_step)
+        return menu[::-1] if self.menu_order == "descending" else menu
 
     def _select_llm(self, aid: object = None) -> bool:
         """False/0 -> no draw (the model RNG stream is untouched); True/1 -> all LLM; a fraction -> Bernoulli, from
@@ -282,7 +308,10 @@ class CDAMarketModel(Model):
             strategy = make_strategy(sname, self._strategy_params.get(sname))
             legal = self._legal(role, valuation, strategy.unconstrained)
             trader = ScriptCDATrader(aid=aid, role=role, valuation=valuation, strategy=strategy, legal=legal,
-                                     menu=self._menu(*legal), script_options=self._llm_script)
+                                     menu=self._menu(*legal), script_options=self._llm_script,
+                                     seam=self.llm_seam or "cda.zi")
+            if self.institution == "kevin_cda":                        # what the `market_rules` extra states
+                trader.period_facts = dict(turns=self.turns, quiescence=self.quiescence, Q=self.Q)
         elif is_llm:
             trader = (self._llm_agent_cls or LLMTrader)(aid=aid, role=role, valuation=valuation)
             if self.llm_on_unusable == "no_quote":
@@ -522,7 +551,9 @@ class CDAMarketModel(Model):
                     c_min=self.c_min, v_max=self.v_max, ce_price=self.ce_price, ce_quantity=self.ce_quantity,
                     max_surplus=self.max_surplus, source=SOURCE, period_rules=self.period_rules,
                     llm_membership=self.llm_membership, llm_on_unusable=self.llm_on_unusable,
-                    quiescence=self.quiescence, max_ticks=self.max_ticks, turns=self.turns, stop_codes=dict(STOP_CODES))
+                    quiescence=self.quiescence, max_ticks=self.max_ticks, turns=self.turns, stop_codes=dict(STOP_CODES),
+                    **({} if self.menu_order == "ascending" else {"menu_order": self.menu_order}),
+                    **({} if self.llm_seam is None else {"llm_seam": self.llm_seam}))
 
     def trace(self) -> CDATrace:
         tr = CDATrace("cda-market", seed=self.seed, cell_kind="categorical", metadata=self.metadata())
