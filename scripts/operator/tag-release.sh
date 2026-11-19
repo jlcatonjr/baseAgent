@@ -7,6 +7,7 @@ if [[ $- == *p* ]]; then
 # baseAgent's tracked release signer: sign, verify, push and publish one release tag (an SSH-signed annotated tag).
 #
 #   TAGGER_EMAIL=<e-mail> /bin/bash -p scripts/operator/tag-release.sh <40-hex commit> <release-key> <push-key>
+#   (both key paths absolute)
 #   CHECK_ONLY=1 TAGGER_EMAIL=<e-mail> /bin/bash -p scripts/operator/tag-release.sh <commit> <release-key> <push-key>
 #
 # <release-key> is the SSH private key that signs the tag. <push-key> is a separate, dedicated SSH key that only
@@ -92,9 +93,11 @@ USAGE="usage: TAGGER_EMAIL=... /bin/bash -p $0 <40-hex commit> <release-key> <pu
 [[ $# -eq 3 ]] || die "exactly three arguments: <40-hex commit> <release-key> <push-key>  ($USAGE)"
 COMMIT="$1"; KEY="$2"; PUSH_KEY="$3"
 [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "the commit must be 40 hex characters"
+# Both key paths are used after the script changes into its temporary clone, so they must be absolute.
+[[ "$KEY" == /* ]] || die "the release key path must be absolute"
 [[ -f "$KEY" ]] || die "signing key not found: $KEY"
 # The push key's path goes into core.sshCommand, which git runs through a shell: allow only plain path characters.
-[[ "$PUSH_KEY" =~ ^[A-Za-z0-9._/-]+$ ]] || die "the push key path may contain only letters, digits, '.', '_', '/' and '-'"
+[[ "$PUSH_KEY" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "the push key path must be absolute and contain only letters, digits, '.', '_', '/' and '-'"
 [[ -f "$PUSH_KEY" ]] || die "push key not found: $PUSH_KEY"
 [[ -f "$SIGNERS" ]] || die "no $SIGNERS"
 [[ -n "${TAGGER_EMAIL:-}" ]] || die "set TAGGER_EMAIL (global git config is not read)"

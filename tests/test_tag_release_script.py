@@ -61,7 +61,17 @@ def test_a_push_key_path_with_shell_characters_is_refused(tmp_path):
     release_key = tmp_path / "release_key"
     release_key.write_text("not a key\n")
     r = _run(["-p", str(SIGNER), "a" * 40, str(release_key), str(tmp_path / "push key;id")], TAGGER_EMAIL="t@example.invalid")
-    assert r.returncode != 0 and "the push key path may contain only" in r.stderr
+    assert r.returncode != 0 and "the push key path must be absolute and contain only" in r.stderr
+
+
+@pytest.mark.skipif(not GH_PRESENT, reason="the signer stops first (fail-closed) when gh is not at its fixed paths")
+def test_relative_key_paths_are_refused(tmp_path):
+    release_key = tmp_path / "release_key"
+    release_key.write_text("not a key\n")
+    r = _run(["-p", str(SIGNER), "a" * 40, "release_key", "/abs/push_key"], TAGGER_EMAIL="t@example.invalid")
+    assert r.returncode != 0 and "the release key path must be absolute" in r.stderr
+    r = _run(["-p", str(SIGNER), "a" * 40, str(release_key), "push_key"], TAGGER_EMAIL="t@example.invalid")
+    assert r.returncode != 0 and "the push key path must be absolute" in r.stderr
 
 
 def test_without_gh_at_its_fixed_paths_the_signer_stops_before_anything_else():
