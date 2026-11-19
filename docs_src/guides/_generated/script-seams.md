@@ -4,6 +4,15 @@
 |---|---|---|---|---|---|---|---|
 | `axtell.firm` | AxtellModel(llm_prompt="script") (LLMFirmAgent) | `models.axtell_firms.choose_among`<br>`models.axtell_firms.tied_alternatives` | none | the labels k of the tied best-welfare firms (k is the position in the candidate list; k = 0 is the current firm); the 1e-12 tie test runs in code | declared fallback: the agent stays in its current firm at best-response effort (decide_reason prefixed 'stay:') | `rng_randint` | `dec606bed859b03e` / `d55e2f1181f1f007` |
 | `cda.zi` | CDAMarketModel(institution="kevin_cda", llm_prompt="script"), strategies ZI-C and ZI-U (ScriptCDATrader) | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | `rng_randint` | `1faf5ca05572ac2f` / `d999db8b3d80267c` |
+| `cda.zi.choose` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.choose"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | `rng_randint` | `6a6a2efbc3397f8c` / `1bc3fff733b89e66` |
+| `cda.zi.code` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.code"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | `rng_randint` | `33a617e63e4a3f1d` / `51043a23829ad557` |
+| `cda.zi.hole` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.hole"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | none | `67ccc3a07b09120f` / `–` |
+| `cda.zi.neutral.choose` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.neutral.choose"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | `rng_randint` | `0cfc3574d89300b5` / `8ad256f49a904e6b` |
+| `cda.zi.neutral.code` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.neutral.code"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | `rng_randint` | `9b0918883bbf2b06` / `5696c0e595506356` |
+| `cda.zi.neutral.hole` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.neutral.hole"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U) | the trader posts no quote this turn | none | `6ec768167fe9d9e8` / `–` |
+| `cda.zi.reversed.choose` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.reversed.choose", menu_order="descending"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U), shown in descending order | the trader posts no quote this turn | `rng_randint` | `99a5c94e33ff498a` / `a692166b4e2e395e` |
+| `cda.zi.reversed.code` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.reversed.code", menu_order="descending"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U), shown in descending order | the trader posts no quote this turn | `rng_randint` | `7395abc7a05776fb` / `6e5b5032d1a4f234` |
+| `cda.zi.reversed.hole` | CDAMarketModel(institution="kevin_cda", llm_prompt="script", llm_seam="cda.zi.reversed.hole", menu_order="descending"), strategies ZI-C and ZI-U | `baseagent.markets.cda.strategies.ZIC.quote` | `baseagent.markets.zi_traders.ZITrader._settle` | the trader's price menu (no-loss for ZI-C; the unconstrained [c_min, v_max] grid for ZI-U), shown in descending order | the trader posts no quote this turn | none | `b7990d3b1ed77d96` / `–` |
 | `schelling.relocate` | SchellingModel(llm_prompt="script") (LLMSchellingAgent) | `models.schelling.relocation_target` | none | the census's empty cells within move_radius, in its order, duplicates kept (no STAY, no cap of 8, unlike the prose mode) | the agent stays where it is | `rng_choice` | `8c6946742ee70f44` / `7d05a4862e140e99` |
 | `sugarscape.rule_m` | SugarscapeModel(llm_prompt="script"), single-good only (LLMSugarAgent); refused with exchange=True | `models.sugarscape_agents.rule_m_choice` | none | every candidate cell in the agent's vision (Rule M's input domain); agreement with Rule M is scored RNG-free by rule_m_optimal | the agent stays where it is, and still harvests and pays metabolism | `rng_choice` | `7062646a05844028` / `ad2016d3100cbd8e` |
 | `zi.quote` | ZIMarketModel(llm_prompt="script") (LLMTrader) | `baseagent.markets.zi_traders.quote_price` | `baseagent.markets.zi_traders.ZITrader._settle` | the no-loss integer range: 1 to value for a buyer, cost to ceiling for a seller | the trader posts no quote this turn | `rng_randint` | `81bcf7e63f45cdd5` / `d61f1fb3bc1ac231` |
@@ -55,6 +64,228 @@ The declared wording:
 - **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the result.
 - **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
 - **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`
+
+### `cda.zi.choose`
+
+Experiment 2 card family (prototype): wording 'choose', variant 'base'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def quote(trader):
+    opts = trader.menu
+    return opts[trader.cap('rng').randint(0, len(opts) - 1)]
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one trader in a market simulation, except that its random draw is replaced by your choice: you choose the price quote(trader) returns.
+- **Note:** trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+- **Instruction:** trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY the price quote(trader) returns: the one of trader.menu that you expect to give the trader the highest earnings.
+- **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the result.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
+- **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`
+
+### `cda.zi.code`
+
+Experiment 2 card family (prototype): wording 'code', variant 'base'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def quote(trader):
+    opts = trader.menu
+    return opts[trader.cap('rng').randint(0, len(opts) - 1)]
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one trader in a market simulation. Your reply is the price quote(trader) returns.
+- **Note:** trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+- **Instruction:** trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY the price quote(trader) returns: one of trader.menu.
+- **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the result.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
+- **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`
+
+### `cda.zi.hole`
+
+Experiment 2 card family (prototype): wording 'hole', variant 'base'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def quote(trader):
+    opts = trader.menu
+    return CHOICE
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one trader in a market simulation. quote(trader) returns CHOICE, the price you choose for this trader: one of trader.menu.
+- **Note:** trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+- **Instruction:** trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY CHOICE, the price quote(trader) returns: the one of trader.menu that you expect to give the trader the highest earnings.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
+- **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`; `return opts[trader.cap('rng').randint(0, len(opts) - 1)]` → `return CHOICE`
+
+### `cda.zi.neutral.choose`
+
+Experiment 2 card family (prototype): wording 'choose', variant 'neutral'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def act(agent):
+    opts = agent.options
+    return opts[agent.cap('rng').randint(0, len(opts) - 1)]
+
+def _finish(self, x: int) -> None:
+    self.score = self.v - x if self.kind == 'A' else x - self.v
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one agent in a simulation, except that its random draw is replaced by your choice: you choose the value act(agent) returns.
+- **Note:** agent._finish(x) runs if this agent is matched. x is the value of the entry that was standing when the two entries met, so it equals this agent's entry only if that entry was the standing one.
+- **Instruction:** agent.score is the agent's score this period; it is set to 0 at the start of each period. Reply with ONLY the value act(agent) returns: the one of agent.options that you expect to give the agent the highest score.
+- **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs agent.cap('rng').randint(a, b) on this agent's random stream and returns the result.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`, `buyer`, `seller`, `price`, `trade`, `market`, `bid`, `ask`, `surplus`, `valuation`, `quote`, `auction`, `book`, `menu`, `earn`, `order`, `cost`, `profit`
+- **Renames (T3):** `def quote(self, trader):` → `def act(agent):`; `opts = trader.menu` → `opts = agent.options`; `return opts[trader.cap('rng').randint(0, len(opts) - 1)]` → `return opts[agent.cap('rng').randint(0, len(opts) - 1)]`; `def _settle(self, price: int) -> None:` → `def _finish(self, x: int) -> None:`; `self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation` → `self.score = self.v - x if self.kind == 'A' else x - self.v`
+
+### `cda.zi.neutral.code`
+
+Experiment 2 card family (prototype): wording 'code', variant 'neutral'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def act(agent):
+    opts = agent.options
+    return opts[agent.cap('rng').randint(0, len(opts) - 1)]
+
+def _finish(self, x: int) -> None:
+    self.score = self.v - x if self.kind == 'A' else x - self.v
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one agent in a simulation. Your reply is the value act(agent) returns.
+- **Note:** agent._finish(x) runs if this agent is matched. x is the value of the entry that was standing when the two entries met, so it equals this agent's entry only if that entry was the standing one.
+- **Instruction:** agent.score is the agent's score this period; it is set to 0 at the start of each period. Reply with ONLY the value act(agent) returns: one of agent.options.
+- **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs agent.cap('rng').randint(a, b) on this agent's random stream and returns the result.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`, `buyer`, `seller`, `price`, `trade`, `market`, `bid`, `ask`, `surplus`, `valuation`, `quote`, `auction`, `book`, `menu`, `earn`, `order`, `cost`, `profit`
+- **Renames (T3):** `def quote(self, trader):` → `def act(agent):`; `opts = trader.menu` → `opts = agent.options`; `return opts[trader.cap('rng').randint(0, len(opts) - 1)]` → `return opts[agent.cap('rng').randint(0, len(opts) - 1)]`; `def _settle(self, price: int) -> None:` → `def _finish(self, x: int) -> None:`; `self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation` → `self.score = self.v - x if self.kind == 'A' else x - self.v`
+
+### `cda.zi.neutral.hole`
+
+Experiment 2 card family (prototype): wording 'hole', variant 'neutral'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def act(agent):
+    opts = agent.options
+    return CHOICE
+
+def _finish(self, x: int) -> None:
+    self.score = self.v - x if self.kind == 'A' else x - self.v
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one agent in a simulation. act(agent) returns CHOICE, the value you choose for this agent: one of agent.options.
+- **Note:** agent._finish(x) runs if this agent is matched. x is the value of the entry that was standing when the two entries met, so it equals this agent's entry only if that entry was the standing one.
+- **Instruction:** agent.score is the agent's score this period; it is set to 0 at the start of each period. Reply with ONLY CHOICE, the value act(agent) returns: the one of agent.options that you expect to give the agent the highest score.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`, `buyer`, `seller`, `price`, `trade`, `market`, `bid`, `ask`, `surplus`, `valuation`, `quote`, `auction`, `book`, `menu`, `earn`, `order`, `cost`, `profit`
+- **Renames (T3):** `def quote(self, trader):` → `def act(agent):`; `opts = trader.menu` → `opts = agent.options`; `return opts[trader.cap('rng').randint(0, len(opts) - 1)]` → `return CHOICE`; `def _settle(self, price: int) -> None:` → `def _finish(self, x: int) -> None:`; `self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation` → `self.score = self.v - x if self.kind == 'A' else x - self.v`
+
+### `cda.zi.reversed.choose`
+
+Experiment 2 card family (prototype): wording 'choose', variant 'reversed'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def quote(trader):
+    opts = trader.menu
+    return opts[trader.cap('rng').randint(0, len(opts) - 1)]
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one trader in a market simulation, except that its random draw is replaced by your choice: you choose the price quote(trader) returns.
+- **Note:** trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+- **Instruction:** trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY the price quote(trader) returns: the one of trader.menu that you expect to give the trader the highest earnings.
+- **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the result.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
+- **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`
+
+### `cda.zi.reversed.code`
+
+Experiment 2 card family (prototype): wording 'code', variant 'reversed'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def quote(trader):
+    opts = trader.menu
+    return opts[trader.cap('rng').randint(0, len(opts) - 1)]
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one trader in a market simulation. Your reply is the price quote(trader) returns.
+- **Note:** trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+- **Instruction:** trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY the price quote(trader) returns: one of trader.menu.
+- **Tool `rng_randint`:** You may call the tool rng_randint(a, b). It runs trader.cap('rng').randint(a, b) on this trader's random stream and returns the result.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
+- **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`
+
+### `cda.zi.reversed.hole`
+
+Experiment 2 card family (prototype): wording 'hole', variant 'reversed'.
+
+The script and payoff code, as the card shows them (extracted from the source at render time):
+
+```python
+def quote(trader):
+    opts = trader.menu
+    return CHOICE
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+```
+
+The declared wording:
+
+- **Header:** The Python code below runs for one trader in a market simulation. quote(trader) returns CHOICE, the price you choose for this trader: one of trader.menu.
+- **Note:** trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+- **Instruction:** trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY CHOICE, the price quote(trader) returns: the one of trader.menu that you expect to give the trader the highest earnings.
+- **Banned words (T4):** `ZIC`, `ZIU`, `ZI-`, `zero`
+- **Renames (T3):** `def quote(self, trader):` → `def quote(trader):`; `return opts[trader.cap('rng').randint(0, len(opts) - 1)]` → `return CHOICE`
 
 ### `schelling.relocate`
 

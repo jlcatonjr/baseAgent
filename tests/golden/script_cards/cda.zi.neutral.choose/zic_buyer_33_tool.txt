@@ -1,0 +1,15 @@
+The Python code below runs for one agent in a simulation, except that its random draw is replaced by your choice: you choose the value act(agent) returns. You may call the tool rng_randint(a, b). It runs agent.cap('rng').randint(a, b) on this agent's random stream and returns the result.
+
+def act(agent):
+    opts = agent.options
+    return opts[agent.cap('rng').randint(0, len(opts) - 1)]
+
+def _finish(self, x: int) -> None:
+    self.score = self.v - x if self.kind == 'A' else x - self.v
+    self.active = False
+
+Inputs for this call:
+agent.kind = 'A'; agent.v = 33; agent.options = [10, 15, 20, 25, 30]
+agent._finish(x) runs if this agent is matched. x is the value of the entry that was standing when the two entries met, so it equals this agent's entry only if that entry was the standing one.
+
+agent.score is the agent's score this period; it is set to 0 at the start of each period. Reply with ONLY the value act(agent) returns: the one of agent.options that you expect to give the agent the highest score.
