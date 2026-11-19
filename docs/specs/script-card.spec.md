@@ -159,7 +159,8 @@ arithmetic, and any float comparison, stays in code.
 
 **Experiment 2's card family.** `CDAMarketModel(llm_prompt="script", llm_seam=...)` picks the card: `cda.zi` (the
 default) or one of the nine above. The suffix is the open wording question X21 (act as the code; choose with the draw
-shown; choose with the draw removed). Once it is ruled, the seams of the other two wordings are removed. A reversed
+shown; choose with the draw removed). It was ruled `choose`; the `code` seams are kept as a comparison with the original
+random-draw reading, and the `hole` seams are removed once the PI has read them. A reversed
 seam needs `menu_order="descending"`, and every other seam needs the default `"ascending"`, so the card always shows
 the menu the trader holds.
 

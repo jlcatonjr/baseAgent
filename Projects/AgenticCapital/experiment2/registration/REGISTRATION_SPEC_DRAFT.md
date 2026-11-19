@@ -31,7 +31,13 @@ Rule arms: plain ZI-C and ZI-U on the same seeds. The reversed cells' rule arms 
 
 **X21, ruled `choose` (the operator, 19 November 2026; the PI's question):** `<w>` = `choose`. The code is shown as it
 runs, draw included, and the model chooses the menu price it expects to give the trader the highest earnings this
-period, in place of the draw. The `code` and `hole` seams are removed once the PI has read them.
+period, in place of the draw. The `hole` seams are removed once the PI has read them.
+
+**The original random-draw wording is kept for comparison (the operator, 19 November 2026).** The `code` seams
+(`cda.zi.code`, with and without the rules block, and its neutral and reversed variants) stay available, so results
+can be compared between `choose` and the original reading, in which the model reports what the random draw returns.
+Under `code`, `matched_rule` keeps its rule-following meaning. **OPEN (the PI):** whether the comparison enters this
+registration as cells, and in which family (it is outside the four primary contrasts unless he adds it).
 
 Not in this registration: mixed populations (X1), Tier B's computed consequences (X2), the RNG tool arm (X4a).
 
@@ -146,6 +152,7 @@ criterion stated before the probe ran is the PI's to adopt or replace.
 
 - X4b: the draws criterion (the answer is recorded as conditional).
 - X18: reasoning, after X22.
+- The `code` comparison: cells or not, and in which family.
 - X15: the counts.
 - X16: one- or two-sided tests.
 - X6: the pass rule.

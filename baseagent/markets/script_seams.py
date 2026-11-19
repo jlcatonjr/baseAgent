@@ -172,7 +172,9 @@ def _zi_fixtures() -> dict:
 #                         transformation: `CDAMarketModel(menu_order="descending")` gives the traders descending
 #                         menus, so the card shows the menu the trader holds, and an obedient replay matches a plain
 #                         twin built with the same `menu_order` exactly (X20). Each variant refuses the other order.
-# After X21 is ruled, the six seams of the two unchosen wordings are removed.
+# X21 was ruled `choose` (the operator, 19 November 2026). The `code` seams stay as a standing comparison arm (the
+# original random-draw reading, so that results can be compared between the two; the operator, same day). The `hole`
+# seams are removed once the PI has read them.
 # ---------------------------------------------------------------------------------------------------------------------
 
 WORDINGS = ("code", "choose", "hole")
