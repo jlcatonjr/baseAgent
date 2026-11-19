@@ -447,7 +447,8 @@ python3 experiments/harness/exp1_replay_oracle.py --workdir <scratch> --all --re
 Toolchains:
 
 - **Port builds:** see Section 4.
-- **CI pins:** Python 3.12, Rust 1.98.0, wasmtime 36.0.16, Julia 1.12.7 and Node 24.21.0
+- **CI pins:** Python 3.12, Rust 1.98.0, wasmtime 36.0.20 (36.0.16 when this report's results were made; moved
+  2026-11-19), Julia 1.12.7 and Node 24.21.0
   (`.github/workflows/conformance.yml`).
 - **Run-level measures:** to reproduce the record's measures bit for bit, rather than its streams, use Python 3.11.15
   (D33).
