@@ -108,7 +108,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, openSync, writeSync, closeSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { tmpdir, homedir, hostname } from "node:os";
-import { resolve, dirname, join, relative } from "node:path";
+import { resolve, dirname, join, relative, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SUBSTRATES, resolveSubstrate, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { BATTERY_MODELS } from "./openrouter_backend.mjs";
@@ -117,7 +117,8 @@ import { priorSpend, fmtSpend, waveSpend as waveSpendOf, fmtRecon } from "./prio
 import { resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
 import { keyNamedVars, scrubEnv, makePosNum } from "./env_safety.mjs";
 import { armUsageWatchdog } from "./usage_watchdog_arm.mjs";
-import { resolveWasmSwitch, resolveWasmSubstrate, refusalDetailLine, WasmSwitchError } from "./wasm_switch.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, refusalDetailLine, rowRunner, sanitizeText, WASM_LAUNCHER_VALUES,
+         WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -169,14 +170,15 @@ const WASM_ACK = M.wasm_unenforced_ack === true;
 let WAVE_WASM;
 try {
   const cli = flag("wasm", null);
-  if (cli !== null && !["on", "off"].includes(cli)) refuse(`--wasm must be on|off (a wave's "mixed" is declared in its manifest), not ${JSON.stringify(cli)}`);
+  if (cli !== null && !WASM_LAUNCHER_VALUES.includes(cli)) refuse(`--wasm must be on|off (a wave's "mixed" is declared in its manifest), not ${JSON.stringify(cli)}`);
   WAVE_WASM = resolveWasmSwitch({ cli, manifest: M.wasm });
 } catch (e) { if (e instanceof WasmSwitchError) refuse(refusalDetailLine(e)); throw e; }
 if (WASM_ACK && !["on", "mixed"].includes(WAVE_WASM.mode)) refuse(`manifest "wasm_unenforced_ack": true needs "wasm" on or mixed (the wave's mode is ${WAVE_WASM.mode})`);
 // -> the substrate under the wave's mode (wasm_switch.mjs resolveWasmSubstrate), or refuse; unset: the key's own runner.
 const wasmOf = (s) => { try { return resolveWasmSubstrate(s, { mode: WAVE_WASM.mode, source: WAVE_WASM.source, runner: cmdRunner, ack: WASM_ACK }); }
   catch (e) { if (e instanceof WasmSwitchError) refuse(`substrate ${s}: ${refusalDetailLine(e)}`); throw e; } };
-const runnerOf = (sub) => { const r = resolveSubstrate(sub); return r.kind === "wasm-cmd" ? cmdRunner : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
+// (wasm_switch.mjs rowRunner: the one definition paid_cell stamps and paid_schelling keys resume by)
+const runnerOf = (sub) => { const r = resolveSubstrate(sub); return rowRunner(r.kind, r.spec, cmdRunner) ?? ""; };
 function buildWave(manifest) {
   const pools = [], cells = [], seen = new Set();
   for (const part of manifest.parts) {
@@ -264,8 +266,9 @@ const isAncestor = (c) => git("merge-base", "--is-ancestor", c, "HEAD").status =
 function trackedAtHead(abs) {
   const rel = relative(ROOT, abs);
   if (!rel || rel.startsWith("..") || rel.startsWith("/")) return `${abs} is outside the repository`;
-  if (git("ls-files", "--error-unmatch", "--", rel).status !== 0) return `${rel} is not tracked by git`;
-  if (git("diff", "--quiet", "HEAD", "--", rel).status !== 0) return `${rel} differs from HEAD`;
+  // ":(literal)": the name is a file name, never a glob (an untracked `waves/*.json` must not match a tracked file)
+  if (git("ls-files", "--error-unmatch", "--", `:(literal)${rel}`).status !== 0) return `${rel} is not tracked by git`;
+  if (git("diff", "--quiet", "HEAD", "--", `:(literal)${rel}`).status !== 0) return `${rel} differs from HEAD`;
   return null;
 }
 if (LIVE) {   // S3
@@ -277,7 +280,9 @@ if (LIVE) {   // S3
 function unchangedSince(commit, paths) {
   if (!paths.length) return { ok: true, changed: [] };
   const a = git("diff", "--name-only", commit, "HEAD", "--", ...paths), b = git("diff", "--name-only", commit, "--", ...paths);
-  if (a.status !== 0 || b.status !== 0) return { ok: false, changed: [`git diff failed: ${(a.stderr || b.stderr).trim().slice(0, 120)}`] };
+  // C1: a fixed reason in the gate detail (it is written to the run manifest); git's own message goes to stderr only
+  if (a.status !== 0 || b.status !== 0) { console.error(`launch_wave: git diff failed: ${(a.stderr || b.stderr).trim()}`);
+    return { ok: false, changed: ["git-diff-failed"] }; }
   const changed = [...new Set([...a.stdout.split("\n"), ...b.stdout.split("\n")].filter(Boolean))];
   return { ok: changed.length === 0, changed };
 }
@@ -358,7 +363,10 @@ function checkReport(rel, { nativeOnly, nativeSources }) {
   if (badR.length) why.push(`${badR.length} host/runner/shim file(s) changed since certification: ${short(badR, 3)}`);
   if (!nativeOnly && p.runner && p.runner.engine && p.runner.kind === "wasmtime") {
     const w = resolveWasmtime();
-    if (!w || shaFile(w) !== p.runner.engine.sha256) why.push(`the wasmtime the runner resolves (${w}) is not the certified engine`);
+    if (!w || shaFile(w) !== p.runner.engine.sha256) {   // C1: no local path in the gate detail; it goes to stderr only
+      console.error(`launch_wave: G2: the wasmtime the runner resolves (${w || "none"}) is not the certified engine`);
+      why.push(`wasmtime-engine-mismatch: the wasmtime the runner resolves is not the certified engine`);
+    }
   }
   return { ok: why.length === 0, why: why.map((w) => `${rel.replace(DATA + "/", "")}: ${w}`), commit: p.commit, artifacts: arts.length };
 }
@@ -490,8 +498,10 @@ function gateG6() {
       return { ...out, ok: false, detail: "--usage-watchdog: not checked (a watchdog test hook is set; see G4); no key was read" };
     // the child reads the key itself (.env); the launcher's environment is scrubbed for it as for the pools
     const r = spawnSync(process.execPath, [WATCHDOG_JS, "--once"], { cwd: ROOT, env: watchdogEnv(), encoding: "utf8", timeout: 60000 });
-    if (r.status !== 0) return { ...out, ok: false,
-      detail: `--usage-watchdog: the watchdog could not read the key's usage (${((r.stderr || r.stdout || "") + (r.error ? " " + r.error.message : "")).trim().slice(0, 160)})` };
+    if (r.status !== 0) {   // C1: a fixed reason in the gate detail (run manifest); the watchdog's own output goes to stderr only
+      console.error(`launch_wave: G6: usage_watchdog --once failed: ${((r.stderr || r.stdout || "") + (r.error ? " " + r.error.message : "")).trim()}`);
+      return { ...out, ok: false, detail: "watchdog-usage-read-failed: the watchdog could not read the key's usage (details on stderr)" };
+    }
     parts.push(`automated backstop: usage_watchdog.mjs can read the key's provider-reported usage; live, it is armed before any pool and stops the wave at usage > baseline + cap $${CAP}`);
   }
   return { ...out, detail: parts.join("; ") };
@@ -525,10 +535,31 @@ const STARTED = new Date().toISOString();
 const OUT_ROOT = has("out-root") ? resolve(ROOT, flag("out-root"))
   : DRY ? mkdtempSync(join(tmpdir(), `wave-${M.wave_id}-dryrun-`)) : resolve(ROOT, M.out_root);
 if (DRY && resolve(ROOT, M.out_root) === OUT_ROOT) refuse("--dry-run never writes into the manifest's live out_root");
+// C1: what the run manifest records. A path inside the repository is recorded repo-relative; one under an out_root
+// outside it (a dry run's temp dir) as "<out-root>/..."; any other path outside the repository as "<outside-repo>".
+// The children still get real paths in their argv; only the recorded copy is rewritten. Before every write, the whole
+// manifest also passes sanitizeText (repository root ".", home "~", temp dir "<tmp>", any other absolute path
+// "<abs-path>"), so a gate detail or row text cannot carry a local path either.
+const OUT_ROOT_INSIDE = !relative(ROOT, OUT_ROOT).startsWith("..") && !isAbsolute(relative(ROOT, OUT_ROOT));
+function recordPath(p) {
+  const abs = resolve(ROOT, String(p));
+  const r = relative(ROOT, abs);
+  if (!r.startsWith("..") && !isAbsolute(r)) return r || ".";
+  const o = relative(OUT_ROOT, abs);
+  if (!OUT_ROOT_INSIDE && !o.startsWith("..") && !isAbsolute(o)) return o ? `<out-root>/${o}` : "<out-root>";
+  return "<outside-repo>";
+}
+// an argv as recorded: every element that is a path (absolute, or relative and leaving the repository) is recordPath'd
+const recordArgv = (xs) => xs.map((a) => (typeof a === "string" && (isAbsolute(a) || a.startsWith("..") || a.startsWith("~/"))
+  ? recordPath(a.startsWith("~/") ? join(homedir(), a.slice(2)) : a) : a));
+const sanitizeManifest = (v) => typeof v === "string" ? sanitizeText(v, { root: ROOT, tmp: tmpdir() })
+  : Array.isArray(v) ? v.map(sanitizeManifest)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sanitizeManifest(x)])) : v;
+const manifestText = () => JSON.stringify(sanitizeManifest(runManifest), null, 1) + "\n";
 const runManifest = {
-  schema: "baseagent-battery-wave-run/v1", wave_id: M.wave_id, mode: MODE, started: STARTED, manifest: relative(ROOT, MANIFEST_PATH),
-  manifest_sha256: shaFile(MANIFEST_PATH), argv, node: process.version, platform: `${process.platform}-${process.arch}`,
-  cells: WAVE.cells.length, cap_usd: CAP, concurrency: CONC, out_root: relative(ROOT, OUT_ROOT) || OUT_ROOT,
+  schema: "baseagent-battery-wave-run/v1", wave_id: M.wave_id, mode: MODE, started: STARTED, manifest: recordPath(MANIFEST_PATH),
+  manifest_sha256: shaFile(MANIFEST_PATH), argv: recordArgv(argv), node: process.version, platform: `${process.platform}-${process.arch}`,
+  cells: WAVE.cells.length, cap_usd: CAP, concurrency: CONC, out_root: recordPath(OUT_ROOT),
   accuracy_labels: accuracyLabels(), known_zero: KNOWN_ZERO,
   wasm: { mode: WAVE_WASM.mode, source: WAVE_WASM.source, projected: WAVE_WASM.projected, unenforced_ack: WASM_ACK,
           relaxation: WAVE_WASM.relaxation, substrates: Object.fromEntries(WAVE_SUBS.map((s) => [s, (({ enforced, runner, ack }) => ({ enforced, runner, ack }))(wasmOf(s))])) },
@@ -552,7 +583,7 @@ say(`  NOTE (T0): ${runManifest.end_line_note}.`);
 const failed = Object.entries(G).filter(([, v]) => !v.ok).map(([k]) => k);
 const writeRunManifest = () => { mkdirSync(OUT_ROOT, { recursive: true });
   const f = join(OUT_ROOT, `run-manifest-${STARTED.replace(/[:.]/g, "")}.json`);
-  writeFileSync(f, JSON.stringify(runManifest, null, 1) + "\n"); return f; };
+  writeFileSync(f, manifestText()); return f; };
 
 if (MODE === "gates-only") { say(failed.length ? `GATES: FAIL (${failed.join(", ")})` : "GATES: ALL PASS"); process.exit(failed.length ? 1 : 0); }
 if (LIVE && failed.length) refuse(`preflight gate(s) failed: ${failed.join(", ")}. Nothing was launched.`);
@@ -646,11 +677,12 @@ for (const p of POOLS) {
   p.planned = got.length; p.prior_usd = plan.prior_usd; planCells += got.length;
 }
 say(`  dispatch cross-check: paid_schelling --plan-only reproduces the manifest cells for ${POOLS.length} pool(s) (${planCells} cell(s) to run${LIVE ? " after resume" : ""})`);
-runManifest.pools = POOLS.map((p) => ({ out: relative(ROOT, join(OUT_ROOT, p.out)) || join(OUT_ROOT, p.out), seam: p.seam, contentless: p.contentless,
+runManifest.pools = POOLS.map((p) => ({ out: recordPath(join(OUT_ROOT, p.out)), seam: p.seam, contentless: p.contentless,
   substrates: p.substrates, models: p.models, seeds: p.seeds, cells: p.cells, planned_now: p.planned,
   known_zero: p.known_zero, known_zero_done: p.known_zero_done,
   // the paid_schelling argv this pool gets in a LIVE launch (dry-run: what --live would pass; the cap is the wave cap)
-  live_argv: poolArgs(p, { seeds: p.seeds, cap: CAP, planOnly: false, live: true }).slice(1) }));
+  // recorded with repo-relative paths (C1); the pool itself gets the real paths
+  live_argv: recordArgv(poolArgs(p, { seeds: p.seeds, cap: CAP, planOnly: false, live: true }).slice(1)) }));
 runManifest.metadata = { enabled: METADATA, applied_to_pools: LIVE && METADATA,
   note: LIVE ? "live pools get --metadata when enabled" : "dry-run: stub pools never get --metadata; live_argv shows what --live passes" };
 const RM = writeRunManifest();
@@ -674,10 +706,10 @@ if (LIVE && WATCHDOG) {
   if (a.heartbeat.test_hook) { try { watchdog.kill("SIGTERM"); } catch {} refuse("--usage-watchdog: the watchdog armed from a test hook in a live launch. Nothing was launched."); }
   runManifest.usage_watchdog = { requested: true, threshold_usd: CAP, test_hook: false, pid: a.heartbeat.pid,
     baseline_usd: a.heartbeat.baseline_usd, armed_at: a.heartbeat.last_poll,
-    heartbeat: relative(ROOT, WD_HEARTBEAT) || WD_HEARTBEAT, pool_pid_file: relative(ROOT, WD_POOL_PID) || WD_POOL_PID,
+    heartbeat: recordPath(WD_HEARTBEAT), pool_pid_file: recordPath(WD_POOL_PID),
     g6_basis: "G6 (b): the 2026-10-02 condition (6) provider-side credit limit is met by the automated usage watchdog under "
       + "Jim's decision of 2026-10-10 ('proceed along whichever path you can fully automate'); a provider-side limit remains the preferred control" };
-  writeFileSync(RM, JSON.stringify(runManifest, null, 1) + "\n");
+  writeFileSync(RM, manifestText());
   say(`  usage watchdog armed (pid ${a.heartbeat.pid}): baseline $${a.heartbeat.baseline_usd.toFixed(4)}; trips at usage > baseline + $${CAP}`);
 }
 
@@ -762,6 +794,6 @@ if (DRY) {
   if (missing.length || problems.length) exitCode = 1;
   say(`DRY RUN ${exitCode === 0 ? "PASS" : "FAIL"}; a --live launch ${failed.length ? `would be REFUSED (gates ${failed.join(", ")})` : "would pass the gates"}`);
 } else say(`\nWAVE ${exitCode === 0 ? "COMPLETE" : "STOPPED"}: spend recorded across the wave $${(runManifest.wave_spend_usd ?? 0).toFixed(4)} of cap $${CAP}`);
-writeFileSync(RM, JSON.stringify(runManifest, null, 1) + "\n");
+writeFileSync(RM, manifestText());
 say(`run manifest: ${RM}`);
 process.exit(exitCode);

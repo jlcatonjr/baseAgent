@@ -8,8 +8,8 @@
 // signed here.
 // Usage: node experiments/battery/test_wasm_switch.mjs        Exit 0 all pass, 1 any failure.
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PROJECTION_FIELDS, PROJECTION_REL, FLOOR_MARKER_REL, RELAXATION_NOTICE, REASONS, WasmSwitchError,
@@ -162,6 +162,7 @@ try {
   writeFileSync(join(G, "waves", "dirty.json"), MAN({ note: "edited" }));
   writeFileSync(join(G, "waves", "staged.json"), MAN({ note: "staged" })); gitIn("add", "waves/staged.json");
   writeFileSync(join(T, "outside.json"), MAN({}));
+  writeFileSync(join(G, "waves", "*.json"), MAN({}));   // an UNTRACKED file literally named with a glob character
   const mixedCase = (path, key, o = {}) => { try { return checkMixedManifest(path, key, { root: G, ...o }); } catch (e) { return e instanceof WasmSwitchError ? e.code : "THROW " + e; } };
   for (const [path, key, o, want] of [
     ["waves/mixed.json", "c-native", {}, "waves/mixed.json"], ["waves/acked.json", "c-wasm-inguest", { ack: true }, "waves/acked.json"],
@@ -170,6 +171,7 @@ try {
     [join(T, "outside.json"), "c-native", {}, "wasm-manifest-outside-repo"], ["../outside.json", "c-native", {}, "wasm-manifest-outside-repo"],
     ["waves/untracked.json", "c-native", {}, "wasm-manifest-untracked"], ["waves/dirty.json", "c-native", {}, "wasm-manifest-dirty"],
     ["waves/staged.json", "c-native", {}, "wasm-manifest-dirty"], ["waves/on.json", "c-native", {}, "wasm-manifest-not-mixed"],
+    ["waves/*.json", "c-native", {}, "wasm-manifest-untracked"],   // a literal pathspec: the glob must not match mixed.json
     ["waves/mixed.json", "rust-native", {}, "wasm-manifest-unlisted"], ["waves/mixed.json", "c-wasm-inguest", { ack: true }, "wasm-manifest-no-ack"],
   ]) { const got = mixedCase(path, key, o); ok(got === want, `C5 manifest ${path} ${key} ${JSON.stringify(o)} -> ${want} (got ${got})`); }
 
@@ -263,6 +265,23 @@ try {
   ok(w.status === 2 && /declared in its manifest/.test(w.out), "launch_wave: --wasm mixed on the command line refuses");
   w = wave({ wasm: "mixed", wasm_unenforced_ack: true }, ["--wasm", "on"]);
   ok(w.status === 2 && /wasm-native-under-on/.test(w.out), "launch_wave: --wasm on beats the manifest's mixed");
+
+  // ---- 9. C1: a stub dry run's run manifest records no absolute path and no home directory ------------------------------
+  {
+    const DRYROOT = join(T, "dry-out"), M2 = join(T, "lean-copy.json");
+    writeFileSync(M2, JSON.stringify(LEAN));
+    const r = run(LW, ["--dry-run", "--sample", "1", "--blocks", "zi-informed", "--substrates", "c-native", "--out-root", DRYROOT, "--manifest", M2]);
+    const files = existsSync(DRYROOT) ? readdirSync(DRYROOT).filter((f) => /^run-manifest-.*\.json$/.test(f)) : [];
+    const text = files.length ? readFileSync(join(DRYROOT, files[0]), "utf8") : "";
+    let rm = null; try { rm = JSON.parse(text); } catch {}
+    const strings = []; const walk = (v) => { if (typeof v === "string") strings.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
+    walk(rm);
+    const leaks = strings.filter((x) => x.startsWith("/") || x.includes(ROOT) || x.includes(homedir()) || x.includes(T) || /\/(Users|home)\//.test(x));
+    ok(rm && rm.mode === "dry-run" && rm.argv.includes("<outside-repo>") && rm.out_root === "<out-root>" && rm.manifest === "<outside-repo>"
+      && rm.pools.length > 0 && rm.pools.every((p) => p.out.startsWith("<out-root>/") && p.live_argv.every((a) => !String(a).startsWith("/"))),
+      `dry run: the run manifest records <outside-repo> / <out-root> for paths outside the repository (exit ${r.status}; ${files.length} manifest(s))`);
+    ok(rm && leaks.length === 0, `dry run: no absolute path, repository root, home or temp directory in the run manifest (${leaks.slice(0, 3).join(" | ")})`);
+  }
 
   ok(!existsSync(MARK), "no curl ran (zero spend)");
 } finally {

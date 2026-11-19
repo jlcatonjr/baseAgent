@@ -75,6 +75,7 @@ export const REPO_ROOT = resolve(HERE, "..", "..");
 
 export const WASM_ENV = "BA_WASM";
 export const WASM_CLI_VALUES = ["on", "off", "mixed"];
+export const WASM_LAUNCHER_VALUES = ["on", "off"];   // launch_wave's own --wasm (a wave's "mixed" is declared in its manifest)
 export const WASM_ENV_VALUES = ["on", "off"];
 export const WASM_MANIFEST_VALUES = ["on", "off", "mixed"];
 export const WASM_SOURCES = ["cli", "manifest"];   // the values --wasm-source accepts (argv provenance)
@@ -82,7 +83,6 @@ export const PROJECTION_REL = ".agentteams/sandbox-state.json";
 export const FLOOR_MARKER_REL = "experiments/battery/.wasm-floor.json";
 export const PROJECTION_MAX_BYTES = 4096;
 export const RELAXATION_ACTION = "sandbox-wasm-off:model-substrate-run";
-export const RELAXATION_HELPER_REL = "scripts/verify_wasm_relaxation.py";   // kept for C2-C4/C7; never spawned today
 export const RELAXATION_NOTICE = (id) => `SANDBOX RELAXATION: model-substrate WASM switch lowered from the projected on (decision ${id})`;
 
 // Fixed reason codes (C1): the only refusal text a row or run manifest carries.
@@ -236,9 +236,15 @@ export function verifyRelaxation(_root = REPO_ROOT) {
 export const SUBSTRATE_LANGS = Object.freeze([...new Set(Object.values(SUBSTRATES).map((s) => s.lang))]);
 const isLangOnly = (key) => typeof key === "string" && SUBSTRATE_LANGS.includes(key) && !Object.hasOwn(SUBSTRATES, key);
 
-// The runner a key runs on, as paid_cell.mjs dispatches it (wasm-cmd: the --runner, default node).
-export const runnerFor = (kind, spec, runner) => kind === "wasm-cmd" ? (runner ?? "node")
-  : kind === "wasm-inguest" ? spec.runner : kind === "wasm-actuator" ? "node-jco" : null;
+// The `runner` field paid_cell.mjs stamps on a row, and the runner part of paid_schelling's resume key and launch_wave's
+// cell key: wasm-cmd the --runner (default node), wasm-inguest its spec's runner, otherwise none (null). ONE definition.
+export const rowRunner = (kind, spec, runner) => kind === "wasm-cmd" ? (runner ?? "node") : kind === "wasm-inguest" ? spec.runner : null;
+// The runner a key actually runs on (the wasm_runner stamp): rowRunner, plus node-jco for the actuator worlds.
+export const runnerFor = (kind, spec, runner) => kind === "wasm-actuator" ? "node-jco" : rowRunner(kind, spec, runner);
+// --wasm-unenforced given but no resolved arm needs it: refuse (paid_cell and paid_schelling share this check).
+export function assertAckUsed(given, resolved) {
+  if (given && !resolved.some((r) => r && r.ack)) fail("wasm-unenforced-unused");
+}
 
 // -> { key, kind, runner, enforced, ack } for `key` under `mode`, or throws WasmSwitchError (refuse).
 //   runner: the requested wasm-cmd runner (or null = the default); ack: --wasm-unenforced / wasm_unenforced_ack;
@@ -287,7 +293,10 @@ export function resolveWasmSubstrate(key, { mode, source = "cli", runner = null,
 // or staged change; the manifest must declare "wasm": "mixed", list `key` in one of its substrate_sets, and set
 // "wasm_unenforced_ack": true when `ack` is used. -> the repository-relative path. Throws WasmSwitchError otherwise.
 export const WAVE_MANIFEST_MAX_BYTES = 1 << 20;
-const git = (root, args) => spawnSync("git", args, { cwd: root, encoding: "utf8", timeout: 60000 });
+// GIT_LITERAL_PATHSPECS: the path is a literal file name, never a glob (a manifest named `waves/*.json` must not match
+// a tracked `waves/lean.json`).
+const git = (root, args) => spawnSync("git", args, { cwd: root, encoding: "utf8", timeout: 60000,
+  env: { ...process.env, GIT_LITERAL_PATHSPECS: "1" } });
 export function checkMixedManifest(path, key, { ack = false, root = REPO_ROOT } = {}) {
   if (typeof path !== "string" || !path) fail("wasm-manifest-missing");
   let realRoot, real;
@@ -314,6 +323,15 @@ export function wasmStamps(modeRes, res, relaxation = null) {
   return { ...base, wasm_enforced: !!res.enforced, wasm_runner: res.kind === "native" || res.kind === null ? null : (res.runner ?? null),
     os_sandbox: "unverified", ...(res.ack ? { wasm_unenforced_ack: true } : {}),
     ...(relaxation ? { wasm_relaxation: { action: RELAXATION_ACTION, decision: relaxation.id } } : {}) };
+}
+
+// C1: free text bound for a row or manifest, with no absolute path: the repository root becomes ".", the home directory
+// "~", the temp directory "<tmp>", and any other absolute path "<abs-path>".
+export function sanitizeText(text, { root = REPO_ROOT, home = process.env.HOME || "", tmp = "" } = {}) {
+  let t = String(text);
+  for (const [from, to] of [[root, "."], [tmp, "<tmp>"], [home, "~"]].filter(([f]) => f && f.length > 1).sort((a, b) => b[0].length - a[0].length))
+    t = t.split(from).join(to);
+  return t.replace(/(^|[\s(\[{"'=:,])\/(?!\/)(?:[^\s"'(),\]}]+)/g, "$1<abs-path>");   // not a URL's "//"
 }
 
 // stderr line for a refusal: the fixed message plus the dynamic detail (C1: details never go into a row or manifest).

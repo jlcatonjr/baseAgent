@@ -29,14 +29,21 @@
 // --stub), the cell is refused before any backend exists.
 //
 // Model-substrate WASM switch (wasm_switch.mjs; the one resolver paid_schelling.mjs and launch_wave.mjs share):
-//   --wasm on|off  [--wasm-unenforced]  (launch_wave forwards --wasm mixed --wasm-source manifest --wasm-manifest <path>)  (default: BA_WASM, then the projected
-//   .agentteams/sandbox-state.json, then unset = the behaviour above, unchanged). on: a language-only --substrate (c,
-//   cpp, rust) runs as <lang>-wasm-cmd on wasmtime; a native key, --runner node or a language without a wasm-cmd build
-//   refuses; wasm-inguest / wasm-actuator refuse unless --wasm-unenforced. off: a language-only key runs as <lang>-native.
-//   A projected "on" cannot be lowered yet: argv --wasm off against it refuses (wasm-relaxation-unavailable; it will need
-//   a one-shot operator-signed decision). Refusal rows carry a fixed reason code only; details go to stderr. Rows gain wasm_sandbox, wasm_sandbox_source, wasm_enforced, wasm_runner, os_sandbox ("unverified"), and
-//   wasm_unenforced_ack / wasm_relaxation when used, appended after every other field; a refusal row carries the first two.
+//   --wasm on|off  [--wasm-unenforced]   (launch_wave forwards a manifest's mixed as
+//   --wasm mixed --wasm-source manifest --wasm-manifest <repo-relative path>). Default: BA_WASM, then the projected
+//   .agentteams/sandbox-state.json, then unset = the behaviour above, unchanged.
+//   on: a language-only --substrate (c, cpp, rust) runs as <lang>-wasm-cmd on wasmtime; a native key, --runner node
+//   or a language without a wasm-cmd build refuses; wasm-inguest / wasm-actuator refuse unless --wasm-unenforced.
+//   off: a language-only key runs as <lang>-native.
+//   A projected "on" cannot be lowered yet: argv --wasm off against it refuses (wasm-relaxation-unavailable; it will
+//   need a one-shot operator-signed decision).
+//   Refusal rows carry a fixed reason code only; details go to stderr.
+//   Rows gain wasm_sandbox, wasm_sandbox_source, wasm_enforced, wasm_runner, os_sandbox ("unverified") and
+//   wasm_unenforced_ack when used, appended after every other field; a refusal row carries the first two.
+//   A run error (`error`) is sanitized: no absolute path (repository root ".", home "~"); the full text goes to
+//   stderr.
 import { resolve, dirname } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
 import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
@@ -45,7 +52,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
 import { observeDiagnostics } from "./cell_diagnostics.mjs";
-import { resolveWasmSwitch, resolveWasmSubstrate, wasmStamps, checkMixedManifest, refusalDetailLine, WasmSwitchError } from "./wasm_switch.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, wasmStamps, checkMixedManifest, refusalDetailLine, assertAckUsed,
+         rowRunner, sanitizeText, WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -89,8 +97,8 @@ let WASM = null, WSUB = null;
     if (SUB_ARG) WSUB = resolveWasmSubstrate(SUB_ARG, { mode: WASM.mode, source: WASM.source, runner: flag("runner", null),
       ack: process.argv.includes("--wasm-unenforced") });
     if (WASM.mode === "mixed") checkMixedManifest(flag("wasm-manifest", null), WSUB ? WSUB.key : SUB_ARG, { ack: !!(WSUB && WSUB.ack) });
+    assertAckUsed(process.argv.includes("--wasm-unenforced"), [WSUB]);
   } catch (e) { if (e instanceof WasmSwitchError) refuseWasm(e); throw e; }
-  if (process.argv.includes("--wasm-unenforced") && !(WSUB && WSUB.ack)) refuseWasm(new WasmSwitchError("wasm-unenforced-unused"));
 }
 const SUB = WSUB ? WSUB.key : SUB_ARG;
 // P0-NAMES: canonical key, kind and the legacy dispatch key (an actuator's new name runs its old key's path).
@@ -206,7 +214,10 @@ try {
                accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, endLines: r.endLines,
                ...(nativeError ? { error: nativeError } : {}) };
   }
-} catch (e) { result = { error: String(e).slice(0, 120) }; }
+} catch (e) {   // C1: the row gets a sanitized message (no absolute path); the full error goes to stderr
+  console.error(`paid_cell: run error: ${(e && e.stack) || e}`);
+  result = { error: sanitizeText(String(e), { root: ROOT, tmp: tmpdir() }).slice(0, 120) };
+}
 
 // LLM performance measures (free — derived from counters the run already tracks, no extra LLM calls):
 //   format_ok  = valid in-range picks / LLM calls that reached the backend (faithfulness).
@@ -255,7 +266,7 @@ console.log(JSON.stringify({
   // P0-NAMES stamps (appended; the fields above are unchanged for every existing key)
   substrate_kind: KIND,
   ...(RES && RES.alias ? { substrate_canonical: RES.canonical } : {}),
-  ...(KIND === "wasm-cmd" ? { runner: RUNNER } : KIND === "wasm-inguest" ? { runner: RES.spec.runner } : {}),
+  ...(rowRunner(KIND, RES && RES.spec, RUNNER) !== null ? { runner: rowRunner(KIND, RES && RES.spec, RUNNER) } : {}),
   ...(result.exitCode !== undefined ? { exit_code: result.exitCode } : {}),
   ...(result.inguest ? { inguest: result.inguest } : {}),
   ...(STUB ? { stub_backend: STUB } : {}),

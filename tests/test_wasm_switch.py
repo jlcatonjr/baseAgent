@@ -38,17 +38,25 @@ def test_vendored_schema_pinned():
     assert schema["additionalProperties"] is False and schema["properties"]["require_enforced"]["const"] is True
 
 
-def test_vendored_schema_matches_an_installed_agentteams():
-    """When agentteams with the projection is installed, its schema must be the one pinned here (noticed, not imposed)."""
+def test_vendored_schema_shape_matches_an_installed_agentteams():
+    """When agentteams with the projection is installed, its schema must have the vendored one's shape: the same schema
+    id, required keys, property names and require_enforced const. A shape change means the battery's exact-shape reader
+    (wasm_switch.mjs validateProjection) would refuse or misread agentteams' file, so it FAILS here; a byte-only
+    difference (descriptions) does not."""
     try:
         import agentteams
     except ImportError:
         pytest.skip("agentteams is not installed")
     installed = pathlib.Path(agentteams.__file__).resolve().parent / "schemas" / "sandbox-state.schema.json"
     if not installed.exists():
-        pytest.skip("this agentteams has no sandbox-state schema")
-    if hashlib.sha256(installed.read_bytes()).hexdigest() != AGENTTEAMS_SANDBOX_STATE_SCHEMA_SHA256:
-        pytest.skip("the installed agentteams ships a different sandbox-state schema: review it before re-pinning")
+        pytest.skip("this agentteams has no sandbox-state schema (it predates the projection)")
+    theirs = json.loads(installed.read_text(encoding="utf-8"))
+    ours = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    shape = lambda s: (s["properties"]["schema"].get("const"), sorted(s["required"]), sorted(s["properties"]),
+                       s["properties"]["require_enforced"].get("const"), s.get("additionalProperties"))
+    assert shape(theirs) == shape(ours), (
+        "the installed agentteams' sandbox-state schema has a different shape: update validateProjection, re-vendor, "
+        "review (@security) and re-pin")
 
 
 def test_node_switch_suite():

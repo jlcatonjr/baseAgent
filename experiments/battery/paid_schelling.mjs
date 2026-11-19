@@ -86,7 +86,8 @@ import { STUB_ENV, STUB_KINDS } from "./stub_backend.mjs";
 import { BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
 import { priorSpend, fmtSpend, findWaveReconciliation, fmtRecon } from "./prior_spend.mjs";
 import { KEY_NAME_RE, scrubEnv, makePosNum } from "./env_safety.mjs";
-import { resolveWasmSwitch, resolveWasmSubstrate, checkMixedManifest, refusalDetailLine, WasmSwitchError } from "./wasm_switch.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, checkMixedManifest, refusalDetailLine, assertAckUsed, rowRunner,
+         WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
@@ -131,7 +132,7 @@ try {
   WRES = SUBS_ARG.map((k) => resolveWasmSubstrate(k, { mode: WASM.mode, source: WASM.source, runner: flag("runner", null), ack: WASM_UNENFORCED }));
   // C5: the manifest is inside the repository, git-tracked and unmodified; it is forwarded repo-relative (C1).
   if (WASM.mode === "mixed") for (const r of WRES) WASM_MANIFEST_REL = checkMixedManifest(flag("wasm-manifest", null), r.key, { ack: r.ack });
-  if (WASM_UNENFORCED && !WRES.some((r) => r.ack)) throw new WasmSwitchError("wasm-unenforced-unused");
+  assertAckUsed(WASM_UNENFORCED, WRES);
 } catch (e) { if (e instanceof WasmSwitchError) refuse(refusalDetailLine(e)); throw e; }
 const SUBS = WRES.map((r) => r.key);
 if (new Set(SUBS).size !== SUBS.length) refuse(`--substrates resolves to a substrate twice (${SUBS.join(",")})`);
@@ -185,7 +186,8 @@ const testChildSrc = (cell) => TEST_CHILD === "hang" ? "Atomics.wait(new Int32Ar
   : `console.log(${JSON.stringify(JSON.stringify({ substrate: cell.s, model: cell.m, seed: cell.seed, accepted: 0, cost: 0.001,
       error: "test hook: unsettled", unsettled: 0.002, ...(STUB !== null ? { stub_backend: STUB } : {}) }))})`;
 // The runner a row is stamped with (paid_cell.mjs): wasm-cmd -> --runner (default node); wasm-inguest -> node-jco.
-const runnerOf = (sub) => { const r = resolveSubstrate(sub); return !r ? "" : r.kind === "wasm-cmd" ? (RUNNER ?? "node") : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
+// (wasm_switch.mjs rowRunner: the one definition paid_cell stamps and launch_wave keys cells by)
+const runnerOf = (sub) => { const r = resolveSubstrate(sub); return (r && rowRunner(r.kind, r.spec, RUNNER)) ?? ""; };
 // --wasm-unenforced goes only to the cells that need it (paid_cell refuses an acknowledgement it has no use for).
 const ACKED = new Set(WRES.filter((r) => r.ack).map((r) => r.key));
 const cellWasmArgs = (sub) => WASM_ARGS.filter((a) => a !== "--wasm-unenforced" || ACKED.has(sub));
