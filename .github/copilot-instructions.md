@@ -288,7 +288,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=23644cb48483324b2d05f274a2bd9caf854a4e2853b00bbdd98b2943449ea21c copy-sha256=cb3fae98201f3d09a7baff6231783802a00ae8de2f11051a51882eac0e423129 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=eeb8c0fd4cd4493b10e1241a7a2d0f680013680b061fd748daa34308b585b1af copy-sha256=3e71dad8603bcdd35ba9857a737bf78b889a81ef57247c98dfde66880bd28769 mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -385,14 +385,16 @@ default explicitly by saying so in their first line.
     end-of-input and stops;
   - an auto-answered prompt is a confirmation only. It never replaces a recorded @security clearance (C-5), a signed
     waiver or a HALT (C-2), or a pin or PREV_HEAD check.
-- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256, so
-  its two prompts (sign, push) stay interactive until its own reviewed change adds `ASSUME_YES` support, effective
-  from the release after that change lands. A key passphrase or touch always stays interactive.
+- The tracked signer `scripts/operator/tag-release.sh` reads its prompts from `/dev/tty` and is pinned by sha256. Its
+  two prompts (sign, push) publish a signed tag, so the operator always types them, in every release: the signer
+  refuses `ASSUME_YES` (operator ruling 2026-11-19, which replaces the plan to add it). `CHECK_ONLY=1` runs every
+  check and stops before the sign prompt. A key passphrase or touch always stays interactive.
 - **Authentication: SSH key, never a username or password** (operator decision, 2026-10-19). Operator scripts reach
   GitHub over SSH (`git@github.com:…`) with `GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"`
   and `GIT_TERMINAL_PROMPT=0`, so git can never prompt for credentials; it fails instead. `gh` (its stored token) is
-  used only for the GitHub API (PR state, CI, releases). The tracked signer and agentteams' Phase T scripts still use
-  HTTPS with the `gh` credential helper (no prompt) until their reviewed change moves them to SSH.
+  used only for the GitHub API (PR state, CI, releases). The tracked signer moved to SSH on 2026-11-19, with a dedicated push
+  key, never the release key, and GitHub's host key pinned. agentteams' Phase T scripts still use HTTPS with the `gh`
+  credential helper (no prompt) until their reviewed change moves them to SSH.
 - Reference wrappers: `tmp/operator/phase-t-common.sh` (`ask`, `f3_run`, `check_only_stop`). Requested as an
   agentteams standard on 2026-10-19.
 - **Autosync PRs need CI before merge** (AUTOSYNC-PR-NO-CI, agentteams-d4, 2026-10-20). A PR opened by the autosync
