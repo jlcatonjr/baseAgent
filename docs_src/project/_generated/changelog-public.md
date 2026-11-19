@@ -179,6 +179,20 @@ private and is never published.
   five T51 models were refused on these. `limits` may carry `trader_budget_opt_out`. A `served_by` provider or model
   that the reply didn't name (null in the record) is imported as "(unreported)" instead of refusing the record.
 
+### Security
+- **wasmtime crate 48.0.8 → 48.0.9 in the embedded Rust hosts** (`serve/deploy/{component-host,linux-e2e,wt-limits}`;
+  wasmtime and its `=48.0.9` internal crates, and cranelift 0.135.8 → 0.135.9). Fixes RUSTSEC-2026-0566 to 0573,
+  three of which could let a hostile guest abort the host process. Only the lockfiles change. The two hosts' own
+  acceptance checks pass on 48.0.9 (resource limits enforced; real C component with mediation enforced).
+- **wasmtime CLI 36.0.16 → 36.0.20** in the conformance workflow's `wasm` job, and for the battery's command and
+  in-guest runners. This picks up the 36 LTS line's fixes for GHSA-mghf-wjfp-p5xm and GHSA-897f-g5gm-fmxm (critical
+  Cranelift miscompiles) and GHSA-6fr9-xmw9-5352 (untracked host memory in the component model), among others.
+  - The S-10 evidence is in `references/pin-evidence/2026-11-19-wasmtime-36.0.20.md`.
+  - An A/B re-certification on identical artifacts, with stub backends only, gives the same rows on both engines
+    for the deny probes, the cmd-vs-native and in-guest parity cells, and the Layer-4 traps
+    *(internal)*.
+  - The CLI isn't part of the package.
+
 ## [1.1.0] - 2026-11-11
 
 Tagged `v1.1.0` on `release/1.1` (tag object `6ea7cdb2`, peeled `28a09815`), signed by the operator with the release

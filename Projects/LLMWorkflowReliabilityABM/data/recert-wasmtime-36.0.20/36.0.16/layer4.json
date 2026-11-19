@@ -1,0 +1,484 @@
+{
+  "schema": "inguest-wasmtime/v1",
+  "config": {
+    "langs": [
+      "c",
+      "cpp",
+      "rust",
+      "python",
+      "js",
+      "endojs"
+    ],
+    "seams": [
+      "schelling",
+      "sugarscape",
+      "zi"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "steps": 40,
+    "policies": [
+      "empty",
+      "last",
+      "reqhash"
+    ],
+    "mediatedCheck": true,
+    "dir": "wasm/wasm-artifacts/inguest-wasmtime",
+    "limits": {
+      "c": {
+        "fuel": "10000000000",
+        "timeout": "120s"
+      },
+      "cpp": {
+        "fuel": "10000000000",
+        "timeout": "120s"
+      },
+      "rust": {
+        "fuel": "10000000000",
+        "timeout": "120s"
+      },
+      "python": {
+        "fuel": "100000000000",
+        "timeout": "600s"
+      },
+      "js": {
+        "fuel": "1000000000000",
+        "timeout": "900s",
+        "maxMemory": "268435456"
+      },
+      "endojs": {
+        "fuel": "1000000000000",
+        "timeout": "900s",
+        "maxMemory": "268435456"
+      }
+    }
+  },
+  "provenance": {
+    "commit": "6f7a8016a612558e894100f5c8635ede7c80b22f",
+    "dirtyFiles": [],
+    "node": "v24.22.3",
+    "platform": "darwin-arm64",
+    "engine": {
+      "version": "wasmtime 36.0.16 (5cd4bf51a 2026-09-24)",
+      "sha256": "483a92b87f1699efee84ee1bfc57c7bd43039f623084b32bc545290889c93d72",
+      "profile": "component",
+      "flags": {
+        "c": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=10000000000,timeout=120s,max-memory-size=67108864,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ],
+        "cpp": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=10000000000,timeout=120s,max-memory-size=67108864,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ],
+        "rust": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=10000000000,timeout=120s,max-memory-size=67108864,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ],
+        "python": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=100000000000,timeout=600s,max-memory-size=67108864,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ],
+        "js": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=1000000000000,timeout=900s,max-memory-size=268435456,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ],
+        "endojs": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=1000000000000,timeout=900s,max-memory-size=268435456,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ]
+      }
+    },
+    "buildInfo": {
+      "lang": "inguest-wasmtime",
+      "commit": "cc39f209c6bcd53e927ded2c100a6ffdd269e5b7",
+      "sources": [
+        "wasm/inguest-wasmtime",
+        "wit-model/baseagent-model.wit",
+        "wasm/scripts/build-inguest-wasmtime.sh",
+        "wasm/scripts/inguest-common.sh",
+        "wasm/scripts/lib.sh",
+        "wasm/wasm-artifacts/inguest"
+      ],
+      "sources_dirty": false,
+      "toolchain": "clang version 18.1.2-wasi-sdk (https://github.com/llvm/llvm-project 26a1d6601d727a96f4301d0d8647b5a42760ae0c); wit-bindgen-cli 0.61.1; wasm-tools 1.220.0",
+      "wasi_sdk": "$WASI_SDK",
+      "wasi_sdk_source": "default",
+      "wasm_cmd": "clang --target=wasm32-wasip1 --sysroot=$WASI_SDK/share/wasi-sysroot -mexec-model=reactor -std=c11 -O2 -Wall -Wextra -Wpedantic -I wasm/wasm-artifacts/inguest-wasmtime/provider/generated -DBA_STUB_POLICY=<0 empty|1 last|2 reqhash> wasm/inguest-wasmtime/provider/decide_provider.c decide_provider.c decide_provider_component_type.o with -ffile-prefix-map {~=~, $WASI_SDK=/wasi-sdk, <repo>=.} (lib.sh repro_cflags_set); wasm-tools component new (no adapter); wasm-tools compose <model> -d <provider>",
+      "native_cmd": "",
+      "native_rebuilt": false,
+      "sha256": {},
+      "native_sha256": null
+    },
+    "host": {
+      "experiments/battery/compare_inguest_wasmtime.mjs": "299a047c193e096a1410ef42b9881742df9057eb5a250b3a1b88818221343e21",
+      "experiments/battery/wasmtime_cmd_runner.mjs": "bb9e2ed67fac0dc9852e53416f780cd0341f775a2d427116b1d4e2de78964cba",
+      "experiments/battery/native_augmented_host.mjs": "4348a41fcd1b8305722da58c1a82ecc0fa669c7623291b8bd08dc3f621e80238",
+      "experiments/battery/compare_common.mjs": "7e8188ca1e66ae7fde91f29f5be9d4a282faaa24c34b36a10a653a53f347a2a9"
+    },
+    "artifacts": {}
+  },
+  "summary": {
+    "total": 0,
+    "pass": 0,
+    "parityTotal": 0,
+    "parityPass": 0,
+    "mismatches": 0,
+    "errors": 0,
+    "guestOutputAnomalies": 0,
+    "byLang": {
+      "c": {
+        "rows": 0,
+        "pass": 0,
+        "parity": "0/0"
+      },
+      "cpp": {
+        "rows": 0,
+        "pass": 0,
+        "parity": "0/0"
+      },
+      "rust": {
+        "rows": 0,
+        "pass": 0,
+        "parity": "0/0"
+      },
+      "python": {
+        "rows": 0,
+        "pass": 0,
+        "parity": "0/0"
+      },
+      "js": {
+        "rows": 0,
+        "pass": 0,
+        "parity": "0/0"
+      },
+      "endojs": {
+        "rows": 0,
+        "pass": 0,
+        "parity": "0/0"
+      }
+    },
+    "layer4Trapped": "19/19",
+    "reqhashSensitivity": "0/0",
+    "distinctEndsPerRowSet": {
+      "min": null,
+      "max": null,
+      "of": 3
+    }
+  },
+  "results": [],
+  "parity": [],
+  "layer4": [
+    {
+      "lang": "c",
+      "check": "fuel",
+      "limits": {
+        "fuel": "1000000",
+        "timeout": "120s"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
+      "result": null,
+      "anomaly": null,
+      "ms": 284
+    },
+    {
+      "lang": "c",
+      "check": "memory-128KiB",
+      "limits": {
+        "fuel": "10000000000",
+        "timeout": "120s",
+        "maxMemory": "131072"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "1: forcing trap when growing memory to 196608 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 255
+    },
+    {
+      "lang": "cpp",
+      "check": "fuel",
+      "limits": {
+        "fuel": "1000000",
+        "timeout": "120s"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
+      "result": null,
+      "anomaly": null,
+      "ms": 255
+    },
+    {
+      "lang": "cpp",
+      "check": "memory-128KiB",
+      "limits": {
+        "fuel": "10000000000",
+        "timeout": "120s",
+        "maxMemory": "131072"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "1: forcing trap when growing memory to 196608 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 261
+    },
+    {
+      "lang": "rust",
+      "check": "fuel",
+      "limits": {
+        "fuel": "1000000",
+        "timeout": "120s"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
+      "result": null,
+      "anomaly": null,
+      "ms": 295
+    },
+    {
+      "lang": "rust",
+      "check": "memory-128KiB",
+      "limits": {
+        "fuel": "10000000000",
+        "timeout": "120s",
+        "maxMemory": "131072"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "forcing trap when growing memory to 1114112 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 310
+    },
+    {
+      "lang": "python",
+      "check": "fuel",
+      "limits": {
+        "fuel": "1000000",
+        "timeout": "600s"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
+      "result": null,
+      "anomaly": null,
+      "ms": 19065
+    },
+    {
+      "lang": "python",
+      "check": "memory-128KiB",
+      "limits": {
+        "fuel": "100000000000",
+        "timeout": "600s",
+        "maxMemory": "131072"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "forcing trap when growing memory to 13959168 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 21636
+    },
+    {
+      "lang": "python",
+      "check": "timeout-1s",
+      "limits": {
+        "fuel": "100000000000",
+        "timeout": "1s"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: interrupt",
+      "result": null,
+      "anomaly": null,
+      "ms": 19985
+    },
+    {
+      "lang": "js",
+      "check": "fuel",
+      "limits": {
+        "fuel": "1000000",
+        "timeout": "900s",
+        "maxMemory": "268435456"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
+      "result": null,
+      "anomaly": null,
+      "ms": 17845
+    },
+    {
+      "lang": "js",
+      "check": "memory-128KiB",
+      "limits": {
+        "fuel": "1000000000000",
+        "timeout": "900s",
+        "maxMemory": "131072"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "forcing trap when growing memory to 9502720 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 17346
+    },
+    {
+      "lang": "js",
+      "check": "timeout-1s",
+      "limits": {
+        "fuel": "1000000000000",
+        "timeout": "1s",
+        "maxMemory": "268435456"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: interrupt",
+      "result": null,
+      "anomaly": null,
+      "ms": 17815
+    },
+    {
+      "lang": "endojs",
+      "check": "fuel",
+      "limits": {
+        "fuel": "1000000",
+        "timeout": "900s",
+        "maxMemory": "268435456"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
+      "result": null,
+      "anomaly": null,
+      "ms": 14737
+    },
+    {
+      "lang": "endojs",
+      "check": "memory-128KiB",
+      "limits": {
+        "fuel": "1000000000000",
+        "timeout": "900s",
+        "maxMemory": "131072"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "forcing trap when growing memory to 9502720 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 14706
+    },
+    {
+      "lang": "endojs",
+      "check": "timeout-1s",
+      "limits": {
+        "fuel": "1000000000000",
+        "timeout": "1s",
+        "maxMemory": "268435456"
+      },
+      "trapped": true,
+      "exit": 134,
+      "engineMessage": "1: wasm trap: interrupt",
+      "result": null,
+      "anomaly": null,
+      "ms": 14834
+    },
+    {
+      "lang": "c-probe",
+      "check": "probe-mem-grow-to-256MiB (cap 64 MiB)",
+      "limits": {
+        "fuel": "10000000000",
+        "timeout": "120s"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "1: forcing trap when growing memory to 67371008 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 203
+    },
+    {
+      "lang": "cpp-probe",
+      "check": "probe-mem-grow-to-256MiB (cap 64 MiB)",
+      "limits": {
+        "fuel": "10000000000",
+        "timeout": "120s"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "1: forcing trap when growing memory to 67371008 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 387
+    },
+    {
+      "lang": "rust-probe",
+      "check": "probe-mem-grow-to-256MiB (cap 64 MiB)",
+      "limits": {
+        "fuel": "10000000000",
+        "timeout": "120s"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "1: forcing trap when growing memory to 67174400 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 88
+    },
+    {
+      "lang": "python-probe",
+      "check": "probe-mem-grow-to-256MiB (cap 64 MiB)",
+      "limits": {
+        "fuel": "100000000000",
+        "timeout": "600s"
+      },
+      "trapped": true,
+      "exit": 1,
+      "engineMessage": "1: forcing trap when growing memory to 67502080 bytes",
+      "result": null,
+      "anomaly": null,
+      "ms": 14064
+    }
+  ],
+  "caveat": "Second-engine (wasmtime/Cranelift, Layer 3) equivalence of the in-guest model components with the native binaries under deterministic stub answers, with Layer-4 bounds (fuel, timeout, per-memory max-memory-size, instance/memory/table counts) and the command route's pinned WASI grant (no --dir, no --env, no network). The decide import is satisfied INSIDE the composed component by a stub provider that imports nothing; it has no prompt, parser, scorer, mint cap, budget, revocation or per-agent accounting, so this certifies the model and the engine, not the host's mediation (node-only). reqhash keys on the canonical ASK line, not the host prompt. Wall times are incidental, not a benchmark."
+}
