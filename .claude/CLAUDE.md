@@ -352,7 +352,8 @@ No project-specific style rules defined.
 ### Operator scripts run non-interactively by default (operator decision, 2026-10-19)
 
 - Every operator script an agent hands to Jim (merge, cut, sign, merge-forward) supports `ASSUME_YES=1`, and the
-  recommended command uses it: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
+  recommended command uses it. The exceptions are prompts that sign: the tracked signer refuses `ASSUME_YES` (below),
+  and the signing tool's "Sign this payload?" is always answered by Jim. The command: `ASSUME_YES=1 /bin/bash -p <absolute path>`. The command Jim runs is the confirmation.
   `CHECK_ONLY=1` runs every check and stops before the first change; offer it alongside.
 - Under `ASSUME_YES=1` every y/N is answered `y`, printed as `<question> [y/N] y (ASSUME_YES)` and appended to the
   gitignored `tmp/operator/assume-yes.log`. Every check still runs and fails closed; a check is never skipped or
