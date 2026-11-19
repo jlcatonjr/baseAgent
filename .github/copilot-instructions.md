@@ -288,7 +288,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=321be2a8e336b4c7a844b2a7a592ef9cbe6203c32b9b5c68f63c21f5e5925f7e copy-sha256=6a9209009e2e56e9282507d583d01724d0b17d28309145ad1fe8a14412187f45 mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c279eb9004360bc721289ca0d9d680ac7ce4fd680d913b21e631a5e6a5e5023a copy-sha256=ae544ea1f3b2c8a29e82c9d9e18a33711793c93f4d9aa00d205481ff52decddf mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -419,21 +419,29 @@ default explicitly by saying so in their first line.
   `security-review-required` also needs @security. #173 (2026-10-20) merged on @security's review alone, accepted once
   for generated churn; not a precedent.
 
-### Rule S-10 and the first-party toolchain group (2026-11-14)
+### Rule S-10 and the first-party toolchain group (2026-11-14; agenticStats added 2026-11-19)
 
 - **Rule S-10 is the rendered text in `@security`** (on Claude, Copilot, Goose and Codex since #352): a 14-day release
   cooldown, the latest-stable rule, and the carve-out for a release that fixes a vulnerability the scan detected. It
   replaces this section's earlier text (the 2026-10-29 ruling, confirmed by Jim on 2026-10-31), which it now carries.
-- **The first-party toolchain group** is `.agentteams/toolchain-group.json` (version 2, sequence 1, signed with the
-  operator key `op-2026`; adopted in #352). It lists agentteams, researchteam, baseAgent and mathAgents; this workspace's
-  own repository is excluded from its own exemption.
-  - It lifts only two things, for releases of the other three: the cooldown, and a pin move's per-release operator
+- **The first-party toolchain group** is `.agentteams/toolchain-group.json` (version 2, sequence 3, signed with the
+  operator key `op-2026`; sequence 1 adopted in #352, sequence 3 on 2026-11-19). It lists agentteams, researchteam,
+  baseAgent, mathAgents and agenticStats; this workspace's own repository is excluded from its own exemption.
+  - agenticStats joined at sequence 3 (operator rulings 2026-11-19, "Add agenticStats" and "Pin the beta now"), under
+    its own sibling parent row `s10-first-party-agenticstats-2026-11` (op-2026, in
+    `.github/agents/references/security-decisions.log.csv`); the four original members stay under
+    `s10-first-party-releases-2026-11`.
+  - It lifts only two things, for releases of the other four: the cooldown, and a pin move's per-release operator
     decision row.
   - It never lifts the vulnerability search, Rule S-9's signed-tag check (`agentteams --verify-toolchain-pin`, which
-    fails closed), the latest-stable rule, or the `@security` review.
+    fails closed), the latest-stable rule (a pre-release pin needs its own recorded `@security` clearance), or the
+    `@security` review.
+  - It never covers a member's own third-party dependencies or build requirements: those keep the full S-10 rule
+    (for agenticStats, its runtime dependencies and its exact build pins: setuptools, setuptools-scm, vcs-versioning,
+    packaging).
   - Only a new operator signature changes it.
 - **The first-party tag check is a project rule in its own right** (2026-11-14). Before a pin moves to an agentteams,
-  researchteam or mathAgents tag, it is checked with `git verify-tag` against the release key by full fingerprint,
+  researchteam, mathAgents or agenticStats tag, it is checked with `git verify-tag` against the release key by full fingerprint,
   with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
   of it. It no longer rests on D54.
 - **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
