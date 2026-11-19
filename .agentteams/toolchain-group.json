@@ -5,7 +5,8 @@
     "jlcatonjr/agentteams",
     "jlcatonjr/researchteam",
     "jlcatonjr/baseagent",
-    "jlcatonjr/mathagents"
+    "jlcatonjr/mathagents",
+    "jlcatonjr/agenticstats"
   ],
   "workspaces": [
     {
@@ -67,11 +68,27 @@
     {
       "repo": "repo:jlcatonjr/agent-security",
       "team": "team:agent-security"
+    },
+    {
+      "repo": "repo:jlcatonjr/agentteamsbookresearch",
+      "team": "team:agentteamsbookresearch"
+    },
+    {
+      "repo": "repo:jlcatonjr/emulation",
+      "team": "team:researchteam"
+    },
+    {
+      "repo": "repo:jlcatonjr/securityinfrastructure",
+      "team": "team:securityinfrastructure"
+    },
+    {
+      "repo": "repo:visual-knowledge-llc/collector-management",
+      "team": "team:collector-management"
     }
   ],
   "purpose": "agentteams-toolchain-group-v1",
-  "sequence": 1,
+  "sequence": 3,
   "key_id": "op-2026",
-  "derives_from": "s10-first-party-releases-2026-11",
-  "signature": "8603674d41ccb72e6692ddc2cb14b3ba7452415d313ed0ef86e60795e810e63d7c5295ed9ef8b309ba5c1a8acb74f5c7f2017382c275d7d1430e02b2acaf4500"
+  "derives_from": "s10-first-party-releases-2026-11; s10-first-party-agenticstats-2026-11",
+  "signature": "4103e0ddcd02065a7ad66548080faf3b393c9a8fa2a43e0b5dd1f750910c3991365d816c89382002e0e776988f21e92d5831f590e1b78b6f65d40ce1f7c0b008"
 }
