@@ -184,7 +184,9 @@ try {
   {
     const DIAG_FIELDS = ["finish_reason_counts", "native_finish_reason_counts", "reasoning_tokens_sum", "reasoning_tokens_reported",
       "reasoning_present_calls", "failure_label_counts"];
-    const tailAfterBasis = (r) => { const k = Object.keys(r); const i = k.indexOf("accuracy_basis"); return k.slice(i + 1).filter((x) => x !== "anomaly"); };
+    // the model-substrate WASM switch stamps (wasm_switch.mjs wasmStamps) are appended after these, last; not part of P4
+    const WASM_STAMPS = ["wasm_sandbox", "wasm_sandbox_source", "wasm_enforced", "wasm_runner", "os_sandbox", "wasm_unenforced_ack", "wasm_relaxation"];
+    const tailAfterBasis = (r) => { const k = Object.keys(r); const i = k.indexOf("accuracy_basis"); return k.slice(i + 1).filter((x) => x !== "anomaly" && !WASM_STAMPS.includes(x)); };
     ok(n && JSON.stringify(tailAfterBasis(n)) === JSON.stringify(DIAG_FIELDS), `diag: fields follow accuracy_basis in order (${n && tailAfterBasis(n)})`);
     ok(n && n.finish_reason_counts === null && n.native_finish_reason_counts === null && n.reasoning_tokens_sum === null
       && n.reasoning_tokens_reported === 0 && n.reasoning_present_calls === null && JSON.stringify(n.failure_label_counts) === "{}",

@@ -8,6 +8,11 @@
 // Usage: node paid_schelling.mjs --out experiments/results/inloop/paid-schelling --seeds 1 \
 //        [--concurrency 12] [--percell 300] [--cap 35] [--ticks 40] [--substrates a,b] [--models x,y]
 //        [--runner node|wasmtime] [--stub empty|last|hash   (zero-spend pool; its own --out)]
+//        [--wasm on|off [--wasm-unenforced]   (the model-substrate WASM switch; launch_wave forwards a manifest's
+//         "mixed" as --wasm mixed --wasm-source manifest --wasm-manifest <path>, re-checked here and in every cell;
+//         wasm_switch.mjs: resolved ONCE here with the same function paid_cell.mjs uses, before any cell; under on a
+//         language-only key (c, cpp, rust) becomes <lang>-wasm-cmd on wasmtime, under off <lang>-native; refusals exit 2.
+//         Forwarded to every cell, which re-checks it. Default: BA_WASM, then .agentteams/sandbox-state.json, then unset)]
 //        [--cell-timeout <s>  (per-child watchdog, default 3600, max 86400)] [--maglev  (children run --no-maglev by default)]
 //        [--max-body-bytes B  (per-call request-body bound behind the kill charge, default 32768)]
 //        [--plan-only  (print the resolved substrates, bounds and cells as JSON; run nothing)]
@@ -81,6 +86,8 @@ import { STUB_ENV, STUB_KINDS } from "./stub_backend.mjs";
 import { BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
 import { priorSpend, fmtSpend, findWaveReconciliation, fmtRecon } from "./prior_spend.mjs";
 import { KEY_NAME_RE, scrubEnv, makePosNum } from "./env_safety.mjs";
+import { resolveWasmSwitch, resolveWasmSubstrate, checkMixedManifest, refusalDetailLine, assertAckUsed, rowRunner,
+         WasmSwitchError } from "./wasm_switch.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
@@ -116,8 +123,26 @@ const ALL_MODELS = ["gpt-5-nano","qwen-2.5-7b","llama-3.1-8b","mistral-nemo","je
 // The P0-NAMES keys (substrate_keys.mjs: <lang>-wasm-actuator, c|cpp|rust-wasm-cmd, *-wasm-inguest, js-guest,
 // endojs-guest, python-askline) are opt-in via --substrates; an unknown key is refused before any cell runs.
 // --runner node|wasmtime is forwarded to paid_cell.mjs (wasm-cmd cells only).
-const SUBS = (flag("substrates") ? flag("substrates").split(",") : DEFAULT_SUBS);
-const RUNNER = flag("runner", null);
+const SUBS_ARG = (flag("substrates") ? flag("substrates").split(",") : DEFAULT_SUBS);
+// Model-substrate WASM switch (header; wasm_switch.mjs). Unset: --substrates and --runner exactly as before.
+const WASM_UNENFORCED = process.argv.includes("--wasm-unenforced");
+let WASM, WRES, WASM_MANIFEST_REL = null;
+try {
+  WASM = resolveWasmSwitch({ cli: flag("wasm", null), cliSource: flag("wasm-source", "cli") });
+  WRES = SUBS_ARG.map((k) => resolveWasmSubstrate(k, { mode: WASM.mode, source: WASM.source, runner: flag("runner", null), ack: WASM_UNENFORCED }));
+  // C5: the manifest is inside the repository, git-tracked and unmodified; it is forwarded repo-relative (C1).
+  if (WASM.mode === "mixed") for (const r of WRES) WASM_MANIFEST_REL = checkMixedManifest(flag("wasm-manifest", null), r.key, { ack: r.ack });
+  assertAckUsed(WASM_UNENFORCED, WRES);
+} catch (e) { if (e instanceof WasmSwitchError) refuse(refusalDetailLine(e)); throw e; }
+const SUBS = WRES.map((r) => r.key);
+if (new Set(SUBS).size !== SUBS.length) refuse(`--substrates resolves to a substrate twice (${SUBS.join(",")})`);
+// --wasm on|mixed: wasm-cmd cells run on wasmtime (resolveWasmSubstrate refused any other --runner).
+const RUNNER = flag("runner", null) ?? (WRES.some((r) => r.kind === "wasm-cmd" && r.runner === "wasmtime" && WASM.mode !== "unset" && WASM.mode !== "off") ? "wasmtime" : null);
+// What every cell gets: the mode as this pool resolved it (argv only when it came from argv or a launcher's manifest;
+// BA_WASM and the projection reach the child through its own environment and checkout, and it re-resolves them).
+const WASM_ARGS = [...(flag("wasm", null) !== null ? ["--wasm", flag("wasm"), "--wasm-source", flag("wasm-source", "cli")] : []),
+  ...(WASM.mode === "mixed" ? ["--wasm-manifest", WASM_MANIFEST_REL] : []),
+  ...(WASM_UNENFORCED ? ["--wasm-unenforced"] : [])];
 { const unknown = SUBS.filter((k) => !Object.hasOwn(KNOWN_SUBS, k) && !Object.hasOwn(SUBSTRATE_ALIASES, k));
   if (unknown.length) { console.error(`unknown substrate(s): ${unknown.join(",")}`); process.exit(2); } }
 for (const k of SUBS) if (isRetiredFromDefault(k)) console.error(RETIRED_NOTE(k));
@@ -161,7 +186,11 @@ const testChildSrc = (cell) => TEST_CHILD === "hang" ? "Atomics.wait(new Int32Ar
   : `console.log(${JSON.stringify(JSON.stringify({ substrate: cell.s, model: cell.m, seed: cell.seed, accepted: 0, cost: 0.001,
       error: "test hook: unsettled", unsettled: 0.002, ...(STUB !== null ? { stub_backend: STUB } : {}) }))})`;
 // The runner a row is stamped with (paid_cell.mjs): wasm-cmd -> --runner (default node); wasm-inguest -> node-jco.
-const runnerOf = (sub) => { const r = resolveSubstrate(sub); return !r ? "" : r.kind === "wasm-cmd" ? (RUNNER ?? "node") : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
+// (wasm_switch.mjs rowRunner: the one definition paid_cell stamps and launch_wave keys cells by)
+const runnerOf = (sub) => { const r = resolveSubstrate(sub); return (r && rowRunner(r.kind, r.spec, RUNNER)) ?? ""; };
+// --wasm-unenforced goes only to the cells that need it (paid_cell refuses an acknowledgement it has no use for).
+const ACKED = new Set(WRES.filter((r) => r.ack).map((r) => r.key));
+const cellWasmArgs = (sub) => WASM_ARGS.filter((a) => a !== "--wasm-unenforced" || ACKED.has(sub));
 // Resume key: canonical id (an alias and its <lang>-wasm-actuator name are the same cell) + runner + model + seed.
 const cellKey = (sub, runner, model, seed) => `${canonicalSubstrate(sub)}|${runner || ""}|${model}|${seed}`;
 
@@ -281,7 +310,8 @@ if (PLAN_ONLY) {
   // asynchronous in Node), and launch_wave.mjs parses this line for pools of 1,600 cells.
   await new Promise((res) => process.stdout.write(JSON.stringify({ substrates: SUBS, stub: STUB, upper_bound_usd: UPPER,
     max_body_bytes: MAX_BODY_BYTES, cells, prior_usd: STUB === null ? +prior.toFixed(8) : 0, cap_usd: CAP,
-    metadata: METADATA && STUB === null, known_zero: KZ_LIST, known_zero_done: kzDone }) + "\n", res));
+    metadata: METADATA && STUB === null, known_zero: KZ_LIST, known_zero_done: kzDone,
+    wasm: { mode: WASM.mode, source: WASM.source, runner: RUNNER, unenforced_ack: [...ACKED] } }) + "\n", res));
   process.exit(0);
 }
 // A live pool whose --out already holds charges >= --cap would only ever halt: refuse it before any cell (and say why).
@@ -327,7 +357,7 @@ function runCell(cell, U) {
       ...(STUB === null ? ["--live", "--cap", String(U), "--max-body-bytes", String(MAX_BODY_BYTES)] : ["--cap", String(CAP)]),
       "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : []),
       ...(METADATA && STUB === null ? ["--metadata"] : []),
-      ...(RUNNER ? ["--runner", RUNNER] : [])];
+      ...(RUNNER ? ["--runner", RUNNER] : []), ...cellWasmArgs(cell.s)];
     const argv = TEST_CHILD !== null && TEST_CHILD !== "spawn-error" ? ["-e", testChildSrc(cell)] : args;
     const bin = TEST_CHILD === "spawn-error" ? resolve(HERE, ".no-such-executable") : process.execPath;
     let out = "", killed = false, settled = false, timer = null, ch = null;

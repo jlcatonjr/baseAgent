@@ -7,6 +7,31 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- **The battery's model-substrate WASM switch** (`experiments/battery/wasm_switch.mjs`; operator decisions of
+  2026-11-19). One resolver serves `paid_cell.mjs`, `paid_schelling.mjs` and `launch_wave.mjs`:
+  - **The switch.** `--wasm on|off`, a wave manifest's `"wasm": "on" | "off" | "mixed"` with
+    `"wasm_unenforced_ack"`, and `BA_WASM`.
+  - **The projected floor.** agentteams' `.agentteams/sandbox-state.json` is read with no-follow and a 4 KiB cap,
+    then checked by hand (`validateProjection`, mirroring agentteams' `validate_record`) for exactly the key set of
+    agentteams' schema. The schema is vendored (`sandbox-state.schema.json`) and the tests pin its digest and compare
+    its key set with the reader's. A git-tracked floor marker makes a deleted projection refuse; it is committed in the
+    same PR that turns the brief's floor on.
+  - **Under `on`.** A language-only key runs as `<lang>-wasm-cmd` on wasmtime. A native key, `--runner node`, or a
+    language without a wasm-cmd build refuses. In-guest and actuator arms run only with `--wasm-unenforced`, stamped.
+  - **Mixed waves.** Native arms run under a projected `on` only when the manifest declares `"mixed"`.
+  - **Lowering the floor is not yet available.** `BA_WASM=off` and a manifest `"off"` never lower a projected `on`.
+    `--wasm off` against it also refuses (`wasm-relaxation-unavailable`): it will need a one-shot operator-signed
+    decision, which isn't implemented yet. `scripts/verify_wasm_relaxation.py` (agentteams' gate) is kept, unused,
+    for that work.
+  - **Committed mixed manifests.** A `"mixed"` manifest forwarded with `--wasm-manifest` must lie inside the
+    repository, be git-tracked (a literal pathspec, never a glob) and have no uncommitted change.
+  - **No local paths in records.** Refusal rows carry a fixed reason code; a cell's run error is sanitized (repository
+    root `.`, home `~`). `launch_wave`'s run manifest records paths repo-relative (`<out-root>/…` or `<outside-repo>`
+    otherwise) in `argv`, `out_root`, `pools[].out` and `pools[].live_argv`, and gate details carry fixed reasons. The
+    details go to stderr. `launch_wave`'s S3 check of committed inputs also uses literal pathspecs.
+  - **Rows.** New fields are appended after every existing field: `wasm_sandbox`, `wasm_sandbox_source`,
+    `wasm_enforced`, `wasm_runner`, `os_sandbox` (`"unverified"`), and `wasm_unenforced_ack` when used.
+  - **Default.** Unset is today's behaviour. `brief.json` doesn't set the floor yet.
 - **Experiment 2 identity and card pins** (experimental; plan P02). Additive; Experiment 1's checks are unchanged:
   - **Identity.** `identity.EXP2_SCHEMA` (`exp2-code-identity/0.1`), stamped by `compose_v02(..., schema=...)`. The
     import closure already covers the script harness, so a change to any harness file changes the identity.
