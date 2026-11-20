@@ -4,7 +4,13 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
-## [Unreleased]
+## [1.2.0rc1] - 2026-11-20
+
+The first release candidate on `release/1.2`, cut from `main` at `59c63f19` (after the 1.2 pin PR #432 and the CI
+triggers PR #433). It pins the 1.2 toolchain lines: researchteam v1.2.0, agentteams v1.2.1 and mathAgents v1.2.0, each
+under its operator-signed release-line row, and agenticStats v0.2.0-beta.1 in the optional `stats` extra. It is a
+pre-release: install it to test 1.2.0, not for a run of record. 1.2 carries no breaking change, and the breaks
+announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 1 pin moves with this release.
 
 ### Added
 - **Experiment 2 identity and card pins** (experimental; plan P02). Additive; Experiment 1's checks are unchanged:
@@ -173,7 +179,7 @@ private and is never published.
   `relocation_target`, `tied_alternatives`, `choose_among`), called in the same order with the same draws, so a
   script card can show the code that runs. Every trace, parity and placebo test is unchanged. `LLMFirmAgent`'s
   prose fallback now calls these functions instead of a hand copy of the rule.
-- `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+- `baseagent.__version__` is `1.2.0rc1` (it was `1.2.0.dev0` on `main` after v1.1.0).
 - A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
 - The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
@@ -217,6 +223,12 @@ private and is never published.
     for the deny probes, the cmd-vs-native and in-guest parity cells, and the Layer-4 traps
     (`Projects/LLMWorkflowReliabilityABM/data/recert-wasmtime-36.0.20/`).
   - The CLI isn't part of the package.
+
+### Known issues
+- Deferred to a later release (operator ruling, 2026-11-20): removing the legacy `tool-pandoc` agent files, and fully
+  re-rendering the 15 Goose recipes that have no `AGENTTEAMS` fences. agentteams 1.2.2 is the next toolchain step.
+- Decision D54 (`s10-exemption-release-key-signed-tags`) still overlaps the first-party toolchain group; whether to
+  retract it is an open operator decision (`.claude/CLAUDE.md`, Rule S-10).
 
 ## [1.1.0] - 2026-11-11
 
