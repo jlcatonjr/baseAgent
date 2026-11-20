@@ -17,8 +17,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "sandbox" / "confine-run.sh"
 WRAPPER = ROOT / "serve" / "deploy" / "confine-run.sh"
 
-# agentteams' emitted bytes (template commit 761d9440, 2026-10-14; synced here by 907ac637, 2026-10-16).
-AGENTTEAMS_EMITTED_SHA256 = "37e852098a5e6b92aeaf8f61ae087c8580631cfbe86a0907884edf0d58ec06b1"
+# agentteams' emitted bytes: agentteams v1.2.1 (a7ab95e2), emitted by the 1.2 render (2026-11-20); the diff from the
+# previous pin (37e85209..., template 761d9440) was reviewed by @security as narrowing only (scope pin-1.2-render-stage-a).
+AGENTTEAMS_EMITTED_SHA256 = "026b5417af423125aedbae0ef5fc9299dc1441f2fe10823f6c68b734a2643f15"
 
 
 def test_launcher_matches_agentteams_emitted_bytes():
