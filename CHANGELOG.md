@@ -23,6 +23,24 @@ private and is never published.
   - **Configuration skeleton.** `Projects/AgenticCapital/experiment2/config/experiment2_v0.json`: a draft with neutral
     placeholders and the open registration decisions listed; approvers named by role (the science owner, the
     co-investigator and the operator). No approval artifact is created.
+- **The Experiment 2 card family** (experimental, offline; #405, #408). Defaults leave every run unchanged:
+  - **Seams.** `cda.zi.choose` and `cda.zi.code`, the neutral-wording `cda.zi.neutral.*` and the descending-menu
+    `cda.zi.reversed.*` (`baseagent/markets/script_seams.py`), with a `market_rules` extra block. The earlier "hole"
+    wording is retired.
+  - **Market model.** `CDAMarketModel(llm_seam=, menu_order=)` selects a seam of the CDA family and the menu order;
+    the defaults (`cda.zi`, ascending) are today's behaviour.
+  - **Offline tools** (`experiments/exp2/`): the draws probe (with its evidence), the comprehension battery, the
+    index-misread counter, the gated reasoning-pilot runner and stub models.
+- **`check_snapshot_drift.py --pinned`** (#416): drift on endpoints a run never calls is reported as advisory; the
+  default is unchanged. The reasoning pilot resumes without repeating calls.
+- **The Experiment 2 production driver** (experimental, plan P03; #424).
+  `Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py` runs script traders under the production layer (custody,
+  a journal entry before each call, budget, gate, replay and resume), with the eight cells, the X20 controls and blocks.
+  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py`.
+  - `augment.script.RunHalt` and `decide_via_seam`. `ScriptCDATrader` uses a granted seam and never falls back;
+    `SCRIPT_ENTRY` also guards the spend cap and the endowment.
+  - `llm_runner.for_run` gives endowment custody for `CUSTODY = 'script-endowment'`.
+  - `experiment2_v0.json` gains its run keys and stays a draft, so the paid gate refuses it.
 - **A drift test for the wasmtime grant** (`tests/test_wasm_grant_parity.py`). agentteams owns the grant spec, which
   was seeded from `experiments/battery/wasmtime_cmd_runner.mjs`. baseAgent now vendors its `--print-spec` output and
   its 114-case accept/refuse corpus (`experiments/battery/wasm_grant_{spec,corpus}.json`, from agentteams `ad06059e`)
