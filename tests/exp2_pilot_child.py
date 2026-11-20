@@ -200,5 +200,27 @@ def block():
 
 
 check("block", block)
+
+
+# ---------------------------------------------------------------- pilot_run end to end (the gate's check stubbed)
+def pilot_run():
+    d = tempfile.mkdtemp()
+    p = S.pilot_plan([1], "none", periods=1)
+    real = (ID.require_pilot_exp2, LR.client_for, S.PilotGate.after_receipt)
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    LR.client_for = lambda profile, key=None: type("F", (), {"for_run": staticmethod(lambda: client())})()
+    S.PilotGate.after_receipt = lambda self, run, recv: None          # a scripted backend reports no provider
+    try:
+        out = S.pilot_run(p, "sk-test-not-a-key", journal_dir=d)
+        saved = json.loads(open(os.path.join(d, "summary.json")).read())
+        return {"scope_cleared": S.PILOT_SCOPE is None, "saved_equals_returned": saved == json.loads(json.dumps(out)),
+                "cells": sorted(out["cells"]) == sorted(S.cells()),
+                "runs": all(c["runs"] == 1 for c in out["cells"].values()), "capped": out["capped"]}
+    finally:
+        ID.require_pilot_exp2, LR.client_for, S.PilotGate.after_receipt = real
+        shutil.rmtree(d)
+
+
+check("pilot_run", pilot_run)
 shutil.rmtree(TMP, ignore_errors=True)
 print(json.dumps(OUT, default=str))

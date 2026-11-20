@@ -67,3 +67,8 @@ def test_a_pilot_block_runs_through_the_gate_and_records_the_plan(R):
     assert b["all_arms"] and b["reserved_every_request"] and b["seed"] and b["start_seen"]
     assert b["run_info"]["namespace"] == "pilot" and b["run_info"]["draft"] is True
     assert b["run_info"]["pending_decisions"] == ["X10", "X18"] and len(b["run_info"]["plan_sha256"]) == 64
+
+
+def test_pilot_run_writes_its_summary_and_clears_the_scope(R):
+    r = R["pilot_run"]
+    assert r == {"scope_cleared": True, "saved_equals_returned": True, "cells": True, "runs": True, "capped": False}
