@@ -2,7 +2,7 @@ name: Tests (pytest and DAG checks)
 
 # Integration plan item T0-4 (Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md).
 # Runs the Python test suite and the DAG checks on pull requests to main, release/0.1, release/1.0 and release/1.1, on every push to
-# release/1.0 and release/1.1 (each release head; shared release policy draft 8, s6), and on release/0.1 (pull
+# release/1.0, release/1.1 and release/1.2 (each release head; shared release policy draft 8, s6), and on release/0.1 (pull
 # requests and pushes) a guard that Experiment 1's pinned files are unchanged from v0.1.0. On main (0.2) the pinned
 # files may change and the in-suite pin guards skip; this job and the 0.1 line's own tests keep the 0.1 record guarded.
 #
@@ -19,9 +19,9 @@ name: Tests (pytest and DAG checks)
 
 on:
   pull_request:
-    branches: [main, "dev/main", "release/0.1", "release/1.0", "release/1.1"]   # dev/main: the persistent development branch (Jim, 2026-11-16)
+    branches: [main, "dev/main", "release/0.1", "release/1.0", "release/1.1", "release/1.2"]   # dev/main: the persistent development branch (Jim, 2026-11-16)
   push:
-    branches: ["release/0.1", "release/1.0", "release/1.1"]   # release/0.1: its guards (on 0.2+ they skip; D21); release/1.0 and release/1.1: each release head
+    branches: ["release/0.1", "release/1.0", "release/1.1", "release/1.2"]   # release/0.1: its guards (on 0.2+ they skip; D21); release/1.0, release/1.1 and release/1.2: each release head
 
 permissions:
   contents: read
