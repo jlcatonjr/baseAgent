@@ -738,7 +738,9 @@ def pilot_scope(p, setting, periods):
 def pilot_run(p, key, journal_dir=None):
     """X15's entry point (C2), for the plan `p` (pilot_plan): the gate first (identity.require_pilot_exp2, again on
     every client build), then the plan's blocks in the pilot namespace. A budget stop at the cap ends the pilot.
-    Returns each LLM cell's efficiency per block, its mean and variance."""
+    Returns each LLM cell's efficiency per block, its mean and variance, and writes the same summary to
+    `<journals>/summary.json` (the journals are under the main checkout's `tmp/exp2-planning-pilot/journals/<sha12>/`).
+    Each block's folder is written once, so an interrupted pilot is not rerun on the same blocks: send its folder."""
     import statistics
     from augment.script import RENDERER_VERSION
     from baseagent.production import llm_runner as LR
@@ -767,5 +769,8 @@ def pilot_run(p, key, journal_dir=None):
                 if results.get((b, cell)) is not None and results[(b, cell)].get('efficiency_mean') is not None]
         out[cell] = dict(runs=len(effs), efficiency=effs, mean=(statistics.fmean(effs) if effs else None),
                          variance=(statistics.variance(effs) if len(effs) > 1 else None))
-    return dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], setting=setting,
-                capped=gate.capped, cells=out)
+    summary = dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], setting=setting,
+                   capped=gate.capped, journals=jd, cells=out)
+    with open(os.path.join(jd, 'summary.json'), 'w') as f:          # the operator's copy (stdout is a terminal)
+        f.write(json.dumps(summary, indent=1) + '\n')
+    return summary
