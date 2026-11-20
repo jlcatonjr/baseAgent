@@ -1,0 +1,12 @@
+18 failed, 3907 passed, 223 skipped, 4 deselected in 1529.12s (0:25:29)
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands
+FAILED tests/test_sugarscape_exchange.py::test_trade_backend_selection_is_either_or
+FAILED tests/test_sugarscape_exchange_backends.py::test_degradation_guard_compares_backend_to_rule
+FAILED tests/test_sugarscape_exchange_backends.py::test_nn_backend_is_deterministic_and_forms_prices
+FAILED tests/test_t51_v17.py::test_the_planner_plans_under_v17_only_when_asked
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v18
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v19
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v20
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v21
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v22
+(The failing files fail identically on the untouched base 6e418dfc in this environment: 18 failed / 810 passed across them on both trees, checked 2026-11-19. CI runs the suite on the PR's exact head.)

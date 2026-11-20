@@ -54,9 +54,11 @@ private and is never published.
   and pins both digests. The test checks that the runner's flags, defaults and bounds equal the spec and that
   `assertGrantFlags` gives every corpus verdict. When an installed agentteams ships a different spec, the test skips
   with a review notice. No runtime change; the argv-tail difference from agentteams is documented in the test.
-- A `stats` extra pinned to agenticStats `58071879` (private, over SSH), with an S-10 constraints file
-  (`Projects/AgenticCapital/Statistics/stats-constraints.txt`) and a guide for John and Kevin
-  (`Projects/AgenticCapital/Statistics/AGENTICSTATS.md`). It isn't in the base install or in CI.
+- A `stats` extra pinned to agenticStats `v0.2.0-beta.1` (peeled `7a4dc22c`; a pre-release, pinned under its own
+  `@security` clearance; private, over SSH), with an S-10 constraints file
+  (`Projects/AgenticCapital/Statistics/stats-constraints.txt`), an access guide (`docs/operator/agenticstats-access.md`)
+  and a guide for John and Kevin (`Projects/AgenticCapital/Statistics/AGENTICSTATS.md`). It isn't in the base install
+  or in CI. agenticStats is a first-party toolchain-group member since group sequence 3.
 - **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
   LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
   output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,
@@ -202,6 +204,10 @@ private and is never published.
   that the reply didn't name (null in the record) is imported as "(unreported)" instead of refusing the record.
 
 ### Security
+- **wasmtime crate 48.0.8 → 48.0.9 in the embedded Rust hosts** (`serve/deploy/{component-host,linux-e2e,wt-limits}`;
+  wasmtime and its `=48.0.9` internal crates, and cranelift 0.135.8 → 0.135.9). Fixes RUSTSEC-2026-0566 to 0573,
+  three of which could let a hostile guest abort the host process. Only the lockfiles change. The two hosts' own
+  acceptance checks pass on 48.0.9 (resource limits enforced; real C component with mediation enforced).
 - **wasmtime CLI 36.0.16 → 36.0.20** in the conformance workflow's `wasm` job, and for the battery's command and
   in-guest runners. This picks up the 36 LTS line's fixes for GHSA-mghf-wjfp-p5xm and GHSA-897f-g5gm-fmxm (critical
   Cranelift miscompiles) and GHSA-6fr9-xmw9-5352 (untracked host memory in the component model), among others.

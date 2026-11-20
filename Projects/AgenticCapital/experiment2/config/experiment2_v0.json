@@ -1,9 +1,12 @@
 {
   "experiment": "Experiment 2 (script harness): configuration skeleton",
-  "version": "v0 (P02 skeleton: neutral placeholders, not a registered design)",
+  "version": "v0 (P02 skeleton + P03 run keys; neutral placeholders for the pins, not a registered design)",
   "draft": true,
-  "pending_decisions": ["X1", "X2", "X3", "X8", "X10", "X18"],
-  "pending_note": "P01's open decisions this skeleton's placeholders wait for: X1 (arms), X2 (Tier B extra and its arm), X3 (market rules stated), X8 (the position-diagnostic variant and its pin), X10 (wording freeze), X18 (sampling). identity.require_paid_exp2 refuses while this list is non-empty or `draft` is true. The pin values follow in W3; the approval is minted only after the identity-freeze gate.",
+  "pending_decisions": [
+    "X10",
+    "X18"
+  ],
+  "pending_note": "P01's open decisions this skeleton's placeholders wait for: X10 (the wording freeze, after the comprehension battery) and X18 (reasoning, after the reasoning pilot X22). X1, X2, X3 and X8 were answered on 2026-11-19 and are carried by `cells` below. identity.require_paid_exp2 refuses while this list is non-empty or `draft` is true. The pin values follow at the freeze; the approval is minted only after the identity-freeze gate.",
   "harness": {
     "repo": "jlcatonjr/baseAgent",
     "tag": null,
@@ -19,7 +22,11 @@
     "approval": {
       "path": "plan/EXP2-APPROVED.json",
       "item": "EXP2",
-      "required_approvers": ["science owner", "co-investigator", "operator"],
+      "required_approvers": [
+        "science owner",
+        "co-investigator",
+        "operator"
+      ],
       "binds": "identity.APPROVAL_FIELDS_EXP2: this configuration file's SHA-256, the commit and wheel sha256 above, the Experiment 2 code identity's hash (simulation_code), the card pins (script.pins), the Python and renderer versions and spend_cap_usd_per_run",
       "provenance": "committed, and either on origin/main or signed by the operator key below (identity.approval_provenance); a local-only commit is refused",
       "signature_keys": {
@@ -31,10 +38,248 @@
     }
   },
   "script": {
-    "modules": ["baseagent.markets.script_seams"],
+    "modules": [
+      "baseagent.markets.script_seams"
+    ],
     "python": null,
     "renderer": "1",
     "pins": {}
   },
-  "spend_cap_usd_per_run": null
+  "spend_cap_usd_per_run": null,
+  "worlds": {
+    "symmetric": {
+      "values": [
+        110,
+        103,
+        96,
+        89,
+        82,
+        75,
+        68,
+        61,
+        54,
+        47,
+        40,
+        33,
+        26,
+        19,
+        12
+      ],
+      "costs": [
+        10,
+        17,
+        24,
+        31,
+        38,
+        45,
+        52,
+        59,
+        66,
+        73,
+        80,
+        87,
+        94,
+        101,
+        108
+      ],
+      "c_min": 10,
+      "v_max": 110
+    }
+  },
+  "price_grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5,
+    "rule": "each trader's menu = grid points inside its legal range (kevin_cda)"
+  },
+  "periods_per_run": 5,
+  "quote_turns_per_period": 20,
+  "quiescence_ticks": 8,
+  "initial_wealth": 100,
+  "llm": {
+    "infra_retries": 2,
+    "trader_budget_paid": 100,
+    "tools": false,
+    "draws": "aligned",
+    "wording": "choose",
+    "note": "X4a tools off (single request); X4b aligned draws; X21 the choose wording. trader_budget_paid: 100 successful calls, the most opportunities a trader can have in a run (20 turns x 5 periods), as Experiment 1's v16+. profile_keys, optional_profile_keys, reasoning_values, expected_service_aliases and jev_instruction are copied unchanged from Experiment 1's v22 (the production layer reads them; X12 and X18 may narrow them before registration).",
+    "profile_keys": [
+      "provider",
+      "slug",
+      "temperature",
+      "max_tokens"
+    ],
+    "optional_profile_keys": [
+      "reasoning",
+      "jev_instruction",
+      "top_p",
+      "frequency_penalty",
+      "presence_penalty",
+      "top_k",
+      "min_p",
+      "seed_policy"
+    ],
+    "reasoning_values": {
+      "effort": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "max_tokens": "a positive integer",
+      "exclude": "true or false",
+      "enabled": "true or false"
+    },
+    "expected_service_aliases": {
+      "note": "other reported strings accepted as the same service, declared per snapshot provider name and per model slug; empty until a bounded preflight shows that a model or provider reports another form",
+      "provider": {},
+      "model": {}
+    },
+    "jev_instruction": "Choose the option that maximizes your own earnings this period, given the rules above."
+  },
+  "llm_cells": {},
+  "cells": {
+    "LC-0": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "primary"
+    },
+    "LU-0": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "primary"
+    },
+    "LC-R": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "primary"
+    },
+    "LU-R": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "primary"
+    },
+    "LC-N": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.neutral.choose",
+      "extras": [],
+      "family": "diagnostic (X7)"
+    },
+    "LU-N": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.neutral.choose",
+      "extras": [],
+      "family": "diagnostic (X7)"
+    },
+    "LC-V": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.reversed.choose",
+      "extras": [],
+      "family": "diagnostic (X8)"
+    },
+    "LU-V": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.reversed.choose",
+      "extras": [],
+      "family": "diagnostic (X8)"
+    }
+  },
+  "rule_arms": {
+    "ZI-C": {
+      "strategy": "ZI-C",
+      "menu_order": "ascending"
+    },
+    "ZI-U": {
+      "strategy": "ZI-U",
+      "menu_order": "ascending"
+    },
+    "ZI-C-desc": {
+      "strategy": "ZI-C",
+      "menu_order": "descending",
+      "note": "the reversed cells' plain twin (X20)"
+    },
+    "ZI-U-desc": {
+      "strategy": "ZI-U",
+      "menu_order": "descending",
+      "note": "the reversed cells' plain twin (X20)"
+    },
+    "TAKE": {
+      "strategy": "TAKE",
+      "menu_order": "ascending",
+      "note": "X20(c), as Experiment 1's TAKE"
+    },
+    "ZIP": {
+      "strategy": "ZIP",
+      "menu_order": "ascending",
+      "zip_params": "zip_published",
+      "zip_learning": "latent",
+      "note": "X20(c)"
+    },
+    "ZIP-posted": {
+      "strategy": "ZIP",
+      "menu_order": "ascending",
+      "zip_params": "zip_published",
+      "zip_learning": "posted",
+      "note": "X20(c)"
+    },
+    "ZIP-tuned": {
+      "strategy": "ZIP",
+      "menu_order": "ascending",
+      "zip_params": "zip_tuned",
+      "zip_learning": "latent",
+      "note": "X20(c)"
+    },
+    "GD": {
+      "strategy": "GD",
+      "menu_order": "ascending",
+      "note": "X20(c)"
+    }
+  },
+  "controls": {
+    "obedient": "X20(a): each cell's cards answered by executing the card's code on the driver's twin of each trader's stream; must equal the cell's plain twin exactly",
+    "placebo": "X20(b): each cell's cards answered with the rule's own value from the driver's twin stream, through the same custody, decider and journal; must equal the plain twin exactly",
+    "other_rules": "X20(c): the rule_arms TAKE, ZIP, ZIP-posted, ZIP-tuned and GD, with Experiment 1's parameters (informed_controls), on every block's seed"
+  },
+  "blocks": {
+    "unit": "one seed run in every cell (X17)",
+    "order": "cells in a random order per block, drawn from random.Random('exp2-block\\x00<block>') and recorded before the block's first run (X19)",
+    "stopping": "complete blocks only; a run stopped by a provider error resumes on the same seed (X17)"
+  },
+  "informed_controls": {
+    "zip_published": {
+      "params": {
+        "beta_lo": 0.1,
+        "beta_hi": 0.5,
+        "gamma_lo": 0.0,
+        "gamma_hi": 0.1,
+        "m_lo": 0.05,
+        "m_hi": 0.35,
+        "cr": 0.05,
+        "ca": 0.05
+      },
+      "source": "Experiment 1 config v22 informed_controls (copied unchanged)"
+    },
+    "zip_tuned": {
+      "params": {
+        "beta_lo": 0.09931934366455454,
+        "beta_hi": 0.15430917194595967,
+        "gamma_lo": 0.09410636327257658,
+        "gamma_hi": 0.1420406940239633,
+        "m_lo": 0.025620849224528078,
+        "m_hi": 0.11793171767758118,
+        "cr": 0.03461330719729248,
+        "ca": 4.2764120994758725
+      },
+      "source": "Experiment 1 config v22 informed_controls (copied unchanged)"
+    }
+  }
 }
