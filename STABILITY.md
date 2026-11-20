@@ -1,8 +1,8 @@
 # Stability
 
 **The repository is private; this package is never published.** `pyproject.toml` carries the trove classifier
-`Private :: Do Not Upload`, which makes PyPI reject an upload. Install a signed release tag (currently `v1.1.0`; later
-`v1.1.N`), never the `release/1.1` branch, or develop from a checkout of `main` (`pip install -e .`); see `docs/CONTRIBUTING.md`.
+`Private :: Do Not Upload`, which makes PyPI reject an upload. Install a signed release tag (currently `v1.2.0`; later
+`v1.2.N`), never the `release/1.2` branch, or develop from a checkout of `main` (`pip install -e .`); see `docs/CONTRIBUTING.md`.
 Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built from a commit and pinned by its SHA-256
 (`docs/operator/install-0.2.md`, plan item T3-2).
 
