@@ -155,6 +155,14 @@ private and is never published.
   locally and attaches its log. Its logic is tested without the wheels (`tests/test_exp2_check_exp1_identity.py`).
 
 ### Changed
+- **Toolchain: the 1.2 line.** researchteam v1.2.0 (`7da258f6`) and agentteams v1.2.1 (`a7ab95e2`) in `toolchain.lock`,
+  and the `proofs` extra at mathAgents v1.2.0 (`bf4716cf`), each under its operator-signed release-line row. The agent
+  files are re-rendered by agentteams 1.2.1 in merge mode (no `--overwrite`): 108 sections keep their local text
+  (`references/pin-evidence/2026-11-20-render-1.2-frozen-sections.md`). The trust roots adopt agentteams 1.2's new
+  text, including its "GitHub management" and "Integration-branch merge authorization" sections; the latter grants
+  nothing on its own (no signed authorization file or integration-branch model exists). New, not yet wired:
+  `.claude/hooks/work-summary-stop.py`. Deferred to a later release: removing the legacy `tool-pandoc` agent files and
+  fully re-rendering 15 Goose recipes that have no fences.
 - **CI checks the script-card follower against every port.** The `port` job of `conformance.yml` now runs
   `tests/test_script_smoke.py` Part B (the `cda.zi` card follower against that port's v15 stream hashes) on the binary
   its conformance step just built, in all seven ports. With `SCRIPT_SMOKE_REQUIRE_PORT` set to the job's port, a cell
