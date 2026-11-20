@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-18T20:03:16.681841+00:00",
+  "generated_at": "2026-11-20T03:36:07.871940+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "claude",
   "source_dir": ".github/agents",
@@ -39,7 +39,7 @@
     },
     {
       "path": "agents/code-hygiene.agent.md",
-      "sha256": "aa89618289b0fc55a83e29a0e668d8ea05fe54f783b1355b08d18f5202e30147"
+      "sha256": "1d0bfec99980340af3d4c108ace1a6ff09c3f94acad7c327b4d4f86fb0d25fe6"
     },
     {
       "path": "agents/cohesion-repairer.agent.md",
@@ -51,11 +51,11 @@
     },
     {
       "path": "agents/conflict-auditor.agent.md",
-      "sha256": "491f3d9e975ac1b454580c1558a2424a81d854d136276f7778f5375cb9e2369b"
+      "sha256": "f95cc13aed8fd28df80e568b86a0b135142bc4c95fdf2fc3adecdb15c382e64f"
     },
     {
       "path": "agents/conflict-resolution.agent.md",
-      "sha256": "e57a57e79bd87285809b07ced54fbe5a32eefd0907f019d362e3b6256da884aa"
+      "sha256": "8dbe1d7ad602e962c2b43b728b2b749b611ca26a4a1ac3d8ab8a006a6f29c611"
     },
     {
       "path": "agents/content-enricher.agent.md",
@@ -171,7 +171,7 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "e5760e8a36e4677538e8a2e0e42e47306d0558cf836aedd762a67322724e7bc9"
+      "sha256": "12d5993528b0b04539f624d3dd3512459db38b9a17e3ff2ed6693e9c51578b46"
     },
     {
       "path": "agents/statement-formalizer.agent.md",
@@ -219,7 +219,7 @@
     },
     {
       "path": "agents/work-summarizer.agent.md",
-      "sha256": "995a7241943b73851992235b3f0ef7fbd69cbe0bfa4c88cc011c8809831d43bb"
+      "sha256": "844ab81aba0a73ba91f70d8a0cb1ab3274e6e1b85f1dad6da4c855fd5d01d579"
     },
     {
       "path": "agents/ztree-expert.agent.md",
@@ -227,7 +227,7 @@
     },
     {
       "path": "copilot-instructions.md",
-      "sha256": "f6292b4fa6b4191d70e99260fb3a5a03e6afa80ba64281bcc419304e803f0229"
+      "sha256": "1bc3abdcf1f2d7122ca7e60c1b272e255962335eb8117d6c337c46b4f77fa82f"
     }
   ],
   "inventory_count": 55,
