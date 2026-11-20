@@ -1,12 +1,13 @@
 """The comprehension battery's paid runner (X10; 20 November 2026): no model calls, no network, no spend.
 
 * the dry run reads no key, needs an explicit setting (X18 is the PI's), and its plan hash moves with the setting,
-  the number of replies and the seams;
+  the number of replies and the seams, and with the gate's code (`gate_sources`);
 * `--live` refuses without a terminal and without its own approval (item X10, not X22) before any key is read;
 * through a fake transport: every call is reserved in the item's ledger, scored against the item's answer and summarised
   beside the uniform-guess baseline; a rerun resumes without repeating a call; a stop records its cause; the cap holds;
 * the shared controls left the X22 runner's plan hash as it was (`afdd668b...`, the hash the PI ran).
 """
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -54,6 +55,21 @@ def test_the_plan_hash_moves_with_setting_n_and_seams(small):
         CP.plan("none", 1, ("cda.zi.nonesuch",))
     with pytest.raises(SystemExit, match="--n"):
         CP.plan("none", 0, (SEAM,))
+
+
+def test_the_plan_hash_covers_the_gate_code(small, monkeypatch):
+    srcs = small["gate_sources"]
+    assert set(srcs) == {"_paid_pilot.py", "k2_preflight.py", "snapshot", "_live_spend.py", "openrouter.py",
+                         "_cause.py", "comprehension_pilot.py", "comprehension_battery.py"}
+    assert srcs["openrouter.py"] == hashlib.sha256((ROOT / "augment/backends/openrouter.py").read_bytes()).hexdigest()
+    assert srcs["_live_spend.py"] == hashlib.sha256((ROOT / "experiments/harness/_live_spend.py").read_bytes()).hexdigest()
+    assert srcs["comprehension_pilot.py"] == hashlib.sha256((EXP2 / "comprehension_pilot.py").read_bytes()).hexdigest()
+    for name in srcs:                       # a change to any one of them names another plan
+        monkeypatch.setattr(CP, "gate_sources", lambda name=name: dict(srcs, **{name: "0" * 64}))
+        assert CP.plan("none", 1, (SEAM,))["plan_sha256"] != small["plan_sha256"]
+    monkeypatch.undo()                      # and the shared controls' hashes are the runner's own
+    monkeypatch.setattr(CP.PP, "gate_sources", lambda: {"_paid_pilot.py": "1" * 64})
+    assert CP.gate_sources()["_paid_pilot.py"] == "1" * 64
 
 
 @pytest.fixture(scope="module")

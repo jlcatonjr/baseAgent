@@ -40,7 +40,8 @@ def test_c3_c4_the_pilot_check_refuses_in_order(R):
 def test_the_plan_covers_the_files_that_enforce_the_gate(R):
     """@security's mitigation 1: _paid_pilot.py, K2's formula and the price snapshot are in the plan's hash."""
     c = R["pilot_check"]
-    assert c["gate_sources_recorded"] == ["_paid_pilot.py", "k2_preflight.py", "snapshot"]
+    assert c["gate_sources_recorded"] == ["_cause.py", "_live_spend.py", "_paid_pilot.py", "k2_preflight.py",
+                                            "openrouter.py", "snapshot"]
     assert c["gate_file_changed_hash"] is True and "plan recomputed now differs" in c["gate_file_changed"]
 
 
