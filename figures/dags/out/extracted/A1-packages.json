@@ -53,7 +53,7 @@
     }
    ],
    "from": "augment",
-   "label": "6",
+   "label": "7",
    "rel": "imports",
    "to": "augment.backends"
   },
@@ -108,12 +108,12 @@
   {
    "evidence": [
     {
-     "lines": "46",
-     "path": "baseagent/production/failure_labels.py"
+     "lines": "27",
+     "path": "baseagent/production/decider.py"
     }
    ],
    "from": "baseagent.production",
-   "label": "7",
+   "label": "8",
    "rel": "imports",
    "to": "augment"
   },
@@ -125,7 +125,7 @@
     }
    ],
    "from": "baseagent.production",
-   "label": "12",
+   "label": "11",
    "rel": "imports",
    "to": "augment.backends"
   },
@@ -576,7 +576,7 @@
    ],
    "id": "augment",
    "kind": "package",
-   "label": "augment\n(12 modules)"
+   "label": "augment\n(13 modules)"
   },
   {
    "cluster": "augment",
@@ -807,6 +807,7 @@
    "Projects/AgenticCapital/experiment1/sim/screen.py",
    "Projects/AgenticCapital/experiment1/sim/screen02.py",
    "augment/__init__.py",
+   "augment/_cause.py",
    "augment/ask_line.py",
    "augment/backends/__init__.py",
    "augment/backends/augmented_goose_backend.py",
@@ -946,7 +947,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "c4d025093d83d52d87416315396f9bd27410363f952541027ce109b8c4fafb43",
+  "inputs_sha256": "70e40d36a6b45d10f005a1eb5ec3bf89adc6fc9a75d9a06d46f2cf9f9bb764b0",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

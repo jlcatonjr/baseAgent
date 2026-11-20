@@ -78,6 +78,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
+from augment import _cause as CAUSE  # noqa: E402
 from augment.backends import openrouter as OR  # noqa: E402
 from augment.script import registry, render  # noqa: E402
 from experiments.harness import _live_spend as LS  # noqa: E402
@@ -341,9 +342,9 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
 
 def stop_cause(exc: BaseException, key: str) -> str:
     """The cause of a failed attempt, as the transport reported it (curl's exit code and message, or the HTTP status
-    and the API's error), redacted by `OR.scrub_cause`: the key, bearer tokens and credential-shaped runs removed, one
-    line, at most `OR.CAUSE_CHARS` characters."""
-    return OR.scrub_cause(exc, key)
+    and the API's error), redacted by `augment._cause.scrub_cause`: the key, bearer tokens and credential-shaped runs
+    removed, one line, at most `CAUSE.CAUSE_CHARS` characters."""
+    return CAUSE.scrub_cause(exc, key)
 
 
 def failures_path(calls_path: pathlib.Path) -> pathlib.Path:

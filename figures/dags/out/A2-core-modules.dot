@@ -29,6 +29,7 @@ digraph "A2-core-modules" {
   }
   subgraph "cluster_augment" { label="augment" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "augment" [label="augment" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/__init__.py:"];
+    "augment._cause" [label="augment._cause" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/_cause.py:"];
     "augment.ask_line" [label="augment.ask_line" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/ask_line.py:"];
     "augment.caveat" [label="augment.caveat" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/caveat.py:"];
     "augment.example" [label="augment.example" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/example.py:"];
@@ -58,6 +59,7 @@ digraph "A2-core-modules" {
   "augment" -> "augment.llm_choice" [style=solid color="#52514e" arrowhead=normal];
   "augment" -> "augment.manager" [style=solid color="#52514e" arrowhead=normal];
   "augment" -> "augment.validity" [style=solid color="#52514e" arrowhead=normal];
+  "augment._cause" -> "augment.backends.openrouter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.augmented_goose_backend" -> "augment.backends.goose_adapter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.augmented_goose_backend" -> "augment.backends.reference_adapter" [style=solid color="#52514e" arrowhead=normal];
   "augment.backends.openrouter" -> "augment.backends.reply" [style=solid color="#52514e" arrowhead=normal];

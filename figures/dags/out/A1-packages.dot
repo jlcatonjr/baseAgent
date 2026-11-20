@@ -28,7 +28,7 @@ digraph "A1-packages" {
     "models.sugarscape" [label="models/sugarscape (4 files)\n(4 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:"];
   }
   subgraph "cluster_augment" { label="Augmentation (LLM capability)" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "augment" [label="augment\n(12 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/__init__.py:"];
+    "augment" [label="augment\n(13 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/__init__.py:"];
     "augment.backends" [label="augment.backends\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/backends/__init__.py:"];
   }
   subgraph "cluster_core" { label="Core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
@@ -57,13 +57,13 @@ digraph "A1-packages" {
   "__L4" -> "__L5" [style=invis weight=50];
   "__L5" -> "__L6" [style=invis weight=50];
   "__L6" -> "__L7" [style=invis weight=50];
-  "augment" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="6"];
+  "augment" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="7"];
   "augment" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
   "baseagent" -> "augment" [style=dashed color="#b42323" arrowhead=normal constraint=false label="1"];
   "baseagent.checks" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="4"];
   "baseagent.checks" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="9"];
-  "baseagent.production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="7"];
-  "baseagent.production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="12"];
+  "baseagent.production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="8"];
+  "baseagent.production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="11"];
   "baseagent.production" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="1"];
   "cycle:baseagent.markets+baseagent.markets.cda" -> "augment" [style=solid color="#52514e" arrowhead=normal label="16"];
   "cycle:baseagent.markets+baseagent.markets.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="12"];

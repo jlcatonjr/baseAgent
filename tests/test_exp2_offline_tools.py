@@ -319,7 +319,7 @@ def test_a_transport_stop_prints_and_records_its_scrubbed_cause(tmp_path, monkey
     rows = [json.loads(x) for x in fails.read_text().splitlines()]
     assert len(rows) == 1 and rows[0]["kind"] == "BackendError" and rows[0]["i"] == 1
     assert "curl exit 28" in rows[0]["cause"] and key not in fails.read_text()
-    assert len(rows[0]["cause"]) <= RP.OR.CAUSE_CHARS
+    assert len(rows[0]["cause"]) <= RP.CAUSE.CAUSE_CHARS
     s = RP.run_live(p, a, key, transport=good)                 # the resume counts the failure in the summary
     assert s["failed_attempts"] == 1 and s["failures"][0]["cause"].startswith("curl exit 28")
     assert sum(c["calls"] for c in s["cells"]) == 10

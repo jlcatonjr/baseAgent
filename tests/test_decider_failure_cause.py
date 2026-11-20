@@ -1,6 +1,6 @@
-"""A failed call's cause is kept, redacted (20 Nov 2026; the PI's plan B report): `augment.backends.openrouter.
+"""A failed call's cause is kept, redacted (20 Nov 2026; the PI's plan B report): `augment._cause.
 scrub_cause`, used by the reasoning-pilot runner (with its key) and by the production decider and call log (without)."""
-from augment.backends import openrouter as OR
+from augment import _cause as C
 from baseagent.production import decider as DC
 
 KEY = "sk-or-v1-" + "a1b2c3d4" * 8
@@ -11,7 +11,7 @@ def test_the_cause_is_one_line_capped_and_redacted_without_a_key():
     cause = DC.failure_cause(exc)
     assert cause.startswith("HTTP 502: API error 502: upstream timed out")
     assert KEY not in cause and "a1b2c3d4a1b2c3d4" not in cause and "\n" not in cause
-    assert len(DC.failure_cause(RuntimeError("x " * 1000))) <= OR.CAUSE_CHARS
+    assert len(DC.failure_cause(RuntimeError("x " * 1000))) <= C.CAUSE_CHARS
     assert DC.failure_cause(RuntimeError()) == "(no message)"
 
 
@@ -22,17 +22,17 @@ def test_a_curl_timeout_keeps_its_exit_code():
 
 def test_a_key_other_than_the_one_given_is_still_removed():
     other = "sk-or-v1-" + "f" * 64
-    cause = OR.scrub_cause(RuntimeError(f"bad key {other}"), key="sk-or-v1-" + "0" * 64)
+    cause = C.scrub_cause(RuntimeError(f"bad key {other}"), key="sk-or-v1-" + "0" * 64)
     assert other not in cause and "f" * 32 not in cause
 
 
 def test_a_key_body_without_its_prefix_is_removed_and_so_are_long_identifiers():
     body = "a1b2c3d4" * 8                                     # 64 characters: a key's body, or a sha256: both go
-    assert body not in OR.scrub_cause(RuntimeError(f"id {body}"))
+    assert body not in C.scrub_cause(RuntimeError(f"id {body}"))
 
 
 def test_control_and_bidi_characters_never_reach_the_cause():
-    cause = OR.scrub_cause(RuntimeError("HTTP 500: \x1b[2J\x1b]0;owned\x07 ok ‮gnp.exe⁦ \x9b31m"))
+    cause = C.scrub_cause(RuntimeError("HTTP 500: \x1b[2J\x1b]0;owned\x07 ok ‮gnp.exe⁦ \x9b31m"))
     assert not any(c in cause for c in ("\x1b", "\x07", "‮", "⁦", "\x9b"))
     assert cause.startswith("HTTP 500:")
 
