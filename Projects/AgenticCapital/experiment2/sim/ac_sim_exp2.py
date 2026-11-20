@@ -26,9 +26,11 @@ the Experiment 2 approval is minted after the identity-freeze gate. One simulati
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
+import pathlib
 import random
 import sys
 from collections import defaultdict
@@ -193,6 +195,7 @@ class Run:
 
     def __init__(self, world, arm, Q, seed, periods=None, record=True, decider=None, expect=None, run_info=None,
                  fixture=False, **production):
+        _check_pilot_seed(seed, run_info, decider, production)      # X15, C7: before anything is built or asked
         self.arm = resolve_arm(arm); self.label = self.arm['label']
         # every script arm (an LLM cell or an X20 control) is an 'llm' run to the production layer (endowment custody
         # grants its traders their handles); `control` names the control, if any
@@ -442,6 +445,9 @@ def complete_blocks(results, namespace='confirmatory'):
     (block, arm label) -> a finished run's result (None if it did not finish)."""
     want = set(required_arms())
     by = defaultdict(set)
+    if namespace == 'confirmatory' and any(((res or {}).get('run_info') or {}).get('namespace') == 'pilot'
+                                           for res in results.values()):
+        raise ValueError('the confirmatory analysis refuses planning-pilot runs (X15: the pilot is excluded)')
     for (block, label), res in results.items():
         if res is not None and res.get('seed') == block_seed(block, namespace):
             by[block].add(label)
@@ -476,13 +482,16 @@ def _arm_of(label):
     return label
 
 
-def run_block(block, llm_client_for, journal_dir, namespace='confirmatory', periods=None, retries=1, world='symmetric'):
+def run_block(block, llm_client_for, journal_dir, namespace='confirmatory', periods=None, retries=1, world='symmetric',
+              gate=None, run_extra=None):
     """One block (X17, X19, X20): its schedule written first, then every required arm on the block's seed in the
     scheduled order. LLM cells are journaled (`<journal_dir>/block-<b>/<label>.jsonl`); a run stopped by the provider
     (InfrastructureInterrupt) is resumed on the same seed from its journal, at most `retries` times, with a fresh
     client from `llm_client_for(label)`. Controls and rule arms run unjournaled (no model is called). After the block,
     each control must equal its plain twin exactly (`control_matches_twin`), or the block halts. Returns
-    {label: result}; a run that could not finish is None (so the block is incomplete)."""
+    {label: result}; a run that could not finish is None (so the block is incomplete). `gate` (the planning pilot's
+    spend gate, X15) is handed to every LLM run and resumption; `run_extra` is added to every run's `run_info` and
+    may never replace one of its own fields (block, namespace, seed, cell, position, attempt)."""
     d = os.path.join(journal_dir, f'block-{block}')
     os.makedirs(d, exist_ok=False)
     sched = write_block_schedule(os.path.join(d, 'schedule.json'), block, namespace)
@@ -490,18 +499,22 @@ def run_block(block, llm_client_for, journal_dir, namespace='confirmatory', peri
     for pos, label in enumerate(sched['order']):
         arm = _arm_of(label)
         info = block_run_info(block, label, pos, 1, namespace)
+        clash = set(run_extra or {}) & set(info)
+        if clash:
+            raise ValueError(f'run_extra may not replace a run\'s own fields: {sorted(clash)}')
+        info.update(run_extra or {})
         a = resolve_arm(arm)
         if a['policy'] == 'llm':
             path = os.path.join(d, f'{label}.jsonl')
             from baseagent.production import journal as J
             try:
                 out[label] = run_one(world, arm, None, seed, periods=periods, run_info=info,
-                                     client=llm_client_for(label), journal=J.Journal(path))
+                                     client=llm_client_for(label), journal=J.Journal(path), gate=gate)
             except DC.InfrastructureInterrupt:
                 out[label] = None
                 for _ in range(retries):
                     try:
-                        out[label] = J.resume_from_journal(path, llm_client_for(label))
+                        out[label] = J.resume_from_journal(path, llm_client_for(label), gate=gate)
                         break
                     except DC.InfrastructureInterrupt:
                         continue
@@ -542,3 +555,217 @@ def paid_client_for(profile, **kw):
     ID.require_paid_exp2(sys.modules[__name__])
     from baseagent.production import llm_runner as LR
     return LR.client_for(profile, **kw).for_run()
+
+
+# ------------------------------------------------------------------------------------------------ the planning pilot
+# X15 (built 2026-11-20 under @security's CONDITIONAL PASS, exp2-planning-pilot-gate-2026-11-20, C1-C8; the operator's
+# choices: a light gate like the X22 pilot, a draft configuration and open X10/X18 allowed, the pilot seed namespace
+# enforced). Design: Projects/AgenticCapital/integration/exp2-planning-pilot-gate-2026-11-20/DESIGN.md.
+#   * `pilot_plan`: the plan (configuration and code identity hashes, cells, blocks, periods, profile, namespace
+#     `pilot`, the bounds on calls and attempts). The approved cap must cover the no-retry bound, as for the X22 pilot
+#     (the operator's ruling, 2026-11-20, on C6); the bound counting infra_retries and run_block's resumes is computed
+#     and shown beside it. The ceiling on any X15 approval is $100 (the operator, 2026-11-20);
+#   * `pilot_run`: its own entry point (C2): sets PILOT_SCOPE, whose only effect is that llm_runner.require_verified
+#     calls identity.require_pilot_exp2 (which re-verifies everything, on every client build: C1, C3, C4), and runs the
+#     plan's blocks in the pilot namespace through `PilotGate`, which reserves every attempt in the item's fixed USD
+#     ledger on the production path and checks who served each reply (C5, C6);
+#   * Run refuses a seed that is not a planned pilot block's while PILOT_SCOPE is set, and a pilot-namespace run with
+#     a production client while it is not; complete_blocks refuses pilot runs on the confirmatory analysis (C7);
+#   * every run's run_info records the plan, the code identity, `draft` and the open `pending_decisions`, and the
+#     commit, interpreter and renderer (C3, C8). The pilot writes no pins, approvals or configuration (C8).
+PILOT_ITEM = 'X15'
+PILOT_APPROVAL = 'Projects/AgenticCapital/experiment2/approvals/X15-planning-pilot.json'   # from the repository root
+PILOT_LEDGER_DIR = 'exp2-planning-pilot'
+PILOT_CAP_CEILING_USD = 100.0
+PILOT_RETRIES = 1                     # run_block's resumes of a stopped run
+PILOT_WORLD = 'symmetric'
+PILOT_SCOPE = None                    # set only by pilot_run, for the length of its run
+
+
+def _pilot_controls():
+    """The paid-pilot controls shared with the X22 and X10 runners (`experiments/exp2/_paid_pilot.py`). The pilot runs
+    from a checkout (the operator's choice: no wheel), whose `experiments/` holds them."""
+    if FRAMEWORK_SOURCE != 'checkout':
+        raise RuntimeError('the planning pilot runs from a checkout (EXP2_FRAMEWORK=checkout)')
+    import importlib
+    return importlib.import_module('experiments.exp2._paid_pilot')
+
+
+def _check_pilot_seed(seed, run_info, decider, production):
+    """C7: while PILOT_SCOPE is set, a run must be a planned pilot block's, on that block's own pilot seed; while it is
+    not, a run labelled with the pilot namespace may not use a production client."""
+    info = run_info or {}
+    if PILOT_SCOPE is not None:
+        plan = PILOT_SCOPE['plan']
+        b = info.get('block')
+        if info.get('namespace') != 'pilot' or b not in plan['blocks'] or seed != block_seed(b, 'pilot'):
+            raise ValueError(f'the planning pilot runs only its planned blocks on their pilot seeds (block {b!r}, '
+                             f'seed {seed!r})')
+        return
+    if info.get('namespace') == 'pilot':
+        client = getattr(decider, 'client', None) if decider is not None else production.get('client')
+        if getattr(DC._live(client), 'production', False):
+            raise ValueError('a pilot-namespace run with a production client runs only through pilot_run (X15)')
+
+
+def _render_bound(PP, be, snap, max_tokens):
+    """The largest K2 worst case of any first card a cell's trader is shown, padded by a quarter for the period facts
+    a later card adds. The gate reserves each request's own worst case; this only sizes the plan."""
+    from augment.script import render
+    from experiments.harness.k2_preflight import worst_case
+    w = CFG['worlds'][PILOT_WORLD]
+    facts = dict(turns=CFG['quote_turns_per_period'], quiescence=CFG['quiescence_ticks'], Q=None)
+    worst = 0.0
+    for cell in cells():
+        arm = resolve_arm(cell)
+        m = build_model(cell, PILOT_WORLD, 0)
+        if len(m.agents) != len(w['values']) + len(w['costs']):
+            raise ValueError(f'cell {cell}: {len(m.agents)} traders, not the world\'s')
+        for ag in m.agents:
+            if getattr(ag, 'period_facts', None) is None:
+                ag.period_facts = dict(facts)
+            card = render(cda_seam(arm['seam']), ag, tools=CFG['llm']['tools'], extras=tuple(arm['extras']),
+                          draws=CFG['llm']['draws'])
+            text = card.text + ' ' * (len(card.text) // 4)
+            worst = max(worst, worst_case(snap, PP.PIN, be._request(text), max_tokens))
+    return worst
+
+
+def pilot_plan(blocks, setting, periods=None, code_sha256=None):
+    """The planning pilot's plan and its worst case (X15). `setting` is the reasoning setting (X18 may still be open:
+    the plan names the one it runs). `code_sha256`: the code identity's hash when the caller has just recomputed it
+    (require_pilot_exp2 has), else it is recomputed here. The plan records the hashes of the files that enforce the
+    gate and bound the spend (`_paid_pilot.gate_sources`), so a change to any of them changes the plan's hash."""
+    PP = _pilot_controls()
+    if setting not in PP.SETTINGS:
+        raise ValueError(f'setting must be one of {sorted(PP.SETTINGS)}')
+    bl = sorted({int(b) for b in blocks})
+    if not bl or bl[0] < 1:
+        raise ValueError('blocks must be positive integers')
+    periods = periods or CFG['periods_per_run']
+    prof = PP.profile_for(setting)
+    be = PP.OR.ChatBackend.from_profile(prof, transport=PP.refusing_transport)
+    snap = PP.OR.load_snapshot(PP.SLUG)
+    per_call = _render_bound(PP, be, snap, PP.SETTINGS[setting]['max_tokens'])
+    w = CFG['worlds'][PILOT_WORLD]
+    traders = len(w['values']) + len(w['costs'])
+    budget, infra = CFG['llm']['trader_budget_paid'], CFG['llm']['infra_retries']
+    calls_per_run = traders * budget                      # successful calls: the per-trader budget binds them
+    attempts_per_run = calls_per_run * (1 + infra) * (1 + PILOT_RETRIES)
+    runs = len(bl) * len(cells())
+    body = dict(item=PILOT_ITEM, namespace='pilot', config_sha256=_sha_file(CONFIG_PATH),
+                code_sha256=code_sha256 or ID._canon_sha(compose_identity()), gate_sources=PP.gate_sources(),
+                draft=CFG.get('draft'),
+                pending_decisions=CFG.get('pending_decisions'), world=PILOT_WORLD, blocks=bl,
+                seeds={str(b): block_seed(b, 'pilot') for b in bl}, cells=cells(), required_arms=required_arms(),
+                periods=periods, setting=setting, profile=prof, trader_budget=budget, infra_retries=infra,
+                retries=PILOT_RETRIES, per_call_worst_case_usd=per_call, calls_per_run=calls_per_run,
+                attempts_per_run=attempts_per_run, llm_runs=runs)
+    # The cap the approval must cover is the no-retry bound, as for the X22 pilot (the operator, 2026-11-20): every
+    # successful call at its worst case. Failed attempts are still reserved in the ledger as they happen, so the
+    # approved cap stays a hard stop. The bound counting every retry and resume (C6) is computed and printed beside it.
+    return dict(body, total_worst_case_usd=per_call * calls_per_run * runs,
+                worst_case_with_retries_usd=per_call * attempts_per_run * runs, plan_sha256=PP.plan_sha256(body))
+
+
+def verify_pilot(scope):
+    """Called by identity.require_pilot_exp2 on every client build: the plan recomputed now must hash to the scope's,
+    and the X15 approval must pass the shared gate (byte-identical on origin/main; item X15; the operator's go; the
+    PI's D26; a cap within PILOT_CAP_CEILING_USD and above the plan's worst case; the @security live-spend row naming
+    this plan's sha256; no HALT on X15)."""
+    import pathlib
+    PP = _pilot_controls()
+    p = pilot_plan(**scope['args'], code_sha256=scope.get('code_sha256_now'))
+    if p['plan_sha256'] != scope['plan']['plan_sha256']:
+        raise RuntimeError('the planning pilot refuses: the plan recomputed now differs from the scope\'s')
+    try:
+        a = PP.check_approval(p, item=PILOT_ITEM, approval=pathlib.Path(PILOT_APPROVAL),
+                              cap_ceiling=PILOT_CAP_CEILING_USD, worktree_root=pathlib.Path(FRAMEWORK_CHECKOUT))
+    except SystemExit as e:                                   # the shared gate's refusal, as the production layer's
+        raise RuntimeError(str(e)) from None
+    return dict(plan=p, approval=a)
+
+
+class PilotGate:
+    """The planning pilot's spend gate (C5, C6): the decider calls it before every attempt and after every receipt, on
+    the production path. Each attempt reserves its own K2 worst case in X15's fixed ledger (refused, as a budget stop,
+    when the cap would be passed), settles at the reported cost (else at the reservation), and every reply's provider
+    and model must be the pinned ones."""
+
+    def __init__(self, plan, cap):
+        self.PP = PP = _pilot_controls()
+        from experiments.harness.k2_preflight import worst_case
+        self._wc = worst_case
+        self.budget = PP.Budget(cap, PP.ledger_path(PILOT_LEDGER_DIR))
+        self.be = PP.OR.ChatBackend.from_profile(plan['profile'], transport=PP.refusing_transport)
+        self.snap = PP.OR.load_snapshot(PP.SLUG)
+        self.max_tokens = plan['profile']['max_tokens']
+        self.capped = False
+
+    def before_request(self, run, rid, text):
+        wc = self._wc(self.snap, self.PP.PIN, self.be._request(text), self.max_tokens)
+        info = getattr(run, 'run_info', None) or {}
+        try:
+            lid = self.budget.reserve(wc, f"b{info.get('block')}/{info.get('cell')}/r{rid}")
+        except self.PP.Refused:
+            self.capped = True
+            return None                                       # the cap: the decider stops the run as a budget stop
+        return {'pilot_reserve': wc, 'pilot_ledger': lid}
+
+    def settle(self, run, req, recv):
+        if 'pilot_ledger' in req:
+            self.budget.settle(req['pilot_ledger'], (recv.get('meta') or {}).get('cost'), req['pilot_reserve'])
+        return {}
+
+    def after_error(self, run, recv):
+        return None
+
+    def after_receipt(self, run, recv):
+        self.PP.check_served(recv.get('meta') or {})
+
+
+@contextlib.contextmanager
+def pilot_scope(p, setting, periods):
+    """PILOT_SCOPE for the length of the block: it only selects identity.require_pilot_exp2, which re-verifies."""
+    global PILOT_SCOPE
+    PILOT_SCOPE = dict(plan=p, args=dict(blocks=p['blocks'], setting=setting, periods=periods))
+    try:
+        yield PILOT_SCOPE
+    finally:
+        PILOT_SCOPE = None
+
+
+def pilot_run(p, key, journal_dir=None):
+    """X15's entry point (C2), for the plan `p` (pilot_plan): the gate first (identity.require_pilot_exp2, again on
+    every client build), then the plan's blocks in the pilot namespace. A budget stop at the cap ends the pilot.
+    Returns each LLM cell's efficiency per block, its mean and variance."""
+    import statistics
+    from augment.script import RENDERER_VERSION
+    from baseagent.production import llm_runner as LR
+    PP = _pilot_controls()
+    setting, periods = p['setting'], (p['periods'] if p['periods'] != CFG['periods_per_run'] else None)
+    results = {}
+    with pilot_scope(p, setting, periods):
+        rec = ID.require_pilot_exp2(sys.modules[__name__])
+        gate = PilotGate(p, rec['approval']['spend_cap_usd'])
+        jd = journal_dir or os.path.join(str(PP.common_root()), 'tmp', PILOT_LEDGER_DIR, 'journals',
+                                         p['plan_sha256'][:12])
+        os.makedirs(jd, exist_ok=True)
+        extra = dict(plan_sha256=p['plan_sha256'], code_sha256=p['code_sha256'], draft=p['draft'],
+                     pending_decisions=p['pending_decisions'], commit=PP.head_commit(pathlib.Path(FRAMEWORK_CHECKOUT)),
+                     python=sys.version.split()[0], renderer=RENDERER_VERSION)
+        for b in p['blocks']:
+            for label, res in run_block(b, lambda _label: LR.client_for(p['profile'], key=key).for_run(), jd,
+                                        namespace='pilot', periods=periods, world=PILOT_WORLD, gate=gate,
+                                        run_extra=extra).items():
+                results[(b, label)] = res
+            if gate.capped:
+                break                                         # the cap was reached: no later block can call
+    out = {}
+    for cell in cells():
+        effs = [results[(b, cell)]['efficiency_mean'] for b in p['blocks']
+                if results.get((b, cell)) is not None and results[(b, cell)].get('efficiency_mean') is not None]
+        out[cell] = dict(runs=len(effs), efficiency=effs, mean=(statistics.fmean(effs) if effs else None),
+                         variance=(statistics.variance(effs) if len(effs) > 1 else None))
+    return dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], setting=setting,
+                capped=gate.capped, cells=out)

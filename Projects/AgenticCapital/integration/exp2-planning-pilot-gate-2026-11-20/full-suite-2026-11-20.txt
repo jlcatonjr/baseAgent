@@ -1,0 +1,577 @@
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+...........s............................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+...........................................s............................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+..................................................................FFFFFF [ 39%]
+FFF..................................................................... [ 41%]
+...............................................................s........ [ 43%]
+......................................................sssssss........... [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+...........s............................................................ [ 51%]
+............................................s.....................s..... [ 53%]
+..............ssss...................................................... [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+................................sssssssss..sssss.........sssss.......... [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 74%]
+............................................ssssssss.................... [ 75%]
+....................................ss....................ss.ss......... [ 77%]
+....s................................................................... [ 79%]
+..........sssssssss..................................................... [ 80%]
+........................................................................ [ 82%]
+....................................................................ssss [ 84%]
+.ss.......ssssssssssssssssssss.......................................... [ 86%]
+...................................................................sssss [ 87%]
+ssssssssssssss...................................................F...... [ 89%]
+........................F.F............................................. [ 91%]
+........................................................................ [ 92%]
+.........................................ss...s........s................ [ 94%]
+.s...........F.F.F.F.F.F.......s........................................ [ 96%]
+....................................ssssssssssssssssssssssssssssssssssss [ 98%]
+ssssssssssssssssss..ss.sssssss..s...................................ssss [ 99%]
+.......                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)-statement_formalizer] _
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com3')
+role = 'statement_formalizer'
+command = "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com3/rollout-subagent-statement_formalizer-0.160.1.jsonl', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)")
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com3/rollout-subagent-statement_formalizer-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com3'), source='subagent', role='statement_formalizer')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+_ test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)-lean_prover] _
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com4')
+role = 'lean_prover'
+command = "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com4/rollout-subagent-lean_prover-0.160.1.jsonl', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)")
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com4/rollout-subagent-lean_prover-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com4'), source='subagent', role='lean_prover')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+_ test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)-counterexample_hunter] _
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com5')
+role = 'counterexample_hunter'
+command = "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com5/rollout-subagent-counterexample_hunter-0.160.1.jsonl', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)")
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com5/rollout-subagent-counterexample_hunter-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com5'), source='subagent', role='counterexample_hunter')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+_ test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)-statement_formalizer] _
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com6')
+role = 'statement_formalizer'
+command = "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...draft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...draft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com6/rollout-subagent-statement_formalizer-0.160.1.jsonl', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)")
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com6/rollout-subagent-statement_formalizer-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com6'), source='subagent', role='statement_formalizer')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+_ test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)-lean_prover] _
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com7')
+role = 'lean_prover'
+command = "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...draft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...draft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com7/rollout-subagent-lean_prover-0.160.1.jsonl', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)")
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com7/rollout-subagent-lean_prover-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com7'), source='subagent', role='lean_prover')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+_ test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)-counterexample_hunter] _
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com8')
+role = 'counterexample_hunter'
+command = "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...draft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': "draft() { cat <<'MATHAGENTS_DRAFT_a1b2...draft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)"}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com8/rollout-subagent-counterexample_hunter-0.160.1.jsonl', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)")
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com8/rollout-subagent-counterexample_hunter-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com8'), source='subagent', role='counterexample_hunter')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+______ test_lean_roles_keep_their_commands[command3-statement_formalizer] ______
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com9')
+role = 'statement_formalizer'
+command = ['/bin/zsh', '-lc', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / ...)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': ['/bin/zsh', '-lc', "draft() { cat <<'M...}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': ['/bin/zsh', '-lc', "draft() { cat <<'M...}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com9/rollout-subagent-statement_formalizer-0.160.1.jsonl', ['/bin/zsh', '-lc', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / ...)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"])
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com9/rollout-subagent-statement_formalizer-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com9'), source='subagent', role='statement_formalizer')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+__________ test_lean_roles_keep_their_commands[command3-lean_prover] ___________
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com10')
+role = 'lean_prover'
+command = ['/bin/zsh', '-lc', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / ...)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': ['/bin/zsh', '-lc', "draft() { cat <<'M...}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': ['/bin/zsh', '-lc', "draft() { cat <<'M...}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com10/rollout-subagent-lean_prover-0.160.1.jsonl', ['/bin/zsh', '-lc', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / ...)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"])
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com10/rollout-subagent-lean_prover-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com10'), source='subagent', role='lean_prover')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+_____ test_lean_roles_keep_their_commands[command3-counterexample_hunter] ______
+
+tmp_path = PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com11')
+role = 'counterexample_hunter'
+command = ['/bin/zsh', '-lc', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / ...)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]
+
+    @pytest.mark.parametrize("role", ["statement_formalizer", "lean_prover", "counterexample_hunter"])
+    @pytest.mark.parametrize("command", [
+        "cd lean && lake build AgenticCapitalWIP",
+        LEAN_PIPE,
+        LEAN_PIPE_PY,
+        ["/bin/zsh", "-lc", LEAN_PIPE],
+        "mathagents run validate_dossier my-slug",
+        "mathagents status",
+    ])
+    def test_lean_roles_keep_their_commands(tmp_path, role, command):
+>       assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
+E       assert 2 == 0
+E        +  where 2 = _run({'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': ['/bin/zsh', '-lc', "draft() { cat <<'M...}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]}, 'tool_name': 'Bash', ...})
+E        +    where {'hook_event_name': 'PreToolUse', 'session_id': 's', 'tool_input': {'command': ['/bin/zsh', '-lc', "draft() { cat <<'M...}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"]}, 'tool_name': 'Bash', ...} = _bash('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com11/rollout-subagent-counterexample_hunter-0.160.1.jsonl', ['/bin/zsh', '-lc', "draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / ...)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)"])
+E        +      where '/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com11/rollout-subagent-counterexample_hunter-0.160.1.jsonl' = _transcript(PosixPath('/private/var/folders/gt/3gm3rnvj7bdgc__9sdw81dc80000gn/T/pytest-of-jamescaton/pytest-465/test_lean_roles_keep_their_com11'), source='subagent', role='counterexample_hunter')
+
+tests/test_codex_confine_hook.py:169: AssertionError
+__________________ test_trade_backend_selection_is_either_or ___________________
+
+    def test_trade_backend_selection_is_either_or():
+        """Stage B: `nn` self-provisions a frozen backend and runs; `llm` requires an injected backend;
+        unknown modes and `exchange + llm_agents` are rejected. (Backend behaviour lives in
+        test_sugarscape_exchange_backends.py.)"""
+>       assert SugarscapeModel(n=5, seed=1, exchange=True, decisions="nn")._trade_manager is not None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sugarscape_exchange.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+models/sugarscape.py:381: in __init__
+    trade_backend = default_markup_backend(seed=seed)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seed = 1, steps = 5
+
+    def default_markup_backend(seed: int = 0, steps: int = 5) -> SklearnMarkupBackend:
+        """Train (offline, deterministically) and FREEZE a small MLP markup policy, returning it as a
+        `ModelBackend`. Fixed `random_state`/data ⇒ identical weights every construction ⇒ reproducible runs.
+    
+        scikit-learn is imported here, inside the injected backend — never at `models/` import time."""
+        import warnings
+    
+>       from sklearn.exceptions import ConvergenceWarning
+E       ModuleNotFoundError: No module named 'sklearn'
+
+augment/backends/sklearn_markup_backend.py:103: ModuleNotFoundError
+______________ test_nn_backend_is_deterministic_and_forms_prices _______________
+
+    def test_nn_backend_is_deterministic_and_forms_prices():
+>       a = SugarscapeModel(n=120, seed=13, exchange=True, decisions="nn").run(20)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sugarscape_exchange_backends.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+models/sugarscape.py:381: in __init__
+    trade_backend = default_markup_backend(seed=seed)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seed = 13, steps = 5
+
+    def default_markup_backend(seed: int = 0, steps: int = 5) -> SklearnMarkupBackend:
+        """Train (offline, deterministically) and FREEZE a small MLP markup policy, returning it as a
+        `ModelBackend`. Fixed `random_state`/data ⇒ identical weights every construction ⇒ reproducible runs.
+    
+        scikit-learn is imported here, inside the injected backend — never at `models/` import time."""
+        import warnings
+    
+>       from sklearn.exceptions import ConvergenceWarning
+E       ModuleNotFoundError: No module named 'sklearn'
+
+augment/backends/sklearn_markup_backend.py:103: ModuleNotFoundError
+_______________ test_degradation_guard_compares_backend_to_rule ________________
+
+    def test_degradation_guard_compares_backend_to_rule():
+>       g = compare_trade_backend_to_rule(seed=SEED, decisions="nn", n=120, steps=20)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_sugarscape_exchange_backends.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+models/sugarscape.py:1184: in compare_trade_backend_to_rule
+    aug = SugarscapeModel(n=n, seed=seed, exchange=True, decisions=decisions, backend=backend,
+models/sugarscape.py:381: in __init__
+    trade_backend = default_markup_backend(seed=seed)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+seed = 42, steps = 5
+
+    def default_markup_backend(seed: int = 0, steps: int = 5) -> SklearnMarkupBackend:
+        """Train (offline, deterministically) and FREEZE a small MLP markup policy, returning it as a
+        `ModelBackend`. Fixed `random_state`/data ⇒ identical weights every construction ⇒ reproducible runs.
+    
+        scikit-learn is imported here, inside the injected backend — never at `models/` import time."""
+        import warnings
+    
+>       from sklearn.exceptions import ConvergenceWarning
+E       ModuleNotFoundError: No module named 'sklearn'
+
+augment/backends/sklearn_markup_backend.py:103: ModuleNotFoundError
+_______________ test_the_planner_plans_under_v17_only_when_asked _______________
+
+    def test_the_planner_plans_under_v17_only_when_asked():
+        code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+                " print(os.path.basename(P.CFG_PATH))")
+>       assert _child(code, None) == "experiment1_v16.json"
+               ^^^^^^^^^^^^^^^^^^
+
+tests/test_t51_v17.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = "import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))"
+env_config = None
+
+    def _child(code, env_config):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT)}
+        if env_config is not None:
+            env["EXP1_CONFIG"] = env_config
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+>       assert r.returncode == 0, r.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))
+E                                                                                                 ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/jamescaton/githubrepositories/baseAgent.worktrees/pilot-gate/Projects/AgenticCapital/experiment1/analysis/planner.py", line 38, in <module>
+E             import numpy as np
+E         ModuleNotFoundError: No module named 'numpy'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/jamescaton/githubrepositories/baseAgent.worktrees/pin-v1.2.0/.venv/bin/python', '-c', ".../analysis/planner.py", line 38, in <module>\n    import numpy as np\nModuleNotFoundError: No module named \'numpy\'\n').returncode
+
+tests/test_t51_v17.py:51: AssertionError
+____________________ test_the_runner_and_planner_accept_v18 ____________________
+
+    def test_the_runner_and_planner_accept_v18():
+        code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+                " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+        assert _child(code, "experiment1_v18.json") == "experiment1_v18.json"
+        code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+                " print(os.path.basename(P.CFG_PATH))")
+>       assert _child(code, "experiment1_v18.json") == "experiment1_v18.json"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_t51_v17.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = "import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))"
+env_config = 'experiment1_v18.json'
+
+    def _child(code, env_config):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT)}
+        if env_config is not None:
+            env["EXP1_CONFIG"] = env_config
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+>       assert r.returncode == 0, r.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))
+E                                                                                                 ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/jamescaton/githubrepositories/baseAgent.worktrees/pilot-gate/Projects/AgenticCapital/experiment1/analysis/planner.py", line 38, in <module>
+E             import numpy as np
+E         ModuleNotFoundError: No module named 'numpy'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/jamescaton/githubrepositories/baseAgent.worktrees/pin-v1.2.0/.venv/bin/python', '-c', ".../analysis/planner.py", line 38, in <module>\n    import numpy as np\nModuleNotFoundError: No module named \'numpy\'\n').returncode
+
+tests/test_t51_v17.py:51: AssertionError
+____________________ test_the_runner_and_planner_accept_v19 ____________________
+
+    def test_the_runner_and_planner_accept_v19():
+        code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+                " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+        assert _child(code, "experiment1_v19.json") == "experiment1_v19.json"
+        code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+                " print(os.path.basename(P.CFG_PATH))")
+>       assert _child(code, "experiment1_v19.json") == "experiment1_v19.json"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_t51_v17.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = "import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))"
+env_config = 'experiment1_v19.json'
+
+    def _child(code, env_config):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT)}
+        if env_config is not None:
+            env["EXP1_CONFIG"] = env_config
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+>       assert r.returncode == 0, r.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))
+E                                                                                                 ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/jamescaton/githubrepositories/baseAgent.worktrees/pilot-gate/Projects/AgenticCapital/experiment1/analysis/planner.py", line 38, in <module>
+E             import numpy as np
+E         ModuleNotFoundError: No module named 'numpy'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/jamescaton/githubrepositories/baseAgent.worktrees/pin-v1.2.0/.venv/bin/python', '-c', ".../analysis/planner.py", line 38, in <module>\n    import numpy as np\nModuleNotFoundError: No module named \'numpy\'\n').returncode
+
+tests/test_t51_v17.py:51: AssertionError
+____________________ test_the_runner_and_planner_accept_v20 ____________________
+
+    def test_the_runner_and_planner_accept_v20():
+        code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+                " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+        assert _child(code, "experiment1_v20.json") == "experiment1_v20.json"
+        code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+                " print(os.path.basename(P.CFG_PATH))")
+>       assert _child(code, "experiment1_v20.json") == "experiment1_v20.json"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_t51_v17.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = "import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))"
+env_config = 'experiment1_v20.json'
+
+    def _child(code, env_config):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT)}
+        if env_config is not None:
+            env["EXP1_CONFIG"] = env_config
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+>       assert r.returncode == 0, r.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))
+E                                                                                                 ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/jamescaton/githubrepositories/baseAgent.worktrees/pilot-gate/Projects/AgenticCapital/experiment1/analysis/planner.py", line 38, in <module>
+E             import numpy as np
+E         ModuleNotFoundError: No module named 'numpy'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/jamescaton/githubrepositories/baseAgent.worktrees/pin-v1.2.0/.venv/bin/python', '-c', ".../analysis/planner.py", line 38, in <module>\n    import numpy as np\nModuleNotFoundError: No module named \'numpy\'\n').returncode
+
+tests/test_t51_v17.py:51: AssertionError
+____________________ test_the_runner_and_planner_accept_v21 ____________________
+
+    def test_the_runner_and_planner_accept_v21():
+        code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+                " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+        assert _child(code, "experiment1_v21.json") == "experiment1_v21.json"
+        code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+                " print(os.path.basename(P.CFG_PATH))")
+>       assert _child(code, "experiment1_v21.json") == "experiment1_v21.json"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_t51_v17.py:178: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = "import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))"
+env_config = 'experiment1_v21.json'
+
+    def _child(code, env_config):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT)}
+        if env_config is not None:
+            env["EXP1_CONFIG"] = env_config
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+>       assert r.returncode == 0, r.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))
+E                                                                                                 ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/jamescaton/githubrepositories/baseAgent.worktrees/pilot-gate/Projects/AgenticCapital/experiment1/analysis/planner.py", line 38, in <module>
+E             import numpy as np
+E         ModuleNotFoundError: No module named 'numpy'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/jamescaton/githubrepositories/baseAgent.worktrees/pin-v1.2.0/.venv/bin/python', '-c', ".../analysis/planner.py", line 38, in <module>\n    import numpy as np\nModuleNotFoundError: No module named \'numpy\'\n').returncode
+
+tests/test_t51_v17.py:51: AssertionError
+____________________ test_the_runner_and_planner_accept_v22 ____________________
+
+    def test_the_runner_and_planner_accept_v22():
+        code = ("import importlib.util; s = importlib.util.spec_from_file_location('rm', 'experiments/harness/t51_run_model.py');"
+                " m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.CONFIG)")
+        assert _child(code, "experiment1_v22.json") == "experiment1_v22.json"
+        code = ("import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P;"
+                " print(os.path.basename(P.CFG_PATH))")
+>       assert _child(code, "experiment1_v22.json") == "experiment1_v22.json"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_t51_v17.py:204: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+code = "import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))"
+env_config = 'experiment1_v22.json'
+
+    def _child(code, env_config):
+        env = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT)}
+        if env_config is not None:
+            env["EXP1_CONFIG"] = env_config
+        r = subprocess.run([sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=300)
+>       assert r.returncode == 0, r.stderr[-2000:]
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 1, in <module>
+E             import sys, os; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/analysis'); import planner as P; print(os.path.basename(P.CFG_PATH))
+E                                                                                                 ^^^^^^^^^^^^^^^^^^^
+E           File "/Users/jamescaton/githubrepositories/baseAgent.worktrees/pilot-gate/Projects/AgenticCapital/experiment1/analysis/planner.py", line 38, in <module>
+E             import numpy as np
+E         ModuleNotFoundError: No module named 'numpy'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/Users/jamescaton/githubrepositories/baseAgent.worktrees/pin-v1.2.0/.venv/bin/python', '-c', ".../analysis/planner.py", line 38, in <module>\n    import numpy as np\nModuleNotFoundError: No module named \'numpy\'\n').returncode
+
+tests/test_t51_v17.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)-statement_formalizer]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)-lean_prover]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | mathagents run scan_lean_draft - && (cd lean && draft | lake env lean --stdin)-counterexample_hunter]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)-statement_formalizer]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)-lean_prover]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\ntheorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\nMATHAGENTS_DRAFT_a1b2c3\n}\ndraft | python3 scripts/scan_lean_draft.py - && (cd lean && draft | lake env lean --stdin)-counterexample_hunter]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[command3-statement_formalizer]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[command3-lean_prover]
+FAILED tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands[command3-counterexample_hunter]
+FAILED tests/test_sugarscape_exchange.py::test_trade_backend_selection_is_either_or
+FAILED tests/test_sugarscape_exchange_backends.py::test_nn_backend_is_deterministic_and_forms_prices
+FAILED tests/test_sugarscape_exchange_backends.py::test_degradation_guard_compares_backend_to_rule
+FAILED tests/test_t51_v17.py::test_the_planner_plans_under_v17_only_when_asked
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v18 - Assert...
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v19 - Assert...
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v20 - Assert...
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v21 - Assert...
+FAILED tests/test_t51_v17.py::test_the_runner_and_planner_accept_v22 - Assert...
+18 failed, 3986 passed, 180 skipped, 4 deselected in 1514.54s (0:25:14)

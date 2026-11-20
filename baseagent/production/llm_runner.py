@@ -289,7 +289,10 @@ def require_verified():
     identity.require_paid_v02, which reads the declared commit, wheel SHA-256 and approval from the configuration
     file, checks the approval artifact and verifies the installed wheel and the recomputed identity; without a T5-1
     configuration and approval it refuses. An Experiment 2 driver (identity.EXP2_SCHEMA, P02):
-    identity.require_paid_exp2. Otherwise the 0.1 check (identity.require_verified_harness), unchanged."""
+    identity.require_paid_exp2, or, while the driver carries a `PILOT_SCOPE` (its planning pilot, X15),
+    identity.require_pilot_exp2. The scope only selects the check: require_pilot_exp2 re-verifies everything on every
+    client build, and refuses a malformed scope (@security, exp2-planning-pilot-gate-2026-11-20, C1). Otherwise the
+    0.1 check (identity.require_verified_harness), unchanged."""
     try:
         S = science()
     except RuntimeError:
@@ -298,6 +301,8 @@ def require_verified():
     if isinstance(cid, dict) and cid.get('identity') == ID.V02_SCHEMA:
         return ID.require_paid_v02(S)
     if isinstance(cid, dict) and cid.get('identity') == ID.EXP2_SCHEMA:
+        if getattr(S, 'PILOT_SCOPE', None) is not None:
+            return ID.require_pilot_exp2(S)       # X15: the planning pilot's own complete check
         return ID.require_paid_exp2(S)            # P02: an Experiment 2 driver (card pins, spend cap, approval)
     return ID.require_verified_harness()
 
