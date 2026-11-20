@@ -363,7 +363,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c279eb9004360bc721289ca0d9d680ac7ce4fd680d913b21e631a5e6a5e5023a copy-sha256=ae544ea1f3b2c8a29e82c9d9e18a33711793c93f4d9aa00d205481ff52decddf mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=1cb6a8c93528f4fc6ded35aedaa742c043f6170b508c0721cbb1ff04489bfe6d copy-sha256=e360dda0dfee6795f2f59d514760c4c5dcb26e6cf71002f1fb4e4c098af5f43e mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -526,7 +526,7 @@ default explicitly by saying so in their first line.
   uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
 - **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
   - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
-    main, release/1.0 or release/1.1 it is skipped and counts as a pass.
+    main, release/1.0, release/1.1 or release/1.2 it is skipped and counts as a pass.
   - `deploy` (`docs.yml`, job `deploy`) runs only on a push to main in a public repository. On every PR, and always
     while baseAgent is private, it is skipped and counts as a pass (Jim, 2026-11-14).
 
