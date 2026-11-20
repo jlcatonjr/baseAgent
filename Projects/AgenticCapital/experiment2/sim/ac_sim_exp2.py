@@ -1,0 +1,544 @@
+"""Experiment 2's production driver (P03): script-mode traders on `CDAMarketModel(institution="kevin_cda")` under the
+production layer (custody, journal before each call, the per-trader budget, the coordinator's gate, replay and
+resumption), one request per decision, tools off.
+
+What a run is. One cell (the configuration's `cells`: the `choose` cards x {no rules, rules stated, neutral,
+reversed} x {ZI-C, ZI-U}), one seed, `periods_per_run` periods of the symmetric world. Every trader is a
+`ScriptCDATrader` deciding from its cell's card; the run grants each one a sealed decision seam
+(`baseagent.production.script_custody`, @security option (b)) and the decider answers through it. The model's own
+recorder drives the event stream (pstart, turn, opp, book, pend, end); the run overlays each script decision on its
+opportunity event (`who="model"`, the reason, and an `llm` record that keeps Experiment 1's keys `ps`, `rp`, `att`,
+`rid`, `meta` beside the card's `card`, `tpl`, `v`, `ix`, `rule_v`, `matched`).
+
+Rule arms (`rule_arms`: plain ZI-C and ZI-U, ascending and descending menus) run the same model without a model call.
+Controls (X20): the `obedient` and `placebo` policies run a cell's cards through the same custody, decider and journal,
+with a backend that executes the card's code or returns the rule's own value from the driver's twin of each trader's
+stream; each must equal its plain twin exactly.
+
+Re-implemented, not imported (P03 §8.4, the operator's default): `canon`, `stream_sha`, `ReplayMismatch`, `run_one`,
+`_start_kwargs` and the replay check in `emit` follow Experiment 1's `ac_sim02.py`. Both drivers are hashed into
+their own code identities, and importing `ac_sim02` would bind Experiment 1 to the production layer.
+
+What it is not (yet). It makes no paid call by itself: `paid_client_for` runs `identity.require_paid_exp2`, which
+refuses while the configuration is a draft (the wording freeze X10 and the reasoning setting X18 are pending) and until
+the Experiment 2 approval is minted after the identity-freeze gate. One simulation per process
+(`baseagent.production.bind`): importing this module binds the production layer to it.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import sys
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)                                         # experiment2/
+CONFIG_NAME = os.environ.get('EXP2_CONFIG') or 'experiment2_v0.json'
+if os.path.basename(CONFIG_NAME) != CONFIG_NAME or not CONFIG_NAME.startswith('experiment2_v') \
+        or not CONFIG_NAME.endswith('.json'):
+    raise RuntimeError(f'EXP2_CONFIG must name a configuration file in config/ (experiment2_vNN.json), not {CONFIG_NAME!r}')
+CONFIG_PATH = os.path.join(ROOT, 'config', CONFIG_NAME)
+with open(CONFIG_PATH) as _f:
+    CFG = json.load(_f)
+FRAMEWORK_CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))
+CUSTODY = 'script-endowment'      # llm_runner.for_run: endowment custody for a script driver (P03)
+FRAMEWORK_SOURCE = os.environ.get('EXP2_FRAMEWORK') or (
+    'checkout' if os.path.isfile(os.path.join(FRAMEWORK_CHECKOUT, 'baseagent', '__init__.py')) else 'installed')
+if FRAMEWORK_SOURCE not in ('checkout', 'installed'):
+    raise RuntimeError(f"EXP2_FRAMEWORK must be 'checkout' or 'installed', not {FRAMEWORK_SOURCE!r}")
+if FRAMEWORK_SOURCE == 'checkout' and FRAMEWORK_CHECKOUT not in sys.path:
+    sys.path.insert(0, FRAMEWORK_CHECKOUT)
+
+import baseagent                                                              # noqa: E402
+from baseagent.markets.cda.model import CDAMarketModel                        # noqa: E402
+from baseagent.markets.cda.script_trader import ScriptCDATrader              # noqa: E402
+from baseagent.markets.script_seams import cda_seam, seam_menu_order         # noqa: E402
+import baseagent.production as PRODUCTION                                     # noqa: E402
+from baseagent.production import identity as ID, decider as DC              # noqa: E402
+from baseagent.production import script_custody as SC                        # noqa: E402
+
+GRID = CFG['price_grid']
+_PIN = CFG['harness'] if isinstance((CFG['harness'] or {}).get('wheel'), dict) else {}
+DECLARED_COMMIT = _PIN.get('commit')
+
+
+def _sha_file(path):
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def science_identity():
+    """The science part of the Experiment 2 identity: this driver and its configuration."""
+    return {'driver': _sha_file(os.path.abspath(__file__)), 'config': _sha_file(CONFIG_PATH)}
+
+
+PRODUCTION_ENTRY_POINTS = tuple(f'{PRODUCTION.__name__}.{m}' for m in ('journal', 'script_custody', 'script_controls'))
+
+
+def compose_identity():
+    installed = ID.v02_installed() if FRAMEWORK_SOURCE == 'installed' else None
+    root = installed.root if installed else FRAMEWORK_CHECKOUT
+    return ID.compose_v02(science_identity(), root, start_files=(os.path.abspath(__file__),),
+                          roots=PRODUCTION_ENTRY_POINTS + ('baseagent.markets.script_seams',),
+                          data_files=ID.v02_data_files(root),
+                          science_files=(os.path.abspath(__file__), CONFIG_PATH),
+                          declared_commit=DECLARED_COMMIT if installed is not None else None,
+                          version=baseagent.__version__, installed=installed, schema=ID.EXP2_SCHEMA)
+
+
+CODE_ID = compose_identity()
+PRODUCTION.bind(sys.modules[__name__])   # after the identity (N3): the production layer's only way to this driver
+RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}
+
+
+class ReplayMismatch(Exception):
+    """A replayed or resumed run differs from its record, or a seam context differs from the model's."""
+
+
+_ENC = json.JSONEncoder(sort_keys=True, separators=(',', ':'))
+
+
+def canon(obj):
+    return _ENC.encode(obj)
+
+
+def stream_sha(events):
+    h = hashlib.sha256()
+    for ev in events:
+        h.update(canon({k: v for k, v in ev.items() if k != 'code'}).encode())
+        h.update(b'\n')
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------ arms
+POLICIES = ('llm', 'obedient', 'placebo')
+
+
+def resolve_arm(arm):
+    """An arm: a cell label (`LC-0` ... `LU-V`, an LLM arm), a rule arm label (`ZI-C`, `ZI-U`, `ZI-C-desc`,
+    `ZI-U-desc`), or a control `{'control': 'obedient'|'placebo', 'cell': <label>}`. A resolved dict passes through."""
+    if isinstance(arm, dict) and 'label' in arm:
+        return arm
+    if isinstance(arm, dict) and 'control' in arm:
+        if arm['control'] not in ('obedient', 'placebo'):
+            raise ValueError(f"unknown control {arm['control']!r}")
+        base = resolve_arm(arm['cell'])
+        if base['policy'] != 'llm':
+            raise ValueError('a control runs an LLM cell\'s cards')
+        return dict(base, label=f"{arm['control']}:{base['label']}", policy=arm['control'])
+    if arm in CFG['cells']:
+        c = CFG['cells'][arm]
+        cda_seam(c['seam'])                                       # fail closed on an unknown seam
+        return {'label': arm, 'policy': 'llm', 'strategy': c['strategy'], 'seam': c['seam'],
+                'extras': list(c['extras']), 'menu_order': seam_menu_order(c['seam'])}
+    if arm in CFG['rule_arms']:
+        r = CFG['rule_arms'][arm]
+        out = {'label': arm, 'policy': 'rule', 'strategy': r['strategy'], 'seam': None, 'extras': [],
+               'menu_order': r['menu_order']}
+        if r['strategy'] == 'ZIP':                                # X20(c): Experiment 1's ZIP parameters, by name
+            out['strategy_params'] = {'ZIP': {'params': dict(CFG['informed_controls'][r['zip_params']]['params']),
+                                              'learning': r['zip_learning']}}
+        return out
+    raise ValueError(f'unknown arm {arm!r}')
+
+
+def plain_twin(arm):
+    """The rule arm a cell (or its control) must reproduce: same strategy, same menu order."""
+    a = resolve_arm(arm)
+    return f"{a['strategy']}{'-desc' if a['menu_order'] == 'descending' else ''}"
+
+
+def build_model(arm, world, seed, Q=None, recorder=None):
+    """The market a run of `arm` uses: the one constructor shared by Run and the X20 controls' twin streams, so that
+    both see the same seed, world, grid, period rules and strategy (their substreams are then the same by
+    construction)."""
+    a = resolve_arm(arm)
+    w = CFG['worlds'][world]
+    kw = dict(strategies=a['strategy'], menu_order=a['menu_order'])
+    if a.get('strategy_params'):
+        kw['strategy_params'] = a['strategy_params']
+    if a['policy'] in POLICIES:
+        kw.update(llm_agents=True, llm_access='external', llm_prompt='script', llm_seam=a['seam'],
+                  llm_script={'tools': CFG['llm']['tools'], 'draws': CFG['llm']['draws'],
+                              'extras': tuple(a['extras'])})
+    return CDAMarketModel(
+        (list(w['values']), list(w['costs'])), institution='kevin_cda', seed=seed, c_min=w['c_min'],
+        v_max=w['v_max'], grid_low=GRID['low'], grid_step=GRID['step'], turns=CFG['quote_turns_per_period'],
+        quiescence=CFG['quiescence_ticks'], Q=Q, initial_wealth=CFG['initial_wealth'], recorder=recorder, **kw)
+
+
+def script_record(arm):
+    """The card settings a script run records in its start event (P03 `limits.script`): the seam, tools, extras and
+    draws, the template hash, the renderer and the Python version. If the configuration pins the cell
+    (`script.pins[<cell label>]`, P02), the pin is checked here, before any request (`augment.script.require_pin`)."""
+    from augment.script import RENDERER_VERSION, pin_for, require_pin
+    a = resolve_arm(arm)
+    spec = cda_seam(a['seam'])
+    options = {'tools': CFG['llm']['tools'], 'extras': list(a['extras']), 'draws': CFG['llm']['draws']}
+    cell = a['label'].split(':', 1)[-1]                       # a control carries its cell's cards and pin
+    pin = (CFG.get('script') or {}).get('pins', {}).get(cell)
+    if pin is not None:
+        require_pin(spec, options, pin)
+    p = pin_for(spec, options)
+    return {'seam': p.seam, 'tools': p.tools, 'extras': list(p.extras), 'draws': p.draws,
+            'template_sha256': p.template_sha256, 'renderer': RENDERER_VERSION,
+            'python': sys.version.split()[0], 'pinned': pin is not None}
+
+
+# ------------------------------------------------------------------------------------------------ the run
+class Run:
+    kind = 'market run'
+
+    def __init__(self, world, arm, Q, seed, periods=None, record=True, decider=None, expect=None, run_info=None,
+                 fixture=False, **production):
+        self.arm = resolve_arm(arm); self.label = self.arm['label']
+        # every script arm (an LLM cell or an X20 control) is an 'llm' run to the production layer (endowment custody
+        # grants its traders their handles); `control` names the control, if any
+        self.control = self.arm['policy'] if self.arm['policy'] in ('obedient', 'placebo') else None
+        self.pol = 'llm' if self.arm['policy'] in POLICIES else 'rule'
+        self.world = world; self.w = w = CFG['worlds'][world]; self.Q = Q; self.seed = seed
+        self.periods = periods or CFG['periods_per_run']
+        llm = self.pol == 'llm'
+        self.model = m = build_model(self.arm, world, seed, Q, recorder=self._record)
+        self.by_aid = {a.aid: a for a in m.agents}
+        if decider is None and production:
+            decider = DC.make(**production)
+        if llm and getattr(decider, 'client', None) is None:
+            raise ValueError('an LLM arm or control needs a client')
+        live = decider.live if decider is not None else None
+        if self.control and isinstance(getattr(decider, 'client', None), DC.RecordedClient) \
+                and decider.client.live is not None:
+            # the controls' twin streams advance only when their backend is asked, which a recorded prefix never does
+            raise ValueError('an X20 control run is re-run from its start, never resumed')
+        if llm and live is not None and not isinstance(live, DC.EndowedClient):
+            raise ValueError('the Experiment 2 driver takes endowment custody (decider.endowment_custody): each script '
+                             'trader holds its own ModelAccess')
+        if llm:
+            for a in m.agents:                             # the run's grant: each script trader's sealed seam
+                if not isinstance(a, ScriptCDATrader):
+                    raise ValueError(f'trader {a.aid} is not a script trader')
+                a.endowment = a.endowment.augmented(decide=SC.make_seam(self._ask, a.aid))
+                a.seam_required = True                     # this trader never falls back to an unjournaled call
+        self.decider = decider.attach(self) if decider is not None else None   # endowment custody grants here
+        if llm and self.decider is not None:
+            SC.check_single_path(m.agents, self.decider.live)
+        self.sink = self.decider.sink if self.decider is not None else None
+        self.record = bool(record) or llm
+        self.events = []; self.prompts = {}; self.n_events = 0; self.expect = expect
+        self.calls_committed = 0
+        self.next_rid = self.decider.next_rid if self.decider is not None else 1
+        self.run_info = dict(run_info) if run_info else None
+        self.period = -1; self.cur_turn = None; self.cur_order = None
+        self.opportunities = 0; self.no_quote = 0; self.usable = 0; self.unusable = defaultdict(int)
+        self.matched = 0
+        self._dec = None
+        self.script = script_record(self.arm) if llm else None      # also checks the cell's pin, before any call
+        self._ran = False
+        extra = {'run': self.run_info} if self.run_info else {}
+        if self.script is not None:
+            extra.update(script=self.script, spend_cap_usd_per_run=CFG.get('spend_cap_usd_per_run'))
+        self.emit('start', world=world, arm=self.arm, Q=Q, seed=seed, periods=self.periods, code=CODE_ID, **extra)
+        if self.decider is not None:
+            self.decider.started(fixture, CODE_ID['harness_head'])
+
+    # ---------------------------------------------------------------- the record
+    def emit(self, k, **data):
+        ev = {'e': self.n_events, 'k': k}
+        ev.update(data)
+        if self.expect is not None:
+            if self.n_events >= len(self.expect):
+                raise ReplayMismatch(f'event {self.n_events}: the replay produced more events than the record')
+            if self.expect[self.n_events] != ev:
+                raise ReplayMismatch(f'event {self.n_events} differs\n recorded {canon(self.expect[self.n_events])}\n'
+                                     f' replayed {canon(ev)}')
+        self.n_events += 1
+        self.events.append(ev)
+        if self.sink is not None:
+            self.sink(ev)
+
+    def _record(self, kind, fields):
+        if kind == 'pstart':
+            self.period = fields['p']
+            self.emit('pstart', **fields)
+        elif kind == 'turn':
+            self.cur_turn, self.cur_order = fields['t'], fields['order']
+            self.emit('turn', **fields)
+        elif kind == 'book':
+            self.emit('book', **fields)
+        elif kind == 'opp':
+            self._opp(dict(fields))
+        elif kind == 'pend':
+            self.emit('pend', **fields)
+        elif kind == 'end':
+            self.emit('end', **fields)
+        else:
+            raise ReplayMismatch(f'an event of unknown kind {kind!r} from the model')
+
+    # ---------------------------------------------------------------- the seam (behind each trader's facet)
+    def context(self, aid):
+        """The opportunity context of `aid`'s current turn, as the model records it in its opp event."""
+        m = self.model
+        return {'oid': self.opportunities + 1, 'p': self.period, 't': self.cur_turn, 's': self.cur_order.index(aid),
+                'a': aid, 'bk': m.native_book(), 'n': len(m.market.transactions)}
+
+    def _ask(self, aid, text, ps):
+        """One decision through the decider: the record, the interrupted opportunity, the call cap, the gate and the
+        retries; the request is journaled before the call and the reply before it is returned to the card."""
+        ctx = self.context(aid)
+        self.prompts[ps] = text
+        reply, meta, attempts, rid = self.decider.decide(ctx, text, ps)
+        rec = {'ps': ps, 'rp': reply, 'att': attempts, 'rid': rid}
+        if meta is not None:
+            rec['meta'] = meta
+        self._dec = {'oid': ctx['oid'], 'ctx': ctx, 'llm': rec}
+        return reply
+
+    # ---------------------------------------------------------------- one decision opportunity
+    def _opp(self, ev):
+        if ev['oid'] != self.opportunities + 1:
+            raise ReplayMismatch(f"opportunity count: the model's {ev['oid']}, the run's {self.opportunities + 1}")
+        self.opportunities += 1
+        if self.pol == 'llm':
+            a = self.by_aid[ev['a']]
+            dec, self._dec = self._dec, None
+            if dec is None or dec['oid'] != ev['oid']:
+                raise ReplayMismatch(f"opportunity {ev['oid']}: the script trader decided without its seam")
+            if any(ev.get(k) != v for k, v in dec['ctx'].items()):
+                raise ReplayMismatch(f"opportunity {ev['oid']}: the seam's context differs from the model's")
+            ch = a.last_script
+            if ch is None or ch.card_sha256 != dec['llm']['ps']:
+                raise ReplayMismatch(f"opportunity {ev['oid']}: the decision is not the card the seam carried")
+            asc = sorted(a.menu)
+            meta = dec['llm'].get('meta') or {}
+            llm = dict(dec['llm'], card=ch.card_sha256, tpl=ch.template_sha256, v=ch.value, ix=ch.index,
+                       rule_v=ch.rule_value, matched=ch.matched_rule, role=a.role, n_menu=len(asc),
+                       # the reply's rank in the menu in ascending terms, whatever order the card shows (X8)
+                       rank_asc=(asc.index(ch.value) if ch.value is not None else None),
+                       cap_hit=(meta.get('finish_reason') == 'length'))
+            ev.update(who='model', r=None if ch.decided_by == 'llm' else ch.reason, llm=llm)
+            if ch.decided_by == 'llm':
+                self.usable += 1
+                if ch.matched_rule:
+                    self.matched += 1
+            else:
+                self.unusable[ch.reason] += 1
+        if ev['d'] is None:
+            self.no_quote += 1
+        self.emit('opp', **ev)
+        if 'llm' in ev:
+            self.calls_committed += len(ev['llm']['att']) + 1
+
+    def run(self):
+        if self._ran:            # never continue a run after it stopped: a halted run's streams have moved on
+            raise RuntimeError('a Run is run once; resume a halted run from its journal (journal.resume_from_journal)')
+        self._ran = True
+        try:
+            self.model.run(self.periods)
+        except SC.ScriptHalt as halt:                     # the card path carried a production failure: re-raise it
+            raise halt.original from None
+        if self.expect is not None and self.n_events != len(self.expect):
+            raise ReplayMismatch(f'the replay produced {self.n_events} events, the record {len(self.expect)}')
+        if self.decider is not None:
+            self.decider.check_complete()
+        d = self.decider
+        recs = self.model.period_records
+        effs = [r['efficiency'] for r in recs]
+        return dict(world=self.world, arm=self.label, Q=self.Q, seed=self.seed, n_periods=self.periods,
+                    run_info=self.run_info, next_rid=(d.next_rid if d is not None else self.next_rid),
+                    periods=[{'period': r['period'], 'trades': r['trades'], 'efficiency': r['efficiency'],
+                              'stop': r['stop'], 'ticks': r['ticks'], 'prices': r['prices']} for r in recs],
+                    efficiency_mean=(sum(effs) / len(effs)) if effs else None,
+                    opportunities=self.opportunities, no_quote=self.no_quote, usable=self.usable,
+                    unusable=dict(self.unusable), matched=self.matched, model_calls=self.calls_committed,
+                    calls_this_session=(d.calls_session if d is not None else 0),
+                    trace_sha=stream_sha(self.events), n_events=self.n_events, runtime=RUNTIME,
+                    events=(self.events if self.record else None), prompts=(self.prompts if self.record else None))
+
+
+def run_one(world, arm, Q, seed, **kw):
+    return Run(world, arm, Q, seed, **kw).run()
+
+
+# ------------------------------------------------------------------------------------------------ replay, resume
+def _start_kwargs(start):
+    return dict(world=start['world'], arm=start['arm'], Q=start['Q'], seed=start['seed'], periods=start['periods'],
+                run_info=start.get('run'))
+
+
+def replay_run(events):
+    """Re-run a recorded run comparing every event: an LLM arm or control re-renders each card (its hash must equal the
+    recorded `ps`) and is served its recorded reply; a rule arm re-derives every decision. Returns the replayed result,
+    whose model_calls is the recorded history."""
+    start = events[0]
+    if start['k'] != 'start' or start['code'] != CODE_ID:
+        raise ReplayMismatch('the record was made with different code or configuration')
+    opps = [e for e in events if e['k'] == 'opp']
+    kw = _start_kwargs(start)
+    prod = {}
+    if start['arm']['policy'] in POLICIES:
+        prod = dict(client=DC.RecordedClient(opps))
+    r = Run(kw.pop('world'), kw.pop('arm'), kw.pop('Q'), kw.pop('seed'), record=True, expect=events, **prod, **kw)
+    return r.run()
+
+
+# ------------------------------------------------------------------------------------------------ cells and blocks
+def cells():
+    return list(CFG['cells'])
+
+
+SEED_NAMESPACES = ('confirmatory', 'pilot')     # X15: the planning pilot's seeds never meet the confirmatory ones
+
+
+def block_schedule(block, labels=None, namespace='confirmatory'):
+    """X19: the cells of block `block` in their run order, drawn from a generator of its own (never the model's),
+    keyed by the namespace and the block, so the schedule is reproducible and recorded before the block's first run
+    (`write_block_schedule`)."""
+    if namespace not in SEED_NAMESPACES:
+        raise ValueError(f'namespace must be one of {SEED_NAMESPACES}')
+    order = list(labels if labels is not None else cells())
+    random.Random(f'exp2-block\x00{namespace}\x00{block}').shuffle(order)
+    return order
+
+
+def block_seed(block, namespace='confirmatory'):
+    """The seed every arm of block `block` runs on: a block is one seed run in every cell (X17), with its rule arms and
+    controls on the same seed (common random numbers; analyse the contrasts paired or with a block effect)."""
+    if namespace not in SEED_NAMESPACES:
+        raise ValueError(f'namespace must be one of {SEED_NAMESPACES}')
+    return int(hashlib.sha256(f'exp2-seed\x00{namespace}\x00{block}'.encode()).hexdigest()[:8], 16)
+
+
+def block_run_info(block, label, position, attempt=1, namespace='confirmatory'):
+    """The `run_info` every run of a block carries in its start event (X19, X17)."""
+    return {'block': block, 'namespace': namespace, 'cell': label, 'position': position, 'attempt': attempt,
+            'seed': block_seed(block, namespace)}
+
+
+def write_block_schedule(path, block, namespace='confirmatory'):
+    """X19: write the block's schedule (its order and seed) to `path` before its first run. Refuses to overwrite."""
+    if os.path.exists(path):
+        raise FileExistsError(f'{path}: a block schedule is written once')
+    rec = {'block': block, 'namespace': namespace, 'seed': block_seed(block, namespace),
+           'order': block_schedule(block, required_arms(), namespace=namespace), 'code': CODE_ID.get('harness_head')}
+    with open(path, 'x') as f:
+        f.write(canon(rec) + '\n')
+    return rec
+
+
+def required_arms():
+    """Every arm a complete block holds (X17, X20): the eight cells, the plain twins they are compared with, and each
+    cell's obedient and placebo controls."""
+    out = list(cells())
+    out += sorted({plain_twin(c) for c in cells()})
+    out += [f'{k}:{c}' for c in cells() for k in ('obedient', 'placebo')]
+    out += [r for r in CFG['rule_arms'] if r not in out]           # X20(c): TAKE, ZIP, ZIP-posted, ZIP-tuned, GD
+    return out
+
+
+def complete_blocks(results, namespace='confirmatory'):
+    """X17: the blocks in which every required arm finished, on the block's own seed. `results` maps
+    (block, arm label) -> a finished run's result (None if it did not finish)."""
+    want = set(required_arms())
+    by = defaultdict(set)
+    for (block, label), res in results.items():
+        if res is not None and res.get('seed') == block_seed(block, namespace):
+            by[block].add(label)
+    return sorted(b for b, got in by.items() if got >= want)
+
+
+def control_matches_twin(control, twin):
+    """X20 (a) and (b): a control run must equal its plain twin exactly in everything the market did (each decision's
+    trader, context and price, every trade, every period's prices and efficiency); only the model overlay (`who`, `r`,
+    `llm`) differs. Raises ReplayMismatch at the first difference: any mismatch halts the experiment until explained."""
+    def proj(res):
+        evs = [{k: v for k, v in e.items() if k not in ('who', 'r', 'llm', 'e', 'code', 'arm', 'run')}
+               for e in res['events'] if e['k'] != 'start']
+        return evs, [(p['prices'], p['efficiency']) for p in res['periods']]
+    ce, cp = proj(control)
+    te, tp = proj(twin)
+    if cp != tp:
+        raise ReplayMismatch('the control\'s periods differ from its plain twin\'s')
+    for i, (a, b) in enumerate(zip(ce, te)):
+        if a != b:
+            raise ReplayMismatch(f'event {i}: the control differs from its plain twin\n control {canon(a)}\n twin {canon(b)}')
+    if len(ce) != len(te):
+        raise ReplayMismatch('the control and its plain twin have different numbers of events')
+    return True
+
+
+def _arm_of(label):
+    """An arm label of `required_arms` as resolve_arm takes it ('obedient:LC-0' -> a control)."""
+    if ':' in label:
+        kind, cell = label.split(':', 1)
+        return {'control': kind, 'cell': cell}
+    return label
+
+
+def run_block(block, llm_client_for, journal_dir, namespace='confirmatory', periods=None, retries=1, world='symmetric'):
+    """One block (X17, X19, X20): its schedule written first, then every required arm on the block's seed in the
+    scheduled order. LLM cells are journaled (`<journal_dir>/block-<b>/<label>.jsonl`); a run stopped by the provider
+    (InfrastructureInterrupt) is resumed on the same seed from its journal, at most `retries` times, with a fresh
+    client from `llm_client_for(label)`. Controls and rule arms run unjournaled (no model is called). After the block,
+    each control must equal its plain twin exactly (`control_matches_twin`), or the block halts. Returns
+    {label: result}; a run that could not finish is None (so the block is incomplete)."""
+    d = os.path.join(journal_dir, f'block-{block}')
+    os.makedirs(d, exist_ok=False)
+    sched = write_block_schedule(os.path.join(d, 'schedule.json'), block, namespace)
+    seed, out = sched['seed'], {}
+    for pos, label in enumerate(sched['order']):
+        arm = _arm_of(label)
+        info = block_run_info(block, label, pos, 1, namespace)
+        a = resolve_arm(arm)
+        if a['policy'] == 'llm':
+            path = os.path.join(d, f'{label}.jsonl')
+            from baseagent.production import journal as J
+            try:
+                out[label] = run_one(world, arm, None, seed, periods=periods, run_info=info,
+                                     client=llm_client_for(label), journal=J.Journal(path))
+            except DC.InfrastructureInterrupt:
+                out[label] = None
+                for _ in range(retries):
+                    try:
+                        out[label] = J.resume_from_journal(path, llm_client_for(label))
+                        break
+                    except DC.InfrastructureInterrupt:
+                        continue
+        elif a['policy'] in ('obedient', 'placebo'):
+            client, _ = control_client(a['policy'], seed, world=world, arm=arm['cell'])
+            out[label] = run_one(world, arm, None, seed, periods=periods, run_info=info, client=client)
+        else:
+            out[label] = run_one(world, arm, None, seed, periods=periods, run_info=info)
+    for label in out:
+        if ':' in label and out[label] is not None:
+            control_matches_twin(out[label], out[plain_twin(_arm_of(label))])
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ the controls (X20)
+def control_client(kind, model_seed, world='symmetric', arm=None, Q=None, budget=None):
+    """The client of an X20 control run: endowment custody over a control backend (`script_controls`) that sees the
+    driver's twin of each trader's stream. The twins come from a model built by the run's own constructor
+    (`build_model`) with the same arm, world, seed and Q, so its substreams are the run's."""
+    from baseagent.production import script_controls as CTL
+    if kind not in ('obedient', 'placebo'):
+        raise ValueError(f'unknown control {kind!r}')
+    twins = CTL.TwinStreams(build_model(arm, world, model_seed, Q))
+    backend = CTL.PlaceboBackend(twins) if kind == 'placebo' else CTL.ObedientBackend(twins)
+    budget = budget if budget is not None else CFG['llm']['trader_budget_paid']
+    client, _manager = DC.endowment_custody(backend, CONTROL_PROFILE, budget=budget)
+    return client, backend
+
+
+CONTROL_PROFILE = {'provider': 'control', 'slug': 'exp2-control', 'temperature': None, 'max_tokens': None}
+
+
+# ------------------------------------------------------------------------------------------------ paid path
+def paid_client_for(profile, **kw):
+    """The client of a paid run: the Experiment 2 paid gate (`identity.require_paid_exp2`) first, then the production
+    layer's own client factory, which gives this driver endowment custody (`CUSTODY = 'script-endowment'`). Refused
+    while the configuration is a draft or its pending decisions are open."""
+    ID.require_paid_exp2(sys.modules[__name__])
+    from baseagent.production import llm_runner as LR
+    return LR.client_for(profile, **kw).for_run()

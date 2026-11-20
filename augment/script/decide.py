@@ -10,6 +10,11 @@ it uses `ask_tool`, with the card's executor; a cap without `ask_tool` is refuse
   "tools_unsupported", the mediated error kind, or "exception:<type>"). Nothing is substituted and no substituted draw is made (a tool call accepted
   before an unusable reply has drawn already, and is logged).
 
+Production (since 1.2; the Experiment 2 driver): `decide_via_seam(seam, card)` asks through the run's sealed decision
+seam instead of the agent's own `model` handle (single request; the reply classified the same way). `RunHalt` is the
+production layer's halt: `decide` and `decide_via_seam` re-raise it before their catch-alls, so a custody, replay,
+budget or gate failure halts the run and is never recorded as a no-quote.
+
 `ScriptChoice` carries what Experiment 2's records need: the card and template hashes, the manifest, the tool log
 (every call, accepted or refused) and, in the draw-aligned mode, the rule's own value and whether the reply matched it (`matched_rule`).
 """
@@ -21,6 +26,12 @@ from typing import Optional
 from augment.llm_choice import mediated_reason
 
 from .card import Card
+
+
+class RunHalt(Exception):
+    """Raised through the card path by a production decision seam (the Experiment 2 driver's adapter wraps every
+    production-layer failure in a subclass): custody, replay, budget, the coordinator's gate. It must halt the run,
+    so `decide` and `decide_via_seam` re-raise it before their catch-alls; it is never recorded as a no-quote."""
 
 
 @dataclass(frozen=True)
@@ -66,6 +77,8 @@ def decide(model_cap, card: Card) -> ScriptChoice:
             result = model_cap.ask_tool(card.text, card.tool_specs, card.tool_exec)
         else:
             result = model_cap.ask(card.text)
+    except RunHalt:
+        raise                           # a production halt stops the run; it is never a no-quote
     except Exception as e:  # noqa: BLE001 - the agent's LLM path fails closed; the kind is recorded
         return _make(card, None, "tool_refused" if refused() else f"exception:{type(e).__name__}")
     if refused():                       # a backend that swallowed a refusal still gets no decision
@@ -76,6 +89,26 @@ def decide(model_cap, card: Card) -> ScriptChoice:
     answer = result.unwrap_or("") if hasattr(result, "unwrap_or") else result
     value, why = card.contract.classify(answer)
     return _make(card, value, why or "ok", answer if isinstance(answer, str) else "")
+
+
+def decide_via_seam(seam, card: Card) -> ScriptChoice:
+    """One decision for `card` through a production decision seam (since 1.2; the Experiment 2 driver): the run's
+    sealed per-trader facet, `seam.ask(text, card_sha256) -> raw reply`, behind which the run journals, budgets, gates
+    and replays the call. Single request: a card that offers tools is refused here. The reply is classified against the
+    card's own contract, exactly as in `decide`. A `RunHalt` propagates (the run halts); any other exception is an
+    unusable reply of kind "exception:<type>" (the adapter wraps every production failure in a RunHalt, so this is a
+    fixture's or a programming error's path)."""
+    if card.tool_specs:
+        return _make(card, None, "tools_unsupported")
+    try:
+        answer = seam.ask(card.text, card.card_sha256)
+    except RunHalt:
+        raise
+    except Exception as e:  # noqa: BLE001 - fail closed; the kind is recorded
+        return _make(card, None, f"exception:{type(e).__name__}")
+    answer = answer if isinstance(answer, str) else ""
+    value, why = card.contract.classify(answer)
+    return _make(card, value, why or "ok", answer)
 
 
 _OPTION_KEYS = {"tools", "draws", "extras"}
@@ -130,17 +163,19 @@ def configure_agent(agent, options: dict) -> None:
     agent.script_options = dict(options)
 
 
-def ask_card(agent, spec, ctx=None) -> ScriptChoice:
-    """Render `spec` for `agent` with its script options, decide through its own `model` capability, and set its
-    `decided_by` / `decide_reason` / `last_script` markers."""
+def ask_card(agent, spec, ctx=None, seam=None) -> ScriptChoice:
+    """Render `spec` for `agent` with its script options, decide through its own `model` capability (or, when the run
+    granted one, through its production decision `seam`: `decide_via_seam`), and set its `decided_by` /
+    `decide_reason` / `last_script` markers."""
     from .card import render
     check_entry(agent)
     o = agent.script_options
     card = render(spec, agent, ctx=ctx, tools=o.get("tools", False), extras=o.get("extras", ()),
                   draws=o.get("draws", "live"))
-    ch = decide(agent.cap("model"), card)
+    ch = decide_via_seam(seam, card) if seam is not None else decide(agent.cap("model"), card)
     agent.decided_by, agent.decide_reason, agent.last_script = ch.decided_by, ch.reason, ch
     return ch
 
 
-__all__ = ["ScriptChoice", "decide", "check_style", "check_entry", "configure_agent", "ask_card"]
+__all__ = ["ScriptChoice", "RunHalt", "decide", "decide_via_seam", "check_style", "check_entry", "configure_agent",
+           "ask_card"]
