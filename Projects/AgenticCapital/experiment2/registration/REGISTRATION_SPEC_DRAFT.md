@@ -88,7 +88,9 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - Provider: OpenAI only (endpoint `openai`), with fallback off. Every reply's model and provider are checked, and the
   frozen snapshot's drift is checked before each stage.
 - Output cap: 64 tokens if reasoning stays off. Replies that hit the cap are reported per cell.
-- **OPEN, reasoning:** waits on the reasoning pilot (X22; `experiments/exp2/reasoning_pilot.py`). If reasoning goes
+- **OPEN, reasoning:** the reasoning pilot (X22; `experiments/exp2/reasoning_pilot.py`) has run
+  (plan B, 1,650 calls; the PI's report: `../../integration/kevin-answers-2026-11-19/email-2026-11-20-plan-b-results.md`).
+  The PI decides after the calls-file checks proposed in the round-3 letter (§3). If reasoning goes
   on, the output cap must be much larger, and P03's rule that a reasoning reply sets a run aside must change (a
   P03 change).
 
@@ -164,7 +166,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 
 ## 12. Open items
 
-- X18: reasoning, after the reasoning pilot (X22; approved by the PI, cleared to run).
+- X18: reasoning, the PI's decision; the reasoning pilot (X22) is done, and its calls file is to be checked first.
 - X15: the counts, after the planning pilot.
 - X6: the pass rule, deferred until models are added.
 - X11-n: the operator's adoption of the upper-bound note.
