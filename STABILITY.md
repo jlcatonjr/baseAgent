@@ -8,8 +8,9 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 ## Version policy
 
-baseAgent is at **1.x** (currently `1.2.0.dev0` on `main`; `1.1.0` is the latest release, on `release/1.1`; `1.0.1`
-is the latest on `release/1.0`; single source `baseagent/_version.py`). 1.1.0 matches the agentteams, researchteam and mathAgents
+baseAgent is at **1.x** (currently `1.2.0rc1`, the first 1.2 release candidate, on `release/1.2`; `1.1.0` is the latest
+release, on `release/1.1`; `1.0.1` is the latest on `release/1.0`; single source `baseagent/_version.py`). 1.2.0 pins
+the 1.2 lines of researchteam (v1.2.0), agentteams (v1.2.1) and mathAgents (v1.2.0). 1.1.0 matches the agentteams, researchteam and mathAgents
 v1.1.0 releases it pins (the operator, 9 November 2026; it replaces the 2.0.0 label of 6 November, under which no release
 was made). <!-- source: Jim, 9 November 2026 --> From 1.0.0 baseAgent follows Semantic Versioning for the public surface below:
 - a patch release (1.1.x) only fixes defects;
@@ -17,7 +18,8 @@ was made). <!-- source: Jim, 9 November 2026 --> From 1.0.0 baseAgent follows Se
 - a change that breaks a public name, signature, documented behaviour or file format waits for 2.0.0.
 
 Every change to the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and every `_name`, may still
-change in any release. Maintenance: `release/1.1` was cut at the 1.1.0 release and takes backports only; `release/1.0`
+change in any release. Maintenance: `release/1.2` was cut from `main` at `59c63f19` for 1.2.0 and takes backports only; `release/1.1` was cut
+at the 1.1.0 release and takes backports only; `release/1.0`
 takes fixes on request; `main` is the next release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.x wheels (v0.2.3 for configuration v16; v0.2.4 to
 v0.2.9 for the replacement, moved and added models, configurations v17 to v22), with fixes on `release/0.2`. The 0.1

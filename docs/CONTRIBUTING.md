@@ -24,7 +24,7 @@ and baseAgent all follow the same model, so what you learn here applies to all f
 | `vX.Y.Z`, `vX.Y.Z-rc.N` | One exact release, signed by Jim, never moved; what you install and pin | Jim only |
 | Your work branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`) | One change, deleted after merge | Its author |
 
-`release/1.1` carries `1.1.0`, tagged `v1.1.0` and signed by Jim on 11 November 2026. It was merged forward into `main`, which is now `1.2.0.dev0`. `release/1.0` carries `1.0.1` (`v1.0.1`).
+`release/1.1` carries `1.1.0`, tagged `v1.1.0` and signed by Jim on 11 November 2026. It was merged forward into `main`. `release/1.2` was cut from `main` at `59c63f19` on 20 November 2026 and carries `1.2.0rc1` (`v1.2.0-rc.1`, a pre-release for testing; install `v1.1.0` until `v1.2.0` is tagged). `release/1.0` carries `1.0.1` (`v1.0.1`).
 
 **Older lines:** `release/0.1` (Experiment 1's 0.1 record) and `release/0.2` (the 0.2 line, whose head is `v0.2.9`). Both take fixes only when someone asks for one. Which v0.2.x wheel Experiment 1 runs is set by its own pin, not by this branch (`STABILITY.md`). These old branches are pull-request heads, not lines: `release/0.2.0-prep`, `release/0.2.0-date`, `release/0.2.2-gemma4` (the same commit as `release/0.2`) and `release/1.0.0-prep`. Don't base work on them. Jim will archive them.
 
@@ -51,7 +51,7 @@ git -c gpg.format=ssh -c gpg.ssh.program=/usr/bin/ssh-keygen \
 
 The `&&` stops the install if the signature check fails. The output must also show the release key's full fingerprint, which begins `SHA256:IPdnLwlF`, not just "Good signature"; if it doesn't, stop and uninstall. "Verifying a release" below explains how to set up `allowed_signers` once. For a patch release, repeat this with the new tag in a new directory.
 
-Both forms need an SSH key with read access to this private repository. For the mathAgents proof tooling, install the `[proofs]` extra (`"baseagent[proofs] @ ..."`, or `pip install ".[proofs]"` in the checkout). mathAgents is public since v1.1.0, so the extra needs no extra access: it installs from `git+https://github.com/jlcatonjr/mathAgents.git`, pinned to the v1.1.0 commit `274bceaa`.
+Both forms need an SSH key with read access to this private repository. For the mathAgents proof tooling, install the `[proofs]` extra (`"baseagent[proofs] @ ..."`, or `pip install ".[proofs]"` in the checkout). mathAgents is public since v1.1.0, so the extra needs no extra access: it installs from `git+https://github.com/jlcatonjr/mathAgents.git`, pinned to the v1.2.0 commit `bf4716cf`.
 
 **Don't create a local `release/*` branch in the clone you develop in.** You have write access and nothing on GitHub blocks a push, so a habitual `git push` from that branch would change the release line. To read the release code, use `git switch --detach origin/release/1.1`.
 
