@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 1,
-   "dot_sha256": "07e505f914f6ffe196c0d07a37f744a2a49239b4f5b9c13958cef2f3f14eca45",
+   "dot_sha256": "b09d3c154fc5173c258bc270ae7bb2a288730b1fc7775d3ee3435145e2f829f0",
    "edges": 42,
    "errors": [],
    "level": "architecture",
@@ -65,6 +65,7 @@
      "Projects/AgenticCapital/experiment1/sim/screen.py",
      "Projects/AgenticCapital/experiment1/sim/screen02.py",
      "augment/__init__.py",
+     "augment/_cause.py",
      "augment/ask_line.py",
      "augment/backends/__init__.py",
      "augment/backends/augmented_goose_backend.py",
@@ -204,10 +205,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "c4d025093d83d52d87416315396f9bd27410363f952541027ce109b8c4fafb43",
+    "inputs_sha256": "70e40d36a6b45d10f005a1eb5ec3bf89adc6fc9a75d9a06d46f2cf9f9bb764b0",
     "kind": "extracted"
    },
-   "sha256": "c56e7983d052c9fe60e8993b1272a2b404f464b415f0c544cc3a27a6d93cfb81",
+   "sha256": "d9e9b0f5790d9754956bd7a931cbbe1490b4700cb1a556a3c8e7fd30e06d265c",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "c92e44d73d70eb5119402e355126881d549d361b036ced8365f92f1b0d33ea67",
@@ -217,11 +218,11 @@
   "A2-core-modules": {
    "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "d6d635daf21e83fc75f9ce905caafcb313ef665f4ccd166fb304d96f5e139ec8",
-   "edges": 68,
+   "dot_sha256": "3aaf6c197ec27be315445fd6aa1fa76193de2e2de9cad043c5db688f15c9733b",
+   "edges": 69,
    "errors": [],
    "level": "architecture",
-   "nodes": 43,
+   "nodes": 44,
    "provenance": {
     "findings": [
      {
@@ -235,6 +236,7 @@
     "generator": "figures/dags/extract/imports.py",
     "inputs": [
      "augment/__init__.py",
+     "augment/_cause.py",
      "augment/ask_line.py",
      "augment/backends/__init__.py",
      "augment/backends/augmented_goose_backend.py",
@@ -281,10 +283,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "1c095a2e8ba702c4007df4ba6f8d78e2f5666e3ce3e9656476fe5593736ff87c",
+    "inputs_sha256": "c4073835832f447a277f8ba1e66d692b429860bdffab3a27aaca7ed21ea2c0c4",
     "kind": "extracted"
    },
-   "sha256": "456cdef76ca462426cc5c44ebb36029f274fb1f58c5b6033000f12265391bbf4",
+   "sha256": "4aa8453d5e7992f5a85e89de85617709c5a791906445799bc1b0a287b227a9d4",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "daba9a9c08fb1c7dd1d95d9c39a226cdad51e7ecabe74a2908d95f159761ec84",
@@ -364,6 +366,7 @@
      "Projects/AgenticCapital/experiment1/sim/screen.py",
      "Projects/AgenticCapital/experiment1/sim/screen02.py",
      "augment/__init__.py",
+     "augment/_cause.py",
      "augment/ask_line.py",
      "augment/backends/__init__.py",
      "augment/backends/augmented_goose_backend.py",
@@ -503,10 +506,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "9af82380ad5908f69d1f065337ad269cf9e756fe34810a4fe190ad1b40af1294",
+    "inputs_sha256": "46dec834c1e71c0790b6c6b1b5c4e858ae5c8130bd294b1c69a2570f4e0b8c23",
     "kind": "extracted"
    },
-   "sha256": "e56b4e566b001536a378d15b17a6a535f28c27c729b17703a72542f243809aaf",
+   "sha256": "784b4fd0c317bf3f4b07a09658b7736c4fa32f1a9703a752fe098d9d24fd19ee",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "d97a8b309e434ac005bfa45b0a90e8907f5068d416b5141ca357ef6ba74381ac",
@@ -735,7 +738,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -745,15 +748,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -783,7 +786,7 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",

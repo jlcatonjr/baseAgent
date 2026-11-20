@@ -24,7 +24,7 @@ import contextvars
 import time
 from collections import defaultdict
 
-from augment.backends.openrouter import scrub_cause as failure_cause
+from augment._cause import scrub_cause as failure_cause
 
 from . import science
 
@@ -47,7 +47,7 @@ META_KEEPING_ERRORS = (REASONING_BREACH,)                # error kinds whose rec
 _REASONING_CHECK = contextvars.ContextVar('reasoning_check', default=False)
 
 # The cause of a failed call is kept on its receipt (20 Nov 2026; the PI's plan B report: a stop recorded only the
-# exception's type), redacted by `augment.backends.openrouter.scrub_cause`. The decider holds no key, so the
+# exception's type), redacted by `augment._cause.scrub_cause`. The decider holds no key, so the
 # credential-shape patterns do the redaction.
 
 
