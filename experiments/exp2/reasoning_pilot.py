@@ -46,6 +46,11 @@ transport error, stops the run.
 Resume: if a run stops (a transport error, a cap, an interrupt), the same command run again skips the calls already
 recorded for this plan in `tmp/exp2-reasoning-pilot/calls-<plan sha256[:12]>.jsonl` and goes on from there.
 
+Stop causes (20 Nov 2026, after the PI's plan B run): a transport stop prints its cause as the transport reported it
+(curl's exit code and message, or the HTTP status and the API's error; the key and bearer tokens removed, at most 200
+characters), and every failed attempt is appended to `failures-<plan sha256[:12]>.jsonl` beside the calls file. The
+summary counts them (`failed_attempts`) and lists each one's kind and cause.
+
 Usage:
   python experiments/exp2/reasoning_pilot.py                      # dry run: plan, worst case, plan sha256
   python experiments/exp2/reasoning_pilot.py --seam cda.zi.choose # also the cards of an X21 wording
@@ -309,9 +314,14 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
                     try:
                         with be.call_identity(ci, si, i):
                             reply = be.answer(card.text)
-                    except Exception as e:  # noqa: BLE001 - recorded by kind only, then the run stops
+                    except Exception as e:  # noqa: BLE001 - recorded with its scrubbed cause, then the run stops
                         budget.settle(rid, None, row["worst_case_usd"])
-                        raise Refused(f"STOP: transport error {type(e).__name__} at {s}/{row['fixture']}/{i}") from None
+                        cause = stop_cause(e, key)
+                        record_failure(calls_path, dict(
+                            setting=s, seam=row["seam"], fixture=row["fixture"], i=i, kind=type(e).__name__,
+                            cause=cause, seconds=round(time.monotonic() - t0, 3), wall=round(time.time(), 3)))
+                        raise Refused(f"STOP: transport error {type(e).__name__} at {s}/{row['fixture']}/{i}: "
+                                      f"{cause}") from None
                     dt = time.monotonic() - t0
                     m = dict(reply.meta)
                     budget.settle(rid, m.get("cost"), row["worst_case_usd"])
@@ -327,6 +337,27 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
                                                  "system_fingerprint", "params_digest", "context_digest")})) + "\n")
                     out.flush()
     return summarize(calls_path)
+
+
+def stop_cause(exc: BaseException, key: str) -> str:
+    """The cause of a failed attempt, as the transport reported it (curl's exit code and message, or the HTTP status
+    and the API's error), redacted by `OR.scrub_cause`: the key, bearer tokens and credential-shaped runs removed, one
+    line, at most `OR.CAUSE_CHARS` characters."""
+    return OR.scrub_cause(exc, key)
+
+
+def failures_path(calls_path: pathlib.Path) -> pathlib.Path:
+    """`failures-<sha12>.jsonl` beside `calls-<sha12>.jsonl`; refuses any other name, so it is never the calls file."""
+    if not calls_path.stem.startswith("calls-"):
+        raise ValueError(f"not a calls file: {calls_path.name}")
+    return calls_path.parent / ("failures-" + calls_path.stem[len("calls-"):] + ".jsonl")
+
+
+def record_failure(calls_path: pathlib.Path, row: dict) -> None:
+    """Append one failed attempt to `failures-<plan sha256[:12]>.jsonl`, beside the calls file. A failed attempt is
+    never a recorded call (resume retries it); this file is its only record besides the ledger's reservation."""
+    with open(failures_path(calls_path), "a") as f:
+        f.write(json.dumps(row) + "\n")
 
 
 def summarize(calls_path: pathlib.Path) -> dict:
@@ -353,7 +384,11 @@ def summarize(calls_path: pathlib.Path) -> dict:
                         reasoning_tokens_mean=mean(r.get("reasoning_tokens") for r in rs),
                         cost_usd=sum(r["cost"] for r in rs if isinstance(r.get("cost"), (int, float))),
                         seconds_mean=mean(r.get("seconds") for r in rs)))
-    summary = dict(item=ITEM, calls=str(calls_path.name), cells=out)
+    fp = failures_path(calls_path)
+    failures = [json.loads(x) for x in fp.read_text().splitlines() if x.strip()] if fp.is_file() else []
+    summary = dict(item=ITEM, calls=str(calls_path.name), cells=out, failed_attempts=len(failures),
+                   failures=[{k: f.get(k) for k in ("setting", "seam", "fixture", "i", "kind", "cause")}
+                             for f in failures])
     (calls_path.parent / (calls_path.stem + ".summary.json")).write_text(json.dumps(summary, indent=1) + "\n")
     return summary
 

@@ -24,6 +24,8 @@ import contextvars
 import time
 from collections import defaultdict
 
+from augment.backends.openrouter import scrub_cause as failure_cause
+
 from . import science
 
 PENDING_KEYS = ('oid', 'p', 't', 's', 'a', 'bk', 'n', 'st')   # the opportunity context a resumption must match
@@ -43,6 +45,10 @@ META_KEEPING_ERRORS = (REASONING_BREACH,)                # error kinds whose rec
 # each call from the coordinator's own verdict (reasoning_scope), read by MediatedClient.ask. Context-local, like the
 # call identity, so concurrent worker threads never see each other's setting; off outside a scope.
 _REASONING_CHECK = contextvars.ContextVar('reasoning_check', default=False)
+
+# The cause of a failed call is kept on its receipt (20 Nov 2026; the PI's plan B report: a stop recorded only the
+# exception's type), redacted by `augment.backends.openrouter.scrub_cause`. The decider holds no key, so the
+# credential-shape patterns do the redaction.
 
 
 class InfrastructureInterrupt(Exception):
@@ -143,7 +149,8 @@ class Decider:
             except (S.ReplayMismatch, CustodyError):
                 raise
             except Exception as exc:                  # noqa: BLE001  (a transport failure is infrastructure)
-                res = None; err = {'kind': 'exception', 'detail': type(exc).__name__, 'rid': rid}
+                res = None
+                err = {'kind': 'exception', 'detail': type(exc).__name__, 'cause': failure_cause(exc), 'rid': rid}
             else:
                 if getattr(res, 'is_ok', False):
                     err = None

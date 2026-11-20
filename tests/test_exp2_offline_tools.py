@@ -296,3 +296,45 @@ def test_a_stopped_run_resumes_without_repeating_a_call(tmp_path, monkeypatch):
     assert len(keys) == 10 == len(set(keys)) and sum(c["calls"] for c in s["cells"]) == 10
     led = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text().splitlines()]
     assert [r["kind"] for r in led].count("reserve") == 11      # 10 calls + the failed attempt, which stays reserved
+
+
+def test_a_transport_stop_prints_and_records_its_scrubbed_cause(tmp_path, monkeypatch):
+    monkeypatch.setattr(RP, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(RP, "OUT_DIR", tmp_path)
+    p, a = _small_plan()
+    good, n, key = _fake_transport(), {"calls": 0}, "sk-test-not-a-key"
+
+    def slow(*args):                                           # the 2nd attempt times out, quoting the key
+        n["calls"] += 1
+        if n["calls"] == 2:
+            raise RP.OR.BackendError(f"curl exit 28: Operation timed out after 60001 ms (key {key}, Bearer {key})")
+        return good(*args)
+    with pytest.raises(SystemExit) as stop:
+        RP.run_live(p, a, key, transport=slow)
+    msg = str(stop.value)
+    assert "curl exit 28: Operation timed out" in msg and key not in msg
+    calls = tmp_path / f"calls-{p['plan_sha256'][:12]}.jsonl"
+    fails = RP.failures_path(calls)
+    assert fails.name == f"failures-{p['plan_sha256'][:12]}.jsonl"
+    rows = [json.loads(x) for x in fails.read_text().splitlines()]
+    assert len(rows) == 1 and rows[0]["kind"] == "BackendError" and rows[0]["i"] == 1
+    assert "curl exit 28" in rows[0]["cause"] and key not in fails.read_text()
+    assert len(rows[0]["cause"]) <= RP.OR.CAUSE_CHARS
+    s = RP.run_live(p, a, key, transport=good)                 # the resume counts the failure in the summary
+    assert s["failed_attempts"] == 1 and s["failures"][0]["cause"].startswith("curl exit 28")
+    assert sum(c["calls"] for c in s["cells"]) == 10
+
+
+def test_a_stop_line_carries_no_control_characters_and_a_bad_calls_name_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(RP, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(RP, "OUT_DIR", tmp_path)
+    p, a = _small_plan()
+
+    def hostile(*args):
+        raise RP.OR.BackendError("HTTP 500: line one\nline two \x1b[2J\u202eevil")
+    with pytest.raises(SystemExit) as stop:
+        RP.run_live(p, a, "sk-test-not-a-key", transport=hostile)
+    msg = str(stop.value)
+    assert "line one line two" in msg and not any(c in msg for c in ("\n", "\x1b", "\u202e"))
+    with pytest.raises(ValueError, match="not a calls file"):
+        RP.failures_path(tmp_path / "summary.jsonl")
