@@ -88,8 +88,8 @@ runs**. They are gated by different work, so they can't share a date.
   a plan hash, your approval of the spend, and a `@security` row. It runs after the reasoning pilot, once we've
   read that summary and fixed the reasoning setting (X18).
 - **The complete battery for publication** is the confirmatory run. It runs on the release that carries Milestone 2.
-  v1.2.0 is close, and the wording, pins and counts still wait on the pilots, so expect that release to be a 1.2.x
-  after v1.2.0. The confirmatory runs pin its tag and wheel, and no pilot run is pooled with them.
+  v1.2.0 is close, and the wording, pins and counts still wait on the pilots, so that release will be v1.3.0 (§5
+  says why it isn't a 1.2.x). The confirmatory runs pin its tag and wheel, and no pilot run is pooled with them.
 
 So plan on this order:
 1. the reasoning pilot, now;
@@ -100,6 +100,23 @@ So plan on this order:
 The planning pilot also needs one more gate before it can run. Experiment 2's configuration stays marked as a
 draft until registration, and the driver refuses paid runs on a draft. A pilot-only gate will let the planning
 pilot through without opening the confirmatory path; I'll send it with the comprehension runner.
+
+## 5. What each release carries
+
+Our release rules settle where the remaining work goes. A 1.2.x patch release only fixes defects in 1.2.0, and the
+`release/1.2` branch takes only fixes already made on `main`. Everything Experiment 2 still needs is new, so it goes
+on `main`, and `main` becomes the next minor release, v1.3.0. You can use each piece from `dev/main` for pilots as
+soon as it is merged; you don't wait for v1.3.0 to pilot, only to run the confirmatory battery.
+
+| | v1.2.0 | v1.2.x (patches) | v1.3.0 |
+|---|---|---|---|
+| Status | rc.1 under review; then my signed tag | As needed after v1.2.0 | Not yet scheduled; the column lists what we plan to put in it |
+| The cards | The card family: `cda.zi.choose` and `cda.zi.code`, the neutral wording and the descending menu, with the `market_rules` block; each card pinned by its template hash | Fixes only | The wording frozen after the comprehension battery (X10) |
+| Running Experiment 2 | The production driver: custody per trader, a journal entry before each call, budget, replay and resume, the eight cells, the X20 controls (obedient replay and placebo) and the blocks | Fixes only | The configuration out of draft: the reasoning setting fixed (X18), the counts from the planning pilot, and the pins minted into the approval |
+| The paid gate | The Experiment 2 gate: it refuses a draft configuration, open decisions, a card whose pin differs, and a missing spend cap | Fixes only | The pilot-only gate for the planning pilot (on `dev/main` before then) |
+| Pilots and tools | The reasoning-pilot runner (plan B); the drift check's pinned mode; the comprehension battery's 1,056 items, offline; the draws probe; the misread counter; the check that Experiment 1's identity is unchanged | Fixes only | The comprehension battery's paid runner (on `dev/main` before then); the follow-up checks from our review: a state-matched probe of the draws (X8), setting aside the reasoning text after X18, and cost accounting for the Experiment 2 coordinator |
+| Toolchain | The 1.2 line: agentteams v1.2.1, researchteam v1.2.0, mathAgents v1.2.0 | agentteams v1.2.2, with the next fleet update | Whatever the toolchain is then |
+| What you can do with it | Pilots, as now | Pilots, as now | The confirmatory runs, pinned to its tag and wheel |
 
 Thanks, Kevin.
 

@@ -68,8 +68,9 @@ Not in this registration: mixed populations (X1), Tier B's computed consequences
   - baseAgent v1.2.0 is the framework release. It goes out as soon as its toolchain pins are ready, and the pilots
     don't wait for it.
   - The confirmatory runs pin whichever release first carries the production driver (P03), the frozen wording and
-    pins, and the counts: v1.2.0 if they land before it, otherwise a later 1.2.x. They pin its tag and wheel, as
-    Experiment 1 pinned its own.
+    pins, and the counts. The driver ships in v1.2.0; the wording, pins and counts are additions, which a 1.2.x patch
+    may not carry (`STABILITY.md`; `release/1.2` takes fixes only), so that release is v1.3.0 (20 November 2026).
+    They pin its tag and wheel, as Experiment 1 pinned its own.
 
   Runs made before that release (the reasoning pilot, the comprehension battery, the planning pilot) are pilots and
   are never pooled with the confirmatory runs.
