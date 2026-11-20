@@ -69,3 +69,26 @@ The design stands with these conditions on the implementation; no paid call is c
   `pilot`.
 - **C8.** `run_info` records `draft` and the open `pending_decisions`. A test shows `require_paid_exp2` rejects the
   X15 approval. The pilot writes no pins, approvals or configuration.
+
+## The operator's ruling on C6 and the ceiling (Jim, 20 November 2026, in the selection interface)
+
+- **The cap the approval must cover is the no-retry bound, as for the X22 pilot**: every successful call (traders ×
+  `trader_budget_paid` per run) at its worst case. The bound counting every `infra_retries` attempt and every
+  `run_block` resume is computed and printed beside it (`worst_case_with_retries_usd`). Failed attempts are still
+  reserved in the ledger as they happen, so the approved cap stays a hard stop. This relaxes C6 as @security wrote it,
+  so @security reviews it with the implementation.
+- **The ceiling on any X15 approval is $100** (`PILOT_CAP_CEILING_USD`).
+- For scale, at reasoning off: 10 blocks (80 LLM runs) have a worst case of about $81 (about $485 counting every retry
+  and resume); 5 blocks, about $40.
+
+## Implementation (20 November 2026)
+
+- `llm_runner.require_verified`: a `PILOT_SCOPE` selects `identity.require_pilot_exp2`; otherwise the confirmatory
+  path is unchanged, and `require_paid_exp2` is byte-identical (C1; pinned by a test).
+- `identity.require_pilot_exp2`: the scope's shape, the schema, the configuration unchanged, the code identity
+  recomputed (C3), the pilot namespace, a terminal (C4), then the driver's `verify_pilot` (the plan recomputed, the X15
+  approval through the shared gate).
+- `ac_sim_exp2.py`: `pilot_plan`, `verify_pilot`, `PilotGate` (C5, C6), `pilot_run` (C2), the seed checks in `Run`
+  (so in resumes too) and in `complete_blocks` (C7), and `run_info` records (C3, C8). Command line:
+  `python Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py pilot --blocks 1-5 --setting none [--live]`.
+- Tests: `tests/test_exp2_pilot_gate.py` with `tests/exp2_pilot_child.py`.

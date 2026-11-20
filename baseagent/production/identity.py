@@ -19,6 +19,7 @@ import hashlib
 import os
 import platform
 import subprocess
+import sys
 from typing import NamedTuple, Optional
 
 HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manager.py', 'augment/caveat.py',
@@ -805,6 +806,35 @@ def require_paid_exp2(science):
                          installed=installed)
     return dict(rec, template_pins=pins)
 
+
+def require_pilot_exp2(science):
+    """X15: the planning pilot's check (@security, exp2-planning-pilot-gate-2026-11-20; the operator's choices of
+    2026-11-20: a light gate like the X22 pilot, a draft configuration and open X10/X18 allowed, the pilot seed
+    namespace enforced). `llm_runner.require_verified` calls it, on every client build, instead of
+    `require_paid_exp2` while the bound driver carries a `PILOT_SCOPE`; the scope only selects this check, which
+    re-verifies everything. Refuses, in this order: a malformed scope; an identity that is not EXP2_SCHEMA; a
+    configuration changed since the driver was loaded; a code identity, recomputed now, that differs from the plan's
+    (C3); a plan whose namespace is not `pilot`; no terminal on stdin and stdout (C4); then the driver's own
+    `verify_pilot` (the plan recomputed and its hash compared; the X15 approval on origin/main, the PI's D26, the
+    operator's go, the cap and the @security live-spend row). Returns its record. It never writes pins, approvals or
+    configuration (C8)."""
+    scope = getattr(science, 'PILOT_SCOPE', None)
+    if not (isinstance(scope, dict) and isinstance(scope.get('plan'), dict) and isinstance(scope.get('args'), dict)
+            and isinstance(scope['plan'].get('plan_sha256'), str)):
+        raise RuntimeError('the planning pilot refuses: a malformed pilot scope')
+    cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
+    if not isinstance(code_id, dict) or code_id.get('identity') != EXP2_SCHEMA:
+        raise RuntimeError(f'require_pilot_exp2 takes an Experiment 2 driver (its identity is not {EXP2_SCHEMA})')
+    if _sha_file(cfg_path) != code_id.get('config'):
+        raise RuntimeError('the configuration changed since the driver was loaded; the planning pilot refuses')
+    code_now = _canon_sha(science.compose_identity())
+    if code_now != scope['plan'].get('code_sha256'):
+        raise RuntimeError('the planning pilot refuses: the code identity, recomputed now, differs from the plan\'s')
+    if scope['plan'].get('namespace') != 'pilot':
+        raise RuntimeError('the planning pilot refuses: its plan is not in the pilot seed namespace')
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise RuntimeError('the planning pilot needs a terminal on stdin and stdout (an operator runs it)')
+    return science.verify_pilot(dict(scope, code_sha256_now=code_now))
 
 # The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
 __all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS', 'PRODUCTION_DIR']

@@ -328,3 +328,20 @@ def dry_run_or_live(p: dict, *, cap: float, live: bool, check_approval, run_live
     summary = run_live(p, approval, key, transport=transport)
     print(json.dumps(summary, indent=1))
     return 0
+
+
+def head_commit(root: pathlib.Path = ROOT):
+    """The checkout's HEAD commit (repository and user config neutralised), or None."""
+    r = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, env=_GIT_ENV)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def gate_sources() -> dict:
+    """The sha256 of the files that enforce a paid pilot's gate and bound its spend: this module, K2's worst-case
+    formula and the frozen endpoint snapshot it prices from. A plan that records them changes its hash when any of them
+    changes (@security, exp2-planning-pilot-gate-2026-11-20, mitigation 1)."""
+    from experiments.harness import k2_preflight
+    files = {"_paid_pilot.py": pathlib.Path(__file__),
+             "k2_preflight.py": pathlib.Path(k2_preflight.__file__),
+             "snapshot": OR.SNAPSHOT_DIR / (SLUG.replace("/", "__") + ".endpoints.json")}
+    return {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in files.items()}

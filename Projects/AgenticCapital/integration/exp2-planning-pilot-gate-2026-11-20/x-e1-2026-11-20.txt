@@ -1,0 +1,41 @@
+X-E1: Experiment 1 pinned code identities (anchor exp1-v1.0 = 661e02a1b7f9fd56a4e300c8d889ee2454f8873b; this checkout b8ee3bc295d9e607dcc3f2c2154adec6d080c941)
+
+== experiment1_v20.json on v0.2.7: PASS
+   wheel: ~/githubrepositories/baseAgent/build/release-v0.2.7/wheels/baseagent-0.2.7-py3-none-any.whl
+   [PASS] harness.tag: v0.2.7 (pin v0.2.7)
+   [PASS] harness.commit: c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8 (pin c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8)
+   [PASS] harness.wheel.file: baseagent-0.2.7-py3-none-any.whl (pin baseagent-0.2.7-py3-none-any.whl)
+   [PASS] harness.wheel.sha256: 0783e29c72c87b4c032146a26d2a9e6ff63cf5f4dd23f4bb34a14be0751effff (pin 0783e29c72c87b4c032146a26d2a9e6ff63cf5f4dd23f4bb34a14be0751effff)
+   [PASS] harness.python: 3.11.15 (pin 3.11.15)
+   [PASS] approval.framework_commit: c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8
+   [PASS] approval.wheel_sha256: 0783e29c72c87b4c032146a26d2a9e6ff63cf5f4dd23f4bb34a14be0751effff
+   [PASS] approval.simulation_code: 148991ed6498ba57e6cf3d876208441f88e00b77638aec22df665b9496ef8b78
+   [PASS] venv python: 3.11.15
+   [PASS] framework source: installed
+   [PASS] framework version: 0.2.7
+   [PASS] installed commit: c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8
+   [PASS] pip-checked wheel sha256: 0783e29c72c87b4c032146a26d2a9e6ff63cf5f4dd23f4bb34a14be0751effff
+   [PASS] CODE_ID harness_head: c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8
+   [PASS] simulation_code: 148991ed6498ba57e6cf3d876208441f88e00b77638aec22df665b9496ef8b78 (approval 148991ed6498ba57e6cf3d876208441f88e00b77638aec22df665b9496ef8b78)
+   [INFO] this checkout's identity 227f445302fbcc158affce47a948bb58d5bde7cdbf98f885bdad7aad9de2bb43: differs from the pinned one (expected on dev/main; allowed by the 6 November decision)
+
+== experiment1_v22.json on v0.2.9: PASS
+   wheel: ~/githubrepositories/baseAgent/build/release-v0.2.9/wheels/baseagent-0.2.9-py3-none-any.whl
+   [PASS] harness.tag: v0.2.9 (pin v0.2.9)
+   [PASS] harness.commit: 6fac2e35fdef92b7b06818020e6155790b7a9640 (pin 6fac2e35fdef92b7b06818020e6155790b7a9640)
+   [PASS] harness.wheel.file: baseagent-0.2.9-py3-none-any.whl (pin baseagent-0.2.9-py3-none-any.whl)
+   [PASS] harness.wheel.sha256: 375ce763dbda7395d2da9a992f0af8826354d1a3c1a0f72a6f2d0703d4559cd0 (pin 375ce763dbda7395d2da9a992f0af8826354d1a3c1a0f72a6f2d0703d4559cd0)
+   [PASS] harness.python: 3.11.15 (pin 3.11.15)
+   [PASS] approval.framework_commit: 6fac2e35fdef92b7b06818020e6155790b7a9640
+   [PASS] approval.wheel_sha256: 375ce763dbda7395d2da9a992f0af8826354d1a3c1a0f72a6f2d0703d4559cd0
+   [PASS] approval.simulation_code: 8321a1ec314fb0c36be9c9c9c55a676eb5506895cecbe711caddfbef2bf4d4cc
+   [PASS] venv python: 3.11.15
+   [PASS] framework source: installed
+   [PASS] framework version: 0.2.9
+   [PASS] installed commit: 6fac2e35fdef92b7b06818020e6155790b7a9640
+   [PASS] pip-checked wheel sha256: 375ce763dbda7395d2da9a992f0af8826354d1a3c1a0f72a6f2d0703d4559cd0
+   [PASS] CODE_ID harness_head: 6fac2e35fdef92b7b06818020e6155790b7a9640
+   [PASS] simulation_code: 8321a1ec314fb0c36be9c9c9c55a676eb5506895cecbe711caddfbef2bf4d4cc (approval 8321a1ec314fb0c36be9c9c9c55a676eb5506895cecbe711caddfbef2bf4d4cc)
+   [INFO] this checkout's identity be10709122823e542924ec0055e267a926ec884636301d4cfe3509d3db8278db: differs from the pinned one (expected on dev/main; allowed by the 6 November decision)
+
+X-E1 PASSED: every pinned identity equals its approval's simulation_code

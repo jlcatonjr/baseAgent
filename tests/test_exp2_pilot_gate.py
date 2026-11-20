@@ -1,0 +1,69 @@
+"""The planning pilot's gate (X15; @security exp2-planning-pilot-gate-2026-11-20, CONDITIONAL PASS, C1-C8), offline:
+scripted backends, a temporary ledger, no key, no network. The driver binds the production layer, so the checks run in
+a child process (tests/exp2_pilot_child.py), with stdin not a terminal, and are asserted here."""
+import json
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+REQUIRE_PAID_EXP2_SHA = "f85000a8472e2f893dd64466030499c9c89dd914c6545817630d517ab2fe2fc9"   # dev/main, 2026-11-20
+
+
+@pytest.fixture(scope="module")
+def R():
+    p = subprocess.run([sys.executable, str(ROOT / "tests/exp2_pilot_child.py"), str(ROOT)], capture_output=True,
+                       text=True, cwd=ROOT, timeout=1800, stdin=subprocess.DEVNULL)
+    assert p.returncode == 0, p.stderr[-3000:]
+    return json.loads(p.stdout.strip().splitlines()[-1])
+
+
+def test_c1_the_scope_selects_the_check_and_the_confirmatory_gate_is_unchanged(R):
+    d = R["dispatch"]
+    assert d["order"] == ["paid", "pilot"]                     # no scope: require_paid_exp2; a scope: require_pilot
+    assert d["paid_source_sha"] == REQUIRE_PAID_EXP2_SHA       # require_paid_exp2 is not edited
+    assert "is a draft" in d["confirmatory_refuses_draft"]     # C8: the confirmatory gate still refuses this config
+
+
+def test_c3_c4_the_pilot_check_refuses_in_order(R):
+    c = R["pilot_check"]
+    assert "malformed pilot scope" in c["malformed"]
+    assert "code identity, recomputed now" in c["code"]
+    assert "pilot seed namespace" in c["namespace"]
+    assert "needs a terminal" in c["no_terminal"]
+    assert "plan recomputed now differs" in c["plan_differs"]
+    assert "no approval file" in c["no_approval"] and "X15-planning-pilot.json" in c["no_approval"]
+
+
+def test_the_plan_covers_the_files_that_enforce_the_gate(R):
+    """@security's mitigation 1: _paid_pilot.py, K2's formula and the price snapshot are in the plan's hash."""
+    c = R["pilot_check"]
+    assert c["gate_sources_recorded"] == ["_paid_pilot.py", "k2_preflight.py", "snapshot"]
+    assert c["gate_file_changed_hash"] is True and "plan recomputed now differs" in c["gate_file_changed"]
+
+
+def test_c7_only_planned_pilot_blocks_on_their_pilot_seeds(R):
+    s = R["seeds"]
+    assert s["planned_block_ok"] == "no refusal"
+    for k in ("unplanned_block", "wrong_seed", "confirmatory_label"):
+        assert "only its planned blocks" in s[k], k
+    assert "only through pilot_run" in s["pilot_label_production_client"]
+    assert s["pilot_label_fixture_client"] == "no refusal"
+    assert "refuses planning-pilot runs" in s["confirmatory_analysis_refuses_pilot"]
+    assert "may not replace a run's own fields" in R["run_extra_clash"]
+
+
+def test_c5_c6_the_gate_reserves_settles_caps_and_checks_who_served(R):
+    g = R["gate"]
+    assert g["reserved"] and g["kinds"] == ["reserve", "settle"] and g["settled_at_cost"] and g["cap_refuses"]
+    assert g["served"]["pinned"] == "ok" and g["served"]["other"].startswith("STOP: served by 'Azure'")
+    assert g["ledger_dir"] == "exp2-planning-pilot"
+
+
+def test_a_pilot_block_runs_through_the_gate_and_records_the_plan(R):
+    b = R["block"]
+    assert b["all_arms"] and b["reserved_every_request"] and b["seed"] and b["start_seen"]
+    assert b["run_info"]["namespace"] == "pilot" and b["run_info"]["draft"] is True
+    assert b["run_info"]["pending_decisions"] == ["X10", "X18"] and len(b["run_info"]["plan_sha256"]) == 64
