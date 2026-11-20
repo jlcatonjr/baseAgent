@@ -337,11 +337,16 @@ def head_commit(root: pathlib.Path = ROOT):
 
 
 def gate_sources() -> dict:
-    """The sha256 of the files that enforce a paid pilot's gate and bound its spend: this module, K2's worst-case
-    formula and the frozen endpoint snapshot it prices from. A plan that records them changes its hash when any of them
-    changes (@security, exp2-planning-pilot-gate-2026-11-20, mitigation 1)."""
+    """The sha256 of the files that enforce a paid pilot's gate, bound its spend and guard its key: this module, K2's
+    worst-case formula, the frozen endpoint snapshot it prices from, the spend arithmetic and key reader
+    (`_live_spend.py`), the transport and reply metadata (`openrouter.py`) and the failure-cause scrubber (`_cause.py`).
+    A plan that records them changes its hash when any of them changes (@security, exp2-planning-pilot-gate-2026-11-20,
+    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1)."""
     from experiments.harness import k2_preflight
     files = {"_paid_pilot.py": pathlib.Path(__file__),
              "k2_preflight.py": pathlib.Path(k2_preflight.__file__),
-             "snapshot": OR.SNAPSHOT_DIR / (SLUG.replace("/", "__") + ".endpoints.json")}
+             "snapshot": OR.SNAPSHOT_DIR / (SLUG.replace("/", "__") + ".endpoints.json"),
+             "_live_spend.py": pathlib.Path(LS.__file__),
+             "openrouter.py": pathlib.Path(OR.__file__),
+             "_cause.py": pathlib.Path(CAUSE.__file__)}
     return {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in files.items()}

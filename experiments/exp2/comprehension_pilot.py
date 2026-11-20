@@ -37,6 +37,14 @@ Then it reads ONLY the simulation key from the repository-root `.env`, and check
 model; any other, or any transport error, stops the run with its cause (logged in `failures-<sha12>.jsonl`).
 Run `experiments/harness/check_snapshot_drift.py --pinned openai/gpt-6-luna` first.
 
+The plan's hash covers the items, the setting, the parameters and `gate_sources()`: the sha256 of the shared controls,
+K2's worst-case formula, the frozen snapshot, this runner and the battery. `--live` recomputes the plan from the code
+it runs, so any change to those files makes it name another plan and refuse.
+
+The cap: every approval for X10 states the cap for the WHOLE X10 ledger (normally the $5 ceiling), not one plan's
+worst case. Each reservation is checked against everything already committed on the ledger, so a cap sized to one plan
+alone would stop a later run part-way.
+
 Resume: the same command again skips the calls already recorded in `tmp/exp2-comprehension/calls-<sha12>.jsonl`.
 
 Usage:
@@ -95,6 +103,16 @@ def items(seams=()) -> list:
     return out
 
 
+def gate_sources() -> dict:
+    """The sha256 of the files that enforce this runner's gate, bound its spend and score its replies: the shared
+    controls (`_paid_pilot.gate_sources`: that module, K2's worst-case formula, the frozen snapshot), this runner and
+    the battery. The plan records them, so a change to any of them changes the plan's hash and voids its approval
+    (as the planning pilot's plan does; raised by the PI's review, 20 Nov 2026)."""
+    own = {"comprehension_pilot.py": pathlib.Path(__file__).resolve(),
+           "comprehension_battery.py": pathlib.Path(CB.__file__).resolve()}
+    return dict(PP.gate_sources(), **{k: hashlib.sha256(f.read_bytes()).hexdigest() for k, f in own.items()})
+
+
 def plan(setting: str, n: int = 1, seams=()) -> dict:
     if setting not in PP.SETTINGS:
         raise Refused(f"ABORT: --setting must be one of {sorted(PP.SETTINGS)}")
@@ -114,7 +132,7 @@ def plan(setting: str, n: int = 1, seams=()) -> dict:
         total += n * wc
     body = dict(item=ITEM, model=PP.SLUG, pin=PP.PIN, run_seed=RUN_SEED, setting=setting,
                 settings={setting: PP.SETTINGS[setting]}, n=n, seams=sorted(seams), params_digest=be.params_digest,
-                rows=rows)
+                gate_sources=gate_sources(), rows=rows)
     return dict(body, total_worst_case_usd=total, cap_usd=CAP_USD, plan_sha256=PP.plan_sha256(body))
 
 
