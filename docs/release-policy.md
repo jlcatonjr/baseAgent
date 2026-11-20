@@ -15,8 +15,9 @@ How collaborators work within this policy (branches, installs, contributions, ba
   `baseagent/_version.py` maps to the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.1.0` is `v1.1.0`.
 - `main` is the trunk. A line's release branch is cut at its first release and takes backports only (a cherry-pick PR
   of a fix already merged to `main`). `release/1.2` was cut from `main` at `59c63f19` for `v1.2.0`, and patch releases `v1.2.N`
-  are tagged on it. After `v1.2.0`, `main` is `1.3.0.dev0` (Jim, 20 November 2026; the next release's number is still
-  open, plan P13). `release/1.1` (`v1.1.N`) and `release/1.0` (`v1.0.N`) take fixes on request.
+  are tagged on it. After `v1.2.0`, `main` is `1.3.0.dev0` (Jim, 20 November 2026). The next feature release, the
+  Experiment 2 battery, is `v1.3.0` whatever agentteams' version then is (Jim, 20 November 2026, plan P13): baseAgent's
+  number need not match agentteams', though the 1.x line still pins agentteams 1.x (above). `1.2.x` still takes fixes only (`STABILITY.md`). `release/1.1` (`v1.1.N`) and `release/1.0` (`v1.0.N`) take fixes on request.
 - **1.2.0 (tagged `v1.2.0` on 20 November 2026, peeled `34934736`, after `v1.2.0-rc.1`; planned 19 November).** It pins agentteams v1.2.1 and the researchteam and mathAgents 1.2.0
   finals. The pace is `v1.2.0-rc.1` on a new `release/1.2`, then CI, then the final, with no fleet soak. Every tag
   is signed by Jim, and every merge into `main` or `release/*` needs his live answer naming the PR and its head.
