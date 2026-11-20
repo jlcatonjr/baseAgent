@@ -133,7 +133,8 @@ class CallLog:
                 with DC.call_identity(client, self.aid, 0, rid), DC.reasoning_scope(self.gate):
                     res = client.ask(self.aid, key, ps, text)
             except Exception as exc:                        # noqa: BLE001  (transport failure: infrastructure)
-                res = None; err = {'kind': 'exception', 'detail': type(exc).__name__, 'rid': rid}
+                res = None
+                err = {'kind': 'exception', 'detail': type(exc).__name__, 'cause': DC.failure_cause(exc), 'rid': rid}
             else:
                 if getattr(res, 'is_ok', False):
                     err = None

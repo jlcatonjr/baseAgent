@@ -320,6 +320,24 @@ def scrub(text: str, key: Optional[str]) -> str:
     return re.sub(r"(?i)(bearer\s+)\S+", r"\1***", text)
 
 
+CAUSE_CHARS = 200
+# Shapes a credential can take in an error message: `sk-...` keys, and any run of 32 or more key characters. The
+# second also removes long identifiers (request ids, sha256 digests); that loss is accepted, since a key's bare body
+# would otherwise pass (tests/test_decider_failure_cause.py pins it).
+_CREDENTIAL_SHAPES = (re.compile(r"\bsk-[A-Za-z0-9_-]{6,}"), re.compile(r"[A-Za-z0-9_-]{32,}"))
+
+
+def scrub_cause(exc: BaseException, key: Optional[str] = None) -> str:
+    """The cause of a failed call, safe to print and to record: `scrub` (the given key, any bearer token), then every
+    credential-shaped run, on one line, at most CAUSE_CHARS characters, with control characters removed (provider text
+    is untrusted). Without a key (a caller that holds none), the shape patterns alone apply."""
+    text = scrub(str(exc), key)
+    for pat in _CREDENTIAL_SHAPES:
+        text = pat.sub("***", text)
+    text = " ".join("".join(c if c.isprintable() else " " for c in text).split())
+    return text[:CAUSE_CHARS] if text else "(no message)"
+
+
 def _scrub_key(obj, key: str):
     """A fresh copy of a JSON-plain `obj` in which every string (dict key or value, at any depth) containing `key`
     is "***". Two keys that both scrub to "***" collapse to one: the value is dropped, never the secret echoed."""
