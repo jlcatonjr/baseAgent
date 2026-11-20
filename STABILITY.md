@@ -8,7 +8,7 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 ## Version policy
 
-baseAgent is at **1.x** (currently `1.2.0`, the latest release, on `release/1.2`; `1.1.0` is the latest on
+baseAgent is at **1.x** (currently `1.3.0.dev0` on `main`; `1.2.0` is the latest release, on `release/1.2`; `1.1.0` is the latest on
 `release/1.1`; `1.0.1` is the latest on `release/1.0`; single source `baseagent/_version.py`). 1.2.0 pins
 the 1.2 lines of researchteam (v1.2.0), agentteams (v1.2.1) and mathAgents (v1.2.0). 1.1.0 matches the agentteams, researchteam and mathAgents
 v1.1.0 releases it pins (the operator, 9 November 2026; it replaces the 2.0.0 label of 6 November, under which no release

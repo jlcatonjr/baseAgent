@@ -7,9 +7,15 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
+## [Unreleased]
+
+### Changed
+- `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
+
 ## [1.2.0] - 2026-11-20
 
-The first 1.2 release, on `release/1.2`, cut from `main` at `59c63f19` (after the 1.2 pin PR #432 and the CI triggers
+Tagged `v1.2.0` on `release/1.2` (tag object `04fb8a9c`, peeled `34934736`), signed by the operator with the release
+key. The first 1.2 release, on `release/1.2`, cut from `main` at `59c63f19` (after the 1.2 pin PR #432 and the CI triggers
 PR #433). It follows the release candidate `v1.2.0-rc.1` (tag object `4daa4c87`, peeled `78786f7b`, 20 November 2026)
 with no change to code or pins: only the version, this section and the install documentation move. It pins the 1.2
 toolchain lines: researchteam v1.2.0, agentteams v1.2.1 and mathAgents v1.2.0, each under its operator-signed
