@@ -9,6 +9,11 @@
    "label": "Experiment 1"
   },
   {
+   "fill": "#f4f3f0",
+   "id": "hosted",
+   "label": "Hosted experiment code"
+  },
+  {
    "fill": "#fdf8ec",
    "id": "models",
    "label": "Models"
@@ -215,7 +220,7 @@
   {
    "evidence": [
     {
-     "lines": "16",
+     "lines": "17",
      "path": "baseagent/markets/cda/script_trader.py"
     }
    ],
@@ -286,6 +291,17 @@
     }
    ],
    "from": "baseagent.model:RNGStream",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "39",
+     "path": "baseagent/production/script_custody.py"
+    }
+   ],
+   "from": "baseagent.production.script_custody:ScriptDecision",
    "rel": "subclasses",
    "to": "baseagent.capability:Capability"
   },
@@ -535,6 +551,7 @@
  "id": "A5-extension-points",
  "layer_order": [
   "exp1",
+  "hosted",
   "models",
   "augment",
   "core"
@@ -798,7 +815,7 @@
    "evidence": [
     {
      "expect": "class ScriptCDATrader",
-     "lines": "16",
+     "lines": "17",
      "path": "baseagent/markets/cda/script_trader.py"
     }
    ],
@@ -896,6 +913,19 @@
    "id": "baseagent.model:RNGStream",
    "kind": "class",
    "label": "RNGStream\nbaseagent.model"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "expect": "class ScriptDecision",
+     "lines": "39",
+     "path": "baseagent/production/script_custody.py"
+    }
+   ],
+   "id": "baseagent.production.script_custody:ScriptDecision",
+   "kind": "class",
+   "label": "ScriptDecision\nbaseagent.production.script_custody"
   },
   {
    "cluster": "core",
@@ -1301,6 +1331,8 @@
    "baseagent/production/journal.py",
    "baseagent/production/llm_runner.py",
    "baseagent/production/plans.py",
+   "baseagent/production/script_controls.py",
+   "baseagent/production/script_custody.py",
    "baseagent/production/service.py",
    "baseagent/scheduler.py",
    "baseagent/script_mode.py",
@@ -1377,7 +1409,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "b857e9d6e6d64213d09c2d407ac8c7013586a98d6297d55c628b31db62a25b7b",
+  "inputs_sha256": "60ea11de3b9fd914fb4cdc087b44d2421a63c7d6c155d02efcde3a04c915af55",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

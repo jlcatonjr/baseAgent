@@ -1,0 +1,15 @@
+The Python code below runs for one trader in a market simulation, except that its random draw is replaced by your choice: you choose the price quote(trader) returns.
+
+def quote(trader):
+    opts = trader.menu
+    return opts[trader.cap('rng').randint(0, len(opts) - 1)]
+
+def _settle(self, price: int) -> None:
+    self.surplus = self.valuation - price if self.role == 'buyer' else price - self.valuation
+    self.active = False
+
+Inputs for this call:
+trader.role = 'seller'; trader.valuation = 73; trader.menu = [75, 80, 85, 90, 95, 100, 105, 110]
+trader._settle(p) runs if this trader trades. p is the trade price: the price of the order that was standing in the book when the two crossed, so it equals this trader's quote only if that quote was the standing one.
+
+trader.surplus is the trader's earnings this period; it is set to 0 at the start of each period. Reply with ONLY the price quote(trader) returns: the one of trader.menu that you expect to give the trader the highest earnings.

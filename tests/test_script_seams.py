@@ -121,7 +121,8 @@ def test_every_seam_has_fixtures_and_a_tool_fixture():
     assert set(seams) >= {"cda.zi", "zi.quote", "schelling.relocate", "sugarscape.rule_m", "axtell.firm"}
     for sid in seams:
         fx = registry.fixtures(sid)
-        assert fx and any(kw.get("tools") for _a, kw in fx.values()), sid
+        # a seam that declares a tool has a tool fixture
+        assert fx and (any(kw.get("tools") for _a, kw in fx.values()) or not seams[sid].tools), sid
 
 
 def test_editing_a_rule_changes_its_template_hash():
@@ -334,15 +335,17 @@ sys.exit(1 if bad else 0)
 
 # ---------------------------------------------------------------- the declared wording is bound to the code
 def test_header_call_matches_the_script_function_signature():
-    import inspect
+    """The header names the call the card's own code defines: the function's name and parameters as the card shows
+    them, after its declared renames (`cda.zi` drops `self`; the neutral variants rename `quote` to `act`)."""
     for sid, spec in registry.seams().items():
         call = re.search(r"(\w+)\(([^()]*)\) returns", spec.header)
         assert call, sid
-        fn = spec.script[0].fn
-        assert call.group(1) == fn.__name__, sid
-        params = [p for p in inspect.signature(fn).parameters if p != "self"]
+        shown = ast.parse(spec.script[0].text()).body[0]          # the def as the card shows it
+        name = shown.name
+        params = [x.arg for x in shown.args.args if x.arg != "self"]
+        assert call.group(1) == name, sid
         assert [x.strip() for x in call.group(2).split(",")] == params, sid
-        assert f"{fn.__name__}(" in spec.instruction or spec.seam == "axtell.firm" and "choose_among(" in spec.instruction
+        assert f"{name}(" in spec.instruction or spec.seam == "axtell.firm" and "choose_among(" in spec.instruction
 
 
 def test_legal_set_is_what_the_rules_own_draw_can_reach():
@@ -352,7 +355,7 @@ def test_legal_set_is_what_the_rules_own_draw_can_reach():
             inputs = dict(spec.inputs(agent, kw.get("ctx")))
             legal = list(spec.legal(agent, inputs))
             calls = probe_calls(spec, agent, inputs)
-            if sid == "cda.zi":
+            if sid == "cda.zi" or sid.startswith("cda.zi."):          # cda.zi and Experiment 2's family
                 assert calls == [("randint", (0, len(legal) - 1))], (sid, name)
             elif sid == "zi.quote":
                 (_m, (a, b)), = calls

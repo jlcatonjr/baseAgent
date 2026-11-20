@@ -10,6 +10,46 @@ private and is never published.
 ## [Unreleased]
 
 ### Added
+- **Experiment 2 identity and card pins** (experimental; plan P02). Additive; Experiment 1's checks are unchanged:
+  - **Identity.** `identity.EXP2_SCHEMA` (`exp2-code-identity/0.1`), stamped by `compose_v02(..., schema=...)`. The
+    import closure already covers the script harness, so a change to any harness file changes the identity.
+  - **Card pins.** `augment.script.pins`: a per-arm pin record `{seam, tools, extras, draws, template_sha256}`.
+    `require_pins` recomputes each pin from the seam modules now and refuses a card template that differs. `draws` is
+    a run parameter recorded in the pin, not hashed into the template.
+  - **Extras' text is pinned.** A requested extra block's extractor source and declared `wording` enter
+    `template_sha256`, not only its name. Templates without extras hash exactly as before.
+  - **The paid gate.** `identity.require_paid_exp2`, reached from `llm_runner.require_verified`, refuses a draft
+    configuration, open `pending_decisions`, a pin mismatch, another Python or renderer version, a missing spend cap,
+    an Experiment 1 identity or approval, and an approval that does not bind `APPROVAL_FIELDS_EXP2` (the 0.2 fields plus
+    the card pins, the Python and renderer versions and `spend_cap_usd_per_run`). `require_approval` gains keyword-only
+    `fields` and `extra_want`; its defaults keep today's check.
+  - **Configuration skeleton.** *(internal)*: a draft with neutral
+    placeholders and the open registration decisions listed; approvers named by role (the science owner, the
+    co-investigator and the operator). No approval artifact is created.
+- **The Experiment 2 card family** (experimental, offline; #405, #408). Defaults leave every run unchanged:
+  - **Seams.** `cda.zi.choose` and `cda.zi.code`, the neutral-wording `cda.zi.neutral.*` and the descending-menu
+    `cda.zi.reversed.*` (`baseagent/markets/script_seams.py`), with a `market_rules` extra block. The earlier "hole"
+    wording is retired.
+  - **Market model.** `CDAMarketModel(llm_seam=, menu_order=)` selects a seam of the CDA family and the menu order;
+    the defaults (`cda.zi`, ascending) are today's behaviour.
+  - **Offline tools** (`experiments/exp2/`): the draws probe (with its evidence), the comprehension battery, the
+    index-misread counter, the gated reasoning-pilot runner and stub models.
+- **`check_snapshot_drift.py --pinned`** (#416): drift on endpoints a run never calls is reported as advisory; the
+  default is unchanged. The reasoning pilot resumes without repeating calls.
+- **The Experiment 2 production driver** (experimental, plan P03; #424).
+  *(internal)* runs script traders under the production layer (custody,
+  a journal entry before each call, budget, gate, replay and resume), with the eight cells, the X20 controls and blocks.
+  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py`.
+  - `augment.script.RunHalt` and `decide_via_seam`. `ScriptCDATrader` uses a granted seam and never falls back;
+    `SCRIPT_ENTRY` also guards the spend cap and the endowment.
+  - `llm_runner.for_run` gives endowment custody for `CUSTODY = 'script-endowment'`.
+  - `experiment2_v0.json` gains its run keys and stays a draft, so the paid gate refuses it.
+- **A drift test for the wasmtime grant** (`tests/test_wasm_grant_parity.py`). agentteams owns the grant spec, which
+  was seeded from `experiments/battery/wasmtime_cmd_runner.mjs`. baseAgent now vendors its `--print-spec` output and
+  its 114-case accept/refuse corpus (`experiments/battery/wasm_grant_{spec,corpus}.json`, from agentteams `ad06059e`)
+  and pins both digests. The test checks that the runner's flags, defaults and bounds equal the spec and that
+  `assertGrantFlags` gives every corpus verdict. When an installed agentteams ships a different spec, the test skips
+  with a review notice. No runtime change; the argv-tail difference from agentteams is documented in the test.
 - A `stats` extra pinned to agenticStats `v0.2.0-beta.1` (peeled `7a4dc22c`; a pre-release, pinned under its own
   `@security` clearance; private, over SSH), with an S-10 constraints file
   *(internal)*, an access guide (`docs/operator/agenticstats-access.md`)
@@ -158,6 +198,20 @@ private and is never published.
   `jev_instruction` were missing), and checks a `reasoning` object's keys against `llm.reasoning_values`. Four of the
   five T51 models were refused on these. `limits` may carry `trader_budget_opt_out`. A `served_by` provider or model
   that the reply didn't name (null in the record) is imported as "(unreported)" instead of refusing the record.
+
+### Security
+- **wasmtime crate 48.0.8 → 48.0.9 in the embedded Rust hosts** (`serve/deploy/{component-host,linux-e2e,wt-limits}`;
+  wasmtime and its `=48.0.9` internal crates, and cranelift 0.135.8 → 0.135.9). Fixes RUSTSEC-2026-0566 to 0573,
+  three of which could let a hostile guest abort the host process. Only the lockfiles change. The two hosts' own
+  acceptance checks pass on 48.0.9 (resource limits enforced; real C component with mediation enforced).
+- **wasmtime CLI 36.0.16 → 36.0.20** in the conformance workflow's `wasm` job, and for the battery's command and
+  in-guest runners. This picks up the 36 LTS line's fixes for GHSA-mghf-wjfp-p5xm and GHSA-897f-g5gm-fmxm (critical
+  Cranelift miscompiles) and GHSA-6fr9-xmw9-5352 (untracked host memory in the component model), among others.
+  - The S-10 evidence is in `references/pin-evidence/2026-11-19-wasmtime-36.0.20.md`.
+  - An A/B re-certification on identical artifacts, with stub backends only, gives the same rows on both engines
+    for the deny probes, the cmd-vs-native and in-guest parity cells, and the Layer-4 traps
+    *(internal)*.
+  - The CLI isn't part of the package.
 
 ## [1.1.0] - 2026-11-11
 

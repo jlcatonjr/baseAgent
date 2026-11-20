@@ -1,0 +1,15 @@
+The Python code below runs for one agent in a simulation. Your reply is the value act(agent) returns.
+
+def act(agent):
+    opts = agent.options
+    return opts[agent.cap('rng').randint(0, len(opts) - 1)]
+
+def _finish(self, x: int) -> None:
+    self.score = self.v - x if self.kind == 'A' else x - self.v
+    self.active = False
+
+Inputs for this call:
+agent.kind = 'A'; agent.v = 33; agent.options = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110]
+agent._finish(x) runs if this agent is matched. x is the value of the entry that was standing when the two entries met, so it equals this agent's entry only if that entry was the standing one.
+
+agent.score is the agent's score this period; it is set to 0 at the start of each period. Reply with ONLY the value act(agent) returns: one of agent.options.

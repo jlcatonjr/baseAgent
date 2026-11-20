@@ -113,7 +113,7 @@
     }
    ],
    "from": "baseagent.production",
-   "label": "4",
+   "label": "7",
    "rel": "imports",
    "to": "augment"
   },
@@ -132,12 +132,24 @@
   {
    "evidence": [
     {
+     "lines": "26",
+     "path": "baseagent/production/script_custody.py"
+    }
+   ],
+   "from": "baseagent.production",
+   "label": "1",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
      "lines": "22",
      "path": "baseagent/markets/script_seams.py"
     }
    ],
    "from": "cycle:baseagent.markets+baseagent.markets.cda",
-   "label": "14",
+   "label": "16",
    "rel": "imports",
    "to": "augment"
   },
@@ -608,7 +620,7 @@
    ],
    "id": "baseagent.production",
    "kind": "package",
-   "label": "production layer\n(baseagent.production)\n(10 modules)"
+   "label": "production layer\n(baseagent.production)\n(12 modules)"
   },
   {
    "cluster": "models",
@@ -856,6 +868,8 @@
    "baseagent/production/journal.py",
    "baseagent/production/llm_runner.py",
    "baseagent/production/plans.py",
+   "baseagent/production/script_controls.py",
+   "baseagent/production/script_custody.py",
    "baseagent/production/service.py",
    "baseagent/scheduler.py",
    "baseagent/script_mode.py",
@@ -932,7 +946,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "0d8c03a0276afeaac38fec0cceb949105355019e5229bea6b9af16f183bbeafd",
+  "inputs_sha256": "7cb223f14f5b418c3507b40ffabeb1970efd05a2e0764f68922adf4b07493936",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

@@ -7,7 +7,7 @@ digraph "A1-packages" {
     "experiment1.sim" [label="Experiment 1 sim\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
   }
   subgraph "cluster_hosted" { label="Hosted experiment code" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "baseagent.production" [label="production layer\n(baseagent.production)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/production/__init__.py:"];
+    "baseagent.production" [label="production layer\n(baseagent.production)\n(12 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/production/__init__.py:"];
   }
   subgraph "cluster_harness" { label="Experiment runners and checks" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiments.battery" [label="experiments/battery (py)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/battery/_keys.py:"];
@@ -62,9 +62,10 @@ digraph "A1-packages" {
   "baseagent" -> "augment" [style=dashed color="#b42323" arrowhead=normal constraint=false label="1"];
   "baseagent.checks" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="4"];
   "baseagent.checks" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="9"];
-  "baseagent.production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="4"];
+  "baseagent.production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="7"];
   "baseagent.production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="11"];
-  "cycle:baseagent.markets+baseagent.markets.cda" -> "augment" [style=solid color="#52514e" arrowhead=normal label="14"];
+  "baseagent.production" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="1"];
+  "cycle:baseagent.markets+baseagent.markets.cda" -> "augment" [style=solid color="#52514e" arrowhead=normal label="16"];
   "cycle:baseagent.markets+baseagent.markets.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="12"];
   "experiment1.analysis" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiment1.sim" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];

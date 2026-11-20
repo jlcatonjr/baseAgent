@@ -12,8 +12,8 @@ import { resolve as resolvePath } from "node:path";
 // What enforces what (enforcement-layer map, report 17 §6):
 //   Layer 3 (sandbox/engine): wasmtime (Cranelift) — the guest sees only its linear memory and its imports.
 //   Layer 4 (resource): -W fuel=N (deterministic instruction budget; trap when exhausted), -W timeout (wall
-//     clock; observed 2026-10-02 on 36.0.16 to interrupt the guest both in a compute loop and while it is
-//     blocked in fd_read(0) waiting for an ASK reply — test_deny_probe.mjs checks both; this is an
+//     clock; observed 2026-10-02 on 36.0.16, and again 2026-11-19 on 36.0.20, to interrupt the guest both in a compute
+//     loop and while it is blocked in fd_read(0) waiting for an ASK reply — test_deny_probe.mjs checks both; this is an
 //     observation of the default preview2-backed p1 implementation, not a documented guarantee), -W max-memory-size + trap-on-grow-failure
 //     (StoreLimits: linear memory cap; a grow beyond it traps), max-instances/memories/tables = 1.
 //   Layer 5 (policy / grant): NO --dir (no preopened directory, so path_open has no capability to resolve
@@ -54,7 +54,10 @@ const W_FIXED = "trap-on-grow-failure=y,max-instances=1,max-memories=1,max-table
 // several core instances (the model core, the wasi_snapshot_preview1 adapter and its shims, the decide provider), so
 // max-instances=1 refuses to instantiate it. These counts are the EXACT structural need of the largest composed
 // component, measured 2026-10-02 by bisection on wasmtime 36.0.16 (c/cpp/julia 10, rust 9, js/endojs 8, python 19
-// core instances; 2 memories = model + provider; 4 tables), not a margin. They are Layer-4 count bounds, not
+// core instances; 2 memories = model + provider; 4 tables), not a margin. On 36.0.20 (2026-11-19) every composed
+// component still instantiates and runs under these counts (Projects/LLMWorkflowReliabilityABM/data/
+// recert-wasmtime-36.0.20/); they were not re-bisected there, so they are shown sufficient, not re-shown minimal.
+// They are Layer-4 count bounds, not
 // authority: the -C and -S grant elements are IDENTICAL to the module profile. max-memory-size applies PER linear
 // memory, so with max-memories=2 a composed component's total linear memory is bounded by 2 x max-memory-size.
 const W_FIXED_COMPONENT = "trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4";

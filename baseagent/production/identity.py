@@ -175,6 +175,7 @@ def require_verified_harness():
 # checkout at the same commit. The 0.1 composition above is unchanged; the two never mix (the 0.2 identity carries
 # `identity: V02_SCHEMA`).
 V02_SCHEMA = 'exp1-code-identity/0.2'
+EXP2_SCHEMA = 'exp2-code-identity/0.1'   # P02: Experiment 2's identity, composed as the 0.2 one (compose_v02, schema=)
 V02_FRAMEWORK = ('baseagent', 'augment', 'models', 'experiments')   # top-level names that must resolve in the repository
 
 
@@ -344,7 +345,7 @@ def v02_head(paths, declared_commit=None):
 
 
 def compose_v02(science, repo_root, start_files=(), roots=(), data_files=(), science_files=(), declared_commit=None,
-                version=None, installed=None):
+                version=None, installed=None, *, schema=V02_SCHEMA):
     """The 0.2 driver's code identity: its science part (`science`: the driver, the prompts, the configuration, each by
     SHA-256), the framework version, every module of the import closure (v02_closure) plus `data_files` ((key, path)
     pairs the code reads: the uniformity manifest, its policy pin, the endpoint snapshots) by SHA-256
@@ -354,7 +355,10 @@ def compose_v02(science, repo_root, start_files=(), roots=(), data_files=(), sci
     `installed` (T3-2): a V02Installed (`v02_installed()`) when the framework is an installed distribution; `repo_root`
     must then be its root, the closure is limited to its RECORD, and `harness_head` is `v02_installed_head`: the
     installed commit when every framework file matches RECORD and the science files are unmodified in their own
-    checkout. The keys and values are the same as a checkout's at that commit."""
+    checkout. The keys and values are the same as a checkout's at that commit. `schema` (P02, keyword-only): the
+    `identity` stamped, V02_SCHEMA (Experiment 1, the default) or EXP2_SCHEMA (Experiment 2, require_paid_exp2)."""
+    if schema not in (V02_SCHEMA, EXP2_SCHEMA):
+        raise RuntimeError(f'unknown identity schema {schema!r}')
     sci = dict(science)
     if set(sci) & {'identity', 'framework_version', 'framework_files', 'harness_head'}:
         raise RuntimeError(f'the science part uses a reserved key: {sorted(sci)}')
@@ -368,7 +372,7 @@ def compose_v02(science, repo_root, start_files=(), roots=(), data_files=(), sci
         head = v02_head(list(files.values()) + [os.path.realpath(p) for p in science_files], declared_commit)
     else:
         head = v02_installed_head(installed, list(files.values()), science_files, declared_commit)
-    return dict(sci, identity=V02_SCHEMA, framework_version=version,
+    return dict(sci, identity=schema, framework_version=version,
                 framework_files={k: _sha_file(p) for k, p in files.items()}, harness_head=head)
 
 
@@ -421,6 +425,7 @@ def require_verified_v02(code_id, recompute, declared_commit=None, declared_whee
 #     .github/agents/references/authorized-verify-keys/). Needs the `cryptography` package (offline); without it this
 #     route is unavailable and only the origin/main route remains.
 APPROVAL_FIELDS = ('item', 'config_sha256', 'framework_commit', 'wheel_sha256', 'simulation_code')
+APPROVAL_FIELDS_EXP2 = APPROVAL_FIELDS + ('card_pins', 'python', 'renderer', 'spend_cap_usd_per_run')   # P02
 
 
 def _canon_sha(obj):
@@ -512,17 +517,24 @@ def approval_provenance(path, rec, signature_keys=None):
 
 
 def require_approval(path, *, item, config_path, required_approvers, declared_commit, declared_wheel_sha256,
-                     simulation_code, signature_keys=None):
+                     simulation_code, signature_keys=None, fields=APPROVAL_FIELDS, extra_want=None):
     """The approval artifact at `path`, checked: a JSON object whose APPROVAL_FIELDS equal the expected values (the
     item, the SHA-256 of `config_path`, the declared commit and wheel SHA-256, `simulation_code`), whose `approvers`
     list holds every name of `required_approvers` with an ISO date (YYYY-MM-DD) each, with its own ISO `date`, and
     which is tracked and unmodified, with the configuration, in one git checkout (v02_head), and whose provenance is
     shown (approval_provenance: on origin/main, or signed by a key of `signature_keys`). Returns the record with
-    `provenance` added; raises RuntimeError otherwise."""
+    `provenance` added; raises RuntimeError otherwise. P02: `fields` (default APPROVAL_FIELDS) are the fields that must
+    match, and `extra_want` (a dict) adds expected values to the five above (Experiment 2: APPROVAL_FIELDS_EXP2, with
+    the card pins, the Python and renderer versions and the spend cap); a field with no expected value refuses. An
+    approver's `name` may be a role (Experiment 2 names its approvers by role); what shows the approval is the
+    operator's is its provenance, not the names it lists."""
     import json
+    if not set(APPROVAL_FIELDS) <= set(fields):
+        raise RuntimeError(f'the approval fields must include {list(APPROVAL_FIELDS)}; got {list(fields)}')
     if not os.path.isfile(path):
-        raise RuntimeError(f'paid runs refuse: no approval artifact at {path} ({item}: Kevin\'s, John\'s and Jim\'s '
-                           'approval, committed by the operator; no agent creates it)')
+        raise RuntimeError(f'paid runs refuse: no approval artifact at {path} ({item}: the approval of '
+                           f'{", ".join(required_approvers) or "the required approvers"}, committed by the operator; no '
+                           'agent creates it)')
     try:
         with open(path) as f:
             rec = json.load(f)
@@ -532,7 +544,13 @@ def require_approval(path, *, item, config_path, required_approvers, declared_co
         raise RuntimeError(f'paid runs refuse: the approval artifact {path} is not a JSON object')
     want = dict(item=item, config_sha256=_sha_file(config_path), framework_commit=declared_commit,
                 wheel_sha256=declared_wheel_sha256, simulation_code=simulation_code)
-    differ = [k for k in APPROVAL_FIELDS if rec.get(k) != want[k]]
+    if set(extra_want or {}) & set(want):
+        raise RuntimeError(f'extra_want may not override the approval fields {sorted(set(extra_want) & set(want))}')
+    want.update(extra_want or {})
+    unset = [k for k in fields if k not in want]
+    if unset:
+        raise RuntimeError(f'paid runs refuse: no expected value for the approval field(s) {", ".join(unset)}')
+    differ = [k for k in fields if rec.get(k) != want[k]]
     if differ:
         raise RuntimeError(f'paid runs refuse: the approval artifact {path} does not match ({", ".join(differ)})')
     approvers = rec.get('approvers')
@@ -697,6 +715,96 @@ def v02_installed_head(installed, framework_paths, science_files=(), declared_co
     if not commit or (science_files and not v02_head([os.path.realpath(p) for p in science_files])):
         return None
     return commit
+
+# ------------------------------------------------------------------------------------------------ Experiment 2 (P02)
+# Experiment 2 runs the script harness (augment.script) on baseAgent's dev line. Its identity is composed exactly as the
+# 0.2 one (compose_v02 with schema=EXP2_SCHEMA): the import closure from the driver covers the harness files
+# (augment/script/*, script_seams.py, script_trader.py, script_mode.py), so a change to any of them changes it. Paid
+# work needs, besides the 0.2 checks, the configuration's `script` block and spend cap, matched by the approval:
+#   * `pending_decisions`: a list, empty before paid work. A configuration that still names an open design decision
+#     (the skeleton lists the ones its placeholder values wait for) is refused, as is a `draft` one;
+#   * `script.pins` ({arm: {seam, tools, extras, draws, template_sha256}}, augment.script.pins): once the approval is
+#     checked, each pin is recomputed now from the seam modules `script.modules` names (imported only from an approved
+#     configuration); any difference refuses (a run whose card template differs). The driver renders with the
+#     returned pins' options (`template_pins`), so the options a run renders with are the pinned ones;
+#   * `script.python` and `harness.python` (the interpreter, exactly: ast.unparse output can differ between versions)
+#     and `script.renderer` (augment.script.RENDERER_VERSION);
+#   * `spend_cap_usd_per_run`: a positive number, in the configuration and in the approval (P02 decision 5a);
+#   * the approval binds APPROVAL_FIELDS_EXP2: the 0.2 fields plus the card pins, the Python and renderer versions and
+#     the spend cap. Its approvers are named by role in `harness.approval.required_approvers` (decision 3a).
+# An Experiment 1 identity or approval never opens this path. No agent creates the approval artifact.
+EXP2_PIN_KEYS = ('modules', 'pins', 'python', 'renderer')
+
+
+def _spend_cap(v):
+    import math
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
+
+
+def require_paid_exp2(science):
+    """P02: the paid path's check for an Experiment 2 driver (`science`, the bound module: CONFIG_PATH, CODE_ID,
+    compose_identity, FRAMEWORK_SOURCE). Refuses, in this order: an identity that is not EXP2_SCHEMA (an Experiment 1
+    driver); a configuration changed since the driver was loaded; a `draft` configuration; open `pending_decisions`;
+    a configuration without a framework commit, wheel SHA-256 and approval; an interpreter other than `harness.python`
+    and `script.python`; a renderer other than RENDERER_VERSION; a missing or non-positive spend cap; then the approval
+    artifact (require_approval with APPROVAL_FIELDS_EXP2); then any card pin that differs when recomputed now (the seam
+    modules are imported only once the configuration is approved); then the verified identity (require_verified_v02).
+    Returns the approval record with `template_pins` ({arm: augment.script.pins.TemplatePin}): the driver takes every
+    render's options (tools, extras, draws) from them, so the run renders what was pinned."""
+    import json
+    from augment.script import card as CARD
+    from augment.script.pins import PinMismatch, require_pins
+    cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
+    if not isinstance(code_id, dict) or code_id.get('identity') != EXP2_SCHEMA:
+        raise RuntimeError(f'require_paid_exp2 takes an Experiment 2 driver (its identity is not {EXP2_SCHEMA})')
+    if _sha_file(cfg_path) != code_id.get('config'):
+        raise RuntimeError('the configuration changed since the driver was loaded; paid runs refuse to start')
+    with open(cfg_path) as f:
+        cfg = json.load(f)
+    if cfg.get('draft', False) is not False:
+        raise RuntimeError(f'paid runs refuse: the configuration {os.path.basename(cfg_path)} is a draft')
+    pending = cfg.get('pending_decisions')
+    if not isinstance(pending, list) or pending:
+        raise RuntimeError(f'paid runs refuse: the configuration has open design decisions (pending_decisions '
+                           f'{pending!r}; an empty list when every one is taken)')
+    h = cfg.get('harness') or {}
+    commit, wheel, ap = h.get('commit'), (h.get('wheel') or {}).get('sha256'), h.get('approval') or {}
+    if not (_is_sha(commit) and isinstance(wheel, str) and len(wheel) == 64 and isinstance(ap.get('path'), str)
+            and ap.get('required_approvers')):
+        raise RuntimeError('paid runs refuse: the configuration declares no framework commit, wheel SHA-256 and '
+                           'approval (harness.commit, harness.wheel.sha256, harness.approval)')
+    sc = cfg.get('script')
+    if not isinstance(sc, dict) or set(sc) != set(EXP2_PIN_KEYS):
+        raise RuntimeError(f'paid runs refuse: the configuration\'s script block needs exactly {list(EXP2_PIN_KEYS)}')
+    py = platform.python_version()
+    if h.get('python') != py or sc['python'] != py:
+        raise RuntimeError(f'paid runs need the interpreter the configuration declares (harness.python '
+                           f'{h.get("python")!r}, script.python {sc["python"]!r}); this is Python {py}')
+    if sc['renderer'] != CARD.RENDERER_VERSION:
+        raise RuntimeError(f'paid runs refuse: the card renderer is version {CARD.RENDERER_VERSION}, the configuration '
+                           f'pins {sc["renderer"]!r}')
+    cap = cfg.get('spend_cap_usd_per_run')
+    if not _spend_cap(cap):
+        raise RuntimeError(f'paid runs refuse: spend_cap_usd_per_run must be a positive number, not {cap!r}')
+    root = os.path.dirname(os.path.dirname(os.path.realpath(cfg_path)))      # the experiment's folder (config/..)
+    path = os.path.realpath(os.path.join(root, ap['path']))
+    if not path.startswith(root + os.sep):
+        raise RuntimeError(f'the approval path {ap["path"]!r} is outside the experiment\'s folder')
+    rec = require_approval(path, item=ap.get('item', 'EXP2'), config_path=cfg_path,
+                           required_approvers=list(ap['required_approvers']), declared_commit=commit,
+                           declared_wheel_sha256=wheel, simulation_code=_canon_sha(code_id),
+                           signature_keys=ap.get('signature_keys') or {}, fields=APPROVAL_FIELDS_EXP2,
+                           extra_want=dict(card_pins=sc['pins'], python=py, renderer=sc['renderer'],
+                                           spend_cap_usd_per_run=cap))
+    try:                                       # after the approval: the seam modules are imported only from an
+        pins = require_pins(sc['pins'], modules=sc['modules'])   # approved configuration (@security, P02)
+    except PinMismatch as e:
+        raise RuntimeError(f'paid runs refuse: {e}') from None
+    installed = v02_installed() if science.FRAMEWORK_SOURCE == 'installed' else None
+    require_verified_v02(code_id, science.compose_identity, declared_commit=commit, declared_wheel_sha256=wheel,
+                         installed=installed)
+    return dict(rec, template_pins=pins)
+
 
 # The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
 __all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS', 'PRODUCTION_DIR']

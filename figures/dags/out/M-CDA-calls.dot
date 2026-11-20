@@ -6,7 +6,7 @@ digraph "M-CDA-calls" {
     "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle" [label="MUTUAL CALLS (condensed):\nmarket:ObservedMarket\nstrategies:CDATrader\nstrategies:GD\nzi_traders:MarketHandle" shape=box style="filled" fillcolor="#fff3c4" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" peripheries=2 tooltip="baseagent/markets/cda/market.py:"];
     "institutions:(helpers)" [label="institutions\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/institutions.py:"];
     "model:(helpers)" [label="model\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:"];
-    "model:CDAMarketModel" [label="model\nCDAMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:381-384"];
+    "model:CDAMarketModel" [label="model\nCDAMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:410-413"];
     "strategies:ZIC" [label="strategies\nZIC" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:142-145"];
     "strategies:settle" [label="strategies\nsettle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:66-69"];
     "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:104-107"];

@@ -1,0 +1,17 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,orchestrator,Rule 9 plan and CSV,Kevin's email; memo; P01,plan v1,done,,
+2,adversarial;conflict-auditor;harness-architect;abm-methodology-expert,audit the plan (read-only),plan v1,findings,done,4 reports,1
+3,orchestrator,revise the plan from the findings,2,plan v2,done,changes table in the plan,2
+A1,orchestrator,record X1-X20; add X11-n X21 X22 rows; keep Kevin's email verbatim,Kevin's email,decisions.csv; email file,done,CRLF preserved; 22 rows changed + 3 added,3
+B2,orchestrator,nine cda.zi wording/variant seams; market_rules extra; seam option; menu_order; goldens; docs; tests,script_seams.py; model.py; decide.py; script_trader.py,seams; goldens; tests,done,9 seams; llm_seam + menu_order; market_rules; goldens; seam page; spec table; tests/test_exp2_card_family.py,3
+B1,orchestrator,draws probe: write; test the cross-mode equality; run; evidence and report,B2,probe_crn_divergence.py; evidence,done,30 seeds run offline; evidence JSON + report; tool-free paths identical across modes,B2
+B3,orchestrator,comprehension battery and scorer; tests,B2,comprehension_battery.py,done,1536 items; oracle 100% / refusal 0%; disjoint states asserted,B2
+B4,orchestrator,index misread counter; tests,B2,index_misreads.py,done,buyers and sellers labelled upper bound,B2
+B5,orchestrator,reasoning pilot runner (dry run default; live gated); tests,B2; _live_spend.py; openrouter.py,reasoning_pilot.py,done,dry run $1.12 worst case for 750 calls; live gated; not run,B2
+A2,orchestrator,registration spec draft,A1; B1-B5,REGISTRATION_SPEC_DRAFT.md,done,REGISTRATION_SPEC_DRAFT.md,B1;B5
+C,orchestrator,letter for Jim to send,A1; B1; B5,letter,done,letter-to-kevin-2026-11-19.md with a slot for Jim's X21 ruling,A2
+T,orchestrator,full suite; augment.script check and docs; X-E1 locally,branch,logs,done,,C
+S,security,review B5 and the branch,branch,findings,done,,T
+K,conflict-auditor,close-out consistency check,branch,findings,done,Rule 8,S
+W,work-summarizer,daily summary 2026-11-19 (in the worktree; uncommitted),plan,workSummaries/daily/2026-11-19.md,done,Rule 10,K
+G,orchestrator,commit; push; PR to dev/main,branch,PR,pending,ONLY on Jim's word,W

@@ -33,3 +33,5 @@
 | `llm_on_unusable` | `str` | `'default'` |
 | `period_rules` | `str \| None` | `None` |
 | `llm_membership` | `str` | `'main'` |
+| `llm_seam` | `str \| None` | `None` |
+| `menu_order` | `str` | `'ascending'` |

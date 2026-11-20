@@ -32,6 +32,7 @@ import builtins
 import copy
 import dis
 import hashlib
+import inspect
 import os
 import sys
 from typing import Callable, Iterable, Sequence
@@ -116,6 +117,42 @@ def _check_self_contained(fn: Callable, code) -> None:
         raise TransformError(f"{fn.__qualname__} calls module-level names {sorted(extra)} whose code is not on the card")
 
 
+def _read_running(fn: Callable, data: bytes, path: str, check=None):
+    """(text, node) of `fn`'s definition in `data` (its file's bytes), after the code-object check; `check(fn, code)`,
+    when given, runs before it (the card's self-contained check)."""
+    code = fn.__code__
+    text = data.decode("utf-8")
+    qualname = fn.__qualname__
+    tree = ast.parse(text, filename=path)
+    node = _find_node(tree, qualname)
+    if node is None:
+        raise StaleSourceError(f"{qualname} is not defined in {path}")
+    compiled = compile(text, path, "exec", dont_inherit=True, optimize=sys.flags.optimize)
+    found = _find_code(compiled, qualname)
+    if check is not None:
+        check(fn, code)
+    if found is None or _shape(found) != _shape(code):
+        raise StaleSourceError(f"{path} does not compile to the running {qualname}: the file changed after import, "
+                               "or the function is not the one in this file. Restart the process or fix the seam.")
+    return text, node
+
+
+def running_source(fn: Callable) -> str:
+    """The source text of `fn`'s definition, read from its file now and proved to compile to the running code
+    (`StaleSourceError` otherwise). No self-contained check: for code that builds card text but is not shown (an extra
+    block's extractor, P02). A lambda is refused: its definition is not a node that can be found by name."""
+    if not inspect.isfunction(fn) or fn.__name__ == "<lambda>":
+        raise TransformError(f"{fn!r} is not a named function defined in a file; its source cannot be pinned")
+    path = os.path.abspath(fn.__code__.co_filename)
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError:
+        raise StaleSourceError(f"{fn.__qualname__}: its file {path} cannot be read") from None
+    text, node = _read_running(fn, data, path)
+    return ast.get_source_segment(text, node, padded=False)
+
+
 def _load(fn: Callable):
     """(raw node text, stripped node, provenance) for `fn`, from one read of its file, after the code-object check."""
     code = fn.__code__
@@ -125,18 +162,8 @@ def _load(fn: Callable):
     key = (code, path, hashlib.sha256(data).hexdigest())
     if key in _CACHE:
         return _CACHE[key]
-    text = data.decode("utf-8")
     qualname = fn.__qualname__
-    tree = ast.parse(text, filename=path)
-    node = _find_node(tree, qualname)
-    if node is None:
-        raise StaleSourceError(f"{qualname} is not defined in {path}")
-    compiled = compile(text, path, "exec", dont_inherit=True, optimize=sys.flags.optimize)
-    found = _find_code(compiled, qualname)
-    _check_self_contained(fn, code)
-    if found is None or _shape(found) != _shape(code):
-        raise StaleSourceError(f"{path} does not compile to the running {qualname}: the file changed after import, "
-                               "or the function is not the one in this file. Restart the process or fix the seam.")
+    text, node = _read_running(fn, data, path, check=_check_self_contained)
     raw = ast.get_source_segment(text, node, padded=False)
     rel = os.path.relpath(path, _REPO)
     prov = {"module": fn.__module__, "qualname": qualname,

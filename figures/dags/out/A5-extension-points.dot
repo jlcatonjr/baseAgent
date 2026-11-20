@@ -7,6 +7,9 @@ digraph "A5-extension-points" {
     "experiment1.sim.ac_sim02:Exp1LLMTrader" [label="Exp1LLMTrader\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:317"];
     "experiment1.sim.ac_sim02:Exp1LLMTraderU" [label="Exp1LLMTraderU\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:346"];
   }
+  subgraph "cluster_hosted" { label="Hosted experiment code" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "baseagent.production.script_custody:ScriptDecision" [label="ScriptDecision\nbaseagent.production.script_custody" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/production/script_custody.py:39"];
+  }
   subgraph "cluster_models" { label="Models" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.markets.cda.capabilities:ShoutFeed" [label="ShoutFeed\nbaseagent.markets.cda.capabilities" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/capabilities.py:20"];
     "baseagent.markets.cda.information:BookView" [label="BookView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:246"];
@@ -21,7 +24,7 @@ digraph "A5-extension-points" {
     "baseagent.markets.cda.information:TradeCountView" [label="TradeCountView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:284"];
     "baseagent.markets.cda.model:CDAMarketModel" [label="CDAMarketModel\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:114"];
     "baseagent.markets.cda.model:CDATrace" [label="CDATrace\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:101"];
-    "baseagent.markets.cda.script_trader:ScriptCDATrader" [label="ScriptCDATrader\nbaseagent.markets.cda.script_trader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/script_trader.py:16"];
+    "baseagent.markets.cda.script_trader:ScriptCDATrader" [label="ScriptCDATrader\nbaseagent.markets.cda.script_trader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/script_trader.py:17"];
     "baseagent.markets.cda.strategies:CDATrader" [label="CDATrader\nbaseagent.markets.cda.strategies" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:73"];
     "baseagent.markets.zi_traders:LLMTrader" [label="LLMTrader\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:318"];
     "baseagent.markets.zi_traders:MarketHandle" [label="MarketHandle\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:141"];
@@ -85,6 +88,7 @@ digraph "A5-extension-points" {
   "baseagent.markets.zi_traders:ZIMarketModel" -> "baseagent.model:Model" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.markets.zi_traders:ZITrader" -> "baseagent.agent:Agent" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.model:RNGStream" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
+  "baseagent.production.script_custody:ScriptDecision" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.scheduler:RandomActivation" -> "baseagent.scheduler:Scheduler" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.scheduler:SimultaneousActivation" -> "baseagent.scheduler:Scheduler" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.space:LocaleView" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];

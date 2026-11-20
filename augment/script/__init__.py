@@ -9,17 +9,20 @@ of it, all taken from the model's code and the agent's state at decision time:
   and the reply format, with a manifest of hashes;
 * `decide(model_cap, card)` asks once through the agent's `ModelAccess` and classifies the reply strictly; an unusable
   reply is no decision (nothing substituted);
-* optional tools are the agent's own `rng` methods, accepted only with the rule's own arguments, once.
+* optional tools are the agent's own `rng` methods, accepted only with the rule's own arguments, once;
+* `pins` (experimental since P02): a registered experiment's per-arm card-template pins, recomputed and checked.
 
 Plain agents never import this package. `python -m augment.script` lists, renders and checks seams.
 """
 from .card import RENDERER_VERSION, BindingError, Card, ProbeRNG, RecordingRNG, ScriptSpec, Source, render, template_sha256
 from .contract import OneOf, one_of
-from .decide import ScriptChoice, ask_card, check_style, configure_agent, decide
+from .decide import RunHalt, ScriptChoice, ask_card, check_style, configure_agent, decide, decide_via_seam
 from .extract import StaleSourceError, TransformError
+from .pins import PinMismatch, TemplatePin, pin_for, require_pin, require_pins
 from .registry import register
 from .tools import ToolCallError, ToolDecl, rng_choice, rng_randint
 
 __all__ = ["RENDERER_VERSION", "BindingError", "StaleSourceError", "Card", "ProbeRNG", "RecordingRNG", "ScriptSpec", "Source", "render", "template_sha256",
-           "OneOf", "one_of", "ScriptChoice", "ask_card", "check_style", "configure_agent", "decide", "TransformError",
-           "register", "ToolCallError", "ToolDecl", "rng_choice", "rng_randint"]
+           "OneOf", "one_of", "ScriptChoice", "RunHalt", "decide_via_seam", "ask_card", "check_style", "configure_agent", "decide", "TransformError",
+           "register", "ToolCallError", "ToolDecl", "rng_choice", "rng_randint",
+           "PinMismatch", "TemplatePin", "pin_for", "require_pin", "require_pins"]
