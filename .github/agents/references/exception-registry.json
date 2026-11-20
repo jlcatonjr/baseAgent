@@ -1,6 +1,30 @@
 {
   "cap": {},
-  "exceptions": [],
+  "exceptions": [
+    {
+      "action": "github-deploy-key-add",
+      "decision_key_id": "jim-operator-2026-10",
+      "effect": {
+        "grants": [
+          "github-deploy-key:write"
+        ],
+        "targets": [
+          "github:jlcatonjr/baseAgent"
+        ]
+      },
+      "expires": "2026-12-20T23:59:59+00:00",
+      "id": "github-deploy-key-add@42cafdb8a96be932",
+      "issued": "2026-11-20T05:12:03+00:00",
+      "kind": "github-deploy-key-grant",
+      "lineage": [
+        "security-review-release-push-key"
+      ],
+      "note": "write deploy key SHA256:J0WwA4n49OB97qadQNd17l0thUpKyYkZe3n++j+yngA (release push key); review/sunset 2026-12-20",
+      "relaxing": true,
+      "scope": "github-deploy-key-add",
+      "status": "active"
+    }
+  ],
   "toolchain_group_sequence": 3,
   "version": 1
 }
