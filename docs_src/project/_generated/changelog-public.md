@@ -32,9 +32,11 @@ private and is never published.
   and pins both digests. The test checks that the runner's flags, defaults and bounds equal the spec and that
   `assertGrantFlags` gives every corpus verdict. When an installed agentteams ships a different spec, the test skips
   with a review notice. No runtime change; the argv-tail difference from agentteams is documented in the test.
-- A `stats` extra pinned to agenticStats `58071879` (private, over SSH), with an S-10 constraints file
-  *(internal)* and a guide for the investigators
-  *(internal)*. It isn't in the base install or in CI.
+- A `stats` extra pinned to agenticStats `v0.2.0-beta.1` (peeled `7a4dc22c`; a pre-release, pinned under its own
+  `@security` clearance; private, over SSH), with an S-10 constraints file
+  *(internal)*, an access guide (`docs/operator/agenticstats-access.md`)
+  and a guide for the investigators *(internal)*. It isn't in the base install
+  or in CI. agenticStats is a first-party toolchain-group member since group sequence 3.
 - **The agent script harness** (experimental; `augment.script`, contract `docs/specs/script-card.spec.md`). An
   LLM-augmented agent in script mode is handed the script its plain twin runs, the script's inputs and its expected
   output. The code blocks and inputs are extracted from the model at decision time; the wording around them (header,

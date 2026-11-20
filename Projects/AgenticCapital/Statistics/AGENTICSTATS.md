@@ -1,6 +1,6 @@
 # Using agenticStats for AgenticCapital statistics
 
-For John Schuler and Kevin Vallier. Checked against agenticStats at `58071879` (2026-11-17).
+For John Schuler and Kevin Vallier. Checked against agenticStats `v0.2.0-beta.1` (commit `7a4dc22c`, 2026-11-19; first written for `58071879`).
 
 ## What it is
 
