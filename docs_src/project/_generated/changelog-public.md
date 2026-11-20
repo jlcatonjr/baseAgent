@@ -7,13 +7,14 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
-## [1.2.0rc1] - 2026-11-20
+## [1.2.0] - 2026-11-20
 
-The first release candidate on `release/1.2`, cut from `main` at `59c63f19` (after the 1.2 pin PR #432 and the CI
-triggers PR #433). It pins the 1.2 toolchain lines: researchteam v1.2.0, agentteams v1.2.1 and mathAgents v1.2.0, each
-under its operator-signed release-line row, and agenticStats v0.2.0-beta.1 in the optional `stats` extra. It is a
-pre-release: install it to test 1.2.0, not for a run of record. 1.2 carries no breaking change, and the breaks
-announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 1 pin moves with this release.
+The first 1.2 release, on `release/1.2`, cut from `main` at `59c63f19` (after the 1.2 pin PR #432 and the CI triggers
+PR #433). It follows the release candidate `v1.2.0-rc.1` (tag object `4daa4c87`, peeled `78786f7b`, 20 November 2026)
+with no change to code or pins: only the version, this section and the install documentation move. It pins the 1.2
+toolchain lines: researchteam v1.2.0, agentteams v1.2.1 and mathAgents v1.2.0, each under its operator-signed
+release-line row, and agenticStats v0.2.0-beta.1 in the optional `stats` extra. 1.2 carries no breaking change, and the
+breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 1 pin moves with this release.
 
 ### Added
 - **Experiment 2 identity and card pins** (experimental; plan P02). Additive; Experiment 1's checks are unchanged:
@@ -182,7 +183,7 @@ announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 1 pin m
   `relocation_target`, `tied_alternatives`, `choose_among`), called in the same order with the same draws, so a
   script card can show the code that runs. Every trace, parity and placebo test is unchanged. `LLMFirmAgent`'s
   prose fallback now calls these functions instead of a hand copy of the rule.
-- `baseagent.__version__` is `1.2.0rc1` (it was `1.2.0.dev0` on `main` after v1.1.0).
+- `baseagent.__version__` is `1.2.0` (`1.2.0rc1` for the release candidate; `1.2.0.dev0` on `main` after v1.1.0).
 - A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
 - The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
