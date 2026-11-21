@@ -19,7 +19,7 @@ set -uo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 stop() { printf 'FROZEN-KEY AUDIT: %s - STOP\n' "$1" >&2; exit 2; }
 
-AUDIT_SHA256=209b7bd63f83540593ad37873aa8d4d1a5ede8a94e171510f6f7c309431030e5
+AUDIT_SHA256=a48046ad6a441b3c9ebb08940a984bef93df4525d67d475d0a42a9a1431e1edd   # rev 5 (IM @security PASS, 2026-11-21)
 BASELINE_SHA256=1097ea3c6895c732b827bcdcb8689fac9d0a7a80600f70b345486aa24f086342
 PY=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13   # by path; never from the environment
 IMR="${IMR:-$HOME/githubrepositories/infrastructureManagement}"
