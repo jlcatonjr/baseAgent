@@ -58,6 +58,10 @@ HELPER_SHA256=9fd7123fbdbb2ae96712c4aee8cfc0f4dc19034c9644cc716968de9e7a574a67
 # The root-owned signing install (tmp/operator/01-signing-env.sh): it has `cryptography`; macOS LibreSSL can't read
 # Ed25519 keys.
 PY=/opt/agentteams-signing/pipx/venvs/agentteams/bin/python
+# OD10 (the operator, 2026-11-21): op-2026 and jim-operator-2026-10 are frozen and rotated onto opr-2026-11. A frozen
+# key never signs again; this script signs only after KEY_ID, PUB and PUB_SHA256 move to the new key.
+FROZEN_KEYS=" op-2026 jim-operator-2026-10 "
+[[ "$FROZEN_KEYS" != *" $KEY_ID "* ]] || die "$KEY_ID is frozen (OD10, 2026-11-21); move this script to opr-2026-11 first"
 
 # ---- 1. the record -----------------------------------------------------------------------------------------------
 [[ $# -eq 1 ]] || die "usage: /bin/bash -p $0 references/releases/<id>.json"
@@ -86,7 +90,8 @@ PAYLOAD_SHA256="$(printf '%s\n' "$SUMMARY" | /usr/bin/sed -n 's/^payload  *sha25
 [[ "$PAYLOAD_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "the summary printed no payload sha256"
 /usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" >/dev/null 2>&1 \
   || die "no Keychain item (service $KEYCHAIN_SERVICE, account $KEY_ID); see the set-up note at the top of this script"
-echo "checks OK: record, pinned public key, helper and Keychain item"
+/bin/bash -p "$REPO/scripts/operator/frozen-key-audit.sh" "$REPO" || die "the frozen-key audit did not pass (see above)"
+echo "checks OK: record, pinned public key, helper, Keychain item and the frozen-key audit"
 check_only_stop "signing $ARG"
 
 # ---- 3. sign -----------------------------------------------------------------------------------------------------
