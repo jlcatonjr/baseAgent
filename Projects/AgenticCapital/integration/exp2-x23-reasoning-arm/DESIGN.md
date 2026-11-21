@@ -134,7 +134,7 @@ New entries in the configuration's `cells`. Each cell gets a `setting` key, and 
   - cost and time per run.
 
 ### 4.6 The confirmatory runner
-Not part of X23, but X23 needs it. The release plan's new item E2-11 (`@security` condition 5, HIGH) covers:
+Not part of X23, but X23 needs it. The release plan's new item E2-12 (`@security` condition 5, HIGH) covers:
 - the entry point;
 - its dry-run plan hash;
 - a per-run dollar ledger that enforces `spend_cap_usd_per_run`;
@@ -209,23 +209,23 @@ its full budget of 100 successful calls (3,000 a run), each at its cap.
   `reasoning: {effort: none}`, and `profile_for` merges with `update`, so a setting without the key would still send
   none. A test checks that the sealed request carries no `reasoning` field.
 - **It stays a battery setting, never a registered cell,** so it doesn't conflict with X18.
-- **It goes in the same reviewed PR as the battery's other extensions** (the battery-freeze plan's B1), with its own
+- **It goes in the same reviewed PR as the battery's other extensions** (the battery-freeze plan's B1; the release plan's E2-11), with its own
   plan hash, the PI's D26, an approval and a `@security` row.
 
 ## 8. Effects on the v1.3.0 metaplan
 
 - **E2-5:** this design, then the build in §4.
-- **NEW, E2-11:** the confirmatory runner (§4.6).
+- **NEW, E2-12:** the confirmatory runner (§4.6).
 - **E2-10a:** the secondary family (Q1, Q2), its level and estimator (§4.5), and the counts rule (§5).
 - **E2-3:** at least 10 blocks, with the reasoning-on cells; the budget per Q5.
 - **E2-6:** counts per §5.
-- **F's diff gate:** unchanged in form. Check 2 needs E2-11's confirmatory dry-run hash.
+- **F's diff gate:** unchanged in form. Check 2 needs E2-12's confirmatory dry-run hash.
 
 ## 9. Decisions this needs
 
 - **The PI:** Q1 to Q5, and the amendments to X16, X23 and possibly X15.
 - **The operator:** any change to the ceiling, the go for each paid stage, and the merges.
-- **`@security`:** the build PR (conditions 1 to 7), each approval row, and E2-11.
+- **`@security`:** the build PR (conditions 1 to 7), each approval row, and E2-12.
 
 ## 10. Review record
 
