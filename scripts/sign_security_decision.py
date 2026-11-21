@@ -85,7 +85,11 @@ def main() -> int:
         return 1
     # The frozen-key audit (OD10, 2026-11-21) runs before any row is written; it fails closed (exit 1 or 2 stops here).
     audit = Path(__file__).resolve().parent / "operator" / "frozen-key-audit.sh"
-    if subprocess.run(["/bin/bash", "-p", str(audit)], check=False).returncode != 0:
+    try:
+        audit_rc = subprocess.run(["/bin/bash", "-p", str(audit)], check=False, timeout=600).returncode
+    except subprocess.TimeoutExpired:
+        audit_rc = 2   # a hung audit is a refusal, never a pass
+    if audit_rc != 0:
         print("the frozen-key audit did not pass; refusing to sign (see its output above).", file=sys.stderr)
         return 1
     if not args.log.exists() or args.log.parent.name != "references":

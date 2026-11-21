@@ -92,5 +92,6 @@ def test_sign_release_stops_on_a_frozen_key_at_the_pins():
 def test_sign_security_decision_runs_the_audit_before_writing():
     text = SIGN_DECISION.read_text()
     call = text.index('"frozen-key-audit.sh"')
-    assert '["/bin/bash", "-p", str(audit)]' in text and "returncode != 0" in text
+    assert '["/bin/bash", "-p", str(audit)], check=False, timeout=600' in text and "audit_rc != 0" in text
+    assert "except subprocess.TimeoutExpired:\n        audit_rc = 2" in text
     assert call < text.index("with args.log.open(") < text.index("write_atomic(args.log")
