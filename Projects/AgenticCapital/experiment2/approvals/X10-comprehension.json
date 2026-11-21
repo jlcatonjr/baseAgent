@@ -1,0 +1,58 @@
+{
+ "item": "X10",
+ "go": {
+  "by": "Jim (operator)",
+  "date": "2026-11-20",
+  "channel": "in session, through the decision interface: asked 'Do you give your go for both comprehension runs (the full battery at none, then the choose cards at low, each approval carrying the shared $5 X10 cap)?', the operator chose 'Yes, both runs'. Given before the plans were reissued to record their gate code; the calls, settings and worst cases are unchanged"
+ },
+ "d26": {
+  "by": "Kevin (PI)",
+  "date": "2026-11-20",
+  "channel": "email relayed by Jim in session (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/email-2026-11-20-new-hashes-d26.md on dev/main): 'I approve both plans as named by these two hashes, about $0.80 at worst together, each approval carrying the $5 cap of the whole X10 ledger'"
+ },
+ "spend_cap_usd": 5,
+ "plan_sha256": "9dc274672f53bbc450650fd3ef816a85c4f4301f10af4dc133b0d891d9d114d0",
+ "security_row": "2026-11-20T22:33:48Z",
+ "plan": {
+  "command": "python experiments/exp2/comprehension_pilot.py --setting none --live",
+  "calls": 1056,
+  "total_worst_case_usd": 0.2191,
+  "setting": {
+   "none": {
+    "reasoning": {
+     "effort": "none"
+    },
+    "max_tokens": 64
+   }
+  },
+  "n": 1,
+  "seams": "all",
+  "items_per_card": {
+   "cda.zi": 96,
+   "cda.zi.choose": 112,
+   "cda.zi.code": 112,
+   "cda.zi.neutral.choose": 112,
+   "cda.zi.neutral.code": 112,
+   "cda.zi.reversed.choose": 112,
+   "cda.zi.reversed.code": 112,
+   "cda.zi.choose+market_rules": 144,
+   "cda.zi.code+market_rules": 144
+  },
+  "computed_on": "dev/main 4142548f (by the operator's session and, independently, by the PI with Python 3.11.15)",
+  "drift_check": "python experiments/harness/check_snapshot_drift.py --pinned openai/gpt-6-luna (must exit 0)"
+ },
+ "cap_scope": "the $5 cap bounds the whole X10 ledger (tmp/exp2-comprehension/ledger.jsonl): every X10 plan, this one, the choose cards at low and the rerun after the wording revision, together",
+ "scope": "one live run of this plan (resumes of the same run included), by the PI, in a terminal, with his own key, with the runner as merged in PR #452",
+ "next": {
+  "plan_sha256": "b76524c4d4d2dbddfc20d22efbe1b3b95706def5ead7035b98a4f3da99e515a0",
+  "note": "the choose cards at low (256 calls, worst case $0.5802), approved by the same D26 and go; this file is replaced with it by PR after this plan's run",
+  "security_row": "2026-11-20T22:33:49Z"
+ },
+ "supersedes": {
+  "plan_sha256": [
+   "6b6712322fccc6927e31f4a283f4b076b7c5166fdc3cb4e60e8ee22c3bd83ecf",
+   "c1722f37cec478b4df6737e452a3e95e60b4b6833d6453fd518b580562e541b7"
+  ],
+  "note": "approved by the PI's first D26 the same day, superseded before filing when the plan was made to record its gate code (PR #452); never filed, never run"
+ }
+}
