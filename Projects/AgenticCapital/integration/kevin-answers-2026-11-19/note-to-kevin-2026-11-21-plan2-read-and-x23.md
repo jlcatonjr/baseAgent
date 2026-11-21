@@ -95,8 +95,9 @@ Here's a shape for it. Each point is yours to change.
     leave almost no degrees of freedom.
   - Ten blocks with the reasoning-on cells have a worst case of $222 (two cells at low) or $363 (four). The worst case
     assumes every call uses its full 4,096-token cap; the expected cost is a small fraction of that.
-  - The pilot's ceiling in the code is $100. So either the ceiling is raised, by a reviewed code change with
-    `@security` and my word, or the pilot is split into several approvals, each under $100.
+  - The pilot's ceiling in the code is $100. Either it's raised, or the pilot is split into several approvals, each under
+    $100. I'd raise it: one reviewed code change with `@security` and my word, then one pilot plan and one D26 from
+    you.
   - I'd keep the 4,096-token cap rather than lower it to save money: a lower cap cuts more replies short and changes
     what's measured.
 - **Why secondary, not co-primary.** Putting the reasoning-on cells in the primary family would spread its 5% over
@@ -135,12 +136,15 @@ Here's a shape for it. Each point is yours to change.
    both)?
 3. **Cells:** the two no-rules choose cards, or the two rules-stated ones as well?
 4. **Setting:** low, sent explicitly? And the default measured with the battery: yes or no?
-5. **The pilot:** raise its ceiling, or split it into several approvals each under $100?
+5. **The pilot:** are you happy for me to raise its ceiling, rather than split it into several approvals?
 
 The X23 design is written, with these as its open choices:
 `Projects/AgenticCapital/integration/exp2-x23-reasoning-arm/DESIGN.md` (PR #462). Our methodology and security reviews
 are in its last section. With your answers I'll finish it for your approval, and write the plan for the legal test if
 you want it.
+
+On approvals: before any confirmatory run, the final Experiment 2 approval is signed by two people, you as PI and me
+as operator. (An earlier draft of the configuration named a third role. I've dropped it.)
 
 One more thing the reviews found, which doesn't need a decision from you. The code sends "reasoning off" for every
 reasoning-off cell, but nothing yet checks that a reply came back without reasoning. Nothing has run where it
