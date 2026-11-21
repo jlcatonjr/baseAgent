@@ -90,6 +90,15 @@ Here's a shape for it. Each point is yours to change.
     answers the pilot-block question I owed you.
   - If their variance turns out higher, the same count won't give that power. You'd then choose between more runs for
     those cells (or for all of them) and a stated, lower power for this family.
+- **The planning pilot's size and budget.**
+  - Our ABM methodology review says the pilot needs at least 10 blocks to estimate the variance. Two to four blocks
+    leave almost no degrees of freedom.
+  - Ten blocks with the reasoning-on cells have a worst case of $222 (two cells at low) or $363 (four). The worst case
+    assumes every call uses its full 4,096-token cap; the expected cost is a small fraction of that.
+  - The pilot's ceiling in the code is $100. So either the ceiling is raised, by a reviewed code change with
+    `@security` and my word, or the pilot is split into several approvals, each under $100.
+  - I'd keep the 4,096-token cap rather than lower it to save money: a lower cap cuts more replies short and changes
+    what's measured.
 - **Why secondary, not co-primary.** Putting the reasoning-on cells in the primary family would spread its 5% over
   eight contrasts (0.625% each). That needs more runs for the same power, and the reasoning-off design (X18) would no
   longer be the single primary design.
@@ -102,9 +111,10 @@ Here's a shape for it. Each point is yours to change.
   - A default can change on the provider's side without notice, and our drift check watches the endpoint record, not
     the default.
   - With an explicit setting, the paper says exactly what ran.
-- **If you want to know the default,** we can add a small probe to the planning pilot that sends no setting, and
-  compare its reasoning tokens with low and medium from your X22 pilot.
-  - That's a pilot result, reported, not a registered cell.
+- **If you want to know the default,** the cheapest way is the battery: run the choose cards once with no reasoning
+  setting sent (256 calls, about 3 cents), and compare its reasoning tokens with low (your plan 2) and medium (your X22
+  pilot).
+  - That's a measurement, reported, not a registered cell.
   - If the default turns out to be higher than low, you can choose to register that effort instead, before the freeze.
 - **On low itself:** it took direction to 32 of 32, and that's the ability the objection is about. Its legal score fell,
   though (42 of 64), so low isn't better on every item type.
@@ -124,9 +134,18 @@ Here's a shape for it. Each point is yours to change.
 2. **X23:** a registered secondary family, and with which contrasts (script against rule at low, low against none, or
    both)?
 3. **Cells:** the two no-rules choose cards, or the two rules-stated ones as well?
-4. **Setting:** low, sent explicitly? And the default probe in the planning pilot: yes or no?
+4. **Setting:** low, sent explicitly? And the default measured with the battery: yes or no?
+5. **The pilot:** raise its ceiling, or split it into several approvals each under $100?
 
-With those answers I'll write the X23 design for your approval, and the plan for the legal test if you want it.
+The X23 design is written, with these as its open choices:
+`Projects/AgenticCapital/integration/exp2-x23-reasoning-arm/DESIGN.md` (PR #462). Our methodology and security reviews
+are in its last section. With your answers I'll finish it for your approval, and write the plan for the legal test if
+you want it.
+
+One more thing the reviews found, which doesn't need a decision from you. The code sends "reasoning off" for every
+reasoning-off cell, but nothing yet checks that a reply came back without reasoning. Nothing has run where it
+matters, and the fix is part of the X23 build. The same review found that the confirmatory runs have no runner of their
+own yet; that's on our side to build before the freeze.
 
 Best,
 Jim
