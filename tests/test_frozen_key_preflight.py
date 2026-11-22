@@ -55,7 +55,8 @@ def test_tampered_script_or_baseline_fails_closed(tmp_path):
     (tmp_path / "scripts").mkdir()
     (tmp_path / "references").mkdir()
     (tmp_path / "scripts" / "frozen_key_audit.py").write_text("import sys; sys.exit(0)\n")   # would report clean
-    (tmp_path / "references" / "frozen-key-baseline-2026-11-21.json").write_text("{}\n")
+    base = WRAPPER.read_text().split('BASE="$IMR/references/', 1)[1].split('"', 1)[0]
+    (tmp_path / "references" / base).write_text("{}\n")
     r = _run({"IMR": str(tmp_path)})
     assert r.returncode == 2 and "hash mismatch" in r.stderr and "CLEAN" not in r.stdout
 
@@ -95,3 +96,11 @@ def test_sign_security_decision_runs_the_audit_before_writing():
     assert '["/bin/bash", "-p", str(audit)], check=False, timeout=600' in text and "audit_rc != 0" in text
     assert "except subprocess.TimeoutExpired:\n        audit_rc = 2" in text
     assert call < text.index("with args.log.open(") < text.index("write_atomic(args.log")
+
+
+def test_a_directory_removed_mid_scan_is_not_clean():
+    # rev 6 reports "N dirs removed mid-scan" and still exits 0; IM's rule is to re-run, so the wrapper must not say CLEAN.
+    text = WRAPPER.read_text()
+    i = text.index("dirs removed mid-scan")
+    assert text.index('stop "no mid-scan count') > i and text.index('re-run the audit"') > i
+    assert text.index('re-run the audit"') < text.index('echo "FROZEN-KEY AUDIT: CLEAN"')
