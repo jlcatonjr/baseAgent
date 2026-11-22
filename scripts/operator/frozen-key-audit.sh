@@ -40,7 +40,7 @@ out="$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin "$PY" -I "$W/a.py" --chec
 printf '%s\n' "$out"
 if [[ $rc -eq 0 ]]; then
   # rev 6 counts a directory removed mid-scan instead of failing; IM's rule is to re-run, so that is not a clean result.
-  vanished="$(printf '%s\n' "$out" | /usr/bin/sed -n 's/.* \([0-9][0-9]*\) dirs removed mid-scan.*/\1/p' | /usr/bin/tail -1)"
+  vanished="$(printf '%s\n' "$out" | /usr/bin/sed -n 's/^frozen-key audit: clean (.* \([0-9][0-9]*\) dirs removed mid-scan.*/\1/p' | /usr/bin/tail -1)"
   [[ "$vanished" =~ ^[0-9]+$ ]] || stop "no mid-scan count in the audit's output (unexpected revision?)"
   [[ "$vanished" -eq 0 ]] || stop "$vanished directories were removed mid-scan; re-run the audit"
   echo "FROZEN-KEY AUDIT: CLEAN"; exit 0

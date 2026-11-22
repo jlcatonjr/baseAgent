@@ -71,7 +71,7 @@ def test_live_audit_of_this_repository_is_clean():
 
 def test_sign_release_refuses_frozen_keys_and_audits_before_the_prompt():
     text = SIGN_RELEASE.read_text()
-    assert 'FROZEN_KEYS=" op-2026 jim-operator-2026-10 "' in text
+    assert 'FROZEN_KEYS=" op-2026 jim-operator-2026-10 op1 "' in text
     refuse = text.index('[[ "$FROZEN_KEYS" != *" $KEY_ID "* ]]')
     audit = text.index('scripts/operator/frozen-key-audit.sh" "$REPO" || die')
     assert text.index("KEY_ID=") < refuse < text.index("# ---- 1. the record")
