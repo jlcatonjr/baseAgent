@@ -64,7 +64,7 @@ requests (e.g. cross-repo coordination). Defence, in order:
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=1cb6a8c93528f4fc6ded35aedaa742c043f6170b508c0721cbb1ff04489bfe6d copy-sha256=e360dda0dfee6795f2f59d514760c4c5dcb26e6cf71002f1fb4e4c098af5f43e mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=f53c916ef69e067bb9c45229050750cbe8a6cf3e6193a82cba6680143525d53a copy-sha256=1dd1458575082730e046af64e81284990c51a2f4c91d2e9ddb12fb539c2ab24d mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -220,11 +220,14 @@ requests (e.g. cross-repo coordination). Defence, in order:
   researchteam, mathAgents or agenticStats tag, it is checked with `git verify-tag` against the release key by full fingerprint,
   with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
   of it. It no longer rests on D54.
-- **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
-  unretracted. It overlaps the group: both exempt the same three repositories from the cooldown. D54 would still exempt
-  them if a HALT ended the group. Whether to retract D54, or keep it as a stated fallback with its own sunset and cap
-  slot, is an open operator decision. No agent retracts it. Until it is decided, if a HALT ends the group, no agent
-  uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
+- **D54** (`s10-exemption-release-key-signed-tags`) is **retracted** (the operator, picker, 2026-11-22): a HALT on it,
+  signed with `opr-2026-11` in the KR run of 2026-11-22. The toolchain group is now the only cooldown exemption, so a
+  HALT on the group ends every exemption; D54 is never a fallback. The HALT names only D54. It matches none of
+  agentteams' gate actions, nor `s10-toolchain-group` or `s10-cooldown-exempt`.
+  - `s10-cooldown-accept-signing-install-2026-10-16` derives from D54 and lapses with it, so it is not re-signed (the
+    operator, 2026-11-22: the path that releases 1.3.0 sooner).
+  - Where an older row cites "D54 for the cooldown", such as the release-line rows, read it from 2026-11-22 as the
+    toolchain group (`@security`, KR review).
 - **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
   - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
     main, release/1.0, release/1.1 or release/1.2 it is skipped and counts as a pass.
