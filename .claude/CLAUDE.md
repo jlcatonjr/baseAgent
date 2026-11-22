@@ -498,11 +498,14 @@ No project-specific style rules defined.
   researchteam, mathAgents or agenticStats tag, it is checked with `git verify-tag` against the release key by full fingerprint,
   with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
   of it. It no longer rests on D54.
-- **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
-  unretracted. It overlaps the group: both exempt the same three repositories from the cooldown. D54 would still exempt
-  them if a HALT ended the group. Whether to retract D54, or keep it as a stated fallback with its own sunset and cap
-  slot, is an open operator decision. No agent retracts it. Until it is decided, if a HALT ends the group, no agent
-  uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
+- **D54** (`s10-exemption-release-key-signed-tags`) is **retracted** (the operator, picker, 2026-11-22): a HALT on it,
+  signed with `opr-2026-11` in the KR run of 2026-11-22. The toolchain group is now the only cooldown exemption, so a
+  HALT on the group ends every exemption; D54 is never a fallback. The HALT names only D54. It matches none of
+  agentteams' gate actions, nor `s10-toolchain-group` or `s10-cooldown-exempt`.
+  - `s10-cooldown-accept-signing-install-2026-10-16` derives from D54 and lapses with it, so it is not re-signed (the
+    operator, 2026-11-22: the path that releases 1.3.0 sooner).
+  - Where an older row cites "D54 for the cooldown", such as the release-line rows, read it from 2026-11-22 as the
+    toolchain group (`@security`, KR review).
 - **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
   - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
     main, release/1.0, release/1.1 or release/1.2 it is skipped and counts as a pass.

@@ -1,0 +1,12 @@
+{
+ "date": "2026-11-22",
+ "action_reviewed": "s10-exemption-release-key-signed-tags",
+ "verdict": "HALT",
+ "scope": "s10-exemption-release-key-signed-tags",
+ "author": "operator",
+ "requesting_agent": "security",
+ "conditions": "D54 is retracted (the operator, picker, 2026-11-22; release-1.3.0 metaplan KR). The first-party toolchain group (.agentteams/toolchain-group.json) is baseAgent's only S-10 cooldown exemption, so a HALT on the group ends every exemption. D54 is not re-signed under opr-2026-11. s10-cooldown-accept-signing-install-2026-10-16, which derives from D54, lapses with it (the operator, picker, 2026-11-22: the path that releases 1.3.0 sooner). This HALT names only this id: it matches none of agentteams' 23 gate actions, nor s10-toolchain-group or s10-cooldown-exempt.",
+ "conditions_verified": "verified",
+ "evidence": "CLAUDE.md Rule S-10 section (D54 open decision); halt_names_action probe under /opt/agentteams-signer/venv-v1.2.1-pyorg (agentteams 1.2.1): no gate action, group family or member exemption matched; no registry entry for D54 or s10-cooldown-accept; nothing else derives from either",
+ "key_id": "opr-2026-11"
+}
