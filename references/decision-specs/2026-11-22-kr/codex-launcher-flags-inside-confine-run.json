@@ -1,0 +1,15 @@
+{
+ "requesting_agent": "security",
+ "action_reviewed": "codex-launcher-flags-inside-confine-run",
+ "verdict": "PASS",
+ "conditions": "codex may run with --dangerously-bypass-hook-trust and --sandbox danger-full-access ONLY inside agentteams' confine-run launcher (.codex/confined-run.example.sh as rendered by agentteams v1.0.4, peeled f43a8bc36c30e5094d754edc738f49b3bb2f9818, a verified release-key-signed tag on release/1.0, or a later verified tag that baseAgent pins), where the OS sandbox and the role gate are the boundary; everywhere else baseAgent's rule stands (workspace-write with on-request approvals, never full-access or bypass)",
+ "conditions_verified": "verified",
+ "scope": "codex-launcher-flags-inside-confine-run",
+ "evidence": "D60 (Jim, 2026-10-16), deferred under D63 and activated by D73 (Jim, 2026-11-06); rc.11 and rc.12 dry runs and D59 comparison; v1.0.4 native render 2026-11-06 | KR re-sign (OD10, operator, 2026-11-22): same action id, byte-identical derives_from, key opr-2026-11; replaces the jim-operator-2026-10 row of 2026-11-06 (signature sha256 5f21b8c2e1bf2f09b66de0594f204c3fc3f1cd4d76c7a00a4b3e704a9a711a66)",
+ "author": "security",
+ "derives_from": "release-policy-1.0",
+ "effect_targets": ".codex",
+ "effect_relaxes": "Codex launch rule (no full-access and no hook-trust bypass) inside the launcher only",
+ "date": "2026-11-22",
+ "key_id": "opr-2026-11"
+}
