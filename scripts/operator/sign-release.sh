@@ -58,9 +58,9 @@ HELPER_SHA256=9fd7123fbdbb2ae96712c4aee8cfc0f4dc19034c9644cc716968de9e7a574a67
 # The root-owned signing install (tmp/operator/01-signing-env.sh): it has `cryptography`; macOS LibreSSL can't read
 # Ed25519 keys.
 PY=/opt/agentteams-signing/pipx/venvs/agentteams/bin/python
-# OD10 (the operator, 2026-11-21): op-2026 and jim-operator-2026-10 are frozen and rotated onto opr-2026-11. A frozen
+# OD10 and its amendments (the operator, 2026-11-21): op-2026, jim-operator-2026-10 and op1 are frozen and rotated onto opr-2026-11. A frozen
 # key never signs again; this script signs only after KEY_ID, PUB and PUB_SHA256 move to the new key.
-FROZEN_KEYS=" op-2026 jim-operator-2026-10 "
+FROZEN_KEYS=" op-2026 jim-operator-2026-10 op1 "
 [[ "$FROZEN_KEYS" != *" $KEY_ID "* ]] || die "$KEY_ID is frozen (OD10, 2026-11-21); move this script to opr-2026-11 first"
 
 # ---- 1. the record -----------------------------------------------------------------------------------------------

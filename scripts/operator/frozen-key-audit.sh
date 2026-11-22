@@ -1,5 +1,5 @@
 #!/bin/bash -p
-# Frozen-key audit (OD10, 2026-11-21): stop if any row signed with a frozen operator key (op-2026, jim-operator-2026-10)
+# Frozen-key audit (OD10, 2026-11-21): stop if any row signed with a frozen operator key (op-2026, jim-operator-2026-10, op1)
 # is not in the freeze baseline, i.e. was signed after the freeze. A preflight for baseAgent's signing scripts.
 #
 #   /bin/bash -p scripts/operator/frozen-key-audit.sh            audit this repository (the default root)
@@ -19,15 +19,15 @@ set -uo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 stop() { printf 'FROZEN-KEY AUDIT: %s - STOP\n' "$1" >&2; exit 2; }
 
-AUDIT_SHA256=a48046ad6a441b3c9ebb08940a984bef93df4525d67d475d0a42a9a1431e1edd   # rev 5 (IM @security PASS, 2026-11-21)
-BASELINE_SHA256=1097ea3c6895c732b827bcdcb8689fac9d0a7a80600f70b345486aa24f086342
+AUDIT_SHA256=b85de5e31c74124f6722fd84f4590db70cd23b8a5a9bd46939d051ff0f6697a6   # rev 6: adds op1 (IM @security PASS; operator shasum, 2026-11-21)
+BASELINE_SHA256=7406903c1172d90864f009f5b8dc4761e82115a8cbc2bb5d9c0b70e983f6cf56   # frozen-key-baseline-2026-11-21b.json (231 signatures)
 PY=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13   # by path; never from the environment
 IMR="${IMR:-$HOME/githubrepositories/infrastructureManagement}"
 REPO="$(cd "$(/usr/bin/dirname "$0")/../.." && pwd -P)" || stop "cannot resolve the repository root"
 [[ $# -gt 0 ]] || set -- "$REPO"
 
 [[ -x "$PY" ]] || stop "interpreter $PY not found (the audit needs python.org 3.13 by path)"
-SRC="$IMR/scripts/frozen_key_audit.py"; BASE="$IMR/references/frozen-key-baseline-2026-11-21.json"
+SRC="$IMR/scripts/frozen_key_audit.py"; BASE="$IMR/references/frozen-key-baseline-2026-11-21b.json"
 [[ -f "$SRC" && ! -L "$SRC" ]] || stop "$SRC is missing or a link"
 [[ -f "$BASE" && ! -L "$BASE" ]] || stop "$BASE is missing or a link"
 W="$(/usr/bin/mktemp -d)" || stop "cannot make a temporary directory"
@@ -39,6 +39,10 @@ trap '/bin/rm -rf -- "$W"' EXIT
 out="$(/usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin "$PY" -I "$W/a.py" --check "$W/b.json" "$@" 2>&1)"; rc=$?
 printf '%s\n' "$out"
 if [[ $rc -eq 0 ]]; then
+  # rev 6 counts a directory removed mid-scan instead of failing; IM's rule is to re-run, so that is not a clean result.
+  vanished="$(printf '%s\n' "$out" | /usr/bin/sed -n 's/^frozen-key audit: clean (.* \([0-9][0-9]*\) dirs removed mid-scan.*/\1/p' | /usr/bin/tail -1)"
+  [[ "$vanished" =~ ^[0-9]+$ ]] || stop "no mid-scan count in the audit's output (unexpected revision?)"
+  [[ "$vanished" -eq 0 ]] || stop "$vanished directories were removed mid-scan; re-run the audit"
   echo "FROZEN-KEY AUDIT: CLEAN"; exit 0
 elif [[ $rc -eq 1 ]] && printf '%s\n' "$out" | /usr/bin/grep -q '^FORGED?'; then
   echo "FROZEN-KEY AUDIT: FORGED ROWS FOUND - STOP (tell IM)" >&2; exit 1
