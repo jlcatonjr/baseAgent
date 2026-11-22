@@ -33,6 +33,7 @@ import os
 import pathlib
 import random
 import sys
+import time
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -580,6 +581,7 @@ PILOT_CAP_CEILING_USD = 100.0
 PILOT_RETRIES = 1                     # run_block's resumes of a stopped run
 PILOT_WORLD = 'symmetric'
 PILOT_SCOPE = None                    # set only by pilot_run, for the length of its run
+REASONING_OFF_SETTING = 'none'        # X18: the reasoning-off setting, under the reasoning contract
 
 
 def _pilot_controls():
@@ -700,9 +702,70 @@ class PilotGate:
         self.be = PP.OR.ChatBackend.from_profile(plan['profile'], transport=PP.refusing_transport)
         self.snap = PP.OR.load_snapshot(PP.SLUG)
         self.max_tokens = plan['profile']['max_tokens']
+        self.setting = plan['setting']
         self.capped = False
+        self.halted = None                                    # the reason, once a reasoning breach has stopped the pilot
+        self._run = None                                      # the run of the call being made (set by before_request)
+        self._manifest = None                                 # the uniformity manifest, loaded once
+
+    # X18's reasoning contract (@security 2026-11-21T15:14:42Z, condition 2): a reply in a reasoning-off cell must carry
+    # no reasoning. The verdict reaches each call through decider.reasoning_scope, so the mediated client turns a
+    # breaching reply into a reasoning-breach error receipt (its meta kept); after_receipt re-checks every successful
+    # receipt (the second layer, as Experiment 1's coordinator). The decider asks `reasoning_check()` without
+    # arguments, just after `before_request` for the same call, so the gate keeps that call's run; `_reasoning_off(run)`
+    # is the one predicate. One setting per plan today; X23's per-cell settings (E2-5) change only `_reasoning_off`,
+    # which then reads the run's cell.
+    def _reasoning_off(self, run):
+        return self.setting == REASONING_OFF_SETTING
+
+    def reasoning_check(self):
+        """The decider's contract (decider.reasoning_scope): whether the call being made is under the reasoning
+        contract."""
+        return self._reasoning_off(self._run)
+
+    def _load_manifest(self):
+        if self._manifest is None:
+            from baseagent.production import conformance as CF
+            self._manifest = CF.load()
+        return self._manifest
+
+    def _breach_of(self, meta):
+        return DC.reasoning_breach(meta, DC.provider_reports_tokens(self._load_manifest, self.PP.SERVED_PROVIDER))
+
+    def _stop(self, run, recv, why):
+        """Stop the pilot: a halt record goes into the run's journal (beside the receipt, whose meta is the evidence)
+        before the raise, so a resume of that journal is refused (check_resume), as Experiment 1's coordinator."""
+        from baseagent.production import llm_runner as LR
+        info = getattr(run, 'run_info', None) or {}
+        self.halted = (f"reasoning breach (block {info.get('block')}, cell {info.get('cell')}, "
+                       f"request {recv.get('rid')}): {why}")
+        j = getattr(getattr(run, 'decider', None), 'journal', None)
+        if j is not None:
+            j.write({'j': 'halt', 'kind': DC.REASONING_BREACH, 'rid': recv.get('rid'), 'reason': self.halted,
+                     'wall': time.time()})
+        raise LR.ReasoningBreach(self.halted)
+
+    def check_resume(self, recs):
+        """Called by journal.resume_from_journal before it writes anything: a pilot journal holding a reasoning-breach
+        halt record or receipt is refused, and every successful receipt (the replayed prefix and any pending reply,
+        which the decider applies without after_receipt) is re-checked under the contract."""
+        from baseagent.production import llm_runner as LR
+        for r in recs:
+            if (r.get('j') == 'halt' and r.get('kind') == DC.REASONING_BREACH) or \
+                    (r.get('j') == 'recv' and (r.get('err') or {}).get('kind') == DC.REASONING_BREACH):
+                raise LR.ReasoningBreach(f"the journal records a reasoning breach (request {r.get('rid')}): "
+                                         'a stopped pilot run is not resumed')
+            if r.get('j') == 'recv' and 'err' not in r and self._reasoning_off(None):
+                why = self._breach_of(r.get('meta') if isinstance(r.get('meta'), dict) else None)
+                if why:
+                    raise LR.ReasoningBreach(f"the journal holds a reply that breaches the reasoning contract "
+                                             f"(request {r.get('rid')}): {why}")
 
     def before_request(self, run, rid, text):
+        if self.halted:
+            from baseagent.production import llm_runner as LR
+            raise LR.ReasoningBreach(f'the planning pilot is stopped: {self.halted}')
+        self._run = run
         wc = self._wc(self.snap, self.PP.PIN, self.be._request(text), self.max_tokens)
         info = getattr(run, 'run_info', None) or {}
         try:
@@ -718,10 +781,20 @@ class PilotGate:
         return {}
 
     def after_error(self, run, recv):
+        """A reasoning-breach receipt (the mediated client's verdict, its meta kept) stops the pilot, in any cell
+        (fail-closed, as Experiment 1's coordinator); the receipt is already on disk. Other errors are the decider's
+        retries, as before."""
+        if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+            self._stop(run, recv, (recv.get('err') or {}).get('detail'))
         return None
 
     def after_receipt(self, run, recv):
-        self.PP.check_served(recv.get('meta') or {})
+        meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else None
+        self.PP.check_served(meta or {})
+        if self._reasoning_off(run):
+            why = self._breach_of(meta)
+            if why:
+                self._stop(run, recv, why)
 
 
 @contextlib.contextmanager

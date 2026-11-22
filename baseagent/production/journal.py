@@ -337,6 +337,9 @@ def resume_from_journal(path, live_client, max_calls=KEEP, amend_reason=None, ga
     if oo != s['limits'].get('trader_budget_opt_out'):
         raise S.ReplayMismatch(f"the live client's opt-out from the per-trader budget {oo!r} differs from the recorded "
                                f"{s['limits'].get('trader_budget_opt_out')!r}")
+    check = getattr(gate, 'check_resume', None)          # opt-in: a gate may refuse a journal before anything is written
+    if check is not None:
+        check(recs)
     j = Journal(path, known_ps=s['known'], fresh=False)
     try:
         if new_cap != cap:

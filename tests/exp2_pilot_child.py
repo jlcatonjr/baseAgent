@@ -60,8 +60,28 @@ class Trader:
         return str(menu[int(hashlib.sha256(prompt.encode()).hexdigest(), 16) % len(menu)])
 
 
+LUNA = {"provider": "OpenAI", "model": "openai/gpt-6-luna"}
+CLEAN = dict(LUNA, reasoning_present=False, reasoning_tokens=0, finish_reason="stop", prompt_tokens=100,
+             completion_tokens=2, cost=0.00001)
+
+
+class MetaStr(str):
+    meta = None
+
+
+class MetaTrader(Trader):
+    """The scripted trader, each reply carrying `meta` as a sealed chat backend's reply does."""
+    def __init__(self, meta):
+        self.meta = meta
+
+    def answer(self, prompt):
+        r = MetaStr(super().answer(prompt))
+        r.meta = dict(self.meta)
+        return r
+
+
 def client(production=False):
-    c, _m = DC.endowment_custody(Trader(), PROFILE, budget=10 ** 6)
+    c, _m = DC.endowment_custody(MetaTrader(CLEAN), PROFILE, budget=10 ** 6)
     c.production = production
     return c
 
@@ -151,8 +171,7 @@ def gate():
     tight = S.PilotGate(PLAN, cap=req["pilot_reserve"] * 1.5)
     first, second = tight.before_request(FakeRun(), 1, text), tight.before_request(FakeRun(), 2, text)
     served = {}
-    for meta, name in (({"provider": "OpenAI", "model": "openai/gpt-6-luna"}, "pinned"),
-                       ({"provider": "Azure", "model": "openai/gpt-6-luna"}, "other")):
+    for meta, name in ((dict(CLEAN), "pinned"), (dict(CLEAN, provider="Azure"), "other")):
         try:
             g.after_receipt(FakeRun(), {"meta": meta})
             served[name] = "ok"
@@ -222,5 +241,112 @@ def pilot_run():
 
 
 check("pilot_run", pilot_run)
+
+
+# ---------------------------------------------------------------- X18's reasoning contract (@security condition 2)
+def stopped(fn):
+    try:
+        fn()
+    except LR.ReasoningBreach as e:
+        return f"ReasoningBreach: {e}"
+    return "no stop"
+
+
+def reasoning():
+    out = {}
+    g = S.PilotGate(PLAN, cap=1.0)
+    low = S.PilotGate(S.pilot_plan([1], "low", periods=1), cap=1.0)
+    out["check_none"], out["check_low"] = g.reasoning_check(), low.reasoning_check()
+    out["clean_ok"] = stopped(lambda: g.after_receipt(FakeRun(), {"rid": 1, "meta": dict(CLEAN)}))
+    cases = {"tokens": dict(CLEAN, reasoning_tokens=12), "present": dict(CLEAN, reasoning_present=True),
+             "present_missing": {k: v for k, v in CLEAN.items() if k != "reasoning_present"}}
+    for name, meta in cases.items():
+        out[name] = stopped(lambda m=meta: S.PilotGate(PLAN, cap=1.0).after_receipt(FakeRun(), {"rid": 3, "meta": m}))
+    out["low_allows_reasoning"] = stopped(lambda: low.after_receipt(FakeRun(), {"rid": 1, "meta": cases["tokens"]}))
+    h = S.PilotGate(PLAN, cap=1.0)
+    out["after_error"] = stopped(lambda: h.after_error(FakeRun(), {"rid": 4, "err": {"kind": DC.REASONING_BREACH,
+                                                                                     "detail": "reasoning_tokens 9 > 0"}}))
+    out["halted_refuses"] = stopped(lambda: h.before_request(FakeRun(), 5, "a card"))
+    out["low_breach_receipt_stops"] = stopped(lambda: S.PilotGate(S.pilot_plan([1], "low", periods=1), cap=1.0)
+                                              .after_error(FakeRun(), {"rid": 8, "err": {"kind": DC.REASONING_BREACH,
+                                                                                         "detail": "x"}}))
+    out["other_error_passes"] = stopped(lambda: S.PilotGate(PLAN, cap=1.0).after_error(
+        FakeRun(), {"rid": 6, "err": {"kind": "rate-limited", "detail": ""}}))
+    return out
+
+
+check("reasoning", reasoning)
+
+
+def reasoning_probe():
+    """The probe: a none-plan block whose backend's replies carry reasoning. The mediated client turns the first reply
+    into a reasoning-breach error receipt, its meta kept; the gate stops the pilot before any reply reaches the market.
+    The same block with clean replies runs through the real after_receipt."""
+    out = {}
+    for name, meta in (("breach", dict(CLEAN, reasoning_tokens=12, reasoning_present=True)), ("clean", CLEAN)):
+        d = tempfile.mkdtemp()
+        g = S.PilotGate(PLAN, cap=50.0)
+        try:
+            def go():
+                return S.run_block(1, lambda label: DC.endowment_custody(MetaTrader(meta), PROFILE, budget=10 ** 6)[0],
+                                   d, namespace="pilot", periods=1, gate=g)
+            if name == "breach":
+                out["stop"] = stopped(lambda: scoped(SCOPE, go))
+                path = next(pathlib.Path(d, "block-1").glob("L*.jsonl"))
+                j = [json.loads(x) for x in path.read_text().splitlines()]
+                recvs = [r for r in j if r.get("j") == "recv"]
+                out["receipts"] = len(recvs)
+                out["receipt_kind"] = (recvs[0].get("err") or {}).get("kind") if recvs else None
+                out["meta_kept"] = bool(recvs) and (recvs[0].get("meta") or {}).get("reasoning_tokens") == 12
+                out["no_reply_applied"] = not any("reply" in r for r in recvs)
+                out["gate_halted"] = bool(g.halted)
+            else:
+                res = scoped(SCOPE, go)
+                out["clean_complete"] = all(v is not None for v in res.values())
+        finally:
+            shutil.rmtree(d)
+    return out
+
+
+check("reasoning_probe", reasoning_probe)
+
+
+class SecondLayerOnly(S.PilotGate):
+    """A gate whose first layer is off, so the mediated client lets a breaching reply through to after_receipt."""
+    def reasoning_check(self):
+        return False
+
+
+def reasoning_resume():
+    """@security 2026-11-21T22:30:00Z, mitigation 1: the stop writes a halt record into the run's journal, and a resume
+    of a stopped pilot journal with a fresh gate is refused before anything is written, whichever layer caught it; a
+    breaching reply with no halt record (a process stopped between the receipt's write and its check) is refused too."""
+    from baseagent.production import journal as J
+    out = {}
+    bad = dict(CLEAN, reasoning_tokens=12, reasoning_present=True)
+    for name, cls in (("first", S.PilotGate), ("second", SecondLayerOnly)):
+        d = tempfile.mkdtemp()
+        try:
+            g = cls(PLAN, cap=50.0)
+            mk = lambda label: DC.endowment_custody(MetaTrader(bad), PROFILE, budget=10 ** 6)[0]
+            stopped(lambda: scoped(SCOPE, lambda: S.run_block(1, mk, d, namespace="pilot", periods=1, gate=g)))
+            path = next(pathlib.Path(d, "block-1").glob("L*.jsonl"))
+            recs = [json.loads(x) for x in path.read_text().splitlines()]
+            out[f"{name}_halt_record"] = any(r.get("j") == "halt" and r.get("kind") == DC.REASONING_BREACH for r in recs)
+            out[f"{name}_reply_on_disk"] = any(r.get("j") == "recv" and "reply" in r for r in recs)
+            n = len(recs)
+            out[f"{name}_resume"] = stopped(lambda: scoped(SCOPE, lambda: J.resume_from_journal(
+                str(path), mk(None), gate=S.PilotGate(PLAN, cap=50.0))))
+            out[f"{name}_nothing_written"] = len(path.read_text().splitlines()) == n
+        finally:
+            shutil.rmtree(d)
+    unrecorded = [{"j": "recv", "rid": 1, "reply": "60", "meta": bad}]
+    out["unrecorded_breach"] = stopped(lambda: S.PilotGate(PLAN, cap=1.0).check_resume(unrecorded))
+    out["clean_resume_check"] = stopped(lambda: S.PilotGate(PLAN, cap=1.0).check_resume(
+        [{"j": "recv", "rid": 1, "reply": "60", "meta": dict(CLEAN)}]))
+    return out
+
+
+check("reasoning_resume", reasoning_resume)
 shutil.rmtree(TMP, ignore_errors=True)
 print(json.dumps(OUT, default=str))

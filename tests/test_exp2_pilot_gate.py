@@ -70,6 +70,40 @@ def test_a_pilot_block_runs_through_the_gate_and_records_the_plan(R):
     assert b["run_info"]["pending_decisions"] == ["X10", "X18"] and len(b["run_info"]["plan_sha256"]) == 64
 
 
+def test_x18_the_gate_checks_reasoning_off_and_stops_on_a_breach(R):
+    """@security 2026-11-21T15:14:42Z, condition 2: a reasoning-off plan is under the reasoning contract."""
+    r = R["reasoning"]
+    assert r["check_none"] is True and r["check_low"] is False
+    assert r["clean_ok"] == "no stop" and r["low_allows_reasoning"] == "no stop"
+    assert "reasoning_tokens 12 > 0" in r["tokens"]
+    assert "reasoning_present is True" in r["present"]
+    assert "reasoning_present is not reported" in r["present_missing"]
+    assert r["after_error"].startswith("ReasoningBreach") and "request 4" in r["after_error"]
+    assert r["halted_refuses"].startswith("ReasoningBreach") and "the planning pilot is stopped" in r["halted_refuses"]
+    assert r["other_error_passes"] == "no stop"
+    assert r["low_breach_receipt_stops"].startswith("ReasoningBreach")      # fail-closed in any cell
+
+
+def test_x18_probe_a_reasoning_reply_in_a_none_plan_is_a_breach(R):
+    p = R["reasoning_probe"]
+    assert p["stop"].startswith("ReasoningBreach"), p
+    assert p["receipts"] == 1 and p["receipt_kind"] == "reasoning-breach" and p["meta_kept"]
+    assert p["no_reply_applied"] and p["gate_halted"]
+    assert p["clean_complete"] is True
+
+
+def test_x18_a_stopped_pilot_journal_is_not_resumed(R):
+    """@security 2026-11-21T22:30:00Z, mitigation 1."""
+    r = R["reasoning_resume"]
+    for layer in ("first", "second"):
+        assert r[f"{layer}_halt_record"] is True, layer
+        assert r[f"{layer}_resume"].startswith("ReasoningBreach"), (layer, r[f"{layer}_resume"])
+        assert r[f"{layer}_nothing_written"] is True, layer
+    assert r["first_reply_on_disk"] is False and r["second_reply_on_disk"] is True   # the gap the check closes
+    assert "breaches the reasoning contract" in r["unrecorded_breach"]
+    assert r["clean_resume_check"] == "no stop"
+
+
 def test_pilot_run_writes_its_summary_and_clears_the_scope(R):
     r = R["pilot_run"]
     assert r == {"scope_cleared": True, "saved_equals_returned": True, "cells": True, "runs": True, "capped": False}
