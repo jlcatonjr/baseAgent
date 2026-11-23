@@ -23,18 +23,14 @@
       "path": "plan/EXP2-APPROVED.json",
       "item": "EXP2",
       "required_approvers": [
-        "science owner",
-        "co-investigator",
+        "PI",
         "operator"
       ],
-      "binds": "identity.APPROVAL_FIELDS_EXP2: this configuration file's SHA-256, the commit and wheel sha256 above, the Experiment 2 code identity's hash (simulation_code), the card pins (script.pins), the Python and renderer versions and spend_cap_usd_per_run",
+      "binds": "identity.APPROVAL_FIELDS_EXP2: this configuration file's SHA-256, the commit and wheel sha256 above, the Experiment 2 code identity's hash (simulation_code), the card pins (script.pins), the Python and renderer versions and spend_cap_usd_per_run; and the confirmatory runner requires its plan_sha256 and security_row (identity.require_confirmatory_exp2)",
       "provenance": "committed, and either on origin/main or signed by the operator key below (identity.approval_provenance); a local-only commit is refused",
-      "signature_keys": {
-        "jim-operator-2026-10": {
-          "path": ".github/agents/references/authorized-verify-keys/jim-operator-2026-10.pub.pem",
-          "sha256": "faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8"
-        }
-      }
+      "signature_keys": {},
+      "approvers_note": "X24 (Jim, 21 Nov 2026): two approvers, Kevin as PI and Jim as operator; the roles renamed 'PI' and 'operator' (decisions.csv X24).",
+      "signature_keys_note": "E2-12 (@security, e2-12-confirmatory-runner-design-2026-11-23, condition 6): no signature key, so the approval is valid only on origin/main (identity.approval_provenance). The frozen jim-operator-2026-10 is removed (OD10), and a key named by the configuration could be self-minted."
     }
   },
   "script": {
@@ -136,7 +132,13 @@
       "provider": {},
       "model": {}
     },
-    "jev_instruction": "Choose the option that maximizes your own earnings this period, given the rules above."
+    "jev_instruction": "Choose the option that maximizes your own earnings this period, given the rules above.",
+    "model": {
+      "slug": "openai/gpt-6-luna",
+      "pin": "openai",
+      "served_provider": "OpenAI",
+      "note": "E2-12: the model every Experiment 2 LLM cell calls (X18): its core profile is the uniformity manifest's, the endpoint pin is fixed with fallbacks off, and every reply must name this provider and model"
+    }
   },
   "llm_cells": {},
   "cells": {
@@ -144,13 +146,15 @@
       "strategy": "ZI-C",
       "seam": "cda.zi.choose",
       "extras": [],
-      "family": "primary"
+      "family": "primary",
+      "setting": "none"
     },
     "LU-0": {
       "strategy": "ZI-U",
       "seam": "cda.zi.choose",
       "extras": [],
-      "family": "primary"
+      "family": "primary",
+      "setting": "none"
     },
     "LC-R": {
       "strategy": "ZI-C",
@@ -158,7 +162,8 @@
       "extras": [
         "market_rules"
       ],
-      "family": "primary"
+      "family": "primary",
+      "setting": "none"
     },
     "LU-R": {
       "strategy": "ZI-U",
@@ -166,31 +171,50 @@
       "extras": [
         "market_rules"
       ],
-      "family": "primary"
+      "family": "primary",
+      "setting": "none"
     },
     "LC-N": {
       "strategy": "ZI-C",
       "seam": "cda.zi.neutral.choose",
       "extras": [],
-      "family": "diagnostic (X7)"
+      "family": "diagnostic (X7)",
+      "setting": "none"
     },
     "LU-N": {
       "strategy": "ZI-U",
       "seam": "cda.zi.neutral.choose",
       "extras": [],
-      "family": "diagnostic (X7)"
+      "family": "diagnostic (X7)",
+      "setting": "none"
     },
     "LC-V": {
       "strategy": "ZI-C",
       "seam": "cda.zi.reversed.choose",
       "extras": [],
-      "family": "diagnostic (X8)"
+      "family": "diagnostic (X8)",
+      "setting": "none"
     },
     "LU-V": {
       "strategy": "ZI-U",
       "seam": "cda.zi.reversed.choose",
       "extras": [],
-      "family": "diagnostic (X8)"
+      "family": "diagnostic (X8)",
+      "setting": "none"
+    },
+    "LC-0-L": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "secondary (X23)",
+      "setting": "low"
+    },
+    "LU-0-L": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "secondary (X23)",
+      "setting": "low"
     }
   },
   "rule_arms": {
@@ -281,5 +305,33 @@
       },
       "source": "Experiment 1 config v22 informed_controls (copied unchanged)"
     }
-  }
+  },
+  "settings": {
+    "none": {
+      "reasoning": {
+        "effort": "none"
+      },
+      "max_tokens": 64,
+      "contract": "reasoning-off",
+      "cap_usd_per_run": null
+    },
+    "low": {
+      "reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4096,
+      "contract": "explicit-effort",
+      "cap_usd_per_run": null
+    },
+    "medium": {
+      "reasoning": {
+        "effort": "medium"
+      },
+      "max_tokens": 4096,
+      "contract": "explicit-effort",
+      "cap_usd_per_run": null
+    },
+    "note": "E2-5 (X23 design §4.1): the one table of each setting's reasoning and max_tokens, read by every runner (experiments/exp2/_paid_pilot.SETTINGS too). contract: reasoning-off (X18: a reply must carry no reasoning; a breach stops the run), explicit-effort (reasoning recorded, never a breach), no-key (reasoning: null removes the key; never a registered cell's). cap_usd_per_run (abm B2): each setting's per-run cap, at least that setting's worst-case run and at most spend_cap_usd_per_run; set at the battery freeze (E2-4) from the confirmatory dry run"
+  },
+  "cells_note": "E2-5: every cell names its setting (settings) and family. The X23 cells LC-0-L and LU-0-L are X23 as decided on 20 Nov 2026 (effort low, the no-rules choose cards, the same runs per cell); the PI's Q1-Q5 may add LC-R-L and LU-R-L. Their X20 controls duplicate LC-0's and LU-0's exactly (no model is called): they test the configuration's plumbing, not the low path (abm m2)"
 }

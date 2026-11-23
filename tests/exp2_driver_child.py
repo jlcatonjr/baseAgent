@@ -298,11 +298,11 @@ def gates():
         out["second_path"] = "not refused"
     except ValueError:
         out["second_path"] = "refused"
-    try:
-        S.paid_client_for({"provider": "openai", "slug": "openai/gpt-6-luna"})
+    try:                                # E2-12: no production client outside the pilot's or the confirmatory scope
+        LR.client_for(prof).for_run()
         out["paid_gate"] = "not refused"
     except Exception as e:  # noqa: BLE001
-        out["paid_gate"] = f"refused: {type(e).__name__}"
+        out["paid_gate"] = f"refused: {type(e).__name__}: {e}"
     try:
         S.Run("symmetric", "LC-0", None, 2, periods=P, client=DC.MediatedClient(Trader(), PROFILE))
         out["client_custody"] = "accepted"

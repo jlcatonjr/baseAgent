@@ -22,7 +22,8 @@ def R():
 
 def test_c1_the_scope_selects_the_check_and_the_confirmatory_gate_is_unchanged(R):
     d = R["dispatch"]
-    assert d["order"] == ["paid", "pilot"]                     # no scope: require_paid_exp2; a scope: require_pilot
+    assert d["order"] == ["pilot", "confirmatory"]             # each scope selects its own check (E2-12)
+    assert "no scope is set" in d["outside_scopes"]            # @security E2-12 condition 1: no scope, no client
     assert d["paid_source_sha"] == REQUIRE_PAID_EXP2_SHA       # require_paid_exp2 is not edited
     assert "is a draft" in d["confirmatory_refuses_draft"]     # C8: the confirmatory gate still refuses this config
 
@@ -40,8 +41,8 @@ def test_c3_c4_the_pilot_check_refuses_in_order(R):
 def test_the_plan_covers_the_files_that_enforce_the_gate(R):
     """@security's mitigation 1: _paid_pilot.py, K2's formula and the price snapshot are in the plan's hash."""
     c = R["pilot_check"]
-    assert c["gate_sources_recorded"] == ["_cause.py", "_live_spend.py", "_paid_pilot.py", "k2_preflight.py",
-                                            "openrouter.py", "snapshot"]
+    assert c["gate_sources_recorded"] == ["_cause.py", "_live_spend.py", "_paid_pilot.py", "config", "k2_preflight.py",
+                                            "openrouter.py", "snapshot", "spend.py"]
     assert c["gate_file_changed_hash"] is True and "plan recomputed now differs" in c["gate_file_changed"]
 
 
@@ -51,6 +52,9 @@ def test_c7_only_planned_pilot_blocks_on_their_pilot_seeds(R):
     for k in ("unplanned_block", "wrong_seed", "confirmatory_label"):
         assert "only its planned blocks" in s[k], k
     assert "only through pilot_run" in s["pilot_label_production_client"]
+    assert "only through pilot_run" in s["confirmatory_label_production_client"]       # E2-12 condition 2
+    assert "only through pilot_run" in s["no_namespace_production_client"]
+    assert "behind a ledger gate" in s["production_client_without_ledger_gate"]
     assert s["pilot_label_fixture_client"] == "no refusal"
     assert "refuses planning-pilot runs" in s["confirmatory_analysis_refuses_pilot"]
     assert "may not replace a run's own fields" in R["run_extra_clash"]
@@ -59,7 +63,11 @@ def test_c7_only_planned_pilot_blocks_on_their_pilot_seeds(R):
 def test_c5_c6_the_gate_reserves_settles_caps_and_checks_who_served(R):
     g = R["gate"]
     assert g["reserved"] and g["kinds"] == ["reserve", "settle"] and g["settled_at_cost"] and g["cap_refuses"]
-    assert g["served"]["pinned"] == "ok" and g["served"]["other"].startswith("STOP: served by 'Azure'")
+    assert g["served"]["pinned"] == "ok" and "served by 'Azure'" in g["served"]["other"]
+    m = g["mixed"]                                             # X23 @security condition 1; E2-12 condition 9
+    assert m["low_reserve_larger"] is True
+    assert "unknown cell 'LX-9'" in m["unknown_cell"]
+    assert "max_tokens 64 is not its setting 'low'" in m["max_tokens_mismatch"]
     assert g["ledger_dir"] == "exp2-planning-pilot"
 
 
@@ -74,12 +82,13 @@ def test_x18_the_gate_checks_reasoning_off_and_stops_on_a_breach(R):
     """@security 2026-11-21T15:14:42Z, condition 2: a reasoning-off plan is under the reasoning contract."""
     r = R["reasoning"]
     assert r["check_none"] is True and r["check_low"] is False
+    assert "unknown cell 'LX-9'" in r["check_unknown"]               # fail-closed: refused, never unchecked
     assert r["clean_ok"] == "no stop" and r["low_allows_reasoning"] == "no stop"
     assert "reasoning_tokens 12 > 0" in r["tokens"]
     assert "reasoning_present is True" in r["present"]
     assert "reasoning_present is not reported" in r["present_missing"]
     assert r["after_error"].startswith("ReasoningBreach") and "request 4" in r["after_error"]
-    assert r["halted_refuses"].startswith("ReasoningBreach") and "the planning pilot is stopped" in r["halted_refuses"]
+    assert r["halted_refuses"].startswith("Halted") and "the runner is stopped" in r["halted_refuses"]
     assert r["other_error_passes"] == "no stop"
     assert r["low_breach_receipt_stops"].startswith("ReasoningBreach")      # fail-closed in any cell
 
@@ -102,6 +111,8 @@ def test_x18_a_stopped_pilot_journal_is_not_resumed(R):
     assert r["first_reply_on_disk"] is False and r["second_reply_on_disk"] is True   # the gap the check closes
     assert "breaches the reasoning contract" in r["unrecorded_breach"]
     assert r["clean_resume_check"] == "no stop"
+    assert r["low_resume_allows_reasoning"] == "no stop"            # the cell comes from the journal's start record
+    assert "unknown cell None" in r["resume_without_cell"]
 
 
 def test_pilot_run_writes_its_summary_and_clears_the_scope(R):

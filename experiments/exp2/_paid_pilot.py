@@ -37,6 +37,7 @@ import time
 
 from augment import _cause as CAUSE
 from augment.backends import openrouter as OR
+from baseagent.production import spend as SPEND
 from experiments.harness import _live_spend as LS
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -44,11 +45,17 @@ MODEL = "gpt-6-luna"
 SLUG = "openai/gpt-6-luna"
 PIN = "openai"
 SERVED_PROVIDER = "OpenAI"
-SETTINGS = {
-    "none": dict(reasoning={"effort": "none"}, max_tokens=64),
-    "low": dict(reasoning={"effort": "low"}, max_tokens=4096),
-    "medium": dict(reasoning={"effort": "medium"}, max_tokens=4096),
-}
+CONFIG = ROOT / "Projects" / "AgenticCapital" / "experiment2" / "config" / "experiment2_v0.json"
+
+
+def _settings() -> dict:
+    """Each setting's `reasoning` and `max_tokens`, from the configuration's `settings` table, the one source every
+    runner reads (E2-5; X23 design §4.1). A row whose `reasoning` is null removes the key (no-key)."""
+    rows = json.loads(CONFIG.read_text())["settings"]
+    return {k: dict(reasoning=v["reasoning"], max_tokens=v["max_tokens"]) for k, v in rows.items() if k != "note"}
+
+
+SETTINGS = _settings()
 SECURITY_LOG = pathlib.Path("references/security-decisions.log.csv")
 MANIFEST = ROOT / "experiments" / "harness" / "llm_uniformity.json"
 _GIT_ENV = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "GIT_CONFIG_GLOBAL": "/dev/null",
@@ -87,7 +94,11 @@ def profile_for(setting: str) -> dict:
     p = core_profile()
     if p.get("provider") != PIN or p.get("slug") != SLUG:
         raise Refused(f"ABORT: the core profile is not {SLUG} pinned to {PIN}")
-    p.update(json.loads(json.dumps(SETTINGS[setting])))
+    row = json.loads(json.dumps(SETTINGS[setting]))
+    if row["reasoning"] is None:                       # no-key: the reasoning key removed, not set to none (X23 §7)
+        p.pop("reasoning", None)
+        row.pop("reasoning")
+    p.update(row)
     return p
 
 
@@ -341,12 +352,15 @@ def gate_sources() -> dict:
     worst-case formula, the frozen endpoint snapshot it prices from, the spend arithmetic and key reader
     (`_live_spend.py`), the transport and reply metadata (`openrouter.py`) and the failure-cause scrubber (`_cause.py`).
     A plan that records them changes its hash when any of them changes (@security, exp2-planning-pilot-gate-2026-11-20,
-    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1)."""
+    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1), and since E2-5 the spend arithmetic's one source
+    (`spend.py`) and the configuration whose settings table every runner reads (X23 @security condition 3)."""
     from experiments.harness import k2_preflight
     files = {"_paid_pilot.py": pathlib.Path(__file__),
              "k2_preflight.py": pathlib.Path(k2_preflight.__file__),
              "snapshot": OR.SNAPSHOT_DIR / (SLUG.replace("/", "__") + ".endpoints.json"),
              "_live_spend.py": pathlib.Path(LS.__file__),
              "openrouter.py": pathlib.Path(OR.__file__),
-             "_cause.py": pathlib.Path(CAUSE.__file__)}
+             "_cause.py": pathlib.Path(CAUSE.__file__),
+             "spend.py": pathlib.Path(SPEND.__file__),
+             "config": CONFIG}
     return {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in files.items()}

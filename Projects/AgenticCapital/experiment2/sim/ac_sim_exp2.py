@@ -19,9 +19,12 @@ Re-implemented, not imported (P03 §8.4, the operator's default): `canon`, `stre
 `_start_kwargs` and the replay check in `emit` follow Experiment 1's `ac_sim02.py`. Both drivers are hashed into
 their own code identities, and importing `ac_sim02` would bind Experiment 1 to the production layer.
 
-What it is not (yet). It makes no paid call by itself: `paid_client_for` runs `identity.require_paid_exp2`, which
-refuses while the configuration is a draft (the wording freeze X10 and the reasoning setting X18 are pending) and until
-the Experiment 2 approval is minted after the identity-freeze gate. One simulation per process
+Paid runs. Only two entry points build a production client: the planning pilot (`pilot_run`, X15) and the
+confirmatory runner (`confirmatory_run`, E2-12). `llm_runner.require_verified` refuses an Experiment 2 production
+client outside their scopes, and `Run` refuses a production client without a ledger gate (`_CellGate`). The
+confirmatory check (`identity.require_confirmatory_exp2`) runs `require_paid_exp2` (which refuses while the
+configuration is a draft and until the Experiment 2 approval is minted after the identity-freeze gate), then the
+approved plan, on every client build. One simulation per process
 (`baseagent.production.bind`): importing this module binds the production layer to it.
 """
 from __future__ import annotations
@@ -196,7 +199,7 @@ class Run:
 
     def __init__(self, world, arm, Q, seed, periods=None, record=True, decider=None, expect=None, run_info=None,
                  fixture=False, **production):
-        _check_pilot_seed(seed, run_info, decider, production)      # X15, C7: before anything is built or asked
+        _check_scope_seed(seed, run_info, decider, production)      # X15 C7, E2-12: before anything is built or asked
         self.arm = resolve_arm(arm); self.label = self.arm['label']
         # every script arm (an LLM cell or an X20 control) is an 'llm' run to the production layer (endowment custody
         # grants its traders their handles); `control` names the control, if any
@@ -225,6 +228,8 @@ class Run:
                     raise ValueError(f'trader {a.aid} is not a script trader')
                 a.endowment = a.endowment.augmented(decide=SC.make_seam(self._ask, a.aid))
                 a.seam_required = True                     # this trader never falls back to an unjournaled call
+        if llm and decider is not None:
+            _check_ledger_gate(decider)                    # E2-12 (@security condition 2), on every namespace
         self.decider = decider.attach(self) if decider is not None else None   # endowment custody grants here
         if llm and self.decider is not None:
             SC.check_single_path(m.agents, self.decider.live)
@@ -392,6 +397,86 @@ def cells():
     return list(CFG['cells'])
 
 
+# ------------------------------------------------------------------------------------------------ settings and cells
+# E2-5 (X23 design §4.1-4.2, DESIGN-E2-12.md §3 and §10): each cell names a row of the configuration's `settings`
+# table (the one source of its reasoning and max_tokens) and a family. An unknown cell or setting is refused before
+# anything is priced or reserved (@security, E2-12 condition 9).
+CONTRACTS = ('reasoning-off', 'explicit-effort', 'no-key')
+
+
+def settings():
+    rows = {k: v for k, v in CFG['settings'].items() if k != 'note'}
+    for k, v in rows.items():
+        if v.get('contract') not in CONTRACTS:
+            raise ValueError(f'setting {k!r}: contract must be one of {CONTRACTS}')
+        if (v.get('reasoning') is None) != (v['contract'] == 'no-key'):
+            raise ValueError(f'setting {k!r}: only a no-key setting has no reasoning key')
+    return rows
+
+
+def _cell(label):
+    cell = CFG['cells'].get(label) if isinstance(label, str) else None
+    if not isinstance(cell, dict):
+        raise ValueError(f'unknown cell {label!r}')
+    return cell
+
+
+def cell_setting(label):
+    """The cell's setting: a row of `settings`; a registered cell never uses a no-key setting (X23 §7)."""
+    s, rows = _cell(label).get('setting'), settings()
+    if s not in rows:
+        raise ValueError(f'cell {label!r}: setting {s!r} is not a row of the settings table')
+    if rows[s]['contract'] == 'no-key':
+        raise ValueError(f'cell {label!r}: a registered cell may not use the no-key setting {s!r}')
+    return s
+
+
+def cell_family(label):
+    f = _cell(label).get('family')
+    if not isinstance(f, str) or not f:
+        raise ValueError(f'cell {label!r} has no family')
+    return f
+
+
+def families():
+    return sorted({cell_family(c) for c in cells()})
+
+
+def under_contract(label):
+    """X18: whether the cell's calls are under the reasoning contract (a reply must carry no reasoning)."""
+    return settings()[cell_setting(label)]['contract'] == 'reasoning-off'
+
+
+def core_profile():
+    """The uniformity manifest's core profile for `llm.model` (the wheel's `_harness/` copy when installed)."""
+    from baseagent.production import conformance as CF
+    mdl = CFG['llm']['model']
+    hits = [e for e in CF.load()['models'] if e.get('condition') == 'core'
+            and (e.get('profile') or {}).get('slug') == mdl['slug']]
+    if len(hits) != 1:
+        raise ValueError(f"the uniformity manifest has {len(hits)} core entries for {mdl['slug']}")
+    p = json.loads(json.dumps(hits[0]['profile']))
+    if p.get('provider') != mdl['pin'] or p.get('slug') != mdl['slug']:
+        raise ValueError(f"the core profile is not {mdl['slug']} pinned to {mdl['pin']}")
+    return p
+
+
+def setting_profile(setting):
+    """The core profile with only `reasoning` and `max_tokens` from the setting (a no-key row removes reasoning)."""
+    row = settings()[setting]
+    p = core_profile()
+    if row['reasoning'] is None:
+        p.pop('reasoning', None)
+    else:
+        p['reasoning'] = json.loads(json.dumps(row['reasoning']))
+    p['max_tokens'] = row['max_tokens']
+    return p
+
+
+def cell_profile(label):
+    return setting_profile(cell_setting(label))
+
+
 SEED_NAMESPACES = ('confirmatory', 'pilot')     # X15: the planning pilot's seeds never meet the confirmatory ones
 
 
@@ -431,20 +516,24 @@ def write_block_schedule(path, block, namespace='confirmatory'):
     return rec
 
 
-def required_arms():
-    """Every arm a complete block holds (X17, X20): the eight cells, the plain twins they are compared with, and each
-    cell's obedient and placebo controls."""
-    out = list(cells())
-    out += sorted({plain_twin(c) for c in cells()})
-    out += [f'{k}:{c}' for c in cells() for k in ('obedient', 'placebo')]
+def required_arms(family=None):
+    """Every arm a complete block holds (X17, X20): the cells, the plain twins they are compared with, and each
+    cell's obedient and placebo controls, and the rule arms. With `family`, only that family's cells, their twins and
+    their controls, and the rule arms (E2-12, abm B1: a failure in one family never removes a block from another)."""
+    cs = [c for c in cells() if family is None or cell_family(c) == family]
+    if family is not None and not cs:
+        raise ValueError(f'no cell is in family {family!r}')
+    out = list(cs)
+    out += sorted({plain_twin(c) for c in cs})
+    out += [f'{k}:{c}' for c in cs for k in ('obedient', 'placebo')]
     out += [r for r in CFG['rule_arms'] if r not in out]           # X20(c): TAKE, ZIP, ZIP-posted, ZIP-tuned, GD
     return out
 
 
-def complete_blocks(results, namespace='confirmatory'):
-    """X17: the blocks in which every required arm finished, on the block's own seed. `results` maps
-    (block, arm label) -> a finished run's result (None if it did not finish)."""
-    want = set(required_arms())
+def complete_blocks(results, namespace='confirmatory', family=None):
+    """X17: the blocks in which every required arm (of `family`, if given) finished, on the block's own seed.
+    `results` maps (block, arm label) -> a finished run's result (None if it did not finish)."""
+    want = set(required_arms(family))
     by = defaultdict(set)
     if namespace == 'confirmatory' and any(((res or {}).get('run_info') or {}).get('namespace') == 'pilot'
                                            for res in results.values()):
@@ -514,6 +603,8 @@ def run_block(block, llm_client_for, journal_dir, namespace='confirmatory', peri
             except DC.InfrastructureInterrupt:
                 out[label] = None
                 for _ in range(retries):
+                    if getattr(gate, 'capped', False):
+                        break                  # E2-12: a cap hit is never resumed (the block is abandoned)
                     try:
                         out[label] = J.resume_from_journal(path, llm_client_for(label), gate=gate)
                         break
@@ -548,16 +639,6 @@ def control_client(kind, model_seed, world='symmetric', arm=None, Q=None, budget
 CONTROL_PROFILE = {'provider': 'control', 'slug': 'exp2-control', 'temperature': None, 'max_tokens': None}
 
 
-# ------------------------------------------------------------------------------------------------ paid path
-def paid_client_for(profile, **kw):
-    """The client of a paid run: the Experiment 2 paid gate (`identity.require_paid_exp2`) first, then the production
-    layer's own client factory, which gives this driver endowment custody (`CUSTODY = 'script-endowment'`). Refused
-    while the configuration is a draft or its pending decisions are open."""
-    ID.require_paid_exp2(sys.modules[__name__])
-    from baseagent.production import llm_runner as LR
-    return LR.client_for(profile, **kw).for_run()
-
-
 # ------------------------------------------------------------------------------------------------ the planning pilot
 # X15 (built 2026-11-20 under @security's CONDITIONAL PASS, exp2-planning-pilot-gate-2026-11-20, C1-C8; the operator's
 # choices: a light gate like the X22 pilot, a draft configuration and open X10/X18 allowed, the pilot seed namespace
@@ -581,6 +662,7 @@ PILOT_CAP_CEILING_USD = 100.0
 PILOT_RETRIES = 1                     # run_block's resumes of a stopped run
 PILOT_WORLD = 'symmetric'
 PILOT_SCOPE = None                    # set only by pilot_run, for the length of its run
+CONFIRMATORY_SCOPE = None             # set only by confirmatory_run, for the length of its run (E2-12)
 REASONING_OFF_SETTING = 'none'        # X18: the reasoning-off setting, under the reasoning contract
 
 
@@ -593,66 +675,107 @@ def _pilot_controls():
     return importlib.import_module('experiments.exp2._paid_pilot')
 
 
-def _check_pilot_seed(seed, run_info, decider, production):
-    """C7: while PILOT_SCOPE is set, a run must be a planned pilot block's, on that block's own pilot seed; while it is
-    not, a run labelled with the pilot namespace may not use a production client."""
+def _production_client(client):
+    from baseagent.production import llm_runner as LR
+    return LR.is_production(DC._live(client)) or LR.is_production(client)
+
+
+def _check_scope_seed(seed, run_info, decider, production):
+    """X15 C7 and E2-12 (@security condition 2): while a scope is set, a run must be one of its plan's blocks, in its
+    namespace, on that block's own seed. While none is set, no run may use a production client (only `pilot_run` and
+    `confirmatory_run` make one)."""
     info = run_info or {}
-    if PILOT_SCOPE is not None:
-        plan = PILOT_SCOPE['plan']
-        b = info.get('block')
-        if info.get('namespace') != 'pilot' or b not in plan['blocks'] or seed != block_seed(b, 'pilot'):
-            raise ValueError(f'the planning pilot runs only its planned blocks on their pilot seeds (block {b!r}, '
-                             f'seed {seed!r})')
-        return
-    if info.get('namespace') == 'pilot':
-        client = getattr(decider, 'client', None) if decider is not None else production.get('client')
-        if getattr(DC._live(client), 'production', False):
-            raise ValueError('a pilot-namespace run with a production client runs only through pilot_run (X15)')
+    for scope, ns, who in ((PILOT_SCOPE, 'pilot', 'the planning pilot'),
+                           (CONFIRMATORY_SCOPE, 'confirmatory', 'the confirmatory runner')):
+        if scope is not None:
+            b = info.get('block')
+            if info.get('namespace') != ns or b not in scope['plan']['blocks'] or seed != block_seed(b, ns):
+                raise ValueError(f'{who} runs only its planned blocks on their {ns} seeds (block {b!r}, '
+                                 f'seed {seed!r})')
+            return
+    client = getattr(decider, 'client', None) if decider is not None else production.get('client')
+    if _production_client(client):
+        raise ValueError('a production client runs only through pilot_run (X15) or confirmatory_run (E2-12)')
 
 
-def _render_bound(PP, be, snap, max_tokens):
-    """The largest K2 worst case of any first card a cell's trader is shown, padded by a quarter for the period facts
-    a later card adds. The gate reserves each request's own worst case; this only sizes the plan."""
+def _check_ledger_gate(decider):
+    """E2-12 (@security condition 2): a production client runs only behind a ledger gate (a `_CellGate`), so the
+    spend controls cannot be left out by passing gate=None, on a first run or a resume."""
+    if _production_client(getattr(decider, 'client', None)) and not isinstance(getattr(decider, 'gate', None),
+                                                                                _CellGate):
+        raise ValueError('a production client runs only behind a ledger gate (PilotGate or ConfirmatoryGate)')
+
+
+def _refusing_transport(*_a, **_k):
+    from augment.backends import openrouter as OR
+    raise OR.BackendError('dry run: no transport')
+
+
+def _pricing_backend(setting):
+    """A backend built from the setting's profile with a refusing transport: it only serializes requests to price."""
+    from augment.backends import openrouter as OR
+    return OR.ChatBackend.from_profile(setting_profile(setting), transport=_refusing_transport)
+
+
+def _snapshot():
+    from augment.backends import openrouter as OR
+    return OR.load_snapshot(CFG['llm']['model']['slug'])
+
+
+def _render_bound(cell, be, snap, max_tokens, world):
+    """The largest K2 worst case of any first card the cell's traders are shown, padded by a quarter for the period
+    facts a later card adds. The gate reserves each request's own worst case; this only sizes the plan."""
     from augment.script import render
-    from experiments.harness.k2_preflight import worst_case
-    w = CFG['worlds'][PILOT_WORLD]
+    from baseagent.production import spend as SP
+    w = CFG['worlds'][world]
     facts = dict(turns=CFG['quote_turns_per_period'], quiescence=CFG['quiescence_ticks'], Q=None)
+    arm = resolve_arm(cell)
+    m = build_model(cell, world, 0)
+    if len(m.agents) != len(w['values']) + len(w['costs']):
+        raise ValueError(f'cell {cell}: {len(m.agents)} traders, not the world\'s')
     worst = 0.0
-    for cell in cells():
-        arm = resolve_arm(cell)
-        m = build_model(cell, PILOT_WORLD, 0)
-        if len(m.agents) != len(w['values']) + len(w['costs']):
-            raise ValueError(f'cell {cell}: {len(m.agents)} traders, not the world\'s')
-        for ag in m.agents:
-            if getattr(ag, 'period_facts', None) is None:
-                ag.period_facts = dict(facts)
-            card = render(cda_seam(arm['seam']), ag, tools=CFG['llm']['tools'], extras=tuple(arm['extras']),
-                          draws=CFG['llm']['draws'])
-            text = card.text + ' ' * (len(card.text) // 4)
-            worst = max(worst, worst_case(snap, PP.PIN, be._request(text), max_tokens))
+    for ag in m.agents:
+        if getattr(ag, 'period_facts', None) is None:
+            ag.period_facts = dict(facts)
+        card = render(cda_seam(arm['seam']), ag, tools=CFG['llm']['tools'], extras=tuple(arm['extras']),
+                      draws=CFG['llm']['draws'])
+        text = card.text + ' ' * (len(card.text) // 4)
+        worst = max(worst, SP.worst_case(snap, CFG['llm']['model']['pin'], be._request(text), max_tokens))
     return worst
 
 
-def pilot_plan(blocks, setting, periods=None, code_sha256=None):
-    """The planning pilot's plan and its worst case (X15). `setting` is the reasoning setting (X18 may still be open:
-    the plan names the one it runs). `code_sha256`: the code identity's hash when the caller has just recomputed it
-    (require_pilot_exp2 has), else it is recomputed here. The plan records the hashes of the files that enforce the
-    gate and bound the spend (`_paid_pilot.gate_sources`), so a change to any of them changes the plan's hash."""
+def _cell_pricing(world):
+    """Each cell's setting, the profile of each setting used, and each cell's worst case a call."""
+    snap = _snapshot()
+    used = sorted({cell_setting(c) for c in cells()})
+    profiles = {st: setting_profile(st) for st in used}
+    bes = {st: _pricing_backend(st) for st in used}
+    cell_settings = {c: cell_setting(c) for c in cells()}
+    per_call = {c: _render_bound(c, bes[cell_settings[c]], snap, profiles[cell_settings[c]]['max_tokens'], world)
+                for c in cells()}
+    return cell_settings, profiles, per_call
+
+
+def _run_bounds():
+    w = CFG['worlds'][PILOT_WORLD]
+    traders = len(w['values']) + len(w['costs'])
+    budget, infra = CFG['llm']['trader_budget_paid'], CFG['llm']['infra_retries']
+    return traders * budget, budget, infra                  # successful calls a run: the per-trader budget binds
+
+
+def pilot_plan(blocks, periods=None, code_sha256=None):
+    """The planning pilot's plan and its worst case (X15), every cell priced at its own setting (E2-5; X23 @security
+    condition 1). `code_sha256`: the code identity's hash when the caller has just recomputed it (require_pilot_exp2
+    has), else it is recomputed here. The plan records the hashes of the files that enforce the gate and bound the
+    spend (`_paid_pilot.gate_sources`, the configuration among them), so a change to any of them, or to any setting,
+    changes the plan's hash."""
     PP = _pilot_controls()
-    if setting not in PP.SETTINGS:
-        raise ValueError(f'setting must be one of {sorted(PP.SETTINGS)}')
     bl = sorted({int(b) for b in blocks})
     if not bl or bl[0] < 1:
         raise ValueError('blocks must be positive integers')
     periods = periods or CFG['periods_per_run']
-    prof = PP.profile_for(setting)
-    be = PP.OR.ChatBackend.from_profile(prof, transport=PP.refusing_transport)
-    snap = PP.OR.load_snapshot(PP.SLUG)
-    per_call = _render_bound(PP, be, snap, PP.SETTINGS[setting]['max_tokens'])
-    w = CFG['worlds'][PILOT_WORLD]
-    traders = len(w['values']) + len(w['costs'])
-    budget, infra = CFG['llm']['trader_budget_paid'], CFG['llm']['infra_retries']
-    calls_per_run = traders * budget                      # successful calls: the per-trader budget binds them
+    cell_settings, profiles, per_call = _cell_pricing(PILOT_WORLD)
+    calls_per_run, budget, infra = _run_bounds()
     attempts_per_run = calls_per_run * (1 + infra) * (1 + PILOT_RETRIES)
     runs = len(bl) * len(cells())
     body = dict(item=PILOT_ITEM, namespace='pilot', config_sha256=_sha_file(CONFIG_PATH),
@@ -660,14 +783,15 @@ def pilot_plan(blocks, setting, periods=None, code_sha256=None):
                 draft=CFG.get('draft'),
                 pending_decisions=CFG.get('pending_decisions'), world=PILOT_WORLD, blocks=bl,
                 seeds={str(b): block_seed(b, 'pilot') for b in bl}, cells=cells(), required_arms=required_arms(),
-                periods=periods, setting=setting, profile=prof, trader_budget=budget, infra_retries=infra,
-                retries=PILOT_RETRIES, per_call_worst_case_usd=per_call, calls_per_run=calls_per_run,
-                attempts_per_run=attempts_per_run, llm_runs=runs)
+                periods=periods, cell_settings=cell_settings, profiles=profiles, trader_budget=budget,
+                infra_retries=infra, retries=PILOT_RETRIES, per_call_worst_case_usd=per_call,
+                calls_per_run=calls_per_run, attempts_per_run=attempts_per_run, llm_runs=runs)
     # The cap the approval must cover is the no-retry bound, as for the X22 pilot (the operator, 2026-11-20): every
-    # successful call at its worst case. Failed attempts are still reserved in the ledger as they happen, so the
+    # successful call at its cell's worst case. Failed attempts are still reserved in the ledger as they happen, so the
     # approved cap stays a hard stop. The bound counting every retry and resume (C6) is computed and printed beside it.
-    return dict(body, total_worst_case_usd=per_call * calls_per_run * runs,
-                worst_case_with_retries_usd=per_call * attempts_per_run * runs, plan_sha256=PP.plan_sha256(body))
+    per_block = sum(per_call.values())
+    return dict(body, total_worst_case_usd=per_block * calls_per_run * len(bl),
+                worst_case_with_retries_usd=per_block * attempts_per_run * len(bl), plan_sha256=PP.plan_sha256(body))
 
 
 def verify_pilot(scope):
@@ -675,7 +799,6 @@ def verify_pilot(scope):
     and the X15 approval must pass the shared gate (byte-identical on origin/main; item X15; the operator's go; the
     PI's D26; a cap within PILOT_CAP_CEILING_USD and above the plan's worst case; the @security live-spend row naming
     this plan's sha256; no HALT on X15)."""
-    import pathlib
     PP = _pilot_controls()
     p = pilot_plan(**scope['args'], code_sha256=scope.get('code_sha256_now'))
     if p['plan_sha256'] != scope['plan']['plan_sha256']:
@@ -688,35 +811,40 @@ def verify_pilot(scope):
     return dict(plan=p, approval=a)
 
 
-class PilotGate:
-    """The planning pilot's spend gate (C5, C6): the decider calls it before every attempt and after every receipt, on
-    the production path. Each attempt reserves its own K2 worst case in X15's fixed ledger (refused, as a budget stop,
-    when the cap would be passed), settles at the reported cost (else at the reservation), and every reply's provider
-    and model must be the pinned ones."""
+# ------------------------------------------------------------------------------------------------ the gates
+class _CellGate:
+    """What the planning pilot's and the confirmatory runner's gates share (E2-5, E2-12; X23 @security conditions 1-2,
+    E2-12 conditions 2 and 9). The decider calls the gate before every attempt and after every receipt, on the
+    production path:
+      * pricing per cell: each request is priced with its calling cell's setting (its own request builder and
+        max_tokens), and the client's max_tokens must be that setting's; an unknown cell is refused first;
+      * the reasoning verdict per cell (X18): a cell under the contract must get no reasoning; the decider asks
+        `reasoning_check()` without arguments, just after `before_request` for the same call, so the gate keeps that
+        call's run; on a resume the cell is the journal's own start record's, never the caller's;
+      * a breach stops: a halt record into the run's journal (beside the receipt, whose meta is the evidence), then
+        the raise, so a resume of that journal is refused (check_resume);
+      * who served: every reply's provider and model must be `llm.model`'s.
+    Subclasses supply the ledger: `_reserve(run, rid, usd)` (None at the cap) and `_settle(req, recv)`."""
 
-    def __init__(self, plan, cap):
-        self.PP = PP = _pilot_controls()
-        from experiments.harness.k2_preflight import worst_case
-        self._wc = worst_case
-        self.budget = PP.Budget(cap, PP.ledger_path(PILOT_LEDGER_DIR))
-        self.be = PP.OR.ChatBackend.from_profile(plan['profile'], transport=PP.refusing_transport)
-        self.snap = PP.OR.load_snapshot(PP.SLUG)
-        self.max_tokens = plan['profile']['max_tokens']
-        self.setting = plan['setting']
+    def __init__(self):
+        mdl = CFG['llm']['model']
+        self.pin, self.slug, self.served = mdl['pin'], mdl['slug'], mdl['served_provider']
+        self.snap = _snapshot()
+        used = sorted({cell_setting(c) for c in cells()})
+        self.bes = {st: _pricing_backend(st) for st in used}
+        self.max_tokens = {st: settings()[st]['max_tokens'] for st in used}
         self.capped = False
-        self.halted = None                                    # the reason, once a reasoning breach has stopped the pilot
+        self.halted = None                                    # the reason, once the gate has stopped the runner
         self._run = None                                      # the run of the call being made (set by before_request)
         self._manifest = None                                 # the uniformity manifest, loaded once
 
-    # X18's reasoning contract (@security 2026-11-21T15:14:42Z, condition 2): a reply in a reasoning-off cell must carry
-    # no reasoning. The verdict reaches each call through decider.reasoning_scope, so the mediated client turns a
-    # breaching reply into a reasoning-breach error receipt (its meta kept); after_receipt re-checks every successful
-    # receipt (the second layer, as Experiment 1's coordinator). The decider asks `reasoning_check()` without
-    # arguments, just after `before_request` for the same call, so the gate keeps that call's run; `_reasoning_off(run)`
-    # is the one predicate. One setting per plan today; X23's per-cell settings (E2-5) change only `_reasoning_off`,
-    # which then reads the run's cell.
+    # -- the cell of a call
+    @staticmethod
+    def _label(run):
+        return (getattr(run, 'run_info', None) or {}).get('cell')
+
     def _reasoning_off(self, run):
-        return self.setting == REASONING_OFF_SETTING
+        return under_contract(self._label(run))               # raises for an unknown cell (fail-closed)
 
     def reasoning_check(self):
         """The decider's contract (decider.reasoning_scope): whether the call being made is under the reasoning
@@ -730,43 +858,108 @@ class PilotGate:
         return self._manifest
 
     def _breach_of(self, meta):
-        return DC.reasoning_breach(meta, DC.provider_reports_tokens(self._load_manifest, self.PP.SERVED_PROVIDER))
+        return DC.reasoning_breach(meta, DC.provider_reports_tokens(self._load_manifest, self.served))
 
-    def _stop(self, run, recv, why):
-        """Stop the pilot: a halt record goes into the run's journal (beside the receipt, whose meta is the evidence)
-        before the raise, so a resume of that journal is refused (check_resume), as Experiment 1's coordinator."""
+    def _stop(self, run, recv, why, kind=None):
         from baseagent.production import llm_runner as LR
+        kind = kind or DC.REASONING_BREACH
         info = getattr(run, 'run_info', None) or {}
-        self.halted = (f"reasoning breach (block {info.get('block')}, cell {info.get('cell')}, "
-                       f"request {recv.get('rid')}): {why}")
+        self.halted = (f"{'reasoning breach' if kind == DC.REASONING_BREACH else kind} (block {info.get('block')}, "
+                       f"cell {info.get('cell')}, request {recv.get('rid')}): {why}")
         j = getattr(getattr(run, 'decider', None), 'journal', None)
         if j is not None:
-            j.write({'j': 'halt', 'kind': DC.REASONING_BREACH, 'rid': recv.get('rid'), 'reason': self.halted,
-                     'wall': time.time()})
-        raise LR.ReasoningBreach(self.halted)
+            j.write({'j': 'halt', 'kind': kind, 'rid': recv.get('rid'), 'reason': self.halted, 'wall': time.time()})
+        raise (LR.ReasoningBreach if kind == DC.REASONING_BREACH else LR.Halted)(self.halted)
+
+    @staticmethod
+    def _journal_cell(recs):
+        start = next((r for r in recs if r.get('k') == 'start'), None)
+        label = ((start or {}).get('run') or {}).get('cell')
+        _cell(label)                                          # an unknown or missing cell is refused
+        return label
 
     def check_resume(self, recs):
-        """Called by journal.resume_from_journal before it writes anything: a pilot journal holding a reasoning-breach
-        halt record or receipt is refused, and every successful receipt (the replayed prefix and any pending reply,
-        which the decider applies without after_receipt) is re-checked under the contract."""
+        """Called by journal.resume_from_journal before it writes anything: a journal holding a halt record or a
+        reasoning-breach receipt is refused, and, in a cell under the contract (the journal's own start record's),
+        every successful receipt (the replayed prefix and any pending reply, which the decider applies without
+        after_receipt) is re-checked."""
         from baseagent.production import llm_runner as LR
+        label = self._journal_cell(recs)
         for r in recs:
-            if (r.get('j') == 'halt' and r.get('kind') == DC.REASONING_BREACH) or \
+            if r.get('j') == 'halt' or \
                     (r.get('j') == 'recv' and (r.get('err') or {}).get('kind') == DC.REASONING_BREACH):
-                raise LR.ReasoningBreach(f"the journal records a reasoning breach (request {r.get('rid')}): "
-                                         'a stopped pilot run is not resumed')
-            if r.get('j') == 'recv' and 'err' not in r and self._reasoning_off(None):
+                raise LR.ReasoningBreach(f"the journal records a halt or a reasoning breach (request {r.get('rid')}): "
+                                         'a stopped run is not resumed')
+            if r.get('j') == 'recv' and 'err' not in r and under_contract(label):
                 why = self._breach_of(r.get('meta') if isinstance(r.get('meta'), dict) else None)
                 if why:
                     raise LR.ReasoningBreach(f"the journal holds a reply that breaches the reasoning contract "
                                              f"(request {r.get('rid')}): {why}")
 
+    def _setting_of(self, run):
+        label = self._label(run)
+        st = cell_setting(label)                              # an unknown cell is refused before any pricing
+        live = DC._live(getattr(getattr(run, 'decider', None), 'client', None))
+        prof = getattr(live, 'profile', None)
+        if not isinstance(prof, dict) or prof.get('max_tokens') != self.max_tokens[st]:
+            raise ValueError(f"cell {label}: the client's max_tokens {(prof or {}).get('max_tokens')!r} is not its "
+                             f"setting {st!r}'s {self.max_tokens[st]}")
+        return st
+
     def before_request(self, run, rid, text):
         if self.halted:
             from baseagent.production import llm_runner as LR
-            raise LR.ReasoningBreach(f'the planning pilot is stopped: {self.halted}')
+            raise LR.Halted(f'the runner is stopped: {self.halted}')
+        st = self._setting_of(run)
         self._run = run
-        wc = self._wc(self.snap, self.PP.PIN, self.be._request(text), self.max_tokens)
+        from baseagent.production import spend as SP
+        wc = SP.worst_case(self.snap, self.pin, self.bes[st]._request(text), self.max_tokens[st])
+        return self._reserve(run, rid, wc)
+
+    def settle(self, run, req, recv):
+        return self._settle(req, recv)
+
+    def after_error(self, run, recv):
+        """A reasoning-breach receipt (the mediated client's verdict, its meta kept) stops the runner, in any cell
+        (fail-closed); so does a settlement halt. The receipt is already on disk. Other errors are the decider's
+        retries, as before."""
+        self._halt_if_settlement(run, recv)
+        if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+            self._stop(run, recv, (recv.get('err') or {}).get('detail'))
+        return None
+
+    def after_receipt(self, run, recv):
+        self._halt_if_settlement(run, recv)
+        meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else None
+        m = meta or {}
+        if m.get('provider') != self.served or m.get('model') != self.slug:
+            self._stop(run, recv, f"served by {m.get('provider')!r} / {m.get('model')!r}, not {self.served} / "
+                                  f"{self.slug}", kind='served')
+        if self._reasoning_off(run):
+            why = self._breach_of(meta)
+            if why:
+                self._stop(run, recv, why)
+
+    _settle_halt = None
+
+    def _halt_if_settlement(self, run, recv):
+        if self._settle_halt:
+            why, self._settle_halt = self._settle_halt, None
+            self._stop(run, recv, why, kind='cost-above-reservation')
+
+
+class PilotGate(_CellGate):
+    """The planning pilot's spend gate (C5, C6): each attempt reserves its cell's K2 worst case in X15's fixed ledger
+    (refused, as a budget stop, when the approved cap would be passed), settles at the reported cost (else at the
+    reservation), and every reply's provider and model must be the pinned ones."""
+
+    def __init__(self, plan, cap):
+        super().__init__()
+        self.PP = PP = _pilot_controls()
+        self.budget = PP.Budget(cap, PP.ledger_path(PILOT_LEDGER_DIR))
+        self.cell_settings = plan['cell_settings']
+
+    def _reserve(self, run, rid, wc):
         info = getattr(run, 'run_info', None) or {}
         try:
             lid = self.budget.reserve(wc, f"b{info.get('block')}/{info.get('cell')}/r{rid}")
@@ -775,37 +968,34 @@ class PilotGate:
             return None                                       # the cap: the decider stops the run as a budget stop
         return {'pilot_reserve': wc, 'pilot_ledger': lid}
 
-    def settle(self, run, req, recv):
+    def _settle(self, req, recv):
         if 'pilot_ledger' in req:
             self.budget.settle(req['pilot_ledger'], (recv.get('meta') or {}).get('cost'), req['pilot_reserve'])
         return {}
 
-    def after_error(self, run, recv):
-        """A reasoning-breach receipt (the mediated client's verdict, its meta kept) stops the pilot, in any cell
-        (fail-closed, as Experiment 1's coordinator); the receipt is already on disk. Other errors are the decider's
-        retries, as before."""
-        if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
-            self._stop(run, recv, (recv.get('err') or {}).get('detail'))
-        return None
-
-    def after_receipt(self, run, recv):
-        meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else None
-        self.PP.check_served(meta or {})
-        if self._reasoning_off(run):
-            why = self._breach_of(meta)
-            if why:
-                self._stop(run, recv, why)
-
 
 @contextlib.contextmanager
-def pilot_scope(p, setting, periods):
+def pilot_scope(p, periods):
     """PILOT_SCOPE for the length of the block: it only selects identity.require_pilot_exp2, which re-verifies."""
     global PILOT_SCOPE
-    PILOT_SCOPE = dict(plan=p, args=dict(blocks=p['blocks'], setting=setting, periods=periods))
+    PILOT_SCOPE = dict(plan=p, args=dict(blocks=p['blocks'], periods=periods))
     try:
         yield PILOT_SCOPE
     finally:
         PILOT_SCOPE = None
+
+
+def _llm_cell_factory(plan, key, permit=None):
+    """The client of each LLM cell, from its own profile (the hashed configuration's; never from run_info), which
+    must be the plan's."""
+    from baseagent.production import llm_runner as LR
+
+    def for_label(label):
+        prof = cell_profile(label)
+        if prof != plan['profiles'][plan['cell_settings'][label]]:
+            raise RuntimeError(f'cell {label}: its profile differs from the plan\'s')
+        return LR.client_for(prof, key=key, permit=permit).for_run()
+    return for_label
 
 
 def pilot_run(p, key, journal_dir=None):
@@ -816,11 +1006,10 @@ def pilot_run(p, key, journal_dir=None):
     Each block's folder is written once, so an interrupted pilot is not rerun on the same blocks: send its folder."""
     import statistics
     from augment.script import RENDERER_VERSION
-    from baseagent.production import llm_runner as LR
     PP = _pilot_controls()
-    setting, periods = p['setting'], (p['periods'] if p['periods'] != CFG['periods_per_run'] else None)
+    periods = p['periods'] if p['periods'] != CFG['periods_per_run'] else None
     results = {}
-    with pilot_scope(p, setting, periods):
+    with pilot_scope(p, periods):
         rec = ID.require_pilot_exp2(sys.modules[__name__])
         gate = PilotGate(p, rec['approval']['spend_cap_usd'])
         jd = journal_dir or os.path.join(str(PP.common_root()), 'tmp', PILOT_LEDGER_DIR, 'journals',
@@ -830,9 +1019,8 @@ def pilot_run(p, key, journal_dir=None):
                      pending_decisions=p['pending_decisions'], commit=PP.head_commit(pathlib.Path(FRAMEWORK_CHECKOUT)),
                      python=sys.version.split()[0], renderer=RENDERER_VERSION)
         for b in p['blocks']:
-            for label, res in run_block(b, lambda _label: LR.client_for(p['profile'], key=key).for_run(), jd,
-                                        namespace='pilot', periods=periods, world=PILOT_WORLD, gate=gate,
-                                        run_extra=extra).items():
+            for label, res in run_block(b, _llm_cell_factory(p, key), jd, namespace='pilot', periods=periods,
+                                        world=PILOT_WORLD, gate=gate, run_extra=extra).items():
                 results[(b, label)] = res
             if gate.capped:
                 break                                         # the cap was reached: no later block can call
@@ -840,10 +1028,249 @@ def pilot_run(p, key, journal_dir=None):
     for cell in cells():
         effs = [results[(b, cell)]['efficiency_mean'] for b in p['blocks']
                 if results.get((b, cell)) is not None and results[(b, cell)].get('efficiency_mean') is not None]
-        out[cell] = dict(runs=len(effs), efficiency=effs, mean=(statistics.fmean(effs) if effs else None),
+        out[cell] = dict(setting=p['cell_settings'][cell], family=cell_family(cell), runs=len(effs), efficiency=effs,
+                         mean=(statistics.fmean(effs) if effs else None),
                          variance=(statistics.variance(effs) if len(effs) > 1 else None))
-    summary = dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], setting=setting,
-                   capped=gate.capped, journals=jd, cells=out)
+    summary = dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], capped=gate.capped,
+                   journals=jd, cells=out)
     with open(os.path.join(jd, 'summary.json'), 'w') as f:          # the operator's copy (stdout is a terminal)
         f.write(json.dumps(summary, indent=1) + '\n')
     return summary
+
+
+# ------------------------------------------------------------------------------------------------ the confirmatory runner
+# E2-12 (DESIGN-E2-12.md, draft 2; @security CONDITIONAL PASS, e2-12-confirmatory-runner-design-2026-11-23, conditions
+# 1-11; @abm-methodology-expert B1-B2, M1-M3; @adversarial A1-A6):
+#   * `confirmatory_plan`: two hashes. `shape_sha256` covers the design (cells, families, settings with their profiles,
+#     caps and worst cases; blocks, seeds and schedules; periods, world, retries, the trader budget, the rule arms; the
+#     stopping and breach rules; the gate's sources and the registration spec): F's diff-gate check 2 compares it.
+#     `plan_sha256` adds the configuration's hash, the code identity, the commit and the wheel: B10's approval names it;
+#   * `confirmatory_run`: sets CONFIRMATORY_SCOPE, whose effect is that llm_runner.require_verified calls
+#     identity.require_confirmatory_exp2 (require_paid_exp2 unchanged, then `verify_confirmatory`) on every client
+#     build, and runs the plan's blocks through `ConfirmatoryGate`: each attempt reserves its cell's worst case in the
+#     item's fixed ledger (`spend.RunLedger`, per-run caps per setting and the plan's total), which arms the one-shot
+#     permit the client's transport consumes;
+#   * a cap hit abandons the current block (never resumed) and stops the runner; a breach or a served-provider or
+#     settlement halt stops it; a later invocation of the same plan runs only the blocks whose folders do not exist.
+CONFIRMATORY_ITEM = 'EXP2'
+CONFIRMATORY_DIR = 'exp2-confirmatory'
+CONFIRMATORY_RETRIES = 1                 # run_block's resumes of a run stopped by the provider (X17)
+CONFIRMATORY_WORLD = 'symmetric'
+REGISTRATION_SPEC = os.path.join(ROOT, 'registration', 'REGISTRATION_SPEC_DRAFT.md')
+STOPPING_RULES = {
+    'provider_stop': 'resumed on the same seed from its journal, at most CONFIRMATORY_RETRIES times (X17)',
+    'cap_hit': 'the run is not resumed; its block is abandoned and reported apart; the runner stops for the operator',
+    'reasoning_breach': 'the runner stops; the breached run is never rerun; its block leaves that cell\'s family',
+    'served_or_settlement_halt': 'the runner stops; the run is not resumed',
+    'completeness': 'per family: a block counts for a family when its cells, twins and controls all finished (abm B1)',
+}
+
+
+def _gate_files():
+    from augment.backends import openrouter as OR
+    from baseagent.production import spend as SP
+    files = {'spend.py': SP.__file__, 'openrouter.py': OR.__file__,
+             'snapshot': str(OR.SNAPSHOT_DIR / (CFG['llm']['model']['slug'].replace('/', '__') + '.endpoints.json')),
+             'registration_spec': REGISTRATION_SPEC}
+    return {k: _sha_file(v) for k, v in files.items()}
+
+
+def _sha_obj(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def confirmatory_plan(blocks, code_sha256=None):
+    """The confirmatory plan (E2-12) for `blocks`, from the configuration as it is now. It is computed on a draft too
+    (a dry run shows its shape), but `ready` is False, with the reasons, until every per-run cap is set, covers its
+    setting's worst-case run and is within `spend_cap_usd_per_run`."""
+    bl = sorted({int(b) for b in blocks})
+    if not bl or bl[0] < 1:
+        raise ValueError('blocks must be positive integers')
+    world = CONFIRMATORY_WORLD
+    cell_settings, profiles, per_call = _cell_pricing(world)
+    calls_per_run, budget, infra = _run_bounds()
+    attempts_per_run = calls_per_run * (1 + infra) * (1 + CONFIRMATORY_RETRIES)
+    rows = settings()
+    caps = {st: rows[st].get('cap_usd_per_run') for st in profiles}
+    run_worst = {c: per_call[c] * calls_per_run for c in cells()}
+    approval_cap = CFG.get('spend_cap_usd_per_run')
+    reasons = []
+    for c in cells():
+        cap = caps[cell_settings[c]]
+        if not (isinstance(cap, (int, float)) and not isinstance(cap, bool) and cap > 0):
+            reasons.append(f"setting {cell_settings[c]!r}: cap_usd_per_run is not set")
+        elif cap < run_worst[c]:
+            reasons.append(f'cell {c}: cap ${cap:.2f} is below its worst-case run ${run_worst[c]:.2f} (abm B2)')
+        elif isinstance(approval_cap, (int, float)) and cap > approval_cap:
+            reasons.append(f'setting {cell_settings[c]!r}: cap ${cap:.2f} is above spend_cap_usd_per_run '
+                           f'${approval_cap:.2f}')
+    if not (isinstance(approval_cap, (int, float)) and not isinstance(approval_cap, bool) and approval_cap > 0):
+        reasons.append('spend_cap_usd_per_run is not set')
+    reasons = sorted(set(reasons))
+    shape = dict(item=CONFIRMATORY_ITEM, namespace='confirmatory', world=world, periods=CFG['periods_per_run'],
+                 blocks=bl, seeds={str(b): block_seed(b) for b in bl},
+                 schedules={str(b): block_schedule(b, required_arms()) for b in bl},
+                 cells={c: dict(setting=cell_settings[c], family=cell_family(c), strategy=CFG['cells'][c]['strategy'],
+                                seam=CFG['cells'][c]['seam'], extras=CFG['cells'][c]['extras']) for c in cells()},
+                 settings={st: rows[st] for st in profiles}, profiles=profiles, per_call_worst_case_usd=per_call,
+                 required_arms=required_arms(), families={f: required_arms(f) for f in families()},
+                 rule_arms=CFG['rule_arms'], trader_budget=budget, infra_retries=infra, retries=CONFIRMATORY_RETRIES,
+                 calls_per_run=calls_per_run, attempts_per_run=attempts_per_run, stopping_rules=STOPPING_RULES,
+                 gate_sources=_gate_files())
+    shape_sha = _sha_obj(shape)
+    h = CFG['harness']
+    binding = dict(shape_sha256=shape_sha, config_sha256=_sha_file(CONFIG_PATH),
+                   code_sha256=code_sha256 or ID._canon_sha(compose_identity()), commit=h.get('commit'),
+                   wheel_sha256=(h.get('wheel') or {}).get('sha256'), spend_cap_usd_per_run=approval_cap)
+    llm_runs = len(bl) * len(cells())
+    capped = all(isinstance(caps[cell_settings[c]], (int, float)) for c in cells())
+    plan_total = sum(caps[cell_settings[c]] for c in cells()) * len(bl) if capped else None
+    return dict(shape, shape=shape, binding=binding, shape_sha256=shape_sha, plan_sha256=_sha_obj(binding),
+                ready=not reasons, not_ready=reasons, draft=CFG.get('draft'),
+                pending_decisions=CFG.get('pending_decisions'), llm_runs=llm_runs,
+                total_worst_case_usd=sum(run_worst.values()) * len(bl), plan_total_cap_usd=plan_total,
+                caps=caps, cell_settings=cell_settings)
+
+
+def verify_confirmatory(scope, rec):
+    """Called by identity.require_confirmatory_exp2 on every client build, after require_paid_exp2 passed (`rec`, the
+    approval record): the plan recomputed now must hash to the scope's and be ready, the approval must name its
+    `plan_sha256`, and its `security_row` must be a @security PASS (or a CONDITIONAL PASS with its conditions verified)
+    on origin/main naming that sha256, with no HALT on EXP2 (@security conditions 1 and 8)."""
+    p = confirmatory_plan(**scope['args'], code_sha256=ID._canon_sha(compose_identity()))
+    if p['plan_sha256'] != scope['plan']['plan_sha256']:
+        raise RuntimeError('the confirmatory runner refuses: the plan recomputed now differs from the scope\'s')
+    if not p['ready']:
+        raise RuntimeError(f"the confirmatory runner refuses: the plan is not ready ({'; '.join(p['not_ready'])})")
+    if rec.get('plan_sha256') != p['plan_sha256']:
+        raise RuntimeError('the confirmatory runner refuses: the approval does not name this plan\'s plan_sha256')
+    row = rec.get('security_row')
+    if not isinstance(row, str) or not row:
+        raise RuntimeError('the confirmatory runner refuses: the approval names no security_row')
+    ID.check_security_row(FRAMEWORK_CHECKOUT, CONFIRMATORY_ITEM, p['plan_sha256'], row)
+    return dict(rec, plan=p)
+
+
+class ConfirmatoryGate(_CellGate):
+    """The confirmatory runner's spend gate (E2-12): each attempt reserves its cell's worst case under its run's key
+    (`b<block>/<cell>`) in the item's fixed ledger, against that cell's setting's per-run cap and the plan's total;
+    the reservation arms the one-shot permit the client's transport consumes. A cap is a budget stop (`capped`); a
+    reported cost above its reservation halts the runner after its receipt is written."""
+
+    def __init__(self, plan, ledger_path, permit):
+        super().__init__()
+        from baseagent.production import spend as SP
+        if not plan.get('ready'):
+            raise RuntimeError('the confirmatory gate takes only a ready plan')
+        self.SP, self.plan = SP, plan
+        caps = {c: plan['caps'][plan['cells'][c]['setting']] for c in plan['cells']}
+
+        def cap_for(run_key):
+            cell = run_key.split('/', 1)[1] if '/' in run_key else None
+            if cell not in caps:
+                raise SP.Refused(f'no cap for run {run_key!r}')
+            return caps[cell]
+        self.ledger = SP.RunLedger(ledger_path, scope=plan['plan_sha256'][:12], plan_total=plan['plan_total_cap_usd'],
+                                   cap_for=cap_for, permit=permit)
+
+    def _reserve(self, run, rid, wc):
+        info = getattr(run, 'run_info', None) or {}
+        try:
+            lid = self.ledger.reserve(wc, f"b{info.get('block')}/{info.get('cell')}", f'r{rid}')
+        except self.SP.Refused as e:
+            if str(e).startswith('STOP'):
+                self.capped = True
+                self.halted = self.halted or f'cap: {e}'
+                return None                                   # the cap: the decider stops the run as a budget stop
+            raise
+        return {'exp2_reserve': wc, 'exp2_ledger': lid}
+
+    def _settle(self, req, recv):
+        if 'exp2_ledger' in req:
+            try:
+                self.ledger.settle(req['exp2_ledger'], (recv.get('meta') or {}).get('cost'), req['exp2_reserve'])
+            except self.SP.Refused as e:
+                self._settle_halt = str(e)                    # halted after the receipt is written (after_*)
+        return {}
+
+    def before_request(self, run, rid, text):
+        if self.capped:
+            return None                                       # no call after a cap hit, in any run
+        return super().before_request(run, rid, text)
+
+
+@contextlib.contextmanager
+def confirmatory_scope(p):
+    """CONFIRMATORY_SCOPE for the length of the run: it selects identity.require_confirmatory_exp2, which re-verifies
+    everything on every client build."""
+    global CONFIRMATORY_SCOPE
+    CONFIRMATORY_SCOPE = dict(plan=p, args=dict(blocks=p['blocks']))
+    try:
+        yield CONFIRMATORY_SCOPE
+    finally:
+        CONFIRMATORY_SCOPE = None
+
+
+def confirmatory_paths(p):
+    """The item's fixed ledger and the plan's journals, under the main checkout of the configuration's repository
+    (found from the configuration's real path, through git's common directory)."""
+    from baseagent.production import spend as SP
+    cfg = os.path.realpath(CONFIG_PATH)
+    if not cfg.startswith(os.path.realpath(FRAMEWORK_CHECKOUT) + os.sep):
+        raise RuntimeError('the configuration is not in the checkout the driver was loaded from')
+    base = SP.common_root(cfg) / 'tmp' / CONFIRMATORY_DIR
+    return base / 'ledger.jsonl', base / 'journals' / p['plan_sha256'][:12]
+
+
+def confirmatory_run(p, key, journal_dir=None):
+    """E2-12's entry point, for the plan `p` (confirmatory_plan): the gate first (identity.require_confirmatory_exp2,
+    again on every client build), then the plan's blocks in the confirmatory namespace, skipping every block whose
+    folder already exists (written once). Stops at a cap hit, a breach or a halt. Writes `<journals>/summary.json`:
+    each block's runs, and the complete blocks per family."""
+    from augment.script import RENDERER_VERSION
+    from baseagent.production import spend as SP
+    results, skipped, stop = {}, [], None
+    with confirmatory_scope(p):
+        rec = ID.require_confirmatory_exp2(sys.modules[__name__])
+        ledger, jd = confirmatory_paths(p)
+        jd = pathlib.Path(journal_dir) if journal_dir else jd
+        if not ledger.exists() and jd.exists() and any(jd.glob('block-*')):
+            raise RuntimeError(f'the confirmatory runner refuses: journals exist under {jd} but the ledger {ledger} '
+                               'is missing (@security condition 4)')
+        jd.mkdir(parents=True, exist_ok=True)
+        permit = SP.Permit()
+        gate = ConfirmatoryGate(rec['plan'], ledger, permit)
+        extra = dict(plan_sha256=p['plan_sha256'], shape_sha256=p['shape_sha256'],
+                     code_sha256=p['binding']['code_sha256'], commit=p['binding']['commit'],
+                     python=sys.version.split()[0], renderer=RENDERER_VERSION)
+        try:
+            for b in p['blocks']:
+                if (jd / f'block-{b}').exists():
+                    skipped.append(b)
+                    continue
+                for label, res in run_block(b, _llm_cell_factory(p, key, permit=permit), str(jd),
+                                            namespace='confirmatory', world=p['world'], gate=gate, run_extra=extra,
+                                            retries=CONFIRMATORY_RETRIES).items():
+                    results[(b, label)] = res
+                if gate.capped:
+                    stop = gate.halted
+                    break
+        except Exception as e:                                 # noqa: BLE001  (recorded, then re-raised)
+            stop = f'{type(e).__name__}: {e}'
+            raise
+        finally:
+            fin = {(b, lab): ({'seed': r.get('seed'), 'run_info': r.get('run_info')} if r is not None else None)
+                   for (b, lab), r in results.items()}
+            summary = dict(item=CONFIRMATORY_ITEM, plan_sha256=p['plan_sha256'], shape_sha256=p['shape_sha256'],
+                           blocks=p['blocks'], skipped=skipped, stopped=stop, capped=gate.capped,
+                           complete={f: complete_blocks(fin, family=f) for f in families()},
+                           runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd))
+            with open(jd / 'summary.json', 'w') as f:
+                f.write(json.dumps(summary, indent=1) + '\n')
+    return summary
+
+
+def spend_read_key(env_path):
+    """The simulation key from `.env` (spend.read_env_key), read only after every gate has passed."""
+    from baseagent.production import spend as SP
+    return SP.read_env_key(env_path)

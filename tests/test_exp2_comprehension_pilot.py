@@ -60,7 +60,7 @@ def test_the_plan_hash_moves_with_setting_n_and_seams(small):
 def test_the_plan_hash_covers_the_gate_code(small, monkeypatch):
     srcs = small["gate_sources"]
     assert set(srcs) == {"_paid_pilot.py", "k2_preflight.py", "snapshot", "_live_spend.py", "openrouter.py",
-                         "_cause.py", "comprehension_pilot.py", "comprehension_battery.py"}
+                         "_cause.py", "comprehension_pilot.py", "comprehension_battery.py", "spend.py", "config"}
     assert srcs["openrouter.py"] == hashlib.sha256((ROOT / "augment/backends/openrouter.py").read_bytes()).hexdigest()
     assert srcs["_live_spend.py"] == hashlib.sha256((ROOT / "experiments/harness/_live_spend.py").read_bytes()).hexdigest()
     assert srcs["comprehension_pilot.py"] == hashlib.sha256((EXP2 / "comprehension_pilot.py").read_bytes()).hexdigest()

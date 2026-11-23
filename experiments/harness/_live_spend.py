@@ -20,7 +20,6 @@ Stdlib only; no network. Nothing here runs on import, and nothing here reads or 
 """
 from __future__ import annotations
 
-import math
 import pathlib
 
 __all__ = ["KEY_NAME", "read_env_key", "committed", "over_cap", "settled_cost"]
@@ -31,7 +30,7 @@ KEY_NAME = "OPENROUTER_API_KEY"
 # accepted, the first non-empty line in file order winning, exactly as experiments/battery/openrouter_backend.mjs
 # (readKey) does. Operator decision, 2 Oct 2026; reviewed by @security.
 KEY_NAMES = (KEY_NAME, "openrouter_API_KEY")
-CAP_SLACK = 1e-12
+from baseagent.production.spend import CAP_SLACK                     # noqa: E402
 
 
 def read_env_key(env_path: pathlib.Path) -> str:
@@ -52,15 +51,6 @@ def read_env_key(env_path: pathlib.Path) -> str:
     raise SystemExit(f"ABORT: no {KEY_NAME} in .env (the value is never printed)")
 
 
-def committed(reserved: dict, settled: dict) -> float:
-    """Sum over reservations: the settled cost when settled, else the reservation."""
-    return sum(settled.get(i, u) for i, u in reserved.items())
-
-
-def over_cap(have: float, usd: float, cap: float) -> bool:
-    return have + usd > cap + CAP_SLACK
-
-
-def settled_cost(cost, reservation: float) -> float:
-    ok = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
-    return float(cost) if ok else reservation
+# The spend arithmetic has one source, baseagent.production.spend (E2-12; @security, condition 5): the confirmatory
+# runner uses the installed wheel, which has no experiments/, and this module and the wheel must never disagree.
+from baseagent.production.spend import committed, over_cap, settled_cost   # noqa: E402,F401

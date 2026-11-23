@@ -838,3 +838,66 @@ def require_pilot_exp2(science):
 
 # The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
 __all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS', 'PRODUCTION_DIR']
+
+
+# ------------------------------------------------------------------------------------------- E2-12: the confirmatory
+# runner (@security, e2-12-confirmatory-runner-design-2026-11-23, CONDITIONAL PASS, conditions 1 and 8). Appended
+# after __all__ so that no cited line above moves.
+EXP2_SECURITY_LOG = 'references/security-decisions.log.csv'
+_NEUTRAL_GIT_ENV = {'PATH': '/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin', 'GIT_CONFIG_GLOBAL': '/dev/null',
+                    'GIT_CONFIG_NOSYSTEM': '1', 'HOME': '/nonexistent'}
+
+
+def _origin_main_text(top, rel):
+    try:
+        r = subprocess.run(['git', '-C', top, 'show', f'origin/main:{rel}'], capture_output=True,
+                           env=_NEUTRAL_GIT_ENV, timeout=60)
+    except Exception:                                   # noqa: BLE001
+        return None
+    return r.stdout.decode('utf-8', 'replace') if r.returncode == 0 else None
+
+
+def check_security_row(top, item, plan_sha256, row_ts):
+    """On origin/main's security log: no HALT row on `item` (C-2), and the `@security` row `row_ts` names `item` and
+    `plan_sha256` with PASS, or CONDITIONAL PASS with its conditions verified. The same rule as the paid pilots'
+    (`experiments/exp2/_paid_pilot.check_approval`). Raises RuntimeError."""
+    import csv
+    import io
+    import re
+    log = _origin_main_text(top, EXP2_SECURITY_LOG)
+    if log is None:
+        raise RuntimeError('paid runs refuse: cannot read the security log on origin/main')
+    token = re.compile(rf'(?<![A-Za-z0-9-]){re.escape(item)}(?![A-Za-z0-9])')
+    ok = False
+    for cols in csv.reader(io.StringIO(log)):
+        if len(cols) < 4 or not token.search(cols[2]):
+            continue
+        verdict = cols[3].strip()
+        if verdict == 'HALT':
+            raise RuntimeError(f'paid runs refuse: a HALT on {item} is in the security log ({cols[0]})')
+        if cols[0] != row_ts or cols[1] != 'security':
+            continue
+        verified = len(cols) > 5 and cols[5].strip().lower() in ('yes', 'verified')
+        if plan_sha256 in cols[2] and (verdict == 'PASS' or (verdict == 'CONDITIONAL PASS' and verified)):
+            ok = True
+    if not ok:
+        raise RuntimeError(f'paid runs refuse: no @security row {row_ts!r} for {item} naming this plan\'s sha256 with '
+                           'PASS (or CONDITIONAL PASS with its conditions verified) on origin/main')
+
+
+def require_confirmatory_exp2(science):
+    """E2-12: the confirmatory runner's check. `llm_runner.require_verified` calls it, on every client build, while the
+    bound driver carries a `CONFIRMATORY_SCOPE` (set only by the driver's confirmatory entry point). Refuses, in this
+    order: a malformed scope; everything `require_paid_exp2` refuses (unchanged: the configuration, the approval with
+    APPROVAL_FIELDS_EXP2, the card pins, the verified identity); no terminal on stdin and stdout; then the driver's own
+    `verify_confirmatory` (the plan recomputed now and its sha256 compared with the scope's and the approval's
+    `plan_sha256`; the approval's `security_row` on origin/main naming that sha256; no HALT on EXP2). Returns the
+    approval record with `template_pins` and the verified `plan`."""
+    scope = getattr(science, 'CONFIRMATORY_SCOPE', None)
+    if not (isinstance(scope, dict) and isinstance(scope.get('plan'), dict) and isinstance(scope.get('args'), dict)
+            and isinstance(scope['plan'].get('plan_sha256'), str)):
+        raise RuntimeError('the confirmatory runner refuses: a malformed confirmatory scope')
+    rec = require_paid_exp2(science)
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise RuntimeError('the confirmatory runner needs a terminal on stdin and stdout (an operator runs it)')
+    return science.verify_confirmatory(scope, rec)
