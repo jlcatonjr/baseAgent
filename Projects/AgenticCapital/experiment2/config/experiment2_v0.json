@@ -27,7 +27,7 @@
         "operator"
       ],
       "binds": "identity.APPROVAL_FIELDS_EXP2: this configuration file's SHA-256, the commit and wheel sha256 above, the Experiment 2 code identity's hash (simulation_code), the card pins (script.pins), the Python and renderer versions and spend_cap_usd_per_run; and the confirmatory runner requires its plan_sha256 and security_row (identity.require_confirmatory_exp2)",
-      "provenance": "committed, and either on origin/main or signed by the operator key below (identity.approval_provenance); a local-only commit is refused",
+      "provenance": "committed and on origin/main (identity.approval_provenance): signature_keys is empty, so a signed record outside origin/main is refused; a local-only commit is refused",
       "signature_keys": {},
       "approvers_note": "X24 (Jim, 21 Nov 2026): two approvers, Kevin as PI and Jim as operator; the roles renamed 'PI' and 'operator' (decisions.csv X24).",
       "signature_keys_note": "E2-12 (@security, e2-12-confirmatory-runner-design-2026-11-23, condition 6): no signature key, so the approval is valid only on origin/main (identity.approval_provenance). The frozen jim-operator-2026-10 is removed (OD10), and a key named by the configuration could be self-minted."

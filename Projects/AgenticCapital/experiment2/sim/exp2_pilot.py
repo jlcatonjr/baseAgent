@@ -17,20 +17,13 @@ sys.path.insert(0, HERE)
 import ac_sim_exp2 as S                                                       # noqa: E402  (binds the production layer)
 
 
-def parse_blocks(text: str) -> list:
-    if "-" in text:
-        lo, hi = (int(x) for x in text.split("-", 1))
-        return list(range(lo, hi + 1))
-    return [int(x) for x in text.split(",")]
-
-
 def main(argv=None, *, isatty=None, read_key=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--blocks", required=True, help="a range (1-10) or a comma list (1,2,5)")
     ap.add_argument("--periods", type=int, default=None)
     ap.add_argument("--live", action="store_true")
     args = ap.parse_args(argv)
-    plan = S.pilot_plan(parse_blocks(args.blocks), args.periods)
+    plan = S.pilot_plan(S.parse_blocks(args.blocks), args.periods)
     settings = sorted(set(plan["cell_settings"].values()))
     print(f"{len(plan['blocks'])} blocks x {len(plan['cells'])} LLM cells = {plan['llm_runs']} LLM runs at settings "
           f"{settings}; at most {plan['calls_per_run']} calls a run")

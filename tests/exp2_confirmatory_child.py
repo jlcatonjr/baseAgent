@@ -285,6 +285,10 @@ def security_row_checks():
     out["conditional_verified"] = refusal(lambda: ID.check_security_row(str(work), "EXP2", sha, "T1"))
     push([f'T1,security,"EXP2 confirmatory plan {sha}",PASS,,', 'T2,security,"EXP2 stop",HALT,,'])
     out["halt"] = refusal(lambda: ID.check_security_row(str(work), "EXP2", sha, "T1"))
+    push([f'T1,security,"EXP2 confirmatory plan {sha}",PASS,,', 'T3,security,"stop E2-12 runner",halt,,'])
+    out["halt_by_name_any_case"] = refusal(lambda: ID.check_security_row(str(work), "EXP2", sha, "T1"))
+    push([f'T1,security,"EXP2 confirmatory plan {sha}",PASS,,', f'T3,security,"stop {sha}",HALT,,'])
+    out["halt_by_plan_sha"] = refusal(lambda: ID.check_security_row(str(work), "EXP2", sha, "T1"))
     push([f'T1,security,"EXP20 plan {sha}",PASS,,'])
     out["item_exact"] = refusal(lambda: ID.check_security_row(str(work), "EXP2", sha, "T1"))
     return out
@@ -360,6 +364,31 @@ def cutoff_probe():
 
 
 check("cutoff", cutoff_probe)
+
+
+def resume_checks():
+    """@security, e2-12 code review, mitigation 3: a resume with gate=None and a production client is refused, in
+    scope (the ledger gate) and out of scope (the scope check)."""
+    from baseagent.production import journal as J
+    ready_caps()
+    p = S.confirmatory_plan([1])
+    info = S.block_run_info(1, "LC-0", 0, 1, "confirmatory")
+    scope = dict(plan=p, args=dict(blocks=[1]))
+    S.CONFIRMATORY_SCOPE = scope
+    try:
+        start = S.Run("symmetric", "LC-0", None, S.block_seed(1), periods=1, run_info=info,
+                      client=client_for_label("LC-0")).events[0]
+        prod = client_for_label("LC-0")
+        prod.production = True
+        out = {"in_scope_no_gate": refusal(lambda: J.resume_run([start], None, prod, gate=None))}
+    finally:
+        S.CONFIRMATORY_SCOPE = None
+    out["out_of_scope"] = refusal(lambda: J.resume_run([start], None, prod, gate=None))
+    restore()
+    return out
+
+
+check("resume", resume_checks)
 
 
 # ---------------------------------------------------------------- the armed transport

@@ -102,6 +102,7 @@ def test_the_security_row_rule_on_origin_main(R):
     assert "no @security row 'T9'" in s["wrong_row"]
     assert "no @security row 'T1'" in s["conditional_unverified"]
     assert "a HALT on EXP2" in s["halt"]
+    assert "a HALT on EXP2" in s["halt_by_name_any_case"] and "a HALT on EXP2" in s["halt_by_plan_sha"]
     assert "no @security row" in s["item_exact"]                  # EXP20 is not EXP2
 
 
@@ -130,3 +131,10 @@ def test_the_entry_point_reads_no_key_on_a_dry_run_and_refuses_live_without_a_te
     c = R["cli"]
     assert c["dry_rc"] == 0 and c["dry_prints"] is True
     assert "needs a terminal" in c["no_terminal"] and c["gate_not_called"] is True
+
+
+def test_a_resume_without_a_gate_is_refused(R):
+    """@security, e2-12 code review, mitigation 3."""
+    r = R["resume"]
+    assert "behind a ledger gate" in r["in_scope_no_gate"]
+    assert "only through pilot_run" in r["out_of_scope"]

@@ -844,37 +844,52 @@ __all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS
 # runner (@security, e2-12-confirmatory-runner-design-2026-11-23, CONDITIONAL PASS, conditions 1 and 8). Appended
 # after __all__ so that no cited line above moves.
 EXP2_SECURITY_LOG = 'references/security-decisions.log.csv'
-_NEUTRAL_GIT_ENV = {'PATH': '/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin', 'GIT_CONFIG_GLOBAL': '/dev/null',
-                    'GIT_CONFIG_NOSYSTEM': '1', 'HOME': '/nonexistent'}
+EXP2_HALT_NAMES = ('e2-12', 'exp2-confirmatory')   # a HALT naming the runner by these binds it too (@security)
+
+
+def _neutral_git_env():
+    from baseagent.production.spend import _GIT_ENV
+    return dict(_GIT_ENV)
 
 
 def _origin_main_text(top, rel):
     try:
         r = subprocess.run(['git', '-C', top, 'show', f'origin/main:{rel}'], capture_output=True,
-                           env=_NEUTRAL_GIT_ENV, timeout=60)
+                           env=_neutral_git_env(), timeout=60)
     except Exception:                                   # noqa: BLE001
         return None
     return r.stdout.decode('utf-8', 'replace') if r.returncode == 0 else None
 
 
 def check_security_row(top, item, plan_sha256, row_ts):
-    """On origin/main's security log: no HALT row on `item` (C-2), and the `@security` row `row_ts` names `item` and
-    `plan_sha256` with PASS, or CONDITIONAL PASS with its conditions verified. The same rule as the paid pilots'
-    (`experiments/exp2/_paid_pilot.check_approval`). Raises RuntimeError."""
-    import csv
-    import io
-    import re
+    """`security_row_verdict` on origin/main's security log in the checkout `top`."""
     log = _origin_main_text(top, EXP2_SECURITY_LOG)
     if log is None:
         raise RuntimeError('paid runs refuse: cannot read the security log on origin/main')
+    security_row_verdict(log, item, plan_sha256, row_ts)
+
+
+def security_row_verdict(log, item, plan_sha256, row_ts):
+    """On origin/main's security log: no HALT row on `item` (C-2), and the `@security` row `row_ts` names `item` and
+    `plan_sha256` with PASS, or CONDITIONAL PASS with its conditions verified. The paid pilots' `check_approval`
+    (`experiments/exp2/_paid_pilot.py`) calls this function: one rule. A HALT binds when its reviewed action names
+    `item`, any of EXP2_HALT_NAMES when `item` is EXP2, or `plan_sha256`, in any case (@security,
+    e2-12-confirmatory-runner-code-2026-11-23, mitigation 3). Raises RuntimeError."""
+    import csv
+    import io
+    import re
     token = re.compile(rf'(?<![A-Za-z0-9-]){re.escape(item)}(?![A-Za-z0-9])')
+    names = [re.escape(item)] + ([re.escape(n) for n in EXP2_HALT_NAMES] if item == 'EXP2' else [])
+    halt_token = re.compile(rf"(?<![A-Za-z0-9-])(?:{'|'.join(names)})(?![A-Za-z0-9])", re.IGNORECASE)
     ok = False
     for cols in csv.reader(io.StringIO(log)):
-        if len(cols) < 4 or not token.search(cols[2]):
+        if len(cols) < 4:
             continue
         verdict = cols[3].strip()
-        if verdict == 'HALT':
+        if verdict.upper() == 'HALT' and (halt_token.search(cols[2]) or plan_sha256 in cols[2]):
             raise RuntimeError(f'paid runs refuse: a HALT on {item} is in the security log ({cols[0]})')
+        if not token.search(cols[2]):
+            continue
         if cols[0] != row_ts or cols[1] != 'security':
             continue
         verified = len(cols) > 5 and cols[5].strip().lower() in ('yes', 'verified')

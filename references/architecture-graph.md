@@ -5,7 +5,7 @@
 
 - Modules mapped: **63**
 - Packages: **7**
-- Internal import edges: **129**
+- Internal import edges: **130**
 - Distinct external dependencies: **1**
 
 ---
@@ -95,14 +95,14 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.production.conformance` | — | `baseagent.production.decider`, `baseagent.production.identity`, `baseagent.production.llm_runner` |
 | `baseagent.production.decider` | `baseagent.production`, `baseagent.production.conformance` | `baseagent.production.calllog`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
 | `baseagent.production.failure_labels` | — | `baseagent.production.llm_runner` |
-| `baseagent.production.identity` | `baseagent.production.conformance` | `baseagent.analytics.adapters._gate`, `baseagent.production.llm_runner` |
+| `baseagent.production.identity` | `baseagent.production.conformance`, `baseagent.production.spend` | `baseagent.analytics.adapters._gate`, `baseagent.production.llm_runner` |
 | `baseagent.production.journal` | `baseagent.production`, `baseagent.production.decider` | `baseagent.production.calllog`, `baseagent.production.llm_runner` |
 | `baseagent.production.llm_runner` | `baseagent.production`, `baseagent.production.calllog`, `baseagent.production.conformance`, `baseagent.production.decider`, `baseagent.production.failure_labels`, `baseagent.production.identity`, `baseagent.production.journal`, `baseagent.production.plans`, `baseagent.production.service` | — |
 | `baseagent.production.plans` | — | `baseagent.production.llm_runner` |
 | `baseagent.production.script_controls` | — | — |
 | `baseagent.production.script_custody` | `baseagent.capability` | — |
 | `baseagent.production.service` | — | `baseagent.production.llm_runner` |
-| `baseagent.production.spend` | — | — |
+| `baseagent.production.spend` | — | `baseagent.production.identity` |
 | `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
 | `baseagent.script_mode` | — | `baseagent.markets.cda.model`, `baseagent.markets.zi_traders` |
 | `baseagent.space` | `baseagent.capability` | `baseagent`, `baseagent.capability` |
@@ -792,7 +792,8 @@ digraph "baseagent architecture" {
       "path": "baseagent/production/identity.py",
       "is_package": false,
       "imports_internal": [
-        "baseagent.production.conformance"
+        "baseagent.production.conformance",
+        "baseagent.production.spend"
       ],
       "external": [
         "cryptography"
@@ -1447,6 +1448,10 @@ digraph "baseagent architecture" {
     {
       "source": "baseagent.production.identity",
       "target": "baseagent.production.conformance"
+    },
+    {
+      "source": "baseagent.production.identity",
+      "target": "baseagent.production.spend"
     },
     {
       "source": "baseagent.production.journal",

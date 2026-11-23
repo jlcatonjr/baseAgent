@@ -643,7 +643,8 @@ CONTROL_PROFILE = {'provider': 'control', 'slug': 'exp2-control', 'temperature':
 # X15 (built 2026-11-20 under @security's CONDITIONAL PASS, exp2-planning-pilot-gate-2026-11-20, C1-C8; the operator's
 # choices: a light gate like the X22 pilot, a draft configuration and open X10/X18 allowed, the pilot seed namespace
 # enforced). Design: Projects/AgenticCapital/integration/exp2-planning-pilot-gate-2026-11-20/DESIGN.md.
-#   * `pilot_plan`: the plan (configuration and code identity hashes, cells, blocks, periods, profile, namespace
+#   * `pilot_plan`: the plan (configuration and code identity hashes, cells, blocks, periods, each cell's setting and
+#     each setting's profile (E2-5), namespace
 #     `pilot`, the bounds on calls and attempts). The approved cap must cover the no-retry bound, as for the X22 pilot
 #     (the operator's ruling, 2026-11-20, on C6); the bound counting infra_retries and run_block's resumes is computed
 #     and shown beside it. The ceiling on any X15 approval is $100 (the operator, 2026-11-20);
@@ -663,7 +664,6 @@ PILOT_RETRIES = 1                     # run_block's resumes of a stopped run
 PILOT_WORLD = 'symmetric'
 PILOT_SCOPE = None                    # set only by pilot_run, for the length of its run
 CONFIRMATORY_SCOPE = None             # set only by confirmatory_run, for the length of its run (E2-12)
-REASONING_OFF_SETTING = 'none'        # X18: the reasoning-off setting, under the reasoning contract
 
 
 def _pilot_controls():
@@ -756,8 +756,8 @@ def _cell_pricing(world):
     return cell_settings, profiles, per_call
 
 
-def _run_bounds():
-    w = CFG['worlds'][PILOT_WORLD]
+def _run_bounds(world):
+    w = CFG['worlds'][world]
     traders = len(w['values']) + len(w['costs'])
     budget, infra = CFG['llm']['trader_budget_paid'], CFG['llm']['infra_retries']
     return traders * budget, budget, infra                  # successful calls a run: the per-trader budget binds
@@ -775,7 +775,7 @@ def pilot_plan(blocks, periods=None, code_sha256=None):
         raise ValueError('blocks must be positive integers')
     periods = periods or CFG['periods_per_run']
     cell_settings, profiles, per_call = _cell_pricing(PILOT_WORLD)
-    calls_per_run, budget, infra = _run_bounds()
+    calls_per_run, budget, infra = _run_bounds(PILOT_WORLD)
     attempts_per_run = calls_per_run * (1 + infra) * (1 + PILOT_RETRIES)
     runs = len(bl) * len(cells())
     body = dict(item=PILOT_ITEM, namespace='pilot', config_sha256=_sha_file(CONFIG_PATH),
@@ -1088,7 +1088,7 @@ def confirmatory_plan(blocks, code_sha256=None):
         raise ValueError('blocks must be positive integers')
     world = CONFIRMATORY_WORLD
     cell_settings, profiles, per_call = _cell_pricing(world)
-    calls_per_run, budget, infra = _run_bounds()
+    calls_per_run, budget, infra = _run_bounds(world)
     attempts_per_run = calls_per_run * (1 + infra) * (1 + CONFIRMATORY_RETRIES)
     rows = settings()
     caps = {st: rows[st].get('cap_usd_per_run') for st in profiles}
@@ -1268,6 +1268,14 @@ def confirmatory_run(p, key, journal_dir=None):
             with open(jd / 'summary.json', 'w') as f:
                 f.write(json.dumps(summary, indent=1) + '\n')
     return summary
+
+
+def parse_blocks(text):
+    """The command lines' blocks: a range (1-10) or a comma list (1,2,5)."""
+    if '-' in text:
+        lo, hi = (int(x) for x in text.split('-', 1))
+        return list(range(lo, hi + 1))
+    return [int(x) for x in text.split(',')]
 
 
 def spend_read_key(env_path):

@@ -23,15 +23,10 @@ and a terminal can both be forged): the binding limit is that agent sessions do 
 """
 from __future__ import annotations
 
-import contextlib
-import csv
-import fcntl
 import hashlib
-import io
 import json
 import math
 import pathlib
-import re
 import subprocess
 import time
 
@@ -58,8 +53,7 @@ def _settings() -> dict:
 SETTINGS = _settings()
 SECURITY_LOG = pathlib.Path("references/security-decisions.log.csv")
 MANIFEST = ROOT / "experiments" / "harness" / "llm_uniformity.json"
-_GIT_ENV = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "GIT_CONFIG_GLOBAL": "/dev/null",
-            "GIT_CONFIG_NOSYSTEM": "1", "HOME": "/nonexistent"}     # repository and user config neutralised
+_GIT_ENV = dict(SPEND._GIT_ENV)                                    # repository and user config neutralised
 
 
 class Refused(SystemExit):
@@ -143,23 +137,12 @@ def check_approval(p: dict, *, item: str, approval: pathlib.Path, cap_ceiling: f
     log = git_show(f"origin/main:{SECURITY_LOG}")
     if log is None:
         raise Refused("REFUSED: cannot read the security log on origin/main")
-    token = re.compile(rf"(?<![A-Za-z0-9-]){re.escape(item)}(?![A-Za-z0-9])")   # the item exactly: never X220, X-22
-    ok = False
-    for cols in csv.reader(io.StringIO(log.decode("utf-8", "replace"))):
-        # timestamp, requesting_agent, action_reviewed, verdict, conditions, conditions_verified, ...
-        if len(cols) < 4 or not token.search(cols[2]):
-            continue
-        verdict = cols[3].strip()
-        if verdict == "HALT":                                     # any HALT on the item ends it (C-2)
-            raise Refused(f"REFUSED: a HALT on {item} is in the security log ({cols[0]})")
-        if cols[0] != a["security_row"] or cols[1] != "security":
-            continue
-        verified = len(cols) > 5 and cols[5].strip().lower() in ("yes", "verified")
-        if p["plan_sha256"] in cols[2] and (verdict == "PASS" or (verdict == "CONDITIONAL PASS" and verified)):
-            ok = True
-    if not ok:
-        raise Refused(f"REFUSED: no @security live-spend row {a['security_row']!r} for {item} naming this plan's "
-                      "sha256 with PASS (or CONDITIONAL PASS with its conditions verified) on origin/main")
+    # One rule for the security row and HALTs, in the wheel (identity.security_row_verdict, E2-12; @code-hygiene).
+    from baseagent.production import identity as ID
+    try:
+        ID.security_row_verdict(log.decode("utf-8", "replace"), item, p["plan_sha256"], a["security_row"])
+    except RuntimeError as e:
+        raise Refused("REFUSED: " + str(e).replace("paid runs refuse: ", "")) from None
     return a
 
 
@@ -167,15 +150,7 @@ def ledger_path(ledger_dir: str) -> pathlib.Path:
     return common_root() / "tmp" / ledger_dir / "ledger.jsonl"
 
 
-@contextlib.contextmanager
-def _locked(path: pathlib.Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        try:
-            yield f
-        finally:
-            fcntl.flock(f, fcntl.LOCK_UN)
+_locked = SPEND._locked                                            # one lock helper (spend.py)
 
 
 def _committed(f) -> float:
@@ -352,7 +327,7 @@ def gate_sources() -> dict:
     worst-case formula, the frozen endpoint snapshot it prices from, the spend arithmetic and key reader
     (`_live_spend.py`), the transport and reply metadata (`openrouter.py`) and the failure-cause scrubber (`_cause.py`).
     A plan that records them changes its hash when any of them changes (@security, exp2-planning-pilot-gate-2026-11-20,
-    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1), and since E2-5 the spend arithmetic's one source
+    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1), and since E2-12 the spend arithmetic's one source
     (`spend.py`) and the configuration whose settings table every runner reads (X23 @security condition 3)."""
     from experiments.harness import k2_preflight
     files = {"_paid_pilot.py": pathlib.Path(__file__),
