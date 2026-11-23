@@ -242,3 +242,12 @@ cell's family only. The recommendation going to the PI: register a per-cell brea
 - A probe checks that a low reply cut off at the cap with no content counts as unusable (m2).
 - The registration states the new ways a run can end (m3).
 - Every new test is mutation-checked (S11).
+
+## 11. Built (23 November 2026)
+
+Branch `feat/exp2-confirmatory-runner-2026-11-23`. `@security` reviewed the code: CONDITIONAL PASS, rows
+2026-11-23T19:59:17Z (design) and 2026-11-23T20:55:10Z (code). Its mitigation 3 (the HALT match, a test for a resume
+with no gate, the provenance text) and `@code-hygiene`'s findings 1-8 are in the code. Its item 4, the Experiment 1
+`_signed` self-mint route, is a separate `@security` item. The mutation check is in `MUTATION-E2-12.md`: 15 of 15
+mutants killed. The full suite: 3985 passed, with 18 failures that fail identically on clean `dev/main` (this
+machine's environment).
