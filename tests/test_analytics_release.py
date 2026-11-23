@@ -251,9 +251,9 @@ def test_covers_applies_the_default_journal_exclusion_and_skips_invalid_releases
 def test_the_defaults_are_the_pinned_operator_key():
     kd = ROOT / ".github" / "agents" / "references" / "authorized-verify-keys"
     assert releases.KEY_DIR == kd and releases.RELEASE_DIR == ROOT / "references" / "releases"
-    assert set(releases.PINNED_KEYS) == {"jim-operator-2026-10"}
-    assert hashlib.sha256((kd / "jim-operator-2026-10.pub.pem").read_bytes()).hexdigest() == \
-        releases.PINNED_KEYS["jim-operator-2026-10"]
+    assert set(releases.PINNED_KEYS) == {"jim-operator-2026-10", "opr-2026-11"}
+    for kid in ("jim-operator-2026-10", "opr-2026-11"):
+        assert hashlib.sha256((kd / f"{kid}.pub.pem").read_bytes()).hexdigest() == releases.PINNED_KEYS[kid]
 
 
 def test_the_shipped_template_never_verifies_and_every_committed_record_is_signed():
