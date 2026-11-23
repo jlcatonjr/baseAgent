@@ -1335,6 +1335,7 @@
    "baseagent/production/script_controls.py",
    "baseagent/production/script_custody.py",
    "baseagent/production/service.py",
+   "baseagent/production/spend.py",
    "baseagent/scheduler.py",
    "baseagent/script_mode.py",
    "baseagent/space.py",
@@ -1410,7 +1411,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "137c9886a26b5c1770143fb9ddf3009507ed28796715a372ce65eb1604abc098",
+  "inputs_sha256": "4e063dd1e0b03085813ccb601a91ed3aab2e766275943aa2c03a1ebbe48d0f37",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
