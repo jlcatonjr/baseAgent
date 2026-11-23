@@ -368,8 +368,8 @@ def _helper(args, stdin=b""):
 def test_the_helper_signs_what_releases_verifies(keys, encode, monkeypatch):
     # the helper always names the operator's key id; here that name points at the THROWAWAY key in the tmp key folder
     monkeypatch.setattr(releases, "_now", lambda: NOW)
-    (keys["dir"] / "jim-operator-2026-10.pub.pem").write_bytes(keys["pub"].read_bytes())
-    monkeypatch.setattr(releases, "PINNED_KEYS", {"jim-operator-2026-10": releases.PINNED_KEYS[KEY_ID]})
+    (keys["dir"] / "opr-2026-11.pub.pem").write_bytes(keys["pub"].read_bytes())
+    monkeypatch.setattr(releases, "PINNED_KEYS", {"opr-2026-11": releases.PINNED_KEYS[KEY_ID]})
     p = save(keys, body())
     s = _helper(["summary", str(p)])
     assert s.returncode == 0 and b"released by  John" in s.stdout and b"payload      sha256" in s.stdout
@@ -413,7 +413,7 @@ def test_the_signing_script_pins_the_helper_and_refuses_agent_sessions():
     text = SHELL.read_text()
     pin = next(line.split("=", 1)[1].split()[0] for line in text.splitlines() if line.startswith("HELPER_SHA256="))
     assert pin == hashlib.sha256(HELPER.read_bytes()).hexdigest()
-    assert f"PUB_SHA256={releases.PINNED_KEYS['jim-operator-2026-10']}" in text
+    assert f"PUB_SHA256={releases.PINNED_KEYS['opr-2026-11']}" in text
     assert 'sign "$FILE" "$PUB" "$PAYLOAD_SHA256"' in text          # the summary's payload hash is what is signed
     env = {"PATH": "/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "CLAUDECODE": "1"}
     r = subprocess.run(["/bin/bash", "-p", str(SHELL), "references/releases/x.json"], env=env, capture_output=True,
