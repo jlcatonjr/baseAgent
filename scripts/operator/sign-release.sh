@@ -11,15 +11,16 @@
 #      sha256, which step 3 passes to the helper: a record changed after this summary is refused, not signed;
 #   2. checks the pinned public key file's sha256 and the helper's sha256 (it runs a private copy of the helper with
 #      `python -I`, so no repository code runs in the process that holds the key);
-#   3. reads the Ed25519 private key for this one command from the macOS Keychain (service
-#      baseagent-release-signing-key, account opr-2026-11) and pipes it to the helper on stdin: never in argv
-#      or the environment, never printed. The helper refuses a key that is not the pinned key's private half;
+#   3. reads the Ed25519 private key for this one command from the agent-denied key folder
+#      (~/.config/agentteams/keys/decision-signing-opr-2026-11.pem, OD15 -- one custody location, no Keychain copy)
+#      and feeds it to the helper on stdin: never in argv or the environment, never printed. The helper refuses a
+#      key that is not the pinned key's private half;
 #   4. verifies the signed record with `python -m baseagent.analytics.releases check <id>` in a process without the key.
 # It does not commit or push: review the record and commit it yourself.
 #
-# Keychain set-up (once): store the PEM base64-encoded, so the item is one printable line, e.g.
-#   /usr/bin/security add-generic-password -s baseagent-release-signing-key -a opr-2026-11 -T "" -w
-# and paste the output of `base64 -i ~/.config/agentteams/keys/opr-2026-11.pem` at the prompt.
+# Key file (OD15): the private key lives only at ~/.config/agentteams/keys/decision-signing-opr-2026-11.pem -- a
+# regular file you own, mode 600, in a mode-700 directory (the agent-denied folder every signer uses). Do NOT create
+# a macOS Keychain item for it.
 # Conventions (.claude/CLAUDE.md, operator decision 2026-10-19): ASSUME_YES=1 answers the one y/N (signing; not
 # destructive) and logs it to tmp/operator/assume-yes.log; set it per command, never export it. Every check still runs
 # and fails closed. An auto-answered prompt never replaces a @security clearance, a waiver or a HALT.
@@ -50,7 +51,7 @@ fi
 
 # ---- pins --------------------------------------------------------------------------------------------------------
 KEY_ID=opr-2026-11
-KEYCHAIN_SERVICE=baseagent-release-signing-key
+KEY_FILE="$HOME/.config/agentteams/keys/decision-signing-opr-2026-11.pem"   # OD15: the one custody copy; never a Keychain item
 PUB="$REPO/.github/agents/references/authorized-verify-keys/$KEY_ID.pub.pem"
 PUB_SHA256=d22faa83b674abe6b1e3207a4f13fc17c5ddd367e35e0c60c69163eddbd9dab7   # = PINNED_KEYS[opr-2026-11] in releases.py
 HELPER="$REPO/scripts/operator/sign_release.py"
@@ -96,17 +97,24 @@ printf '%s\n' "$SUMMARY"
 # the payload hash shown here is the one signed: the helper refuses a record whose payload differs from it
 PAYLOAD_SHA256="$(printf '%s\n' "$SUMMARY" | /usr/bin/sed -n 's/^payload  *sha256 \([0-9a-f]\{64\}\)$/\1/p')"
 [[ "$PAYLOAD_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "the summary printed no payload sha256"
-/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" >/dev/null 2>&1 \
-  || die "no Keychain item (service $KEYCHAIN_SERVICE, account $KEY_ID); see the set-up note at the top of this script"
+# OD15: the private key is read from the agent-denied key folder, not the Keychain. It must be a regular file (no
+# symlink), owned by you, mode 600, in a non-symlink directory you own, mode 700.
+KEY_DIR_="$(/usr/bin/dirname "$KEY_FILE")"
+[[ -f "$KEY_FILE" && ! -L "$KEY_FILE" ]] || die "the signing key $KEY_FILE is missing or is a symlink"
+[[ "$(/usr/bin/stat -f '%u' "$KEY_FILE")" == "$(/usr/bin/id -u)" ]] || die "$KEY_FILE is not owned by you"
+[[ "$(/usr/bin/stat -f '%Lp' "$KEY_FILE")" == 600 ]] || die "$KEY_FILE must be mode 600"
+[[ -d "$KEY_DIR_" && ! -L "$KEY_DIR_" ]] || die "$KEY_DIR_ is not a directory (or is a symlink)"
+[[ "$(/usr/bin/stat -f '%u' "$KEY_DIR_")" == "$(/usr/bin/id -u)" && "$(/usr/bin/stat -f '%Lp' "$KEY_DIR_")" == 700 ]] \
+  || die "$KEY_DIR_ must be a directory you own, mode 700"
 /bin/bash -p "$REPO/scripts/operator/frozen-key-audit.sh" "$REPO" || die "the frozen-key audit did not pass (see above)"
-echo "checks OK: record, pinned public key, helper, Keychain item and the frozen-key audit"
+echo "checks OK: record, pinned public key, helper, signing key file and the frozen-key audit"
 check_only_stop "signing $ARG"
 
 # ---- 3. sign -----------------------------------------------------------------------------------------------------
 echo "Check the terms above: John and Kevin named with date and channel, recipients, publication, expiry, every file."
 ask "Sign release $ID with $KEY_ID?" || die "not signed"
-/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" -w \
-  | ( cd "$WORK" && /usr/bin/env -i "$PY" -I "$H" sign "$FILE" "$PUB" "$PAYLOAD_SHA256" ) || die "signing failed; the record is unchanged"
+( cd "$WORK" && /usr/bin/env -i "$PY" -I "$H" sign "$FILE" "$PUB" "$PAYLOAD_SHA256" ) < "$KEY_FILE" \
+  || die "signing failed; the record is unchanged"
 
 # ---- 4. verify with the repository's checker, in a process without the key ----------------------------------------
 "$PY" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from baseagent.analytics import releases; raise SystemExit(releases.main(["check", sys.argv[2]]))' "$REPO" "$ID" \
