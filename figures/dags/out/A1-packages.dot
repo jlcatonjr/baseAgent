@@ -81,7 +81,7 @@ digraph "A1-packages" {
   "experiments.harness" -> "augment" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiments.harness" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="8"];
   "experiments.harness" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiments.harness" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="17"];
+  "experiments.harness" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="19"];
   "experiments.harness" -> "cycle:baseagent.markets+baseagent.markets.cda" [style=solid color="#52514e" arrowhead=normal label="6"];
   "experiments.harness" -> "models.axtell_firms" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.harness" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="1"];

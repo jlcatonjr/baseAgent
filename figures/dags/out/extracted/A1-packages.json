@@ -341,7 +341,7 @@
     }
    ],
    "from": "experiments.harness",
-   "label": "17",
+   "label": "19",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -948,7 +948,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "d0fa4e26086b0d6ef9ebcb4c03e9ccd3e2effaac468a21ecfca27c1c99b37507",
+  "inputs_sha256": "c37bb57eb8ed467d0d0eb82ed8c9e257c7ba040bff73d8d3a665322c0bb282ec",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
