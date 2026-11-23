@@ -75,7 +75,7 @@
 // WASM keys (<lang>-wasm-actuator, old names c-wasm, ...) run ONE shared host-side JS world (report #17) and are
 // retired from default runs; an explicit --substrates request still runs them, with a note on stderr. Their keys,
 // aliases, resume keys and historical analysis are unchanged.
-import { mkdirSync, existsSync, readFileSync, appendFileSync, openSync, writeSync, closeSync, rmSync } from "node:fs";
+import { mkdirSync, existsSync, readFileSync, openSync, writeSync, fsyncSync, closeSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { hostname } from "node:os";
 import { resolve, dirname } from "node:path";
@@ -335,14 +335,31 @@ if (STUB === null) {
     + `(the full figure counts here; launch_wave's --cap carries the reconciled wave remainder)`);
 }
 
+// M2 (@security backlog, 2026-11-19): each row is written whole and fsynced before persist() returns, so a pool or OS crash
+// cannot drop a charged row that dispatch has already counted. When the call creates the file, its directory is fsynced
+// too, so the new entry survives. Limits: on darwin, fsync does not issue F_FULLFSYNC, so a power loss can still drop a
+// row (reconcile_spend.mjs remains the backstop); and if fsync or close fails after a full write, the row can be in both
+// runs.jsonl and the fallback file, which overcounts toward --cap on resume (the safe side). One fsync per cell row, not
+// per model call, so its cost is negligible.
+function appendDurable(path, line) {
+  const created = !existsSync(path);
+  const fd = openSync(path, "a");
+  try {
+    const buf = Buffer.from(line, "utf8");
+    for (let off = 0; off < buf.length; ) off += writeSync(fd, buf, off, buf.length - off);
+    fsyncSync(fd);
+  } finally { closeSync(fd); }
+  if (created && process.platform !== "win32") { const dfd = openSync(dirname(path), "r"); try { fsyncSync(dfd); } finally { closeSync(dfd); } }
+}
+
 // A5: a failed append must not crash the pool (orphaning running children uncharged): the charge stays booked in memory,
 // the row goes to stderr AND to the fallback file next to --out, dispatch halts, and the pool exits 1.
 function persist(rec) {
-  try { appendFileSync(RUNS, JSON.stringify(rec) + "\n"); }
+  try { appendDurable(RUNS, JSON.stringify(rec) + "\n"); }
   catch (e) {
     writeFailed = true;
     warn(`paid_schelling: runs.jsonl append FAILED (${e && e.message}); row: ${JSON.stringify(rec)}`);
-    try { appendFileSync(FALLBACK, JSON.stringify({ ...rec, runs_jsonl_write_error: String(e && e.message) }) + "\n");
+    try { appendDurable(FALLBACK, JSON.stringify({ ...rec, runs_jsonl_write_error: String(e && e.message) }) + "\n");
           warn(`paid_schelling: row written to ${FALLBACK}`); }
     catch (e2) { warn(`paid_schelling: fallback ${FALLBACK} also failed (${e2 && e2.message}); the stderr line above is the only record`); }
     halt("a row could not be appended to runs.jsonl", "RUNS.JSONL WRITE FAILED");
