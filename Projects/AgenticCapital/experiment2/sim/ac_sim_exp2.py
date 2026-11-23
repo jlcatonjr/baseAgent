@@ -744,8 +744,23 @@ def _render_bound(cell, be, snap, max_tokens, world):
     return worst
 
 
+_PRICING = {}
+
+
 def _cell_pricing(world):
-    """Each cell's setting, the profile of each setting used, and each cell's worst case a call."""
+    """Each cell's setting, the profile of each setting used, and each cell's worst case a call. Computed once per
+    process for the same inputs: the key is every configuration value the pricing reads, so a changed cell, setting,
+    world, card option or model prices afresh; a fresh copy is returned each time."""
+    key = canon({k: CFG.get(k) for k in ('cells', 'settings', 'worlds', 'quote_turns_per_period',
+                                          'quiescence_ticks')} | {'world': world, 'tools': CFG['llm']['tools'],
+                                                                   'draws': CFG['llm']['draws'],
+                                                                   'model': CFG['llm']['model']})
+    if key not in _PRICING:
+        _PRICING[key] = _price_cells(world)
+    return json.loads(json.dumps(_PRICING[key]))
+
+
+def _price_cells(world):
     snap = _snapshot()
     used = sorted({cell_setting(c) for c in cells()})
     profiles = {st: setting_profile(st) for st in used}

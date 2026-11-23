@@ -301,6 +301,7 @@ check("security_row", security_row_checks)
 def run_checks():
     out = {}
     ready_caps()
+    S.CFG["periods_per_run"] = 1                              # one period a run, as the pilot's checks (test time)
     p = S.confirmatory_plan([1, 2])
     jd = TMP / "run" / "journals"
     ledger = TMP / "run" / "ledger.jsonl"
