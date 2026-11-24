@@ -273,11 +273,11 @@ def staged(tmp_path, ID, monkeypatch, operator_key):
     import base64
     priv, pem = operator_key
     exp, origin = tmp_path / "exp", tmp_path / "origin.git"
-    for d in ("config", "plan", "keys"):
+    for d in ("config", "plan", "references/authorized-verify-keys"):
         (exp / d).mkdir(parents=True)
-    (exp / "keys/op.pub.pem").write_bytes(pem)
+    (exp / "references/authorized-verify-keys/op.pub.pem").write_bytes(pem)
     c = json.loads(V16.read_text())
-    c["harness"]["approval"]["signature_keys"] = {"test-op": {"path": "keys/op.pub.pem",
+    c["harness"]["approval"]["signature_keys"] = {"test-op": {"path": "references/authorized-verify-keys/op.pub.pem",
                                                               "sha256": hashlib.sha256(pem).hexdigest()}}
     c["harness"]["python"] = platform.python_version()            # T5-1-a: the gate checks it; tests run on any
     cfg = exp / "config/experiment1_v16.json"
@@ -285,7 +285,7 @@ def staged(tmp_path, ID, monkeypatch, operator_key):
     _git(tmp_path, "init", "-q", "--bare", str(origin))
     _git(exp, "init", "-q", "-b", "main")
     _git(exp, "remote", "add", "origin", str(origin))
-    _git(exp, "add", "config/experiment1_v16.json", "keys/op.pub.pem")
+    _git(exp, "add", "config/experiment1_v16.json", "references/authorized-verify-keys/op.pub.pem")
     _git(exp, "commit", "-q", "-m", "v16")
     _git(exp, "push", "-q", "origin", "main")
     _git(exp, "fetch", "-q", "origin")
@@ -351,9 +351,9 @@ def test_the_gate_refuses_a_signature_by_a_key_only_a_local_commit_added(ID, sta
     exp = pathlib.Path(sci.CONFIG_PATH).parents[1]
     mine = Ed25519PrivateKey.generate()
     pem = mine.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
-    (exp / "keys/mine.pub.pem").write_bytes(pem)
+    (exp / "references/authorized-verify-keys/mine.pub.pem").write_bytes(pem)
     c = json.loads(pathlib.Path(sci.CONFIG_PATH).read_text())
-    c["harness"]["approval"]["signature_keys"]["mine"] = {"path": "keys/mine.pub.pem",
+    c["harness"]["approval"]["signature_keys"]["mine"] = {"path": "references/authorized-verify-keys/mine.pub.pem",
                                                           "sha256": hashlib.sha256(pem).hexdigest()}
     pathlib.Path(sci.CONFIG_PATH).write_text(json.dumps(c))
     sci.CODE_ID["config"] = hashlib.sha256(pathlib.Path(sci.CONFIG_PATH).read_bytes()).hexdigest()
@@ -368,9 +368,25 @@ def test_the_gate_refuses_a_signature_by_a_key_only_a_local_commit_added(ID, sta
     _git(exp, "commit", "-q", "-am", "self-signed")
     with pytest.raises(RuntimeError, match="a local commit is not proof"):
         ID.require_paid_v02(sci)
-    (exp / "keys/op.pub.pem").write_bytes((exp / "keys/op.pub.pem").read_bytes() + b"\n")   # an origin key, edited
-    assert ID._key_on_origin_main(str(exp), str((exp / "keys/op.pub.pem").resolve())) is False
-    assert ID._key_on_origin_main(str(exp), "/etc/hosts") is False                          # outside the checkout
+    keys = exp / "references/authorized-verify-keys"
+    good = str((keys / "op.pub.pem").resolve())
+    assert ID._key_on_origin_main(str(exp), good) is True
+    mine_path = str((keys / "mine.pub.pem").resolve())                             # committed locally, never pushed
+    assert ID._key_on_origin_main(str(exp), mine_path) is False
+    _git(exp, "branch", "origin/main")                    # a local branch named origin/main, holding the local key:
+    assert ID._key_on_origin_main(str(exp), mine_path) is False   # the full ref refs/remotes/origin/main is read
+    _git(exp, "branch", "-D", "origin/main")
+    # @security conditions: a key elsewhere on origin/main is refused; so is a local branch named origin/main
+    (exp / "elsewhere").mkdir()
+    (exp / "elsewhere/op.pub.pem").write_bytes((keys / "op.pub.pem").read_bytes())
+    _git(exp, "add", "-A")
+    _git(exp, "commit", "-q", "-m", "a key elsewhere")
+    _git(exp, "push", "-q", "origin", "HEAD:main")
+    _git(exp, "fetch", "-q", "origin")
+    assert ID._key_on_origin_main(str(exp), str((exp / "elsewhere/op.pub.pem").resolve())) is False
+    (keys / "op.pub.pem").write_bytes(b"not the key")                               # the local copy, edited
+    assert ID._key_on_origin_main(str(exp), good) is False
+    assert ID._key_on_origin_main(str(exp), "/etc/hosts") is False                  # outside the checkout
 
 
 def test_the_gate_refuses_a_bad_or_foreign_signature(ID, staged):
