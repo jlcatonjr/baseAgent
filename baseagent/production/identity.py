@@ -421,10 +421,12 @@ def require_verified_v02(code_id, recompute, declared_commit=None, declared_whee
 #     (it reached main by the reviewed merge path). Honest ceiling: origin/main is a local ref, refreshed by `git fetch`;
 #     whoever can rewrite the local repository can move it, as with the checkout itself (STABILITY.md);
 #   * signature: Jim's Ed25519 signature (`signature`: {"scheme": "ed25519", "key_id", "value": base64}) over the
-#     canonical JSON of the record without `signature`, verified against a committed verify key that the configuration
-#     names and pins by SHA-256 (harness.approval.signature_keys: the operator's key jim-operator-2026-10 under
-#     .github/agents/references/authorized-verify-keys/). Needs the `cryptography` package (offline); without it this
-#     route is unavailable and only the origin/main route remains.
+#     canonical JSON of the record without `signature`, verified against a verify key that the configuration names and
+#     pins by SHA-256 (harness.approval.signature_keys). The key must sit in one of the authorized-verify-keys
+#     directories (SIGNATURE_KEY_DIRS) and be byte-identical to its copy on refs/remotes/origin/main, so a key that
+#     only a local commit added cannot sign (the operator's ruling of 2026-11-23; @security item 4 of row
+#     2026-11-23T20:55:10Z). Needs the `cryptography` package (offline); without it this route is unavailable and
+#     only the origin/main route remains.
 APPROVAL_FIELDS = ('item', 'config_sha256', 'framework_commit', 'wheel_sha256', 'simulation_code')
 APPROVAL_FIELDS_EXP2 = APPROVAL_FIELDS + ('card_pins', 'python', 'renderer', 'spend_cap_usd_per_run')   # P02
 
@@ -468,9 +470,38 @@ def _on_origin_main(path):
     return 'origin/main' if anc is not None and anc.returncode == 0 else None
 
 
+SIGNATURE_KEY_DIRS = ('references/authorized-verify-keys/', '.github/agents/references/authorized-verify-keys/',
+                      '.codex/agents/references/authorized-verify-keys/')
+
+
+def _key_on_origin_main(top, key_path):
+    """Whether the verify key at `key_path` sits in one of SIGNATURE_KEY_DIRS of the checkout `top` and is
+    byte-identical to its copy on refs/remotes/origin/main (the full ref, so a local branch or tag named origin/main
+    cannot stand in; replace objects off). The environment, global and system git configuration are neutralised; the
+    repository's own .git/config still applies, the same ceiling as the checkout itself (STABILITY.md). The operator's
+    ruling of 2026-11-23, via IM: the Experiment 1 signed route must not trust a key that only a local commit put there."""
+    top_real = os.path.realpath(top)
+    if not key_path.startswith(top_real + os.sep):
+        return False
+    rel = os.path.relpath(key_path, top_real).replace(os.sep, '/')
+    if not any(rel.startswith(d) and '/' not in rel[len(d):] for d in SIGNATURE_KEY_DIRS):
+        return False
+    try:
+        r = subprocess.run(['git', '-C', top_real, 'show', f'refs/remotes/origin/main:{rel}'], capture_output=True,
+                           env=dict(_neutral_git_env(), GIT_NO_REPLACE_OBJECTS='1'), timeout=60)
+        with open(key_path, 'rb') as f:
+            local = f.read()
+    except Exception:                                   # noqa: BLE001  (no git, no file: not pinned)
+        return False
+    return r.returncode == 0 and r.stdout == local
+
+
 def _signed(path, rec, signature_keys):
     """'signature:<key_id>' when `rec` carries a valid Ed25519 signature by a key the configuration names and pins;
-    else None. The key's path is relative to the top of the checkout holding `path`."""
+    else None. The key's path is relative to the top of the checkout holding `path`; it must stay inside the checkout
+    and be byte-identical to its copy on origin/main, so a key that only a local commit added (with a configuration,
+    also only local, naming it) cannot sign an approval (@security, e2-12-confirmatory-runner-code-2026-11-23, item 4;
+    the operator's ruling of 2026-11-23)."""
     import base64
     sig = rec.get('signature')
     if not isinstance(sig, dict) or sig.get('scheme') != 'ed25519' or not signature_keys:
@@ -479,8 +510,11 @@ def _signed(path, rec, signature_keys):
     r = _git(os.path.dirname(path), 'rev-parse', '--show-toplevel')
     if not isinstance(spec, dict) or r is None or r.returncode != 0:
         return None
-    key_path = os.path.realpath(os.path.join(r.stdout.strip(), spec.get('path', '')))
+    top = r.stdout.strip()
+    key_path = os.path.realpath(os.path.join(top, spec.get('path', '')))
     if not os.path.isfile(key_path) or _sha_file(key_path) != spec.get('sha256'):
+        return None
+    if not _key_on_origin_main(top, key_path):
         return None
     try:
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
@@ -854,8 +888,8 @@ def _neutral_git_env():
 
 def _origin_main_text(top, rel):
     try:
-        r = subprocess.run(['git', '-C', top, 'show', f'origin/main:{rel}'], capture_output=True,
-                           env=_neutral_git_env(), timeout=60)
+        r = subprocess.run(['git', '-C', top, 'show', f'refs/remotes/origin/main:{rel}'], capture_output=True,
+                           env=dict(_neutral_git_env(), GIT_NO_REPLACE_OBJECTS='1'), timeout=60)
     except Exception:                                   # noqa: BLE001
         return None
     return r.stdout.decode('utf-8', 'replace') if r.returncode == 0 else None
