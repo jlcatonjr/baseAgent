@@ -468,9 +468,30 @@ def _on_origin_main(path):
     return 'origin/main' if anc is not None and anc.returncode == 0 else None
 
 
+def _key_on_origin_main(top, key_path):
+    """Whether the verify key at `key_path` (inside the checkout `top`) is byte-identical to its copy on origin/main,
+    read with repository and user git configuration neutralised (operator ruling, 2026-11-23, via IM: the Experiment 1
+    signed route must not trust a key that only a local commit put there)."""
+    top_real = os.path.realpath(top)
+    if not key_path.startswith(top_real + os.sep):
+        return False
+    rel = os.path.relpath(key_path, top_real)
+    try:
+        r = subprocess.run(['git', '-C', top_real, 'show', f'origin/main:{rel}'], capture_output=True,
+                           env=_neutral_git_env(), timeout=60)
+        with open(key_path, 'rb') as f:
+            local = f.read()
+    except Exception:                                   # noqa: BLE001  (no git, no file: not pinned)
+        return False
+    return r.returncode == 0 and r.stdout == local
+
+
 def _signed(path, rec, signature_keys):
     """'signature:<key_id>' when `rec` carries a valid Ed25519 signature by a key the configuration names and pins;
-    else None. The key's path is relative to the top of the checkout holding `path`."""
+    else None. The key's path is relative to the top of the checkout holding `path`; it must stay inside the checkout
+    and be byte-identical to its copy on origin/main, so a key that only a local commit added (with a configuration,
+    also only local, naming it) cannot sign an approval (@security, e2-12-confirmatory-runner-code-2026-11-23, item 4;
+    the operator's ruling of 2026-11-23)."""
     import base64
     sig = rec.get('signature')
     if not isinstance(sig, dict) or sig.get('scheme') != 'ed25519' or not signature_keys:
@@ -479,8 +500,11 @@ def _signed(path, rec, signature_keys):
     r = _git(os.path.dirname(path), 'rev-parse', '--show-toplevel')
     if not isinstance(spec, dict) or r is None or r.returncode != 0:
         return None
-    key_path = os.path.realpath(os.path.join(r.stdout.strip(), spec.get('path', '')))
+    top = r.stdout.strip()
+    key_path = os.path.realpath(os.path.join(top, spec.get('path', '')))
     if not os.path.isfile(key_path) or _sha_file(key_path) != spec.get('sha256'):
+        return None
+    if not _key_on_origin_main(top, key_path):
         return None
     try:
         from cryptography.hazmat.primitives.serialization import load_pem_public_key

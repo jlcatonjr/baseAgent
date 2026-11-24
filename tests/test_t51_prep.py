@@ -341,6 +341,38 @@ def test_the_gate_refuses_a_local_only_commit(ID, staged):
         ID.require_paid_v02(sci)
 
 
+def test_the_gate_refuses_a_signature_by_a_key_only_a_local_commit_added(ID, staged, tmp_path):
+    """The operator's ruling of 2026-11-23 (@security item 4): a key added by a local commit, with a configuration
+    (also only local) naming it, cannot sign an approval; the key must be byte-identical on origin/main."""
+    import base64
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    sci, write, _ = staged
+    exp = pathlib.Path(sci.CONFIG_PATH).parents[1]
+    mine = Ed25519PrivateKey.generate()
+    pem = mine.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    (exp / "keys/mine.pub.pem").write_bytes(pem)
+    c = json.loads(pathlib.Path(sci.CONFIG_PATH).read_text())
+    c["harness"]["approval"]["signature_keys"]["mine"] = {"path": "keys/mine.pub.pem",
+                                                          "sha256": hashlib.sha256(pem).hexdigest()}
+    pathlib.Path(sci.CONFIG_PATH).write_text(json.dumps(c))
+    sci.CODE_ID["config"] = hashlib.sha256(pathlib.Path(sci.CONFIG_PATH).read_bytes()).hexdigest()
+    _git(exp, "add", "-A")
+    _git(exp, "commit", "-q", "-m", "a local key")                  # never pushed
+    code = hashlib.sha256(json.dumps(sci.CODE_ID, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    p = write(route="local", simulation_code=code)                  # everything else matches: only the key fails
+    rec = json.loads(p.read_text())
+    rec["signature"] = {"scheme": "ed25519", "key_id": "mine",
+                        "value": base64.b64encode(mine.sign(ID.approval_signed_bytes(rec))).decode()}
+    p.write_text(json.dumps(rec))
+    _git(exp, "commit", "-q", "-am", "self-signed")
+    with pytest.raises(RuntimeError, match="a local commit is not proof"):
+        ID.require_paid_v02(sci)
+    (exp / "keys/op.pub.pem").write_bytes((exp / "keys/op.pub.pem").read_bytes() + b"\n")   # an origin key, edited
+    assert ID._key_on_origin_main(str(exp), str((exp / "keys/op.pub.pem").resolve())) is False
+    assert ID._key_on_origin_main(str(exp), "/etc/hosts") is False                          # outside the checkout
+
+
 def test_the_gate_refuses_a_bad_or_foreign_signature(ID, staged):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     sci, write, _ = staged
