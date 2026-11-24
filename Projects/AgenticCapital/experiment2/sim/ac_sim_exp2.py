@@ -1323,17 +1323,21 @@ CONFIRMATORY_WORLD = 'symmetric'
 REGISTRATION_SPEC = os.path.join(ROOT, 'registration', 'REGISTRATION_SPEC_DRAFT.md')
 STOPPING_RULES = {
     'provider_stop': 'resumed on the same seed from its journal, at most CONFIRMATORY_RETRIES times (X17)',
-    'reasoning_breach': ('only the breached run stops and is never rerun; no new block opens; the blocks in flight '
-                         'finish, every call checked; then the runner halts until the PI rules; the breached block '
-                         'leaves that cell\'s family (X19 as amended, X26)'),
-    'full_stop': ('a breach in a second run before that halt, a provider change, a cost above its reservation, the '
-                  'cap, or the drain\'s deadline: every run in flight stops; a block in flight counts for no family, '
-                  'is reported apart, by cause, and is not rerun (X19 as amended)'),
+    'x19': ("Blocks open in plan order, and each block's schedule is written before its first run. Up to B blocks are "
+            "in flight and up to W runs at a time, the values fixed at the freeze. Within a run, calls go one after "
+            "another. A run's position is its place in the queue. Drift is modelled on each run's start time, and that "
+            "analysis is exploratory. A block is in flight from the writing of its schedule until none of its runs is "
+            "running or waiting. A breach (X26) stops only the breached run: no new block opens, the blocks in flight "
+            "finish with every call still checked, and the experiment then halts until the PI rules. A breach in a "
+            "second run before that halt is a full stop, as are a drain that reaches its time limit, a provider change, "
+            "a cost above its reservation, and the cap. In the planning pilot any breach is a full stop. A full stop "
+            "stops every run in flight. A block in flight at a full stop counts for no family, is reported apart, by "
+            "cause, and is not rerun."),                 # X19 as amended, final (the PI, 24 Nov 2026, evening)
+    'breach': 'the breached run is never rerun; its block leaves that cell\'s family only (X26)',
     'completeness': ('per family: a block counts for a family when its cells, twins and controls all finished; '
                      'comparisons across families use the blocks complete in both (X17, X27)'),
-    'concurrency': ('blocks open in plan order; a block\'s schedule is written before its first run; up to '
-                    'blocks_in_flight blocks and workers runs at a time (llm.concurrency.confirmatory, fixed at the '
-                    'freeze); calls within a run in order (X19 as amended)'),
+    'drain_limit': ('the drain\'s time limit covers the worst-case drain of the blocks in flight: the plan is not ready '
+                    'otherwise (the PI, 24 Nov 2026)'),
 }
 
 
@@ -1348,6 +1352,21 @@ def _gate_files():
 
 def _sha_obj(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def worst_case_drain_hours(workers, blocks_in_flight, cell_settings, calls_per_run):
+    """The longest a drain can take (the PI, 24 Nov): every open block's LLM runs at their worst case, shared among
+    the workers, but never less than the longest single run. A run's worst case is its calls at the setting's
+    `llm.concurrency.seconds_per_call_bound` (the operator's, set at the freeze from the throughput probe: the worst
+    observed seconds per successful call, retries and waits included). None while a bound is unset."""
+    bounds = (CFG['llm'].get('concurrency') or {}).get('seconds_per_call_bound') or {}
+    run_s = {}
+    for c, st in cell_settings.items():
+        b = bounds.get(st)
+        if not (isinstance(b, (int, float)) and not isinstance(b, bool) and b > 0):
+            return None
+        run_s[c] = calls_per_run * float(b)
+    return max(max(run_s.values()), blocks_in_flight * sum(run_s.values()) / workers) / 3600
 
 
 def confirmatory_plan(blocks, code_sha256=None):
@@ -1377,11 +1396,21 @@ def confirmatory_plan(blocks, code_sha256=None):
                            f'${approval_cap:.2f}')
     if not (isinstance(approval_cap, (int, float)) and not isinstance(approval_cap, bool) and approval_cap > 0):
         reasons.append('spend_cap_usd_per_run is not set')
-    conf = ((CFG['llm'].get('concurrency') or {}).get('confirmatory') or {})
+    concurrency = CFG['llm'].get('concurrency') or {}
+    conf = concurrency.get('confirmatory') or {}
+    drain = None
     try:
         check_concurrency(conf.get('workers'), conf.get('blocks_in_flight'))
     except ValueError as e:                               # S8: the exact values are fixed at the freeze
         reasons.append(f'llm.concurrency.confirmatory: {e}')
+    else:
+        drain = worst_case_drain_hours(conf['workers'], conf['blocks_in_flight'], cell_settings, calls_per_run)
+        limit = concurrency.get('drain_deadline_hours')
+        if drain is None:
+            reasons.append('llm.concurrency.seconds_per_call_bound is not set for every setting in use')
+        elif not (isinstance(limit, (int, float)) and not isinstance(limit, bool) and limit >= drain):
+            reasons.append(f'the drain\'s time limit {limit!r} h is shorter than its worst case {drain:.1f} h '
+                           '(the PI, 24 Nov: long enough for the open blocks to finish)')
     reasons = sorted(set(reasons))
     shape = dict(item=CONFIRMATORY_ITEM, namespace='confirmatory', world=world, periods=CFG['periods_per_run'],
                  blocks=bl, seeds={str(b): block_seed(b) for b in bl},
@@ -1403,7 +1432,7 @@ def confirmatory_plan(blocks, code_sha256=None):
     capped = all(isinstance(caps[cell_settings[c]], (int, float)) for c in cells())
     plan_total = sum(caps[cell_settings[c]] for c in cells()) * len(bl) if capped else None
     return dict(shape, shape=shape, binding=binding, shape_sha256=shape_sha, plan_sha256=_sha_obj(binding),
-                ready=not reasons, not_ready=reasons, draft=CFG.get('draft'),
+                ready=not reasons, not_ready=reasons, draft=CFG.get('draft'), worst_case_drain_hours=drain,
                 pending_decisions=CFG.get('pending_decisions'), llm_runs=llm_runs,
                 total_worst_case_usd=sum(run_worst.values()) * len(bl), plan_total_cap_usd=plan_total,
                 caps=caps, cell_settings=cell_settings)

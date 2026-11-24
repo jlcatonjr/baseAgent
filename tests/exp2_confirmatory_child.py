@@ -65,6 +65,7 @@ def ready_caps(none=50.0, low=100.0, approval=200.0):
     S.CFG["settings"]["medium"]["cap_usd_per_run"] = low
     S.CFG["spend_cap_usd_per_run"] = approval
     S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 1, "blocks_in_flight": 1}
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"] = {"none": 1.0, "low": 1.0, "medium": 1.0}
 
 
 def restore():
@@ -125,6 +126,14 @@ def plan_checks():
     out["cap_below_worst_run"] = [r for r in S.confirmatory_plan([1])["not_ready"] if "below its worst-case" in r][:1]
     ready_caps(low=500.0)
     out["cap_above_approval"] = [r for r in S.confirmatory_plan([1])["not_ready"] if "above spend_cap" in r][:1]
+    ready_caps()
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 1, "blocks_in_flight": 4}
+    S.CFG["llm"]["concurrency"]["drain_deadline_hours"] = 24
+    short = S.confirmatory_plan([1])                     # 4 blocks of 12 runs at 3,000 s each, one worker: 40 h
+    out["drain_too_short"] = [x for x in short["not_ready"] if "shorter than its worst case" in x][:1]
+    out["drain_hours"] = short["worst_case_drain_hours"]
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"] = {"none": 1.0, "low": None, "medium": None}
+    out["bound_unset"] = [x for x in S.confirmatory_plan([1])["not_ready"] if "seconds_per_call_bound" in x][:1]
     ready_caps()
     r = S.confirmatory_plan([1, 2])
     out["ready"] = r["ready"]

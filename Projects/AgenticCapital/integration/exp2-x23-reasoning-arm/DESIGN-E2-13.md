@@ -200,3 +200,20 @@ across families use the blocks complete in both. Losses are reported by cell and
 - **Bounds:** values above them are refused.
 - **The X20 checks** still close a block whose arms all finished, even after a halt.
 - All of them are mutation-checked.
+
+## 11. Final wording and the drain's limit (24 November 2026, evening)
+
+The PI made the X19 wording final with two changes (`email-2026-11-24-x19-final-wording.md`):
+
+- A block is in flight "until none of its runs is running or waiting". A failed or breached run counts as done.
+  `run_blocks` already counts a block down when a run's task returns, whatever the outcome.
+- The full stops listed in the wording now include a drain reaching its time limit, and in the planning pilot, any
+  breach.
+
+The wording is hashed in `STOPPING_RULES['x19']`.
+
+**The drain's limit.** The PI asked that the limit be long enough for the open blocks to finish at the worst case. So
+`confirmatory_plan` is not ready unless `llm.concurrency.drain_deadline_hours` covers `worst_case_drain_hours`. That is
+the LLM runs of `blocks_in_flight` blocks at the operator's per-setting `seconds_per_call_bound`, divided among the
+`workers`, and never less than the longest single run. The operator sets the bounds at the freeze, from the throughput
+probe (X28).

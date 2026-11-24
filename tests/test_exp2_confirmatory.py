@@ -198,3 +198,11 @@ def test_stops_escapes_lost_runs_and_the_pilot(R):
     assert s["escape_final"].startswith("the scheduler stopped: SystemExit")
     assert s["lost_cause"] == ["_ProviderStop"] and s["lost_status"] == {"10": "closed"} or s["lost_status"] == {10: "closed"}
     assert s["pilot_breach"].startswith("ReasoningBreach") and s["pilot_state"] == "halted"
+
+
+def test_the_drains_limit_covers_its_worst_case(R):
+    """The PI (24 Nov, evening): the drain's time limit is long enough for the open blocks to finish at the worst case."""
+    p = R["plan"]
+    assert p["drain_hours"] == 40.0
+    assert "shorter than its worst case 40.0 h" in p["drain_too_short"][0]
+    assert "seconds_per_call_bound is not set" in p["bound_unset"][0]
