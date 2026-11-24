@@ -1,7 +1,7 @@
-# Your answers are recorded; running side by side, and what I need you to approve
+# Your answers are recorded, your files check out; running side by side, and two things for you to approve
 
 **For:** Kevin. **From:** Jim, prepared with Claude, 24 November 2026. **Answers:** your emails of 21 November (4:50 pm)
-and 24 November. Saturday's did reach me in the end, and both are now in the repository word for word.
+and 24 November, and your follow-up of 24 November. Saturday's did reach me in the end, and both are now in the repository word for word.
 
 Kevin,
 
@@ -24,8 +24,26 @@ All of this is in `decisions.csv`, with both emails beside it:
 - **X17:** completeness is counted by family.
 - **X26:** your breach rule, as you wrote it. The threshold is set at the final registration.
 
-Your two counts (none of 1,606 reasoning-off calls with reasoning; the legal misses by card) are recorded as yours.
-I'll check them against the files when they arrive.
+**Who decides what.** I've taken your split. Operational decisions for this release are mine: the caps, the ceiling,
+how plans are split, and how the runs are scheduled. The ones that go into the registration stay yours: the cells, the
+contrasts, the settings, and the stopping and breach rules.
+
+## Your files
+
+Thank you for pushing them (`kevin/exp2-pi-run-files-2026-11-24`). I've checked them:
+
+- **Integrity.** All eight files match your `SHA256SUMS`. Each calls file's plan hash is the one its approval names: X22
+  `afdd668b…`, plan 1 `9dc27467…`, plan 2 `b76524c4…`. No key, token or local path is in any of them.
+- **Who served.** All 2,962 calls came from OpenAI, as `openai/gpt-6-luna`.
+- **Your count of reasoning.** It's right. There are 1,606 reasoning-off calls (550 in X22, 1,056 in plan 1), and none
+  carries reasoning.
+- **The legal misses at low (plan 2).** Your count is right too.
+  - On the ZI-C cards Luna said no to 11 of the 16 menu prices, every one of which earns something.
+  - On the ZI-U cards it said no to all 8 losing prices and to 3 of the 8 gaining ones.
+  - That's 22 rejections and 10 acceptances among the 32 menu prices, and all 32 off-menu prices were rightly rejected.
+  - So both explanations are at work, as you say. The legal-question test you chose should separate them.
+
+Your branch merges into the repository after the v1.3.0 cut.
 
 ## The release
 
@@ -48,7 +66,7 @@ security reviews have read it.
   stops. The blocks in flight are reported apart, by cause, and not rerun. That's the truncation you described.
 - **The money bounds don't change.** Running side by side changes when we spend, not how much.
 
-The reviews turned up four things for you to decide. My recommendation is first in each.
+The reviews turned up four questions. Under your split, two are mine and I've settled them; two are yours.
 
 ### A. The X19 amendment's wording
 
@@ -61,19 +79,7 @@ Proposed:
 
 Approve it, or edit it.
 
-### B. How the pilot finds the right number of workers
-
-- **(a) Recommended:** a separate short throughput probe first. A few runs at rising numbers of workers find the level
-  the provider takes cleanly. Then the whole planning pilot runs at that one level, the level the confirmatory runs will
-  use.
-- **(b)** Stage the planning pilot itself across worker levels, as I first proposed.
-
-The methodology review prefers (a). Each worker level would run over a different stretch of time, and ten blocks give
-only two or three per level. So any difference between levels would be pooled into the variance that X15 sets the counts
-from. The probe costs little, and it can run on the confirmatory cards with few periods. It would need its own plan and
-your D26.
-
-### C. Which blocks the reasoning contrasts use
+### B. Which blocks the reasoning contrasts use
 
 Reasoning-on runs use more tokens and may run into rate limits more often. If they do, the secondary family can end up
 complete on fewer blocks than the primary.
@@ -83,10 +89,14 @@ complete on fewer blocks than the primary.
 
 This matters only for your two-family comparisons and for the on-off intervals.
 
-### D. "Clean" for the confirmatory level
+### Settled by me (operational)
 
-- **Recommended:** the confirmatory runs use a level at which no run was stopped by a provider error and fewer than 1% of
-  attempts needed a retry. The level is fixed at the freeze, and the counts are set knowing it.
+- **How the pilot finds the right number of workers.** A short throughput probe comes first, at rising worker counts and
+  with few periods. It has its own small plan and needs your D26. Then the whole planning pilot runs at the one level the
+  confirmatory runs will use. Our methodology review preferred this. Staging the pilot itself across levels would mix
+  the level and the time of day into the variance that X15 sets the counts from.
+- **"Clean"** means no run stopped by a provider error and fewer than 1% of attempts needing a retry. The confirmatory
+  runs use the highest clean level, and it's fixed at the freeze, so the counts are set knowing it.
 
 ## What happens next
 
@@ -95,15 +105,9 @@ This matters only for your two-family comparisons and for the on-off intervals.
 2. **The battery extensions:** the reworded legal question at medium, the default measured, and the choose cards at
    medium. Each needs its plan, your D26 and an approval. I'll send the plan.
 3. **The registration draft**, with your answers in it, for you to read.
-4. **The probe**, if you choose B(a). **Then the battery freeze and the pilot.**
+4. **The throughput probe** (your D26), **then the battery freeze and the pilot.**
 
-## The files
-
-Plan 1's and plan 2's calls files and summaries still haven't reached the repository. The simplest route is to push them
-to a branch: anything under `Projects/AgenticCapital/experiment2/results/x10/` on a branch named, say,
-`kevin/x10-files`. Or send them to me again and I'll add them.
-
-A one-line reply will do: "A approve (or your edit); B a; C a; D yes".
+A one-line reply will do: "A approve (or your edit); B a" (or b).
 
 Best,
 Jim
