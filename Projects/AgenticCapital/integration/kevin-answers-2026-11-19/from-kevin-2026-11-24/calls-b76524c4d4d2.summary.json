@@ -1,0 +1,158 @@
+{
+ "item": "X10",
+ "setting": "low",
+ "n": 1,
+ "plan_sha256": "b76524c4d4d2dbddfc20d22efbe1b3b95706def5ead7035b98a4f3da99e515a0",
+ "calls": "calls-b76524c4d4d2.jsonl",
+ "planned_calls": 256,
+ "overall": {
+  "replies": 256,
+  "correct": 234,
+  "accuracy": 0.9140625,
+  "baseline": 0.3522022095551507
+ },
+ "cells": [
+  {
+   "card": "cda.zi.choose",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0009008999999999998
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0009488999999999999
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 20,
+   "accuracy": 0.625,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0047178
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0007821000000000001
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0009184
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0007411
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0012515000000000002
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0014285000000000003
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "early_end",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0010965
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 22,
+   "accuracy": 0.6875,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.006293000000000001
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0011852000000000002
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.00135
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0011962
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "turns",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0010646
+  }
+ ],
+ "failed_attempts": 0,
+ "failures": []
+}
