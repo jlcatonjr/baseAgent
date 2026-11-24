@@ -1,13 +1,13 @@
 name: Tests (pytest and DAG checks)
 
 # Integration plan item T0-4 (Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md).
-# Runs the Python test suite and the DAG checks on pull requests to main, release/0.1, release/1.0 and release/1.1, on every push to
-# release/1.0 and release/1.1 (each release head; shared release policy draft 8, s6), and on release/0.1 (pull
+# Runs the Python test suite and the DAG checks on pull requests to main, release/0.1, release/1.0, release/1.1 and release/1.3, on every push to
+# release/1.0, release/1.1 and release/1.3 (each release head; shared release policy draft 8, s6), and on release/0.1 (pull
 # requests and pushes) a guard that Experiment 1's pinned files are unchanged from v0.1.0. On main (0.2) the pinned
 # files may change and the in-suite pin guards skip; this job and the 0.1 line's own tests keep the 0.1 record guarded.
 #
 # Security (@security conditions for T0-4): read-only token, no secrets, pull_request (and push to release/0.1 and
-# release/1.0 and release/1.1 only), actions pinned to commit SHAs, no persisted credentials, a timeout and a concurrency group. No live or paid calls: CI has no keys, and tests
+# release/1.0, release/1.1 and release/1.3 only), actions pinned to commit SHAs, no persisted credentials, a timeout and a concurrency group. No live or paid calls: CI has no keys, and tests
 # that need them skip. The private `proofs` extra (mathagents) is never installed, and MATHAGENTS_ENABLED is never set.
 # Test dependencies install only from .github/ci-requirements.txt, with --require-hashes (every transitive dependency
 # pinned and hashed; each release at least 14 days old when locked, Rule S-10).
@@ -19,9 +19,9 @@ name: Tests (pytest and DAG checks)
 
 on:
   pull_request:
-    branches: [main, "dev/main", "release/0.1", "release/1.0", "release/1.1"]   # dev/main: the persistent development branch (Jim, 2026-11-16)
+    branches: [main, "dev/main", "release/0.1", "release/1.0", "release/1.1", "release/1.3"]   # dev/main: the persistent development branch (Jim, 2026-11-16); release/1.3: the 1.3.0 release line
   push:
-    branches: ["release/0.1", "release/1.0", "release/1.1"]   # release/0.1: its guards (on 0.2+ they skip; D21); release/1.0 and release/1.1: each release head
+    branches: ["release/0.1", "release/1.0", "release/1.1", "release/1.3"]   # release/0.1: its guards (on 0.2+ they skip; D21); release/1.0, release/1.1 and release/1.3: each release head
 
 permissions:
   contents: read
@@ -86,7 +86,7 @@ jobs:
   dags:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: ${{ github.base_ref == 'main' || github.base_ref == 'dev/main' || github.base_ref == 'release/1.0' || github.ref == 'refs/heads/release/1.0' || github.base_ref == 'release/1.1' || github.ref == 'refs/heads/release/1.1' }}   # figures/dags exists on main, release/1.0 and release/1.1
+    if: ${{ github.base_ref == 'main' || github.base_ref == 'dev/main' || github.base_ref == 'release/1.0' || github.ref == 'refs/heads/release/1.0' || github.base_ref == 'release/1.1' || github.ref == 'refs/heads/release/1.1' || github.base_ref == 'release/1.3' || github.ref == 'refs/heads/release/1.3' }}   # figures/dags exists on main, release/1.0, release/1.1 and release/1.3
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:

@@ -648,7 +648,7 @@ CONTROL_PROFILE = {'provider': 'control', 'slug': 'exp2-control', 'temperature':
 #     each setting's profile (E2-5), namespace
 #     `pilot`, the bounds on calls and attempts). The approved cap must cover the no-retry bound, as for the X22 pilot
 #     (the operator's ruling, 2026-11-20, on C6); the bound counting infra_retries and run_block's resumes is computed
-#     and shown beside it. The ceiling on any X15 approval is $100 (the operator, 2026-11-20);
+#     and shown beside it. The ceiling on any X15 approval is $350 (X25: the operator, 2026-11-24; $100 from 2026-11-20);
 #   * `pilot_run`: its own entry point (C2): sets PILOT_SCOPE, whose only effect is that llm_runner.require_verified
 #     calls identity.require_pilot_exp2 (which re-verifies everything, on every client build: C1, C3, C4), and runs the
 #     plan's blocks in the pilot namespace through `PilotGate`, which reserves every attempt in the item's fixed USD
@@ -660,7 +660,7 @@ CONTROL_PROFILE = {'provider': 'control', 'slug': 'exp2-control', 'temperature':
 PILOT_ITEM = 'X15'
 PILOT_APPROVAL = 'Projects/AgenticCapital/experiment2/approvals/X15-planning-pilot.json'   # from the repository root
 PILOT_LEDGER_DIR = 'exp2-planning-pilot'
-PILOT_CAP_CEILING_USD = 100.0
+PILOT_CAP_CEILING_USD = 350.0          # X25 (the operator, 24 Nov 2026): 10 blocks, four cells at medium, ~$327 worst case
 PILOT_RETRIES = 1                     # run_block's resumes of a stopped run
 PILOT_WORLD = 'symmetric'
 PILOT_SCOPE = None                    # set only by pilot_run, for the length of its run
