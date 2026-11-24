@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 1,
-   "dot_sha256": "b09d3c154fc5173c258bc270ae7bb2a288730b1fc7775d3ee3435145e2f829f0",
+   "dot_sha256": "eb8d299b241e806c5abfc7b54e18ec55dccfb8db3952f0334d28c3af49d869e3",
    "edges": 42,
    "errors": [],
    "level": "architecture",
@@ -130,6 +130,7 @@
      "baseagent/production/script_controls.py",
      "baseagent/production/script_custody.py",
      "baseagent/production/service.py",
+     "baseagent/production/spend.py",
      "baseagent/scheduler.py",
      "baseagent/script_mode.py",
      "baseagent/space.py",
@@ -205,10 +206,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "704cf19bda75bbe7c2e3e042dfac79a7e695d9945f1c614d582782b03abdffef",
+    "inputs_sha256": "c37bb57eb8ed467d0d0eb82ed8c9e257c7ba040bff73d8d3a665322c0bb282ec",
     "kind": "extracted"
    },
-   "sha256": "0ec1e792abac668041af1af415d4654e0b783dff6f454739b05ed7664218149a",
+   "sha256": "6f9ba7d808b8e19bc3be93645a38e78f326bd39ae20527f95ecfb07cb794f1bf",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "c92e44d73d70eb5119402e355126881d549d361b036ced8365f92f1b0d33ea67",
@@ -431,6 +432,7 @@
      "baseagent/production/script_controls.py",
      "baseagent/production/script_custody.py",
      "baseagent/production/service.py",
+     "baseagent/production/spend.py",
      "baseagent/scheduler.py",
      "baseagent/script_mode.py",
      "baseagent/space.py",
@@ -506,10 +508,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "137c9886a26b5c1770143fb9ddf3009507ed28796715a372ce65eb1604abc098",
+    "inputs_sha256": "008a9b202bdfc894079bad0ba40945574724ce12cd270f97381f0e28f39e85de",
     "kind": "extracted"
    },
-   "sha256": "abb0b3285e886b64413ccc2f5249d3e986c8ae015d405968c9f08c83ee8a534c",
+   "sha256": "9654eddbbd6785a2cd3fa075ac527ea104b6bcd6ef1c9909284595c7c0788b5a",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "d97a8b309e434ac005bfa45b0a90e8907f5068d416b5141ca357ef6ba74381ac",

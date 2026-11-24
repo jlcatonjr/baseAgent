@@ -1,5 +1,6 @@
 """experiments.harness._live_spend — the key reader and the spend-cap core shared by the live preflights
-(`k2_preflight.py`, `a12_live_preflight.py`; K10 step 4).
+(`k2_preflight.py`, `a12_live_preflight.py`; K10 step 4). Since E2-12 the arithmetic and the key reader have one
+source, `baseagent.production.spend`, which the installed wheel carries; this module re-exports them.
 
 Stdlib only; no network. Nothing here runs on import, and nothing here reads or writes `os.environ`.
 
@@ -20,7 +21,6 @@ Stdlib only; no network. Nothing here runs on import, and nothing here reads or 
 """
 from __future__ import annotations
 
-import math
 import pathlib
 
 __all__ = ["KEY_NAME", "read_env_key", "committed", "over_cap", "settled_cost"]
@@ -30,37 +30,21 @@ KEY_NAME = "OPENROUTER_API_KEY"
 # the one in Goose's config, so it is read from .env only, never from the process environment. Both spellings are
 # accepted, the first non-empty line in file order winning, exactly as experiments/battery/openrouter_backend.mjs
 # (readKey) does. Operator decision, 2 Oct 2026; reviewed by @security.
-KEY_NAMES = (KEY_NAME, "openrouter_API_KEY")
-CAP_SLACK = 1e-12
+from baseagent.production.spend import KEY_NAMES                     # noqa: E402
+from baseagent.production.spend import CAP_SLACK                     # noqa: E402
 
 
 def read_env_key(env_path: pathlib.Path) -> str:
     """ONLY the simulation key (`OPENROUTER_API_KEY` or `openrouter_API_KEY`) from `.env`, parsed in-process.
-    Never read from the environment; never exported, printed or logged."""
-    env_path = pathlib.Path(env_path)
-    if not env_path.is_file():
-        raise SystemExit(f"ABORT: {env_path.name} not found at the repository root")
-    for line in env_path.read_text().splitlines():
-        s = line.strip()
-        if s.startswith("export "):
-            s = s[len("export "):].lstrip()
-        name, sep, value = s.partition("=")
-        if sep and name.strip() in KEY_NAMES:
-            v = value.strip().strip('"').strip("'")
-            if v:
-                return v
-    raise SystemExit(f"ABORT: no {KEY_NAME} in .env (the value is never printed)")
+    Never read from the environment; never exported, printed or logged. `baseagent.production.spend.read_env_key` is
+    the one reader; this script's refusal stays a SystemExit."""
+    from baseagent.production import spend as SPEND
+    try:
+        return SPEND.read_env_key(env_path)
+    except SPEND.Refused as e:
+        raise SystemExit(str(e)) from None
 
 
-def committed(reserved: dict, settled: dict) -> float:
-    """Sum over reservations: the settled cost when settled, else the reservation."""
-    return sum(settled.get(i, u) for i, u in reserved.items())
-
-
-def over_cap(have: float, usd: float, cap: float) -> bool:
-    return have + usd > cap + CAP_SLACK
-
-
-def settled_cost(cost, reservation: float) -> float:
-    ok = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
-    return float(cost) if ok else reservation
+# The spend arithmetic has one source, baseagent.production.spend (E2-12; @security, condition 5): the confirmatory
+# runner uses the installed wheel, which has no experiments/, and this module and the wheel must never disagree.
+from baseagent.production.spend import committed, over_cap, settled_cost   # noqa: E402,F401

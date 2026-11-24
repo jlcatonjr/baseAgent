@@ -1,0 +1,140 @@
+"""The confirmatory runner and the per-cell machinery (E2-12, E2-5; @security e2-12-confirmatory-runner-design-2026-11-23,
+CONDITIONAL PASS, conditions 1-11; @abm-methodology-expert B1-B2, M3, m2; @adversarial A1-A6), offline: scripted
+backends, temporary ledgers and journals, a temporary git origin, no key, no network. The driver binds the production
+layer, so the checks run in a child process (tests/exp2_confirmatory_child.py), with stdin not a terminal."""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def R():
+    env = dict(os.environ, EXP2_FRAMEWORK="checkout")
+    p = subprocess.run([sys.executable, str(ROOT / "tests/exp2_confirmatory_child.py"), str(ROOT)],
+                       capture_output=True, text=True, cwd=ROOT, timeout=1800, stdin=subprocess.DEVNULL, env=env)
+    assert p.returncode == 0, p.stderr[-3000:]
+    out = json.loads(p.stdout.strip().splitlines()[-1])
+    errors = {k: v for k, v in out.items() if isinstance(v, str) and v.startswith("ERROR")}
+    assert not errors, errors
+    return out
+
+
+def test_two_hashes_shape_for_f_and_plan_for_b10(R):
+    """@adversarial A1: B10 fills the harness block, which moves plan_sha256 and never shape_sha256."""
+    p = R["plan"]
+    assert p["harness_moves_plan_not_shape"] is True and p["reproducible"] is True
+    assert p["binding_keys"] == ["code_sha256", "commit", "config_sha256", "shape_sha256", "spend_cap_usd_per_run",
+                                 "wheel_sha256"]
+    for k in ("setting_moves_shape", "blocks_move_shape", "gate_source_moves_shape"):
+        assert p[k] is True, k
+
+
+def test_the_plan_records_what_a_replication_needs(R):
+    """@abm-methodology-expert M3."""
+    p = R["plan"]
+    assert p["shape_keys"] == ["families", "gate_sources", "periods", "retries", "rule_arms", "schedules",
+                               "stopping_rules", "trader_budget", "world"]
+    assert p["gate_sources"] == ["openrouter.py", "registration_spec", "snapshot", "spend.py"]
+
+
+def test_a_plan_is_ready_only_with_caps_that_cover_each_setting(R):
+    """@abm-methodology-expert B2: a per-setting cap at least its worst-case run and within the approval's."""
+    p = R["plan"]
+    assert p["draft_not_ready"] is True and p["approval_cap_unset"] is True
+    assert "below its worst-case run" in p["cap_below_worst_run"][0]
+    assert "above spend_cap_usd_per_run" in p["cap_above_approval"][0]
+    assert p["ready"] is True and p["plan_total"] is True
+
+
+def test_cells_settings_profiles_and_families(R):
+    c = R["cells"]
+    assert c["none_profile_byte_identical"] is True               # X23 @security condition 7
+    assert c["low_profile"] is True and c["pilot_settings_from_config"] is True
+    assert "unknown cell 'LX-9'" in c["unknown_cell"] and "not a row of the settings table" in c["unknown_setting"]
+    assert c["no_key_profile_has_no_reasoning"] is True            # X23 @security finding 5
+    assert "may not use the no-key setting" in c["registered_cell_refuses_no_key"]
+    assert c["families"] == ["diagnostic (X7)", "diagnostic (X8)", "primary", "secondary (X23)"]
+    assert c["secondary_arms"] == ["LC-0-L", "LU-0-L", "obedient:LC-0-L", "obedient:LU-0-L", "placebo:LC-0-L",
+                                   "placebo:LU-0-L"]
+
+
+def test_a_secondary_failure_never_removes_a_primary_block(R):
+    """@abm-methodology-expert B1, @adversarial A2: completeness per family."""
+    c = R["cells"]
+    assert c["primary_excludes_secondary"] is True
+    assert c["primary_complete_despite_secondary"] is True and c["secondary_incomplete"] is True
+    assert c["all_incomplete"] is True
+
+
+def test_the_ledger_gate_reserves_per_cell_arms_one_permit_and_stops(R):
+    g = R["gate"]
+    assert g["reserved"] and g["keys"] and g["low_reserves_more"]
+    assert "no reservation armed" in g["second_consume"]           # @security condition 3: one permit
+    assert "only a ready plan" in g["not_ready_refused"]
+    assert g["cost_above_reservation"].startswith("Halted: cost-above-reservation")   # condition 4
+    assert g["cap_returns_none"] is True and g["after_cap_no_call"] is True
+    assert g["served_other"].startswith("Halted: served") and "'Azure'" in g["served_other"]
+
+
+def test_the_approval_must_name_the_plan_and_its_security_row(R):
+    """@security conditions 1 and 8."""
+    v = R["verify"]
+    assert v["ok"] is True and v["row_checked"] is True
+    assert "does not name this plan's plan_sha256" in v["no_plan_sha"]
+    assert "does not name this plan's plan_sha256" in v["other_plan"]
+    assert "names no security_row" in v["no_row"]
+    assert "recomputed now differs" in v["scope_differs"]
+    assert "the plan is not ready" in v["not_ready"]
+    assert "malformed confirmatory scope" in v["malformed"]
+    assert "is a draft" in v["draft"]                             # require_paid_exp2 runs first, unchanged
+    assert "needs a terminal" in v["no_terminal"]
+
+
+def test_the_security_row_rule_on_origin_main(R):
+    s = R["security_row"]
+    assert s["pass"] == "no refusal" and s["conditional_verified"] == "no refusal"
+    assert "no @security row 'T9'" in s["wrong_row"]
+    assert "no @security row 'T1'" in s["conditional_unverified"]
+    assert "a HALT on EXP2" in s["halt"]
+    assert "a HALT on EXP2" in s["halt_by_name_any_case"] and "a HALT on EXP2" in s["halt_by_plan_sha"]
+    assert "no @security row" in s["item_exact"]                  # EXP20 is not EXP2
+
+
+def test_confirmatory_run_end_to_end(R):
+    r = R["run"]
+    assert r["scope_cleared"] is True and r["summary_saved"] is True and r["ledger_rows"] is True
+    assert r["complete"] == {"diagnostic (X7)": [1], "diagnostic (X8)": [1], "primary": [1], "secondary (X23)": [1]}
+    assert r["skips_existing"] is True                            # every block's folder is written once
+    assert r["key_never_written"] is True                         # @security condition 10
+    assert r["breach"].startswith("ReasoningBreach") and r["halt_record"] is True and r["stop_in_summary"] is True
+    assert "the ledger" in r["missing_ledger"] and "is missing" in r["missing_ledger"]   # condition 4
+
+
+def test_a_cut_off_low_reply_is_unusable(R):
+    """@abm-methodology-expert m2."""
+    assert R["cutoff"]["usable"] == 0 and R["cutoff"]["unusable"] > 0
+
+
+def test_the_armed_transport(R):
+    t = R["transport"]
+    assert "no reservation armed" in t["unarmed"] and t["wrapped"] is True and t["still_production"] is True
+    assert "arms only the real transport" in t["scripted_permit"]
+
+
+def test_the_entry_point_reads_no_key_on_a_dry_run_and_refuses_live_without_a_terminal(R):
+    c = R["cli"]
+    assert c["dry_rc"] == 0 and c["dry_prints"] is True
+    assert "needs a terminal" in c["no_terminal"] and c["gate_not_called"] is True
+
+
+def test_a_resume_without_a_gate_is_refused(R):
+    """@security, e2-12 code review, mitigation 3."""
+    r = R["resume"]
+    assert "behind a ledger gate" in r["in_scope_no_gate"]
+    assert "only through pilot_run" in r["out_of_scope"]

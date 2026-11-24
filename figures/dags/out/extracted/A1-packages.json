@@ -125,7 +125,7 @@
     }
    ],
    "from": "baseagent.production",
-   "label": "11",
+   "label": "13",
    "rel": "imports",
    "to": "augment.backends"
   },
@@ -336,12 +336,12 @@
   {
    "evidence": [
     {
-     "lines": "17",
-     "path": "experiments/harness/a12_compat_driver.py"
+     "lines": "33",
+     "path": "experiments/harness/_live_spend.py"
     }
    ],
    "from": "experiments.harness",
-   "label": "14",
+   "label": "19",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -620,7 +620,7 @@
    ],
    "id": "baseagent.production",
    "kind": "package",
-   "label": "production layer\n(baseagent.production)\n(12 modules)"
+   "label": "production layer\n(baseagent.production)\n(13 modules)"
   },
   {
    "cluster": "models",
@@ -872,6 +872,7 @@
    "baseagent/production/script_controls.py",
    "baseagent/production/script_custody.py",
    "baseagent/production/service.py",
+   "baseagent/production/spend.py",
    "baseagent/scheduler.py",
    "baseagent/script_mode.py",
    "baseagent/space.py",
@@ -947,7 +948,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "704cf19bda75bbe7c2e3e042dfac79a7e695d9945f1c614d582782b03abdffef",
+  "inputs_sha256": "c37bb57eb8ed467d0d0eb82ed8c9e257c7ba040bff73d8d3a665322c0bb282ec",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

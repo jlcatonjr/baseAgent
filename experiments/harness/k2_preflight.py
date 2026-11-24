@@ -61,6 +61,7 @@ if str(REPO) not in sys.path:
 from augment.backends import openrouter as OR          # noqa: E402
 from augment.backends import uniformity as U           # noqa: E402
 from experiments.harness import _live_spend as LS      # noqa: E402
+from baseagent.production import spend as SPEND        # noqa: E402
 from experiments.harness._live_spend import read_env_key   # noqa: E402,F401  (shared; tests patch it here)
 from experiments.harness.uniformity_policy_pin import APPROVED_POLICY_SHA256   # noqa: E402  (B2: out-of-manifest pin)
 
@@ -73,7 +74,7 @@ CONDITION = "core"
 RUN_SEED = 20260930                     # fixed and recorded (K2 §8: "the run seed fixed for the preflight")
 PERIOD = 0
 CEILING_USD = 0.30                      # K6-D5 hard ceiling
-PROMPT_OVERHEAD_TOKENS = 64
+PROMPT_OVERHEAD_TOKENS = SPEND.PROMPT_OVERHEAD_TOKENS   # one source: baseagent.production.spend (E2-12, @security c5)
 MAX_RETRIES = 1
 N_IDENTICAL, N_DIFFERENT = 3, 1
 CHAT_CEILING, JEV_CEILING = 4, 1
@@ -177,14 +178,12 @@ def _derive(status, out) -> dict:
 
 
 def worst_case(snapshot: dict, pin: str, body: dict, max_tokens: Optional[int]) -> float:
-    """USD upper bound of one call from the frozen tariff (see the module docstring)."""
-    t = OR.endpoint_tariff(snapshot, pin)
-    nbytes = len(json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-    completion = max(t["completion"], t.get("internal_reasoning", 0.0))
-    usd = (nbytes + PROMPT_OVERHEAD_TOKENS) * t["prompt"] + (max_tokens or 0) * completion + t.get("request", 0.0)
-    if not (math.isfinite(usd) and usd > 0):
-        raise SystemExit(f"ABORT: worst case for {pin} is {usd!r}; refusing to reserve $0 (fail-closed)")
-    return usd
+    """USD upper bound of one call from the frozen tariff (see the module docstring). The formula is
+    `baseagent.production.spend.worst_case`, its one source; a refusal is this script's SystemExit, as before."""
+    try:
+        return SPEND.worst_case(snapshot, pin, body, max_tokens)
+    except SPEND.Refused as e:
+        raise SystemExit(str(e)) from None
 
 
 def _refusing_transport(*_a, **_k):

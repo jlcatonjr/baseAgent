@@ -23,20 +23,16 @@ and a terminal can both be forged): the binding limit is that agent sessions do 
 """
 from __future__ import annotations
 
-import contextlib
-import csv
-import fcntl
 import hashlib
-import io
 import json
 import math
 import pathlib
-import re
 import subprocess
 import time
 
 from augment import _cause as CAUSE
 from augment.backends import openrouter as OR
+from baseagent.production import spend as SPEND
 from experiments.harness import _live_spend as LS
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -44,15 +40,20 @@ MODEL = "gpt-6-luna"
 SLUG = "openai/gpt-6-luna"
 PIN = "openai"
 SERVED_PROVIDER = "OpenAI"
-SETTINGS = {
-    "none": dict(reasoning={"effort": "none"}, max_tokens=64),
-    "low": dict(reasoning={"effort": "low"}, max_tokens=4096),
-    "medium": dict(reasoning={"effort": "medium"}, max_tokens=4096),
-}
+CONFIG = ROOT / "Projects" / "AgenticCapital" / "experiment2" / "config" / "experiment2_v0.json"
+
+
+def _settings() -> dict:
+    """Each setting's `reasoning` and `max_tokens`, from the configuration's `settings` table, the one source every
+    runner reads (E2-5; X23 design §4.1). A row whose `reasoning` is null removes the key (no-key)."""
+    rows = json.loads(CONFIG.read_text())["settings"]
+    return {k: dict(reasoning=v["reasoning"], max_tokens=v["max_tokens"]) for k, v in rows.items() if k != "note"}
+
+
+SETTINGS = _settings()
 SECURITY_LOG = pathlib.Path("references/security-decisions.log.csv")
 MANIFEST = ROOT / "experiments" / "harness" / "llm_uniformity.json"
-_GIT_ENV = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "GIT_CONFIG_GLOBAL": "/dev/null",
-            "GIT_CONFIG_NOSYSTEM": "1", "HOME": "/nonexistent"}     # repository and user config neutralised
+_GIT_ENV = dict(SPEND._GIT_ENV)                                    # repository and user config neutralised
 
 
 class Refused(SystemExit):
@@ -87,7 +88,11 @@ def profile_for(setting: str) -> dict:
     p = core_profile()
     if p.get("provider") != PIN or p.get("slug") != SLUG:
         raise Refused(f"ABORT: the core profile is not {SLUG} pinned to {PIN}")
-    p.update(json.loads(json.dumps(SETTINGS[setting])))
+    row = json.loads(json.dumps(SETTINGS[setting]))
+    if row["reasoning"] is None:                       # no-key: the reasoning key removed, not set to none (X23 §7)
+        p.pop("reasoning", None)
+        row.pop("reasoning")
+    p.update(row)
     return p
 
 
@@ -132,23 +137,12 @@ def check_approval(p: dict, *, item: str, approval: pathlib.Path, cap_ceiling: f
     log = git_show(f"origin/main:{SECURITY_LOG}")
     if log is None:
         raise Refused("REFUSED: cannot read the security log on origin/main")
-    token = re.compile(rf"(?<![A-Za-z0-9-]){re.escape(item)}(?![A-Za-z0-9])")   # the item exactly: never X220, X-22
-    ok = False
-    for cols in csv.reader(io.StringIO(log.decode("utf-8", "replace"))):
-        # timestamp, requesting_agent, action_reviewed, verdict, conditions, conditions_verified, ...
-        if len(cols) < 4 or not token.search(cols[2]):
-            continue
-        verdict = cols[3].strip()
-        if verdict == "HALT":                                     # any HALT on the item ends it (C-2)
-            raise Refused(f"REFUSED: a HALT on {item} is in the security log ({cols[0]})")
-        if cols[0] != a["security_row"] or cols[1] != "security":
-            continue
-        verified = len(cols) > 5 and cols[5].strip().lower() in ("yes", "verified")
-        if p["plan_sha256"] in cols[2] and (verdict == "PASS" or (verdict == "CONDITIONAL PASS" and verified)):
-            ok = True
-    if not ok:
-        raise Refused(f"REFUSED: no @security live-spend row {a['security_row']!r} for {item} naming this plan's "
-                      "sha256 with PASS (or CONDITIONAL PASS with its conditions verified) on origin/main")
+    # One rule for the security row and HALTs, in the wheel (identity.security_row_verdict, E2-12; @code-hygiene).
+    from baseagent.production import identity as ID
+    try:
+        ID.security_row_verdict(log.decode("utf-8", "replace"), item, p["plan_sha256"], a["security_row"])
+    except RuntimeError as e:
+        raise Refused("REFUSED: " + str(e).replace("paid runs refuse: ", "")) from None
     return a
 
 
@@ -156,15 +150,7 @@ def ledger_path(ledger_dir: str) -> pathlib.Path:
     return common_root() / "tmp" / ledger_dir / "ledger.jsonl"
 
 
-@contextlib.contextmanager
-def _locked(path: pathlib.Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a+") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        try:
-            yield f
-        finally:
-            fcntl.flock(f, fcntl.LOCK_UN)
+_locked = SPEND._locked                                            # one lock helper (spend.py)
 
 
 def _committed(f) -> float:
@@ -341,12 +327,15 @@ def gate_sources() -> dict:
     worst-case formula, the frozen endpoint snapshot it prices from, the spend arithmetic and key reader
     (`_live_spend.py`), the transport and reply metadata (`openrouter.py`) and the failure-cause scrubber (`_cause.py`).
     A plan that records them changes its hash when any of them changes (@security, exp2-planning-pilot-gate-2026-11-20,
-    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1)."""
+    mitigation 1; widened by the X10 review, 20 Nov 2026, condition 1), and since E2-12 the spend arithmetic's one source
+    (`spend.py`) and the configuration whose settings table every runner reads (X23 @security condition 3)."""
     from experiments.harness import k2_preflight
     files = {"_paid_pilot.py": pathlib.Path(__file__),
              "k2_preflight.py": pathlib.Path(k2_preflight.__file__),
              "snapshot": OR.SNAPSHOT_DIR / (SLUG.replace("/", "__") + ".endpoints.json"),
              "_live_spend.py": pathlib.Path(LS.__file__),
              "openrouter.py": pathlib.Path(OR.__file__),
-             "_cause.py": pathlib.Path(CAUSE.__file__)}
+             "_cause.py": pathlib.Path(CAUSE.__file__),
+             "spend.py": pathlib.Path(SPEND.__file__),
+             "config": CONFIG}
     return {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in files.items()}

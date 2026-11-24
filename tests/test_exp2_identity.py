@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKELETON = ROOT / "Projects/AgenticCapital/experiment2/config/experiment2_v0.json"
 COMMIT = "3b4306df15293c85344c0e0b022741018a280a50"
 WHEEL = "366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337"
-ROLES = ["science owner", "co-investigator", "operator"]
+ROLES = ["PI", "operator"]                       # X24 (Jim, 21 Nov 2026)
 SCRIPT_HARNESS = ("augment/script/__init__.py", "augment/script/card.py", "augment/script/contract.py",
                   "augment/script/decide.py", "augment/script/extract.py", "augment/script/registry.py",
                   "augment/script/tools.py", "baseagent/markets/cda/script_trader.py",
@@ -292,16 +292,25 @@ def test_require_approval_fields_and_extra_want(staged):
 
 def test_require_verified_dispatches_an_exp2_driver(staged):
     """llm_runner.require_verified, run from its own source with a stand-in driver (importing llm_runner needs a bound
-    Experiment 1 driver): an Experiment 2 identity reaches require_paid_exp2, a 0.2 one require_paid_v02."""
+    Experiment 1 driver): an Experiment 2 identity reaches require_confirmatory_exp2 inside the confirmatory scope,
+    require_pilot_exp2 inside the pilot scope, and is refused outside both (E2-12, @security condition 1); a 0.2 one
+    reaches require_paid_v02."""
     import ast
     sci, _, _ = staged
     src = (ROOT / "baseagent/production/llm_runner.py").read_text()
     fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "require_verified")
     stub = types.SimpleNamespace(V02_SCHEMA=ID.V02_SCHEMA, EXP2_SCHEMA=ID.EXP2_SCHEMA,
                                  require_paid_v02=lambda s: "v02", require_paid_exp2=lambda s: "exp2",
+                                 require_pilot_exp2=lambda s: "pilot", require_confirmatory_exp2=lambda s: "conf",
                                  require_verified_harness=lambda: "0.1")
     ns = {"ID": stub, "science": lambda: sci}
     exec(compile(ast.Module([fn], []), "llm_runner.py", "exec"), ns)
-    assert ns["require_verified"]() == "exp2"
+    with pytest.raises(RuntimeError, match="built only by the planning pilot's or the confirmatory runner's"):
+        ns["require_verified"]()
+    sci.CONFIRMATORY_SCOPE = {"plan": {}}
+    assert ns["require_verified"]() == "conf"
+    sci.CONFIRMATORY_SCOPE, sci.PILOT_SCOPE = None, {"plan": {}}
+    assert ns["require_verified"]() == "pilot"
+    sci.PILOT_SCOPE = None
     sci.CODE_ID["identity"] = ID.V02_SCHEMA
     assert ns["require_verified"]() == "v02"

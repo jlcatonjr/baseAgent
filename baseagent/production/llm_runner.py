@@ -303,7 +303,12 @@ def require_verified():
     if isinstance(cid, dict) and cid.get('identity') == ID.EXP2_SCHEMA:
         if getattr(S, 'PILOT_SCOPE', None) is not None:
             return ID.require_pilot_exp2(S)       # X15: the planning pilot's own complete check
-        return ID.require_paid_exp2(S)            # P02: an Experiment 2 driver (card pins, spend cap, approval)
+        if getattr(S, 'CONFIRMATORY_SCOPE', None) is not None:
+            return ID.require_confirmatory_exp2(S)    # E2-12: require_paid_exp2, then the approved plan, every build
+        # E2-12 (@security, e2-12-confirmatory-runner-design-2026-11-23, condition 1): an Experiment 2 production
+        # client is built only inside a scope, so the ledger gate and the plan binding cannot be left out
+        raise RuntimeError('paid runs refuse: an Experiment 2 production client is built only by the planning '
+                                 "pilot's or the confirmatory runner's entry point (no scope is set)")
     return ID.require_verified_harness()
 
 
@@ -1520,7 +1525,8 @@ def is_production(obj):
     for c in (obj, getattr(obj, 'live', None)):
         be = getattr(c, 'backend', None)
         be = getattr(be, '_b', be) if isinstance(be, DC.SealView) else be
-        if be is not None and getattr(be, '_transport', None) is OR.curl_transport:
+        t = getattr(be, '_transport', None) if be is not None else None
+        if t is not None and (t is OR.curl_transport or getattr(t, '__wrapped__', None) is OR.curl_transport):
             return True
     return False
 
@@ -2225,7 +2231,20 @@ def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
     return cls.from_profile(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot)
 
 
-def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
+def armed_transport(permit):
+    """E2-12 (@security condition 3): the real transport, behind a one-shot permit. Each call consumes the permit its
+    reservation armed (spend.Permit), or is refused before the provider is reached. `is_production` still sees the
+    real transport through `__wrapped__`."""
+    from augment.backends import openrouter as OR
+
+    def guarded(url, body, headers, k, timeout):
+        permit.consume()
+        return OR.curl_transport(url, body, headers, k, timeout)
+    guarded.__wrapped__ = OR.curl_transport
+    return guarded
+
+
+def client_for(profile, key=None, transport=None, endpoint_snapshot=None, permit=None):
     """A client factory for one model (pass it as client_factory): each call builds the harness's sealed backend
     (K12 (a): `ChatBackend`/`JevBackend.from_profile`, checked against the pinned endpoint's frozen snapshot, its
     request sealed at construction) behind a fresh CapabilityManager, one ModelAccess capability per trader, from the
@@ -2238,11 +2257,16 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     entry point (screen02.run_screen(client_for(p)(), ...)) cannot skip the gate."""
     frozen = canonical(profile)
     production = transport is None and endpoint_snapshot is None
+    # E2-12: `permit` (a spend.Permit) arms the real transport, so a production call without a reservation is refused
+    # at the transport; the factory stays a production one. A permit with a scripted transport is refused.
+    if permit is not None and not production:
+        raise ValueError('a permit arms only the real transport')
+    send = armed_transport(permit) if permit is not None else transport
 
     def sealed():                                  # the gate, then the sealed backend: one place for both builders
         if production:
             require_verified()
-        return backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot)
+        return backend_for(frozen, key=key, transport=send, endpoint_snapshot=endpoint_snapshot)
 
     def factory():
         return DC.MediatedClient(sealed(), canonical(frozen))

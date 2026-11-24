@@ -59,7 +59,8 @@ def test_a_trader_that_loses_its_seam_halts_before_any_unjournaled_call(R):
 def test_gates_one_mediated_path_no_client_custody_and_the_paid_gate(R):
     g = R["gates"]
     assert g["second_path"] == "refused" and g["client_custody"] == "refused"
-    assert g["paid_gate"].startswith("refused")          # the configuration is a draft (X10, X18 pending)
+    assert g["paid_gate"].startswith("refused: RuntimeError")       # E2-12: no scope, no production client
+    assert "no scope is set" in g["paid_gate"]
     assert g["outside_custody"] == "refused" and g["run_twice"] == "refused" and g["control_resume"] == "refused"
     assert g["for_run_custody"] == "EndowedClient"      # llm_runner.for_run's 'script-endowment' branch
 
