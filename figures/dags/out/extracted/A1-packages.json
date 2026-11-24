@@ -228,7 +228,7 @@
   {
    "evidence": [
     {
-     "lines": "94",
+     "lines": "108",
      "path": "experiments/battery/run_inloop.py"
     }
    ],
@@ -240,7 +240,7 @@
   {
    "evidence": [
     {
-     "lines": "295",
+     "lines": "310",
      "path": "experiments/battery/run_inloop.py"
     }
    ],
@@ -264,7 +264,7 @@
   {
    "evidence": [
     {
-     "lines": "274",
+     "lines": "289",
      "path": "experiments/battery/run_inloop.py"
     }
    ],
@@ -948,7 +948,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "1cd562725921a1287218724ee8d04658d999e8f2062dbf2ac7c610072e6d82e0",
+  "inputs_sha256": "f8676436ce30c9a3176b2ccb59004382ad7a6dc699eb6f94846ccf3b5e86ffba",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
