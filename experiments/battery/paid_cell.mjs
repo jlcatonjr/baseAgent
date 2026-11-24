@@ -45,7 +45,7 @@
 import { resolve, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
+import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD, scrubCaptures } from "./openrouter_backend.mjs";
 import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
 import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
 import { existsSync, readFileSync } from "node:fs";
@@ -259,7 +259,7 @@ console.log(JSON.stringify({
   context_fraction_mean: (ptMean != null && cw) ? +(ptMean / cw).toFixed(6) : null,
   context_fraction_max: (ptMax != null && cw) ? +(ptMax / cw).toFixed(6) : null,
   error: result.error || null,
-  ...(CAPTURE && result.captures ? { captures: result.captures } : {}),
+  ...(CAPTURE && result.captures ? { captures: scrubCaptures(result.captures) } : {}),   // M1: no key fragment in a row
   ...(SEAM === "cda" ? { strategy: STRATEGY, fallbacks: result.fallbacks ?? 0, denied_kind: ledger.deniedKind } : {}),
   ...(PROVIDER || TEMPERATURE_NULL || METADATA ? { provider_pin: PROVIDER, temperature: TEMPERATURE_NULL ? null : 0 } : {}),
   ...(METADATA ? { receipts: ledger.receipts } : {}),
