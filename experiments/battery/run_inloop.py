@@ -79,6 +79,20 @@ def clean_answer(text):
     return ints[-1][1]
 
 # ---- backends ----
+
+# M1 (@security backlog, 2026-11-19/24): any KEY_FRAGMENT-character window of the run key redacts a captured string,
+# mirroring openrouter_backend.mjs scrubKeyFragments. Scrubbing runs before the [:512]/[:1024] cut, so the cut can't
+# split an echo past detection.
+KEY_FRAGMENT = 16
+
+
+def _scrub_key_fragments(s, key, w=KEY_FRAGMENT):
+    if not isinstance(s, str) or not isinstance(key, str) or not key:
+        return s
+    if len(key) <= w:
+        return "***" if key in s else s
+    return "***" if any(key[i:i + w] in s for i in range(len(key) - w + 1)) else s
+
 class Budget:
     def __init__(self, cap):
         self.cap = cap; self.spent = 0.0; self.calls = 0; self.lock = threading.Lock()
@@ -149,8 +163,9 @@ class OpenRouterBackend:
         # "## Step 1:" preamble (clean_answer:68 `return ints[-1]`) so parse_index accepted a step number.
         # The strict parse_index below is now the SINGLE authority (it strips <think>/fences itself).
         content = c["message"].get("content") or ""
-        if self.capture_on:
-            self.captures.append({"prompt": str(prompt)[:1024], "raw": str(content)[:512]})
+        if self.capture_on:   # M1: scrub the whole string BEFORE the cut, so the cut cannot hide an echo
+            self.captures.append({"prompt": _scrub_key_fragments(str(prompt), self.key)[:1024],
+                                  "raw": _scrub_key_fragments(str(content), self.key)[:512]})
         return content
 
     def answer_with_tools(self, prompt, *, tools, tool_exec, sampling=None, max_turns=3):

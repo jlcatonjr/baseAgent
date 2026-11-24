@@ -1,7 +1,7 @@
 """Post-merge @adversarial fixes on experiments/battery/openrouter_backend.mjs (offline, zero spend, DUMMY key):
 B1 (`-q` is the first curl argument; static and unit checks), N3 (the strict path gets the Python profile VALUE checks
 that need no snapshot; callSeed refuses an unsafe integer) and N6 (receipts scrub a key-echoing generation_id, model
-and provider). The module is copied into a temp tree with a dummy .env and a fake `curl`: nothing leaves the machine."""
+and provider), and M1 (captures cut at 512 characters scrub any 16-character fragment of the key). The module is copied into a temp tree with a dummy .env and a fake `curl`: nothing leaves the machine."""
 import json
 import os
 import re
@@ -80,6 +80,15 @@ DRIVER = textwrap.dedent("""\
     B.makeJevBackend("typesafe/jev-1.13", 0.042, L, { metadata: true }).answer("0: a\\n1: b");
     out.receipts = L.receipts;
     out.scrubPlain = [B.scrubKey("fine", "k"), B.scrubKey(3, "k"), B.scrubKey(null, "k"), B.scrubKey("xky", "k")];
+    const K = process.env.ECHO_KEY;   // loaded by the live calls above
+    out.frag = {
+      whole: B.scrubKeyFragments(`reply ${K} end`), tailCut: B.scrubKeyFragments(("x".repeat(490) + K).slice(0, 512)),
+      headCut: B.scrubKeyFragments(K.slice(7)), short: B.scrubKeyFragments(K.slice(0, 15)), plain: B.scrubKeyFragments("3"),
+      nonString: B.scrubKeyFragments(7), explicitShortKey: B.scrubKeyFragments("xky", "k"),
+    };
+    out.caps = B.scrubCaptures([{ raw: "2", n: 4 }, { raw: ("y".repeat(490) + K).slice(0, 512), n: 3, lo: 1, hi: 3 },
+                                { raw: "", n: 0, malformed: "bad" }, null]);
+    out.capsNotArray = B.scrubCaptures(undefined) === undefined;
     console.log(JSON.stringify(out));
 """)
 
@@ -148,3 +157,34 @@ def test_receipts_scrub_a_key_echo(run):
     assert chat["generation_id"] == chat["model"] == chat["provider"] == "***"
     assert jev["generation_id"] == jev["model"] == jev["provider"] == "***"
     assert out["scrubPlain"] == ["fine", 3, None, "***"]
+
+
+@needs_node
+def test_captures_scrub_a_cut_key_echo(run):
+    """M1: a capture cut at 512 characters can hold part of an echoed key; any 16-character window redacts it."""
+    out, _ = run
+    f = out["frag"]
+    assert f["whole"] == f["tailCut"] == f["headCut"] == "***"
+    assert f["short"] == DUMMY_KEY[:15]                 # below the window: documented limit
+    assert f["plain"] == "3" and f["nonString"] == 7 and f["explicitShortKey"] == "***"
+    assert out["caps"][0] == {"raw": "2", "n": 4}
+    assert out["caps"][1] == {"raw": "***", "n": 3, "lo": 1, "hi": 3}
+    assert out["caps"][2] == {"raw": "", "n": 0, "malformed": "bad"} and out["caps"][3] is None
+    assert out["capsNotArray"] is True
+    assert DUMMY_KEY[7:23] not in json.dumps(out["caps"])
+
+
+def test_static_paid_cell_scrubs_captures_and_python_runner_too():
+    """M1: the Node emitter scrubs captures, and the Python runner scrubs before it cuts."""
+    cell = (ROOT / "experiments" / "battery" / "paid_cell.mjs").read_text()
+    assert re.findall(r"captures: ([^}]+?) }", cell.split("CAPTURE && result.captures ?")[1])[0] == "scrubCaptures(result.captures)"
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_inloop_m1", ROOT / "experiments" / "battery" / "run_inloop.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    raw = ("y" * 490 + DUMMY_KEY)
+    assert m._scrub_key_fragments(raw, DUMMY_KEY)[:512] == "***"
+    assert m._scrub_key_fragments(DUMMY_KEY[7:], DUMMY_KEY) == "***"
+    assert m._scrub_key_fragments("3", DUMMY_KEY) == "3" and m._scrub_key_fragments(None, DUMMY_KEY) is None
+    src = (ROOT / "experiments" / "battery" / "run_inloop.py").read_text()
+    assert '"raw": _scrub_key_fragments(str(content), self.key)[:512]' in src

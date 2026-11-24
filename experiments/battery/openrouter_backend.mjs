@@ -160,6 +160,27 @@ export function scrubKey(v, key = KEY) {
   return (typeof v === "string" && typeof key === "string" && key && v.includes(key)) ? "***" : v;
 }
 
+// M1 (@security backlog, 2026-11-19): a capture's `raw` is reply text that the hosts cut to 512 characters
+// (native_augmented_host.mjs, wasm/demo/model-hosts.mjs), so an echoed key can be split by the cut and a whole-key
+// match would miss the part that remains. Here any KEY_FRAGMENT-character window of the loaded key redacts the string.
+// Limit: a remnant shorter than the window is not caught. For an OpenRouter key the first 9 characters ("sk-or-v1-")
+// are public, so up to 6 secret characters can remain. Nothing is redacted before a key is loaded: with no live call
+// yet, nothing could echo one.
+export const KEY_FRAGMENT = 16;
+export function scrubKeyFragments(v, key = KEY, w = KEY_FRAGMENT) {
+  if (typeof key !== "string" || key.length <= w) return scrubKey(v, key);
+  if (typeof v !== "string") return v;
+  for (let i = 0; i + w <= key.length; i++) if (v.includes(key.slice(i, i + w))) return "***";
+  return v;
+}
+// Captures as the Node battery emits them in a cell row: each entry's `raw` is scrubbed, and every other field (n, lo,
+// hi, malformed, denied) is unchanged. paid_cell.mjs calls it at its single emission point, which covers the Node
+// hosts. The Python runner (run_inloop.py) scrubs its own captures.
+export function scrubCaptures(caps, key = KEY) {
+  if (!Array.isArray(caps)) return caps;
+  return caps.map((c) => (c && typeof c === "object" && "raw" in c) ? { ...c, raw: scrubKeyFragments(c.raw, key) } : c);
+}
+
 // The served provider from `openrouter_metadata` (requires the X-OpenRouter-Metadata: enabled header): the last
 // successful attempt, else the selected available endpoint, else the summary's `selected=`. Null if unknown.
 export function servedProvider(j) {
