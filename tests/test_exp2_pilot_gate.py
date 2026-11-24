@@ -118,3 +118,13 @@ def test_x18_a_stopped_pilot_journal_is_not_resumed(R):
 def test_pilot_run_writes_its_summary_and_clears_the_scope(R):
     r = R["pilot_run"]
     assert r == {"scope_cleared": True, "saved_equals_returned": True, "cells": True, "runs": True, "capped": False}
+
+
+def test_x25_the_pilot_ceiling_is_the_operators():
+    """X25 (decisions.csv; the operator, 24 Nov 2026): $350, sized for 10 blocks with four reasoning-on cells at medium
+    (about $327 at the worst case). Each pilot plan's own approved cap stays the binding limit below it."""
+    import ast
+    src = (ROOT / "Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py").read_text()
+    vals = [n.value.value for n in ast.parse(src).body if isinstance(n, ast.Assign)
+            and any(getattr(t, "id", None) == "PILOT_CAP_CEILING_USD" for t in n.targets)]
+    assert vals == [350.0]
