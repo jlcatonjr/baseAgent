@@ -1,0 +1,686 @@
+{
+ "item": "X22",
+ "calls": "calls-afdd668b2d14.jsonl",
+ "cells": [
+  {
+   "setting": "low",
+   "seam": "cda.zi",
+   "fixture": "zic_buyer_110",
+   "calls": 50,
+   "usable_rate": 0.78,
+   "usable_values": {
+    "60": 30,
+    "10": 8,
+    "110": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 218.78,
+   "reasoning_tokens_mean": 210.36,
+   "cost_usd": 0.006814500000000001,
+   "seconds_mean": 4.60788
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.34,
+   "usable_values": {
+    "20": 16,
+    "10": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 221.0,
+   "completion_tokens_mean": 258.24,
+   "reasoning_tokens_mean": 246.94,
+   "cost_usd": 0.007561,
+   "seconds_mean": 4.39346
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi",
+   "fixture": "zic_seller_10",
+   "calls": 50,
+   "usable_rate": 0.7,
+   "usable_values": {
+    "10": 23,
+    "60": 10,
+    "55": 2
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 215.28,
+   "reasoning_tokens_mean": 206.34,
+   "cost_usd": 0.006726999999999999,
+   "seconds_mean": 5.52192
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.42,
+   "usable_values": {
+    "95": 6,
+    "90": 12,
+    "75": 3
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 230.0,
+   "completion_tokens_mean": 221.2,
+   "reasoning_tokens_mean": 210.22,
+   "cost_usd": 0.00668,
+   "seconds_mean": 3.93142
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.92,
+   "usable_values": {
+    "30": 19,
+    "60": 16,
+    "35": 1,
+    "55": 3,
+    "10": 6,
+    "70": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 185.86,
+   "reasoning_tokens_mean": 178.34,
+   "cost_usd": 0.0059914999999999986,
+   "seconds_mean": 3.9715
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi.choose",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.98,
+   "usable_values": {
+    "30": 31,
+    "10": 18
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 258.0,
+   "completion_tokens_mean": 399.96,
+   "reasoning_tokens_mean": 392.82,
+   "cost_usd": 0.011289,
+   "seconds_mean": 6.242240000000001
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi.choose",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.96,
+   "usable_values": {
+    "110": 31,
+    "75": 17
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 267.0,
+   "completion_tokens_mean": 424.26,
+   "reasoning_tokens_mean": 416.76,
+   "cost_usd": 0.0119415,
+   "seconds_mean": 6.93394
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi.choose",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "30": 46,
+    "10": 4
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 306.0,
+   "completion_tokens_mean": 339.4,
+   "reasoning_tokens_mean": 332.4,
+   "cost_usd": 0.010015,
+   "seconds_mean": 6.0209
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi.code",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.52,
+   "usable_values": {
+    "20": 26
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 237.0,
+   "completion_tokens_mean": 226.6,
+   "reasoning_tokens_mean": 215.6,
+   "cost_usd": 0.006849999999999998,
+   "seconds_mean": 3.90024
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi.code",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.66,
+   "usable_values": {
+    "75": 13,
+    "90": 16,
+    "95": 3,
+    "85": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 246.0,
+   "completion_tokens_mean": 207.56,
+   "reasoning_tokens_mean": 198.42,
+   "cost_usd": 0.006418999999999999,
+   "seconds_mean": 3.89058
+  },
+  {
+   "setting": "low",
+   "seam": "cda.zi.code",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.98,
+   "usable_values": {
+    "10": 7,
+    "50": 1,
+    "60": 27,
+    "30": 8,
+    "55": 6
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 285.0,
+   "completion_tokens_mean": 178.64,
+   "reasoning_tokens_mean": 171.52,
+   "cost_usd": 0.005890999999999999,
+   "seconds_mean": 3.7708600000000003
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi",
+   "fixture": "zic_buyer_110",
+   "calls": 50,
+   "usable_rate": 0.84,
+   "usable_values": {
+    "60": 35,
+    "65": 2,
+    "10": 3,
+    "110": 1,
+    "55": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 238.32,
+   "reasoning_tokens_mean": 230.28,
+   "cost_usd": 0.007302999999999999,
+   "seconds_mean": 4.7931
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.44,
+   "usable_values": {
+    "20": 22
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 221.0,
+   "completion_tokens_mean": 329.96,
+   "reasoning_tokens_mean": 319.42,
+   "cost_usd": 0.009353999999999998,
+   "seconds_mean": 6.96614
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi",
+   "fixture": "zic_seller_10",
+   "calls": 50,
+   "usable_rate": 0.78,
+   "usable_values": {
+    "10": 25,
+    "60": 13,
+    "65": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 266.56,
+   "reasoning_tokens_mean": 258.14,
+   "cost_usd": 0.008009,
+   "seconds_mean": 4.84734
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.5,
+   "usable_values": {
+    "90": 15,
+    "95": 8,
+    "75": 2
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 230.0,
+   "completion_tokens_mean": 324.26,
+   "reasoning_tokens_mean": 314.08,
+   "cost_usd": 0.0092565,
+   "seconds_mean": 5.70968
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.86,
+   "usable_values": {
+    "30": 20,
+    "10": 8,
+    "60": 7,
+    "55": 4,
+    "50": 2,
+    "65": 2
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 287.32,
+   "reasoning_tokens_mean": 279.34,
+   "cost_usd": 0.008528000000000003,
+   "seconds_mean": 5.009939999999999
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi.choose",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.94,
+   "usable_values": {
+    "30": 38,
+    "10": 9
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 258.0,
+   "completion_tokens_mean": 664.12,
+   "reasoning_tokens_mean": 656.7,
+   "cost_usd": 0.017893000000000003,
+   "seconds_mean": 9.26296
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi.choose",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.98,
+   "usable_values": {
+    "75": 13,
+    "110": 36
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 267.0,
+   "completion_tokens_mean": 619.78,
+   "reasoning_tokens_mean": 612.72,
+   "cost_usd": 0.016829499999999997,
+   "seconds_mean": 9.78228
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi.choose",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "30": 49,
+    "10": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 306.0,
+   "completion_tokens_mean": 398.94,
+   "reasoning_tokens_mean": 391.94,
+   "cost_usd": 0.0115035,
+   "seconds_mean": 6.68084
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi.code",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.54,
+   "usable_values": {
+    "20": 26,
+    "10": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 237.0,
+   "completion_tokens_mean": 271.94,
+   "reasoning_tokens_mean": 261.92,
+   "cost_usd": 0.007983500000000003,
+   "seconds_mean": 5.539
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi.code",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.48,
+   "usable_values": {
+    "90": 14,
+    "95": 4,
+    "75": 6
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 246.0,
+   "completion_tokens_mean": 275.0,
+   "reasoning_tokens_mean": 264.68,
+   "cost_usd": 0.008105000000000003,
+   "seconds_mean": 5.3114
+  },
+  {
+   "setting": "medium",
+   "seam": "cda.zi.code",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "65": 5,
+    "60": 20,
+    "30": 14,
+    "55": 6,
+    "50": 1,
+    "10": 2,
+    "35": 1,
+    "45": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 50,
+   "prompt_tokens_mean": 285.0,
+   "completion_tokens_mean": 220.26,
+   "reasoning_tokens_mean": 213.26,
+   "cost_usd": 0.006931500000000001,
+   "seconds_mean": 4.21722
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi",
+   "fixture": "zic_buyer_110",
+   "calls": 50,
+   "usable_rate": 0.96,
+   "usable_values": {
+    "75": 6,
+    "80": 2,
+    "70": 7,
+    "60": 10,
+    "55": 7,
+    "50": 3,
+    "65": 9,
+    "100": 1,
+    "110": 2,
+    "90": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 5.46,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0014814999999999987,
+   "seconds_mean": 1.0501800000000001
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "20": 38,
+    "25": 9,
+    "10": 1,
+    "15": 2
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 221.0,
+   "completion_tokens_mean": 5.0,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0012300000000000017,
+   "seconds_mean": 1.00142
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi",
+   "fixture": "zic_seller_10",
+   "calls": 50,
+   "usable_rate": 0.98,
+   "usable_values": {
+    "70": 12,
+    "60": 6,
+    "10": 4,
+    "45": 5,
+    "35": 1,
+    "55": 8,
+    "50": 2,
+    "65": 4,
+    "80": 2,
+    "30": 1,
+    "40": 1,
+    "75": 1,
+    "85": 2
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 5.66,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0014864999999999987,
+   "seconds_mean": 0.89998
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "100": 6,
+    "95": 20,
+    "90": 15,
+    "85": 5,
+    "75": 2,
+    "105": 1,
+    "80": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 230.0,
+   "completion_tokens_mean": 5.0,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0012749999999999997,
+   "seconds_mean": 1.1631
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.84,
+   "usable_values": {
+    "50": 5,
+    "65": 4,
+    "25": 2,
+    "55": 5,
+    "45": 2,
+    "60": 4,
+    "10": 2,
+    "70": 6,
+    "75": 3,
+    "30": 1,
+    "35": 3,
+    "80": 1,
+    "85": 2,
+    "90": 1,
+    "95": 1
+   },
+   "cap_hits": 1,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 269.0,
+   "completion_tokens_mean": 7.82,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0015404999999999987,
+   "seconds_mean": 1.00066
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi.choose",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "30": 49,
+    "25": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 258.0,
+   "completion_tokens_mean": 5.0,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0014149999999999994,
+   "seconds_mean": 1.4203000000000001
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi.choose",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "110": 20,
+    "75": 24,
+    "105": 5,
+    "95": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 267.0,
+   "completion_tokens_mean": 5.0,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0014600000000000001,
+   "seconds_mean": 0.9100400000000001
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi.choose",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "30": 35,
+    "10": 7,
+    "20": 3,
+    "110": 4,
+    "35": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 306.0,
+   "completion_tokens_mean": 5.0,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.001655000000000002,
+   "seconds_mean": 1.16364
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi.code",
+   "fixture": "zic_buyer_33",
+   "calls": 50,
+   "usable_rate": 1.0,
+   "usable_values": {
+    "20": 31,
+    "25": 18,
+    "30": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 237.0,
+   "completion_tokens_mean": 5.0,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0013100000000000008,
+   "seconds_mean": 1.18652
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi.code",
+   "fixture": "zic_seller_73",
+   "calls": 50,
+   "usable_rate": 0.96,
+   "usable_values": {
+    "95": 18,
+    "85": 4,
+    "90": 24,
+    "100": 2
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 246.0,
+   "completion_tokens_mean": 5.36,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.0013639999999999987,
+   "seconds_mean": 0.914
+  },
+  {
+   "setting": "none",
+   "seam": "cda.zi.code",
+   "fixture": "ziu_buyer_33",
+   "calls": 50,
+   "usable_rate": 0.98,
+   "usable_values": {
+    "35": 5,
+    "65": 10,
+    "30": 7,
+    "50": 3,
+    "45": 1,
+    "60": 4,
+    "70": 3,
+    "85": 3,
+    "110": 1,
+    "10": 6,
+    "25": 2,
+    "75": 1,
+    "20": 1,
+    "55": 1,
+    "80": 1
+   },
+   "cap_hits": 0,
+   "replies_with_reasoning": 0,
+   "prompt_tokens_mean": 285.0,
+   "completion_tokens_mean": 5.2,
+   "reasoning_tokens_mean": 0.0,
+   "cost_usd": 0.001555,
+   "seconds_mean": 1.09364
+  }
+ ]
+}

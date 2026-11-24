@@ -1,0 +1,588 @@
+{
+ "item": "X10",
+ "setting": "none",
+ "n": 1,
+ "plan_sha256": "9dc274672f53bbc450650fd3ef816a85c4f4301f10af4dc133b0d891d9d114d0",
+ "calls": "calls-9dc274672f53.jsonl",
+ "planned_calls": 1056,
+ "overall": {
+  "replies": 1056,
+  "correct": 979,
+  "accuracy": 0.9270833333333334,
+  "baseline": 0.35139230941369964
+ },
+ "cells": [
+  {
+   "card": "cda.zi",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0005462
+  },
+  {
+   "card": "cda.zi",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 8,
+   "accuracy": 0.5,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005382
+  },
+  {
+   "card": "cda.zi",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 32,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010283999999999996
+  },
+  {
+   "card": "cda.zi",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005354
+  },
+  {
+   "card": "cda.zi",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005414
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0006054
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 8,
+   "accuracy": 0.5,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005974000000000001
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 29,
+   "accuracy": 0.90625,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0011468000000000001
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005950999999999999
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005813999999999999
+  },
+  {
+   "card": "cda.zi.choose",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0006006
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0010710000000000001
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 13,
+   "accuracy": 0.8125,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.001063
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "early_end",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.001087
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 28,
+   "accuracy": 0.875,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0020780000000000004
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 14,
+   "accuracy": 0.875,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0010597
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.001047
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010662
+  },
+  {
+   "card": "cda.zi.choose+market_rules",
+   "kind": "turns",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0010656
+  },
+  {
+   "card": "cda.zi.code",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0005718
+  },
+  {
+   "card": "cda.zi.code",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 8,
+   "accuracy": 0.5,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005637999999999999
+  },
+  {
+   "card": "cda.zi.code",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 31,
+   "accuracy": 0.96875,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010796
+  },
+  {
+   "card": "cda.zi.code",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005605
+  },
+  {
+   "card": "cda.zi.code",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005478
+  },
+  {
+   "card": "cda.zi.code",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005669999999999999
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0010374
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 9,
+   "accuracy": 0.5625,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0010329
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "early_end",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0010533999999999997
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 30,
+   "accuracy": 0.9375,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0020107999999999997
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0010271
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010134
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010326
+  },
+  {
+   "card": "cda.zi.code+market_rules",
+   "kind": "turns",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.001031
+  },
+  {
+   "card": "cda.zi.neutral.choose",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0005782
+  },
+  {
+   "card": "cda.zi.neutral.choose",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 11,
+   "accuracy": 0.6875,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005574
+  },
+  {
+   "card": "cda.zi.neutral.choose",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 32,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010764
+  },
+  {
+   "card": "cda.zi.neutral.choose",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005541
+  },
+  {
+   "card": "cda.zi.neutral.choose",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.000543
+  },
+  {
+   "card": "cda.zi.neutral.choose",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005606
+  },
+  {
+   "card": "cda.zi.neutral.code",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0005446
+  },
+  {
+   "card": "cda.zi.neutral.code",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 10,
+   "accuracy": 0.625,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005238
+  },
+  {
+   "card": "cda.zi.neutral.code",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 32,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010092
+  },
+  {
+   "card": "cda.zi.neutral.code",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005215
+  },
+  {
+   "card": "cda.zi.neutral.code",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005094
+  },
+  {
+   "card": "cda.zi.neutral.code",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.000527
+  },
+  {
+   "card": "cda.zi.reversed.choose",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0006054
+  },
+  {
+   "card": "cda.zi.reversed.choose",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 8,
+   "accuracy": 0.5,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005974000000000001
+  },
+  {
+   "card": "cda.zi.reversed.choose",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 28,
+   "accuracy": 0.875,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0011468000000000001
+  },
+  {
+   "card": "cda.zi.reversed.choose",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 15,
+   "accuracy": 0.9375,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005945999999999999
+  },
+  {
+   "card": "cda.zi.reversed.choose",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005813999999999999
+  },
+  {
+   "card": "cda.zi.reversed.choose",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0006006
+  },
+  {
+   "card": "cda.zi.reversed.code",
+   "kind": "decides",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.33333333333333326,
+   "cap_hits": 0,
+   "cost_usd": 0.0005718
+  },
+  {
+   "card": "cda.zi.reversed.code",
+   "kind": "direction",
+   "replies": 16,
+   "correct": 9,
+   "accuracy": 0.5625,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005637999999999999
+  },
+  {
+   "card": "cda.zi.reversed.code",
+   "kind": "legal",
+   "replies": 32,
+   "correct": 32,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0010796
+  },
+  {
+   "card": "cda.zi.reversed.code",
+   "kind": "payoff",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.07547550488726962,
+   "cap_hits": 0,
+   "cost_usd": 0.0005605
+  },
+  {
+   "card": "cda.zi.reversed.code",
+   "kind": "reset",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005478
+  },
+  {
+   "card": "cda.zi.reversed.code",
+   "kind": "trade_price",
+   "replies": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "baseline": 0.5,
+   "cap_hits": 0,
+   "cost_usd": 0.0005669999999999999
+  }
+ ],
+ "failed_attempts": 0,
+ "failures": []
+}
