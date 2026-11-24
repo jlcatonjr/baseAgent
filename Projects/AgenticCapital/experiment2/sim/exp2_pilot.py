@@ -21,8 +21,11 @@ def main(argv=None, *, isatty=None, read_key=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--blocks", required=True, help="a range (1-10) or a comma list (1,2,5)")
     ap.add_argument("--periods", type=int, default=None)
+    ap.add_argument("--workers", type=int, default=1, help="runs at a time (E2-13; at most llm.concurrency.max_workers)")
+    ap.add_argument("--blocks-in-flight", type=int, default=1, help="blocks open at once (at most max_blocks_in_flight)")
     ap.add_argument("--live", action="store_true")
     args = ap.parse_args(argv)
+    S.check_concurrency(args.workers, args.blocks_in_flight)
     plan = S.pilot_plan(S.parse_blocks(args.blocks), args.periods)
     settings = sorted(set(plan["cell_settings"].values()))
     print(f"{len(plan['blocks'])} blocks x {len(plan['cells'])} LLM cells = {plan['llm_runs']} LLM runs at settings "
@@ -39,7 +42,7 @@ def main(argv=None, *, isatty=None, read_key=None) -> int:
             return S.ID.require_pilot_exp2(S)["approval"]
 
     def run(p, _approval, key, transport=None):
-        return S.pilot_run(p, key)
+        return S.pilot_run(p, key, workers=args.workers, blocks_in_flight=args.blocks_in_flight)
     return controls.dry_run_or_live(plan, cap=S.PILOT_CAP_CEILING_USD, live=args.live, check_approval=check,
                                     run_live=run, env_path=os.path.join(S.FRAMEWORK_CHECKOUT, ".env"), isatty=isatty,
                                     read_key=read_key)

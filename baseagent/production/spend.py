@@ -23,13 +23,12 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
-import hashlib
 import json
 import math
 import os
 import pathlib
 import subprocess
-import time
+import threading
 
 __all__ = ['Refused', 'PROMPT_OVERHEAD_TOKENS', 'CAP_SLACK', 'worst_case', 'committed', 'over_cap', 'settled_cost',
            'Permit', 'RunLedger', 'common_root', 'read_env_key', 'KEY_NAMES']
@@ -79,18 +78,26 @@ def _usd(v) -> bool:
 
 # ---------------------------------------------------------------------------------------------- the ledger
 class Permit:
-    """One-shot permits: each reservation arms exactly one (never accumulated); the armed transport consumes it."""
+    """One-shot permits, one per thread (E2-13, @security S4): a reservation arms exactly one, bound to its reservation
+    id and run key, in the reserving thread (never accumulated); the armed transport consumes it in that same thread;
+    `disarm` clears it after each attempt. A transport call from any other thread finds no permit and is refused."""
 
     def __init__(self) -> None:
-        self._armed = 0
+        self._tl = threading.local()
 
-    def arm(self) -> None:
-        self._armed = 1
+    def arm(self, rid=None, key=None) -> None:
+        self._tl.armed = (rid, key)
+
+    def armed(self):
+        return getattr(self._tl, 'armed', None)
 
     def consume(self) -> None:
-        if self._armed <= 0:
+        if getattr(self._tl, 'armed', None) is None:
             raise Refused('no reservation armed for this attempt (refused at the transport)')
-        self._armed -= 1
+        self._tl.armed = None
+
+    def disarm(self) -> None:
+        self._tl.armed = None
 
 
 @contextlib.contextmanager
@@ -113,6 +120,7 @@ class RunLedger:
             raise Refused('a ledger needs a scope and a positive plan total')
         self.path, self.scope, self.plan_total, self.cap_for = pathlib.Path(path), scope, float(plan_total), cap_for
         self.permit = permit or Permit()
+        self._lock = threading.Lock()            # beside flock, for platforms where flock is per process (E2-13)
 
     def _read(self, f):
         f.seek(0)
@@ -136,7 +144,7 @@ class RunLedger:
         return committed({i: u for i, u in reserved.items() if keys[i].startswith(prefix)}, settled)
 
     def committed_for(self, run_key: str) -> float:
-        with _locked(self.path) as f:
+        with self._lock, _locked(self.path) as f:
             r, s, k = self._read(f)
         return self._spent(r, s, k, f'{self.scope}/{run_key}')
 
@@ -147,7 +155,7 @@ class RunLedger:
         if not _usd(cap):
             raise Refused(f'run {run_key}: no positive cap')
         key = f'{self.scope}/{run_key}'
-        with _locked(self.path) as f:
+        with self._lock, _locked(self.path) as f:
             r, s, k = self._read(f)
             run_have = self._spent(r, s, k, key)
             if over_cap(run_have, usd, cap):
@@ -157,14 +165,14 @@ class RunLedger:
             if over_cap(plan_have, usd, self.plan_total):
                 raise Refused(f'STOP: the plan: committed ${plan_have:.6f} + ${usd:.6f} would pass its '
                               f'${self.plan_total:.2f} total')
-            rid = hashlib.sha256(f'{time.time_ns()}{key}{what}'.encode()).hexdigest()[:16]
+            rid = os.urandom(8).hex()                     # random ids (@security S9)
             f.write(json.dumps(dict(kind='reserve', id=rid, key=key, usd=usd, what=what)) + '\n')
-        self.permit.arm()                                 # one permit per reservation
+        self.permit.arm(rid, key)                         # one permit per reservation, in this thread
         return rid
 
     def settle(self, rid: str, cost, reservation: float) -> float:
         usd = settled_cost(cost, reservation)
-        with _locked(self.path) as f:
+        with self._lock, _locked(self.path) as f:
             f.write(json.dumps(dict(kind='settle', id=rid, usd=usd)) + '\n')
         if usd > reservation + CAP_SLACK:
             raise Refused(f'HALT: reported cost ${usd:.6f} is above its reservation ${reservation:.6f} (request {rid})')

@@ -46,6 +46,32 @@ META_KEEPING_ERRORS = (REASONING_BREACH,)                # error kinds whose rec
 # call identity, so concurrent worker threads never see each other's setting; off outside a scope.
 _REASONING_CHECK = contextvars.ContextVar('reasoning_check', default=False)
 
+# E2-13 (@security S7): an opt-in pause before retrying a failed attempt. The decider reads `llm.retry_backoff` from the
+# bound configuration ({base_s, factor, cap_s, jitter}); Experiment 1's configurations have none, so its behaviour is
+# unchanged. Only infrastructure failures wait: a transport exception (a provider 429 arrives as one, `HTTP 429` in its
+# cause) and backend-unavailable. A `retry_after` the error reports is honoured up to the cap (the harness backend
+# reports none today); a malformed one is ignored. The number of attempts stays 1 + infra_retries. The gate is asked
+# again before the next attempt, so a stop during the wait refuses it.
+BACKOFF_KINDS = ('exception', 'backend-unavailable')
+_sleep = time.sleep                                     # tests replace it with a fake clock
+_JITTER = __import__('random').Random()                 # its own stream: never the model's
+
+
+def backoff_delay(cfg, retry, err):
+    """The wait before retry number `retry` (1, 2, ...) after the failed attempt `err`, or 0."""
+    if not isinstance(cfg, dict) or not isinstance(err, dict) or err.get('kind') not in BACKOFF_KINDS:
+        return 0.0
+    try:
+        base, factor, cap = float(cfg['base_s']), float(cfg['factor']), float(cfg['cap_s'])
+        jitter = float(cfg.get('jitter', 0.0))
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+    ra = err.get('retry_after')
+    if isinstance(ra, (int, float)) and not isinstance(ra, bool) and 0 <= ra < float('inf'):
+        return min(cap, float(ra))
+    delay = min(cap, base * factor ** (retry - 1))
+    return max(0.0, min(cap, delay * (1 + _JITTER.uniform(-jitter, jitter))))
+
 # The cause of a failed call is kept on its receipt (20 Nov 2026; the PI's plan B report: a stop recorded only the
 # exception's type), redacted by `augment._cause.scrub_cause`. The decider holds no key, so the
 # credential-shape patterns do the redaction.
@@ -129,7 +155,12 @@ class Decider:
         if check is not None:                           # T2-5: the trader holds its handle, before anything is journaled
             check(aid)
         tries = 0
+        backoff = (S.CFG.get('llm') or {}).get('retry_backoff')
         while tries < 1 + S.CFG['llm']['infra_retries']:
+            if tries and backoff and attempts:
+                wait = backoff_delay(backoff, tries, attempts[-1])
+                if wait > 0:
+                    _sleep(wait)                          # E2-13: the gate is asked again just below
             if self.max_calls is not None and run.calls_committed + len(attempts) + 1 > self.max_calls:
                 raise InfrastructureInterrupt(run, dict(ctx, ps=ps, att=attempts, budget=True))
             extra = self.gate.before_request(run, self.next_rid, text) if self.gate is not None else {}
