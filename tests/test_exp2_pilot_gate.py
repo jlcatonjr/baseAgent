@@ -67,7 +67,7 @@ def test_c5_c6_the_gate_reserves_settles_caps_and_checks_who_served(R):
     m = g["mixed"]                                             # X23 @security condition 1; E2-12 condition 9
     assert m["low_reserve_larger"] is True
     assert "unknown cell 'LX-9'" in m["unknown_cell"]
-    assert "max_tokens 64 is not its setting 'low'" in m["max_tokens_mismatch"]
+    assert "max_tokens 64 is not its setting 'medium'" in m["max_tokens_mismatch"]
     assert g["ledger_dir"] == "exp2-planning-pilot"
 
 

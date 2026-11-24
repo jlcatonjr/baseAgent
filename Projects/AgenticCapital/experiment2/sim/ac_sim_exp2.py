@@ -3,7 +3,7 @@ production layer (custody, journal before each call, the per-trader budget, the 
 resumption), one request per decision, tools off.
 
 What a run is. One cell (the configuration's `cells`: the `choose` cards x {no rules, rules stated, neutral,
-reversed} x {ZI-C, ZI-U} at setting none, and X23's reasoning-on cells LC-0-L and LU-0-L at setting low), one seed, `periods_per_run` periods of the symmetric world. Every trader is a
+reversed} x {ZI-C, ZI-U} at setting none, and X23's reasoning-on cells LC-0-M, LU-0-M, LC-R-M and LU-R-M at setting medium), one seed, `periods_per_run` periods of the symmetric world. Every trader is a
 `ScriptCDATrader` deciding from its cell's card; the run grants each one a sealed decision seam
 (`baseagent.production.script_custody`, @security option (b)) and the decider answers through it. The model's own
 recorder drives the event stream (pstart, turn, opp, book, pend, end); the run overlays each script decision on its

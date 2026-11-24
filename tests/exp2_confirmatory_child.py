@@ -28,7 +28,7 @@ TMP = pathlib.Path(tempfile.mkdtemp())
 OUT = {}
 SECRET = "sk-test-SECRET-not-a-key"
 PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": None}
-LOW = "LC-0-L"
+LOW = "LC-0-M"
 CFG0 = copy.deepcopy(S.CFG)
 
 
@@ -110,7 +110,7 @@ def plan_checks():
     q = S.confirmatory_plan([1, 2])
     out["harness_moves_plan_not_shape"] = q["shape_sha256"] == p["shape_sha256"] and q["plan_sha256"] != p["plan_sha256"]
     restore()
-    S.CFG["settings"]["low"]["max_tokens"] = 2048
+    S.CFG["settings"]["medium"]["max_tokens"] = 2048
     out["setting_moves_shape"] = S.confirmatory_plan([1, 2])["shape_sha256"] != p["shape_sha256"]
     restore()
     out["blocks_move_shape"] = S.confirmatory_plan([1, 3])["shape_sha256"] != p["shape_sha256"]
@@ -126,7 +126,7 @@ def plan_checks():
     ready_caps()
     r = S.confirmatory_plan([1, 2])
     out["ready"] = r["ready"]
-    out["plan_total"] = r["plan_total_cap_usd"] == (8 * 50.0 + 2 * 100.0) * 2
+    out["plan_total"] = r["plan_total_cap_usd"] == (8 * 50.0 + 4 * 100.0) * 2
     restore()
     return out
 
@@ -138,7 +138,7 @@ check("plan", plan_checks)
 def cells_checks():
     restore()
     out = {"none_profile_byte_identical": S.cell_profile("LC-0") == PP.profile_for("none"),
-           "low_profile": S.cell_profile(LOW) == PP.profile_for("low"),
+           "low_profile": S.cell_profile(LOW) == PP.profile_for("medium"),
            "pilot_settings_from_config": PP.SETTINGS == {k: dict(reasoning=v["reasoning"], max_tokens=v["max_tokens"])
                                                          for k, v in S.settings().items()},
            "unknown_cell": refusal(lambda: S.cell_setting("LX-9")),
@@ -151,14 +151,14 @@ def cells_checks():
     S.CFG["cells"]["LC-0"] = dict(S.CFG["cells"]["LC-0"], setting="default")
     out["registered_cell_refuses_no_key"] = refusal(lambda: S.cell_setting("LC-0"))
     restore()
-    prim, sec = set(S.required_arms("primary")), set(S.required_arms("secondary (X23)"))
+    prim, sec = set(S.required_arms("primary")), set(S.required_arms("secondary (X16, X23)"))
     out["secondary_arms"] = sorted(sec - set(S.CFG["rule_arms"]))
-    out["primary_excludes_secondary"] = not any("LC-0-L" in a or "LU-0-L" in a for a in prim)
+    out["primary_excludes_secondary"] = not any(a.split(":")[-1].endswith("-M") for a in prim)
     seed = S.block_seed(1)
     res = {(1, a): {"seed": seed} for a in S.required_arms()}
     res[(1, LOW)] = None                                     # a secondary failure
     out["primary_complete_despite_secondary"] = S.complete_blocks(res, family="primary") == [1]
-    out["secondary_incomplete"] = S.complete_blocks(res, family="secondary (X23)") == []
+    out["secondary_incomplete"] = S.complete_blocks(res, family="secondary (X16, X23)") == []
     out["all_incomplete"] = S.complete_blocks(res) == []
     return out
 

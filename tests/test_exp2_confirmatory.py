@@ -59,9 +59,10 @@ def test_cells_settings_profiles_and_families(R):
     assert "unknown cell 'LX-9'" in c["unknown_cell"] and "not a row of the settings table" in c["unknown_setting"]
     assert c["no_key_profile_has_no_reasoning"] is True            # X23 @security finding 5
     assert "may not use the no-key setting" in c["registered_cell_refuses_no_key"]
-    assert c["families"] == ["diagnostic (X7)", "diagnostic (X8)", "primary", "secondary (X23)"]
-    assert c["secondary_arms"] == ["LC-0-L", "LU-0-L", "obedient:LC-0-L", "obedient:LU-0-L", "placebo:LC-0-L",
-                                   "placebo:LU-0-L"]
+    assert c["families"] == ["diagnostic (X7)", "diagnostic (X8)", "primary", "secondary (X16, X23)"]
+    assert c["secondary_arms"] == ["LC-0-M", "LC-R-M", "LU-0-M", "LU-R-M", "obedient:LC-0-M", "obedient:LC-R-M",
+                                   "obedient:LU-0-M", "obedient:LU-R-M", "placebo:LC-0-M", "placebo:LC-R-M",
+                                   "placebo:LU-0-M", "placebo:LU-R-M"]
 
 
 def test_a_secondary_failure_never_removes_a_primary_block(R):
@@ -109,7 +110,8 @@ def test_the_security_row_rule_on_origin_main(R):
 def test_confirmatory_run_end_to_end(R):
     r = R["run"]
     assert r["scope_cleared"] is True and r["summary_saved"] is True and r["ledger_rows"] is True
-    assert r["complete"] == {"diagnostic (X7)": [1], "diagnostic (X8)": [1], "primary": [1], "secondary (X23)": [1]}
+    assert r["complete"] == {"diagnostic (X7)": [1], "diagnostic (X8)": [1], "primary": [1],
+                             "secondary (X16, X23)": [1]}
     assert r["skips_existing"] is True                            # every block's folder is written once
     assert r["key_never_written"] is True                         # @security condition 10
     assert r["breach"].startswith("ReasoningBreach") and r["halt_record"] is True and r["stop_in_summary"] is True
