@@ -3,7 +3,7 @@ production layer (custody, journal before each call, the per-trader budget, the 
 resumption), one request per decision, tools off.
 
 What a run is. One cell (the configuration's `cells`: the `choose` cards x {no rules, rules stated, neutral,
-reversed} x {ZI-C, ZI-U}), one seed, `periods_per_run` periods of the symmetric world. Every trader is a
+reversed} x {ZI-C, ZI-U} at setting none, and X23's reasoning-on cells LC-0-L and LU-0-L at setting low), one seed, `periods_per_run` periods of the symmetric world. Every trader is a
 `ScriptCDATrader` deciding from its cell's card; the run grants each one a sealed decision seam
 (`baseagent.production.script_custody`, @security option (b)) and the decider answers through it. The model's own
 recorder drives the event stream (pstart, turn, opp, book, pend, end); the run overlays each script decision on its
@@ -579,8 +579,9 @@ def run_block(block, llm_client_for, journal_dir, namespace='confirmatory', peri
     (InfrastructureInterrupt) is resumed on the same seed from its journal, at most `retries` times, with a fresh
     client from `llm_client_for(label)`. Controls and rule arms run unjournaled (no model is called). After the block,
     each control must equal its plain twin exactly (`control_matches_twin`), or the block halts. Returns
-    {label: result}; a run that could not finish is None (so the block is incomplete). `gate` (the planning pilot's
-    spend gate, X15) is handed to every LLM run and resumption; `run_extra` is added to every run's `run_info` and
+    {label: result}; a run that could not finish is None (so the block is incomplete). `gate` (the ledger gate:
+    `PilotGate` for X15, `ConfirmatoryGate` for E2-12) is handed to every LLM run and resumption; a gate that has hit
+    its cap stops the resumes; `run_extra` is added to every run's `run_info` and
     may never replace one of its own fields (block, namespace, seed, cell, position, attempt)."""
     d = os.path.join(journal_dir, f'block-{block}')
     os.makedirs(d, exist_ok=False)
