@@ -1,6 +1,8 @@
 # X23: the reasoning-on cells as a registered secondary family (design, draft 2)
 
-**Status:** a design for review, not built. 21 November 2026, baseagent-3c (Experiment 2 lane), for the PI's approval.
+**Status:** the code is built (E2-5 machinery and E2-12, PR #481, merged into dev/main as 7d786169 on 23 November 2026;
+see `DESIGN-E2-12.md` §10-11, which hold where they differ from this design). The PI's Q1-Q5 and the amendments to X16,
+X17 and X23 are still open. Written 21 November 2026, baseagent-3c (Experiment 2 lane), for the PI's approval.
 - **Draft 2** takes in the reviews by `@abm-methodology-expert` (2 blockers, 4 majors, 3 minors) and `@security`
   (CONDITIONAL PASS, 7 conditions). Both are recorded in §10.
 
