@@ -202,19 +202,37 @@
       "family": "diagnostic (X8)",
       "setting": "none"
     },
-    "LC-0-L": {
+    "LC-0-M": {
       "strategy": "ZI-C",
       "seam": "cda.zi.choose",
       "extras": [],
-      "family": "secondary (X23)",
-      "setting": "low"
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
     },
-    "LU-0-L": {
+    "LU-0-M": {
       "strategy": "ZI-U",
       "seam": "cda.zi.choose",
       "extras": [],
-      "family": "secondary (X23)",
-      "setting": "low"
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
+    },
+    "LC-R-M": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
+    },
+    "LU-R-M": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
     }
   },
   "rule_arms": {
@@ -333,5 +351,5 @@
     },
     "note": "E2-5 (X23 design §4.1): the one table of each setting's reasoning and max_tokens, read by every runner (experiments/exp2/_paid_pilot.SETTINGS too). contract: reasoning-off (X18: a reply must carry no reasoning; a breach stops the run), explicit-effort (reasoning recorded, never a breach), no-key (reasoning: null removes the key; never a registered cell's). cap_usd_per_run (abm B2): each setting's per-run cap, at least that setting's worst-case run and at most spend_cap_usd_per_run; set at the battery freeze (E2-4) from the confirmatory dry run"
   },
-  "cells_note": "E2-5: every cell names its setting (settings) and family. The X23 cells LC-0-L and LU-0-L are X23 as decided on 20 Nov 2026 (effort low, the no-rules choose cards, the same runs per cell); the PI's Q1-Q5 may add LC-R-L and LU-R-L. Their X20 controls duplicate LC-0's and LU-0's exactly (no model is called): they test the configuration's plumbing, not the low path (abm m2)"
+  "cells_note": "E2-5: every cell names its setting (settings) and family. The four reasoning-on cells are X23 as amended by the PI on 21 and 24 Nov 2026: the no-rules and rules-stated choose cards for ZI-C and ZI-U at effort medium, sent explicitly; a registered secondary family (X16 amended): the primary family's four contrasts repeated at medium, 1.25% each; the on-off difference shown with intervals, untested (the operator, 24 Nov). Their X20 controls duplicate the matching reasoning-off cells' exactly (no model is called): they test the configuration's plumbing, not the medium path (abm m2)"
 }

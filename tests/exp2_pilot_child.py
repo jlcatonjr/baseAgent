@@ -27,7 +27,7 @@ PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": None, 
 OUT = {}
 PLAN = S.pilot_plan([1, 2], periods=1)
 SCOPE = dict(plan=PLAN, args=dict(blocks=[1, 2], periods=1))
-LOW = "LC-0-L"                                                                # an X23 cell (setting low)
+LOW = "LC-0-M"                                                                # an X23 cell (setting medium)
 
 
 def profile_for(label):
