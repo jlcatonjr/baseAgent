@@ -159,6 +159,8 @@ class Decider:
         while tries < 1 + S.CFG['llm']['infra_retries']:
             if tries and backoff and attempts:
                 wait = backoff_delay(backoff, tries, attempts[-1])
+                if getattr(self.gate, 'state', None) == 'halted':
+                    wait = 0                              # @security (3): no wait once the runner is stopped
                 if wait > 0:
                     _sleep(wait)                          # E2-13: the gate is asked again just below
             if self.max_calls is not None and run.calls_committed + len(attempts) + 1 > self.max_calls:

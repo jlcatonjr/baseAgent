@@ -182,3 +182,19 @@ def test_concurrency_bounds_and_the_backoff(R):
     assert c["delays"] == [2.0, 4.0, 8.0] and c["no_wait_for_breach"] == 0.0
     assert c["retry_after_capped"] == 120.0 and c["malformed"] == 0.0
     assert c["waits_with"] == [2.0] and c["waits_without"] == []
+
+
+def test_a_stopped_runner_restarts_only_after_a_recorded_ruling(R):
+    """@security (1): the hashed rule says the runner halts until the PI rules."""
+    d = R["drain"]
+    assert "a previous invocation stopped" in d["restart_refused"] and "resume_after_stop" in d["restart_refused"]
+    assert d["resumed_after_ruling"] is True
+
+
+def test_stops_escapes_lost_runs_and_the_pilot(R):
+    """@security (2), (5), D4."""
+    s = R["stops"]
+    assert s["escaped"] == "raised" and s["escape_state"] == "halted"
+    assert s["escape_final"].startswith("the scheduler stopped: SystemExit")
+    assert s["lost_cause"] == ["_ProviderStop"] and s["lost_status"] == {"10": "closed"} or s["lost_status"] == {10: "closed"}
+    assert s["pilot_breach"].startswith("ReasoningBreach") and s["pilot_state"] == "halted"

@@ -92,7 +92,8 @@ class Permit:
         return getattr(self._tl, 'armed', None)
 
     def consume(self) -> None:
-        if getattr(self._tl, 'armed', None) is None:
+        a = getattr(self._tl, 'armed', None)
+        if not (isinstance(a, tuple) and len(a) == 2 and a[0]):        # bound to a reservation id (@security (4))
             raise Refused('no reservation armed for this attempt (refused at the transport)')
         self._tl.armed = None
 

@@ -439,6 +439,13 @@ def drain_checks():
         out["statuses"] = {str(k): v for k, v in summ["status"].items()}
         out["block6_folder"] = (jd / "block-6").exists()
         out["complete"] = summ["complete"]
+        # @security (1): a stopped runner does not restart until the approval records the PI's ruling
+        out["restart_refused"] = refusal(lambda: S.confirmatory_run(p, SECRET))
+        prior = S._prior_stop(jd)
+        ID.require_confirmatory_exp2 = lambda s: {"plan": p, "resume_after_stop": prior["sha256"]}
+        caught.clear()
+        again = S.confirmatory_run(p, SECRET)
+        out["resumed_after_ruling"] = again["skipped"] == [4, 5] and (jd / "block-6").exists()
     finally:
         ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate = real
         restore()
@@ -446,6 +453,49 @@ def drain_checks():
 
 
 check("drain", drain_checks)
+
+
+def stop_checks():
+    """@security (2), (5), D4: an exception escaping the scheduler stops the gate before the pool joins; a run lost to
+    the provider is recorded with its cause; in the pilot any breach is a full stop."""
+    out = {}
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "esc" / "ledger.jsonl", SP.Permit())
+
+    def boom(label):
+        raise SystemExit("an operator's interrupt")
+    d = TMP / "esc"
+    try:
+        S.run_blocks([9], boom, str(d), namespace="confirmatory", gate=g, workers=4, blocks_in_flight=1)
+        out["escaped"] = "not raised"
+    except SystemExit:
+        out["escaped"] = "raised"
+    out["escape_state"] = g.state
+    out["escape_final"] = g.final or ""
+
+    class Down(Trader):
+        def answer(self, prompt):
+            raise RuntimeError("HTTP 503: unavailable")
+    real_sleep = DC._sleep
+    DC._sleep = lambda s: None
+    try:
+        r = S.run_blocks([10], lambda label: DC.endowment_custody(Down(CLEAN), dict(PROFILE, max_tokens=S.settings()[
+            S.cell_setting(label)]["max_tokens"]), budget=10 ** 6)[0], str(TMP / "down"), namespace="confirmatory",
+            workers=4)
+    finally:
+        DC._sleep = real_sleep
+    out["lost_cause"] = sorted({v.split(":")[0] for v in r["failures"].values()})
+    out["lost_status"] = r["status"]
+    PP.ledger_path = lambda d: TMP / d / "ledger.jsonl"
+    pg = S.PilotGate(S.pilot_plan([1], periods=1), cap=1.0)
+    out["pilot_breach"] = stopped(lambda: pg._stop(FakeRun(), {"rid": 1}, "reasoning_present is True"))
+    out["pilot_state"] = pg.state
+    restore()
+    return out
+
+
+check("stops", stop_checks)
 
 
 def concurrency_checks():

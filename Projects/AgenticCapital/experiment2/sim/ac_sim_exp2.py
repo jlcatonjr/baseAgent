@@ -674,10 +674,14 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
     def task(t):
         b, d, seed, pos, label = t
         try:
-            return t, _run_arm(b, d, seed, pos, label, llm_client_for, namespace=namespace, periods=periods,
-                               retries=retries, world=world, gate=gate, run_extra=run_extra), None
+            res = _run_arm(b, d, seed, pos, label, llm_client_for, namespace=namespace, periods=periods,
+                           retries=retries, world=world, gate=gate, run_extra=run_extra)
         except Exception as exc:                          # noqa: BLE001  (recorded; a peer's stop is expected)
             return t, None, exc
+        if res is None:                                   # @security (5): a run lost to the provider, with its cause
+            why = 'the runner stopped' if _gate_stopped(gate) else f'the provider stopped it ({retries} resumes)'
+            return t, None, _ProviderStop(why)
+        return t, res, None
 
     def close(b):
         out = results[b]
@@ -688,44 +692,49 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
         status[b] = 'closed'
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        inflight = set()
-        open_blocks()
-        while True:
-            if _gate_stopped(gate):
-                queue.clear()                            # queued arms never start after a full stop
-            while queue and len(inflight) < workers:
-                inflight.add(pool.submit(task, queue.popleft()))
-            if not inflight:
-                if gate is not None and getattr(gate, 'state', None) == 'draining' and not remaining:
+        try:
+            inflight = set()
+            open_blocks()
+            while True:
+                if _gate_stopped(gate):
+                    queue.clear()                            # queued arms never start after a full stop
+                while queue and len(inflight) < workers:
+                    inflight.add(pool.submit(task, queue.popleft()))
+                if not inflight:
+                    if gate is not None and getattr(gate, 'state', None) == 'draining' and not remaining:
+                        gate.finish_drain()
+                    break
+                done, _ = wait(inflight, return_when=FIRST_COMPLETED)
+                for f in done:
+                    inflight.discard(f)
+                    (b, _d, _seed, _pos, label), res, exc = f.result()
+                    results[b][label] = res
+                    if exc is not None:
+                        failures[f'{b}/{label}'] = f'{type(exc).__name__}: {exc}'
+                        if not isinstance(exc, _halt_types()):
+                            errors.append(exc)               # not a stop: a fault, re-raised after the pool joins
+                            if gate is not None and hasattr(gate, 'full_stop'):
+                                gate.full_stop(f'error in {b}/{label}: {type(exc).__name__}')
+                    remaining[b] -= 1
+                    if remaining[b] == 0:
+                        del remaining[b]
+                        stopped = _gate_stopped(gate)          # a block in flight at a full stop counts for no family
+                        try:
+                            close(b)                           # the X20 checks run either way (abm m1)
+                        except ReplayMismatch as exc:
+                            errors.append(exc)
+                            if gate is not None and hasattr(gate, 'full_stop'):
+                                gate.full_stop(f'control mismatch in block {b}')
+                        if stopped:
+                            status[b] = 'open'
+                if not _gate_stopped(gate):
+                    open_blocks()
+                if gate is not None and getattr(gate, 'state', None) == 'draining' and not remaining and not inflight:
                     gate.finish_drain()
-                break
-            done, _ = wait(inflight, return_when=FIRST_COMPLETED)
-            for f in done:
-                inflight.discard(f)
-                (b, _d, _seed, _pos, label), res, exc = f.result()
-                results[b][label] = res
-                if exc is not None:
-                    failures[f'{b}/{label}'] = f'{type(exc).__name__}: {exc}'
-                    if not isinstance(exc, _halt_types()):
-                        errors.append(exc)               # not a stop: a fault, re-raised after the pool joins
-                        if gate is not None and hasattr(gate, 'full_stop'):
-                            gate.full_stop(f'error in {b}/{label}: {type(exc).__name__}')
-                remaining[b] -= 1
-                if remaining[b] == 0:
-                    del remaining[b]
-                    stopped = _gate_stopped(gate)          # a block in flight at a full stop counts for no family
-                    try:
-                        close(b)                           # the X20 checks run either way (abm m1)
-                    except ReplayMismatch as exc:
-                        errors.append(exc)
-                        if gate is not None and hasattr(gate, 'full_stop'):
-                            gate.full_stop(f'control mismatch in block {b}')
-                    if stopped:
-                        status[b] = 'open'
-            if not _gate_stopped(gate):
-                open_blocks()
-            if gate is not None and getattr(gate, 'state', None) == 'draining' and not remaining and not inflight:
-                gate.finish_drain()
+        except BaseException as exc:                   # @security (2): stop every run before the pool joins
+            if gate is not None and hasattr(gate, 'full_stop'):
+                gate.full_stop(f'the scheduler stopped: {type(exc).__name__}')
+            raise
     for b, st in status.items():
         if st == 'open':
             status[b] = 'abandoned'                      # in flight at a full stop: counts for no family (X19)
@@ -736,7 +745,11 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
 
 def _halt_types():
     from baseagent.production import llm_runner as LR
-    return (LR.Halted,)
+    return (LR.Halted, _ProviderStop)
+
+
+class _ProviderStop(Exception):
+    """A run that could not finish (InfrastructureInterrupt after its resumes, or a cap hit): recorded, not raised."""
 
 
 # ------------------------------------------------------------------------------------------------ the controls (X20)
@@ -1116,13 +1129,24 @@ class _CellGate:
                 raise LR.Halted(f'the runner is stopped: {self.final}')
             if self._key(run) in self.breached:
                 raise LR.ReasoningBreach(f'run {self._key(run)} breached; it makes no further call')
+        self._begin_attempt()                                 # @security (4): nothing outlives its attempt
         if self.capped:
             return None                                       # every call after a cap hit is refused (S2)
         st = self._setting_of(run)
         self._run = run
         from baseagent.production import spend as SP
         wc = SP.worst_case(self.snap, self.pin, self.bes[st]._request(text), self.max_tokens[st])
-        return self._reserve(run, rid, wc)
+        got = self._reserve(run, rid, wc)
+        if got is None:
+            return None                                       # this call hit the cap: a budget stop, as before
+        with self.lock:                                       # @security (3): a peer's stop during the reservation
+            if self.state == 'halted':
+                self._begin_attempt()
+                raise LR.Halted(f'the runner is stopped: {self.final}')
+        return got
+
+    def _begin_attempt(self):
+        self._settle_halt = None
 
     def settle(self, run, req, recv):
         return self._settle(req, recv)
@@ -1439,6 +1463,10 @@ class ConfirmatoryGate(_CellGate):
             raise
         return {'exp2_reserve': wc, 'exp2_ledger': lid}
 
+    def _begin_attempt(self):
+        super()._begin_attempt()
+        self.ledger.permit.disarm()
+
     def _settle(self, req, recv):
         try:
             if 'exp2_ledger' in req:
@@ -1474,6 +1502,26 @@ def confirmatory_paths(p):
     return base / 'ledger.jsonl', base / 'journals' / p['plan_sha256'][:12]
 
 
+def _prior_stop(jd):
+    """A previous invocation's stop under the journals folder: its summary records a stop, or a journal holds a halt
+    record. Returns {'why', 'sha256'} (the sha256 of the summary, or of the halted journals' names), or None."""
+    jd = pathlib.Path(jd)
+    sp = jd / 'summary.json'
+    if sp.is_file():
+        try:
+            summ = json.loads(sp.read_text())
+        except ValueError:
+            summ = {'stopped': 'an unreadable summary'}
+        if summ.get('stopped') or summ.get('breaches') or summ.get('capped'):
+            return dict(why=str(summ.get('stopped') or 'breaches recorded'), sha256=_sha_file(str(sp)))
+    halted = sorted(str(f.relative_to(jd)) for f in jd.glob('block-*/*.jsonl')
+                    if any('"j": "halt"' in ln or '"j":"halt"' in ln for ln in f.read_text().splitlines()))
+    if halted:
+        return dict(why=f'halt records in {len(halted)} journal(s)',
+                    sha256=hashlib.sha256('\n'.join(halted).encode()).hexdigest())
+    return None
+
+
 def confirmatory_run(p, key, journal_dir=None):
     """E2-12's entry point, for the plan `p` (confirmatory_plan): the gate first (identity.require_confirmatory_exp2,
     again on every client build), then the plan's blocks in the confirmatory namespace, skipping every block whose
@@ -1495,6 +1543,11 @@ def confirmatory_run(p, key, journal_dir=None):
         extra = dict(plan_sha256=p['plan_sha256'], shape_sha256=p['shape_sha256'],
                      code_sha256=p['binding']['code_sha256'], commit=p['binding']['commit'],
                      python=sys.version.split()[0], renderer=RENDERER_VERSION)
+        prior = _prior_stop(jd)                               # @security (1): halts until the PI rules
+        if prior is not None and rec.get('resume_after_stop') != prior['sha256']:
+            raise RuntimeError(f"the confirmatory runner refuses: a previous invocation stopped ({prior['why']}); it "
+                               "resumes only when the approval records the PI's ruling (resume_after_stop = "
+                               f"{prior['sha256']})")
         conf = p['concurrency']['confirmatory']
         todo = []
         for b in p['blocks']:
