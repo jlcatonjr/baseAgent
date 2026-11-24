@@ -79,7 +79,7 @@ def test_the_ledger_gate_reserves_per_cell_arms_one_permit_and_stops(R):
     assert "no reservation armed" in g["second_consume"]           # @security condition 3: one permit
     assert "only a ready plan" in g["not_ready_refused"]
     assert g["cost_above_reservation"].startswith("Halted: cost-above-reservation")   # condition 4
-    assert g["cap_returns_none"] is True and g["after_cap_no_call"] is True
+    assert g["cap_returns_none"] is True and g["after_cap_no_call"].startswith("Halted: the runner is stopped: cap")
     assert g["served_other"].startswith("Halted: served") and "'Azure'" in g["served_other"]
 
 
@@ -114,7 +114,8 @@ def test_confirmatory_run_end_to_end(R):
                              "secondary (X16, X23)": [1]}
     assert r["skips_existing"] is True                            # every block's folder is written once
     assert r["key_never_written"] is True                         # @security condition 10
-    assert r["breach"].startswith("ReasoningBreach") and r["halt_record"] is True and r["stop_in_summary"] is True
+    assert r["breach_stopped"].startswith("a second breach")      # D3: the first drained, the second full-stopped
+    assert r["breaches"] == 2 and r["halt_records"] == 2 and r["block2_status"] == "abandoned"
     assert "the ledger" in r["missing_ledger"] and "is missing" in r["missing_ledger"]   # condition 4
 
 
@@ -140,3 +141,68 @@ def test_a_resume_without_a_gate_is_refused(R):
     r = R["resume"]
     assert "behind a ledger gate" in r["in_scope_no_gate"]
     assert "only through pilot_run" in r["out_of_scope"]
+
+
+def test_a_breach_drains_no_new_block_opens_and_the_open_blocks_finish(R):
+    """X19 as amended (the PI, 24 Nov), X26; @security D1-D2: concurrent, 4 workers and 2 blocks in flight."""
+    d = R["drain"]
+    assert d["breaches"] == 1 and d["state"] == "halted" and d["stopped"].startswith("drained after reasoning breach")
+    assert d["block6_folder"] is False and "6" not in d["statuses"]            # no block opens while draining
+    assert set(d["statuses"].values()) == {"closed"}                         # the open blocks finished
+    breached = [f for f, blocks in d["complete"].items() if len(blocks) == 1]
+    assert len(breached) == 1                                                # only the breached cell's family lost a block
+    assert all(len(blocks) == 2 for f, blocks in d["complete"].items() if f not in breached)
+
+
+def test_concurrent_runs_are_the_sequential_runs(R):
+    c = R["concurrency"]
+    assert c["same_runs"] is True and c["same_schedules"] is True and c["same_status"] is True
+
+
+def test_the_verdict_is_per_thread_and_fails_closed(R):
+    c = R["concurrency"]
+    assert c["verdicts"] == {"LC-0": True, "LC-0-M": False} and c["unset_fails_closed"] is True
+
+
+def test_the_gate_state_machine(R):
+    """@security D2, D5, S2: no block opens while draining; a breached run is refused, its peers proceed; the drain's
+    deadline and a cap hit during a drain are full stops."""
+    c = R["concurrency"]
+    assert c["no_block_while_draining"] is True and c["peer_proceeds"] is True
+    assert c["breached_run_refused"].startswith("ReasoningBreach")
+    assert c["deadline_full_stop"].startswith("Halted") and c["deadline_state"] == "halted"
+    assert c["cap_during_drain"] is True
+
+
+def test_concurrency_bounds_and_the_backoff(R):
+    """@security S7, S8: bounds refused; the backoff waits before a retry of a transport failure, caps Retry-After,
+    ignores malformed settings, never waits after a breach, and does nothing without llm.retry_backoff."""
+    c = R["concurrency"]
+    assert "from 1 to 48" in c["bounds"] and "from 1 to 4" in c["bounds"]
+    assert c["delays"] == [2.0, 4.0, 8.0] and c["no_wait_for_breach"] == 0.0
+    assert c["retry_after_capped"] == 120.0 and c["malformed"] == 0.0
+    assert c["waits_with"] == [2.0] and c["waits_without"] == []
+
+
+def test_a_stopped_runner_restarts_only_after_a_recorded_ruling(R):
+    """@security (1): the hashed rule says the runner halts until the PI rules."""
+    d = R["drain"]
+    assert "a previous invocation stopped" in d["restart_refused"] and "resume_after_stop" in d["restart_refused"]
+    assert d["resumed_after_ruling"] is True
+
+
+def test_stops_escapes_lost_runs_and_the_pilot(R):
+    """@security (2), (5), D4."""
+    s = R["stops"]
+    assert s["escaped"] == "raised" and s["escape_state"] == "halted"
+    assert s["escape_final"].startswith("the scheduler stopped: SystemExit")
+    assert s["lost_cause"] == ["_ProviderStop"] and s["lost_status"] == {"10": "closed"} or s["lost_status"] == {10: "closed"}
+    assert s["pilot_breach"].startswith("ReasoningBreach") and s["pilot_state"] == "halted"
+
+
+def test_the_drains_limit_covers_its_worst_case(R):
+    """The PI (24 Nov, evening): the drain's time limit is long enough for the open blocks to finish at the worst case."""
+    p = R["plan"]
+    assert p["drain_hours"] == 40.0
+    assert "shorter than its worst case 40.0 h" in p["drain_too_short"][0]
+    assert "seconds_per_call_bound is not set" in p["bound_unset"][0]

@@ -138,6 +138,28 @@
       "pin": "openai",
       "served_provider": "OpenAI",
       "note": "E2-12: the model every Experiment 2 LLM cell calls (X18): its core profile is the uniformity manifest's, the endpoint pin is fixed with fallbacks off, and every reply must name this provider and model"
+    },
+    "concurrency": {
+      "max_workers": 48,
+      "max_blocks_in_flight": 4,
+      "drain_deadline_hours": 48,
+      "confirmatory": {
+        "workers": null,
+        "blocks_in_flight": null
+      },
+      "note": "E2-13 (X19 as amended, X27): upper bounds on runs at a time and blocks in flight (hashed into the plan's shape); the confirmatory runs' exact values are fixed at the freeze from the throughput probe's clean level (no run stopped by a provider error, under 1% of attempts retried; it may be lowered, never raised, before the counts); a drain after a confirmatory breach ends at its deadline as a full stop; seconds_per_call_bound (per setting; the operator's, at the freeze, from the throughput probe: the worst observed seconds per successful call, retries and waits included) sizes the worst-case drain, and the plan is not ready unless drain_deadline_hours covers it (the PI, 24 Nov 2026)",
+      "seconds_per_call_bound": {
+        "none": null,
+        "low": null,
+        "medium": null
+      }
+    },
+    "retry_backoff": {
+      "base_s": 2,
+      "factor": 2,
+      "cap_s": 120,
+      "jitter": 0.25,
+      "note": "E2-13 (@security S7): the decider's wait before retrying a transport failure or backend-unavailable; Experiment 1's configurations have none"
     }
   },
   "llm_cells": {},

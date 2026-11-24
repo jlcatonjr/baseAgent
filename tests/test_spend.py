@@ -152,3 +152,26 @@ def test_common_root_is_the_main_checkout():
     assert SP.common_root(ROOT / "pyproject.toml").is_dir()
     with pytest.raises(SP.Refused, match="not in a git checkout"):
         SP.common_root("/")
+
+
+def test_a_permit_is_per_thread_and_bound_to_its_reservation(tmp_path):
+    """E2-13, @security S4: the reservation arms the reserving thread's permit with its id and run key; a transport
+    call from any other thread finds none and is refused; disarm clears it after the attempt."""
+    import threading
+    L = _ledger(tmp_path)
+    rid = L.reserve(0.1, "b1/LC-0", "r1")
+    assert L.permit.armed() == (rid, "abc123def456/b1/LC-0") and len(rid) == 16
+    other = []
+    t = threading.Thread(target=lambda: other.append(pytest.raises(SP.Refused, L.permit.consume) and "refused"))
+    t.start()
+    t.join()
+    assert other == ["refused"]
+    L.permit.disarm()
+    with pytest.raises(SP.Refused, match="no reservation armed"):
+        L.permit.consume()
+
+
+def test_reservation_ids_are_random(tmp_path):
+    L = _ledger(tmp_path, caps={"b1/LC-0": 100.0}, total=100.0)
+    ids = {L.reserve(0.01, "b1/LC-0", "r") for _ in range(50)}
+    assert len(ids) == 50

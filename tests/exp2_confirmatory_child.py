@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import types
 
 ROOT = pathlib.Path(sys.argv[1])
@@ -63,6 +64,8 @@ def ready_caps(none=50.0, low=100.0, approval=200.0):
     S.CFG["settings"]["low"]["cap_usd_per_run"] = low
     S.CFG["settings"]["medium"]["cap_usd_per_run"] = low
     S.CFG["spend_cap_usd_per_run"] = approval
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 1, "blocks_in_flight": 1}
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"] = {"none": 1.0, "low": 1.0, "medium": 1.0}
 
 
 def restore():
@@ -123,6 +126,14 @@ def plan_checks():
     out["cap_below_worst_run"] = [r for r in S.confirmatory_plan([1])["not_ready"] if "below its worst-case" in r][:1]
     ready_caps(low=500.0)
     out["cap_above_approval"] = [r for r in S.confirmatory_plan([1])["not_ready"] if "above spend_cap" in r][:1]
+    ready_caps()
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 1, "blocks_in_flight": 4}
+    S.CFG["llm"]["concurrency"]["drain_deadline_hours"] = 24
+    short = S.confirmatory_plan([1])                     # 4 blocks of 12 runs at 3,000 s each, one worker: 40 h
+    out["drain_too_short"] = [x for x in short["not_ready"] if "shorter than its worst case" in x][:1]
+    out["drain_hours"] = short["worst_case_drain_hours"]
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"] = {"none": 1.0, "low": None, "medium": None}
+    out["bound_unset"] = [x for x in S.confirmatory_plan([1])["not_ready"] if "seconds_per_call_bound" in x][:1]
     ready_caps()
     r = S.confirmatory_plan([1, 2])
     out["ready"] = r["ready"]
@@ -201,7 +212,7 @@ def gate_checks():
     tiny = dict(tiny, ready=True)                             # the cap check is the ledger's, not the plan's, here
     c = S.ConfirmatoryGate(tiny, d / "tiny.jsonl", SP.Permit())
     out["cap_returns_none"] = c.before_request(FakeRun(), 1, "a card " * 100) is None and c.capped
-    out["after_cap_no_call"] = c.before_request(FakeRun("LU-0"), 2, "a card") is None
+    out["after_cap_no_call"] = stopped(lambda: c.before_request(FakeRun("LU-0"), 2, "a card"))   # a full stop
     ready_caps()
     served = S.ConfirmatoryGate(p, d / "ledger.jsonl", SP.Permit())
     out["served_other"] = stopped(lambda: served.after_receipt(FakeRun(), {"rid": 1, "meta": dict(CLEAN, provider="Azure")}))
@@ -327,14 +338,17 @@ def run_checks():
         out["skips_existing"] = s2["skipped"] == [1]
         blob = "".join(f.read_text() for f in jd.rglob("*") if f.is_file())
         out["key_never_written"] = SECRET not in blob
-        # a breach in a none cell stops the runner; its journal holds the halt record
+        # every reply carries reasoning: the first breach drains, the second (another run) is a full stop (D3)
         meta["value"] = REASONED
-        out["breach"] = stopped(lambda: S.confirmatory_run(dict(p, blocks=[2]), SECRET))
-        recs = []
+        s3 = S.confirmatory_run(dict(p, blocks=[2]), SECRET)
+        halts = []
         for f in (jd / "block-2").glob("*.jsonl"):
-            recs += [json.loads(x) for x in f.read_text().splitlines()]
-        out["halt_record"] = any(r.get("j") == "halt" for r in recs)
-        out["stop_in_summary"] = "ReasoningBreach" in (json.loads((jd / "summary.json").read_text()).get("stopped") or "")
+            if any(json.loads(x).get("j") == "halt" for x in f.read_text().splitlines()):
+                halts.append(f.stem)
+        out["breach_stopped"] = s3["stopped"] or ""
+        out["breaches"] = len(s3["breaches"])
+        out["halt_records"] = len(halts)
+        out["block2_status"] = s3["status"].get("2") or s3["status"].get(2)
         # journals without a ledger are refused
         ledger.unlink()
         out["missing_ledger"] = refusal(lambda: S.confirmatory_run(dict(p, blocks=[3]), SECRET))
@@ -390,6 +404,200 @@ def resume_checks():
 
 
 check("resume", resume_checks)
+
+
+def drain_checks():
+    """X19 as amended (the PI, 24 Nov), X26: one breach stops only its run; no new block opens; the open blocks finish;
+    then the runner halts. Concurrent (4 workers, 2 blocks in flight) over blocks 4-6: block 6 never opens."""
+    out = {}
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 4, "blocks_in_flight": 2}
+    p = S.confirmatory_plan([4, 5, 6])
+    jd = TMP / "drain" / "journals"
+    ledger = TMP / "drain" / "ledger.jsonl"
+    caught = []
+    real = (ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate)
+
+    class Capture(real[3]):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            caught.append(self)
+
+    def meta_now():
+        return CLEAN if (caught and caught[-1].breaches) else REASONED   # one breach, then clean replies
+
+    class OnceTrader(Trader):
+        def answer(self, prompt):
+            self.meta = meta_now()
+            return super().answer(prompt)
+
+    def fake_client_for(profile, key=None, permit=None):
+        c = DC.endowment_custody(OnceTrader(CLEAN), dict(PROFILE, max_tokens=profile["max_tokens"]),
+                                 budget=10 ** 6)[0]
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    S.confirmatory_paths = lambda plan: (ledger, jd)
+    ID.require_confirmatory_exp2 = lambda s: {"plan": p}
+    LR.client_for = fake_client_for
+    S.ConfirmatoryGate = Capture
+    try:
+        summ = S.confirmatory_run(p, SECRET)
+        out["breaches"] = len(summ["breaches"])
+        out["state"] = summ["state"]
+        out["stopped"] = summ["stopped"] or ""
+        out["statuses"] = {str(k): v for k, v in summ["status"].items()}
+        out["block6_folder"] = (jd / "block-6").exists()
+        out["complete"] = summ["complete"]
+        # @security (1): a stopped runner does not restart until the approval records the PI's ruling
+        out["restart_refused"] = refusal(lambda: S.confirmatory_run(p, SECRET))
+        prior = S._prior_stop(jd)
+        ID.require_confirmatory_exp2 = lambda s: {"plan": p, "resume_after_stop": prior["sha256"]}
+        caught.clear()
+        again = S.confirmatory_run(p, SECRET)
+        out["resumed_after_ruling"] = again["skipped"] == [4, 5] and (jd / "block-6").exists()
+    finally:
+        ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate = real
+        restore()
+    return out
+
+
+check("drain", drain_checks)
+
+
+def stop_checks():
+    """@security (2), (5), D4: an exception escaping the scheduler stops the gate before the pool joins; a run lost to
+    the provider is recorded with its cause; in the pilot any breach is a full stop."""
+    out = {}
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "esc" / "ledger.jsonl", SP.Permit())
+
+    def boom(label):
+        raise SystemExit("an operator's interrupt")
+    d = TMP / "esc"
+    try:
+        S.run_blocks([9], boom, str(d), namespace="confirmatory", gate=g, workers=4, blocks_in_flight=1)
+        out["escaped"] = "not raised"
+    except SystemExit:
+        out["escaped"] = "raised"
+    out["escape_state"] = g.state
+    out["escape_final"] = g.final or ""
+
+    class Down(Trader):
+        def answer(self, prompt):
+            raise RuntimeError("HTTP 503: unavailable")
+    real_sleep = DC._sleep
+    DC._sleep = lambda s: None
+    try:
+        r = S.run_blocks([10], lambda label: DC.endowment_custody(Down(CLEAN), dict(PROFILE, max_tokens=S.settings()[
+            S.cell_setting(label)]["max_tokens"]), budget=10 ** 6)[0], str(TMP / "down"), namespace="confirmatory",
+            workers=4)
+    finally:
+        DC._sleep = real_sleep
+    out["lost_cause"] = sorted({v.split(":")[0] for v in r["failures"].values()})
+    out["lost_status"] = r["status"]
+    PP.ledger_path = lambda d: TMP / d / "ledger.jsonl"
+    pg = S.PilotGate(S.pilot_plan([1], periods=1), cap=1.0)
+    out["pilot_breach"] = stopped(lambda: pg._stop(FakeRun(), {"rid": 1}, "reasoning_present is True"))
+    out["pilot_state"] = pg.state
+    restore()
+    return out
+
+
+check("stops", stop_checks)
+
+
+def concurrency_checks():
+    """E2-13: determinism, thread-local verdicts, the gate's state machine, bounds and the backoff."""
+    import threading
+    out = {}
+    restore()
+    S.CFG["periods_per_run"] = 1
+    # determinism: sequential and concurrent runs of the same blocks give the same runs, schedules and statuses
+    runs = {}
+    for name, w, bif in (("seq", 1, 1), ("conc", 8, 2)):
+        d = TMP / f"det-{name}"
+        d.mkdir()
+        r = S.run_blocks([7, 8], lambda label: client_for_label(label), str(d), namespace="confirmatory",
+                         workers=w, blocks_in_flight=bif)
+        runs[name] = (r, d)
+    (a, da), (b, db) = runs["seq"], runs["conc"]
+    key = lambda res: (res["events"], [(q["prices"], q["efficiency"]) for q in res["periods"]])   # noqa: E731
+    out["same_runs"] = all(key(a["results"][blk][lab]) == key(b["results"][blk][lab])
+                           for blk in a["results"] for lab in a["results"][blk])
+    out["same_schedules"] = all((da / f"block-{x}" / "schedule.json").read_text()
+                                == (db / f"block-{x}" / "schedule.json").read_text() for x in (7, 8))
+    out["same_status"] = a["status"] == b["status"] and set(a["status"].values()) == {"closed"}
+    # thread-local verdicts: each thread sees its own run's cell
+    ready_caps()
+    g = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "tl" / "ledger.jsonl", SP.Permit())
+    seen, barrier = {}, threading.Barrier(2)
+
+    def look(cell):
+        g._run = FakeRun(cell)
+        barrier.wait()
+        seen[cell] = g.reasoning_check()
+    ts = [threading.Thread(target=look, args=(c,)) for c in ("LC-0", LOW)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    out["verdicts"] = seen
+    out["unset_fails_closed"] = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "tl2" / "ledger.jsonl",
+                                                   SP.Permit()).reasoning_check() is True
+    # the state machine
+    h = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "sm" / "ledger.jsonl", SP.Permit())
+    h.state = "draining"
+    called = []
+    out["no_block_while_draining"] = h.open_block(lambda: called.append(1)) is None and not called
+    h.breached.add("b1/LC-0")
+    out["breached_run_refused"] = stopped(lambda: h.before_request(FakeRun("LC-0"), 1, "a card"))
+    out["peer_proceeds"] = h.before_request(FakeRun("LU-0"), 2, "a card") is not None
+    h.drain_deadline = time.time() - 1
+    out["deadline_full_stop"] = stopped(lambda: h.before_request(FakeRun("LU-0"), 3, "a card"))
+    out["deadline_state"] = h.state
+    ready_caps(none=1e-6, low=1e-6, approval=1.0)
+    tiny = dict(S.confirmatory_plan([1]), ready=True)
+    c = S.ConfirmatoryGate(tiny, TMP / "cap" / "ledger.jsonl", SP.Permit())
+    c.state = "draining"
+    out["cap_during_drain"] = c.before_request(FakeRun(), 1, "a card " * 50) is None and c.state == "halted"
+    restore()
+    # bounds
+    out["bounds"] = refusal(lambda: S.check_concurrency(49, 1)) + " | " + refusal(lambda: S.check_concurrency(1, 0))
+    # the backoff: a transport failure waits before its retry; none without llm.retry_backoff
+    cfg = {"base_s": 2, "factor": 2, "cap_s": 120, "jitter": 0}
+    out["delays"] = [DC.backoff_delay(cfg, k, {"kind": "exception"}) for k in (1, 2, 3)]
+    out["no_wait_for_breach"] = DC.backoff_delay(cfg, 1, {"kind": DC.REASONING_BREACH})
+    out["retry_after_capped"] = DC.backoff_delay(cfg, 1, {"kind": "exception", "retry_after": 1e9})
+    out["malformed"] = DC.backoff_delay({"base_s": "x"}, 1, {"kind": "exception"})
+
+    class FlakyTrader(Trader):
+        n = 0
+
+        def answer(self, prompt):
+            FlakyTrader.n += 1
+            if FlakyTrader.n == 1:
+                raise RuntimeError("HTTP 429: API error 429: rate limited")
+            return super().answer(prompt)
+    waits = []
+    real_sleep = DC._sleep
+    DC._sleep = waits.append
+    try:
+        for name, bk in (("with", {"base_s": 2, "factor": 2, "cap_s": 120, "jitter": 0}), ("without", None)):
+            FlakyTrader.n = 0
+            waits.clear()
+            if bk is None:
+                S.CFG["llm"].pop("retry_backoff", None)
+            else:
+                S.CFG["llm"]["retry_backoff"] = bk
+            cl = DC.endowment_custody(FlakyTrader(CLEAN), dict(PROFILE, max_tokens=64), budget=10 ** 6)[0]
+            S.Run("symmetric", "LC-0", None, 3, periods=1, client=cl).run()
+            out[f"waits_{name}"] = list(waits)
+    finally:
+        DC._sleep = real_sleep
+        restore()
+    return out
+
+
+check("concurrency", concurrency_checks)
 
 
 # ---------------------------------------------------------------- the armed transport
