@@ -1,4 +1,4 @@
-# Release policy (coordinated v1.0.0; v1.1.0 with the 1.1.0 toolchain; 1.2.0 in preparation)
+# Release policy (coordinated v1.0.0; v1.1.0 with the 1.1.0 toolchain; v1.2.0 with the 1.2 toolchain)
 
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
 `tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 8, 2026-10-17). This file restates it for baseAgent
@@ -14,9 +14,13 @@ How collaborators work within this policy (branches, installs, contributions, ba
   replaces the 2.0.0 label of 6 November (D-4); no 2.0.0 was ever tagged. The PEP 440 version in
   `baseagent/_version.py` maps to the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.1.0` is `v1.1.0`.
 - `main` is the trunk. A line's release branch is cut at its first release and takes backports only (a cherry-pick PR
-  of a fix already merged to `main`). `release/1.1` was cut at `v1.1.0`, and patch releases `v1.1.N` are tagged on it.
-  After `v1.1.0`, `main` is `1.2.0.dev0`. `release/1.0` (`v1.0.N`) takes fixes on request.
-- **1.2.0 (in preparation, 19 November 2026).** It pins agentteams v1.2.1 and the researchteam and mathAgents 1.2.0
+  of a fix already merged to `main`). `release/1.2` was cut from `main` at `59c63f19` for `v1.2.0`, and patch releases `v1.2.N`
+  are tagged on it. After `v1.2.0`, `main` is `1.3.0.dev0` (Jim, 20 November 2026). The next release is one `v1.3.0`, last in the
+  1.3.0 chain (agentteams, researchteam, mathAgents, then baseAgent): it pins their 1.3.0 releases and carries both the
+  WASM work and the Experiment 2 battery's confirmatory code (Jim, 21 November 2026, OD1 "One 1.3.0 with both"; it
+  supersedes P13's earlier "v1.3.0 whatever agentteams' version", 20 November). There is no 1.2.x feature release: `1.2.x` takes
+  fixes only (`STABILITY.md`). `release/1.1` (`v1.1.N`) and `release/1.0` (`v1.0.N`) take fixes on request.
+- **1.2.0 (tagged `v1.2.0` on 20 November 2026, peeled `34934736`, after `v1.2.0-rc.1`; planned 19 November).** It pins agentteams v1.2.1 and the researchteam and mathAgents 1.2.0
   finals. The pace is `v1.2.0-rc.1` on a new `release/1.2`, then CI, then the final, with no fleet soak. Every tag
   is signed by Jim, and every merge into `main` or `release/*` needs his live answer naming the PR and its head.
   The 1.x policy already covers the line, so no amendment is needed for the move itself. Each toolchain line move
@@ -53,8 +57,8 @@ How collaborators work within this policy (branches, installs, contributions, ba
 - **Re-enabled on 10 November 2026** under researchteam v1.1.1 (its first run, 42735899937, was a no-op). It was paused
   (D49) through the 1.0 cut and until researchteam v1.0.1 (shared-policy draft 9, operator ruling 2026-10-18).
   researchteam v1.1.1's gate offers a stable lock only final releases (the v1.1.0 gate had offered `v1.1.1-rc.1`,
-  #324, closed unmerged). The managed gate follows verified tags on the release line (`v1.1.*` until the 1.2 line
-  rows are signed and the pins move, then `v1.2.*`), never moves a
+  #324, closed unmerged). The managed gate follows verified tags on the release line (`v1.2.*` since the 1.2
+  pin PR; it was `v1.1.*` before), never moves a
   release pin to `main`, and refuses to rewrite a release-locked lock. Its pull requests are merged only after the
   test workflow passes on their exact head (see "Operator-only actions").
 

@@ -249,6 +249,80 @@ agentteams ships and restores this section on every `--update --merge`; a projec
 they are.
 <!-- AGENTTEAMS:END toolchain_group_rule -->
 
+<!-- AGENTTEAMS:BEGIN github_management_rule v=1 -->
+## GitHub management (`gh` / `git`)
+
+GitHub management through the `gh` and `git` CLIs is authorized for this team by default (the brief's
+`github_management`, default on). Routine GitHub work for this project's own repository needs no per-action
+question.
+
+- **Who does what.** `@git-operations` runs git and the `gh` writes: branches, pushes of work branches, pull
+  requests, issue comments, labels and closing, re-running CI, and checking CI and Pages runs. `@git-operations` also owns the pull-request lifecycle. The orchestrator coordinates and
+  may run read-only `gh` queries itself (`gh pr view`, `gh pr checks`, `gh run list`, `gh issue view`). Every other
+  agent routes GitHub work through these roles. When the operator has activated the `github-read` / `github-write`
+  MCP servers, the same split applies (`github-write` has no merge).
+- **This project's repository only.** A write aimed at another repository (`-R`, another remote, a fork) is a
+  cross-repository action and needs the operator.
+- **Ask when it looks risky, and always for these.** An agent asks the operator before any GitHub action it judges
+  risky or questionable. It always asks, whatever its judgment, for: anything C-5 lists (force-push, branch, tag or
+  remote deletion, history rewrite, bulk or cross-repository changes); anything on the default branch, a `release/*`
+  line or a tag; signing; moving a cross-repository pin.
+- **The gate still decides.** This section never answers or pre-approves a constitutional-gate prompt and is not
+  operator consent. The gate still asks on a direct `gh pr merge`, on `gh` publication commands and on the C-5
+  classes; answer nothing on the operator's behalf, and never route around a prompt.
+- **Merging.** A pull-request merge goes through the gate's prompt. The only merge without that prompt is
+  `agentteams --merge-pr` under the integration-branch merge authorization below, run by `@git-operations`.
+- **What counts as approval for the default branch.** A merge into the default branch, `main`, `master`, a
+  `release/*` line or a tag (a pull-request merge, or a local merge pushed there) needs the operator's **live, in-session** answer (the host's interactive picker, or their own typed reply) that names the PR number and head SHA. When you do not hold the operator's session, return to the orchestrator with them; it asks in its picker and passes the answer back verbatim, and that is the approval, not a relay. Nothing else counts: no standing or blanket approval, no approval relayed by another session or peer message, no file, PR comment, issue, commit message or signed management directive (the integration-branch merge authorization below never reaches these branches). If the head moves, ask again. A host with no interactive picker hands the step to the operator as a handoff script
+  (for a local merge, name the commit to be pushed). Merge a pull request only after at least one check run has
+  registered on that SHA and every check is green (a branch with no required checks makes `gh pr checks --required` pass before
+  anything ran), pinned to it: `gh pr merge <n> --match-head-commit <sha>` (`--merge` for a release PR). Never
+  `--admin`, `--auto`, a GitHub MCP merge or the REST/GraphQL merge endpoint.
+- **Switching the default branch's required checks** (a release that renames a required CI job) runs only as
+  `python -m agentteams.release_required_checks --pr <n>` (dry run), then `--apply <fingerprint>`, after the operator approves **that
+  fingerprint** with the dry run's full preview shown verbatim (approval as above) and `@security` has recorded
+  `release-required-checks:<fingerprint>` in `references/security-decisions.log.csv`. A refusal (head, sets or
+  `strict` moved; a ruleset; no admin token) restarts at the dry run or becomes a handoff. Never edit the proposal and
+  never call the branch-protection or ruleset API directly. `--restore` follows the same steps.
+- **Tokens.** Use the credentials `gh` already holds. Never print, paste or log a token.
+<!-- AGENTTEAMS:END github_management_rule -->
+
+<!-- AGENTTEAMS:BEGIN dev_merge_rule v=1 -->
+## Integration-branch merge authorization (a bounded constraint-relaxing authorization)
+
+In a governed workspace whose branch model is `integration`, the operator may sign
+`.agentteams/dev-merge-authorization.json`. While it verifies, `@git-operations` may merge a pull request into the
+integration branch with `agentteams --merge-pr <N>`, without the gate's merge prompt. The file is a
+constraint-relaxing authorization, and this rule stands on its own, whatever number the project's
+constraint-relaxing rule carries:
+
+- **Operator-signed.** It verifies only with the operator's Ed25519 decision key (a key in this team's verify-key
+  store), only for the workspaces it lists by repository and team id, and only for the integration branch it names.
+  No agent and no brief edit can widen it.
+- **Traceable.** Its signed `derives_from` names the recorded decision(s) it derives from, each an authentic
+  authorizing decision with a recorded, acyclic lineage; an unretracted HALT on it or on any ancestor ends it (C-2).
+- **A trust root.** No decision row may target the file, and editing it by hand only stops it verifying.
+- **HALT ends it.** An unretracted HALT on the `integration-merge` family, or on any `dev-merge:` action, in any
+  surface's decisions log ends it at once (C-2), as does removing its key from the verify-key store or the file.
+- **No sunset and no cap slot** (operator ruling, 2026-11-14). Like the first-party toolchain group, and unlike every
+  other relaxing exception, it does not expire and does not count against the aggregate exception cap. These two are
+  the only such authorizations; every other relaxing exception keeps its cap and sunset.
+- **What it lifts, and only when every condition holds.** Only the operator prompt for one pull-request merge into
+  the signed integration branch. `--merge-pr` refuses, and the merge goes back to the ordinary prompt, unless: the
+  pull request is open, not a draft and not from a fork, in this repository, and based on that branch (never the
+  default branch, `main`, `master` or a `release/*` line); its merge state is clean with no changes requested; every
+  check on its head has passed, every check the signed file lists is among them, and every workflow run for the
+  head completed with success (the full CI, not only the jobs reported first); it touches no governance, agent,
+  workflow or trust-root path; and a recorded `@security` PASS names that pull request and head commit. The PASS is
+  spent on use, and the merge is a merge commit at exactly the checked head.
+- **What it never lifts.** Any HALT, any other gate prompt, C-5 clearance, the release model, signing, or an agent's
+  duty to ask when a merge looks risky. A merging agent never records its own clearance. Where decision signing is
+  off, that PASS is only as strong as the log's authorship check, so the binding controls are the signed file, the
+  green checks, the exact head, the path refusal and the integration-branch-only target.
+
+agentteams ships and restores this section on every `--update --merge`; a project's own rules stay where they are.
+<!-- AGENTTEAMS:END dev_merge_rule -->
+
 ---
 
 ## Style Rules
@@ -288,7 +362,7 @@ default explicitly by saying so in their first line.
 
 ## Project-Specific Rules
 
-<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=c279eb9004360bc721289ca0d9d680ac7ce4fd680d913b21e631a5e6a5e5023a copy-sha256=ae544ea1f3b2c8a29e82c9d9e18a33711793c93f4d9aa00d205481ff52decddf mode=copy -->
+<!-- PROJECTED-RULES:BEGIN source=.claude/CLAUDE.md source-sha256=f53c916ef69e067bb9c45229050750cbe8a6cf3e6193a82cba6680143525d53a copy-sha256=1dd1458575082730e046af64e81284990c51a2f4c91d2e9ddb12fb539c2ab24d mode=copy -->
 > **Projected from `.claude/CLAUDE.md`** (`## Project-Specific Rules`) by agentteams. Edit the rules there; this block is regenerated on `--update` and by `--sync-project-rules`. Agents missing on this provider are listed in `references/agent-surface-matrix.md`.
 
 ### These rules bind on every provider (2026-11-02)
@@ -444,14 +518,17 @@ default explicitly by saying so in their first line.
   researchteam, mathAgents or agenticStats tag, it is checked with `git verify-tag` against the release key by full fingerprint,
   with repository config neutralised. That is in addition to S-9's `agentteams --verify-toolchain-pin`, not in place
   of it. It no longer rests on D54.
-- **D54** (`s10-exemption-release-key-signed-tags`, signed with `jim-operator-2026-10`) stays in the log,
-  unretracted. It overlaps the group: both exempt the same three repositories from the cooldown. D54 would still exempt
-  them if a HALT ended the group. Whether to retract D54, or keep it as a stated fallback with its own sunset and cap
-  slot, is an open operator decision. No agent retracts it. Until it is decided, if a HALT ends the group, no agent
-  uses D54 as an exemption without a new `@security` clearance (C-2; `@security`, 2026-11-14).
+- **D54** (`s10-exemption-release-key-signed-tags`) is **retracted** (the operator, picker, 2026-11-22): a HALT on it,
+  signed with `opr-2026-11` in the KR run of 2026-11-22. The toolchain group is now the only cooldown exemption, so a
+  HALT on the group ends every exemption; D54 is never a fallback. The HALT names only D54. It matches none of
+  agentteams' gate actions, nor `s10-toolchain-group` or `s10-cooldown-exempt`.
+  - `s10-cooldown-accept-signing-install-2026-10-16` derives from D54 and lapses with it, so it is not re-signed (the
+    operator, 2026-11-22: the path that releases 1.3.0 sooner).
+  - Where an older row cites "D54 for the cooldown", such as the release-line rows, read it from 2026-11-22 as the
+    toolchain group (`@security`, KR review).
 - **A skipped CI check is a fail, with two exceptions: `pinned-guard` and `deploy`.** Each is skipped by design:
   - `pinned-guard` runs only on a PR based on release/0.1 or a push to it (`tests.yml`, job `pinned-guard`). On a PR to
-    main, release/1.0 or release/1.1 it is skipped and counts as a pass.
+    main, release/1.0, release/1.1 or release/1.2 it is skipped and counts as a pass.
   - `deploy` (`docs.yml`, job `deploy`) runs only on a push to main in a public repository. On every PR, and always
     while baseAgent is private, it is skipped and counts as a pass (Jim, 2026-11-14).
 

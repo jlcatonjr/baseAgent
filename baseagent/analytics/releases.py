@@ -46,7 +46,13 @@ KEY_DIR = REPO / ".github" / "agents" / "references" / "authorized-verify-keys"
 RELEASE_SCHEMA = "baseagent-release/v1"
 # The only keys a release verifies against: key id -> sha256 of its .pub.pem file's bytes. Rotating the key is a
 # reviewed change to this table (and to KEY_DIR's file), never a file dropped into KEY_DIR.
-PINNED_KEYS = {"jim-operator-2026-10": "faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8"}
+# opr-2026-11 (OD10 rotation, 2026-11-22) is the current signing identity. jim-operator-2026-10 is FROZEN under
+# OD10 and kept here for VERIFICATION ONLY, so records legitimately signed before the freeze (e.g.
+# exp1-defaults-2026-11-12) still verify; it is sign-release.sh, not this table, that stops using it to sign.
+PINNED_KEYS = {
+    "jim-operator-2026-10": "faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8",
+    "opr-2026-11": "d22faa83b674abe6b1e3207a4f13fc17c5ddd367e35e0c60c69163eddbd9dab7",
+}
 # Applied when a record has no `excluded` list: journals are never released by default.
 DEFAULT_EXCLUDED = ("*journal*",)
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")

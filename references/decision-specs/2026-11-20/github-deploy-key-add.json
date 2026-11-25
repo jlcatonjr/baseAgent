@@ -1,0 +1,19 @@
+{
+ "date": "2026-11-20",
+ "verdict": "PASS",
+ "requesting_agent": "security",
+ "author": "operator",
+ "key_id": "jim-operator-2026-10",
+ "derives_from": "security-review-release-push-key",
+ "action_reviewed": "github-deploy-key-add",
+ "scope": "github-deploy-key-add",
+ "effect_grants": "github-deploy-key:write",
+ "effect_targets": "github:jlcatonjr/baseAgent",
+ "effect_relaxes": "",
+ "effect_destructive": "false",
+ "effect_cross_repo": "false",
+ "effect_bulk": "false",
+ "conditions": "Single use: register exactly one deploy key with WRITE access on jlcatonjr/baseAgent, the release push key whose fingerprint is SHA256:J0WwA4n49OB97qadQNd17l0thUpKyYkZe3n++j+yngA (~/.config/agentteams/keys/baseagent-release-push.pub), titled 'baseAgent release push (tag-release.sh, created <date>)', by the operator running tmp/operator/register-release-push-key.sh, which refuses unless this row clears (non-consuming check) and the public key's fingerprint equals the one named here. Purpose: the hardened signer scripts/operator/tag-release.sh (sha256 417d7374...) pushes baseAgent release tags with this key over SSH (IdentitiesOnly, no agent, pinned host key); the release key is never a push key. Review by 2026-12-20, or at the next key rotation: the key is then removed or re-approved. Not covered: any other key, read-only changes to other keys, or removing virtualBoxTestVM (kept, operator ruling 2026-11-20).",
+ "conditions_verified": "yes",
+ "evidence": "ancestor row security-review-release-push-key (2026-11-20T09:00:00Z, .github/agents/references/security-decisions.log.csv); @security ruling release-push-key-2026-11-20 (a signed row is required before registration; grants github-deploy-key:write, targets github:jlcatonjr/baseAgent); operator creation run 2026-11-20"
+}
