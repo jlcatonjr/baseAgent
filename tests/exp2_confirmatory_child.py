@@ -131,6 +131,7 @@ def plan_checks():
     ready_caps()
     S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 1, "blocks_in_flight": 4}
     S.CFG["llm"]["concurrency"]["drain_deadline_hours"] = 24
+    S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]       # the list-scheduling bound alone (E2-14 tests the pauses)
     short = S.confirmatory_plan([1])                     # 4 blocks of 12 runs at 3,000 s each, one worker: 40 h
     out["drain_too_short"] = [x for x in short["not_ready"] if "shorter than its worst case" in x][:1]
     out["drain_hours"] = short["worst_case_drain_hours"]
@@ -631,6 +632,7 @@ def review_checks():
     out = {}
     # (1) the drain's bound: eight equal one-hour runs on three workers take three hours
     ready_caps()
+    S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]       # the list-scheduling bound alone (E2-14 tests the pauses)
     eight = {f"c{i}": "none" for i in range(8)}
     out["drain_8_on_3"] = S.worst_case_drain_hours(3, 1, eight, 3600)
     out["drain_1_on_1"] = S.worst_case_drain_hours(1, 1, {"c": "none"}, 3600)
@@ -981,15 +983,84 @@ def e2_14_checks():
     LR.client_for = fake_client_for
     S.PilotGate = SetGate
     try:
-        a = S.pilot_run(pp, SECRET, journal_dir=str(pj), workers=8, blocks_in_flight=2)
-        out["sets_status"] = {str(k): v for k, v in a["status"].items()}
-        out["sets_stopped"] = [bool(x) for x in a["set_stopped"]]
-        out["sets_one_ledger"] = len({str(g.budget.path) for g in caught}) == 1 and len(caught) == 2
-        out["sets_states"] = [g.state for g in caught]
+        for mode in (False, True):                          # x29_adopted: every stop stops every set until the PI rules
+            caught.clear()
+            S.CFG["periods_per_run"] = 1
+            S.CFG["llm"]["concurrency"]["x29_adopted"] = mode
+            mj = TMP / f"e14-sets-{mode}"
+            mj.mkdir()
+            a = S.pilot_run(pp, SECRET, journal_dir=str(mj), workers=8, blocks_in_flight=2)
+            out[f"sets_status_{mode}"] = {str(k): v for k, v in a["status"].items()}
+            out[f"sets_stopped_{mode}"] = [bool(x) for x in a["set_stopped"]]
+            out[f"sets_states_{mode}"] = [g.state for g in caught]
+            out[f"sets_final2_{mode}"] = caught[1].final or ""
+            out[f"sets_one_budget_{mode}"] = len({id(g.budget) for g in caught}) == 1 and len(caught) == 2
+            out[f"sets_no_secret_{mode}"] = SECRET not in (mj / "summary.json").read_text()
+            S.CFG["llm"]["concurrency"]["x29_adopted"] = False
+        # the shared cap: a tiny cap stops both sets; the ledger never passes it
+        caught.clear()
+        ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 0.001}}
+        PP.ledger_path = lambda d: TMP / "e14-cap-ledger.jsonl"
+        cj = TMP / "e14-cap"
+        cj.mkdir()
+        c = S.pilot_run(pp, SECRET, journal_dir=str(cj), workers=8, blocks_in_flight=2)
+        out["cap_capped"] = c["capped"]
+        out["cap_states"] = [g.state for g in caught]
+        with open(TMP / "e14-cap-ledger.jsonl") as f:
+            out["cap_committed"] = PP._committed(f)
     finally:
         ID.require_pilot_exp2, LR.client_for, S.PilotGate = real
         restore()
+
+    # @security (1): an interrupt of the main thread stops every set before the set pool joins
+    import _thread
+    S.CFG["periods_per_run"] = 1
+    PP.ledger_path = lambda d: TMP / "e14-int-ledger.jsonl"
+    ij = TMP / "e14-int"
+    ij.mkdir()
+
+    def slow_client_for(profile, key=None, permit=None):
+        c = DC.endowment_custody(_slow(CLEAN, 0.2), dict(PROFILE, max_tokens=profile["max_tokens"]), budget=10 ** 6)[0]
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    real2 = (ID.require_pilot_exp2, LR.client_for)
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    LR.client_for = slow_client_for
+    at = {}
+
+    def reserves():
+        try:
+            return sum('"reserve"' in ln for ln in open(TMP / "e14-int-ledger.jsonl"))
+        except OSError:
+            return 0
+
+    def interrupt():
+        at["n"] = reserves()
+        _thread.interrupt_main()
+    threading.Timer(2.0, interrupt).start()
+    try:
+        S.pilot_run(S.pilot_plan([111, 112, 113, 114], periods=1, sets=2), SECRET, journal_dir=str(ij), workers=8,
+                    blocks_in_flight=2)
+        out["interrupt"] = "not raised"
+    except KeyboardInterrupt:
+        out["interrupt"] = "raised"
+    finally:
+        ID.require_pilot_exp2, LR.client_for = real2
+        restore()
+    out["interrupt_extra_reserves"] = reserves() - at.get("n", 0)
+    summ = json.loads((ij / "summary.json").read_text())
+    out["interrupt_stopped"] = summ["stopped"] or ""
+    out["interrupt_no_secret"] = SECRET not in (ij / "summary.json").read_text()
     out["sets_over_bound"] = refusal(lambda: S.check_concurrency(48 * 2, 1))
+    # X27: once the confirmatory level is frozen, the pilot runs at it (workers x sets)
+    real3 = ID.require_pilot_exp2
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 16, "blocks_in_flight": 4}
+    try:
+        out["level_refused"] = refusal(lambda: S.pilot_run(S.pilot_plan([121, 122], periods=1, sets=2), SECRET,
+                                                           journal_dir=str(TMP / "e14-level"), workers=4))
+    finally:
+        ID.require_pilot_exp2 = real3
+        restore()
     return out
 
 

@@ -142,6 +142,7 @@
     "concurrency": {
       "max_workers": 48,
       "max_blocks_in_flight": 12,
+      "x29_adopted": false,
       "drain_deadline_hours": 48,
       "confirmatory": {
         "workers": null,

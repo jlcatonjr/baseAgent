@@ -293,7 +293,7 @@ def test_review_cost_and_provider_stops_with_runs_side_by_side(R):
 # ---------------------------------------------------------------- E2-14 (the PI's D3-07, D3-09; X29, X31)
 def test_e2_14_three_resumes_each_after_its_pause(R):
     e = R["e2_14"]
-    assert e["bound"] == (48, 12) and e["retries"] == [3, 3] and e["pauses"] == [120.0, 600.0, 1800.0]
+    assert list(e["bound"]) == [48, 12] and e["retries"] == [3, 3] and e["pauses"] == [120.0, 600.0, 1800.0]
     assert e["lost_why"] == ["_ProviderStop: the provider stopped it (3 resumes)"]
     assert e["slept"] == {"120.0": 12, "600.0": 12, "1800.0": 12}            # every LLM run of the block, three pauses each
     assert e["resumed_ok"] is True and e["resumed_slept"] == [120.0]
@@ -318,11 +318,30 @@ def test_e2_14_a_fault_stops_every_block_in_flight(R):
 
 
 def test_e2_14_the_pilots_parallel_sets(R):
-    """X29 (pending the PI): each set has its own gate; a breach stops its own set only; one ledger and cap."""
+    """X29 (pending the PI): interleaved sets, one Budget and cap. Until the PI adopts X29 every stop stops every set
+    (@security 3, @agent-computation-expert); once adopted, a reasoning breach stops its own set only."""
     e = R["e2_14"]
-    assert e["set_blocks"] == [[101, 102], [103, 104]]
+    assert e["set_blocks"] == [[101, 103], [102, 104]]
     assert "sets must be an integer from 1 to the number of blocks" in e["sets_refused"]
-    assert e["sets_status"] == {"101": "abandoned", "102": "abandoned", "103": "closed", "104": "closed"}
-    assert e["sets_stopped"] == [True, False] and e["sets_states"] == ["halted", "running"]
-    assert e["sets_one_ledger"] is True
+    assert e["sets_states_False"] == ["halted", "halted"] and e["sets_final2_False"].startswith("another set stopped")
+    assert e["sets_status_False"]["101"] == "abandoned" and e["sets_status_False"]["103"] == "abandoned"
+    assert e["sets_status_True"] == {"101": "abandoned", "103": "abandoned", "102": "closed", "104": "closed"}
+    assert e["sets_stopped_True"] == [True, False] and e["sets_states_True"] == ["halted", "running"]
+    assert e["sets_one_budget_False"] is True and e["sets_one_budget_True"] is True
+    assert e["sets_no_secret_False"] is True and e["sets_no_secret_True"] is True
     assert "workers must be an integer from 1 to 48" in e["sets_over_bound"]
+    assert "the pilot runs at the frozen level: workers x sets must be 16, not 8" in e["level_refused"]
+
+
+def test_e2_14_one_cap_over_the_sets(R):
+    e = R["e2_14"]
+    assert e["cap_capped"] is True and e["cap_states"] == ["halted", "halted"]
+    assert e["cap_committed"] <= 0.001 + 1e-12
+
+
+def test_e2_14_an_interrupt_stops_every_set(R):
+    """@security (1): Ctrl-C stops every set before the set pool joins; at most the calls already out complete."""
+    e = R["e2_14"]
+    assert e["interrupt"] == "raised" and e["interrupt_stopped"].startswith("the pilot stopped: KeyboardInterrupt")
+    assert e["interrupt_extra_reserves"] <= 16                       # the two sets' workers, at most one call each
+    assert e["interrupt_no_secret"] is True

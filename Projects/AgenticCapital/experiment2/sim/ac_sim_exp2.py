@@ -785,6 +785,11 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
         except BaseException as exc:                   # @security (2): stop every run before the pool joins
             if gate is not None and hasattr(gate, 'full_stop'):
                 gate.full_stop(f'the scheduler stopped: {type(exc).__name__}')
+            try:                                       # the closed blocks reach the summary (@agent-computation-expert)
+                exc.run_blocks_result = dict(results=results, failures=failures,
+                                             status={b: ('abandoned' if st == 'open' else st) for b, st in status.items()})
+            except AttributeError:
+                pass
             raise
     for b, st in status.items():
         if st == 'open':
@@ -1002,16 +1007,11 @@ def pilot_plan(blocks, periods=None, code_sha256=None, sets=1):
 
 
 def pilot_sets(blocks, sets):
-    """The planning pilot's blocks in `sets` parallel sets (X29, pending the PI; the operator's scheduling, X28): plan
-    order kept, split into contiguous runs as even as possible (ten blocks in two sets: 1-5 and 6-10)."""
+    """The planning pilot's blocks in `sets` parallel sets (X29, pending the PI; the operator's scheduling, X28),
+    interleaved in plan order (ten blocks in two sets: 1, 3, 5, 7, 9 and 2, 4, 6, 8, 10), so the blocks open close to
+    X19's plan order and a truncation leaves close to a plan-order prefix (@agent-computation-expert)."""
     bl = sorted(blocks)
-    n, k = len(bl), sets
-    out, i = [], 0
-    for j in range(k):
-        size = n // k + (1 if j < n % k else 0)
-        out.append(bl[i:i + size])
-        i += size
-    return out
+    return [bl[j::sets] for j in range(sets)]
 
 
 def verify_pilot(scope):
@@ -1060,6 +1060,7 @@ class _CellGate:
         self.max_tokens = {st: settings()[st]['max_tokens'] for st in used}
         self.capped = False
         self.lock = threading.RLock()
+        self.group = None                                     # the pilot's parallel sets' stop group (X29), if any
         self.state = 'running'
         self.final = None                                     # the cause of the full stop (or of the drain's halt)
         self.breached, self.breaches, self.reasons = set(), [], {}
@@ -1071,17 +1072,46 @@ class _CellGate:
 
     # -- the runner's state
     @property
+    def state(self):
+        """'running', 'draining' or 'halted'; 'halted' too once the stop group of the pilot's sets has stopped (read
+        without any gate's lock, so two sets stopping at once cannot deadlock)."""
+        g = self.group
+        if g is not None and g.final is not None:
+            return 'halted'
+        return self._state
+
+    @state.setter
+    def state(self, v):
+        self._state = v
+
+    @property
+    def final(self):
+        g = self.group
+        if self._final is None and g is not None and g.final is not None:
+            return f'another set stopped: {g.final}'
+        return self._final
+
+    @final.setter
+    def final(self, v):
+        self._final = v
+
+    @property
     def halted(self):
         """The cause, once the runner is stopped (a full stop, or a drain finished); else None."""
         return self.final if self.state == 'halted' else None
 
-    def full_stop(self, why):
-        """Stop every run: the first full stop's cause is kept (D7)."""
+    def full_stop(self, why, own_set=False):
+        """Stop every run: the first full stop's cause is kept (D7). With the pilot's parallel sets (X29) the stop
+        reaches every set through their stop group, except a reasoning breach (`own_set`) once the PI has adopted X29
+        (`llm.concurrency.x29_adopted`); until then every stop stops every set (@security 3; X19)."""
         with self.lock:
-            if self.state != 'halted':
-                self.final = why
-            self.state = 'halted'
+            if self._state != 'halted' and self._final is None:
+                self._final = why
+            self._state = 'halted'
             self.stopped_event.set()
+        g = self.group
+        if g is not None and not (own_set and g.breach_per_set):
+            g.stop(why)
 
     def check_deadline(self, waiting=False):
         """A drain past its time limit while a run of an open block is still running or waiting is a full stop (D5).
@@ -1196,7 +1226,7 @@ class _CellGate:
                 elif self.state == 'draining' and first:
                     self.full_stop(f'a second breach: {reason}')        # D3
                 elif self.state != 'halted':
-                    self.full_stop(reason)                    # the pilot (D4), or a breach after a halt
+                    self.full_stop(reason, own_set=True)      # the pilot (D4; per set once X29 is adopted)
             else:
                 self.full_stop(reason)                        # a provider change, a cost above its reservation
 
@@ -1351,15 +1381,32 @@ class _CellGate:
             self._stop(run, recv, why, kind='cost-above-reservation')
 
 
+class StopGroup:
+    """The stop shared by the planning pilot's parallel sets (X29): `stop` records the first cause and sets every
+    gate's stop event. It never takes a gate's lock; each gate reads `final` without a lock (`_CellGate.state`)."""
+
+    def __init__(self, gates, breach_per_set):
+        self.gates, self.breach_per_set = list(gates), bool(breach_per_set)
+        self.lock = threading.Lock()
+        self.final = None
+
+    def stop(self, why):
+        with self.lock:
+            if self.final is None:
+                self.final = why
+        for g in self.gates:
+            g.stopped_event.set()
+
+
 class PilotGate(_CellGate):
     """The planning pilot's spend gate (C5, C6): each attempt reserves its cell's K2 worst case in X15's fixed ledger
     (refused, as a budget stop, when the approved cap would be passed), settles at the reported cost (else at the
     reservation), and every reply's provider and model must be the pinned ones."""
 
-    def __init__(self, plan, cap):
+    def __init__(self, plan, cap, budget=None):
         super().__init__()
         self.PP = PP = _pilot_controls()
-        self.budget = PP.Budget(cap, PP.ledger_path(PILOT_LEDGER_DIR))
+        self.budget = budget or PP.Budget(cap, PP.ledger_path(PILOT_LEDGER_DIR))   # one Budget for every set (@security 2)
         self.cell_settings = plan['cell_settings']
 
     def _reserve(self, run, rid, wc):
@@ -1523,7 +1570,16 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
     with pilot_scope(p, periods):
         rec = ID.require_pilot_exp2(sys.modules[__name__])
         cap = rec['approval']['spend_cap_usd']
-        gates = [PilotGate(p, cap) for _ in range(sets)]           # one ledger file and cap; a gate per set (X29)
+        conf_w = ((CFG['llm'].get('concurrency') or {}).get('confirmatory') or {}).get('workers')
+        if isinstance(conf_w, int) and workers * sets != conf_w:   # X27: the pilot runs at the confirmatory level
+            raise ValueError(f'the pilot runs at the frozen level: workers x sets must be {conf_w}, not '
+                             f'{workers * sets}')
+        budget = PP.Budget(cap, PP.ledger_path(PILOT_LEDGER_DIR))
+        gates = [PilotGate(p, cap, budget=budget) for _ in range(sets)]   # one Budget and cap; a gate per set
+        if sets > 1:
+            group = StopGroup(gates, (CFG['llm'].get('concurrency') or {}).get('x29_adopted') is True)
+            for g in gates:
+                g.group = group
         jd = journal_dir or os.path.join(str(PP.common_root()), 'tmp', PILOT_LEDGER_DIR, 'journals',
                                          p['plan_sha256'][:12])
         os.makedirs(jd, exist_ok=True)
@@ -1553,16 +1609,25 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
                 stops[i] = gates[i].final or f'{type(e).__name__}: {e}'
                 errs[i] = e
                 parts[i] = getattr(e, 'run_blocks_result', parts[i])
+        def stop_all(e):
+            for i, g in enumerate(gates):
+                g.full_stop(f'the pilot stopped: {type(e).__name__}')
+                stops[i] = stops[i] or g.final
         try:
             if len(gates) == 1:
                 one(0)
             else:
+                from concurrent.futures import wait as _wait
                 with ThreadPoolExecutor(max_workers=len(gates)) as sp:   # each set's pool joins inside (S6)
-                    list(sp.map(one, range(len(gates))))
+                    futs = [sp.submit(one, i) for i in range(len(gates))]
+                    try:
+                        while not all(f.done() for f in futs):
+                            _wait(futs, timeout=0.5)       # short waits, so an interrupt is seen within half a second
+                    except BaseException as e:             # @security (1): every set stops before the join
+                        stop_all(e)
+                        raise
         except BaseException as e:                         # an interrupt of the caller stops every set
-            for i, g in enumerate(gates):
-                g.full_stop(f'the pilot stopped: {type(e).__name__}')
-                stops[i] = stops[i] or g.final
+            stop_all(e)
             raise
         finally:
             ran = dict(results={}, status={}, failures={})
