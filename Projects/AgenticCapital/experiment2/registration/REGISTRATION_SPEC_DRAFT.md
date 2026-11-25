@@ -36,6 +36,11 @@ D3-01–D3-15, E3-A–E3-C and X29–X32):
 - §10: the (c) controls confirmed (D3-10). §11: the pilot's worst case corrected to $327.27 and its headroom; X31.
   §12: deviations accepted, with the before-or-after-outcome-data flag (D3-11).
 - §13: only the open items remain, numbered for a reply form.
+- **After review** (the conflict audit and the ABM methodology review of draft 4, 25 November 2026): the code facts
+  follow E2-14 (three resumes, `llm.resume.pauses_s`, `STOPPING_RULES['fault']`, `max_blocks_in_flight` 12,
+  `pilot_sets`); a control mismatch registered as a full stop; X29 (a) worded as a note beside the unchanged X19 quote;
+  the fallback's sequence stated step by step; X30's recommendation changed to a reply-level share; the loss allowance
+  taken over families, with no top-up; the permutation seed's encoding and generator; and five methodological notes.
 
 ## 1. Question and target patterns (E-DOC-04)
 
@@ -70,11 +75,18 @@ times make four unworkable, the rules-stated pair (LC-R-M, LU-R-M) is dropped be
   four weeks at the clean level (X27).
 - **The level if the pair is dropped (D3-15):** the secondary family's two remaining contrasts (LC-0-M, LU-0-M) move
   to 2.5% each, keeping the family's 5%, since the pair would go before any confirmatory data.
-- **OPEN (the PI): the count the four-week calendar is computed at.** The calendar needs a number of blocks, and the
-  counts are set after the fallback. Options: (a) the count the §9 procedure gives with all twelve cells kept;
-  (b) the floor of 100 runs a cell. *The agents recommend (a):* it is the count the confirmatory runs would actually
-  need with the pair kept, so it asks the question the fallback is for; (b) would understate the calendar whenever the
-  procedure's count is above the floor.
+- **The fallback's sequence (the agents' proposal):**
+  1. compute the count with all twelve cells, every secondary contrast at 1.25%, using the upper bound and the loss
+     allowance (§9);
+  2. compute the confirmatory runs' calendar from that count, at the clean level, from the pilot's times;
+  3. if that calendar is over four weeks, drop the rules-stated pair and recompute the count with the two remaining
+     secondary contrasts at 2.5%; otherwise keep all four.
+- **OPEN (the PI): confirm the sequence.** Under it, the pilot's variance enters the cut through the count (step 1),
+  as well as its times; the pilot's effect estimates do not. The PI asked for a number fixed now "so the pilot's
+  results can't steer the cut". Options: (a) confirm, accepting that the pilot's variance moves the count and so the
+  calendar; (b) compute the calendar at the floor of 100 runs a cell, so that only the pilot's times enter the cut.
+  *The agents recommend (a):* it asks whether the runs actually needed fit in four weeks, which is what the fallback is
+  for, and no outcome estimate enters it; (b) understates the calendar whenever the count is above the floor.
 
 **X21, ruled `choose` (the operator, 19 November 2026; the PI's question):** `<w>` = `choose`. The code is shown as it
 runs, draw included, and the model chooses the menu price it expects to give the trader the highest earnings this
@@ -227,13 +239,18 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     differences; otherwise 100,000 random sign assignments drawn with replacement, the p-value being (1 + the number at
     least as extreme, in absolute mean) / (1 + 100,000), two-sided. At 100,000 resamples a p-value near 1.25% carries
     a Monte Carlo standard error of about 0.035 percentage points. An alternative is 1,000,000 resamples.
-  - **The seed rule:** one integer fixed and recorded in the registration at the freeze, before any confirmatory run;
-    each contrast's generator is seeded from the SHA-256 of that integer and the contrast's name (for example
-    `LU-0-M vs ZI-U`), so each contrast's draws are fixed, independent of the order the contrasts are computed in, and
-    reproducible from the registration alone.
+  - **The seed rule:** one integer fixed and recorded in the registration at the freeze, before any confirmatory run.
+    For each contrast, the bytes are the UTF-8 encoding of `"<integer>|<contrast name>"` (for example
+    `"<integer>|LU-0-M vs ZI-U"`); the seed is the first 8 bytes of their SHA-256 digest, read as a big-endian unsigned
+    integer; the generator is NumPy's PCG64 with that seed. Each contrast's draws are then fixed, independent of the
+    order the contrasts are computed in, and reproducible from the registration alone.
+  - **Which test decides:** the paired t-test decides each contrast. A disagreement with the permutation test is
+    reported, not acted on.
+  - **What the permutation test's null is:** a sign-flip test assumes the paired differences are symmetric about 0
+    under the null, a stronger hypothesis than an equal mean; that is stated beside its results.
   - **Zero differences and zero variance:** a zero difference flips to itself, so ties need no rule. If every paired
     difference of a contrast is equal, the t statistic is undefined: the mean difference is reported, its interval is
-    that single value, the t-test is reported as undefined, and the permutation p-value (1 when every difference is
+    that single value, labelled "degenerate", the t-test is reported as undefined, and the permutation p-value (1 when every difference is
     zero) is the contrast's result.
 - **Sensitivity parameters (E-PAR-01; D3-12, the PI, 25 November 2026):** none. The reason: the question is Luna
   against its rule in one fixed market, so `quote_turns_per_period` (20), `quiescence_ticks` (8), the price grid's
@@ -251,7 +268,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **Planning pilot:** on fresh seeds, never Experiment 1's, at least 10 blocks, with the four reasoning-on cells
   (X23, X25). It estimates run-to-run variance only, and its runs are excluded from the confirmatory analysis.
 - **Counts (X15):** fixed before any confirmatory run, with a floor of 100 runs per cell. The numbers wait for the
-  planning pilot. The procedure (D3-13, accepted by the PI on 25 November 2026, with two additions):
+  planning pilot. The procedure (D3-13, accepted by the PI on 25 November 2026, with two additions (three requests)):
   - the contrast with the largest required n sets the count;
   - the variance is that of the paired differences (the registered contrasts are within-block; DESIGN-E2-13 §12),
     with each cell's own variance shown beside it;
@@ -268,12 +285,16 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   1.47 times s, so n is about 2.16 times the point-estimate count. Options: (a) 90%; (b) 80% (1.29 times s at k = 10,
   about 1.67 times the count). *The agents recommend (a):* with nine degrees of freedom the point estimate is often
   well below the true SD, and a count set too low cannot be raised once the confirmatory runs start without a
-  deviation (§12); (b) costs less and is the more common choice when a pilot is larger than this one.
+  deviation (§12); (b) costs less and is the more common choice when a pilot is larger than this one. Since the count
+  is the largest over several contrasts, each with its own 90% bound, the count as a whole is more conservative than
+  any single bound's level.
 - **OPEN (the PI, D3-13): the allowance for losses.** A block leaves a family when one of that family's runs is lost
-  to the provider (after its resumes) or breached (X26). The agents' proposal: count = ⌈max(n, 100)/(1 − L)⌉, so the
-  floor of 100 is met by complete blocks, where L is the larger of the pilot's share of blocks lost to that family for
-  those two causes and a floor of 5%. Blocks abandoned at a full stop are not counted in L: a full stop halts the
-  experiment and is reported apart (X19). Options: (a) as proposed, with the 5% floor; (b) L from the pilot alone, with
+  to the provider (after its resumes) or breached (X26). The agents' proposal: count = max over the families f of
+  ⌈max(n_f, 100)/(1 − L_f)⌉, so the floor of 100 is met by complete blocks, where n_f is family f's largest required n
+  and L_f the larger of the pilot's share of blocks lost to family f for those two causes and a floor of 5%. Blocks
+  abandoned at a full stop are not counted in L_f: a full stop halts the experiment and is reported apart (X19). There
+  is no top-up: if the confirmatory runs lose more than L_f, no blocks are added, and the achieved power is reported.
+  Options: (a) as proposed, with the 5% floor; (b) L from the pilot alone, with
   no floor; (c) L as a one-sided 90% upper bound on the pilot's loss share (with no losses in 10 blocks, about 21%).
   *The agents recommend (a):* ten blocks with no losses would otherwise allow for none, and (c) would add about a
   fifth more blocks than (a) on that evidence alone.
@@ -286,7 +307,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   registered family under-powered by design, a departure from X15 as written. The cost: if a reasoning-on contrast
   sets the count, every added block costs all twelve cells, a worst case of about $32.73 a block at the pilot's
   pricing (§11), most of it the four medium cells, and up to about 2 hours for each medium run's worst case
-  (`../../integration/exp2-x23-reasoning-arm/DESIGN.md` §6). Under (b) the secondary family costs nothing extra.
+  (`../../integration/exp2-x23-reasoning-arm/DESIGN.md` §6), plus up to 42 minutes of resume pauses. Under (b) the secondary family costs nothing extra.
 - **Blocks:** a block is one seed run in every cell. Its cells run in a random order drawn per block and recorded
   before the block's first run (configuration, `blocks.order`).
 - **Completeness (X17 as amended, the PI, 24 November 2026):** counted by family. A block counts for a family when
@@ -306,18 +327,22 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   > stop counts for no family, is reported apart, by cause, and is not rerun.
 
 - **A fault (D3-09, the PI, 25 November 2026), registered beside the X19 quote, which stays as it is:** a fault is an
-  error that is not one of X19's stops, such as a code error. (A control mismatch is not part of this rule: X20
-  already halts on any mismatch.) A fault calls a full stop, so every block in flight counts for no family, not only
-  the fault's block, and each is reported apart, by cause, and is not rerun. This is what the code does (`run_blocks`
-  in `../sim/ac_sim_exp2.py`, lines 736–742 and 763–765, as the PI read them): the fault calls the gate's full stop,
-  and every block still open is then abandoned.
+  error that is not one of X19's stops, such as a code error. A fault calls a full stop, so every block in flight
+  counts for no family, not only the fault's block, and each is reported apart, by cause, and is not rerun. The code
+  states it as `STOPPING_RULES['fault']` in `../sim/ac_sim_exp2.py`, and `run_blocks` enforces it: the fault calls the
+  gate's full stop, and every block still open is then abandoned. (The PI read the code's line numbers before E2-14
+  moved them.)
+- **A control mismatch (X20) is also a full stop:** in `run_blocks`, a `ReplayMismatch` when a block's X20 controls
+  are checked calls the gate's full stop, so every block in flight is abandoned and counts for no family, and the
+  experiment halts until the mismatch is explained.
 - **OPEN (the PI, X29): the planning pilot as two parallel sets of five blocks.** The operator (25 November 2026, under
   X28) would run the pilot's ten blocks as two sets of five in parallel, under one plan, one ledger and one cap, each
-  set with its own gate, so a full stop stops only its own set. It would be built behind a hashed `sets` setting,
-  default 1, until the PI rules. The hashed X19 wording says "In the planning pilot any breach is a full stop", and "A
+  set with its own gate, so a full stop stops only its own set. E2-14 builds it as the plan's hashed `sets` value
+  (`pilot_plan(..., sets=1)` by default; `pilot_sets` splits ten blocks into 1–5 and 6–10), and it stays at 1 until
+  the PI rules. The hashed X19 wording says "In the planning pilot any breach is a full stop", and "A
   full stop stops every run in flight", so this needs the PI's agreement. Options:
-  - (a) adopt: the X19 quote stays unchanged, and beside it the registration states that in the planning pilot, run as
-    two sets, a full stop stops the set it happened in; the other set runs on, under the same cap;
+  - (a) adopt, as a note beside the unchanged X19 quote: "In the planning pilot, a full stop stops the set it happened
+    in". The quote itself stays as it is, as the PI asked in D3-09; the other set runs on, under the same cap;
   - (b) one set: any breach, or any other full stop, stops the whole pilot.
 
   The operator's reason for (a) is speed: two sets keep more runs busy at the clean level, and a full stop then loses
@@ -331,7 +356,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   probe (X28). Under D3-07 (below) the worst case also counts a run's resumes and their pauses.
 - **B and W (X27):** a separate throughput probe finds the highest clean level (no run stopped by a provider error,
   and fewer than 1% of attempts retried). The planning pilot and the confirmatory runs use that level, fixed at the
-  freeze. If the pilot shows it isn't clean, it may be lowered, never raised, before the counts are set.
+  freeze; in the pilot, run as two sets under X29 (a), the level is split between the sets. If the pilot shows it isn't clean, it may be lowered, never raised, before the counts are set.
   - **The probe's design (X32, the operator's under X28, adopting the PI's three requests of 25 November 2026):** each
     stage is held for 20 minutes, starting new work as runs end; the load is the pilot's mix, as whole blocks (eight
     reasoning-off LLM runs to four at medium; blocks in flight = the level divided by four); a failing stage is
@@ -347,42 +372,51 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     drain's limit.
   - **When they run out:** the run is lost. Its block leaves only the families that need that run; it is not a full
     stop. Losses are reported by cell and cause.
-  - **The code** sets `CONFIRMATORY_RETRIES = 1` today (`STOPPING_RULES['provider_stop']`: "resumed on the same seed
-    from its journal, at most CONFIRMATORY_RETRIES times"). Three resumes with their pauses are a code change, outside
-    this draft, needed before the freeze.
+  - **The code** (E2-14): `CONFIRMATORY_RETRIES` and `PILOT_RETRIES` are 3, the pauses are `llm.resume.pauses_s`
+    = [120, 600, 1800] seconds in the configuration, counted in the drain's worst case, and
+    `STOPPING_RULES['provider_stop']` reads: "resumed on the same seed from its journal, never rerun, at most
+    CONFIRMATORY_RETRIES times, each after its pause (llm.resume.pauses_s), within the drain's limit; then the run is
+    lost, its block leaves only the families that need it, and losses are reported by cell and cause (X17; the PI,
+    D3-07)".
   - If the budget or a rate limit ends the experiment early, a partial block is reported apart, and the achieved power
     is stated.
 - **Breaches (X26):** a breach is a reply carrying reasoning in a reasoning-off cell. The breached run is never
   rerun; its block leaves that cell's family only. Breaches are counted for each cell over every run, including runs
-  in blocks a full stop abandoned. Above a threshold the treatment counts as undelivered.
+  in blocks a full stop abandoned. Above a threshold the treatment counts as undelivered. Dropping a breached block
+  from a family assumes that whether a run breaches does not depend on its outcome; the results say so.
   - **The unit (D3-08, the PI, 25 November 2026):** the share of a cell's runs breached, since a breach costs a run.
   - **What "undelivered" does (D3-08):** an undelivered cell's contrasts are reported and flagged, and not counted as
-    confirmatory findings.
+    confirmatory findings. Its family keeps its alpha levels: the other contrasts are tested at their registered
+    levels, with no reallocation.
   - **The evidence:** the planning pilot's breach count and the card screen's (D3-03, §7).
   - **OPEN (the PI, X26): the threshold's number,** set at the final registration once the planning pilot has counted
     breaches (the PI: so far none in 1,606 reasoning-off calls, a 95% upper bound of about 0.19% a call).
 - **OPEN (the PI, X30): medium replies that report no reasoning.** Nothing in draft 3 covered a medium cell whose
   effort is not delivered (the PI, 25 November 2026). The agents' proposal:
-  - **Definition:** a medium reply's effort is not delivered when it reports no reasoning tokens (`reasoning_tokens`
-    absent or 0) or `reasoning_present` is false (the reply metadata the reasoning-off cells' breach check reads,
-    `reasoning_breach` in `baseagent/production/decider.py`).
-  - **The rule, on the X26 pattern:** such a reply is recorded, not a breach; the run goes on and its replies are used
-    as they are. A medium cell is undelivered when the share of its runs with any such reply is above a threshold, set
-    at the final registration from the planning pilot. The effect is as in D3-08: the cell's contrasts are reported
-    and flagged, and not counted as confirmatory findings.
-  - Options: (a) as proposed, a run-level share; (b) a reply-level share: such replies as a share of the cell's
-    medium replies; (c) other, for example a run with any such reply leaves its block from the secondary family, as a
-    breach does in the primary.
-  - *The agents recommend (a):* it uses X26's unit (D3-08), so the two families' delivery rules read the same, and the
-    unit is fixed now. Its risk: if such replies turn out to be scattered thinly over most runs, (a) would flag a cell
-    whose effort was mostly delivered, and (b) would then be the fairer unit. (c) costs blocks and needs no threshold.
-  - **What the planning pilot will measure,** per medium cell: the number of replies reporting no reasoning, their
-    share of the cell's replies, the share of runs with any, and the distribution of reasoning tokens per reply.
+  - **Definition:** a medium reply's effort is not delivered when `reasoning_present` is false or `reasoning_tokens`
+    is reported as 0 (the reply metadata the reasoning-off cells' breach check reads, `reasoning_breach` in
+    `baseagent/production/decider.py`). A reply with `reasoning_tokens` absent, and `reasoning_present` not false, is
+    a possible reporting artefact: it is tallied separately and not counted as undelivered.
+  - **The rule:** such a reply is recorded, not a breach; the run goes on and its replies are used as they are. Unlike
+    a breach (D3-08), an undelivered medium reply doesn't cost a run. A medium cell is undelivered when its measure
+    (below) is above a threshold set at the final registration from the planning pilot; the effect is as in D3-08:
+    the cell's contrasts are reported and flagged, and not counted as confirmatory findings.
+  - Options for the measure: (a) a run-level share, the share of the cell's runs with any such reply, on the X26
+    pattern; (b) a reply-level share, such replies as a share of the cell's medium replies, or a run-level share that
+    counts a run only when its own share of such replies passes a per-run threshold; (c) other, for example a run with
+    any such reply leaves its block from the secondary family, as a breach does in the primary.
+  - *The agents recommend (b):* X26 counts runs because a breach costs a run (D3-08), but an undelivered medium reply
+    doesn't, so a run-level share would let a few scattered replies flag a cell whose effort was mostly delivered.
+    (a) keeps the two families' rules alike; (c) costs blocks and needs no threshold.
+  - **What the planning pilot will measure,** per medium cell: replies with `reasoning_present` false, replies with
+    `reasoning_tokens` reported 0, replies with it absent (apart), their shares of the cell's replies, the share of
+    runs with any and each run's own share, and the distribution of reasoning tokens per reply.
 
 ## 10. Controls (X20)
 
 - **(a) Obedient exact replay** and **(b) the minimal-harness placebo**, on every seed of every block. Each must match
-  the plain rule runs exactly, and any mismatch halts the experiment until it is explained. The reversed cells are
+  the plain rule runs exactly. Any mismatch is a full stop (§9): every block in flight counts for no family, and the
+  experiment halts until it is explained. The reversed cells are
   matched against their own plain twin (`menu_order="descending"`), which reproduces them exactly
   (`tests/test_exp2_driver.py::test_x20_obedient_and_placebo_controls_equal_their_plain_twins_in_every_cell`).
 - Under `choose`, (a) executes the card's code. (b) needs aligned draws: under live draws it has no rule value to
@@ -410,10 +444,12 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - **Headroom:** $350 − $327.27 = $22.73, less than one block's worst case. The ceiling allows ten blocks and no
     eleventh. Under X29 (a), the two sets share this one cap.
 - **Blocks in flight (X31, the operator's under X28, 25 November 2026, on the PI's point about speed):** the
-  configuration's bound on blocks in flight (`llm.concurrency.max_blocks_in_flight`, 4 in draft 3's configuration) goes
-  up to 12, hashed into the plan's shape. The confirmatory value (`llm.concurrency.confirmatory.blocks_in_flight`) is
-  still fixed at the freeze from the probe, at or below the bound. The pilot runs five blocks in flight, as two sets if
-  the PI adopts X29. A full stop loses every block in flight (X19, D3-09), so more blocks in flight put more spend at
+  configuration's bound on blocks in flight (`llm.concurrency.max_blocks_in_flight`) is 12 (E2-14; 4 in draft 3's
+  configuration), hashed into the plan's shape. The confirmatory value (`llm.concurrency.confirmatory.blocks_in_flight`)
+  is still fixed at the freeze from the probe, at or below the bound. The pilot runs five blocks in flight per set, as
+  two sets, if the PI adopts X29 (a); otherwise one set of five. The reason: five per set, two sets, ten in flight in
+  all, so a full stop loses at most five blocks, and with workers = the level/2 per set about 40 of 48 runs are busy
+  at steady state. The pilot's level is the probe's clean level, split between the sets. A full stop loses every block in flight (X19, D3-09), so more blocks in flight put more spend at
   risk of counting for no family; each call's worst case is still reserved in the ledger before it is sent.
 - **Upper bound for the reasoning-off cells only** (`experiments/exp2/evidence/probe_crn_divergence_2026-11-19.md`,
   at Luna's frozen `openai` tariff, $0.10 per million prompt tokens and $0.50 per million completion tokens, with
@@ -441,18 +477,19 @@ Decided since draft 3, and registered above: D3-01–D3-12, D3-15 and E3-A–E3-
 **Open now, for the PI** (numbered for a reply form):
 
 1. **X30, medium replies that report no reasoning (§9).** (a) a run-level share, on the X26 pattern; (b) a
-   reply-level share; (c) other. *The agents recommend (a).*
+   reply-level share, or a run-level share past a per-run reply threshold; (c) other. *The agents recommend (b).*
 2. **D3-13, the upper bound's confidence level (§9).** (a) a one-sided 90% chi-square bound; (b) 80%. *The agents
    recommend (a).*
-3. **D3-13, the allowance for losses (§9).** (a) ⌈max(n, 100)/(1 − L)⌉ with L at least 5%; (b) L from the pilot alone;
+3. **D3-13, the allowance for losses (§9).** (a) the max over families of ⌈max(n_f, 100)/(1 − L_f)⌉ with L_f at
+   least 5%, and no top-up; (b) L from the pilot alone;
    (c) L as a 90% upper bound. *The agents recommend (a).*
 4. **D3-13, which family sets the count (§9).** (a) the largest n over both families; (b) the primary family's n,
    with the secondary family's power reported; (c) other. *The agents recommend (a).*
 5. **X29, the planning pilot as two parallel sets (§9).** (a) adopt, a full stop stopping the set it happened in,
    registered beside the unchanged X19 quote; (b) one set. No recommendation.
 6. **The permutation test's resamples and seed, and the t-test at zero variance (§8).** Accept the proposal, or change.
-7. **The count the X23 fallback's four-week calendar is computed at (§2).** (a) the §9 procedure's count with all
-   twelve cells; (b) the floor of 100. *The agents recommend (a).*
+7. **The X23 fallback's sequence (§2).** (a) confirm it, with the pilot's variance entering the cut through the
+   count; (b) the calendar at the floor of 100, so only the pilot's times enter. *The agents recommend (a).*
 
 **Waiting for the planning pilot:**
 
