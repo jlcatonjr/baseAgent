@@ -180,7 +180,7 @@ its full budget of 100 successful calls (3,000 a run), each at its cap.
   of freedom.
 - **A pilot block's worst case** is $22.20 with two reasoning-on cells, or $36.32 with four. Ten blocks is therefore
   $222 or $363 worst case. The current ceiling (`PILOT_CAP_CEILING_USD`, $100) allows 4 or 2 blocks.
-  *Note (25 Nov 2026, the PI's question):* these figures price every cell at the dearest card in its setting ($0.000337 a call at none, $0.002353 at medium). They are an upper bound. The driver prices each cell at its own card (`_cell_pricing`), and so does the ledger, which reserves each call's own worst case and settles at the reported cost. That gives the plan's figure: $32.73 a block, or $327.27 for ten blocks with four medium cells (`pilot_plan`, dev/main 08713f5a), within the $350 ceiling (X25). The approved cap, at most $350, is what the ledger can reserve.
+  *Note (25 Nov 2026):* $363 for ten blocks ($36.32 a block) is the planning pilot's worst case (the PI's trace, adopted by the operator on 25 Nov). The pilot's ceiling, `PILOT_CAP_CEILING_USD`, rises from $350 to $380 to cover it with about 5% margin (the operator's picker, 25 Nov; X25). These figures price every cell at the dearest card in its setting. `pilot_plan` prints $327.27 for ten blocks because it prices each cell at its own card; the ledger reserves each call's own worst case and settles at the reported cost, so the approved cap stays the hard stop.
 - **The PI's options (Q5):**
   - (a) **raise the ceiling.** That's its own code PR, a new plan hash, a `@security` row naming it, and the
     operator's word (`@security` finding 4). The approved cap stays the binding limit.
