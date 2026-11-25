@@ -133,6 +133,11 @@ class Decider:
             self._j({'j': 'session', 'kind': 'start', 'runtime': science().RUNTIME, 'wall': time.time()})
 
     def decide(self, ctx, text, ps):
+        """Decide one opportunity `ctx` from the prompt `text` (hash `ps`); returns `(reply, meta, attempts, rid)`. A
+        recorded opportunity is replayed, and a resumed run's interrupted one is checked field by field first.
+        Otherwise each attempt is journaled before the call and its receipt after it, under the call cap, the
+        coordinator's gate and the infrastructure retries; running out of retries or reaching the cap raises
+        `InfrastructureInterrupt`."""
         S = science()
         run = self.run
         oid = ctx['oid']; aid = ctx['a']; cl = self.client
@@ -391,15 +396,20 @@ class RecordedClient:
         self.profile = getattr(live, 'profile', None)
 
     def has_record(self, oid):
+        """Whether opportunity `oid` has a recorded reply."""
         return oid in self.rec
 
     def recorded_attempts(self, oid):
+        """The failed attempts recorded for opportunity `oid`."""
         return self.rec[oid]['llm']['att']
 
     def recorded_rid(self, oid):
+        """The request id of opportunity `oid`'s recorded reply, or None when the record has none."""
         return self.rec[oid]['llm'].get('rid')
 
     def replay(self, aid, oid, ps):
+        """Opportunity `oid`'s recorded reply as a successful result; raises `ReplayMismatch` unless it was recorded for
+        trader `aid` with the prompt hash `ps`."""
         rec = self.rec[oid]
         if rec['a'] != aid or rec['llm']['ps'] != ps:
             raise science().ReplayMismatch(f"opportunity {oid}: recorded prompt {rec['llm']['ps'][:12]} for trader "
@@ -407,6 +417,8 @@ class RecordedClient:
         return _Ok(rec['llm']['rp'], rec['llm'].get('meta'))
 
     def ask(self, aid, oid, ps, text):
+        """Ask the live client, for an opportunity past the record; raises `ReplayMismatch` when there is no live
+        client."""
         if self.live is None:
             raise science().ReplayMismatch(f'no recorded reply for opportunity {oid}')
         return self.live.ask(aid, oid, ps, text)
@@ -500,10 +512,14 @@ class MediatedClient(_SealedClient):
         self._manifest = None
 
     def restore_usage(self, successes_by_aid):
+        """Charge a resumed client with each trader's committed successful calls (`successes_by_aid`), so a restart
+        neither refreshes nor shrinks a trader's budget."""
         for aid, k in successes_by_aid.items():
             self.used[aid] += k
 
     def ask(self, aid, oid, ps, text):
+        """Ask through trader `aid`'s ModelAccess, granted on first use with its remaining budget; returns the checked
+        mediated result."""
         cap = self.caps.get(aid)
         if cap is None:
             b = None if self.budget is None else max(0, self.budget - self.used[aid])
@@ -610,6 +626,8 @@ class EndowedClient(_SealedClient):
         self._manifest = None
 
     def restore_usage(self, successes_by_aid):
+        """Record each trader's committed successful calls (`successes_by_aid`), charged to its handle when the run's
+        traders are bound; refused once they are bound."""
         if self._traders is not None:
             raise CustodyError('usage is restored before the run is attached')
         for aid, k in successes_by_aid.items():
@@ -653,6 +671,8 @@ class EndowedClient(_SealedClient):
         self.handle(aid)
 
     def ask(self, aid, oid, ps, text):
+        """Ask through trader `aid`'s own ModelAccess, looked up in its endowment; returns the checked mediated
+        result."""
         return self._checked(self.handle(aid).ask(text))   # inside the caller's call_identity, on this same thread
 
 

@@ -45,8 +45,11 @@ class AskError:
 
     __slots__ = ("kind", "reason")
 
+    #: The agent's call budget is exhausted: refused before the backend is reached (not billed).
     RATE_LIMITED = "rate-limited"
+    #: Refused by mediation: the capability (or its token) is revoked, or a caveat denied the call; `reason` says which.
     REFUSED = "refused"
+    #: The backend raised: the call reached it and failed (billed); `reason` is the exception's type name.
     BACKEND_UNAVAILABLE = "backend-unavailable"
 
     def __init__(self, kind: str, reason: str = "") -> None:
@@ -75,15 +78,18 @@ class Ask:
 
     @classmethod
     def ok(cls, value: str, meta: "dict | None" = None) -> "Ask":
+        """A successful result carrying the completion `value` and the optional JSON-plain call metadata `meta`."""
         a = cls(True, value, None)
         a.meta = meta
         return a
 
     @classmethod
     def err(cls, error: AskError) -> "Ask":
+        """A failed result carrying `error` (an `AskError`)."""
         return cls(False, None, error)
 
     def unwrap_or(self, default: str) -> str:
+        """The completion on success, else `default` (the fail-safe accessor)."""
         return self.value if self.is_ok else default
 
 
@@ -96,7 +102,10 @@ class ModelBackend(Protocol):
     that ignore it stay byte-identical; the manager never passes `sampling` unless it is truthy, so a
     legacy `answer(prompt)` signature keeps working on every pre-existing path."""
 
-    def answer(self, prompt: str, *, sampling: object = None) -> str: ...
+    def answer(self, prompt: str, *, sampling: object = None) -> str:
+        """The completion for `prompt`; `sampling`, passed only when the agent's handle carries one, is its sampling
+        profile. May raise, which the manager turns into a `backend-unavailable` error."""
+        ...
 
 
 # -- the attenuated capability an augmented agent actually holds ------------------------------------
@@ -126,6 +135,8 @@ class ModelAccess(Augmentation):
         self._sampling = sampling
 
     def ask(self, prompt: str) -> Ask:
+        """Ask the model `prompt`. The manager checks revocation, the budget and the caveats before the backend is
+        reached; returns an `Ask`, never raising for a refusal or a backend failure."""
         # Every call re-enters the manager — the sole mediation path. The handle decides nothing.
         return self._manager._ask(self._agent_id, prompt, self._caveats, self._token_id, self._sampling)
 
@@ -190,6 +201,7 @@ class CapabilityManager:
 
     # -- clock (model sets it each step; time-based caveats read it) --------------------------------
     def set_tick(self, tick: int) -> None:
+        """Set the model clock that time caveats (`expires_after_tick`) read; the model calls it each step."""
         self._tick = int(tick)
 
     # -- granting (the augmentation seam) ----------------------------------------------------------
@@ -255,6 +267,7 @@ class CapabilityManager:
         self._revoked.add(agent_id)
 
     def is_revoked(self, agent_id: object) -> bool:
+        """Whether `agent_id`'s model authority has been revoked (`revoke`)."""
         return agent_id in self._revoked
 
     # -- the sole mediation path -------------------------------------------------------------------
@@ -327,9 +340,12 @@ class CapabilityManager:
         per[kind] = per.get(kind, 0) + 1
 
     def calls_by(self, agent_id: object) -> int:
+        """The number of successful mediated calls `agent_id` has made."""
         return self._calls.get(agent_id, 0)
 
     def denials_by(self, agent_id: object) -> int:
+        """The number of `agent_id`'s calls that were denied or failed, of every kind (`denials_by_kind` splits
+        them)."""
         return self._denied.get(agent_id, 0)
 
     def denials_by_kind(self, agent_id: object) -> dict:
@@ -339,6 +355,7 @@ class CapabilityManager:
         return dict(self._denied_kind.get(agent_id, {}))
 
     def remaining_budget(self, agent_id: object) -> int | None:
+        """`agent_id`'s remaining call budget, or None when it has no budgeted grant (unlimited)."""
         return self._budget.get(agent_id)
 
     def _charge(self, agent_id: object, calls: int) -> None:

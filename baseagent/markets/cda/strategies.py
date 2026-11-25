@@ -89,6 +89,8 @@ class CDATrader(ZITrader):
             raise ValueError(f"trader {aid}: empty price menu for legal range {legal}")
 
     def step(self) -> None:
+        """One turn. An inactive trader does nothing; a trader whose standing order was filled books the fill; otherwise
+        it quotes `decide()` (None posts nothing) and books at once if the quote crosses."""
         if not self.active:
             return
         market = self.cap("market")

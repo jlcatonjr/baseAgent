@@ -50,12 +50,12 @@ class ObservedMarket(ceiling: int) -> None
 **Members**
 
 - `standing_qid(side: str) -> int | None` — The quote id standing on `side` ("bid" or "ask"), or None. Model-side read (the quote mirror).
-- `set_clock(period: int | None, turn: int | None) -> None`
+- `set_clock(period: int | None, turn: int | None) -> None` — Set the period and turn stamped on the quotes and events that follow.
 - `subscribe(listener: Callable[[ShoutEvent], None]) -> None` — Register a public-event listener. Delivery is synchronous, in subscription order.
 - `expire_standing(clear_book: bool=False) -> list[int]` — Mark still-standing quotes `expired` (public outcome `rejected`). With `clear_book`, also empty the harness book now (Experiment 1's end-of-period rule); otherwise the next `reset_period` empties it.
-- `reset_period() -> None`
-- `submit_bid(agent: object, price: int) -> int | None`
-- `submit_ask(agent: object, price: int) -> int | None`
+- `reset_period() -> None` — Expire the standing quotes (published as `rejected`), then start a new period as `Market.reset_period` does.
+- `submit_bid(agent: object, price: int) -> int | None` — `Market.submit_bid` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are published.
+- `submit_ask(agent: object, price: int) -> int | None` — `Market.submit_ask` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are published.
 
 ---
 

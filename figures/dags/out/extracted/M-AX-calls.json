@@ -312,7 +312,7 @@
    "evidence": [
     {
      "expect": "def randint",
-     "lines": "30-33",
+     "lines": "31-34",
      "path": "baseagent/model.py"
     }
    ],
@@ -346,7 +346,7 @@
    "figures/dags/extract/calltrace.py",
    "models/axtell_firms.py"
   ],
-  "inputs_sha256": "e483e67b6ff67b93520d70a55cdd99f0abeb623e35bf5f13bdec84bd5ce1138c",
+  "inputs_sha256": "b0ebbd47d78bcaa6193fdbecc8c448ba584dafe97f9ed8806e13febf7e1e40cf",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

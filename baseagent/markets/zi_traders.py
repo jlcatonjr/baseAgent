@@ -86,6 +86,7 @@ class Market:
         self.reset_period()
 
     def reset_period(self) -> None:
+        """Start a new period: empty the book, the fills and the transaction prices."""
         self.best_bid: tuple[int, object] | None = None   # (price, buyer)
         self.best_ask: tuple[int, object] | None = None   # (price, seller)
         self._fills: dict[object, int] = {}               # agent.aid -> execution price (stable key:
@@ -96,12 +97,15 @@ class Market:
 
     # -- reads the handle exposes (prices only; no identities, no valuations) --------------------
     def best_bid_price(self) -> int | None:
+        """The standing bid's price, or None when no bid stands."""
         return None if self.best_bid is None else self.best_bid[0]
 
     def best_ask_price(self) -> int | None:
+        """The standing ask's price, or None when no ask stands."""
         return None if self.best_ask is None else self.best_ask[0]
 
     def fill_for(self, agent: object) -> int | None:
+        """The execution price at which `agent` was filled this period, or None."""
         return self._fills.get(agent.aid)
 
     # -- order submission (invoked only via a MarketHandle bound to `agent`) ---------------------
@@ -154,21 +158,27 @@ class MarketHandle(Capability):
         self._owner = owner
 
     def post_bid(self, price: int) -> int | None:
+        """Post the owner's bid at `price`; returns the execution price if it trades at once, else None."""
         return self._market.submit_bid(self._owner, price)
 
     def post_ask(self, price: int) -> int | None:
+        """Post the owner's ask at `price`; returns the execution price if it trades at once, else None."""
         return self._market.submit_ask(self._owner, price)
 
     def best_bid(self) -> int | None:
+        """The standing bid's price, or None."""
         return self._market.best_bid_price()
 
     def best_ask(self) -> int | None:
+        """The standing ask's price, or None."""
         return self._market.best_ask_price()
 
     def ceiling(self) -> int:
+        """The market's price ceiling."""
         return self._market.ceiling
 
     def my_fill(self) -> int | None:
+        """The execution price at which the owner was filled this period, or None."""
         return self._market.fill_for(self._owner)
 
 
@@ -212,10 +222,14 @@ class ZITrader(Agent):
         self.uses_harness = False       # model overrides after construction when agentic_harness is on
 
     def reset_period(self) -> None:
+        """Start a new period: the trader holds an untraded unit again, with zero surplus."""
         self.active = True
         self.surplus = 0
 
     def step(self) -> None:
+        """One activation. An inactive trader does nothing; a trader filled while standing books its fill; otherwise it
+        posts a price drawn by `QUOTE_RULE` (`quote_price`) inside its no-loss range, and books at once if the quote
+        crosses."""
         if not self.active:
             return
         market = self.cap("market")     # raises if not endowed — POLA by name
@@ -349,6 +363,9 @@ class LLMTrader(ScriptModeMixin, ZITrader):
         self._init_script_markers()
 
     def step(self) -> None:
+        """One activation, as `ZITrader.step` but with the price chosen by the LLM: in script mode from the `zi.quote`
+        card, otherwise through `_choose_price` over the no-loss range. A reply that decides nothing (script mode, or
+        `on_unusable="no_quote"`) posts nothing."""
         self.decided_by = None
         if not self.active:
             return
@@ -535,6 +552,8 @@ class ZIMarketModel(Model):
         return (sum(1 for a in self.agents if a.uses_harness) / len(self.agents)) if self.agents else 0.0
 
     def fallback_rate(self) -> float:
+        """Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over
+        `llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`)."""
         total = self.llm_decisions + self.fallback_decisions
         return (self.fallback_decisions / total) if total else 0.0
 

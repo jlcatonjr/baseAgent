@@ -54,10 +54,12 @@ class Decision:
 
     @classmethod
     def allow(cls) -> "Decision":
+        """An allowing decision."""
         return cls(True, "")
 
     @classmethod
     def deny(cls, reason: str) -> "Decision":
+        """A denying decision with `reason`."""
         return cls(False, reason)
 
     def __repr__(self) -> str:
@@ -151,6 +153,7 @@ class CaveatSet:
         return CaveatSet(*self._caveats, *more)
 
     def caveats(self) -> tuple[Caveat, ...]:
+        """The caveats of this set, in the order they were added."""
         return self._caveats
 
     def evaluate(self, facts: dict) -> Decision:

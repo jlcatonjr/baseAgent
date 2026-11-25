@@ -17,7 +17,7 @@
   },
   {
    "name": "Production layer",
-   "blurb": "Experiment 1's production layer (`baseagent.production`): the decider, the run journal, code identity and the conformance gate."
+   "blurb": "The production layer (`baseagent.production`) that serves Experiment 1 and Experiment 2: the decider, the run journal, code identity and the conformance gate."
   }
  ],
  "modules": [
@@ -123,22 +123,22 @@
        "name": "get",
        "kind": "method",
        "signature": "(name: str) -> object",
-       "doc": "",
-       "summary": ""
+       "doc": "The capability granted under `name`; raises `CapabilityError`, naming the granted ones, when there is\nnone.",
+       "summary": "The capability granted under `name`; raises `CapabilityError`, naming the granted ones, when there is none."
       },
       {
        "name": "has",
        "kind": "method",
        "signature": "(name: str) -> bool",
-       "doc": "",
-       "summary": ""
+       "doc": "Whether a capability is granted under `name`.",
+       "summary": "Whether a capability is granted under `name`."
       },
       {
        "name": "names",
        "kind": "method",
        "signature": "() -> tuple[str, ...]",
-       "doc": "",
-       "summary": ""
+       "doc": "The granted capability names, sorted.",
+       "summary": "The granted capability names, sorted."
       },
       {
        "name": "augmented",
@@ -195,36 +195,36 @@
        "name": "place",
        "kind": "method",
        "signature": "(agent: object, cell: tuple[int, int]) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Put `agent` on `cell` (wrapped on a torus). Raises `ValueError` if the cell is occupied, malformed or off a\nbounded grid.",
+       "summary": "Put `agent` on `cell` (wrapped on a torus). Raises `ValueError` if the cell is occupied, malformed or off a bounded grid."
       },
       {
        "name": "move",
        "kind": "method",
        "signature": "(agent: object, cell: tuple[int, int]) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Move a placed `agent` to `cell` (wrapped on a torus). Raises `ValueError` if another agent occupies it;\nmoving to its own cell is allowed.",
+       "summary": "Move a placed `agent` to `cell` (wrapped on a torus). Raises `ValueError` if another agent occupies it; moving to its own cell is allowed."
       },
       {
        "name": "remove",
        "kind": "method",
        "signature": "(agent: object) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Take a placed `agent` off the grid, freeing its cell.",
+       "summary": "Take a placed `agent` off the grid, freeing its cell."
       },
       {
        "name": "position_of",
        "kind": "method",
        "signature": "(agent: object) -> tuple[int, int]",
-       "doc": "",
-       "summary": ""
+       "doc": "The cell a placed `agent` occupies (`KeyError` if it is not on the grid).",
+       "summary": "The cell a placed `agent` occupies (`KeyError` if it is not on the grid)."
       },
       {
        "name": "neighbourhood",
        "kind": "method",
        "signature": "(cell: tuple[int, int], radius: int=1, moore: bool=True) -> Iterator[tuple[int, int]]",
-       "doc": "",
-       "summary": ""
+       "doc": "Yield the cells within `radius` of `cell`, excluding `cell` itself: the Moore square, or with `moore=False`\nthe von Neumann diamond (Manhattan distance). Wrapped on a torus; cells off a bounded grid are skipped.",
+       "summary": "Yield the cells within `radius` of `cell`, excluding `cell` itself: the Moore square, or with `moore=False` the von Neumann diamond (Manhattan distance). Wrapped on a torus; cells off a bounded grid are skipped."
       },
       {
        "name": "occupant",
@@ -277,8 +277,8 @@
        "name": "here",
        "kind": "method",
        "signature": "() -> tuple[int, int]",
-       "doc": "",
-       "summary": ""
+       "doc": "The cell the view's holder occupies.",
+       "summary": "The cell the view's holder occupies."
       },
       {
        "name": "radius",
@@ -364,8 +364,8 @@
        "name": "add",
        "kind": "method",
        "signature": "(agent: Agent) -> Agent",
-       "doc": "",
-       "summary": ""
+       "doc": "Append `agent` to the population and return it.",
+       "summary": "Append `agent` to the population and return it."
       },
       {
        "name": "endow",
@@ -385,29 +385,29 @@
        "name": "collect",
        "kind": "method",
        "signature": "(name: str, fn: Callable[['Model'], object]) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Register the per-tick metric `name`: `fn(model)` is recorded by `run` at its start and after every `step`.\nRegistering a name again replaces it and clears its series.",
+       "summary": "Register the per-tick metric `name`: `fn(model)` is recorded by `run` at its start and after every `step`. Registering a name again replaces it and clears its series."
       },
       {
        "name": "data",
        "kind": "method",
        "signature": "(name: str) -> list",
-       "doc": "",
-       "summary": ""
+       "doc": "The recorded series of the metric `name`, one value per recorded tick.",
+       "summary": "The recorded series of the metric `name`, one value per recorded tick."
       },
       {
        "name": "step",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Advance one tick: the scheduler activates the population once with the model's RNG, `ticks` grows by one, and\nevery metric is recorded.",
+       "summary": "Advance one tick: the scheduler activates the population once with the model's RNG, `ticks` grows by one, and every metric is recorded."
       },
       {
        "name": "run",
        "kind": "method",
        "signature": "(steps: int) -> 'Model'",
-       "doc": "",
-       "summary": ""
+       "doc": "Record every metric as the baseline, advance `steps` ticks (`step`), and return the model.",
+       "summary": "Record every metric as the baseline, advance `steps` ticks (`step`), and return the model."
       }
      ],
      "endojs": {
@@ -432,29 +432,29 @@
        "name": "random",
        "kind": "method",
        "signature": "() -> float",
-       "doc": "",
-       "summary": ""
+       "doc": "A float in [0.0, 1.0) drawn from this stream (`random.Random.random`).",
+       "summary": "A float in [0.0, 1.0) drawn from this stream (`random.Random.random`)."
       },
       {
        "name": "randint",
        "kind": "method",
        "signature": "(a: int, b: int) -> int",
-       "doc": "",
-       "summary": ""
+       "doc": "An integer N with a <= N <= b drawn from this stream (`random.Random.randint`).",
+       "summary": "An integer N with a <= N <= b drawn from this stream (`random.Random.randint`)."
       },
       {
        "name": "choice",
        "kind": "method",
        "signature": "(seq)",
-       "doc": "",
-       "summary": ""
+       "doc": "A random element of the non-empty sequence `seq`, drawn from this stream.",
+       "summary": "A random element of the non-empty sequence `seq`, drawn from this stream."
       },
       {
        "name": "shuffle",
        "kind": "method",
        "signature": "(seq) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Shuffle the list `seq` in place, drawing from this stream.",
+       "summary": "Shuffle the list `seq` in place, drawing from this stream."
       }
      ],
      "endojs": {
@@ -477,15 +477,15 @@
        "name": "order",
        "kind": "method",
        "signature": "(agents: list[Agent], rng: random.Random) -> Iterable[Agent]",
-       "doc": "",
-       "summary": ""
+       "doc": "The order in which `agents` are activated this tick; a subclass implements it.",
+       "summary": "The order in which `agents` are activated this tick; a subclass implements it."
       },
       {
        "name": "step",
        "kind": "method",
        "signature": "(agents: list[Agent], rng: random.Random) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Activate the population once: call each agent's `step()` in `order(agents, rng)`.",
+       "summary": "Activate the population once: call each agent's `step()` in `order(agents, rng)`."
       }
      ],
      "endojs": {
@@ -510,8 +510,8 @@
        "name": "order",
        "kind": "method",
        "signature": "(agents: list[Agent], rng: random.Random) -> Iterable[Agent]",
-       "doc": "",
-       "summary": ""
+       "doc": "A fresh random permutation of `agents`: a copy shuffled with `rng` (the population list is unchanged).",
+       "summary": "A fresh random permutation of `agents`: a copy shuffled with `rng` (the population list is unchanged)."
       }
      ],
      "endojs": {
@@ -536,15 +536,15 @@
        "name": "step",
        "kind": "method",
        "signature": "(agents: list[Agent], rng: random.Random) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Call every agent's `step()` (stage), then every agent's `advance()` where it defines one (commit), in\npopulation order.",
+       "summary": "Call every agent's `step()` (stage), then every agent's `advance()` where it defines one (commit), in population order."
       },
       {
        "name": "order",
        "kind": "method",
        "signature": "(agents: list[Agent], rng: random.Random) -> Iterable[Agent]",
-       "doc": "",
-       "summary": ""
+       "doc": "The population in its own order (`rng` is not used).",
+       "summary": "The population in its own order (`rng` is not used)."
       }
      ],
      "endojs": {
@@ -660,22 +660,22 @@
        "name": "ok",
        "kind": "classmethod",
        "signature": "(value: str, meta: 'dict | None'=None) -> 'Ask'",
-       "doc": "",
-       "summary": ""
+       "doc": "A successful result carrying the completion `value` and the optional JSON-plain call metadata `meta`.",
+       "summary": "A successful result carrying the completion `value` and the optional JSON-plain call metadata `meta`."
       },
       {
        "name": "err",
        "kind": "classmethod",
        "signature": "(error: AskError) -> 'Ask'",
-       "doc": "",
-       "summary": ""
+       "doc": "A failed result carrying `error` (an `AskError`).",
+       "summary": "A failed result carrying `error` (an `AskError`)."
       },
       {
        "name": "unwrap_or",
        "kind": "method",
        "signature": "(default: str) -> str",
-       "doc": "",
-       "summary": ""
+       "doc": "The completion on success, else `default` (the fail-safe accessor).",
+       "summary": "The completion on success, else `default` (the fail-safe accessor)."
       }
      ]
     },
@@ -694,22 +694,22 @@
        "name": "RATE_LIMITED",
        "kind": "attribute",
        "signature": " = 'rate-limited'",
-       "doc": "",
-       "summary": ""
+       "doc": "The agent's call budget is exhausted: refused before the backend is reached (not billed).",
+       "summary": "The agent's call budget is exhausted: refused before the backend is reached (not billed)."
       },
       {
        "name": "REFUSED",
        "kind": "attribute",
        "signature": " = 'refused'",
-       "doc": "",
-       "summary": ""
+       "doc": "Refused by mediation: the capability (or its token) is revoked, or a caveat denied the call; `reason` says which.",
+       "summary": "Refused by mediation: the capability (or its token) is revoked, or a caveat denied the call; `reason` says which."
       },
       {
        "name": "BACKEND_UNAVAILABLE",
        "kind": "attribute",
        "signature": " = 'backend-unavailable'",
-       "doc": "",
-       "summary": ""
+       "doc": "The backend raised: the call reached it and failed (billed); `reason` is the exception's type name.",
+       "summary": "The backend raised: the call reached it and failed (billed); `reason` is the exception's type name."
       }
      ]
     },
@@ -728,8 +728,8 @@
        "name": "set_tick",
        "kind": "method",
        "signature": "(tick: int) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Set the model clock that time caveats (`expires_after_tick`) read; the model calls it each step.",
+       "summary": "Set the model clock that time caveats (`expires_after_tick`) read; the model calls it each step."
       },
       {
        "name": "grant",
@@ -770,22 +770,22 @@
        "name": "is_revoked",
        "kind": "method",
        "signature": "(agent_id: object) -> bool",
-       "doc": "",
-       "summary": ""
+       "doc": "Whether `agent_id`'s model authority has been revoked (`revoke`).",
+       "summary": "Whether `agent_id`'s model authority has been revoked (`revoke`)."
       },
       {
        "name": "calls_by",
        "kind": "method",
        "signature": "(agent_id: object) -> int",
-       "doc": "",
-       "summary": ""
+       "doc": "The number of successful mediated calls `agent_id` has made.",
+       "summary": "The number of successful mediated calls `agent_id` has made."
       },
       {
        "name": "denials_by",
        "kind": "method",
        "signature": "(agent_id: object) -> int",
-       "doc": "",
-       "summary": ""
+       "doc": "The number of `agent_id`'s calls that were denied or failed, of every kind (`denials_by_kind` splits\nthem).",
+       "summary": "The number of `agent_id`'s calls that were denied or failed, of every kind (`denials_by_kind` splits them)."
       },
       {
        "name": "denials_by_kind",
@@ -798,8 +798,8 @@
        "name": "remaining_budget",
        "kind": "method",
        "signature": "(agent_id: object) -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "`agent_id`'s remaining call budget, or None when it has no budgeted grant (unlimited).",
+       "summary": "`agent_id`'s remaining call budget, or None when it has no budgeted grant (unlimited)."
       }
      ]
     },
@@ -820,8 +820,8 @@
        "name": "ask",
        "kind": "method",
        "signature": "(prompt: str) -> Ask",
-       "doc": "",
-       "summary": ""
+       "doc": "Ask the model `prompt`. The manager checks revocation, the budget and the caveats before the backend is\nreached; returns an `Ask`, never raising for a refusal or a backend failure.",
+       "summary": "Ask the model `prompt`. The manager checks revocation, the budget and the caveats before the backend is reached; returns an `Ask`, never raising for a refusal or a backend failure."
       },
       {
        "name": "ask_tool",
@@ -870,8 +870,8 @@
        "name": "answer",
        "kind": "method",
        "signature": "(prompt: str, *, sampling: object=None) -> str",
-       "doc": "",
-       "summary": ""
+       "doc": "The completion for `prompt`; `sampling`, passed only when the agent's handle carries one, is its sampling\nprofile. May raise, which the manager turns into a `backend-unavailable` error.",
+       "summary": "The completion for `prompt`; `sampling`, passed only when the agent's handle carries one, is its sampling profile. May raise, which the manager turns into a `backend-unavailable` error."
       }
      ]
     },
@@ -977,8 +977,8 @@
        "name": "caveats",
        "kind": "method",
        "signature": "() -> tuple[Caveat, ...]",
-       "doc": "",
-       "summary": ""
+       "doc": "The caveats of this set, in the order they were added.",
+       "summary": "The caveats of this set, in the order they were added."
       },
       {
        "name": "evaluate",
@@ -1004,15 +1004,15 @@
        "name": "allow",
        "kind": "classmethod",
        "signature": "() -> 'Decision'",
-       "doc": "",
-       "summary": ""
+       "doc": "An allowing decision.",
+       "summary": "An allowing decision."
       },
       {
        "name": "deny",
        "kind": "classmethod",
        "signature": "(reason: str) -> 'Decision'",
-       "doc": "",
-       "summary": ""
+       "doc": "A denying decision with `reason`.",
+       "summary": "A denying decision with `reason`."
       }
      ]
     },
@@ -1270,15 +1270,15 @@
        "name": "bind_run",
        "kind": "method",
        "signature": "(run_seed) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Bind the backend to `run_seed`, which `assert_session(..., run_seed=)` checks.",
+       "summary": "Bind the backend to `run_seed`, which `assert_session(..., run_seed=)` checks."
       },
       {
        "name": "answer",
        "kind": "method",
        "signature": "(prompt: str, *, sampling: object=None) -> str",
-       "doc": "",
-       "summary": ""
+       "doc": "The next scripted reply to `prompt` (or the callable's result), with `prompt` recorded in `prompts`. An\n`Exception` in the script is raised; an exhausted script raises `RuntimeError`; `meta`, when set, is attached\nas `Reply.meta`. `sampling` is ignored.",
+       "summary": "The next scripted reply to `prompt` (or the callable's result), with `prompt` recorded in `prompts`. An `Exception` in the script is raised; an exhausted script raises `RuntimeError`; `meta`, when set, is attached as `Reply.meta`. `sampling` is ignored."
       }
      ]
     },
@@ -1528,29 +1528,29 @@
        "name": "reset_period",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Start a new period: empty the book, the fills and the transaction prices.",
+       "summary": "Start a new period: empty the book, the fills and the transaction prices."
       },
       {
        "name": "best_bid_price",
        "kind": "method",
        "signature": "() -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The standing bid's price, or None when no bid stands.",
+       "summary": "The standing bid's price, or None when no bid stands."
       },
       {
        "name": "best_ask_price",
        "kind": "method",
        "signature": "() -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The standing ask's price, or None when no ask stands.",
+       "summary": "The standing ask's price, or None when no ask stands."
       },
       {
        "name": "fill_for",
        "kind": "method",
        "signature": "(agent: object) -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The execution price at which `agent` was filled this period, or None.",
+       "summary": "The execution price at which `agent` was filled this period, or None."
       },
       {
        "name": "submit_bid",
@@ -1585,43 +1585,43 @@
        "name": "post_bid",
        "kind": "method",
        "signature": "(price: int) -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "Post the owner's bid at `price`; returns the execution price if it trades at once, else None.",
+       "summary": "Post the owner's bid at `price`; returns the execution price if it trades at once, else None."
       },
       {
        "name": "post_ask",
        "kind": "method",
        "signature": "(price: int) -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "Post the owner's ask at `price`; returns the execution price if it trades at once, else None.",
+       "summary": "Post the owner's ask at `price`; returns the execution price if it trades at once, else None."
       },
       {
        "name": "best_bid",
        "kind": "method",
        "signature": "() -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The standing bid's price, or None.",
+       "summary": "The standing bid's price, or None."
       },
       {
        "name": "best_ask",
        "kind": "method",
        "signature": "() -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The standing ask's price, or None.",
+       "summary": "The standing ask's price, or None."
       },
       {
        "name": "ceiling",
        "kind": "method",
        "signature": "() -> int",
-       "doc": "",
-       "summary": ""
+       "doc": "The market's price ceiling.",
+       "summary": "The market's price ceiling."
       },
       {
        "name": "my_fill",
        "kind": "method",
        "signature": "() -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "The execution price at which the owner was filled this period, or None.",
+       "summary": "The execution price at which the owner was filled this period, or None."
       }
      ]
     },
@@ -1642,22 +1642,22 @@
        "name": "QUOTE_RULE",
        "kind": "attribute",
        "signature": " = staticmethod(quote_price)",
-       "doc": "",
-       "summary": ""
+       "doc": "The quote rule this class runs: the plain path calls it, and a script card shows it and checks this binding.",
+       "summary": "The quote rule this class runs: the plain path calls it, and a script card shows it and checks this binding."
       },
       {
        "name": "reset_period",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Start a new period: the trader holds an untraded unit again, with zero surplus.",
+       "summary": "Start a new period: the trader holds an untraded unit again, with zero surplus."
       },
       {
        "name": "step",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "One activation. An inactive trader does nothing; a trader filled while standing books its fill; otherwise it\nposts a price drawn by `QUOTE_RULE` (`quote_price`) inside its no-loss range, and books at once if the quote\ncrosses.",
+       "summary": "One activation. An inactive trader does nothing; a trader filled while standing books its fill; otherwise it posts a price drawn by `QUOTE_RULE` (`quote_price`) inside its no-loss range, and books at once if the quote crosses."
       },
       {
        "name": "quote_inputs",
@@ -1686,22 +1686,22 @@
        "name": "SCRIPT_ENTRY",
        "kind": "attribute",
        "signature": " = ('step', 'quote_inputs', 'prompt_style')",
-       "doc": "",
-       "summary": ""
+       "doc": "The methods that consult the script card; a subclass overriding one is refused script mode.",
+       "summary": "The methods that consult the script card; a subclass overriding one is refused script mode."
       },
       {
        "name": "NO_QUOTE_ENTRY",
        "kind": "attribute",
        "signature": " = ('step', '_choose_price')",
-       "doc": "",
-       "summary": ""
+       "doc": "The methods the no-quote setting passes through (`check_no_quote_entry`); a subclass overriding one must list it in its own `NO_QUOTE_ENTRY`, or `llm_on_unusable=\"no_quote\"` is refused.",
+       "summary": "The methods the no-quote setting passes through (`check_no_quote_entry`); a subclass overriding one must list it in its own `NO_QUOTE_ENTRY`, or `llm_on_unusable=\"no_quote\"` is refused."
       },
       {
        "name": "step",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "One activation, as `ZITrader.step` but with the price chosen by the LLM: in script mode from the `zi.quote`\ncard, otherwise through `_choose_price` over the no-loss range. A reply that decides nothing (script mode, or\n`on_unusable=\"no_quote\"`) posts nothing.",
+       "summary": "One activation, as `ZITrader.step` but with the price chosen by the LLM: in script mode from the `zi.quote` card, otherwise through `_choose_price` over the no-loss range. A reply that decides nothing (script mode, or `on_unusable=\"no_quote\"`) posts nothing."
       }
      ]
     },
@@ -1729,8 +1729,8 @@
        "name": "fallback_rate",
        "kind": "method",
        "signature": "() -> float",
-       "doc": "",
-       "summary": ""
+       "doc": "Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over\n`llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`).",
+       "summary": "Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over `llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`)."
       },
       {
        "name": "no_decision_rate",
@@ -1806,15 +1806,15 @@
        "name": "run",
        "kind": "method",
        "signature": "(periods: int) -> list[dict]",
-       "doc": "",
-       "summary": ""
+       "doc": "Run `periods` periods (`run_period`), emit the `end` event with every trader's wealth to the recorder when\none is attached, and return `period_records`, the records of every period run so far.",
+       "summary": "Run `periods` periods (`run_period`), emit the `end` event with every trader's wealth to the recorder when one is attached, and return `period_records`, the records of every period run so far."
       },
       {
        "name": "fallback_rate",
        "kind": "method",
        "signature": "() -> float",
-       "doc": "",
-       "summary": ""
+       "doc": "Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over\n`llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`).",
+       "summary": "Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over `llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`)."
       },
       {
        "name": "no_decision_rate",
@@ -1841,15 +1841,15 @@
        "name": "metadata",
        "kind": "method",
        "signature": "() -> dict",
-       "doc": "",
-       "summary": ""
+       "doc": "The run's settings as a JSON-plain dict: the institution and information treatment, the LLM settings, the\nstrategy counts, the market's parameters and equilibrium, and the period-rule, stop and membership options\n(`menu_order` and `llm_seam` only when not the default). `trace()` records it.",
+       "summary": "The run's settings as a JSON-plain dict: the institution and information treatment, the LLM settings, the strategy counts, the market's parameters and equilibrium, and the period-rule, stop and membership options (`menu_order` and `llm_seam` only when not the default). `trace()` records it."
       },
       {
        "name": "trace",
        "kind": "method",
        "signature": "() -> CDATrace",
-       "doc": "",
-       "summary": ""
+       "doc": "The periods run so far as a `baseagent-trace/v1` trace with `metadata()` on top: one frame per period\n(efficiency, trades, mean price, stop code, ticks, late bookings) and a `trade` event per transaction price.",
+       "summary": "The periods run so far as a `baseagent-trace/v1` trace with `metadata()` on top: one frame per period (efficiency, trades, mean price, stop code, ticks, late bookings) and a `trade` event per transaction price."
       },
       {
        "name": "menu_for",
@@ -1897,8 +1897,8 @@
        "name": "step",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "One turn. An inactive trader does nothing; a trader whose standing order was filled books the fill; otherwise\nit quotes `decide()` (None posts nothing) and books at once if the quote crosses.",
+       "summary": "One turn. An inactive trader does nothing; a trader whose standing order was filled books the fill; otherwise it quotes `decide()` (None posts nothing) and books at once if the quote crosses."
       },
       {
        "name": "settle",
@@ -2019,8 +2019,8 @@
        "name": "set_clock",
        "kind": "method",
        "signature": "(period: int | None, turn: int | None) -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Set the period and turn stamped on the quotes and events that follow.",
+       "summary": "Set the period and turn stamped on the quotes and events that follow."
       },
       {
        "name": "subscribe",
@@ -2040,22 +2040,22 @@
        "name": "reset_period",
        "kind": "method",
        "signature": "() -> None",
-       "doc": "",
-       "summary": ""
+       "doc": "Expire the standing quotes (published as `rejected`), then start a new period as `Market.reset_period`\ndoes.",
+       "summary": "Expire the standing quotes (published as `rejected`), then start a new period as `Market.reset_period` does."
       },
       {
        "name": "submit_bid",
        "kind": "method",
        "signature": "(agent: object, price: int) -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "`Market.submit_bid` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are\npublished.",
+       "summary": "`Market.submit_bid` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are published."
       },
       {
        "name": "submit_ask",
        "kind": "method",
        "signature": "(agent: object, price: int) -> int | None",
-       "doc": "",
-       "summary": ""
+       "doc": "`Market.submit_ask` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are\npublished.",
+       "summary": "`Market.submit_ask` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are published."
       }
      ]
     },
@@ -2195,15 +2195,15 @@
        "name": "NO_QUOTE_ENTRY",
        "kind": "attribute",
        "signature": " = ('_choose_price',)",
-       "doc": "",
-       "summary": ""
+       "doc": "This class's override on the no-quote path (`baseagent.markets.zi_traders.check_no_quote_entry`).",
+       "summary": "This class's override on the no-quote path (`baseagent.markets.zi_traders.check_no_quote_entry`)."
       },
       {
        "name": "information_views",
        "kind": "method",
        "signature": "() -> dict",
-       "doc": "",
-       "summary": ""
+       "doc": "The information views this trader is endowed with, by name: those of `VIEW_NAMES` its endowment holds.",
+       "summary": "The information views this trader is endowed with, by name: those of `VIEW_NAMES` its endowment holds."
       }
      ]
     }
@@ -2327,8 +2327,8 @@
    "group": "Production layer",
    "module": "baseagent.production",
    "source": "baseagent/production/__init__.py",
-   "doc": "Experiment 1's production layer (Agentic Capital), maintained by the harness (K9 step 3; spec Part A, A12).\n\nExperiment 1 keeps its science in its own `experiment1/` directory: the market worlds and the\nperiod driver with its per-period checks (`sim/ac_sim.py`), the prompts, the reliability-screen panel and the\ndiagnostics' statistics (`sim/screen.py`, `sim/diagnostics.py`), the control runs and the pre-registered analysis.\nThis package holds the production layer that the experiment's own code used to carry, moved here unchanged in\nbehaviour (Experiment 1's 136 tests are the acceptance gate):\n\n  * `identity.py`: the pinned harness files and the composition of the code identity from its science, production\n    and harness parts (K-b), and the verified-harness check for paid work;\n  * `journal.py`: the durable run journal, its reconciliation, resumption and finalization;\n  * `decider.py`: the one decider call behind which the retries, the call cap, the coordinator's gate and the\n    journal's request and receipt records sit (K-a), and the model clients (mediated, recorded);\n  * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points;\n  * `calllog.py`: the durable record of standalone calls (the screen and the reversed-menu diagnostic);\n  * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e);\n  * `conformance.py`: the uniformity manifest and its policy pin as the conformance gate's inputs, and the session\n    assertion of each worker's sealed backend (K12 (e), (b));\n  * `plans.py`: where the approved plan is recorded (inside the model directory, relative) and how the record is\n    resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2).\n\nThe experiment imports this package from its pinned harness checkout (`experiment1/baseAgent`), so the package is part\nof the pin: `identity.compose` refuses a copy loaded from anywhere else, hashes every file of the package into the code\nidentity, and the dirty check covers it.\n\nImport order. Import the experiment's `ac_sim` FIRST; it imports this package, composes the code identity and then\nbinds itself. `identity`, `service`, `plans` and this `__init__` need no binding and may be imported at any time (the\nanalysis imports `service` and `plans` directly). `decider`, `journal`, `calllog` and `llm_runner` read the bound\nsimulation when they are imported (`science()`), so importing them before `ac_sim` fails with \"no simulation bound\".\n\nBinding. The production modules reach the experiment's simulation module (the science) through `bind()`, which the\nsimulation calls when it is imported, never by a bare-module import of their own. One simulation per process: a second,\ndifferent module is refused, so no two copies of the science (and of its classes and exceptions) can mix. Binding the\nsame module object again (`importlib.reload`) is a no-op. A module object whose import failed after it was bound is not\nkept by `sys.modules`; a new import of the same file under the same name replaces that stale binding, so a retry reports\nits own error rather than \"already bound\". The simulation composes its identity before it binds (N3).",
-   "summary": "Experiment 1's production layer (Agentic Capital), maintained by the harness (K9 step 3; spec Part A, A12).",
+   "doc": "The production layer of the Agentic Capital experiments, maintained by the harness (K9 step 3; spec Part A, A12).\n\nIt serves Experiment 1 (its paid runs, screens and diagnostics) and, experimentally, Experiment 2 (its script-mode\ndriver, its controls and its confirmatory runner). Each experiment keeps its science in its own directory: for\nExperiment 1, `experiment1/` holds the market worlds and the period driver with its per-period checks\n(`sim/ac_sim.py`), the prompts, the reliability-screen panel and the diagnostics' statistics (`sim/screen.py`,\n`sim/diagnostics.py`), the control runs and the pre-registered analysis. This package holds the production layer that\nExperiment 1's own code used to carry, moved here unchanged in behaviour (Experiment 1's 136 tests are the acceptance\ngate), and the parts added for Experiment 2:\n\n  * `identity.py`: the pinned harness files and the composition of the code identity from its science, production\n    and harness parts (K-b), and the verified-harness check for paid work; since P02 also Experiment 2's identity\n    schema and paid gate;\n  * `journal.py`: the durable run journal, its reconciliation, resumption and finalization;\n  * `decider.py`: the one decider call behind which the retries, the call cap, the coordinator's gate and the\n    journal's request and receipt records sit (K-a), and the model clients (mediated, recorded);\n  * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points (internal);\n  * `calllog.py`: the durable record of standalone calls (the screen and the reversed-menu diagnostic);\n  * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e);\n  * `conformance.py`: the uniformity manifest and its policy pin as the conformance gate's inputs, and the session\n    assertion of each worker's sealed backend (K12 (e), (b));\n  * `plans.py`: where the approved plan is recorded (inside the model directory, relative) and how the record is\n    resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2);\n  * `failure_labels.py`: a descriptive second axis on the reliability screen's unusable replies, which never decides\n    usability (internal);\n  * `script_custody.py`: Experiment 2's custody adapter, the sealed per-trader decision seam through which a script\n    trader's card reaches the decider (P03; internal);\n  * `script_controls.py`: Experiment 2's offline control backends, the placebo and obedient controls and the traders'\n    twin RNG streams (P03, X20; internal);\n  * `spend.py`: the spend controls of paid runs from the installed wheel, the worst-case bound of one call and the\n    append-only run ledger (Experiment 2's confirmatory runner, E2-12; internal).\n\nThe internal modules are not part of the public surface (`STABILITY.md`, \"Not covered\").\n\nExperiment 1 imports this package from its pinned harness checkout (`experiment1/baseAgent`), so the package is part\nof the pin: `identity.compose` refuses a copy loaded from anywhere else, hashes every file of the package into the code\nidentity, and the dirty check covers it.\n\nImport order. Import the experiment's `ac_sim` FIRST; it imports this package, composes the code identity and then\nbinds itself. `identity`, `service`, `plans` and this `__init__` need no binding and may be imported at any time (the\nanalysis imports `service` and `plans` directly). `decider`, `journal`, `calllog` and `llm_runner` read the bound\nsimulation when they are imported (`science()`), so importing them before `ac_sim` fails with \"no simulation bound\".\n\nBinding. The production modules reach the experiment's simulation module (the science) through `bind()`, which the\nsimulation calls when it is imported, never by a bare-module import of their own. One simulation per process: a second,\ndifferent module is refused, so no two copies of the science (and of its classes and exceptions) can mix. Binding the\nsame module object again (`importlib.reload`) is a no-op. A module object whose import failed after it was bound is not\nkept by `sys.modules`; a new import of the same file under the same name replaces that stale binding, so a retry reports\nits own error rather than \"already bound\". The simulation composes its identity before it binds (N3).",
+   "summary": "The production layer of the Agentic Capital experiments, maintained by the harness (K9 step 3; spec Part A, A12).",
    "symbols": [
     {
      "name": "bind",
@@ -2429,8 +2429,8 @@
        "name": "decide",
        "kind": "method",
        "signature": "(ctx, text, ps)",
-       "doc": "",
-       "summary": ""
+       "doc": "Decide one opportunity `ctx` from the prompt `text` (hash `ps`); returns `(reply, meta, attempts, rid)`. A\nrecorded opportunity is replayed, and a resumed run's interrupted one is checked field by field first.\nOtherwise each attempt is journaled before the call and its receipt after it, under the call cap, the\ncoordinator's gate and the infrastructure retries; running out of retries or reaching the cap raises\n`InfrastructureInterrupt`.",
+       "summary": "Decide one opportunity `ctx` from the prompt `text` (hash `ps`); returns `(reply, meta, attempts, rid)`. A recorded opportunity is replayed, and a resumed run's interrupted one is checked field by field first. Otherwise each attempt is journaled before the call and its receipt after it, under the call cap, the coordinator's gate and the infrastructure retries; running out of retries or reaching the cap raises `InfrastructureInterrupt`."
       },
       {
        "name": "check_complete",
@@ -2467,15 +2467,15 @@
        "name": "restore_usage",
        "kind": "method",
        "signature": "(successes_by_aid)",
-       "doc": "",
-       "summary": ""
+       "doc": "Charge a resumed client with each trader's committed successful calls (`successes_by_aid`), so a restart\nneither refreshes nor shrinks a trader's budget.",
+       "summary": "Charge a resumed client with each trader's committed successful calls (`successes_by_aid`), so a restart neither refreshes nor shrinks a trader's budget."
       },
       {
        "name": "ask",
        "kind": "method",
        "signature": "(aid, oid, ps, text)",
-       "doc": "",
-       "summary": ""
+       "doc": "Ask through trader `aid`'s ModelAccess, granted on first use with its remaining budget; returns the checked\nmediated result.",
+       "summary": "Ask through trader `aid`'s ModelAccess, granted on first use with its remaining budget; returns the checked mediated result."
       }
      ]
     },
@@ -2496,8 +2496,8 @@
        "name": "restore_usage",
        "kind": "method",
        "signature": "(successes_by_aid)",
-       "doc": "",
-       "summary": ""
+       "doc": "Record each trader's committed successful calls (`successes_by_aid`), charged to its handle when the run's\ntraders are bound; refused once they are bound.",
+       "summary": "Record each trader's committed successful calls (`successes_by_aid`), charged to its handle when the run's traders are bound; refused once they are bound."
       },
       {
        "name": "attach_run",
@@ -2531,8 +2531,8 @@
        "name": "ask",
        "kind": "method",
        "signature": "(aid, oid, ps, text)",
-       "doc": "",
-       "summary": ""
+       "doc": "Ask through trader `aid`'s own ModelAccess, looked up in its endowment; returns the checked mediated\nresult.",
+       "summary": "Ask through trader `aid`'s own ModelAccess, looked up in its endowment; returns the checked mediated result."
       }
      ]
     },
@@ -2560,36 +2560,36 @@
        "name": "has_record",
        "kind": "method",
        "signature": "(oid)",
-       "doc": "",
-       "summary": ""
+       "doc": "Whether opportunity `oid` has a recorded reply.",
+       "summary": "Whether opportunity `oid` has a recorded reply."
       },
       {
        "name": "recorded_attempts",
        "kind": "method",
        "signature": "(oid)",
-       "doc": "",
-       "summary": ""
+       "doc": "The failed attempts recorded for opportunity `oid`.",
+       "summary": "The failed attempts recorded for opportunity `oid`."
       },
       {
        "name": "recorded_rid",
        "kind": "method",
        "signature": "(oid)",
-       "doc": "",
-       "summary": ""
+       "doc": "The request id of opportunity `oid`'s recorded reply, or None when the record has none.",
+       "summary": "The request id of opportunity `oid`'s recorded reply, or None when the record has none."
       },
       {
        "name": "replay",
        "kind": "method",
        "signature": "(aid, oid, ps)",
-       "doc": "",
-       "summary": ""
+       "doc": "Opportunity `oid`'s recorded reply as a successful result; raises `ReplayMismatch` unless it was recorded for\ntrader `aid` with the prompt hash `ps`.",
+       "summary": "Opportunity `oid`'s recorded reply as a successful result; raises `ReplayMismatch` unless it was recorded for trader `aid` with the prompt hash `ps`."
       },
       {
        "name": "ask",
        "kind": "method",
        "signature": "(aid, oid, ps, text)",
-       "doc": "",
-       "summary": ""
+       "doc": "Ask the live client, for an opportunity past the record; raises `ReplayMismatch` when there is no live\nclient.",
+       "summary": "Ask the live client, for an opportunity past the record; raises `ReplayMismatch` when there is no live client."
       }
      ]
     },
@@ -2656,15 +2656,15 @@
        "name": "write",
        "kind": "method",
        "signature": "(rec)",
-       "doc": "",
-       "summary": ""
+       "doc": "Append `rec` as one line in the simulation's canonical form (`canon`), flushed and synced to disk before\nreturning.",
+       "summary": "Append `rec` as one line in the simulation's canonical form (`canon`), flushed and synced to disk before returning."
       },
       {
        "name": "close",
        "kind": "method",
        "signature": "()",
-       "doc": "",
-       "summary": ""
+       "doc": "Close the journal's file.",
+       "summary": "Close the journal's file."
       }
      ]
     },
@@ -2712,8 +2712,8 @@
    "group": "Production layer",
    "module": "baseagent.production.identity",
    "source": "baseagent/production/identity.py",
-   "doc": "The code identity of Experiment 1 and the verified-harness check (moved from `ac_sim.py` v11, K9 step 3; K-b).\n\nThe identity is composed of three parts, each recomputed by the same check:\n  * science (from the simulation's `science_identity()`): the hashes of `ac_sim.py`, the prompts, the configuration\n    and the science modules beside them (`sim_modules`);\n  * production: the hash of every file of this package (`production_files`), which lives in the pinned harness;\n  * harness: the declared commit, the verified checkout head, and the hashes of the harness files the simulation and\n    this package read (HARNESS_FILES: the market, the mediation layer, the backends and, since K12, the uniformity\n    checks, the uniformity manifest and its policy pin) and of the frozen endpoint snapshots.\nThe parts are merged into one flat dictionary (their keys are disjoint), which is `ac_sim.CODE_ID`: the same object is\nwritten into every run's start event, compared by replay and resumption, hashed into `code_sha` (screens, plans,\nexecution identities, cohorts) and rechecked, part by part, by `require_verified_harness()` before paid work. A change\nto any part therefore changes the identity and is caught by the same checks and cohort rules as before the move.\n\nThe harness checkout must be the declared commit with the imported files, the snapshots and this package unmodified; a\ngit failure (not a checkout, git missing, a non-zero exit) is recorded as unknown, never as verified.",
-   "summary": "The code identity of Experiment 1 and the verified-harness check (moved from `ac_sim.py` v11, K9 step 3; K-b).",
+   "doc": "The code identity of the Agentic Capital experiments and the verified-harness check (moved from Experiment 1's\n`ac_sim.py` v11, K9 step 3; K-b). Written for Experiment 1; since P02 it also holds Experiment 2's identity schema\n(`EXP2_SCHEMA`, composed by `compose_v02(..., schema=)`), its approval fields (`APPROVAL_FIELDS_EXP2`) and its paid and\npilot gates (`require_paid_exp2`, `require_pilot_exp2`); Experiment 1's checks are unchanged.\n\nThe identity is composed of three parts, each recomputed by the same check:\n  * science (from the simulation's `science_identity()`): the hashes of `ac_sim.py`, the prompts, the configuration\n    and the science modules beside them (`sim_modules`);\n  * production: the hash of every file of this package (`production_files`), which lives in the pinned harness;\n  * harness: the declared commit, the verified checkout head, and the hashes of the harness files the simulation and\n    this package read (HARNESS_FILES: the market, the mediation layer, the backends and, since K12, the uniformity\n    checks, the uniformity manifest and its policy pin) and of the frozen endpoint snapshots.\nThe parts are merged into one flat dictionary (their keys are disjoint), which is `ac_sim.CODE_ID`: the same object is\nwritten into every run's start event, compared by replay and resumption, hashed into `code_sha` (screens, plans,\nexecution identities, cohorts) and rechecked, part by part, by `require_verified_harness()` before paid work. A change\nto any part therefore changes the identity and is caught by the same checks and cohort rules as before the move.\n\nThe harness checkout must be the declared commit with the imported files, the snapshots and this package unmodified; a\ngit failure (not a checkout, git missing, a non-zero exit) is recorded as unknown, never as verified.",
+   "summary": "The code identity of the Agentic Capital experiments and the verified-harness check (moved from Experiment 1's `ac_sim.py` v11, K9 step 3; K-b). Written for Experiment 1; since P02 it also holds Experiment 2's identity schema (`EXP2_SCHEMA`, composed by `compose_v02(..., schema=)`), its approval fields (`APPROVAL_FIELDS_EXP2`) and its paid and pilot gates (`require_paid_exp2`, `require_pilot_exp2`); Experiment 1's checks are unchanged.",
    "symbols": [
     {
      "name": "compose",
@@ -2843,8 +2843,8 @@
        "name": "close",
        "kind": "method",
        "signature": "()",
-       "doc": "",
-       "summary": ""
+       "doc": "Close the call log's file.",
+       "summary": "Close the call log's file."
       }
      ]
     }

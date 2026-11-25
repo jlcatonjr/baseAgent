@@ -61,6 +61,8 @@ class Grid:
         return None
 
     def place(self, agent: object, cell: tuple[int, int]) -> None:
+        """Put `agent` on `cell` (wrapped on a torus). Raises `ValueError` if the cell is occupied, malformed or off a
+        bounded grid."""
         cell = self.cell(cell)
         if cell in self._occupant:
             raise ValueError(f"cell {cell} already occupied")
@@ -68,6 +70,8 @@ class Grid:
         self._pos[id(agent)] = cell
 
     def move(self, agent: object, cell: tuple[int, int]) -> None:
+        """Move a placed `agent` to `cell` (wrapped on a torus). Raises `ValueError` if another agent occupies it;
+        moving to its own cell is allowed."""
         cell = self.cell(cell)
         old = self._pos[id(agent)]
         if cell != old and cell in self._occupant:
@@ -77,13 +81,17 @@ class Grid:
         self._pos[id(agent)] = cell
 
     def remove(self, agent: object) -> None:
+        """Take a placed `agent` off the grid, freeing its cell."""
         cell = self._pos.pop(id(agent))
         del self._occupant[cell]
 
     def position_of(self, agent: object) -> tuple[int, int]:
+        """The cell a placed `agent` occupies (`KeyError` if it is not on the grid)."""
         return self._pos[id(agent)]
 
     def neighbourhood(self, cell: tuple[int, int], radius: int = 1, moore: bool = True) -> Iterator[tuple[int, int]]:
+        """Yield the cells within `radius` of `cell`, excluding `cell` itself: the Moore square, or with `moore=False`
+        the von Neumann diamond (Manhattan distance). Wrapped on a torus; cells off a bounded grid are skipped."""
         cx, cy = cell
         for dx in range(-radius, radius + 1):
             for dy in range(-radius, radius + 1):
@@ -242,6 +250,7 @@ class LocaleView(Capability):
         self._facet = None if self._expose is None else (_row_getter(self._expose), _facet_type(self._expose))
 
     def here(self) -> tuple[int, int]:
+        """The cell the view's holder occupies."""
         return self._grid.position_of(self._agent)
 
     @property

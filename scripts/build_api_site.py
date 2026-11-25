@@ -123,8 +123,8 @@ GROUP_BLURB = {
                       "protocol, the sealed-backend recipe and the gateway client.",
     "Markets": "The double-auction markets packaged since 0.2 (`baseagent.markets`): zero-intelligence traders, "
                "the CDA model, its strategies, institutions and information treatments.",
-    "Production layer": "Experiment 1's production layer (`baseagent.production`): the decider, the run journal, "
-                        "code identity and the conformance gate.",
+    "Production layer": "The production layer (`baseagent.production`) that serves Experiment 1 and Experiment 2: "
+                        "the decider, the run journal, code identity and the conformance gate.",
 }
 
 VENDOR = [  # (source under ports/endojs, destination under docs_src/explorer/endojs)
@@ -371,9 +371,10 @@ def describe(name: str, f: Found) -> dict:
                                 "signature": "" if kind == "property" else _sig(n, drop_self=kind != "staticmethod"),
                                 "doc": mdoc, "summary": _summary(mdoc)})
             elif isinstance(n, ast.Assign) and all(isinstance(t, ast.Name) and t.id.isupper() for t in n.targets):
+                adoc = _comment_doc(f.path, n)   # its `#:` comment block, or a trailing comment
                 for t in n.targets:
                     members.append({"name": t.id, "kind": "attribute", "signature": f" = {_const_src(n)}",
-                                    "doc": "", "summary": ""})
+                                    "doc": adoc, "summary": _summary(adoc)})
         entry.update(kind="exception" if is_exc else "class", signature=sig, bases=bases,
                      decorators=_decorators(node), doc=doc, summary=_summary(doc), members=members)
         return entry
@@ -836,7 +837,9 @@ _ROLES = [
     (r"Schuler's", "the co-investigator's"),
     (r"\bSchuler\b", "the co-investigator"),
 ]
-_INTERNAL = r"(?:Projects/|tmp/|\.claude/|references/handoffs|workSummaries/)"
+# Every repository `references/` path (handoffs, pin evidence, releases, bridges, the security logs) is internal on the
+# changelog page. It is wider than the site-wide denylist, which allows the analytics guide's `references/releases/`.
+_INTERNAL = r"(?:Projects/|tmp/|\.claude/|references/|workSummaries/)"
 _DECISION = r"D(?!3\b)\d{1,3}"          # a decision id; D3 is the library
 _DECISIONS = [
     (rf"\s*\({_DECISION}(?:,\s*{_DECISION})*\)", ""),                                 # " (D73)"

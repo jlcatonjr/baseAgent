@@ -59,7 +59,7 @@ receive the run).
 - `attach(run)` — Attach the run; in endowment custody (EndowedClient, T2-5) the live client binds the run's traders here, after the run has built them and before its first event.
 - `sink(ev)` — The run's event sink: every event from `journal_from` on is written, synced to disk.
 - `started(fixture, harness_verified)` — After the start event: a fresh journal receives the run's limits and runtime.
-- `decide(ctx, text, ps)`
+- `decide(ctx, text, ps)` — Decide one opportunity `ctx` from the prompt `text` (hash `ps`); returns `(reply, meta, attempts, rid)`. A recorded opportunity is replayed, and a resumed run's interrupted one is checked field by field first. Otherwise each attempt is journaled before the call and its receipt after it, under the call cap, the coordinator's gate and the infrastructure retries; running out of retries or reaching the cap raises `InfrastructureInterrupt`.
 - `check_complete()` — At the end of a resumed run: the interrupted opportunity must have been reached.
 
 ---
@@ -101,8 +101,8 @@ budget; the run's call cap (all attempts) is the cost control. Endowment custody
 
 **Members**
 
-- `restore_usage(successes_by_aid)`
-- `ask(aid, oid, ps, text)`
+- `restore_usage(successes_by_aid)` — Charge a resumed client with each trader's committed successful calls (`successes_by_aid`), so a restart neither refreshes nor shrinks a trader's budget.
+- `ask(aid, oid, ps, text)` — Ask through trader `aid`'s ModelAccess, granted on first use with its remaining budget; returns the checked mediated result.
 
 ---
 
@@ -137,12 +137,12 @@ endowments (the model granted them, as models/cda does), and bind_agents() binds
 
 **Members**
 
-- `restore_usage(successes_by_aid)`
+- `restore_usage(successes_by_aid)` — Record each trader's committed successful calls (`successes_by_aid`), charged to its handle when the run's traders are bound; refused once they are bound.
 - `attach_run(run)` — Called by the decider when the run attaches it: an LLM arm's traders are the augmented ones (every trader of the run decides through the model); any other arm's are plain and get nothing.
 - `bind_agents(agents, augmented=None)` — Bind the run's traders (once): the one-shot grant first, if any, to `augmented` (default: all of `agents`); then each trader's restored usage is charged to its handle.
 - `handle(aid)` — The trader's own ModelAccess, from its endowment (never cached here).
 - `check_custody(aid)` — Before the decider journals a request: the trader must hold its handle.
-- `ask(aid, oid, ps, text)`
+- `ask(aid, oid, ps, text)` — Ask through trader `aid`'s own ModelAccess, looked up in its endowment; returns the checked mediated result.
 
 ---
 
@@ -175,11 +175,11 @@ must be the interrupted one (`pending`), checked field by field before anything 
 
 **Members**
 
-- `has_record(oid)`
-- `recorded_attempts(oid)`
-- `recorded_rid(oid)`
-- `replay(aid, oid, ps)`
-- `ask(aid, oid, ps, text)`
+- `has_record(oid)` — Whether opportunity `oid` has a recorded reply.
+- `recorded_attempts(oid)` — The failed attempts recorded for opportunity `oid`.
+- `recorded_rid(oid)` — The request id of opportunity `oid`'s recorded reply, or None when the record has none.
+- `replay(aid, oid, ps)` — Opportunity `oid`'s recorded reply as a successful result; raises `ReplayMismatch` unless it was recorded for trader `aid` with the prompt hash `ps`.
+- `ask(aid, oid, ps, text)` — Ask the live client, for an opportunity past the record; raises `ReplayMismatch` when there is no live client.
 
 ---
 

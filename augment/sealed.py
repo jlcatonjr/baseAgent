@@ -137,9 +137,13 @@ class ScriptedBackend:
         return f"ScriptedBackend(calls={len(self.prompts)})"
 
     def bind_run(self, run_seed) -> None:
+        """Bind the backend to `run_seed`, which `assert_session(..., run_seed=)` checks."""
         self.run_seed = run_seed
 
     def answer(self, prompt: str, *, sampling: object = None) -> str:
+        """The next scripted reply to `prompt` (or the callable's result), with `prompt` recorded in `prompts`. An
+        `Exception` in the script is raised; an exhausted script raises `RuntimeError`; `meta`, when set, is attached
+        as `Reply.meta`. `sampling` is ignored."""
         self.prompts.append(prompt)
         if self._fn is not None:
             out = self._fn(prompt)

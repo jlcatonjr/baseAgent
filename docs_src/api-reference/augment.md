@@ -60,9 +60,9 @@ accessor an agent typically uses so a refusal degrades to a default action, neve
 
 **Members**
 
-- `ok(value: str, meta: 'dict | None'=None) -> 'Ask'` *(classmethod)*
-- `err(error: AskError) -> 'Ask'` *(classmethod)*
-- `unwrap_or(default: str) -> str`
+- `ok(value: str, meta: 'dict | None'=None) -> 'Ask'` *(classmethod)* — A successful result carrying the completion `value` and the optional JSON-plain call metadata `meta`.
+- `err(error: AskError) -> 'Ask'` *(classmethod)* — A failed result carrying `error` (an `AskError`).
+- `unwrap_or(default: str) -> str` — The completion on success, else `default` (the fail-safe accessor).
 
 ---
 
@@ -79,9 +79,9 @@ refusal is an ordinary value an agent must handle — the augmentation can alway
 
 **Members**
 
-- `RATE_LIMITED = 'rate-limited'` *(attribute)*
-- `REFUSED = 'refused'` *(attribute)*
-- `BACKEND_UNAVAILABLE = 'backend-unavailable'` *(attribute)*
+- `RATE_LIMITED = 'rate-limited'` *(attribute)* — The agent's call budget is exhausted: refused before the backend is reached (not billed).
+- `REFUSED = 'refused'` *(attribute)* — Refused by mediation: the capability (or its token) is revoked, or a caveat denied the call; `reason` says which.
+- `BACKEND_UNAVAILABLE = 'backend-unavailable'` *(attribute)* — The backend raised: the call reached it and failed (billed); `reason` is the exception's type name.
 
 ---
 
@@ -101,17 +101,17 @@ a `ModelAccess` into each augmented agent's endowment. The manager holds all pol
 
 **Members**
 
-- `set_tick(tick: int) -> None`
+- `set_tick(tick: int) -> None` — Set the model clock that time caveats (`expires_after_tick`) read; the model calls it each step.
 - `grant(agent_id: object, *, budget: int | None=None, caveats: CaveatSet=NO_CAVEATS, token_id: object=None, sampling: object=None) -> ModelAccess` — Mint the `model` capability for one agent, optionally with a call budget, an attenuation `caveats` set (Track D), a `token_id` for call-time revocation, and an inert per-agent `sampling` profile (the GA-evolved llm_params recipe; see `ModelAccess._sampling`). This is what an augmented agent's `endowment.augmented(model=...)` receives; the agent can `.attenuate(...)` it further before delegating (never wider). `sampling=None` is the parity default.
 - `delegate(parent_id: object, child_id: object, *, budget: int, caveats: CaveatSet=NO_CAVEATS, token_id: object=None, sampling: object=None) -> ModelAccess` — Parent-DEBITED capability delegation (birth-time hand-down). Carve `budget` calls out of the parent's REMAINING budget and mint a child cap of that size — so the aggregate authority across a reproducing population is bounded by the initial grant (a birth SPLITS authority, it never expands it). This is what dissolves the @security HALT on "runtime agents minting NEW LLM-trade privileges through breeding": nothing new is minted, existing authority is divided.
 - `derivations() -> 'list[dict]'` — The birth-time delegation audit trail (parent→child, budget carved, token, tick). Model-side observability; a read-only copy so callers cannot mutate the manager's record.
 - `revoke_token(token_id: object) -> None` — Revoke a specific delegated token id (Track D revocation set) — read on every call.
 - `revoke(agent_id: object) -> None` — Withdraw an agent's model authority. Read on the NEXT call — immediate, not deferred.
-- `is_revoked(agent_id: object) -> bool`
-- `calls_by(agent_id: object) -> int`
-- `denials_by(agent_id: object) -> int`
+- `is_revoked(agent_id: object) -> bool` — Whether `agent_id`'s model authority has been revoked (`revoke`).
+- `calls_by(agent_id: object) -> int` — The number of successful mediated calls `agent_id` has made.
+- `denials_by(agent_id: object) -> int` — The number of `agent_id`'s calls that were denied or failed, of every kind (`denials_by_kind` splits them).
 - `denials_by_kind(agent_id: object) -> dict` — Per-kind denial breakdown: {"rate-limited": n (FREE), "backend-unavailable": n (BILLED), "revoked": n, "refused": n}. Distinguishes the free budget-exhaustion path from the billed provider-then-failed path — the split the cost/failure accounting needs. Sums to `denials_by`.
-- `remaining_budget(agent_id: object) -> int | None`
+- `remaining_budget(agent_id: object) -> int | None` — `agent_id`'s remaining call budget, or None when it has no budgeted grant (unlimited).
 
 ---
 
@@ -132,7 +132,7 @@ agent's endowment gains over a plain agent's (doc 01 §4).
 
 **Members**
 
-- `ask(prompt: str) -> Ask`
+- `ask(prompt: str) -> Ask` — Ask the model `prompt`. The manager checks revocation, the budget and the caveats before the backend is reached; returns an `Ask`, never raising for a refusal or a backend failure.
 - `ask_tool(prompt: str, tools: object, tool_exec: object) -> Ask` — Like `ask`, but offers the LLM `tools` it MAY elect to call; accepted calls run through `tool_exec` (the caller's name-validating, own-state-only executor). Same single mediation path (`_ask` verify-before-trust); the handle decides nothing. A backend without function-calling support simply errors and the call fails closed like any other.
 - `attenuate(*more: Caveat) -> 'ModelAccess'` — Delegation-by-attenuation (macaroon/Biscuit lineage): return a STRICTLY NARROWER handle — same agent + token + sampling, caveats = this handle's plus `more`. Monotonic: you can only add restrictions, never lift them, so handing this on can never widen authority.
 - `delegate_child(child_id: object, *, budget: int, token_id: object=None, more_caveats: 'tuple[Caveat, ...]'=()) -> 'ModelAccess'` — Hand a conserved slice of THIS handle's authority down to a NEW agent id (birth-time inheritance). The child cap carries this handle's caveats (optionally attenuated further by `more_caveats`, monotonic) and the same sampling profile; its budget is carved out of THIS agent's remaining budget by the manager (parent-debited — the population's aggregate authority is conserved). `token_id` gives the child its own revocation handle. The manager (TCB) performs the debit + mint + audit; this handle only NAMES what it already holds — it cannot widen or self-mint.
@@ -158,7 +158,7 @@ legacy `answer(prompt)` signature keeps working on every pre-existing path.
 
 **Members**
 
-- `answer(prompt: str, *, sampling: object=None) -> str`
+- `answer(prompt: str, *, sampling: object=None) -> str` — The completion for `prompt`; `sampling`, passed only when the agent's handle carries one, is its sampling profile. May raise, which the manager turns into a `backend-unavailable` error.
 
 ---
 
@@ -291,7 +291,7 @@ An immutable conjunction of caveats. Attenuation appends; there is no removal (m
 **Members**
 
 - `attenuate(*more: Caveat) -> 'CaveatSet'` — Return a strictly narrower set = this one plus `more`. Never mutates, never removes.
-- `caveats() -> tuple[Caveat, ...]`
+- `caveats() -> tuple[Caveat, ...]` — The caveats of this set, in the order they were added.
 - `evaluate(facts: dict) -> Decision` — ALL caveats must pass. Unknown op ⇒ deny (decidability guard). Any check raising ⇒ deny (fail-closed — a malformed caveat never silently passes).
 
 ---
@@ -308,8 +308,8 @@ The result of evaluating a caveat set: `ok`, or denied with a reason. Data, fail
 
 **Members**
 
-- `allow() -> 'Decision'` *(classmethod)*
-- `deny(reason: str) -> 'Decision'` *(classmethod)*
+- `allow() -> 'Decision'` *(classmethod)* — An allowing decision.
+- `deny(reason: str) -> 'Decision'` *(classmethod)* — A denying decision with `reason`.
 
 ---
 

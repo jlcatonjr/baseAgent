@@ -30,7 +30,7 @@
   {
    "evidence": [
     {
-     "lines": "86",
+     "lines": "96",
      "path": "baseagent/model.py"
     }
    ],
@@ -42,7 +42,7 @@
   {
    "evidence": [
     {
-     "lines": "80",
+     "lines": "87",
      "path": "baseagent/model.py"
     }
    ],
@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "24",
+     "lines": "26",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "245",
+     "lines": "254",
      "path": "baseagent/space.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "297",
+     "lines": "306",
      "path": "baseagent/space.py"
     }
    ],
@@ -197,7 +197,7 @@
    "evidence": [
     {
      "expect": "def _record",
-     "lines": "78-81",
+     "lines": "85-88",
      "path": "baseagent/model.py"
     }
    ],
@@ -210,7 +210,7 @@
    "evidence": [
     {
      "expect": "def choice",
-     "lines": "33-36",
+     "lines": "35-38",
      "path": "baseagent/model.py"
     }
    ],
@@ -223,7 +223,7 @@
    "evidence": [
     {
      "expect": "def step",
-     "lines": "22-25",
+     "lines": "23-26",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -287,7 +287,7 @@
    "evidence": [
     {
      "expect": "def position_of",
-     "lines": "83-86",
+     "lines": "88-91",
      "path": "baseagent/space.py"
     }
    ],
@@ -300,7 +300,7 @@
    "evidence": [
     {
      "expect": "def tally",
-     "lines": "282-285",
+     "lines": "291-294",
      "path": "baseagent/space.py"
     }
    ],
@@ -313,7 +313,7 @@
    "evidence": [
     {
      "expect": "def _check_class",
-     "lines": "178-181",
+     "lines": "186-189",
      "path": "baseagent/space.py"
     }
    ],
@@ -352,7 +352,7 @@
    "figures/dags/extract/calltrace.py",
    "models/schelling.py"
   ],
-  "inputs_sha256": "0313c3880fc5b1aa9e1945353294425277f359d0f2c86d45655f6c821a61d0e9",
+  "inputs_sha256": "35d8858ef2d2df98e2456a19a44ea6376a6719106cd465d83f488bfe452edbe2",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

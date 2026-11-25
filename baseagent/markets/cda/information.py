@@ -498,6 +498,7 @@ class InformedLLMTrader(LLMTrader):
     NO_QUOTE_ENTRY = ("_choose_price",)
 
     def information_views(self) -> dict:
+        """The information views this trader is endowed with, by name: those of `VIEW_NAMES` its endowment holds."""
         return {n: self.cap(n) for n in VIEW_NAMES if self.endowment.has(n)}
 
     def _choose_price(self, lo: int, hi: int, market) -> int | None:

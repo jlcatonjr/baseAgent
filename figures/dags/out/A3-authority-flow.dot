@@ -3,22 +3,22 @@ digraph "A3-authority-flow" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "model" [label="Model\n(the authority root)" shape=doubleoctagon style="filled" fillcolor="#e3f3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:40"];
+    "model" [label="Model\n(the authority root)" shape=doubleoctagon style="filled" fillcolor="#e3f3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:44"];
     "grid" [label="Grid\n(owned by the model)" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:24"];
-    "locale" [label="LocaleView\n(neighbourhood + move;\nmodels wrap it, e.g. Schelling's census)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:211"];
+    "locale" [label="LocaleView\n(neighbourhood + move;\nmodels wrap it, e.g. Schelling's census)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:219"];
     "rng" [label="RNGStream\n(private random stream)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:18"];
     "endow" [label="Endowment\n(the agent's whole authority)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:42"];
     "agent" [label="Agent\n(reaches the world only via cap(name))" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28"];
   }
   subgraph "cluster_augment" { label="baseAgent augmentation (only for LLM-augmented agents)" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "backend" [label="ModelBackend (the LLM)\nnever placed in an endowment" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:90"];
-    "mgr" [label="CapabilityManager\n(revocation, budget, caveats, accounting)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:167"];
-    "caveat" [label="CaveatSet\n(attenuation as data)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/caveat.py:141"];
-    "access" [label="ModelAccess\n(one agent's handle; holds the manager,\nnot the backend)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:111"];
+    "backend" [label="ModelBackend (the LLM)\nnever placed in an endowment" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:96"];
+    "mgr" [label="CapabilityManager\n(revocation, budget, caveats, accounting)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:178"];
+    "caveat" [label="CaveatSet\n(attenuation as data)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/caveat.py:143"];
+    "access" [label="ModelAccess\n(one agent's handle; holds the manager,\nnot the backend)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:120"];
   }
   subgraph "cluster_inst" { label="An institution a model owns (example: the ZI double auction)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "market" [label="Market\n(order book)" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:70"];
-    "handle" [label="MarketHandle\n(bound to one trader)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:141"];
+    "handle" [label="MarketHandle\n(bound to one trader)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:145"];
   }
   "model" -> "grid" [style=solid color="#0b6e4f" arrowhead=diamond];
   "grid" -> "locale" [style=bold color="#7a3e9d" arrowhead=vee];

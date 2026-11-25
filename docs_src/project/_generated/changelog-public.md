@@ -9,8 +9,28 @@ private and is never published.
 
 ## [Unreleased]
 
+### Added
+- `baseagent/production/spend.py` (internal; Experiment 2's confirmatory runner, #481, and concurrent runs, #496): the
+  spend controls of paid runs from the installed wheel, namely the worst-case bound of one call (`worst_case`) and the
+  append-only, locked run ledger (`RunLedger`). `experiments/harness/k2_preflight.py` and `_live_spend.py` import
+  their spend arithmetic from it. It is not a public name.
+
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
+
+### Documentation
+- `STABILITY.md` now states that `baseagent.production.llm_runner`, `failure_labels`, `script_custody`,
+  `script_controls` and `spend` are internal to the production runners, and that `baseagent.script_mode`
+  (`ScriptModeMixin`, `script_options_from`) is an internal helper of the built-in seams (operator rulings of
+  25 November 2026). None of them was ever on the public surface; nothing changes in code.
+- The script-harness guide no longer recommends `ScriptModeMixin` to seam authors; it points to `augment.script`'s
+  `check_style`, `configure_agent` and `ask_card`. It documents the CLI's `--module`, `--out`, `--golden` and
+  `--write` options and the card pins (`pin_for`, `require_pin`, `require_pins`, `TemplatePin`,
+  `extra_text_hashes`), and replaces its link to a repository-only note with on-site text.
+- The production layer's docstrings, `STABILITY.md` and the API reference describe it as serving Experiment 1 and
+  Experiment 2; one-line docstrings were added to public members that had none (docstring-only).
+- The public changelog now leaves out every path in the repository's references folder, not only the handoffs (a
+  test guards it).
 
 ## [1.2.0] - 2026-11-20
 
@@ -56,7 +76,8 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
     a run parameter recorded in the pin, not hashed into the template.
   - **Extras' text is pinned.** A requested extra block's extractor source and declared `wording` enter
     `template_sha256`, not only its name. Templates without extras hash exactly as before.
-  - **The paid gate.** `identity.require_paid_exp2`, reached from `llm_runner.require_verified`, refuses a draft
+  - **The paid gate.** `identity.require_paid_exp2`, reached from `llm_runner.require_verified` (internal, not a
+    public name), refuses a draft
     configuration, open `pending_decisions`, a pin mismatch, another Python or renderer version, a missing spend cap,
     an Experiment 1 identity or approval, and an approval that does not bind `APPROVAL_FIELDS_EXP2` (the 0.2 fields plus
     the card pins, the Python and renderer versions and `spend_cap_usd_per_run`). `require_approval` gains keyword-only
@@ -77,7 +98,8 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
 - **The Experiment 2 production driver** (experimental, plan P03; #424).
   *(internal)* runs script traders under the production layer (custody,
   a journal entry before each call, budget, gate, replay and resume), with the eight cells, the X20 controls and blocks.
-  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py`.
+  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py` (the
+    offline control backends), both internal.
   - `augment.script.RunHalt` and `decide_via_seam`. `ScriptCDATrader` uses a granted seam and never falls back;
     `SCRIPT_ENTRY` also guards the spend cap and the endowment.
   - `llm_runner.for_run` gives endowment custody for `CUSTODY = 'script-endowment'`.
@@ -112,8 +134,8 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
   - **Docs that import from the code.** The guide `docs_src/guides/script-harness.md` includes a golden card, a seam
     reference generated from the seam declarations and rule functions (`docs --check` is tested), and a usage example
     the tests run. The contract is rendered as the page `reference/script-card-spec.md`.
-  - **Agent support.** The skill *(internal)* and the read-only, unrostered agent
-    `@harness-architect`.
+  - **Agent support.** The skill *(internal)* and the read-only agent `@harness-architect`
+    (rostered on 2026-11-17).
 - **Script-card assurance** (`augment.script`). Each guarantee below is enforced at every render unless marked as a test:
   - **The running code.** A card's code is read once from its file and must compile to the running code object
     (`StaleSourceError`).
@@ -199,7 +221,7 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
 - **Toolchain: the 1.2 line.** researchteam v1.2.0 (`7da258f6`) and agentteams v1.2.1 (`a7ab95e2`) in `toolchain.lock`,
   and the `proofs` extra at mathAgents v1.2.0 (`bf4716cf`), each under its operator-signed release-line row. The agent
   files are re-rendered by agentteams 1.2.1 in merge mode (no `--overwrite`): 108 sections keep their local text
-  (`references/pin-evidence/2026-11-20-render-1.2-frozen-sections.md`). The trust roots adopt agentteams 1.2's new
+  *(internal)*. The trust roots adopt agentteams 1.2's new
   text, including its "GitHub management" and "Integration-branch merge authorization" sections; the latter grants
   nothing on its own (no signed authorization file or integration-branch model exists). New, not yet wired:
   *(internal)*. Deferred to a later release: removing the legacy `tool-pandoc` agent files and
@@ -217,7 +239,7 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
 - `baseagent.__version__` is `1.2.0` (`1.2.0rc1` for the release candidate; `1.2.0.dev0` on `main` after v1.1.0).
 - A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
-- The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
+- The release procedure *(internal)* gains step 4: run `defaults sync --dry-run` before
   announcing a release.
 - Toolchain: researchteam v1.1.4 and agentteams v1.1.3 (#352), which also completes the researchteam Layer 2 sync at the
   1.1 pins that 1.1.0's known issues deferred. baseAgent adopts the operator-signed S-10 first-party toolchain group
@@ -253,7 +275,7 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
 - **wasmtime CLI 36.0.16 → 36.0.20** in the conformance workflow's `wasm` job, and for the battery's command and
   in-guest runners. This picks up the 36 LTS line's fixes for GHSA-mghf-wjfp-p5xm and GHSA-897f-g5gm-fmxm (critical
   Cranelift miscompiles) and GHSA-6fr9-xmw9-5352 (untracked host memory in the component model), among others.
-  - The S-10 evidence is in `references/pin-evidence/2026-11-19-wasmtime-36.0.20.md`.
+  - The S-10 evidence is in *(internal)*.
   - An A/B re-certification on identical artifacts, with stub backends only, gives the same rows on both engines
     for the deny probes, the cmd-vs-native and in-guest parity cells, and the Layer-4 traps
     *(internal)*.
@@ -287,7 +309,7 @@ was ever tagged. 1.1.0 carries no breaking change, and the breaks announced for 
 - **agentteams projects the project rules itself** (BA-9a; #333, `653ee67a`). `brief.json` names *(internal)*
   as `project_rules_source`, and `agentteams --sync-project-rules` writes the copies into
   `.github/copilot-instructions.md` and `.goosehints`, a reference into `AGENTS.override.md`, the pointers in the
-  orchestrator and security agent files, and `references/agent-surface-matrix.md`. The interim
+  orchestrator and security agent files, and *(internal)*. The interim
   `scripts/sync_project_rules.py` and its hand-made matrix are retired; `tests/test_project_rules_projection.py` checks
   agentteams' blocks. On Copilot the orchestrator's and security's Project-Specific Notes now sit before the first
   generated fence, inside GitHub's 30,000-character agent body limit.
@@ -604,7 +626,7 @@ apart from the version string (the pre-tag diff is measured against the newest `
   `unfreeze-codex` row and is refused until agentteams 1.0.x.
 
 ### Known issues
-- With Codex frozen, every bridge refresh is skipped, so `references/bridges/copilot-vscode-to-{claude,generic,goose}`
+- With Codex frozen, every bridge refresh is skipped, so *(internal)*
   stay at their last render; agentteams' drift check (`stale_detector`) reports stale-bridge findings when
   `.github/agents` changes. Expected while Codex is frozen; retiring the bridges is a later decision.
 - Goose's `AGENTS.md` content and its bridge inventory (read by `.goose/recipes/bridge-orchestrator.yaml`) no longer
@@ -644,9 +666,9 @@ goose, Codex under the launcher) follow in 1.1.0.
   `v1.0.0` (`a21e7db7`); the `proofs` extra pins mathAgents `v1.0.0` (`04b5ec86`). At rc.1 they were agentteams
   `v1.0.0-rc.14` (`c22aca0e`), researchteam `v1.0.0-rc.3` (`3358b6c2`) (#147) and mathAgents `v1.0.0-rc.1`
   (`e370a037`) (#153). Each pin is the peeled commit of a tag verified against the release key
-  (`references/pin-evidence/`).
+  *(internal)*.
 - Layer 2 from researchteam `v1.0.0`: `scripts/check_citation_integrity.sh` (researchteam #87) now finds a repository
-  `references/*.bib`, reports a cited deliverable with no bibliography as `DEFECT[NOBIB]`, and exits 2 instead of
+  *(internal)*, reports a cited deliverable with no bibliography as `DEFECT[NOBIB]`, and exits 2 instead of
   passing when it can't write its temp directory.
 
 ### Known issues

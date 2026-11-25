@@ -96,10 +96,10 @@ order updates the book only if it improves it (raises the bid / lowers the ask).
 
 **Members**
 
-- `reset_period() -> None`
-- `best_bid_price() -> int | None`
-- `best_ask_price() -> int | None`
-- `fill_for(agent: object) -> int | None`
+- `reset_period() -> None` — Start a new period: empty the book, the fills and the transaction prices.
+- `best_bid_price() -> int | None` — The standing bid's price, or None when no bid stands.
+- `best_ask_price() -> int | None` — The standing ask's price, or None when no ask stands.
+- `fill_for(agent: object) -> int | None` — The execution price at which `agent` was filled this period, or None.
 - `submit_bid(agent: object, price: int) -> int | None` — Post a buyer's bid. Returns the execution price if it trades now, else None.
 - `submit_ask(agent: object, price: int) -> int | None` — Post a seller's ask. Returns the execution price if it trades now, else None.
 
@@ -122,12 +122,12 @@ read anyone's valuation — so a trader can act on the market and nothing more.
 
 **Members**
 
-- `post_bid(price: int) -> int | None`
-- `post_ask(price: int) -> int | None`
-- `best_bid() -> int | None`
-- `best_ask() -> int | None`
-- `ceiling() -> int`
-- `my_fill() -> int | None`
+- `post_bid(price: int) -> int | None` — Post the owner's bid at `price`; returns the execution price if it trades at once, else None.
+- `post_ask(price: int) -> int | None` — Post the owner's ask at `price`; returns the execution price if it trades at once, else None.
+- `best_bid() -> int | None` — The standing bid's price, or None.
+- `best_ask() -> int | None` — The standing ask's price, or None.
+- `ceiling() -> int` — The market's price ceiling.
+- `my_fill() -> int | None` — The execution price at which the owner was filled this period, or None.
 
 ---
 
@@ -147,9 +147,9 @@ surplus from it. Authority comes solely from the endowed `market` handle + `rng`
 
 **Members**
 
-- `QUOTE_RULE = staticmethod(quote_price)` *(attribute)*
-- `reset_period() -> None`
-- `step() -> None`
+- `QUOTE_RULE = staticmethod(quote_price)` *(attribute)* — The quote rule this class runs: the plain path calls it, and a script card shows it and checks this binding.
+- `reset_period() -> None` — Start a new period: the trader holds an untraded unit again, with zero surplus.
+- `step() -> None` — One activation. An inactive trader does nothing; a trader filled while standing books its fill; otherwise it posts a price drawn by `QUOTE_RULE` (`quote_price`) inside its no-loss range, and books at once if the quote crosses.
 - `quote_inputs(market) -> dict` — The inputs of this trader's quote decision: the arguments `quote_price` is called with (besides `rng`). Shared by the plain path and the script-mode LLM path, so the card shows exactly what the rule receives.
 
 ---
@@ -175,9 +175,9 @@ ZI random price for an unusable reply, as above; "no_quote" posts nothing and dr
 
 **Members**
 
-- `SCRIPT_ENTRY = ('step', 'quote_inputs', 'prompt_style')` *(attribute)*
-- `NO_QUOTE_ENTRY = ('step', '_choose_price')` *(attribute)*
-- `step() -> None`
+- `SCRIPT_ENTRY = ('step', 'quote_inputs', 'prompt_style')` *(attribute)* — The methods that consult the script card; a subclass overriding one is refused script mode.
+- `NO_QUOTE_ENTRY = ('step', '_choose_price')` *(attribute)* — The methods the no-quote setting passes through (`check_no_quote_entry`); a subclass overriding one must list it in its own `NO_QUOTE_ENTRY`, or `llm_on_unusable="no_quote"` is refused.
+- `step() -> None` — One activation, as `ZITrader.step` but with the price chosen by the LLM: in script mode from the `zi.quote` card, otherwise through `_choose_price` over the no-loss range. A reply that decides nothing (script mode, or `on_unusable="no_quote"`) posts nothing.
 
 ---
 
@@ -194,7 +194,7 @@ Owns the Market and a population of ZI-C traders; grants each a MarketHandle + R
 **Members**
 
 - `harness_share() -> float` — Share of the fixed trader population that uses a minimal harness (the slider's observable; 0.0 when the master switch is off). No per-decision counter: the quote seam is conditional (a filled/inactive trader skips it), so membership share is the exact, primary telemetry.
-- `fallback_rate() -> float`
+- `fallback_rate() -> float` — Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over `llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`).
 - `no_decision_rate() -> float` — Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes.
 - `assert_llm_ran() -> None` — H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices.
 - `run_period(max_ticks: int=200, quiescence: int=8) -> list[int]` — Run one trading period until the market goes quiet (no trade for `quiescence` ticks).
