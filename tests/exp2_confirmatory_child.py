@@ -967,12 +967,15 @@ def e2_14_checks():
     real = (ID.require_pilot_exp2, LR.client_for, S.PilotGate)
 
     class SetGate(real[2]):
+        BREACH = True                                       # the test breach in set 1 (off for the cap test)
+
         def __init__(self, *a, **k):
             super().__init__(*a, **k)
             caught.append(self)
 
         def after_receipt(self, run, recv):
-            if (run.run_info or {}).get("set") == 1 and S.under_contract(self._label(run)) and not self.breaches:
+            if SetGate.BREACH and (run.run_info or {}).get("set") == 1 and S.under_contract(self._label(run)) \
+                    and not self.breaches:
                 self._stop(run, recv, "a test breach in set 1")
             return super().after_receipt(run, recv)
 
@@ -997,8 +1000,9 @@ def e2_14_checks():
             out[f"sets_one_budget_{mode}"] = len({id(g.budget) for g in caught}) == 1 and len(caught) == 2
             out[f"sets_no_secret_{mode}"] = SECRET not in (mj / "summary.json").read_text()
             S.CFG["llm"]["concurrency"]["x29_adopted"] = False
-        # the shared cap: a tiny cap stops both sets; the ledger never passes it
+        # the shared cap: a tiny cap stops both sets; the ledger never passes it (no test breach to race the cap)
         caught.clear()
+        SetGate.BREACH = False
         ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 0.001}}
         PP.ledger_path = lambda d: TMP / "e14-cap-ledger.jsonl"
         cj = TMP / "e14-cap"
