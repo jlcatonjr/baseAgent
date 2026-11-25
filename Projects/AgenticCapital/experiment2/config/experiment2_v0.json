@@ -141,7 +141,7 @@
     },
     "concurrency": {
       "max_workers": 48,
-      "max_blocks_in_flight": 4,
+      "max_blocks_in_flight": 12,
       "drain_deadline_hours": 48,
       "confirmatory": {
         "workers": null,
@@ -160,6 +160,10 @@
       "cap_s": 120,
       "jitter": 0.25,
       "note": "E2-13 (@security S7): the decider's wait before retrying a transport failure or backend-unavailable; Experiment 1's configurations have none"
+    },
+    "resume": {
+      "pauses_s": [120, 600, 1800],
+      "note": "E2-14 (the PI, D3-07, 25 Nov 2026): a run stopped by the provider is resumed from its journal, never rerun, up to three times, each after its pause (the operator's, X28: 2, 10 and 30 minutes); a pause ends early when the runner stops; the pauses are counted in the drain's worst case. max_blocks_in_flight 12 is the operator's (X31)"
     }
   },
   "llm_cells": {},

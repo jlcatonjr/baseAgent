@@ -30,6 +30,8 @@ OUT = {}
 SECRET = "sk-test-SECRET-not-a-key"
 PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": None}
 LOW = "LC-0-M"
+SLEPT = []
+S._SLEEP = SLEPT.append                # E2-14: a resume's pause without a gate is recorded, never slept
 CFG0 = copy.deepcopy(S.CFG)
 
 
@@ -857,6 +859,141 @@ def review_checks():
 
 
 check("review", review_checks)
+
+
+# ---------------------------------------------------------------- E2-14: resumes, pauses, sets, faults (25 Nov 2026)
+def e2_14_checks():
+    """The PI's D3-07 (three resumes, each after its pause), D3-09 (a fault stops every block in flight) and X29 (the
+    pilot's parallel sets), and the operator's X31 (the bound of 12)."""
+    import threading
+    out = {}
+    restore()
+    S.CFG["periods_per_run"] = 1
+    out["bound"] = S.concurrency_bounds()
+    out["retries"] = [S.PILOT_RETRIES, S.CONFIRMATORY_RETRIES]
+    out["pauses"] = S.resume_pauses()
+
+    class Down(Trader):
+        def answer(self, prompt):
+            raise RuntimeError("HTTP 503: unavailable")
+
+    def down(label):
+        return _client(label, Down(CLEAN))
+    real_sleep = DC._sleep
+    DC._sleep = lambda s: None
+    try:
+        # three resumes, each after its pause, then the run is lost (no gate: the pauses go to S._SLEEP)
+        SLEPT.clear()
+        r = S.run_blocks([91], down, str(TMP / "e14-down"), namespace="confirmatory", workers=4,
+                         retries=S.CONFIRMATORY_RETRIES)
+        llm = [c for c in S.cells()]
+        out["lost_why"] = sorted({v for k, v in r["failures"].items() if k.split("/")[1] in llm})
+        out["slept"] = sorted(set(SLEPT)) and {x: SLEPT.count(x) for x in sorted(set(SLEPT))}
+        # a resume succeeds after its first pause
+        n = {"k": 0}
+        lock = threading.Lock()
+
+        class Flaky(Trader):
+            def answer(self, prompt):
+                with lock:
+                    n["k"] += 1
+                    k = n["k"]
+                if k <= 1 + S.CFG["llm"]["infra_retries"]:
+                    raise RuntimeError("HTTP 503: unavailable")
+                return super().answer(prompt)
+        SLEPT.clear()
+        r2 = S.run_blocks([92], lambda label: _client(label, Flaky(CLEAN)) if label == "LC-0" else client_for_label(label),
+                          str(TMP / "e14-flaky"), namespace="confirmatory", workers=1, retries=S.CONFIRMATORY_RETRIES)
+        out["resumed_ok"] = r2["results"][92].get("LC-0") is not None and r2["status"] == {92: "closed"}
+        out["resumed_slept"] = list(SLEPT)
+        # a pause ends early when the runner stops (with a gate: its stop event)
+        ready_caps()
+        S.CFG["periods_per_run"] = 1
+        S.CFG["llm"]["resume"]["pauses_s"] = [30, 30, 30]
+        g = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "e14-stop" / "ledger.jsonl", SP.Permit())
+        threading.Timer(1.0, g.full_stop, ["an operator stop"]).start()
+        t0 = time.time()
+        r3 = S.run_blocks([93], down, str(TMP / "e14-stop"), namespace="confirmatory", gate=g, workers=12,
+                          retries=S.CONFIRMATORY_RETRIES)
+        out["pause_cut_short_s"] = round(time.time() - t0, 1)
+        out["pause_stop_status"] = {str(k): v for k, v in r3["status"].items()}
+    finally:
+        DC._sleep = real_sleep
+        restore()
+
+    # the drain's bound counts every pause: one 1-hour run on one worker, plus 2 + 10 + 30 minutes, taken twice
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"] = {"none": 1.0, "low": 1.0, "medium": 1.0}
+    out["drain_with_pauses"] = S.worst_case_drain_hours(1, 1, {"c": "none"}, 3600)
+    restore()
+
+    # D3-09: a fault in one block stops every block in flight; none counts for any family
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g9 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "e14-fault" / "ledger.jsonl", SP.Permit())
+    seen = {"n": 0}
+
+    def faulty(label):
+        if label == "LU-R":
+            with lock:
+                seen["n"] += 1
+                first = seen["n"] == 1
+            if first:
+                time.sleep(0.3)                             # the other block's runs are under way
+                raise RuntimeError("a code fault")
+        return _client(label, _slow(CLEAN, 0.05))
+    try:
+        S.run_blocks([94, 95], faulty, str(TMP / "e14-fault"), namespace="confirmatory", gate=g9, workers=24,
+                     blocks_in_flight=2)
+        out["fault"] = "not raised"
+    except RuntimeError as e:
+        res = getattr(e, "run_blocks_result", None) or {}
+        out["fault"] = str(e)
+        out["fault_status"] = {str(k): v for k, v in (res.get("status") or {}).items()}
+        out["fault_complete"] = S._family_complete(res.get("results") or {}, res.get("status") or {}, "confirmatory")
+    out["fault_final"] = g9.final or ""
+    restore()
+
+    # X29: the pilot as two parallel sets; a breach in set 1 stops set 1 only; one ledger and cap
+    S.CFG["periods_per_run"] = 1
+    pp = S.pilot_plan([101, 102, 103, 104], periods=1, sets=2)
+    out["set_blocks"] = pp["set_blocks"]
+    out["sets_refused"] = refusal(lambda: S.pilot_plan([1, 2], periods=1, sets=3))
+    pj = TMP / "e14-sets"
+    pj.mkdir()
+    PP.ledger_path = lambda d: TMP / "e14-sets-ledger.jsonl"
+    caught = []
+    real = (ID.require_pilot_exp2, LR.client_for, S.PilotGate)
+
+    class SetGate(real[2]):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            caught.append(self)
+
+        def after_receipt(self, run, recv):
+            if (run.run_info or {}).get("set") == 1 and S.under_contract(self._label(run)) and not self.breaches:
+                self._stop(run, recv, "a test breach in set 1")
+            return super().after_receipt(run, recv)
+
+    def fake_client_for(profile, key=None, permit=None):
+        c = DC.endowment_custody(Trader(CLEAN), dict(PROFILE, max_tokens=profile["max_tokens"]), budget=10 ** 6)[0]
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    LR.client_for = fake_client_for
+    S.PilotGate = SetGate
+    try:
+        a = S.pilot_run(pp, SECRET, journal_dir=str(pj), workers=8, blocks_in_flight=2)
+        out["sets_status"] = {str(k): v for k, v in a["status"].items()}
+        out["sets_stopped"] = [bool(x) for x in a["set_stopped"]]
+        out["sets_one_ledger"] = len({str(g.budget.path) for g in caught}) == 1 and len(caught) == 2
+        out["sets_states"] = [g.state for g in caught]
+    finally:
+        ID.require_pilot_exp2, LR.client_for, S.PilotGate = real
+        restore()
+    out["sets_over_bound"] = refusal(lambda: S.check_concurrency(48 * 2, 1))
+    return out
+
+
+check("e2_14", e2_14_checks)
 
 
 # ---------------------------------------------------------------- the armed transport

@@ -288,3 +288,41 @@ def test_review_cost_and_provider_stops_with_runs_side_by_side(R):
         assert cause in r[f"{name}_final"], r[f"{name}_final"]
         assert set(r[f"{name}_status"].values()) == {"abandoned"}, r[f"{name}_status"]
         assert r[f"{name}_block63"] is False
+
+
+# ---------------------------------------------------------------- E2-14 (the PI's D3-07, D3-09; X29, X31)
+def test_e2_14_three_resumes_each_after_its_pause(R):
+    e = R["e2_14"]
+    assert e["bound"] == (48, 12) and e["retries"] == [3, 3] and e["pauses"] == [120.0, 600.0, 1800.0]
+    assert e["lost_why"] == ["_ProviderStop: the provider stopped it (3 resumes)"]
+    assert e["slept"] == {"120.0": 12, "600.0": 12, "1800.0": 12}            # every LLM run of the block, three pauses each
+    assert e["resumed_ok"] is True and e["resumed_slept"] == [120.0]
+
+
+def test_e2_14_a_pause_ends_when_the_runner_stops(R):
+    e = R["e2_14"]
+    assert e["pause_cut_short_s"] < 15                                # not three 30-second pauses
+    assert e["pause_stop_status"] == {"93": "abandoned"}
+
+
+def test_e2_14_the_drains_bound_counts_the_pauses(R):
+    assert abs(R["e2_14"]["drain_with_pauses"] - 2 * (3600 + 2520) / 3600) < 1e-9
+
+
+def test_e2_14_a_fault_stops_every_block_in_flight(R):
+    """D3-09: registered beside the X19 quote: a fault is a full stop, and every block in flight counts for no family."""
+    e = R["e2_14"]
+    assert e["fault"] == "a code fault" and e["fault_final"].startswith("error in")
+    assert e["fault_status"] == {"94": "abandoned", "95": "abandoned"}
+    assert all(v == [] for v in e["fault_complete"].values())
+
+
+def test_e2_14_the_pilots_parallel_sets(R):
+    """X29 (pending the PI): each set has its own gate; a breach stops its own set only; one ledger and cap."""
+    e = R["e2_14"]
+    assert e["set_blocks"] == [[101, 102], [103, 104]]
+    assert "sets must be an integer from 1 to the number of blocks" in e["sets_refused"]
+    assert e["sets_status"] == {"101": "abandoned", "102": "abandoned", "103": "closed", "104": "closed"}
+    assert e["sets_stopped"] == [True, False] and e["sets_states"] == ["halted", "running"]
+    assert e["sets_one_ledger"] is True
+    assert "workers must be an integer from 1 to 48" in e["sets_over_bound"]
