@@ -151,7 +151,7 @@ Where this section and §1–9 differ, this section holds.
   - the cap;
   - the drain's deadline (D5).
 
-  A block is in flight from the writing of its schedule until all its runs finish. A block in flight at a full stop
+  *(Superseded by §11 and `STOPPING_RULES['x19']`.)* A block is in flight from the writing of its schedule until all its runs finish. A block in flight at a full stop
   counts for no family.
 - **The gate's state** is `running`, `draining` or `halted`. It sits with the set of breached runs, under one lock
   (D1). Opening a block checks the state under that same lock (D2).
