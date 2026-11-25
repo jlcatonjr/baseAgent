@@ -1342,7 +1342,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "c4073835832f447a277f8ba1e66d692b429860bdffab3a27aaca7ed21ea2c0c4",
+  "inputs_sha256": "587bc9f32639eed03faef7655d2d2e7f655e308f108164e859e11d72cec03c9b",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",

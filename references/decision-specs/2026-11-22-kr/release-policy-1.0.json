@@ -1,0 +1,12 @@
+{
+ "requesting_agent": "security",
+ "action_reviewed": "release-policy-1.0",
+ "verdict": "PASS",
+ "conditions": "D51 (Jim, 2026-10-16): baseAgent adopts the shared release policy for the coordinated v1.0.0 of agentteams, researchteam, mathAgents and baseAgent (draft 6), restated in docs/release-policy.md, which may add rules but not weaken it: SemVer and release/1.0 backports only; tags annotated and SSH-signed by the operator with the agentteams release key and verified against allowed_signers by full fingerprint; pins are peeled SHAs of verified tags; autosync paused until all four v1.0.0 tags exist; Codex frozen for baseAgent for 1.0 (D63). Root of lineage for baseAgent's 1.0 relaxing rows; grants and relaxes nothing itself.",
+ "conditions_verified": "verified",
+ "scope": "release-policy-1.0",
+ "evidence": "D51; shared release policy draft 6 (agentteams tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md); docs/release-policy.md (#135); same root id as researchteam v1.0.0-rc.1 | KR re-sign (OD10, operator, 2026-11-22): same action id, byte-identical derives_from, key opr-2026-11; replaces the jim-operator-2026-10 row of 2026-10-16 (signature sha256 3a39db5b4412a3473fac2e018321fcc06804231ef410ba2fcaa71086af71bf0f)",
+ "author": "operator",
+ "date": "2026-11-22",
+ "key_id": "opr-2026-11"
+}

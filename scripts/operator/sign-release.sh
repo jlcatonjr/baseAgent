@@ -11,15 +11,16 @@
 #      sha256, which step 3 passes to the helper: a record changed after this summary is refused, not signed;
 #   2. checks the pinned public key file's sha256 and the helper's sha256 (it runs a private copy of the helper with
 #      `python -I`, so no repository code runs in the process that holds the key);
-#   3. reads the Ed25519 private key for this one command from the macOS Keychain (service
-#      baseagent-release-signing-key, account jim-operator-2026-10) and pipes it to the helper on stdin: never in argv
-#      or the environment, never printed. The helper refuses a key that is not the pinned key's private half;
+#   3. reads the Ed25519 private key for this one command from the agent-denied key folder
+#      (~/.config/agentteams/keys/decision-signing-opr-2026-11.pem, OD15 -- one custody location, no Keychain copy)
+#      and feeds it to the helper on stdin: never in argv or the environment, never printed. The helper refuses a
+#      key that is not the pinned key's private half;
 #   4. verifies the signed record with `python -m baseagent.analytics.releases check <id>` in a process without the key.
 # It does not commit or push: review the record and commit it yourself.
 #
-# Keychain set-up (once): store the PEM base64-encoded, so the item is one printable line, e.g.
-#   /usr/bin/security add-generic-password -s baseagent-release-signing-key -a jim-operator-2026-10 -T "" -w
-# and paste the output of `base64 -i ~/.config/agentteams/keys/jim-operator-2026-10.pem` at the prompt.
+# Key file (OD15): the private key lives only at ~/.config/agentteams/keys/decision-signing-opr-2026-11.pem -- a
+# regular file you own, mode 600, in a mode-700 directory (the agent-denied folder every signer uses). Do NOT create
+# a macOS Keychain item for it.
 # Conventions (.claude/CLAUDE.md, operator decision 2026-10-19): ASSUME_YES=1 answers the one y/N (signing; not
 # destructive) and logs it to tmp/operator/assume-yes.log; set it per command, never export it. Every check still runs
 # and fails closed. An auto-answered prompt never replaces a @security clearance, a waiver or a HALT.
@@ -49,15 +50,22 @@ elif [[ "$CHECK_ONLY" != 1 ]]; then
 fi
 
 # ---- pins --------------------------------------------------------------------------------------------------------
-KEY_ID=jim-operator-2026-10
-KEYCHAIN_SERVICE=baseagent-release-signing-key
+KEY_ID=opr-2026-11
+KEY_FILE="$HOME/.config/agentteams/keys/decision-signing-opr-2026-11.pem"   # OD15: the one custody copy; never a Keychain item
 PUB="$REPO/.github/agents/references/authorized-verify-keys/$KEY_ID.pub.pem"
-PUB_SHA256=faed815831e6a0f7e8b6dba81637047cc16efa04760c29075dd7fbb200f997f8   # = PINNED_KEYS in releases.py
+PUB_SHA256=d22faa83b674abe6b1e3207a4f13fc17c5ddd367e35e0c60c69163eddbd9dab7   # = PINNED_KEYS[opr-2026-11] in releases.py
 HELPER="$REPO/scripts/operator/sign_release.py"
-HELPER_SHA256=9fd7123fbdbb2ae96712c4aee8cfc0f4dc19034c9644cc716968de9e7a574a67
-# The root-owned signing install (tmp/operator/01-signing-env.sh): it has `cryptography`; macOS LibreSSL can't read
-# Ed25519 keys.
-PY=/opt/agentteams-signing/pipx/venvs/agentteams/bin/python
+HELPER_SHA256=c3574270ac1a71cfa0f593ee04598f2476d3e8e2ede4d1c32ffada0f63538b31
+# The signing python is IM's root-owned python.org-based signer (SEC-IM-SIGNERPYORG-2026-11-21): it has
+# `cryptography` (macOS LibreSSL can't read Ed25519 keys). NOT the anaconda/Homebrew venvs, whose base interpreter
+# and stdlib are user-writable (SEC-IM-SIGNERBASE-2026-11-21, OD10). The preflight below checks it is root-owned.
+SIGNER_VENV=/opt/agentteams-signer/venv-v1.2.1-pyorg
+PY="$SIGNER_VENV/bin/python"
+PY_BASE=/Library/Frameworks/Python.framework/Versions/3.13
+# OD10 and its amendments (the operator, 2026-11-21): op-2026, jim-operator-2026-10 and op1 are frozen and rotated onto opr-2026-11. A frozen
+# key never signs again; this script signs only after KEY_ID, PUB and PUB_SHA256 move to the new key.
+FROZEN_KEYS=" op-2026 jim-operator-2026-10 op1 "
+[[ "$FROZEN_KEYS" != *" $KEY_ID "* ]] || die "$KEY_ID is frozen (OD10, 2026-11-21); move this script to opr-2026-11 first"
 
 # ---- 1. the record -----------------------------------------------------------------------------------------------
 [[ $# -eq 1 ]] || die "usage: /bin/bash -p $0 references/releases/<id>.json"
@@ -69,7 +77,12 @@ ID="${BASH_REMATCH[1]}"
 case "$ID" in TEMPLATE|[Tt][Ee][Ss][Tt]*) die "$ID is a template or test id; it is never signed" ;; esac
 FILE="$REPO/$ARG"
 [[ -f "$FILE" && ! -L "$FILE" && ! -L "$REPO/references/releases" ]] || die "$ARG is not a regular file (links are refused)"
-[[ -x "$PY" ]] || die "$PY not found (run tmp/operator/01-signing-env.sh, or install the signing environment)"
+[[ -x "$PY" ]] || die "$PY not found (IM's root-owned python.org signer; see the note above)"
+# the signing python and its python.org base must be root-owned and not group/world-writable (SEC-IM-SIGNERBASE-2026-11-21)
+for _d in "$SIGNER_VENV" "$PY_BASE"; do
+  _bad="$(/usr/bin/find "$_d" \( ! -user root -o \( ! -type l \( -perm -0020 -o -perm -0002 \) \) \) -print 2>&1 | /usr/bin/head -3)"
+  [[ -z "$_bad" ]] || die "$_d is not root-owned, or is group/world-writable: $_bad"
+done
 
 # ---- 2. pins: the public key and a private copy of the helper -------------------------------------------------------
 [[ -f "$PUB" && ! -L "$PUB" ]] || die "pinned public key $PUB missing"
@@ -79,21 +92,29 @@ WORK="$(/usr/bin/mktemp -d)"; trap '/bin/rm -rf "$WORK"' EXIT
 [[ "$(/usr/bin/shasum -a 256 < "$WORK/sign_release.py" | /usr/bin/cut -d' ' -f1)" == "$HELPER_SHA256" ]] \
   || die "scripts/operator/sign_release.py differs from its pinned sha256 (review the change, then update HELPER_SHA256)"
 H="$WORK/sign_release.py"
-SUMMARY="$( cd "$WORK" && "$PY" -I "$H" summary "$FILE" )" || die "the record is not signable"
+SUMMARY="$( cd "$WORK" && /usr/bin/env -i "$PY" -I "$H" summary "$FILE" )" || die "the record is not signable"
 printf '%s\n' "$SUMMARY"
 # the payload hash shown here is the one signed: the helper refuses a record whose payload differs from it
 PAYLOAD_SHA256="$(printf '%s\n' "$SUMMARY" | /usr/bin/sed -n 's/^payload  *sha256 \([0-9a-f]\{64\}\)$/\1/p')"
 [[ "$PAYLOAD_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "the summary printed no payload sha256"
-/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" >/dev/null 2>&1 \
-  || die "no Keychain item (service $KEYCHAIN_SERVICE, account $KEY_ID); see the set-up note at the top of this script"
-echo "checks OK: record, pinned public key, helper and Keychain item"
+# OD15: the private key is read from the agent-denied key folder, not the Keychain. It must be a regular file (no
+# symlink), owned by you, mode 600, in a non-symlink directory you own, mode 700.
+KEY_DIR_="$(/usr/bin/dirname "$KEY_FILE")"
+[[ -f "$KEY_FILE" && ! -L "$KEY_FILE" ]] || die "the signing key $KEY_FILE is missing or is a symlink"
+[[ "$(/usr/bin/stat -f '%u' "$KEY_FILE")" == "$(/usr/bin/id -u)" ]] || die "$KEY_FILE is not owned by you"
+[[ "$(/usr/bin/stat -f '%Lp' "$KEY_FILE")" == 600 ]] || die "$KEY_FILE must be mode 600"
+[[ -d "$KEY_DIR_" && ! -L "$KEY_DIR_" ]] || die "$KEY_DIR_ is not a directory (or is a symlink)"
+[[ "$(/usr/bin/stat -f '%u' "$KEY_DIR_")" == "$(/usr/bin/id -u)" && "$(/usr/bin/stat -f '%Lp' "$KEY_DIR_")" == 700 ]] \
+  || die "$KEY_DIR_ must be a directory you own, mode 700"
+/bin/bash -p "$REPO/scripts/operator/frozen-key-audit.sh" "$REPO" || die "the frozen-key audit did not pass (see above)"
+echo "checks OK: record, pinned public key, helper, signing key file and the frozen-key audit"
 check_only_stop "signing $ARG"
 
 # ---- 3. sign -----------------------------------------------------------------------------------------------------
 echo "Check the terms above: John and Kevin named with date and channel, recipients, publication, expiry, every file."
 ask "Sign release $ID with $KEY_ID?" || die "not signed"
-/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -a "$KEY_ID" -w \
-  | ( cd "$WORK" && "$PY" -I "$H" sign "$FILE" "$PUB" "$PAYLOAD_SHA256" ) || die "signing failed; the record is unchanged"
+( cd "$WORK" && /usr/bin/env -i "$PY" -I "$H" sign "$FILE" "$PUB" "$PAYLOAD_SHA256" ) < "$KEY_FILE" \
+  || die "signing failed; the record is unchanged"
 
 # ---- 4. verify with the repository's checker, in a process without the key ----------------------------------------
 "$PY" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from baseagent.analytics import releases; raise SystemExit(releases.main(["check", sys.argv[2]]))' "$REPO" "$ID" \
