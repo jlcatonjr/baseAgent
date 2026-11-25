@@ -121,10 +121,11 @@ def test_pilot_run_writes_its_summary_and_clears_the_scope(R):
 
 
 def test_x25_the_pilot_ceiling_is_the_operators():
-    """X25 (decisions.csv; the operator, 24 Nov 2026): $350, sized for 10 blocks with four reasoning-on cells at medium
-    (about $327 at the worst case). Each pilot plan's own approved cap stays the binding limit below it."""
+    """X25 as amended (decisions.csv; the operator, 25 Nov 2026): $380, covering the PI's $363 worst case for 10 blocks
+    with four reasoning-on cells at medium (every cell priced at its setting's dearest card; the plan's own per-cell
+    figure is about $327). Each pilot plan's own approved cap stays the binding limit below it."""
     import ast
     src = (ROOT / "Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py").read_text()
     vals = [n.value.value for n in ast.parse(src).body if isinstance(n, ast.Assign)
             and any(getattr(t, "id", None) == "PILOT_CAP_CEILING_USD" for t in n.targets)]
-    assert vals == [350.0]
+    assert vals == [380.0]
