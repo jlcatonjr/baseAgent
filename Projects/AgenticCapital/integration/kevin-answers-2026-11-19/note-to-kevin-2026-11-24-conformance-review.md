@@ -55,7 +55,7 @@ computed from the pilot's summary. I'll put the choice in the counts plan for yo
 
 ## Where things stand
 
-The fixes are in review now and merge into the development branch once CI passes. Then come, as before: the probe's
+The fixes are merged into the development branch, with CI green. Each check you asked for was also tested by breaking it on purpose: all 32 such breaks were caught. Then come, as before: the probe's
 plan and the battery extensions' plan for your D26, then the registration draft.
 
 A one-line reply will do: "A a" (or b).
