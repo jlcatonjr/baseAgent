@@ -1,4 +1,4 @@
-# Your answers are recorded; the $327; registration draft 4, and seven items for you
+# Your answers are recorded; the pilot's ceiling rises to $380; registration draft 4, and seven items for you
 
 **For:** Kevin. **From:** Jim, prepared with Claude, 25 November 2026. **Answers:** your email of today (A–C, items
 1–15, and your four further points). **The draft:** `Projects/AgenticCapital/experiment2/registration/REGISTRATION_SPEC_DRAFT.md`,
@@ -16,19 +16,16 @@ In fact a fault calls a full stop, so every block in flight counts for no family
 beside the X19 quote, which stays as it is. The same holds for a control that doesn't match its twin: that is a full
 stop too, and draft 4 says so.
 
-## The pilot's worst case: $327, not $363
+## The pilot's worst case: $363, so the ceiling rises to $380
 
-Both figures are honest; they price different things.
+You're right. Ten blocks with four medium cells have a worst case of $363 ($36.32 a block), above the $350 ceiling.
+So the planning pilot's ceiling goes up to **$380**. That covers the $363 with about 5% to spare. The change is a small
+reviewed code change, with my word on record (X25).
 
-- **$363** is in DESIGN.md §6. It prices every cell at the dearest card in its setting: $0.000337 a call for each
-  reasoning-off cell, and $0.002353 for each medium one. That gives $36.32 a block.
-- **$327.27** is what the plan and the ledger use. They price each cell at its own card: the no-rules cards are shorter
-  and cost less. That gives $32.73 a block. The ledger reserves each call's own worst case before it is made, and
-  settles at the reported cost.
-
-So ten blocks fit under the $350 ceiling, with $22.73 to spare. That is less than one block's worst case, so if a stop
-cost us a block, rerunning it could need a small rise in the ceiling. I've added a note to §6 so the two documents
-agree.
+One line of explanation, so the two numbers you may see don't confuse you. The plan prints $327.27 for ten blocks
+because it prices each cell at its own card: the no-rules cards are shorter. Your $363 prices every cell at the
+dearest card. Either way the ledger reserves each call's own worst case before it is made, and settles at the reported
+cost. So $363 is the figure we plan by, and $380 is the hard stop.
 
 ## What's built since your email
 
@@ -71,7 +68,7 @@ The worst case is about $4.58, inside the $5 battery ledger. I'll confirm it fro
    pilot alone; (c) L as a 90% upper bound. *We recommend (a).*
 4. **The counts: which family sets the count.** (a) the largest n over both families; (b) the primary family's, with
    the secondary family's power reported at it; (c) other. *We recommend (a):* X15 asks for 80% power on every
-   registered contrast. Each block added costs at most $32.73.
+   registered contrast. Each block added costs at most $36.32.
 5. **X29, the pilot as two sets side by side** (above). (a) adopt; (b) one set. No recommendation: it trades your rule
    for speed.
 6. **The permutation test's details (§8).**
