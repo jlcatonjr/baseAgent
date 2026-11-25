@@ -33,7 +33,7 @@ D3-01–D3-15, E3-A–E3-C and X29–X32):
   and an undelivered cell's contrasts reported and flagged (D3-08); a fault is a full stop, registered beside the unchanged X19 quote (D3-09); the probe's design (X32) and the
   bound on blocks in flight (X31). New proposals for the PI: the counts' confidence level, loss allowance and which
   family sets the count (D3-13); the medium cells' undelivered rule (X30); the pilot as two sets (X29).
-- §10: the (c) controls confirmed (D3-10). §11: the pilot's worst case corrected to $327.27 and its headroom; X31.
+- §10: the (c) controls confirmed (D3-10). §11: the pilot's worst case is the PI's $363, and its ceiling rises to $380 (the operator, 25 Nov); X31.
   §12: deviations accepted, with the before-or-after-outcome-data flag (D3-11).
 - §13: only the open items remain, numbered for a reply form.
 - **After review** (the conflict audit and the ABM methodology review of draft 4, 25 November 2026): the code facts
@@ -305,8 +305,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   blocks, then (b). *The agents recommend (a):* X15 asks for a 3-point minimum detectable effect at 80% power for
   each registered contrast, and the secondary family is registered with its own 5% (X16 as amended), so (b) would run a
   registered family under-powered by design, a departure from X15 as written. The cost: if a reasoning-on contrast
-  sets the count, every added block costs all twelve cells, a worst case of about $32.73 a block at the pilot's
-  pricing (§11), most of it the four medium cells, and up to about 2 hours for each medium run's worst case
+  sets the count, every added block costs all twelve cells, a worst case of about $36.32 a block at the pilot's
+  worst case (§11), most of it the four medium cells, and up to about 2 hours for each medium run's worst case
   (`../../integration/exp2-x23-reasoning-arm/DESIGN.md` §6), plus up to 42 minutes of resume pauses. Under (b) the secondary family costs nothing extra.
 - **Blocks:** a block is one seed run in every cell. Its cells run in a random order drawn per block and recorded
   before the block's first run (configuration, `blocks.order`).
@@ -435,14 +435,14 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **Caps per setting (X28, the operator's):** each setting has its own cap per run (`settings.<s>.cap_usd_per_run`),
   at least that setting's worst-case run and at most `spend_cap_usd_per_run`, set at the freeze from the confirmatory
   dry run. The approval names them. The medium cells' worst case per run comes from that dry run.
-- **The planning pilot's ceiling (X25):** `PILOT_CAP_CEILING_USD` = $350, sized for 10 blocks at the worst case with
-  four cells at medium: $327.27, or $32.73 a block, with each cell priced at its own card (`pilot_plan` in
-  `../sim/ac_sim_exp2.py`). Each pilot plan's approved cap stays the binding limit.
-  - **The $363 the PI traced (25 November 2026)** is in `../../integration/exp2-x23-reasoning-arm/DESIGN.md` §6
-    ($36.32 a block). It priced every cell at the dearest card in its setting, so it is an upper bound on the plan's
-    figure; the driver and the ledger price each cell at its own card (see the note of 25 November 2026 there).
-  - **Headroom:** $350 − $327.27 = $22.73, less than one block's worst case. The ceiling allows ten blocks and no
-    eleventh. Under X29 (a), the two sets share this one cap.
+- **The planning pilot's ceiling (X25, amended 25 November 2026):** `PILOT_CAP_CEILING_USD` = $380 (the operator's
+  picker, 25 November 2026; from $350). It covers the worst case of 10 blocks with four cells at medium, **$363**
+  ($36.32 a block, the PI's trace in `../../integration/exp2-x23-reasoning-arm/DESIGN.md` §6, every cell at the dearest
+  card in its setting), with about 5% margin. Each pilot plan's approved cap, at or below the ceiling, stays the binding
+  limit, and under X29 (a) the two sets share this one cap.
+  - *Explanation, not a correction:* `pilot_plan` (`../sim/ac_sim_exp2.py`) prints $327.27 for ten blocks ($32.73 a
+    block) because it prices each cell at its own card. The ledger reserves each call's own worst case before it is
+    made and settles at the reported cost.
 - **Blocks in flight (X31, the operator's under X28, 25 November 2026, on the PI's point about speed):** the
   configuration's bound on blocks in flight (`llm.concurrency.max_blocks_in_flight`) is 12 (E2-14; 4 in draft 3's
   configuration), hashed into the plan's shape. The confirmatory value (`llm.concurrency.confirmatory.blocks_in_flight`)
