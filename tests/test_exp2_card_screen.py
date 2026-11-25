@@ -216,8 +216,21 @@ def _transport(p, reasoning_cells=(), provider="OpenAI", fail_at=None, wrong_cel
     return t
 
 
+def _pinned(plan):
+    return {k: dict(v) for k, v in plan["template_pins"].items()}
+
+
+@pytest.fixture(scope="module")
+def frozen(full):
+    """The plan after the freeze: script.pins holds every cell's computed pin."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(RS, "config", lambda: _cfg_with(_pinned(full)))
+        return RS.plan()
+
+
 @pytest.fixture
-def out(tmp_path, monkeypatch):
+def out(tmp_path, monkeypatch, full):
+    monkeypatch.setattr(RS, "config", lambda: _cfg_with(_pinned(full)))   # the live path runs on frozen cards only
     monkeypatch.setattr(RS, "LEDGER", tmp_path / "ledger.jsonl")
     monkeypatch.setattr(RS, "OUT_DIR", tmp_path)
     return tmp_path
@@ -227,8 +240,8 @@ def _small(full, cells=("LC-0", "LU-0-M", "LC-N")):
     return dict(full, rows=[r for r in full["rows"] if r["cell"] in cells])
 
 
-def test_a_breach_in_a_none_cell_is_recorded_not_a_stop(out, full):
-    p = _small(full)
+def test_a_breach_in_a_none_cell_is_recorded_not_a_stop(out, full, frozen):
+    p = _small(frozen)
     s = RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key",
                     transport=_transport(p, reasoning_cells=("LC-0", "LU-0-M"), wrong_cells=("LC-N",)))
     c = s["cells"]
@@ -242,20 +255,20 @@ def test_a_breach_in_a_none_cell_is_recorded_not_a_stop(out, full):
     rows = [json.loads(x) for x in (out / f"calls-{p['plan_sha256'][:12]}.jsonl").read_text().splitlines()]
     assert all(r["template_sha256"] == full["template_pins"][r["cell"]]["template_sha256"] for r in rows)
     assert {r["text_reason"] for r in rows if r["cell"] == "LC-0"} == {"ok"}             # the text itself was legal
-    assert "pins equal" in s["validity"]
+    assert s["pins_frozen"] is True and "frozen ones" in s["validity"]
     led = [json.loads(x) for x in (out / "ledger.jsonl").read_text().splitlines()]
     assert [r["kind"] for r in led].count("reserve") == len(p["rows"]) == [r["kind"] for r in led].count("settle")
 
 
-def test_another_provider_stops_the_screen(out, full):
-    p = _small(full)
+def test_another_provider_stops_the_screen(out, full, frozen):
+    p = _small(frozen)
     with pytest.raises(SystemExit, match="STOP: served by"):
         RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key", transport=_transport(p, provider="Azure"))
     assert not (out / f"calls-{p['plan_sha256'][:12]}.jsonl").read_text().strip()
 
 
-def test_a_stop_is_recorded_and_a_rerun_resumes_without_repeating(out, full):
-    p = _small(full)
+def test_a_stop_is_recorded_and_a_rerun_resumes_without_repeating(out, full, frozen):
+    p = _small(frozen)
     with pytest.raises(SystemExit, match="curl exit 28"):
         RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key", transport=_transport(p, fail_at=7))
     t = _transport(p)
@@ -269,8 +282,8 @@ def test_a_stop_is_recorded_and_a_rerun_resumes_without_repeating(out, full):
     assert s2["replies"] == len(p["rows"])                                       # nothing left: no call made
 
 
-def test_a_changed_card_refuses_before_any_call(out, full):
-    p = _small(full)
+def test_a_changed_card_refuses_before_any_call(out, full, frozen):
+    p = _small(frozen)
     p["rows"] = [dict(p["rows"][0], prompt_sha256="0" * 64)] + p["rows"][1:]
     with pytest.raises(SystemExit, match="differs from the plan"):
         RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key", transport=_transport(p, fail_at=1))
@@ -317,7 +330,8 @@ def _log(p, item="X9", verdict="PASS"):
             f"{verdict},none,yes\n").encode()
 
 
-def test_the_approval_gate_is_x9s_own(tmp_path, full):
+def test_the_approval_gate_is_x9s_own(tmp_path, frozen):
+    full = frozen
     (tmp_path / RS.APPROVAL.parent).mkdir(parents=True)
     good = _approval(full)
     (tmp_path / RS.APPROVAL).write_bytes(good)
@@ -335,8 +349,8 @@ def test_the_approval_gate_is_x9s_own(tmp_path, full):
             RS.check_approval(full, git_show=_git(b, _log(full)), worktree_root=tmp_path)
 
 
-def test_the_cap_holds(out, full):
-    p = _small(full)
+def test_the_cap_holds(out, full, frozen):
+    p = _small(frozen)
     wc = [r["worst_case_usd"] for r in p["rows"]]
     cap = sum(wc[:3]) + wc[3] / 2                       # the first three calls fit; the fourth reservation does not
     with pytest.raises(SystemExit, match="cap"):
@@ -350,3 +364,31 @@ def test_a_plan_over_the_ceiling_aborts_untrimmed(monkeypatch):
     monkeypatch.setattr(RS, "SCREEN_CAP_CEILING_USD", 0.01)
     with pytest.raises(SystemExit, match="exceeds"):
         RS.main([], read_key=_no_key)
+
+
+# ---------------------------------------------------------------------------------------------- live needs the freeze
+def test_live_refuses_before_the_freeze_without_reading_a_key(full, monkeypatch):
+    assert full["pins_frozen"] is False                       # dev/main today: script.pins is empty
+    assert RS.main([], read_key=_no_key) == 0                 # the dry run stays allowed
+    shown = []
+    monkeypatch.setattr(RS.PP, "check_approval", lambda *a, **k: shown.append(1))
+    with pytest.raises(SystemExit, match="frozen cards"):
+        RS.main(["--live"], isatty=True, read_key=_no_key)
+    with pytest.raises(SystemExit, match="frozen cards"):
+        RS.check_approval(full)
+    assert not shown                                          # refused before the approval is even read
+
+
+def test_run_live_refuses_an_unfrozen_plan_or_changed_pins(out, full, frozen, monkeypatch):
+    for p in (_small(full), dict(_small(frozen), pins_frozen=None)):
+        with pytest.raises(SystemExit, match="frozen cards"):
+            RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key", transport=_transport(p, fail_at=1))
+    other = _pinned(full)                                     # pins that still match, but not the plan's
+    other["LC-0"]["draws"] = "live" if other["LC-0"]["draws"] == "aligned" else "aligned"
+    p = _small(frozen)
+    monkeypatch.setattr(RS, "template_pins", lambda cfg, cs: (other, True))
+    with pytest.raises(SystemExit, match="not the plan's"):
+        RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key", transport=_transport(p, fail_at=1))
+    monkeypatch.setattr(RS, "template_pins", lambda cfg, cs: (frozen["template_pins"], False))
+    with pytest.raises(SystemExit, match="frozen cards"):
+        RS.run_live(p, dict(spend_cap_usd=1), "sk-test-not-a-key", transport=_transport(p, fail_at=1))

@@ -15,8 +15,9 @@ battery's are: buyers' valuations avoid 5 mod 7 and sellers' costs avoid 3 mod 7
 the plan refuses if any panel card's hash equals a run card's (`comprehension_battery.run_card_hashes`). ZI-C cells see
 the constrained menu (a buyer's prices up to its valuation, a seller's from its cost); ZI-U cells the whole grid; the
 reversed seams show it in descending order. Every cell of a strategy sees the same states, so cells compare on the same
-panel. The cards are rendered with the configuration's `llm.tools` and the cell's extras (their text, and so the card
-hash, does not depend on `llm.draws`; the pin records it).
+panel. The `-M` cells send the same card text as their `none` twins (same seam, extras and strategy), at the `medium`
+setting: only the setting differs. The cards are rendered with the configuration's `llm.tools` and the cell's extras
+(their text, and so the card hash, does not depend on `llm.draws`; the pin records it).
 
 The key check (the cell's `template_sha256`, from `augment.script.pins.pin_for` with the configuration's tools and
 draws and the cell's extras): once the configuration's `script.pins` is non-empty (the battery freeze, EP5), the plan
@@ -48,6 +49,8 @@ Spend control: `_paid_pilot.py`'s, unchanged. Without `--live` it prints the pla
 exits WITHOUT reading any key; it aborts if the worst case exceeds `SCREEN_CAP_CEILING_USD`, and never trims the plan.
 With `--live`, every call reserves its worst case in X9's FIXED ledger (`<main checkout>/tmp/exp2-screen/ledger.jsonl`)
 before the transport may be used. `--live` refuses unless:
+  0. the cards are frozen: the configuration's `script.pins` is non-empty and every cell's computed `template_sha256`
+     equals its pin (`pins_frozen: true`; X10: "freeze before any paid screen"); the dry run stays allowed before it;
   1. stdin and stdout are a terminal (an operator runs it, not an agent session);
   2. `Projects/AgenticCapital/experiment2/approvals/X9-screen.json` exists and is byte-identical to its copy on
      `origin/main` (run `git fetch` first);
@@ -279,7 +282,16 @@ def classify(card, text: str, meta: dict, contract: str, reports_tokens=None) ->
 
 
 # ---------------------------------------------------------------------------------------------- the live run
+def require_frozen(p: dict) -> None:
+    """A paid card screen only on frozen cards (X10: "freeze before any paid screen"): the plan must be `pins_frozen`,
+    which `template_pins` sets only when `script.pins` is non-empty and every cell's computed hash equals its pin."""
+    if p.get("pins_frozen") is not True:
+        raise Refused("REFUSED: --live needs the frozen cards: script.pins is empty or not this plan's (run the screen "
+                      "after the battery freeze, EP5)")
+
+
 def check_approval(p: dict, *, git_show=PP.git_show, worktree_root=ROOT) -> dict:
+    require_frozen(p)                         # before the approval and before any key (the dry run is not gated)
     return PP.check_approval(p, item=ITEM, approval=APPROVAL, cap_ceiling=SCREEN_CAP_CEILING_USD, git_show=git_show,
                              worktree_root=worktree_root)
 
@@ -293,6 +305,10 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
     guarded = PP.armed(budget, transport)
     cfg = config()
     cs = cells(cfg)
+    require_frozen(p)
+    pins, frozen = template_pins(cfg, cs)     # the configuration now must still pin exactly the plan's cards
+    if not frozen or pins != p["template_pins"]:
+        raise Refused("REFUSED: --live needs the frozen cards: the configuration's pins are not the plan's")
     by_key = {(label, sid): card for label, sid, card in cards(cfg)}
     for r in p["rows"]:                       # the cards now must be the cards the plan hashed
         card = by_key.get((r["cell"], r["state"]))
