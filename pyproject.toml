@@ -45,11 +45,11 @@ classifiers = [
 # and to check that each shipped schema is a valid Draft 2020-12 schema.
 dev = ["pytest", "build", "jsonschema>=4.18"]
 # The mathAgents proof harness (Lean gates, dossier pipeline, pipeline agents) for the Projects/AgenticCapital
-# instance. From the public github.com/jlcatonjr/mathAgents over HTTPS (no credentials). Pinned to v1.1.0: the tag's
-# peeled commit 274bceaa (tag object c3f52b39, signed by the release key SHA256:IPdnLwlF…; evidence
-# references/pin-evidence/2026-11-10-mathagents-v1.1.0.md), a SHA, since a tag can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
+# instance. From the public github.com/jlcatonjr/mathAgents over HTTPS (no credentials). Pinned to v1.2.0: the tag's
+# peeled commit bf4716cf (tag object cbda3ba8, signed by the release key SHA256:IPdnLwlF…; evidence
+# references/pin-evidence/2026-11-20-mathagents-v1.2.0.md; line row release-line-mathagents-1.2), a SHA, since a tag can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
 # Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
-proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@274bceaa31b6cc483e925eab8e78ec85455c7dfd"]
+proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@bf4716cf4443f2d3850df8ac70f87dde101517d1"]
 # agenticStats: the project's shared, validated statistics methods (github.com/jlcatonjr/agenticStats, PRIVATE).
 # Pinned to v0.2.0-beta.1: the tag's peeled commit 7a4dc22c (tag object 29587605, signed by the release key
 # SHA256:IPdnLwlF...), a SHA, since a tag can be moved. A PRE-RELEASE, pinned under @security clearance

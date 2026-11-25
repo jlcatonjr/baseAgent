@@ -27,7 +27,7 @@ import stat
 import sys
 import tempfile
 
-KEY_ID = "jim-operator-2026-10"
+KEY_ID = "opr-2026-11"
 
 
 def canonical(record: dict) -> bytes:
