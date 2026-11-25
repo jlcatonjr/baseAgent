@@ -1,8 +1,9 @@
-"""X27's throughput probe (EP4), offline: the rules (clean, repeat, level, bound), retries by cause, the in-flight
-profile and the distributions on synthetic journals (a fake clock), and, in a child process (importing the driver binds
-the production layer), the plan, the stepping with its repeat, the wave, a stopped run, the served-provider halt,
-resume, the probe scope and the --live refusals through the real driver with scripted backends. No model call, no
-network, no key."""
+"""X27's throughput probe as X32 designs it (EP4), offline: the rules (clean, any resume, the retest, the stop when the
+first stage fails twice, the level, the bound), retries by cause, the in-flight profile and the distributions on
+synthetic journals (a fake clock), and, in a child process (importing the driver binds the production layer), the plan,
+the duration hold through the driver's run_blocks with whole blocks at level / 4, the retest, a provider stop, the
+allowance, the served-provider halt, an interrupted try, the probe scope and the --live refusals, with scripted
+backends. No model call, no network, no key."""
 import hashlib
 import json
 import pathlib
@@ -38,11 +39,10 @@ def journal(calls, start=0.0, period=0):
     return out
 
 
-def stage(n_ok, n_retried, cause="provider", outcomes=None, secs=1.0):
+def stage(n_ok, n_retried, cause="provider", extra=(), secs=1.0, **kw):
     calls = [[(secs, "ok", 0)] for _ in range(n_ok - n_retried)] + \
             [[(secs, cause, 0), (secs, "ok", 2.0)] for _ in range(n_retried)]
-    out = outcomes if outcomes is not None else {0: {"outcome": "finished"}}
-    return TP.analyze(8, [(0, "LC-0", journal(calls))], out, {"LC-0": "none"})
+    return TP.analyze(8, [("LC-0", journal(calls))] + list(extra), {"LC-0": "none", "LC-0-M": "medium"}, 3, **kw)
 
 
 def test_clean_is_fewer_than_one_percent_provider_retries():
@@ -54,18 +54,22 @@ def test_clean_is_fewer_than_one_percent_provider_retries():
     assert other["retries_by_cause"]["other"] == 5 and other["clean"] is True
 
 
-def test_a_stopped_or_halted_or_unfinished_run_is_never_clean():
-    st = stage(500, 0, outcomes={0: {"outcome": "finished"}, 1: {"outcome": "stopped-provider", "cause": "x"}})
-    st.update(runs_planned=2)
-    assert st["runs_stopped_provider"] == 1 and TP.is_clean(st) is False
-    assert st["stops"] == [{"run": 1, "outcome": "stopped-provider", "cause": "x"}]
-    ok = dict(st, runs_stopped_provider=0, runs_finished=2)
-    assert TP.is_clean(ok) is True
-    # the rule's own clause: a provider stop is unclean even when every run was counted finished (e.g. resumed)
-    assert TP.is_clean(dict(ok, runs_stopped_provider=1)) is False
-    assert TP.is_clean(dict(ok, runs_halted=1)) is False
-    assert TP.is_clean(dict(ok, runs_finished=1)) is False
-    assert TP.is_clean(dict(ok, attempts=0)) is False
+def test_a_run_that_needed_any_resume_is_not_clean():
+    resumed = journal([[(1.0, "ok", 0)]] * 50) + [{"j": "session", "kind": "resume", "wall": 99.0}]
+    st = stage(500, 0, extra=[("LC-0-M", resumed)])
+    assert st["runs_resumed"] == 1 and st["clean"] is False
+    assert stage(500, 0, extra=[("LC-0-M", journal([[(1.0, "ok", 0)]] * 50))])["clean"] is True
+
+
+def test_a_run_stopped_by_the_provider_is_not_clean():
+    stopped = journal([[(1.0, "ok", 0)]] * 5 + [[(1.0, "provider", 0), (1.0, "provider", 1), (1.0, "429", 2)]])
+    st = stage(2000, 0, extra=[("LC-0-M", stopped)])
+    assert st["runs_stopped_provider"] == 1 and st["stopped_runs"] == ["LC-0-M"] and st["clean"] is False
+    # an unfinished last decision that is not three provider errors is not a provider stop (the stage's end cut it)
+    cut = journal([[(1.0, "ok", 0)]] * 5 + [[(1.0, "provider", 0)]])
+    assert stage(2000, 0, extra=[("LC-0-M", cut)])["runs_stopped_provider"] == 0
+    assert TP.is_clean(dict(stage(200, 0), halted="served by x")) is False
+    assert TP.is_clean(dict(stage(200, 0), attempts=0)) is False
 
 
 def test_retries_by_cause_and_the_backoff_wait():
@@ -92,7 +96,7 @@ def test_seconds_include_retries_and_waits_and_skip_a_split_session():
 
 def test_distributions_by_period():
     recs = journal([[(s, "ok", 0)] for s in [1.0] * 98 + [5.0, 30.0]], period=2)
-    st = TP.analyze(8, [(0, "LC-0-M", recs)], {0: {"outcome": "finished"}}, {"LC-0-M": "medium"})
+    st = TP.analyze(8, [("LC-0-M", recs)], {"LC-0-M": "medium"}, 3)
     v = st["seconds_per_call"]["medium"]
     assert (v["n"], v["p50"], v["p95"], v["p99"], v["max"]) == (100, 1.0, 1.0, 5.0, 30.0)
     assert v["by_period"]["2"]["max"] == 30.0
@@ -112,41 +116,41 @@ def rec(w, k, clean, mx=None, n=10, setting="none"):
             "seconds_per_call": {setting: {"n": n, "max": mx if mx is not None else float(w)}}}
 
 
-def test_the_repeat_rule():
+def test_every_failing_stage_is_retested_once():
     stages = [8, 16, 24]
     assert TP.next_try([], stages) == (8, 1)
-    r = [rec(8, 1, True)]
+    r = [rec(8, 1, False)]
+    assert TP.next_try(r, stages) == (8, 2)                            # the first stage's retest
+    r.append(rec(8, 2, True))
     assert TP.next_try(r, stages) == (16, 1)
     r.append(rec(16, 1, False))
-    assert TP.next_try(r, stages) == (16, 2)                           # the first unclean stage is repeated once
+    assert TP.next_try(r, stages) == (16, 2)                           # a later failing stage gets its retest too
     r.append(rec(16, 2, True))
     assert TP.next_try(r, stages) == (24, 1) and TP.highest_clean(r, stages) == 16
     r.append(rec(24, 1, False))
-    assert TP.next_try(r, stages) is None                              # no second repeat
-    assert TP.highest_clean(r, stages) == 16
-    bad = [rec(8, 1, True), rec(16, 1, False), rec(16, 2, False)]
-    assert TP.next_try(bad, stages) is None and TP.highest_clean(bad, stages) == 8
-    assert TP.highest_clean([rec(8, 1, False), rec(8, 2, False)], stages) is None
-    assert TP.highest_clean([rec(8, 1, False), rec(8, 2, True), rec(16, 1, True), rec(24, 1, True)], stages) == 24
+    assert TP.next_try(r, stages) == (24, 2)
+    r.append(rec(24, 2, False))
+    assert TP.next_try(r, stages) is None and TP.highest_clean(r, stages) == 16
     assert TP.next_try([rec(8, 1, True), rec(16, 1, True), rec(24, 1, True)], stages) is None
 
 
-def test_the_bound_is_the_maximum_over_clean_tries_at_or_below_the_level_and_the_wave():
+def test_the_first_stage_failing_twice_means_no_clean_level_and_a_stop():
+    r = [rec(8, 1, False), rec(8, 2, False)]
+    assert TP.next_try(r, [8, 16]) is None and TP.highest_clean(r, [8, 16]) is None
+
+
+def test_the_bound_is_the_maximum_over_clean_tries_at_or_below_the_level():
     r = [rec(8, 1, True, 3.0, 50), rec(16, 1, False, 99.0), rec(16, 2, True, 7.0, 60), rec(24, 1, True, 50.0)]
-    wave = {"seconds_per_call": {"none": {"n": 500, "max": 6.0}}}
-    b = TP.propose_bounds(r, 16, wave)["none"]
-    assert (b["steps_max"], b["steps_n"], b["steps_at"]) == (7.0, 110, {"workers": 16, "attempt": 2})
-    assert (b["wave_max"], b["wave_n"], b["proposed"]) == (6.0, 500, 7.0)
-    assert TP.propose_bounds(r, 16, {"seconds_per_call": {"none": {"n": 5, "max": 8.5}}})["none"]["proposed"] == 8.5
-    assert TP.propose_bounds(r, None, None) == {}
+    b = TP.propose_bounds(r, 16)["none"]
+    assert (b["proposed"], b["n"], b["at"]) == (7.0, 110, {"workers": 16, "attempt": 2})
+    assert TP.propose_bounds(r, 24)["none"]["proposed"] == 50.0
+    assert TP.propose_bounds(r, None) == {}
 
 
-def test_the_wave_level_may_be_lowered_never_raised():
-    assert TP.wave_level({"validation": {"level": "auto"}}, 24) == 24
-    assert TP.wave_level({"validation": {"level": 16}}, 24) == 16
-    with pytest.raises(SystemExit, match="never raised"):
-        TP.wave_level({"validation": {"level": 32}}, 24)
-    assert TP.wave_level({"validation": {"level": 16}}, None) is None
+def test_level_to_blocks_in_flight():
+    assert [TP.blocks_in_flight(w) for w in (8, 16, 24, 32, 48)] == [2, 4, 6, 8, 12]
+    with pytest.raises(ValueError, match="multiple of 4"):
+        TP.blocks_in_flight(10)
 
 
 # ---------------------------------------------------------------------------------------------- through the driver
@@ -160,64 +164,71 @@ def R():
 
 def test_the_default_plan(R):
     p = R["plan"]
-    assert p["stages"] == [8, 16, 24, 32, 48] and p["runs"] == [16, 32, 48, 64, 96]   # 2 x workers, refilled
-    assert p["bif"] == [1, 2, 2, 3, 4]
-    assert len(p["cells"]) == 12 and p["triples"] == [["medium", "none", "none"]] * 4  # 2 off to 1 medium, as a block
-    assert p["wave"] == {"level": "auto", "priced_level": 48, "periods": 5, "calls_per_run": 3000}
-    assert p["wave_runs"] == 48 and p["wave_blocks"] == [1001, 1048]
-    assert 0 < p["worst"] <= p["ceiling"] == p["plan_ceiling"] and all(x > 0 for x in p["parts"])
+    assert p["stages"] == [8, 16, 24, 32, 48] and p["bif"] == [2, 4, 6, 8, 12] and p["max_blocks_in_flight"] == 12
+    assert p["listed"] == [4, 8, 12, 16, 24] and p["hold_s"] == 1200 and p["periods"] == 5
+    assert p["cells_by_setting"] == {"none": 8, "medium": 4} and p["required_arms"] is True
+    assert all(a == pytest.approx(w * p["per_worker"]) for a, w in zip(p["allowances"], p["stages"]))
+    assert p["worst"] == pytest.approx(2 * sum(p["allowances"]))      # every try at its allowance, every retest
+    assert p["worst"] <= p["ceiling"] == p["plan_ceiling"] == p["proposed"]
     assert p["seeds_disjoint"] is True
-    assert p["lowered_same_steps"] and p["lowered_other_plan"] and p["lowered_cheaper"]
-    assert "from 1 to 48" in p["over_max_workers"] and "from 1 to 48" in p["level_over_max"]
-    assert "rising" in p["falling"] and "LX-9" in p["unknown_cell"]
+    assert "multiple of 4" in p["not_multiple"] and "from 1 to 48" in p["over_bound"] and "rising" in p["falling"]
+    assert p["other_hold_other_plan"] is True
     assert "_paid_pilot.py" in p["gate_sources"] and "config" in p["gate_sources"]
     assert p["probe_sha256"] == hashlib.sha256((ROOT / "experiments/exp2/throughput_probe.py").read_bytes()).hexdigest()
-    assert p["args"]["level"] == "auto"
 
 
-def test_stepping_repeats_the_first_unclean_stage_once_then_runs_the_wave(R):
-    s = R["stepping"]
-    assert s["tries"] == [[1, 1, True], [2, 1, False], [2, 2, True], [3, 1, False]]
-    assert s["level"] == 2 and s["wave_level"] == 2
-    assert s["wave_runs"] == s["wave_finished"] == 2 and s["wave_periods"] == ["0", "1", "2", "3", "4"]
-    assert s["wave_tokens_periods"] == ["0", "1", "2", "3", "4"]
-    c = s["stage2_try1"]
-    assert c["provider"] > 0.01 * s["stage2_try1_attempts"] and c["provider"] == c["retries"] and c["other"] == 0
-    assert s["stage1_runs"] == 2 and s["stage3_runs"] == 6                # 2 x workers
-    f = s["stage3_inflight"]                                           # calls: the scripted backend answers in 1 ms
-    assert 1 < f["peak"] <= 3 and f["mean"] > 0 and 0 <= f["share_at_hold"] <= 1
-    g = s["stage3_runs_inflight"]                                      # runs: the pool holds 3 until the drain
-    assert g["peak"] == 3 and g["mean"] > 2 and g["share_at_hold"] > 0.5
-    assert s["stage3_window"] == [True, True]
-    for setting in ("none", "medium"):
-        b = s["bounds"][setting]
-        assert b["steps_n"] > 0 and b["wave_n"] > 0
-        assert b["proposed"] == max(b["steps_max"], b["wave_max"])
-        assert b["steps_at"]["workers"] <= 2
-    assert s["reserved_every_request"] is True and s["ledger_dir"] == "exp2-probe"
-    assert s["waits"] > 0
-    assert s["rerun_asks"] == 0 and s["rerun_same_level"] is True
-    assert s["lowered"] == [1, 1]                                      # the stepping reused; the wave at 1
-    assert "never raised" in s["raised"]
+def test_each_try_is_held_for_its_time_with_whole_blocks_at_level_over_4(R):
+    h = R["hold"]
+    assert h["tries"] == [[4, 1, True], [8, 1, True]] and h["level"] == 8 and h["bif_at_level"] == 2
+    assert h["ended_by"] == [TP.STAGE_TIME, TP.STAGE_TIME]
+    assert all(3.0 <= x < 8.0 for x in h["held"])                     # the hold, plus the last calls' stop
+    assert h["blocks_opened"] == [1, 2]                               # level / 4 blocks in flight
+    assert h["schedules_whole"] is True                               # every arm of a block
+    assert set(h["runs_by_setting"]) == {"none", "medium"} and 1 < h["runs_inflight_peak"] <= 8
+    assert set(h["runs_inflight_by_setting"]) == {"none", "medium"}
+    assert h["calls_inflight"]["peak"] <= 8
+    assert set(h["bounds"]) == {"none", "medium"} and all(b["n"] > 0 for b in h["bounds"].values())
+    # every request reserved first; a run that reserved as the stage ended stops before journaling (E2-13 @security 3)
+    assert h["every_request_reserved"] is True and h["requests"] > 0
+    assert h["requests"] <= h["reserves"] <= h["requests"] + 4 + 8
+    assert h["reserved_within_allowance"] is True
+    assert h["rerun_asks"] == 0 and h["rerun_level"] == 8
 
 
-def test_a_run_stopped_by_the_provider_makes_its_stage_unclean_on_both_tries(R):
-    s = R["stopped_run"]
-    assert s["tries"] == [[1, 1, True], [2, 1, False], [2, 2, False]] and s["level"] == 1
-    assert s["stopped"] == [0, 4, 4] and set(s["causes"]) == {"stopped-provider"} and not s["halted"]
+def test_a_failing_stage_is_retested_once(R):
+    r = R["retest"]
+    assert r["tries"] == [[4, 1, True], [8, 1, False], [8, 2, True]] and r["level"] == 8
+    c = r["try1"]
+    assert c["provider"] > 0.01 * r["try1_attempts"] and c["provider"] == c["retries"] and r["waits"] > 0
+
+
+def test_the_probe_stops_when_the_first_stage_fails_twice(R):
+    f = R["first_fails_twice"]
+    assert f["tries"] == [[4, 1, False], [4, 2, False]] and f["level"] is None and f["no_clean_level"] is True
+    assert f["halted"] is None
+
+
+def test_a_run_the_provider_stops_is_lost_not_resumed_and_unclean(R):
+    s = R["provider_stop"]
+    assert s["tries"] == [[4, 1, True], [8, 1, False], [8, 2, False]] and s["level"] == 4
+    assert s["stopped"][1] > 0 and s["stopped"][2] > 0 and s["resumed"] == [0, 0, 0]
+
+
+def test_a_try_ends_at_its_allowance(R):
+    a = R["allowance"]
+    assert a["ended_by"] == TP.STAGE_ALLOWANCE and a["reserved"] <= a["allowance"] and a["halted"] is None
 
 
 def test_another_served_provider_halts_the_probe(R):
     s = R["served"]
-    assert "served by 'Azure'" in s["halted"] and s["tries"] == [1, 2] and s["level"] is None and s["wave"] is None
-    assert s["halt_record"] is True and s["halt_file"] is True and "not resumed" in s["rerun"]
+    assert "served by 'Azure'" in s["halted"] and s["tries"] == [4, 8] and s["level"] is None
+    assert s["halt_file"] is True and "not resumed" in s["rerun"]
 
 
-def test_resume_skips_the_calls_already_recorded(R):
-    r = R["resume"]
-    assert r["first"] == "crash" and r["no_halt_file"] is True
-    assert r["asked_second"] == r["new_successes"]                     # no recorded call asked again
-    assert r["resumed_runs"] >= 1 and r["tries"] == [[1, True], [2, True]] and r["wave"] == 1
+def test_an_interrupted_try_is_run_again_from_its_start(R):
+    i = R["interrupted"]
+    assert i["first"] == "crash" and i["set_aside"] == ["stage-8-try1.interrupted-1"]
+    assert i["tries"] == [[4, 1, True], [8, 1, True]] and i["recorded"] == 2 and i["no_halt_file"] is True
 
 
 def test_live_refuses_without_a_terminal_and_without_the_approval(R):
@@ -229,18 +240,11 @@ def test_live_refuses_without_a_terminal_and_without_the_approval(R):
 
 
 # ---------------------------------------------------------------------------------------------- the probe scope
-# Recorded at origin/dev/main 9213f7c8 before the probe scope, with the code identity pinned: the probe scope must
-# leave the pilot's and the confirmatory runner's plans unchanged apart from the code identity.
-PILOT_PINNED = "a3575d81b1fb3f25c990fdf865906a2895620f204c32f25f0a58c69dab128699"
-CONF_SHAPE = "00e74af646bb91fd0dadf794b9f7fb5249159750d29e6fc813fd53bfcb9281c6"
-CONF_PINNED = "9dae06f3b19d1507e7415354a8f54ce9f0ef169210db91de356a9d8930164e69"
-
-
 def test_the_probe_constants(R):
     c = R["constants"]
     assert (c["item"], c["approval"]) == ("X27", "Projects/AgenticCapital/experiment2/approvals/X27-probe.json")
     assert c["namespaces"] == ["confirmatory", "pilot", "probe"]
-    assert c["plan_blocks"] == [1, 2, 3, 4, 1001] and c["seeds_probe"] is True
+    assert c["plan_blocks"] == [1, 2, 3, 4]
 
 
 def test_the_probe_scope_selects_its_own_check(R):
@@ -293,8 +297,16 @@ def test_the_probe_scope_runs_only_its_planned_blocks_on_probe_seeds(R):
 
 def test_the_live_path_builds_clients_inside_the_scope(R):
     lp = R["live_path"]
-    assert lp["tries"] == [1, 2] and lp["clean"] == [True, True] and lp["wave_level"] == 1
+    assert lp["tries"] == [4, 8] and lp["clean"] == [True, True]
     assert lp["scope_while_building"] is True and lp["scope_cleared"] is True
+
+
+# Recorded on the base this branch sits on, before the probe scope (E2-14's tip, 6d40f22b), with the code identity
+# pinned: the probe scope must leave the pilot's and the confirmatory runner's plans unchanged apart from the code
+# identity.
+PILOT_PINNED = "d4e5601e39b2ee2d65cd384142a10543a91ab01897165c5a46820ac4a6bbecd4"
+CONF_SHAPE = "86d3a776465566201671132b881da96c84180545306425d5eb111d42917594e4"
+CONF_PINNED = "58fa3eba5bbd277d180f7b406ccd5cb6a5642ce51fded78faddb02eb51894473"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

@@ -1,8 +1,10 @@
-"""The X27 throughput probe through the real driver (`ac_sim_exp2`), checked in a child process (importing the driver
-binds the production layer). Prints one JSON object {check: result}. No model call, no network, no key: scripted
-backends, a temporary ledger and journals, a fake clock for the decider's backoff, and a non-terminal stdin."""
+"""The X27 throughput probe (X32's design) through the real driver (`ac_sim_exp2.run_blocks`), checked in a child
+process (importing the driver binds the production layer). Prints one JSON object {check: result}. No model call, no
+network, no key: scripted backends, a temporary ledger and journals, one-period runs and a short hold (speed), and a
+non-terminal stdin. `EXP2_PROBE_CHILD_ONLY` (comma-separated check names) runs a subset, for mutation runs."""
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -21,19 +23,30 @@ from augment.backends import openrouter as OR                                # n
 from baseagent.production import decider as DC                               # noqa: E402
 from baseagent.production import identity as ID, llm_runner as LR            # noqa: E402
 
-import os                                                                    # noqa: E402
-
 os.fsync = lambda fd: None                                                   # speed: durability is not under test
 PP = TP.PP
 TMP = pathlib.Path(tempfile.mkdtemp())
 PP.ledger_path = lambda d: TMP / "ledgers" / d / "ledger.jsonl"              # never the machine's fixed ledger
 WAITS = []
 DC._sleep = WAITS.append                                                     # the fake clock: backoff waits recorded
+_REAL_PAUSES = S.resume_pauses
+S.resume_pauses = lambda: [0.0, 0.0, 0.0]                                    # a resume, were one allowed, at once
 OUT = {}
+ONLY = set(filter(None, os.environ.get("EXP2_PROBE_CHILD_ONLY", "").split(",")))
 LUNA = {"provider": "OpenAI", "model": "openai/gpt-6-luna"}
 CLEAN = dict(LUNA, reasoning_present=False, reasoning_tokens=0, finish_reason="stop", prompt_tokens=100,
              completion_tokens=2, cost=0.00001)
-CELLS = ("LC-0-M", "LC-0")
+HOLD = 3.0
+MODE = {"cur": None}                                                          # (level, try) of the try running
+_run_stage = TP.run_stage
+
+
+def _tracked(p, stage, k, *a, **kw):
+    MODE["cur"] = (stage["workers"], k)
+    return _run_stage(p, stage, k, *a, **kw)
+
+
+TP.run_stage = _tracked
 
 
 class Crash(BaseException):
@@ -56,7 +69,7 @@ class Backend:
     def answer(self, prompt):
         with Backend.lock:
             Backend.asked += 1
-        time.sleep(0.001)                                    # long enough for the runs of a stage to overlap
+        time.sleep(0.01)                                     # slow enough that no test block closes in HOLD
         self.n += 1
         if self.n == self.crash_n:
             raise Crash()
@@ -69,20 +82,14 @@ class Backend:
         return r
 
 
-def reset():
-    Backend.asked = 0
-
-
 def factory(make):
-    def client_for(cell, workers):
-        mt = S.settings()[S.cell_setting(cell)]["max_tokens"]
-        return DC.endowment_custody(make(cell, workers), {"provider": "scripted", "slug": "test-backend",
-                                                          "temperature": None, "max_tokens": mt},
+    """run_blocks' llm_client_for(label): a scripted client of the cell's max_tokens; `make(label, (level, try))`."""
+    def client_for(label):
+        mt = S.settings()[S.cell_setting(label)]["max_tokens"]
+        return DC.endowment_custody(make(label, MODE["cur"]), {"provider": "scripted", "slug": "test-backend",
+                                                               "temperature": None, "max_tokens": mt},
                                     budget=S.CFG["llm"]["trader_budget_paid"])[0]
     return client_for
-
-
-ONLY = set(filter(None, os.environ.get("EXP2_PROBE_CHILD_ONLY", "").split(",")))   # mutation runs: a subset
 
 
 def check(name, fn):
@@ -102,161 +109,155 @@ def refused(fn):
     return "no refusal"
 
 
-def journals(jd, pattern="stage-*/run-*.jsonl"):
-    out = []
-    for f in sorted(pathlib.Path(jd).glob(pattern)):
-        out.extend(json.loads(x) for x in f.read_text().splitlines() if x.strip())
-    return out
+PLAN = TP.plan(stages=(4, 8), hold_s=HOLD, periods=1, allowance_per_worker=1.0)
+FLAKY = lambda n: n % 20 == 0                                                 # noqa: E731  5% of calls a 429
+NEVER = lambda n: False                                                       # noqa: E731
 
 
-PLAN = TP.plan(stages=(1, 2, 3), cells=CELLS)
-
-
-def short(p):
-    """A copy of plan `p` whose wave runs one period: for the checks where the wave is not under test (speed)."""
-    q = json.loads(json.dumps(p))
-    q["validation"]["periods"] = 1
-    return q
-GATE = lambda: TP.probe_gate(PLAN, 50.0)                                     # noqa: E731
+def tries(s):
+    return [(x["workers"], x["try"], x["clean"]) for x in s["stages"]]
 
 
 def plan_facts():
     full = TP.plan()
-    lowered = TP.plan(level=16)
-    s8 = full["stages"][0]
-    first12 = [full["cell_settings"][r["cell"]] for r in s8["runs"][:12]]
-    triples = [first12[i:i + 3] for i in range(0, 12, 3)]
+    n_by = {}
+    for c in full["cells"]:
+        n_by[full["cell_settings"][c]] = n_by.get(full["cell_settings"][c], 0) + 1
     return {"stages": [s["workers"] for s in full["stages"]], "bif": [s["blocks_in_flight"] for s in full["stages"]],
-            "runs": [len(s["runs"]) for s in full["stages"]], "cells": full["cells"],
-            "triples": [sorted(t) for t in triples], "calls_per_run": full["calls_per_run"],
-            "wave": {k: full["validation"][k] for k in ("level", "priced_level", "periods", "calls_per_run")},
-            "wave_runs": len(full["validation"]["runs"]), "wave_blocks": [full["validation"]["runs"][0]["block"],
-                                                                         full["validation"]["runs"][-1]["block"]],
-            "worst": full["total_worst_case_usd"], "parts": [full["repeat_worst_case_usd"], full["wave_worst_case_usd"]],
-            "ceiling": S.PROBE_CAP_CEILING_USD, "plan_ceiling": full["cap_ceiling_usd"],
+            "listed": [len(s["blocks"]) for s in full["stages"]], "hold_s": full["hold_s"],
+            "periods": full["periods"], "cells_by_setting": n_by,
+            "required_arms": full["required_arms"] == S.required_arms(), "n_arms": len(full["required_arms"]),
+            "max_blocks_in_flight": S.concurrency_bounds()[1],
+            "allowances": [s["allowance_usd"] for s in full["stages"]], "per_worker": full["allowance_per_worker_usd"],
+            "worst": full["total_worst_case_usd"], "ceiling": S.PROBE_CAP_CEILING_USD,
+            "plan_ceiling": full["cap_ceiling_usd"], "proposed": TP.proposed_ceiling(full["total_worst_case_usd"]),
             "seeds_disjoint": not ({S.block_seed(b, "probe") for b in full["blocks"]} & TP._foreign_seeds(S)),
-            "lowered_same_steps": lowered["steps_sha256"] == full["steps_sha256"],
-            "lowered_other_plan": lowered["plan_sha256"] != full["plan_sha256"],
-            "lowered_cheaper": lowered["total_worst_case_usd"] < full["total_worst_case_usd"],
-            "over_max_workers": refused(lambda: TP.plan(stages=(8, 64))),
-            "level_over_max": refused(lambda: TP.plan(level=64)),
+            "not_multiple": refused(lambda: TP.plan(stages=(6,))),
+            "over_bound": refused(lambda: TP.plan(stages=(52,))),
             "falling": refused(lambda: TP.plan(stages=(16, 8))),
-            "unknown_cell": refused(lambda: TP.plan(cells=("LX-9",))),
-            "gate_sources": sorted(full["gate_sources"]), "probe_sha256": full["probe_sha256"],
-            "args": full["args"]}
+            "other_hold_other_plan": TP.plan(hold_s=600)["plan_sha256"] != full["plan_sha256"],
+            "gate_sources": sorted(full["gate_sources"]), "probe_sha256": full["probe_sha256"], "args": full["args"]}
 
 
 check("plan", plan_facts)
 
 
-def stepping():
-    """Stage 1 clean; stage 2 unclean on its first try (every 20th call a 429) and clean on its repeat; stage 3
-    unclean (no second repeat): the level is 2, and the wave runs 2 five-period runs at 2 workers."""
-    reset()
-    jd = TMP / "stepping"
-    builds = {}
-
-    def make(cell, w):
-        builds[w] = builds.get(w, 0) + 1
-        flaky = (w == 2 and builds[w] <= 4) or w == 3
-        return Backend(fail=(lambda n: n % 20 == 0) if flaky else (lambda n: False))
-    gate = GATE()
-    s = TP.run_probe(PLAN, factory(make), gate, jd)
-    recs = journals(jd, "*/run-*.jsonl")
-    led = [json.loads(x) for x in gate.budget.path.read_text().splitlines()]
+def hold():
+    """Both levels clean; each try ends by its time, about HOLD seconds after it started; whole blocks at level / 4."""
+    jd = TMP / "hold"
+    s = TP.run_probe(PLAN, factory(lambda label, cur: Backend()), 50.0, jd)
     st = s["stages"]
-    w = s["wave"]
+    sched = [json.loads((p / "schedule.json").read_text()) for p in sorted((jd / "stage-8-try1").glob("block-*"))]
     n0 = Backend.asked
-    again = TP.run_probe(PLAN, factory(make), GATE(), jd)
-    return {"tries": [(x["workers"], x["try"], x["clean"]) for x in st], "level": s["steps_level"],
-            "wave_level": s["wave_level"], "wave_runs": w["runs_planned"], "wave_finished": w["runs_finished"],
-            "wave_periods": sorted(w["seconds_per_call"]["medium"]["by_period"]),
-            "wave_tokens_periods": sorted(w["tokens"]["none"]),
-            "stage2_try1": st[1]["retries_by_cause"], "stage2_try1_attempts": st[1]["attempts"],
-            "stage1_runs": st[0]["runs_planned"], "stage3_runs": st[3]["runs_planned"],
-            "stage3_inflight": st[3]["inflight"], "stage3_runs_inflight": st[3]["runs_inflight"], "stage3_window": [st[3]["started"] is not None,
-                                                                  st[3]["ended"] is not None],
-            "bounds": s["proposed_seconds_per_call_bound"],
-            "reserved_every_request": sum(r.get("j") == "req" for r in recs) == sum(x["kind"] == "reserve" for x in led)
-            and all("probe_ledger" in r for r in recs if r.get("j") == "req"),
-            "ledger_dir": gate.budget.path.parent.name, "waits": len(WAITS),
-            "rerun_asks": Backend.asked - n0, "rerun_same_level": again["steps_level"] == 2,
-            "lowered": (lambda pl: (lambda r: (r["wave_level"], r["wave"]["runs_planned"]))(
-                TP.run_probe(pl, factory(make), TP.probe_gate(pl, 50.0), jd)))(
-                short(TP.plan(stages=(1, 2, 3), cells=CELLS, level=1))),
-            "raised": refused(lambda: TP.run_probe(TP.plan(stages=(1, 2, 3), cells=CELLS, level=3), factory(make),
-                                                   GATE(), jd))}
+    again = TP.run_probe(PLAN, factory(lambda label, cur: Backend()), 50.0, jd)
+    led = [json.loads(x) for x in PP.ledger_path(TP.LEDGER_DIR).read_text().splitlines()]
+    reqs = [json.loads(x) for f in jd.glob("stage-*/block-*/*.jsonl") for x in f.read_text().splitlines()
+            if '"j":"req"' in x]
+    return {"tries": tries(s), "level": s["level"], "bif_at_level": s["blocks_in_flight_at_level"],
+            "ended_by": [x["ended_by"] for x in st], "held": [x["held_s"] for x in st],
+            "blocks_opened": [len(x["block_status"]) for x in st],
+            "schedules_whole": all(sorted(r["order"]) == sorted(S.required_arms()) for r in sched),
+            "runs_by_setting": st[1]["runs_by_setting"], "runs_inflight_peak": st[1]["runs_inflight"]["peak"],
+            "runs_inflight_by_setting": st[1]["runs_inflight"]["by_setting"],
+            "calls_inflight": st[1]["inflight"], "bounds": s["proposed_seconds_per_call_bound"],
+            "requests": len(reqs), "reserves": sum(x["kind"] == "reserve" for x in led),
+            "every_request_reserved": all('"probe_ledger"' in json.dumps(r) for r in reqs),
+            "reserved_within_allowance": all(x["reserved_usd"] <= x["allowance_usd"] for x in st),
+            "rerun_asks": Backend.asked - n0, "rerun_level": again["level"]}
 
 
-check("stepping", stepping)
+check("hold", hold)
 
 
-def stopped_run():
-    """Stage 2's backends always answer 429: its runs stop on both tries; the level is 1."""
-    reset()
-    jd = TMP / "stopped"
-    make = factory(lambda cell, w: Backend(fail=(lambda n: True) if w == 2 else (lambda n: False)))
-    s = TP.run_probe(short(TP.plan(stages=(1, 2, 3), cells=CELLS, level=1)), make, GATE(), jd)
-    return {"tries": [(x["workers"], x["try"], x["clean"]) for x in s["stages"]],
-            "stopped": [x["runs_stopped_provider"] for x in s["stages"]], "level": s["steps_level"],
-            "causes": [x["outcome"] for x in s["stages"][1]["stops"]], "halted": s["halted"]}
+def retest():
+    """Level 8 fails its first try (5% of calls a 429) and passes its retest: the level is 8."""
+    s = TP.run_probe(PLAN, factory(lambda label, cur: Backend(fail=FLAKY if cur == (8, 1) else NEVER)), 50.0,
+                     TMP / "retest")
+    st = s["stages"]
+    return {"tries": tries(s), "level": s["level"], "try1": st[1]["retries_by_cause"],
+            "try1_attempts": st[1]["attempts"], "waits": len(WAITS)}
 
 
-check("stopped_run", stopped_run)
+check("retest", retest)
+
+
+def first_fails_twice():
+    """Level 4 fails both tries: no level is clean, and the probe stops (level 8 never runs)."""
+    s = TP.run_probe(PLAN, factory(lambda label, cur: Backend(fail=FLAKY if cur[0] == 4 else NEVER)), 50.0,
+                     TMP / "first")
+    return {"tries": tries(s), "level": s["level"], "no_clean_level": s["no_clean_level"], "halted": s["halted"]}
+
+
+check("first_fails_twice", first_fails_twice)
+
+
+def provider_stop():
+    """Every call at level 8 fails: its runs are stopped by the provider (no resume: retries=0), so both tries are
+    unclean, and the level is 4."""
+    s = TP.run_probe(PLAN, factory(lambda label, cur: Backend(fail=(lambda n: True) if cur[0] == 8 else NEVER)), 50.0,
+                     TMP / "stop")
+    st = s["stages"]
+    return {"tries": tries(s), "level": s["level"], "stopped": [x["runs_stopped_provider"] for x in st],
+            "resumed": [x["runs_resumed"] for x in st]}
+
+
+check("provider_stop", provider_stop)
+
+
+def allowance():
+    """A try whose allowance is a few calls' worth ends by its allowance, its reservations within it."""
+    jd = TMP / "allowance"
+    jd.mkdir()
+    st0 = PLAN["stages"][0]
+    gate = TP.probe_gate(PLAN, 50.0, stage=dict(st0, allowance_usd=0.02))
+    r = TP.run_stage(PLAN, dict(st0, allowance_usd=0.02), 1, factory(lambda label, cur: Backend()), gate, jd)
+    return {"ended_by": r["ended_by"], "reserved": r["reserved_usd"], "allowance": r["allowance_usd"],
+            "halted": r["halted"], "clean": r["clean"]}
+
+
+check("allowance", allowance)
 
 
 def served():
-    """Another provider in stage 2: the gate halts the probe; it is not resumed."""
-    reset()
+    """Another provider at level 8: the gate halts the probe; it is not resumed."""
     jd = TMP / "served"
-    make = factory(lambda cell, w: Backend(meta=dict(CLEAN, provider="Azure") if w == 2 else CLEAN))
-    s = TP.run_probe(PLAN, make, GATE(), jd)
-    halt_record = any(r.get("j") == "halt" and r.get("kind") == "served" for r in journals(jd))
-    return {"halted": s["halted"], "tries": [x["workers"] for x in s["stages"]], "level": s["steps_level"],
-            "wave": s["wave"], "halt_record": halt_record, "halt_file": (jd / "halt.json").is_file(),
-            "rerun": refused(lambda: TP.run_probe(PLAN, make, GATE(), jd))}
+    make = factory(lambda label, cur: Backend(meta=dict(CLEAN, provider="Azure") if cur[0] == 8 else CLEAN))
+    s = TP.run_probe(PLAN, make, 50.0, jd)
+    return {"halted": s["halted"], "tries": [x["workers"] for x in s["stages"]], "level": s["level"],
+            "halt_file": (jd / "halt.json").is_file(), "rerun": refused(lambda: TP.run_probe(PLAN, make, 50.0, jd))}
 
 
 check("served", served)
 
 
-def resume():
-    """A process stop at the 100th call of a stage-2 run; the rerun resumes: the calls already recorded are not asked
-    again, and the finished stage 1 is not rerun."""
-    reset()
-    jd = TMP / "resume"
-    pl = short(TP.plan(stages=(1, 2), cells=CELLS, level=1))
+def interrupted():
+    """A process stop during level 8's first try; the same command runs that try again from its start (its folder set
+    aside), and the recorded level-4 try is not rerun."""
+    jd = TMP / "interrupted"
     armed = [True]
 
-    def crash_once(cell, w):
-        if w == 2 and armed[0]:
+    def make(label, cur):
+        if cur == (8, 1) and armed[0]:
             armed[0] = False
-            return Backend(crash_n=100)
+            return Backend(crash_n=5)
         return Backend()
-    make = factory(crash_once)
     try:
-        TP.run_probe(pl, make, TP.probe_gate(pl, 50.0), jd)
+        TP.run_probe(PLAN, factory(make), 50.0, jd)
         first = "no crash"
     except Crash:
         first = "crash"
-    ok = lambda: [r for r in journals(jd, "*/run-*.jsonl") if r.get("j") == "recv" and "reply" in r]  # noqa: E731
-    before = ok()
-    reset()
-    s = TP.run_probe(pl, make, TP.probe_gate(pl, 50.0), jd)
-    outcomes = [json.loads(x) for x in (jd / "stage-2-try1" / "outcomes.jsonl").read_text().splitlines()]
-    return {"first": first, "asked_second": Backend.asked, "new_successes": len(ok()) - len(before),
-            "tries": [(x["workers"], x["clean"]) for x in s["stages"]], "wave": s["wave_level"],
-            "resumed_runs": sum(bool(o.get("resumed")) for o in outcomes),
-            "no_halt_file": not (jd / "halt.json").exists()}
+    s = TP.run_probe(PLAN, factory(make), 50.0, jd)
+    return {"first": first, "tries": tries(s), "set_aside": sorted(p.name for p in jd.glob("*.interrupted-*")),
+            "recorded": len(TP._read(jd / "stages.jsonl")), "no_halt_file": not (jd / "halt.json").exists()}
 
 
-check("resume", resume)
+check("interrupted", interrupted)
 
 
 def live_gates():
     def no_key(_p):
         raise AssertionError("key read")
-    args = ["--stages", "1", "--cells", "LC-0", "--level", "1", "--live"]
+    args = ["--stages", "4", "--live"]
     return {"non_terminal": refused(lambda: TP.main(args, isatty=False, read_key=no_key)),
             "scope_terminal": refused(lambda: TP.main(args, isatty=True, read_key=no_key)),
             "dry_run": TP.main(args[:-1], read_key=no_key)}
@@ -266,7 +267,7 @@ check("live_gates", live_gates)
 
 
 # ---------------------------------------------------------------- the probe scope (X27; the driver's probe branch)
-SMALL = TP.plan(stages=(1, 2), cells=("LC-0",), level=1)
+SMALL = TP.plan(stages=(4, 8), hold_s=HOLD, periods=1, allowance_per_worker=1.0)
 SCOPE = dict(plan=SMALL, args=dict(SMALL["args"]))
 
 
@@ -280,9 +281,7 @@ def pscoped(scope, fn):
 
 def constants():
     return {"item": S.PROBE_ITEM, "approval": S.PROBE_APPROVAL, "ceiling": S.PROBE_CAP_CEILING_USD,
-            "namespaces": list(S.SEED_NAMESPACES), "plan_blocks": SMALL["blocks"],
-            "seeds_probe": all(r["seed"] == S.block_seed(r["block"], "probe") for s in SMALL["stages"]
-                               for r in s["runs"])}
+            "namespaces": list(S.SEED_NAMESPACES), "plan_blocks": SMALL["blocks"]}
 
 
 check("constants", constants)
@@ -384,7 +383,7 @@ def probe_check():
     tty = sys.stdin.isatty, sys.stdout.isatty
     sys.stdin.isatty = sys.stdout.isatty = lambda: True
     try:
-        out["plan_differs"] = req(dict(SCOPE, args=dict(SCOPE["args"], stages=[1, 3])))
+        out["plan_differs"] = req(dict(SCOPE, args=dict(SCOPE["args"], stages=[4, 12])))
         out["blocks_differ"] = req(dict(SCOPE, plan=dict(SMALL, blocks=SMALL["blocks"] + [99])))
         out["no_approval"] = req(SCOPE)
         go = lambda: pscoped(SCOPE, lambda: ID.require_probe_exp2(S)["approval"]["item"])  # noqa: E731
@@ -396,8 +395,8 @@ def probe_check():
         out["other_plan"] = bad(plan_sha256="0" * 64)
         out["over_ceiling"] = bad(spend_cap_usd=S.PROBE_CAP_CEILING_USD + 1)
         out["pilot_row"] = bad(log=_log(SMALL, item="X15"))
-        out["via_main"] = refused(lambda: TP.main(["--stages", "1,2", "--cells", "LC-0", "--level", "1", "--live"],
-                                                  isatty=True, read_key=lambda _p: 1 / 0))
+        out["via_main"] = refused(lambda: TP.main(["--stages", "4,8", "--live"], isatty=True,
+                                                  read_key=lambda _p: 1 / 0))
     finally:
         sys.stdin.isatty, sys.stdout.isatty = tty
     return out
@@ -448,10 +447,9 @@ def live_path():
         return type("F", (), {"for_run": staticmethod(lambda: c)})()
     LR.client_for = fake_client_for
     try:
-        s = TP.run_live(short(SMALL), {"spend_cap_usd": 50.0}, "sk-test-not-a-key", journal_dir=TMP / "live")
+        s = TP.run_live(SMALL, {"spend_cap_usd": 50.0}, "sk-test-not-a-key", journal_dir=TMP / "live")
         return {"tries": [x["workers"] for x in s["stages"]], "clean": [x["clean"] for x in s["stages"]],
-                "wave_level": s["wave_level"], "scope_while_building": bool(scopes) and all(scopes),
-                "scope_cleared": S.PROBE_SCOPE is None}
+                "scope_while_building": bool(scopes) and all(scopes), "scope_cleared": S.PROBE_SCOPE is None}
     finally:
         ID.require_probe_exp2, LR.client_for = real
 
@@ -460,10 +458,15 @@ check("live_path", live_path)
 
 
 def other_paths():
+    """With the real resume pauses (the plans record them)."""
     Z = "0" * 64
-    cp = S.confirmatory_plan([1, 2], code_sha256=Z)
-    return {"pilot_pinned": S.pilot_plan([1, 2], periods=1, code_sha256=Z)["plan_sha256"],
-            "conf_shape": cp["shape_sha256"], "conf_pinned": cp["plan_sha256"],
+    fake, S.resume_pauses = S.resume_pauses, _REAL_PAUSES
+    try:
+        cp = S.confirmatory_plan([1, 2], code_sha256=Z)
+        pp = S.pilot_plan([1, 2], periods=1, code_sha256=Z)
+    finally:
+        S.resume_pauses = fake
+    return {"pilot_pinned": pp["plan_sha256"], "conf_shape": cp["shape_sha256"], "conf_pinned": cp["plan_sha256"],
             "pilot_gate_keys": [S.PilotGate.RESERVE_KEY, S.PilotGate.LEDGER_KEY, S.PilotGate.CAP_STOP]}
 
 
