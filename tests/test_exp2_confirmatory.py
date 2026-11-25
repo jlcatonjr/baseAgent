@@ -196,13 +196,77 @@ def test_stops_escapes_lost_runs_and_the_pilot(R):
     s = R["stops"]
     assert s["escaped"] == "raised" and s["escape_state"] == "halted"
     assert s["escape_final"].startswith("the scheduler stopped: SystemExit")
-    assert s["lost_cause"] == ["_ProviderStop"] and s["lost_status"] == {"10": "closed"} or s["lost_status"] == {10: "closed"}
+    assert s["lost_cause"] == ["_ProviderStop"] and (s["lost_status"] == {"10": "closed"} or s["lost_status"] == {10: "closed"})
     assert s["pilot_breach"].startswith("ReasoningBreach") and s["pilot_state"] == "halted"
 
 
 def test_the_drains_limit_covers_its_worst_case(R):
     """The PI (24 Nov, evening): the drain's time limit is long enough for the open blocks to finish at the worst case."""
     p = R["plan"]
-    assert p["drain_hours"] == 40.0
-    assert "shorter than its worst case 40.0 h" in p["drain_too_short"][0]
+    assert abs(p["drain_hours"] - (40.0 + 50 / 60)) < 1e-9          # the PI's review (1): plus the longest run
+    assert "shorter than its worst case 40.8 h" in p["drain_too_short"][0]
     assert "seconds_per_call_bound is not set" in p["bound_unset"][0]
+
+
+# ---------------------------------------------------------------- the PI's review of X19 (24 Nov 2026)
+def test_review_1_the_drains_bound_covers_list_scheduling(R):
+    """Eight equal one-hour runs on three workers take three hours; the bound is total/W + the longest."""
+    r = R["review"]
+    assert r["drain_8_on_3"] >= 3.0 and abs(r["drain_8_on_3"] - (8 / 3 + 1)) < 1e-9
+    assert r["drain_1_on_1"] == 2.0
+
+
+def test_review_2_a_real_run_passing_the_drains_limit_is_a_full_stop(R):
+    """The limit fires while calls are out (each takes 0.6 s; the limit is 0.3 s): every open block is abandoned."""
+    r = R["review"]
+    assert r["deadline_final"] == "the drain passed its deadline"
+    assert set(r["deadline_status"].values()) == {"abandoned"} and set(r["deadline_status"]) == {"21", "22"}
+    assert r["deadline_block23"] is False
+    assert r["stopped_at_the_limit"] is True
+
+
+def test_review_3_the_pilot_cost_stop_estimate_and_restart(R):
+    r = R["review"]
+    assert r["pilot_cost_stop"].startswith("Halted") and "above its reservation" in r["pilot_cost_stop"]
+    assert r["pilot_cost_state"] == "halted"
+    assert r["pilot_status"] == {"31": "abandoned"}                    # block 32 never opened
+    assert r["pilot_runs_counted"] == 0 and r["pilot_abandoned_runs"] >= 1
+    assert "a previous invocation stopped" in r["pilot_restart"] and "resume_after_stop" in r["pilot_restart"]
+    assert r["pilot_resumed_skips"] == [31]
+    assert sum(sum(k.values()) for k in r["pilot_halts_by_cell"].values()) == 1
+    assert r["pilot_summaries"] == 2
+
+
+def test_review_4_breaches_by_cell_over_every_invocation(R):
+    d = R["drain"]
+    # one breach in each invocation (the resumed one breaches again, in block 6): both counted, by cell
+    assert sum(v.get("reasoning-breach", 0) for v in d["halts_by_cell"].values()) == 2
+    assert d["summaries"] == 2
+    r = R["review"]
+    assert r["resume_breach"].startswith("ReasoningBreach") and r["resume_breaches"] == 1
+    assert r["resume_state"] == "draining"
+
+
+def test_review_5_a_block_ended_before_the_stop_is_closed(R):
+    assert R["review"]["timing_status"] == {"41": "closed", "42": "abandoned"}
+
+
+def test_review_6_comparison_blocks_are_complete_in_every_family(R):
+    d = R["drain"]
+    assert d["comparison_is_intersection"] is True and isinstance(d["comparison_blocks"], list)
+
+
+def test_review_a_block_complete_for_one_family_at_a_full_stop_counts_for_none(R):
+    r = R["review"]
+    assert r["fam_primary_finished"] is True
+    assert r["fam_medium_unfinished"] is True
+    assert r["fam_status"] == {"51": "abandoned"}
+    assert all(v == [] for v in r["fam_complete"].values())
+
+
+def test_review_cost_and_provider_stops_with_runs_side_by_side(R):
+    r = R["review"]
+    for name, cause in (("cost", "cost-above-reservation"), ("served", "served")):
+        assert cause in r[f"{name}_final"], r[f"{name}_final"]
+        assert set(r[f"{name}_status"].values()) == {"abandoned"}, r[f"{name}_status"]
+        assert r[f"{name}_block63"] is False
