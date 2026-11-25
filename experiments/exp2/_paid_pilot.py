@@ -28,6 +28,7 @@ import json
 import math
 import pathlib
 import subprocess
+import threading
 import time
 
 from augment import _cause as CAUSE
@@ -167,11 +168,12 @@ class Budget:
 
     def __init__(self, cap: float, path: pathlib.Path) -> None:
         self.cap, self.path, self._armed = float(cap), path, 0
+        self._lock = threading.Lock()      # E2-14 (@security 2): the pilot's sets share one Budget across threads
 
     def reserve(self, usd: float, what: str) -> str:
         if not (math.isfinite(usd) and usd > 0):
             raise Refused(f"ABORT: a non-positive reservation for {what}")
-        with _locked(self.path) as f:
+        with self._lock, _locked(self.path) as f:
             have = _committed(f)
             if LS.over_cap(have, usd, self.cap):
                 raise Refused(f"STOP: committed ${have:.6f} + ${usd:.6f} would pass the ${self.cap:.2f} cap")
@@ -181,7 +183,7 @@ class Budget:
         return rid
 
     def settle(self, rid: str, cost, reservation: float) -> None:
-        with _locked(self.path) as f:
+        with self._lock, _locked(self.path) as f:
             f.write(json.dumps(dict(kind="settle", id=rid, usd=LS.settled_cost(cost, reservation))) + "\n")
 
     def consume(self) -> None:

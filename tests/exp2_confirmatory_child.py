@@ -30,6 +30,8 @@ OUT = {}
 SECRET = "sk-test-SECRET-not-a-key"
 PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": None}
 LOW = "LC-0-M"
+SLEPT = []
+S._SLEEP = SLEPT.append                # E2-14: a resume's pause without a gate is recorded, never slept
 CFG0 = copy.deepcopy(S.CFG)
 
 
@@ -129,6 +131,7 @@ def plan_checks():
     ready_caps()
     S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 1, "blocks_in_flight": 4}
     S.CFG["llm"]["concurrency"]["drain_deadline_hours"] = 24
+    S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]       # the list-scheduling bound alone (E2-14 tests the pauses)
     short = S.confirmatory_plan([1])                     # 4 blocks of 12 runs at 3,000 s each, one worker: 40 h
     out["drain_too_short"] = [x for x in short["not_ready"] if "shorter than its worst case" in x][:1]
     out["drain_hours"] = short["worst_case_drain_hours"]
@@ -629,6 +632,7 @@ def review_checks():
     out = {}
     # (1) the drain's bound: eight equal one-hour runs on three workers take three hours
     ready_caps()
+    S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]       # the list-scheduling bound alone (E2-14 tests the pauses)
     eight = {f"c{i}": "none" for i in range(8)}
     out["drain_8_on_3"] = S.worst_case_drain_hours(3, 1, eight, 3600)
     out["drain_1_on_1"] = S.worst_case_drain_hours(1, 1, {"c": "none"}, 3600)
@@ -857,6 +861,210 @@ def review_checks():
 
 
 check("review", review_checks)
+
+
+# ---------------------------------------------------------------- E2-14: resumes, pauses, sets, faults (25 Nov 2026)
+def e2_14_checks():
+    """The PI's D3-07 (three resumes, each after its pause), D3-09 (a fault stops every block in flight) and X29 (the
+    pilot's parallel sets), and the operator's X31 (the bound of 12)."""
+    import threading
+    out = {}
+    restore()
+    S.CFG["periods_per_run"] = 1
+    out["bound"] = S.concurrency_bounds()
+    out["retries"] = [S.PILOT_RETRIES, S.CONFIRMATORY_RETRIES]
+    out["pauses"] = S.resume_pauses()
+
+    class Down(Trader):
+        def answer(self, prompt):
+            raise RuntimeError("HTTP 503: unavailable")
+
+    def down(label):
+        return _client(label, Down(CLEAN))
+    real_sleep = DC._sleep
+    DC._sleep = lambda s: None
+    try:
+        # three resumes, each after its pause, then the run is lost (no gate: the pauses go to S._SLEEP)
+        SLEPT.clear()
+        r = S.run_blocks([91], down, str(TMP / "e14-down"), namespace="confirmatory", workers=4,
+                         retries=S.CONFIRMATORY_RETRIES)
+        llm = [c for c in S.cells()]
+        out["lost_why"] = sorted({v for k, v in r["failures"].items() if k.split("/")[1] in llm})
+        out["slept"] = sorted(set(SLEPT)) and {x: SLEPT.count(x) for x in sorted(set(SLEPT))}
+        # a resume succeeds after its first pause
+        n = {"k": 0}
+        lock = threading.Lock()
+
+        class Flaky(Trader):
+            def answer(self, prompt):
+                with lock:
+                    n["k"] += 1
+                    k = n["k"]
+                if k <= 1 + S.CFG["llm"]["infra_retries"]:
+                    raise RuntimeError("HTTP 503: unavailable")
+                return super().answer(prompt)
+        SLEPT.clear()
+        r2 = S.run_blocks([92], lambda label: _client(label, Flaky(CLEAN)) if label == "LC-0" else client_for_label(label),
+                          str(TMP / "e14-flaky"), namespace="confirmatory", workers=1, retries=S.CONFIRMATORY_RETRIES)
+        out["resumed_ok"] = r2["results"][92].get("LC-0") is not None and r2["status"] == {92: "closed"}
+        out["resumed_slept"] = list(SLEPT)
+        # a pause ends early when the runner stops (with a gate: its stop event)
+        ready_caps()
+        S.CFG["periods_per_run"] = 1
+        S.CFG["llm"]["resume"]["pauses_s"] = [30, 30, 30]
+        g = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "e14-stop" / "ledger.jsonl", SP.Permit())
+        threading.Timer(1.0, g.full_stop, ["an operator stop"]).start()
+        t0 = time.time()
+        r3 = S.run_blocks([93], down, str(TMP / "e14-stop"), namespace="confirmatory", gate=g, workers=12,
+                          retries=S.CONFIRMATORY_RETRIES)
+        out["pause_cut_short_s"] = round(time.time() - t0, 1)
+        out["pause_stop_status"] = {str(k): v for k, v in r3["status"].items()}
+    finally:
+        DC._sleep = real_sleep
+        restore()
+
+    # the drain's bound counts every pause: one 1-hour run on one worker, plus 2 + 10 + 30 minutes, taken twice
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"] = {"none": 1.0, "low": 1.0, "medium": 1.0}
+    out["drain_with_pauses"] = S.worst_case_drain_hours(1, 1, {"c": "none"}, 3600)
+    restore()
+
+    # D3-09: a fault in one block stops every block in flight; none counts for any family
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g9 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "e14-fault" / "ledger.jsonl", SP.Permit())
+    seen = {"n": 0}
+
+    def faulty(label):
+        if label == "LU-R":
+            with lock:
+                seen["n"] += 1
+                first = seen["n"] == 1
+            if first:
+                time.sleep(0.3)                             # the other block's runs are under way
+                raise RuntimeError("a code fault")
+        return _client(label, _slow(CLEAN, 0.05))
+    try:
+        S.run_blocks([94, 95], faulty, str(TMP / "e14-fault"), namespace="confirmatory", gate=g9, workers=24,
+                     blocks_in_flight=2)
+        out["fault"] = "not raised"
+    except RuntimeError as e:
+        res = getattr(e, "run_blocks_result", None) or {}
+        out["fault"] = str(e)
+        out["fault_status"] = {str(k): v for k, v in (res.get("status") or {}).items()}
+        out["fault_complete"] = S._family_complete(res.get("results") or {}, res.get("status") or {}, "confirmatory")
+    out["fault_final"] = g9.final or ""
+    restore()
+
+    # X29: the pilot as two parallel sets; a breach in set 1 stops set 1 only; one ledger and cap
+    S.CFG["periods_per_run"] = 1
+    pp = S.pilot_plan([101, 102, 103, 104], periods=1, sets=2)
+    out["set_blocks"] = pp["set_blocks"]
+    out["sets_refused"] = refusal(lambda: S.pilot_plan([1, 2], periods=1, sets=3))
+    pj = TMP / "e14-sets"
+    pj.mkdir()
+    PP.ledger_path = lambda d: TMP / "e14-sets-ledger.jsonl"
+    caught = []
+    real = (ID.require_pilot_exp2, LR.client_for, S.PilotGate)
+
+    class SetGate(real[2]):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            caught.append(self)
+
+        def after_receipt(self, run, recv):
+            if (run.run_info or {}).get("set") == 1 and S.under_contract(self._label(run)) and not self.breaches:
+                self._stop(run, recv, "a test breach in set 1")
+            return super().after_receipt(run, recv)
+
+    def fake_client_for(profile, key=None, permit=None):
+        c = DC.endowment_custody(Trader(CLEAN), dict(PROFILE, max_tokens=profile["max_tokens"]), budget=10 ** 6)[0]
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    LR.client_for = fake_client_for
+    S.PilotGate = SetGate
+    try:
+        for mode in (False, True):                          # x29_adopted: every stop stops every set until the PI rules
+            caught.clear()
+            S.CFG["periods_per_run"] = 1
+            S.CFG["llm"]["concurrency"]["x29_adopted"] = mode
+            mj = TMP / f"e14-sets-{mode}"
+            mj.mkdir()
+            a = S.pilot_run(pp, SECRET, journal_dir=str(mj), workers=8, blocks_in_flight=2)
+            out[f"sets_status_{mode}"] = {str(k): v for k, v in a["status"].items()}
+            out[f"sets_stopped_{mode}"] = [bool(x) for x in a["set_stopped"]]
+            out[f"sets_states_{mode}"] = [g.state for g in caught]
+            out[f"sets_final2_{mode}"] = caught[1].final or ""
+            out[f"sets_one_budget_{mode}"] = len({id(g.budget) for g in caught}) == 1 and len(caught) == 2
+            out[f"sets_no_secret_{mode}"] = SECRET not in (mj / "summary.json").read_text()
+            S.CFG["llm"]["concurrency"]["x29_adopted"] = False
+        # the shared cap: a tiny cap stops both sets; the ledger never passes it
+        caught.clear()
+        ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 0.001}}
+        PP.ledger_path = lambda d: TMP / "e14-cap-ledger.jsonl"
+        cj = TMP / "e14-cap"
+        cj.mkdir()
+        c = S.pilot_run(pp, SECRET, journal_dir=str(cj), workers=8, blocks_in_flight=2)
+        out["cap_capped"] = c["capped"]
+        out["cap_states"] = [g.state for g in caught]
+        with open(TMP / "e14-cap-ledger.jsonl") as f:
+            out["cap_committed"] = PP._committed(f)
+    finally:
+        ID.require_pilot_exp2, LR.client_for, S.PilotGate = real
+        restore()
+
+    # @security (1): an interrupt of the main thread stops every set before the set pool joins
+    import _thread
+    S.CFG["periods_per_run"] = 1
+    PP.ledger_path = lambda d: TMP / "e14-int-ledger.jsonl"
+    ij = TMP / "e14-int"
+    ij.mkdir()
+
+    def slow_client_for(profile, key=None, permit=None):
+        c = DC.endowment_custody(_slow(CLEAN, 0.2), dict(PROFILE, max_tokens=profile["max_tokens"]), budget=10 ** 6)[0]
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    real2 = (ID.require_pilot_exp2, LR.client_for)
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    LR.client_for = slow_client_for
+    at = {}
+
+    def reserves():
+        try:
+            return sum('"reserve"' in ln for ln in open(TMP / "e14-int-ledger.jsonl"))
+        except OSError:
+            return 0
+
+    def interrupt():
+        at["n"] = reserves()
+        _thread.interrupt_main()
+    threading.Timer(2.0, interrupt).start()
+    try:
+        S.pilot_run(S.pilot_plan([111, 112, 113, 114], periods=1, sets=2), SECRET, journal_dir=str(ij), workers=8,
+                    blocks_in_flight=2)
+        out["interrupt"] = "not raised"
+    except KeyboardInterrupt:
+        out["interrupt"] = "raised"
+    finally:
+        ID.require_pilot_exp2, LR.client_for = real2
+        restore()
+    out["interrupt_extra_reserves"] = reserves() - at.get("n", 0)
+    summ = json.loads((ij / "summary.json").read_text())
+    out["interrupt_stopped"] = summ["stopped"] or ""
+    out["interrupt_no_secret"] = SECRET not in (ij / "summary.json").read_text()
+    out["sets_over_bound"] = refusal(lambda: S.check_concurrency(48 * 2, 1))
+    # X27: once the confirmatory level is frozen, the pilot runs at it (workers x sets)
+    real3 = ID.require_pilot_exp2
+    ID.require_pilot_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 16, "blocks_in_flight": 4}
+    try:
+        out["level_refused"] = refusal(lambda: S.pilot_run(S.pilot_plan([121, 122], periods=1, sets=2), SECRET,
+                                                           journal_dir=str(TMP / "e14-level"), workers=4))
+    finally:
+        ID.require_pilot_exp2 = real3
+        restore()
+    return out
+
+
+check("e2_14", e2_14_checks)
 
 
 # ---------------------------------------------------------------- the armed transport
