@@ -9,6 +9,19 @@ private and is never published.
 
 ## [Unreleased]
 
+### Changed
+- `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
+
+## [1.2.0] - 2026-11-20
+
+Tagged `v1.2.0` on `release/1.2` (tag object `04fb8a9c`, peeled `34934736`), signed by the operator with the release
+key. The first 1.2 release, on `release/1.2`, cut from `main` at `59c63f19` (after the 1.2 pin PR #432 and the CI triggers
+PR #433). It follows the release candidate `v1.2.0-rc.1` (tag object `4daa4c87`, peeled `78786f7b`, 20 November 2026)
+with no change to code or pins: only the version, this section and the install documentation move. It pins the 1.2
+toolchain lines: researchteam v1.2.0, agentteams v1.2.1 and mathAgents v1.2.0, each under its operator-signed
+release-line row, and agenticStats v0.2.0-beta.1 in the optional `stats` extra. 1.2 carries no breaking change, and the
+breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 1 pin moves with this release.
+
 ### Added
 - **The battery's model-substrate WASM switch** (`experiments/battery/wasm_switch.mjs`; operator decisions of
   2026-11-19). One resolver serves `paid_cell.mjs`, `paid_schelling.mjs` and `launch_wave.mjs`:
@@ -51,6 +64,24 @@ private and is never published.
   - **Configuration skeleton.** *(internal)*: a draft with neutral
     placeholders and the open registration decisions listed; approvers named by role (the science owner, the
     co-investigator and the operator). No approval artifact is created.
+- **The Experiment 2 card family** (experimental, offline; #405, #408). Defaults leave every run unchanged:
+  - **Seams.** `cda.zi.choose` and `cda.zi.code`, the neutral-wording `cda.zi.neutral.*` and the descending-menu
+    `cda.zi.reversed.*` (`baseagent/markets/script_seams.py`), with a `market_rules` extra block. The earlier "hole"
+    wording is retired.
+  - **Market model.** `CDAMarketModel(llm_seam=, menu_order=)` selects a seam of the CDA family and the menu order;
+    the defaults (`cda.zi`, ascending) are today's behaviour.
+  - **Offline tools** (`experiments/exp2/`): the draws probe (with its evidence), the comprehension battery, the
+    index-misread counter, the gated reasoning-pilot runner and stub models.
+- **`check_snapshot_drift.py --pinned`** (#416): drift on endpoints a run never calls is reported as advisory; the
+  default is unchanged. The reasoning pilot resumes without repeating calls.
+- **The Experiment 2 production driver** (experimental, plan P03; #424).
+  *(internal)* runs script traders under the production layer (custody,
+  a journal entry before each call, budget, gate, replay and resume), with the eight cells, the X20 controls and blocks.
+  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py`.
+  - `augment.script.RunHalt` and `decide_via_seam`. `ScriptCDATrader` uses a granted seam and never falls back;
+    `SCRIPT_ENTRY` also guards the spend cap and the endowment.
+  - `llm_runner.for_run` gives endowment custody for `CUSTODY = 'script-endowment'`.
+  - `experiment2_v0.json` gains its run keys and stays a draft, so the paid gate refuses it.
 - **A drift test for the wasmtime grant** (`tests/test_wasm_grant_parity.py`). agentteams owns the grant spec, which
   was seeded from `experiments/battery/wasmtime_cmd_runner.mjs`. baseAgent now vendors its `--print-spec` output and
   its 114-case accept/refuse corpus (`experiments/battery/wasm_grant_{spec,corpus}.json`, from agentteams `ad06059e`)
@@ -165,6 +196,14 @@ private and is never published.
   locally and attaches its log. Its logic is tested without the wheels (`tests/test_exp2_check_exp1_identity.py`).
 
 ### Changed
+- **Toolchain: the 1.2 line.** researchteam v1.2.0 (`7da258f6`) and agentteams v1.2.1 (`a7ab95e2`) in `toolchain.lock`,
+  and the `proofs` extra at mathAgents v1.2.0 (`bf4716cf`), each under its operator-signed release-line row. The agent
+  files are re-rendered by agentteams 1.2.1 in merge mode (no `--overwrite`): 108 sections keep their local text
+  (`references/pin-evidence/2026-11-20-render-1.2-frozen-sections.md`). The trust roots adopt agentteams 1.2's new
+  text, including its "GitHub management" and "Integration-branch merge authorization" sections; the latter grants
+  nothing on its own (no signed authorization file or integration-branch model exists). New, not yet wired:
+  *(internal)*. Deferred to a later release: removing the legacy `tool-pandoc` agent files and
+  fully re-rendering 15 Goose recipes that have no fences.
 - **CI checks the script-card follower against every port.** The `port` job of `conformance.yml` now runs
   `tests/test_script_smoke.py` Part B (the `cda.zi` card follower against that port's v15 stream hashes) on the binary
   its conformance step just built, in all seven ports. With `SCRIPT_SMOKE_REQUIRE_PORT` set to the job's port, a cell
@@ -175,7 +214,7 @@ private and is never published.
   `relocation_target`, `tied_alternatives`, `choose_among`), called in the same order with the same draws, so a
   script card can show the code that runs. Every trace, parity and placebo test is unchanged. `LLMFirmAgent`'s
   prose fallback now calls these functions instead of a hand copy of the rule.
-- `baseagent.__version__` is `1.2.0.dev0` on `main`, after v1.1.0.
+- `baseagent.__version__` is `1.2.0` (`1.2.0rc1` for the release candidate; `1.2.0.dev0` on `main` after v1.1.0).
 - A key the Experiment 1 importer doesn't know is refused with the module that holds the allowlist named
   (`exp1_t51.py` for T51 records; it named `exp1.py` for both).
 - The release procedure (`references/releases/README.md`) gains step 4: run `defaults sync --dry-run` before
@@ -219,6 +258,12 @@ private and is never published.
     for the deny probes, the cmd-vs-native and in-guest parity cells, and the Layer-4 traps
     *(internal)*.
   - The CLI isn't part of the package.
+
+### Known issues
+- Deferred to a later release (operator ruling, 2026-11-20): removing the legacy `tool-pandoc` agent files, and fully
+  re-rendering the 15 Goose recipes that have no `AGENTTEAMS` fences. agentteams 1.2.2 is the next toolchain step.
+- Decision a recorded decision (`s10-exemption-release-key-signed-tags`) still overlaps the first-party toolchain group; whether to
+  retract it is an open operator decision (*(internal)*, Rule S-10).
 
 ## [1.1.0] - 2026-11-11
 

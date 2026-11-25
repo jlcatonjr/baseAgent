@@ -84,11 +84,15 @@
     {
       "repo": "repo:visual-knowledge-llc/collector-management",
       "team": "team:collector-management"
+    },
+    {
+      "repo": "repo:jlcatonjr/agenticstats",
+      "team": "team:agenticstats"
     }
   ],
   "purpose": "agentteams-toolchain-group-v1",
-  "sequence": 3,
-  "key_id": "op-2026",
+  "sequence": 5,
+  "key_id": "opr-2026-11",
   "derives_from": "s10-first-party-releases-2026-11; s10-first-party-agenticstats-2026-11",
-  "signature": "4103e0ddcd02065a7ad66548080faf3b393c9a8fa2a43e0b5dd1f750910c3991365d816c89382002e0e776988f21e92d5831f590e1b78b6f65d40ce1f7c0b008"
+  "signature": "1522cf93eed981aeb83c23c88ab8f3bd75fd6d7f2ee5b478438c15dbb51b56ed5a8df6c3ccf41953735cb416d7fc82d354ad1e1012f9291fb7ae24baa5f7660d"
 }

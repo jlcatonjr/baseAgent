@@ -1,0 +1,15 @@
+{
+ "requesting_agent": "security",
+ "action_reviewed": "codex-unfrozen-orchestrator-only-2.0",
+ "verdict": "PASS",
+ "conditions": "baseAgent 2.0.0 unfreezes the Codex surface (D73); this row supersedes write-policy-orchestrator-only-codex-210 (D63's freeze) for baseAgent. Codex is rendered natively by agentteams v1.0.4 (peeled f43a8bc36c30e5094d754edc738f49b3bb2f9818) under write_policy orchestrator-only and is run ONLY through .codex/confined-run.example.sh, which pins .codex/hooks.json 440226be258249e417ecd48378da09ad44551391dc2941912da4de44c5a33858, .agentteams/bin/codex-role-gate.py 8e2a3bea7a3b0022c85db521431699506641859bcc7577360bb82031e9f874c1 and .agentteams/bin/goose-readfs-mcp.py dc8413e8ec16298e79b5ff27e6629c792693ef88bcae4c9f9c40e85d127cab58; the role gate limits every spawned agent, adopted ones included, to the read-only agentteams_readfs tools; a direct codex start is unsupported: with the hook trusted (once per fresh checkout) a direct start is denied every tool call, and with it untrusted a direct start runs UNGATED (spawned agents inherit the session sandbox), a gap no repository file closes; the adopted agents' committed Codex files are not regenerated until 2.1.0; mathAgents' nine are not operational on Codex (D61 switch-on not granted, D67 stands); conditions_verified covers the wiring only (the v1.0.4 render, the launcher's digest pins, the role-gate tests); enforcement is PENDING John's CX-5 test (docs/operator/codex-confined-launch.md), and Codex is not claimed enforced until it passes and is logged in an @security row; the top-level session can write .git/hooks, .git/config and .github/workflows, so the operator reviews those after each session (residual, docs/operator/codex-confined-launch.md)",
+ "conditions_verified": "verified",
+ "scope": "codex-unfrozen-orchestrator-only-2.0",
+ "evidence": "D73 (Jim, 2026-11-06, options in the baseAgent session: unfreeze Codex and Goose in 2.0.0; separate PR after #317; Accept + launcher check, trust once); native-render dry run on agentteams v1.0.4 (scratch, 2026-11-06); tests/test_codex_confine_hook.py role-gate and pin tests | KR re-sign (OD10, operator, 2026-11-22): same action id, byte-identical derives_from, key opr-2026-11; replaces the jim-operator-2026-10 row of 2026-11-06 (signature sha256 0b23ee067e408f8e7b51b761dc6446395986bf9bc5222999a7016589074924f5)",
+ "author": "operator",
+ "derives_from": "release-policy-1.0",
+ "effect_targets": ".codex;.agents/skills;AGENTS.override.md;.agentteams/bin/codex-role-gate.py",
+ "effect_relaxes": "D63's Codex freeze (the Codex surface is rendered and edited again)",
+ "date": "2026-11-22",
+ "key_id": "opr-2026-11"
+}

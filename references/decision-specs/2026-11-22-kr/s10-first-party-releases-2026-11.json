@@ -1,0 +1,15 @@
+{
+ "requesting_agent": "security",
+ "action_reviewed": "s10-first-party-releases-2026-11",
+ "verdict": "PASS",
+ "conditions": "Operator rulings 2026-11-13: releases of jlcatonjr/agentteams, jlcatonjr/researchteam, jlcatonjr/baseAgent and jlcatonjr/mathAgents form the first-party toolchain group, exempt from the S-10 14-day cooldown in the workspaces the signed group file lists (R2, R5, R8, R9); shipped as an operator-signed, non-expiring group file (T1-T3, no sunset); the vulnerability search, the S-9 signed-tag check and the latest-stable rule still apply",
+ "conditions_verified": "Operator rulings R2, R5, R8, R9, T1-T3 (IM-40) confirmed by Jim in session 2026-11-14; agentteams v1.1.3 tag object 1f1ffe6b845a2f9a4c790b5455a17e553ee04f50 peeled cbd41a74f3e8bedd516c3a32581be47eb7d6152b and researchteam v1.1.4 tag object e789cd17f89e25744375ecdd6b7527023b5b26ee peeled 5fd8ec3b374f77e0d574cfffe4f5907eaed03ee3 SSH-verified against release key SHA256:IPdnLwlFdHNhr7QGKVWU40BOKyYzv2u8qxP/qxnzTNM; OSV querybatch (incl. MAL-*) 2026-11-14 clean for agentteams 1.1.3, researchteam 1.1.4 and every changed dependency (cryptography 50.0.2, pycparser 3.12, all others), GHSA 0 on both repos; repo/team pair jlcatonjr/baseagent and baseagent matches origin and brief.json team_id; group file checked at agentteams v1.1.3 on 2026-11-14 in a disposable copy: schema, Ed25519 signature against op-2026 (pub sha256 08f69c5d0e899bd26b26deb6f9f3af9b1a65a9c5e0ee25733769cc1ea3e70e7b) and the HALT check pass; the only refusal is lineage, i.e. the missing parent row this signature creates; the workspace pair repo:jlcatonjr/baseagent / team:baseagent was confirmed listed by a direct workspace_repo() check, not by the verifier; high-water NOT YET VERIFIED; script 95 runs --verify-toolchain-group right after signing and stops the repository unless it reports verified",
+ "scope": "s10-first-party-releases-2026-11",
+ "evidence": "unsigned group file sha256 3b4a6925e30a8ec700f5df3de15895e20d6c24e0e15493208068101472008955; agentteams v1.1.3 tag object 1f1ffe6b845a2f9a4c790b5455a17e553ee04f50, commit cbd41a74f3e8bedd516c3a32581be47eb7d6152b; plan tmp/by-week/2026-W46/toolchain-v114-group-adoption-2026-11-14.plan.md; adoption PR not yet open | KR re-sign (OD10, operator, 2026-11-22): same action id, byte-identical derives_from, key opr-2026-11; replaces the op-2026 row of 2026-11-14 (signature sha256 d0ef501e407735ce79c3a55554cb543f0d03afcccc1f3ed457eb192ec80ed3f2)",
+ "author": "operator",
+ "effect_destructive": "false",
+ "effect_cross_repo": "false",
+ "effect_bulk": "false",
+ "date": "2026-11-22",
+ "key_id": "opr-2026-11"
+}
