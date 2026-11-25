@@ -6,6 +6,9 @@ followed by one question about it; the answer is computed from the code the card
 `ZITrader._settle` on a real trader), never written by hand. Items:
 
 * `legal`       is this value a reply the card accepts? (yes/no, balanced)
+* `legal_menu`  is this value one of the prices (values) in <the card's own name for its menu>? (yes/no, balanced;
+                E2-11: the PI's reworded legal question, 21 and 24 Nov 2026; the same values as `legal`, the menu's name
+                read from the rendered card by `menu_name`, never written by hand)
 * `payoff`      if the payoff code runs at this value, what are the earnings afterwards?
 * `trade_price` this quote and this standing order cross: what is the trade price? (the note says: the standing one)
 * `reset`       what are the earnings at the start of the next period? (only cards that state the reset, X5)
@@ -17,7 +20,8 @@ States are synthetic and disjoint from the run world: buyers' values and sellers
 the symmetric world's (values = 5, costs = 3 mod 7) never use, and the build asserts that no battery card's hash is a
 run card's. Questions use each card's own names (`trader.surplus` or `agent.score`), so the neutral cards' items carry
 no double-auction words either. Multiple-choice answers rotate through the letters; each item records the score a
-uniform guess would get (`baseline`).
+uniform guess would get (`baseline`). `KINDS` lists every kind; `DEFAULT_KINDS` (every kind but `legal_menu`) is the
+battery as it was before E2-11, and adding `legal_menu` moved no other item.
 
 Usage:
   python experiments/exp2/comprehension_battery.py build [--out items.jsonl]
@@ -29,6 +33,7 @@ import argparse
 import collections
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -47,6 +52,8 @@ SELLERS = (22, 46, 69, 83)         # mod 7: 1, 4, 6, 6 (the run world's costs ar
 LO, HI, STEP = 10, 110, 5
 FACTS = dict(turns=20, quiescence=8, Q=None)
 LETTERS = "ABC"
+KINDS = ("legal", "legal_menu", "payoff", "trade_price", "reset", "decides", "direction", "turns", "early_end")
+DEFAULT_KINDS = tuple(k for k in KINDS if k != "legal_menu")      # the battery before E2-11
 
 # the card configurations: (seam, extras)
 CONFIGS = ([("cda.zi", ())] + [(s, ()) for s in sorted(SS.CDA_FAMILY)]
@@ -118,6 +125,21 @@ def _wrap(card: str, question: str, fmt: str) -> str:
             f"{card}\nCARD>>>\n\nQuestion: {question}\nReply with {fmt}.")
 
 
+_INPUT = re.compile(r"(\w+\.\w+) = \[([0-9, ]*)\]")
+
+
+def menu_name(card_text: str, menu) -> str:
+    """The card's own name for the menu (E2-11): the one input the card shows whose value is exactly this menu, and the
+    name its reply instruction says the reply is "one of". Read from the rendered card, so each card's own word is used
+    (`trader.menu`, `agent.options`); a card that names no such input, or two, is refused."""
+    names = {m.group(1) for m in _INPUT.finditer(card_text)
+             if [int(v) for v in m.group(2).replace(" ", "").split(",") if v] == list(menu)}
+    named = {n for n in names if f"one of {n}" in card_text}
+    if len(named) != 1:
+        raise AssertionError(f"the card names its menu {sorted(names)} / {sorted(named)}, not exactly once")
+    return named.pop()
+
+
 def _neutral(seam):
     return seam.startswith("cda.zi.neutral.")
 
@@ -143,6 +165,10 @@ def build() -> list[dict]:
                 outside = inside + 2
             for p, ans in ((inside, "yes"), (outside, "no")):
                 qs.append(("legal", f"Is {p} a reply the card accepts?", ans, "ONLY yes or no", 0.5))
+            mname = menu_name(card.text, menu)
+            for p in (inside, outside):                       # E2-11: the answer is the menu's own membership
+                qs.append(("legal_menu", f"Is {p} one of the {V['value_word']}s in {mname}?",
+                           "yes" if p in menu else "no", "ONLY yes or no", 0.5))
             x = asc[(k % len(asc))]
             qs.append(("payoff", f"If {V['settle']}({V['arg']}) runs with {V['arg']} = {x}, what is {V['earn']} "
                                  "afterwards?", str(_payoff(st.role, st.valuation, x)), "ONLY the number",
@@ -170,11 +196,12 @@ def build() -> list[dict]:
                 qs.append(("early_end", text, letter, fmt, base))
             for kind, q, ans, fmt, base in qs:
                 items.append(dict(id=f"{seam}{'+' + '+'.join(extras) if extras else ''}/{sname}/{kind}"
-                                     f"{'/' + q.split()[1] if kind == 'legal' else ''}",
+                                     f"{'/' + q.split()[1] if kind in ('legal', 'legal_menu') else ''}",
                                   seam=seam, extras=list(extras), state=sname, kind=kind,
                                   prompt=_wrap(card.text, q, fmt), answer=ans, baseline=base,
                                   card_sha256=card.card_sha256, template_sha256=card.template_sha256))
-                k += 1
+                if kind != "legal_menu":                       # E2-11 items move no earlier item's `k` (payoff's x)
+                    k += 1
     _check_disjoint(items)
     return items
 

@@ -9,10 +9,15 @@ pinned to the `openai` endpoint with fallbacks off (Experiment 1's frozen core p
   --setting none     {"effort": "none"},   max_tokens 64
   --setting low      {"effort": "low"},    max_tokens 4096
   --setting medium   {"effort": "medium"}, max_tokens 4096
+  --setting default  no `reasoning` key at all (the model's default), max_tokens 4096
 
-The setting is required, never defaulted: it is X18, the PI's decision. `--seam` keeps only the items of the named
-card seams (repeatable; by default every item). Under X10 the battery runs, the wording is revised once in response,
-and it runs again; each run is its own plan, approved by its own hash.
+The setting is required, never defaulted: it is X18, the PI's decision. Each is a row of the configuration's
+`settings` table (`_paid_pilot.SETTINGS`). `default` (E2-11: the PI, 24 Nov 2026, "Yes to measuring the default once
+with the battery") is the `no-key` contract: the request carries no `reasoning` key. It is a battery-only measurement;
+no cell uses it. `--seam` keeps only the items of the named card seams (repeatable; by default every item). `--kind`
+keeps only the items of the named kinds (repeatable; by default `comprehension_battery.DEFAULT_KINDS`, the battery as it
+was before E2-11, so `legal_menu`, the reworded legal question, runs only when named). Under X10 the battery runs, the
+wording is revised once in response, and it runs again; each run is its own plan, approved by its own hash.
 
 What it records per call: the item's id, card and kind, the reply (bounded to 256 characters), whether it is correct
 (`comprehension_battery.normalize` gives the same text for the reply and the item's answer), the tokens,
@@ -50,6 +55,7 @@ Resume: the same command again skips the calls already recorded in `tmp/exp2-com
 Usage:
   python experiments/exp2/comprehension_pilot.py --setting none                         # dry run
   python experiments/exp2/comprehension_pilot.py --setting none --seam cda.zi.choose    # one family's items
+  python experiments/exp2/comprehension_pilot.py --setting medium --seam cda.zi.choose --kind legal_menu
   python experiments/exp2/comprehension_pilot.py --setting none --live                  # only with the approval
 """
 from __future__ import annotations
@@ -92,14 +98,22 @@ def _battery() -> tuple:
     return tuple(CB.build())
 
 
-def items(seams=()) -> list:
-    """The battery's items (fresh copies), optionally only those of `seams`."""
+def items(seams=(), kinds=()) -> list:
+    """The battery's items (fresh copies), optionally only those of `seams`, and only those of `kinds` (by default
+    `CB.DEFAULT_KINDS`: every kind but E2-11's `legal_menu`)."""
     out = [json.loads(json.dumps(i)) for i in _battery()]
     if seams:
         unknown = set(seams) - {i["seam"] for i in out}
         if unknown:
             raise Refused(f"ABORT: no battery items for seam(s) {sorted(unknown)}")
         out = [i for i in out if i["seam"] in set(seams)]
+    unknown = set(kinds) - set(CB.KINDS)
+    if unknown:
+        raise Refused(f"ABORT: no item kind(s) {sorted(unknown)}; the kinds are {list(CB.KINDS)}")
+    keep = set(kinds or CB.DEFAULT_KINDS)
+    out = [i for i in out if i["kind"] in keep]
+    if not out:
+        raise Refused(f"ABORT: no battery items of kind(s) {sorted(keep)} on seam(s) {sorted(seams)}")
     return out
 
 
@@ -113,12 +127,12 @@ def gate_sources() -> dict:
     return dict(PP.gate_sources(), **{k: hashlib.sha256(f.read_bytes()).hexdigest() for k, f in own.items()})
 
 
-def plan(setting: str, n: int = 1, seams=()) -> dict:
+def plan(setting: str, n: int = 1, seams=(), kinds=()) -> dict:
     if setting not in PP.SETTINGS:
         raise Refused(f"ABORT: --setting must be one of {sorted(PP.SETTINGS)}")
     if not (isinstance(n, int) and n >= 1):
         raise Refused("ABORT: --n must be a positive integer")
-    its = items(seams)
+    its = items(seams, kinds)
     be = OR.ChatBackend.from_profile(PP.profile_for(setting), transport=PP.refusing_transport)
     snap = OR.load_snapshot(PP.SLUG)
     cap_tokens = PP.SETTINGS[setting]["max_tokens"]
@@ -133,6 +147,8 @@ def plan(setting: str, n: int = 1, seams=()) -> dict:
     body = dict(item=ITEM, model=PP.SLUG, pin=PP.PIN, run_seed=RUN_SEED, setting=setting,
                 settings={setting: PP.SETTINGS[setting]}, n=n, seams=sorted(seams), params_digest=be.params_digest,
                 gate_sources=gate_sources(), rows=rows)
+    if kinds:                    # recorded when named; the default selection keeps the body as it was before E2-11
+        body["kinds"] = sorted(set(kinds))
     return dict(body, total_worst_case_usd=total, cap_usd=CAP_USD, plan_sha256=PP.plan_sha256(body))
 
 
@@ -149,7 +165,7 @@ def ledger_path() -> pathlib.Path:
 def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
     budget = PP.Budget(approval["spend_cap_usd"], ledger_path())
     guarded = PP.armed(budget, transport)
-    by_id = {it["id"]: it for it in items(p["seams"])}
+    by_id = {it["id"]: it for it in items(p["seams"], p.get("kinds", ()))}
     for r in p["rows"]:                       # the items now must be the items the plan hashed
         it = by_id.get(r["id"])
         if it is None or hashlib.sha256(it["prompt"].encode()).hexdigest() != r["prompt_sha256"]:
@@ -178,7 +194,7 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
 
 def summarize(calls_path: pathlib.Path, p: dict) -> dict:
     """Accuracy per (card, kind) and overall over every recorded reply, each beside the uniform-guess baseline."""
-    base = {it["id"]: it["baseline"] for it in items(p["seams"])}
+    base = {it["id"]: it["baseline"] for it in items(p["seams"], p.get("kinds", ()))}
     rows = [json.loads(x) for x in calls_path.read_text().splitlines() if x.strip()]
     agg = collections.defaultdict(lambda: dict(n=0, correct=0, baseline=0.0, cap_hits=0, cost=0.0))
     for r in rows:
@@ -208,14 +224,17 @@ def main(argv=None, *, transport=None, isatty=None, read_key=None) -> int:
                     help="the reasoning setting (X18): required, never defaulted")
     ap.add_argument("--n", type=int, default=1, help="replies per item (default 1)")
     ap.add_argument("--seam", action="append", default=[], help="keep only this card seam's items (repeatable)")
+    ap.add_argument("--kind", action="append", default=[], choices=CB.KINDS,
+                    help="keep only this item kind (repeatable; default: every kind but legal_menu)")
     ap.add_argument("--live", action="store_true")
     a = ap.parse_args(argv)
-    p = plan(a.setting, a.n, tuple(a.seam))
+    p = plan(a.setting, a.n, tuple(a.seam), tuple(a.kind))
     by = collections.Counter()
     for r in p["rows"]:
         by[r["card"]] += r["calls"]
     for c, k in sorted(by.items()):
         print(f"{c:40} {k:5} calls")
+    print(f"kinds {', '.join(p.get('kinds') or CB.DEFAULT_KINDS)}")
     print(f"total {sum(by.values()):5} calls at setting {a.setting!r}  worst case ${p['total_worst_case_usd']:.4f}  "
           f"(cap ${CAP_USD:.2f})")
     return PP.dry_run_or_live(p, cap=CAP_USD, live=a.live, check_approval=check_approval, run_live=run_live,
