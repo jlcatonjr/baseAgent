@@ -130,7 +130,7 @@ from augment.script.decide import decide_via_seam  # noqa: E402
 from augment.script.pins import PinMismatch, pin_for, require_pin  # noqa: E402
 from baseagent.markets import script_seams as SS  # noqa: E402
 from baseagent.markets.cda.strategies import grid_menu  # noqa: E402
-from baseagent.production import conformance as CF, decider as DC  # noqa: E402
+from baseagent.production import decider as DC  # noqa: E402
 from experiments.exp2 import _paid_pilot as PP  # noqa: E402
 from experiments.harness.k2_preflight import worst_case  # noqa: E402
 
@@ -380,8 +380,17 @@ class _Said:
         return self.text
 
 
+def _manifest() -> dict:
+    """The uniformity manifest as the decider reads it (`baseagent.production.conformance.load`), imported when first
+    used, as `decider._SealedClient._load_manifest` imports it. Not at module import: importing `conformance` before the
+    `experiments.agenticcapital_production` alias package leaves two copies of it in the process, so a test that
+    patches one (`tests/test_reasoning_breach.py`) would miss the other."""
+    from baseagent.production import conformance
+    return conformance.load()
+
+
 def _reports_tokens():
-    return DC.provider_reports_tokens(CF.load, PP.SERVED_PROVIDER)
+    return DC.provider_reports_tokens(_manifest, PP.SERVED_PROVIDER)
 
 
 def reply_text(reply) -> str:
