@@ -18,17 +18,18 @@ before we send them for your D26 approval, which follows as soon as the code mer
     words) together, on the choose cards at medium, so both are compared at the same setting;
   - one pass of the full battery with no reasoning setting sent, so Luna uses its own default.
 - **Worst-case cost at one repeat:** $0.72 for the choose cards at medium and $2.35 for the default pass. Both are
-  charged to the same $5 ledger as your earlier battery runs, which has about $4.37 left.
+  charged to the same $5 ledger as your earlier battery runs. Those two runs spent about $0.07 by your figures, so
+  about $4.93 is left.
 - **Why three might matter:** our methodology review found that only 8 items can tell your two explanations apart
   (a losing price on the menu that Luna rejects). Those are the ZI-U items where 60 loses money. With one call each,
   that is thin.
-- **What three would cost:** three repeats on the choose cards come to about $2.17. Together with the default pass,
-  that doesn't fit under the $5 ceiling.
+- **What three would cost:** three repeats on the choose cards come to $2.17. With the default pass and item B, the
+  worst case is $4.58, which fits under the $5 ceiling with about $0.35 to spare. A worst case assumes every reply
+  reaches its token cap, so the real cost should be well below it.
 
   Your choice:
   - (a) one repeat;
-  - (b) three repeats on the choose cards only. I'd raise the ledger's ceiling, which is my call under X28 and needs
-    a reviewed change.
+  - (b) three repeats on the choose cards only (the default pass stays at one).
 
 **B. The reworded question at none on all 288 items: include it or skip it?**
 
