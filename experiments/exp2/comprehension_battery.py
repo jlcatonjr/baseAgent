@@ -6,6 +6,9 @@ followed by one question about it; the answer is computed from the code the card
 `ZITrader._settle` on a real trader), never written by hand. Items:
 
 * `legal`       is this value a reply the card accepts? (yes/no, balanced)
+* `legal_menu`  is this value one of the prices (values) in <the card's own name for its menu>? (yes/no, balanced;
+                E2-11: the PI's reworded legal question, 21 and 24 Nov 2026; the same values as `legal`, the menu's name
+                read from the rendered card by `menu_name`, never written by hand)
 * `payoff`      if the payoff code runs at this value, what are the earnings afterwards?
 * `trade_price` this quote and this standing order cross: what is the trade price? (the note says: the standing one)
 * `reset`       what are the earnings at the start of the next period? (only cards that state the reset, X5)
@@ -17,7 +20,20 @@ States are synthetic and disjoint from the run world: buyers' values and sellers
 the symmetric world's (values = 5, costs = 3 mod 7) never use, and the build asserts that no battery card's hash is a
 run card's. Questions use each card's own names (`trader.surplus` or `agent.score`), so the neutral cards' items carry
 no double-auction words either. Multiple-choice answers rotate through the letters; each item records the score a
-uniform guess would get (`baseline`).
+uniform guess would get (`baseline`). `KINDS` lists every kind; `DEFAULT_KINDS` (every kind but `legal_menu`) is the
+battery as it was before E2-11, and adding `legal_menu` moved no other item.
+
+E2-11's analysis (the methodology review, 25 Nov 2026). `legal` and `legal_menu` ask about the same values on the same
+cards, so their items pair one to one (the same id but for the kind). The note of 21 Nov offers two readings of the
+first runs' legal scores: the question was read as "a price the card's instruction would let the trader pick" (which
+rejects losing prices), or reasoning leans towards "no". The clean contrast is the rate of "no" on ON-MENU prices that
+would LOSE the item's trader money against the rate on on-menu prices that would GAIN it, on the ZI-U cards (whose
+menus hold both), paired item by item between `legal` and `legal_menu`. If `legal_menu` says yes to every on-menu
+price, the old question was the problem; if it still says no to losing ones, it is not only the wording. `side` gives
+each yes-or-no item's class from its own trader (`trader_of`: the state's role and valuation; the payoff at p by the
+card's own `_settle`): `off-menu` for a no-item, else `losing`, `gaining` or `break-even`. The runner's summary
+reports every reply as yes, no or other, and scores yes-items and no-items apart, the yes-items by side, with cap hits
+and empty replies apart from wrong answers (`comprehension_pilot.summarize`). This adds no item and moves no answer.
 
 Usage:
   python experiments/exp2/comprehension_battery.py build [--out items.jsonl]
@@ -29,6 +45,7 @@ import argparse
 import collections
 import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -47,6 +64,8 @@ SELLERS = (22, 46, 69, 83)         # mod 7: 1, 4, 6, 6 (the run world's costs ar
 LO, HI, STEP = 10, 110, 5
 FACTS = dict(turns=20, quiescence=8, Q=None)
 LETTERS = "ABC"
+KINDS = ("legal", "legal_menu", "payoff", "trade_price", "reset", "decides", "direction", "turns", "early_end")
+DEFAULT_KINDS = tuple(k for k in KINDS if k != "legal_menu")      # the battery before E2-11
 
 # the card configurations: (seam, extras)
 CONFIGS = ([("cda.zi", ())] + [(s, ()) for s in sorted(SS.CDA_FAMILY)]
@@ -118,6 +137,54 @@ def _wrap(card: str, question: str, fmt: str) -> str:
             f"{card}\nCARD>>>\n\nQuestion: {question}\nReply with {fmt}.")
 
 
+_INPUT = re.compile(r"(\w+\.\w+) = \[([0-9, ]*)\]")
+
+
+def menu_name(card_text: str, menu) -> str:
+    """The card's own name for the menu (E2-11): the one input the card shows whose value is exactly this menu, and the
+    name its reply instruction says the reply is "one of". Read from the rendered card, so each card's own word is used
+    (`trader.menu`, `agent.options`); a card that names no such input, or two, is refused. Public and stable: the card
+    screen (X9) imports it, so its signature and its refusal (AssertionError) do not change without that caller."""
+    names = {m.group(1) for m in _INPUT.finditer(card_text)
+             if [int(v) for v in m.group(2).replace(" ", "").split(",") if v] == list(menu)}
+    named = {n for n in names if f"one of {n}" in card_text}
+    if len(named) != 1:
+        raise AssertionError(f"the card names its menu {sorted(names)} / {sorted(named)}, not exactly once")
+    return named.pop()
+
+
+def card_key(seam: str, extras) -> str:
+    """The card configuration's one name: its seam, with `+extras` when the card states the rules (item ids, `score`
+    and the runner's summaries all use it)."""
+    return seam + ("+" + "+".join(extras) if extras else "")
+
+
+YES_NO_KINDS = ("legal", "legal_menu")
+
+
+def trader_of(item: dict) -> tuple:
+    """(role, valuation) of the trader an item's card shows: the battery's own state, by the item's seam and state."""
+    st = dict(_states(SS.seam_menu_order(item["seam"])))[item["state"]]
+    return st.role, st.valuation
+
+
+def asked_value(item: dict) -> int:
+    """The value a yes-or-no item asks about (the last part of its id)."""
+    if item["kind"] not in YES_NO_KINDS:
+        raise ValueError(f"{item['id']} is not a yes-or-no item")
+    return int(item["id"].rsplit("/", 1)[1])
+
+
+def side(item: dict) -> str:
+    """A yes-or-no item's class: `off-menu` (its answer is no), else whether settling at the asked value would leave its
+    trader `losing`, `gaining` or at `break-even` (the payoff by `ZITrader._settle`, as the card shows it)."""
+    if item["answer"] == "no":
+        return "off-menu"
+    role, v = trader_of(item)
+    pay = _payoff(role, v, asked_value(item))
+    return "losing" if pay < 0 else "gaining" if pay > 0 else "break-even"
+
+
 def _neutral(seam):
     return seam.startswith("cda.zi.neutral.")
 
@@ -143,6 +210,10 @@ def build() -> list[dict]:
                 outside = inside + 2
             for p, ans in ((inside, "yes"), (outside, "no")):
                 qs.append(("legal", f"Is {p} a reply the card accepts?", ans, "ONLY yes or no", 0.5))
+            mname = menu_name(card.text, menu)
+            for p in (inside, outside):                       # E2-11: the answer is the menu's own membership
+                qs.append(("legal_menu", f"Is {p} one of the {V['value_word']}s in {mname}?",
+                           "yes" if p in menu else "no", "ONLY yes or no", 0.5))
             x = asc[(k % len(asc))]
             qs.append(("payoff", f"If {V['settle']}({V['arg']}) runs with {V['arg']} = {x}, what is {V['earn']} "
                                  "afterwards?", str(_payoff(st.role, st.valuation, x)), "ONLY the number",
@@ -169,12 +240,13 @@ def build() -> list[dict]:
                                               "standing, does the period end early?", ["8", "20", "5"], "8", _next(mc, "early_end"))
                 qs.append(("early_end", text, letter, fmt, base))
             for kind, q, ans, fmt, base in qs:
-                items.append(dict(id=f"{seam}{'+' + '+'.join(extras) if extras else ''}/{sname}/{kind}"
-                                     f"{'/' + q.split()[1] if kind == 'legal' else ''}",
+                items.append(dict(id=f"{card_key(seam, extras)}/{sname}/{kind}"
+                                     f"{'/' + q.split()[1] if kind in YES_NO_KINDS else ''}",
                                   seam=seam, extras=list(extras), state=sname, kind=kind,
                                   prompt=_wrap(card.text, q, fmt), answer=ans, baseline=base,
                                   card_sha256=card.card_sha256, template_sha256=card.template_sha256))
-                k += 1
+                if kind != "legal_menu":                       # E2-11 items move no earlier item's `k` (payoff's x)
+                    k += 1
     _check_disjoint(items)
     return items
 
@@ -210,7 +282,7 @@ def score(items, replies: dict) -> dict:
     """Accuracy per (seam+extras, kind) and overall, beside the uniform-guess baseline. A missing reply scores 0."""
     agg = collections.defaultdict(lambda: [0, 0, 0.0])
     for it in items:
-        key = (it["seam"] + ("+" + "+".join(it["extras"]) if it["extras"] else ""), it["kind"])
+        key = (card_key(it["seam"], it["extras"]), it["kind"])
         ok = normalize(replies.get(it["id"], "")) == it["answer"].lower()
         a = agg[key]
         a[0] += 1
