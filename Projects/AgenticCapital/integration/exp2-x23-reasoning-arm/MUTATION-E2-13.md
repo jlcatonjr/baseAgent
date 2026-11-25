@@ -22,3 +22,45 @@ Each mutant is applied to a `git archive` copy of the commit named, re-initialis
 | C16-drain-limit-unchecked | 0fc9bf29 | KILLED (1 failed) | 1 failed, 20 passed in 388.50s (0:06:28) |
 
 16 of 16 killed. C09 was first defined wrongly (it shared nothing and survived at cac355a6); it was redefined to replace the thread-local store with a shared object, and is killed.
+
+## The PI's conformance review (25 November 2026)
+
+The C-set above and the R-set for the review fixes (`e2-13-review-mutants.py`), all run on 483a9a7c, the merged head of PR #499. Each mutant ran in its own `git archive` copy against `tests/test_exp2_confirmatory.py` (C09: `tests/test_spend.py`). Five ran side by side. `BASE-noop` changes only a comment and must pass: it shows that the tests are stable under that load, so every failure below comes from the mutant. C05 is redefined as C05b, R04 as R04b and R10 as R10b, because the code they targeted changed. A count of `()` means the review fixture crashed under the mutant, so every test reading it errors: a kill, but a coarse one.
+
+| Mutant | Result |
+|---|---|
+| BASE-noop | SURVIVED |
+| C01-no-drain | KILLED () |
+| C02-second-breach-no-stop | KILLED (1 failed) |
+| C03-open-while-draining | KILLED (4 failed) |
+| C04-breached-run-not-refused | KILLED (1 failed) |
+| C05b-no-deadline | KILLED () |
+| C06-verdict-not-thread-local | KILLED (1 failed) |
+| C07-unset-verdict-open | KILLED (1 failed) |
+| C08-abandoned-counts | KILLED (6 failed) |
+| C09-permit-shared | KILLED (1 failed) |
+| C10-no-backoff | KILLED (1 failed) |
+| C11-cap-no-stop | KILLED (2 failed) |
+| C12-bounds-open | KILLED (1 failed) |
+| C13-no-restart-check | KILLED (2 failed) |
+| C14-escape-no-stop | KILLED (1 failed) |
+| C15-pilot-breach-drains | KILLED (2 failed) |
+| C16-drain-limit-unchecked | KILLED (1 failed) |
+| R01-drain-max | KILLED (2 failed) |
+| R02-no-watchdog | KILLED (1 failed) |
+| R03-pilot-no-settle-halt | KILLED (1 failed) |
+| R04b-pilot-estimate-abandoned | KILLED (1 failed) |
+| R05-pilot-no-restart-check | KILLED (1 failed) |
+| R06-resume-breach-unrecorded | KILLED (1 failed) |
+| R07-late-at-processing | KILLED (1 failed) |
+| R08-comparison-union | KILLED (1 failed) |
+| R09-summaries-overwritten | KILLED (2 failed) |
+| R10b-counts-from-gate | KILLED (1 failed) |
+| R11-late-ignored | KILLED (1 failed) |
+| R12-run-end-no-deadline | KILLED (1 failed) |
+| R13-deadline-ignores-idle | KILLED (1 failed) |
+| R14-pilot-forgets-earlier | KILLED (1 failed) |
+| R15-census-narrow-catch | KILLED (1 failed) |
+| R16-pilot-summary-only-on-success | KILLED (1 failed) |
+
+32 of 32 killed; the baseline passes.
