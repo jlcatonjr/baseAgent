@@ -1236,7 +1236,7 @@ class _CellGate:
 
     def before_request(self, run, rid, text):
         from baseagent.production import llm_runner as LR
-        self.check_deadline()                                 # D5
+        self.check_deadline(waiting=True)                     # D5: the calling run is work in flight
         with self.lock:
             if self.state == 'halted':
                 raise LR.Halted(f'the runner is stopped: {self.final}')
