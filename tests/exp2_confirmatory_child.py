@@ -459,8 +459,10 @@ def drain_checks():
         out["halts_by_cell"] = {str(k): v for k, v in again["halts_by_cell"].items()}
         out["summaries"] = len((jd / "summaries.jsonl").read_text().splitlines())
         out["comparison_blocks"] = summ["comparison_blocks"]
-        out["comparison_is_intersection"] = summ["comparison_blocks"] == sorted(
-            set.intersection(*[set(v) for v in summ["complete"].values()]))
+        cp = summ["complete"]
+        out["comparison_is_pairwise"] = summ["comparison_blocks"] == {
+            f"{a} | {b}": sorted(set(cp[a]) & set(cp[b])) for a in sorted(cp) for b in sorted(cp) if a < b}
+        out["runs_by_cell"] = {str(k): v for k, v in again["runs_by_cell"].items()}
     finally:
         ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate = real
         restore()
@@ -708,6 +710,24 @@ def review_checks():
         out["pilot_resumed_skips"] = b["skipped"]
         out["pilot_halts_by_cell"] = b["halts_by_cell"]
         out["pilot_summaries"] = len((pj / "summaries.jsonl").read_text().splitlines())
+        out["pilot_resumed_runs"] = {c: v["runs"] for c, v in b["cells"].items()}
+        out["pilot_resumed_closed"] = {str(k): v for k, v in b["status"].items()}
+        # a third invocation (nothing left to run) keeps block 32's estimate from the second (@abm item 3)
+        approval["resume_after_stop"] = S._prior_stop(pj)["sha256"]     # the halt record still stands: a ruling
+        c = S.pilot_run(pp, SECRET, journal_dir=str(pj))
+        out["pilot_estimate_kept"] = {k: v["runs"] for k, v in c["cells"].items()} == out["pilot_resumed_runs"]
+        # @security (2): a fault stop leaves a summary, and a restart is refused until the PI rules
+        fj = TMP / "pilot-fault"
+        fj.mkdir()
+        approval.pop("resume_after_stop", None)
+
+        def faulty(profile, key=None, permit=None):
+            raise RuntimeError("a code fault")
+        LR.client_for = faulty
+        out["fault_raised"] = refusal(lambda: S.pilot_run(S.pilot_plan([33], periods=1), SECRET, journal_dir=str(fj)))
+        out["fault_summary"] = (fj / "summary.json").is_file()
+        out["fault_restart"] = refusal(lambda: S.pilot_run(S.pilot_plan([33], periods=1), SECRET,
+                                                           journal_dir=str(fj)))
     finally:
         ID.require_pilot_exp2, LR.client_for = real
         restore()
@@ -720,6 +740,33 @@ def review_checks():
     out["resume_breach"] = stopped(lambda: h.check_resume(recs))
     out["resume_breaches"] = len(h.breaches)
     out["resume_state"] = h.state
+    # @security (1): a corrupt journal never loses the summary; it is counted as unreadable
+    cj = TMP / "corrupt" / "block-1"
+    cj.mkdir(parents=True)
+    (cj / "LC-0.jsonl").write_text('{"k": "start"\n{"j": "recv", "rid": 1}\n')
+    (cj / "LU-0.jsonl").write_text(json.dumps({"k": "start", "e": 0, "run": {"cell": "LU-0"}}) + "\n"
+                                   + json.dumps({"j": "recv", "rid": 1, "err": "not a dict"}) + "\n")
+    try:
+        out["corrupt_halts"] = {str(k): v for k, v in h.halts_by_cell(TMP / "corrupt").items()}
+        out["corrupt_runs"] = {str(k): v for k, v in h.runs_by_cell(TMP / "corrupt").items()}
+    except Exception as e:  # noqa: BLE001
+        out["corrupt_halts"] = f"raised {type(e).__name__}"
+    # the deadline: past the limit with no run active and nothing waiting is a normal drain (abm, item 2's note)
+    q = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dq" / "ledger.jsonl", SP.Permit())
+    q.state, q.breaches, q.drain_deadline = "draining", ["a breach"], time.time() - 1
+    q.check_deadline(waiting=False)
+    out["idle_past_limit"] = q.state
+    q.finish_drain()
+    out["idle_final"] = q.final
+    q2 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dq2" / "ledger.jsonl", SP.Permit())
+    q2.state, q2.breaches, q2.drain_deadline = "draining", ["a breach"], time.time() - 1
+    q2.check_deadline(waiting=True)
+    out["waiting_past_limit"] = q2.final
+    q3 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dq3" / "ledger.jsonl", SP.Permit())
+    q3.state, q3.breaches, q3.drain_deadline = "draining", ["a breach"], time.time() + 3600
+    q3.run_started()
+    q3.drain_deadline = time.time() - 1
+    out["run_ended_past_limit"] = [q3.run_ended(), q3.final]
     restore()
 
     # (5) a block whose runs all ended before another block's full stop is closed, however late its last result is

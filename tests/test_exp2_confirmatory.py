@@ -235,6 +235,23 @@ def test_review_3_the_pilot_cost_stop_estimate_and_restart(R):
     assert r["pilot_resumed_skips"] == [31]
     assert sum(sum(k.values()) for k in r["pilot_halts_by_cell"].values()) == 1
     assert r["pilot_summaries"] == 2
+    assert r["pilot_resumed_closed"] == {"32": "closed"} and all(v == 1 for v in r["pilot_resumed_runs"].values())
+    assert r["pilot_estimate_kept"] is True
+    assert "a code fault" in r["fault_raised"] and r["fault_summary"] is True
+    assert "a previous invocation stopped" in r["fault_restart"]
+
+
+def test_review_security_1_a_corrupt_journal_never_loses_the_summary(R):
+    r = R["review"]
+    assert isinstance(r["corrupt_halts"], dict) and r["corrupt_halts"].get("None") == {"unreadable": 2}
+    assert r["corrupt_runs"] == {"None": 1, "LU-0": 1}
+
+
+def test_review_the_deadline_needs_work_in_flight(R):
+    r = R["review"]
+    assert r["idle_past_limit"] == "draining" and r["idle_final"].startswith("drained after")
+    assert r["waiting_past_limit"] == "the drain passed its deadline"
+    assert r["run_ended_past_limit"] == [True, "the drain passed its deadline"]
 
 
 def test_review_4_breaches_by_cell_over_every_invocation(R):
@@ -242,6 +259,7 @@ def test_review_4_breaches_by_cell_over_every_invocation(R):
     # one breach in each invocation (the resumed one breaches again, in block 6): both counted, by cell
     assert sum(v.get("reasoning-breach", 0) for v in d["halts_by_cell"].values()) == 2
     assert d["summaries"] == 2
+    assert sum(d["runs_by_cell"].values()) >= 3 * 12 - 12 and set(d["runs_by_cell"]) >= {"LU-R", "LU-0"}
     r = R["review"]
     assert r["resume_breach"].startswith("ReasoningBreach") and r["resume_breaches"] == 1
     assert r["resume_state"] == "draining"
@@ -253,7 +271,7 @@ def test_review_5_a_block_ended_before_the_stop_is_closed(R):
 
 def test_review_6_comparison_blocks_are_complete_in_every_family(R):
     d = R["drain"]
-    assert d["comparison_is_intersection"] is True and isinstance(d["comparison_blocks"], list)
+    assert d["comparison_is_pairwise"] is True and "primary | secondary (X16, X23)" in d["comparison_blocks"]
 
 
 def test_review_a_block_complete_for_one_family_at_a_full_stop_counts_for_none(R):
