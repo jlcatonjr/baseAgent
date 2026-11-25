@@ -1021,13 +1021,21 @@ def verify_pilot(scope):
     and the X15 approval must pass the shared gate (byte-identical on origin/main; item X15; the operator's go; the
     PI's D26; a cap within PILOT_CAP_CEILING_USD and above the plan's worst case; the @security live-spend row naming
     this plan's sha256; no HALT on X15)."""
+    return _verify_scope(scope, pilot_plan, 'the planning pilot', PILOT_ITEM, PILOT_APPROVAL, PILOT_CAP_CEILING_USD)
+
+
+def _verify_scope(scope, plan_fn, who, item, approval, ceiling, check=None):
+    """What verify_pilot and verify_probe share: the plan recomputed now (`plan_fn(**args)`) must hash to the scope's,
+    then `check(plan)` if given, then the item's approval must pass the shared gate (`_paid_pilot.check_approval`)."""
     PP = _pilot_controls()
-    p = pilot_plan(**scope['args'], code_sha256=scope.get('code_sha256_now'))
+    p = plan_fn(**scope['args'], code_sha256=scope.get('code_sha256_now'))
     if p['plan_sha256'] != scope['plan']['plan_sha256']:
-        raise RuntimeError('the planning pilot refuses: the plan recomputed now differs from the scope\'s')
+        raise RuntimeError(f'{who} refuses: the plan recomputed now differs from the scope\'s')
+    if check is not None:
+        check(p)
     try:
-        a = PP.check_approval(p, item=PILOT_ITEM, approval=pathlib.Path(PILOT_APPROVAL),
-                              cap_ceiling=PILOT_CAP_CEILING_USD, worktree_root=pathlib.Path(FRAMEWORK_CHECKOUT))
+        a = PP.check_approval(p, item=item, approval=pathlib.Path(approval), cap_ceiling=ceiling,
+                              worktree_root=pathlib.Path(FRAMEWORK_CHECKOUT))
     except SystemExit as e:                                   # the shared gate's refusal, as the production layer's
         raise RuntimeError(str(e)) from None
     return dict(plan=p, approval=a)
@@ -1403,7 +1411,9 @@ class StopGroup:
 class PilotGate(_CellGate):
     """The planning pilot's spend gate (C5, C6): each attempt reserves its cell's K2 worst case in X15's fixed ledger
     (refused, as a budget stop, when the approved cap would be passed), settles at the reported cost (else at the
-    reservation), and every reply's provider and model must be the pinned ones."""
+    reservation), and every reply's provider and model must be the pinned ones. `budget` (E2-14) and the names below
+    let the X27 probe's gate (experiments/exp2/throughput_probe.py) be this gate on its own ledger."""
+    RESERVE_KEY, LEDGER_KEY, CAP_STOP = 'pilot_reserve', 'pilot_ledger', 'the pilot\'s approved cap'
 
     def __init__(self, plan, cap, budget=None):
         super().__init__()
@@ -1417,26 +1427,36 @@ class PilotGate(_CellGate):
             lid = self.budget.reserve(wc, f"b{info.get('block')}/{info.get('cell')}/r{rid}")
         except self.PP.Refused:
             self.capped = True
-            self.full_stop('the pilot\'s approved cap')           # S2: every later call is refused
+            self.full_stop(self.CAP_STOP)                     # S2: every later call is refused
             return None                                       # the cap: the decider stops the run as a budget stop
-        return {'pilot_reserve': wc, 'pilot_ledger': lid}
+        return {self.RESERVE_KEY: wc, self.LEDGER_KEY: lid}
 
     def _settle(self, req, recv):
-        if 'pilot_ledger' in req:
+        if self.LEDGER_KEY in req:
             from baseagent.production import spend as SP
-            cost, wc = (recv.get('meta') or {}).get('cost'), req['pilot_reserve']
-            self.budget.settle(req['pilot_ledger'], cost, wc)
+            cost, wc = (recv.get('meta') or {}).get('cost'), req[self.RESERVE_KEY]
+            self.budget.settle(req[self.LEDGER_KEY], cost, wc)
             usd = SP.settled_cost(cost, wc)
             if usd > wc + SP.CAP_SLACK:                       # the PI's review (3): a full stop, as in the confirmatory runs
                 self._settle_halt = (f'HALT: reported cost ${usd:.6f} is above its reservation ${wc:.6f} '
-                                     f"(request {req['pilot_ledger']})")
+                                     f"(request {req[self.LEDGER_KEY]})")
         return {}
+
+
+def _no_scope_open(who):
+    """@security (X27 review, recommendation 5): the pilot's and the probe's scopes are mutually exclusive; neither
+    opens while any scope is set."""
+    open_ = [n for n, s in (('PILOT_SCOPE', PILOT_SCOPE), ('CONFIRMATORY_SCOPE', CONFIRMATORY_SCOPE),
+                            ('PROBE_SCOPE', PROBE_SCOPE)) if s is not None]
+    if open_:
+        raise RuntimeError(f'{who} refuses to open its scope while {open_[0]} is set')
 
 
 @contextlib.contextmanager
 def pilot_scope(p, periods):
     """PILOT_SCOPE for the length of the block: it only selects identity.require_pilot_exp2, which re-verifies."""
     global PILOT_SCOPE
+    _no_scope_open('the planning pilot')
     PILOT_SCOPE = dict(plan=p, args=dict(blocks=p['blocks'], periods=periods, sets=p.get('sets', 1)))
     try:
         yield PILOT_SCOPE
@@ -1986,10 +2006,12 @@ def spend_read_key(env_path):
 #   * `verify_probe`: the plan recomputed now must hash to the scope's, and the X27 approval must pass the shared gate
 #     (byte-identical on origin/main; item X27; the PI's D26; the operator's go; a cap within PROBE_CAP_CEILING_USD and
 #     above the plan's worst case; the @security live-spend row naming this plan's sha256; no HALT on X27);
-#   * Run refuses, while PROBE_SCOPE is set, any run that is not one of the plan's blocks on its `probe` seed.
+#   * Run refuses, while PROBE_SCOPE is set, any run that is not one of the plan's blocks on its `probe` seed, and
+#     verify_probe refuses a scope whose blocks are not the recomputed plan's;
+#   * the pilot's and the probe's scopes are mutually exclusive (`_no_scope_open`; @security, X27 review).
 PROBE_ITEM = 'X27'
 PROBE_APPROVAL = 'Projects/AgenticCapital/experiment2/approvals/X27-probe.json'   # from the repository root
-PROBE_CAP_CEILING_USD = 160.0          # the operator (25 Nov 2026): the default plan's worst case $146.03, plus ~10%
+PROBE_CAP_CEILING_USD = 355.0          # the default plan's worst case $321.18 (25 Nov 2026, the revised design), +~10%
 PROBE_SCOPE = None                    # set only by probe_scope, for the length of the probe's run
 
 
@@ -2002,25 +2024,25 @@ def _probe_runner():
 
 
 def verify_probe(scope):
-    """Called by identity.require_probe_exp2 on every client build (see the section's note)."""
-    PP = _pilot_controls()
-    p = _probe_runner().plan(**scope['args'], code_sha256=scope.get('code_sha256_now'))
-    if p['plan_sha256'] != scope['plan']['plan_sha256']:
-        raise RuntimeError('the throughput probe refuses: the plan recomputed now differs from the scope\'s')
-    try:
-        a = PP.check_approval(p, item=PROBE_ITEM, approval=pathlib.Path(PROBE_APPROVAL),
-                              cap_ceiling=PROBE_CAP_CEILING_USD, worktree_root=pathlib.Path(FRAMEWORK_CHECKOUT))
-    except SystemExit as e:                                   # the shared gate's refusal, as the production layer's
-        raise RuntimeError(str(e)) from None
-    return dict(plan=p, approval=a)
+    """Called by identity.require_probe_exp2 on every client build (see the section's note); also refuses a scope whose
+    plan's blocks are not the recomputed plan's (@security, X27 review, recommendation 5: Run checks seeds against the
+    scope's blocks)."""
+    runner = _probe_runner()
+
+    def same_blocks(p):
+        if p['blocks'] != scope['plan'].get('blocks'):
+            raise RuntimeError('the throughput probe refuses: the scope\'s blocks are not the recomputed plan\'s')
+    return _verify_scope(scope, runner.plan, 'the throughput probe', PROBE_ITEM, PROBE_APPROVAL, PROBE_CAP_CEILING_USD,
+                         check=same_blocks)
 
 
 @contextlib.contextmanager
 def probe_scope(p):
-    """PROBE_SCOPE for the length of the probe's run: it only selects identity.require_probe_exp2, which re-verifies."""
+    """PROBE_SCOPE for the length of the probe's run: it only selects identity.require_probe_exp2, which re-verifies.
+    The plan's own `args` are the arguments verify_probe recomputes it from."""
     global PROBE_SCOPE
-    PROBE_SCOPE = dict(plan=p, args=dict(stages=[s['workers'] for s in p['stages']], cells=p['cells'],
-                                         periods=p['periods'], waves=p['waves']))
+    _no_scope_open('the throughput probe')
+    PROBE_SCOPE = dict(plan=p, args=dict(p['args']))
     try:
         yield PROBE_SCOPE
     finally:
