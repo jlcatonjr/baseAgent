@@ -77,6 +77,7 @@ registry.load(registry.DEFAULT_MODULES)
 
 ITEM = "X22"
 SLUG, PIN, SETTINGS = PP.SLUG, PP.PIN, PP.SETTINGS
+X22_SETTINGS = ("none", "low", "medium")      # the settings X22 ran; E2-11's battery-only `default` row is not one
 CAP_USD = 5.0
 N_PER_CELL = 50
 RUN_SEED = 20261119
@@ -101,7 +102,7 @@ def cards(seams) -> list:
     return out
 
 
-def plan(seams, n=N_PER_CELL, settings=tuple(SETTINGS)) -> dict:
+def plan(seams, n=N_PER_CELL, settings=X22_SETTINGS) -> dict:
     cs = cards(seams)
     rows, total = [], 0.0
     for s in settings:
