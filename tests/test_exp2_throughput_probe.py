@@ -99,57 +99,6 @@ def test_429s_are_counted_where_the_receipt_names_them():
     assert (c["http_429"], c["transport_errors"], c["other_errors"]) == (2, 1, 1)
 
 
-# ---------------------------------------------------------------------------------------------- the approval gate
-PLAN = {"plan_sha256": "ab" * 32, "total_worst_case_usd": 100.0}
-
-
-def _approval(**over):
-    a = dict(item="X27", go=dict(by="operator", date="2026-11-26", channel="session"),
-             d26=dict(by="PI", date="2026-11-26", channel="email"), spend_cap_usd=150,
-             plan_sha256=PLAN["plan_sha256"], security_row="2026-11-26T00:00:00Z")
-    a.update(over)
-    return json.dumps(a).encode()
-
-
-def _log(item="X27", verdict="PASS"):
-    return ("timestamp,requesting_agent,action_reviewed,verdict,conditions,conditions_verified\n"
-            f'2026-11-26T00:00:00Z,security,"{item} throughput probe, live, plan {PLAN["plan_sha256"]}",'
-            f"{verdict},none,yes\n").encode()
-
-
-def _git(approval_bytes, log):
-    def show(ref):
-        if ref.endswith("X27-probe.json"):
-            return approval_bytes
-        if ref.endswith("security-decisions.log.csv"):
-            return log
-        return None
-    return show
-
-
-def test_the_approval_gate_is_x27s_own_and_then_refuses_for_the_missing_hook(tmp_path):
-    with pytest.raises(SystemExit, match="no approval file at .*X27-probe.json"):
-        TP.check_approval(PLAN, git_show=_git(None, _log()), worktree_root=tmp_path)
-    (tmp_path / TP.APPROVAL.parent).mkdir(parents=True)
-    good = _approval()
-    (tmp_path / TP.APPROVAL).write_bytes(good)
-    for show, msg in ((_git(good, _log(item="X15")), "security"),     # a pilot row never opens the probe
-                      (_git(good, _log(verdict="HALT")), "HALT"),
-                      (_git(b"{}", _log()), "origin/main")):
-        with pytest.raises(SystemExit, match=msg):
-            TP.check_approval(PLAN, git_show=show, worktree_root=tmp_path)
-    for over, msg in ((dict(item="X15"), "not X27"), (dict(spend_cap_usd=TP.PROBE_CAP_CEILING_USD + 1), "spend_cap"),
-                      (dict(spend_cap_usd=50), "exceeds the approved cap"),
-                      (dict(plan_sha256="0" * 64), "another plan")):
-        bad = _approval(**over)
-        (tmp_path / TP.APPROVAL).write_bytes(bad)
-        with pytest.raises(SystemExit, match=msg):
-            TP.check_approval(PLAN, git_show=_git(bad, _log()), worktree_root=tmp_path)
-    (tmp_path / TP.APPROVAL).write_bytes(good)                       # every gate passes: still no client (no hook)
-    with pytest.raises(SystemExit, match="no probe scope"):
-        TP.check_approval(PLAN, git_show=_git(good, _log()), worktree_root=tmp_path)
-
-
 def test_the_constants_name_x27s_own_item_ledger_and_approval():
     assert (TP.ITEM, TP.LEDGER_DIR) == ("X27", "exp2-probe")
     assert str(TP.APPROVAL) == "Projects/AgenticCapital/experiment2/approvals/X27-probe.json"
@@ -214,6 +163,72 @@ def test_resume_skips_the_calls_already_recorded(R):
 
 def test_live_refuses_without_a_terminal_and_without_the_approval(R):
     g = R["live_gates"]
-    assert "needs a terminal" in g["non_terminal"]
-    assert "no approval file" in g["no_approval"] and "X27-probe.json" in g["no_approval"]
+    assert "--live needs a terminal" in g["non_terminal"]             # the runner's own check, before the scope's
+    # the runner told it has a terminal: require_probe_exp2's own terminal check still refuses (stdin is not one)
+    assert "throughput probe needs a terminal" in g["no_approval"]
     assert g["dry_run"] == 0
+    assert "no approval file" in R["probe_check"]["via_main"] and "X27-probe.json" in R["probe_check"]["via_main"]
+
+
+# ---------------------------------------------------------------------------------------------- the probe scope
+# Recorded at origin/dev/main 1b991300 before the probe scope, with the code identity pinned: the probe scope must
+# leave the pilot's and the confirmatory runner's plans unchanged apart from the code identity.
+PILOT_PINNED = "7b4916ac5e5c53a280360c03548f711c32961dac6a3c3c98e32654b3eb05edd2"
+CONF_SHAPE = "00e74af646bb91fd0dadf794b9f7fb5249159750d29e6fc813fd53bfcb9281c6"
+CONF_PINNED = "04a650f9cb278a400cdc6a31240f80958f2393a76015297a27e9bdfa8ea69192"
+
+
+def test_the_probe_constants_are_the_drivers(R):
+    c = R["constants"]
+    for k in ("item", "approval", "ceiling"):
+        assert c[k][0] == c[k][1], k
+    assert c["item"][0] == "X27" and c["namespaces"] == ["confirmatory", "pilot", "probe"]
+    assert c["plan_blocks"] == [1, 2] and c["seeds_probe"] is True
+
+
+def test_the_probe_scope_selects_its_own_check(R):
+    d = R["dispatch"]
+    assert "no scope is set" in d["outside"]                          # E2-12 condition 1, unchanged
+    assert d["order"] == ["pilot", "confirmatory", "probe"]
+
+
+def test_require_probe_exp2_refuses_in_order(R):
+    c = R["probe_check"]
+    assert "malformed probe scope" in c["malformed"]
+    assert "code identity, recomputed now" in c["code"]
+    assert "probe seed namespace" in c["namespace"]
+    assert "throughput probe needs a terminal" in c["no_terminal"]
+    assert "plan recomputed now differs" in c["plan_differs"]
+    assert "no approval file" in c["no_approval"] and "X27-probe.json" in c["no_approval"]
+
+
+def test_the_probe_scope_takes_x27s_approval_only(R):
+    c = R["probe_check"]
+    assert c["approved"] == "X27"
+    assert c["driver_passes"] == {"item": "X27", "ceiling": 160.0,
+                                  "approval": "Projects/AgenticCapital/experiment2/approvals/X27-probe.json"}
+    assert "not X27" in c["pilot_item"]
+    assert "another plan" in c["other_plan"]
+    assert "spend_cap_usd" in c["over_ceiling"]
+    assert "@security" in c["pilot_row"] or "security" in c["pilot_row"]
+
+
+def test_the_probe_scope_runs_only_its_planned_blocks_on_probe_seeds(R):
+    s = R["probe_seeds"]
+    assert s["planned_block_ok"] == "no refusal"
+    for k in ("unplanned_block", "pilot_seed", "confirmatory_seed", "pilot_label"):
+        assert "the throughput probe runs only its planned blocks" in s[k], k
+    assert "only through pilot_run" in s["production_outside_scope"]
+    assert "behind a ledger gate" in s["production_without_gate"]
+    assert "refuses planning-pilot runs" in s["confirmatory_analysis_refuses_probe"]
+
+
+def test_the_live_path_builds_clients_inside_the_scope(R):
+    lp = R["live_path"]
+    assert lp["stages"] == [1, 2] and lp["clean"] == [True, True]
+    assert lp["scope_while_building"] is True and lp["scope_cleared"] is True
+
+
+def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
+    o = R["other_paths"]
+    assert (o["pilot_pinned"], o["conf_shape"], o["conf_pinned"]) == (PILOT_PINNED, CONF_SHAPE, CONF_PINNED)

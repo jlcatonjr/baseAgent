@@ -226,5 +226,196 @@ def live_gates():
 
 
 check("live_gates", live_gates)
+
+
+# ---------------------------------------------------------------- the probe scope (X27; the driver's probe branch)
+from baseagent.production import identity as ID, llm_runner as LR             # noqa: E402
+
+SMALL = TP.plan(stages=(1, 2), cells=("LC-0",), periods=1)
+SCOPE = dict(plan=SMALL, args=dict(stages=[1, 2], cells=["LC-0"], periods=1, waves=1))
+
+
+def pscoped(scope, fn):
+    S.PROBE_SCOPE = scope
+    try:
+        return fn()
+    finally:
+        S.PROBE_SCOPE = None
+
+
+def refused(fn):
+    try:
+        fn()
+    except (RuntimeError, ValueError, SystemExit) as e:
+        return str(e)
+    return "no refusal"
+
+
+def constants():
+    return {"item": (TP.ITEM, S.PROBE_ITEM), "approval": (str(TP.APPROVAL), S.PROBE_APPROVAL),
+            "ceiling": (TP.PROBE_CAP_CEILING_USD, S.PROBE_CAP_CEILING_USD),
+            "namespaces": list(S.SEED_NAMESPACES), "plan_blocks": SMALL["blocks"],
+            "seeds_probe": all(r["seed"] == S.block_seed(r["block"], "probe") for s in SMALL["stages"]
+                               for r in s["runs"])}
+
+
+check("constants", constants)
+
+
+def dispatch():
+    calls = []
+    real = ID.require_paid_exp2, ID.require_pilot_exp2, ID.require_confirmatory_exp2, ID.require_probe_exp2
+    ID.require_paid_exp2 = lambda s: calls.append("paid")
+    ID.require_pilot_exp2 = lambda s: calls.append("pilot")
+    ID.require_confirmatory_exp2 = lambda s: calls.append("confirmatory")
+    ID.require_probe_exp2 = lambda s: calls.append("probe")
+    try:
+        outside = refused(LR.require_verified)
+        S.PILOT_SCOPE = {"plan": {}}
+        LR.require_verified()
+        S.PILOT_SCOPE = None
+        S.CONFIRMATORY_SCOPE = {"plan": {}}
+        LR.require_verified()
+        S.CONFIRMATORY_SCOPE = None
+        pscoped(SCOPE, LR.require_verified)
+    finally:
+        S.PILOT_SCOPE = S.CONFIRMATORY_SCOPE = None
+        ID.require_paid_exp2, ID.require_pilot_exp2, ID.require_confirmatory_exp2, ID.require_probe_exp2 = real
+    return {"order": calls, "outside": outside}
+
+
+check("dispatch", dispatch)
+
+APPROVAL_ROOT = TMP / "approval-root"
+
+
+def _approval(p, **over):
+    a = dict(item="X27", go=dict(by="operator", date="2026-11-26", channel="session"),
+             d26=dict(by="PI", date="2026-11-26", channel="email"), spend_cap_usd=1,
+             plan_sha256=p["plan_sha256"], security_row="2026-11-26T00:00:00Z")
+    a.update(over)
+    return json.dumps(a).encode()
+
+
+def _log(p, item="X27"):
+    return ("timestamp,requesting_agent,action_reviewed,verdict,conditions,conditions_verified\n"
+            f'2026-11-26T00:00:00Z,security,"{item} throughput probe, live, plan {p["plan_sha256"]}",'
+            "PASS,none,yes\n").encode()
+
+
+def with_approval(data, log, fn):
+    """The shared gate with a fake origin/main and a temporary checkout holding `data` as the approval file; records
+    the item, approval and ceiling the driver passes."""
+    real, seen = PP.check_approval, {}
+    path = APPROVAL_ROOT / S.PROBE_APPROVAL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+
+    def show(ref):
+        return data if ref.endswith("X27-probe.json") else log if ref.endswith(".log.csv") else None
+
+    def gate(p, **kw):
+        seen.update(item=kw["item"], approval=str(kw["approval"]), ceiling=kw["cap_ceiling"])
+        return real(p, **dict(kw, git_show=show, worktree_root=APPROVAL_ROOT))
+    PP.check_approval = gate
+    try:
+        return fn(), seen
+    finally:
+        PP.check_approval = real
+
+
+def probe_check():
+    out = {"malformed": pscoped({"plan": 1}, lambda: refused(lambda: ID.require_probe_exp2(S))),
+           "code": pscoped(dict(SCOPE, plan=dict(SMALL, code_sha256="0" * 64)),
+                           lambda: refused(lambda: ID.require_probe_exp2(S))),
+           "namespace": pscoped(dict(SCOPE, plan=dict(SMALL, namespace="pilot")),
+                                lambda: refused(lambda: ID.require_probe_exp2(S))),
+           "no_terminal": pscoped(SCOPE, lambda: refused(lambda: ID.require_probe_exp2(S)))}
+    tty = sys.stdin.isatty, sys.stdout.isatty
+    sys.stdin.isatty = sys.stdout.isatty = lambda: True
+    try:
+        out["plan_differs"] = pscoped(dict(SCOPE, args=dict(SCOPE["args"], stages=[1, 3])),
+                                      lambda: refused(lambda: ID.require_probe_exp2(S)))
+        out["no_approval"] = pscoped(SCOPE, lambda: refused(lambda: ID.require_probe_exp2(S)))
+        go = lambda: pscoped(SCOPE, lambda: ID.require_probe_exp2(S)["approval"]["item"])  # noqa: E731
+        ok, seen = with_approval(_approval(SMALL), _log(SMALL), go)
+        out["approved"], out["driver_passes"] = ok, seen
+        bad = lambda **o: with_approval(_approval(SMALL, **o), _log(SMALL),  # noqa: E731
+                                        lambda: pscoped(SCOPE, lambda: refused(lambda: ID.require_probe_exp2(S))))[0]
+        out["pilot_item"] = bad(item="X15")
+        out["other_plan"] = bad(plan_sha256="0" * 64)
+        out["over_ceiling"] = bad(spend_cap_usd=S.PROBE_CAP_CEILING_USD + 1)
+        out["pilot_row"] = with_approval(_approval(SMALL), _log(SMALL, item="X15"),
+                                         lambda: pscoped(SCOPE, lambda: refused(lambda: ID.require_probe_exp2(S))))[0]
+        out["via_main"] = refused(lambda: TP.main(["--stages", "1,2", "--cells", "LC-0", "--live"], isatty=True,
+                                                  read_key=lambda _p: (_ for _ in ()).throw(AssertionError("key"))))
+    finally:
+        sys.stdin.isatty, sys.stdout.isatty = tty
+    return out
+
+
+check("probe_check", probe_check)
+
+
+def seeds():
+    info = lambda b, ns="probe": S.block_run_info(b, "ZI-C", 0, 1, ns)   # noqa: E731
+    run = lambda seed, ri, **kw: S.Run("symmetric", "ZI-C", None, seed, periods=1, run_info=ri, **kw)  # noqa: E731
+
+    def prod():
+        c, _m = DC.endowment_custody(Backend(), {"provider": "scripted", "slug": "t", "temperature": None,
+                                                 "max_tokens": 64}, budget=10 ** 6)
+        c.production = True
+        return c
+    return {
+        "planned_block_ok": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1, "probe"), info(1)))),
+        "unplanned_block": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(9, "probe"), info(9)))),
+        "pilot_seed": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1, "pilot"), info(1)))),
+        "confirmatory_seed": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1), info(1)))),
+        "pilot_label": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1, "pilot"), info(1, "pilot")))),
+        "production_outside_scope": refused(lambda: S.Run("symmetric", "LC-0", None, S.block_seed(1, "probe"),
+                                                          periods=1, run_info=info(1), client=prod())),
+        "production_without_gate": pscoped(SCOPE, lambda: refused(lambda: S.Run(
+            "symmetric", "LC-0", None, S.block_seed(1, "probe"), periods=1, run_info=info(1), client=prod()))),
+        "confirmatory_analysis_refuses_probe": refused(lambda: S.complete_blocks(
+            {(1, "ZI-C"): {"seed": S.block_seed(1, "probe"), "run_info": info(1)}})),
+    }
+
+
+check("probe_seeds", seeds)
+
+
+def live_path():
+    """run_live end to end, the gate's check stubbed and LR.client_for faked: the scope is set while clients are
+    built, cleared after, and every run is one of the plan's probe blocks."""
+    real = ID.require_probe_exp2, LR.client_for
+    scopes = []
+    ID.require_probe_exp2 = lambda s: {"approval": {"spend_cap_usd": 50.0}}
+
+    def fake_client_for(profile, key=None, permit=None):
+        scopes.append(S.PROBE_SCOPE is not None)
+        c, _m = DC.endowment_custody(Backend(), {"provider": "scripted", "slug": "test-backend", "temperature": None,
+                                                 "max_tokens": profile["max_tokens"]},
+                                     budget=S.CFG["llm"]["trader_budget_paid"])
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    LR.client_for = fake_client_for
+    try:
+        s = TP.run_live(SMALL, {"spend_cap_usd": 50.0}, "sk-test-not-a-key", journal_dir=TMP / "live")
+        return {"stages": [x["workers"] for x in s["stages"]], "clean": [x["clean"] for x in s["stages"]],
+                "scope_while_building": bool(scopes) and all(scopes), "scope_cleared": S.PROBE_SCOPE is None}
+    finally:
+        ID.require_probe_exp2, LR.client_for = real
+
+
+check("live_path", live_path)
+
+
+def other_paths():
+    Z = "0" * 64
+    cp = S.confirmatory_plan([1, 2], code_sha256=Z)
+    return {"pilot_pinned": S.pilot_plan([1, 2], periods=1, code_sha256=Z)["plan_sha256"],
+            "conf_shape": cp["shape_sha256"], "conf_pinned": cp["plan_sha256"]}
+
+
+check("other_paths", other_paths)
 shutil.rmtree(TMP, ignore_errors=True)
 print(json.dumps(OUT, default=str))

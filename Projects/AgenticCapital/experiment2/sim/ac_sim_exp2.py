@@ -478,7 +478,7 @@ def cell_profile(label):
     return setting_profile(cell_setting(label))
 
 
-SEED_NAMESPACES = ('confirmatory', 'pilot')     # X15: the planning pilot's seeds never meet the confirmatory ones
+SEED_NAMESPACES = ('confirmatory', 'pilot', 'probe')     # X15, X27: the pilot's and the probe's seeds are their own
 
 
 def block_schedule(block, labels=None, namespace='confirmatory'):
@@ -536,9 +536,10 @@ def complete_blocks(results, namespace='confirmatory', family=None):
     `results` maps (block, arm label) -> a finished run's result (None if it did not finish)."""
     want = set(required_arms(family))
     by = defaultdict(set)
-    if namespace == 'confirmatory' and any(((res or {}).get('run_info') or {}).get('namespace') == 'pilot'
+    if namespace == 'confirmatory' and any(((res or {}).get('run_info') or {}).get('namespace') in ('pilot', 'probe')
                                            for res in results.values()):
-        raise ValueError('the confirmatory analysis refuses planning-pilot runs (X15: the pilot is excluded)')
+        raise ValueError('the confirmatory analysis refuses planning-pilot runs (X15: the pilot is excluded; X27: and '
+                         'the probe)')
     for (block, label), res in results.items():
         if res is not None and res.get('seed') == block_seed(block, namespace):
             by[block].add(label)
@@ -878,7 +879,8 @@ def _check_scope_seed(seed, run_info, decider, production):
     `confirmatory_run` make one)."""
     info = run_info or {}
     for scope, ns, who in ((PILOT_SCOPE, 'pilot', 'the planning pilot'),
-                           (CONFIRMATORY_SCOPE, 'confirmatory', 'the confirmatory runner')):
+                           (CONFIRMATORY_SCOPE, 'confirmatory', 'the confirmatory runner'),
+                           (PROBE_SCOPE, 'probe', 'the throughput probe')):
         if scope is not None:
             b = info.get('block')
             if info.get('namespace') != ns or b not in scope['plan']['blocks'] or seed != block_seed(b, ns):
@@ -1974,3 +1976,52 @@ def spend_read_key(env_path):
     """The simulation key from `.env` (spend.read_env_key), read only after every gate has passed."""
     from baseagent.production import spend as SP
     return SP.read_env_key(env_path)
+
+
+# ------------------------------------------------------------------------------------------------ the throughput probe
+# X27 (the operator, 25 Nov 2026, under X28): the probe's scope, mirroring the planning pilot's. Its plan, stages and
+# gate are `experiments/exp2/throughput_probe.py`'s; here only what binds a production client to them:
+#   * PROBE_SCOPE is set only by `probe_scope` (the probe's live path), for the length of its run; its only effect is
+#     that llm_runner.require_verified calls identity.require_probe_exp2, which re-verifies on every client build;
+#   * `verify_probe`: the plan recomputed now must hash to the scope's, and the X27 approval must pass the shared gate
+#     (byte-identical on origin/main; item X27; the PI's D26; the operator's go; a cap within PROBE_CAP_CEILING_USD and
+#     above the plan's worst case; the @security live-spend row naming this plan's sha256; no HALT on X27);
+#   * Run refuses, while PROBE_SCOPE is set, any run that is not one of the plan's blocks on its `probe` seed.
+PROBE_ITEM = 'X27'
+PROBE_APPROVAL = 'Projects/AgenticCapital/experiment2/approvals/X27-probe.json'   # from the repository root
+PROBE_CAP_CEILING_USD = 160.0          # the operator (25 Nov 2026): the default plan's worst case $146.03, plus ~10%
+PROBE_SCOPE = None                    # set only by probe_scope, for the length of the probe's run
+
+
+def _probe_runner():
+    """The probe's runner (`experiments/exp2/throughput_probe.py`), from a checkout, as the pilot's controls are."""
+    if FRAMEWORK_SOURCE != 'checkout':
+        raise RuntimeError('the throughput probe runs from a checkout (EXP2_FRAMEWORK=checkout)')
+    import importlib
+    return importlib.import_module('experiments.exp2.throughput_probe')
+
+
+def verify_probe(scope):
+    """Called by identity.require_probe_exp2 on every client build (see the section's note)."""
+    PP = _pilot_controls()
+    p = _probe_runner().plan(**scope['args'], code_sha256=scope.get('code_sha256_now'))
+    if p['plan_sha256'] != scope['plan']['plan_sha256']:
+        raise RuntimeError('the throughput probe refuses: the plan recomputed now differs from the scope\'s')
+    try:
+        a = PP.check_approval(p, item=PROBE_ITEM, approval=pathlib.Path(PROBE_APPROVAL),
+                              cap_ceiling=PROBE_CAP_CEILING_USD, worktree_root=pathlib.Path(FRAMEWORK_CHECKOUT))
+    except SystemExit as e:                                   # the shared gate's refusal, as the production layer's
+        raise RuntimeError(str(e)) from None
+    return dict(plan=p, approval=a)
+
+
+@contextlib.contextmanager
+def probe_scope(p):
+    """PROBE_SCOPE for the length of the probe's run: it only selects identity.require_probe_exp2, which re-verifies."""
+    global PROBE_SCOPE
+    PROBE_SCOPE = dict(plan=p, args=dict(stages=[s['workers'] for s in p['stages']], cells=p['cells'],
+                                         periods=p['periods'], waves=p['waves']))
+    try:
+        yield PROBE_SCOPE
+    finally:
+        PROBE_SCOPE = None

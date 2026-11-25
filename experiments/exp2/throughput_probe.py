@@ -22,9 +22,14 @@ receipt, retries and the waits before them included) as max, p95 and p50. The pr
 each setting is the MAXIMUM observed at the highest clean stage (the config's text: "the worst observed seconds per
 successful call, retries and waits included"); the operator may add a margin (X28).
 
-Seeds: `probe_seed(i)` hashes 'exp2-probe' and the run's index, a domain of its own; the plan refuses any seed equal to
-a pilot or confirmatory block seed (blocks 1-1000) or below 1,000,000. Stage k's runs reuse the seeds of the runs with
-the same index in other stages (common random numbers across stages).
+429s are counted as transport errors. In endowment custody the mediation layer (`augment.manager`) records any backend
+exception as `backend-unavailable` with only the exception's class, so a provider 429 cannot be told from another
+transport failure; `http_429` counts only receipts that name the status. The clean rule does not depend on the split:
+it counts retried attempts and stopped runs, whatever their cause.
+
+Seeds: run i of every stage is block i + 1 of the driver's `probe` seed namespace (`block_seed(i + 1, 'probe')`), which
+never meets the pilot's or the confirmatory runs' (the plan also refuses a seed equal to a pilot or confirmatory block
+seed of blocks 1-1000, or below 1,000,000). Stages reuse the same seeds (common random numbers across stages).
 
 Spend control, as the X22, X10 and X15 runners (`_paid_pilot.py`). Without `--live` it prints the plan, its stages,
 calls and worst case, and its sha256, and exits WITHOUT reading any key; it aborts if the worst case exceeds
@@ -37,11 +42,11 @@ then reserves its cell's worst case in X27's own fixed ledger (`<main checkout>/
 the probe's gate (`ProbeGate`, the pilot's gate on X27's ledger), which also stops the probe on a served-provider
 change, a reasoning breach, a cost above its reservation or the cap.
 
-NOT YET RUNNABLE LIVE (EP4, 25 Nov 2026): the driver builds an Experiment 2 production client only inside its
-`PILOT_SCOPE` or `CONFIRMATORY_SCOPE` (`llm_runner.require_verified`), and each scope verifies its own item's approval
-(X15 or EXP2). The probe has no scope, so after the gates above `--live` refuses, before any key is read, until the
-driver gains a probe scope (reviewed as a driver change). Everything else (plan, stages, journals, gate, resume,
-analysis) runs offline with a fake backend in the tests.
+The probe's scope (the driver's `probe_scope`; the operator's approval, 25 Nov 2026) mirrors the planning pilot's: while
+it is set, `llm_runner.require_verified` calls `identity.require_probe_exp2` on every client build, which re-verifies
+the code identity, the namespace, the terminal, the plan recomputed now and the X27 approval (the driver's
+`verify_probe`, with its PROBE_ITEM, PROBE_APPROVAL and PROBE_CAP_CEILING_USD, which this module's constants equal);
+and the driver's `Run` refuses any run that is not one of the plan's blocks on its `probe` seed.
 
 Resume: the same command again skips the stages already recorded (`stages.jsonl`), the runs whose outcome is recorded,
 and, inside a run interrupted by a process stop, the calls already in its journal (`journal.resume_from_journal`). A
@@ -84,12 +89,9 @@ CLEAN_RULE = ("clean = no run stopped by a provider error and fewer than 1% of a
               "run finished and the probe not halted")
 BOUND_RULE = ("seconds_per_call_bound per setting = the worst (maximum) observed seconds per successful call, retries "
               "and waits included, at the highest clean stage (config llm.concurrency)")
-NOTE_429 = ("http_429 counts only error receipts that name the status; in endowment custody the mediation layer "
-            "(augment.manager) records any backend exception as backend-unavailable with the exception's class only, "
-            "so a provider 429 is counted under transport_errors. The clean rule does not depend on the split")
-HOOK_MISSING = ("REFUSED: the driver has no probe scope: an Experiment 2 production client is built only inside "
-                "PILOT_SCOPE or CONFIRMATORY_SCOPE (llm_runner.require_verified), each bound to its own item's "
-                "approval, so the probe cannot build its clients (EP4: a driver change, reviewed as such)")
+NOTE_429 = ("429s are counted as transport errors: in endowment custody the mediation layer (augment.manager) records "
+            "any backend exception as backend-unavailable with the exception's class only; http_429 counts only "
+            "receipts that name the status. The clean rule does not depend on the split")
 Refused = PP.Refused
 _S = None
 
@@ -105,16 +107,14 @@ def driver():
     return _S
 
 
-def probe_seed(i: int) -> int:
-    return int(hashlib.sha256(f"exp2-probe\x00{i}".encode()).hexdigest()[:8], 16)
-
-
 def _foreign_seeds(S) -> set:
-    return {S.block_seed(b, ns) for ns in S.SEED_NAMESPACES for b in range(1, 1001)}
+    return {S.block_seed(b, ns) for ns in ("confirmatory", "pilot") for b in range(1, 1001)}
 
 
 # ---------------------------------------------------------------------------------------------- the plan
-def plan(stages=STAGES, cells=DEFAULT_CELLS, periods=PERIODS, waves=WAVES) -> dict:
+def plan(stages=STAGES, cells=DEFAULT_CELLS, periods=PERIODS, waves=WAVES, code_sha256=None) -> dict:
+    """The probe's plan and its worst case. `code_sha256`: the code identity's hash when the caller has just recomputed
+    it (identity.require_probe_exp2 has), else it is recomputed here."""
     S = driver()
     stages, cells = [int(w) for w in stages], list(cells)
     if not stages or stages != sorted(set(stages)):
@@ -140,7 +140,8 @@ def plan(stages=STAGES, cells=DEFAULT_CELLS, periods=PERIODS, waves=WAVES) -> di
     for W in stages:
         bif = math.ceil(W / len(S.cells()))
         S.check_concurrency(W, bif)                               # within max_workers and max_blocks_in_flight
-        runs = [dict(run=i, cell=cells[i % len(cells)], seed=probe_seed(i)) for i in range(W * waves)]
+        runs = [dict(run=i, block=i + 1, cell=cells[i % len(cells)], seed=S.block_seed(i + 1, "probe"))
+                for i in range(W * waves)]
         for r in runs:
             if r["seed"] in foreign or r["seed"] < 10 ** 6:
                 raise ValueError(f"run {r['run']}: seed {r['seed']} is not the probe's own")
@@ -148,7 +149,7 @@ def plan(stages=STAGES, cells=DEFAULT_CELLS, periods=PERIODS, waves=WAVES) -> di
         stage_wc[str(W)] = sum(per_call[r["cell"]] for r in runs) * calls_per_run
     infra = cfg["llm"]["infra_retries"]
     body = dict(item=ITEM, namespace="probe", config_sha256=S._sha_file(S.CONFIG_PATH),
-                code_sha256=S.ID._canon_sha(S.compose_identity()), gate_sources=PP.gate_sources(),
+                code_sha256=code_sha256 or S.ID._canon_sha(S.compose_identity()), gate_sources=PP.gate_sources(),
                 probe_sha256=hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
                 cap_ceiling_usd=PROBE_CAP_CEILING_USD,
                 draft=cfg.get("draft"), pending_decisions=cfg.get("pending_decisions"), world=world, periods=periods,
@@ -156,7 +157,8 @@ def plan(stages=STAGES, cells=DEFAULT_CELLS, periods=PERIODS, waves=WAVES) -> di
                 per_call_worst_case_usd={c: per_call[c] for c in cells}, calls_per_run=calls_per_run,
                 infra_retries=infra, retries=0, max_retry_fraction=MAX_RETRY_FRACTION, clean_rule=CLEAN_RULE,
                 bound_rule=BOUND_RULE, retry_backoff=cfg["llm"].get("retry_backoff"),
-                concurrency_bounds=list(S.concurrency_bounds()), stages=out_stages, ledger_dir=LEDGER_DIR,
+                concurrency_bounds=list(S.concurrency_bounds()), stages=out_stages,
+                blocks=sorted({r["block"] for s in out_stages for r in s["runs"]}), ledger_dir=LEDGER_DIR,
                 approval=str(APPROVAL))
     total = sum(stage_wc.values())
     return dict(body, stage_worst_case_usd=stage_wc, total_worst_case_usd=total,
@@ -290,7 +292,7 @@ def _run_one(p, stage, r, d, client_for, gate):
     from baseagent.production import decider as DC, journal as J, llm_runner as LR
     W, cell = stage["workers"], r["cell"]
     path = d / f"run-{r['run']}-{cell}.jsonl"
-    info = dict(block=f"s{W}r{r['run']}", namespace="probe", cell=cell, seed=r["seed"], stage=W, run=r["run"],
+    info = dict(block=r["block"], namespace="probe", cell=cell, seed=r["seed"], stage=W, run=r["run"],
                 plan_sha256=p["plan_sha256"])
     if S._gate_stopped(gate):
         return None                                               # never started after a stop
@@ -388,22 +390,27 @@ def run_probe(p, client_for, gate, jd: pathlib.Path) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- the live gates
-def check_approval(p: dict, *, git_show=PP.git_show, worktree_root=ROOT) -> dict:
-    a = PP.check_approval(p, item=ITEM, approval=APPROVAL, cap_ceiling=PROBE_CAP_CEILING_USD, git_show=git_show,
-                          worktree_root=worktree_root)
-    live_clients(p)                                               # refuses before any key is read (no probe scope)
-    return a
+def check_approval(p: dict) -> dict:
+    """The gate before any key is read, as the pilot's command line runs it: inside the probe's scope,
+    identity.require_probe_exp2 (the terminal, the code identity, the plan recomputed now, the X27 approval)."""
+    S = driver()
+    with S.probe_scope(p):
+        try:
+            return S.ID.require_probe_exp2(S)["approval"]
+        except RuntimeError as e:
+            raise Refused(f"REFUSED: {e}") from None
 
 
-def live_clients(p: dict, key: str = None):
-    """The probe's production clients. The driver offers no probe scope, so none can be built (see HOOK_MISSING)."""
-    raise Refused(HOOK_MISSING)
-
-
-def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
-    gate = probe_gate(approval["spend_cap_usd"])
-    jd = PP.common_root() / "tmp" / LEDGER_DIR / "journals" / p["plan_sha256"][:12]
-    return run_probe(p, live_clients(p, key), gate, jd)
+def run_live(p: dict, approval: dict, key: str, transport=None, journal_dir=None) -> dict:
+    """The probe's live run, inside its scope: the gate again, then the stages, each run's client a production client
+    from the plan's own profiles (the driver's `_llm_cell_factory`, whose every build re-runs require_probe_exp2)."""
+    S = driver()
+    jd = journal_dir or PP.common_root() / "tmp" / LEDGER_DIR / "journals" / p["plan_sha256"][:12]
+    with S.probe_scope(p):
+        rec = S.ID.require_probe_exp2(S)
+        gate = probe_gate(rec["approval"]["spend_cap_usd"])
+        for_label = S._llm_cell_factory(p, key)
+        return run_probe(p, lambda cell, _workers: for_label(cell), gate, pathlib.Path(jd))
 
 
 def _csv(text: str) -> list:

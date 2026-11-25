@@ -950,3 +950,31 @@ def require_confirmatory_exp2(science):
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         raise RuntimeError('the confirmatory runner needs a terminal on stdin and stdout (an operator runs it)')
     return science.verify_confirmatory(scope, rec)
+
+
+def require_probe_exp2(science):
+    """X27: the throughput probe's check, the planning pilot's (`require_pilot_exp2`) for the probe's scope.
+    `llm_runner.require_verified` calls it, on every client build, while the bound driver carries a `PROBE_SCOPE` (set
+    only by the driver's `probe_scope`); the scope only selects this check, which re-verifies everything. Refuses, in
+    this order: a malformed scope; an identity that is not EXP2_SCHEMA; a configuration changed since the driver was
+    loaded; a code identity, recomputed now, that differs from the plan's; a plan whose namespace is not `probe`; no
+    terminal on stdin and stdout; then the driver's own `verify_probe` (the plan recomputed and its hash compared; the
+    X27 approval on origin/main, the PI's D26, the operator's go, the cap and the @security live-spend row). Returns its
+    record. It never writes pins, approvals or configuration."""
+    scope = getattr(science, 'PROBE_SCOPE', None)
+    if not (isinstance(scope, dict) and isinstance(scope.get('plan'), dict) and isinstance(scope.get('args'), dict)
+            and isinstance(scope['plan'].get('plan_sha256'), str)):
+        raise RuntimeError('the throughput probe refuses: a malformed probe scope')
+    cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
+    if not isinstance(code_id, dict) or code_id.get('identity') != EXP2_SCHEMA:
+        raise RuntimeError(f'require_probe_exp2 takes an Experiment 2 driver (its identity is not {EXP2_SCHEMA})')
+    if _sha_file(cfg_path) != code_id.get('config'):
+        raise RuntimeError('the configuration changed since the driver was loaded; the throughput probe refuses')
+    code_now = _canon_sha(science.compose_identity())
+    if code_now != scope['plan'].get('code_sha256'):
+        raise RuntimeError('the throughput probe refuses: the code identity, recomputed now, differs from the plan\'s')
+    if scope['plan'].get('namespace') != 'probe':
+        raise RuntimeError('the throughput probe refuses: its plan is not in the probe seed namespace')
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise RuntimeError('the throughput probe needs a terminal on stdin and stdout (an operator runs it)')
+    return science.verify_probe(dict(scope, code_sha256_now=code_now))

@@ -305,6 +305,8 @@ def require_verified():
             return ID.require_pilot_exp2(S)       # X15: the planning pilot's own complete check
         if getattr(S, 'CONFIRMATORY_SCOPE', None) is not None:
             return ID.require_confirmatory_exp2(S)    # E2-12: require_paid_exp2, then the approved plan, every build
+        if getattr(S, 'PROBE_SCOPE', None) is not None:
+            return ID.require_probe_exp2(S)           # X27: the throughput probe's own complete check
         # E2-12 (@security, e2-12-confirmatory-runner-design-2026-11-23, condition 1): an Experiment 2 production
         # client is built only inside a scope, so the ledger gate and the plan binding cannot be left out
         raise RuntimeError('paid runs refuse: an Experiment 2 production client is built only by the planning '
