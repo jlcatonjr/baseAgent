@@ -11,12 +11,14 @@ pinned to the `openai` endpoint with fallbacks off (Experiment 1's frozen core p
   --setting medium   {"effort": "medium"}, max_tokens 4096
   --setting default  no `reasoning` key at all (the model's default), max_tokens 4096
 
-The setting is required, never defaulted: it is X18, the PI's decision. Each is a row of the configuration's
-`settings` table (`_paid_pilot.SETTINGS`). `default` (E2-11: the PI, 24 Nov 2026, "Yes to measuring the default once
+The setting is required, never defaulted: it is X18, the PI's decision (`default` is a setting's name, not a
+fallback). Each is a row of the configuration's `settings` table (`_paid_pilot.SETTINGS`). `default` (E2-11: the PI, 24 Nov 2026, "Yes to measuring the default once
 with the battery") is the `no-key` contract: the request carries no `reasoning` key. It is a battery-only measurement;
-no cell uses it. `--seam` keeps only the items of the named card seams (repeatable; by default every item). `--kind`
+no cell uses it; its calls record the effort Luna used on its own (`reasoning_tokens`, `reasoning_present`).
+`--seam` keeps only the items of the named card seams (repeatable; by default every item). `--kind`
 keeps only the items of the named kinds (repeatable; by default `comprehension_battery.DEFAULT_KINDS`, the battery as it
-was before E2-11, so `legal_menu`, the reworded legal question, runs only when named). Under X10 the battery runs, the
+was before E2-11, so `legal_menu`, the reworded legal question, runs only when named; `--kind all` keeps every
+kind). Under X10 the battery runs, the
 wording is revised once in response, and it runs again; each run is its own plan, approved by its own hash.
 
 What it records per call: the item's id, card and kind, the reply (bounded to 256 characters), whether it is correct
@@ -55,7 +57,9 @@ Resume: the same command again skips the calls already recorded in `tmp/exp2-com
 Usage:
   python experiments/exp2/comprehension_pilot.py --setting none                         # dry run
   python experiments/exp2/comprehension_pilot.py --setting none --seam cda.zi.choose    # one family's items
-  python experiments/exp2/comprehension_pilot.py --setting medium --seam cda.zi.choose --kind legal_menu
+  python experiments/exp2/comprehension_pilot.py --setting medium --seam cda.zi.choose --kind all   # E2-11 P-bc
+  python experiments/exp2/comprehension_pilot.py --setting default                      # E2-11 P-d
+  python experiments/exp2/comprehension_pilot.py --setting none --kind legal_menu       # E2-11 P-a (optional)
   python experiments/exp2/comprehension_pilot.py --setting none --live                  # only with the approval
 """
 from __future__ import annotations
@@ -88,8 +92,50 @@ Refused = PP.Refused
 
 
 def card_of(item: dict) -> str:
-    """The card configuration an item belongs to: its seam, with `+extras` when the card states the rules."""
-    return item["seam"] + ("+" + "+".join(item["extras"]) if item["extras"] else "")
+    """The card configuration an item belongs to (`comprehension_battery.card_key`)."""
+    return CB.card_key(item["seam"], item["extras"])
+
+
+def reply_class(reply) -> str:
+    """Every reply as `yes`, `no` or `other` (`comprehension_battery.normalize`, as scoring reads it)."""
+    r = CB.normalize(str(reply))
+    return r if r in ("yes", "no") else "other"
+
+
+def unanswered(row: dict) -> bool:
+    """A cap hit (`finish_reason` length) or an empty reply: counted apart from a wrong answer."""
+    return row.get("finish_reason") == "length" or not str(row.get("reply", "")).strip()
+
+
+def yes_no_split(rows, by_id: dict) -> dict:
+    """E2-11 (the methodology review, 25 Nov 2026): the yes-or-no kinds' replies, each classed yes, no or other, scored
+    apart for yes-items and no-items, and the yes-items by side (`comprehension_battery.side`: losing, gaining or
+    break-even for the item's own trader). Unanswered replies (cap hits, empty) are counted apart from wrong ones."""
+    def blank():
+        return dict(replies=0, correct=0, wrong=0, unanswered=0, said_yes=0, said_no=0, said_other=0)
+    by_side, by_answer = collections.defaultdict(blank), collections.defaultdict(blank)
+    sides = {}
+    for r in rows:
+        it = by_id.get(r["id"])
+        if it is None or it["kind"] not in CB.YES_NO_KINDS:
+            continue
+        sd = sides.setdefault(r["id"], CB.side(it))
+        for a in (by_side[(r["card"], r["kind"], it["answer"], sd)], by_answer[(r["card"], r["kind"], it["answer"])]):
+            a["replies"] += 1
+            a["said_" + reply_class(r["reply"])] += 1
+            if bool(r["correct"]):
+                a["correct"] += 1
+            elif unanswered(r):
+                a["unanswered"] += 1
+            else:
+                a["wrong"] += 1
+
+    def rate(a):
+        return dict(a, accuracy=a["correct"] / a["replies"],
+                    no_rate=a["said_no"] / a["replies"])
+    return dict(by_answer=[dict(card=c, kind=k, answer=ans, **rate(a)) for (c, k, ans), a in sorted(by_answer.items())],
+                by_side=[dict(card=c, kind=k, answer=ans, side=sd, **rate(a))
+                         for (c, k, ans, sd), a in sorted(by_side.items())])
 
 
 @functools.lru_cache(maxsize=1)
@@ -194,18 +240,20 @@ def run_live(p: dict, approval: dict, key: str, transport=None) -> dict:
 
 def summarize(calls_path: pathlib.Path, p: dict) -> dict:
     """Accuracy per (card, kind) and overall over every recorded reply, each beside the uniform-guess baseline."""
-    base = {it["id"]: it["baseline"] for it in items(p["seams"], p.get("kinds", ()))}
+    by_id = {it["id"]: it for it in items(p["seams"], p.get("kinds", ()))}
     rows = [json.loads(x) for x in calls_path.read_text().splitlines() if x.strip()]
-    agg = collections.defaultdict(lambda: dict(n=0, correct=0, baseline=0.0, cap_hits=0, cost=0.0))
+    agg = collections.defaultdict(lambda: dict(n=0, correct=0, baseline=0.0, cap_hits=0, unanswered=0, cost=0.0))
     for r in rows:
         a = agg[(r["card"], r["kind"])]
         a["n"] += 1
         a["correct"] += bool(r["correct"])
-        a["baseline"] += base.get(r["id"], 0.0)
+        a["baseline"] += by_id[r["id"]]["baseline"] if r["id"] in by_id else 0.0
         a["cap_hits"] += r.get("finish_reason") == "length"
+        a["unanswered"] += (not r["correct"]) and unanswered(r)
         a["cost"] += r["cost"] if isinstance(r.get("cost"), (int, float)) else 0.0
     cells = [dict(card=c, kind=k, replies=a["n"], correct=a["correct"], accuracy=a["correct"] / a["n"],
-                  baseline=a["baseline"] / a["n"], cap_hits=a["cap_hits"], cost_usd=a["cost"])
+                  baseline=a["baseline"] / a["n"], cap_hits=a["cap_hits"], cost_usd=a["cost"],
+                  unanswered=a["unanswered"], wrong=a["n"] - a["correct"] - a["unanswered"])
              for (c, k), a in sorted(agg.items())]
     n = sum(c["replies"] for c in cells)
     overall = dict(replies=n, correct=sum(c["correct"] for c in cells),
@@ -214,7 +262,7 @@ def summarize(calls_path: pathlib.Path, p: dict) -> dict:
     fails = PP.failures(calls_path, ("setting", "id", "i", "kind", "cause"))
     summary = dict(item=ITEM, setting=p["setting"], n=p["n"], plan_sha256=p["plan_sha256"], calls=calls_path.name,
                    planned_calls=sum(r["calls"] for r in p["rows"]), overall=overall, cells=cells,
-                   failed_attempts=len(fails), failures=fails)
+                   yes_no=yes_no_split(rows, by_id), failed_attempts=len(fails), failures=fails)
     return PP.write_summary(calls_path, summary)
 
 
@@ -224,11 +272,12 @@ def main(argv=None, *, transport=None, isatty=None, read_key=None) -> int:
                     help="the reasoning setting (X18): required, never defaulted")
     ap.add_argument("--n", type=int, default=1, help="replies per item (default 1)")
     ap.add_argument("--seam", action="append", default=[], help="keep only this card seam's items (repeatable)")
-    ap.add_argument("--kind", action="append", default=[], choices=CB.KINDS,
-                    help="keep only this item kind (repeatable; default: every kind but legal_menu)")
+    ap.add_argument("--kind", action="append", default=[], choices=CB.KINDS + ("all",),
+                    help="keep only this item kind (repeatable; 'all': every kind; default: every kind but legal_menu)")
     ap.add_argument("--live", action="store_true")
     a = ap.parse_args(argv)
-    p = plan(a.setting, a.n, tuple(a.seam), tuple(a.kind))
+    kinds = CB.KINDS if "all" in a.kind else tuple(a.kind)
+    p = plan(a.setting, a.n, tuple(a.seam), kinds)
     by = collections.Counter()
     for r in p["rows"]:
         by[r["card"]] += r["calls"]
@@ -239,6 +288,7 @@ def main(argv=None, *, transport=None, isatty=None, read_key=None) -> int:
           f"(cap ${CAP_USD:.2f})")
     return PP.dry_run_or_live(p, cap=CAP_USD, live=a.live, check_approval=check_approval, run_live=run_live,
                               env_path=ROOT / ".env", isatty=isatty, read_key=read_key, transport=transport)
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

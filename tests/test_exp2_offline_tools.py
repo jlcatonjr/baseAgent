@@ -146,7 +146,7 @@ def test_dry_run_reads_no_key_and_fits_the_cap(capsys):
 
 def test_a_plan_over_the_cap_aborts_rather_than_trimming(monkeypatch):
     monkeypatch.setattr(RP, "N_PER_CELL", 10_000)
-    monkeypatch.setattr(RP, "plan", lambda seams, n=10_000, settings=tuple(RP.SETTINGS): {
+    monkeypatch.setattr(RP, "plan", lambda seams, n=10_000, settings=RP.X22_SETTINGS: {
         "rows": [dict(setting="low", calls=n, worst_case_usd=0.001)], "total_worst_case_usd": 10.0,
         "plan_sha256": "x"})
     with pytest.raises(SystemExit, match="exceeds"):
