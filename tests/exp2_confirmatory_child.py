@@ -455,6 +455,14 @@ def drain_checks():
         caught.clear()
         again = S.confirmatory_run(p, SECRET)
         out["resumed_after_ruling"] = again["skipped"] == [4, 5] and (jd / "block-6").exists()
+        # the PI's review (4), (6): breaches counted by cell over both invocations; every summary kept
+        out["halts_by_cell"] = {str(k): v for k, v in again["halts_by_cell"].items()}
+        out["summaries"] = len((jd / "summaries.jsonl").read_text().splitlines())
+        out["comparison_blocks"] = summ["comparison_blocks"]
+        cp = summ["complete"]
+        out["comparison_is_pairwise"] = summ["comparison_blocks"] == {
+            f"{a} | {b}": sorted(set(cp[a]) & set(cp[b])) for a in sorted(cp) for b in sorted(cp) if a < b}
+        out["runs_by_cell"] = {str(k): v for k, v in again["runs_by_cell"].items()}
     finally:
         ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate = real
         restore()
@@ -598,6 +606,257 @@ def concurrency_checks():
 
 
 check("concurrency", concurrency_checks)
+
+
+# ---------------------------------------------------------------- the PI's review of X19 (24 Nov 2026)
+def _slow(meta, delay, reply=None):
+    class Slow(Trader):
+        def answer(self, prompt):
+            time.sleep(delay)
+            return super().answer(prompt)
+    return Slow(meta, reply)
+
+
+def _client(label, trader):
+    mt = S.settings()[S.cell_setting(label)]["max_tokens"]
+    return DC.endowment_custody(trader, dict(PROFILE, max_tokens=mt), budget=10 ** 6)[0]
+
+
+def review_checks():
+    """The PI's review (findings 1-7 and the three missing tests)."""
+    import concurrent.futures as CF
+    import threading
+    out = {}
+    # (1) the drain's bound: eight equal one-hour runs on three workers take three hours
+    ready_caps()
+    eight = {f"c{i}": "none" for i in range(8)}
+    out["drain_8_on_3"] = S.worst_case_drain_hours(3, 1, eight, 3600)
+    out["drain_1_on_1"] = S.worst_case_drain_hours(1, 1, {"c": "none"}, 3600)
+
+    # (2) a real run passing the drain's limit while its calls are out: a full stop at the limit; every open block is
+    # abandoned. One worker, two blocks in flight; the first contract call breaches, every later call takes 0.6 s,
+    # the limit is 0.3 s.
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dl" / "ledger.jsonl", SP.Permit())
+    S.CFG["llm"]["concurrency"]["drain_deadline_hours"] = 0.3 / 3600   # read at the breach (the plan was ready first)
+
+    class Once(Trader):
+        def answer(self, prompt):
+            if g.breaches:
+                time.sleep(0.6)
+            self.meta = CLEAN if g.breaches else REASONED
+            return super().answer(prompt)
+    stop_at = []
+    real_fs = g.full_stop
+
+    def timed_full_stop(why):
+        stop_at.append(time.time())
+        real_fs(why)
+    g.full_stop = timed_full_stop
+    t0 = time.time()
+    r = S.run_blocks([21, 22, 23], lambda label: _client(label, Once(CLEAN)), str(TMP / "dl"),
+                     namespace="confirmatory", gate=g, workers=1, blocks_in_flight=2)
+    out["deadline_final"] = g.final or ""
+    out["deadline_status"] = {str(k): v for k, v in r["status"].items()}
+    out["deadline_block23"] = (TMP / "dl" / "block-23").exists()
+    out["deadline_seconds"] = round(time.time() - t0, 1)
+    out["stopped_at_the_limit"] = bool(stop_at) and stop_at[0] - g.drain_deadline < 0.2   # not at the next call (0.6 s)
+    restore()
+
+    # (3) the pilot: a cost above its reservation is a full stop
+    PP.ledger_path = lambda d: TMP / "pc" / "ledger.jsonl"
+    pg = S.PilotGate(S.pilot_plan([1], periods=1), cap=1.0)
+    lid = pg.budget.reserve(0.001, "b1/LC-0/r1")
+    pg._settle({"pilot_ledger": lid, "pilot_reserve": 0.001}, {"meta": {"cost": 5.0}})
+    out["pilot_cost_stop"] = stopped(lambda: pg.after_receipt(FakeRun(), {"rid": 1, "meta": dict(CLEAN)}))
+    out["pilot_cost_state"] = pg.state
+    restore()
+
+    # (3) the pilot: a breach is a full stop; the estimate takes closed blocks only; a restart needs the PI's ruling
+    S.CFG["periods_per_run"] = 1
+    pp = S.pilot_plan([31, 32], periods=1)
+    pj = TMP / "pilot-review"
+    pj.mkdir()
+    PP.ledger_path = lambda d: TMP / "pilot-review-ledger.jsonl"
+    real = (ID.require_pilot_exp2, LR.client_for)
+    approval = {"spend_cap_usd": 50.0}
+    ID.require_pilot_exp2 = lambda s: {"approval": approval}
+    first = []
+
+    class FirstBreach(Trader):
+        off = False                                          # a reasoning-off client: only there is reasoning a breach
+
+        def answer(self, prompt):
+            self.meta = REASONED if (self.off and not first) else CLEAN
+            if self.off:
+                first.append(1)
+            return super().answer(prompt)
+
+    def fake_client_for(profile, key=None, permit=None):
+        t = FirstBreach(CLEAN)
+        t.off = profile["max_tokens"] == S.settings()["none"]["max_tokens"]
+        c = DC.endowment_custody(t, dict(PROFILE, max_tokens=profile["max_tokens"]), budget=10 ** 6)[0]
+        return type("F", (), {"for_run": staticmethod(lambda: c)})()
+    LR.client_for = fake_client_for
+    try:
+        a = S.pilot_run(pp, SECRET, journal_dir=str(pj))
+        out["pilot_status"] = {str(k): v for k, v in a["status"].items()}
+        out["pilot_runs_counted"] = sum(c["runs"] for c in a["cells"].values())
+        out["pilot_abandoned_runs"] = sum(c["abandoned_runs"] for c in a["cells"].values())
+        out["pilot_restart"] = refusal(lambda: S.pilot_run(pp, SECRET, journal_dir=str(pj)))
+        approval["resume_after_stop"] = S._prior_stop(pj)["sha256"]
+        b = S.pilot_run(pp, SECRET, journal_dir=str(pj))
+        out["pilot_resumed_skips"] = b["skipped"]
+        out["pilot_halts_by_cell"] = b["halts_by_cell"]
+        out["pilot_summaries"] = len((pj / "summaries.jsonl").read_text().splitlines())
+        out["pilot_resumed_runs"] = {c: v["runs"] for c, v in b["cells"].items()}
+        out["pilot_resumed_closed"] = {str(k): v for k, v in b["status"].items()}
+        # a third invocation (nothing left to run) keeps block 32's estimate from the second (@abm item 3)
+        approval["resume_after_stop"] = S._prior_stop(pj)["sha256"]     # the halt record still stands: a ruling
+        c = S.pilot_run(pp, SECRET, journal_dir=str(pj))
+        out["pilot_estimate_kept"] = {k: v["runs"] for k, v in c["cells"].items()} == out["pilot_resumed_runs"]
+        # @security (2): a fault stop leaves a summary, and a restart is refused until the PI rules
+        fj = TMP / "pilot-fault"
+        fj.mkdir()
+        approval.pop("resume_after_stop", None)
+
+        def faulty(profile, key=None, permit=None):
+            raise RuntimeError("a code fault")
+        LR.client_for = faulty
+        out["fault_raised"] = refusal(lambda: S.pilot_run(S.pilot_plan([33], periods=1), SECRET, journal_dir=str(fj)))
+        out["fault_summary"] = (fj / "summary.json").is_file()
+        out["fault_restart"] = refusal(lambda: S.pilot_run(S.pilot_plan([33], periods=1), SECRET,
+                                                           journal_dir=str(fj)))
+    finally:
+        ID.require_pilot_exp2, LR.client_for = real
+        restore()
+
+    # (4) a breach found only at a resume joins the list and drains
+    ready_caps()
+    h = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "rs" / "ledger.jsonl", SP.Permit())
+    recs = [{"k": "start", "e": 0, "run": {"cell": "LC-0", "block": 3}},
+            {"j": "recv", "rid": 1, "reply": "60", "meta": dict(REASONED)}]
+    out["resume_breach"] = stopped(lambda: h.check_resume(recs))
+    out["resume_breaches"] = len(h.breaches)
+    out["resume_state"] = h.state
+    # @security (1): a corrupt journal never loses the summary; it is counted as unreadable
+    cj = TMP / "corrupt" / "block-1"
+    cj.mkdir(parents=True)
+    (cj / "LC-0.jsonl").write_text('{"k": "start"\n{"j": "recv", "rid": 1}\n')
+    (cj / "LU-0.jsonl").write_text(json.dumps({"k": "start", "e": 0, "run": {"cell": "LU-0"}}) + "\n"
+                                   + json.dumps({"j": "recv", "rid": 1, "err": "not a dict"}) + "\n")
+    try:
+        out["corrupt_halts"] = {str(k): v for k, v in h.halts_by_cell(TMP / "corrupt").items()}
+        out["corrupt_runs"] = {str(k): v for k, v in h.runs_by_cell(TMP / "corrupt").items()}
+    except Exception as e:  # noqa: BLE001
+        out["corrupt_halts"] = f"raised {type(e).__name__}"
+    # the deadline: past the limit with no run active and nothing waiting is a normal drain (abm, item 2's note)
+    q = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dq" / "ledger.jsonl", SP.Permit())
+    q.state, q.breaches, q.drain_deadline = "draining", ["a breach"], time.time() - 1
+    q.check_deadline(waiting=False)
+    out["idle_past_limit"] = q.state
+    q.finish_drain()
+    out["idle_final"] = q.final
+    q2 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dq2" / "ledger.jsonl", SP.Permit())
+    q2.state, q2.breaches, q2.drain_deadline = "draining", ["a breach"], time.time() - 1
+    q2.check_deadline(waiting=True)
+    out["waiting_past_limit"] = q2.final
+    q3 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "dq3" / "ledger.jsonl", SP.Permit())
+    q3.state, q3.breaches, q3.drain_deadline = "draining", ["a breach"], time.time() + 3600
+    q3.run_started()
+    q3.drain_deadline = time.time() - 1
+    out["run_ended_past_limit"] = [q3.run_ended(), q3.final]
+    restore()
+
+    # (5) a block whose runs all ended before another block's full stop is closed, however late its last result is
+    # processed: the scheduler is held just after the wait that returns that result, while the stop comes
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g5 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "t5" / "ledger.jsonl", SP.Permit())
+    n1, seen, b1_done, held = len(S.required_arms()), [], threading.Event(), []
+    lock = threading.Lock()
+    real_arm, real_wait = S._run_arm, CF.wait
+
+    def arm(block, *a, **k):
+        if block == 42:
+            if b1_done.wait(10) and not held:
+                held.append(1)
+                time.sleep(0.1)
+                g5.full_stop("a test stop")
+            return None
+        res = real_arm(block, *a, **k)
+        with lock:
+            seen.append(1)
+            if len(seen) == n1:
+                b1_done.set()
+        return res
+    hold = []
+
+    def slow_wait(fs, timeout=None, return_when=CF.ALL_COMPLETED):
+        r = real_wait(fs, timeout=timeout, return_when=return_when)
+        if b1_done.is_set() and not hold:
+            hold.append(1)
+            time.sleep(0.4)
+        return r
+    S._run_arm, CF.wait = arm, slow_wait
+    try:
+        r5 = S.run_blocks([41, 42], lambda label: client_for_label(label), str(TMP / "t5"),
+                          namespace="confirmatory", gate=g5, workers=4, blocks_in_flight=2)
+    finally:
+        S._run_arm, CF.wait = real_arm, real_wait
+    out["timing_status"] = {str(k): v for k, v in r5["status"].items()}
+    restore()
+
+    # missing test: a block complete for one family before a full stop, still in flight for the other, is abandoned
+    ready_caps()
+    S.CFG["periods_per_run"] = 1
+    g6 = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "fam" / "ledger.jsonl", SP.Permit())
+
+    def by_family(label):
+        return _client(label, _slow(CLEAN, 1.0) if S.cell_setting(label) == "medium" else Trader(CLEAN))
+    prim, done6, lock6 = set(S.required_arms("primary")), set(), threading.Lock()
+    real_arm6 = S._run_arm
+
+    def arm6(block, d, seed, pos, label, *a, **k):
+        res = real_arm6(block, d, seed, pos, label, *a, **k)
+        with lock6:
+            if label in prim:
+                done6.add(label)
+                if done6 == prim:
+                    g6.full_stop("an operator stop")      # the primary family has finished; the medium runs have not
+        return res
+    S._run_arm = arm6
+    try:
+        r6 = S.run_blocks([51], by_family, str(TMP / "fam"), namespace="confirmatory", gate=g6, workers=48,
+                          blocks_in_flight=1)
+    finally:
+        S._run_arm = real_arm6
+    out["fam_primary_finished"] = all(r6["results"][51].get(c) is not None for c in prim)
+    out["fam_medium_unfinished"] = any(r6["results"][51].get(c) is None for c in S.cells()
+                                       if S.cell_setting(c) == "medium")
+    out["fam_status"] = {str(k): v for k, v in r6["status"].items()}
+    out["fam_complete"] = S._family_complete(r6["results"], r6["status"], "confirmatory")
+    restore()
+
+    # missing tests: a cost above its reservation and a provider change, with runs side by side, are full stops
+    for name, meta in (("cost", dict(CLEAN, cost=1000.0)), ("served", dict(CLEAN, provider="Azure"))):
+        ready_caps()
+        S.CFG["periods_per_run"] = 1
+        gx = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / name / "ledger.jsonl", SP.Permit())
+        try:
+            rx = S.run_blocks([61, 62, 63], lambda label, m=meta: _client(label, Trader(m)), str(TMP / name),
+                              namespace="confirmatory", gate=gx, workers=8, blocks_in_flight=2)
+            out[f"{name}_status"] = {str(k): v for k, v in rx["status"].items()}
+        except Exception as e:  # noqa: BLE001
+            out[f"{name}_status"] = f"raised {type(e).__name__}: {e}"[:200]
+        out[f"{name}_final"] = gx.final or ""
+        out[f"{name}_block63"] = (TMP / name / "block-63").exists()
+        restore()
+    return out
+
+
+check("review", review_checks)
 
 
 # ---------------------------------------------------------------- the armed transport

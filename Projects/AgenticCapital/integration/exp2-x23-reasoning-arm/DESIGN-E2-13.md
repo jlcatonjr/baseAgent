@@ -217,3 +217,31 @@ The wording is hashed in `STOPPING_RULES['x19']`.
 the LLM runs of `blocks_in_flight` blocks at the operator's per-setting `seconds_per_call_bound`, divided among the
 `workers`, and never less than the longest single run. The operator sets the bounds at the freeze, from the throughput
 probe (X28).
+
+## 12. The PI's conformance review (24 November 2026, night)
+
+The PI had dev/main at 464d757c read against X19's final wording. All seven findings were confirmed in the code and are
+fixed on `fix/exp2-x19-conformance-2026-11-24`. @security gave a CONDITIONAL PASS, and its conditions 1-3 are met. The
+@abm-methodology-expert review found two blockers and two should-fixes, all now fixed.
+
+| # | Finding | Now |
+|---|---------|-----|
+| 1 | The drain's worst case was max(longest, total/W) | total/W + longest: the run that ends last starts by (total - p)/W. Eight equal runs on three workers need 3 lengths, and the bound gives 3.67 |
+| 2 | The limit was checked only when a run asked for its next call | Also checked as each run ends, and by the scheduler, which wakes at the limit. It is a full stop only while a run of an open block is running or waiting, so a drain whose runs all ended in time is not one |
+| 3 | Pilot: a cost above its reservation stopped nothing; the estimate took abandoned blocks; there was no restart check | The settlement halt is a full stop, as in the confirmatory runs. The estimate uses every closed block of the plan over all invocations, and the abandoned runs are reported apart, with the variance shown both with and without them. A restart needs `resume_after_stop` in the X15 approval. The summary is written in a `finally` |
+| 4 | No count by cell; the summary was overwritten; a breach found at a resume was not counted | `halts_by_cell` and `runs_by_cell` (X26's numerator and denominator) are read from every journal. Every summary is appended to `summaries.jsonl`. A breach found at a resume goes through the same state rule |
+| 5 | Whether a block was in flight at a stop was judged when its last result was processed | Each run's end is recorded in its own worker, under the gate's lock |
+| 6 | Nothing computed the blocks complete in both families | `comparison_blocks`: for each pair of families, the blocks complete in both |
+| 7 | A test assert had a precedence error | Parenthesised |
+
+New tests cover each finding and the three gaps the PI named. There are 32 mutants (§8, MUTATION-E2-13.md).
+
+**Departure for the PI to rule on.** A fault (an exception that is not a stop, such as a code error or a control
+mismatch) is a full stop, and the block it happened in is abandoned even when the faulty run was the block's last. X19
+does not list a fault among the full stops, so this goes beyond its letter. It is kept because it fails closed: a
+block that held a fault is not counted. If the PI prefers the letter, that block would close and count for every
+family the faulty run doesn't touch.
+
+**Open for the counts (X15).** The registered contrasts are within-block, so the planning pilot's power should come
+from the variance of the paired differences, not from each cell's variance (@abm-methodology-expert). Both are
+computable from the summary, and the choice belongs in the counts plan.

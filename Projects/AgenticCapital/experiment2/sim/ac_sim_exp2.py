@@ -602,6 +602,20 @@ def _gate_stopped(gate):
     return gate is not None and (getattr(gate, 'capped', False) or getattr(gate, 'state', 'running') == 'halted')
 
 
+def _ended_after_stop(gate):
+    """Read in a run's own worker as the run ends, under the gate's lock (the PI's review, 24 Nov, finding 5): whether
+    a full stop came first. A block is in flight at a full stop when one of its runs ended after it, or never started;
+    a block whose runs had all ended before it is not, however late the scheduler processes its last result. Called
+    exactly once per submitted run."""
+    if hasattr(gate, 'run_ended'):
+        return gate.run_ended()
+    lock = getattr(gate, 'lock', None)
+    if lock is None:
+        return _gate_stopped(gate)
+    with lock:
+        return _gate_stopped(gate)
+
+
 def _run_arm(block, d, seed, pos, label, llm_client_for, namespace='confirmatory', periods=None, retries=1,
              world='symmetric', gate=None, run_extra=None):
     """One arm of a block (the body of `run_block`, and a task of `run_blocks`). An LLM run stopped by the provider
@@ -651,7 +665,7 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
     if not (isinstance(workers, int) and isinstance(blocks_in_flight, int) and workers >= 1 and blocks_in_flight >= 1):
         raise ValueError('workers and blocks_in_flight must be positive integers')
     results, status, failures, remaining = {}, {}, {}, {}
-    pending, queue = deque(blocks), deque()
+    pending, queue, late_blocks = deque(blocks), deque(), set()
     errors = []
 
     def open_blocks():
@@ -677,11 +691,13 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
             res = _run_arm(b, d, seed, pos, label, llm_client_for, namespace=namespace, periods=periods,
                            retries=retries, world=world, gate=gate, run_extra=run_extra)
         except Exception as exc:                          # noqa: BLE001  (recorded; a peer's stop is expected)
-            return t, None, exc
+            return t, None, exc, _ended_after_stop(gate)
+        late = _ended_after_stop(gate)                    # the PI (5): judged as the run ends, in its own worker
+        # (the gate's run_ended, when it has one, is called by _ended_after_stop)
         if res is None:                                   # @security (5): a run lost to the provider, with its cause
-            why = 'the runner stopped' if _gate_stopped(gate) else f'the provider stopped it ({retries} resumes)'
-            return t, None, _ProviderStop(why)
-        return t, res, None
+            why = 'the runner stopped' if late else f'the provider stopped it ({retries} resumes)'
+            return t, None, _ProviderStop(why), late
+        return t, res, None, late
 
     def close(b):
         out = results[b]
@@ -699,26 +715,35 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
                 if _gate_stopped(gate):
                     queue.clear()                            # queued arms never start after a full stop
                 while queue and len(inflight) < workers:
+                    if gate is not None and hasattr(gate, 'run_started'):
+                        gate.run_started()
                     inflight.add(pool.submit(task, queue.popleft()))
                 if not inflight:
                     if gate is not None and getattr(gate, 'state', None) == 'draining' and not remaining:
                         gate.finish_drain()
                     break
-                done, _ = wait(inflight, return_when=FIRST_COMPLETED)
+                left = gate.deadline_left() if gate is not None and hasattr(gate, 'deadline_left') else None
+                done, _ = wait(inflight, timeout=None if left is None else max(0.0, left) + 0.01,
+                               return_when=FIRST_COMPLETED)
+                if gate is not None and hasattr(gate, 'check_deadline'):
+                    gate.check_deadline(waiting=bool(queue))  # the PI (2): the drain's limit, even with no call asked
                 for f in done:
                     inflight.discard(f)
-                    (b, _d, _seed, _pos, label), res, exc = f.result()
+                    (b, _d, _seed, _pos, label), res, exc, late = f.result()
                     results[b][label] = res
+                    if late:
+                        late_blocks.add(b)                   # a run of the block was still going at the full stop
                     if exc is not None:
                         failures[f'{b}/{label}'] = f'{type(exc).__name__}: {exc}'
                         if not isinstance(exc, _halt_types()):
                             errors.append(exc)               # not a stop: a fault, re-raised after the pool joins
+                            late_blocks.add(b)               # the block of the fault is reported apart, by cause
                             if gate is not None and hasattr(gate, 'full_stop'):
                                 gate.full_stop(f'error in {b}/{label}: {type(exc).__name__}')
                     remaining[b] -= 1
                     if remaining[b] == 0:
                         del remaining[b]
-                        stopped = _gate_stopped(gate)          # a block in flight at a full stop counts for no family
+                        stopped = b in late_blocks             # a block in flight at a full stop counts for no family
                         try:
                             close(b)                           # the X20 checks run either way (abm m1)
                         except ReplayMismatch as exc:
@@ -990,6 +1015,7 @@ class _CellGate:
         self.final = None                                     # the cause of the full stop (or of the drain's halt)
         self.breached, self.breaches, self.reasons = set(), [], {}
         self.drain_deadline = None
+        self.active = 0                                       # runs submitted and not yet ended (the scheduler's)
         self._tl = threading.local()
         self._manifest = None                                 # the uniformity manifest, loaded once
 
@@ -1005,6 +1031,36 @@ class _CellGate:
             if self.state != 'halted':
                 self.final = why
             self.state = 'halted'
+
+    def check_deadline(self, waiting=False):
+        """A drain past its time limit while a run of an open block is still running or waiting is a full stop (D5).
+        Checked before every call, as each run ends (`run_ended`), and by the scheduler whenever it wakes (at the limit
+        at the latest, `deadline_left`; `waiting`: arms still queued), so a drain whose last calls are already out when
+        the limit passes is still a full stop (the PI's review, 24 Nov, finding 2), and one whose runs all ended before
+        it is not (@abm-methodology-expert, its note on item 2)."""
+        with self.lock:
+            if self.state == 'draining' and self.drain_deadline is not None and time.time() > self.drain_deadline \
+                    and (self.active > 0 or waiting):
+                self.full_stop('the drain passed its deadline')
+
+    def run_started(self):
+        with self.lock:
+            self.active += 1
+
+    def run_ended(self):
+        """Called in a run's own worker as it ends: a run ending past the drain's limit is a full stop; returns whether
+        the runner was stopped by then (a block with such a run was in flight at the full stop: the PI's finding 5)."""
+        with self.lock:
+            self.check_deadline()
+            self.active -= 1
+            return _gate_stopped(self)
+
+    def deadline_left(self):
+        """Seconds until the drain's limit, while draining under one; else None."""
+        with self.lock:
+            if self.state == 'draining' and self.drain_deadline is not None:
+                return self.drain_deadline - time.time()
+            return None
 
     def finish_drain(self):
         with self.lock:
@@ -1065,10 +1121,18 @@ class _CellGate:
         reason = (f"{'reasoning breach' if kind == DC.REASONING_BREACH else kind} (block {info.get('block')}, "
                   f"cell {info.get('cell')}, request {recv.get('rid')}): {why}")
         with self.lock:
-            self.reasons.setdefault(key, reason)
             j = getattr(getattr(run, 'decider', None), 'journal', None)
             if j is not None:
                 j.write({'j': 'halt', 'kind': kind, 'rid': recv.get('rid'), 'reason': reason, 'wall': time.time()})
+            self._record_stop(key, reason, kind)
+        raise (LR.ReasoningBreach if kind == DC.REASONING_BREACH else LR.Halted)(reason)
+
+    def _record_stop(self, key, reason, kind):
+        """The runner's state rule for a run's stop (under the lock): a breach is listed and, in the confirmatory runs,
+        the first drains and one in a second run is a full stop; in the pilot it is a full stop; any other stop is a
+        full stop."""
+        with self.lock:
+            self.reasons.setdefault(key, reason)
             if kind == DC.REASONING_BREACH:
                 self.breaches.append(reason)
                 first = key not in self.breached
@@ -1083,7 +1147,6 @@ class _CellGate:
                     self.full_stop(reason)                    # the pilot (D4), or a breach after a halt
             else:
                 self.full_stop(reason)                        # a provider change, a cost above its reservation
-        raise (LR.ReasoningBreach if kind == DC.REASONING_BREACH else LR.Halted)(reason)
 
     @staticmethod
     def _journal_cell(recs):
@@ -1098,17 +1161,68 @@ class _CellGate:
         every successful receipt (the replayed prefix and any pending reply, which the decider applies without
         after_receipt) is re-checked."""
         from baseagent.production import llm_runner as LR
+        st = self._journal_stop(recs)
+        if st is None:
+            return
+        how, kind, rid, why = st
+        if how != 'recorded':                                 # the PI's review (4): a breach found only now is a breach
+            run = (next((r for r in recs if r.get('k') == 'start'), None) or {}).get('run') or {}
+            key = f"b{run.get('block')}/{run.get('cell')}"
+            if key not in self.breached:
+                self._record_stop(key, f"reasoning breach (block {run.get('block')}, cell {run.get('cell')}, request "
+                                       f"{rid}), found at a resume: {why}", DC.REASONING_BREACH)
+        if how == 'reply':
+            raise LR.ReasoningBreach(f"the journal holds a reply that breaches the reasoning contract "
+                                     f"(request {rid}): {why}")
+        raise LR.ReasoningBreach(f"the journal records a halt or a reasoning breach (request {rid}): "
+                                 'a stopped run is not resumed')
+
+    def _journal_stop(self, recs):
+        """A run journal's stop, from its own evidence, in journal order: ('recorded', kind, rid, reason) for a halt
+        record; ('receipt', breach, rid, detail) for a reasoning-breach receipt; ('reply', breach, rid, why), in a cell
+        under the contract (the journal's own start record's), for a successful reply that breaches it; else None."""
         label = self._journal_cell(recs)
         for r in recs:
-            if r.get('j') == 'halt' or \
-                    (r.get('j') == 'recv' and (r.get('err') or {}).get('kind') == DC.REASONING_BREACH):
-                raise LR.ReasoningBreach(f"the journal records a halt or a reasoning breach (request {r.get('rid')}): "
-                                         'a stopped run is not resumed')
+            if r.get('j') == 'halt':
+                return 'recorded', r.get('kind') or DC.REASONING_BREACH, r.get('rid'), r.get('reason') or ''
+            if r.get('j') == 'recv' and (r.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+                return 'receipt', DC.REASONING_BREACH, r.get('rid'), (r.get('err') or {}).get('detail') or ''
             if r.get('j') == 'recv' and 'err' not in r and under_contract(label):
                 why = self._breach_of(r.get('meta') if isinstance(r.get('meta'), dict) else None)
                 if why:
-                    raise LR.ReasoningBreach(f"the journal holds a reply that breaches the reasoning contract "
-                                             f"(request {r.get('rid')}): {why}")
+                    return 'reply', DC.REASONING_BREACH, r.get('rid'), why
+        return None
+
+    def runs_by_cell(self, jd):
+        """The runs started under `jd`, by cell, over every invocation (each run's journal): the denominator of X26's
+        rate (@abm-methodology-expert). An unreadable journal is counted under None."""
+        from baseagent.production import journal as J
+        out = {}
+        for f in sorted(pathlib.Path(jd).glob('block-*/*.jsonl')):
+            try:
+                cell = self._journal_cell(J.scan_journal(str(f))[0])
+            except Exception:                                 # noqa: BLE001  @security (1): never lose the summary
+                cell = None
+            out[cell] = out.get(cell, 0) + 1
+        return out
+
+    def halts_by_cell(self, jd):
+        """Every run's stop under the journals folder `jd`, counted by cell and kind from the journals themselves (the
+        PI's review, 24 Nov, finding 4): every invocation's, and the runs of blocks a full stop abandoned, so X26's
+        threshold sees them all. A journal without a start record is counted under None."""
+        from baseagent.production import journal as J
+        out = {}
+        for f in sorted(pathlib.Path(jd).glob('block-*/*.jsonl')):
+            try:
+                recs, _, _ = J.scan_journal(str(f))
+                st = self._journal_stop(recs)
+                cell = self._journal_cell(recs)
+            except Exception:                                 # noqa: BLE001  @security (1): never lose the summary
+                st, cell = ('recorded', 'unreadable', None, ''), None
+            if st is not None:
+                kinds = out.setdefault(cell, {})
+                kinds[st[1]] = kinds.get(st[1], 0) + 1
+        return out
 
     def _setting_of(self, run):
         label = self._label(run)
@@ -1122,9 +1236,8 @@ class _CellGate:
 
     def before_request(self, run, rid, text):
         from baseagent.production import llm_runner as LR
+        self.check_deadline(waiting=True)                     # D5: the calling run is work in flight
         with self.lock:
-            if self.state == 'draining' and self.drain_deadline is not None and time.time() > self.drain_deadline:
-                self.full_stop('the drain passed its deadline')       # D5
             if self.state == 'halted':
                 raise LR.Halted(f'the runner is stopped: {self.final}')
             if self._key(run) in self.breached:
@@ -1209,7 +1322,13 @@ class PilotGate(_CellGate):
 
     def _settle(self, req, recv):
         if 'pilot_ledger' in req:
-            self.budget.settle(req['pilot_ledger'], (recv.get('meta') or {}).get('cost'), req['pilot_reserve'])
+            from baseagent.production import spend as SP
+            cost, wc = (recv.get('meta') or {}).get('cost'), req['pilot_reserve']
+            self.budget.settle(req['pilot_ledger'], cost, wc)
+            usd = SP.settled_cost(cost, wc)
+            if usd > wc + SP.CAP_SLACK:                       # the PI's review (3): a full stop, as in the confirmatory runs
+                self._settle_halt = (f'HALT: reported cost ${usd:.6f} is above its reservation ${wc:.6f} '
+                                     f"(request {req['pilot_ledger']})")
         return {}
 
 
@@ -1250,6 +1369,40 @@ def check_concurrency(workers, blocks_in_flight):
             raise ValueError(f'{name} must be an integer from 1 to {cap} (llm.concurrency), not {v!r}')
 
 
+def comparison_blocks(complete):
+    """For each pair of families, the blocks complete in both (X17; the PI's B (a): each family's own contrasts use
+    its own complete blocks; a contrast across families uses the blocks complete in every family it touches, so in
+    the two it compares, never all of them: @abm-methodology-expert). Keyed '<family> | <family>', names sorted."""
+    fams = sorted(complete)
+    return {f'{a} | {b}': sorted(set(complete[a]) & set(complete[b])) for i, a in enumerate(fams) for b in fams[i + 1:]}
+
+
+def _earlier_summaries(jd, plan_sha256):
+    """The earlier invocations' summaries of the same plan under `jd` (summaries.jsonl), oldest first; an unreadable
+    line is skipped."""
+    path = pathlib.Path(jd) / 'summaries.jsonl'
+    out = []
+    if path.is_file():
+        for ln in path.read_text().splitlines():
+            try:
+                rec = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(rec, dict) and rec.get('plan_sha256') == plan_sha256:
+                out.append(rec)
+    return out
+
+
+def _write_summary(jd, summary):
+    """`summary.json` (this invocation's) and one line appended to `summaries.jsonl`, so an earlier invocation's stop and
+    breaches stay on record (the PI's review, 24 Nov, finding 4)."""
+    jd = pathlib.Path(jd)
+    with open(jd / 'summary.json', 'w') as f:
+        f.write(json.dumps(summary, indent=1) + '\n')
+    with open(jd / 'summaries.jsonl', 'a') as f:
+        f.write(json.dumps(dict(summary, written=time.time()), sort_keys=True) + '\n')
+
+
 def _family_complete(results, status, namespace):
     """Each family's complete blocks, among the closed ones only: a block abandoned at a full stop counts for no family
     (X19 as amended)."""
@@ -1258,47 +1411,83 @@ def _family_complete(results, status, namespace):
     return {f: complete_blocks(fin, namespace=namespace, family=f) for f in families()}
 
 
+def _pilot_summary(p, gate, ran, todo, skipped, jd, workers, blocks_in_flight, stop):
+    """X15's summary: each LLM cell's efficiency per closed block, its mean and variance (the PI's review (3): a block
+    abandoned at a full stop counts for none; its runs are reported apart), the blocks' statuses, the stop and every
+    run's stop by cell."""
+    import statistics
+    results = {(b, label): res for b, runs in ran['results'].items() for label, res in runs.items()}
+
+    def eff(b, cell):
+        r = results.get((b, cell))
+        return r.get('efficiency_mean') if r is not None else None
+    # every closed block of the plan, this invocation's and earlier ones' (@abm-methodology-expert, item 3), from the
+    # summaries kept beside the journals; a block abandoned at a full stop counts for none
+    closed = {c: {} for c in cells()}
+    for prev in _earlier_summaries(jd, p['plan_sha256']):
+        for c, by_block in (prev.get('closed_efficiency') or {}).items():
+            if c in closed:
+                closed[c].update({str(b): v for b, v in by_block.items() if int(b) in skipped})
+    for c in cells():
+        closed[c].update({str(b): eff(b, c) for b in todo if ran['status'].get(b) == 'closed'
+                          and eff(b, c) is not None})
+    out = {}
+    for cell in cells():
+        effs = [closed[cell][str(b)] for b in p['blocks'] if str(b) in closed[cell]]
+        apart = [eff(b, cell) for b in todo if ran['status'].get(b) == 'abandoned' and eff(b, cell) is not None]
+        both = effs + apart
+        out[cell] = dict(setting=p['cell_settings'][cell], family=cell_family(cell), runs=len(effs), efficiency=effs,
+                         mean=(statistics.fmean(effs) if effs else None),
+                         variance=(statistics.variance(effs) if len(effs) > 1 else None),
+                         abandoned_runs=len(apart), abandoned_efficiency=apart,
+                         variance_with_abandoned=(statistics.variance(both) if len(both) > 1 else None))
+    complete = _family_complete(ran['results'], ran['status'], 'pilot')
+    return dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], skipped=skipped,
+                capped=gate.capped, journals=jd, cells=out, workers=workers, blocks_in_flight=blocks_in_flight,
+                status=ran['status'], failures=ran['failures'], stopped=stop, breaches=gate.breaches,
+                halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd), complete=complete,
+                comparison_blocks=comparison_blocks(complete), closed_efficiency=closed)
+
+
 def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
     """X15's entry point (C2), for the plan `p` (pilot_plan): the gate first (identity.require_pilot_exp2, again on
     every client build), then the plan's blocks in the pilot namespace. A budget stop at the cap ends the pilot.
     Returns each LLM cell's efficiency per block, its mean and variance, and writes the same summary to
     `<journals>/summary.json` (the journals are under the main checkout's `tmp/exp2-planning-pilot/journals/<sha12>/`).
     Each block's folder is written once, so an interrupted pilot is not rerun on the same blocks: send its folder."""
-    import statistics
     from augment.script import RENDERER_VERSION
     PP = _pilot_controls()
     check_concurrency(workers, blocks_in_flight)
     periods = p['periods'] if p['periods'] != CFG['periods_per_run'] else None
-    results = {}
     with pilot_scope(p, periods):
         rec = ID.require_pilot_exp2(sys.modules[__name__])
         gate = PilotGate(p, rec['approval']['spend_cap_usd'])
         jd = journal_dir or os.path.join(str(PP.common_root()), 'tmp', PILOT_LEDGER_DIR, 'journals',
                                          p['plan_sha256'][:12])
         os.makedirs(jd, exist_ok=True)
+        prior = _prior_stop(jd)                               # the PI's review (3): halts until the PI rules
+        if prior is not None and rec['approval'].get('resume_after_stop') != prior['sha256']:
+            raise RuntimeError(f"the planning pilot refuses: a previous invocation stopped ({prior['why']}); it "
+                               "resumes only when the approval records the PI's ruling (resume_after_stop = "
+                               f"{prior['sha256']})")
+        todo = [b for b in p['blocks'] if not os.path.exists(os.path.join(jd, f'block-{b}'))]
+        skipped = [b for b in p['blocks'] if b not in todo]
         extra = dict(plan_sha256=p['plan_sha256'], code_sha256=p['code_sha256'], draft=p['draft'],
                      pending_decisions=p['pending_decisions'], commit=PP.head_commit(pathlib.Path(FRAMEWORK_CHECKOUT)),
                      python=sys.version.split()[0], renderer=RENDERER_VERSION, workers=workers,
                      blocks_in_flight=blocks_in_flight)
-        ran = run_blocks(p['blocks'], _llm_cell_factory(p, key), jd, namespace='pilot', periods=periods,
-                         world=PILOT_WORLD, gate=gate, run_extra=extra, workers=workers,
-                         blocks_in_flight=blocks_in_flight)       # the pool joins inside the scope (S6)
-        for b, runs in ran['results'].items():
-            for label, res in runs.items():
-                results[(b, label)] = res
-    out = {}
-    for cell in cells():
-        effs = [results[(b, cell)]['efficiency_mean'] for b in p['blocks']
-                if results.get((b, cell)) is not None and results[(b, cell)].get('efficiency_mean') is not None]
-        out[cell] = dict(setting=p['cell_settings'][cell], family=cell_family(cell), runs=len(effs), efficiency=effs,
-                         mean=(statistics.fmean(effs) if effs else None),
-                         variance=(statistics.variance(effs) if len(effs) > 1 else None))
-    summary = dict(item=PILOT_ITEM, plan_sha256=p['plan_sha256'], blocks=p['blocks'], capped=gate.capped,
-                   journals=jd, cells=out, workers=workers, blocks_in_flight=blocks_in_flight,
-                   status=ran['status'], failures=ran['failures'], stopped=gate.final, breaches=gate.breaches,
-                   complete=_family_complete(ran['results'], ran['status'], 'pilot'))
-    with open(os.path.join(jd, 'summary.json'), 'w') as f:          # the operator's copy (stdout is a terminal)
-        f.write(json.dumps(summary, indent=1) + '\n')
+        ran, stop = dict(results={}, status={}, failures={}), None
+        try:
+            ran = run_blocks(todo, _llm_cell_factory(p, key), jd, namespace='pilot', periods=periods,
+                             world=PILOT_WORLD, gate=gate, run_extra=extra, workers=workers,
+                             blocks_in_flight=blocks_in_flight)       # the pool joins inside the scope (S6)
+            stop = gate.final
+        except BaseException as e:                         # @security (2): a fault or an interrupt is a recorded stop
+            stop = gate.final or f'{type(e).__name__}: {e}'
+            raise
+        finally:
+            summary = _pilot_summary(p, gate, ran, todo, skipped, jd, workers, blocks_in_flight, stop)
+            _write_summary(jd, summary)                    # the operator's copy (stdout is a terminal)
     return summary
 
 
@@ -1356,7 +1545,11 @@ def _sha_obj(obj):
 
 def worst_case_drain_hours(workers, blocks_in_flight, cell_settings, calls_per_run):
     """The longest a drain can take (the PI, 24 Nov): every open block's LLM runs at their worst case, shared among
-    the workers, but never less than the longest single run. A run's worst case is its calls at the setting's
+    the workers, plus the longest single run (the PI's review, 24 Nov, finding 1). Runs go to workers as they come
+    free, and no worker is idle while a run waits, so the run that ends last, of length p, starts by (total - p)/W and
+    ends by (total - p)/W + p, which is at most total/W + the longest. Eight equal runs on three workers take three run
+    lengths; this gives 3.67, where the larger of the two alone gave 2.67. Controls and rule arms make no call and are
+    not counted. A run's worst case is its calls at the setting's
     `llm.concurrency.seconds_per_call_bound` (the operator's, set at the freeze from the throughput probe: the worst
     observed seconds per successful call, retries and waits included). None while a bound is unset."""
     bounds = (CFG['llm'].get('concurrency') or {}).get('seconds_per_call_bound') or {}
@@ -1366,7 +1559,7 @@ def worst_case_drain_hours(workers, blocks_in_flight, cell_settings, calls_per_r
         if not (isinstance(b, (int, float)) and not isinstance(b, bool) and b > 0):
             return None
         run_s[c] = calls_per_run * float(b)
-    return max(max(run_s.values()), blocks_in_flight * sum(run_s.values()) / workers) / 3600
+    return (blocks_in_flight * sum(run_s.values()) / workers + max(run_s.values())) / 3600
 
 
 def confirmatory_plan(blocks, code_sha256=None):
@@ -1596,13 +1789,14 @@ def confirmatory_run(p, key, journal_dir=None):
             for b, runs in ran['results'].items():
                 for label, res in runs.items():
                     results[(b, label)] = res
+            complete = _family_complete(ran['results'], ran['status'], 'confirmatory')
             summary = dict(item=CONFIRMATORY_ITEM, plan_sha256=p['plan_sha256'], shape_sha256=p['shape_sha256'],
                            blocks=p['blocks'], skipped=skipped, stopped=stop, capped=gate.capped,
                            breaches=gate.breaches, state=gate.state, status=ran['status'], failures=ran['failures'],
-                           complete=_family_complete(ran['results'], ran['status'], 'confirmatory'),
+                           halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd),
+                           complete=complete, comparison_blocks=comparison_blocks(complete),
                            runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd))
-            with open(jd / 'summary.json', 'w') as f:
-                f.write(json.dumps(summary, indent=1) + '\n')
+            _write_summary(jd, summary)
     return summary
 
 
