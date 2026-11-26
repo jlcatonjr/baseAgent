@@ -844,7 +844,9 @@ def review_checks():
     restore()
 
     # missing tests: a cost above its reservation and a provider change, with runs side by side, are full stops
-    for name, meta in (("cost", dict(CLEAN, cost=1000.0)), ("served", dict(CLEAN, provider="Azure"))):
+    # a reported cost far above a call's reservation, but below every per-run cap and the plan's total, so a cap stop
+    # cannot race the cost stop (25 Nov: $1,000 let a concurrent reservation pass the $800 plan total first)
+    for name, meta in (("cost", dict(CLEAN, cost=1.0)), ("served", dict(CLEAN, provider="Azure"))):
         ready_caps()
         S.CFG["periods_per_run"] = 1
         gx = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / name / "ledger.jsonl", SP.Permit())
