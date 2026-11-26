@@ -361,9 +361,9 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     stage is held for 20 minutes, starting new work as runs end; the load is the pilot's mix, as whole blocks (eight
     reasoning-off LLM runs to four at medium; blocks in flight = the level divided by four); a failing stage is
     retested once before it caps the level; if the first stage fails twice, no level is clean and the probe stops and
-    reports; a run that needs any resume is not clean. Its ceiling is re-derived from its dry run. This supersedes the
-    five-stage design on the four medium cells and LC-0, and its $160 ceiling. The probe's plan still needs the PI's
-    D26 against its hash.
+    reports; a run that needs any resume is not clean. Its ceiling is $570: the dry run's worst case, $517.02, plus 10%
+    (the operator, 25 November 2026). This supersedes the five-stage design on the four medium cells and LC-0, and
+    its $160 ceiling. The probe's plan still needs the PI's D26 against its hash.
   - **Blocks in flight (X31):** see §11. With four medium runs to a block, a level of 48 needs twelve blocks in flight.
 - **Provider errors (X17; D3-07, the PI, 25 November 2026):** a run stopped by the provider is **resumed from its
   journal, never rerun**: a resume repeats no recorded call and redraws nothing.
