@@ -227,7 +227,8 @@ def test_each_try_is_held_for_its_time_with_whole_blocks_at_level_over_4(R):
     h = R["hold"]
     assert h["tries"] == [[4, 1, True], [8, 1, True]] and h["level"] == 8 and h["bif_at_level"] == 2
     assert h["ended_by"] == [TP.STAGE_TIME, TP.STAGE_TIME]
-    assert all(3.0 <= x < 8.0 for x in h["held"])                     # the hold, plus the last calls' stop
+    assert all(3.0 <= x < 4.0 for x in h["held"])                     # to the stop: the hold, plus noticing it
+    assert h["held_to_the_stop"] == [True, True] and all(x >= 0 for x in h["drain"])   # the drain apart
     assert h["blocks_opened"] == [1, 2]                               # level / 4 blocks in flight
     assert h["schedules_whole"] is True                               # every arm of a block
     assert set(h["runs_by_setting"]) == {"none", "medium"} and 1 < h["runs_inflight_peak"] <= 8

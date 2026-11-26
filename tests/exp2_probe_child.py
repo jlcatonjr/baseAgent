@@ -37,6 +37,14 @@ LUNA = {"provider": "OpenAI", "model": "openai/gpt-6-luna"}
 CLEAN = dict(LUNA, reasoning_present=False, reasoning_tokens=0, finish_reason="stop", prompt_tokens=100,
              completion_tokens=2, cost=0.00001)
 HOLD = 3.0
+# Every scripted call takes at least CALL_S, so a run makes at most HOLD / CALL_S (300) calls within the hold: half a
+# full one-period run (one decision a trader a turn: 600), so no LLM run, and so no block, finishes within it unless a
+# period ends early by quiescence, which these scripted traders do not reach (the hold test's blocks_opened checks the
+# outcome). Asserted, so a change to either constant cannot silently let a block close inside a test's hold.
+CALL_S = 0.01
+_W = S.CFG["worlds"][S.PILOT_WORLD]
+_ONE_PERIOD = (len(_W["values"]) + len(_W["costs"])) * S.CFG["quote_turns_per_period"]
+assert HOLD / CALL_S < _ONE_PERIOD, "a test block could close within the hold"
 MODE = {"cur": None, "slot": None}                                            # (level, try) and slot of the try running
 GATES = []                                                                    # every try's gate, in order
 _run_stage, _probe_gate = TP.run_stage, TP.probe_gate
@@ -78,7 +86,7 @@ class Backend:
     def answer(self, prompt):
         with Backend.lock:
             Backend.asked += 1
-        time.sleep(0.01)                                     # slow enough that no test block closes in HOLD
+        time.sleep(CALL_S)                                   # see CALL_S: no test block can close within HOLD
         st = self.straggle
         if st is not None and st["token"].acquire(blocking=False):
             # the one call held in flight across the try's end (deterministic: no reliance on a call happening to be
@@ -132,6 +140,12 @@ FLAKY = lambda n: n % 20 == 0                                                 # 
 NEVER = lambda n: False                                                       # noqa: E731
 
 
+def held_to_the_stop(x):
+    """A try's hold ends at its stop (the gate's first full stop), the drain after it reported apart."""
+    return (x["stopped_at"] is not None and x["drain_s"] is not None and x["drain_s"] >= 0
+            and abs(x["held_s"] - (x["stopped_at"] - x["started"])) < 1e-6)
+
+
 def tries(s):
     return [(x["workers"], x["try"], x["clean"]) for x in s["stages"]]
 
@@ -178,6 +192,7 @@ def hold():
             if '"j":"req"' in x]
     return {"tries": tries(s), "level": s["level"], "bif_at_level": s["blocks_in_flight_at_level"],
             "ended_by": [x["ended_by"] for x in st], "held": [x["held_s"] for x in st],
+            "drain": [x["drain_s"] for x in st], "held_to_the_stop": [held_to_the_stop(x) for x in st],
             "blocks_opened": [len(x["block_status"]) for x in st],
             "schedules_whole": all(sorted(r["order"]) == sorted(S.required_arms()) for r in sched),
             "runs_by_setting": st[1]["runs_by_setting"], "runs_inflight_peak": st[1]["runs_inflight"]["peak"],
@@ -247,18 +262,19 @@ def allowance():
                 x["reserved_usd"] <= x["allowance_usd"] for x in st),
             "rerun_fresh": not (set(st[0]["blocks"]) & set(st[1]["blocks"])), "level": s["level"],
             "halted": s["halted"], "stage_allowances": [x["allowance_usd"] for x in TIGHT["stages"]],
-            "held_to_the_stop": [x["stopped_at"] is not None and x["drain_s"] is not None and x["drain_s"] >= 0
-                                 and abs(x["held_s"] - (x["stopped_at"] - x["started"])) < 1e-6 for x in st]}
+            "held_to_the_stop": [held_to_the_stop(x) for x in st]}
 
 
 check("allowance", allowance)
 
 
+# History (#519): an earlier form of this fixture changed the provider only on a call that happened to be in flight
+# when the try's end came, which a slow interpreter can miss (flaky on py3.11); the held "straggler" call replaced it.
 def hidden(which):
     """A served-provider change that arrives after the try's own end (STAGE_TIME or STAGE_ALLOWANCE), from a call
     still in flight: the try is halted all the same (@security, X32 review, must 1). The first call is held in flight
-    until the try's gate reports that end, then answers from another provider, so the late change happens on every run
-    (the fixture's earlier form relied on some call being out when the end came, which a slow interpreter can miss)."""
+    until the try's gate reports that end, then answers from another provider, so the late change happens on every
+    run."""
     jd = TMP / f"hidden-{which}"
     p = PLAN if which == "time" else TIGHT
     end = TP.STAGE_TIME if which == "time" else TP.STAGE_ALLOWANCE
