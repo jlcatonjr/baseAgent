@@ -78,7 +78,7 @@ The design stands with these conditions on the implementation; no paid call is c
   reserved in the ledger as they happen, so the approved cap stays a hard stop. This relaxes C6 as @security wrote it,
   so @security reviews it with the implementation.
 - **The ceiling on any X15 approval is $100** (`PILOT_CAP_CEILING_USD`). *Raised to $350 by X25 (the operator, 24 November
-  2026; the PI agreed), for 10 blocks with four reasoning-on cells at medium (about $327 at the worst case).*
+  2026; the PI agreed), for 10 blocks with four reasoning-on cells at medium (about $327 at the worst case). Raised to $380 by X25 as amended (the operator, 25 November 2026), on the PI's $363 dearest-card bound for 10 blocks.*
 - For scale, at reasoning off: 10 blocks (80 LLM runs) have a worst case of about $81 (about $485 counting every retry
   and resume); 5 blocks, about $40.
 

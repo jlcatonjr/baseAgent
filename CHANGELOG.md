@@ -11,9 +11,18 @@ private and is never published.
   spend controls of paid runs from the installed wheel, namely the worst-case bound of one call (`worst_case`) and the
   append-only, locked run ledger (`RunLedger`). `experiments/harness/k2_preflight.py` and `_live_spend.py` import
   their spend arithmetic from it. It is not a public name.
+- Experiment 2's card screen (X9), `experiments/exp2/card_screen.py` (#505): report-only; each frozen card on a fixed
+  synthetic panel, usable replies judged as the driver judges them, keyed to `template_sha256`; refuses `--live`
+  before the battery freeze; its own ledger and a $0.50 ceiling.
+- Experiment 2's battery extensions (E2-11, #506): the reworded legal question (`legal_menu`), `--kind`, and the
+  battery-only `default` setting (`settings.default`, refused for every cell).
+- Experiment 2's throughput probe (X27 as built to X32, #514): `experiments/exp2/throughput_probe.py` and a probe
+  scope in the driver (`identity.require_probe_exp2`); whole-block stages held 20 minutes, a retest once, any resume
+  unclean; its ceiling is $570 (the dry run's $517.02 worst case + 10%).
 
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
+- Experiment 2's planning-pilot ceiling (`PILOT_CAP_CEILING_USD`) is $380, up from $350 (X25 amended, #512).
 
 ### Documentation
 - `STABILITY.md` now states that `baseagent.production.llm_runner`, `failure_labels`, `script_custody`,
