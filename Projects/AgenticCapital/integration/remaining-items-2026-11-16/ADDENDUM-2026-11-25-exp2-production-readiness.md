@@ -24,7 +24,7 @@ What remains is decisions, the battery freeze (E2-4), the planning pilot (E2-3),
 | Item | Ruling |
 |---|---|
 | X11-n | Adopted: buyers' index-misread counts are reported labelled as an upper bound (`decisions.csv`). |
-| X9 | Met by a new report-only reliability screen keyed to each frozen card's `template_sha256`, run after the battery freeze and before the planning pilot. Any pass rule or gate is the PI's (X28; X6 precedent) (`decisions.csv`). |
+| X9 | Met by a new report-only reliability screen keyed to each frozen card's `template_sha256`, run after the battery freeze and before the planning pilot. Any pass rule or gate is the PI's (X28; X6 precedent) (`decisions.csv`). Built as `experiments/exp2/card_screen.py` (#505); the PI chose report-only (D3-01). |
 | Rule 9 cadence for these plans | Per-wave batching: @adversarial and @conflict-auditor review each plan's remaining steps once per wave and at each PR, **and after any step that changes a plan's scope**. This applies to these plans only, as the 16 Nov ruling did for P01–P11. |
 | Release-script reviews | The second review of the v1.3.0 release scripts, formerly by the infrastructure coordinator session, is done by a new infrastructureManagement session. Nothing is executed until it has reviewed. |
 

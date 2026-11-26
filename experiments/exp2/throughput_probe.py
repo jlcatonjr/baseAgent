@@ -20,7 +20,9 @@ THE RULES (fixed here before any run; X32):
             outlasts a 20-minute hold, so "new work as runs end" is mostly the blocks' non-LLM arms.)
   inconclusive = a try its allowance ends before 0.9 x the hold (18 of 20 minutes) is inconclusive (the operator,
             25 Nov 2026): it is rerun once, on its own fresh blocks, at double the allowance, and the rerun's result
-            decides. Both are recorded (`inconclusive`, `allowance_rerun`, `ended_by`).
+            decides. Both are recorded (`inconclusive`, `allowance_rerun`, `ended_by`). The hold is measured from the
+            try's start to its stop (`held_s`), not to the end of the drain after the stop (`drain_s`: calls in
+            flight, backoff waits, the blocks' non-LLM arms), so a drain cannot make an early end look conclusive.
   clean   = no run stopped by the provider, and no run resumed (X32: a run that needs any resume is not clean; the
             probe allows none, `retries=0`, so a run the provider stops is lost and counted), and FEWER than 1% of
             attempts were provider-caused retries (exactly 1% is not clean), at least one attempt, and the probe not
@@ -387,8 +389,11 @@ def is_clean(st: dict) -> bool:
 
 
 def analyze(workers: int, runs, cell_settings: dict, tries: int, halted=None, completed=0, started=None, ended=None,
-            ended_by=None) -> dict:
-    """One stage try. `runs`: [(label, journal records)] for every LLM run that started; `tries`: 1 + infra_retries."""
+            ended_by=None, stopped_at=None) -> dict:
+    """One stage try. `runs`: [(label, journal records)] for every LLM run that started; `tries`: 1 + infra_retries.
+    `held_s` runs from `started` to the try's stop (`stopped_at`, the gate's first full stop), not to `ended` (when the
+    pool joined): the drain after the stop (calls in flight, the blocks' non-LLM arms, which never ask the gate) is
+    reported apart as `drain_s`, so it cannot make an early allowance end look conclusive."""
     causes = dict(attempts=0, retries=0, provider=0, http_429=0, other=0, reask_after_unusable=0, unknown=0,
                   backoff_wait_s=0.0)
     secs, toks, ivs, run_iv, n_by, stopped, resumed, decisions = {}, {}, [], {}, {}, [], 0, {}
@@ -413,8 +418,11 @@ def analyze(workers: int, runs, cell_settings: dict, tries: int, halted=None, co
             tk[0].append(pt)
             tk[1].append(ct)
     every_run = [iv for xs in run_iv.values() for iv in xs]
-    rec = dict(workers=workers, started=started, ended=ended, ended_by=ended_by, held_s=(ended - started)
-               if started is not None and ended is not None else None, halted=halted, runs_started=len(runs),
+    end = stopped_at if stopped_at is not None else ended
+    rec = dict(workers=workers, started=started, stopped_at=stopped_at, ended=ended, ended_by=ended_by,
+               held_s=(end - started) if started is not None and end is not None else None,
+               drain_s=(ended - stopped_at) if stopped_at is not None and ended is not None else None,
+               halted=halted, runs_started=len(runs),
                runs_by_setting=n_by, runs_completed=completed, runs_stopped_provider=len(stopped),
                stopped_runs=sorted(stopped), runs_resumed=resumed, attempts=causes.pop("attempts"),
                retries_by_cause=causes, inflight=inflight(ivs, workers),
@@ -525,6 +533,13 @@ def _gate_class():
             self.started = time.time()
             self.stage_end = self.started + hold_s
             self.allowance, self.reserved = float(allowance), 0.0
+            self.stopped_at = None                            # the first full stop's time: where the hold ends
+
+        def full_stop(self, why, own_set=False):
+            with self.lock:
+                if self.stopped_at is None:
+                    self.stopped_at = time.time()
+            super().full_stop(why, own_set)
 
         def check_deadline(self, waiting=False):
             if time.time() >= self.stage_end:
@@ -605,7 +620,7 @@ def run_stage(p, stage, slot, llm_client_for, gate, jd: pathlib.Path) -> dict:
     completed = sum(r is not None for b in out["results"].values() for lab, r in b.items() if lab in p["cell_settings"])
     halted = gate.halted if gate.halted and final not in STAGE_ENDS else hidden_halt(gate, runs)
     rec = analyze(W, runs, p["cell_settings"], 1 + p["infra_retries"], halted=halted, completed=completed,
-                  started=gate.started, ended=ended, ended_by=ended_by)
+                  started=gate.started, ended=ended, ended_by=ended_by, stopped_at=gate.stopped_at)
     return dict(rec, blocks_in_flight=stage["blocks_in_flight"], allowance_usd=gate.allowance,
                 reserved_usd=gate.reserved, block_status=out["status"],
                 blocks=sorted(int(x.name.split("-", 1)[1]) for x in d.glob("block-*")))   # the blocks it opened

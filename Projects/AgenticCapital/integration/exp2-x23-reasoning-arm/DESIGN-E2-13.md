@@ -92,6 +92,8 @@ and 100 blocks about 150 days.
 
 ## 6. The pilot as a measurement of concurrency
 
+*Superseded (25 Nov 2026): the level is found by the separate throughput probe of X27 as built to X32 (`experiments/exp2/throughput_probe.py`, #514): 20-minute holds of whole blocks, a retest once, any resume unclean; "clean" as X27 defines it. The text below is the earlier proposal.*
+
 - **The PI's request:** the pilot shows how many runs at a time the provider takes without errors.
 - **The proposal:** run the pilot's blocks in stages at increasing `workers` (for example 8, 16, 24, then 32 or 48,
   up to `max_workers`).
@@ -102,7 +104,7 @@ and 100 blocks about 150 days.
 
 - **Unchanged:** the money bounds.
   - The confirmatory runner keeps its per-run caps and the plan total.
-  - The pilot keeps its item ledger and approved cap under the $350 ceiling (X25).
+  - The pilot keeps its item ledger and approved cap under the $380 ceiling (X25, amended by the operator on 25 Nov 2026; $350 from 24 Nov).
 - **The pilot's worst case is unchanged by concurrency.** Concurrency changes when the spend happens, not how much.
 - **Cloudflare's abuse protection and the credit hold** (from the PI's reading of OpenRouter's limits page) are
   external. The pilot's stages find the level the provider takes, and the backoff handles 429s.
