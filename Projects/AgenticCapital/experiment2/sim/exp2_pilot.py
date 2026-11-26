@@ -22,11 +22,15 @@ def main(argv=None, *, isatty=None, read_key=None) -> int:
     ap.add_argument("--blocks", required=True, help="a range (1-10) or a comma list (1,2,5)")
     ap.add_argument("--periods", type=int, default=None)
     ap.add_argument("--workers", type=int, default=1, help="runs at a time (E2-13; at most llm.concurrency.max_workers)")
-    ap.add_argument("--blocks-in-flight", type=int, default=1, help="blocks open at once (at most max_blocks_in_flight)")
+    ap.add_argument("--blocks-in-flight", type=int, default=1, help="blocks open at once, per set (at most max_blocks_in_flight)")
+    ap.add_argument("--sets", type=int, default=1,
+                    help="parallel sets of blocks, each with its own gate (X29; hashed into the plan); --workers and "
+                         "--blocks-in-flight are per set")
     ap.add_argument("--live", action="store_true")
     args = ap.parse_args(argv)
     S.check_concurrency(args.workers, args.blocks_in_flight)
-    plan = S.pilot_plan(S.parse_blocks(args.blocks), args.periods)
+    S.check_concurrency(args.workers * args.sets, args.blocks_in_flight * args.sets)
+    plan = S.pilot_plan(S.parse_blocks(args.blocks), args.periods, sets=args.sets)
     settings = sorted(set(plan["cell_settings"].values()))
     print(f"{len(plan['blocks'])} blocks x {len(plan['cells'])} LLM cells = {plan['llm_runs']} LLM runs at settings "
           f"{settings}; at most {plan['calls_per_run']} calls a run")
@@ -34,6 +38,7 @@ def main(argv=None, *, isatty=None, read_key=None) -> int:
         print(f"  {c}: {plan['cell_settings'][c]}, ${plan['per_call_worst_case_usd'][c]:.6f} a call at worst")
     print(f"worst case ${plan['total_worst_case_usd']:.2f} (the cap must cover it; ceiling "
           f"${S.PILOT_CAP_CEILING_USD:.2f}); with every retry and resume ${plan['worst_case_with_retries_usd']:.2f}")
+    print(f"sets={plan['sets']} {plan['set_blocks']}; resume pauses {plan['resume_pauses_s']} s")
     print(f"draft={plan['draft']}, pending_decisions={plan['pending_decisions']}")
     controls = S._pilot_controls()
 
