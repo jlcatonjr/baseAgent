@@ -364,10 +364,11 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 
 # Recorded on the base this branch sits on, before the probe scope (dev/main b0e024e5, after #512), with the code
 # identity pinned: the probe scope must leave the pilot's and the confirmatory runner's plans unchanged apart from
-# the code identity.
+# the code identity. CONF_SHAPE and CONF_PINNED re-recorded on #516 (the registration draft, a confirmatory gate source,
+# names the probe's $570 ceiling); PILOT_PINNED is unchanged.
 PILOT_PINNED = "d4e5601e39b2ee2d65cd384142a10543a91ab01897165c5a46820ac4a6bbecd4"
-CONF_SHAPE = "04a26f2e0a95b8b9805d90a4cb5f4a2ea90d6de98e199b99a5423a82b56fb971"
-CONF_PINNED = "7a12bf00b0845e25d5884f3fbe32896df8ea2d553c8d93664c492429ed732e22"
+CONF_SHAPE = "bbad69478a1315b497fd5bcc6f61880fd78b16cb47baa5e9c34133da7246a58d"
+CONF_PINNED = "93f64bd235bf8351e1b0cbfa6926ef8a8c39ead2c74ebe7e5fd77ba412f78b31"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
