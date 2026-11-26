@@ -2011,7 +2011,7 @@ def spend_read_key(env_path):
 #   * the pilot's and the probe's scopes are mutually exclusive (`_no_scope_open`; @security, X27 review).
 PROBE_ITEM = 'X27'
 PROBE_APPROVAL = 'Projects/AgenticCapital/experiment2/approvals/X27-probe.json'   # from the repository root
-PROBE_CAP_CEILING_USD = 190.0          # X32's dry-run worst case $172.34 plus ~10% (proposed; the operator sets it)
+PROBE_CAP_CEILING_USD = 570.0          # the operator (25 Nov 2026): the dry run's worst case $517.02 + 10%, up to $5
 PROBE_SCOPE = None                    # set only by probe_scope, for the length of the probe's run
 
 

@@ -139,12 +139,45 @@ def test_the_first_stage_failing_twice_means_no_clean_level_and_a_stop():
     assert TP.next_try(r, [8, 16]) is None and TP.highest_clean(r, [8, 16]) is None
 
 
-def test_the_bound_is_the_maximum_over_clean_tries_at_or_below_the_level():
-    r = [rec(8, 1, True, 3.0, 50), rec(16, 1, False, 99.0), rec(16, 2, True, 7.0, 60), rec(24, 1, True, 50.0)]
+def test_the_bound_is_the_maximum_over_clean_tries_at_or_below_the_level_and_over_every_try_beside_it():
+    r = [rec(8, 1, True, 3.0, 50), rec(16, 1, False, 99.0), rec(16, 2, True, 7.0, 60), rec(24, 1, True, 50.0),
+         dict(rec(8, 1, True, 40.0, 5), inconclusive=True)]
     b = TP.propose_bounds(r, 16)["none"]
-    assert (b["proposed"], b["n"], b["at"]) == (7.0, 110, {"workers": 16, "attempt": 2})
+    assert (b["proposed"], b["clean_only"]["n"], b["clean_only"]["at"]["workers"]) == (7.0, 110, 16)
+    assert b["clean_only"]["at"]["attempt"] == 2 and b["label"] == TP.BOUND_LABEL
+    assert (b["all_tries"]["max"], b["all_tries"]["n"]) == (99.0, 125)   # every try at or below 16, clean or not
     assert TP.propose_bounds(r, 24)["none"]["proposed"] == 50.0
     assert TP.propose_bounds(r, None) == {}
+    assert TP.BOUND_LABEL == "provisional (early periods: medium period 1, reasoning-off about period 2)"
+
+
+def test_the_run_level_bound_is_the_rule_of_three():
+    r = [dict(rec(8, 1, True), decisions_by_setting={"none": 3000, "medium": 300}, stopped_by_setting={}),
+         dict(rec(16, 1, False), decisions_by_setting={"none": 9999}, stopped_by_setting={"none": 4})]
+    b = TP.run_level_bound(r, 16, 3000)
+    assert b["none"]["decisions"] == 3000 and b["none"]["per_decision_upper"] == pytest.approx(0.001)
+    assert b["none"]["full_runs_stopped_upper"] == pytest.approx(1 - (1 - 0.001) ** 3000)
+    assert b["medium"]["per_decision_upper"] == pytest.approx(0.01)
+    assert TP.run_level_bound(r, None, 3000) == {}
+
+
+def test_inconclusive_is_an_allowance_end_before_nine_tenths_of_the_hold():
+    st = lambda by, held: {"ended_by": by, "held_s": held}            # noqa: E731
+    assert TP.is_inconclusive(st(TP.STAGE_ALLOWANCE, 1079.9), 1200) is True
+    assert TP.is_inconclusive(st(TP.STAGE_ALLOWANCE, 1080.0), 1200) is False   # 0.9 x the hold is conclusive
+    assert TP.is_inconclusive(st(TP.STAGE_TIME, 10.0), 1200) is False
+
+
+def test_a_stop_hidden_behind_the_stage_end_is_a_halt():
+    class G:
+        reasons, breaches = {}, []
+    g = G()
+    assert TP.hidden_halt(g, [("LC-0", [{"j": "req"}])]) is None
+    assert "served by" in TP.hidden_halt(g, [("LC-0", [{"j": "halt", "kind": "served", "reason": "served by Azure"}])])
+    g.reasons = {"b1/LC-0": "cost above its reservation"}
+    assert "cost above" in TP.hidden_halt(g, [])
+    g.reasons, g.breaches = {}, ["reasoning breach"]
+    assert "reasoning breach" in TP.hidden_halt(g, [])
 
 
 def test_level_to_blocks_in_flight():
@@ -166,9 +199,12 @@ def test_the_default_plan(R):
     p = R["plan"]
     assert p["stages"] == [8, 16, 24, 32, 48] and p["bif"] == [2, 4, 6, 8, 12] and p["max_blocks_in_flight"] == 12
     assert p["listed"] == [4, 8, 12, 16, 24] and p["hold_s"] == 1200 and p["periods"] == 5
+    assert p["slots"] == ["1", "1x", "2", "2x"] and p["fresh_blocks"] is True and p["n_blocks"] == 4 * 64
     assert p["cells_by_setting"] == {"none": 8, "medium": 4} and p["required_arms"] is True
     assert all(a == pytest.approx(w * p["per_worker"]) for a, w in zip(p["allowances"], p["stages"]))
-    assert p["worst"] == pytest.approx(2 * sum(p["allowances"]))      # every try at its allowance, every retest
+    assert p["rerun_allowances"] == pytest.approx([2 * a for a in p["allowances"]])
+    assert p["worst"] == pytest.approx(6 * sum(p["allowances"]))      # 2 tries x (the try + its rerun at double)
+    assert p["ceiling"] == 5 * -(-p["worst"] * 1.1 // 5)                # worst case + 10%, up to $5
     assert p["worst"] <= p["ceiling"] == p["plan_ceiling"] == p["proposed"]
     assert p["seeds_disjoint"] is True
     assert "multiple of 4" in p["not_multiple"] and "from 1 to 48" in p["over_bound"] and "rising" in p["falling"]
@@ -187,12 +223,24 @@ def test_each_try_is_held_for_its_time_with_whole_blocks_at_level_over_4(R):
     assert set(h["runs_by_setting"]) == {"none", "medium"} and 1 < h["runs_inflight_peak"] <= 8
     assert set(h["runs_inflight_by_setting"]) == {"none", "medium"}
     assert h["calls_inflight"]["peak"] <= 8
-    assert set(h["bounds"]) == {"none", "medium"} and all(b["n"] > 0 for b in h["bounds"].values())
+    assert set(h["bounds"]) == {"none", "medium"}
     # every request reserved first; a run that reserved as the stage ended stops before journaling (E2-13 @security 3)
     assert h["every_request_reserved"] is True and h["requests"] > 0
     assert h["requests"] <= h["reserves"] <= h["requests"] + 4 + 8
     assert h["reserved_within_allowance"] is True
     assert h["rerun_asks"] == 0 and h["rerun_level"] == 8
+    assert h["try_blocks_disjoint"] is True and h["slots"] == ["1", "1"]   # fresh blocks for every try
+    for s, b in h["run_level"].items():
+        assert b["stops"] == 0 and b["per_decision_upper"] == pytest.approx(3 / b["decisions"])
+        assert 0 < b["full_runs_stopped_upper"] <= 1
+    assert h["bound_label"] == TP.BOUND_LABEL and "re-derived from every period" in h["refreeze"]
+    assert set(h["periods_reached"]) == {"none", "medium"} and all(v >= 1 for v in h["periods_reached"].values())
+    assert h["mix"]["target"] == {"none": pytest.approx(8 / 12), "medium": pytest.approx(4 / 12)}
+    assert sum(h["mix"]["observed"].values()) == pytest.approx(1.0)
+    for setting in ("none", "medium"):
+        b = h["bounds"][setting]
+        assert b["clean_only"]["n"] > 0 and b["all_tries"]["n"] >= b["clean_only"]["n"]
+        assert b["proposed"] == b["clean_only"]["max"] <= b["all_tries"]["max"]
 
 
 def test_a_failing_stage_is_retested_once(R):
@@ -214,9 +262,22 @@ def test_a_run_the_provider_stops_is_lost_not_resumed_and_unclean(R):
     assert s["stopped"][1] > 0 and s["stopped"][2] > 0 and s["resumed"] == [0, 0, 0]
 
 
-def test_a_try_ends_at_its_allowance(R):
+def test_an_early_allowance_end_is_inconclusive_and_rerun_once_at_double(R):
     a = R["allowance"]
-    assert a["ended_by"] == TP.STAGE_ALLOWANCE and a["reserved"] <= a["allowance"] and a["halted"] is None
+    assert a["slots"] == [[4, "1"], [4, "1x"], [8, "1"], [8, "1x"]]
+    assert a["inconclusive"] == [True, False, True, False] and a["allowance_rerun"] == [False, True, False, True]
+    assert a["ended_by"][0] == TP.STAGE_ALLOWANCE and a["reserved_within"] is True
+    sa = a["stage_allowances"]
+    assert a["allowances"] == pytest.approx([sa[0], 2 * sa[0], sa[1], 2 * sa[1]])
+    assert a["rerun_fresh"] is True and a["level"] == 8 and a["halted"] is None   # the rerun decided
+
+
+@pytest.mark.parametrize("which,end", [("hidden_time", TP.STAGE_TIME), ("hidden_allowance", TP.STAGE_ALLOWANCE)])
+def test_a_served_provider_change_after_the_tries_end_is_a_halt(R, which, end):
+    h = R[which]
+    assert h["ended_by"] == end and h["halt_records"] >= 1
+    assert h["halted"] and "after the try's end" in h["halted"] and "Azure" in h["halted"]
+    assert h["level"] is None and h["tries"] in (1, 2) and h["halt_file"] is True   # the try, or its rerun
 
 
 def test_another_served_provider_halts_the_probe(R):
@@ -244,7 +305,7 @@ def test_the_probe_constants(R):
     c = R["constants"]
     assert (c["item"], c["approval"]) == ("X27", "Projects/AgenticCapital/experiment2/approvals/X27-probe.json")
     assert c["namespaces"] == ["confirmatory", "pilot", "probe"]
-    assert c["plan_blocks"] == [1, 2, 3, 4]
+    assert c["plan_blocks"] == list(range(1, 25))                     # 4 slots x 2 x (1 + 2) blocks in flight
 
 
 def test_the_probe_scope_selects_its_own_check(R):
@@ -301,12 +362,12 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
     assert lp["scope_while_building"] is True and lp["scope_cleared"] is True
 
 
-# Recorded on the base this branch sits on, before the probe scope (E2-14's tip, 6d40f22b), with the code identity
-# pinned: the probe scope must leave the pilot's and the confirmatory runner's plans unchanged apart from the code
-# identity.
+# Recorded on the base this branch sits on, before the probe scope (dev/main b0e024e5, after #512), with the code
+# identity pinned: the probe scope must leave the pilot's and the confirmatory runner's plans unchanged apart from
+# the code identity.
 PILOT_PINNED = "d4e5601e39b2ee2d65cd384142a10543a91ab01897165c5a46820ac4a6bbecd4"
-CONF_SHAPE = "86d3a776465566201671132b881da96c84180545306425d5eb111d42917594e4"
-CONF_PINNED = "58fa3eba5bbd277d180f7b406ccd5cb6a5642ce51fded78faddb02eb51894473"
+CONF_SHAPE = "04a26f2e0a95b8b9805d90a4cb5f4a2ea90d6de98e199b99a5423a82b56fb971"
+CONF_PINNED = "7a12bf00b0845e25d5884f3fbe32896df8ea2d553c8d93664c492429ed732e22"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

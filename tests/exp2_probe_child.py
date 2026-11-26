@@ -37,16 +37,23 @@ LUNA = {"provider": "OpenAI", "model": "openai/gpt-6-luna"}
 CLEAN = dict(LUNA, reasoning_present=False, reasoning_tokens=0, finish_reason="stop", prompt_tokens=100,
              completion_tokens=2, cost=0.00001)
 HOLD = 3.0
-MODE = {"cur": None}                                                          # (level, try) of the try running
-_run_stage = TP.run_stage
+MODE = {"cur": None, "slot": None}                                            # (level, try) and slot of the try running
+GATES = []                                                                    # every try's gate, in order
+_run_stage, _probe_gate = TP.run_stage, TP.probe_gate
 
 
-def _tracked(p, stage, k, *a, **kw):
-    MODE["cur"] = (stage["workers"], k)
-    return _run_stage(p, stage, k, *a, **kw)
+def _tracked(p, stage, slot, *a, **kw):
+    MODE["cur"], MODE["slot"] = (stage["workers"], int(str(slot)[0])), str(slot)
+    return _run_stage(p, stage, slot, *a, **kw)
 
 
-TP.run_stage = _tracked
+def _gate(*a, **kw):
+    g = _probe_gate(*a, **kw)
+    GATES.append(g)
+    return g
+
+
+TP.run_stage, TP.probe_gate = _tracked, _gate
 
 
 class Crash(BaseException):
@@ -63,13 +70,15 @@ class Backend:
     lock = threading.Lock()
     asked = 0
 
-    def __init__(self, meta=CLEAN, fail=lambda n: False, crash_n=None):
-        self.meta, self.fail, self.n, self.crash_n = meta, fail, 0, crash_n
+    def __init__(self, meta=CLEAN, fail=lambda n: False, crash_n=None, meta_after=None):
+        self.meta, self.fail, self.n, self.crash_n, self.meta_after = meta, fail, 0, crash_n, meta_after
 
     def answer(self, prompt):
         with Backend.lock:
             Backend.asked += 1
         time.sleep(0.01)                                     # slow enough that no test block closes in HOLD
+        if self.meta_after is not None and self.meta_after():
+            self.meta = dict(CLEAN, provider="Azure")        # a served-provider change, from a call still in flight
         self.n += 1
         if self.n == self.crash_n:
             raise Crash()
@@ -124,7 +133,12 @@ def plan_facts():
     for c in full["cells"]:
         n_by[full["cell_settings"][c]] = n_by.get(full["cell_settings"][c], 0) + 1
     return {"stages": [s["workers"] for s in full["stages"]], "bif": [s["blocks_in_flight"] for s in full["stages"]],
-            "listed": [len(s["blocks"]) for s in full["stages"]], "hold_s": full["hold_s"],
+            "listed": [len(s["slots"]["1"]) for s in full["stages"]], "hold_s": full["hold_s"],
+            "slots": sorted(full["stages"][0]["slots"]),
+            "fresh_blocks": (lambda bl: len(bl) == len(set(bl)))(
+                [b for s in full["stages"] for sl in s["slots"].values() for b in sl]),
+            "n_blocks": len(full["blocks"]),
+            "rerun_allowances": [s["rerun_allowance_usd"] for s in full["stages"]],
             "periods": full["periods"], "cells_by_setting": n_by,
             "required_arms": full["required_arms"] == S.required_arms(), "n_arms": len(full["required_arms"]),
             "max_blocks_in_flight": S.concurrency_bounds()[1],
@@ -163,7 +177,11 @@ def hold():
             "requests": len(reqs), "reserves": sum(x["kind"] == "reserve" for x in led),
             "every_request_reserved": all('"probe_ledger"' in json.dumps(r) for r in reqs),
             "reserved_within_allowance": all(x["reserved_usd"] <= x["allowance_usd"] for x in st),
-            "rerun_asks": Backend.asked - n0, "rerun_level": again["level"]}
+            "rerun_asks": Backend.asked - n0, "rerun_level": again["level"],
+            "try_blocks_disjoint": not (set(st[0]["blocks"]) & set(st[1]["blocks"])),
+            "slots": [x["slot"] for x in st], "run_level": s["run_level"]["by_setting"],
+            "bound_label": s["bound_label"], "periods_reached": s["periods_reached"], "refreeze": s["refreeze"],
+            "mix": st[1]["mix_in_flight"]}
 
 
 check("hold", hold)
@@ -204,18 +222,44 @@ def provider_stop():
 check("provider_stop", provider_stop)
 
 
+TIGHT = TP.plan(stages=(4, 8), hold_s=HOLD, periods=1, allowance_per_worker=0.004)   # a few calls a worker
+
+
 def allowance():
-    """A try whose allowance is a few calls' worth ends by its allowance, its reservations within it."""
+    """A try whose allowance is a few calls' worth ends by its allowance early, its reservations within it: it is
+    inconclusive and rerun once at double the allowance on fresh blocks; the rerun decides."""
     jd = TMP / "allowance"
-    jd.mkdir()
-    st0 = PLAN["stages"][0]
-    gate = TP.probe_gate(PLAN, 50.0, stage=dict(st0, allowance_usd=0.02))
-    r = TP.run_stage(PLAN, dict(st0, allowance_usd=0.02), 1, factory(lambda label, cur: Backend()), gate, jd)
-    return {"ended_by": r["ended_by"], "reserved": r["reserved_usd"], "allowance": r["allowance_usd"],
-            "halted": r["halted"], "clean": r["clean"]}
+    s = TP.run_probe(TIGHT, factory(lambda label, cur: Backend()), 50.0, jd)
+    st = s["stages"]
+    return {"slots": [(x["workers"], x["slot"]) for x in st], "inconclusive": [x["inconclusive"] for x in st],
+            "allowance_rerun": [x["allowance_rerun"] for x in st], "ended_by": [x["ended_by"] for x in st],
+            "allowances": [x["allowance_usd"] for x in st], "reserved_within": all(
+                x["reserved_usd"] <= x["allowance_usd"] for x in st),
+            "rerun_fresh": not (set(st[0]["blocks"]) & set(st[1]["blocks"])), "level": s["level"],
+            "halted": s["halted"], "stage_allowances": [x["allowance_usd"] for x in TIGHT["stages"]]}
 
 
 check("allowance", allowance)
+
+
+def hidden(which):
+    """A served-provider change that arrives after the try's own end (STAGE_TIME or STAGE_ALLOWANCE), from a call
+    still in flight: the try is halted all the same (@security, X32 review, must 1)."""
+    jd = TMP / f"hidden-{which}"
+    p = PLAN if which == "time" else TIGHT
+    end = TP.STAGE_TIME if which == "time" else TP.STAGE_ALLOWANCE
+    n0 = len(GATES)
+    after = lambda: len(GATES) > n0 and GATES[-1].final == end            # noqa: E731
+    s = TP.run_probe(p, factory(lambda label, cur: Backend(meta_after=after)), 50.0, jd)
+    st = s["stages"][-1]
+    halts = [json.loads(x) for f in jd.glob("stage-*/block-*/*.jsonl") for x in f.read_text().splitlines()
+             if '"j":"halt"' in x]
+    return {"halted": s["halted"], "ended_by": st["ended_by"], "level": s["level"], "tries": len(s["stages"]),
+            "halt_records": len(halts), "halt_file": (jd / "halt.json").is_file()}
+
+
+check("hidden_time", lambda: hidden("time"))
+check("hidden_allowance", lambda: hidden("allowance"))
 
 
 def served():
@@ -343,7 +387,7 @@ APPROVAL_ROOT = TMP / "approval-root"
 
 def _approval(p, **over):
     a = dict(item="X27", go=dict(by="operator", date="2026-11-26", channel="session"),
-             d26=dict(by="PI", date="2026-11-26", channel="email"), spend_cap_usd=50,
+             d26=dict(by="PI", date="2026-11-26", channel="email"), spend_cap_usd=100,
              plan_sha256=p["plan_sha256"], security_row="2026-11-26T00:00:00Z")
     a.update(over)
     return json.dumps(a).encode()
@@ -416,7 +460,7 @@ def seeds():
         return c
     return {
         "planned_block_ok": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1, "probe"), info(1)))),
-        "unplanned_block": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(9, "probe"), info(9)))),
+        "unplanned_block": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(99, "probe"), info(99)))),
         "pilot_seed": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1, "pilot"), info(1)))),
         "confirmatory_seed": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1), info(1)))),
         "pilot_label": pscoped(SCOPE, lambda: refused(lambda: run(S.block_seed(1, "pilot"), info(1, "pilot")))),
