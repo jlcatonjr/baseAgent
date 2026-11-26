@@ -46,16 +46,13 @@ if os.environ.get("FAKE_RUNNER_FAIL") == "1":
 
 # The X10 stub's live run writes calls rows to tmp/exp2-comprehension/calls-<plan sha12>.jsonl, as the real runner
 # does: the first with FAKE_FIRST_TOKENS completion tokens ("none" leaves the key out), then FAKE_MORE further rows,
-# one every 0.3 s. SIGINT is logged, then it exits 130.
+# one every 0.3 s. It installs no SIGINT handler of its own (as the real runner installs none): Python's default
+# KeyboardInterrupt is caught at top level only to log it. FAKE_IGNORE_INT=1 makes it ignore SIGINT.
 X10_STUB = STUB + """
 import json, pathlib, signal, time
-def _int(*_):
-    if log:
-        with open(log, "a") as f:
-            f.write("INTERRUPTED\\n")
-    sys.exit(130)
-signal.signal(signal.SIGINT, _int)
-if "--live" in sys.argv:
+if os.environ.get("FAKE_IGNORE_INT") == "1":
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+def _live():
     calls = pathlib.Path("tmp/exp2-comprehension") / ("calls-" + PLAN[:12] + ".jsonl")
     calls.parent.mkdir(parents=True, exist_ok=True)
     first = os.environ.get("FAKE_FIRST_TOKENS", "100")
@@ -68,6 +65,16 @@ if "--live" in sys.argv:
             f.flush()
             time.sleep(0.3)
     print("LIVE DONE")
+if "--live" in sys.argv and os.environ.get("FAKE_LIVE_EXIT"):
+    sys.exit(int(os.environ["FAKE_LIVE_EXIT"]))
+if "--live" in sys.argv:
+    try:
+        _live()
+    except KeyboardInterrupt:
+        if log:
+            with open(log, "a") as f:
+                f.write("INTERRUPTED\\n")
+        sys.exit(130)
 """
 
 
@@ -147,8 +154,9 @@ class Repo:
         return self.log.read_text().splitlines() if self.log.exists() else []
 
 
-def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0):
-    """Run argv under a pseudo-terminal (controlling tty); type `answer` when a [y/N] prompt appears."""
+def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0, ctrl_c_after: bytes | None = None):
+    """Run argv under a pseudo-terminal (controlling tty); type `answer` when a [y/N] prompt appears, and Ctrl-C once
+    `ctrl_c_after` has appeared in the output."""
     pid, fd = pty.fork()
     if pid == 0:                                                  # child
         try:
@@ -169,6 +177,9 @@ def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0):
         if answer is not None and not sent and b"[y/N] " in buf and b"(ASSUME_YES)" not in buf:
             os.write(fd, answer.encode() + b"\n")
             sent = True
+        if ctrl_c_after is not None and ctrl_c_after in buf:
+            os.write(fd, b"\x03")                                    # the terminal's SIGINT to the foreground group
+            ctrl_c_after = None
     else:
         os.kill(pid, 9)
     _, status = os.waitpid(pid, 0)
@@ -176,8 +187,9 @@ def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0):
     return os.waitstatus_to_exitcode(status), buf.decode("utf-8", "replace").replace("\r\n", "\n")
 
 
-def go(repo: Repo, *args, answer=None, **env):
-    return run_pty(["/bin/bash", "-p", str(repo.script), *args], repo.env(**env), answer=answer)
+def go(repo: Repo, *args, answer=None, ctrl_c_after=None, **env):
+    return run_pty(["/bin/bash", "-p", str(repo.script), *args], repo.env(**env), answer=answer,
+                   ctrl_c_after=ctrl_c_after)
 
 
 # ---------------------------------------------------------------------------------------------------- static checks
@@ -470,7 +482,7 @@ def test_x10_untracked_approval_refused(tmp_path):
     assert repo.runner_calls() == []
 
 
-def test_x10_two_plans_get_two_worktrees(tmp_path):
+def test_x10_worktree_named_by_plan(tmp_path):
     repo = Repo(tmp_path)
     c = repo.x10_approve()
     assert go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=c)[0] == 0
@@ -494,12 +506,17 @@ def test_first_reply_unsupported_item_refused(tmp_path):
     assert rc != 0 and "X27 does not support" in out
 
 
-def _x10_live(tmp_path, first_tokens, **env):
+def _x10_live(tmp_path, first_tokens, ctrl_c_after=None, stored=None, **env):
     repo = Repo(tmp_path)
     (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
     c = repo.x10_approve(first=4096)
+    if stored is not None:                                   # a resume: an earlier run's calls file is already there
+        assert go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=c)[0] == 0
+        f = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
+        f.parent.mkdir(parents=True)
+        f.write_text(stored)
     rc, out = go(repo, "--setting", "default", answer="y", ITEM="X10", COMMIT=c, FAKE_FIRST_TOKENS=first_tokens,
-                 **env)
+                 ctrl_c_after=ctrl_c_after, **env)
     calls = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
     rows = calls.read_text().splitlines() if calls.exists() else []
     return repo, rc, out, rows
@@ -515,14 +532,51 @@ def test_first_reply_within_bound_runs_on(tmp_path):
 
 def test_first_reply_over_bound_interrupts(tmp_path):
     repo, rc, out, rows = _x10_live(tmp_path, "4097", FAKE_MORE="20")
-    assert rc != 0 and "used 4097 completion tokens, more than 4096; the run was interrupted" in out
+    assert rc != 0 and "used 4097 completion tokens, more than 4096; the run was stopped" in out
     assert "INTERRUPTED" in repo.runner_calls() and "LIVE DONE" not in out
     assert len(rows) < 21
 
 
+def test_first_reply_over_bound_stops_a_runner_ignoring_sigint(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "4097", FAKE_MORE="200", FAKE_IGNORE_INT="1")
+    assert rc != 0 and "more than 4096; the run was stopped" in out and "LIVE DONE" not in out
+    assert len(rows) < 100                                   # SIGTERM after 5 s, well before the 60 s of rows
+
+
+def test_ctrl_c_stops_the_watched_runner(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "100", ctrl_c_after=b"the run goes on", FAKE_MORE="200")
+    assert rc != 0 and "LIVE DONE" not in out
+    assert "INTERRUPTED" in repo.runner_calls()
+    assert len(rows) < 100
+
+
+def test_resume_over_bound_stored_reply_refused_before_launch(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "100", stored='{"id": "q", "i": 0, "completion_tokens": 5000}\n')
+    assert rc != 0 and "used 5000 completion tokens, more than 4096; nothing was run" in out
+    assert all("--live" not in c for c in repo.runner_calls()) and len(rows) == 1
+
+
+def test_resume_within_bound_stored_reply_resumes(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "100", stored='{"id": "q", "i": 0, "completion_tokens": 300}\n')
+    assert rc == 0 and "the stored first reply used 300 completion tokens (<= 4096); the run resumes" in out
+    assert "LIVE DONE" in out
+
+
+def test_runner_ending_before_a_reply_is_reported(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "100", FAKE_LIVE_EXIT="4")
+    assert rc == 4 and "the runner ended (exit 4) before recording a reply" in out and rows == []
+
+
+def test_calls_dir_matches_the_runner():
+    src = (SCRIPT.parents[2] / X10_RUNNER).read_text()
+    assert 'OUT_DIR = ROOT / "tmp" / "exp2-comprehension"' in src
+    assert "CALLS_DIR=tmp/exp2-comprehension" in SCRIPT.read_text()
+    assert 'f"calls-{plan_sha[:12]}.jsonl"' in (SCRIPT.parents[2] / "experiments/exp2/_paid_pilot.py").read_text()
+
+
 def test_first_reply_missing_count_interrupts(tmp_path):
     repo, rc, out, rows = _x10_live(tmp_path, "none", FAKE_MORE="20")
-    assert rc != 0 and "completion_tokens is missing" in out
+    assert rc != 0 and "completion_tokens is missing" in out and "the run was stopped" in out
     assert "INTERRUPTED" in repo.runner_calls()
 
 
@@ -531,8 +585,7 @@ MUTANTS = {
     # the plan-hash comparison: accept a mismatch
     "plan-hash": ('if [[ "$DRY" != "$APPROVED" ]]; then', 'if [[ "$DRY" == "$APPROVED" && 0 == 1 ]]; then'),
     # the byte-identity check: never compares
-    "byte-identity": ('/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$DST is not',
-                      'true /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$DST is not'),
+    "byte-identity": ('/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") || die "$why"', 'true /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") || die "$why"'),
     # the terminal check: dropped
     "terminal": ('[[ -t 0 && -t 1 ]] || die', '[[ 1 ]] || die'),
     # the untracked-file check on a reused worktree: never fires
@@ -542,8 +595,7 @@ MUTANTS = {
     # the first-reply bound: never exceeded
     "first-reply": ('if (( t > FIRST_MAX )); then', 'if (( 0 )); then'),
     # X10's tracked-copy identity check: never compares
-    "x10-identity": ('/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$APPROVAL at',
-                     'true /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$APPROVAL at'),
+    "x10-identity": ('/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") || die "$why"', 'true /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") || die "$why"'),
 }
 
 
@@ -606,4 +658,4 @@ def test_mutant_x10_identity_is_caught(tmp_path):
     repo = Repo(tmp_path, script=_mutant(tmp_path, "x10-identity"))
     repo.x10_approve()
     rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10")   # at C: the old tracked approval
-    assert "not byte-identical" not in out                    # the mutant skips what the original refuses
+    assert rc == 0 and "not byte-identical" not in out                    # the mutant skips what the original refuses

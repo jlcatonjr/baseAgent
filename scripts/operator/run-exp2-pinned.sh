@@ -1,6 +1,7 @@
 #!/bin/bash -p
 # OPERATOR-ONLY: run an approved Experiment 2 paid plan (X27 throughput probe, X15 planning pilot or an X10 battery
-# plan) from a detached checkout of exactly the commit its approval was hashed on (X27, X15) or will be read at (X10).
+# plan) from a detached checkout of one stated commit: for X27 and X15 the commit the approval's plan was hashed on; for
+# X10 the dev/main commit that carries the approval (see below).
 #
 # Why. The probe's and the pilot's plan hashes include the checkout's git HEAD (`identity.v02_head`, the code
 # identity's `harness_head`), so the PI approves a plan_sha256 taken on one stated commit C. The approval file lands on
@@ -19,9 +20,11 @@
 #
 # First-reply gate (the PI's condition on P-d, D5-01): an approval may carry `first_reply_max_completion_tokens`
 # (a positive integer; only X10 supports it). The live runner then runs as a child, and the script watches its calls
-# file; if the first recorded reply used more completion tokens than that, or its count is missing, the script
-# interrupts the runner (SIGINT) and stops. The call in flight when it does may still be paid; the ledger holds it at
-# its worst case. A resume after such a stop needs the PI's word.
+# file; if the run's first recorded reply used more completion tokens than that, or its count is missing, the script
+# stops the runner (SIGINT, then SIGTERM after 5 s, then SIGKILL after 5 more) and stops itself. The call in flight
+# when it does may still be paid; the ledger holds it at its worst case. On a resume the gate re-checks the run's first
+# reply (the calls file is appended to), so a run the gate stopped stays stopped here: going on needs the PI's word
+# and a new approval.
 #
 # Usage (from your own terminal, never an agent session):
 #   ITEM=X27|X15|X10 COMMIT=<40-hex> [CHECK_ONLY=1] [ASSUME_YES=1] /bin/bash -p scripts/operator/run-exp2-pinned.sh [args]
@@ -46,8 +49,8 @@
 #   8. an existing <worktree>/.env must be a symlink whose readlink is <main>/.env, or the script refuses;
 #      one confirmation; the runner reads the key from <worktree>/.env, so if that is absent and the main checkout has
 #      a .env, a symlink to it is made (the script never opens .env; the runner reads it after its own gates);
-#   9. exec the runner with --live in the worktree, EXP2_FRAMEWORK=checkout (under the first-reply gate, if the
-#      approval sets one: run as a child and watched, as above).
+#   9. exec the runner with --live in the worktree, EXP2_FRAMEWORK=checkout; under a first-reply gate, run it as a
+#      watched child instead, as above.
 #
 # Conventions (.claude/CLAUDE.md, operator decision 2026-10-19): ASSUME_YES=1 answers the one y/N, prints
 # `<question> [y/N] y (ASSUME_YES)` and appends it to the gitignored tmp/operator/assume-yes.log in the main checkout;
@@ -119,15 +122,18 @@ echo "commit $SHA12 is on $ON"
 
 # ---- 3. the approval on origin/main --------------------------------------------------------------------------------
 g -C "$REPO" cat-file -e "origin/main:$APPROVAL" 2>/dev/null || die "no approval on origin/main at $APPROVAL"
-APPROVED="$(g -C "$REPO" show "origin/main:$APPROVAL" | "$PY" -I -c 'import json,sys; v=json.load(sys.stdin).get("plan_sha256"); print(v if isinstance(v,str) else "")')" \
+# One line: the plan_sha256 (or empty), a space, then the first-reply bound as "ok:<n>", "none" or "bad".
+fields="$(g -C "$REPO" show "origin/main:$APPROVAL" | "$PY" -I -c '
+import json, sys
+a = json.load(sys.stdin)
+v, f = a.get("plan_sha256"), a.get("first_reply_max_completion_tokens")
+print((v if isinstance(v, str) and v and " " not in v else "-") + " "
+      + ("none" if f is None else ("ok:%d" % f if type(f) is int and f > 0 else "bad")))')" \
   || die "the approval on origin/main is not readable JSON"
+APPROVED="${fields%% *}"; FIRST_MAX="${fields#* }"
 [[ "$APPROVED" =~ ^[0-9a-f]{64}$ ]] || die "the approval's plan_sha256 is missing or not 64 hex: '${APPROVED}'"
 echo "approval $APPROVAL on origin/main: plan_sha256 $APPROVED"
-FIRST_MAX="$(g -C "$REPO" show "origin/main:$APPROVAL" | "$PY" -I -c '
-import json, sys
-v = json.load(sys.stdin).get("first_reply_max_completion_tokens")
-print("" if v is None else ("ok:%d" % v if type(v) is int and v > 0 else "bad"))')" \
-  || die "the approval on origin/main is not readable JSON"
+[[ "$FIRST_MAX" != none ]] || FIRST_MAX=""
 [[ "$FIRST_MAX" != bad ]] || die "the approval's first_reply_max_completion_tokens must be a positive integer"
 FIRST_MAX="${FIRST_MAX#ok:}"
 if [[ -n "$FIRST_MAX" ]]; then
@@ -167,7 +173,6 @@ DST="$WT/$APPROVAL"
 if [[ "$TRACKED" == 1 ]]; then
   g -C "$WT" ls-files --error-unmatch -- "$APPROVAL" >/dev/null 2>&1 \
     || die "$APPROVAL is not tracked at $SHA12: an $ITEM plan runs at the dev/main commit that synced its approval in"
-  [[ ! -L "$DST" ]] || die "$DST is a symlink (refused)"
 elif g -C "$WT" ls-files --error-unmatch -- "$APPROVAL" >/dev/null 2>&1; then
   die "$APPROVAL is tracked at $SHA12: that commit already carries an approval file, so the copy from origin/main
 would modify a tracked (hashed) path. The approval must land on main after the commit it hashes; check COMMIT."
@@ -181,12 +186,11 @@ if [[ "$TRACKED" != 1 && ! -e "$DST" ]]; then
   echo "approval copied from origin/main"
 fi
 if [[ "$TRACKED" == 1 ]]; then
-  /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \
-    || die "$APPROVAL at $SHA12 is not byte-identical to origin/main's (sync main into dev/main first; check COMMIT)"
+  why="$APPROVAL at $SHA12 is not byte-identical to origin/main's (sync main into dev/main first; check COMMIT)"
 else
-  /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \
-    || die "$DST is not byte-identical to origin/main:$APPROVAL (an older copy? remove it yourself and re-run)"
+  why="$DST is not byte-identical to origin/main:$APPROVAL (an older copy? remove it yourself and re-run)"
 fi
+/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") || die "$why"
 echo "approval copy is byte-identical to origin/main"
 
 # ---- 6. the dry run at COMMIT --------------------------------------------------------------------------------------
@@ -238,32 +242,58 @@ with open(sys.argv[1]) as f:
     else:
         print("none")' "$CALLS"
 }
+# gate_state: "wait" (no complete first row yet), "ok <n>" (within the bound), or "stop <why>".
+gate_state() {
+  local t
+  [[ -s "$CALLS" ]] || { echo wait; return; }
+  t="$(first_tokens)" || t=missing
+  case "$t" in
+    none|partial|"") echo wait ;;
+    *[!0-9]*) echo "stop the first reply's completion_tokens is missing ('$t')" ;;
+    *) if (( t > FIRST_MAX )); then echo "stop the first reply used $t completion tokens, more than $FIRST_MAX"
+       else echo "ok $t"; fi ;;
+  esac
+}
+checked=""
+# A resume: check the stored first reply BEFORE the runner starts (@security, condition 3).
+st="$(gate_state)"
+case "$st" in
+  stop\ *) die "first-reply gate: ${st#stop }; nothing was run (going on needs the PI's word)" ;;
+  ok\ *) echo "first-reply gate: the stored first reply used ${st#ok } completion tokens (<= $FIRST_MAX); the run resumes"
+        checked=1 ;;
+esac
 exec 3<&0                                       # a background job's stdin is /dev/null; the runner needs the terminal
-"${run_env[@]}" "$PY" -E "$RUNNER" "$@" --live <&3 &
+# Bash starts a background job with SIGINT ignored (no job control), and Python then installs no KeyboardInterrupt
+# handler; the shim restores SIGINT's default disposition before exec'ing the runner, so SIGINT stops it.
+"${run_env[@]}" "$PY" -I -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execv(sys.argv[1], sys.argv[1:])' \
+  "$PY" -E "$RUNNER" "$@" --live <&3 &
 child=$!
 trap 'kill -INT "$child" 2>/dev/null || true' INT TERM
-checked=""
+gone() { ! kill -0 "$child" 2>/dev/null; }
+stop_child() {     # SIGINT, then SIGTERM after 5 s, then SIGKILL after 5 more; returns once the child is gone
+  local sig n
+  for sig in INT TERM KILL; do
+    kill -"$sig" "$child" 2>/dev/null || true
+    for ((n = 0; n < 25; n++)); do gone && break; /bin/sleep 0.2; done
+    gone && break
+  done
+  wait "$child" 2>/dev/null || true
+}
 while [[ -z "$checked" ]]; do
-  alive=1; kill -0 "$child" 2>/dev/null || alive=0
-  if [[ -s "$CALLS" ]]; then
-    t="$(first_tokens)" || t=missing
-    case "$t" in
-      none|partial) ;;
-      missing|*[!0-9]*)
-        kill -INT "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true
-        die "first-reply gate: the first reply's completion_tokens is missing ('$t'); the run was interrupted" ;;
-      *)
-        if (( t > FIRST_MAX )); then
-          kill -INT "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true
-          die "first-reply gate: the first reply used $t completion tokens, more than $FIRST_MAX; the run was interrupted (resume only with the PI's word)"
-        fi
-        echo "first-reply gate: the first reply used $t completion tokens (<= $FIRST_MAX); the run goes on"
-        checked=1 ;;
-    esac
-  fi
+  alive=1; gone && alive=0
+  st="$(gate_state)"
+  case "$st" in
+    stop\ *) stop_child; die "first-reply gate: ${st#stop }; the run was stopped (going on needs the PI's word)" ;;
+    ok\ *) echo "first-reply gate: the first reply used ${st#ok } completion tokens (<= $FIRST_MAX); the run goes on"
+          checked=1 ;;
+  esac
   [[ -n "$checked" || "$alive" == 1 ]] || break
   /bin/sleep 0.2
 done
-rc=0; wait "$child" || rc=$?
+rc=0
+while :; do                                     # a trapped signal interrupts `wait`; wait again until the child is gone
+  if wait "$child"; then rc=0; else rc=$?; fi
+  gone && break
+done
 [[ -n "$checked" ]] || printf 'first-reply gate: the runner ended (exit %s) before recording a reply\n' "$rc"
 exit "$rc"
