@@ -378,10 +378,11 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # Recorded on the base this branch sits on, before the probe scope (dev/main b0e024e5, after #512), with the code
 # identity pinned: the probe scope must leave the pilot's and the confirmatory runner's plans unchanged apart from
 # the code identity. CONF_SHAPE and CONF_PINNED re-recorded on #516 (the registration draft, a confirmatory gate source,
-# names the probe's $570 ceiling); PILOT_PINNED is unchanged.
-PILOT_PINNED = "d4e5601e39b2ee2d65cd384142a10543a91ab01897165c5a46820ac4a6bbecd4"
-CONF_SHAPE = "bbad69478a1315b497fd5bcc6f61880fd78b16cb47baa5e9c34133da7246a58d"
-CONF_PINNED = "93f64bd235bf8351e1b0cbfa6926ef8a8c39ead2c74ebe7e5fd77ba412f78b31"
+# names the probe's $570 ceiling); all three re-recorded on the PI's X29 adoption (the configuration, a gate source of
+# both plans, sets llm.concurrency.x29_adopted; the registration is draft 5).
+PILOT_PINNED = "a0b02f0b87c34ce1d5197f5e52a39b629e30df67c01480f92c20072539943719"
+CONF_SHAPE = "8673fb03549a5a45a9248fe5576b95d43b18e68214b0f3ff07620445ab32b4f5"
+CONF_PINNED = "1c26b2c4cea62f51695cfdfaa8dbc9a0467caf72cbbf40a1ab4fd2ae9cf0ccdb"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
