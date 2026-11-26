@@ -36,9 +36,12 @@ class Journal:
         self._canon = science().canon
 
     def write(self, rec):
+        """Append `rec` as one line in the simulation's canonical form (`canon`), flushed and synced to disk before
+        returning."""
         self.f.write(self._canon(rec) + '\n'); self.f.flush(); os.fsync(self.f.fileno())
 
     def close(self):
+        """Close the journal's file."""
         self.f.close()
 
 

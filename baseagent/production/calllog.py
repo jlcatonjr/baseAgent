@@ -171,6 +171,7 @@ class CallLog:
         return self.f
 
     def close(self):
+        """Close the call log's file."""
         self.f.close()
 
 

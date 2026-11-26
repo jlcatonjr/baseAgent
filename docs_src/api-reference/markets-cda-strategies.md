@@ -78,7 +78,7 @@ and, if its own quote crossed, books at once. `strategy.quote` may return None (
 
 **Members**
 
-- `step() -> None`
+- `step() -> None` — One turn. An inactive trader does nothing; a trader whose standing order was filled books the fill; otherwise it quotes `decide()` (None posts nothing) and books at once if the quote crosses.
 - `settle(price) -> None` — Book one unit at `price` (public wrapper over the harness's `ZITrader._settle`).
 - `decide()` — This trader's quote now (no submission). Used by `step` and by the call institution.
 - `on_shout(ev) -> None` — ShoutFeed listener: forward public events to a learning strategy.

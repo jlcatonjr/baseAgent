@@ -72,8 +72,8 @@ What is documented here is public; anything undocumented, and every `_name`, is 
     `render_prompt`);
     `baseagent.markets.cda.v15`: `run`, `canonical_sha`, `recorded_sha`, `resolve_arm`, `WORLDS`, `ARMS`, documented
     against `docs/specs/cda-v15.spec.md`. What the v15 specification leaves open is not promised here.
-- **Experiment 1's production layer** (0.2), `baseagent.production`: `bind`, `science`, `call_record`,
-  `item_set_hash`, `science_module`; `baseagent.production.decider`: `Decider`, `make`, `MediatedClient`,
+- **The production layer** (0.2; it serves Experiment 1 and, experimentally, Experiment 2), `baseagent.production`:
+  `bind`, `science`, `call_record`, `item_set_hash`, `science_module`; `baseagent.production.decider`: `Decider`, `make`, `MediatedClient`,
   `EndowedClient`, `endowment_custody`, `RecordedClient`, `InfrastructureInterrupt`, `CustodyError`,
   `check_trader_budget`; `baseagent.production.journal`: `Journal`, `resume_from_journal`, `finalize_journal`,
   `scan_journal`, `read_journal`; `baseagent.production.identity`: `compose`, `require_verified_harness`,
@@ -121,6 +121,23 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
   driver a 0.2 module or the reverse. Run each in its own process (`tests/test_api_02.py` checks that the clone wins
   when it is first on the path).
 - LLM-augmented paths (live model calls, Goose, the OpenRouter backends).
+- **The production layer's internal modules.** These are internal to the production runners (Experiment 1's paid
+  runner and Experiment 2's driver and confirmatory runner), are not part of the public surface above, and may change
+  in any release:
+  - `baseagent.production.llm_runner`: the paid-run coordinator and writer and its production entry points
+    (Experiment 1's; Experiment 2's driver uses its endowment custody, `for_run`, and its `require_verified`, which
+    reaches Experiment 2's paid gate);
+  - `baseagent.production.failure_labels`: a descriptive second axis on the reliability screen's unusable replies,
+    which never decides usability;
+  - `baseagent.production.script_custody`: Experiment 2's custody adapter, the sealed per-trader decision seam through
+    which a script trader's card reaches the decider;
+  - `baseagent.production.script_controls`: Experiment 2's offline control backends (the placebo and obedient
+    controls and the traders' twin RNG streams);
+  - `baseagent.production.spend`: the spend controls of paid runs from the installed wheel (the worst-case bound of a
+    call and the append-only run ledger) used by Experiment 2's confirmatory runner.
+- `baseagent.script_mode` (`ScriptModeMixin`, `script_options_from`): an internal helper the built-in seams' LLM agents
+  and models share. Seam authors use the script harness's own API (`augment.script.check_style`, `configure_agent`
+  and `ask_card`; experimental, below) instead.
 - **Analytics, experimental since 2026-10-30** (the VisualizationAndTrace analytics report, doc 06): <!-- source: Projects/VisualizationAndTrace/06-analytics-applications-for-baseagent.md -->
   `baseagent.analytics` (declarations, collection, run records, the batch runner, `OutputDir`, and
   `baseagent.analytics.results`: the registry of results folders, `record` and the read-only server), the schemas

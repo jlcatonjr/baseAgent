@@ -30,7 +30,7 @@
   {
    "evidence": [
     {
-     "lines": "313",
+     "lines": "315",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -42,7 +42,7 @@
   {
    "evidence": [
     {
-     "lines": "112",
+     "lines": "114",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -54,7 +54,7 @@
   {
    "evidence": [
     {
-     "lines": "108",
+     "lines": "110",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -66,7 +66,7 @@
   {
    "evidence": [
     {
-     "lines": "172",
+     "lines": "182",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "413",
+     "lines": "415",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "507",
+     "lines": "509",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "419",
+     "lines": "421",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "509",
+     "lines": "511",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "449",
+     "lines": "451",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "415",
+     "lines": "417",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -162,7 +162,7 @@
   {
    "evidence": [
     {
-     "lines": "144",
+     "lines": "146",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -174,7 +174,7 @@
   {
    "evidence": [
     {
-     "lines": "144",
+     "lines": "146",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -266,7 +266,7 @@
    "evidence": [
     {
      "expect": "def _period_kevin",
-     "lines": "410-413",
+     "lines": "412-415",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -279,7 +279,7 @@
    "evidence": [
     {
      "expect": "def randint",
-     "lines": "30-33",
+     "lines": "31-34",
      "path": "baseagent/model.py"
     }
    ],
@@ -292,7 +292,7 @@
    "evidence": [
     {
      "expect": "def order",
-     "lines": "30-33",
+     "lines": "32-35",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -305,7 +305,7 @@
    "evidence": [
     {
      "expect": "def quote",
-     "lines": "142-145",
+     "lines": "144-147",
      "path": "baseagent/markets/cda/strategies.py"
     }
    ],
@@ -331,7 +331,7 @@
    "evidence": [
     {
      "expect": "def fill_for",
-     "lines": "104-107",
+     "lines": "107-110",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -344,7 +344,7 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "214-217",
+     "lines": "224-227",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -395,7 +395,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "064b003df561af3b9ae7b3fbfdad382043502a503482e20afa533a146aff9602",
+  "inputs_sha256": "31cdcb96ce00fcb593191cfafdc03b2c5f165388fc373cfd36500000ee3c87c2",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

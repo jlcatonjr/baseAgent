@@ -67,13 +67,13 @@ rate; report stop and ticks alongside efficiency (each trace frame carries them)
 
 - `native_book() -> list` — [bid price, bid owner aid, ask price, ask owner aid] (nulls when a side is empty) — the v15 `bk`.
 - `run_period() -> list` — Run one period under the model's institution; return its transaction prices.
-- `run(periods: int) -> list[dict]`
-- `fallback_rate() -> float`
+- `run(periods: int) -> list[dict]` — Run `periods` periods (`run_period`), emit the `end` event with every trader's wealth to the recorder when one is attached, and return `period_records`, the records of every period run so far.
+- `fallback_rate() -> float` — Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over `llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`).
 - `no_decision_rate() -> float` — Share of LLM-tier decisions that chose nothing (since 1.2): `no_decisions` over all three outcomes.
 - `assert_llm_ran() -> None` — H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices.
 - `efficiency() -> float | None` — Mean per-period efficiency over the periods run so far.
-- `metadata() -> dict`
-- `trace() -> CDATrace`
+- `metadata() -> dict` — The run's settings as a JSON-plain dict: the institution and information treatment, the LLM settings, the strategy counts, the market's parameters and equilibrium, and the period-rule, stop and membership options (`menu_order` and `llm_seam` only when not the default). `trace()` records it.
+- `trace() -> CDATrace` — The periods run so far as a `baseagent-trace/v1` trace with `metadata()` on top: one frame per period (efficiency, trades, mean price, stop code, ticks, late bookings) and a `trade` event per transaction price.
 - `menu_for(role: str, valuation: int, unconstrained: bool=False) -> list[int]` — The price menu of a trader with this role and valuation: the institution's menu over its legal range (no-loss, or the whole band when unconstrained). A public read of the model's rules; no state changes.
 
 ---

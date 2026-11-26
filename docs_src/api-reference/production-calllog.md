@@ -44,6 +44,6 @@ already has a reply for the same prompt; `journal()` gives the underlying journa
 
 - `ask(client, key, ps, text, retries=S.CFG['llm']['infra_retries'])` — The item's reply: from the record if one was received for this same prompt, otherwise asked (up to 1 + retries attempts, each recorded). Returns (reply or None after persistent failure or a refusal by the gate, attempts).
 - `journal` *(property)* — The record's journal (the coordinator writes a halt record into it: P3 deliverable 6).
-- `close()`
+- `close()` — Close the call log's file.
 
 ---

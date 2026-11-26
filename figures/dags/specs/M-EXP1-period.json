@@ -245,7 +245,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "559",
+     "lines": "578",
      "expect": "def run_period"
     }
    ],

@@ -6,8 +6,28 @@ private and is never published.
 
 ## [Unreleased]
 
+### Added
+- `baseagent/production/spend.py` (internal; Experiment 2's confirmatory runner, #481, and concurrent runs, #496): the
+  spend controls of paid runs from the installed wheel, namely the worst-case bound of one call (`worst_case`) and the
+  append-only, locked run ledger (`RunLedger`). `experiments/harness/k2_preflight.py` and `_live_spend.py` import
+  their spend arithmetic from it. It is not a public name.
+
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
+
+### Documentation
+- `STABILITY.md` now states that `baseagent.production.llm_runner`, `failure_labels`, `script_custody`,
+  `script_controls` and `spend` are internal to the production runners, and that `baseagent.script_mode`
+  (`ScriptModeMixin`, `script_options_from`) is an internal helper of the built-in seams (operator rulings of
+  25 November 2026). None of them was ever on the public surface; nothing changes in code.
+- The script-harness guide no longer recommends `ScriptModeMixin` to seam authors; it points to `augment.script`'s
+  `check_style`, `configure_agent` and `ask_card`. It documents the CLI's `--module`, `--out`, `--golden` and
+  `--write` options and the card pins (`pin_for`, `require_pin`, `require_pins`, `TemplatePin`,
+  `extra_text_hashes`), and replaces its link to a repository-only note with on-site text.
+- The production layer's docstrings, `STABILITY.md` and the API reference describe it as serving Experiment 1 and
+  Experiment 2; one-line docstrings were added to public members that had none (docstring-only).
+- The public changelog now leaves out every path in the repository's references folder, not only the handoffs (a
+  test guards it).
 
 ## [1.2.0] - 2026-11-20
 
@@ -53,7 +73,8 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
     a run parameter recorded in the pin, not hashed into the template.
   - **Extras' text is pinned.** A requested extra block's extractor source and declared `wording` enter
     `template_sha256`, not only its name. Templates without extras hash exactly as before.
-  - **The paid gate.** `identity.require_paid_exp2`, reached from `llm_runner.require_verified`, refuses a draft
+  - **The paid gate.** `identity.require_paid_exp2`, reached from `llm_runner.require_verified` (internal, not a
+    public name), refuses a draft
     configuration, open `pending_decisions`, a pin mismatch, another Python or renderer version, a missing spend cap,
     an Experiment 1 identity or approval, and an approval that does not bind `APPROVAL_FIELDS_EXP2` (the 0.2 fields plus
     the card pins, the Python and renderer versions and `spend_cap_usd_per_run`). `require_approval` gains keyword-only
@@ -74,7 +95,8 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
 - **The Experiment 2 production driver** (experimental, plan P03; #424).
   `Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py` runs script traders under the production layer (custody,
   a journal entry before each call, budget, gate, replay and resume), with the eight cells, the X20 controls and blocks.
-  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py`.
+  - `baseagent/production/script_custody.py` (the sealed per-trader decision seam) and `script_controls.py` (the
+    offline control backends), both internal.
   - `augment.script.RunHalt` and `decide_via_seam`. `ScriptCDATrader` uses a granted seam and never falls back;
     `SCRIPT_ENTRY` also guards the spend cap and the endowment.
   - `llm_runner.for_run` gives endowment custody for `CUSTODY = 'script-endowment'`.
@@ -109,8 +131,8 @@ breaks announced for 2.0 stay announced for 2.0 (`STABILITY.md`). No Experiment 
   - **Docs that import from the code.** The guide `docs_src/guides/script-harness.md` includes a golden card, a seam
     reference generated from the seam declarations and rule functions (`docs --check` is tested), and a usage example
     the tests run. The contract is rendered as the page `reference/script-card-spec.md`.
-  - **Agent support.** The skill `.claude/skills/script-harness/` and the read-only, unrostered agent
-    `@harness-architect`.
+  - **Agent support.** The skill `.claude/skills/script-harness/` and the read-only agent `@harness-architect`
+    (rostered on 2026-11-17).
 - **Script-card assurance** (`augment.script`). Each guarantee below is enforced at every render unless marked as a test:
   - **The running code.** A card's code is read once from its file and must compile to the running code object
     (`StaleSourceError`).

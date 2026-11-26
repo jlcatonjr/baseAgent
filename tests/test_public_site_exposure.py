@@ -308,6 +308,18 @@ def test_changelog_roles_cover_every_denied_name():
             assert not re.search(rx, text), f"{name}: the public changelog would keep it: {text!r}"
 
 
+def test_public_changelog_keeps_no_internal_path():
+    """Every internal path the site-wide denylist names, and every repository `references/` path (pin evidence,
+    releases, bridges, handoffs), is stripped from the public changelog; `_INTERNAL` covers at least the denylist."""
+    b = _build_api_site()
+    text = b.render_public_changelog()
+    for label, rx in PATTERNS.items():
+        if label.startswith("path: "):
+            assert not re.search(rx, text), f"the public changelog keeps a {label} path"
+    left = re.findall(r"[\w./-]*references/[\w./*{},-]*", text)
+    assert not left, f"the public changelog keeps repository references/ paths: {sorted(set(left))[:5]}"
+
+
 def test_the_hook_strips_bib_source_lines_after_the_build(tmp_path):
     spec = importlib.util.spec_from_file_location("strip_hook", ROOT / "docs_hooks" / "strip_source_comments.py")
     hook = importlib.util.module_from_spec(spec)

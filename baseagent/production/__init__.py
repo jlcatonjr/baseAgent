@@ -1,25 +1,38 @@
-"""Experiment 1's production layer (Agentic Capital), maintained by the harness (K9 step 3; spec Part A, A12).
+"""The production layer of the Agentic Capital experiments, maintained by the harness (K9 step 3; spec Part A, A12).
 
-Experiment 1 keeps its science in its own `experiment1/` directory: the market worlds and the
-period driver with its per-period checks (`sim/ac_sim.py`), the prompts, the reliability-screen panel and the
-diagnostics' statistics (`sim/screen.py`, `sim/diagnostics.py`), the control runs and the pre-registered analysis.
-This package holds the production layer that the experiment's own code used to carry, moved here unchanged in
-behaviour (Experiment 1's 136 tests are the acceptance gate):
+It serves Experiment 1 (its paid runs, screens and diagnostics) and, experimentally, Experiment 2 (its script-mode
+driver, its controls and its confirmatory runner). Each experiment keeps its science in its own directory: for
+Experiment 1, `experiment1/` holds the market worlds and the period driver with its per-period checks
+(`sim/ac_sim.py`), the prompts, the reliability-screen panel and the diagnostics' statistics (`sim/screen.py`,
+`sim/diagnostics.py`), the control runs and the pre-registered analysis. This package holds the production layer that
+Experiment 1's own code used to carry, moved here unchanged in behaviour (Experiment 1's 136 tests are the acceptance
+gate), and the parts added for Experiment 2:
 
   * `identity.py`: the pinned harness files and the composition of the code identity from its science, production
-    and harness parts (K-b), and the verified-harness check for paid work;
+    and harness parts (K-b), and the verified-harness check for paid work; since P02 also Experiment 2's identity
+    schema and paid gate;
   * `journal.py`: the durable run journal, its reconciliation, resumption and finalization;
   * `decider.py`: the one decider call behind which the retries, the call cap, the coordinator's gate and the
     journal's request and receipt records sit (K-a), and the model clients (mediated, recorded);
-  * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points;
+  * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points (internal);
   * `calllog.py`: the durable record of standalone calls (the screen and the reversed-menu diagnostic);
   * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e);
   * `conformance.py`: the uniformity manifest and its policy pin as the conformance gate's inputs, and the session
     assertion of each worker's sealed backend (K12 (e), (b));
   * `plans.py`: where the approved plan is recorded (inside the model directory, relative) and how the record is
-    resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2).
+    resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2);
+  * `failure_labels.py`: a descriptive second axis on the reliability screen's unusable replies, which never decides
+    usability (internal);
+  * `script_custody.py`: Experiment 2's custody adapter, the sealed per-trader decision seam through which a script
+    trader's card reaches the decider (P03; internal);
+  * `script_controls.py`: Experiment 2's offline control backends, the placebo and obedient controls and the traders'
+    twin RNG streams (P03, X20; internal);
+  * `spend.py`: the spend controls of paid runs from the installed wheel, the worst-case bound of one call and the
+    append-only run ledger (Experiment 2's confirmatory runner, E2-12; internal).
 
-The experiment imports this package from its pinned harness checkout (`experiment1/baseAgent`), so the package is part
+The internal modules are not part of the public surface (`STABILITY.md`, "Not covered").
+
+Experiment 1 imports this package from its pinned harness checkout (`experiment1/baseAgent`), so the package is part
 of the pin: `identity.compose` refuses a copy loaded from anywhere else, hashes every file of the package into the code
 identity, and the dirty check covers it.
 

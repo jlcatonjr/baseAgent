@@ -44,7 +44,7 @@ agent by agent, what each one may do:
   the model, the *authority root* that owns the world and mints every capability. In 1.x there are two limits: in
   Python the rule is enforced by the object graph, which reflection can reach around; and a `LocaleView` can hand an
   agent its neighbours' objects. In the 1.0.1 release, `LocaleView.neighbours()` returns agent objects, and an augmented
-  agent may hold such a view. From 1.1 (now on `main`, not yet released), a view minted with `expose` returns read-only
+  agent may hold such a view. From 1.1, a view minted with `expose` returns read-only
   facets, the object default warns as deprecated, and an endowment refuses an augmentation together with a raw view;
   facets become the default in 2.0.
   <!-- source: docs_src/security-model.md:17-18, :25, :27-28, :32; docs_src/reference/glossary.md:12; STABILITY.md:26-32, :146-150; CHANGELOG.md [Unreleased] (expose, DeprecationWarning, Endowment refusal; absent from [1.0.1]) -->

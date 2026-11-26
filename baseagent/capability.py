@@ -64,6 +64,8 @@ class Endowment:
                                  f"neighbour objects ({', '.join(map(repr, raw))}); mint it with expose=(...)")
 
     def get(self, name: str) -> object:
+        """The capability granted under `name`; raises `CapabilityError`, naming the granted ones, when there is
+        none."""
         try:
             return self._caps[name]
         except KeyError:
@@ -73,9 +75,11 @@ class Endowment:
             ) from None
 
     def has(self, name: str) -> bool:
+        """Whether a capability is granted under `name`."""
         return name in self._caps
 
     def names(self) -> tuple[str, ...]:
+        """The granted capability names, sorted."""
         return tuple(sorted(self._caps))
 
     def augmented(self, **more: object) -> "Endowment":

@@ -16,7 +16,7 @@ digraph "M-AX-calls" {
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];
     "capability:Endowment" [label="capability\nEndowment" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:66-69"];
-    "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:30-33"];
+    "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:31-34"];
   }
   "agent:Agent" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="2,200"];
   "axtell_firms:AxtellAgent" -> "axtell_firms:(helpers)" [style=solid color="#52514e" arrowhead=normal label="1,100"];

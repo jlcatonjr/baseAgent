@@ -27,7 +27,7 @@
    "evidence": [
     {
      "path": "baseagent/scheduler.py",
-     "lines": "27",
+     "lines": "29",
      "expect": "class RandomActivation(Scheduler)"
     }
    ],
@@ -92,7 +92,7 @@
    "evidence": [
     {
      "path": "baseagent/scheduler.py",
-     "lines": "23",
+     "lines": "25",
      "expect": "for a in self.order(agents, rng):"
     }
    ],
@@ -105,7 +105,7 @@
    "evidence": [
     {
      "path": "baseagent/model.py",
-     "lines": "88",
+     "lines": "98",
      "expect": "self._record()"
     }
    ],
@@ -120,7 +120,7 @@
    "evidence": [
     {
      "path": "baseagent/scheduler.py",
-     "lines": "24",
+     "lines": "26",
      "expect": "a.step()"
     }
    ]
@@ -208,7 +208,7 @@
    "evidence": [
     {
      "path": "baseagent/model.py",
-     "lines": "86-88",
+     "lines": "96-98",
      "expect": "self.scheduler.step(self.agents, self.rng)"
     }
    ]

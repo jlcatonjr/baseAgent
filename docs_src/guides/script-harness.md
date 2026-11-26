@@ -159,12 +159,41 @@ A plain run, or a prose LLM run, never imports `augment.script`.
 | `python -m augment.script list` | Each seam with its template hash, tools off and on |
 | `python -m augment.script render SEAM FIXTURE` | Prints a fixture's card |
 | `python -m augment.script manifest SEAM FIXTURE` | Source hashes, Python version, draws mode, card hash |
-| `python -m augment.script check` | Compares every fixture with `tests/golden/script_cards/`; fails on any difference or stale golden |
+| `python -m augment.script check` | Compares every fixture with `tests/golden/script_cards/`; fails on any difference or stale golden (`--write` rewrites the goldens) |
 | `python -m augment.script docs` | Regenerates this page's seam reference (`--check` verifies it) |
+
+Every command takes `--module MODULE`, repeatable, to load the seams that module registers instead of the default
+seam modules. `check --golden DIR` compares with (or, with `--write`, writes) the goldens in `DIR` instead of
+`tests/golden/script_cards/`. `docs --out PATH` writes the seam reference to `PATH` instead of
+`docs_src/guides/_generated/script-seams.md`.
 
 The two hashes:
 - `template_sha256` covers everything that does not depend on the state. A registered experiment pins it.
 - `card_sha256` is recorded for each decision.
+
+### Card pins
+
+A registered experiment fixes each arm's card template with a pin (`augment.script.pins`, experimental like the rest
+of the harness). A pin record is one arm's script options and the template hash they give:
+
+```json
+{"seam": "cda.zi", "tools": false, "extras": [], "draws": "live", "template_sha256": "<64 hex>"}
+```
+
+- `pin_for(spec, options)` computes a seam's pin, a `TemplatePin`, under the given options (`tools`, `extras`,
+  `draws`); `TemplatePin.record()` gives the JSON record above.
+- `require_pin(spec, options, pin)` raises `PinMismatch` unless the options are the pinned ones and the template hash
+  recomputed now equals the pinned one.
+- `require_pins(pins, modules=...)` checks a whole configuration's `{arm: pin record}` against the seams the named
+  modules register. An empty mapping, an unknown seam or any difference raises `PinMismatch`.
+- `draws` is recorded in the pin but not hashed into the template: its value never changes the template, yet a run
+  with another draws mode is another configuration.
+- A requested extra block's text is pinned too. `augment.script.card.extra_text_hashes(extractor)` hashes the
+  extractor's source and its declared `wording`, and both enter `template_sha256`. A template without extras hashes
+  as before. An extractor that is not a named function defined in a file is refused, because its text could not be
+  pinned.
+
+A pin checked at the start of a run fixes every card template of that run, so there is no per-decision check.
 
 If you change a rule function, its card changes, and `check` and `docs --check` fail. Regenerate both in the same
 commit, and say why the card changed. Never edit a card, a golden or a generated page by hand.
@@ -194,8 +223,11 @@ commit, and say why the card changed. Never edit a card, a golden or a generated
 
 `cda.zi` is the core of the next ZI-trader experiment. It is the October 2026 exploratory battery's card, made a
 framework facility, with one correction: the battery's payoff note misstated the trade price. What the framework
-provides, and what Experiment 2's registration must still decide, are listed in
-the script harness plan's Experiment 2 note (`EXPERIMENT2_HARNESS.md`).
+provides is what this page describes: the `cda.zi` card and its script trader, the RNG tool, the two draws modes, the
+per-decision record (`last_script`), the counters of decisions and no-decisions, and the card pins. What the
+framework does not decide is left to Experiment 2's registration: its arms, whether market rules are stated (an extra
+block), tools on or off and the draws mode, the wording, and the template hashes it pins (with the Python version,
+since the hash depends on `ast.unparse`).
 <!-- source: Projects/AgenticCapital/integration/agent-script-harness-2026-11-16/EXPERIMENT2_HARNESS.md -->
 
 ## Adding a seam, and the agent that audits seams
@@ -213,7 +245,12 @@ the agent team, not on this site. In short:
    - its code, inputs, legal set and wording;
    - its documentation facts: `model`, `legal_doc` and `no_decision`, which feed the generated table above;
    - fixtures.
-4. Wire the LLM agent through `ScriptModeMixin` and `ask_card`. List its step, its input methods and `prompt_style`
-   in `SCRIPT_ENTRY`, so a subclass can't skip the card.
+4. Wire the LLM agent through the script-harness API. Give its class a `script_options` attribute (None for prose)
+   and a `last_script` attribute, and derive `prompt_style` from `script_options` ("prose" while it is None, else
+   "script"). Let the model validate its `llm_prompt` and `llm_script` arguments with `augment.script.check_style`
+   and put each LLM agent in script mode with `augment.script.configure_agent`. Decide with `augment.script.ask_card`.
+   List its step, its input methods and `prompt_style` in `SCRIPT_ENTRY`, so a subclass can't skip the card.
+   (The built-in seams share this plumbing through `baseagent.script_mode`, an internal helper that is not part of
+   the script-harness API and may change without notice.)
 5. Write goldens and an obedient-model parity test.
 6. Run `python -m augment.script check --write` and `python -m augment.script docs`.

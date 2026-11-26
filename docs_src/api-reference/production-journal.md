@@ -40,8 +40,8 @@ not exist yet (or be empty); resume_from_journal() reopens an existing one after
 
 **Members**
 
-- `write(rec)`
-- `close()`
+- `write(rec)` — Append `rec` as one line in the simulation's canonical form (`canon`), flushed and synced to disk before returning.
+- `close()` — Close the journal's file.
 
 ---
 

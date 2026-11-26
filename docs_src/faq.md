@@ -11,17 +11,17 @@ an ordinary ABM agent; an LLM or a Goose harness is an optional capability a mod
 ## How do I install it?
 
 baseAgent needs Python 3.11 or later and has no runtime dependencies. It is not on PyPI. Install from a checkout with
-`pip install -e .`, or install the signed release tag `v1.0.1`. Both need collaborator access while the repository is
-private. The first model in [Install and first model](getting-started.md) uses `expose`, which is new in 1.1 and on
-`main` only, so install from `main` or a checkout of it to run that page until 1.1 is released.
-<!-- source: docs_src/getting-started.md:5-22, :33-35 (expose=()); CHANGELOG.md [Unreleased] (expose; absent from [1.0.1]) -->
+`pip install -e .`, or install the signed release tag `v1.2.0`. Both need collaborator access while the repository is
+private. The first model in [Install and first model](getting-started.md) uses `expose`, which every release from 1.1.0
+has.
+<!-- source: docs_src/getting-started.md; CHANGELOG.md [1.1.0] (expose); baseagent/_version.py -->
 
 ## Which version should I use?
 
-`1.0.1` is the latest release, on `release/1.0`; `main` is `1.1.0.dev0`. Install a signed tag, never the `release/1.0`
-branch. From 1.0.0 baseAgent follows Semantic Versioning for its public surface. The two differ on neighbours: in
-1.0.1, `LocaleView.neighbours()` returns agent objects and an augmented agent may hold such a view; from 1.1 (on
-`main`), `expose` returns read-only facets and an endowment refuses an augmentation together with a raw view. See
+`1.2.0` is the latest release, on `release/1.2`; the development line is `1.3.0.dev0`. Install a signed tag, never a
+`release/*` branch. From 1.0.0 baseAgent follows Semantic Versioning for its public surface. The two differ on neighbours: in
+1.0.1, `LocaleView.neighbours()` returns agent objects and an augmented agent may hold such a view; from 1.1,
+`expose` returns read-only facets and an endowment refuses an augmentation together with a raw view. See
 [Stability](stability.md) and the [Changelog](changelog.md).
 <!-- source: STABILITY.md:3-5, :11-14, :26-32; baseagent/_version.py:5; CHANGELOG.md [Unreleased] (expose, Endowment refusal; absent from [1.0.1]) -->
 
