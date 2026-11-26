@@ -38,6 +38,8 @@ if log:
 print("stub plan")
 print("plan_sha256 " + PLAN)
 print("LIVE RUN" if "--live" in sys.argv else "dry run: no key read, no call made")
+if os.environ.get("FAKE_RUNNER_FAIL") == "1":
+    sys.exit(3)
 """
 
 
@@ -78,7 +80,7 @@ class Repo:
         _git(self.main, "checkout", "-q", "-b", "main")
         stub = STUB.replace("PLAN", repr(PLAN))
         self.c = _commit(self.main, {X27_RUNNER: stub, X15_RUNNER: stub, "Projects/AgenticCapital/experiment2/"
-                                     "approvals/X22.json": "{}\n", ".gitignore": ".env\n"}, "C: the hashed commit")
+                                     "approvals/X22.json": "{}\n", ".gitignore": ".env\n__pycache__/\n"}, "C: the hashed commit")
         _git(self.main, "push", "-q", "origin", "main", "main:dev/main")
         if with_x27_approval:
             _commit(self.main, {X27_APPROVAL: _approval(approved_plan)}, "approval for X27")
@@ -173,10 +175,10 @@ def test_bad_item_refused(tmp_path, item):
     assert rc != 0 and "ITEM must be X27 or X15" in out
 
 
-@pytest.mark.parametrize("commit", ["", "abc123", "A" * 40, "g" * 40])
+@pytest.mark.parametrize("commit", ["", "SHORT_SHA12", "A" * 40, "g" * 40])
 def test_malformed_commit_refused(tmp_path, commit):
     repo = Repo(tmp_path)
-    rc, out = go(repo, CHECK_ONLY="1", COMMIT=commit if commit != "abc123" else repo.c[:12])
+    rc, out = go(repo, CHECK_ONLY="1", COMMIT=repo.c[:12] if commit == "SHORT_SHA12" else commit)
     assert rc != 0 and "full 40-hex" in out
 
 
@@ -260,10 +262,59 @@ def test_existing_worktree_dirty_refused(tmp_path):
     assert rc != 0 and "tracked changes" in out
 
 
+def test_existing_worktree_untracked_module_refused(tmp_path):
+    repo = Repo(tmp_path)
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+    (repo.wt() / "experiments" / "exp2" / "_paid_pilot.py").write_text("# shadow module\n")
+    rc, out = go(repo, CHECK_ONLY="1")
+    assert rc != 0 and "untracked files besides the approval copy" in out and "_paid_pilot.py" in out
+
+
+def test_existing_worktree_ignored_files_allowed(tmp_path):
+    repo = Repo(tmp_path)
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+    (repo.wt() / "experiments" / "exp2" / "__pycache__").mkdir()
+    (repo.wt() / "experiments" / "exp2" / "__pycache__" / "x.pyc").write_bytes(b"")
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+
+
+@pytest.mark.parametrize("kind", ["file", "wrong-link"])
+def test_existing_env_not_our_link_refused(tmp_path, kind):
+    repo = Repo(tmp_path)
+    (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+    env = repo.wt() / ".env"
+    if kind == "file":
+        env.write_text("OPENROUTER_API_KEY=other\n")
+    else:
+        (tmp_path / "elsewhere.env").write_text("x\n")
+        env.symlink_to(tmp_path / "elsewhere.env")
+    rc, out = go(repo, answer="y")
+    assert rc != 0 and "is not a symlink to" in out
+    assert all("--live" not in c for c in repo.runner_calls())
+
+
+def test_existing_env_our_link_allowed(tmp_path):
+    repo = Repo(tmp_path)
+    (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+    (repo.wt() / ".env").symlink_to(repo.main / ".env")
+    rc, out = go(repo, answer="y")
+    assert rc == 0, out
+    assert "--live" in repo.runner_calls()[-1]
+
+
 def test_dry_run_failure_refused(tmp_path):
     repo = Repo(tmp_path)
-    rc, out = go(repo, CHECK_ONLY="1", EXP2_PYTHON="/usr/bin/false")
-    assert rc != 0
+    rc, out = go(repo, CHECK_ONLY="1", FAKE_RUNNER_FAIL="1")
+    assert rc != 0 and "the dry run failed (exit 3)" in out
+    assert len(repo.runner_calls()) == 1
+
+
+def test_relative_python_refused(tmp_path):
+    repo = Repo(tmp_path)
+    rc, out = go(repo, CHECK_ONLY="1", EXP2_PYTHON="python3")
+    assert rc != 0 and "EXP2_PYTHON must be an absolute path" in out
 
 
 # ---------------------------------------------------------------------------------------------------- the good paths
@@ -272,7 +323,8 @@ def test_check_only_stops_before_live(tmp_path):
     rc, out = go(repo, "--stages", "8,16", CHECK_ONLY="1")
     assert rc == 0, out
     assert "plan_sha256 matches the approval" in out
-    assert "CHECK_ONLY: every check passed" in out and "--stages 8,16 --live" in out
+    assert "CHECK_ONLY: every check passed; stopping before: the live run: cd " in out
+    assert "throughput_probe.py --stages 8\\,16 --live" in out               # printf %q quoting
     calls = repo.runner_calls()
     assert len(calls) == 1 and "--live" not in calls[0] and "'--stages', '8,16'" in calls[0]
     wt = repo.wt()
@@ -282,6 +334,19 @@ def test_check_only_stops_before_live(tmp_path):
     assert not (wt / ".env").exists()
     rc2, out2 = go(repo, "--stages", "8,16", CHECK_ONLY="1")               # rerun reuses the worktree
     assert rc2 == 0 and "exists, detached at" in out2
+
+
+def test_printed_command_is_copyable(tmp_path):
+    """The CHECK_ONLY command, pasted into a shell (minus --live), runs the runner with exactly the args given."""
+    repo = Repo(tmp_path)
+    rc, out = go(repo, "--stages", "8,16", "--x", "a b'c", CHECK_ONLY="1")
+    assert rc == 0, out                                                    # the stub accepts any args
+    line = [x for x in out.splitlines() if x.startswith("CHECK_ONLY: every check passed")][0]
+    cmd = line.split("the live run: ", 1)[1]
+    assert cmd.endswith(" --live")
+    r = subprocess.run(["/bin/bash", "-c", cmd[:-len(" --live")]], env=repo.env(), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "['--stages', '8,16', '--x', \"a b'c\"]" in repo.runner_calls()[-1]
 
 
 def test_declined_prompt_runs_nothing_live(tmp_path):
@@ -300,7 +365,7 @@ def test_confirmed_prompt_runs_live_in_worktree(tmp_path):
     assert "LIVE RUN" in out
     calls = repo.runner_calls()
     assert len(calls) == 2 and "--live" in calls[1] and "'checkout'" in calls[1]
-    assert str(repo.wt().resolve()) in calls[1] or str(repo.wt()) in calls[1]
+    assert calls[1].startswith("[" + repr(str(repo.wt().resolve())) + ", ")      # cwd: the worktree
     assert (repo.wt() / ".env").is_symlink()
     assert not (repo.main / "tmp" / "operator" / "assume-yes.log").exists()
 
@@ -314,6 +379,7 @@ def test_assume_yes_logs_and_runs_live(tmp_path):
     assert rc == 0, out
     q = f"Run the live X15 plan {PLAN[:12]} at {repo.c[:12]} now?"
     assert f"{q} [y/N] y (ASSUME_YES)" in out
+    assert "ASSUME_YES=1: the live-run prompt is answered y and logged to" in out
     log = (repo.main / "tmp" / "operator" / "assume-yes.log").read_text()
     assert q in log
     assert "--live" in repo.runner_calls()[-1] and "'--blocks', '1-5'" in repo.runner_calls()[-1]
@@ -327,6 +393,10 @@ MUTANTS = {
     "byte-identity": ('/usr/bin/cmp -s "$DST"', 'true /usr/bin/cmp -s "$DST"'),
     # the terminal check: dropped
     "terminal": ('[[ -t 0 && -t 1 ]] || die', '[[ 1 ]] || die'),
+    # the untracked-file check on a reused worktree: never fires
+    "untracked": ('[[ -z "$stray" ]] || die', '[[ 1 ]] || die'),
+    # the key-link check: any existing .env accepted
+    "env-link": ('[[ -L "$WT/.env" && "$(/usr/bin/readlink', '[[ 1 || "$(/usr/bin/readlink'),
 }
 
 
@@ -358,3 +428,20 @@ def test_mutant_terminal_is_caught(tmp_path):
     r = subprocess.run(["/bin/bash", "-p", str(repo.script)], env=repo.env(CHECK_ONLY="1"), capture_output=True,
                        text=True, stdin=subprocess.DEVNULL)
     assert r.returncode == 0 and "CHECK_ONLY" in r.stdout
+
+
+def test_mutant_untracked_is_caught(tmp_path):
+    repo = Repo(tmp_path, script=_mutant(tmp_path, "untracked"))
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+    (repo.wt() / "experiments" / "exp2" / "_paid_pilot.py").write_text("# shadow module\n")
+    rc, out = go(repo, CHECK_ONLY="1")
+    assert rc == 0 and "untracked files" not in out
+
+
+def test_mutant_env_link_is_caught(tmp_path):
+    repo = Repo(tmp_path, script=_mutant(tmp_path, "env-link"))
+    (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
+    assert go(repo, CHECK_ONLY="1")[0] == 0
+    (repo.wt() / ".env").write_text("OPENROUTER_API_KEY=other\n")
+    rc, out = go(repo, answer="y")
+    assert rc == 0 and "--live" in repo.runner_calls()[-1]

@@ -23,12 +23,14 @@
 #   2. `git fetch origin`; COMMIT exists and is an ancestor of origin/dev/main or origin/main;
 #   3. the approval file exists on origin/main; its plan_sha256 is read and printed;
 #   4. a detached worktree at ~/githubrepositories/baseAgent.worktrees/run-<ITEM>-<sha12>, created only if absent;
-#      an existing one must be a worktree of this repository, detached at exactly COMMIT, with no tracked change;
+#      an existing one must be a worktree of this repository, detached at exactly COMMIT, with no tracked change and
+#      no untracked, non-ignored file other than the approval copy;
 #   5. the approval file must not be tracked at COMMIT; it is copied from origin/main (only if absent) and must then
 #      be byte-identical (cmp) to origin/main's copy;
 #   6. the runner's dry run in the worktree, with [args]; its printed plan_sha256 must equal the approval's;
 #   7. CHECK_ONLY=1 stops here and prints the exact live command;
-#   8. one confirmation; the runner reads the key from <worktree>/.env, so if that is absent and the main checkout has
+#   8. an existing <worktree>/.env must be a symlink whose readlink is <main>/.env, or the script refuses;
+#      one confirmation; the runner reads the key from <worktree>/.env, so if that is absent and the main checkout has
 #      a .env, a symlink to it is made (the script never opens .env; the runner reads it after its own gates);
 #   9. exec the runner with --live in the worktree, EXP2_FRAMEWORK=checkout.
 #
@@ -46,7 +48,9 @@ die() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
 
 ORIG_PATH="$PATH"
 PY="${EXP2_PYTHON:-$(command -v python3 || true)}"
-[[ -n "$PY" && -x "$PY" ]] || die "no python3 (set EXP2_PYTHON to the interpreter that runs the runners)"
+[[ -n "$PY" ]] || die "no python3 (set EXP2_PYTHON to the absolute path of the interpreter that runs the runners)"
+[[ "$PY" == /* ]] || die "EXP2_PYTHON must be an absolute path, not '${PY}'"
+[[ -x "$PY" ]] || die "$PY is not executable"
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export GIT_TERMINAL_PROMPT=0
 export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"   # used only where the remote is SSH
@@ -72,6 +76,7 @@ COMMON="$(g -C "$REPO" rev-parse --path-format=absolute --git-common-dir)" || di
 MAIN="$(/usr/bin/dirname "$COMMON")"
 AY_LOG="$MAIN/tmp/operator/assume-yes.log"   # gitignored
 ay_log() { /bin/mkdir -p "$(/usr/bin/dirname "$AY_LOG")"; printf '%s\t%s\t%s\n' "$(/bin/date -u +%Y-%m-%dT%H:%M:%SZ)" "$(/usr/bin/basename "$0")" "$1" >> "$AY_LOG"; }
+check_only_stop() { [[ "$CHECK_ONLY" != 1 ]] || { printf 'CHECK_ONLY: every check passed; stopping before: %s\n' "$1"; exit 0; }; }
 ask() {
   local a
   if [[ "$ASSUME_YES" == 1 ]]; then printf '%s [y/N] y (ASSUME_YES)\n' "$1"; ay_log "$1"; return 0; fi
@@ -79,6 +84,7 @@ ask() {
 }
 if [[ "$ASSUME_YES" == 1 && "$CHECK_ONLY" != 1 ]]; then
   { : < /dev/tty; } 2>/dev/null || die "ASSUME_YES still needs a controlling terminal (/dev/tty)"
+  printf 'ASSUME_YES=1: the live-run prompt is answered y and logged to %s\n' "$AY_LOG"
 fi
 
 echo "== $ITEM at $COMMIT (repository $MAIN; python $PY)"
@@ -111,6 +117,12 @@ if [[ -e "$WT" || -L "$WT" ]]; then
   dirty="$(g -C "$WT" status --porcelain --untracked-files=no)"
   [[ -z "$dirty" ]] || die "$WT has tracked changes:
 $dirty"
+  # @security (CONDITIONAL PASS): an untracked module beside a runner would be imported without changing the plan
+  # hash, so the only untracked, non-ignored file allowed in a reused worktree is the approval copy.
+  stray="$(g -C "$WT" status --porcelain --untracked-files=all | /usr/bin/grep -vxF -- "?? $APPROVAL" || true)"
+  [[ -z "$stray" ]] || die "$WT has untracked files besides the approval copy (they could be imported unhashed;
+remove them yourself):
+$stray"
   echo "worktree $WT exists, detached at $SHA12, clean"
 else
   /bin/mkdir -p "$(/usr/bin/dirname "$WT")"
@@ -127,7 +139,9 @@ DST="$WT/$APPROVAL"
 [[ ! -L "$DST" ]] || die "$DST is a symlink (refused)"
 if [[ ! -e "$DST" ]]; then
   /bin/mkdir -p "$(/usr/bin/dirname "$DST")"
-  g -C "$REPO" show "origin/main:$APPROVAL" > "$DST.tmp.$$" && /bin/mv -f "$DST.tmp.$$" "$DST" || die "copying the approval failed"
+  if ! { g -C "$REPO" show "origin/main:$APPROVAL" > "$DST.tmp.$$" && /bin/mv -f "$DST.tmp.$$" "$DST"; }; then
+    /bin/rm -f -- "$DST.tmp.$$"; die "copying the approval failed"
+  fi
   echo "approval copied from origin/main"
 fi
 /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \
@@ -136,7 +150,10 @@ echo "approval copy is byte-identical to origin/main"
 
 # ---- 6. the dry run at COMMIT --------------------------------------------------------------------------------------
 run_env=(/usr/bin/env -u PYTHONPATH PATH="$ORIG_PATH" EXP2_FRAMEWORK=checkout)
-echo "dry run: (cd $WT && EXP2_FRAMEWORK=checkout $PY -E $RUNNER $*)"
+# The printed commands are shell-quoted (printf %q) so they can be copied as they stand.
+DRY_CMD="cd $(printf %q "$WT") && EXP2_FRAMEWORK=checkout $(printf '%q ' "$PY" -E "$RUNNER" "$@")"
+DRY_CMD="${DRY_CMD% }"
+echo "dry run: $DRY_CMD"
 rc=0; out="$(cd "$WT" && "${run_env[@]}" "$PY" -E "$RUNNER" "$@" 2>&1)" || rc=$?
 printf '%s\n' "$out" | /usr/bin/sed 's/^/  | /'
 [[ $rc -eq 0 ]] || die "the dry run failed (exit $rc)"
@@ -149,11 +166,13 @@ fi
 echo "plan_sha256 matches the approval: $DRY"
 
 # ---- 7-9. the live run ---------------------------------------------------------------------------------------------
-LIVE_CMD="cd $WT && EXP2_FRAMEWORK=checkout $PY -E $RUNNER${*:+ $*} --live"
-if [[ "$CHECK_ONLY" == 1 ]]; then
-  printf 'CHECK_ONLY: every check passed; stopping before the live run:\n  %s\n' "$LIVE_CMD"
-  exit 0
+# The key link: an existing <WT>/.env must be our symlink to the main checkout's .env (@security, CONDITIONAL PASS).
+if [[ -e "$WT/.env" || -L "$WT/.env" ]]; then
+  [[ -L "$WT/.env" && "$(/usr/bin/readlink "$WT/.env")" == "$MAIN/.env" ]] \
+    || die "$WT/.env exists and is not a symlink to $MAIN/.env (remove it yourself)"
 fi
+LIVE_CMD="$DRY_CMD --live"
+check_only_stop "the live run: $LIVE_CMD"
 ask "Run the live $ITEM plan ${APPROVED:0:12} at $SHA12 now?" || die "not confirmed; nothing run"
 if [[ ! -e "$WT/.env" && ! -L "$WT/.env" && -f "$MAIN/.env" ]]; then
   /bin/ln -s "$MAIN/.env" "$WT/.env"
