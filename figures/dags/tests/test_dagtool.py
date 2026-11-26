@@ -10,7 +10,7 @@ import dagtool as D  # noqa: E402
 BASE = {"schema": "baseagent-dag/v1", "id": "T", "title": "t", "level": "architecture", "question": "q",
         "clusters": [{"id": "hi", "label": "hi"}, {"id": "lo", "label": "lo"}], "layer_order": ["hi", "lo"],
         "nodes": [{"id": "a", "label": "a", "kind": "module", "cluster": "hi",
-                   "evidence": [{"path": "baseagent/model.py", "lines": "40", "expect": "class Model"}]},
+                   "evidence": [{"path": "baseagent/model.py", "lines": "44", "expect": "class Model"}]},
                   {"id": "b", "label": "b", "kind": "module", "cluster": "lo",
                    "evidence": [{"path": "baseagent/agent.py", "lines": "15", "expect": "class Agent"}]}],
         "edges": [{"from": "a", "to": "b", "rel": "imports", "evidence": [{"path": "baseagent/model.py", "lines": "13", "expect": "from .agent import Agent"}]}]}
