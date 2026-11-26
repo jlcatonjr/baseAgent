@@ -125,9 +125,9 @@ root's deliberate act, never a side effect of a grant.
 
 **Members**
 
-- `get(name: str) -> object`
-- `has(name: str) -> bool`
-- `names() -> tuple[str, ...]`
+- `get(name: str) -> object` — The capability granted under `name`; raises `CapabilityError`, naming the granted ones, when there is none.
+- `has(name: str) -> bool` — Whether a capability is granted under `name`.
+- `names() -> tuple[str, ...]` — The granted capability names, sorted.
 - `augmented(**more: object) -> 'Endowment'` — Return a new endowment = this one plus `more` (the augmentation grant). Never mutates.
 - `replaced(**swap: object) -> 'Endowment'` — Return a new endowment with each named capability swapped for the one given. Never mutates.
 
@@ -161,11 +161,11 @@ The model uses `place`, `move`, `remove`, and reads occupancy; it hands each age
 **Members**
 
 - `cell(cell) -> tuple[int, int]` — `cell` as a stored coordinate: two integers (anything `operator.index` accepts), wrapped on a torus.
-- `place(agent: object, cell: tuple[int, int]) -> None`
-- `move(agent: object, cell: tuple[int, int]) -> None`
-- `remove(agent: object) -> None`
-- `position_of(agent: object) -> tuple[int, int]`
-- `neighbourhood(cell: tuple[int, int], radius: int=1, moore: bool=True) -> Iterator[tuple[int, int]]`
+- `place(agent: object, cell: tuple[int, int]) -> None` — Put `agent` on `cell` (wrapped on a torus). Raises `ValueError` if the cell is occupied, malformed or off a bounded grid.
+- `move(agent: object, cell: tuple[int, int]) -> None` — Move a placed `agent` to `cell` (wrapped on a torus). Raises `ValueError` if another agent occupies it; moving to its own cell is allowed.
+- `remove(agent: object) -> None` — Take a placed `agent` off the grid, freeing its cell.
+- `position_of(agent: object) -> tuple[int, int]` — The cell a placed `agent` occupies (`KeyError` if it is not on the grid).
+- `neighbourhood(cell: tuple[int, int], radius: int=1, moore: bool=True) -> Iterator[tuple[int, int]]` — Yield the cells within `radius` of `cell`, excluding `cell` itself: the Moore square, or with `moore=False` the von Neumann diamond (Manhattan distance). Wrapped on a torus; cells off a bounded grid are skipped.
 - `occupant(cell: tuple[int, int]) -> object | None` — The agent at `cell`, or None. Cells are looked up as stored: wrapped, in-range coordinates (every cell the grid hands out is one; normalize any other with `cell`).
 - `offset(a: tuple[int, int], b: tuple[int, int]) -> tuple[int, int]` — The per-axis distance (|dx|, |dy|) between stored cells `a` and `b`, the short way round on a torus.
 - `within(a: tuple[int, int], b: tuple[int, int], radius: int, moore: bool=True) -> bool` — Whether stored cell `b` lies in `neighbourhood(a, radius, moore)` (or is `a`): Chebyshev distance for Moore, Manhattan for von Neumann, wrapped on a torus. O(1); equals the membership test.
@@ -198,7 +198,7 @@ process), and refused in an endowment that also holds an augmentation (`Endowmen
 
 **Members**
 
-- `here() -> tuple[int, int]`
+- `here() -> tuple[int, int]` — The cell the view's holder occupies.
 - `radius` *(property)* — The perception radius fixed at mint.
 - `move_radius` *(property)* — The move radius fixed at mint.
 - `expose` *(property)* — The neighbour attributes `neighbours()` reveals as facets, or None (agent objects; deprecated).
@@ -226,13 +226,13 @@ capabilities. `run(n)` advances `n` ticks; `collect(fn)` records a per-tick metr
 
 **Members**
 
-- `add(agent: Agent) -> Agent`
+- `add(agent: Agent) -> Agent` — Append `agent` to the population and return it.
 - `endow(**caps: object) -> Endowment` — Build an endowment for an agent. Convenience: the model decides what each agent gets. `rng_substream(...)` can be passed in for a private RNG capability.
 - `rng_substream(key: object) -> RNGStream` — A reproducible private RNG capability derived from the model seed + a key.
-- `collect(name: str, fn: Callable[['Model'], object]) -> None`
-- `data(name: str) -> list`
-- `step() -> None`
-- `run(steps: int) -> 'Model'`
+- `collect(name: str, fn: Callable[['Model'], object]) -> None` — Register the per-tick metric `name`: `fn(model)` is recorded by `run` at its start and after every `step`. Registering a name again replaces it and clears its series.
+- `data(name: str) -> list` — The recorded series of the metric `name`, one value per recorded tick.
+- `step() -> None` — Advance one tick: the scheduler activates the population once with the model's RNG, `ticks` grows by one, and every metric is recorded.
+- `run(steps: int) -> 'Model'` — Record every metric as the baseline, advance `steps` ticks (`step`), and return the model.
 
 ---
 
@@ -249,10 +249,10 @@ handle rather than reaching a global RNG (POLA for stochasticity + reproducibili
 
 **Members**
 
-- `random() -> float`
-- `randint(a: int, b: int) -> int`
-- `choice(seq)`
-- `shuffle(seq) -> None`
+- `random() -> float` — A float in [0.0, 1.0) drawn from this stream (`random.Random.random`).
+- `randint(a: int, b: int) -> int` — An integer N with a &lt;= N &lt;= b drawn from this stream (`random.Random.randint`).
+- `choice(seq)` — A random element of the non-empty sequence `seq`, drawn from this stream.
+- `shuffle(seq) -> None` — Shuffle the list `seq` in place, drawing from this stream.
 
 ---
 
@@ -268,8 +268,8 @@ Base scheduler. `step(agents, rng)` activates the population once.
 
 **Members**
 
-- `order(agents: list[Agent], rng: random.Random) -> Iterable[Agent]`
-- `step(agents: list[Agent], rng: random.Random) -> None`
+- `order(agents: list[Agent], rng: random.Random) -> Iterable[Agent]` — The order in which `agents` are activated this tick; a subclass implements it.
+- `step(agents: list[Agent], rng: random.Random) -> None` — Activate the population once: call each agent's `step()` in `order(agents, rng)`.
 
 ---
 
@@ -285,7 +285,7 @@ Activate every agent once per tick, in a fresh random order (MESA's default regi
 
 **Members**
 
-- `order(agents: list[Agent], rng: random.Random) -> Iterable[Agent]`
+- `order(agents: list[Agent], rng: random.Random) -> Iterable[Agent]` — A fresh random permutation of `agents`: a copy shuffled with `rng` (the population list is unchanged).
 
 ---
 
@@ -304,8 +304,8 @@ other agents' *this-tick* moves while deciding (e.g. cellular-automaton-style up
 
 **Members**
 
-- `step(agents: list[Agent], rng: random.Random) -> None`
-- `order(agents: list[Agent], rng: random.Random) -> Iterable[Agent]`
+- `step(agents: list[Agent], rng: random.Random) -> None` — Call every agent's `step()` (stage), then every agent's `advance()` where it defines one (commit), in population order.
+- `order(agents: list[Agent], rng: random.Random) -> Iterable[Agent]` — The population in its own order (`rng` is not used).
 
 ---
 

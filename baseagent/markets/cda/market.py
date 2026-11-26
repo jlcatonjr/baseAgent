@@ -88,6 +88,7 @@ class ObservedMarket(Market):
 
     # -- clock + listeners (model-side) --------------------------------------------------------
     def set_clock(self, period: int | None, turn: int | None) -> None:
+        """Set the period and turn stamped on the quotes and events that follow."""
         self.period, self.turn = period, turn
 
     def subscribe(self, listener: Callable[[ShoutEvent], None]) -> None:
@@ -121,18 +122,24 @@ class ObservedMarket(Market):
         return expired
 
     def reset_period(self) -> None:
+        """Expire the standing quotes (published as `rejected`), then start a new period as `Market.reset_period`
+        does."""
         if hasattr(self, "_book_qid"):
             self.expire_standing()
         super().reset_period()
 
     # -- submissions (matching delegated to Market, unchanged) ---------------------------------
     def submit_bid(self, agent: object, price: int) -> int | None:
+        """`Market.submit_bid` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are
+        published."""
         pre = (self.best_bid, self.best_ask)
         res = super().submit_bid(agent, price)
         self._observe("bid", agent, price, res, pre)
         return res
 
     def submit_ask(self, agent: object, price: int) -> int | None:
+        """`Market.submit_ask` with matching unchanged; the quote is recorded in the lifecycle mirror and its events are
+        published."""
         pre = (self.best_bid, self.best_ask)
         res = super().submit_ask(agent, price)
         self._observe("ask", agent, price, res, pre)

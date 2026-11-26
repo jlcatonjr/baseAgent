@@ -27,7 +27,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "567",
+     "lines": "586",
      "expect": "self.market.reset_period()"
     }
    ],
@@ -40,7 +40,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "573",
+     "lines": "592",
      "expect": "self.scheduler.step(self.agents, self.rng)"
     }
    ],
@@ -53,7 +53,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "219",
+     "lines": "233",
      "expect": "if not self.active:"
     }
    ],
@@ -66,7 +66,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "225",
+     "lines": "239",
      "expect": "fill = market.my_fill()"
     }
    ],
@@ -79,7 +79,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "227",
+     "lines": "241",
      "expect": "self._settle(fill)"
     }
    ],
@@ -92,7 +92,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "184",
+     "lines": "194",
      "expect": "rng.randint(1, valuation)"
     }
    ],
@@ -105,7 +105,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "241",
+     "lines": "255",
      "expect": "result = market.post_bid"
     }
    ],
@@ -118,7 +118,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "130",
+     "lines": "134",
      "expect": "def _execute"
     }
    ],
@@ -131,7 +131,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "246",
+     "lines": "260",
      "expect": "self._settle(result)"
     }
    ],
@@ -144,7 +144,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "583",
+     "lines": "602",
      "expect": "stale >= quiescence"
     }
    ],
@@ -159,7 +159,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "573",
+     "lines": "592",
      "expect": "self.scheduler.step"
     }
    ]
@@ -171,7 +171,7 @@
    "evidence": [
     {
      "path": "baseagent/scheduler.py",
-     "lines": "24",
+     "lines": "26",
      "expect": "a.step()"
     }
    ]
@@ -183,7 +183,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "221",
+     "lines": "235",
      "expect": "market = self.cap(\"market\")"
     }
    ],
@@ -196,7 +196,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "219-220",
+     "lines": "233-234",
      "expect": "if not self.active:"
     }
    ],
@@ -209,7 +209,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "226",
+     "lines": "240",
      "expect": "if fill is not None:"
     }
    ],
@@ -222,7 +222,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "240",
+     "lines": "254",
      "expect": "if self.role == \"buyer\":"
     }
    ],
@@ -235,7 +235,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "241",
+     "lines": "255",
      "expect": "self._harness_price(rule)"
     }
    ]
@@ -247,7 +247,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "113",
+     "lines": "117",
      "expect": "self._execute(buyer=agent"
     }
    ]
@@ -259,7 +259,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "245",
+     "lines": "259",
      "expect": "if result is not None:"
     }
    ],
@@ -272,7 +272,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "99",
+     "lines": "101",
      "expect": "return None"
     }
    ],
@@ -285,7 +285,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "570",
+     "lines": "589",
      "expect": "stale = 0"
     }
    ]
@@ -297,7 +297,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "220",
+     "lines": "234",
      "expect": "return"
     }
    ]

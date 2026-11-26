@@ -48,7 +48,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/model.py",
-     "lines": "378",
+     "lines": "380",
      "expect": "def _period_harness"
     }
    ],

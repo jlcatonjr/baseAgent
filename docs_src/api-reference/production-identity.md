@@ -3,7 +3,10 @@
 
 > *Production layer* · source [`baseagent/production/identity.py`](https://github.com/jlcatonjr/baseAgent/blob/main/baseagent/production/identity.py) · [open in the explorer](../explorer/index.html#/api/baseagent.production.identity)
 
-The code identity of Experiment 1 and the verified-harness check (moved from `ac_sim.py` v11, K9 step 3; K-b).
+The code identity of the Agentic Capital experiments and the verified-harness check (moved from Experiment 1's
+`ac_sim.py` v11, K9 step 3; K-b). Written for Experiment 1; since P02 it also holds Experiment 2's identity schema
+(`EXP2_SCHEMA`, composed by `compose_v02(..., schema=)`), its approval fields (`APPROVAL_FIELDS_EXP2`) and its paid and
+pilot gates (`require_paid_exp2`, `require_pilot_exp2`); Experiment 1's checks are unchanged.
 
 The identity is composed of three parts, each recomputed by the same check:
   * science (from the simulation's `science_identity()`): the hashes of `ac_sim.py`, the prompts, the configuration

@@ -55,7 +55,7 @@
   {
    "evidence": [
     {
-     "lines": "103",
+     "lines": "112",
      "path": "augment/manager.py"
     }
    ],
@@ -242,7 +242,7 @@
   {
    "evidence": [
     {
-     "lines": "318",
+     "lines": "332",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -253,7 +253,7 @@
   {
    "evidence": [
     {
-     "lines": "141",
+     "lines": "145",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -264,7 +264,7 @@
   {
    "evidence": [
     {
-     "lines": "437",
+     "lines": "454",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -275,7 +275,7 @@
   {
    "evidence": [
     {
-     "lines": "188",
+     "lines": "198",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -308,7 +308,7 @@
   {
    "evidence": [
     {
-     "lines": "27",
+     "lines": "29",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -319,7 +319,7 @@
   {
    "evidence": [
     {
-     "lines": "36",
+     "lines": "39",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -330,7 +330,7 @@
   {
    "evidence": [
     {
-     "lines": "211",
+     "lines": "219",
      "path": "baseagent/space.py"
     }
    ],
@@ -594,7 +594,7 @@
    "evidence": [
     {
      "expect": "class ModelAccess",
-     "lines": "103",
+     "lines": "112",
      "path": "augment/manager.py"
     }
    ],
@@ -841,7 +841,7 @@
    "evidence": [
     {
      "expect": "class LLMTrader",
-     "lines": "318",
+     "lines": "332",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -854,7 +854,7 @@
    "evidence": [
     {
      "expect": "class MarketHandle",
-     "lines": "141",
+     "lines": "145",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -867,7 +867,7 @@
    "evidence": [
     {
      "expect": "class ZIMarketModel",
-     "lines": "437",
+     "lines": "454",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -880,7 +880,7 @@
    "evidence": [
     {
      "expect": "class ZITrader",
-     "lines": "188",
+     "lines": "198",
      "path": "baseagent/markets/zi_traders.py"
     }
    ],
@@ -893,7 +893,7 @@
    "evidence": [
     {
      "expect": "class Model",
-     "lines": "40",
+     "lines": "44",
      "path": "baseagent/model.py"
     }
    ],
@@ -932,7 +932,7 @@
    "evidence": [
     {
      "expect": "class RandomActivation",
-     "lines": "27",
+     "lines": "29",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -958,7 +958,7 @@
    "evidence": [
     {
      "expect": "class SimultaneousActivation",
-     "lines": "36",
+     "lines": "39",
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -971,7 +971,7 @@
    "evidence": [
     {
      "expect": "class LocaleView",
-     "lines": "211",
+     "lines": "219",
      "path": "baseagent/space.py"
     }
    ],
@@ -1411,7 +1411,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "90fa5853a74dc08d3adfc7ea47772eb2fec9f44efa41f91517b90eb8ff140540",
+  "inputs_sha256": "74c5b1c1d2c60b378cd1591fae03b3b5a58a7820f77efd930b4b8ceb04f32ae9",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

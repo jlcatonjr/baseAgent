@@ -25,15 +25,19 @@ class RNGStream(Capability):
         self._rng = rng
 
     def random(self) -> float:
+        """A float in [0.0, 1.0) drawn from this stream (`random.Random.random`)."""
         return self._rng.random()
 
     def randint(self, a: int, b: int) -> int:
+        """An integer N with a <= N <= b drawn from this stream (`random.Random.randint`)."""
         return self._rng.randint(a, b)
 
     def choice(self, seq):
+        """A random element of the non-empty sequence `seq`, drawn from this stream."""
         return self._rng.choice(seq)
 
     def shuffle(self, seq) -> None:
+        """Shuffle the list `seq` in place, drawing from this stream."""
         self._rng.shuffle(seq)
 
 
@@ -54,6 +58,7 @@ class Model:
 
     # -- construction / endowment ------------------------------------------------------------
     def add(self, agent: Agent) -> Agent:
+        """Append `agent` to the population and return it."""
         self.agents.append(agent)
         return agent
 
@@ -73,6 +78,8 @@ class Model:
 
     # -- run loop ----------------------------------------------------------------------------
     def collect(self, name: str, fn: Callable[["Model"], object]) -> None:
+        """Register the per-tick metric `name`: `fn(model)` is recorded by `run` at its start and after every `step`.
+        Registering a name again replaces it and clears its series."""
         self._collectors[name] = (fn, [])
 
     def _record(self) -> None:
@@ -80,14 +87,18 @@ class Model:
             series.append(fn(self))
 
     def data(self, name: str) -> list:
+        """The recorded series of the metric `name`, one value per recorded tick."""
         return self._collectors[name][1]
 
     def step(self) -> None:
+        """Advance one tick: the scheduler activates the population once with the model's RNG, `ticks` grows by one, and
+        every metric is recorded."""
         self.scheduler.step(self.agents, self.rng)
         self.ticks += 1
         self._record()
 
     def run(self, steps: int) -> "Model":
+        """Record every metric as the baseline, advance `steps` ticks (`step`), and return the model."""
         self._record()  # tick 0 baseline
         for _ in range(steps):
             self.step()

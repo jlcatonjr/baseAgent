@@ -32,7 +32,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "507",
+     "lines": "524",
      "expect": "is_llm = self._select_llm(self._llm_agents, aid)"
     }
    ],
@@ -45,7 +45,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "188",
+     "lines": "198",
      "expect": "class ZITrader(Agent)"
     }
    ],
@@ -58,7 +58,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "518-520",
+     "lines": "535-537",
      "expect": "market=MarketHandle(self.market, trader)"
     }
    ],
@@ -71,7 +71,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "318",
+     "lines": "332",
      "expect": "class LLMTrader("
     }
    ],
@@ -84,7 +84,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "524",
+     "lines": "541",
      "expect": "caps[\"model\"] = self._manager.grant"
     }
    ],
@@ -97,7 +97,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "386",
+     "lines": "403",
      "expect": "choice = request_value("
     }
    ],
@@ -110,7 +110,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "261",
+     "lines": "274",
      "expect": "def _ask"
     }
    ],
@@ -123,7 +123,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "303",
+     "lines": "316",
      "expect": "value = self._backend.answer(prompt)"
     }
    ],
@@ -138,7 +138,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "508",
+     "lines": "525",
      "expect": "cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader"
     }
    ]
@@ -150,7 +150,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "519",
+     "lines": "536",
      "expect": "caps = dict("
     }
    ]
@@ -162,7 +162,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "528",
+     "lines": "545",
      "expect": "trader.endowment = Endowment(**caps)"
     }
    ]
@@ -174,7 +174,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "318",
+     "lines": "332",
      "expect": "class LLMTrader("
     }
    ],
@@ -187,7 +187,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "523-524",
+     "lines": "540-541",
      "expect": "if is_llm:"
     }
    ],
@@ -200,7 +200,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "528",
+     "lines": "545",
      "expect": "trader.endowment = Endowment(**caps)"
     }
    ]
@@ -212,7 +212,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "379",
+     "lines": "396",
      "expect": "def _choose_price"
     }
    ]
@@ -224,7 +224,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "387",
+     "lines": "404",
      "expect": "self.cap(\"model\"), lo, hi"
     }
    ]
@@ -236,7 +236,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "303",
+     "lines": "316",
      "expect": "value = self._backend.answer(prompt)"
     }
    ],

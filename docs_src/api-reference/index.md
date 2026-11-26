@@ -44,14 +44,14 @@ The double-auction markets packaged since 0.2 (`baseagent.markets`): zero-intell
 
 ## Production layer
 
-Experiment 1's production layer (`baseagent.production`): the decider, the run journal, code identity and the conformance gate.
+The production layer (`baseagent.production`) that serves Experiment 1 and Experiment 2: the decider, the run journal, code identity and the conformance gate.
 
 | Module | Public names | Summary |
 |---|---|---|
-| [`baseagent.production`](production.md) | 5 | Experiment 1's production layer (Agentic Capital), maintained by the harness (K9 step 3; spec Part A, A12). |
+| [`baseagent.production`](production.md) | 5 | The production layer of the Agentic Capital experiments, maintained by the harness (K9 step 3; spec Part A, A12). |
 | [`baseagent.production.decider`](production-decider.md) | 9 | The one decider call of Experiment 1's LLM arm, and the model clients (moved from `ac_sim.py` v11 in K9 step 3, K-a; changed in K12: the sealed backend behin… |
 | [`baseagent.production.journal`](production-journal.md) | 5 | The durable run journal of Experiment 1 (moved unchanged from `ac_sim.py` v11, K9 step 3). |
-| [`baseagent.production.identity`](production-identity.md) | 5 | The code identity of Experiment 1 and the verified-harness check (moved from `ac_sim.py` v11, K9 step 3; K-b). |
+| [`baseagent.production.identity`](production-identity.md) | 5 | The code identity of the Agentic Capital experiments and the verified-harness check (moved from Experiment 1's `ac_sim.py` v11, K9 step 3; K-b). Written for… |
 | [`baseagent.production.conformance`](production-conformance.md) | 3 | conformance.py: the uniformity conformance gate's inputs (K12 (e)) and the session assertion (K12 (b)) for Experiment 1's production layer. No simulation bin… |
 | [`baseagent.production.calllog`](production-calllog.md) | 1 | calllog.py v11 (moved from Experiment 1's sim/ into the harness, K9 step 3, unchanged in behaviour): a durable record of standalone model calls (the reliabil… |
 

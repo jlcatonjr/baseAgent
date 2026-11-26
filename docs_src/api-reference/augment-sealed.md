@@ -138,8 +138,8 @@ received. `params_digest` and `context_digest` are optional fixed strings, so `a
 
 **Members**
 
-- `bind_run(run_seed) -> None`
-- `answer(prompt: str, *, sampling: object=None) -> str`
+- `bind_run(run_seed) -> None` — Bind the backend to `run_seed`, which `assert_session(..., run_seed=)` checks.
+- `answer(prompt: str, *, sampling: object=None) -> str` — The next scripted reply to `prompt` (or the callable's result), with `prompt` recorded in `prompts`. An `Exception` in the script is raised; an exhausted script raises `RuntimeError`; `meta`, when set, is attached as `Reply.meta`. `sampling` is ignored.
 
 ---
 

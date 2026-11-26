@@ -180,7 +180,7 @@ It declares `NO_QUOTE_ENTRY` for its own `_choose_price`, which passes `on_unusa
 
 **Members**
 
-- `NO_QUOTE_ENTRY = ('_choose_price',)` *(attribute)*
-- `information_views() -> dict`
+- `NO_QUOTE_ENTRY = ('_choose_price',)` *(attribute)* — This class's override on the no-quote path (`baseagent.markets.zi_traders.check_no_quote_entry`).
+- `information_views() -> dict` — The information views this trader is endowed with, by name: those of `VIEW_NAMES` its endowment holds.
 
 ---

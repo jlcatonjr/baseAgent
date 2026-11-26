@@ -370,6 +370,8 @@ class CDAMarketModel(Model):
         return list(prices)
 
     def run(self, periods: int) -> list[dict]:
+        """Run `periods` periods (`run_period`), emit the `end` event with every trader's wealth to the recorder when
+        one is attached, and return `period_records`, the records of every period run so far."""
         for _ in range(periods):
             self.run_period()
         self._emit("end", wealth=[self.wealth[aid] for aid in sorted(self.wealth)])
@@ -521,6 +523,8 @@ class CDAMarketModel(Model):
             self.fallback_decisions += n_fb
 
     def fallback_rate(self) -> float:
+        """Share of the LLM tier's decisions that fell back to the ZI random price: `fallback_decisions` over
+        `llm_decisions + fallback_decisions` (0.0 before any). No-decisions are left out (`no_decision_rate`)."""
         total = self.llm_decisions + self.fallback_decisions
         return (self.fallback_decisions / total) if total else 0.0
 
@@ -542,6 +546,9 @@ class CDAMarketModel(Model):
         return sum(e) / len(e) if e else None
 
     def metadata(self) -> dict:
+        """The run's settings as a JSON-plain dict: the institution and information treatment, the LLM settings, the
+        strategy counts, the market's parameters and equilibrium, and the period-rule, stop and membership options
+        (`menu_order` and `llm_seam` only when not the default). `trace()` records it."""
         return dict(institution=self.institution, information=self.information,
                     llm_agents=self._llm_agents if isinstance(self._llm_agents, (bool, int, float)) else True,
                     strategies=dict(Counter(self.strategy_names)), Q=self.Q,
@@ -556,6 +563,8 @@ class CDAMarketModel(Model):
                     **({} if self.llm_seam is None else {"llm_seam": self.llm_seam}))
 
     def trace(self) -> CDATrace:
+        """The periods run so far as a `baseagent-trace/v1` trace with `metadata()` on top: one frame per period
+        (efficiency, trades, mean price, stop code, ticks, late bookings) and a `trade` event per transaction price."""
         tr = CDATrace("cda-market", seed=self.seed, cell_kind="categorical", metadata=self.metadata())
         for r in self.period_records:
             prices = r["prices"]

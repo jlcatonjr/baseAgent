@@ -32,7 +32,7 @@
    "evidence": [
     {
      "path": "baseagent/model.py",
-     "lines": "40",
+     "lines": "44",
      "expect": "class Model"
     }
    ],
@@ -58,7 +58,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "211",
+     "lines": "219",
      "expect": "class LocaleView(Capability)"
     }
    ],
@@ -123,7 +123,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "141",
+     "lines": "145",
      "expect": "class MarketHandle(Capability)"
     }
    ],
@@ -136,7 +136,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "90",
+     "lines": "96",
      "expect": "class ModelBackend(Protocol)"
     }
    ],
@@ -149,7 +149,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "167",
+     "lines": "178",
      "expect": "class CapabilityManager"
     }
    ],
@@ -162,7 +162,7 @@
    "evidence": [
     {
      "path": "augment/caveat.py",
-     "lines": "141",
+     "lines": "143",
      "expect": "class CaveatSet"
     }
    ],
@@ -175,7 +175,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "111",
+     "lines": "120",
      "expect": "\"_manager\", \"_agent_id\""
     }
    ],
@@ -202,7 +202,7 @@
    "evidence": [
     {
      "path": "baseagent/space.py",
-     "lines": "116",
+     "lines": "124",
      "expect": "def locale_for"
     }
    ]
@@ -214,7 +214,7 @@
    "evidence": [
     {
      "path": "baseagent/model.py",
-     "lines": "65",
+     "lines": "70",
      "expect": "def rng_substream"
     }
    ]
@@ -226,7 +226,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "467",
+     "lines": "484",
      "expect": "self.market = Market(ceiling=ceiling)"
     }
    ]
@@ -238,7 +238,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "520",
+     "lines": "537",
      "expect": "market=MarketHandle(self.market, trader)"
     }
    ]
@@ -250,7 +250,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "151-153",
+     "lines": "155-157",
      "expect": "self._market = market"
     }
    ]
@@ -262,7 +262,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "481",
+     "lines": "498",
      "expect": "self._manager = CapabilityManager(backend)"
     }
    ],
@@ -275,7 +275,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "174",
+     "lines": "185",
      "expect": "\"_backend\""
     }
    ],
@@ -288,7 +288,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "196",
+     "lines": "208",
      "expect": "def grant"
     }
    ]
@@ -300,7 +300,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "118",
+     "lines": "127",
      "expect": "self._caveats = caveats"
     }
    ]
@@ -312,7 +312,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "282",
+     "lines": "295",
      "expect": "decision = caveats.evaluate(facts)"
     }
    ],
@@ -338,7 +338,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "521",
+     "lines": "538",
      "expect": "rng=self.rng_substream(aid)"
     }
    ]
@@ -350,7 +350,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "528",
+     "lines": "545",
      "expect": "trader.endowment = Endowment(**caps)"
     }
    ]
@@ -362,7 +362,7 @@
    "evidence": [
     {
      "path": "baseagent/markets/zi_traders.py",
-     "lines": "524",
+     "lines": "541",
      "expect": "caps[\"model\"] = self._manager.grant"
     }
    ],
@@ -375,7 +375,7 @@
    "evidence": [
     {
      "path": "baseagent/model.py",
-     "lines": "60",
+     "lines": "65",
      "expect": "def endow"
     }
    ]
