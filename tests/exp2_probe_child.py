@@ -66,19 +66,28 @@ class MetaStr(str):
 
 class Backend:
     """A scripted trader: a menu price from the card; `fail(n)` makes the n-th call (1-based, per backend) raise an
-    HTTP 429; `meta` is every reply's metadata; `crash_n` raises Crash at this backend's n-th call."""
+    HTTP 429; `meta` is every reply's metadata; `crash_n` raises Crash at this backend's n-th call; `straggle`
+    ({token, until, reached}): the first call to take the token is held until `until()` and answers from another
+    provider."""
     lock = threading.Lock()
     asked = 0
 
-    def __init__(self, meta=CLEAN, fail=lambda n: False, crash_n=None, meta_after=None):
-        self.meta, self.fail, self.n, self.crash_n, self.meta_after = meta, fail, 0, crash_n, meta_after
+    def __init__(self, meta=CLEAN, fail=lambda n: False, crash_n=None, straggle=None):
+        self.meta, self.fail, self.n, self.crash_n, self.straggle = meta, fail, 0, crash_n, straggle
 
     def answer(self, prompt):
         with Backend.lock:
             Backend.asked += 1
         time.sleep(0.01)                                     # slow enough that no test block closes in HOLD
-        if self.meta_after is not None and self.meta_after():
-            self.meta = dict(CLEAN, provider="Azure")        # a served-provider change, from a call still in flight
+        st = self.straggle
+        if st is not None and st["token"].acquire(blocking=False):
+            # the one call held in flight across the try's end (deterministic: no reliance on a call happening to be
+            # out when the end comes); bounded, so a try that never ends fails the test instead of hanging
+            deadline = time.time() + 30.0
+            while not st["until"]() and time.time() < deadline:
+                time.sleep(0.005)
+            st["reached"] = st["until"]()
+            self.meta = dict(CLEAN, provider="Azure")        # the provider change, after the try's end
         self.n += 1
         if self.n == self.crash_n:
             raise Crash()
@@ -244,18 +253,22 @@ check("allowance", allowance)
 
 def hidden(which):
     """A served-provider change that arrives after the try's own end (STAGE_TIME or STAGE_ALLOWANCE), from a call
-    still in flight: the try is halted all the same (@security, X32 review, must 1)."""
+    still in flight: the try is halted all the same (@security, X32 review, must 1). The first call is held in flight
+    until the try's gate reports that end, then answers from another provider, so the late change happens on every run
+    (the fixture's earlier form relied on some call being out when the end came, which a slow interpreter can miss)."""
     jd = TMP / f"hidden-{which}"
     p = PLAN if which == "time" else TIGHT
     end = TP.STAGE_TIME if which == "time" else TP.STAGE_ALLOWANCE
     n0 = len(GATES)
-    after = lambda: len(GATES) > n0 and GATES[-1].final == end            # noqa: E731
-    s = TP.run_probe(p, factory(lambda label, cur: Backend(meta_after=after)), 50.0, jd)
+    straggle = dict(token=threading.Lock(), reached=None,
+                    until=lambda: len(GATES) > n0 and GATES[-1].final == end)
+    s = TP.run_probe(p, factory(lambda label, cur: Backend(straggle=straggle)), 50.0, jd)
     st = s["stages"][-1]
     halts = [json.loads(x) for f in jd.glob("stage-*/block-*/*.jsonl") for x in f.read_text().splitlines()
              if '"j":"halt"' in x]
     return {"halted": s["halted"], "ended_by": st["ended_by"], "level": s["level"], "tries": len(s["stages"]),
-            "halt_records": len(halts), "halt_file": (jd / "halt.json").is_file()}
+            "halt_records": len(halts), "halt_file": (jd / "halt.json").is_file(),
+            "straggler_reached_the_end": straggle["reached"]}
 
 
 check("hidden_time", lambda: hidden("time"))

@@ -275,6 +275,7 @@ def test_an_early_allowance_end_is_inconclusive_and_rerun_once_at_double(R):
 @pytest.mark.parametrize("which,end", [("hidden_time", TP.STAGE_TIME), ("hidden_allowance", TP.STAGE_ALLOWANCE)])
 def test_a_served_provider_change_after_the_tries_end_is_a_halt(R, which, end):
     h = R[which]
+    assert h["straggler_reached_the_end"] is True                     # the late reply came after the try's end
     assert h["ended_by"] == end and h["halt_records"] >= 1
     assert h["halted"] and "after the try's end" in h["halted"] and "Azure" in h["halted"]
     assert h["level"] is None and h["tries"] in (1, 2) and h["halt_file"] is True   # the try, or its rerun
