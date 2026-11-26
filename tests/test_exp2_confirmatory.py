@@ -318,8 +318,9 @@ def test_e2_14_a_fault_stops_every_block_in_flight(R):
 
 
 def test_e2_14_the_pilots_parallel_sets(R):
-    """X29 (pending the PI): interleaved sets, one Budget and cap. Until the PI adopts X29 every stop stops every set
-    (@security 3, @agent-computation-expert); once adopted, a reasoning breach stops its own set only."""
+    """X29 (adopted by the PI, 25 Nov 2026): interleaved sets, one Budget and cap. With x29_adopted false every stop
+    stops every set (@security 3, @agent-computation-expert); adopted, a reasoning breach stops its own set only, and
+    every other full stop stops both. Both modes are tested."""
     e = R["e2_14"]
     assert e["set_blocks"] == [[101, 103], [102, 104]]
     assert "sets must be an integer from 1 to the number of blocks" in e["sets_refused"]

@@ -988,7 +988,8 @@ def e2_14_checks():
     LR.client_for = fake_client_for
     S.PilotGate = SetGate
     try:
-        for mode in (False, True):                          # x29_adopted: every stop stops every set until the PI rules
+        x29_cfg = S.CFG["llm"]["concurrency"]["x29_adopted"]   # the PI adopted X29 (25 Nov); both modes are tested
+        for mode in (False, True):                          # x29_adopted false: every stop stops every set
             caught.clear()
             S.CFG["periods_per_run"] = 1
             S.CFG["llm"]["concurrency"]["x29_adopted"] = mode
@@ -1001,7 +1002,7 @@ def e2_14_checks():
             out[f"sets_final2_{mode}"] = caught[1].final or ""
             out[f"sets_one_budget_{mode}"] = len({id(g.budget) for g in caught}) == 1 and len(caught) == 2
             out[f"sets_no_secret_{mode}"] = SECRET not in (mj / "summary.json").read_text()
-            S.CFG["llm"]["concurrency"]["x29_adopted"] = False
+            S.CFG["llm"]["concurrency"]["x29_adopted"] = x29_cfg
         # the shared cap: a tiny cap stops both sets; the ledger never passes it (no test breach to race the cap)
         caught.clear()
         SetGate.BREACH = False
