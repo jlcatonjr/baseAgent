@@ -168,6 +168,16 @@ def test_inconclusive_is_an_allowance_end_before_nine_tenths_of_the_hold():
     assert TP.is_inconclusive(st(TP.STAGE_TIME, 10.0), 1200) is False
 
 
+def test_the_hold_is_measured_to_the_stop_not_to_the_end_of_the_drain():
+    """An allowance stop at 1000 s whose drain (calls in flight, non-LLM arms) runs to 1100 s held 1000 s: early,
+    so inconclusive; measured to the drain's end it would wrongly look conclusive (1100 > 0.9 x 1200)."""
+    st = TP.analyze(8, [], {}, 3, started=0.0, stopped_at=1000.0, ended=1100.0, ended_by=TP.STAGE_ALLOWANCE)
+    assert (st["held_s"], st["drain_s"]) == (1000.0, 100.0)
+    assert TP.is_inconclusive(st, 1200) is True
+    no_stop = TP.analyze(8, [], {}, 3, started=0.0, ended=50.0, ended_by="blocks")
+    assert (no_stop["held_s"], no_stop["drain_s"]) == (50.0, None)
+
+
 def test_a_stop_hidden_behind_the_stage_end_is_a_halt():
     class G:
         reasons, breaches = {}, []
@@ -270,6 +280,7 @@ def test_an_early_allowance_end_is_inconclusive_and_rerun_once_at_double(R):
     sa = a["stage_allowances"]
     assert a["allowances"] == pytest.approx([sa[0], 2 * sa[0], sa[1], 2 * sa[1]])
     assert a["rerun_fresh"] is True and a["level"] == 8 and a["halted"] is None   # the rerun decided
+    assert a["held_to_the_stop"] == [True] * 4                        # the hold ends at the stop, not the drain
 
 
 @pytest.mark.parametrize("which,end", [("hidden_time", TP.STAGE_TIME), ("hidden_allowance", TP.STAGE_ALLOWANCE)])

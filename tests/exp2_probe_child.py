@@ -231,7 +231,8 @@ def provider_stop():
 check("provider_stop", provider_stop)
 
 
-TIGHT = TP.plan(stages=(4, 8), hold_s=HOLD, periods=1, allowance_per_worker=0.004)   # a few calls a worker
+# a few calls a worker; the hold is long (30 s), so "early" (0.9 x the hold) does not depend on the runner's speed
+TIGHT = TP.plan(stages=(4, 8), hold_s=30.0, periods=1, allowance_per_worker=0.004)
 
 
 def allowance():
@@ -245,7 +246,9 @@ def allowance():
             "allowances": [x["allowance_usd"] for x in st], "reserved_within": all(
                 x["reserved_usd"] <= x["allowance_usd"] for x in st),
             "rerun_fresh": not (set(st[0]["blocks"]) & set(st[1]["blocks"])), "level": s["level"],
-            "halted": s["halted"], "stage_allowances": [x["allowance_usd"] for x in TIGHT["stages"]]}
+            "halted": s["halted"], "stage_allowances": [x["allowance_usd"] for x in TIGHT["stages"]],
+            "held_to_the_stop": [x["stopped_at"] is not None and x["drain_s"] is not None and x["drain_s"] >= 0
+                                 and abs(x["held_s"] - (x["stopped_at"] - x["started"])) < 1e-6 for x in st]}
 
 
 check("allowance", allowance)
