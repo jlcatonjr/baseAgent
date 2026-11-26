@@ -1,6 +1,6 @@
 #!/bin/bash -p
-# OPERATOR-ONLY: run an approved Experiment 2 paid plan (X27 throughput probe or X15 planning pilot) from a detached
-# checkout of exactly the commit its approval was hashed on.
+# OPERATOR-ONLY: run an approved Experiment 2 paid plan (X27 throughput probe, X15 planning pilot or an X10 battery
+# plan) from a detached checkout of exactly the commit its approval was hashed on (X27, X15) or will be read at (X10).
 #
 # Why. The probe's and the pilot's plan hashes include the checkout's git HEAD (`identity.v02_head`, the code
 # identity's `harness_head`), so the PI approves a plan_sha256 taken on one stated commit C. The approval file lands on
@@ -10,29 +10,44 @@
 # file does not change the hash; `_paid_pilot.check_approval` reads the local file and compares it byte-for-byte with
 # `git show origin/main:<path>`.
 #
+# X10 (the operator's picker, 26 Nov 2026) differs. Its approval file, approvals/X10-comprehension.json, is TRACKED (an
+# earlier plan's approval is in every commit since 20 Nov), so it cannot be copied in untracked. The battery plans
+# do not hash the commit, but they hash the configuration, which only dev/main carries. So an X10 plan runs at the
+# dev/main commit that synced its approval in from main: COMMIT must be on origin/dev/main, the approval must be
+# tracked there and byte-identical to origin/main's, and the dry run there must print the approved plan_sha256.
+# Each X10 plan gets its own worktree (run-X10-<sha12>-<plan sha12>), so one plan's calls file never meets another's.
+#
+# First-reply gate (the PI's condition on P-d, D5-01): an approval may carry `first_reply_max_completion_tokens`
+# (a positive integer; only X10 supports it). The live runner then runs as a child, and the script watches its calls
+# file; if the first recorded reply used more completion tokens than that, or its count is missing, the script
+# interrupts the runner (SIGINT) and stops. The call in flight when it does may still be paid; the ledger holds it at
+# its worst case. A resume after such a stop needs the PI's word.
+#
 # Usage (from your own terminal, never an agent session):
-#   ITEM=X27|X15 COMMIT=<40-hex> [CHECK_ONLY=1] [ASSUME_YES=1] /bin/bash -p scripts/operator/run-exp2-pinned.sh [args]
+#   ITEM=X27|X15|X10 COMMIT=<40-hex> [CHECK_ONLY=1] [ASSUME_YES=1] /bin/bash -p scripts/operator/run-exp2-pinned.sh [args]
 #   [args] go to the runner unchanged, for the dry run and the live run alike, e.g.
 #     X27 (experiments/exp2/throughput_probe.py):                 --stages 8,16,24
 #     X15 (Projects/AgenticCapital/experiment2/sim/exp2_pilot.py): --blocks 1-5 --sets 2   (--blocks is required)
+#     X10 (experiments/exp2/comprehension_pilot.py):               --setting default          (--setting is required)
 #   `--live` is refused in [args]: the script adds it, last, only after every check and the confirmation.
 #   EXP2_PYTHON: the interpreter that runs the runner (default: python3 on your PATH). It is printed before use.
 #
 # Flow (every step fails closed, nothing is deleted):
-#   1. a terminal on stdin and stdout; ITEM is X27 or X15; COMMIT is a full 40-hex sha;
-#   2. `git fetch origin`; COMMIT exists and is an ancestor of origin/dev/main or origin/main;
-#   3. the approval file exists on origin/main; its plan_sha256 is read and printed;
-#   4. a detached worktree at ~/githubrepositories/baseAgent.worktrees/run-<ITEM>-<sha12>, created only if absent;
-#      an existing one must be a worktree of this repository, detached at exactly COMMIT, with no tracked change and
-#      no untracked, non-ignored file other than the approval copy;
-#   5. the approval file must not be tracked at COMMIT; it is copied from origin/main (only if absent) and must then
-#      be byte-identical (cmp) to origin/main's copy;
+#   1. a terminal on stdin and stdout; ITEM is X27, X15 or X10; COMMIT is a full 40-hex sha;
+#   2. `git fetch origin`; COMMIT exists and is an ancestor of origin/dev/main or origin/main (X10: origin/dev/main);
+#   3. the approval file exists on origin/main; its plan_sha256 (and any first-reply bound) is read and printed;
+#   4. a detached worktree at ~/githubrepositories/baseAgent.worktrees/run-<ITEM>-<sha12> (X10: ...-<plan sha12>),
+#      created only if absent; an existing one must be a worktree of this repository, detached at exactly COMMIT,
+#      with no tracked change and no untracked, non-ignored file other than the approval copy;
+#   5. X27, X15: the approval file must not be tracked at COMMIT; it is copied from origin/main (only if absent).
+#      X10: it must be tracked at COMMIT. Either way the worktree's copy must be byte-identical (cmp) to origin/main's;
 #   6. the runner's dry run in the worktree, with [args]; its printed plan_sha256 must equal the approval's;
 #   7. CHECK_ONLY=1 stops here and prints the exact live command;
 #   8. an existing <worktree>/.env must be a symlink whose readlink is <main>/.env, or the script refuses;
 #      one confirmation; the runner reads the key from <worktree>/.env, so if that is absent and the main checkout has
 #      a .env, a symlink to it is made (the script never opens .env; the runner reads it after its own gates);
-#   9. exec the runner with --live in the worktree, EXP2_FRAMEWORK=checkout.
+#   9. exec the runner with --live in the worktree, EXP2_FRAMEWORK=checkout (under the first-reply gate, if the
+#      approval sets one: run as a child and watched, as above).
 #
 # Conventions (.claude/CLAUDE.md, operator decision 2026-10-19): ASSUME_YES=1 answers the one y/N, prints
 # `<question> [y/N] y (ASSUME_YES)` and appends it to the gitignored tmp/operator/assume-yes.log in the main checkout;
@@ -58,12 +73,16 @@ export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"   # u
 ITEM="${ITEM:-}"; COMMIT="${COMMIT:-}"; ASSUME_YES="${ASSUME_YES:-}"; CHECK_ONLY="${CHECK_ONLY:-}"
 [[ "$ASSUME_YES" == "" || "$ASSUME_YES" == 1 ]] || die "ASSUME_YES must be 1 or unset"
 [[ "$CHECK_ONLY" == "" || "$CHECK_ONLY" == 1 ]] || die "CHECK_ONLY must be 1 or unset"
+TRACKED=0; CALLS_DIR=""
 case "$ITEM" in
   X27) APPROVAL=Projects/AgenticCapital/experiment2/approvals/X27-probe.json
        RUNNER=experiments/exp2/throughput_probe.py ;;
   X15) APPROVAL=Projects/AgenticCapital/experiment2/approvals/X15-planning-pilot.json
        RUNNER=Projects/AgenticCapital/experiment2/sim/exp2_pilot.py ;;
-  *) die "ITEM must be X27 or X15, not '${ITEM}'" ;;
+  X10) APPROVAL=Projects/AgenticCapital/experiment2/approvals/X10-comprehension.json
+       RUNNER=experiments/exp2/comprehension_pilot.py
+       TRACKED=1; CALLS_DIR=tmp/exp2-comprehension ;;   # comprehension_pilot.OUT_DIR, relative to the worktree
+  *) die "ITEM must be X27, X15 or X10, not '${ITEM}'" ;;
 esac
 [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "COMMIT must be a full 40-hex lowercase sha, not '${COMMIT}'"
 for a in "$@"; do [[ "$a" != --live && "$a" != --live=* ]] || die "--live is added by this script; do not pass it"; done
@@ -93,6 +112,7 @@ echo "== $ITEM at $COMMIT (repository $MAIN; python $PY)"
 /usr/bin/env PATH="$ORIG_PATH" /usr/bin/git -C "$REPO" fetch --quiet origin || die "git fetch origin failed"   # your PATH, for credential helpers
 g -C "$REPO" cat-file -e "${COMMIT}^{commit}" 2>/dev/null || die "commit $COMMIT is not in this repository after fetching origin"
 if g -C "$REPO" merge-base --is-ancestor "$COMMIT" origin/dev/main 2>/dev/null; then ON=origin/dev/main
+elif [[ "$TRACKED" == 1 ]]; then die "commit $COMMIT is not an ancestor of origin/dev/main (an $ITEM plan runs on dev/main)"
 elif g -C "$REPO" merge-base --is-ancestor "$COMMIT" origin/main 2>/dev/null; then ON=origin/main
 else die "commit $COMMIT is not an ancestor of origin/dev/main or origin/main"; fi
 echo "commit $SHA12 is on $ON"
@@ -103,9 +123,21 @@ APPROVED="$(g -C "$REPO" show "origin/main:$APPROVAL" | "$PY" -I -c 'import json
   || die "the approval on origin/main is not readable JSON"
 [[ "$APPROVED" =~ ^[0-9a-f]{64}$ ]] || die "the approval's plan_sha256 is missing or not 64 hex: '${APPROVED}'"
 echo "approval $APPROVAL on origin/main: plan_sha256 $APPROVED"
+FIRST_MAX="$(g -C "$REPO" show "origin/main:$APPROVAL" | "$PY" -I -c '
+import json, sys
+v = json.load(sys.stdin).get("first_reply_max_completion_tokens")
+print("" if v is None else ("ok:%d" % v if type(v) is int and v > 0 else "bad"))')" \
+  || die "the approval on origin/main is not readable JSON"
+[[ "$FIRST_MAX" != bad ]] || die "the approval's first_reply_max_completion_tokens must be a positive integer"
+FIRST_MAX="${FIRST_MAX#ok:}"
+if [[ -n "$FIRST_MAX" ]]; then
+  [[ -n "$CALLS_DIR" ]] || die "the approval sets first_reply_max_completion_tokens, which $ITEM does not support"
+  echo "first-reply gate: the run stops if its first reply uses more than $FIRST_MAX completion tokens"
+fi
 
 # ---- 4. the detached worktree --------------------------------------------------------------------------------------
 WT="$HOME/githubrepositories/baseAgent.worktrees/run-${ITEM}-${SHA12}"
+[[ "$TRACKED" != 1 ]] || WT="${WT}-${APPROVED:0:12}"   # X10: one worktree per plan
 if [[ -e "$WT" || -L "$WT" ]]; then
   [[ -d "$WT" && ! -L "$WT" ]] || die "$WT exists and is not a directory"
   wc="$(g -C "$WT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || die "$WT exists and is not a git worktree"
@@ -131,21 +163,30 @@ else
 fi
 
 # ---- 5. the approval copy ------------------------------------------------------------------------------------------
-if g -C "$WT" ls-files --error-unmatch -- "$APPROVAL" >/dev/null 2>&1; then
+DST="$WT/$APPROVAL"
+if [[ "$TRACKED" == 1 ]]; then
+  g -C "$WT" ls-files --error-unmatch -- "$APPROVAL" >/dev/null 2>&1 \
+    || die "$APPROVAL is not tracked at $SHA12: an $ITEM plan runs at the dev/main commit that synced its approval in"
+  [[ ! -L "$DST" ]] || die "$DST is a symlink (refused)"
+elif g -C "$WT" ls-files --error-unmatch -- "$APPROVAL" >/dev/null 2>&1; then
   die "$APPROVAL is tracked at $SHA12: that commit already carries an approval file, so the copy from origin/main
 would modify a tracked (hashed) path. The approval must land on main after the commit it hashes; check COMMIT."
 fi
-DST="$WT/$APPROVAL"
 [[ ! -L "$DST" ]] || die "$DST is a symlink (refused)"
-if [[ ! -e "$DST" ]]; then
+if [[ "$TRACKED" != 1 && ! -e "$DST" ]]; then
   /bin/mkdir -p "$(/usr/bin/dirname "$DST")"
   if ! { g -C "$REPO" show "origin/main:$APPROVAL" > "$DST.tmp.$$" && /bin/mv -f "$DST.tmp.$$" "$DST"; }; then
     /bin/rm -f -- "$DST.tmp.$$"; die "copying the approval failed"
   fi
   echo "approval copied from origin/main"
 fi
-/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \
-  || die "$DST is not byte-identical to origin/main:$APPROVAL (an older copy? remove it yourself and re-run)"
+if [[ "$TRACKED" == 1 ]]; then
+  /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \
+    || die "$APPROVAL at $SHA12 is not byte-identical to origin/main's (sync main into dev/main first; check COMMIT)"
+else
+  /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \
+    || die "$DST is not byte-identical to origin/main:$APPROVAL (an older copy? remove it yourself and re-run)"
+fi
 echo "approval copy is byte-identical to origin/main"
 
 # ---- 6. the dry run at COMMIT --------------------------------------------------------------------------------------
@@ -180,4 +221,49 @@ if [[ ! -e "$WT/.env" && ! -L "$WT/.env" && -f "$MAIN/.env" ]]; then
 fi
 echo "live: $LIVE_CMD"
 cd "$WT"
-exec "${run_env[@]}" "$PY" -E "$RUNNER" "$@" --live
+[[ -n "$FIRST_MAX" ]] || exec "${run_env[@]}" "$PY" -E "$RUNNER" "$@" --live
+
+# ---- the first-reply gate ------------------------------------------------------------------------------------------
+CALLS="$WT/$CALLS_DIR/calls-${APPROVED:0:12}.jsonl"
+first_tokens() {   # the first recorded reply's completion_tokens, or "missing"
+  "$PY" -I -c '
+import json, sys
+with open(sys.argv[1]) as f:
+    for line in f:
+        if line.strip():
+            if not line.endswith("\n"):
+                print("partial"); break
+            v = json.loads(line).get("completion_tokens")
+            print(v if type(v) is int and v >= 0 else "missing"); break
+    else:
+        print("none")' "$CALLS"
+}
+exec 3<&0                                       # a background job's stdin is /dev/null; the runner needs the terminal
+"${run_env[@]}" "$PY" -E "$RUNNER" "$@" --live <&3 &
+child=$!
+trap 'kill -INT "$child" 2>/dev/null || true' INT TERM
+checked=""
+while [[ -z "$checked" ]]; do
+  alive=1; kill -0 "$child" 2>/dev/null || alive=0
+  if [[ -s "$CALLS" ]]; then
+    t="$(first_tokens)" || t=missing
+    case "$t" in
+      none|partial) ;;
+      missing|*[!0-9]*)
+        kill -INT "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true
+        die "first-reply gate: the first reply's completion_tokens is missing ('$t'); the run was interrupted" ;;
+      *)
+        if (( t > FIRST_MAX )); then
+          kill -INT "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true
+          die "first-reply gate: the first reply used $t completion tokens, more than $FIRST_MAX; the run was interrupted (resume only with the PI's word)"
+        fi
+        echo "first-reply gate: the first reply used $t completion tokens (<= $FIRST_MAX); the run goes on"
+        checked=1 ;;
+    esac
+  fi
+  [[ -n "$checked" || "$alive" == 1 ]] || break
+  /bin/sleep 0.2
+done
+rc=0; wait "$child" || rc=$?
+[[ -n "$checked" ]] || printf 'first-reply gate: the runner ended (exit %s) before recording a reply\n' "$rc"
+exit "$rc"

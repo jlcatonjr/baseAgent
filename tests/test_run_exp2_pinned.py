@@ -24,6 +24,8 @@ X27_APPROVAL = "Projects/AgenticCapital/experiment2/approvals/X27-probe.json"
 X15_APPROVAL = "Projects/AgenticCapital/experiment2/approvals/X15-planning-pilot.json"
 X27_RUNNER = "experiments/exp2/throughput_probe.py"
 X15_RUNNER = "Projects/AgenticCapital/experiment2/sim/exp2_pilot.py"
+X10_APPROVAL = "Projects/AgenticCapital/experiment2/approvals/X10-comprehension.json"
+X10_RUNNER = "experiments/exp2/comprehension_pilot.py"
 PLAN = "a" * 64
 OTHER = "b" * 64
 
@@ -40,6 +42,32 @@ print("plan_sha256 " + PLAN)
 print("LIVE RUN" if "--live" in sys.argv else "dry run: no key read, no call made")
 if os.environ.get("FAKE_RUNNER_FAIL") == "1":
     sys.exit(3)
+"""
+
+# The X10 stub's live run writes calls rows to tmp/exp2-comprehension/calls-<plan sha12>.jsonl, as the real runner
+# does: the first with FAKE_FIRST_TOKENS completion tokens ("none" leaves the key out), then FAKE_MORE further rows,
+# one every 0.3 s. SIGINT is logged, then it exits 130.
+X10_STUB = STUB + """
+import json, pathlib, signal, time
+def _int(*_):
+    if log:
+        with open(log, "a") as f:
+            f.write("INTERRUPTED\\n")
+    sys.exit(130)
+signal.signal(signal.SIGINT, _int)
+if "--live" in sys.argv:
+    calls = pathlib.Path("tmp/exp2-comprehension") / ("calls-" + PLAN[:12] + ".jsonl")
+    calls.parent.mkdir(parents=True, exist_ok=True)
+    first = os.environ.get("FAKE_FIRST_TOKENS", "100")
+    with open(calls, "a") as f:
+        for i in range(1 + int(os.environ.get("FAKE_MORE", "3"))):
+            row = {"id": "q", "i": i}
+            if i or first != "none":
+                row["completion_tokens"] = int(first) if i == 0 else 10
+            f.write(json.dumps(row) + "\\n")
+            f.flush()
+            time.sleep(0.3)
+    print("LIVE DONE")
 """
 
 
@@ -61,8 +89,9 @@ def _commit(repo, files: dict, msg: str) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-def _approval(plan: str, item: str = "X27") -> str:
-    return '{"item": "%s", "plan_sha256": "%s"}\n' % (item, plan)
+def _approval(plan: str, item: str = "X27", first=None) -> str:
+    extra = "" if first is None else ', "first_reply_max_completion_tokens": %s' % first
+    return '{"item": "%s", "plan_sha256": "%s"%s}\n' % (item, plan, extra)
 
 
 class Repo:
@@ -79,8 +108,11 @@ class Repo:
         _git(tmp, "clone", "-q", str(self.origin), str(self.main))
         _git(self.main, "checkout", "-q", "-b", "main")
         stub = STUB.replace("PLAN", repr(PLAN))
-        self.c = _commit(self.main, {X27_RUNNER: stub, X15_RUNNER: stub, "Projects/AgenticCapital/experiment2/"
-                                     "approvals/X22.json": "{}\n", ".gitignore": ".env\n__pycache__/\n"}, "C: the hashed commit")
+        self.c = _commit(self.main, {X27_RUNNER: stub, X15_RUNNER: stub,
+                                     X10_RUNNER: X10_STUB.replace("PLAN", repr(PLAN)),
+                                     X10_APPROVAL: _approval(OTHER, "X10"),       # an earlier plan's, tracked at C
+                                     "Projects/AgenticCapital/experiment2/approvals/X22.json": "{}\n",
+                                     ".gitignore": ".env\n__pycache__/\ntmp/\n"}, "C: the hashed commit")
         _git(self.main, "push", "-q", "origin", "main", "main:dev/main")
         if with_x27_approval:
             _commit(self.main, {X27_APPROVAL: _approval(approved_plan)}, "approval for X27")
@@ -91,8 +123,17 @@ class Repo:
         self.script = dst
         self.log = tmp / "runner.log"
 
-    def wt(self, item="X27", commit=None):
-        return self.home / "githubrepositories" / "baseAgent.worktrees" / f"run-{item}-{(commit or self.c)[:12]}"
+    def wt(self, item="X27", commit=None, plan=None):
+        name = f"run-{item}-{(commit or self.c)[:12]}" + (f"-{plan[:12]}" if plan else "")
+        return self.home / "githubrepositories" / "baseAgent.worktrees" / name
+
+    def x10_approve(self, plan=PLAN, first=None, sync=True) -> str:
+        """File an X10 approval on main, push it, and (sync) merge main into dev/main; returns the commit to run at."""
+        c = _commit(self.main, {X10_APPROVAL: _approval(plan, "X10", first)}, "approval for X10")
+        _git(self.main, "push", "-q", "origin", "main")
+        if sync:
+            _git(self.main, "push", "-q", "origin", "main:dev/main")
+        return c
 
     def env(self, **kw):
         env = {k: v for k, v in os.environ.items()
@@ -172,7 +213,7 @@ def test_agent_session_refused(tmp_path):
 def test_bad_item_refused(tmp_path, item):
     repo = Repo(tmp_path)
     rc, out = go(repo, CHECK_ONLY="1", ITEM=item)
-    assert rc != 0 and "ITEM must be X27 or X15" in out
+    assert rc != 0 and "ITEM must be X27, X15 or X10" in out
 
 
 @pytest.mark.parametrize("commit", ["", "SHORT_SHA12", "A" * 40, "g" * 40])
@@ -385,18 +426,124 @@ def test_assume_yes_logs_and_runs_live(tmp_path):
     assert "--live" in repo.runner_calls()[-1] and "'--blocks', '1-5'" in repo.runner_calls()[-1]
 
 
+# ---------------------------------------------------------------------------------------------------- X10
+def test_x10_check_only_at_synced_commit(tmp_path):
+    repo = Repo(tmp_path)
+    c = repo.x10_approve()
+    rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=c)
+    assert rc == 0, out
+    assert "plan_sha256 matches the approval" in out and "first-reply gate" not in out
+    wt = repo.wt("X10", c, PLAN)
+    assert wt.is_dir() and _git(wt, "rev-parse", "HEAD") == c
+    assert _git(wt, "status", "--porcelain", "--untracked-files=all") == ""      # the tracked copy, unchanged
+
+
+def test_x10_commit_only_on_main_refused(tmp_path):
+    repo = Repo(tmp_path)
+    c = repo.x10_approve(sync=False)
+    rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=c)
+    assert rc != 0 and "not an ancestor of origin/dev/main" in out
+    assert repo.runner_calls() == []
+
+
+def test_x10_at_c_old_tracked_approval_refused(tmp_path):
+    """At C the tracked X10 file is an earlier plan's, not origin/main's copy."""
+    repo = Repo(tmp_path)
+    repo.x10_approve()
+    rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10")
+    assert rc != 0 and "not byte-identical to origin/main's" in out
+    assert repo.runner_calls() == []
+
+
+def test_x10_untracked_approval_refused(tmp_path):
+    """A dev/main commit that does not track the X10 file is refused, though origin/main has the approval."""
+    repo = Repo(tmp_path)
+    repo.x10_approve()
+    _git(repo.main, "checkout", "-q", "-b", "d", "origin/dev/main")
+    _git(repo.main, "rm", "-q", X10_APPROVAL)
+    _git(repo.main, "commit", "-q", "-m", "drop X10 on dev/main")
+    d = _git(repo.main, "rev-parse", "HEAD")
+    _git(repo.main, "push", "-q", "origin", "d:dev/main")
+    _git(repo.main, "checkout", "-q", "main")
+    rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=d)
+    assert rc != 0 and "is not tracked at" in out
+    assert repo.runner_calls() == []
+
+
+def test_x10_two_plans_get_two_worktrees(tmp_path):
+    repo = Repo(tmp_path)
+    c = repo.x10_approve()
+    assert go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=c)[0] == 0
+    assert repo.wt("X10", c, PLAN).is_dir() and not repo.wt("X10", c).exists()
+
+
+@pytest.mark.parametrize("first", ["0", "-1", '"4096"', "4096.0", "true"])
+def test_first_reply_bad_value_refused(tmp_path, first):
+    repo = Repo(tmp_path)
+    c = repo.x10_approve(first=first)
+    rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10", COMMIT=c)
+    assert rc != 0 and "must be a positive integer" in out
+    assert repo.runner_calls() == []
+
+
+def test_first_reply_unsupported_item_refused(tmp_path):
+    repo = Repo(tmp_path, with_x27_approval=False)
+    _commit(repo.main, {X27_APPROVAL: _approval(PLAN, "X27", 4096)}, "approval for X27")
+    _git(repo.main, "push", "-q", "origin", "main")
+    rc, out = go(repo, CHECK_ONLY="1")
+    assert rc != 0 and "X27 does not support" in out
+
+
+def _x10_live(tmp_path, first_tokens, **env):
+    repo = Repo(tmp_path)
+    (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
+    c = repo.x10_approve(first=4096)
+    rc, out = go(repo, "--setting", "default", answer="y", ITEM="X10", COMMIT=c, FAKE_FIRST_TOKENS=first_tokens,
+                 **env)
+    calls = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
+    rows = calls.read_text().splitlines() if calls.exists() else []
+    return repo, rc, out, rows
+
+
+def test_first_reply_within_bound_runs_on(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "4096")
+    assert rc == 0, out
+    assert "the first reply used 4096 completion tokens (<= 4096); the run goes on" in out
+    assert "LIVE DONE" in out and len(rows) == 4
+    assert "INTERRUPTED" not in repo.runner_calls()
+
+
+def test_first_reply_over_bound_interrupts(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "4097", FAKE_MORE="20")
+    assert rc != 0 and "used 4097 completion tokens, more than 4096; the run was interrupted" in out
+    assert "INTERRUPTED" in repo.runner_calls() and "LIVE DONE" not in out
+    assert len(rows) < 21
+
+
+def test_first_reply_missing_count_interrupts(tmp_path):
+    repo, rc, out, rows = _x10_live(tmp_path, "none", FAKE_MORE="20")
+    assert rc != 0 and "completion_tokens is missing" in out
+    assert "INTERRUPTED" in repo.runner_calls()
+
+
 # ---------------------------------------------------------------------------------------------------- mutants
 MUTANTS = {
     # the plan-hash comparison: accept a mismatch
     "plan-hash": ('if [[ "$DRY" != "$APPROVED" ]]; then', 'if [[ "$DRY" == "$APPROVED" && 0 == 1 ]]; then'),
     # the byte-identity check: never compares
-    "byte-identity": ('/usr/bin/cmp -s "$DST"', 'true /usr/bin/cmp -s "$DST"'),
+    "byte-identity": ('/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$DST is not',
+                      'true /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$DST is not'),
     # the terminal check: dropped
     "terminal": ('[[ -t 0 && -t 1 ]] || die', '[[ 1 ]] || die'),
     # the untracked-file check on a reused worktree: never fires
     "untracked": ('[[ -z "$stray" ]] || die', '[[ 1 ]] || die'),
     # the key-link check: any existing .env accepted
     "env-link": ('[[ -L "$WT/.env" && "$(/usr/bin/readlink', '[[ 1 || "$(/usr/bin/readlink'),
+    # the first-reply bound: never exceeded
+    "first-reply": ('if (( t > FIRST_MAX )); then', 'if (( 0 )); then'),
+    # X10's tracked-copy identity check: never compares
+    "x10-identity": ('/usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$APPROVAL at',
+                     'true /usr/bin/cmp -s "$DST" <(g -C "$REPO" show "origin/main:$APPROVAL") \\\n    || die "$APPROVAL at'),
 }
 
 
@@ -445,3 +592,18 @@ def test_mutant_env_link_is_caught(tmp_path):
     (repo.wt() / ".env").write_text("OPENROUTER_API_KEY=other\n")
     rc, out = go(repo, answer="y")
     assert rc == 0 and "--live" in repo.runner_calls()[-1]
+
+
+def test_mutant_first_reply_is_caught(tmp_path):
+    repo = Repo(tmp_path, script=_mutant(tmp_path, "first-reply"))
+    (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
+    c = repo.x10_approve(first=4096)
+    rc, out = go(repo, "--setting", "default", answer="y", ITEM="X10", COMMIT=c, FAKE_FIRST_TOKENS="5000")
+    assert rc == 0 and "LIVE DONE" in out                     # the mutant lets an over-bound first reply run on
+
+
+def test_mutant_x10_identity_is_caught(tmp_path):
+    repo = Repo(tmp_path, script=_mutant(tmp_path, "x10-identity"))
+    repo.x10_approve()
+    rc, out = go(repo, "--setting", "default", CHECK_ONLY="1", ITEM="X10")   # at C: the old tracked approval
+    assert "not byte-identical" not in out                    # the mutant skips what the original refuses
