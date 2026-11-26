@@ -15,17 +15,16 @@ pip install -e .            # or: pip install -e ".[dev]" to run the tests
 or a signed release tag:
 
 ```bash
-pip install "git+https://github.com/jlcatonjr/baseAgent.git@v1.0.1"
+pip install "git+https://github.com/jlcatonjr/baseAgent.git@v1.2.0"
 ```
 
 !!! note "Private for now"
     The repository is private, so both commands need collaborator access until it is made public.
 
-!!! note "Version (2026-10-28)"
-    The first model below uses `expose`, which is new in 1.1 and on `main` only; `v1.0.1` does not have it. Until 1.1
-    is released, install from a checkout of `main` (above) or with
-    `pip install "git+https://github.com/jlcatonjr/baseAgent.git@main"`.
-<!-- source: CHANGELOG.md [Unreleased] (Grid.locale_for(..., expose=); absent from [1.0.1]); STABILITY.md:11, :28-29 -->
+!!! note "Version"
+    The first model below uses `expose` (`Grid.locale_for(..., expose=)`), which every release from 1.1.0 has;
+    `v1.0.1` does not.
+<!-- source: CHANGELOG.md [1.1.0] (Grid.locale_for(..., expose=)); STABILITY.md -->
 
 The install provides two packages: `baseagent` (the core, the markets and Experiment 1's production layer) and
 `augment` (the optional LLM tier).

@@ -93,7 +93,7 @@ python -m baseagent.checks.trace viz/samples/python-schelling.trace.json
   "kind": "trace",
   "schema": "baseagent-check-report/v1",
   "verdict": "PASS",
-  "version": "1.1.0.dev0"
+  "version": "1.3.0.dev0"
 }
 [baseagent.checks] trace: verdict PASS, 0 finding(s), exit 0
 ```

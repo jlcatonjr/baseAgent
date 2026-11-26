@@ -122,7 +122,7 @@ class Decider:
             self.journal.write(rec)
 
     def started(self, fixture, harness_verified):
-        """After the start event: a fresh journal receives the run's limits and runtime."""
+        """After the start event: a fresh journal receives the run's limits and its session start record (runtime, wall time)."""
         if self.journal is not None and self.journal_from == 0:
             self.limits = {'max_calls': self.max_calls, 'trader_budget': getattr(self.live, 'budget', None),
                            'fixture': bool(fixture), 'harness_verified': bool(harness_verified)}

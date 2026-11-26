@@ -20,7 +20,7 @@ What changes is the Principle of Least Authority (POLA): each agent reaches the 
 model granted it, its endowment. That makes an agent's influence on the model explicit in its endowment, with two
 exceptions in 1.x. First, a `LocaleView` can hand an agent its neighbours' objects, and so their endowments: in the
 1.0.1 release `LocaleView.neighbours()` returns agent objects and an augmented agent may hold such a view; from 1.1
-(now on `main`, not yet released) a view minted with `expose` returns read-only
+a view minted with `expose` returns read-only
 [facets](security-model.md#what-each-layer-enforces) and an endowment refuses an augmentation together with a raw view
 (facets become the default in 2.0). Second, in Python, code can reach around the object graph by reflection. Plain
 agents hold no LLM capability, so there is no LLM mediation on them.

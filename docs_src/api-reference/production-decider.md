@@ -58,7 +58,7 @@ receive the run).
 - `live` *(property)* — The live client (behind a recorded one), whose profile and per-trader budget the run declares.
 - `attach(run)` — Attach the run; in endowment custody (EndowedClient, T2-5) the live client binds the run's traders here, after the run has built them and before its first event.
 - `sink(ev)` — The run's event sink: every event from `journal_from` on is written, synced to disk.
-- `started(fixture, harness_verified)` — After the start event: a fresh journal receives the run's limits and runtime.
+- `started(fixture, harness_verified)` — After the start event: a fresh journal receives the run's limits and its session start record (runtime, wall time).
 - `decide(ctx, text, ps)` — Decide one opportunity `ctx` from the prompt `text` (hash `ps`); returns `(reply, meta, attempts, rid)`. A recorded opportunity is replayed, and a resumed run's interrupted one is checked field by field first. Otherwise each attempt is journaled before the call and its receipt after it, under the call cap, the coordinator's gate and the infrastructure retries; running out of retries or reaching the cap raises `InfrastructureInterrupt`.
 - `check_complete()` — At the end of a resumed run: the interrupted opportunity must have been reached.
 

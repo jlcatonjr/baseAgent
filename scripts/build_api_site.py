@@ -880,7 +880,7 @@ def render_public_changelog() -> str:
     for pat, repl in _DECISIONS:
         text = _sub(pat, repl, text)
     head = ("This is the public edition of the repository's `CHANGELOG.md`: people are named by role (the operator, "
-            "the PI and co-investigator of Experiment 1), and internal paths and decision ids are left out. The "
+            "the PI and co-investigator of the experiments), and internal paths and decision ids are left out. The "
             "repository's file is the record.\n")
     return GENERATED + PUBLIC_CHANGELOG_MARKER + "\n\n" + head + text
 

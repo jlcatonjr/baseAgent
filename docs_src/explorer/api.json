@@ -2422,8 +2422,8 @@
        "name": "started",
        "kind": "method",
        "signature": "(fixture, harness_verified)",
-       "doc": "After the start event: a fresh journal receives the run's limits and runtime.",
-       "summary": "After the start event: a fresh journal receives the run's limits and runtime."
+       "doc": "After the start event: a fresh journal receives the run's limits and its session start record (runtime, wall time).",
+       "summary": "After the start event: a fresh journal receives the run's limits and its session start record (runtime, wall time)."
       },
       {
        "name": "decide",
