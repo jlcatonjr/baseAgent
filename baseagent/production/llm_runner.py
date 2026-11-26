@@ -290,9 +290,11 @@ def require_verified():
     file, checks the approval artifact and verifies the installed wheel and the recomputed identity; without a T5-1
     configuration and approval it refuses. An Experiment 2 driver (identity.EXP2_SCHEMA, P02):
     identity.require_paid_exp2, or, while the driver carries a `PILOT_SCOPE` (its planning pilot, X15),
-    identity.require_pilot_exp2. The scope only selects the check: require_pilot_exp2 re-verifies everything on every
-    client build, and refuses a malformed scope (@security, exp2-planning-pilot-gate-2026-11-20, C1). Otherwise the
-    0.1 check (identity.require_verified_harness), unchanged."""
+    identity.require_pilot_exp2; while it carries a `CONFIRMATORY_SCOPE` (E2-12), identity.require_confirmatory_exp2;
+    while it carries a `PROBE_SCOPE` (the throughput probe, X27), identity.require_probe_exp2. The scope only selects
+    the check: each re-verifies everything on every client build, and refuses a malformed scope (@security,
+    exp2-planning-pilot-gate-2026-11-20, C1). With no scope set, an Experiment 2 production client is refused (E2-12
+    condition 1). Otherwise the 0.1 check (identity.require_verified_harness), unchanged."""
     try:
         S = science()
     except RuntimeError:
@@ -305,10 +307,12 @@ def require_verified():
             return ID.require_pilot_exp2(S)       # X15: the planning pilot's own complete check
         if getattr(S, 'CONFIRMATORY_SCOPE', None) is not None:
             return ID.require_confirmatory_exp2(S)    # E2-12: require_paid_exp2, then the approved plan, every build
+        if getattr(S, 'PROBE_SCOPE', None) is not None:
+            return ID.require_probe_exp2(S)           # X27: the throughput probe's own complete check
         # E2-12 (@security, e2-12-confirmatory-runner-design-2026-11-23, condition 1): an Experiment 2 production
         # client is built only inside a scope, so the ledger gate and the plan binding cannot be left out
         raise RuntimeError('paid runs refuse: an Experiment 2 production client is built only by the planning '
-                                 "pilot's or the confirmatory runner's entry point (no scope is set)")
+                           "pilot's, the confirmatory runner's or the throughput probe's entry point (no scope is set)")
     return ID.require_verified_harness()
 
 

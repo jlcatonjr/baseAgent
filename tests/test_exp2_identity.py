@@ -302,15 +302,18 @@ def test_require_verified_dispatches_an_exp2_driver(staged):
     stub = types.SimpleNamespace(V02_SCHEMA=ID.V02_SCHEMA, EXP2_SCHEMA=ID.EXP2_SCHEMA,
                                  require_paid_v02=lambda s: "v02", require_paid_exp2=lambda s: "exp2",
                                  require_pilot_exp2=lambda s: "pilot", require_confirmatory_exp2=lambda s: "conf",
-                                 require_verified_harness=lambda: "0.1")
+                                 require_probe_exp2=lambda s: "probe", require_verified_harness=lambda: "0.1")
     ns = {"ID": stub, "science": lambda: sci}
     exec(compile(ast.Module([fn], []), "llm_runner.py", "exec"), ns)
-    with pytest.raises(RuntimeError, match="built only by the planning pilot's or the confirmatory runner's"):
+    with pytest.raises(RuntimeError, match="built only by the planning pilot's, the confirmatory runner's or the "
+                                           "throughput probe's"):
         ns["require_verified"]()
     sci.CONFIRMATORY_SCOPE = {"plan": {}}
     assert ns["require_verified"]() == "conf"
     sci.CONFIRMATORY_SCOPE, sci.PILOT_SCOPE = None, {"plan": {}}
     assert ns["require_verified"]() == "pilot"
-    sci.PILOT_SCOPE = None
+    sci.PILOT_SCOPE, sci.PROBE_SCOPE = None, {"plan": {}}            # X27: the throughput probe's scope
+    assert ns["require_verified"]() == "probe"
+    sci.PROBE_SCOPE = None
     sci.CODE_ID["identity"] = ID.V02_SCHEMA
     assert ns["require_verified"]() == "v02"

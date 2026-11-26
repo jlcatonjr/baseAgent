@@ -855,23 +855,8 @@ def require_pilot_exp2(science):
     `verify_pilot` (the plan recomputed and its hash compared; the X15 approval on origin/main, the PI's D26, the
     operator's go, the cap and the @security live-spend row). Returns its record. It never writes pins, approvals or
     configuration (C8)."""
-    scope = getattr(science, 'PILOT_SCOPE', None)
-    if not (isinstance(scope, dict) and isinstance(scope.get('plan'), dict) and isinstance(scope.get('args'), dict)
-            and isinstance(scope['plan'].get('plan_sha256'), str)):
-        raise RuntimeError('the planning pilot refuses: a malformed pilot scope')
-    cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
-    if not isinstance(code_id, dict) or code_id.get('identity') != EXP2_SCHEMA:
-        raise RuntimeError(f'require_pilot_exp2 takes an Experiment 2 driver (its identity is not {EXP2_SCHEMA})')
-    if _sha_file(cfg_path) != code_id.get('config'):
-        raise RuntimeError('the configuration changed since the driver was loaded; the planning pilot refuses')
-    code_now = _canon_sha(science.compose_identity())
-    if code_now != scope['plan'].get('code_sha256'):
-        raise RuntimeError('the planning pilot refuses: the code identity, recomputed now, differs from the plan\'s')
-    if scope['plan'].get('namespace') != 'pilot':
-        raise RuntimeError('the planning pilot refuses: its plan is not in the pilot seed namespace')
-    if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        raise RuntimeError('the planning pilot needs a terminal on stdin and stdout (an operator runs it)')
-    return science.verify_pilot(dict(scope, code_sha256_now=code_now))
+    return _require_scoped_exp2(science, 'PILOT_SCOPE', 'pilot', 'the planning pilot', 'require_pilot_exp2',
+                                'verify_pilot')
 
 # The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
 __all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS', 'PRODUCTION_DIR']
@@ -953,3 +938,39 @@ def require_confirmatory_exp2(science):
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         raise RuntimeError('the confirmatory runner needs a terminal on stdin and stdout (an operator runs it)')
     return science.verify_confirmatory(scope, rec)
+
+
+def require_probe_exp2(science):
+    """X27: the throughput probe's check, the planning pilot's (`require_pilot_exp2`) for the probe's scope.
+    `llm_runner.require_verified` calls it, on every client build, while the bound driver carries a `PROBE_SCOPE` (set
+    only by the driver's `probe_scope`); the scope only selects this check, which re-verifies everything. Refuses, in
+    this order: a malformed scope; an identity that is not EXP2_SCHEMA; a configuration changed since the driver was
+    loaded; a code identity, recomputed now, that differs from the plan's; a plan whose namespace is not `probe`; no
+    terminal on stdin and stdout; then the driver's own `verify_probe` (the plan recomputed and its hash compared; the
+    X27 approval on origin/main, the PI's D26, the operator's go, the cap and the @security live-spend row). Returns its
+    record. It never writes pins, approvals or configuration."""
+    return _require_scoped_exp2(science, 'PROBE_SCOPE', 'probe', 'the throughput probe', 'require_probe_exp2',
+                                'verify_probe')
+
+
+def _require_scoped_exp2(science, attr, ns, who, name, verify):
+    """What require_pilot_exp2 and require_probe_exp2 share (their refusals, in their order, worded for `who`): the
+    scope in `science.<attr>`, the schema, the configuration, the code identity, the seed namespace `ns`, the terminal,
+    then `science.<verify>`."""
+    scope = getattr(science, attr, None)
+    if not (isinstance(scope, dict) and isinstance(scope.get('plan'), dict) and isinstance(scope.get('args'), dict)
+            and isinstance(scope['plan'].get('plan_sha256'), str)):
+        raise RuntimeError(f'{who} refuses: a malformed {ns} scope')
+    cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
+    if not isinstance(code_id, dict) or code_id.get('identity') != EXP2_SCHEMA:
+        raise RuntimeError(f'{name} takes an Experiment 2 driver (its identity is not {EXP2_SCHEMA})')
+    if _sha_file(cfg_path) != code_id.get('config'):
+        raise RuntimeError(f'the configuration changed since the driver was loaded; {who} refuses')
+    code_now = _canon_sha(science.compose_identity())
+    if code_now != scope['plan'].get('code_sha256'):
+        raise RuntimeError(f'{who} refuses: the code identity, recomputed now, differs from the plan\'s')
+    if scope['plan'].get('namespace') != ns:
+        raise RuntimeError(f'{who} refuses: its plan is not in the {ns} seed namespace')
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        raise RuntimeError(f'{who} needs a terminal on stdin and stdout (an operator runs it)')
+    return getattr(science, verify)(dict(scope, code_sha256_now=code_now))
