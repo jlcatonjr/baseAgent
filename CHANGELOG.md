@@ -80,8 +80,9 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
     `RESUME_ACCEPT_DRIFT=1`, which means the PI has ruled, is printed loudly, and is recorded in `PAUSE` and with the
     resume.
 
-  Both accept only `<main checkout>/tmp/exp2-{planning-pilot,confirmatory}/journals/<12 hex>`, with the main checkout
-  found from git's common directory and the folder resolved with `pwd -P`; they refuse a symlinked folder.
+  Both accept only a planning-pilot or confirmatory run's own journals folder under the repository's main checkout,
+  with the main checkout found from git's common directory and the folder resolved with `pwd -P`; they refuse a
+  symlinked folder.
 
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
