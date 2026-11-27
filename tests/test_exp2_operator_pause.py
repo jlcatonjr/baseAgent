@@ -1,10 +1,12 @@
 """The operator's pause (E2-15): the gate's paused condition, the in-flight count, the records, the drain-deadline
 flag (tests/exp2_pause_child.py, in a child process because importing the driver binds the production layer), and the
 operator scripts scripts/operator/exp2-pause.sh and exp2-resume.sh. Offline: scripted backends in worker threads,
-temporary journals and ledgers, no key. The resume script's GET is pointed at a refused local proxy, so it never
-reaches the network."""
+temporary journals and ledgers, no key. The scripts run from a copy inside a temporary git repository (their main
+checkout), with a stub drift check, so the resume script never reaches the network; the real drift check is run once
+against a refused local proxy to pin the exit status the resume script relies on."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import pathlib
@@ -18,6 +20,8 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PAUSE_SH = ROOT / "scripts" / "operator" / "exp2-pause.sh"
 RESUME_SH = ROOT / "scripts" / "operator" / "exp2-resume.sh"
+DRIFT = ROOT / "experiments" / "harness" / "check_snapshot_drift.py"
+SLUG = "openai/gpt-6-luna"
 
 
 @pytest.fixture(scope="module")
@@ -36,8 +40,8 @@ def R():
 def test_pause_and_resume_with_four_workers_changes_no_call(R):
     t = R["threads"]
     assert t["started"] and t["quiescent"]
-    assert t["status_keys"] == ["in_flight", "paused", "paused_since", "pauses", "pid", "quiescent", "runner",
-                                "updated", "waiting"]
+    assert t["status_keys"] == ["in_flight", "paused", "paused_since", "pauses", "pid", "quiescent", "reason", "runner",
+                                "slug", "snapshot", "snapshot_sha256", "updated", "waiting"]
     assert t["status_since_after_pause"] and t["status_fresh_while_paused"]
     assert t["waiting_at_quiescence"] >= 1
     assert t["no_call_while_paused"] is True
@@ -46,7 +50,7 @@ def test_pause_and_resume_with_four_workers_changes_no_call(R):
     assert t["same_traces_as_unpaused"] is True                  # never skips, repeats or changes a call
     assert t["no_failed_attempt"] is True                        # no failed attempt, no resume, no provider stop
     assert t["same_requests_as_unpaused"] is True                # the same requests and receipts, rid for rid
-    assert t["records"] == [["paused", "resumed", "seconds"]] and t["interval_ordered"] is True
+    assert t["records"] == [["paused", "reason", "resumed", "seconds"]] and t["interval_ordered"] is True
     assert t["final_status"] == {"paused": False, "in_flight": 0, "waiting": 0, "runner": "ended"}
 
 
@@ -66,6 +70,7 @@ def test_a_full_stop_during_a_pause_wakes_every_waiter(R):
     assert s["failures_halted"] == ["Halted"] and s["status"] == ["abandoned"]
     assert s["after"] == {"in_flight": 0, "waiting": 0}
     assert s["stop_lines_equal_waiting"] is True
+    assert s["pauses_jsonl"] == [["pause", "unknown", None], ["stop", "unknown", "operator test stop"]]
     assert s["idle_alive_while_paused"] and s["idle_no_block"] and s["idle_woke_seconds_lt_2"]
     assert s["idle_result"] == {"results": {}, "status": {}, "failures": {}}
 
@@ -107,24 +112,107 @@ def test_every_pause_is_in_the_runner_summaries(R):
     s = R["summary"]
     assert s["conf_pauses"] == 1 and s["conf_interval"] and s["conf_saved"] and s["conf_complete"]
     assert s["conf_status_ended"] == "ended" and s["conf_no_prior_stop"] is True
+    assert s["conf_jsonl"] == ["pause", "resume"] and s["conf_record_errors"] == 0
+    assert s["conf_reason"] == "infrastructure"
     assert s["pilot_pauses"] == 1 and s["pilot_interval"] and s["pilot_saved"] and s["pilot_closed"]
     assert s["pilot_status_ended"] == "ended"
 
 
+def test_reasons_and_the_durable_record(R):
+    """abm F4, F5, F7; @security F2."""
+    r = R["records"]
+    assert r["status_reason"] == "network-change" and r["status_slug"] and r["status_snapshot"]
+    assert r["symlink_pauses"] is True                           # fail toward pausing
+    want = ["network-change", "unknown", "unknown", "unknown", "unknown", "unknown", "infrastructure",
+            "operator-other", "network-change"]
+    assert r["interval_reasons"] == want
+    assert r["kinds"] == ([[k, why] for why in want[:7] for k in ("pause", "resume")]
+                          + [["pause", "operator-other"], ["stop", "operator-other"], ["resume", "operator-other"],
+                             ["pause", "network-change"], ["stop", "network-change"]])
+    assert r["resume_seconds"] and r["walls"]
+    assert r["override_recorded"] == [None] * 6 + [True, None]
+    assert r["interval_override"] == ["BLOCKING x"]
+    assert r["stops"] == ["a test stop", "the runner ended while paused"]
+    assert r["no_temp_left"] == [] and r["errors"] == [0, 0]
+    assert r["failed_write_still_paused"] and r["failed_write_errors"] and r["failed_write_no_temp"] == []
+
+
+def test_an_operator_pause_during_a_provider_stop_resume_wait(R):
+    """abm F6: the resume waits at the gate, no resume is used up, and the gate is entered once the pause is lifted."""
+    p = R["provider_wait"]
+    assert p["held_at_gate"] and p["no_call_while_held"]
+    assert p["finished"] and p["calls_after_lift"]
+    assert p["resumes_used"] == 1 and p["hold_inside_the_resume"] and p["waited_at_least_its_pause"]
+    assert p["gate_entered_after_lift"] and p["finalized"]
+
+
 # ---------------------------------------------------------------------------------------------------- the scripts
-pty_ok = pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX pty")
+pty_ok = pytest.mark.skipif(sys.platform == "win32" or not pathlib.Path("/usr/bin/git").exists(),
+                            reason="needs a POSIX pty and /usr/bin/git")
+
+STUB_DRIFT = """import os, sys
+with open(os.environ["FAKE_DRIFT_LOG"], "a") as f:
+    f.write(repr(sys.argv[1:]) + "\\n")
+rc = int(os.environ.get("FAKE_DRIFT_RC", "0"))
+print(("BLOCKING" if rc == 1 else "ok" if rc == 0 else "ERROR") + " " + sys.argv[-1] + ": stub drift check")
+sys.exit(rc)
+"""
+SNAPSHOT = '{"slug": "openai/gpt-6-luna", "data": {"endpoints": []}}\n'
+
+
+def _git(cwd, *args):
+    env = dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t",
+               GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.invalid")
+    r = subprocess.run(["/usr/bin/git", "-C", str(cwd), *args], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+class Main:
+    """A temporary main checkout (a git repository) with copies of the two scripts, a stub drift check at the real
+    one's path, and the pinned model's snapshot."""
+
+    def __init__(self, tmp: pathlib.Path, name="main"):
+        self.root = tmp / name
+        self.root.mkdir()
+        _git(self.root, "init", "-q", "-b", "main")
+        self.pause = self._copy(PAUSE_SH)
+        self.resume = self._copy(RESUME_SH)
+        drift = self.root / "experiments" / "harness" / "check_snapshot_drift.py"
+        drift.parent.mkdir(parents=True)
+        drift.write_text(STUB_DRIFT)
+        snap = self.root / "augment" / "backends" / "snapshots" / (SLUG.replace("/", "__") + ".endpoints.json")
+        snap.parent.mkdir(parents=True)
+        snap.write_text(SNAPSHOT)
+        self.snapshot_sha = hashlib.sha256(SNAPSHOT.encode()).hexdigest()
+        self.log = tmp / f"{name}-drift.log"
+
+    def _copy(self, src):
+        dst = self.root / "scripts" / "operator" / src.name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, dst)
+        return dst
+
+    def journals(self, kind="exp2-confirmatory", name="0123456789ab") -> pathlib.Path:
+        d = self.root / "tmp" / kind / "journals" / name
+        (d / "block-1").mkdir(parents=True)
+        (d / "block-1" / "schedule.json").write_text("{}\n")
+        return d
+
+    def drift_calls(self):
+        return self.log.read_text().splitlines() if self.log.exists() else []
 
 
 def _env(**kw):
     env = {k: v for k, v in os.environ.items()
            if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX", "EXP2_CONFIG", "NO_PROXY",
-                        "no_proxy")}
-    env.update(EXP2_PYTHON=sys.executable)
+                        "no_proxy", "RESUME_ACCEPT_DRIFT")}
+    env.update(EXP2_PYTHON=sys.executable, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
     env.update(kw)
     return env
 
 
-def run_pty(argv, env, timeout=30.0, ctrl_c_after: bytes | None = None, on_output=None):
+def run_pty(argv, env, timeout=30.0, ctrl_c_after: bytes | None = None):
     """Run argv under a pseudo-terminal; Ctrl-C once `ctrl_c_after` has appeared in the output."""
     import pty
     import select
@@ -155,11 +243,14 @@ def run_pty(argv, env, timeout=30.0, ctrl_c_after: bytes | None = None, on_outpu
     return os.waitstatus_to_exitcode(status), buf.decode("utf-8", "replace").replace("\r\n", "\n")
 
 
-def _journals(tmp: pathlib.Path, kind="exp2-confirmatory", name="0123456789ab") -> pathlib.Path:
-    d = tmp / "main" / "tmp" / kind / "journals" / name
-    (d / "block-1").mkdir(parents=True)
-    (d / "block-1" / "schedule.json").write_text("{}\n")
-    return d
+def _status(d: pathlib.Path, **kw):
+    body = dict(paused=True, paused_since=time.time(), in_flight=2, waiting=3, quiescent=False, runner="running",
+                updated=time.time(), pid=1, pauses=1, reason="network-change", slug=SLUG, snapshot="x",
+                snapshot_sha256=None)
+    body.update(kw)
+    tmp = d / ".PAUSE.status.test"
+    tmp.write_text(json.dumps(body) + "\n")
+    os.replace(tmp, d / "PAUSE.status")
 
 
 @pytest.mark.parametrize("script", [PAUSE_SH, RESUME_SH], ids=["pause", "resume"])
@@ -172,37 +263,56 @@ def test_script_syntax(script):
     assert os.access(script, os.X_OK)
 
 
-@pytest.mark.parametrize("script", [PAUSE_SH, RESUME_SH], ids=["pause", "resume"])
-def test_script_refuses_without_p_an_agent_session_or_a_terminal(script, tmp_path):
-    d = _journals(tmp_path)
-    r = subprocess.run(["/bin/bash", str(script), str(d)], capture_output=True, text=True, env=_env(),
+@pty_ok
+@pytest.mark.parametrize("which", ["pause", "resume"])
+def test_script_refuses_without_p_an_agent_session_or_a_terminal(which, tmp_path):
+    m = Main(tmp_path)
+    d = m.journals()
+    script = getattr(m, which)
+    args = [str(d), "network-change"] if which == "pause" else [str(d)]
+    r = subprocess.run(["/bin/bash", str(script), *args], capture_output=True, text=True, env=_env(),
                        stdin=subprocess.DEVNULL)
     assert r.returncode == 1 and "/bin/bash -p" in r.stderr
-    rc, out = run_pty(["/bin/bash", "-p", str(script), str(d)], _env(CLAUDECODE="1"))
+    rc, out = run_pty(["/bin/bash", "-p", str(script), *args], _env(CLAUDECODE="1"))
     assert rc == 1 and "not an agent session" in out
-    r = subprocess.run(["/bin/bash", "-p", str(script), str(d)], capture_output=True, text=True, env=_env(),
+    r = subprocess.run(["/bin/bash", "-p", str(script), *args], capture_output=True, text=True, env=_env(),
                        stdin=subprocess.DEVNULL)
     assert r.returncode == 1 and "from a terminal" in r.stderr
     assert not (d / "PAUSE").exists()
 
 
 @pty_ok
-@pytest.mark.parametrize("script", [PAUSE_SH, RESUME_SH], ids=["pause", "resume"])
-def test_script_refuses_anything_but_a_runs_journals_folder(script, tmp_path):
-    good = _journals(tmp_path)
+@pytest.mark.parametrize("which", ["pause", "resume"])
+def test_script_refuses_anything_but_a_journals_folder_of_its_main_checkout(which, tmp_path):
+    """@security F3: anchored at the main checkout from git's common directory; resolved with pwd -P first."""
+    m = Main(tmp_path)
+    other = Main(tmp_path, name="other")                                           # another repository's journals
+    good = m.journals()
     f = tmp_path / "a-file"
     f.write_text("x\n")
-    link = tmp_path / "main" / "tmp" / "exp2-confirmatory" / "journals" / "abcdefabcdef"
+    link = m.root / "tmp" / "exp2-confirmatory" / "journals" / "abcdefabcdef"
     link.symlink_to(good)
-    wrong = [tmp_path / "plain",                                                   # not under tmp/<runner>/journals
-             tmp_path / "main" / "tmp" / "exp2-confirmatory" / "journals" / "not-hex-name",
-             tmp_path / "main" / "tmp" / "exp2-throughput-probe" / "journals" / "0123456789ab",   # the probe: no pause
-             tmp_path / "main" / "tmp" / "exp2-confirmatory" / "journals" / "0123456789ABC"]
+    outside = tmp_path / "outside" / "exp2-confirmatory" / "journals" / "0123456789ab"
+    outside.mkdir(parents=True)
+    (tmp_path / "outside2" / "journals" / "0123456789ab").mkdir(parents=True)        # a symlinked parent component
+    (m.root / "tmp" / "exp2-planning-pilot").symlink_to(tmp_path / "outside2")
+    wrong = [tmp_path / "plain",
+             m.root / "tmp" / "exp2-confirmatory" / "journals" / "not-hex-name",
+             m.root / "tmp" / "exp2-throughput-probe" / "journals" / "0123456789ab",   # the probe: no pause
+             m.root / "tmp" / "exp2-confirmatory" / "journals" / "0123456789ABC",
+             m.root / "x" / "tmp" / "exp2-confirmatory" / "journals" / "0123456789ab",  # not at the checkout's root
+             other.journals(),
+             outside]
     for w in wrong:
-        w.mkdir(parents=True)
-    cases = [([], "usage"), ([str(good), str(good)], "usage"), ([""], "is empty"),
-             ([str(tmp_path / "missing")], "is not a directory"), ([str(f)], "is not a directory"),
-             ([str(link)], "is a symlink")] + [([str(w)], "is not a run's journals folder") for w in wrong]
+        w.mkdir(parents=True, exist_ok=True)
+    tail = ["network-change"] if which == "pause" else []
+    cases = [([], "usage"), ([str(good), *tail, "extra"], "usage"), (["", *tail], "is empty"),
+             ([str(tmp_path / "missing"), *tail], "is not a directory"), ([str(f), *tail], "is not a directory"),
+             ([str(link), *tail], "is a symlink"),
+             ([str(m.root / "tmp" / "exp2-planning-pilot" / "journals" / "0123456789ab"), *tail],
+              "is not a run's journals folder")] \
+        + [([str(w), *tail], "is not a run's journals folder") for w in wrong]
+    script = getattr(m, which)
     for args, why in cases:
         rc, out = run_pty(["/bin/bash", "-p", str(script), *args], _env())
         assert rc == 1 and "STOP:" in out and why in out, (args, out)
@@ -211,47 +321,35 @@ def test_script_refuses_anything_but_a_runs_journals_folder(script, tmp_path):
 
 
 @pty_ok
-def test_resume_refuses_a_run_that_is_not_paused(tmp_path):
-    d = _journals(tmp_path)
-    rc, out = run_pty(["/bin/bash", "-p", str(RESUME_SH), str(d)], _env())
-    assert rc == 1 and "the run is not paused" in out
-    (d / "PAUSE").mkdir()
-    rc, out = run_pty(["/bin/bash", "-p", str(RESUME_SH), str(d)], _env())
-    assert rc == 1 and "not a regular file" in out
-    (d / "PAUSE").rmdir()
-    (d / "PAUSE").write_text("x\n")
-    rc, out = run_pty(["/bin/bash", "-p", str(RESUME_SH), str(d)], _env(EXP2_CONFIG="../x.json"))
-    assert rc == 1 and "EXP2_CONFIG must name" in out
-    assert (d / "PAUSE").exists()
+def test_a_worktree_finds_its_main_checkout(tmp_path):
+    """The scripts run from a worktree accept the main checkout's journals folder, and refuse the worktree's own."""
+    m = Main(tmp_path)
+    _git(m.root, "add", "-A")
+    _git(m.root, "commit", "-q", "-m", "scripts")
+    wt = tmp_path / "wt"
+    _git(m.root, "worktree", "add", "-q", "--detach", str(wt))
+    d = m.journals()
+    own = wt / "tmp" / "exp2-confirmatory" / "journals" / "0123456789ab"
+    own.mkdir(parents=True)
+    rc, out = run_pty(["/bin/bash", "-p", str(wt / "scripts/operator/exp2-pause.sh"), str(own), "network-change"],
+                      _env())
+    assert rc == 1 and "is not a run's journals folder" in out
+    _status(d, runner="ended", in_flight=0, updated=time.time() + 5)
+    rc, out = run_pty(["/bin/bash", "-p", str(wt / "scripts/operator/exp2-pause.sh"), str(d), "network-change"],
+                      _env())
+    assert rc == 0 and "quiescent: safe to change networks" in out, out
 
 
 @pty_ok
-def test_resume_keeps_pause_until_its_check_succeeds(tmp_path):
-    """The GET goes to a refused local proxy, so it fails without reaching the network; the script retries, and Ctrl-C
-    leaves PAUSE in place."""
-    d = _journals(tmp_path)
-    (d / "PAUSE").write_text("x\n")
-    proxy = "http://127.0.0.1:9"
-    rc, out = run_pty(["/bin/bash", "-p", str(RESUME_SH), str(d)],
-                      _env(HTTPS_PROXY=proxy, https_proxy=proxy, HTTP_PROXY=proxy, http_proxy=proxy,
-                           ALL_PROXY=proxy, all_proxy=proxy),
-                      timeout=60, ctrl_c_after=b"attempt 1 failed")
-    assert "https://openrouter.ai/api/v1/models/openai/gpt-6-luna/endpoints" in out
-    assert "attempt 1 failed" in out and "interrupted: PAUSE stays in place" in out, out
-    assert rc != 0
-    assert (d / "PAUSE").exists()
-    text = RESUME_SH.read_text()
-    assert ".env" not in text.replace("never opens .env", "")       # it never names the key file but to say so
-    assert "Authorization" not in text.replace("sends no Authorization header", "")
-
-
-def _write_status(d: pathlib.Path, **kw):
-    body = dict(paused=True, paused_since=time.time(), in_flight=2, waiting=3, quiescent=False, runner="running",
-                updated=time.time(), pid=1, pauses=1)
-    body.update(kw)
-    tmp = d / "PAUSE.status.tmp"
-    tmp.write_text(json.dumps(body) + "\n")
-    os.replace(tmp, d / "PAUSE.status")
+def test_pause_requires_a_reason_from_the_closed_list(tmp_path):
+    """abm F5."""
+    m = Main(tmp_path)
+    d = m.journals()
+    for args in ([str(d)], [str(d), "replies-look-odd"], [str(d), ""], [str(d), "Network-Change"]):
+        rc, out = run_pty(["/bin/bash", "-p", str(m.pause), *args], _env())
+        assert rc == 1 and "STOP:" in out, (args, out)
+        assert "never in response to replies, outcomes" in out
+        assert not (d / "PAUSE").exists()
 
 
 STAND_IN = """import json, os, pathlib, sys, time
@@ -259,52 +357,187 @@ d = pathlib.Path(sys.argv[1])
 end = time.time() + 20
 while not (d / "PAUSE").exists() and time.time() < end:
     time.sleep(0.05)
+note = json.loads((d / "PAUSE").read_text())
 since = time.time()
 for n in (2, 2, 1, 1, 0, 0, 0, 0, 0, 0):
     body = dict(paused=True, paused_since=since, in_flight=n, waiting=3, quiescent=(n == 0), runner="running",
-                updated=time.time(), pid=os.getpid(), pauses=1)
-    (d / "PAUSE.status.tmp").write_text(json.dumps(body) + "\\n")
-    os.replace(d / "PAUSE.status.tmp", d / "PAUSE.status")
+                updated=time.time(), pid=os.getpid(), pauses=1, reason=note["reason"])
+    (d / ".PAUSE.status.x").write_text(json.dumps(body) + "\\n")
+    os.replace(d / ".PAUSE.status.x", d / "PAUSE.status")
     time.sleep(0.3)
 """
 
 
 @pty_ok
-def test_pause_creates_pause_and_waits_for_quiescence(tmp_path):
-    d = _journals(tmp_path, kind="exp2-planning-pilot")
-    _write_status(d, paused=False, paused_since=None, in_flight=0, updated=time.time() - 3600)   # an old status
-    # a stand-in for the gate, in its own process: it sees PAUSE, then drains to 0 in flight, keeping the status fresh
-    runner = subprocess.Popen([sys.executable, "-I", "-c", STAND_IN, str(d)])
+def test_pause_creates_pause_with_its_reason_and_waits_for_quiescence(tmp_path):
+    m = Main(tmp_path)
+    d = m.journals(kind="exp2-planning-pilot")
+    _status(d, paused=False, paused_since=None, in_flight=0, updated=time.time() - 3600)   # an old status
+    runner = subprocess.Popen([sys.executable, "-I", "-c", STAND_IN, str(d)])   # a stand-in for the gate
     try:
-        rc, out = run_pty(["/bin/bash", "-p", str(PAUSE_SH), str(d)], _env(), timeout=30)
+        rc, out = run_pty(["/bin/bash", "-p", str(m.pause), str(d), "infrastructure"], _env(), timeout=30)
     finally:
         runner.kill()
         runner.wait(5)
     assert rc == 0, out
-    assert "PAUSE created" in out and "paused: 2 call(s) in flight" in out and "paused: 0 call(s) in flight" in out
+    assert "PAUSE created" in out and "paused (infrastructure): 2 call(s) in flight" in out
+    assert "paused (infrastructure): 0 call(s) in flight" in out
     assert out.rstrip().endswith("quiescent: safe to change networks")
-    assert (d / "PAUSE").is_file()
+    note = json.loads((d / "PAUSE").read_text())
+    assert sorted(note) == ["pid", "reason", "t"] and note["reason"] == "infrastructure"
 
 
 @pty_ok
-def test_pause_ignores_a_stale_status_and_ctrl_c_keeps_the_pause(tmp_path):
-    d = _journals(tmp_path)
-    _write_status(d, in_flight=0, updated=time.time() - 3600, paused_since=time.time() - 3600)   # stale: not ours
-    rc, out = run_pty(["/bin/bash", "-p", str(PAUSE_SH), str(d)], _env(), timeout=30,
+def test_pause_ignores_a_stale_ended_status_left_by_an_earlier_run(tmp_path):
+    """@security F1: an 'ended' or quiescent status counts only if written after PAUSE was made, on every branch."""
+    m = Main(tmp_path)
+    d = m.journals()
+    _status(d, runner="ended", paused=False, in_flight=0, updated=time.time() - 60)   # the earlier run's
+    rc, out = run_pty(["/bin/bash", "-p", str(m.pause), str(d), "network-change"], _env(), timeout=30,
                       ctrl_c_after=b"no fresh PAUSE.status")
-    assert "quiescent" not in out and "interrupted: PAUSE stays in place" in out, out
-    assert rc != 0 and (d / "PAUSE").is_file()
-    # run again with PAUSE already there: it is kept, and a runner that has ended counts as quiescent
-    _write_status(d, runner="ended", in_flight=0, updated=time.time())
-    rc, out = run_pty(["/bin/bash", "-p", str(PAUSE_SH), str(d)], _env(), timeout=30)
-    assert rc == 0 and "PAUSE exists already" in out and "the runner has ended" in out, out
+    assert "quiescent" not in out and "the runner has ended" not in out, out
+    assert "interrupted: PAUSE stays in place" in out and rc != 0 and (d / "PAUSE").is_file()
+    # PAUSE exists already (made now), and the stale statuses are older than it: still not quiescent
+    os.utime(d / "PAUSE")
+    for stale in (dict(runner="ended", in_flight=0), dict(paused=True, in_flight=0, quiescent=True)):
+        _status(d, updated=time.time() - 30, paused_since=time.time() - 30, **stale)
+        rc, out = run_pty(["/bin/bash", "-p", str(m.pause), str(d), "network-change"], _env(), timeout=30,
+                          ctrl_c_after=b"no fresh PAUSE.status")
+        assert "PAUSE exists already" in out and "quiescent" not in out, (stale, out)
+        assert rc != 0 and (d / "PAUSE").is_file()
+    # an 'ended' status written after PAUSE counts: nothing is in flight
+    _status(d, runner="ended", in_flight=0, updated=time.time() + 1)
+    rc, out = run_pty(["/bin/bash", "-p", str(m.pause), str(d), "network-change"], _env(), timeout=30)
+    assert rc == 0 and "the runner has ended" in out, out
     assert out.rstrip().endswith("quiescent: safe to change networks")
-    assert (d / "PAUSE").is_file()
 
 
 @pty_ok
 def test_pause_refuses_a_symlinked_pause(tmp_path):
-    d = _journals(tmp_path)
+    m = Main(tmp_path)
+    d = m.journals()
     (d / "PAUSE").symlink_to(tmp_path / "elsewhere")
-    rc, out = run_pty(["/bin/bash", "-p", str(PAUSE_SH), str(d)], _env())
+    rc, out = run_pty(["/bin/bash", "-p", str(m.pause), str(d), "network-change"], _env())
     assert rc == 1 and "is a symlink" in out
+
+
+def _paused(m: Main, d: pathlib.Path, **status):
+    (d / "PAUSE").write_text(json.dumps({"reason": "network-change", "t": time.time(), "pid": 1}) + "\n")
+    _status(d, **dict(dict(snapshot_sha256=m.snapshot_sha), **status))
+
+
+@pty_ok
+def test_resume_refuses_a_run_that_is_not_paused_or_names_no_model(tmp_path):
+    """abm F7: the slug and the snapshot come from the run's own PAUSE.status."""
+    m = Main(tmp_path)
+    d = m.journals()
+    env = _env(FAKE_DRIFT_LOG=str(m.log))
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], env)
+    assert rc == 1 and "the run is not paused" in out
+    (d / "PAUSE").mkdir()
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], env)
+    assert rc == 1 and "not a regular file" in out
+    (d / "PAUSE").rmdir()
+    (d / "PAUSE").write_text("{}\n")
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], env)              # no PAUSE.status at all
+    assert rc == 1 and "no readable PAUSE.status" in out, out
+    for bad, why in ((dict(slug=None), "names no model slug"), (dict(slug="../../etc"), "names no model slug"),
+                     (dict(snapshot_sha256=None), "names no snapshot sha256"),
+                     (dict(snapshot_sha256="0" * 64), "is not the one the run uses"),
+                     (dict(slug="other/model"), "has no snapshot for other/model")):
+        _paused(m, d, **bad)
+        rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], env)
+        assert rc == 1 and why in out, (bad, out)
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log),
+                                                                       RESUME_ACCEPT_DRIFT="yes"))
+    assert rc == 1 and "RESUME_ACCEPT_DRIFT must be 1 or unset" in out
+    assert (d / "PAUSE").exists() and m.drift_calls() == []                          # no check was run
+
+
+@pty_ok
+def test_resume_checks_the_pinned_endpoint_then_removes_pause(tmp_path):
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d)
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 0 and "PAUSE removed" in out, out
+    assert not (d / "PAUSE").exists()
+    assert m.drift_calls() == [repr(["--pinned", SLUG])]                          # the slug of the run's status
+
+
+@pty_ok
+def test_resume_refuses_a_changed_pinned_endpoint_and_keeps_pause(tmp_path):
+    """abm F3: a blocking change of the pinned endpoint keeps PAUSE until the PI rules."""
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d)
+    before = (d / "PAUSE").read_text()
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="1"))
+    assert rc == 1, out
+    assert "REFUSED: the pinned endpoint changed since the snapshot; resume needs the PI's word" in out
+    assert (d / "PAUSE").read_text() == before
+
+
+@pty_ok
+def test_resume_accept_drift_is_loud_and_recorded_in_pause_before_removal(tmp_path):
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d)
+    watcher = subprocess.Popen([sys.executable, "-I", "-c", """import pathlib, sys, time
+p = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2]); seen = ""
+end = time.time() + 30
+while time.time() < end:
+    try:
+        t = p.read_text()
+    except OSError:
+        if seen:
+            break
+        t = ""
+    if "resume_accept_drift" in t:
+        seen = t
+        out.write_text(t)
+    time.sleep(0.05)
+""", str(d / "PAUSE"), str(tmp_path / "seen.json")])
+    try:
+        rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)],
+                          _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="1", RESUME_ACCEPT_DRIFT="1"), timeout=40)
+    finally:
+        watcher.wait(40)
+    assert rc == 0, out
+    assert "!!! RESUME_ACCEPT_DRIFT=1" in out and "the PI has ruled" in out and "PAUSE removed" in out
+    assert not (d / "PAUSE").exists()
+    seen = json.loads((tmp_path / "seen.json").read_text())
+    assert seen["resume_accept_drift"] is True and seen["reason"] == "network-change"
+    assert "BLOCKING" in seen["drift"] and isinstance(seen["accepted_at"], float)
+
+
+@pty_ok
+def test_resume_retries_a_failed_check_and_ctrl_c_keeps_pause(tmp_path):
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d)
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="2"),
+                      timeout=60, ctrl_c_after=b"attempt 1 failed")
+    assert "attempt 1 failed (the check exited 2)" in out and "interrupted: PAUSE stays in place" in out, out
+    assert rc != 0 and (d / "PAUSE").exists()
+
+
+@pty_ok
+def test_the_real_drift_check_fails_unchecked_offline(tmp_path):
+    """The exit status exp2-resume.sh relies on: with the provider unreachable (a refused local proxy, so nothing
+    leaves the machine), the real check exits 2 (unchecked), which the script retries; it never reports clean."""
+    proxy = "http://127.0.0.1:9"
+    env = _env(HTTPS_PROXY=proxy, https_proxy=proxy, HTTP_PROXY=proxy, http_proxy=proxy, ALL_PROXY=proxy,
+               all_proxy=proxy)
+    r = subprocess.run([sys.executable, "-I", str(DRIFT), "--pinned", SLUG], capture_output=True, text=True, env=env,
+                       timeout=60, stdin=subprocess.DEVNULL)
+    assert r.returncode == 2, r.stdout + r.stderr
+    assert "not checked" in r.stdout
+
+
+def test_the_scripts_read_no_key():
+    for script in (PAUSE_SH, RESUME_SH):
+        text = script.read_text()
+        assert ".env" not in text.replace("never opens .env", ""), script
+        assert "OPENROUTER_API_KEY" not in text and "Authorization" not in text.replace(
+            "sends no Authorization header", ""), script
