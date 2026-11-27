@@ -54,6 +54,21 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   (X27), planning pilot (X15) or battery plan (X10) from a detached checkout of exactly the approved commit, after
   checking that the approval is byte-identical to `main`'s and that the dry run there prints the approved
   `plan_sha256`; for a battery plan it enforces the PI's first-reply token limit when the approval sets one.
+- **The operator's pause** (E2-15; held for merge until the four approved runs finish): a `PAUSE` file in a paid run's
+  journals folder holds the planning pilot or the confirmatory runner so that the network can be changed with no call
+  in flight (`OperatorPause` in the driver, shared by every gate of an invocation). While it exists no block opens, no
+  queued run starts, and every run waits before its next attempt with no reservation; the calls already out finish.
+  A full stop still wakes the waiting runs at once. The gate counts the calls in flight, from the attempt's admission
+  to its journaled receipt, and writes `PAUSE.status`. A pause only delays calls: it adds no failed attempt, resume or
+  provider stop. Each pause is recorded with its wall times in the summary (`pauses`) and as `{"j": "pause"}` lines in
+  the journal of each run that waited, which `journal_state`, resume and replay ignore. `STOPPING_RULES` gains
+  `operator_pause`, and the confirmatory plan's shape records `pause`. That changes `shape_sha256`, and the driver's
+  change moves every plan hash. `llm.pause.exclude_from_drain_deadline` (default false, which keeps the current
+  behaviour; the config file is unchanged) stops paused time from counting against the drain's deadline once the PI
+  rules. The operator scripts are `scripts/operator/exp2-pause.sh <journals>` (creates `PAUSE` and waits for "quiescent:
+  safe to change networks") and `scripts/operator/exp2-resume.sh <journals>` (one unauthenticated GET of the pinned
+  model's public endpoint list, retried until it succeeds, then removes `PAUSE`). Both refuse any folder that is not a
+  run's journals folder.
 
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.

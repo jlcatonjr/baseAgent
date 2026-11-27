@@ -379,10 +379,12 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # identity pinned: the probe scope must leave the pilot's and the confirmatory runner's plans unchanged apart from
 # the code identity. CONF_SHAPE and CONF_PINNED re-recorded on #516 (the registration draft, a confirmatory gate source,
 # names the probe's $570 ceiling); all three re-recorded on the PI's X29 adoption (the configuration, a gate source of
-# both plans, sets llm.concurrency.x29_adopted; the registration is draft 5).
+# both plans, sets llm.concurrency.x29_adopted; the registration is draft 5). CONF_SHAPE and CONF_PINNED re-recorded on
+# E2-15 (the operator's pause): the confirmatory shape gains STOPPING_RULES['operator_pause'] and `pause`
+# (llm.pause.exclude_from_drain_deadline, false by default); the pilot's plan is unchanged.
 PILOT_PINNED = "a0b02f0b87c34ce1d5197f5e52a39b629e30df67c01480f92c20072539943719"
-CONF_SHAPE = "8673fb03549a5a45a9248fe5576b95d43b18e68214b0f3ff07620445ab32b4f5"
-CONF_PINNED = "1c26b2c4cea62f51695cfdfaa8dbc9a0467caf72cbbf40a1ab4fd2ae9cf0ccdb"
+CONF_SHAPE = "a5f03274268f80095a575af70d48dc025181a0991578151f197df40006c1ab03"
+CONF_PINNED = "e715d1dad36dbf2125d0019ea37a4863874d08c7b4872a159a906223462c1995"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

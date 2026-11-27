@@ -4,7 +4,13 @@
 as `__main__` (one simulation per process). The gate lives in the driver and in `identity.require_pilot_exp2`; this
 module only orders the steps, through the shared sequence of the X22 and X10 runners (`_paid_pilot.dry_run_or_live`):
 the dry run prints the plan, its worst case and its sha256 and reads no key; `--live` refuses without a terminal, then
-runs the gate, and only then reads `.env`."""
+runs the gate, and only then reads `.env`.
+
+The operator's pause (E2-15), from a second terminal while the live run goes on: `/bin/bash -p
+scripts/operator/exp2-pause.sh <journals>` holds the run and returns once no call is in flight ("quiescent: safe to
+change networks"); `/bin/bash -p scripts/operator/exp2-resume.sh <journals>` lifts it after one unauthenticated check of
+the provider's public endpoint list. <journals> is the folder the summary names (`journals`): under the main checkout,
+`tmp/exp2-planning-pilot/journals/<the plan_sha256's first 12 characters>/`."""
 from __future__ import annotations
 
 import argparse
