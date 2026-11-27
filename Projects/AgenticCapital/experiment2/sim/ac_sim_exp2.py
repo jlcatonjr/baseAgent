@@ -26,6 +26,15 @@ confirmatory check (`identity.require_confirmatory_exp2`) runs `require_paid_exp
 configuration is a draft and until the Experiment 2 approval is minted after the identity-freeze gate), then the
 approved plan, on every client build. One simulation per process
 (`baseagent.production.bind`): importing this module binds the production layer to it.
+
+The operator's pause (E2-15). Both paid entry points hold their runner while a file named PAUSE exists in the run's
+journals folder (`OperatorPause`; `STOPPING_RULES['operator_pause']`), so that the operator can change networks with
+no call in flight: no block opens, no queued run starts, every run waits before its next attempt with no reservation,
+and the calls already out finish. PAUSE.status reports the calls in flight. `scripts/operator/exp2-pause.sh` and
+`exp2-resume.sh` are the operator's controls. A pause is only for an operator-side network or infrastructure change,
+never a response to replies, outcomes, breaches, retry rates or provider errors, and names its reason. A pause only
+delays calls; `pauses.jsonl` (as it happens), the summary and the journal of each run that waited record it with its
+wall times.
 """
 from __future__ import annotations
 
@@ -686,6 +695,9 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
     their next call; every block then still open is abandoned: it counts for no family. A breach while running
     (confirmatory) drains: no new block opens and the open blocks finish; then the gate halts. Calls within a run
     stay in order; runs are independent. The pool joins before this returns (@security S6).
+    The operator's pause (E2-15; the gate's `pause`): while PAUSE exists no block opens and no queued run starts; the
+    runs in flight wait at their next attempt (in the gate), and with nothing in flight the scheduler waits for the
+    resume (`wait_while_paused`), still woken by a full stop. Blocks, positions and calls are unchanged.
     Returns {'results': {block: {label: result}}, 'status': {block: 'closed' | 'abandoned'}, 'failures':
     {'<block>/<label>': cause}}."""
     from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
@@ -741,17 +753,26 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
             while True:
                 if _gate_stopped(gate):
                     queue.clear()                            # queued arms never start after a full stop
-                while queue and len(inflight) < workers:
+                held = _gate_paused(gate)                    # E2-15: no queued run starts while paused
+                while queue and len(inflight) < workers and not held:
                     if gate is not None and hasattr(gate, 'run_started'):
                         gate.run_started()
                     inflight.add(pool.submit(task, queue.popleft()))
                 if not inflight:
+                    more = queue or (pending and getattr(gate, 'state', None) == 'running')
+                    if held and more and not _gate_stopped(gate):
+                        gate.wait_while_paused(waiting=bool(queue))   # E2-15: nothing in flight; wait for the resume
+                        if not _gate_stopped(gate):
+                            open_blocks()
+                        continue
                     if gate is not None and getattr(gate, 'state', None) == 'draining' and not remaining:
                         gate.finish_drain()
                     break
                 left = gate.deadline_left() if gate is not None and hasattr(gate, 'deadline_left') else None
-                done, _ = wait(inflight, timeout=None if left is None else max(0.0, left) + 0.01,
-                               return_when=FIRST_COMPLETED)
+                timeout = None if left is None else max(0.0, left) + 0.01
+                if held:                                     # E2-15: wake to see the resume, then open and start
+                    timeout = gate.pause.poll_s if timeout is None else min(timeout, gate.pause.poll_s)
+                done, _ = wait(inflight, timeout=timeout, return_when=FIRST_COMPLETED)
                 if gate is not None and hasattr(gate, 'check_deadline'):
                     gate.check_deadline(waiting=bool(queue))  # the PI (2): the drain's limit, even with no call asked
                 for f in done:
@@ -1041,6 +1062,291 @@ def _verify_scope(scope, plan_fn, who, item, approval, ceiling, check=None):
     return dict(plan=p, approval=a)
 
 
+# ------------------------------------------------------------------------------------------------ the operator's pause
+# E2-15 (the operator, 27 Nov 2026: "a pause mechanism that can be triggered in the case that we need to change
+# networks"; design: tmp/by-week/2026-W48/exp2-operator-pause/). The control input is a file named PAUSE in the run's
+# own journals folder, made by scripts/operator/exp2-pause.sh and removed by scripts/operator/exp2-resume.sh. While it
+# exists, every worker that wants a new attempt waits at the top of the gate's `before_request`, before its
+# reservation, holding none; the scheduler opens no new block and starts no queued run; the calls already out finish
+# and their receipts are journaled as usual. A pause only delays calls: it never skips, repeats or changes one, and
+# adds no failed attempt, no resume and no provider stop. A full stop still wakes every waiting worker at once (the
+# gate's `stopped_event`), and the worker then raises Halted as before. The gate writes PAUSE.status (JSON) beside the
+# file; `in_flight` 0 there means no call is out and none can be sent: the run is quiescent.
+PAUSE_FILE = 'PAUSE'
+PAUSE_STATUS = 'PAUSE.status'
+PAUSE_POLL_S = 1.0                       # how often a waiting worker, the scheduler and the watcher look for the file
+
+
+def pause_settings():
+    """`llm.pause` (E2-15): `exclude_from_drain_deadline` (a bool, default false: paused time counts against the
+    drain's deadline, as all wall time did before E2-15). True only once the PI rules (it changes registered X19
+    text). A malformed value is refused."""
+    raw = (CFG.get('llm') or {}).get('pause')
+    raw = {} if raw is None else raw
+    if not isinstance(raw, dict):
+        raise ValueError(f'llm.pause must be an object, not {raw!r}')
+    v = raw.get('exclude_from_drain_deadline', False)
+    if not isinstance(v, bool):
+        raise ValueError(f'llm.pause.exclude_from_drain_deadline must be true or false, not {v!r}')
+    return {'exclude_from_drain_deadline': v}
+
+
+PAUSE_REASONS = ('network-change', 'infrastructure', 'operator-other')   # exp2-pause.sh's closed list (abm F5)
+PAUSE_RECORDS = 'pauses.jsonl'           # the runner's durable record of every pause, resume and stop (abm F4)
+PAUSE_READ_CAP = 4096                    # bytes of PAUSE's content read (abm F5)
+
+
+def _pause_note(path):
+    """PAUSE's content (exp2-pause.sh writes {"reason", "t", "pid"}; exp2-resume.sh may add its drift override), read
+    without following a symlink and capped at PAUSE_READ_CAP bytes. Fails toward pausing: content that is missing,
+    unreadable, not a JSON object, or names a reason outside PAUSE_REASONS gives reason 'unknown'."""
+    out = {'reason': 'unknown'}
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+        try:
+            raw = os.read(fd, PAUSE_READ_CAP)
+        finally:
+            os.close(fd)
+        d = json.loads(raw.decode('utf-8'))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return out
+    if not isinstance(d, dict):
+        return out
+    if d.get('reason') in PAUSE_REASONS:
+        out['reason'] = d['reason']
+    for k in ('t', 'pid'):
+        if isinstance(d.get(k), (int, float)) and not isinstance(d.get(k), bool):
+            out[k] = d[k]
+    if d.get('resume_accept_drift') is True:                  # the operator's override (the PI has ruled)
+        out['resume_accept_drift'] = True
+        if isinstance(d.get('drift'), str):
+            out['drift'] = d['drift'][:2000]
+    return out
+
+
+def _snapshot_of(slug):
+    """The pinned model's frozen endpoint snapshot that this checkout's backend uses, and its sha256 (None, None when
+    it cannot be found): exp2-resume.sh compares its own checkout's against it."""
+    try:
+        from augment.backends import openrouter as OR
+        p = OR.SNAPSHOT_DIR / (slug.replace('/', '__') + '.endpoints.json')
+        return str(p), _sha_file(str(p))
+    except Exception:                                         # noqa: BLE001  (reported as unknown, never a stop)
+        return None, None
+
+
+class OperatorPause:
+    """The operator's pause for one runner invocation over the journals folder `jd` (E2-15), shared by every gate of
+    that invocation (the pilot's parallel sets included). It holds the paused condition, which is orthogonal to the
+    runner's state (running, draining, halted), the exact count of calls in flight, the workers waiting, and every
+    pause interval with its wall times and reason. It takes only its own lock, never a gate's (a gate may hold its own
+    lock when it asks this one).
+      * `poll()`: looks for PAUSE (any directory entry of that name, so a stray symlink pauses rather than runs) and
+        returns whether the run is paused; a change is recorded and PAUSE.status rewritten. PAUSE's content gives the
+        reason (`_pause_note`; 'unknown' when it gives none).
+      * `admit()`: under the lock, if not paused, counts one call in flight and returns True; else False. The check and
+        the count are one step, so once the pause is seen no call is admitted until it is lifted.
+      * `release()`: one call's receipt is journaled (or its attempt ended without a call): the count goes down.
+      * `note_stop(why)`: a full stop while paused (the gate calls it), recorded once per pause.
+      * `start()` / `close()`: a watcher thread that polls every `poll_s` and keeps PAUSE.status fresh while paused,
+        even when no worker is at the gate (a run in a resume's pause, the scheduler idle); `close` joins it, records
+        a stop if the runner ends while paused, and writes the final status (`runner: ended`).
+    Every pause, resume and stop during a pause is appended at once, flushed and synced, to `pauses.jsonl` in the
+    journals folder (`{"kind", "wall", "reason", ...}`; a resume also carries `seconds`), beside the summary's
+    intervals. PAUSE.status (written through a fresh temporary file and os.replace) carries the pinned model's `slug`
+    and its snapshot (`snapshot`, `snapshot_sha256`), which exp2-resume.sh checks before it lifts the pause."""
+
+    def __init__(self, jd, poll_s=None, slug=None):
+        self.dir = str(jd)
+        self.flag = os.path.join(self.dir, PAUSE_FILE)
+        self.status_path = os.path.join(self.dir, PAUSE_STATUS)
+        self.records_path = os.path.join(self.dir, PAUSE_RECORDS)
+        self.poll_s = PAUSE_POLL_S if poll_s is None else float(poll_s)
+        self.slug = slug or CFG['llm']['model']['slug']
+        self.snapshot, self.snapshot_sha256 = _snapshot_of(self.slug)
+        self.lock = threading.Lock()
+        self.paused = False
+        self.since = None
+        self.in_flight = 0
+        self.waiting = 0
+        self.intervals = []                 # {'paused', 'resumed', 'seconds', 'reason'[, 'stopped', ...]}
+        self.ended = False
+        self.status_errors = 0
+        self.record_errors = 0
+        self._note_key = None               # PAUSE's (mtime_ns, size) when its content was last read
+        self._written = None                # the last status written: (paused, in_flight, waiting, ended), wall
+        self._halt = threading.Event()
+        self._thread = None
+
+    # -- the durable record (abm F4)
+    def _record_locked(self, rec):
+        line = json.dumps(dict(rec), sort_keys=True) + '\n'
+        try:
+            fd = os.open(self.records_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0),
+                         0o644)
+            try:
+                os.write(fd, line.encode())
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        except OSError:
+            self.record_errors += 1         # counted in the summary; never a stop (the pause itself still holds)
+
+    def _read_note_locked(self, iv):
+        try:
+            st = os.lstat(self.flag)
+        except OSError:
+            return
+        key = (st.st_mtime_ns, st.st_size)
+        if key == self._note_key:
+            return
+        self._note_key = key
+        note = _pause_note(self.flag)
+        if 'reason' not in iv:
+            iv['reason'] = note['reason']
+        if note.get('resume_accept_drift'):
+            iv['resume_accept_drift'] = True
+            if 'drift' in note:
+                iv['drift'] = note['drift']
+
+    # -- the condition
+    def _poll_locked(self):
+        on = os.path.lexists(self.flag)
+        now = time.time()
+        if on and not self.paused:
+            self.paused, self.since = True, now
+            iv = {'paused': now, 'resumed': None, 'seconds': None}
+            self._note_key = None
+            self._read_note_locked(iv)
+            iv.setdefault('reason', 'unknown')
+            self.intervals.append(iv)
+            self._record_locked({'kind': 'pause', 'wall': now, 'reason': iv['reason']})
+        elif on:
+            self._read_note_locked(self.intervals[-1])
+        elif self.paused:
+            iv = self.intervals[-1]
+            iv['resumed'], iv['seconds'] = now, now - iv['paused']
+            self.paused, self.since = False, None
+            rec = {'kind': 'resume', 'wall': now, 'reason': iv['reason'], 'seconds': iv['seconds']}
+            if iv.get('resume_accept_drift'):
+                rec['resume_accept_drift'] = True
+            self._record_locked(rec)
+        self._status_locked()
+        return self.paused
+
+    def poll(self):
+        with self.lock:
+            return self._poll_locked()
+
+    def admit(self):
+        with self.lock:
+            if self._poll_locked():
+                return False
+            self.in_flight += 1
+            return True
+
+    def release(self):
+        with self.lock:
+            if self.in_flight <= 0:
+                raise RuntimeError('the operator pause released a call it never admitted')
+            self.in_flight -= 1
+            self._status_locked()
+
+    def wait_begin(self):
+        with self.lock:
+            self.waiting += 1
+            self._status_locked()
+            return self.since
+
+    def wait_end(self):
+        with self.lock:
+            self.waiting -= 1
+            self._status_locked()
+
+    def note_stop(self, why):
+        """A full stop (or the runner's end) while paused: recorded once per pause, in its interval and pauses.jsonl."""
+        with self.lock:
+            if not self.paused or self.intervals[-1].get('stopped'):
+                return
+            iv = self.intervals[-1]
+            iv['stopped'] = str(why)
+            self._record_locked({'kind': 'stop', 'wall': time.time(), 'reason': iv['reason'], 'why': str(why)})
+
+    def paused_seconds(self, since):
+        """The paused wall time from `since` to now (every interval's overlap, the open one to now)."""
+        now = time.time()
+        with self.lock:
+            return sum(max(0.0, min(iv['resumed'] or now, now) - max(iv['paused'], since)) for iv in self.intervals)
+
+    def records(self):
+        """Every pause interval of this invocation, wall times in seconds since the epoch; `resumed` None for one the
+        runner ended in."""
+        with self.lock:
+            return [dict(iv) for iv in self.intervals]
+
+    # -- PAUSE.status (@security F2: a fresh temporary file, then os.replace)
+    def _status_locked(self, force=False):
+        key = (self.paused, self.in_flight, self.waiting, self.ended)
+        now = time.time()
+        if not force and self._written is not None:
+            last, at = self._written
+            if last == key and now - at < self.poll_s / 2:
+                return
+            if not self.paused and last == key:
+                return                      # nothing changed and no pause to keep fresh
+        if self._written is None and not self.paused and not force:
+            return                          # never paused: no status file at all
+        body = {'paused': self.paused, 'paused_since': self.since, 'in_flight': self.in_flight,
+                'waiting': self.waiting, 'quiescent': self.in_flight == 0,
+                'runner': 'ended' if self.ended else 'running', 'updated': now, 'pid': os.getpid(),
+                'pauses': len(self.intervals), 'reason': self.intervals[-1]['reason'] if self.paused else None,
+                'slug': self.slug, 'snapshot': self.snapshot, 'snapshot_sha256': self.snapshot_sha256}
+        import tempfile
+        tmp = None
+        try:
+            fd, tmp = tempfile.mkstemp(prefix='.PAUSE.status.', dir=self.dir)
+            with os.fdopen(fd, 'w') as f:
+                f.write(json.dumps(body, sort_keys=True) + '\n')
+            os.replace(tmp, self.status_path)
+            tmp = None
+        except OSError:
+            self.status_errors += 1         # never a stop: without a status the operator waits (fail safe)
+            return
+        finally:
+            if tmp is not None:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+        self._written = (key, now)
+
+    # -- the watcher
+    def start(self):
+        def watch():
+            while not self._halt.wait(self.poll_s):
+                self.poll()
+        self.poll()
+        self._thread = threading.Thread(target=watch, name='exp2-operator-pause', daemon=True)
+        self._thread.start()
+        return self
+
+    def close(self):
+        self._halt.set()
+        if self._thread is not None:
+            self._thread.join(timeout=10 * self.poll_s + 5)
+        self.note_stop('the runner ended while paused')
+        with self.lock:
+            self.ended = True
+            if self._written is not None or self.paused:
+                self._status_locked(force=True)
+
+
+def _gate_paused(gate):
+    """Whether the operator's pause holds the gate's runner (E2-15); False for a gate without one."""
+    fn = getattr(gate, 'paused', None)
+    return bool(fn()) if fn is not None else False
+
+
 # ------------------------------------------------------------------------------------------------ the gates
 class _CellGate:
     """What the planning pilot's and the confirmatory runner's gates share (E2-5, E2-12, E2-13; X23 @security
@@ -1057,7 +1363,16 @@ class _CellGate:
         breach drains: no new block opens (`open_block`), the open blocks finish, then `finish_drain` halts; a breach in
         a second run, the drain's deadline, a provider change, a cost above its reservation or the cap is a full stop.
         In the pilot any breach is a full stop (D4). The first reason of each run is kept, every breach is listed, and
-        the final cause is the first full stop's (D7, S3).
+        the final cause is the first full stop's (D7, S3);
+      * the operator's pause (E2-15), orthogonal to that state: `pause` (an OperatorPause, set by pilot_run and
+        confirmatory_run; None elsewhere, where nothing changes). While PAUSE exists, `before_request` waits at its top,
+        before the reservation, holding none, and writes a pause line and a resume line into the waiting run's journal
+        (`{'j': 'pause', 'kind': 'pause' | 'resume' | 'stop', ...}`, which journal_state and replay ignore); a full stop
+        wakes it at once, and it raises Halted. Each admitted attempt is counted in flight until its receipt is
+        journaled (`after_receipt`, `after_error`), or until its attempt ends without a call (a cap, a stop, an error in
+        the gate); a count a raised exception left is cleared at the run's next attempt or its end (`run_ended`).
+        `open_block` refuses while paused. With `llm.pause.exclude_from_drain_deadline` true, the paused time since a
+        drain began extends its deadline (default false: wall time, as before).
     Subclasses supply the ledger: `_reserve(run, rid, usd)` (None at the cap) and `_settle(req, recv)`."""
     drain_on_breach = False
 
@@ -1075,6 +1390,8 @@ class _CellGate:
         self.final = None                                     # the cause of the full stop (or of the drain's halt)
         self.breached, self.breaches, self.reasons = set(), [], {}
         self.drain_deadline = None
+        self.drain_started = None                             # when the drain began (E2-15: paused time since then)
+        self.pause = None                                     # the operator's pause (E2-15), set by the entry points
         self.active = 0                                       # runs submitted and not yet ended (the scheduler's)
         self.stopped_event = threading.Event()                # set when the runner stops: ends a resume's pause
         self._tl = threading.local()
@@ -1119,6 +1436,8 @@ class _CellGate:
                 self._final = why
             self._state = 'halted'
             self.stopped_event.set()
+        if self.pause is not None:
+            self.pause.note_stop(why)                         # E2-15: a stop during a pause is recorded (abm F4)
         g = self.group
         if g is not None and not (own_set and g.breach_per_set):
             g.stop(why)
@@ -1130,9 +1449,19 @@ class _CellGate:
         the limit passes is still a full stop (the PI's review, 24 Nov, finding 2), and one whose runs all ended before
         it is not (@abm-methodology-expert, its note on item 2)."""
         with self.lock:
-            if self.state == 'draining' and self.drain_deadline is not None and time.time() > self.drain_deadline \
+            limit = self._drain_limit()
+            if self.state == 'draining' and limit is not None and time.time() > limit \
                     and (self.active > 0 or waiting):
                 self.full_stop('the drain passed its deadline')
+
+    def _drain_limit(self):
+        """The drain's deadline as it stands now: `drain_deadline`, plus the operator's paused time since the drain
+        began when `llm.pause.exclude_from_drain_deadline` is true (E2-15; default false, until the PI rules)."""
+        if self.drain_deadline is None:
+            return None
+        if self.pause is None or not pause_settings()['exclude_from_drain_deadline']:
+            return self.drain_deadline
+        return self.drain_deadline + self.pause.paused_seconds(self.drain_started or self.drain_deadline)
 
     def run_started(self):
         with self.lock:
@@ -1141,6 +1470,7 @@ class _CellGate:
     def run_ended(self):
         """Called in a run's own worker as it ends: a run ending past the drain's limit is a full stop; returns whether
         the runner was stopped by then (a block with such a run was in flight at the full stop: the PI's finding 5)."""
+        self._release_call()                                  # E2-15: a count a raised exception left behind
         with self.lock:
             self.check_deadline()
             self.active -= 1
@@ -1149,8 +1479,9 @@ class _CellGate:
     def deadline_left(self):
         """Seconds until the drain's limit, while draining under one; else None."""
         with self.lock:
-            if self.state == 'draining' and self.drain_deadline is not None:
-                return self.drain_deadline - time.time()
+            limit = self._drain_limit()
+            if self.state == 'draining' and limit is not None:
+                return limit - time.time()
             return None
 
     def finish_drain(self):
@@ -1161,11 +1492,61 @@ class _CellGate:
                 self.stopped_event.set()
 
     def open_block(self, fn):
-        """Run `fn` (write a block's schedule) only while running, under the state's lock (D2); else None."""
+        """Run `fn` (write a block's schedule) only while running and not paused (E2-15), under the state's lock (D2);
+        else None."""
         with self.lock:
-            if self.state != 'running' or self.capped:
+            if self.state != 'running' or self.capped or self.paused():
                 return None
             return fn()
+
+    # -- the operator's pause (E2-15)
+    def paused(self):
+        """Whether the operator's pause holds this runner (PAUSE exists in its journals folder)."""
+        return self.pause is not None and self.pause.poll()
+
+    def wait_while_paused(self, waiting=False):
+        """The scheduler's wait while paused with nothing in flight: returns once the pause is lifted or the runner
+        stops; the drain's deadline is checked on every poll (`waiting`: arms still queued)."""
+        while self.pause is not None and not _gate_stopped(self) and self.pause.poll():
+            self.check_deadline(waiting=waiting)
+            self.stopped_event.wait(self.pause.poll_s)
+
+    def _release_call(self):
+        if getattr(self._tl, 'in_flight', False):
+            self._tl.in_flight = False
+            self.pause.release()
+
+    def _journal_pause(self, run, rec):
+        j = getattr(getattr(run, 'decider', None), 'journal', None)
+        if j is not None:
+            j.write(dict({'j': 'pause'}, **rec))
+
+    def _hold(self, run, rid):
+        """The top of `before_request` (E2-15): wait while paused, holding no reservation; then count the attempt in
+        flight. True when admitted; False when the runner stopped during the wait (the caller then refuses)."""
+        ctl = self.pause
+        if ctl is None:
+            return True
+        self._release_call()
+        began = None
+        try:
+            while True:
+                if _gate_stopped(self):
+                    return False
+                if ctl.admit():
+                    self._tl.in_flight = True
+                    return True
+                if began is None:
+                    since = ctl.wait_begin()
+                    began = time.time()
+                    self._journal_pause(run, {'kind': 'pause', 'rid': rid, 'wall': began, 'paused_since': since})
+                self.stopped_event.wait(ctl.poll_s)
+        finally:
+            if began is not None:
+                ctl.wait_end()
+                now = time.time()
+                kind = 'resume' if getattr(self._tl, 'in_flight', False) else 'stop'
+                self._journal_pause(run, {'kind': kind, 'rid': rid, 'wall': now, 'waited_s': now - began})
 
     # -- the cell of a call
     @staticmethod
@@ -1232,6 +1613,7 @@ class _CellGate:
                 if self.drain_on_breach and self.state == 'running':
                     self.state = 'draining'                   # X19/X26: only this run stops; the open blocks finish
                     hours = ((CFG['llm'].get('concurrency') or {}).get('drain_deadline_hours'))
+                    self.drain_started = time.time()
                     self.drain_deadline = time.time() + 3600 * float(hours) if hours else None
                 elif self.state == 'draining' and first:
                     self.full_stop(f'a second breach: {reason}')        # D3
@@ -1327,6 +1709,23 @@ class _CellGate:
         return st
 
     def before_request(self, run, rid, text):
+        """The gate before every attempt: the operator's pause first (E2-15: `_hold`), then the runner's state, the
+        cell's pricing and the reservation (`_admitted`)."""
+        from baseagent.production import llm_runner as LR
+        if not self._hold(run, rid):
+            if self.state == 'halted':
+                raise LR.Halted(f'the runner is stopped: {self.final}')
+            return None                                       # the cap was hit during the wait (S2)
+        try:
+            got = self._admitted(run, rid, text)
+        except BaseException:
+            self._release_call()                              # no call is made: it is not in flight
+            raise
+        if got is None:
+            self._release_call()
+        return got
+
+    def _admitted(self, run, rid, text):
         from baseagent.production import llm_runner as LR
         self.check_deadline(waiting=True)                     # D5: the calling run is work in flight
         with self.lock:
@@ -1358,14 +1757,16 @@ class _CellGate:
 
     def after_error(self, run, recv):
         """A reasoning-breach receipt (the mediated client's verdict, its meta kept) stops its run, in any cell
-        (fail-closed); a settlement halt is a full stop. The receipt is already on disk. Other errors are the
-        decider's retries, as before."""
+        (fail-closed); a settlement halt is a full stop. The receipt is already on disk, so the call is no longer in
+        flight (E2-15). Other errors are the decider's retries, as before."""
+        self._release_call()
         self._halt_if_settlement(run, recv)
         if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
             self._stop(run, recv, (recv.get('err') or {}).get('detail'))
         return None
 
     def after_receipt(self, run, recv):
+        self._release_call()                                  # E2-15: the receipt is on disk; the call is not in flight
         self._halt_if_settlement(run, recv)
         meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else None
         m = meta or {}
@@ -1581,7 +1982,11 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
     `workers` and `blocks_in_flight` are each set's; their totals stay within `llm.concurrency`.
     Returns each LLM cell's efficiency per block, its mean and variance, and writes the same summary to
     `<journals>/summary.json` (the journals are under the main checkout's `tmp/exp2-planning-pilot/journals/<sha12>/`).
-    Each block's folder is written once, so an interrupted pilot is not rerun on the same blocks: send its folder."""
+    Each block's folder is written once, so an interrupted pilot is not rerun on the same blocks: send its folder.
+    The operator's pause (E2-15): a PAUSE file in that journals folder holds every set (one OperatorPause for all of
+    them) until it is removed; `scripts/operator/exp2-pause.sh <journals>` makes it and waits until PAUSE.status shows
+    nothing in flight, `scripts/operator/exp2-resume.sh <journals>` checks the provider's public endpoint list and then
+    removes it. The summary's `pauses` lists every pause with its wall times."""
     from concurrent.futures import ThreadPoolExecutor
     from augment.script import RENDERER_VERSION
     PP = _pilot_controls()
@@ -1620,6 +2025,10 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
         factory = _llm_cell_factory(p, key)
         parts = [dict(results={}, status={}, failures={}) for _ in gates]
         stops, errs = [None] * len(gates), [None] * len(gates)
+        pause_settings()                                      # E2-15: a malformed llm.pause is refused before a call
+        hold = OperatorPause(jd)                              # one pause for every set (E2-15)
+        for g in gates:
+            g.pause = hold
 
         def one(i):
             try:
@@ -1635,6 +2044,7 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
             for i, g in enumerate(gates):
                 g.full_stop(f'the pilot stopped: {type(e).__name__}')
                 stops[i] = stops[i] or g.final
+        hold.start()
         try:
             if len(gates) == 1:
                 one(0)
@@ -1652,11 +2062,14 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
             stop_all(e)
             raise
         finally:
+            hold.close()
             ran = dict(results={}, status={}, failures={})
             for part in parts:
                 for k in ran:
                     ran[k].update(part[k])
             summary = _pilot_summary(p, gates, ran, todo, skipped, jd, workers, blocks_in_flight, stops)
+            summary['pauses'] = hold.records()                # E2-15: every pause and resume, with wall times
+            summary['pause_record_errors'] = hold.record_errors + hold.status_errors
             _write_summary(jd, summary)                    # the operator's copy (stdout is a terminal)
         first = next((e for e in errs if e is not None), None)
         if first is not None:
@@ -1705,6 +2118,21 @@ STOPPING_RULES = {
                      'comparisons across families use the blocks complete in both (X17, X27)'),
     'drain_limit': ('the drain\'s time limit covers the worst-case drain of the blocks in flight: the plan is not ready '
                     'otherwise (the PI, 24 Nov 2026)'),
+    'operator_pause': ('the operator may pause the runner (a PAUSE file in its journals folder; E2-15) only for an '
+                       'operator-side network or infrastructure change, never in response to replies, outcomes, '
+                       'breaches, retry rates or provider errors; each pause names its reason (network-change, '
+                       'infrastructure or operator-other; unknown when PAUSE gives none). No new block opens, no '
+                       'queued run starts, and every run waits before its next attempt, holding no reservation, while '
+                       'the calls in flight finish. A pause only delays calls: none is skipped, repeated or changed, '
+                       'and it adds no failed attempt, resume or provider stop. A run in a provider-stop resume\'s '
+                       'pause that an operator pause overlaps resumes after at least its pause: "each after its '
+                       'pause" in provider_stop means after at least that pause. A full stop during a pause still '
+                       'stops every run at once. Every pause, resume and stop during a pause is recorded with its wall '
+                       'times and reason in pauses.jsonl as it happens, in the summary and in the journal of each run '
+                       'that waited. The pause is lifted only after the pinned endpoint is checked against its '
+                       'snapshot; a blocking change keeps it until the PI rules. Paused time counts against the '
+                       'drain\'s time limit unless llm.pause.exclude_from_drain_deadline is true (recorded in the plan '
+                       'as `pause`; false until the PI rules)'),
 }
 
 
@@ -1797,7 +2225,7 @@ def confirmatory_plan(blocks, code_sha256=None):
                  rule_arms=CFG['rule_arms'], trader_budget=budget, infra_retries=infra, retries=CONFIRMATORY_RETRIES,
                  calls_per_run=calls_per_run, attempts_per_run=attempts_per_run, stopping_rules=STOPPING_RULES,
                  concurrency=CFG['llm'].get('concurrency'), retry_backoff=CFG['llm'].get('retry_backoff'),
-                 resume_pauses_s=resume_pauses(),
+                 resume_pauses_s=resume_pauses(), pause=pause_settings(),
                  gate_sources=_gate_files())
     shape_sha = _sha_obj(shape)
     h = CFG['harness']
@@ -1931,7 +2359,9 @@ def confirmatory_run(p, key, journal_dir=None):
     """E2-12's entry point, for the plan `p` (confirmatory_plan): the gate first (identity.require_confirmatory_exp2,
     again on every client build), then the plan's blocks in the confirmatory namespace, skipping every block whose
     folder already exists (written once). Stops at a cap hit, a breach or a halt. Writes `<journals>/summary.json`:
-    each block's runs, and the complete blocks per family."""
+    each block's runs, the complete blocks per family, and `pauses`: every operator pause with its wall times. The
+    operator's pause (E2-15; `STOPPING_RULES['operator_pause']`): a PAUSE file in the journals folder holds the runner
+    until it is removed (scripts/operator/exp2-pause.sh and exp2-resume.sh)."""
     from augment.script import RENDERER_VERSION
     from baseagent.production import spend as SP
     results, skipped, stop = {}, [], None
@@ -1958,6 +2388,8 @@ def confirmatory_run(p, key, journal_dir=None):
         for b in p['blocks']:
             (skipped if (jd / f'block-{b}').exists() else todo).append(b)
         ran = dict(results={}, status={}, failures={})
+        pause_settings()                                      # E2-15: a malformed llm.pause is refused before a call
+        gate.pause = hold = OperatorPause(jd).start()
         try:
             ran = run_blocks(todo, _llm_cell_factory(p, key, permit=permit), str(jd), namespace='confirmatory',
                              world=p['world'], gate=gate, run_extra=dict(extra, workers=conf['workers'],
@@ -1970,6 +2402,7 @@ def confirmatory_run(p, key, journal_dir=None):
             ran = getattr(e, 'run_blocks_result', ran)       # the blocks' statuses at the fault (D3-09)
             raise
         finally:
+            hold.close()
             for b, runs in ran['results'].items():
                 for label, res in runs.items():
                     results[(b, label)] = res
@@ -1979,7 +2412,8 @@ def confirmatory_run(p, key, journal_dir=None):
                            breaches=gate.breaches, state=gate.state, status=ran['status'], failures=ran['failures'],
                            halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd),
                            complete=complete, comparison_blocks=comparison_blocks(complete),
-                           runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd))
+                           runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd),
+                           pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors)
             _write_summary(jd, summary)
     return summary
 

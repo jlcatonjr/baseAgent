@@ -54,6 +54,35 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   (X27), planning pilot (X15) or battery plan (X10) from a detached checkout of exactly the approved commit, after
   checking that the approval is byte-identical to `main`'s and that the dry run there prints the approved
   `plan_sha256`; for a battery plan it enforces the PI's first-reply token limit when the approval sets one.
+- **The operator's pause** (E2-15; held for merge until the four approved runs finish): a `PAUSE` file in a paid run's
+  journals folder holds the planning pilot or the confirmatory runner so that the network can be changed with no call
+  in flight (`OperatorPause` in the driver, shared by every gate of an invocation). While it exists no block opens, no
+  queued run starts, and every run waits before its next attempt with no reservation; the calls already out finish.
+  A full stop still wakes the waiting runs at once. The gate counts the calls in flight, from the attempt's admission
+  to its journaled receipt, and writes `PAUSE.status`. A pause only delays calls: it adds no failed attempt, resume or
+  provider stop. Each pause is recorded with its wall times in the summary (`pauses`) and as `{"j": "pause"}` lines in
+  the journal of each run that waited, which `journal_state`, resume and replay ignore. `STOPPING_RULES` gains
+  `operator_pause`, and the confirmatory plan's shape records `pause`. That changes `shape_sha256`, and the driver's
+  change moves every plan hash. `llm.pause.exclude_from_drain_deadline` (default false, which keeps the current
+  behaviour; the config file is unchanged) stops paused time from counting against the drain's deadline once the PI
+  rules. A pause is only for an operator-side network or infrastructure change, never a response to replies,
+  outcomes, breaches, retry rates or provider errors. Each pause names its reason (`network-change`, `infrastructure`
+  or `operator-other`; the runner records `unknown` when `PAUSE` gives none and still pauses). Every pause, resume and
+  stop during a pause is appended as it happens, flushed and synced, to `pauses.jsonl` in the journals folder. A
+  provider-stop resume whose pause (`llm.resume.pauses_s`) an operator pause overlaps resumes after at least its
+  pause: "each after its pause" means after at least that pause. `PAUSE.status` also names the pinned model's slug and
+  its snapshot's sha256. The operator scripts are:
+  - `scripts/operator/exp2-pause.sh <journals> <reason>`: creates `PAUSE` with the reason and waits for "quiescent:
+    safe to change networks". A status counts only if it was written after `PAUSE` was made.
+  - `scripts/operator/exp2-resume.sh <journals>`: takes the slug from the run's `PAUSE.status` and runs this checkout's
+    `check_snapshot_drift.py --pinned <slug>` (one unauthenticated GET), retrying until the check runs. It removes
+    `PAUSE` only when the pinned endpoint has no blocking drift. Drift is refused ("resume needs the PI's word") unless
+    `RESUME_ACCEPT_DRIFT=1`, which means the PI has ruled, is printed loudly, and is recorded in `PAUSE` and with the
+    resume.
+
+  Both accept only a planning-pilot or confirmatory run's own journals folder under the repository's main checkout,
+  with the main checkout found from git's common directory and the folder resolved with `pwd -P`; they refuse a
+  symlinked folder.
 
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
