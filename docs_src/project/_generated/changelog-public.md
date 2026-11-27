@@ -9,29 +9,90 @@ private and is never published.
 
 ## [Unreleased]
 
+Everything below is on `dev/main` since v1.2.0 and goes into 1.3.0. Experiment 2's production machinery is complete in
+code; its paid runs are gated by approvals on `main`, never by the release itself.
+
 ### Added
-- `baseagent/production/spend.py` (internal; Experiment 2's confirmatory runner, #481, and concurrent runs, #496): the
-  spend controls of paid runs from the installed wheel, namely the worst-case bound of one call (`worst_case`) and the
-  append-only, locked run ledger (`RunLedger`). `experiments/harness/k2_preflight.py` and `_live_spend.py` import
-  their spend arithmetic from it. It is not a public name.
-- Experiment 2's card screen (X9), `experiments/exp2/card_screen.py` (#505): report-only; each frozen card on a fixed
-  synthetic panel, usable replies judged as the driver judges them, keyed to `template_sha256`; refuses `--live`
-  before the battery freeze; its own ledger and a $0.50 ceiling.
-- Experiment 2's battery extensions (E2-11, #506): the reworded legal question (`legal_menu`), `--kind`, and the
-  battery-only `default` setting (`settings.default`, refused for every cell).
-- Experiment 2's throughput probe (X27 as built to X32, #514): `experiments/exp2/throughput_probe.py` and a probe
-  scope in the driver (`identity.require_probe_exp2`); whole-block stages held 20 minutes, a retest once, any resume
-  unclean; its ceiling is $570 (the dry run's $517.02 worst case + 10%).
+- **Experiment 2's paid pilot controls** (`experiments/exp2/_paid_pilot.py`, #442): one approval gate, a fixed ledger
+  per item, the armed transport, the served-model check, stop causes and resume, shared by the reasoning pilot (X22)
+  and the comprehension battery.
+- **The comprehension battery's paid runner** (X10, `experiments/exp2/comprehension_pilot.py`, #442, #452): `--setting`,
+  `--n`, `--seam`; the dry run reads no key; the plan hash covers the runner's gate code (`gate_sources()`), so a code
+  or configuration change voids an approval. The battery extensions (E2-11, #506): the reworded legal question
+  (`legal_menu`), `--kind`, and the battery-only `default` setting (refused for every cell).
+- **The planning pilot's gate** (X15, #443, #448, #467): `identity.require_pilot_exp2` re-verifies on every client
+  build; `PilotGate` reserves every attempt in X15's fixed ledger and checks who served it; seeds outside the planned
+  blocks are refused; the summary is written to a file; X18's reasoning-off contract is checked twice and a breach stops
+  the pilot, with a resume of a breaching journal refused. Its ceiling (`PILOT_CAP_CEILING_USD`) is $380 (X25 as amended,
+  #490, #512).
+- **The confirmatory runner** (E2-12, #481): *(internal)*
+  (`--blocks 1-N [--live]`; the dry run prints `shape_sha256` and `plan_sha256` and reads no key); `confirmatory_plan`,
+  `confirmatory_run` and `ConfirmatoryGate` in the driver; `identity.require_confirmatory_exp2` and
+  `identity.security_row_verdict` (the approval must name the plan's sha256 and an `@security` row on `origin/main`,
+  with no HALT on EXP2).
+- **Per-cell reasoning settings and families** (E2-5, #481, #489): a `settings` table in the Experiment 2 config, every
+  cell with a `setting` and a `family`, and four reasoning-on cells at `medium` (the registered secondary family,
+  X16 and X23).
+- **Concurrent runs** (E2-13, #496, #499): `run_blocks`, `workers` and `blocks_in_flight` (`exp2_pilot.py --workers`,
+  `--blocks-in-flight`); `llm.concurrency` and `llm.retry_backoff`; the PI's stop rule (X19 as amended): a breach stops
+  only its run and drains, and the full stops are a second breach, the drain limit, a provider change, a cost above its
+  reservation, a fault and the cap; a stopped runner resumes only with the approval's `resume_after_stop`;
+  `comparison_blocks` per pair of families.
+- **Resumes, the bound and parallel sets** (E2-14, #508, #520): a run stopped by the provider is resumed from its
+  journal, never rerun, up to three times, after pauses of 120, 600 and 1800 s (`llm.resume.pauses_s`);
+  `max_blocks_in_flight` is 12; the planning pilot runs as two interleaved sets with one budget (`exp2_pilot.py --sets`; X29, adopted: in the
+  planning pilot a breach stops the set it happened in, and any other full stop stops both sets).
+- **The throughput probe** (X27 as built to X32, #514, #519): `experiments/exp2/throughput_probe.py` and a probe scope in
+  the driver (`identity.require_probe_exp2`); five levels of whole blocks, each held 20 minutes, a failing level retested
+  once, any resume unclean; a try's hold is measured to its first stop, with the drain reported separately; its ceiling
+  is $570 (the dry run's $517.02 worst case + 10%).
+- **The card screen** (X9, `experiments/exp2/card_screen.py`, #505): report-only; each frozen card on a fixed synthetic
+  panel, keyed to `template_sha256`; refuses `--live` before the battery freeze; its own ledger and a $0.50 ceiling.
+- **`baseagent/production/spend.py`** (internal, #481, #496): the single source of paid runs' spend arithmetic (one
+  call's worst case, committed and settled cost) and the append-only, locked run ledger (`RunLedger`), with one-shot
+  permits bound to their reservation. `experiments/harness/k2_preflight.py` and `_live_spend.py` import from it.
+- **`llm_runner.armed_transport` and `client_for(permit=)`** (internal, #481): with a permit, the real transport refuses
+  any call without a reservation.
+- **The pinned-run operator script** (`scripts/operator/run-exp2-pinned.sh`, #518, #523): runs an approved probe
+  (X27), planning pilot (X15) or battery plan (X10) from a detached checkout of exactly the approved commit, after
+  checking that the approval is byte-identical to `main`'s and that the dry run there prints the approved
+  `plan_sha256`; for a battery plan it enforces the PI's first-reply token limit when the approval sets one.
 
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.
-- Experiment 2's planning-pilot ceiling (`PILOT_CAP_CEILING_USD`) is $380, up from $350 (X25 amended, #512).
+- `llm_runner.require_verified` refuses an Experiment 2 production client outside the planning pilot's, the probe's or
+  the confirmatory runner's scope, and the driver's `Run` refuses a production client without a ledger gate, on a first
+  run and on a resume.
+- The planning pilot prices each cell at its own setting (`pilot_plan(blocks, periods=None, code_sha256=None, sets=1)`; the
+  `setting` argument and `exp2_pilot.py --setting` are removed), and counts completeness per family
+  (`required_arms(family=)`, `complete_blocks(..., family=)`, X17 as amended). A confirmatory reasoning breach leaves
+  its block out of that cell's family and is never rerun (X26).
+- `experiments/exp2/_paid_pilot.SETTINGS` is read from the Experiment 2 config, and `gate_sources()` covers `spend.py`
+  and the config, so earlier X10, X22 and X15 plan hashes no longer match (a rerun needs a new approval).
+- The Experiment 2 config requires both the PI and the operator as approvers (X24), and an approval counts only on
+  `origin/main` (`signature_keys` is empty).
+- The decider can back off before a retry, only when `llm.retry_backoff` is configured, so Experiment 1 is unchanged.
+- CI: pytest's `timeout-minutes` is 60 (#491); the tests also run on `release/1.3` (#487).
+
+### Fixed
+- The battery fsyncs each pool row before it counts (#478), and redacts key fragments from captured text (#494).
+
+### Security
+- Experiment 1's signed-approval route (`require_paid_v02`) accepts a verify key only if it is in an authorized
+  verify-keys directory and byte-identical to its copy on `origin/main`, read with replace objects off (#484). Before, a
+  self-minted key could sign.
+
+### Removed
+- `ac_sim_exp2.paid_client_for` and `ac_sim_exp2.REASONING_OFF_SETTING`.
 
 ### Documentation
-- `STABILITY.md` now states that `baseagent.production.llm_runner`, `failure_labels`, `script_custody`,
-  `script_controls` and `spend` are internal to the production runners, and that `baseagent.script_mode`
-  (`ScriptModeMixin`, `script_options_from`) is an internal helper of the built-in seams (operator rulings of
-  25 November 2026). None of them was ever on the public surface; nothing changes in code.
+- `STABILITY.md` lists Experiment 2's remaining gates in `baseagent.production.identity` (`require_pilot_exp2`,
+  `require_probe_exp2`, `require_confirmatory_exp2`, `security_row_verdict`) as experimental, beside
+  `require_paid_exp2` (the operator, 27 November 2026), and states that `baseagent.production.llm_runner`,
+  `failure_labels`, `script_custody`, `script_controls` and `spend` are internal to the production runners, and that
+  `baseagent.script_mode` (`ScriptModeMixin`, `script_options_from`) is an internal helper of the built-in seams (the
+  operator, 25 November 2026). Nothing changes in code.
+- A complete, current API reference for 1.3.0 (#513).
 - The script-harness guide no longer recommends `ScriptModeMixin` to seam authors; it points to `augment.script`'s
   `check_style`, `configure_agent` and `ask_card`. It documents the CLI's `--module`, `--out`, `--golden` and
   `--write` options and the card pins (`pin_for`, `require_pin`, `require_pins`, `TemplatePin`,
@@ -40,6 +101,14 @@ private and is never published.
   Experiment 2; one-line docstrings were added to public members that had none (docstring-only).
 - The public changelog now leaves out every path in the repository's references folder, not only the handoffs (a
   test guards it).
+
+### Known limitations
+<!-- The rc.1 bump PR updates this list to the state at the cut. -->
+- 1.3.0 alone runs no Experiment 2 pilot or confirmatory block: each paid run needs its own approval on `main`, with
+  the PI's a recorded decision, the operator's go and an `@security` row naming its plan. The confirmatory runs also need the frozen
+  configuration (`draft: false`, the counts, the per-setting caps, the harness block) and `EXP2-APPROVED.json`, minted
+  after the release by the PI and the operator.
+- The harness backend exposes no `Retry-After`, so a 429 waits for the configured backoff.
 
 ## [1.2.0] - 2026-11-20
 
