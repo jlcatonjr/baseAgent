@@ -1,0 +1,430 @@
+{
+  "schema": "researchteam-term-register",
+  "schema_version": "1.0",
+  "scope": {
+    "include": [
+      "paper/harness-novelty-2026-11-26/**/*.md"
+    ],
+    "exclude": []
+  },
+  "terms": [
+    {
+      "id": "grant",
+      "label": "grant",
+      "definition": "General meaning: something given by one party to another, such as a right or a sum of money. In baseAgent: one named handle that the simulation gives an agent when it builds the agent. An agent can name only the handles it was granted; asking for any other raises an error.",
+      "variants": [],
+      "discouraged": [
+        "permission",
+        "privilege"
+      ],
+      "source": "project definition",
+      "notes": "In the Python code used for Experiments 1 and 2 a grant is a rule the code follows, not a runtime barrier: code that set out to could reach past it (`baseagent/capability.py`). The label is an ordinary English word; review its ordinary uses before widening this register's scope."
+    },
+    {
+      "id": "set-of-grants",
+      "label": "set of grants",
+      "definition": "General meaning: none; the phrase is the project's. In baseAgent: everything one agent is granted at construction, fixed for the agent's life unless the simulation deliberately adds to or swaps it. The code calls it the agent's \"Endowment\".",
+      "variants": [
+        "list of grants"
+      ],
+      "discouraged": [
+        "endowment"
+      ],
+      "source": "project definition",
+      "notes": "\"Endowment\" is avoided in prose for economists, where it means a trader's initial holdings of goods or money. It remains the class name in the code (`baseagent/capability.py`)."
+    },
+    {
+      "id": "handle",
+      "label": "handle",
+      "definition": "General meaning: in programming, a reference through which a program uses some object or resource. In baseAgent: an object that exposes a small, fixed set of methods on one thing and nothing else, such as posting one trader's bid or ask on the market, or drawing from one trader's random stream. The code's base class is named \"Capability\".",
+      "variants": [
+        "market handle"
+      ],
+      "discouraged": [
+        "capability"
+      ],
+      "source": "project definition",
+      "notes": "\"Capability\" in computer security means an unforgeable token of authority. baseAgent's Python handles are not unforgeable, so the report does not use that word for them. What is narrow is a handle's public methods: a handle may keep a wider object in a private slot, and the handle for the language model has one method, `delegate_child`, that accepts another agent's id."
+    },
+    {
+      "id": "view",
+      "label": "view",
+      "definition": "General meaning: what can be seen from a position; in computing, a read-only presentation of underlying data. In baseAgent: in the market's code, a read-only handle that returns either public data or data about its holder only: for example the holder's own value, its own menu, or the standing bid and ask. A trader's information set is the views it was granted.",
+      "variants": [
+        "information view"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Experiment 1's tier A and tier B are two sets of views (`baseagent/markets/cda/information.py`, treatments `exp1:A` and `exp1:B`). The wider framework also has locale views for spatial simulations, which can return neighbouring agents; the experiments do not use them."
+    },
+    {
+      "id": "menu",
+      "label": "menu",
+      "definition": "General meaning: a list of options to choose from. In baseAgent: the list of prices on the price grid that one trader may quote. A no-loss menu holds only prices at which the trader cannot lose (a buyer's at or below its value, a seller's at or above its cost); an unconstrained menu holds the whole price band.",
+      "variants": [
+        "menu of actions",
+        "price menu"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "For an LLM trader, only a reply that names an entry of its menu is usable."
+    },
+    {
+      "id": "harness",
+      "label": "harness",
+      "definition": "General meaning: in software, the code around a program under test that feeds it inputs and collects its outputs. In baseAgent: baseAgent as set up to run the experiments: the simulation, the mediated access to the language model, and the production layer that journals, checks and replays each run.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Elsewhere in the repository \"harness\" also names the Goose agentic harness and the script harness (`augment.script`). This register's sense is the one the paper uses."
+    },
+    {
+      "id": "institution",
+      "label": "institution",
+      "definition": "General meaning: in experimental economics, the rules of exchange: what messages traders may send and how messages become trades (Smith 1982). In baseAgent: the market rules chosen by name when the simulation is built (Experiment 1 and 2 use the continuous double auction named `kevin_cda`), together with the menu each trader is granted.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "The Smith (1982) attribution is from general knowledge of that paper and has not been checked against its text; Smith 1982 is not in the project's bibliography."
+    },
+    {
+      "id": "mediated",
+      "label": "mediated",
+      "definition": "General meaning: passing through an intermediary instead of directly. In baseAgent: said of access to the language model: every call goes through the manager, the only holder of the backend, by way of a handle bound to one trader. The manager checks the call before the backend is asked, and the run journals the request before the handle is asked.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "plural": false
+    },
+    {
+      "id": "unusable-reply",
+      "label": "unusable reply",
+      "definition": "General meaning: none; the phrase is the project's. In baseAgent: a language model's reply that the strict parser cannot read as the number of one entry of the trader's menu, taken from the whole reply or from its first token. The recorded reasons are empty, out of range and unparseable.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "failure-to-quote",
+      "label": "failure to quote",
+      "definition": "General meaning: a trader not posting a bid or an ask. In baseAgent: the recorded outcome of an unusable reply in the mode both experiments select: the trader posts nothing for that opportunity, the opportunity and its reason are written to the run's record, and no other trader's rule is substituted. The code and the specification call it a no-quote.",
+      "variants": [
+        "no-quote"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "The library's default mode is different: it substitutes the rule's own price."
+    },
+    {
+      "id": "journal",
+      "label": "journal",
+      "definition": "General meaning: a dated record of events; in computing, a log written before or as changes are made, so that work can be recovered. In baseAgent: one run's append-only file of records, each written to disk before the run goes on: the run's events, a request record before every call to the language model, and a receipt after it.",
+      "variants": [
+        "run journal",
+        "append-only journal"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "replay",
+      "label": "replay",
+      "definition": "General meaning: playing a recording again. In baseAgent: re-running a recorded run with every recorded reply served in place of a new call to the language model, and comparing every event with the record. It checks the recorded run; it does not show that a new call would return the same reply.",
+      "variants": [
+        "replayed"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "script-card",
+      "label": "script card",
+      "definition": "General meaning: none; the term is baseAgent's. In baseAgent: the text handed to an LLM trader in place of a written prompt: the source code of the rule its benchmark twin runs, that rule's inputs, the payoff code, the menu and the reply format, all extracted from the running simulation, with a hash.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Planned for Experiment 2; not used in Experiment 1 (`augment/script/`)."
+    },
+    {
+      "id": "benchmark-trader",
+      "label": "benchmark trader",
+      "definition": "General meaning: a trader whose behaviour follows a fixed, published rule and serves as a standard of comparison. In baseAgent: a trader whose decisions come from a rule in the simulation's own code: ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, ZIP-tuned or GD. It runs in the same simulation as the LLM traders and calls no language model.",
+      "variants": [
+        "benchmark twin"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "The manuscript also calls these controls."
+    },
+    {
+      "id": "llm-trader",
+      "label": "LLM trader",
+      "definition": "General meaning: a trading agent whose decisions are made by a large language model. In baseAgent: an ordinary trader in the simulation whose set of grants also holds access to the language model, and whose quote at each opportunity is the language model's choice from its menu.",
+      "variants": [
+        "language-model trader",
+        "AI trader"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "language-model",
+      "label": "language model",
+      "definition": "General meaning: a program trained on text that produces a reply to a prompt; here always a large one, reached as a remote service. In baseAgent: the remote service an LLM trader's handle reaches. It receives a prompt and returns text; it runs no code inside the simulation and holds no handle of its own.",
+      "variants": [
+        "LLM"
+      ],
+      "discouraged": [
+        "model"
+      ],
+      "source": "project definition",
+      "notes": "The bare word \"model\" is not used in the report, because in agent-based modelling it means the simulation and here it would also mean the language model."
+    },
+    {
+      "id": "simulation",
+      "label": "simulation",
+      "definition": "General meaning: a program that imitates a system by stepping simulated actors through time; agent-based modellers call it the \"model\". In baseAgent: one baseAgent run-time object that holds the market, the schedule and the traders, builds each trader with its set of grants, and steps the traders in turn.",
+      "variants": [
+        "simulator",
+        "simulation model"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "pinned",
+      "label": "pinned",
+      "definition": "General meaning: fixed to one exact version. In baseAgent: said of a run's inputs that are named by an exact identity and checked against it: the baseAgent commit and package hash, the configuration's hash, the interpreter version and the approval file, checked before a paid run starts; and the language model's provider and version, checked on each receipt that reports them.",
+      "variants": [
+        "pinned release"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "plural": false
+    },
+    {
+      "id": "standard-abm-framework",
+      "label": "standard ABM framework",
+      "definition": "General meaning: an established software toolkit for agent-based modelling. In baseAgent: the comparison set for every novelty judgment: the frameworks covered by the project's framework review, namely NetLogo, MASON, Repast, Mesa, Agents.jl, FLAME, GAMA, Cormas, Helipad and Swarm. AnyLogic is held as unknown.",
+      "variants": [
+        "standard ABM",
+        "surveyed framework",
+        "reviewed framework",
+        "frameworks reviewed",
+        "frameworks we surveyed"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Source of the set: `Projects/ABMFrameworks/01-literature-review.md`. It excludes libraries built for language-model agents and experimental-economics software."
+    },
+    {
+      "id": "novel",
+      "label": "novel",
+      "definition": "General meaning: new; not done before. In baseAgent: said of a baseAgent feature that has no counterpart in any standard ABM framework, as far as the framework review found. It claims nothing about software outside that set.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "\"Not found in the surveyed sources\" is weaker than \"does not exist\".",
+      "plural": false
+    },
+    {
+      "id": "least-authority",
+      "label": "least authority",
+      "definition": "General meaning: the security principle that each part of a system should be able to do only what its task needs, and nothing more. In baseAgent: the design rule that an agent's authority is exactly its set of grants, that the default set is empty, and that each handle exposes only the methods its purpose needs.",
+      "variants": [
+        "POLA",
+        "principle of least authority"
+      ],
+      "discouraged": [
+        "least privilege"
+      ],
+      "source": "project definition",
+      "notes": "The rule is a property of the design. How strongly it is enforced depends on the mechanism; see \"discipline\" and \"runtime boundary\"."
+    },
+    {
+      "id": "authority",
+      "label": "authority",
+      "definition": "General meaning: the power to cause an effect or to read something. In baseAgent: what an agent can do or read through the handles it holds. A piece of data confers no authority; only a handle does.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "attenuation",
+      "label": "attenuation",
+      "definition": "General meaning: a weakening or narrowing. In baseAgent: making a handle that can do strictly less than the handle it was made from, for example a view narrowed from named values to aggregate ones, or access to the language model with an added caveat. A narrowed handle cannot be widened again.",
+      "variants": [
+        "attenuated",
+        "narrowed"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "plural": false,
+      "notes": "Narrowing of a schedule view and caveats exist in the code; neither experiment uses them."
+    },
+    {
+      "id": "bound-to",
+      "label": "bound to",
+      "definition": "General meaning: tied to one thing. In baseAgent: said of a handle that carries the identity of one trader, fixed when the handle is made, so that an ask or a post made through it is done as that trader and counted against that trader.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "plural": false
+    },
+    {
+      "id": "manager",
+      "label": "manager",
+      "definition": "General meaning: a person or program that controls a resource on behalf of others. In baseAgent: the one object that holds the backend. Every call to the language model passes through it, and it keeps each trader's call budget, the list of revoked traders and the count of calls. The code names it `CapabilityManager`.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "backend",
+      "label": "backend",
+      "definition": "General meaning: the part of a system that does the work behind an interface. In baseAgent: the object that sends a prompt to the language model's service and returns the reply. Only the manager holds it.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "enforcement-site",
+      "label": "enforcement site",
+      "definition": "General meaning: the place in a system where a rule is checked. In baseAgent: the manager's one method through which every call to the language model passes. It checks revocation, the call budget and the caveats, in that order, before the backend is called.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "revocation",
+      "label": "revocation",
+      "definition": "General meaning: the withdrawal of something previously given. In baseAgent: marking a trader, or one delegated handle, as withdrawn in the manager. The mark is read on every later call, so the next call is refused before the backend is reached.",
+      "variants": [
+        "revoked"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Available in both experiments' code; Experiment 1 did not use it.",
+      "plural": false
+    },
+    {
+      "id": "call-budget",
+      "label": "call budget",
+      "definition": "General meaning: an allowance that limits spending. In baseAgent: the number of successful calls to the language model one trader may make in a run. When it is spent, the manager refuses the next call without calling the backend.",
+      "variants": [
+        "budget"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Experiment 1's market runs set 100 per trader, the most opportunities a trader can have, so it is a backstop that never binds."
+    },
+    {
+      "id": "caveat",
+      "label": "caveat",
+      "definition": "General meaning: a warning or condition attached to something. In baseAgent: a condition, stored as data on a handle, that every call through that handle must satisfy. Caveats can only be added. An unknown condition is refused.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Available in the code; neither experiment uses caveats."
+    },
+    {
+      "id": "fail-closed",
+      "label": "fail closed",
+      "definition": "General meaning: to refuse, not allow, when a check cannot be completed. In baseAgent: the rule that any error, missing value or unknown case at a check produces a refusal or a halt, never a default that lets the action go ahead.",
+      "variants": [
+        "fails closed"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "plural": false
+    },
+    {
+      "id": "refusal",
+      "label": "refusal",
+      "definition": "General meaning: declining to do something. In baseAgent: an ordinary return value or error that says an action was not carried out. A call to the language model refused for revocation, call budget or a caveat never reaches the backend.",
+      "variants": [
+        "refused"
+      ],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "A backend failure is reported as an error value of a different kind; that call did reach the backend."
+    },
+    {
+      "id": "halt",
+      "label": "halt",
+      "definition": "General meaning: a stop. In baseAgent: the run, or all runs of one language model, stopping with an error until a person records a resolution. A halt is never recorded as a trader's decision.",
+      "variants": [
+        "halted"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "confused-deputy",
+      "label": "confused deputy",
+      "definition": "General meaning: a program that holds authority and is tricked into using it for a caller that should not have it. In baseAgent: the case the per-trader handle is meant to rule out: each handle is bound to one trader, so an ask through it is counted against that trader and no other.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "notes": "Not fully closed in the code as read on 26 November 2026: `delegate_child` on a handle accepts any trader's id (`augment/manager.py`). No experiment code calls it."
+    },
+    {
+      "id": "sealed-backend",
+      "label": "sealed backend",
+      "definition": "General meaning: none; the term is baseAgent's. In baseAgent: a backend built from a frozen profile of settings, with the provider pinned and fallbacks off, that carries digests of exactly what it sends on every reply.",
+      "variants": [
+        "seal"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "decision-seam",
+      "label": "decision seam",
+      "definition": "General meaning: in software, a seam is a place where one piece of behaviour can be swapped for another without changing the code around it. In baseAgent: the single handle through which one LLM trader's decision is requested. It has one operation and is bound to that trader.",
+      "variants": [
+        "seam"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "approval-file",
+      "label": "approval file",
+      "definition": "General meaning: a record that named people have agreed to something. In baseAgent: a committed file that names the approvers of a paid run and the exact configuration hash, commit, package hash and code identity they approved. It must be on the main branch or carry the operator's signature.",
+      "variants": [
+        "approval"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "discipline",
+      "label": "discipline",
+      "definition": "General meaning: following a rule by choice or habit. In baseAgent: a rule the code follows but no mechanism enforces against code that sets out to break it. Every grant, handle and view in the Python code is discipline in this sense.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition",
+      "plural": false
+    },
+    {
+      "id": "runtime-boundary",
+      "label": "runtime boundary",
+      "definition": "General meaning: a separation enforced while a program runs, such as a separate process or memory space. In baseAgent: a mechanism that makes an object unreachable to an agent's code, not merely unnamed. Neither experiment's Python code has one between agents; the operating-system launcher is one around a whole process.",
+      "variants": [
+        "runtime barrier"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "authority-root",
+      "label": "authority root",
+      "definition": "General meaning: the party from which all authority in a system is handed down. In baseAgent: the code that builds the simulation and its traders: it makes every handle, decides every set of grants, and keeps the manager.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    }
+  ],
+  "allow": []
+}
