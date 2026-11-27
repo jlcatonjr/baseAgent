@@ -65,10 +65,23 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   `operator_pause`, and the confirmatory plan's shape records `pause`. That changes `shape_sha256`, and the driver's
   change moves every plan hash. `llm.pause.exclude_from_drain_deadline` (default false, which keeps the current
   behaviour; the config file is unchanged) stops paused time from counting against the drain's deadline once the PI
-  rules. The operator scripts are `scripts/operator/exp2-pause.sh <journals>` (creates `PAUSE` and waits for "quiescent:
-  safe to change networks") and `scripts/operator/exp2-resume.sh <journals>` (one unauthenticated GET of the pinned
-  model's public endpoint list, retried until it succeeds, then removes `PAUSE`). Both refuse any folder that is not a
-  run's journals folder.
+  rules. A pause is only for an operator-side network or infrastructure change, never a response to replies,
+  outcomes, breaches, retry rates or provider errors. Each pause names its reason (`network-change`, `infrastructure`
+  or `operator-other`; the runner records `unknown` when `PAUSE` gives none and still pauses). Every pause, resume and
+  stop during a pause is appended as it happens, flushed and synced, to `pauses.jsonl` in the journals folder. A
+  provider-stop resume whose pause (`llm.resume.pauses_s`) an operator pause overlaps resumes after at least its
+  pause: "each after its pause" means after at least that pause. `PAUSE.status` also names the pinned model's slug and
+  its snapshot's sha256. The operator scripts are:
+  - `scripts/operator/exp2-pause.sh <journals> <reason>`: creates `PAUSE` with the reason and waits for "quiescent:
+    safe to change networks". A status counts only if it was written after `PAUSE` was made.
+  - `scripts/operator/exp2-resume.sh <journals>`: takes the slug from the run's `PAUSE.status` and runs this checkout's
+    `check_snapshot_drift.py --pinned <slug>` (one unauthenticated GET), retrying until the check runs. It removes
+    `PAUSE` only when the pinned endpoint has no blocking drift. Drift is refused ("resume needs the PI's word") unless
+    `RESUME_ACCEPT_DRIFT=1`, which means the PI has ruled, is printed loudly, and is recorded in `PAUSE` and with the
+    resume.
+
+  Both accept only `<main checkout>/tmp/exp2-{planning-pilot,confirmatory}/journals/<12 hex>`, with the main checkout
+  found from git's common directory and the folder resolved with `pwd -P`; they refuse a symlinked folder.
 
 ### Changed
 - `baseagent.__version__` is `1.3.0.dev0` on `main`, after v1.2.0.

@@ -381,10 +381,12 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # names the probe's $570 ceiling); all three re-recorded on the PI's X29 adoption (the configuration, a gate source of
 # both plans, sets llm.concurrency.x29_adopted; the registration is draft 5). CONF_SHAPE and CONF_PINNED re-recorded on
 # E2-15 (the operator's pause): the confirmatory shape gains STOPPING_RULES['operator_pause'] and `pause`
-# (llm.pause.exclude_from_drain_deadline, false by default); the pilot's plan is unchanged.
+# (llm.pause.exclude_from_drain_deadline, false by default); the pilot's plan is unchanged. Re-recorded again on the
+# E2-15 review fixes: STOPPING_RULES['operator_pause'] now also states the reasons, pauses.jsonl, the pinned-endpoint
+# check before a resume and "after at least its pause".
 PILOT_PINNED = "a0b02f0b87c34ce1d5197f5e52a39b629e30df67c01480f92c20072539943719"
-CONF_SHAPE = "a5f03274268f80095a575af70d48dc025181a0991578151f197df40006c1ab03"
-CONF_PINNED = "e715d1dad36dbf2125d0019ea37a4863874d08c7b4872a159a906223462c1995"
+CONF_SHAPE = "bac5726de6e65bd565bf4af052151b1aab547303cf597e061d4cde9b01436a50"
+CONF_PINNED = "69eaa3922565d354cac8d77f4c4847b45a22900a91bd4f2a4201feb3dc8b7234"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
