@@ -21,6 +21,7 @@
 #   It is resolved with `pwd -P` first; a symlinked folder, and any other folder, is refused.
 #   <reason> is one of: network-change, infrastructure, operator-other.
 #   EXP2_PYTHON: the interpreter that reads PAUSE.status (default: python3 on your PATH), run with -I.
+#   EXP2_PAUSE_WAIT_S: how often it reads PAUSE.status (default 0.5 s); leave it unset (the tests set it lower).
 #
 # Ctrl-C stops the waiting only: PAUSE stays in place and the run stays paused. If PAUSE exists already, the script
 # does not touch it and waits for quiescence. A status counts only if the runner wrote it after PAUSE was made (its
@@ -36,6 +37,8 @@ PY="${EXP2_PYTHON:-$(command -v python3 || true)}"
 [[ -n "$PY" ]] || die "no python3 (set EXP2_PYTHON to the absolute path of an interpreter)"
 [[ "$PY" == /* ]] || die "EXP2_PYTHON must be an absolute path, not '${PY}'"
 [[ -x "$PY" ]] || die "$PY is not executable"
+WAIT_S="${EXP2_PAUSE_WAIT_S:-0.5}"   # how often it reads PAUSE.status, in seconds (default 0.5; the tests set it lower)
+[[ "$WAIT_S" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "EXP2_PAUSE_WAIT_S must be a number of seconds, not '${WAIT_S}'"
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export GIT_TERMINAL_PROMPT=0
 
@@ -81,7 +84,9 @@ echo "waiting for every call in flight to finish (Ctrl-C stops the waiting; the 
 
 exec "$PY" -I -c '
 import json, os, sys, time
-jd, t0, existed = sys.argv[1], float(sys.argv[2]), sys.argv[3] == "1"
+jd, t0, existed, wait = sys.argv[1], float(sys.argv[2]), sys.argv[3] == "1", float(sys.argv[4])
+if not 0 < wait <= 60:
+    sys.exit("EXP2_PAUSE_WAIT_S must be above 0 and at most 60 seconds")
 flag, path = os.path.join(jd, "PAUSE"), os.path.join(jd, "PAUSE.status")
 FRESH_S = 5.0
 last, noted = None, 0.0
@@ -119,14 +124,14 @@ try:
                 if n == 0:
                     print("quiescent: safe to change networks", flush=True)
                     sys.exit(0)
-                time.sleep(0.5)
+                time.sleep(wait)
                 continue
         if now - noted >= 10:
             print("no fresh PAUSE.status from the runner yet (it looks about once a second; is the run going?)",
                   flush=True)
             noted = now
-        time.sleep(0.5)
+        time.sleep(wait)
 except KeyboardInterrupt:
     print("\ninterrupted: PAUSE stays in place; the run stays paused (exp2-resume.sh lifts it)", flush=True)
     sys.exit(130)
-' "$JD" "$T0" "$EXISTED"
+' "$JD" "$T0" "$EXISTED" "$WAIT_S"

@@ -46,6 +46,7 @@ def test_pause_and_resume_with_four_workers_changes_no_call(R):
     assert t["waiting_at_quiescence"] >= 1
     assert t["no_call_while_paused"] is True
     assert t["block32_unopened_while_paused"] is True
+    assert t["watcher_polled"] is True
     assert t["finished"] and t["status"] == {"31": "closed", "32": "closed"} and t["failures"] == {}
     assert t["same_traces_as_unpaused"] is True                  # never skips, repeats or changes a call
     assert t["no_failed_attempt"] is True                        # no failed attempt, no resume, no provider stop
@@ -71,12 +72,14 @@ def test_a_full_stop_during_a_pause_wakes_every_waiter(R):
     assert s["after"] == {"in_flight": 0, "waiting": 0}
     assert s["stop_lines_equal_waiting"] is True
     assert s["pauses_jsonl"] == [["pause", "unknown", None], ["stop", "unknown", "operator test stop"]]
+    assert s["idle_seen"] is True
     assert s["idle_alive_while_paused"] and s["idle_no_block"] and s["idle_woke_seconds_lt_2"]
     assert s["idle_result"] == {"results": {}, "status": {}, "failures": {}}
 
 
 def test_no_new_block_opens_while_paused(R):
     b = R["block"]
+    assert b["watcher_polled"] is True
     assert b["open_block_refused"] is True and b["no_block_while_paused"] is True
     assert b["opened_after_resume"] is True and b["status"] == {"35": "closed"} and b["open_block_after_resume"]
 
@@ -140,6 +143,7 @@ def test_reasons_and_the_durable_record(R):
 def test_an_operator_pause_during_a_provider_stop_resume_wait(R):
     """abm F6: the resume waits at the gate, no resume is used up, and the gate is entered once the pause is lifted."""
     p = R["provider_wait"]
+    assert p["watcher_polled"] is True
     assert p["held_at_gate"] and p["no_call_while_held"]
     assert p["finished"] and p["calls_after_lift"]
     assert p["resumes_used"] == 1 and p["hold_inside_the_resume"] and p["waited_at_least_its_pause"]
@@ -207,7 +211,8 @@ def _env(**kw):
     env = {k: v for k, v in os.environ.items()
            if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX", "EXP2_CONFIG", "NO_PROXY",
                         "no_proxy", "RESUME_ACCEPT_DRIFT")}
-    env.update(EXP2_PYTHON=sys.executable, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
+    env.update(EXP2_PYTHON=sys.executable, EXP2_PAUSE_WAIT_S="0.05", EXP2_RESUME_RETRY_S="0.05",
+               EXP2_RESUME_SETTLE_S="0.3", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
     env.update(kw)
     return env
 
@@ -364,7 +369,7 @@ for n in (2, 2, 1, 1, 0, 0, 0, 0, 0, 0):
                 updated=time.time(), pid=os.getpid(), pauses=1, reason=note["reason"])
     (d / ".PAUSE.status.x").write_text(json.dumps(body) + "\\n")
     os.replace(d / ".PAUSE.status.x", d / "PAUSE.status")
-    time.sleep(0.3)
+    time.sleep(0.05)
 """
 
 
@@ -541,3 +546,22 @@ def test_the_scripts_read_no_key():
         assert ".env" not in text.replace("never opens .env", ""), script
         assert "OPENROUTER_API_KEY" not in text and "Authorization" not in text.replace(
             "sends no Authorization header", ""), script
+
+
+def test_production_timings_are_unchanged(R):
+    """The tests set the intervals lower; the production defaults stay: the runner polls once a second, exp2-pause.sh
+    reads the status every 0.5 s, exp2-resume.sh retries every 10 s and waits 3 s for an override to be recorded."""
+    assert R["production_poll_s"] == 1.0
+    assert 'WAIT_S="${EXP2_PAUSE_WAIT_S:-0.5}"' in PAUSE_SH.read_text()
+    text = RESUME_SH.read_text()
+    assert 'RETRY_S="${EXP2_RESUME_RETRY_S:-10}"' in text and 'SETTLE_S="${EXP2_RESUME_SETTLE_S:-3}"' in text
+
+
+@pty_ok
+def test_the_scripts_refuse_a_malformed_interval(tmp_path):
+    m = Main(tmp_path)
+    d = m.journals()
+    rc, out = run_pty(["/bin/bash", "-p", str(m.pause), str(d), "network-change"], _env(EXP2_PAUSE_WAIT_S="1;x"))
+    assert rc == 1 and "EXP2_PAUSE_WAIT_S must be a number" in out and not (d / "PAUSE").exists()
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(EXP2_RESUME_RETRY_S="-1"))
+    assert rc == 1 and "must be numbers of seconds" in out

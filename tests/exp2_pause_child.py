@@ -29,17 +29,41 @@ PP.ledger_path = lambda d: TMP / "pilot-ledger" / d / "ledger.jsonl"          # 
 OUT = {}
 SECRET = "sk-test-SECRET-not-a-key"
 PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": None}
+POLL = 0.05                            # every pause in these checks polls this often (production: S.PAUSE_POLL_S, 1 s)
+# A smaller block (test time; on the loaded CFG only, the file is unchanged): three LLM cells at two settings, their plain
+# twins and their controls. The pause is a gate and scheduler mechanism, the same for every arm, and every check below
+# still runs whole blocks through run_blocks, the gate, the decider and the journals.
+SMALL_CELLS = ("LC-0", "LU-0", "LC-0-M")
+_TWINS = {S.plain_twin(c) for c in SMALL_CELLS}
+S.CFG["cells"] = {c: S.CFG["cells"][c] for c in SMALL_CELLS}
+S.CFG["rule_arms"] = {r: v for r, v in S.CFG["rule_arms"].items() if r in _TWINS}
 CFG0 = copy.deepcopy(S.CFG)
+OUT["production_poll_s"] = S.PAUSE_POLL_S                # the driver's own value, before any check changes it
 CALLS = {"n": 0}
 LOCK = threading.Lock()
 
 
 def check(name, fn):
+    t0 = time.time()
     try:
         OUT[name] = fn()
     except BaseException as e:  # noqa: BLE001 - reported to the parent test
         import traceback
         OUT[name] = f"ERROR {type(e).__name__}: {e} {traceback.format_exc()[-1500:]}"
+    OUT.setdefault("_seconds", {})[name] = round(time.time() - t0, 2)
+
+
+def watcher_polls(jd, n):
+    """Wait for the runner's own watcher to rewrite PAUSE.status `n` more times: a window measured on its clock, in
+    which a paused runner must send nothing."""
+    seen, last = 0, (status(jd) or {}).get("updated")
+    end = time.time() + 30
+    while seen < n and time.time() < end:
+        u = (status(jd) or {}).get("updated")
+        if u != last:
+            seen, last = seen + 1, u
+        time.sleep(POLL / 5)
+    return seen >= n
 
 
 def ready_caps():
@@ -162,7 +186,7 @@ def threads_checks():
     ref = S.run_blocks([31, 32], lambda label: client(label, Trader(delay=0.002)), str(ref_dir),
                        namespace="confirmatory", gate=gate("ref"), workers=4, blocks_in_flight=1)
     g = gate("pz")
-    ctl = g.pause = S.OperatorPause(jd, poll_s=0.05).start()
+    ctl = g.pause = S.OperatorPause(jd, poll_s=POLL).start()
     CALLS["n"] = 0
     t, box = background(lambda: S.run_blocks([31, 32], lambda label: client(label, Trader(delay=0.002)), str(jd),
                                              namespace="confirmatory", gate=g, workers=4, blocks_in_flight=1))
@@ -176,10 +200,10 @@ def threads_checks():
     out["status_since_after_pause"] = isinstance(st.get("paused_since"), float) and st["paused_since"] >= t_pause - 0.01
     out["waiting_at_quiescence"] = st.get("waiting")
     n_q = CALLS["n"]
-    time.sleep(0.6)
+    out["watcher_polled"] = watcher_polls(jd, 6)               # six of the runner's own polls with PAUSE in place
     out["no_call_while_paused"] = CALLS["n"] == n_q
     out["block32_unopened_while_paused"] = not (jd / "block-32").exists()
-    out["status_fresh_while_paused"] = time.time() - (status(jd) or {}).get("updated", 0) < 0.5
+    out["status_fresh_while_paused"] = time.time() - (status(jd) or {}).get("updated", 0) < 10 * POLL
     (jd / S.PAUSE_FILE).unlink()
     t.join(180)
     ctl.close()
@@ -191,7 +215,7 @@ def threads_checks():
     out["no_failed_attempt"] = bool(res) and failed_attempts(res) == 0 and failed_attempts(ref) == 0
     out["records"] = [sorted(r) for r in ctl.records()]
     rec = ctl.records()
-    out["interval_ordered"] = len(rec) == 1 and rec[0]["paused"] < rec[0]["resumed"] and rec[0]["seconds"] >= 0.5
+    out["interval_ordered"] = len(rec) == 1 and rec[0]["paused"] < rec[0]["resumed"] and rec[0]["seconds"] >= 3 * POLL
     final = status(jd) or {}
     out["final_status"] = {k: final.get(k) for k in ("paused", "in_flight", "waiting", "runner")}
     # the journals: pause / resume lines in the waiting runs; the requests the same as the unpaused run's
@@ -288,7 +312,8 @@ def stop_checks():
     g2.pause = S.OperatorPause(jd2, poll_s=30.0)
     t2, box2 = background(lambda: S.run_blocks([34], lambda label: client(label, Trader()), str(jd2),
                                                namespace="confirmatory", gate=g2, workers=4, blocks_in_flight=1))
-    time.sleep(0.3)
+    out["idle_seen"] = until(lambda: g2.pause.paused)          # the scheduler has seen PAUSE
+    time.sleep(4 * POLL)                                       # an absence: no block opens in this window
     out["idle_alive_while_paused"] = t2.is_alive()
     out["idle_no_block"] = not (jd2 / "block-34").exists()
     t0 = time.time()
@@ -310,16 +335,17 @@ def block_checks():
     jd = TMP / "blk" / "journals"
     jd.mkdir(parents=True)
     g = gate("blk")
-    g.pause = S.OperatorPause(jd, poll_s=0.05)
     called = []
     (jd / S.PAUSE_FILE).write_text("test\n")
+    ctl = g.pause = S.OperatorPause(jd, poll_s=POLL).start()
     out["open_block_refused"] = g.open_block(lambda: called.append(1) or "opened") is None and not called
     t, box = background(lambda: S.run_blocks([35], lambda label: client(label, Trader()), str(jd),
                                              namespace="confirmatory", gate=g, workers=4, blocks_in_flight=1))
-    time.sleep(0.5)
+    out["watcher_polled"] = watcher_polls(jd, 6)              # six of the runner's polls with PAUSE in place
     out["no_block_while_paused"] = not (jd / "block-35").exists() and t.is_alive()
     (jd / S.PAUSE_FILE).unlink()
     t.join(120)
+    ctl.close()
     res = box.get("out") or {}
     out["opened_after_resume"] = (jd / "block-35" / "schedule.json").exists()
     out["status"] = {str(k): v for k, v in res.get("status", {}).items()}
@@ -344,7 +370,7 @@ def inflight_checks():
     jd = TMP / "inf" / "journals"
     jd.mkdir(parents=True)
     g = gate("inf")
-    ctl = g.pause = S.OperatorPause(jd, poll_s=0.05).start()
+    ctl = g.pause = S.OperatorPause(jd, poll_s=POLL).start()
     go, entered = threading.Event(), {"n": 0}
     t, box = background(lambda: S.run_blocks([36], lambda label: client(label, Trader(gate_event=go, entered=entered)),
                                              str(jd), namespace="confirmatory", gate=g, workers=3,
@@ -367,7 +393,7 @@ def inflight_checks():
     out["end_in_flight"] = ctl.in_flight
     # the count is exact when an attempt ends without a call: an error in the gate, a refusal, or a raise after it
     h = gate("inf2")
-    h.pause = c2 = S.OperatorPause(TMP / "inf2", poll_s=0.05)
+    h.pause = c2 = S.OperatorPause(TMP / "inf2", poll_s=POLL)
 
     def boom(*_a):
         raise ValueError("an error in the gate")
@@ -435,19 +461,21 @@ def drain_checks():
         d = TMP / f"drain-{flag}"
         d.mkdir(parents=True)
         g = gate(f"drain-{flag}")
-        g.pause = S.OperatorPause(d, poll_s=0.05)
+        g.pause = S.OperatorPause(d, poll_s=POLL)
+        limit = 4 * POLL                                     # the drain's limit, 0.2 s
         now = time.time()
-        g.state, g.drain_started, g.drain_deadline, g.active = "draining", now, now + 0.3, 1
+        g.state, g.drain_started, g.drain_deadline, g.active = "draining", now, now + limit, 1
         g.breaches = ["a test breach"]
         (d / S.PAUSE_FILE).write_text("test\n")
         g.paused()
-        time.sleep(0.5)                                      # the deadline passes during the pause
+        until(lambda: time.time() > g.drain_deadline + POLL, step=POLL / 5)   # the deadline passes during the pause
         g.check_deadline()
         r = {"halted_during_pause": g.state == "halted", "final": g.final,
              "left_positive": (g.deadline_left() or 0) > 0 if g.state != "halted" else None}
         (d / S.PAUSE_FILE).unlink()
         g.paused()
-        time.sleep(0.45)                                     # 0.3 s of unpaused drain time has now passed
+        resumed = time.time()
+        until(lambda: time.time() > resumed + limit + POLL, step=POLL / 5)    # the limit's unpaused time has passed
         g.check_deadline()
         r["halted_after_resume"] = g.state == "halted"
         return r
@@ -465,7 +493,7 @@ check("drain", drain_checks)
 def summary_checks():
     out = {}
     ready_caps()
-    S.PAUSE_POLL_S = 0.05
+    S.PAUSE_POLL_S = POLL
     p = S.confirmatory_plan([1])
     jd, ledger = TMP / "sum" / "journals", TMP / "sum" / "ledger.jsonl"
     real = (ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, ID.require_pilot_exp2)
@@ -474,7 +502,7 @@ def summary_checks():
         def on_call(n):
             if n == 15:
                 (pathlib.Path(target()) / S.PAUSE_FILE).write_text(json.dumps({"reason": "infrastructure"}))
-                threading.Timer(0.4, lambda: (pathlib.Path(target()) / S.PAUSE_FILE).unlink()).start()
+                threading.Timer(6 * POLL, lambda: (pathlib.Path(target()) / S.PAUSE_FILE).unlink()).start()
         return on_call
     where = {"jd": jd}
 
@@ -490,7 +518,7 @@ def summary_checks():
         s1 = S.confirmatory_run(p, SECRET)
         out["conf_pauses"] = len(s1["pauses"])
         iv = s1["pauses"][0] if s1["pauses"] else {}
-        out["conf_interval"] = bool(iv) and iv["resumed"] > iv["paused"] and iv["seconds"] >= 0.3
+        out["conf_interval"] = bool(iv) and iv["resumed"] > iv["paused"] and iv["seconds"] >= 4 * POLL
         out["conf_saved"] = json.loads((jd / "summary.json").read_text())["pauses"] == json.loads(json.dumps(s1["pauses"]))
         out["conf_complete"] = sorted(s1["status"].values()) == ["closed"] and not s1["failures"] and not s1["stopped"]
         out["conf_status_ended"] = (status(jd) or {}).get("runner")
@@ -527,7 +555,7 @@ def records_checks():
     restore()
     d = TMP / "rec"
     d.mkdir()
-    ctl = S.OperatorPause(d, poll_s=0.05)
+    ctl = S.OperatorPause(d, poll_s=POLL)
     flag = d / S.PAUSE_FILE
 
     def cycle(write, mid=None):
@@ -537,7 +565,7 @@ def records_checks():
         if mid is not None:
             mid()
             ctl.poll()
-        time.sleep(0.05)
+        time.sleep(POLL)
         flag.unlink()
         ctl.poll()
         return st
@@ -582,7 +610,7 @@ def records_checks():
     d2 = TMP / "rec2"
     d2.mkdir()
     (d2 / S.PAUSE_STATUS).mkdir()                                                    # os.replace onto it fails
-    c2 = S.OperatorPause(d2, poll_s=0.05)
+    c2 = S.OperatorPause(d2, poll_s=POLL)
     (d2 / S.PAUSE_FILE).write_text("{}")
     out["failed_write_still_paused"] = c2.poll() is True
     out["failed_write_errors"] = c2.status_errors >= 1
@@ -599,14 +627,14 @@ def provider_wait_checks():
     the resume at the gate; the resume is used once, and the run goes on once the pause is lifted."""
     out = {}
     ready_caps()
-    S.CFG["llm"]["resume"]["pauses_s"] = [0.3, 0.3, 0.3]
+    S.CFG["llm"]["resume"]["pauses_s"] = [4 * POLL] * 3
     real_sleep = DC._sleep
     DC._sleep = lambda s: None
     jd = TMP / "prov" / "journals"
     d = jd / "block-41"
     d.mkdir(parents=True)
     g = gate("prov")
-    ctl = g.pause = S.OperatorPause(jd, poll_s=0.05).start()
+    ctl = g.pause = S.OperatorPause(jd, poll_s=POLL).start()
     st = {"failing": 1 + S.CFG["llm"]["infra_retries"], "t_fail": None}
 
     class Flaky(Trader):
@@ -627,7 +655,7 @@ def provider_wait_checks():
                                                periods=None, retries=S.CONFIRMATORY_RETRIES, gate=g))
         out["held_at_gate"] = until(lambda: ctl.waiting == 1, timeout=10)
         n_held = CALLS["n"]
-        time.sleep(0.8)                                    # well past the 0.3 s resume pause
+        out["watcher_polled"] = watcher_polls(jd, 6)       # held at the gate after its resume pause, six polls on
         out["no_call_while_held"] = CALLS["n"] == n_held and ctl.waiting == 1 and t.is_alive()
         (jd / S.PAUSE_FILE).unlink()
         t.join(120)
@@ -641,7 +669,7 @@ def provider_wait_checks():
         out["resumes_used"] = len(resumes)
         out["hold_inside_the_resume"] = bool(resumes and holds) and holds[0] > resumes[0] and \
             [recs[i]["kind"] for i in holds] == ["pause", "resume"]
-        out["waited_at_least_its_pause"] = bool(holds) and recs[holds[0]]["wall"] - st["t_fail"] >= 0.29
+        out["waited_at_least_its_pause"] = bool(holds) and recs[holds[0]]["wall"] - st["t_fail"] >= 4 * POLL - 0.01
         nxt = next((r for r in recs[holds[-1] + 1:] if r.get("j") == "req"), None) if holds else None
         out["gate_entered_after_lift"] = nxt is not None and nxt["rid"] == recs[holds[-1]]["rid"]
         J.finalize_journal(str(d / "LC-0.jsonl"))

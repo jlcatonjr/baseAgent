@@ -24,6 +24,8 @@
 #   with `pwd -P` first, and a symlinked folder, and any other folder, is refused.
 #   EXP2_PYTHON: the interpreter that runs the drift check (default: python3 on your PATH), run with -I. Use the one the
 #   runs use (the repository's .venv), since the check imports the harness's backend module.
+#   EXP2_RESUME_RETRY_S (default 10 s) and EXP2_RESUME_SETTLE_S (default 3 s, more than the runner's 1 s poll):
+#   leave them unset (the tests set them lower).
 #
 # Security. It reads no key and never opens .env; the check sends no Authorization header. It writes only PAUSE (with
 # the override) and removes only PAUSE.
@@ -39,6 +41,11 @@ PY="${EXP2_PYTHON:-$(command -v python3 || true)}"
 [[ -x "$PY" ]] || die "$PY is not executable"
 ACCEPT="${RESUME_ACCEPT_DRIFT:-}"
 [[ "$ACCEPT" == "" || "$ACCEPT" == 1 ]] || die "RESUME_ACCEPT_DRIFT must be 1 or unset"
+RETRY_S="${EXP2_RESUME_RETRY_S:-10}"   # the wait before checking again after a failed check (default 10 s)
+SETTLE_S="${EXP2_RESUME_SETTLE_S:-3}"  # the wait for the runner to record an override before PAUSE goes (default 3 s)
+for v in "$RETRY_S" "$SETTLE_S"; do
+  [[ "$v" =~ ^[0-9]+([.][0-9]+)?$ ]] || die "EXP2_RESUME_RETRY_S and EXP2_RESUME_SETTLE_S must be numbers of seconds, not '${v}'"
+done
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export GIT_TERMINAL_PROMPT=0
 
@@ -92,7 +99,7 @@ if have != want:
 print(slug)
 ' "$JD" "$REPO")" || die "cannot take the model from the run's PAUSE.status (see above)"
 echo "== resume $JD (model $SLUG)"
-echo "   check: $DRIFT --pinned $SLUG (one unauthenticated GET, no key), retried every 10 s until it runs; Ctrl-C keeps PAUSE"
+echo "   check: $DRIFT --pinned $SLUG (one unauthenticated GET, no key), retried every ${RETRY_S} s until it runs; Ctrl-C keeps PAUSE"
 
 trap 'printf "\ninterrupted: PAUSE stays in place; the run stays paused\n"; exit 130' INT
 n=1
@@ -100,9 +107,9 @@ while :; do
   rc=0; report="$("$PY" -I "$DRIFT" --pinned "$SLUG" 2>&1)" || rc=$?
   printf '%s\n' "$report"
   [[ "$rc" == 0 || "$rc" == 1 ]] && break
-  printf 'attempt %d failed (the check exited %d); trying again in 10 s (Ctrl-C to stop; PAUSE stays)\n' "$n" "$rc"
+  printf 'attempt %d failed (the check exited %d); trying again in %s s (Ctrl-C to stop; PAUSE stays)\n' "$n" "$rc" "$RETRY_S"
   n=$((n + 1))
-  /bin/sleep 10
+  /bin/sleep "$RETRY_S"
 done
 trap - INT
 
@@ -138,8 +145,8 @@ except BaseException:
     os.unlink(tmp)
     raise
 ' "$FLAG" "$report" || die "cannot record the override in $FLAG; PAUSE stays"
-  echo "the override is in PAUSE; waiting 3 s so that the runner records it"
-  /bin/sleep 3
+  echo "the override is in PAUSE; waiting ${SETTLE_S} s so that the runner records it"
+  /bin/sleep "$SETTLE_S"
 fi
 /bin/rm -f -- "$FLAG" || die "cannot remove $FLAG"
 printf 'PAUSE removed from %s: the run resumes within about a second\n' "$JD"
