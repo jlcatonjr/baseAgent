@@ -88,7 +88,7 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
 ### Documentation
 - `STABILITY.md` lists Experiment 2's remaining gates in `baseagent.production.identity` (`require_pilot_exp2`,
   `require_probe_exp2`, `require_confirmatory_exp2`, `security_row_verdict`) as experimental, beside
-  `require_paid_exp2` (the operator, 27 November 2026), and states that `baseagent.production.llm_runner`,
+  `require_paid_exp2` (the operator, 26 November 2026), and states that `baseagent.production.llm_runner`,
   `failure_labels`, `script_custody`, `script_controls` and `spend` are internal to the production runners, and that
   `baseagent.script_mode` (`ScriptModeMixin`, `script_options_from`) is an internal helper of the built-in seams (the
   operator, 25 November 2026). Nothing changes in code.

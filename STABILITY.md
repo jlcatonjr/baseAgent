@@ -167,7 +167,7 @@ and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public und
     `template_sha256` (a template without extras hashes as before);
   - Experiment 2's identity and paid gates in `baseagent.production.identity`: `EXP2_SCHEMA`, `APPROVAL_FIELDS_EXP2`,
     `require_paid_exp2`, `require_pilot_exp2`, `require_probe_exp2`, `require_confirmatory_exp2` and
-    `security_row_verdict` (the last four since 1.3.0; the operator, 27 November 2026), the keyword-only `schema` of `compose_v02` and the keyword-only `fields` and `extra_want` of
+    `security_row_verdict` (the last four since 1.3.0; the operator, 26 November 2026), the keyword-only `schema` of `compose_v02` and the keyword-only `fields` and `extra_want` of
     `require_approval` (their defaults keep Experiment 1's checks unchanged).
 
   Card text and template hashes may change in any release until these are listed above. A registered experiment
