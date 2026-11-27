@@ -33,7 +33,7 @@ concurrency:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # suite ~25 min and growing (1.3.x battery tests); 30 was cancelling runs at the cap. Sized from Actions history: pytest-job completed-max ~27 min over 500 runs (2026-11-24). Cost-neutral; billed by actual duration.
+    timeout-minutes: 90   # suite ~25 min and growing (1.3.x battery tests); 30 was cancelling runs at the cap (2026-11-24); 60 then did on Python 3.11, which took 54m49s on #532 and was cancelled at 60 min on #533 (the operator, 27 Nov 2026). Cost-neutral; billed by actual duration.
     env:
       JULIA_PKG_OFFLINE: "true"
     strategy:
