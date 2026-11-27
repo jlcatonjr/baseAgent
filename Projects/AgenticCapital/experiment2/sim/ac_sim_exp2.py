@@ -31,8 +31,10 @@ The operator's pause (E2-15). Both paid entry points hold their runner while a f
 journals folder (`OperatorPause`; `STOPPING_RULES['operator_pause']`), so that the operator can change networks with
 no call in flight: no block opens, no queued run starts, every run waits before its next attempt with no reservation,
 and the calls already out finish. PAUSE.status reports the calls in flight. `scripts/operator/exp2-pause.sh` and
-`exp2-resume.sh` are the operator's controls. A pause only delays calls; the summary and the journal of each run that
-waited record it with its wall times.
+`exp2-resume.sh` are the operator's controls. A pause is only for an operator-side network or infrastructure change,
+never a response to replies, outcomes, breaches, retry rates or provider errors, and names its reason. A pause only
+delays calls; `pauses.jsonl` (as it happens), the summary and the journal of each run that waited record it with its
+wall times.
 """
 from __future__ import annotations
 
@@ -1089,37 +1091,123 @@ def pause_settings():
     return {'exclude_from_drain_deadline': v}
 
 
+PAUSE_REASONS = ('network-change', 'infrastructure', 'operator-other')   # exp2-pause.sh's closed list (abm F5)
+PAUSE_RECORDS = 'pauses.jsonl'           # the runner's durable record of every pause, resume and stop (abm F4)
+PAUSE_READ_CAP = 4096                    # bytes of PAUSE's content read (abm F5)
+
+
+def _pause_note(path):
+    """PAUSE's content (exp2-pause.sh writes {"reason", "t", "pid"}; exp2-resume.sh may add its drift override), read
+    without following a symlink and capped at PAUSE_READ_CAP bytes. Fails toward pausing: content that is missing,
+    unreadable, not a JSON object, or names a reason outside PAUSE_REASONS gives reason 'unknown'."""
+    out = {'reason': 'unknown'}
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+        try:
+            raw = os.read(fd, PAUSE_READ_CAP)
+        finally:
+            os.close(fd)
+        d = json.loads(raw.decode('utf-8'))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return out
+    if not isinstance(d, dict):
+        return out
+    if d.get('reason') in PAUSE_REASONS:
+        out['reason'] = d['reason']
+    for k in ('t', 'pid'):
+        if isinstance(d.get(k), (int, float)) and not isinstance(d.get(k), bool):
+            out[k] = d[k]
+    if d.get('resume_accept_drift') is True:                  # the operator's override (the PI has ruled)
+        out['resume_accept_drift'] = True
+        if isinstance(d.get('drift'), str):
+            out['drift'] = d['drift'][:2000]
+    return out
+
+
+def _snapshot_of(slug):
+    """The pinned model's frozen endpoint snapshot that this checkout's backend uses, and its sha256 (None, None when
+    it cannot be found): exp2-resume.sh compares its own checkout's against it."""
+    try:
+        from augment.backends import openrouter as OR
+        p = OR.SNAPSHOT_DIR / (slug.replace('/', '__') + '.endpoints.json')
+        return str(p), _sha_file(str(p))
+    except Exception:                                         # noqa: BLE001  (reported as unknown, never a stop)
+        return None, None
+
+
 class OperatorPause:
     """The operator's pause for one runner invocation over the journals folder `jd` (E2-15), shared by every gate of
     that invocation (the pilot's parallel sets included). It holds the paused condition, which is orthogonal to the
     runner's state (running, draining, halted), the exact count of calls in flight, the workers waiting, and every
-    pause interval with its wall times. It takes only its own lock, never a gate's (a gate may hold its own lock when it
-    asks this one).
+    pause interval with its wall times and reason. It takes only its own lock, never a gate's (a gate may hold its own
+    lock when it asks this one).
       * `poll()`: looks for PAUSE (any directory entry of that name, so a stray symlink pauses rather than runs) and
-        returns whether the run is paused; a change is recorded and PAUSE.status rewritten.
+        returns whether the run is paused; a change is recorded and PAUSE.status rewritten. PAUSE's content gives the
+        reason (`_pause_note`; 'unknown' when it gives none).
       * `admit()`: under the lock, if not paused, counts one call in flight and returns True; else False. The check and
         the count are one step, so once the pause is seen no call is admitted until it is lifted.
       * `release()`: one call's receipt is journaled (or its attempt ended without a call): the count goes down.
+      * `note_stop(why)`: a full stop while paused (the gate calls it), recorded once per pause.
       * `start()` / `close()`: a watcher thread that polls every `poll_s` and keeps PAUSE.status fresh while paused,
-        even when no worker is at the gate (a run in a resume's pause, the scheduler idle); `close` joins it and
-        writes the final status (`runner: ended`)."""
+        even when no worker is at the gate (a run in a resume's pause, the scheduler idle); `close` joins it, records
+        a stop if the runner ends while paused, and writes the final status (`runner: ended`).
+    Every pause, resume and stop during a pause is appended at once, flushed and synced, to `pauses.jsonl` in the
+    journals folder (`{"kind", "wall", "reason", ...}`; a resume also carries `seconds`), beside the summary's
+    intervals. PAUSE.status (written through a fresh temporary file and os.replace) carries the pinned model's `slug`
+    and its snapshot (`snapshot`, `snapshot_sha256`), which exp2-resume.sh checks before it lifts the pause."""
 
-    def __init__(self, jd, poll_s=None):
+    def __init__(self, jd, poll_s=None, slug=None):
         self.dir = str(jd)
         self.flag = os.path.join(self.dir, PAUSE_FILE)
         self.status_path = os.path.join(self.dir, PAUSE_STATUS)
+        self.records_path = os.path.join(self.dir, PAUSE_RECORDS)
         self.poll_s = PAUSE_POLL_S if poll_s is None else float(poll_s)
+        self.slug = slug or CFG['llm']['model']['slug']
+        self.snapshot, self.snapshot_sha256 = _snapshot_of(self.slug)
         self.lock = threading.Lock()
         self.paused = False
         self.since = None
         self.in_flight = 0
         self.waiting = 0
-        self.intervals = []                 # {'paused': wall, 'resumed': wall | None, 'seconds': float | None}
+        self.intervals = []                 # {'paused', 'resumed', 'seconds', 'reason'[, 'stopped', ...]}
         self.ended = False
         self.status_errors = 0
+        self.record_errors = 0
+        self._note_key = None               # PAUSE's (mtime_ns, size) when its content was last read
         self._written = None                # the last status written: (paused, in_flight, waiting, ended), wall
         self._halt = threading.Event()
         self._thread = None
+
+    # -- the durable record (abm F4)
+    def _record_locked(self, rec):
+        line = json.dumps(dict(rec), sort_keys=True) + '\n'
+        try:
+            fd = os.open(self.records_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0),
+                         0o644)
+            try:
+                os.write(fd, line.encode())
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        except OSError:
+            self.record_errors += 1         # counted in the summary; never a stop (the pause itself still holds)
+
+    def _read_note_locked(self, iv):
+        try:
+            st = os.lstat(self.flag)
+        except OSError:
+            return
+        key = (st.st_mtime_ns, st.st_size)
+        if key == self._note_key:
+            return
+        self._note_key = key
+        note = _pause_note(self.flag)
+        if 'reason' not in iv:
+            iv['reason'] = note['reason']
+        if note.get('resume_accept_drift'):
+            iv['resume_accept_drift'] = True
+            if 'drift' in note:
+                iv['drift'] = note['drift']
 
     # -- the condition
     def _poll_locked(self):
@@ -1127,11 +1215,22 @@ class OperatorPause:
         now = time.time()
         if on and not self.paused:
             self.paused, self.since = True, now
-            self.intervals.append({'paused': now, 'resumed': None, 'seconds': None})
-        elif not on and self.paused:
+            iv = {'paused': now, 'resumed': None, 'seconds': None}
+            self._note_key = None
+            self._read_note_locked(iv)
+            iv.setdefault('reason', 'unknown')
+            self.intervals.append(iv)
+            self._record_locked({'kind': 'pause', 'wall': now, 'reason': iv['reason']})
+        elif on:
+            self._read_note_locked(self.intervals[-1])
+        elif self.paused:
             iv = self.intervals[-1]
             iv['resumed'], iv['seconds'] = now, now - iv['paused']
             self.paused, self.since = False, None
+            rec = {'kind': 'resume', 'wall': now, 'reason': iv['reason'], 'seconds': iv['seconds']}
+            if iv.get('resume_accept_drift'):
+                rec['resume_accept_drift'] = True
+            self._record_locked(rec)
         self._status_locked()
         return self.paused
 
@@ -1164,6 +1263,15 @@ class OperatorPause:
             self.waiting -= 1
             self._status_locked()
 
+    def note_stop(self, why):
+        """A full stop (or the runner's end) while paused: recorded once per pause, in its interval and pauses.jsonl."""
+        with self.lock:
+            if not self.paused or self.intervals[-1].get('stopped'):
+                return
+            iv = self.intervals[-1]
+            iv['stopped'] = str(why)
+            self._record_locked({'kind': 'stop', 'wall': time.time(), 'reason': iv['reason'], 'why': str(why)})
+
     def paused_seconds(self, since):
         """The paused wall time from `since` to now (every interval's overlap, the open one to now)."""
         now = time.time()
@@ -1176,7 +1284,7 @@ class OperatorPause:
         with self.lock:
             return [dict(iv) for iv in self.intervals]
 
-    # -- PAUSE.status
+    # -- PAUSE.status (@security F2: a fresh temporary file, then os.replace)
     def _status_locked(self, force=False):
         key = (self.paused, self.in_flight, self.waiting, self.ended)
         now = time.time()
@@ -1191,15 +1299,25 @@ class OperatorPause:
         body = {'paused': self.paused, 'paused_since': self.since, 'in_flight': self.in_flight,
                 'waiting': self.waiting, 'quiescent': self.in_flight == 0,
                 'runner': 'ended' if self.ended else 'running', 'updated': now, 'pid': os.getpid(),
-                'pauses': len(self.intervals)}
-        tmp = self.status_path + '.tmp'
+                'pauses': len(self.intervals), 'reason': self.intervals[-1]['reason'] if self.paused else None,
+                'slug': self.slug, 'snapshot': self.snapshot, 'snapshot_sha256': self.snapshot_sha256}
+        import tempfile
+        tmp = None
         try:
-            with open(tmp, 'w') as f:
+            fd, tmp = tempfile.mkstemp(prefix='.PAUSE.status.', dir=self.dir)
+            with os.fdopen(fd, 'w') as f:
                 f.write(json.dumps(body, sort_keys=True) + '\n')
             os.replace(tmp, self.status_path)
+            tmp = None
         except OSError:
             self.status_errors += 1         # never a stop: without a status the operator waits (fail safe)
             return
+        finally:
+            if tmp is not None:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
         self._written = (key, now)
 
     # -- the watcher
@@ -1216,6 +1334,7 @@ class OperatorPause:
         self._halt.set()
         if self._thread is not None:
             self._thread.join(timeout=10 * self.poll_s + 5)
+        self.note_stop('the runner ended while paused')
         with self.lock:
             self.ended = True
             if self._written is not None or self.paused:
@@ -1317,6 +1436,8 @@ class _CellGate:
                 self._final = why
             self._state = 'halted'
             self.stopped_event.set()
+        if self.pause is not None:
+            self.pause.note_stop(why)                         # E2-15: a stop during a pause is recorded (abm F4)
         g = self.group
         if g is not None and not (own_set and g.breach_per_set):
             g.stop(why)
@@ -1948,6 +2069,7 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
                     ran[k].update(part[k])
             summary = _pilot_summary(p, gates, ran, todo, skipped, jd, workers, blocks_in_flight, stops)
             summary['pauses'] = hold.records()                # E2-15: every pause and resume, with wall times
+            summary['pause_record_errors'] = hold.record_errors + hold.status_errors
             _write_summary(jd, summary)                    # the operator's copy (stdout is a terminal)
         first = next((e for e in errs if e is not None), None)
         if first is not None:
@@ -1996,14 +2118,21 @@ STOPPING_RULES = {
                      'comparisons across families use the blocks complete in both (X17, X27)'),
     'drain_limit': ('the drain\'s time limit covers the worst-case drain of the blocks in flight: the plan is not ready '
                     'otherwise (the PI, 24 Nov 2026)'),
-    'operator_pause': ('the operator may pause the runner (a PAUSE file in its journals folder; E2-15, for a change of '
-                       'network): no new block opens, no queued run starts, and every run waits before its next '
-                       'attempt, holding no reservation, while the calls in flight finish. A pause only delays '
-                       'calls: none is skipped, repeated or changed, and it adds no failed attempt, resume or provider '
-                       'stop. A full stop during a pause still stops every run at once. Every pause and resume is '
-                       'recorded with its wall times in the summary and in the journal of each run that waited. Paused '
-                       'time counts against the drain\'s time limit unless llm.pause.exclude_from_drain_deadline is '
-                       'true (recorded in the plan as `pause`; false until the PI rules)'),
+    'operator_pause': ('the operator may pause the runner (a PAUSE file in its journals folder; E2-15) only for an '
+                       'operator-side network or infrastructure change, never in response to replies, outcomes, '
+                       'breaches, retry rates or provider errors; each pause names its reason (network-change, '
+                       'infrastructure or operator-other; unknown when PAUSE gives none). No new block opens, no '
+                       'queued run starts, and every run waits before its next attempt, holding no reservation, while '
+                       'the calls in flight finish. A pause only delays calls: none is skipped, repeated or changed, '
+                       'and it adds no failed attempt, resume or provider stop. A run in a provider-stop resume\'s '
+                       'pause that an operator pause overlaps resumes after at least its pause: "each after its '
+                       'pause" in provider_stop means after at least that pause. A full stop during a pause still '
+                       'stops every run at once. Every pause, resume and stop during a pause is recorded with its wall '
+                       'times and reason in pauses.jsonl as it happens, in the summary and in the journal of each run '
+                       'that waited. The pause is lifted only after the pinned endpoint is checked against its '
+                       'snapshot; a blocking change keeps it until the PI rules. Paused time counts against the '
+                       'drain\'s time limit unless llm.pause.exclude_from_drain_deadline is true (recorded in the plan '
+                       'as `pause`; false until the PI rules)'),
 }
 
 
@@ -2284,7 +2413,7 @@ def confirmatory_run(p, key, journal_dir=None):
                            halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd),
                            complete=complete, comparison_blocks=comparison_blocks(complete),
                            runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd),
-                           pauses=hold.records())
+                           pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors)
             _write_summary(jd, summary)
     return summary
 

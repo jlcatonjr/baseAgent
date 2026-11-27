@@ -278,6 +278,8 @@ def stop_checks():
     out["after"] = {"in_flight": ctl.in_flight, "waiting": ctl.waiting}
     stops = [r for recs in journal_lines(jd).values() for r in recs if r.get("j") == "pause" and r["kind"] == "stop"]
     out["stop_lines_equal_waiting"] = len(stops) == waiting
+    recs = [json.loads(x) for x in (jd / S.PAUSE_RECORDS).read_text().splitlines()]
+    out["pauses_jsonl"] = [(r["kind"], r["reason"], r.get("why")) for r in recs]
     # the scheduler waiting with nothing in flight (PAUSE before the start) is woken by a full stop too
     jd2 = TMP / "stop2" / "journals"
     jd2.mkdir(parents=True)
@@ -471,7 +473,7 @@ def summary_checks():
     def pause_once(target):
         def on_call(n):
             if n == 15:
-                (pathlib.Path(target()) / S.PAUSE_FILE).write_text("test\n")
+                (pathlib.Path(target()) / S.PAUSE_FILE).write_text(json.dumps({"reason": "infrastructure"}))
                 threading.Timer(0.4, lambda: (pathlib.Path(target()) / S.PAUSE_FILE).unlink()).start()
         return on_call
     where = {"jd": jd}
@@ -493,6 +495,9 @@ def summary_checks():
         out["conf_complete"] = sorted(s1["status"].values()) == ["closed"] and not s1["failures"] and not s1["stopped"]
         out["conf_status_ended"] = (status(jd) or {}).get("runner")
         out["conf_no_prior_stop"] = S._prior_stop(jd) is None          # a pause is never a stop
+        out["conf_jsonl"] = [json.loads(x)["kind"] for x in (jd / S.PAUSE_RECORDS).read_text().splitlines()]
+        out["conf_record_errors"] = s1["pause_record_errors"]
+        out["conf_reason"] = iv.get("reason")
         # the planning pilot
         pd = TMP / "pilot" / "journals"
         pd.mkdir(parents=True)
@@ -514,5 +519,139 @@ def summary_checks():
 
 
 check("summary", summary_checks)
+
+
+# ---------------------------------------------------------------- the reason, pauses.jsonl and PAUSE.status (F2, F4, F5, F7)
+def records_checks():
+    out = {}
+    restore()
+    d = TMP / "rec"
+    d.mkdir()
+    ctl = S.OperatorPause(d, poll_s=0.05)
+    flag = d / S.PAUSE_FILE
+
+    def cycle(write, mid=None):
+        write()
+        ctl.poll()
+        st = status(d) or {}
+        if mid is not None:
+            mid()
+            ctl.poll()
+        time.sleep(0.05)
+        flag.unlink()
+        ctl.poll()
+        return st
+    st = cycle(lambda: flag.write_text(json.dumps({"reason": "network-change", "t": 1.0, "pid": 5}) + "\n"))
+    out["status_reason"] = st.get("reason")
+    out["status_slug"] = st.get("slug") == S.CFG["llm"]["model"]["slug"]
+    snap = ROOT / "augment" / "backends" / "snapshots" / (S.CFG["llm"]["model"]["slug"].replace("/", "__")
+                                                         + ".endpoints.json")
+    out["status_snapshot"] = st.get("snapshot") == str(snap) and \
+        st.get("snapshot_sha256") == hashlib.sha256(snap.read_bytes()).hexdigest()
+    cycle(lambda: flag.write_text("not json\n"))                                     # unparseable: unknown
+    cycle(lambda: flag.write_text(json.dumps({"reason": "saw-bad-replies"})))         # outside the list: unknown
+    cycle(lambda: flag.write_text(json.dumps({"reason": "infrastructure", "pad": "x" * 5000})))   # over 4 KB: unknown
+    cycle(lambda: flag.write_text(""))                                               # empty: unknown
+    target = TMP / "elsewhere.json"
+    target.write_text(json.dumps({"reason": "infrastructure"}))
+    out["symlink_pauses"] = cycle(lambda: flag.symlink_to(target)).get("paused") is True   # not followed: unknown
+    cycle(lambda: flag.write_text(json.dumps({"reason": "infrastructure"})),
+          mid=lambda: flag.write_text(json.dumps({"reason": "infrastructure", "resume_accept_drift": True,
+                                                  "drift": "BLOCKING x"})))
+    flag.write_text(json.dumps({"reason": "operator-other"}))
+    ctl.poll()
+    ctl.note_stop("a test stop")
+    ctl.note_stop("a second stop")                                                   # once per pause
+    flag.unlink()
+    ctl.poll()
+    flag.write_text(json.dumps({"reason": "network-change"}))
+    ctl.start()
+    ctl.close()                                                                      # the runner ends while paused
+    recs = [json.loads(x) for x in (d / S.PAUSE_RECORDS).read_text().splitlines()]
+    out["kinds"] = [(r["kind"], r["reason"]) for r in recs]
+    out["resume_seconds"] = all(isinstance(r.get("seconds"), float) and r["seconds"] >= 0 for r in recs
+                                if r["kind"] == "resume")
+    out["walls"] = all(isinstance(r.get("wall"), float) for r in recs)
+    out["override_recorded"] = [r.get("resume_accept_drift") for r in recs if r["kind"] == "resume"]
+    out["stops"] = [r.get("why") for r in recs if r["kind"] == "stop"]
+    out["interval_reasons"] = [iv["reason"] for iv in ctl.records()]
+    out["interval_override"] = [iv.get("drift") for iv in ctl.records() if iv.get("resume_accept_drift")]
+    out["no_temp_left"] = [p.name for p in d.iterdir() if p.name.startswith(".PAUSE")]
+    out["errors"] = [ctl.status_errors, ctl.record_errors]
+    # F2: a status write that fails leaves no temporary file and never stops the run
+    d2 = TMP / "rec2"
+    d2.mkdir()
+    (d2 / S.PAUSE_STATUS).mkdir()                                                    # os.replace onto it fails
+    c2 = S.OperatorPause(d2, poll_s=0.05)
+    (d2 / S.PAUSE_FILE).write_text("{}")
+    out["failed_write_still_paused"] = c2.poll() is True
+    out["failed_write_errors"] = c2.status_errors >= 1
+    out["failed_write_no_temp"] = [p.name for p in d2.iterdir() if p.name.startswith(".PAUSE")]
+    return out
+
+
+check("records", records_checks)
+
+
+# ---------------------------------------------------------------- an operator pause during a provider-stop resume's wait
+def provider_wait_checks():
+    """F6: a run stopped by the provider waits its resume pause (0.3 s here); an operator pause that overlaps it holds
+    the resume at the gate; the resume is used once, and the run goes on once the pause is lifted."""
+    out = {}
+    ready_caps()
+    S.CFG["llm"]["resume"]["pauses_s"] = [0.3, 0.3, 0.3]
+    real_sleep = DC._sleep
+    DC._sleep = lambda s: None
+    jd = TMP / "prov" / "journals"
+    d = jd / "block-41"
+    d.mkdir(parents=True)
+    g = gate("prov")
+    ctl = g.pause = S.OperatorPause(jd, poll_s=0.05).start()
+    st = {"failing": 1 + S.CFG["llm"]["infra_retries"], "t_fail": None}
+
+    class Flaky(Trader):
+        def answer(self, prompt):
+            with LOCK:
+                if st["failing"] > 0:
+                    st["failing"] -= 1
+                    if st["failing"] == 0:                 # the last attempt before the stop: the operator pauses now
+                        (jd / S.PAUSE_FILE).write_text(json.dumps({"reason": "network-change"}))
+                        st["t_fail"] = time.time()
+                    raise RuntimeError("HTTP 503: unavailable")
+            return super().answer(prompt)
+    try:
+        CALLS["n"] = 0
+        info_seed = S.block_seed(41)
+        t, box = background(lambda: S._run_arm(41, str(d), info_seed, 0, "LC-0",
+                                               lambda label: client(label, Flaky()), namespace="confirmatory",
+                                               periods=None, retries=S.CONFIRMATORY_RETRIES, gate=g))
+        out["held_at_gate"] = until(lambda: ctl.waiting == 1, timeout=10)
+        n_held = CALLS["n"]
+        time.sleep(0.8)                                    # well past the 0.3 s resume pause
+        out["no_call_while_held"] = CALLS["n"] == n_held and ctl.waiting == 1 and t.is_alive()
+        (jd / S.PAUSE_FILE).unlink()
+        t.join(120)
+        ctl.close()
+        res = box.get("out")
+        out["finished"] = res is not None and not t.is_alive()
+        out["calls_after_lift"] = CALLS["n"] > n_held
+        recs = [json.loads(x) for x in (d / "LC-0.jsonl").read_text().splitlines()]
+        resumes = [i for i, r in enumerate(recs) if r.get("j") == "session" and r.get("kind") == "resume"]
+        holds = [i for i, r in enumerate(recs) if r.get("j") == "pause"]
+        out["resumes_used"] = len(resumes)
+        out["hold_inside_the_resume"] = bool(resumes and holds) and holds[0] > resumes[0] and \
+            [recs[i]["kind"] for i in holds] == ["pause", "resume"]
+        out["waited_at_least_its_pause"] = bool(holds) and recs[holds[0]]["wall"] - st["t_fail"] >= 0.29
+        nxt = next((r for r in recs[holds[-1] + 1:] if r.get("j") == "req"), None) if holds else None
+        out["gate_entered_after_lift"] = nxt is not None and nxt["rid"] == recs[holds[-1]]["rid"]
+        J.finalize_journal(str(d / "LC-0.jsonl"))
+        out["finalized"] = True
+    finally:
+        DC._sleep = real_sleep
+        restore()
+    return out
+
+
+check("provider_wait", provider_wait_checks)
 shutil.rmtree(TMP, ignore_errors=True)
 print(json.dumps(OUT, default=str))
