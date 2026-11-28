@@ -11,27 +11,32 @@
   "channel": "email relayed by Jim in session (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/email-2026-11-26-d26-battery-and-probe.md on dev/main; decisions.csv D5-01, D5-02): 'D26: P-bc approve   P-d approve   P-a approve   probe approve', the four hashes reproduced at 7129ed64 with Python 3.11.15"
  },
  "spend_cap_usd": 4.93,
- "plan_sha256": "2a8c3ecf56053d4f806367655c9bbc65ca6e48d8f646537608beca802725941c",
- "security_row": "2026-11-27T22:36:28Z",
- "first_reply_max_completion_tokens": 4096,
+ "plan_sha256": "203c482180b715ac01645da91c0545de02a3197972f18104dc30ede1c9c8a976",
+ "security_row": "2026-11-28T02:50:43Z",
  "plan": {
-  "name": "P-d",
-  "command": "python experiments/exp2/comprehension_pilot.py --setting default --live",
-  "calls": 1056,
-  "total_worst_case_usd": 2.3451,
+  "name": "P-a",
+  "command": "python experiments/exp2/comprehension_pilot.py --setting none --kind legal_menu --live",
+  "calls": 288,
+  "total_worst_case_usd": 0.057,
   "setting": {
-   "default": {
-    "max_tokens": 4096
+   "none": {
+    "reasoning": {
+     "effort": "none"
+    },
+    "max_tokens": 64
    }
   },
-  "computed_on": "dev/main 7129ed64 (baseagent-a7, twice; the PI with Python 3.11.15) and dev/main 35a3c085 (baseagent-a7, after #533); re-checked at the sync commit that brings this file into dev/main before the run",
+  "kinds": [
+   "legal_menu"
+  ],
+  "computed_on": "dev/main 7129ed64 (baseagent-a7, twice; the PI with Python 3.11.15), dev/main 35a3c085 (baseagent-a7) and dev/main a0496fbf (baseagent-3c, 27 Nov, clean detached checkout); re-checked at the sync commit that brings this file into dev/main before the run",
   "drift_check": "python experiments/harness/check_snapshot_drift.py --pinned openai/gpt-6-luna (must exit 0)"
  },
- "cap_scope": "the same X10 ledger and $4.93 cap as P-bc (tmp/exp2-comprehension/ledger.jsonl in the operator's main checkout), shared by P-bc, P-d and P-a (worst cases $4.5761 together); the whole X10 spend stays within $5 provided no further X10 spend is made on the PI's machine while this cap stands",
- "scope": "one live run of this plan (resumes of the same run included), by the operator (Jim), in a terminal, on the OpenRouter key the PI gave him, through scripts/operator/run-exp2-pinned.sh with ITEM=X10 at the dev/main commit that synced this file in from main; the run stops after the first reply if its completion_tokens reach 4096 (first_reply_max_completion_tokens)",
+ "cap_scope": "the same X10 ledger and $4.93 cap as P-bc and P-d (tmp/exp2-comprehension/ledger.jsonl in the operator's main checkout; committed $0.1843 after P-bc and P-d); the whole X10 spend stays within $5 provided no further X10 spend is made on the PI's machine while this cap stands",
+ "scope": "one live run of this plan (resumes of the same run included), by the operator (Jim), in a terminal, on the OpenRouter key the PI gave him, through scripts/operator/run-exp2-pinned.sh with ITEM=X10 at the dev/main commit that synced this file in from main",
  "replaces": {
-  "plan_sha256": "93d860c5247fa6c832e427ded001adb1a8c496ad6ac32fdfdc08c08d1a881181",
-  "security_row": "2026-11-27T00:30:37Z",
-  "run": "finished on the operator's machine on 27 Nov 2026 at 5:34 pm Eastern: all 960 planned calls recorded (960 unique), every finish_reason 'stop'; 2 failed attempts (curl exit 35, connection reset by peer, at 3:02 pm and 4:38 pm), each ending a session that was resumed with the same command; X10 ledger committed $0.0999 (962 reservations, all settled); not to be resumed"
+  "plan_sha256": "2a8c3ecf56053d4f806367655c9bbc65ca6e48d8f646537608beca802725941c",
+  "security_row": "2026-11-27T22:36:28Z",
+  "run": "finished on the operator's machine on 27 Nov 2026 at 8:54 pm Eastern: all 1,056 planned calls recorded (1,056 unique), every finish_reason 'stop', largest completion 1,871 tokens (the 4,096 first-reply stop did not trigger; first reply 58 tokens), 0 failed attempts; X10 ledger committed $0.1843 after P-bc and P-d (no open reservation); not to be resumed"
  }
 }
