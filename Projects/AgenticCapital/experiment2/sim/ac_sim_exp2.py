@@ -232,6 +232,11 @@ class Run:
         if llm and live is not None and not isinstance(live, DC.EndowedClient):
             raise ValueError('the Experiment 2 driver takes endowment custody (decider.endowment_custody): each script '
                              'trader holds its own ModelAccess')
+        if llm and live is not None:
+            # K12 (a), R15: the sealed backend is bound to this run's seed before any call, as llm_runner's coordinator
+            # does; a seed_policy backend refuses every call without it (the X27 probe of 27 Nov 2026). A resume builds
+            # Run too (journal.resume_run), so it binds again; the same seed again is a no-op.
+            DC.bind_run(live, seed)
         if llm:
             for a in m.agents:                             # the run's grant: each script trader's sealed seam
                 if not isinstance(a, ScriptCDATrader):

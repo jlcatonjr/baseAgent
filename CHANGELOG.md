@@ -102,6 +102,11 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
 
 ### Fixed
 - The battery fsyncs each pool row before it counts (#478), and redacts key fragments from captured text (#494).
+- The Experiment 2 driver binds each LLM run's seed to its sealed backend before the first call, on a fresh run and on
+  a resume. Without the bind, the profile's seed policy refused every call before it was sent: the X27 throughput probe
+  of 27 Nov 2026 (plan `c0a1d457`) sent nothing, and the planning pilot and the confirmatory runs would have failed the
+  same way. The new `tests/test_exp2_sealed_path.py` runs the driver through the real sealed backend, with a scripted
+  transport and no key.
 
 ### Security
 - Experiment 1's signed-approval route (`require_paid_v02`) accepts a verify key only if it is in an authorized
