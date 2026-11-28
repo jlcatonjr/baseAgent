@@ -2083,7 +2083,8 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
     """X15's entry point (C2), for the plan `p` (pilot_plan): the gate first (identity.require_pilot_exp2, again on
     every client build), then the plan's blocks in the pilot namespace. A budget stop at the cap ends the pilot.
     With `p['sets']` > 1 (X29, adopted), the blocks run as that many parallel sets (`pilot_sets`), each with its
-    own gate, so a full stop stops only its own set; every set reserves in the one ledger against the one approved cap.
+    own gate; a breach stops only its own set, and any other full stop stops every set (StopGroup, X19 as X29 has it);
+    every set reserves in the one ledger against the one approved cap.
     `workers` and `blocks_in_flight` are each set's; their totals stay within `llm.concurrency`.
     Returns each LLM cell's efficiency per block, its mean and variance, and writes the same summary to
     `<journals>/summary.json` (the journals are under the main checkout's `tmp/exp2-planning-pilot/journals/<sha12>/`).
