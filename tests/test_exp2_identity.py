@@ -174,11 +174,17 @@ def test_the_gate_accepts_a_matching_exp2_approval(staged):
     assert rec["template_pins"]["zic-script-tool"].tools and rec["template_pins"]["zic-script"].draws == "live"
 
 
-def test_the_skeleton_is_refused_as_a_draft_with_open_decisions():
+def test_the_frozen_configuration_is_still_refused_as_a_draft():
+    """The battery freeze (E2-4, EP5, 28 Nov 2026) empties pending_decisions and fills the pins, the interpreter and
+    the spend cap; `draft` stays true until the counts (E2-6), and the harness block waits for the signed tag (B10)."""
     skel = json.loads(SKELETON.read_text())
-    assert skel["draft"] is True and skel["pending_decisions"] and skel["script"]["pins"] == {}
-    assert skel["spend_cap_usd_per_run"] is None and skel["harness"]["commit"] is None
+    assert skel["draft"] is True and skel["pending_decisions"] == []
+    assert set(skel["script"]["pins"]) == set(skel["cells"]) and skel["script"]["python"] == "3.12.7"
+    assert all(p["tools"] is False and p["draws"] == "aligned" and len(p["template_sha256"]) == 64
+               for p in skel["script"]["pins"].values())
+    assert skel["spend_cap_usd_per_run"] == 7.5 and skel["harness"]["commit"] is None
     assert skel["harness"]["approval"]["required_approvers"] == ROLES
+    assert skel["harness"]["approval"]["signature_keys"] == {}                       # D5-13: origin/main only
     cid = {"identity": ID.EXP2_SCHEMA, "config": hashlib.sha256(SKELETON.read_bytes()).hexdigest()}
     sci = types.SimpleNamespace(CONFIG_PATH=str(SKELETON), CODE_ID=cid, compose_identity=lambda: cid,
                                 FRAMEWORK_SOURCE="installed")
@@ -272,6 +278,19 @@ def test_the_gate_refuses_a_changed_identity_and_a_checkout(staged, monkeypatch)
     checkout = types.SimpleNamespace(**dict(vars(sci), FRAMEWORK_SOURCE="checkout"))
     with pytest.raises(RuntimeError, match="checkout is refused"):
         ID.require_paid_exp2(checkout)
+
+
+@pytest.mark.parametrize("present", [["PI"], ["operator"], []])
+def test_an_approval_missing_the_pi_or_the_operator_is_refused(staged, present):
+    """X24 (Jim, 21 Nov 2026): the Experiment 2 approval needs both roles, the PI and the operator; one alone, or
+    neither, is refused before any other check of the approval's provenance."""
+    sci, _, write_approval = staged
+    write_approval(approvers=[{"name": n, "date": "2026-11-28"} for n in present])
+    with pytest.raises(RuntimeError, match="lacks|needs approvers"):
+        ID.require_paid_exp2(sci)
+    write_approval(approvers=[{"name": n, "date": "2026-11-28"} for n in present + ["co-investigator"]])
+    with pytest.raises(RuntimeError, match="lacks"):
+        ID.require_paid_exp2(sci)
 
 
 def test_require_approval_fields_and_extra_want(staged):

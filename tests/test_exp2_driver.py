@@ -34,7 +34,8 @@ def test_an_llm_arm_records_its_cards_and_replays_and_a_tampered_reply_is_caught
 def test_the_start_event_records_the_cards_settings(R):
     s = R["start_script"]
     assert s["seam"] == "cda.zi.choose" and s["extras"] == ["market_rules"] and s["draws"] == "aligned"
-    assert s["tools"] is False and len(s["template_sha256"]) == 64 and s["pinned"] is False
+    assert s["tools"] is False and len(s["template_sha256"]) == 64
+    assert s["pinned"] is True                                    # the battery freeze fills script.pins (E2-4, EP5)
 
 
 @pytest.mark.parametrize("k", ["1", "7", "40"])

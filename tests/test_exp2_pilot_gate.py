@@ -75,7 +75,7 @@ def test_a_pilot_block_runs_through_the_gate_and_records_the_plan(R):
     b = R["block"]
     assert b["all_arms"] and b["reserved_every_request"] and b["seed"] and b["start_seen"]
     assert b["run_info"]["namespace"] == "pilot" and b["run_info"]["draft"] is True
-    assert b["run_info"]["pending_decisions"] == ["X10", "X18"] and len(b["run_info"]["plan_sha256"]) == 64
+    assert b["run_info"]["pending_decisions"] == [] and len(b["run_info"]["plan_sha256"]) == 64
 
 
 def test_x18_the_gate_checks_reasoning_off_and_stops_on_a_breach(R):

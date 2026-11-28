@@ -1038,7 +1038,7 @@ def pilot_plan(blocks, periods=None, code_sha256=None, sets=1):
 
 
 def pilot_sets(blocks, sets):
-    """The planning pilot's blocks in `sets` parallel sets (X29, pending the PI; the operator's scheduling, X28),
+    """The planning pilot's blocks in `sets` parallel sets (X29, adopted; the operator's scheduling, X28),
     interleaved in plan order (ten blocks in two sets: 1, 3, 5, 7, 9 and 2, 4, 6, 8, 10), so the blocks open close to
     X19's plan order and a truncation leaves close to a plan-order prefix (@agent-computation-expert)."""
     bl = sorted(blocks)
@@ -1531,8 +1531,8 @@ class _CellGate:
 
     def full_stop(self, why, own_set=False):
         """Stop every run: the first full stop's cause is kept (D7). With the pilot's parallel sets (X29) the stop
-        reaches every set through their stop group, except a reasoning breach (`own_set`) once the PI has adopted X29
-        (`llm.concurrency.x29_adopted`); until then every stop stops every set (@security 3; X19)."""
+        reaches every set through their stop group, except a reasoning breach (`own_set`), since the PI has adopted X29
+        (`llm.concurrency.x29_adopted` true); with it false every stop stops every set (@security 3; X19)."""
         with self.lock:
             if self._state != 'halted' and self._final is None:
                 self._final = why
@@ -1723,7 +1723,7 @@ class _CellGate:
                 elif self.state == 'draining' and first:
                     self.full_stop(f'a second breach: {reason}')        # D3
                 elif self.state != 'halted':
-                    self.full_stop(reason, own_set=True)      # the pilot (D4; per set once X29 is adopted)
+                    self.full_stop(reason, own_set=True)      # the pilot (D4; per set, X29 adopted)
             else:
                 self.full_stop(reason)                        # a provider change, a cost above its reservation
 
@@ -2082,7 +2082,7 @@ def _pilot_summary(p, gates, ran, todo, skipped, jd, workers, blocks_in_flight, 
 def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
     """X15's entry point (C2), for the plan `p` (pilot_plan): the gate first (identity.require_pilot_exp2, again on
     every client build), then the plan's blocks in the pilot namespace. A budget stop at the cap ends the pilot.
-    With `p['sets']` > 1 (X29, pending the PI), the blocks run as that many parallel sets (`pilot_sets`), each with its
+    With `p['sets']` > 1 (X29, adopted), the blocks run as that many parallel sets (`pilot_sets`), each with its
     own gate, so a full stop stops only its own set; every set reserves in the one ledger against the one approved cap.
     `workers` and `blocks_in_flight` are each set's; their totals stay within `llm.concurrency`.
     Returns each LLM cell's efficiency per block, its mean and variance, and writes the same summary to

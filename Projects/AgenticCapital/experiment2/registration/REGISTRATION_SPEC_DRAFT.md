@@ -59,6 +59,13 @@ and D4-07):
   each call's actual send time, with a sensitivity check that drops blocks split by a pause, and X19's wording is
   unchanged (D5-07); a resume is refused, until the PI rules, if the pinned endpoint's listing has changed (D5-08).
 
+**At the battery freeze** (E2-4, EP5, 28 November 2026; the operator's decisions under X28, rows D5-11–D5-13):
+- §4: the card pins filled; the Python version 3.12.7.
+- §9: the confirmatory level, 48 workers with 3 blocks in flight (lowered from the probe's 48 with 12, under X27, to
+  keep the 48-hour drain limit); the per-call bounds, provisional, from the throughput probe.
+- §11: the caps per run.
+- §13: the seed rule's integer listed as open (EP6), with the clean-level question for the X23 fallback.
+
 ## 1. Question and target patterns (E-DOC-04)
 
 A1's question, "do LLM traders act like zero-intelligence traders", asked with the ZI trader's own information. Each
@@ -135,7 +142,18 @@ Not in this registration: mixed populations (X1), Tier B's computed consequences
   hash covers the extra's code and its fixed wording.
 - `menu_order` and `llm_seam` are run parameters, recorded in the run's metadata.
 - Values are filled at the freeze (X10: the card frozen as it is) and minted into the Experiment 2 approval (P02,
-  `require_paid_exp2`), which names two approvers, the PI and the operator (X24).
+  `require_paid_exp2`), which names two approvers, the PI and the operator (X24). The approval is valid only on
+  origin/main: the configuration names no signature key (`harness.approval.signature_keys` is empty; D5-13).
+- **The pins (the battery freeze, 28 November 2026; `script.pins`):** tools off and draws aligned in every cell; the
+  `template_sha256` by card:
+  - `cda.zi.choose` (LC-0, LU-0, LC-0-M, LU-0-M): `6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd`;
+  - `cda.zi.choose` with `market_rules` (LC-R, LU-R, LC-R-M, LU-R-M):
+    `d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383`;
+  - `cda.zi.neutral.choose` (LC-N, LU-N): `0cfc3574d89300b5c4be9aa6f8f44d4a5a6beb565c4456b4a15772e307760aec`;
+  - `cda.zi.reversed.choose` (LC-V, LU-V): `99a5c94e33ff498a3d0ae970b7d6fe692ee5093f7d9b56f16aeb1ea74011877f`.
+
+  The renderer is version 1 and the interpreter Python 3.12.7 (`script.python`, D5-13); the hashes were also checked
+  identical under Python 3.11.15.
 - **The release.** baseAgent v1.3.0 carries the production driver and the confirmatory runner (P03, E2-12, E2-13),
   the frozen wording, the pins and the counts. The confirmatory runs pin the v1.3.0 tag and wheel, as Experiment 1
   pinned its own.
@@ -373,8 +391,12 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   confirmatory plan is not ready unless `llm.concurrency.drain_deadline_hours` covers its computed worst-case drain
   (`worst_case_drain_hours` in `../sim/ac_sim_exp2.py`: the open blocks' LLM runs at their worst case shared among the
   workers, plus the longest single run); the operator sets the per-call time bounds at the freeze, from the throughput
-  probe (X28). Under D3-07 (below) the worst case also counts a run's resumes and their pauses. Time the operator
-  has paused the runner (below) does not count toward the limit (D5-04).
+  probe (X28). **Set at the freeze (D5-11):** the probe's worst observed seconds per successful call, 15.031 s at
+  `none` and 35.829 s at `medium` (the X27 probe at plan `0d2082c1`), **provisional**, because the probe reached only
+  early periods: they are re-derived from every period of the planning pilot's runs, and the larger value is set
+  before the counts. At 48 workers with 3 blocks in flight the worst-case drain is 44.8 hours, within the 48-hour
+  limit; at 12 blocks in flight it would be 87.6 hours. Under D3-07 (below) the worst case also counts a run's resumes
+  and their pauses. Time the operator has paused the runner (below) does not count toward the limit (D5-04).
 - **The operator's pause (E2-15; the PI, 28 November 2026, D5-04–D5-08):** the operator may pause a paid run so that
   the network can be changed with no call in flight. While it is paused, no new block opens, no queued run starts,
   and every run waits before its next call; the calls already out finish. A pause only delays calls: none is skipped,
@@ -401,6 +423,11 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **B and W (X27):** a separate throughput probe finds the highest clean level (no run stopped by a provider error,
   and fewer than 1% of attempts retried). The planning pilot and the confirmatory runs use that level, fixed at the
   freeze; in the pilot, run as two sets under X29, the level is split between the sets. If the pilot shows it isn't clean, it may be lowered, never raised, before the counts are set.
+  - **The probe's result (plan `0d2082c1`, 28 November 2026):** every stage clean (8, 16, 24, 32 and 48 workers); the
+    highest clean level is 48 workers with 12 blocks in flight.
+  - **The confirmatory level (the operator, D5-11):** 48 workers with **3 blocks in flight**
+    (`llm.concurrency.confirmatory`), lowered from 12 under X27 so that the worst-case drain (above) stays within the
+    PI's 48 hours. Three blocks hold at most 36 LLM runs, so up to 12 of the 48 workers can be idle.
   - **The probe's design (X32, the operator's under X28, adopting the PI's three requests of 25 November 2026):** each
     stage is held for 20 minutes, starting new work as runs end; the load is the pilot's mix, as whole blocks (eight
     reasoning-off LLM runs to four at medium; blocks in flight = the level divided by four); a failing stage is
@@ -408,7 +435,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     reports; a run that needs any resume is not clean. Its ceiling is $570: the dry run's worst case, $517.02, plus 10%
     (the operator, 25 November 2026). This supersedes the five-stage design on the four medium cells and LC-0, and
     its $160 ceiling. The probe's plan still needs the PI's D26 against its hash.
-  - **Blocks in flight (X31):** see §11. With four medium runs to a block, a level of 48 needs twelve blocks in flight.
+  - **Blocks in flight (X31):** see §11. With four medium runs to a block, the probe's level of 48 ran twelve blocks
+    in flight; the confirmatory runs use three (above).
 - **Provider errors (X17; D3-07, the PI, 25 November 2026):** a run stopped by the provider is **resumed from its
   journal, never rerun**: a resume repeats no recorded call and redraws nothing.
   - **The limit:** up to three resumes, each after a pause, since a resume right after an outage will often fail
@@ -474,6 +502,9 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **Caps per setting (X28, the operator's):** each setting has its own cap per run (`settings.<s>.cap_usd_per_run`),
   at least that setting's worst-case run and at most `spend_cap_usd_per_run`, set at the freeze from the confirmatory
   dry run. The approval names them. The medium cells' worst case per run comes from that dry run.
+  - **Set at the freeze (the operator, D5-12):** `none` $1.10 a run (its worst-case run is $1.01, on a rules-stated
+    card; $0.53–$0.57 on the others), `medium` $7.50 (worst case $7.06 on a rules-stated card, $6.62 on a no-rules
+    one), and `spend_cap_usd_per_run` $7.50. Each worst case is 3,000 calls at the cell's dearest call.
 - **The planning pilot's ceiling (X25, amended 25 November 2026):** `PILOT_CAP_CEILING_USD` = $380 (the operator's
   picker, 25 November 2026; from $350). It covers the worst case of 10 blocks with four cells at medium, **$363**
   ($36.32 a block, the PI's trace in `../../integration/exp2-x23-reasoning-arm/DESIGN.md` §6, every cell at the dearest
@@ -485,7 +516,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **Blocks in flight (X31, the operator's under X28, 25 November 2026, on the PI's point about speed):** the
   configuration's bound on blocks in flight (`llm.concurrency.max_blocks_in_flight`) is 12 (E2-14; 4 in draft 3's
   configuration), hashed into the plan's shape. The confirmatory value (`llm.concurrency.confirmatory.blocks_in_flight`)
-  is still fixed at the freeze from the probe, at or below the bound. The pilot runs five blocks in flight per set, as
+  is 3, set at the freeze (D5-11; §9), at or below the bound. The pilot runs five blocks in flight per set, as
   two sets (X29, adopted). The reason: five per set, two sets, ten in flight in all, so a breach loses at most five
   blocks (any other full stop still stops both sets), and with workers = the level/2 per set about 40 of 48 runs are busy
   at steady state. The pilot's level is the probe's clean level, split between the sets. A full stop loses every block in flight (X19, D3-09), so more blocks in flight put more spend at
@@ -521,5 +552,12 @@ Decided since draft 4, and registered above: X29 and X30 (§9, §11), D4-02–D4
 3. X30: the medium cells' threshold on the reply-level share.
 4. X23's fallback: whether the pilot's times put the confirmatory runs past four weeks, so the rules-stated medium
    pair is dropped (§2).
+
+**Before the confirmatory runs (EP6):**
+
+5. The permutation test's seed rule integer (§8), fixed and recorded in the registration before any confirmatory run.
+6. The X23 fallback's "four weeks at the clean level" (§2): the confirmatory runs now use 48 workers with 3 blocks in
+   flight, below the probe's clean level of 48 with 12. Whether the calendar is computed at the probe's level or at
+   the level the runs use is the PI's to say.
 
 **Deferred:** X6's pass rule, until models are added.
