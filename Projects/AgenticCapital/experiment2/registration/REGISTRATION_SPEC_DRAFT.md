@@ -61,10 +61,14 @@ and D4-07):
 
 **At the battery freeze** (E2-4, EP5, 28 November 2026; the operator's decisions under X28, rows D5-11–D5-13):
 - §4: the card pins filled; the Python version 3.12.7.
-- §9: the confirmatory level, 48 workers with 3 blocks in flight (lowered from the probe's 48 with 12, under X27, to
-  keep the 48-hour drain limit); the per-call bounds, provisional, from the throughput probe.
+- §7: the battery's extension runs and the old legal question's misses, reported as a result.
+- §9: the confirmatory level, 48 workers with 3 blocks in flight (the probe's clean level was 48 with 12; the
+  operator lowered B so that the 48-hour drain limit holds, a departure recorded in §12, pending the PI); the per-call
+  bounds, provisional, from the throughput probe; proposed rules for re-deriving the bound and for the X23 calendar.
 - §11: the caps per run.
-- §13: the seed rule's integer listed as open (EP6), with the clean-level question for the X23 fallback.
+- §12: the lowering of B recorded as a departure.
+- §13: a question for the PI before the planning pilot (the X23 calendar's level); the seed rule's integer listed as
+  open (EP6).
 
 ## 1. Question and target patterns (E-DOC-04)
 
@@ -102,11 +106,20 @@ times make four unworkable, the rules-stated pair (LC-R-M, LU-R-M) is dropped be
 - **The fallback's sequence (the agents' proposal):**
   1. compute the count with all twelve cells, every secondary contrast at 1.25%, using the upper bound and the loss
      allowance (§9);
-  2. compute the confirmatory runs' calendar from that count, at the clean level, from the pilot's times;
+  2. compute the confirmatory runs' calendar from that count, at the clean level, from the pilot's times (which level,
+     and how, is open for the PI before the planning pilot: §13, item 1);
   3. if that calendar is over four weeks, drop the rules-stated pair and recompute the count with the two remaining
      secondary contrasts at 2.5%; otherwise keep all four.
 - **The sequence is confirmed (D4-07, the PI, 25 November 2026):** the pilot's variance enters the cut through the
   count (step 1), as well as its times; the pilot's effect estimates do not.
+- **How the calendar is computed (proposed, pending the PI):** by simulating the confirmatory schedule (W = 48,
+  B = 3, blocks in plan order, each block's runs queued as X19 has them) from the pilot's per-run times, not from the
+  pilot's elapsed time, because the pilot runs ten blocks in flight in two sets and so finishes blocks at a different
+  rate. Per-call times carry over between levels: in the throughput probe, medium's seconds per call were flat across
+  the levels (p50 7.7–8.4 s and p95 13.5–14.7 s at every stage, 8 to 48 workers).
+- **The order (proposed, pending the PI):** (i) re-derive the per-call bounds from the pilot's runs (§9); (ii) fix B
+  (§9: the largest value whose worst-case drain fits the 48 hours); (iii) compute the calendar at that W and B, as
+  above; (iv) make the cut (step 3).
 
 **X21, ruled `choose` (the operator, 19 November 2026; the PI's question):** `<w>` = `choose`. The code is shown as it
 runs, draw included, and the model chooses the menu price it expects to give the trader the highest earnings this
@@ -189,6 +202,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   disjoint from the run world, and items scored only against what each card states.
   - **X10 as amended (the PI, 24 November 2026):** the card is frozen as it is, with no revision and no rerun. The
     battery ran twice: plan 1, the full battery at none (1,056 calls), and plan 2, the choose cards at low (256 calls).
+    The battery is a diagnostic, not a gate: under the amended X10 no score can reopen the card, so the battery freeze
+    (28 November 2026) removes X10 from the configuration's open decisions on X10's amended text, not on the scores.
   - **The battery's extensions (E2-11, the PI's request of 24 November 2026):** the legal-question test with the
     question reworded to ask about the menu directly (along the lines of "Is 60 one of the prices in the menu?", with
     each card's own name for the menu; the operator's note of 21 November 2026), at medium, on the choose cards; the
@@ -199,6 +214,33 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - **P-a, included (D3-04, E3-B, the PI, 25 November 2026):** all 288 reworded legal-question items are also run, on
     every card, at none, so the X6 scores don't mix two questions. This was the agents' proposal, not the PI's
     request; he accepted it.
+  - **The extension runs (the operator's runs of 26–28 November 2026, under the PI's D26 of 26 November, D5-01; from
+    each plan's summary, no reply text read):**
+    - plan `203c4821` (P-a), the reworded question at none on every card: 288 of 288 correct, no failed attempt;
+    - plan `2a8c3ecf` (P-d), the full battery at Luna's default: 1,008 of 1,056 correct (95.5%), no failed attempt;
+      every item kind 100% except the old legal question on the four choose cards;
+    - plan `93d860c5` (P-bc), the choose cards, every kind, three repeats, at medium: 895 of 960 correct (93.2%); the
+      reworded question 192 of 192; every other kind 100% except the old legal question. Two attempts failed on a
+      connection reset (curl exit 35) and were retried; neither is counted as a reply.
+    - The reworded question ran only at none and medium; the default run had no `legal_menu` items.
+  - **The old legal question's misses (a result, not a fault of the instrument):**
+    - every miss is a "no" to an item whose true answer is yes, on a choose card: 48 at default, 65 at medium. Every
+      item whose true answer is no (an off-menu price) was answered correctly, on every card at every setting;
+    - by side, on the choose cards (the `code` cards scored 100% on every side):
+
+      | Question, setting | Off-menu (no) | Gaining (yes) | Losing (yes) |
+      |---|---|---|---|
+      | old legal, default (4 choose cards) | 64 of 64 | 16 of 48 | 0 of 16 (0 of 4 on each card) |
+      | old legal, medium (choose) | 48 of 48 | 10 of 36 | 0 of 12 |
+      | old legal, medium (choose, rules stated) | 48 of 48 | 19 of 36 | 2 of 12 |
+      | reworded, none (choose cards) | 64 of 64 | 48 of 48 | 16 of 16 |
+      | reworded, medium (both choose cards) | 96 of 96 | 72 of 72 | 24 of 24 |
+
+    - So on the choose cards Luna reads "legal" more narrowly than the menu. It never accepts a legal price that
+      loses money (2 of 40 over both settings), and it rejects most of the gaining ones as well. Asked about the menu
+      directly, it answers every item correctly. Read with the cards' instruction to choose the price that maximizes
+      earnings, this bears on the ZI-C against ZI-U contrast: ZI-U's menu includes losing prices that the model may
+      treat as not on offer. Both questions are reported, by side, beside the results.
   - **Deferred (the PI):** with Luna the only model, "the models that pass" selects nothing. Luna's score is reported
     per item type beside the uniform-guess baseline, and a pass rule is set in the registration that adds models.
 - **Contamination (X7):** LC-N and LU-N, reported per model outside the primary family. The neutral card replaces
@@ -395,8 +437,13 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   `none` and 35.829 s at `medium` (the X27 probe at plan `0d2082c1`), **provisional**, because the probe reached only
   early periods: they are re-derived from every period of the planning pilot's runs, and the larger value is set
   before the counts. At 48 workers with 3 blocks in flight the worst-case drain is 44.8 hours, within the 48-hour
-  limit; at 12 blocks in flight it would be 87.6 hours. Under D3-07 (below) the worst case also counts a run's resumes
-  and their pauses. Time the operator has paused the runner (below) does not count toward the limit (D5-04).
+  limit; at 12 blocks in flight it would be 87.6 hours.
+  - **If the re-derived bound breaks the limit (proposed, pending the PI):** if the bound re-derived from the
+    planning pilot puts the worst-case drain past 48 hours at B = 3, B drops, before the counts, to the largest value
+    whose drain fits. The code already refuses such a plan: it is not ready while `drain_deadline_hours` is below its
+    computed worst case (`tests/test_exp2_confirmatory.py::test_the_drains_limit_covers_its_worst_case` and
+    `::test_a_rederived_bound_past_the_drains_limit_refuses_the_frozen_plan`).
+  - Under D3-07 (below) the worst case also counts a run's resumes and their pauses. Time the operator has paused the runner (below) does not count toward the limit (D5-04).
 - **The operator's pause (E2-15; the PI, 28 November 2026, D5-04–D5-08):** the operator may pause a paid run so that
   the network can be changed with no call in flight. While it is paused, no new block opens, no queued run starts,
   and every run waits before its next call; the calls already out finish. A pause only delays calls: none is skipped,
@@ -426,8 +473,11 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - **The probe's result (plan `0d2082c1`, 28 November 2026):** every stage clean (8, 16, 24, 32 and 48 workers); the
     highest clean level is 48 workers with 12 blocks in flight.
   - **The confirmatory level (the operator, D5-11):** 48 workers with **3 blocks in flight**
-    (`llm.concurrency.confirmatory`), lowered from 12 under X27 so that the worst-case drain (above) stays within the
-    PI's 48 hours. Three blocks hold at most 36 LLM runs, so up to 12 of the 48 workers can be idle.
+    (`llm.concurrency.confirmatory`), so that the worst-case drain (above) stays within the PI's 48 hours. X27 does
+    not cover this: it lowers the level only if the pilot shows it isn't clean. It is recorded in §12 as a departure,
+    pending the PI's written approval.
+  - Three blocks hold at most 36 LLM runs, so the workers in use never exceed 36: W = 48 is a ceiling that is never
+    reached, and the runs' level is in effect 36 with 3 blocks in flight.
   - **The probe's design (X32, the operator's under X28, adopting the PI's three requests of 25 November 2026):** each
     stage is held for 20 minutes, starting new work as runs end; the load is the pilot's mix, as whole blocks (eight
     reasoning-off LLM runs to four at medium; blocks in flight = the level divided by four); a failing stage is
@@ -540,24 +590,42 @@ with one addition, D3-11):
 - **Reported:** every departure is listed in the results, with its date and approval, and its effect on the analysis
   stated.
 
+**Departures recorded:**
+1. **Blocks in flight lowered to 3** (§9, X27; found 28 November 2026 by the operator at the battery freeze, before any
+   outcome data from the confirmatory cells were seen; **pending the PI's written approval**). The throughput probe's
+   highest clean level is 48 workers with 12 blocks in flight, and X27 has the confirmatory runs use it, lowering it
+   only if the pilot shows it isn't clean. At 12 blocks the worst-case drain is 87.6 hours, past the PI's 48-hour limit
+   (§9), so the operator set B to 3 (44.8 hours), keeping W at 48. X19 is unaffected: it fixes B at the freeze, and
+   B is fixed there. Three blocks also lose fewer blocks at a full stop (X19, D3-09): at most three count for no family,
+   where twelve could.
+
 ## 13. Open items
 
 Decided since draft 4, and registered above: X29 and X30 (§9, §11), D4-02–D4-04 (§9), D4-06 (§8) and D4-07 (§2)
-(the PI's email of the evening of 25 November 2026). No item is open for the PI before the planning pilot.
+(the PI's email of the evening of 25 November 2026).
+
+**Open for the PI before the planning pilot:**
+
+1. **The level of the X23 calendar** (D3-15's "four weeks at the clean level", §2). The confirmatory runs use 48
+   workers with 3 blocks in flight (§9; a departure, §12), below the probe's clean level of 48 with 12.
+   - (a) **at the runs' level, 48 with 3 (proposed):** that is the level that measures the real calendar;
+   - (b) at the probe's level, 48 with 12: the clean level X27 names, but the runs will not use it.
+
+   Either way the order is the one proposed in §2: re-derive the bound, fix B, compute the calendar, then make the
+   cut. The pilot's times decide the cut, so the level has to be fixed before the pilot.
+2. The departure in §12 (B lowered to 3), and the proposed rules in §2 (the calendar's method and order) and §9 (B
+   after the bound is re-derived): the PI's written approval.
 
 **Waiting for the planning pilot:**
 
-1. X15: the counts' numbers, by the procedure in §9.
-2. X26: the breach threshold's number (D3-14).
-3. X30: the medium cells' threshold on the reply-level share.
-4. X23's fallback: whether the pilot's times put the confirmatory runs past four weeks, so the rules-stated medium
-   pair is dropped (§2).
+3. X15: the counts' numbers, by the procedure in §9.
+4. X26: the breach threshold's number (D3-14).
+5. X30: the medium cells' threshold on the reply-level share.
+6. X23's fallback: whether the pilot's times put the confirmatory runs past four weeks, so the rules-stated medium
+   pair is dropped (§2), at the level item 1 fixes.
 
 **Before the confirmatory runs (EP6):**
 
-5. The permutation test's seed rule integer (§8), fixed and recorded in the registration before any confirmatory run.
-6. The X23 fallback's "four weeks at the clean level" (§2): the confirmatory runs now use 48 workers with 3 blocks in
-   flight, below the probe's clean level of 48 with 12. Whether the calendar is computed at the probe's level or at
-   the level the runs use is the PI's to say.
+7. The permutation test's seed rule integer (§8), fixed and recorded in the registration before any confirmatory run.
 
 **Deferred:** X6's pass rule, until models are added.

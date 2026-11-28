@@ -283,10 +283,10 @@ def test_the_gate_refuses_a_changed_identity_and_a_checkout(staged, monkeypatch)
 @pytest.mark.parametrize("present", [["PI"], ["operator"], []])
 def test_an_approval_missing_the_pi_or_the_operator_is_refused(staged, present):
     """X24 (Jim, 21 Nov 2026): the Experiment 2 approval needs both roles, the PI and the operator; one alone, or
-    neither, is refused before any other check of the approval's provenance."""
+    neither, is refused at the missing-approver check (identity.require_approval), before the approval's provenance."""
     sci, _, write_approval = staged
     write_approval(approvers=[{"name": n, "date": "2026-11-28"} for n in present])
-    with pytest.raises(RuntimeError, match="lacks|needs approvers"):
+    with pytest.raises(RuntimeError, match="lacks"):                 # the missing-approver branch, exactly
         ID.require_paid_exp2(sci)
     write_approval(approvers=[{"name": n, "date": "2026-11-28"} for n in present + ["co-investigator"]])
     with pytest.raises(RuntimeError, match="lacks"):
