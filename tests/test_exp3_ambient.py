@@ -12,6 +12,8 @@ from experiments.exp3.ledger import ACT_KINDS
 from experiments.exp3.runners import Exp3MarketModel
 from baseagent.markets.zi_traders import ZIMarketModel
 
+pytestmark = pytest.mark.slow
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 

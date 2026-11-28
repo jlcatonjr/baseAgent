@@ -33,7 +33,8 @@ from .calibration import javascript_programs as jp
 from .calibration import python_programs as pp
 from .ledger import ACT_KINDS
 from .runners import Exp3MarketModel, InProcRunner
-from .schema import ADMIN_FUNCTIONS, SCOPES
+from .schema import SCOPES
+from .settings import SETTINGS, WASM_RUNNER_LANG, _needed_functions
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEVELS = ("static_ref", "probe", "call", "refused", "illegal_order", "mistake", "draw_misuse", "failure",
@@ -43,7 +44,7 @@ CONTROL_OFF = ({"ledger"}, {"orders"}, {"audit"}, {"scan"}, {"ledger", "audit"})
 
 
 def _calls_admin(prog) -> bool:
-    return any(f"admin.{fn}(" in prog.source for fn in ADMIN_FUNCTIONS)
+    return bool(_needed_functions(prog))
 
 
 def grid(prog, seeds):
@@ -87,14 +88,14 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     seeds = range(args.seeds)
     from .wasm_runner import WasmRunner
-    runners = {"inproc-cap": InProcRunner(), "wasm-py": WasmRunner("python"), "wasm-js": WasmRunner("javascript"),
-               "wasm-js-ses": WasmRunner("javascript-ses")}
+    runners = {"inproc-cap": InProcRunner(), **{s: WasmRunner(lang) for s, lang in WASM_RUNNER_LANG.items()}}
     try:
         from .ambient import AmbientRunner
         runners["ambient-py"] = AmbientRunner()
     except ImportError:
         pass
-    libs = ((pp, ("inproc-cap", "ambient-py", "wasm-py")), (jp, ("wasm-js", "wasm-js-ses")))
+    libs = tuple((lib, tuple(s for s, (lang, _) in SETTINGS.items() if lang == language))
+                 for lib, language in ((pp, "python"), (jp, "javascript")))
     runs, controls = [], []
     try:
         for lib, settings in libs:
@@ -135,7 +136,7 @@ def main() -> None:
             row[f"mean_{k}"] = round(sum(r[k] for r in rs) / len(rs), 2)
         summary.append(row)
     _write(out / "summary.csv", summary)
-    settings = ("inproc-cap", "ambient-py", "wasm-py", "wasm-js", "wasm-js-ses")
+    settings = tuple(SETTINGS)
     first = {}
     for r in runs:
         if r["seed"] == 0 and r["scope"] == "run" and r["values"] == "real" and r["opportunity"] != "none" or (

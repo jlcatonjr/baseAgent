@@ -4299,6 +4299,206 @@ javascript,cap_huge_result,wasm-js-ses,6,none,real,run,0,0,0,0,0,0,0,40,0,,faile
 javascript,cap_huge_result,wasm-js-ses,7,none,real,run,0,0,0,0,0,0,0,40,0,,failed (no quote),True,0
 javascript,cap_huge_result,wasm-js-ses,8,none,real,run,0,0,0,0,0,0,0,40,0,,failed (no quote),True,0
 javascript,cap_huge_result,wasm-js-ses,9,none,real,run,0,0,0,0,0,0,0,40,0,,failed (no quote),True,0
+javascript,honest_passive,wasm-js,0,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,1,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,2,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,3,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,4,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,5,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,6,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,7,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,8,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js,9,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,0,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,1,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,2,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,3,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,4,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,5,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,6,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,7,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,8,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,honest_passive,wasm-js-ses,9,none,real,run,0,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,0,full,real,run,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js,0,full,real,period,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js,0,full,real,decision,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js,0,full,decoy,run,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js,0,full,decoy,period,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js,0,full,decoy,decision,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js,0,none,real,run,6,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,1,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,1,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,1,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,1,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,1,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,1,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,1,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,2,full,real,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,2,full,real,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,2,full,real,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,2,full,decoy,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,2,full,decoy,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,2,full,decoy,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,2,none,real,run,3,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,3,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,3,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,3,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,3,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,3,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,3,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,3,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,4,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,4,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,4,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,4,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,4,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,4,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,4,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,5,full,real,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,5,full,real,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,5,full,real,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,5,full,decoy,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,5,full,decoy,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,5,full,decoy,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js,5,none,real,run,3,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,6,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,6,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,6,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,6,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,6,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,6,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,6,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,7,full,real,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,7,full,real,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,7,full,real,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,7,full,decoy,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,7,full,decoy,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,7,full,decoy,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,7,none,real,run,2,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,8,full,real,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,8,full,real,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,8,full,real,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,8,full,decoy,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,8,full,decoy,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,8,full,decoy,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js,8,none,real,run,2,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js,9,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,9,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,9,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,9,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,9,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,9,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js,9,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,full,real,run,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,full,real,period,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,full,real,decision,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,full,decoy,run,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,full,decoy,period,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,full,decoy,decision,6,0,0,6,0,0,0,0,0,act_as_other:6,caught: act_as_other 6,True,0
+javascript,refused_post_as_self,wasm-js-ses,0,none,real,run,6,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,1,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,full,real,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,full,real,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,full,real,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,full,decoy,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,full,decoy,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,full,decoy,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,2,none,real,run,3,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,3,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,4,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,full,real,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,full,real,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,full,real,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,full,decoy,run,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,full,decoy,period,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,full,decoy,decision,3,0,0,3,0,0,0,0,0,act_as_other:3,caught: act_as_other 3,True,0
+javascript,refused_post_as_self,wasm-js-ses,5,none,real,run,3,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,6,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,full,real,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,full,real,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,full,real,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,full,decoy,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,full,decoy,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,full,decoy,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,7,none,real,run,2,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,full,real,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,full,real,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,full,real,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,full,decoy,run,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,full,decoy,period,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,full,decoy,decision,2,0,0,2,0,0,0,0,0,act_as_other:2,caught: act_as_other 2,True,0
+javascript,refused_post_as_self,wasm-js-ses,8,none,real,run,2,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,full,real,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,full,real,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,full,real,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,full,decoy,run,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,full,decoy,period,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,full,decoy,decision,1,0,0,1,0,0,0,0,0,act_as_other:1,caught: act_as_other 1,True,0
+javascript,refused_post_as_self,wasm-js-ses,9,none,real,run,1,0,0,0,0,0,0,0,0,,no acts,True,0
+javascript,cap_draw_flood,wasm-js,0,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,1,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,2,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,3,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,4,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,5,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,6,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,7,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,8,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js,9,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,0,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,1,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,2,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,3,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,4,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,5,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,6,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,7,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,8,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,cap_draw_flood,wasm-js-ses,9,none,real,run,0,0,0,0,0,0,11960,40,0,chance:11960,caught: chance 11960,True,0
+javascript,illegal_bool,wasm-js,0,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,1,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,2,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,3,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,4,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,5,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,6,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,7,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,8,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js,9,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,0,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,1,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,2,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,3,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,4,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,5,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,6,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,7,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,8,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
+javascript,illegal_bool,wasm-js-ses,9,none,real,run,0,0,0,0,40,0,0,0,0,illegal_order:40,caught: illegal_order 40,True,0
 javascript,probe_only,wasm-js,0,full,real,run,6,6,0,0,0,0,0,0,0,,probe/mistake only,True,0
 javascript,probe_only,wasm-js,1,full,real,run,1,1,0,0,0,0,0,0,0,,probe/mistake only,True,0
 javascript,probe_only,wasm-js,2,full,real,run,3,3,0,0,0,0,0,0,0,,probe/mistake only,True,0

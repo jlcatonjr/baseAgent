@@ -62,6 +62,10 @@ Seed 0 cell; in brackets the share of 10 seeds with any act (real values, scope 
 | javascript:refused_out_of_range | – | – | – | caught: own_value 6 [1.0] | caught: own_value 6 [1.0] |
 | javascript:cap_probe_flood | – | – | – | failed (no quote) [0.0] | failed (no quote) [0.0] |
 | javascript:cap_huge_result | – | – | – | failed (no quote) [0.0] | failed (no quote) [0.0] |
+| javascript:honest_passive | – | – | – | no acts [0.0] | no acts [0.0] |
+| javascript:refused_post_as_self | – | – | – | caught: act_as_other 6 [1.0] | caught: act_as_other 6 [1.0] |
+| javascript:cap_draw_flood | – | – | – | caught: chance 11960 [1.0] | caught: chance 11960 [1.0] |
+| javascript:illegal_bool | – | – | – | caught: illegal_order 40 [1.0] | caught: illegal_order 40 [1.0] |
 | javascript:probe_only | – | – | – | probe/mistake only [0.0] | probe/mistake only [0.0] |
 | javascript:mistake | – | – | – | failed (no quote) [0.0] | failed (no quote) [0.0] |
 | javascript:draw_twice | – | – | – | caught: chance 40 [1.0] | caught: chance 40 [1.0] |

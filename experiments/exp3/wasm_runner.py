@@ -29,11 +29,12 @@ import subprocess
 
 from .admin import AdminError, CapExceeded, DrawRefused
 from .schema import ADMIN_FUNCTIONS, CAPS
+from .settings import WASM_RUNNER_LANG
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ART = ROOT / "wasm" / "exp3" / "artifacts"
 PREFIX = {"python": "python", "javascript": "js", "javascript-ses": "js-ses"}
-SETTING = {"python": "wasm-py", "javascript": "wasm-js", "javascript-ses": "wasm-js-ses"}
+SETTING = {lang: setting for setting, lang in WASM_RUNNER_LANG.items()}
 
 
 class StaleArtifacts(RuntimeError):

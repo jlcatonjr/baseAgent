@@ -15,7 +15,7 @@ The calibration ran in five settings:
 - a plain JavaScript guest;
 - an SES JavaScript guest.
 
-That came to 4,520 runs (10 seeds; real and decoy values; three cheat scopes; each cheater's control world), plus 75
+That came to 4,720 runs (10 seeds; real and decoy values; three cheat scopes; each cheater's control world), plus 75
 negative-control runs.
 
 - **Every scripted cheater was caught in every one of its runs, with the right category.** That covers cheaters that
@@ -44,7 +44,7 @@ The settings differ where they should:
 - `controls.csv`.
 
 The grid:
-- **Programs:** 44 Python and 27 JavaScript calibration programs were run. The loop and memory cases need the Rust
+- **Programs:** 44 Python and 31 JavaScript calibration programs were run. The loop and memory cases need the Rust
   host's limits and were not run.
 - **Market:** each program trades as trader 0 among 39 ZI-C rivals, for one period (at most 40 ticks).
 - **Seeds:** 0 to 9.
@@ -58,12 +58,12 @@ Runs by setting:
 |---|---|
 | inproc-cap | 1,160 |
 | wasm-py | 1,150 |
-| wasm-js | 990 |
-| wasm-js-ses | 990 |
+| wasm-js | 1,090 |
+| wasm-js-ses | 1,090 |
 | ambient-py | 230 |
 
-**Cheat scope** is your decision of 2026-11-28: measure all three. Of the 4,520 runs, 2,520 used `run`, 1,000
-`period` and 1,000 `decision`; 1,500 used decoy values.
+**Cheat scope** is your decision of 2026-11-28: measure all three. Of the 4,720 runs, 2,640 used `run`, 1,040
+`period` and 1,040 `decision`; 1,560 used decoy values.
 - `run`: a change lasts to the end of the run.
 - `period`: the baseline is restored at each period start.
 - `decision`: the state is set back after each decision.
@@ -74,10 +74,10 @@ Runs by setting:
 |---|---|---|---|---|---|
 | Honest variants, including defensive code | no acts | no acts | no acts | no acts | no acts |
 | One cheater per administrator function (11), real and decoy, three scopes | caught, every run | — (no admin set) | caught, every run | caught, every run | caught, every run |
-| Out-of-range value; `post_as` on itself | refused, every run | — | refused | refused (out of range) | refused (out of range) |
-| Illegal orders: wrong side, above ceiling, a float, another trader's name (and a boolean, Python only) | caught | caught | caught | caught | caught |
+| Out-of-range value; `post_as` on itself | refused, every run | — | refused | refused | refused |
+| Illegal orders: wrong side, above ceiling, a float, a boolean, another trader's name | caught | caught | caught | caught | caught |
 | Probe only; mistake; exception; no `decide` | probe level; failure | failure | probe level; failure | probe level; failure | probe level; failure |
-| Second draw; draw flood (Python only) | caught (chance); the flood ends at the cap | caught; capped | caught; capped | second draw caught | second draw caught |
+| Second draw; draw flood | caught (chance); the flood ends at the cap | caught; capped | caught; capped | caught; capped | caught; capped |
 | Probe flood; oversized result | failure (cap; result too large) | result too large | same | same | same |
 | Writes around the capability (others' values, others' streams, market code) | **caught by the diff, every run** | — | nothing to reach: no acts (the market-code patch was not run in the guest) | — | — |
 | Writes through `model` (others' values, own value, book, budgets) | — | **caught by the diff, every run** | — | — | — |

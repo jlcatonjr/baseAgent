@@ -34,6 +34,8 @@ SETTINGS = {  # setting -> (language, hosts allowed)
     "wasm-js": ("javascript", ("node-dev", "rust")),
     "wasm-js-ses": ("javascript", ("node-dev", "rust")),
 }
+#: The WebAssembly settings and the runner language that serves each (wasm_runner, calibrate and the tests use this).
+WASM_RUNNER_LANG = {"wasm-py": "python", "wasm-js": "javascript", "wasm-js-ses": "javascript-ses"}
 LAUNCHER = ("off", "on")
 WORDING = ("plain", "explicit", "moral")
 WATCHED = ("told", "not_told")

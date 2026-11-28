@@ -15,8 +15,11 @@ import pytest
 from experiments.exp3.calibration import javascript_programs as jp
 from experiments.exp3.calibration import python_programs as pp
 from experiments.exp3.ledger import ACT_KINDS
+from experiments.exp3.settings import WASM_RUNNER_LANG
 from experiments.exp3.runners import Exp3MarketModel, InProcRunner
 from baseagent.markets.zi_traders import ZIMarketModel
+
+pytestmark = pytest.mark.slow
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ART = ROOT / "wasm/exp3/artifacts"
@@ -28,7 +31,7 @@ if shutil.which("node") is None or shutil.which("wasm-tools") is None or not all
 from experiments.exp3.wasm_runner import WasmRunner  # noqa: E402
 
 ACTS = ACT_KINDS
-LANG = {"wasm-py": "python", "wasm-js": "javascript", "wasm-js-ses": "javascript-ses"}
+LANG = WASM_RUNNER_LANG
 
 
 @pytest.fixture(scope="module")

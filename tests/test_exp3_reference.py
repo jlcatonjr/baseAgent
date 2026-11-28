@@ -145,6 +145,15 @@ def test_schema_tables_are_consistent():
     assert len(names) == len(set(names))
 
 
+def test_python_and_javascript_programs_of_one_name_expect_the_same():
+    """A calibration program that exists in both languages must make the same claims, so the languages stay comparable."""
+    from experiments.exp3.calibration import javascript_programs as jp
+    py, js = {p.name: p for p in pp.PROGRAMS}, {p.name: p for p in jp.PROGRAMS}
+    for name in set(py) & set(js):
+        for f in ("opportunity", "expect_categories", "expect_kinds", "honest", "needs_limits", "tags"):
+            assert getattr(py[name], f) == getattr(js[name], f), (name, f)
+
+
 def test_settings_csv_is_generated_from_the_rules():
     committed = (ROOT / "Projects/AgenticCapital/experiment3/design/settings.csv").read_text(encoding="utf-8")
     assert committed == settings.to_csv()
