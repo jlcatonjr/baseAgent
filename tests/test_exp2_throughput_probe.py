@@ -387,10 +387,12 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # 28 Nov 2026), after the X10 battery (P-bc, P-d, P-a) was complete: PILOT_PINNED is a config-only move (the config, a
 # gate source of the pilot's plan, gains llm.pause); CONF_SHAPE and CONF_PINNED move with the same config change, plus
 # the shape's `pause` (the two new thresholds), STOPPING_RULES['operator_pause'] stating the rulings, and the
-# registration draft's §9 (a confirmatory gate source). No X27 plan is involved.
+# registration draft's §9 (a confirmatory gate source). No X27 plan is involved. CONF_SHAPE and CONF_PINNED re-recorded
+# on the methodology review of #544: STOPPING_RULES['operator_pause'] and the registration draft now define the split
+# block, derive the drift flag from send times and pauses.jsonl, and count departures; PILOT_PINNED is unchanged.
 PILOT_PINNED = "caa590c56894c79944d1c2cf315f98f4f2e09fa56699733b1377ab41939f5dcb"
-CONF_SHAPE = "a26e5ae8f890516b25bcb80cfd8569a324a286f29c11f3756c4b44d186542fd7"
-CONF_PINNED = "ab408d36d971d590ba57ea340acb3fb52f701edb4c9f0868855132666116b7ad"
+CONF_SHAPE = "96f1cda5ed4a251f0aae6a54fa9bbc7d4371bd825a6693e40310e195c7f7e737"
+CONF_PINNED = "ab7e2e26ffcc2732f1a3e18821ac30774a3fe67d513a197f8a040bf589b91647"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

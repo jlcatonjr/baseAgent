@@ -5,7 +5,8 @@
 #   1. It reads the pinned model's slug, and the sha256 of the frozen endpoint snapshot the run uses, from the run's
 #      own PAUSE.status (the runner writes both); it refuses if either is absent (@abm-methodology-expert F7). This
 #      checkout's snapshot for that slug must have the same sha256, so the check below is the run's own.
-#   2. The pause's length (now minus PAUSE's "t"; PAUSE's mtime when it names none) is compared with the run's
+#   2. The pause's length (from the earlier of PAUSE's "t", or its mtime when it names none, and PAUSE.status's
+#      paused_since, so that rewriting PAUSE cannot shorten it) is compared with the run's
 #      pi_word_after_hours, read from the run's own PAUSE.status (the runner reports it); only when the run reports none
 #      is this checkout's configuration (llm.pause.pi_word_after_hours) read, and failing that 24 h (the PI, D5-06, 28
 #      Nov 2026). A longer pause prints "REFUSED: the pause is longer than 24 hours; resume needs the PI's word" and
@@ -152,6 +153,9 @@ except (OSError, ValueError, UnicodeDecodeError):
     pass
 if t is None:
     t = os.lstat(flag).st_mtime
+since = s.get("paused_since")                    # when the runner saw the pause: rewriting PAUSE cannot shorten it
+if isinstance(since, (int, float)) and not isinstance(since, bool) and since == since and 0 < since < t:
+    t = float(since)
 length = time.time() - t
 print("%d %s %.0f %s" % (length > float(limit) * 3600, "%g" % float(limit), length, src))
 ' "$JD" "$REPO")" || die "cannot measure the pause (see above)"

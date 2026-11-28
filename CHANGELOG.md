@@ -111,7 +111,13 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   than the run's `pi_word_after_hours` ("REFUSED: the pause is longer than 24 hours; resume needs the PI's word")
   unless `RESUME_PI_RULED=1`, printed loudly and recorded in `PAUSE` and with the resume. The endpoint check still runs,
   and its refusal stands on its own. The registration draft's §9 registers all five rulings, and
-  `STOPPING_RULES['operator_pause']` states them. The config change moves the planning pilot's and the confirmatory
+  `STOPPING_RULES['operator_pause']` states them. After the methodology review: the registration defines a block
+  split by a pause (calls' `req.wall` on both sides of it; every pause) and records that the drift model's time
+  variable is now each call's send time; the drift analysis derives what a pause affected from send times and
+  `pauses.jsonl`, the journal mark being a convenience only; every resume record carries `pi_word_needed`, and the
+  summaries list `pause_departures` (an unknown reason, or a long pause resumed without the PI's word recorded); the
+  confirmatory plan is not ready unless `llm.pause` names all three values; and `exp2-resume.sh` measures the pause
+  from the earlier of `PAUSE`'s `t` and the runner's `paused_since`. The config change moves the planning pilot's and the confirmatory
   plan's hashes. The X10 battery (P-bc, P-d, P-a) was complete before it.
 
 ### Fixed

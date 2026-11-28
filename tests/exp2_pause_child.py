@@ -470,13 +470,13 @@ def drain_checks():
 
     def drained(flag):
         ready_caps()
+        g = gate(f"drain-{flag}")                            # a ready plan (every llm.pause value), then the flag
         if flag is None:
             S.CFG["llm"].pop("pause")                        # absent: the default (paused time counts)
         elif flag != "config":
             S.CFG["llm"]["pause"] = {"exclude_from_drain_deadline": flag}
         d = TMP / f"drain-{flag}"
         d.mkdir(parents=True)
-        g = gate(f"drain-{flag}")
         g.pause = S.OperatorPause(d, poll_s=POLL)
         limit = 4 * POLL                                     # the drain's limit, 0.2 s
         now = time.time()
@@ -543,6 +543,8 @@ def summary_checks():
         out["conf_jsonl"] = [json.loads(x)["kind"] for x in (jd / S.PAUSE_RECORDS).read_text().splitlines()]
         out["conf_record_errors"] = s1["pause_record_errors"]
         out["conf_reason"] = iv.get("reason")
+        out["conf_departures"] = s1.get("pause_departures")
+        out["conf_departures_saved"] = json.loads((jd / "summary.json").read_text()).get("pause_departures")
         # the planning pilot
         pd = TMP / "pilot" / "journals"
         pd.mkdir(parents=True)
@@ -556,6 +558,7 @@ def summary_checks():
         out["pilot_saved"] = json.loads((pd / "summary.json").read_text())["pauses"] == json.loads(json.dumps(s2["pauses"]))
         out["pilot_closed"] = sorted(set(s2["status"].values())) == ["closed"] and not s2["failures"]
         out["pilot_status_ended"] = (status(pd) or {}).get("runner")
+        out["pilot_departures"] = s2.get("pause_departures")
     finally:
         ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, ID.require_pilot_exp2 = real
         S.PAUSE_POLL_S = 1.0
@@ -682,6 +685,54 @@ def drift_checks():
 
 
 check("drift", drift_checks)
+
+
+# ---------------------------------------------------------------- departures (D5-05, D5-06) and the confirmatory keys
+def departure_checks():
+    """A pause with an unknown reason, and a resume of a pause longer than pi_word_after_hours (here a few
+    milliseconds) without RESUME_PI_RULED in PAUSE, are departures; the same long pause with it recorded is not. The
+    confirmatory plan is not ready unless llm.pause names all three values; the other paths keep the defaults."""
+    out = {}
+    restore()
+    S.CFG["llm"]["pause"] = dict(CFG0["llm"]["pause"], drift_flag_after_hours=1e-7, pi_word_after_hours=1e-6)
+    d = TMP / "dep"
+    d.mkdir()
+    ctl = S.OperatorPause(d, poll_s=POLL)
+    flag = d / S.PAUSE_FILE
+    for note in ({"reason": "network-change"},                                    # long, no word: a departure
+                 {"reason": "network-change", "resume_pi_ruled": True},            # long, the word recorded: none
+                 {"reason": "operator-other", "resume_pi_ruled": True}):           # unknown reason: a departure
+        flag.write_text(json.dumps(note))
+        ctl.poll()
+        time.sleep(4 * POLL)
+        flag.unlink()
+        ctl.poll()
+    recs = [json.loads(x) for x in (d / S.PAUSE_RECORDS).read_text().splitlines() if '"resume"' in x]
+    out["pi_word_needed"] = [r.get("pi_word_needed") for r in recs]
+    out["pi_ruled"] = [r.get("resume_pi_ruled") for r in recs]
+    out["departures"] = [(x["pause"], x["rule"], x["departure"]) for x in ctl.departures()]
+    restore()
+    ctl2 = S.OperatorPause(TMP / "dep", poll_s=POLL)                              # 2 h and 24 h: a short pause is fine
+    out["short_needed"] = ctl2.pi_word_after_hours == 24.0
+    # the confirmatory readiness check (fix 5)
+    ready_caps()
+    out["conf_ready"] = S.confirmatory_plan([1])["ready"]
+    for key in ("exclude_from_drain_deadline", "drift_flag_after_hours", "pi_word_after_hours"):
+        ready_caps()
+        S.CFG["llm"]["pause"].pop(key)
+        p = S.confirmatory_plan([1])
+        out.setdefault("conf_missing", []).append([p["ready"], [r for r in p["not_ready"] if "llm.pause" in r]])
+        out.setdefault("pilot_ok_missing", []).append(S.pilot_plan([1], periods=1)["plan_sha256"] is not None)
+    ready_caps()
+    S.CFG["llm"].pop("pause")
+    p = S.confirmatory_plan([1])
+    out["conf_absent"] = [p["ready"], [r for r in p["not_ready"] if "llm.pause" in r]]
+    out["default_absent"] = S.pause_settings()
+    restore()
+    return out
+
+
+check("departures", departure_checks)
 
 
 # ---------------------------------------------------------------- an operator pause during a provider-stop resume's wait

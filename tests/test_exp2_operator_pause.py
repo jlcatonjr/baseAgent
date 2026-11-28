@@ -52,7 +52,8 @@ def test_pause_and_resume_with_four_workers_changes_no_call(R):
     assert t["same_traces_as_unpaused"] is True                  # never skips, repeats or changes a call
     assert t["no_failed_attempt"] is True                        # no failed attempt, no resume, no provider stop
     assert t["same_requests_as_unpaused"] is True                # the same requests and receipts, rid for rid
-    assert t["records"] == [["drift_flag", "paused", "reason", "resumed", "seconds"]] and t["interval_ordered"] is True
+    assert t["records"] == [["drift_flag", "paused", "pi_word_needed", "reason", "resumed", "seconds"]]
+    assert t["interval_ordered"] is True
     assert t["final_status"] == {"paused": False, "in_flight": 0, "waiting": 0, "runner": "ended"}
 
 
@@ -147,6 +148,7 @@ def test_every_pause_is_in_the_runner_summaries(R):
     assert s["conf_status_ended"] == "ended" and s["conf_no_prior_stop"] is True
     assert s["conf_jsonl"] == ["pause", "resume"] and s["conf_record_errors"] == 0
     assert s["conf_reason"] == "infrastructure"
+    assert s["conf_departures"] == [] and s["conf_departures_saved"] == [] and s["pilot_departures"] == []
     assert s["pilot_pauses"] == 1 and s["pilot_interval"] and s["pilot_saved"] and s["pilot_closed"]
     assert s["pilot_status_ended"] == "ended"
 
@@ -178,6 +180,28 @@ def test_an_operator_pause_during_a_provider_stop_resume_wait(R):
     assert p["finished"] and p["calls_after_lift"]
     assert p["resumes_used"] == 1 and p["hold_inside_the_resume"] and p["waited_at_least_its_pause"]
     assert p["gate_entered_after_lift"] and p["finalized"]
+
+
+def test_unknown_reasons_and_resumes_without_the_pi_word_are_departures(R):
+    """D5-05 and D5-06: pi_word_needed is on every resume record; the summary counts an unknown reason, and a resume of
+    a long pause with no RESUME_PI_RULED recorded (PAUSE removed by hand), as departures."""
+    d = R["departures"]
+    assert d["pi_word_needed"] == [True, True, True] and d["pi_ruled"] == [None, True, True]
+    assert d["departures"] == [[0, "D5-06", "resumed without the PI's word"], [2, "D5-05", "unknown reason"]]
+    assert d["short_needed"] is True
+
+
+def test_the_confirmatory_plan_needs_every_llm_pause_value(R):
+    """Fix 5: the confirmatory plan is not ready unless llm.pause names all three values; the pilot keeps defaults."""
+    d = R["departures"]
+    assert d["conf_ready"] is True
+    keys = ("exclude_from_drain_deadline", "drift_flag_after_hours", "pi_word_after_hours")
+    for (ready, why), key in zip(d["conf_missing"], keys):
+        assert ready is False and len(why) == 1 and f"llm.pause must name {key}" in why[0], (key, why)
+    assert d["pilot_ok_missing"] == [True, True, True]
+    assert d["conf_absent"][0] is False and ", ".join(keys) in d["conf_absent"][1][0]
+    assert d["default_absent"] == {"exclude_from_drain_deadline": False, "drift_flag_after_hours": 2.0,
+                                   "pi_word_after_hours": 24.0}
 
 
 # ---------------------------------------------------------------------------------------------------- the scripts
@@ -566,6 +590,23 @@ def test_resume_refuses_a_pause_longer_than_24_hours_and_still_runs_the_drift_ch
     _paused(m, d, ago_h=23, pi_word_after_hours=24)                 # shorter: resumes
     rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
     assert rc == 0 and "REFUSED" not in out and not (d / "PAUSE").exists(), out
+
+
+@pty_ok
+def test_resume_measures_the_pause_from_the_runners_paused_since_too(tmp_path):
+    """Fix 6: rewriting PAUSE (a fresh "t") cannot shorten the pause: the earlier of t and paused_since counts."""
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d, paused_since=time.time() - 25 * 3600, pi_word_after_hours=24)    # PAUSE's t is now
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and LONG in out and (d / "PAUSE").exists(), out
+    _paused(m, d, ago_h=25, paused_since=time.time(), pi_word_after_hours=24)      # t earlier than paused_since
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and LONG in out and (d / "PAUSE").exists(), out
+    (d / "PAUSE").write_text("{}\n")                                                # no t: the mtime, now
+    _status(d, snapshot_sha256=m.snapshot_sha, paused_since=time.time() - 25 * 3600, pi_word_after_hours=24)
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and LONG in out and (d / "PAUSE").exists(), out
 
 
 @pty_ok

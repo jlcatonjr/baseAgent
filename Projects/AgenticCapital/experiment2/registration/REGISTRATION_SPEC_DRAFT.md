@@ -54,8 +54,8 @@ and D4-07):
 
 **Added to draft 5** (the PI's email of 28 November 2026, pasted by the operator in session; rows D5-04–D5-08):
 - §9: the operator's pause (E2-15) registered: paused time doesn't count toward the drain's limit (D5-04); pauses
-  only for a network or infrastructure change, each logged with its reason (D5-05); a pause over 2 hours flags its
-  runs for the drift analysis, and one over 24 hours needs the PI's word to resume (D5-06); the drift analysis uses
+  only for a network or infrastructure change, each logged with its reason (D5-05); a pause over 2 hours is flagged
+  for the drift analysis, and one over 24 hours needs the PI's word to resume (D5-06); the drift analysis uses
   each call's actual send time, with a sensitivity check that drops blocks split by a pause, and X19's wording is
   unchanged (D5-07); a resume is refused, until the PI rules, if the pinned endpoint's listing has changed (D5-08).
 
@@ -339,6 +339,13 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **The drift analysis (D5-07, the PI, 28 November 2026), registered beside the X19 quote, which stays as it is:** it
   uses each call's actual send time, so time the operator paused the runner (below) doesn't count as drift, and it
   adds a sensitivity check that drops the blocks a pause split. It stays exploratory.
+  - **A split block:** a block is split by a pause when at least one of its calls has a req.wall before the pause
+    starts and at least one has a req.wall after it resumes (times from pauses.jsonl). This applies to every pause (the
+    PI's ruling D5-07 approved dropping 'blocks split by a pause'), and pauses over 2 hours are also reported on their
+    own. The check re-fits the exploratory drift model without those blocks and reports both fits; it doesn't touch
+    the confirmatory contrasts or completeness (X17).
+  - D5-07 replaces X19's 'each run's start time' as the drift model's time variable with each call's actual send
+    time; X19's hashed wording is unchanged.
 - **A fault (D3-09, the PI, 25 November 2026), registered beside the X19 quote, which stays as it is:** a fault is an
   error that is not one of X19's stops, such as a code error. A fault calls a full stop, so every block in flight
   counts for no family, not only the fault's block, and each is reported apart, by cause, and is not rerun. The code
@@ -376,8 +383,12 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - **When (D5-05):** only for a network or infrastructure change, never in response to results, breaches, retries
     or provider errors. Each pause is logged with its reason (network-change or infrastructure), its wall times, and
     the runs that waited.
-  - **Long pauses (D5-06):** a pause over 2 hours flags the runs that waited across it for the drift analysis; one
-    over 24 hours needs the PI's word before the run resumes.
+  - **Long pauses (D5-06):** a pause over 2 hours is flagged for the drift analysis; one over 24 hours needs the
+    PI's word before the run resumes. Which calls, runs and blocks a pause affected is derived from the calls' send
+    times (req.wall) and pauses.jsonl, as above; the mark the runner adds to a waiting run's journal is only a
+    convenience, and not every affected run carries one.
+  - **Departures:** the summary counts a pause whose reason is unknown (D5-05), and a resume of a pause over 24 hours
+    without the PI's word recorded (D5-06; for instance PAUSE removed by hand), as departures.
   - **The pinned endpoint (D5-08):** a resume is refused if OpenRouter's listing for the pinned endpoint no longer
     matches the frozen snapshot, until the PI rules.
   - **A full stop still ends the run during a pause:** every run stops at once, as X19 has it.
@@ -385,7 +396,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - **The code:** `OperatorPause` and `STOPPING_RULES['operator_pause']` in `../sim/ac_sim_exp2.py`; the configuration's
     `llm.pause` (`exclude_from_drain_deadline` true, `drift_flag_after_hours` 2, `pi_word_after_hours` 24); the
     operator's scripts `scripts/operator/exp2-pause.sh` and `exp2-resume.sh`; every pause, resume and stop is recorded
-    in the run's `pauses.jsonl`, its summary and the journal of each run that waited.
+    in the run's `pauses.jsonl` and its summary. The confirmatory plan is not ready unless `llm.pause` names all
+    three values.
 - **B and W (X27):** a separate throughput probe finds the highest clean level (no run stopped by a provider error,
   and fewer than 1% of attempts retried). The planning pilot and the confirmatory runs use that level, fixed at the
   freeze; in the pilot, run as two sets under X29, the level is split between the sets. If the pilot shows it isn't clean, it may be lowered, never raised, before the counts are set.

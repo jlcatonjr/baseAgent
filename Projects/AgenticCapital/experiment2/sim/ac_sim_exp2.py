@@ -35,8 +35,9 @@ and the calls already out finish. PAUSE.status reports the calls in flight. `scr
 never a response to replies, outcomes, breaches, retry rates or provider errors, and names its reason. A pause only
 delays calls; `pauses.jsonl` (as it happens), the summary and the journal of each run that waited record it with its
 wall times. The PI's rulings (D5-04..D5-08, 28 Nov 2026): paused time does not count toward the drain's limit; a pause
-over 2 hours flags the runs that waited across it for the drift analysis, and one over 24 hours needs the PI's word to
-resume; a resume is refused while the pinned endpoint's listing differs from its snapshot, until the PI rules.
+over 2 hours is flagged for the drift analysis, which derives the calls, runs and blocks it affected from the calls'
+send times and pauses.jsonl, and one over 24 hours needs the PI's word to resume; a resume is refused while the pinned
+endpoint's listing differs from its snapshot, until the PI rules.
 """
 from __future__ import annotations
 
@@ -1096,15 +1097,17 @@ def _positive_hours(raw, key, default):
     return float(v)
 
 
-def pause_settings():
+def pause_settings(require_all=False):
     """`llm.pause` (E2-15; the PI, D5-04..D5-08, 28 Nov 2026):
       * `exclude_from_drain_deadline` (a bool; default false when absent: paused time counts against the drain's
         deadline, as all wall time did before E2-15). The configuration sets it true (the PI, D5-04);
-      * `drift_flag_after_hours` (default 2): a pause longer than this flags, as it ends, every run that waited across
-        it for the drift analysis (D5-06);
+      * `drift_flag_after_hours` (default 2): a pause longer than this is flagged as it ends (D5-06); the drift
+        analysis derives what it affected from the calls' send times and pauses.jsonl;
       * `pi_word_after_hours` (default 24): exp2-resume.sh refuses to lift a pause longer than this without the PI's
         word (D5-06). The runner reports both in PAUSE.status, so the resume script reads the run's own values.
-    The drift flag must come before the PI's word. A malformed value, or a key outside these and `note`, is refused."""
+    The drift flag must come before the PI's word. A malformed value, or a key outside these and `note`, is refused.
+    `require_all` (the confirmatory plan's readiness): a block that leaves out any of the three is refused, so the
+    registered run never rests on a default."""
     raw = (CFG.get('llm') or {}).get('pause')
     raw = {} if raw is None else raw
     if not isinstance(raw, dict):
@@ -1112,6 +1115,9 @@ def pause_settings():
     extra = sorted(set(raw) - set(PAUSE_KEYS))
     if extra:
         raise ValueError(f'llm.pause has unknown keys {extra}')
+    missing = [k for k in PAUSE_KEYS[:3] if k not in raw]
+    if require_all and missing:
+        raise ValueError(f'llm.pause must name {", ".join(missing)} (the confirmatory runs use no default)')
     v = raw.get('exclude_from_drain_deadline', False)
     if not isinstance(v, bool):
         raise ValueError(f'llm.pause.exclude_from_drain_deadline must be true or false, not {v!r}')
@@ -1268,9 +1274,10 @@ class OperatorPause:
             iv = self.intervals[-1]
             iv['resumed'], iv['seconds'] = now, now - iv['paused']
             iv['drift_flag'] = iv['seconds'] > self.drift_flag_after_hours * 3600.0   # the PI, D5-06
+            iv['pi_word_needed'] = iv['seconds'] > self.pi_word_after_hours * 3600.0
             self.paused, self.since = False, None
             rec = {'kind': 'resume', 'wall': now, 'reason': iv['reason'], 'seconds': iv['seconds'],
-                   'drift_flag': iv['drift_flag']}
+                   'drift_flag': iv['drift_flag'], 'pi_word_needed': iv['pi_word_needed']}
             for k in ('resume_accept_drift', 'resume_pi_ruled'):
                 if iv.get(k):
                     rec[k] = True
@@ -1331,6 +1338,20 @@ class OperatorPause:
         now = time.time()
         with self.lock:
             return sum(max(0.0, min(iv['resumed'] or now, now) - max(iv['paused'], since)) for iv in self.intervals)
+
+    def departures(self):
+        """The pauses that departed from the PI's rulings, for the summary: a reason that is 'unknown' (D5-05: PAUSE gave
+        none from the closed list), and a resume of a pause longer than pi_word_after_hours with no RESUME_PI_RULED
+        recorded (D5-06; for instance PAUSE removed by hand rather than by exp2-resume.sh)."""
+        out = []
+        with self.lock:
+            for i, iv in enumerate(self.intervals):
+                if iv['reason'] == 'unknown':
+                    out.append({'pause': i, 'paused': iv['paused'], 'departure': 'unknown reason', 'rule': 'D5-05'})
+                if iv.get('pi_word_needed') and not iv.get('resume_pi_ruled'):
+                    out.append({'pause': i, 'paused': iv['paused'], 'seconds': iv['seconds'],
+                                'departure': "resumed without the PI's word", 'rule': 'D5-06'})
+        return out
 
     def records(self):
         """Every pause interval of this invocation, wall times in seconds since the epoch; `resumed` None for one the
@@ -1428,7 +1449,8 @@ class _CellGate:
         the gate); a count a raised exception left is cleared at the run's next attempt or its end (`run_ended`).
         `open_block` refuses while paused. With `llm.pause.exclude_from_drain_deadline` true (the configuration's, the
         PI, D5-04), the paused time since a drain began extends its deadline (false when absent: wall time). A resume
-        line carries `drift_flag` and `pause_s` (the PI, D5-06: the drift analysis's mark).
+        line carries `drift_flag` and `pause_s` (D5-06), a convenience only: the drift analysis derives what a pause
+        affected from the calls' send times and pauses.jsonl, and a run that did not wait at the gate has no mark.
     Subclasses supply the ledger: `_reserve(run, rid, usd)` (None at the cap) and `_settle(req, recv)`."""
     drain_on_breach = False
 
@@ -1603,7 +1625,7 @@ class _CellGate:
                 now = time.time()
                 kind = 'resume' if getattr(self._tl, 'in_flight', False) else 'stop'
                 rec = {'kind': kind, 'rid': rid, 'wall': now, 'waited_s': now - began}
-                if kind == 'resume':                          # the drift analysis's mark (the PI, D5-06)
+                if kind == 'resume':                          # a convenience mark (D5-06); pauses.jsonl decides
                     rec['drift_flag'], rec['pause_s'] = ctl.drift_of(began, now)
                 self._journal_pause(run, rec)
 
@@ -2129,6 +2151,7 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
             summary = _pilot_summary(p, gates, ran, todo, skipped, jd, workers, blocks_in_flight, stops)
             summary['pauses'] = hold.records()                # E2-15: every pause and resume, with wall times
             summary['pause_record_errors'] = hold.record_errors + hold.status_errors
+            summary['pause_departures'] = hold.departures()     # E2-15: D5-05 and D5-06 departures
             _write_summary(jd, summary)                    # the operator's copy (stdout is a terminal)
         first = next((e for e in errs if e is not None), None)
         if first is not None:
@@ -2188,11 +2211,13 @@ STOPPING_RULES = {
                        'pause" in provider_stop means after at least that pause. A full stop during a pause still '
                        'stops every run at once. Every pause, resume and stop during a pause is recorded with its wall '
                        'times and reason in pauses.jsonl as it happens, in the summary and in the journal of each run '
-                       'that waited. A pause longer than llm.pause.drift_flag_after_hours (2 h) flags, as it ends, '
-                       'every run that waited across it for the drift analysis, which uses each call\'s actual send '
-                       'time with a sensitivity check that drops blocks split by a pause; a pause longer than '
+                       'that waited. A pause longer than llm.pause.drift_flag_after_hours (2 h) is flagged in '
+                       'pauses.jsonl for the drift analysis, which uses each call\'s actual send time and derives the '
+                       'calls, runs and blocks a pause affected from those times and pauses.jsonl, with a sensitivity '
+                       'check that drops every block split by a pause; a pause longer than '
                        'llm.pause.pi_word_after_hours (24 h) is lifted only with the PI\'s word (the PI, D5-06, '
-                       'D5-07). The pause is lifted only after the pinned endpoint is checked against its snapshot; a '
+                       'D5-07); an unknown reason, and a resume of such a pause without the PI\'s word recorded, are '
+                       'counted in the summary as departures. The pause is lifted only after the pinned endpoint is checked against its snapshot; a '
                        'blocking change keeps it until the PI rules (D5-08). Paused time does not count toward the '
                        'drain\'s time limit: llm.pause.exclude_from_drain_deadline is true (the PI, D5-04; recorded '
                        'in the plan as `pause`)'),
@@ -2277,6 +2302,10 @@ def confirmatory_plan(blocks, code_sha256=None):
                            '(the PI, 24 Nov: long enough for the open blocks to finish)')
     if len(resume_pauses()) != CONFIRMATORY_RETRIES:
         reasons.append(f'llm.resume.pauses_s must give one pause for each of the {CONFIRMATORY_RETRIES} resumes')
+    try:
+        pause_settings(require_all=True)                      # E2-15: the PI's values, never a default (D5-04, D5-06)
+    except ValueError as e:
+        reasons.append(str(e))
     reasons = sorted(set(reasons))
     shape = dict(item=CONFIRMATORY_ITEM, namespace='confirmatory', world=world, periods=CFG['periods_per_run'],
                  blocks=bl, seeds={str(b): block_seed(b) for b in bl},
@@ -2476,7 +2505,8 @@ def confirmatory_run(p, key, journal_dir=None):
                            halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd),
                            complete=complete, comparison_blocks=comparison_blocks(complete),
                            runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd),
-                           pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors)
+                           pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors,
+                           pause_departures=hold.departures())
             _write_summary(jd, summary)
     return summary
 
