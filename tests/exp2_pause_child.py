@@ -441,22 +441,38 @@ check("inflight", inflight_checks)
 def drain_checks():
     out = {}
     ready_caps()
-    out["config_has_no_pause_block"] = "pause" not in CFG0["llm"]
-    out["default"] = S.pause_settings()
+    out["config_pause"] = {k: v for k, v in CFG0["llm"].get("pause", {}).items() if k != "note"}   # the PI's rulings
+    out["config_note"] = "D5-04..D5-08" in CFG0["llm"].get("pause", {}).get("note", "")
+    out["configured"] = S.pause_settings()
     p0 = S.confirmatory_plan([1])
     out["shape_pause"] = p0["shape"]["pause"]
     out["stopping_rule"] = "operator_pause" in S.STOPPING_RULES and "operator_pause" in p0["shape"]["stopping_rules"]
+    S.CFG["llm"].pop("pause")
+    out["default"] = S.pause_settings()                      # absent: the conservative defaults
     for bad in ("yes", 1, None):
         S.CFG["llm"]["pause"] = {"exclude_from_drain_deadline": bad}
-        out[f"malformed_{bad!r}"] = _err(S.pause_settings) if bad is not None else _err(S.pause_settings)
+        out[f"malformed_{bad!r}"] = _err(S.pause_settings)
+    for key in ("drift_flag_after_hours", "pi_word_after_hours"):
+        for bad in (0, -1, "2", True, None, float("nan"), float("inf")):
+            S.CFG["llm"]["pause"] = {key: bad}
+            out.setdefault("malformed_hours", []).append(_err(S.pause_settings))
+    for drift, word in ((24, 2), (3, 3)):
+        S.CFG["llm"]["pause"] = {"drift_flag_after_hours": drift, "pi_word_after_hours": word}
+        out.setdefault("malformed_order", []).append(_err(S.pause_settings))
+    S.CFG["llm"]["pause"] = {"exclude_from_drain_deadline": True, "pi_word_hours": 24}
+    out["malformed_key"] = _err(S.pause_settings)
     S.CFG["llm"]["pause"] = "on"
     out["malformed_block"] = _err(S.pause_settings)
-    S.CFG["llm"]["pause"] = {"exclude_from_drain_deadline": True}
+    S.CFG["llm"]["pause"] = dict(CFG0["llm"]["pause"], exclude_from_drain_deadline=False)
     out["flag_moves_shape"] = S.confirmatory_plan([1])["shape_sha256"] != p0["shape_sha256"]
+    S.CFG["llm"]["pause"] = dict(CFG0["llm"]["pause"], drift_flag_after_hours=3)
+    out["hours_move_shape"] = S.confirmatory_plan([1])["shape_sha256"] != p0["shape_sha256"]
 
     def drained(flag):
         ready_caps()
-        if flag is not None:
+        if flag is None:
+            S.CFG["llm"].pop("pause")                        # absent: the default (paused time counts)
+        elif flag != "config":
             S.CFG["llm"]["pause"] = {"exclude_from_drain_deadline": flag}
         d = TMP / f"drain-{flag}"
         d.mkdir(parents=True)
@@ -482,6 +498,7 @@ def drain_checks():
     out["flag_absent"] = drained(None)
     out["flag_false"] = drained(False)
     out["flag_true"] = drained(True)
+    out["flag_config"] = drained("config")                   # the configuration as committed (the PI, D5-04)
     restore()
     return out
 
@@ -586,7 +603,7 @@ def records_checks():
     cycle(lambda: flag.write_text(json.dumps({"reason": "infrastructure"})),
           mid=lambda: flag.write_text(json.dumps({"reason": "infrastructure", "resume_accept_drift": True,
                                                   "drift": "BLOCKING x"})))
-    flag.write_text(json.dumps({"reason": "operator-other"}))
+    flag.write_text(json.dumps({"reason": "operator-other"}))                         # dropped (D5-05): unknown
     ctl.poll()
     ctl.note_stop("a test stop")
     ctl.note_stop("a second stop")                                                   # once per pause
@@ -619,6 +636,52 @@ def records_checks():
 
 
 check("records", records_checks)
+
+
+# ---------------------------------------------------------------- the drift flag (the PI, D5-06)
+def drift_checks():
+    """A pause longer than llm.pause.drift_flag_after_hours (here a few milliseconds, on the loaded CFG only) flags its
+    resume in pauses.jsonl and the summary's interval, and marks the resume line of every run that waited across it;
+    a pause shorter than it flags nothing."""
+    out = {}
+
+    def one(name, drift_h):
+        ready_caps()
+        S.CFG["llm"]["pause"] = dict(CFG0["llm"]["pause"], drift_flag_after_hours=drift_h)
+        jd = TMP / name / "journals"
+        jd.mkdir(parents=True)
+        g = gate(name)
+        ctl = g.pause = S.OperatorPause(jd, poll_s=POLL).start()
+        CALLS["n"] = 0
+        t, box = background(lambda: S.run_blocks([36], lambda label: client(label, Trader(delay=0.002)), str(jd),
+                                                 namespace="confirmatory", gate=g, workers=4, blocks_in_flight=1))
+        r = {"started": until(lambda: CALLS["n"] >= 10)}
+        (jd / S.PAUSE_FILE).write_text(json.dumps({"reason": "network-change"}))
+        r["held"] = until(lambda: ctl.in_flight == 0 and ctl.waiting >= 1 and ctl.paused)
+        r["status_hours"] = [(status(jd) or {}).get(k) for k in ("drift_flag_after_hours", "pi_word_after_hours")]
+        time.sleep(4 * POLL)
+        (jd / S.PAUSE_FILE).unlink()
+        t.join(120)
+        ctl.close()
+        r["finished"] = "out" in box and not t.is_alive()
+        recs = [json.loads(x) for x in (jd / S.PAUSE_RECORDS).read_text().splitlines()]
+        res = [x for x in recs if x["kind"] == "resume"]
+        r["jsonl"] = [(x.get("drift_flag"), isinstance(x.get("seconds"), float)) for x in res]
+        r["interval"] = [iv.get("drift_flag") for iv in ctl.records()]
+        lines = [x for recs in journal_lines(jd).values() for x in recs if x.get("j") == "pause"
+                 and x["kind"] == "resume"]
+        r["journal_resumes"] = len(lines)
+        r["journal_flags"] = sorted({x.get("drift_flag") for x in lines})
+        r["journal_pause_s"] = bool(lines) and all(isinstance(x.get("pause_s"), float)
+                                                   and abs(x["pause_s"] - res[0]["seconds"]) < 1e-6 for x in lines)
+        restore()
+        return r
+    out["long"] = one("drift-long", 1e-6)                   # 3.6 ms: the pause is longer
+    out["short"] = one("drift-short", 23.0)                 # 23 h: the pause is shorter
+    return out
+
+
+check("drift", drift_checks)
 
 
 # ---------------------------------------------------------------- an operator pause during a provider-stop resume's wait

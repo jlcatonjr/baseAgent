@@ -165,6 +165,12 @@
     "resume": {
       "pauses_s": [120, 600, 1800],
       "note": "E2-14 (the PI, D3-07, 25 Nov 2026): a run stopped by the provider is resumed from its journal, never rerun, up to three times, each after its pause (the operator's, X28: 2, 10 and 30 minutes); a pause ends early when the runner stops; the pauses are counted in the drain's worst case. max_blocks_in_flight 12 is the operator's (X31)"
+    },
+    "pause": {
+      "exclude_from_drain_deadline": true,
+      "drift_flag_after_hours": 2,
+      "pi_word_after_hours": 24,
+      "note": "E2-15 (the PI, D5-04..D5-08, 28 Nov 2026): the operator's pause (a PAUSE file in the run's journals folder) only delays calls; paused time does not count toward the drain's time limit; the operator pauses only for a network or infrastructure change, never in response to results, breaches, retries or provider errors, and each pause records its reason; a pause longer than drift_flag_after_hours flags the runs that waited across it for the drift analysis, and exp2-resume.sh refuses to lift one longer than pi_word_after_hours without the PI's word (RESUME_PI_RULED=1); a resume is refused until the PI rules if the pinned endpoint's listing no longer matches its snapshot (RESUME_ACCEPT_DRIFT=1)"
     }
   },
   "llm_cells": {},

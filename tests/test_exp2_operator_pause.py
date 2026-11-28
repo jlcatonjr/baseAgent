@@ -40,8 +40,9 @@ def R():
 def test_pause_and_resume_with_four_workers_changes_no_call(R):
     t = R["threads"]
     assert t["started"] and t["quiescent"]
-    assert t["status_keys"] == ["in_flight", "paused", "paused_since", "pauses", "pid", "quiescent", "reason", "runner",
-                                "slug", "snapshot", "snapshot_sha256", "updated", "waiting"]
+    assert t["status_keys"] == ["drift_flag_after_hours", "in_flight", "paused", "paused_since", "pauses",
+                                "pi_word_after_hours", "pid", "quiescent", "reason", "runner", "slug", "snapshot",
+                                "snapshot_sha256", "updated", "waiting"]
     assert t["status_since_after_pause"] and t["status_fresh_while_paused"]
     assert t["waiting_at_quiescence"] >= 1
     assert t["no_call_while_paused"] is True
@@ -51,7 +52,7 @@ def test_pause_and_resume_with_four_workers_changes_no_call(R):
     assert t["same_traces_as_unpaused"] is True                  # never skips, repeats or changes a call
     assert t["no_failed_attempt"] is True                        # no failed attempt, no resume, no provider stop
     assert t["same_requests_as_unpaused"] is True                # the same requests and receipts, rid for rid
-    assert t["records"] == [["paused", "reason", "resumed", "seconds"]] and t["interval_ordered"] is True
+    assert t["records"] == [["drift_flag", "paused", "reason", "resumed", "seconds"]] and t["interval_ordered"] is True
     assert t["final_status"] == {"paused": False, "in_flight": 0, "waiting": 0, "runner": "ended"}
 
 
@@ -96,19 +97,48 @@ def test_the_in_flight_count_is_exact(R):
     assert f["no_pause_passthrough"] is True and f["release_unadmitted_refused"] is True
 
 
-def test_the_drain_deadline_flag_defaults_to_wall_time(R):
+def test_the_pi_rulings_are_in_the_configuration_and_the_defaults_stay_conservative(R):
+    """The PI, D5-04 and D5-06 (28 Nov 2026): the configuration carries the ruled values; absent, the code's defaults
+    keep paused time counting against the drain's limit."""
     d = R["drain"]
-    assert d["config_has_no_pause_block"] is True                # read with its default: the config is unchanged
-    assert d["default"] == {"exclude_from_drain_deadline": False}
-    assert d["shape_pause"] == {"exclude_from_drain_deadline": False} and d["stopping_rule"] is True
-    assert d["flag_moves_shape"] is True
+    ruled = {"exclude_from_drain_deadline": True, "drift_flag_after_hours": 2, "pi_word_after_hours": 24}
+    assert d["config_pause"] == ruled and d["config_note"] is True
+    assert d["configured"] == ruled and d["shape_pause"] == ruled and d["stopping_rule"] is True
+    assert d["default"] == {"exclude_from_drain_deadline": False, "drift_flag_after_hours": 2.0,
+                            "pi_word_after_hours": 24.0}
+    assert d["flag_moves_shape"] is True and d["hours_move_shape"] is True
     for k in ("malformed_'yes'", "malformed_1", "malformed_None"):
         assert "must be true or false" in d[k], k
+    assert len(d["malformed_hours"]) == 14 and all("must be a positive number of hours" in m
+                                                   for m in d["malformed_hours"]), d["malformed_hours"]
+    assert all("must be less than pi_word_after_hours" in m for m in d["malformed_order"]), d["malformed_order"]
+    assert "unknown keys ['pi_word_hours']" in d["malformed_key"]
     assert "must be an object" in d["malformed_block"]
-    for k in ("flag_absent", "flag_false"):                       # the current behaviour: paused time counts
+
+
+def test_paused_time_does_not_count_toward_the_drain_limit(R):
+    """The PI, D5-04: with the flag true (the configuration's), a deadline that passes during a pause is not a stop,
+    and the drain's unpaused time still ends it after the resume; with the flag false or absent, paused time counts."""
+    d = R["drain"]
+    for k in ("flag_absent", "flag_false"):
         assert d[k]["halted_during_pause"] is True and d[k]["final"] == "the drain passed its deadline", k
-    t = d["flag_true"]                                           # the PI's proposal: paused time does not count
-    assert t["halted_during_pause"] is False and t["left_positive"] is True and t["halted_after_resume"] is True
+    for k in ("flag_true", "flag_config"):
+        t = d[k]
+        assert t["halted_during_pause"] is False and t["left_positive"] is True and t["halted_after_resume"] is True, k
+
+
+def test_a_long_pause_flags_its_runs_for_the_drift_analysis(R):
+    """The PI, D5-06: the resume record, the summary's interval and each waiting run's resume line carry the flag."""
+    d = R["drift"]
+    for k in ("long", "short"):
+        r = d[k]
+        assert r["started"] and r["held"] and r["finished"], k
+        assert r["status_hours"] == [1e-6 if k == "long" else 23.0, 24.0], k
+        assert r["journal_resumes"] >= 1 and r["journal_pause_s"] is True, k
+    assert d["long"]["jsonl"] == [[True, True]] and d["long"]["interval"] == [True]
+    assert d["long"]["journal_flags"] == [True]
+    assert d["short"]["jsonl"] == [[False, True]] and d["short"]["interval"] == [False]
+    assert d["short"]["journal_flags"] == [False]
 
 
 def test_every_pause_is_in_the_runner_summaries(R):
@@ -127,10 +157,10 @@ def test_reasons_and_the_durable_record(R):
     assert r["status_reason"] == "network-change" and r["status_slug"] and r["status_snapshot"]
     assert r["symlink_pauses"] is True                           # fail toward pausing
     want = ["network-change", "unknown", "unknown", "unknown", "unknown", "unknown", "infrastructure",
-            "operator-other", "network-change"]
+            "unknown", "network-change"]                     # 'operator-other' is no longer a reason (D5-05)
     assert r["interval_reasons"] == want
     assert r["kinds"] == ([[k, why] for why in want[:7] for k in ("pause", "resume")]
-                          + [["pause", "operator-other"], ["stop", "operator-other"], ["resume", "operator-other"],
+                          + [["pause", "unknown"], ["stop", "unknown"], ["resume", "unknown"],
                              ["pause", "network-change"], ["stop", "network-change"]])
     assert r["resume_seconds"] and r["walls"]
     assert r["override_recorded"] == [None] * 6 + [True, None]
@@ -210,7 +240,7 @@ class Main:
 def _env(**kw):
     env = {k: v for k, v in os.environ.items()
            if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX", "EXP2_CONFIG", "NO_PROXY",
-                        "no_proxy", "RESUME_ACCEPT_DRIFT")}
+                        "no_proxy", "RESUME_ACCEPT_DRIFT", "RESUME_PI_RULED")}
     env.update(EXP2_PYTHON=sys.executable, EXP2_PAUSE_WAIT_S="0.05", EXP2_RESUME_RETRY_S="0.05",
                EXP2_RESUME_SETTLE_S="0.3", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
     env.update(kw)
@@ -350,7 +380,8 @@ def test_pause_requires_a_reason_from_the_closed_list(tmp_path):
     """abm F5."""
     m = Main(tmp_path)
     d = m.journals()
-    for args in ([str(d)], [str(d), "replies-look-odd"], [str(d), ""], [str(d), "Network-Change"]):
+    for args in ([str(d)], [str(d), "replies-look-odd"], [str(d), ""], [str(d), "Network-Change"],
+                 [str(d), "operator-other"]):                 # dropped by the PI, D5-05
         rc, out = run_pty(["/bin/bash", "-p", str(m.pause), *args], _env())
         assert rc == 1 and "STOP:" in out, (args, out)
         assert "never in response to replies, outcomes" in out
@@ -426,8 +457,8 @@ def test_pause_refuses_a_symlinked_pause(tmp_path):
     assert rc == 1 and "is a symlink" in out
 
 
-def _paused(m: Main, d: pathlib.Path, **status):
-    (d / "PAUSE").write_text(json.dumps({"reason": "network-change", "t": time.time(), "pid": 1}) + "\n")
+def _paused(m: Main, d: pathlib.Path, ago_h=0.0, **status):
+    (d / "PAUSE").write_text(json.dumps({"reason": "network-change", "t": time.time() - ago_h * 3600, "pid": 1}) + "\n")
     _status(d, **dict(dict(snapshot_sha256=m.snapshot_sha), **status))
 
 
@@ -456,6 +487,9 @@ def test_resume_refuses_a_run_that_is_not_paused_or_names_no_model(tmp_path):
     rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log),
                                                                        RESUME_ACCEPT_DRIFT="yes"))
     assert rc == 1 and "RESUME_ACCEPT_DRIFT must be 1 or unset" in out
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log),
+                                                                       RESUME_PI_RULED="yes"))
+    assert rc == 1 and "RESUME_PI_RULED must be 1 or unset" in out
     assert (d / "PAUSE").exists() and m.drift_calls() == []                          # no check was run
 
 
@@ -514,6 +548,85 @@ while time.time() < end:
     seen = json.loads((tmp_path / "seen.json").read_text())
     assert seen["resume_accept_drift"] is True and seen["reason"] == "network-change"
     assert "BLOCKING" in seen["drift"] and isinstance(seen["accepted_at"], float)
+
+
+LONG = "REFUSED: the pause is longer than 24 hours; resume needs the PI's word"
+
+
+@pty_ok
+def test_resume_refuses_a_pause_longer_than_24_hours_and_still_runs_the_drift_check(tmp_path):
+    """The PI, D5-06: a pause longer than the run's pi_word_after_hours keeps PAUSE; the drift check still runs."""
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d, ago_h=25, pi_word_after_hours=24)
+    before = (d / "PAUSE").read_text()
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and LONG in out and "RESUME_PI_RULED=1" in out, out
+    assert (d / "PAUSE").read_text() == before and m.drift_calls() == [repr(["--pinned", SLUG])]
+    _paused(m, d, ago_h=23, pi_word_after_hours=24)                 # shorter: resumes
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 0 and "REFUSED" not in out and not (d / "PAUSE").exists(), out
+
+
+@pty_ok
+def test_resume_takes_the_pi_word_limit_from_the_run_first(tmp_path):
+    """The run's own PAUSE.status decides; this checkout's configuration only when the run reports none."""
+    m = Main(tmp_path)
+    d = m.journals()
+    cfg = m.root / "Projects" / "AgenticCapital" / "experiment2" / "config" / "experiment2_v0.json"
+    cfg.parent.mkdir(parents=True)
+    cfg.write_text(json.dumps({"llm": {"pause": {"pi_word_after_hours": 48}}}))
+    _paused(m, d, ago_h=2, pi_word_after_hours=1)                   # the run's 1 h, not the checkout's 48 h
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and "REFUSED: the pause is longer than 1 hours" in out and "the run's PAUSE.status" in out, out
+    _paused(m, d, ago_h=30)                                         # no value from the run: the checkout's 48 h
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 0 and "this checkout's configuration" in out and not (d / "PAUSE").exists(), out
+    cfg.unlink()
+    _paused(m, d, ago_h=30)                                         # neither: 24 h
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and LONG in out and "the default" in out, out
+    _paused(m, d, pi_word_after_hours="24")
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)], _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0"))
+    assert rc == 1 and "malformed pi_word_after_hours" in out and (d / "PAUSE").exists(), out
+
+
+@pty_ok
+def test_resume_pi_ruled_is_loud_recorded_and_the_drift_refusal_still_stands(tmp_path):
+    m = Main(tmp_path)
+    d = m.journals()
+    _paused(m, d, ago_h=30, pi_word_after_hours=24)
+    before = (d / "PAUSE").read_text()
+    rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)],                       # the endpoint changed too
+                      _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="1", RESUME_PI_RULED="1"))
+    assert rc == 1 and "!!! RESUME_PI_RULED=1" in out and "REFUSED: the pinned endpoint changed" in out, out
+    assert (d / "PAUSE").read_text() == before
+    watcher = subprocess.Popen([sys.executable, "-I", "-c", """import pathlib, sys, time
+p = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2]); seen = ""
+end = time.time() + 30
+while time.time() < end:
+    try:
+        t = p.read_text()
+    except OSError:
+        if seen:
+            break
+        t = ""
+    if "resume_pi_ruled" in t:
+        seen = t
+        out.write_text(t)
+    time.sleep(0.05)
+""", str(d / "PAUSE"), str(tmp_path / "seen.json")])
+    try:
+        rc, out = run_pty(["/bin/bash", "-p", str(m.resume), str(d)],
+                          _env(FAKE_DRIFT_LOG=str(m.log), FAKE_DRIFT_RC="0", RESUME_PI_RULED="1"), timeout=40)
+    finally:
+        watcher.wait(40)
+    assert rc == 0 and "!!! RESUME_PI_RULED=1" in out and "the PI has ruled" in out and "PAUSE removed" in out, out
+    assert "resume_accept_drift" not in (tmp_path / "seen.json").read_text()
+    seen = json.loads((tmp_path / "seen.json").read_text())
+    assert seen["resume_pi_ruled"] is True and seen["reason"] == "network-change"
+    assert isinstance(seen["pi_ruled_at"], float) and seen["pause_s"] > 29 * 3600
+    assert len(m.drift_calls()) == 2                                 # the drift check ran both times
 
 
 @pty_ok

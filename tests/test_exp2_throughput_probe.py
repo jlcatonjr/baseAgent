@@ -383,10 +383,14 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # E2-15 (the operator's pause): the confirmatory shape gains STOPPING_RULES['operator_pause'] and `pause`
 # (llm.pause.exclude_from_drain_deadline, false by default); the pilot's plan is unchanged. Re-recorded again on the
 # E2-15 review fixes: STOPPING_RULES['operator_pause'] now also states the reasons, pauses.jsonl, the pinned-endpoint
-# check before a resume and "after at least its pause".
-PILOT_PINNED = "a0b02f0b87c34ce1d5197f5e52a39b629e30df67c01480f92c20072539943719"
-CONF_SHAPE = "bac5726de6e65bd565bf4af052151b1aab547303cf597e061d4cde9b01436a50"
-CONF_PINNED = "69eaa3922565d354cac8d77f4c4847b45a22900a91bd4f2a4201feb3dc8b7234"
+# check before a resume and "after at least its pause". All three re-recorded on the PI's E2-15 rulings (D5-04..D5-08,
+# 28 Nov 2026), after the X10 battery (P-bc, P-d, P-a) was complete: PILOT_PINNED is a config-only move (the config, a
+# gate source of the pilot's plan, gains llm.pause); CONF_SHAPE and CONF_PINNED move with the same config change, plus
+# the shape's `pause` (the two new thresholds), STOPPING_RULES['operator_pause'] stating the rulings, and the
+# registration draft's §9 (a confirmatory gate source). No X27 plan is involved.
+PILOT_PINNED = "caa590c56894c79944d1c2cf315f98f4f2e09fa56699733b1377ab41939f5dcb"
+CONF_SHAPE = "a26e5ae8f890516b25bcb80cfd8569a324a286f29c11f3756c4b44d186542fd7"
+CONF_PINNED = "ab408d36d971d590ba57ea340acb3fb52f701edb4c9f0868855132666116b7ad"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

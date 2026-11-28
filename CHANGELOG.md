@@ -99,6 +99,20 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   `origin/main` (`signature_keys` is empty).
 - The decider can back off before a retry, only when `llm.retry_backoff` is configured, so Experiment 1 is unchanged.
 - CI: pytest's `timeout-minutes` is 60 (#491); the tests also run on `release/1.3` (#487).
+- **The operator's pause follows the PI's rulings** (E2-15; Kevin's email of 28 November 2026, D5-04–D5-08). The
+  Experiment 2 config gains `llm.pause`: `exclude_from_drain_deadline` true, so paused time doesn't count toward the
+  drain's limit, `drift_flag_after_hours` 2 and `pi_word_after_hours` 24. `pause_settings()` validates
+  both (positive hours, the drift flag below the PI's word, no unknown key) and keeps the conservative defaults when a
+  key is absent (paused time counts; 2 h; 24 h). `operator-other` is no longer a reason: a pause is only for
+  `network-change` or `infrastructure`. A pause longer than the drift flag records `drift_flag: true` with its
+  length in `pauses.jsonl` and the summary's interval, and each run that waited across it gets `drift_flag` and
+  `pause_s` on its journal's resume line, for the drift analysis on actual send times with its split-block sensitivity
+  check. `PAUSE.status` reports the run's two thresholds, and `exp2-resume.sh` refuses to lift a pause longer
+  than the run's `pi_word_after_hours` ("REFUSED: the pause is longer than 24 hours; resume needs the PI's word")
+  unless `RESUME_PI_RULED=1`, printed loudly and recorded in `PAUSE` and with the resume. The endpoint check still runs,
+  and its refusal stands on its own. The registration draft's §9 registers all five rulings, and
+  `STOPPING_RULES['operator_pause']` states them. The config change moves the planning pilot's and the confirmatory
+  plan's hashes. The X10 battery (P-bc, P-d, P-a) was complete before it.
 
 ### Fixed
 - The battery fsyncs each pool row before it counts (#478), and redacts key fragments from captured text (#494).

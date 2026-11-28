@@ -3,7 +3,9 @@
 # network can be changed with no model call in flight (E2-15; the operator, 27 Nov 2026).
 #
 # When. Pause only for an operator-side network or infrastructure change: never in response to replies, outcomes,
-# breaches, retry rates or provider errors (@abm-methodology-expert, F5). Every pause names its reason.
+# breaches, retry rates or provider errors (@abm-methodology-expert, F5; the PI, D5-05, 28 Nov 2026). Every pause
+# names its reason. A pause longer than 2 hours flags its runs for the drift analysis, and one longer than 24 hours
+# needs the PI's word to resume (D5-06; exp2-resume.sh enforces it).
 #
 # What it does. It creates the file PAUSE in the run's journals folder, holding {"reason", "t", "pid"} as JSON, then
 # waits, printing the runner's PAUSE.status (calls in flight, runs waiting), until the runner reports no call in
@@ -19,7 +21,7 @@
 #     <main checkout>/tmp/exp2-planning-pilot/journals/<12 hex>   (the pilot)
 #     <main checkout>/tmp/exp2-confirmatory/journals/<12 hex>     (the confirmatory runs)
 #   It is resolved with `pwd -P` first; a symlinked folder, and any other folder, is refused.
-#   <reason> is one of: network-change, infrastructure, operator-other.
+#   <reason> is one of: network-change, infrastructure (the PI, D5-05: there is no other reason).
 #   EXP2_PYTHON: the interpreter that reads PAUSE.status (default: python3 on your PATH), run with -I.
 #   EXP2_PAUSE_WAIT_S: how often it reads PAUSE.status (default 0.5 s); leave it unset (the tests set it lower).
 #
@@ -42,14 +44,14 @@ WAIT_S="${EXP2_PAUSE_WAIT_S:-0.5}"   # how often it reads PAUSE.status, in secon
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export GIT_TERMINAL_PROMPT=0
 
-USAGE="usage: /bin/bash -p $0 <journals folder> <network-change|infrastructure|operator-other>
+USAGE="usage: /bin/bash -p $0 <journals folder> <network-change|infrastructure>
   pause only for an operator-side network or infrastructure change; never in response to replies, outcomes,
   breaches, retry rates or provider errors"
 [[ $# -eq 2 ]] || die "$USAGE"
 ARG="$1"; REASON="$2"
 case "$REASON" in
-  network-change|infrastructure|operator-other) ;;
-  *) die "the reason must be network-change, infrastructure or operator-other, not '${REASON}'
+  network-change|infrastructure) ;;
+  *) die "the reason must be network-change or infrastructure, not '${REASON}'
 $USAGE" ;;
 esac
 
