@@ -117,7 +117,11 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   `pauses.jsonl`, the journal mark being a convenience only; every resume record carries `pi_word_needed`, and the
   summaries list `pause_departures` (an unknown reason, or a long pause resumed without the PI's word recorded); the
   confirmatory plan is not ready unless `llm.pause` names all three values; and `exp2-resume.sh` measures the pause
-  from the earlier of `PAUSE`'s `t` and the runner's `paused_since`. The config change moves the planning pilot's and the confirmatory
+  from the earlier of `PAUSE`'s `t` and the runner's `paused_since`. `exp2-pause.sh` now writes `PAUSE` whole, to a
+  temporary file in the same folder linked onto `PAUSE` in one step, and the runner takes the reason only from a
+  complete read: an empty or unparseable `PAUSE` is read again on the next poll and becomes `unknown` only once it
+  has stayed unchanged for two polls, or the pause ends first (a read between creation and write had recorded a false
+  `unknown` departure in CI). The pause itself still holds the moment `PAUSE` appears. The config change moves the planning pilot's and the confirmatory
   plan's hashes. The X10 battery (P-bc, P-d, P-a) was complete before it.
 
 ### Fixed

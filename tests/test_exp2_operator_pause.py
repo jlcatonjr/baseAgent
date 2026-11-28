@@ -191,6 +191,19 @@ def test_unknown_reasons_and_resumes_without_the_pi_word_are_departures(R):
     assert d["short_needed"] is True
 
 
+def test_a_pause_read_before_its_content_is_written_records_the_filled_reason(R):
+    """#544 CI (pytest 3.11): a PAUSE read empty holds the run at once, but its reason waits for a complete read, so a
+    PAUSE filled a moment later records 'infrastructure' and no D5-05 departure; one left unparseable settles as
+    'unknown' only after staying unchanged for PAUSE_NOTE_SETTLE_POLLS polls."""
+    p = R["partial"]
+    assert p["paused_at_once"] and p["still_paused"] and p["pending_status"] == "pending" and p["no_record_yet"]
+    assert p["reason_after_fill"] == "infrastructure"
+    assert p["half_pending"] is True and p["half_settled"] == "unknown" and p["half_waited"] is True
+    assert p["kinds"] == [["pause", "infrastructure"], ["resume", "infrastructure"], ["pause", "unknown"],
+                          ["resume", "unknown"]]
+    assert p["pause_walls"] is True and p["departures"] == [[1, "D5-05"]]
+
+
 def test_the_confirmatory_plan_needs_every_llm_pause_value(R):
     """Fix 5: the confirmatory plan is not ready unless llm.pause names all three values; the pilot keeps defaults."""
     d = R["departures"]

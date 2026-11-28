@@ -28,7 +28,7 @@
 # Ctrl-C stops the waiting only: PAUSE stays in place and the run stays paused. If PAUSE exists already, the script
 # does not touch it and waits for quiescence. A status counts only if the runner wrote it after PAUSE was made (its
 # `updated` is later than PAUSE's mtime), so a status an earlier run left behind is ignored (@security F1). It reads no
-# key and makes no network call. It writes only PAUSE.
+# key and makes no network call. It writes only PAUSE, whole, through a temporary file in the same folder.
 [[ $- == *p* ]] || { printf 'STOP: run it as /bin/bash -p <path>\n' >&2; exit 1; }
 set -euo pipefail
 die() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
@@ -77,9 +77,22 @@ if [[ -e "$FLAG" ]]; then
 fi
 T0="$("$PY" -I -c 'import time; print(repr(time.time()))')" || die "cannot read the clock"
 if [[ "$EXISTED" == 0 ]]; then
-  NOTE="$("$PY" -I -c 'import json, sys, time; print(json.dumps({"reason": sys.argv[1], "t": time.time(), "pid": int(sys.argv[2])}, sort_keys=True))' "$REASON" "$$")" \
-    || die "cannot write the reason"
-  ( set -C; printf '%s\n' "$NOTE" > "$FLAG" ) || die "cannot create $FLAG"
+  # Written whole to a temporary file in the folder, then linked to PAUSE in one step (the link fails if PAUSE exists),
+  # so the runner never reads an empty or partial PAUSE (#544 CI).
+  "$PY" -I -c '
+import json, os, sys, tempfile, time
+flag, reason, pid = sys.argv[1], sys.argv[2], int(sys.argv[3])
+note = json.dumps({"reason": reason, "t": time.time(), "pid": pid}, sort_keys=True) + "\n"
+fd, tmp = tempfile.mkstemp(prefix=".PAUSE.new.", dir=os.path.dirname(flag))
+try:
+    with os.fdopen(fd, "w") as f:
+        f.write(note)
+        f.flush()
+        os.fsync(f.fileno())
+    os.link(tmp, flag)
+finally:
+    os.unlink(tmp)
+' "$FLAG" "$REASON" "$$" || die "cannot create $FLAG"
   printf 'PAUSE created in %s (reason %s)\n' "$JD" "$REASON"
 fi
 echo "waiting for every call in flight to finish (Ctrl-C stops the waiting; the run stays paused)"

@@ -1132,21 +1132,28 @@ def pause_settings(require_all=False):
 PAUSE_REASONS = ('network-change', 'infrastructure')    # exp2-pause.sh's closed list (abm F5; the PI, D5-05)
 PAUSE_RECORDS = 'pauses.jsonl'           # the runner's durable record of every pause, resume and stop (abm F4)
 PAUSE_READ_CAP = 4096                    # bytes of PAUSE's content read (abm F5)
+PAUSE_NOTE_SETTLE_POLLS = 2              # an incomplete read unchanged this many polls is settled as 'unknown'
 
 
 def _pause_note(path):
     """PAUSE's content (exp2-pause.sh writes {"reason", "t", "pid"}; exp2-resume.sh may add its overrides), read
     without following a symlink and capped at PAUSE_READ_CAP bytes. Fails toward pausing: content that is missing,
-    unreadable, not a JSON object, or names a reason outside PAUSE_REASONS gives reason 'unknown'."""
-    out = {'reason': 'unknown'}
+    unreadable, not a JSON object, or names a reason outside PAUSE_REASONS gives reason 'unknown'. `complete` is False
+    when the read may be of a file still being written (empty, or not valid JSON): the caller reads it again before it
+    records the reason (#544 CI: a PAUSE read between its creation and its write)."""
+    out = {'reason': 'unknown', 'complete': True}
     try:
         fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
         try:
             raw = os.read(fd, PAUSE_READ_CAP)
         finally:
             os.close(fd)
+    except OSError:
+        return out                                            # a symlink, a folder, gone: nothing more will come
+    try:
         d = json.loads(raw.decode('utf-8'))
-    except (OSError, ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError):
+        out['complete'] = False
         return out
     if not isinstance(d, dict):
         return out
@@ -1218,7 +1225,8 @@ class OperatorPause:
         self.ended = False
         self.status_errors = 0
         self.record_errors = 0
-        self._note_key = None               # PAUSE's (mtime_ns, size) when its content was last read
+        self._note_key = None               # PAUSE's (mtime_ns, size) when its content was last read complete
+        self._pending = None                # (key, first seen) of an incomplete read, re-read on every poll
         self._written = None                # the last status written: (paused, in_flight, waiting, ended), wall
         self._halt = threading.Event()
         self._thread = None
@@ -1237,7 +1245,16 @@ class OperatorPause:
         except OSError:
             self.record_errors += 1         # counted in the summary; never a stop (the pause itself still holds)
 
-    def _read_note_locked(self, iv):
+    def _settle_reason_locked(self, iv, reason):
+        """Record the pause's reason once (its pause record, with the pause's own start time)."""
+        if 'reason' not in iv:
+            iv['reason'] = reason
+            self._record_locked({'kind': 'pause', 'wall': iv['paused'], 'reason': reason})
+
+    def _read_note_locked(self, iv, now):
+        """Read PAUSE's content when it changed. The pause holds from the moment PAUSE exists; only the reason waits
+        for a complete read: an empty or unparseable read is read again on the next poll, and becomes 'unknown' only
+        once it has stayed unchanged for PAUSE_NOTE_SETTLE_POLLS polls (or when the pause ends or stops first)."""
         try:
             st = os.lstat(self.flag)
         except OSError:
@@ -1245,10 +1262,16 @@ class OperatorPause:
         key = (st.st_mtime_ns, st.st_size)
         if key == self._note_key:
             return
-        self._note_key = key
         note = _pause_note(self.flag)
-        if 'reason' not in iv:
-            iv['reason'] = note['reason']
+        if not note['complete']:
+            if self._pending is None or self._pending[0] != key:
+                self._pending = (key, now)
+                return
+            if now - self._pending[1] < PAUSE_NOTE_SETTLE_POLLS * self.poll_s:
+                return
+        self._pending = None
+        self._note_key = key
+        self._settle_reason_locked(iv, note['reason'])
         if note.get('resume_accept_drift'):
             iv['resume_accept_drift'] = True
             if 'drift' in note:
@@ -1263,15 +1286,14 @@ class OperatorPause:
         if on and not self.paused:
             self.paused, self.since = True, now
             iv = {'paused': now, 'resumed': None, 'seconds': None}
-            self._note_key = None
-            self._read_note_locked(iv)
-            iv.setdefault('reason', 'unknown')
+            self._note_key = self._pending = None
             self.intervals.append(iv)
-            self._record_locked({'kind': 'pause', 'wall': now, 'reason': iv['reason']})
+            self._read_note_locked(iv, now)                   # the reason, once a read of PAUSE is complete
         elif on:
-            self._read_note_locked(self.intervals[-1])
+            self._read_note_locked(self.intervals[-1], now)
         elif self.paused:
             iv = self.intervals[-1]
+            self._settle_reason_locked(iv, 'unknown')         # the pause ended before a complete read
             iv['resumed'], iv['seconds'] = now, now - iv['paused']
             iv['drift_flag'] = iv['seconds'] > self.drift_flag_after_hours * 3600.0   # the PI, D5-06
             iv['pi_word_needed'] = iv['seconds'] > self.pi_word_after_hours * 3600.0
@@ -1320,6 +1342,7 @@ class OperatorPause:
             if not self.paused or self.intervals[-1].get('stopped'):
                 return
             iv = self.intervals[-1]
+            self._settle_reason_locked(iv, 'unknown')         # stopped before a complete read
             iv['stopped'] = str(why)
             self._record_locked({'kind': 'stop', 'wall': time.time(), 'reason': iv['reason'], 'why': str(why)})
 
@@ -1346,7 +1369,7 @@ class OperatorPause:
         out = []
         with self.lock:
             for i, iv in enumerate(self.intervals):
-                if iv['reason'] == 'unknown':
+                if iv.get('reason', 'unknown') == 'unknown':
                     out.append({'pause': i, 'paused': iv['paused'], 'departure': 'unknown reason', 'rule': 'D5-05'})
                 if iv.get('pi_word_needed') and not iv.get('resume_pi_ruled'):
                     out.append({'pause': i, 'paused': iv['paused'], 'seconds': iv['seconds'],
@@ -1374,7 +1397,8 @@ class OperatorPause:
         body = {'paused': self.paused, 'paused_since': self.since, 'in_flight': self.in_flight,
                 'waiting': self.waiting, 'quiescent': self.in_flight == 0,
                 'runner': 'ended' if self.ended else 'running', 'updated': now, 'pid': os.getpid(),
-                'pauses': len(self.intervals), 'reason': self.intervals[-1]['reason'] if self.paused else None,
+                'pauses': len(self.intervals),
+                'reason': self.intervals[-1].get('reason', 'pending') if self.paused else None,
                 'slug': self.slug, 'snapshot': self.snapshot, 'snapshot_sha256': self.snapshot_sha256,
                 'drift_flag_after_hours': self.drift_flag_after_hours, 'pi_word_after_hours': self.pi_word_after_hours}
         import tempfile
