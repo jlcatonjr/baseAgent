@@ -34,7 +34,10 @@ and the calls already out finish. PAUSE.status reports the calls in flight. `scr
 `exp2-resume.sh` are the operator's controls. A pause is only for an operator-side network or infrastructure change,
 never a response to replies, outcomes, breaches, retry rates or provider errors, and names its reason. A pause only
 delays calls; `pauses.jsonl` (as it happens), the summary and the journal of each run that waited record it with its
-wall times.
+wall times. The PI's rulings (D5-04..D5-08, 28 Nov 2026): paused time does not count toward the drain's limit; a pause
+over 2 hours is flagged for the drift analysis, which derives the calls, runs and blocks it affected from the calls'
+send times and pauses.jsonl, and one over 24 hours needs the PI's word to resume; a resume is refused while the pinned
+endpoint's listing differs from its snapshot, until the PI rules.
 """
 from __future__ import annotations
 
@@ -1082,38 +1085,75 @@ PAUSE_STATUS = 'PAUSE.status'
 PAUSE_POLL_S = 1.0                       # how often a waiting worker, the scheduler and the watcher look for the file
 
 
-def pause_settings():
-    """`llm.pause` (E2-15): `exclude_from_drain_deadline` (a bool, default false: paused time counts against the
-    drain's deadline, as all wall time did before E2-15). True only once the PI rules (it changes registered X19
-    text). A malformed value is refused."""
+PAUSE_DRIFT_FLAG_H = 2.0                 # the default when llm.pause names none (the PI, D5-06)
+PAUSE_PI_WORD_H = 24.0                   # the default when llm.pause names none (the PI, D5-06)
+PAUSE_KEYS = ('exclude_from_drain_deadline', 'drift_flag_after_hours', 'pi_word_after_hours', 'note')
+
+
+def _positive_hours(raw, key, default):
+    v = raw.get(key, default)
+    if not (isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and 0 < v < float('inf')):
+        raise ValueError(f'llm.pause.{key} must be a positive number of hours, not {v!r}')
+    return float(v)
+
+
+def pause_settings(require_all=False):
+    """`llm.pause` (E2-15; the PI, D5-04..D5-08, 28 Nov 2026):
+      * `exclude_from_drain_deadline` (a bool; default false when absent: paused time counts against the drain's
+        deadline, as all wall time did before E2-15). The configuration sets it true (the PI, D5-04);
+      * `drift_flag_after_hours` (default 2): a pause longer than this is flagged as it ends (D5-06); the drift
+        analysis derives what it affected from the calls' send times and pauses.jsonl;
+      * `pi_word_after_hours` (default 24): exp2-resume.sh refuses to lift a pause longer than this without the PI's
+        word (D5-06). The runner reports both in PAUSE.status, so the resume script reads the run's own values.
+    The drift flag must come before the PI's word. A malformed value, or a key outside these and `note`, is refused.
+    `require_all` (the confirmatory plan's readiness): a block that leaves out any of the three is refused, so the
+    registered run never rests on a default."""
     raw = (CFG.get('llm') or {}).get('pause')
     raw = {} if raw is None else raw
     if not isinstance(raw, dict):
         raise ValueError(f'llm.pause must be an object, not {raw!r}')
+    extra = sorted(set(raw) - set(PAUSE_KEYS))
+    if extra:
+        raise ValueError(f'llm.pause has unknown keys {extra}')
+    missing = [k for k in PAUSE_KEYS[:3] if k not in raw]
+    if require_all and missing:
+        raise ValueError(f'llm.pause must name {", ".join(missing)} (the confirmatory runs use no default)')
     v = raw.get('exclude_from_drain_deadline', False)
     if not isinstance(v, bool):
         raise ValueError(f'llm.pause.exclude_from_drain_deadline must be true or false, not {v!r}')
-    return {'exclude_from_drain_deadline': v}
+    drift = _positive_hours(raw, 'drift_flag_after_hours', PAUSE_DRIFT_FLAG_H)
+    word = _positive_hours(raw, 'pi_word_after_hours', PAUSE_PI_WORD_H)
+    if not drift < word:
+        raise ValueError(f'llm.pause.drift_flag_after_hours ({drift:g}) must be less than pi_word_after_hours '
+                         f'({word:g})')
+    return {'exclude_from_drain_deadline': v, 'drift_flag_after_hours': drift, 'pi_word_after_hours': word}
 
 
-PAUSE_REASONS = ('network-change', 'infrastructure', 'operator-other')   # exp2-pause.sh's closed list (abm F5)
+PAUSE_REASONS = ('network-change', 'infrastructure')    # exp2-pause.sh's closed list (abm F5; the PI, D5-05)
 PAUSE_RECORDS = 'pauses.jsonl'           # the runner's durable record of every pause, resume and stop (abm F4)
 PAUSE_READ_CAP = 4096                    # bytes of PAUSE's content read (abm F5)
+PAUSE_NOTE_SETTLE_POLLS = 2              # an incomplete read unchanged this many polls is settled as 'unknown'
 
 
 def _pause_note(path):
-    """PAUSE's content (exp2-pause.sh writes {"reason", "t", "pid"}; exp2-resume.sh may add its drift override), read
+    """PAUSE's content (exp2-pause.sh writes {"reason", "t", "pid"}; exp2-resume.sh may add its overrides), read
     without following a symlink and capped at PAUSE_READ_CAP bytes. Fails toward pausing: content that is missing,
-    unreadable, not a JSON object, or names a reason outside PAUSE_REASONS gives reason 'unknown'."""
-    out = {'reason': 'unknown'}
+    unreadable, not a JSON object, or names a reason outside PAUSE_REASONS gives reason 'unknown'. `complete` is False
+    when the read may be of a file still being written (empty, or not valid JSON): the caller reads it again before it
+    records the reason (#544 CI: a PAUSE read between its creation and its write)."""
+    out = {'reason': 'unknown', 'complete': True}
     try:
         fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
         try:
             raw = os.read(fd, PAUSE_READ_CAP)
         finally:
             os.close(fd)
+    except OSError:
+        return out                                            # a symlink, a folder, gone: nothing more will come
+    try:
         d = json.loads(raw.decode('utf-8'))
-    except (OSError, ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError):
+        out['complete'] = False
         return out
     if not isinstance(d, dict):
         return out
@@ -1126,6 +1166,8 @@ def _pause_note(path):
         out['resume_accept_drift'] = True
         if isinstance(d.get('drift'), str):
             out['drift'] = d['drift'][:2000]
+    if d.get('resume_pi_ruled') is True:                      # the operator's override of a long pause (D5-06)
+        out['resume_pi_ruled'] = True
     return out
 
 
@@ -1157,9 +1199,12 @@ class OperatorPause:
         even when no worker is at the gate (a run in a resume's pause, the scheduler idle); `close` joins it, records
         a stop if the runner ends while paused, and writes the final status (`runner: ended`).
     Every pause, resume and stop during a pause is appended at once, flushed and synced, to `pauses.jsonl` in the
-    journals folder (`{"kind", "wall", "reason", ...}`; a resume also carries `seconds`), beside the summary's
-    intervals. PAUSE.status (written through a fresh temporary file and os.replace) carries the pinned model's `slug`
-    and its snapshot (`snapshot`, `snapshot_sha256`), which exp2-resume.sh checks before it lifts the pause."""
+    journals folder (`{"kind", "wall", "reason", ...}`; a resume also carries `seconds`, the pause's length, and
+    `drift_flag`, true when that length exceeded `llm.pause.drift_flag_after_hours`: the PI, D5-06), beside the
+    summary's intervals, which carry the same `drift_flag`. PAUSE.status (written through a fresh temporary file and
+    os.replace) carries the pinned model's `slug` and its snapshot (`snapshot`, `snapshot_sha256`), which exp2-resume.sh
+    checks before it lifts the pause, and the run's own `drift_flag_after_hours` and `pi_word_after_hours`, which it
+    reads for the PI's-word check."""
 
     def __init__(self, jd, poll_s=None, slug=None):
         self.dir = str(jd)
@@ -1169,6 +1214,8 @@ class OperatorPause:
         self.poll_s = PAUSE_POLL_S if poll_s is None else float(poll_s)
         self.slug = slug or CFG['llm']['model']['slug']
         self.snapshot, self.snapshot_sha256 = _snapshot_of(self.slug)
+        ps = pause_settings()                                 # the run's own thresholds (the PI, D5-06)
+        self.drift_flag_after_hours, self.pi_word_after_hours = ps['drift_flag_after_hours'], ps['pi_word_after_hours']
         self.lock = threading.Lock()
         self.paused = False
         self.since = None
@@ -1178,7 +1225,8 @@ class OperatorPause:
         self.ended = False
         self.status_errors = 0
         self.record_errors = 0
-        self._note_key = None               # PAUSE's (mtime_ns, size) when its content was last read
+        self._note_key = None               # PAUSE's (mtime_ns, size) when its content was last read complete
+        self._pending = None                # (key, first seen) of an incomplete read, re-read on every poll
         self._written = None                # the last status written: (paused, in_flight, waiting, ended), wall
         self._halt = threading.Event()
         self._thread = None
@@ -1197,7 +1245,16 @@ class OperatorPause:
         except OSError:
             self.record_errors += 1         # counted in the summary; never a stop (the pause itself still holds)
 
-    def _read_note_locked(self, iv):
+    def _settle_reason_locked(self, iv, reason):
+        """Record the pause's reason once (its pause record, with the pause's own start time)."""
+        if 'reason' not in iv:
+            iv['reason'] = reason
+            self._record_locked({'kind': 'pause', 'wall': iv['paused'], 'reason': reason})
+
+    def _read_note_locked(self, iv, now):
+        """Read PAUSE's content when it changed. The pause holds from the moment PAUSE exists; only the reason waits
+        for a complete read: an empty or unparseable read is read again on the next poll, and becomes 'unknown' only
+        once it has stayed unchanged for PAUSE_NOTE_SETTLE_POLLS polls (or when the pause ends or stops first)."""
         try:
             st = os.lstat(self.flag)
         except OSError:
@@ -1205,14 +1262,22 @@ class OperatorPause:
         key = (st.st_mtime_ns, st.st_size)
         if key == self._note_key:
             return
-        self._note_key = key
         note = _pause_note(self.flag)
-        if 'reason' not in iv:
-            iv['reason'] = note['reason']
+        if not note['complete']:
+            if self._pending is None or self._pending[0] != key:
+                self._pending = (key, now)
+                return
+            if now - self._pending[1] < PAUSE_NOTE_SETTLE_POLLS * self.poll_s:
+                return
+        self._pending = None
+        self._note_key = key
+        self._settle_reason_locked(iv, note['reason'])
         if note.get('resume_accept_drift'):
             iv['resume_accept_drift'] = True
             if 'drift' in note:
                 iv['drift'] = note['drift']
+        if note.get('resume_pi_ruled'):
+            iv['resume_pi_ruled'] = True
 
     # -- the condition
     def _poll_locked(self):
@@ -1221,20 +1286,23 @@ class OperatorPause:
         if on and not self.paused:
             self.paused, self.since = True, now
             iv = {'paused': now, 'resumed': None, 'seconds': None}
-            self._note_key = None
-            self._read_note_locked(iv)
-            iv.setdefault('reason', 'unknown')
+            self._note_key = self._pending = None
             self.intervals.append(iv)
-            self._record_locked({'kind': 'pause', 'wall': now, 'reason': iv['reason']})
+            self._read_note_locked(iv, now)                   # the reason, once a read of PAUSE is complete
         elif on:
-            self._read_note_locked(self.intervals[-1])
+            self._read_note_locked(self.intervals[-1], now)
         elif self.paused:
             iv = self.intervals[-1]
+            self._settle_reason_locked(iv, 'unknown')         # the pause ended before a complete read
             iv['resumed'], iv['seconds'] = now, now - iv['paused']
+            iv['drift_flag'] = iv['seconds'] > self.drift_flag_after_hours * 3600.0   # the PI, D5-06
+            iv['pi_word_needed'] = iv['seconds'] > self.pi_word_after_hours * 3600.0
             self.paused, self.since = False, None
-            rec = {'kind': 'resume', 'wall': now, 'reason': iv['reason'], 'seconds': iv['seconds']}
-            if iv.get('resume_accept_drift'):
-                rec['resume_accept_drift'] = True
+            rec = {'kind': 'resume', 'wall': now, 'reason': iv['reason'], 'seconds': iv['seconds'],
+                   'drift_flag': iv['drift_flag'], 'pi_word_needed': iv['pi_word_needed']}
+            for k in ('resume_accept_drift', 'resume_pi_ruled'):
+                if iv.get(k):
+                    rec[k] = True
             self._record_locked(rec)
         self._status_locked()
         return self.paused
@@ -1274,14 +1342,39 @@ class OperatorPause:
             if not self.paused or self.intervals[-1].get('stopped'):
                 return
             iv = self.intervals[-1]
+            self._settle_reason_locked(iv, 'unknown')         # stopped before a complete read
             iv['stopped'] = str(why)
             self._record_locked({'kind': 'stop', 'wall': time.time(), 'reason': iv['reason'], 'why': str(why)})
+
+    def drift_of(self, began, ended):
+        """The pauses that a run waiting at the gate from `began` to `ended` waited across (every resumed interval that
+        overlaps it): (whether any is drift-flagged, the longest one's seconds). (False, None) when none overlaps."""
+        with self.lock:
+            hit = [iv for iv in self.intervals if iv['resumed'] is not None
+                   and iv['paused'] <= ended and iv['resumed'] >= began]
+        if not hit:
+            return False, None
+        return any(iv.get('drift_flag') for iv in hit), max(iv['seconds'] for iv in hit)
 
     def paused_seconds(self, since):
         """The paused wall time from `since` to now (every interval's overlap, the open one to now)."""
         now = time.time()
         with self.lock:
             return sum(max(0.0, min(iv['resumed'] or now, now) - max(iv['paused'], since)) for iv in self.intervals)
+
+    def departures(self):
+        """The pauses that departed from the PI's rulings, for the summary: a reason that is 'unknown' (D5-05: PAUSE gave
+        none from the closed list), and a resume of a pause longer than pi_word_after_hours with no RESUME_PI_RULED
+        recorded (D5-06; for instance PAUSE removed by hand rather than by exp2-resume.sh)."""
+        out = []
+        with self.lock:
+            for i, iv in enumerate(self.intervals):
+                if iv.get('reason', 'unknown') == 'unknown':
+                    out.append({'pause': i, 'paused': iv['paused'], 'departure': 'unknown reason', 'rule': 'D5-05'})
+                if iv.get('pi_word_needed') and not iv.get('resume_pi_ruled'):
+                    out.append({'pause': i, 'paused': iv['paused'], 'seconds': iv['seconds'],
+                                'departure': "resumed without the PI's word", 'rule': 'D5-06'})
+        return out
 
     def records(self):
         """Every pause interval of this invocation, wall times in seconds since the epoch; `resumed` None for one the
@@ -1304,8 +1397,10 @@ class OperatorPause:
         body = {'paused': self.paused, 'paused_since': self.since, 'in_flight': self.in_flight,
                 'waiting': self.waiting, 'quiescent': self.in_flight == 0,
                 'runner': 'ended' if self.ended else 'running', 'updated': now, 'pid': os.getpid(),
-                'pauses': len(self.intervals), 'reason': self.intervals[-1]['reason'] if self.paused else None,
-                'slug': self.slug, 'snapshot': self.snapshot, 'snapshot_sha256': self.snapshot_sha256}
+                'pauses': len(self.intervals),
+                'reason': self.intervals[-1].get('reason', 'pending') if self.paused else None,
+                'slug': self.slug, 'snapshot': self.snapshot, 'snapshot_sha256': self.snapshot_sha256,
+                'drift_flag_after_hours': self.drift_flag_after_hours, 'pi_word_after_hours': self.pi_word_after_hours}
         import tempfile
         tmp = None
         try:
@@ -1376,8 +1471,10 @@ class _CellGate:
         wakes it at once, and it raises Halted. Each admitted attempt is counted in flight until its receipt is
         journaled (`after_receipt`, `after_error`), or until its attempt ends without a call (a cap, a stop, an error in
         the gate); a count a raised exception left is cleared at the run's next attempt or its end (`run_ended`).
-        `open_block` refuses while paused. With `llm.pause.exclude_from_drain_deadline` true, the paused time since a
-        drain began extends its deadline (default false: wall time, as before).
+        `open_block` refuses while paused. With `llm.pause.exclude_from_drain_deadline` true (the configuration's, the
+        PI, D5-04), the paused time since a drain began extends its deadline (false when absent: wall time). A resume
+        line carries `drift_flag` and `pause_s` (D5-06), a convenience only: the drift analysis derives what a pause
+        affected from the calls' send times and pauses.jsonl, and a run that did not wait at the gate has no mark.
     Subclasses supply the ledger: `_reserve(run, rid, usd)` (None at the cap) and `_settle(req, recv)`."""
     drain_on_breach = False
 
@@ -1461,7 +1558,7 @@ class _CellGate:
 
     def _drain_limit(self):
         """The drain's deadline as it stands now: `drain_deadline`, plus the operator's paused time since the drain
-        began when `llm.pause.exclude_from_drain_deadline` is true (E2-15; default false, until the PI rules)."""
+        began when `llm.pause.exclude_from_drain_deadline` is true (E2-15; the PI, D5-04; false when absent)."""
         if self.drain_deadline is None:
             return None
         if self.pause is None or not pause_settings()['exclude_from_drain_deadline']:
@@ -1551,7 +1648,10 @@ class _CellGate:
                 ctl.wait_end()
                 now = time.time()
                 kind = 'resume' if getattr(self._tl, 'in_flight', False) else 'stop'
-                self._journal_pause(run, {'kind': kind, 'rid': rid, 'wall': now, 'waited_s': now - began})
+                rec = {'kind': kind, 'rid': rid, 'wall': now, 'waited_s': now - began}
+                if kind == 'resume':                          # a convenience mark (D5-06); pauses.jsonl decides
+                    rec['drift_flag'], rec['pause_s'] = ctl.drift_of(began, now)
+                self._journal_pause(run, rec)
 
     # -- the cell of a call
     @staticmethod
@@ -2075,6 +2175,7 @@ def pilot_run(p, key, journal_dir=None, workers=1, blocks_in_flight=1):
             summary = _pilot_summary(p, gates, ran, todo, skipped, jd, workers, blocks_in_flight, stops)
             summary['pauses'] = hold.records()                # E2-15: every pause and resume, with wall times
             summary['pause_record_errors'] = hold.record_errors + hold.status_errors
+            summary['pause_departures'] = hold.departures()     # E2-15: D5-05 and D5-06 departures
             _write_summary(jd, summary)                    # the operator's copy (stdout is a terminal)
         first = next((e for e in errs if e is not None), None)
         if first is not None:
@@ -2125,8 +2226,8 @@ STOPPING_RULES = {
                     'otherwise (the PI, 24 Nov 2026)'),
     'operator_pause': ('the operator may pause the runner (a PAUSE file in its journals folder; E2-15) only for an '
                        'operator-side network or infrastructure change, never in response to replies, outcomes, '
-                       'breaches, retry rates or provider errors; each pause names its reason (network-change, '
-                       'infrastructure or operator-other; unknown when PAUSE gives none). No new block opens, no '
+                       'breaches, retry rates or provider errors; each pause names its reason (network-change or '
+                       'infrastructure; unknown when PAUSE gives none) (the PI, D5-05). No new block opens, no '
                        'queued run starts, and every run waits before its next attempt, holding no reservation, while '
                        'the calls in flight finish. A pause only delays calls: none is skipped, repeated or changed, '
                        'and it adds no failed attempt, resume or provider stop. A run in a provider-stop resume\'s '
@@ -2134,10 +2235,16 @@ STOPPING_RULES = {
                        'pause" in provider_stop means after at least that pause. A full stop during a pause still '
                        'stops every run at once. Every pause, resume and stop during a pause is recorded with its wall '
                        'times and reason in pauses.jsonl as it happens, in the summary and in the journal of each run '
-                       'that waited. The pause is lifted only after the pinned endpoint is checked against its '
-                       'snapshot; a blocking change keeps it until the PI rules. Paused time counts against the '
-                       'drain\'s time limit unless llm.pause.exclude_from_drain_deadline is true (recorded in the plan '
-                       'as `pause`; false until the PI rules)'),
+                       'that waited. A pause longer than llm.pause.drift_flag_after_hours (2 h) is flagged in '
+                       'pauses.jsonl for the drift analysis, which uses each call\'s actual send time and derives the '
+                       'calls, runs and blocks a pause affected from those times and pauses.jsonl, with a sensitivity '
+                       'check that drops every block split by a pause; a pause longer than '
+                       'llm.pause.pi_word_after_hours (24 h) is lifted only with the PI\'s word (the PI, D5-06, '
+                       'D5-07); an unknown reason, and a resume of such a pause without the PI\'s word recorded, are '
+                       'counted in the summary as departures. The pause is lifted only after the pinned endpoint is checked against its snapshot; a '
+                       'blocking change keeps it until the PI rules (D5-08). Paused time does not count toward the '
+                       'drain\'s time limit: llm.pause.exclude_from_drain_deadline is true (the PI, D5-04; recorded '
+                       'in the plan as `pause`)'),
 }
 
 
@@ -2219,6 +2326,10 @@ def confirmatory_plan(blocks, code_sha256=None):
                            '(the PI, 24 Nov: long enough for the open blocks to finish)')
     if len(resume_pauses()) != CONFIRMATORY_RETRIES:
         reasons.append(f'llm.resume.pauses_s must give one pause for each of the {CONFIRMATORY_RETRIES} resumes')
+    try:
+        pause_settings(require_all=True)                      # E2-15: the PI's values, never a default (D5-04, D5-06)
+    except ValueError as e:
+        reasons.append(str(e))
     reasons = sorted(set(reasons))
     shape = dict(item=CONFIRMATORY_ITEM, namespace='confirmatory', world=world, periods=CFG['periods_per_run'],
                  blocks=bl, seeds={str(b): block_seed(b) for b in bl},
@@ -2418,7 +2529,8 @@ def confirmatory_run(p, key, journal_dir=None):
                            halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd),
                            complete=complete, comparison_blocks=comparison_blocks(complete),
                            runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd),
-                           pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors)
+                           pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors,
+                           pause_departures=hold.departures())
             _write_summary(jd, summary)
     return summary
 

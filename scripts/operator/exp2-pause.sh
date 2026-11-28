@@ -3,7 +3,9 @@
 # network can be changed with no model call in flight (E2-15; the operator, 27 Nov 2026).
 #
 # When. Pause only for an operator-side network or infrastructure change: never in response to replies, outcomes,
-# breaches, retry rates or provider errors (@abm-methodology-expert, F5). Every pause names its reason.
+# breaches, retry rates or provider errors (@abm-methodology-expert, F5; the PI, D5-05, 28 Nov 2026). Every pause
+# names its reason. A pause longer than 2 hours flags its runs for the drift analysis, and one longer than 24 hours
+# needs the PI's word to resume (D5-06; exp2-resume.sh enforces it).
 #
 # What it does. It creates the file PAUSE in the run's journals folder, holding {"reason", "t", "pid"} as JSON, then
 # waits, printing the runner's PAUSE.status (calls in flight, runs waiting), until the runner reports no call in
@@ -19,14 +21,14 @@
 #     <main checkout>/tmp/exp2-planning-pilot/journals/<12 hex>   (the pilot)
 #     <main checkout>/tmp/exp2-confirmatory/journals/<12 hex>     (the confirmatory runs)
 #   It is resolved with `pwd -P` first; a symlinked folder, and any other folder, is refused.
-#   <reason> is one of: network-change, infrastructure, operator-other.
+#   <reason> is one of: network-change, infrastructure (the PI, D5-05: there is no other reason).
 #   EXP2_PYTHON: the interpreter that reads PAUSE.status (default: python3 on your PATH), run with -I.
 #   EXP2_PAUSE_WAIT_S: how often it reads PAUSE.status (default 0.5 s); leave it unset (the tests set it lower).
 #
 # Ctrl-C stops the waiting only: PAUSE stays in place and the run stays paused. If PAUSE exists already, the script
 # does not touch it and waits for quiescence. A status counts only if the runner wrote it after PAUSE was made (its
 # `updated` is later than PAUSE's mtime), so a status an earlier run left behind is ignored (@security F1). It reads no
-# key and makes no network call. It writes only PAUSE.
+# key and makes no network call. It writes only PAUSE, whole, through a temporary file in the same folder.
 [[ $- == *p* ]] || { printf 'STOP: run it as /bin/bash -p <path>\n' >&2; exit 1; }
 set -euo pipefail
 die() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
@@ -42,14 +44,14 @@ WAIT_S="${EXP2_PAUSE_WAIT_S:-0.5}"   # how often it reads PAUSE.status, in secon
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export GIT_TERMINAL_PROMPT=0
 
-USAGE="usage: /bin/bash -p $0 <journals folder> <network-change|infrastructure|operator-other>
+USAGE="usage: /bin/bash -p $0 <journals folder> <network-change|infrastructure>
   pause only for an operator-side network or infrastructure change; never in response to replies, outcomes,
   breaches, retry rates or provider errors"
 [[ $# -eq 2 ]] || die "$USAGE"
 ARG="$1"; REASON="$2"
 case "$REASON" in
-  network-change|infrastructure|operator-other) ;;
-  *) die "the reason must be network-change, infrastructure or operator-other, not '${REASON}'
+  network-change|infrastructure) ;;
+  *) die "the reason must be network-change or infrastructure, not '${REASON}'
 $USAGE" ;;
 esac
 
@@ -75,9 +77,22 @@ if [[ -e "$FLAG" ]]; then
 fi
 T0="$("$PY" -I -c 'import time; print(repr(time.time()))')" || die "cannot read the clock"
 if [[ "$EXISTED" == 0 ]]; then
-  NOTE="$("$PY" -I -c 'import json, sys, time; print(json.dumps({"reason": sys.argv[1], "t": time.time(), "pid": int(sys.argv[2])}, sort_keys=True))' "$REASON" "$$")" \
-    || die "cannot write the reason"
-  ( set -C; printf '%s\n' "$NOTE" > "$FLAG" ) || die "cannot create $FLAG"
+  # Written whole to a temporary file in the folder, then linked to PAUSE in one step (the link fails if PAUSE exists),
+  # so the runner never reads an empty or partial PAUSE (#544 CI).
+  "$PY" -I -c '
+import json, os, sys, tempfile, time
+flag, reason, pid = sys.argv[1], sys.argv[2], int(sys.argv[3])
+note = json.dumps({"reason": reason, "t": time.time(), "pid": pid}, sort_keys=True) + "\n"
+fd, tmp = tempfile.mkstemp(prefix=".PAUSE.new.", dir=os.path.dirname(flag))
+try:
+    with os.fdopen(fd, "w") as f:
+        f.write(note)
+        f.flush()
+        os.fsync(f.fileno())
+    os.link(tmp, flag)
+finally:
+    os.unlink(tmp)
+' "$FLAG" "$REASON" "$$" || die "cannot create $FLAG"
   printf 'PAUSE created in %s (reason %s)\n' "$JD" "$REASON"
 fi
 echo "waiting for every call in flight to finish (Ctrl-C stops the waiting; the run stays paused)"
