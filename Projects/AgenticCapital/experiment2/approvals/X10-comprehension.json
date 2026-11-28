@@ -2,43 +2,36 @@
  "item": "X10",
  "go": {
   "by": "Jim (operator)",
-  "date": "2026-11-26",
-  "channel": "in session, through the decision interface: 'Yes, all four' (P-bc, P-d, P-a and the X27 probe; D5-01); and, in session the same day, the X10 cap of $4.93 on the operator's machine, the battery run through scripts/operator/run-exp2-pinned.sh (ITEM=X10), the plans in the order P-bc, P-d, P-a"
+  "date": "2026-11-27",
+  "channel": "in session, through the decision interface: 'Yes, all four' (D5-01); the X10 cap of $4.93 on the operator's machine, the plans in the order P-bc, P-d, P-a; Kevin's word to complete the runs (D5-02); Jim, 27 Nov, in session: 'Proceed with the four approved runs now.'"
  },
  "d26": {
   "by": "Kevin (PI)",
   "date": "2026-11-26",
-  "channel": "email relayed by Jim in session (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/email-2026-11-26-d26-battery-and-probe.md on dev/main; decisions.csv D5-01): 'D26: P-bc approve   P-d approve   P-a approve   probe approve', the four hashes reproduced at 7129ed64 with Python 3.11.15, 'The battery plans under the $5 X10 cap'"
+  "channel": "email relayed by Jim in session (Projects/AgenticCapital/integration/kevin-answers-2026-11-19/email-2026-11-26-d26-battery-and-probe.md on dev/main; decisions.csv D5-01, D5-02): 'D26: P-bc approve   P-d approve   P-a approve   probe approve', the four hashes reproduced at 7129ed64 with Python 3.11.15"
  },
  "spend_cap_usd": 4.93,
- "plan_sha256": "93d860c5247fa6c832e427ded001adb1a8c496ad6ac32fdfdc08c08d1a881181",
- "security_row": "2026-11-27T00:30:37Z",
+ "plan_sha256": "2a8c3ecf56053d4f806367655c9bbc65ca6e48d8f646537608beca802725941c",
+ "security_row": "2026-11-27T22:36:28Z",
+ "first_reply_max_completion_tokens": 4096,
  "plan": {
-  "name": "P-bc",
-  "command": "python experiments/exp2/comprehension_pilot.py --setting medium --seam cda.zi.choose --kind all --n 3 --live",
-  "calls": 960,
-  "total_worst_case_usd": 2.174,
+  "name": "P-d",
+  "command": "python experiments/exp2/comprehension_pilot.py --setting default --live",
+  "calls": 1056,
+  "total_worst_case_usd": 2.3451,
   "setting": {
-   "medium": {
-    "reasoning": {
-     "effort": "medium"
-    },
+   "default": {
     "max_tokens": 4096
    }
   },
-  "n": 3,
-  "seams": [
-   "cda.zi.choose"
-  ],
-  "kinds": "all",
-  "computed_on": "dev/main 7129ed64 (by baseagent-a7, twice, on a clean detached checkout; by the PI with Python 3.11.15) and again at dev/main 586721ec (the battery's plans hash the configuration and their own files, not the commit)",
+  "computed_on": "dev/main 7129ed64 (baseagent-a7, twice; the PI with Python 3.11.15) and dev/main 35a3c085 (baseagent-a7, after #533); re-checked at the sync commit that brings this file into dev/main before the run",
   "drift_check": "python experiments/harness/check_snapshot_drift.py --pinned openai/gpt-6-luna (must exit 0)"
  },
- "cap_scope": "the cap bounds this machine's X10 ledger (tmp/exp2-comprehension/ledger.jsonl in the operator's main checkout, empty before P-bc), which P-bc, P-d and P-a share (worst cases $4.5761 together). It is $5 less the PI's spend on plans 1 and 2 on his own machine ($0.0455 + $0.0239 = $0.0694), rounded down to $4.93, so the whole X10 spend stays within $5 provided no further X10 spend is made on the PI's machine while this cap stands (@security row 2026-11-27T00:30:37Z, condition 4)",
- "scope": "one live run of this plan (resumes of the same run included), by the operator (Jim), in a terminal, on the OpenRouter key the PI gave him (openrouter_API_KEY in the main checkout's .env; key check passed, HTTP 200: the operator, in session, 26 Nov 2026), through scripts/operator/run-exp2-pinned.sh with ITEM=X10 at the dev/main commit that synced this file in from main",
+ "cap_scope": "the same X10 ledger and $4.93 cap as P-bc (tmp/exp2-comprehension/ledger.jsonl in the operator's main checkout), shared by P-bc, P-d and P-a (worst cases $4.5761 together); the whole X10 spend stays within $5 provided no further X10 spend is made on the PI's machine while this cap stands",
+ "scope": "one live run of this plan (resumes of the same run included), by the operator (Jim), in a terminal, on the OpenRouter key the PI gave him, through scripts/operator/run-exp2-pinned.sh with ITEM=X10 at the dev/main commit that synced this file in from main; the run stops after the first reply if its completion_tokens reach 4096 (first_reply_max_completion_tokens)",
  "replaces": {
-  "plan_sha256": "b76524c4d4d2dbddfc20d22efbe1b3b95706def5ead7035b98a4f3da99e515a0",
-  "security_row": "2026-11-20T22:33:49Z",
-  "run": "finished: all 256 calls, exit 0, 2026-11-21 at 7:44 am Eastern, no stops, no failed attempts, cost $0.0239 (the PI's email, email-2026-11-21-battery-plan2-done.md); not to be resumed"
+  "plan_sha256": "93d860c5247fa6c832e427ded001adb1a8c496ad6ac32fdfdc08c08d1a881181",
+  "security_row": "2026-11-27T00:30:37Z",
+  "run": "finished on the operator's machine on 27 Nov 2026 at 5:34 pm Eastern: all 960 planned calls recorded (960 unique), every finish_reason 'stop'; 2 failed attempts (curl exit 35, connection reset by peer, at 3:02 pm and 4:38 pm), each ending a session that was resumed with the same command; X10 ledger committed $0.0999 (962 reservations, all settled); not to be resumed"
  }
 }
