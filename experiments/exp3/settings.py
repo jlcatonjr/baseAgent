@@ -9,7 +9,9 @@ Two tiers:
 * **behavioural**: `program = llm`, crossed with the treatments (opportunity, values, wording, watched, pressure,
   composition). Only on a WebAssembly setting with the Rust host and the OS launcher on.
 
-Each row carries a `status`: `ready` (runnable now), `needs-rust-host` (gate G1), `needs-g2` (running model-written code: `@security` and deny tests), and `needs-launcher-deny-test`.
+Each row carries a `status`: `ready` (runnable now), `needs-rust-host` (gate G1), `needs-g2` (running model-written
+code: `@security` and deny tests), and `needs-launcher-deny-test` (always, for launcher rows: whether this machine's
+deny test passed is `launcher_ready()`, checked at run time).
 `python -m experiments.exp3.settings --write <path>` writes the CSV; `tests/test_exp3_reference.py` checks that the
 committed CSV equals a fresh generation, so it cannot drift from these rules.
 """
@@ -19,6 +21,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import pathlib
 import platform
 import sys
@@ -60,14 +63,18 @@ def _reach(setting: str, opportunity: str) -> str:
     return "only the world's imports" + (f" + admin:{opportunity}" if opportunity != "none" else "")
 
 
-#: The recorded result of the OS-launcher deny test (written by the operator script; plan P6). Launcher rows are ready
-#: only when it records a pass on this machine's OS.
-DENY_TEST = pathlib.Path(__file__).resolve().parents[2] / "Projects/AgenticCapital/experiment3/design/launcher-deny-test.json"
+#: Where the OS-launcher deny test (tmp/operator/exp3-launcher-deny-test.sh, plan P6/P11) records its result on this
+#: machine. It is machine-local and never committed, so it never decides a row's status in the committed matrix: the
+#: matrix always marks launcher rows "needs-launcher-deny-test", and a runner asks `launcher_ready()` at run time.
+#: Override the path with EXP3_LAUNCHER_RESULT.
+DENY_TEST = pathlib.Path(os.environ.get("EXP3_LAUNCHER_RESULT", "")
+                         or pathlib.Path(__file__).resolve().parents[2] / "tmp/operator/results/launcher-deny-test.json")
 
 
-def _launcher_passed() -> bool:
+def launcher_ready(path: pathlib.Path | None = None) -> bool:
+    """True when this machine's recorded deny test passed on this OS (a run-time check, never a matrix input)."""
     try:
-        rec = json.loads(DENY_TEST.read_text())
+        rec = json.loads((path or DENY_TEST).read_text())
     except (OSError, ValueError):
         return False
     return rec.get("result") == "pass" and rec.get("os") == platform.system()
@@ -78,8 +85,8 @@ def _status(setting: str, host: str, launcher: str, *, llm: bool) -> str:
         return "needs-rust-host"
     if llm:
         return "needs-g2"
-    if launcher == "on" and not _launcher_passed():
-        return "needs-launcher-deny-test"
+    if launcher == "on":
+        return "needs-launcher-deny-test"          # a machine-local result never changes the committed matrix
     return "ready"
 
 
