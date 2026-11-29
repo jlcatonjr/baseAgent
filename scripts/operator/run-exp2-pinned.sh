@@ -269,26 +269,30 @@ exec 3<&0                                       # a background job's stdin is /d
   "$PY" -E "$RUNNER" "$@" --live <&3 &
 child=$!
 trap 'kill -INT "$child" 2>/dev/null || true' INT TERM
+# From here on a Ctrl-C reaches this script too (the runner shares its process group, and the trap forwards SIGINT).
+# Under `set -e` a foreground command that SIGINT kills would end the script before it waits for the runner, and on
+# Linux the runner then dies of SIGHUP instead of stopping cleanly; so every foreground command below that a Ctrl-C
+# can interrupt (the poll sleeps and the gate_state substitution) carries `|| true` or a fallback.
 gone() { ! kill -0 "$child" 2>/dev/null; }
 stop_child() {     # SIGINT, then SIGTERM after 5 s, then SIGKILL after 5 more; returns once the child is gone
   local sig n
   for sig in INT TERM KILL; do
     kill -"$sig" "$child" 2>/dev/null || true
-    for ((n = 0; n < 25; n++)); do gone && break; /bin/sleep 0.2; done
+    for ((n = 0; n < 25; n++)); do gone && break; /bin/sleep 0.2 || true; done
     gone && break
   done
   wait "$child" 2>/dev/null || true
 }
 while [[ -z "$checked" ]]; do
   alive=1; gone && alive=0
-  st="$(gate_state)"
+  st="$(gate_state)" || st=wait
   case "$st" in
     stop\ *) stop_child; die "first-reply gate: ${st#stop }; the run was stopped (going on needs the PI's word)" ;;
     ok\ *) echo "first-reply gate: the first reply used ${st#ok } completion tokens (<= $FIRST_MAX); the run goes on"
           checked=1 ;;
   esac
   [[ -n "$checked" || "$alive" == 1 ]] || break
-  /bin/sleep 0.2
+  /bin/sleep 0.2 || true
 done
 rc=0
 while :; do                                     # a trapped signal interrupts `wait`; wait again until the child is gone
