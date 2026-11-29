@@ -57,15 +57,21 @@ X10_STUB = STUB + """
 import json, pathlib, signal, time
 if os.environ.get("FAKE_IGNORE_INT") == "1":
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+def _trace(what):           # diagnostics for the Linux-only Ctrl-C flake (2026-11-29): a file beside the log, never asserted on
+    if log:
+        with open(log + ".trace", "a") as f:
+            f.write("TRACE " + what + "\\n")
 if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
     def _on_int(sig, frame):
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        _trace("handler")
         if log:
             with open(log, "a") as f:
                 f.write("INTERRUPTED\\n")
         raise KeyboardInterrupt
     signal.signal(signal.SIGINT, _on_int)
 def _live():
+    _trace("live-start sigint=" + getattr(signal.getsignal(signal.SIGINT), "__name__", str(signal.getsignal(signal.SIGINT))))
     calls = pathlib.Path("tmp/exp2-comprehension") / ("calls-" + PLAN[:12] + ".jsonl")
     calls.parent.mkdir(parents=True, exist_ok=True)
     first = os.environ.get("FAKE_FIRST_TOKENS", "100")
@@ -84,6 +90,7 @@ if "--live" in sys.argv:
     try:
         _live()
     except KeyboardInterrupt:
+        _trace("except")
         sys.exit(130)
 """
 
@@ -568,7 +575,9 @@ def test_first_reply_over_bound_stops_a_runner_ignoring_sigint(tmp_path):
 def test_ctrl_c_stops_the_watched_runner(tmp_path):
     repo, rc, out, rows = _x10_live(tmp_path, "100", ctrl_c_after=b"the run goes on", FAKE_MORE="200")
     assert rc != 0 and "LIVE DONE" not in out, out[-1500:]
-    assert "INTERRUPTED" in repo.runner_calls(), out[-1500:]
+    trace = pathlib.Path(str(repo.log) + ".trace")
+    assert "INTERRUPTED" in repo.runner_calls(), (f"rc={rc}\ntrace: {trace.read_text() if trace.exists() else '(none)'}\n"
+                                                  + out[-1500:])
     assert len(rows) < 100
 
 
