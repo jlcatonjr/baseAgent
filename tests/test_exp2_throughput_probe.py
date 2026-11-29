@@ -390,9 +390,14 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # registration draft's §9 (a confirmatory gate source). No X27 plan is involved. CONF_SHAPE and CONF_PINNED re-recorded
 # on the methodology review of #544: STOPPING_RULES['operator_pause'] and the registration draft now define the split
 # block, derive the drift flag from send times and pauses.jsonl, and count departures; PILOT_PINNED is unchanged.
-PILOT_PINNED = "caa590c56894c79944d1c2cf315f98f4f2e09fa56699733b1377ab41939f5dcb"
-CONF_SHAPE = "96f1cda5ed4a251f0aae6a54fa9bbc7d4371bd825a6693e40310e195c7f7e737"
-CONF_PINNED = "ab7e2e26ffcc2732f1a3e18821ac30774a3fe67d513a197f8a040bf589b91647"
+# All three re-recorded at the battery freeze (E2-4, EP5, 28 Nov 2026; D5-11..D5-13): the configuration (a gate source
+# of both plans) empties pending_decisions and fills the pins, script.python, the caps, the confirmatory level and the
+# per-call bounds; the confirmatory shape also takes the caps and the registration draft (a confirmatory gate source).
+# The X27 probe (plan 0d2082c1) and the X10 battery were complete before it. All three re-recorded again on the
+# methodology review of #547: the configuration's concurrency note and the registration draft (§2, §7, §9, §12, §13).
+PILOT_PINNED = "14c85de03dc4834b1258fa722ad6d7d98614ed82976bb2fa077e1fbfffcae079"
+CONF_SHAPE = "96c4a93f26621c38fbad2c865a4163601b807bbfbdeffd95624021b9964ed29e"
+CONF_PINNED = "1d98a1bb8ce8d12f036a6b40444c676287458c272b9afd84651d08ae0a857283"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

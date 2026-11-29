@@ -126,6 +126,24 @@ code; its paid runs are gated by approvals on `main`, never by the release itsel
   has stayed unchanged for two polls, or the pause ends first (a read between creation and write had recorded a false
   `unknown` departure in CI). The pause itself still holds the moment `PAUSE` appears. The config change moves the planning pilot's and the confirmatory
   plan's hashes. The X10 battery (P-bc, P-d, P-a) was complete before it.
+- **The battery freeze** (E2-4, EP5; the operator's decisions of 28 November 2026). The Experiment 2 config's
+  `pending_decisions` is empty: X18 (reasoning off for the confirmatory cells) and X10 (the card frozen as it is, the
+  comprehension battery complete) are recorded. It fills `script.pins` (the twelve cells' `template_sha256`, four
+  distinct cards; tools off, draws aligned), `script.python` 3.12.7, the caps per run (`none` $1.10, `medium` $7.50,
+  `spend_cap_usd_per_run` $7.50; worst-case runs $1.01 and $7.06), the confirmatory level (48 workers with 3 blocks in
+  flight, lowered from the throughput probe's clean 48 with 12 so that the worst-case drain, 44.8 h, stays within the
+  48-hour limit; a departure from X27, recorded in the registration's §12 pending the PI's written approval) and the
+  per-call bounds (`none` 15.031 s, `medium` 35.829 s, the probe's worst observed at plan
+  `0d2082c1`, provisional until the planning pilot re-derives them). `signature_keys` stays empty, so the approval is
+  valid only on `origin/main`. `draft` stays true until the counts (E2-6). The confirmatory dry run is now ready. A
+  new test refuses an approval missing the PI or the operator (X24). The driver's X29 docstrings say X29 is adopted
+  (text only). The registration draft records the pins, level, bounds and caps, and lists the permutation test's seed
+  integer as open. After the methodology review: the registration poses the X23 calendar's level to the PI before the
+  planning pilot (proposed: the runs' 48 with 3), proposes the calendar's method (simulating the runs' schedule from
+  the pilot's per-run times) and order, and a rule for B if the re-derived bound breaks the drain limit (a new test
+  shows such a plan is refused); it reports the comprehension battery's extension runs (P-a, P-d, P-bc) and the old
+  legal question's misses by side, as a result. The config change moves the planning pilot's and the confirmatory
+  plan's hashes.
 
 ### Fixed
 - The battery fsyncs each pool row before it counts (#478), and redacts key fragments from captured text (#494).

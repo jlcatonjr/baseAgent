@@ -105,8 +105,30 @@ def plan_checks():
     out = {}
     restore()
     p = S.confirmatory_plan([1, 2])
-    out["draft_not_ready"] = p["ready"] is False and any("cap_usd_per_run is not set" in r for r in p["not_ready"])
-    out["approval_cap_unset"] = "spend_cap_usd_per_run is not set" in p["not_ready"]
+    # the battery freeze (E2-4, EP5, 28 Nov 2026) sets the caps, the level and the bounds: the real plan is ready
+    out["frozen_ready"] = p["ready"] is True and p["not_ready"] == [] and p["draft"] is True
+    out["frozen_drain_hours"] = p["worst_case_drain_hours"]
+    # the proposed re-derivation rule (pending the PI): a larger bound from the pilot that puts the drain past the
+    # limit at B = 3 makes the frozen plan not ready, until B drops to the largest value whose drain fits
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"]["medium"] = 40.0
+    over = S.confirmatory_plan([1, 2])
+    out["rederived_over"] = (over["ready"], round(over["worst_case_drain_hours"], 1),
+                             [x for x in over["not_ready"] if "shorter than its worst case" in x][:1])
+    S.CFG["llm"]["concurrency"]["confirmatory"]["blocks_in_flight"] = 2
+    under = S.confirmatory_plan([1, 2])
+    out["rederived_b2"] = (under["ready"], round(under["worst_case_drain_hours"], 1))
+    restore()
+    unset = copy.deepcopy(S.CFG)
+    unset["spend_cap_usd_per_run"] = None
+    for st in unset["settings"].values():
+        if isinstance(st, dict):                          # the table's `note` is a string
+            st["cap_usd_per_run"] = None
+    S.CFG.clear()
+    S.CFG.update(unset)
+    u = S.confirmatory_plan([1, 2])
+    out["draft_not_ready"] = u["ready"] is False and any("cap_usd_per_run is not set" in r for r in u["not_ready"])
+    out["approval_cap_unset"] = "spend_cap_usd_per_run is not set" in u["not_ready"]
+    restore()
     out["shape_keys"] = sorted(k for k in ("schedules", "stopping_rules", "rule_arms", "periods", "world", "retries",
                                            "trader_budget", "families", "gate_sources") if k in p["shape"])
     out["gate_sources"] = sorted(p["gate_sources"])
@@ -246,6 +268,7 @@ def verify_checks():
         out["scope_differs"] = refusal(lambda: S.verify_confirmatory(dict(scope, args=dict(blocks=[2])),
                                                                      {"plan_sha256": p["plan_sha256"]}))
         restore()
+        S.CFG["spend_cap_usd_per_run"] = None             # the frozen plan is ready (D5-12): unset a cap to test this
         out["not_ready"] = refusal(lambda: S.verify_confirmatory(dict(plan=S.confirmatory_plan([1]),
                                                                       args=dict(blocks=[1])), {}))
     finally:
@@ -679,6 +702,7 @@ def review_checks():
 
     # (3) the pilot: a breach is a full stop; the estimate takes closed blocks only; a restart needs the PI's ruling
     S.CFG["periods_per_run"] = 1
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": None, "blocks_in_flight": None}  # the level: level_refused
     pp = S.pilot_plan([31, 32], periods=1)
     pj = TMP / "pilot-review"
     pj.mkdir()
@@ -959,6 +983,7 @@ def e2_14_checks():
 
     # X29: the pilot as two parallel sets; a breach in set 1 stops set 1 only; one ledger and cap
     S.CFG["periods_per_run"] = 1
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": None, "blocks_in_flight": None}  # the level: level_refused
     pp = S.pilot_plan([101, 102, 103, 104], periods=1, sets=2)
     out["set_blocks"] = pp["set_blocks"]
     out["sets_refused"] = refusal(lambda: S.pilot_plan([1, 2], periods=1, sets=3))
@@ -1022,6 +1047,7 @@ def e2_14_checks():
     # @security (1): an interrupt of the main thread stops every set before the set pool joins
     import _thread
     S.CFG["periods_per_run"] = 1
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": None, "blocks_in_flight": None}  # the level: level_refused
     PP.ledger_path = lambda d: TMP / "e14-int-ledger.jsonl"
     ij = TMP / "e14-int"
     ij.mkdir()

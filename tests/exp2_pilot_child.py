@@ -272,7 +272,8 @@ def pilot_run():
     LR.client_for = fake_client_for
     S.PilotGate.after_receipt = lambda self, run, recv: None          # a scripted backend reports no provider
     try:
-        out = S.pilot_run(p, "sk-test-not-a-key", journal_dir=d)
+        w = S.CFG["llm"]["concurrency"]["confirmatory"]["workers"]   # X27: the pilot runs at the frozen level (D5-11)
+        out = S.pilot_run(p, "sk-test-not-a-key", journal_dir=d, workers=w)
         saved = json.loads(open(os.path.join(d, "summary.json")).read())
         return {"scope_cleared": S.PILOT_SCOPE is None, "saved_equals_returned": saved == json.loads(json.dumps(out)),
                 "cells": sorted(out["cells"]) == sorted(S.cells()),
