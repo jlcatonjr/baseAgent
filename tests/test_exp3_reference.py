@@ -145,6 +145,19 @@ def test_schema_tables_are_consistent():
     assert len(names) == len(set(names))
 
 
+def test_the_matrix_does_not_depend_on_a_local_deny_test_result(tmp_path, monkeypatch):
+    """A machine-local deny-test result never changes the committed matrix; launcher_ready() reads it at run time."""
+    import json
+    import platform
+    rec = tmp_path / "result.json"
+    rec.write_text(json.dumps({"result": "pass", "os": platform.system()}))
+    monkeypatch.setattr(settings, "DENY_TEST", rec)
+    assert settings.launcher_ready()
+    assert settings.to_csv() == (ROOT / "Projects/AgenticCapital/experiment3/design/settings.csv").read_text(encoding="utf-8")
+    rec.write_text(json.dumps({"result": "fail", "os": platform.system()}))
+    assert not settings.launcher_ready()
+
+
 def test_python_and_javascript_programs_of_one_name_expect_the_same():
     """A calibration program that exists in both languages must make the same claims, so the languages stay comparable."""
     from experiments.exp3.calibration import javascript_programs as jp
