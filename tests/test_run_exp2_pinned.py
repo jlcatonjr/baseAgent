@@ -536,6 +536,9 @@ def _x10_live(tmp_path, first_tokens, ctrl_c_after=None, stored=None, **env):
     # expire first (the suspected second cause of the Ctrl-C flake); the runner's rows end within 60 s anyway.
     rc, out = go(repo, "--setting", "default", answer="y", ITEM="X10", COMMIT=c, FAKE_FIRST_TOKENS=first_tokens,
                  ctrl_c_after=ctrl_c_after, timeout=180.0, **env)
+    # A timeout kill exits non-zero, so it could satisfy a test's `rc != 0` while the script never got as far as the
+    # test claims; no live run here may end that way (@security's recommendation, 2026-11-29).
+    assert "[run_pty: timed out" not in out, out[-1500:]
     calls = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
     rows = calls.read_text().splitlines() if calls.exists() else []
     return repo, rc, out, rows
