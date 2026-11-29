@@ -46,12 +46,25 @@ if os.environ.get("FAKE_RUNNER_FAIL") == "1":
 
 # The X10 stub's live run writes calls rows to tmp/exp2-comprehension/calls-<plan sha12>.jsonl, as the real runner
 # does: the first with FAKE_FIRST_TOKENS completion tokens ("none" leaves the key out), then FAKE_MORE further rows,
-# one every 0.3 s. It installs no SIGINT handler of its own (as the real runner installs none): Python's default
-# KeyboardInterrupt is caught at top level only to log it. FAKE_IGNORE_INT=1 makes it ignore SIGINT.
+# one every 0.3 s. FAKE_IGNORE_INT=1 makes it ignore SIGINT.
+# Logging the interrupt: one Ctrl-C reaches the runner twice (from the terminal, since it shares the script's process
+# group, and from the script's own `kill -INT`), and a second KeyboardInterrupt raised while the first is being logged
+# lost the record in about 1 run in 8 under a double-SIGINT stress test (the flake seen in CI on 2026-11-28/29). So the
+# fake logs the first SIGINT in a handler that first ignores further ones. It installs that handler only when SIGINT
+# reaches Python with its default handler, as the shim arranges; a runner that inherited an ignored SIGINT (a broken
+# shim) still ignores it, and the tests that check the shim still fail.
 X10_STUB = STUB + """
 import json, pathlib, signal, time
 if os.environ.get("FAKE_IGNORE_INT") == "1":
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
+    def _on_int(sig, frame):
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if log:
+            with open(log, "a") as f:
+                f.write("INTERRUPTED\\n")
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGINT, _on_int)
 def _live():
     calls = pathlib.Path("tmp/exp2-comprehension") / ("calls-" + PLAN[:12] + ".jsonl")
     calls.parent.mkdir(parents=True, exist_ok=True)
@@ -71,9 +84,6 @@ if "--live" in sys.argv:
     try:
         _live()
     except KeyboardInterrupt:
-        if log:
-            with open(log, "a") as f:
-                f.write("INTERRUPTED\\n")
         sys.exit(130)
 """
 
