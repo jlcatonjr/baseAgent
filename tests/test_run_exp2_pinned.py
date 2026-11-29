@@ -166,7 +166,11 @@ class Repo:
 
 def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0, ctrl_c_after: bytes | None = None):
     """Run argv under a pseudo-terminal (controlling tty); type `answer` when a [y/N] prompt appears, and Ctrl-C once
-    `ctrl_c_after` has appeared in the output."""
+    `ctrl_c_after` has appeared in the output. Two diagnostic lines are appended to the returned output (each test's
+    assertions name text the script prints, which these never match): when the Ctrl-C was sent, and whether the
+    timeout killed the script, so a failure in CI says which happened."""
+    start = time.monotonic()
+    notes = []
     pid, fd = pty.fork()
     if pid == 0:                                                  # child
         try:
@@ -189,17 +193,20 @@ def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0, ctrl_c_
             sent = True
         if ctrl_c_after is not None and ctrl_c_after in buf:
             os.write(fd, b"\x03")                                    # the terminal's SIGINT to the foreground group
+            notes.append(f"[run_pty: ^C sent at {time.monotonic() - start:.1f} s]")
             ctrl_c_after = None
     else:
         os.kill(pid, 9)
+        notes.append(f"[run_pty: timed out after {timeout:.0f} s; the script was killed]")
     _, status = os.waitpid(pid, 0)
     os.close(fd)
-    return os.waitstatus_to_exitcode(status), buf.decode("utf-8", "replace").replace("\r\n", "\n")
+    out = buf.decode("utf-8", "replace").replace("\r\n", "\n")
+    return os.waitstatus_to_exitcode(status), out + "".join("\n" + n for n in notes)
 
 
-def go(repo: Repo, *args, answer=None, ctrl_c_after=None, **env):
+def go(repo: Repo, *args, answer=None, ctrl_c_after=None, timeout: float = 60.0, **env):
     return run_pty(["/bin/bash", "-p", str(repo.script), *args], repo.env(**env), answer=answer,
-                   ctrl_c_after=ctrl_c_after)
+                   ctrl_c_after=ctrl_c_after, timeout=timeout)
 
 
 # ---------------------------------------------------------------------------------------------------- static checks
@@ -525,8 +532,10 @@ def _x10_live(tmp_path, first_tokens, ctrl_c_after=None, stored=None, **env):
         f = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
         f.parent.mkdir(parents=True)
         f.write_text(stored)
+    # 180 s, not 60: a live run here takes a few seconds locally, but a stalled CI runner once let the 60 s limit
+    # expire first (the suspected second cause of the Ctrl-C flake); the runner's rows end within 60 s anyway.
     rc, out = go(repo, "--setting", "default", answer="y", ITEM="X10", COMMIT=c, FAKE_FIRST_TOKENS=first_tokens,
-                 ctrl_c_after=ctrl_c_after, **env)
+                 ctrl_c_after=ctrl_c_after, timeout=180.0, **env)
     calls = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
     rows = calls.read_text().splitlines() if calls.exists() else []
     return repo, rc, out, rows
@@ -555,8 +564,8 @@ def test_first_reply_over_bound_stops_a_runner_ignoring_sigint(tmp_path):
 
 def test_ctrl_c_stops_the_watched_runner(tmp_path):
     repo, rc, out, rows = _x10_live(tmp_path, "100", ctrl_c_after=b"the run goes on", FAKE_MORE="200")
-    assert rc != 0 and "LIVE DONE" not in out
-    assert "INTERRUPTED" in repo.runner_calls()
+    assert rc != 0 and "LIVE DONE" not in out, out[-1500:]
+    assert "INTERRUPTED" in repo.runner_calls(), out[-1500:]
     assert len(rows) < 100
 
 
