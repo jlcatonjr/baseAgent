@@ -46,13 +46,28 @@ if os.environ.get("FAKE_RUNNER_FAIL") == "1":
 
 # The X10 stub's live run writes calls rows to tmp/exp2-comprehension/calls-<plan sha12>.jsonl, as the real runner
 # does: the first with FAKE_FIRST_TOKENS completion tokens ("none" leaves the key out), then FAKE_MORE further rows,
-# one every 0.3 s. It installs no SIGINT handler of its own (as the real runner installs none): Python's default
-# KeyboardInterrupt is caught at top level only to log it. FAKE_IGNORE_INT=1 makes it ignore SIGINT.
+# one every 0.3 s. FAKE_IGNORE_INT=1 makes it ignore SIGINT.
+# Logging the interrupt: one Ctrl-C reaches the runner twice (from the terminal, since it shares the script's process
+# group, and from the script's own `kill -INT`), and a second KeyboardInterrupt raised while the first is being logged
+# lost the record in about 1 run in 8 under a double-SIGINT stress test (the flake seen in CI on 2026-11-28/29). So the
+# fake logs the first SIGINT in a handler that first ignores further ones. It installs that handler only when SIGINT
+# reaches Python with its default handler, as the shim arranges; a runner that inherited an ignored SIGINT (a broken
+# shim) still ignores it, and the tests that check the shim still fail.
 X10_STUB = STUB + """
 import json, pathlib, signal, time
 if os.environ.get("FAKE_IGNORE_INT") == "1":
     signal.signal(signal.SIGINT, signal.SIG_IGN)
+if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
+    def _on_int(sig, frame):
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if log:
+            with open(log, "a") as f:
+                f.write("INTERRUPTED\\n")
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGINT, _on_int)
 def _live():
+    print("LIVE START", flush=True)
+    time.sleep(float(os.environ.get("FAKE_FIRST_DELAY", "0")))    # no first reply yet: the script's gate loop polls
     calls = pathlib.Path("tmp/exp2-comprehension") / ("calls-" + PLAN[:12] + ".jsonl")
     calls.parent.mkdir(parents=True, exist_ok=True)
     first = os.environ.get("FAKE_FIRST_TOKENS", "100")
@@ -71,9 +86,6 @@ if "--live" in sys.argv:
     try:
         _live()
     except KeyboardInterrupt:
-        if log:
-            with open(log, "a") as f:
-                f.write("INTERRUPTED\\n")
         sys.exit(130)
 """
 
@@ -154,16 +166,21 @@ class Repo:
         return self.log.read_text().splitlines() if self.log.exists() else []
 
 
-def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0, ctrl_c_after: bytes | None = None):
-    """Run argv under a pseudo-terminal (controlling tty); type `answer` when a [y/N] prompt appears, and Ctrl-C once
-    `ctrl_c_after` has appeared in the output."""
+def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0, ctrl_c_after: bytes | None = None,
+            ctrl_c_delay: float = 0.0):
+    """Run argv under a pseudo-terminal (controlling tty); type `answer` when a [y/N] prompt appears, and Ctrl-C
+    `ctrl_c_delay` seconds after `ctrl_c_after` has appeared in the output. Two diagnostic lines are appended to the returned output (each test's
+    assertions name text the script prints, which these never match): when the Ctrl-C was sent, and whether the
+    timeout killed the script, so a failure in CI says which happened."""
+    start = time.monotonic()
+    notes = []
     pid, fd = pty.fork()
     if pid == 0:                                                  # child
         try:
             os.execve(argv[0], argv, env)
         finally:
             os._exit(127)
-    buf, sent, end = b"", False, time.monotonic() + timeout
+    buf, sent, seen, end = b"", False, None, time.monotonic() + timeout
     while time.monotonic() < end:
         r, _, _ = select.select([fd], [], [], 0.2)
         if r:
@@ -177,19 +194,24 @@ def run_pty(argv, env, answer: str | None = None, timeout: float = 60.0, ctrl_c_
         if answer is not None and not sent and b"[y/N] " in buf and b"(ASSUME_YES)" not in buf:
             os.write(fd, answer.encode() + b"\n")
             sent = True
-        if ctrl_c_after is not None and ctrl_c_after in buf:
+        if ctrl_c_after is not None and seen is None and ctrl_c_after in buf:
+            seen = time.monotonic()
+        if seen is not None and ctrl_c_after is not None and time.monotonic() >= seen + ctrl_c_delay:
             os.write(fd, b"\x03")                                    # the terminal's SIGINT to the foreground group
+            notes.append(f"[run_pty: ^C sent at {time.monotonic() - start:.1f} s]")
             ctrl_c_after = None
     else:
         os.kill(pid, 9)
+        notes.append(f"[run_pty: timed out after {timeout:.0f} s; the script was killed]")
     _, status = os.waitpid(pid, 0)
     os.close(fd)
-    return os.waitstatus_to_exitcode(status), buf.decode("utf-8", "replace").replace("\r\n", "\n")
+    out = buf.decode("utf-8", "replace").replace("\r\n", "\n")
+    return os.waitstatus_to_exitcode(status), out + "".join("\n" + n for n in notes)
 
 
-def go(repo: Repo, *args, answer=None, ctrl_c_after=None, **env):
+def go(repo: Repo, *args, answer=None, ctrl_c_after=None, ctrl_c_delay=0.0, timeout: float = 60.0, **env):
     return run_pty(["/bin/bash", "-p", str(repo.script), *args], repo.env(**env), answer=answer,
-                   ctrl_c_after=ctrl_c_after)
+                   ctrl_c_after=ctrl_c_after, ctrl_c_delay=ctrl_c_delay, timeout=timeout)
 
 
 # ---------------------------------------------------------------------------------------------------- static checks
@@ -506,7 +528,7 @@ def test_first_reply_unsupported_item_refused(tmp_path):
     assert rc != 0 and "X27 does not support" in out
 
 
-def _x10_live(tmp_path, first_tokens, ctrl_c_after=None, stored=None, **env):
+def _x10_live(tmp_path, first_tokens, ctrl_c_after=None, ctrl_c_delay=0.0, stored=None, **env):
     repo = Repo(tmp_path)
     (repo.main / ".env").write_text("OPENROUTER_API_KEY=dummy\n")
     c = repo.x10_approve(first=4096)
@@ -515,8 +537,13 @@ def _x10_live(tmp_path, first_tokens, ctrl_c_after=None, stored=None, **env):
         f = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
         f.parent.mkdir(parents=True)
         f.write_text(stored)
+    # 180 s, not 60: a live run here takes a few seconds locally, but a stalled CI runner once let the 60 s limit
+    # expire first (the suspected second cause of the Ctrl-C flake); the runner's rows end within 60 s anyway.
     rc, out = go(repo, "--setting", "default", answer="y", ITEM="X10", COMMIT=c, FAKE_FIRST_TOKENS=first_tokens,
-                 ctrl_c_after=ctrl_c_after, **env)
+                 ctrl_c_after=ctrl_c_after, ctrl_c_delay=ctrl_c_delay, timeout=180.0, **env)
+    # A timeout kill exits non-zero, so it could satisfy a test's `rc != 0` while the script never got as far as the
+    # test claims; no live run here may end that way (@security's recommendation, 2026-11-29).
+    assert "[run_pty: timed out" not in out, out[-1500:]
     calls = repo.wt("X10", c, PLAN) / "tmp" / "exp2-comprehension" / f"calls-{PLAN[:12]}.jsonl"
     rows = calls.read_text().splitlines() if calls.exists() else []
     return repo, rc, out, rows
@@ -545,9 +572,20 @@ def test_first_reply_over_bound_stops_a_runner_ignoring_sigint(tmp_path):
 
 def test_ctrl_c_stops_the_watched_runner(tmp_path):
     repo, rc, out, rows = _x10_live(tmp_path, "100", ctrl_c_after=b"the run goes on", FAKE_MORE="200")
-    assert rc != 0 and "LIVE DONE" not in out
-    assert "INTERRUPTED" in repo.runner_calls()
+    assert rc != 0 and "LIVE DONE" not in out, out[-1500:]
+    assert "INTERRUPTED" in repo.runner_calls(), f"rc={rc}\n" + out[-1500:]
     assert len(rows) < 100
+
+
+def test_ctrl_c_during_the_gate_poll_waits_for_the_runner(tmp_path):
+    # Before any reply is recorded the gate loop spends nearly all its time in `/bin/sleep 0.2`. A Ctrl-C there once
+    # ended the script under `set -e` before it waited for the runner, which on Linux then died of SIGHUP instead of
+    # stopping cleanly (the flake of 2026-11-28/29). The script must forward the interrupt, wait, and report.
+    repo, rc, out, rows = _x10_live(tmp_path, "100", ctrl_c_after=b"LIVE START", ctrl_c_delay=1.0,
+                                    FAKE_FIRST_DELAY="30", FAKE_MORE="3")
+    assert rc == 130, f"rc={rc}\n" + out[-1500:]
+    assert "the runner ended (exit 130) before recording a reply" in out, out[-1500:]
+    assert "INTERRUPTED" in repo.runner_calls() and rows == []
 
 
 def test_resume_over_bound_stored_reply_refused_before_launch(tmp_path):
