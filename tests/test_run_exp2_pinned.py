@@ -66,10 +66,22 @@ if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         _trace("handler")
         if log:
-            with open(log, "a") as f:
-                f.write("INTERRUPTED\\n")
+            try:
+                with open(log, "a") as f:
+                    f.write("INTERRUPTED\\n")
+                _trace("wrote")
+            except BaseException as e:
+                _trace("write-failed " + type(e).__name__)
+                raise
+        _trace("raise")
         raise KeyboardInterrupt
     signal.signal(signal.SIGINT, _on_int)
+def _on_term(sig, frame):           # TEMPORARY diagnostic: does an external signal end the runner mid-handler?
+    _trace("got signal " + str(sig))
+    signal.signal(sig, signal.SIG_DFL)
+    os.kill(os.getpid(), sig)
+for _s in (signal.SIGHUP, signal.SIGTERM):
+    signal.signal(_s, _on_term)
 def _live():
     _trace("live-start sigint=" + getattr(signal.getsignal(signal.SIGINT), "__name__", str(signal.getsignal(signal.SIGINT))))
     calls = pathlib.Path("tmp/exp2-comprehension") / ("calls-" + PLAN[:12] + ".jsonl")
