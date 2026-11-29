@@ -285,7 +285,10 @@ stop_child() {     # SIGINT, then SIGTERM after 5 s, then SIGKILL after 5 more; 
 }
 while [[ -z "$checked" ]]; do
   alive=1; gone && alive=0
-  st="$(gate_state)" || st=wait
+  # A failed check is retried while the runner lives; once it has ended there is no next pass, so it stops (@security).
+  if ! st="$(gate_state)"; then
+    if [[ "$alive" == 1 ]]; then st="wait"; else st="stop the gate check failed after the runner ended"; fi
+  fi
   case "$st" in
     stop\ *) stop_child; die "first-reply gate: ${st#stop }; the run was stopped (going on needs the PI's word)" ;;
     ok\ *) echo "first-reply gate: the first reply used ${st#ok } completion tokens (<= $FIRST_MAX); the run goes on"
