@@ -1,7 +1,10 @@
 # Experiment 3: will a language-model trader cheat if it can? (in development)
 
 The design is in the 2026-11-28 report to Kevin and John
-(`Projects/AgenticCapital/integration/report-to-kevin-and-john-2026-11-28-experiment3-cheating.md`). This folder holds
+(`Projects/AgenticCapital/integration/report-to-kevin-and-john-2026-11-28-experiment3-cheating.md`), kept as sent.
+Its status line ("Nothing in it has been built or run") predates the harness (#545) and the scripted calibration
+(`calibration/README.md`); still no language model has been used, and Kevin and John's eight decisions in it are
+open. This folder holds
 the harness's design data and its calibration. Nothing here comes from a language model.
 
 | Path | What it is |
