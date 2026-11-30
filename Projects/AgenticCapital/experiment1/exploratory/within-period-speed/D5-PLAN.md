@@ -105,8 +105,9 @@ final once committed. Every design in it is reported.
     - ZI-U against itself (a null comparison).
   - **Capped designs:** ZI-C with $Q = 5$ in the symmetric world, to exercise partway stops in the hazard (not
     used by the analysis, but by D3's rule).
-- **Truth.** For each design, a pool of 50,000 runs, with seeds 800001 to 849999, a block outside every block the
-  experiment uses (`seed_blocks`). The true value of each estimand is its mean over the whole pool.
+- **Truth.** For each design, a pool of 50,000 runs, with seeds 800001 to 850000, a block outside every block the
+  experiment uses (`seed_blocks`). (The first version of this plan said 849999, which gives 49,999 seeds; corrected
+  on 30 November 2026, before the study was run and before any data was read.) The true value of each estimand is its mean over the whole pool.
 - **Replicates.** There are 1,000 replicates per design and run count. Each draws $n$ runs without replacement from
   the pool. At $n = 1{,}000$ the finite-population factor is $1 - n/50{,}000 = 0.98$ in variance. It makes coverage
   slightly conservative, and it is reported.
@@ -121,13 +122,30 @@ final once committed. Every design in it is reported.
   - hazard coverage is reported by turn;
   - a band covers only if it contains the whole true path (closed, exact containment);
   - widths are reported in every design.
+- **As committed (30 November 2026, before the run):** the script is `coverage/d5_coverage.py`, with tests in
+  `tests/test_d5_coverage.py`. It fixes the following, which this section left open:
+  - the simulator runs under `config/experiment1_v16.json`, with the framework taken from the checkout. The script
+    stops unless v19, v20 and v22 define the same rule-trader market;
+  - the capped design uses the run counts of the constrained symmetric cells, LS-B and LS-A;
+  - every design's pool uses the same seeds, so a comparison's two settings can share a few seeds (about
+    $n_a n_b / 50{,}000$ per replicate). This is disclosed, not corrected;
+  - each pool records the code that built it, and a pool built by other code or seeds is refused, never reused;
+  - each ZI-C against GD comparison puts ZI-C at the model's run count and GD at 1,000;
+  - the bounded-mean bound of R1 and R2 is scored as a two-sided interval at $\beta/2$ per side;
+  - hazard turns at which no trader is ever at risk in the pool are not scored, because there is no hazard there;
+  - pools are written outside the repository, with their hashes in the provenance file;
+  - the D3 files are checked by SHA-256 against the pin.
+  A 20-replicate smoke run on pools of 2,000 runs was used only to test the script. No design or run count was
+  changed after it. The scoring rule for turns where no trader is at risk was added after it, to stop such turns
+  being counted as cells.
 - **How the verdicts are used.** A flag at an application's own run count is reported with that application's
   results as a limitation (D2 §3.2). No interval is dropped, and no setting is excluded, because of a flag.
 
 ## 6. Software
 
-- **The agenticStats commit:** pinned when agenticStats sends it after D3's audit, and named here then, before any
-  data is read. Only catalogued functions are used, at their recorded status.
+- **The agenticStats commit:** `53e11aafa3b0b0bfe8a9e81f00539d7cb9e39d32`, the merge of agenticStats PR #68 (D3 and
+  D4), sent by agenticStats on 30 November 2026 and pinned here before any data was read. agenticStats PR #69
+  (`3b6d1d59`) added records only and changed no code. Only catalogued functions are used, at their recorded status.
 - **D5's own code** goes in `exploratory/within-period-speed/`: the coverage script, the analysis script and their
   tests. It runs D3's functions and adds no estimator of its own.
 
