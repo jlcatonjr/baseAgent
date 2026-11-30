@@ -46,7 +46,11 @@ that has the same menu type. The five models with a completed, approved plan are
   - The control settings are the arms of the same configuration in the same world, with no cap and grid step 5.
 - **Comparisons** (operator decision):
   - LS-B, LT-B, LL-B and LS-A are each compared with ZI-C, TAKE, ZIP, ZIP-posted, ZIP-tuned and GD in the same world.
-  - LS-U is compared with ZI-U in the symmetric world.
+  - LS-U is compared with ZI-U in the symmetric world. That comparison is labelled "the model under LS-U's menu and
+    wording, against ZI-U", never "the model without the no-loss rule". Removing the rule also changed the menu's
+    content, length and order, the prompt's wording and the room for misread replies, and ZI-U is blind to all of
+    these (`integration/menu-order-confound-2026-11-30/REPORT.md`). Within-period "divergence" in LS-U is described
+    as a symptom, not read as a speed of convergence.
   - That is 4 × 6 + 1 = 25 comparisons per model, and 125 in all.
 - **Models are never pooled, nor are benchmarks or worlds.** Each comparison is read on its own (D2 §4, item 2). No
   comparison is a test.
@@ -237,3 +241,14 @@ date, its reason and the outcome knowledge held when it was made (the files or c
 affects is reported. A change made after step 4 begins is also a departure in the sense of D2. The two pin rules of
 §6 (moving the pin to a merged commit with the same files, and rerunning coverage if a file differs), applied before
 step 4, are recorded here with their date and commit, but are not departures.
+
+- **30 November 2026: the LS-U label (§2).** The LS-U comparison is relabelled as the model under LS-U's menu and
+  wording against ZI-U, and LS-U's within-period divergence is to be described, not read as speed. Reason: Kevin's
+  and both referees' menu-order concern, and the report `integration/menu-order-confound-2026-11-30/REPORT.md`.
+  It is a departure under this plan, recorded here; it was made before step 4, so it is not one in D2's sense.
+  Nothing in the grid, the statistics or the scoring changes.
+  - **Outcome knowledge held when it was made.** For that report, baseAgent read released run-level T51 records
+    (`results/t51/<model>/runs.jsonl`, LS-B and LS-U confirmatory runs: efficiency, mean price, per-trader
+    earnings, cost), the period audit's per-cell M5 values, the review-response package's role counts and reversed-menu table
+    (`Statistics/review-response-2026-11-08/`), the 28 November period audit, and the manuscript.
+  - **What was not read.** No turn-path file was read.
