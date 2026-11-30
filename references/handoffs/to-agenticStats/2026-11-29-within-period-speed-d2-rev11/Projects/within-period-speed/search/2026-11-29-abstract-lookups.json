@@ -1,0 +1,495 @@
+{
+ "note": "Record of the abstract lookups for the screening log, 29 November 2026. Abstracts are not archived in full (publishers' text); each is identified by the SHA-256 of the abstract string exactly as the service returned it, so a re-fetch can be compared. saved_utc is the time the response file was written. Requests sent with a generic User-Agent. Where a screening decision rests on an abstract, \"excerpt\" keeps the short phrase it rests on, verbatim, and \"further_excerpts\" (added in D1b revision 4, 29 November 2026) keeps further verbatim phrases where a screening reason rests on more than the first. Every excerpt and further excerpt was found verbatim in the saved responses, in an abstract whose SHA-256 is the recorded one. The saved responses hold publishers' full abstracts, so they are in no repository: they sit untracked, and not backed up, in one baseAgent checkout's gitignored working folder. If that copy is lost, and for anyone else, an excerpt can be confirmed only by fetching the abstract again, checking the SHA-256 of the abstract string exactly as returned (which matches only if the service returns the same text), and finding the excerpt in it. The \"year\" of the chapters of the edited volume on the double auction (DOIs 10.4324/9780429492532-*) in the CrossRef records is taken to be a reissue's, not their original date (UNVERIFIED: one Semantic Scholar record gives 1993 for Camerer and Weigelt). One excerpt (DOI:10.1016/j.jedc.2022.104387) keeps the ligature \"ﬃ\" exactly as the service returned it. All 21 excerpts were checked against the saved responses on 2026-11-30T02:35:34Z by exact substring match on the abstract strings as decoded from the saved files (JSON escapes decoded, no Unicode normalisation), and all 21 matched; as a control, the NFKC-normalised form of the ligature excerpt does not match. The screening decisions were written after these lookups, in the same session; their own time is not recorded. Two Semantic Scholar batch nulls are attributed to the two SSRN DOIs by their position in the request, which is not otherwise archived.",
+ "lookups": [
+  {
+   "service": "arXiv export API (id_list)",
+   "id": "2001.02071",
+   "saved_utc": "2026-11-29T22:43:08Z",
+   "title": "Efficient allocations in double auction markets",
+   "authors": [
+    "Teemu Pennanen"
+   ],
+   "abstract_available": true,
+   "abstract_sha256": "6e7999af15eacf0cc6d73d605c0523fc2865e14c796dee8289290d3de631b37b",
+   "excerpt": "repeated double auctions lead to a sequence of allocations that converges to individually rational Pareto allocations"
+  },
+  {
+   "service": "arXiv export API (id_list)",
+   "id": "2003.05968",
+   "saved_utc": "2026-11-29T22:43:18Z",
+   "title": "Statistical Inference for High Dimensional Panel Functional Time Series",
+   "authors": [
+    "Zhou Zhou",
+    "Holger Dette"
+   ],
+   "abstract_available": true,
+   "abstract_sha256": "b5083c8f143033cdb56f0f86f12feaaa97ce567ad324da6fcc348f9b191c49df",
+   "excerpt": "joint simultaneous confidence bands for the mean functions",
+   "further_excerpts": [
+    "derive Gaussian and multiplier bootstrap approximations for sums of high dimensional functional time series"
+   ]
+  },
+  {
+   "service": "arXiv export API (id_list)",
+   "id": "2510.07076",
+   "saved_utc": "2026-11-29T22:43:11Z",
+   "title": "Confidence Regions for Multiple Outcomes, Effect Modifiers, and Other Multiple Comparisons",
+   "authors": [
+    "Paul N Zivich",
+    "Stephen R Cole",
+    "Noah Greifer",
+    "Lina M Montoya",
+    "Michael R Kosorok",
+    "Jessie K Edwards"
+   ],
+   "abstract_available": true,
+   "abstract_sha256": "390a9f55efb9e35c35c4299234293025ee4d00d10be1d4b8cc074a9c8db9fde4",
+   "excerpt": "sup-t confidence bands are preferred due to their statistical properties, computational simplicity, and ease of presentation",
+   "further_excerpts": [
+    "In epidemiology",
+    "We illustrate the use of confidence bands in three case studies"
+   ]
+  },
+  {
+   "service": "arXiv export API (id_list)",
+   "id": "2609.05883",
+   "saved_utc": "2026-11-29T22:43:14Z",
+   "title": "Fixed-smoothing Uniform Inference for Quantile Regression",
+   "authors": [
+    "Kaicheng Chen",
+    "Antonio F. Galvao",
+    "Seunghwa Rho",
+    "Timothy J. Vogelsang",
+    "Jungmo Yoon"
+   ],
+   "abstract_available": true,
+   "abstract_sha256": "b2d73525ac7b3b4062fbaffadd55b2416cc031b428ce4fc4bdadb34417baf1b7",
+   "excerpt": "time-series quantile regression that are robust to heteroskedasticity and autocorrelation"
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.4324/9780429492532-15",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Convergence in Experimental Double Auctions for Stochastically Lived Assets",
+   "authors_family": [
+    "Camerer",
+    "Weigelt"
+   ],
+   "container": "The Double Auction Market Institutions, Theories, and Evidence",
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1109/tac.2017.2737579",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Resource Allocation Game Under Double-Sided Auction Mechanism: Efficiency and Convergence",
+   "authors_family": [
+    "Zou",
+    "Ma",
+    "Liu"
+   ],
+   "container": "IEEE Transactions on Automatic Control",
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1007/s10614-018-9866-x",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Price Convergence under a Probabilistic Double Auction",
+   "authors_family": [
+    "Xu",
+    "Ma",
+    "Xie"
+   ],
+   "container": "Computational Economics",
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2307/2297972",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Existence and Convergence of Equilibria in the Buyer's Bid Double Auction",
+   "authors_family": [
+    "Williams"
+   ],
+   "container": "The Review of Economic Studies",
+   "year": 1991,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1016/b978-0-12-370182-4.50041-6",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Rate of Convergence to Full Efficiency in the Buyers' Bid Double Auction as the Market Becomes Large",
+   "authors_family": [
+    "SATTERTHWAITE",
+    "WILLIAMS"
+   ],
+   "container": "Game Theory and Applications",
+   "year": 1990,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2139/ssrn.2031016",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Speed of Convergence to Market Efficiency in the ETFs Market",
+   "authors_family": [
+    "Hrazdil",
+    "Chung"
+   ],
+   "container": "",
+   "year": 2012,
+   "abstract_available": true,
+   "abstract_sha256": "f921d2c6323cd4367188bf415c895d18621a05a7f35f45f6d413ac5b38bb8422",
+   "excerpt": "We examine the informational efficiency of prices of all exchange traded funds"
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2139/ssrn.1757970",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Speed of Convergence to Market Efficiency: The Role of ECNs",
+   "authors_family": [
+    "Hrazdil",
+    "Chung"
+   ],
+   "container": "",
+   "year": 2011,
+   "abstract_available": true,
+   "abstract_sha256": "2fba2a7409412b1b868e2688d969bb08a6dbed66e93b4eea232387421019a41e",
+   "excerpt": "estimate the speed of convergence to market efficiency based on short-horizon return predictability"
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2139/ssrn.282408",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Evidence on the Speed of Convergence to Market Efficiency",
+   "authors_family": [
+    "Chordia",
+    "Subrahmanyam",
+    "Roll"
+   ],
+   "container": "",
+   "year": 2001,
+   "abstract_available": true,
+   "abstract_sha256": "6a7655e507c8a256a7dd4bf4c3abe730616eb590ca87f9151f19c48ef6220a25",
+   "excerpt": "The pattern of intra-day serial dependence, over intervals ranging from five minutes to one hour"
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2139/ssrn.1507451",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Bootstrap Confidence Bands for Forecast Paths",
+   "authors_family": [
+    "Staszewska-Bystrova"
+   ],
+   "container": "",
+   "year": 2009,
+   "abstract_available": true,
+   "abstract_sha256": "24bc8eef1546a0683510cd7a93e41354fbb4c24cc04f122bd9881003b060c6cb",
+   "excerpt": "how to assess the uncertainty when the forecasts are done for a succession of periods",
+   "further_excerpts": [
+    "forecasting from vector autoregressive models",
+    "bootstrap method for constructing confidence bands for forecast paths"
+   ]
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1109/camap.2005.1574189",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Bootstrap Based Nonparametric Curve and Confidence Band Estimates for Spectral Densities",
+   "authors_family": [
+    "Brcich",
+    "Zoubir"
+   ],
+   "container": "1st IEEE International Workshop on Computational Advances in Multi-Sensor Adaptive Processing, 2005.",
+   "year": null,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.5353/th_b4775299",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Uniformly consistent bootstrap confidence intervals",
+   "authors_family": [
+    "Yu"
+   ],
+   "container": "",
+   "year": null,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1142/S021952590300089X",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "TRADING RESTRICTIONS, PRICE DYNAMICS AND ALLOCATIVE EFFICIENCY IN DOUBLE AUCTION MARKETS: ANALYSIS BASED ON AGENT-BASED MODELING AND SIMULATIONS",
+   "authors_family": [
+    "CHEN",
+    "TAI"
+   ],
+   "container": "Advances in Complex Systems",
+   "year": 2003,
+   "abstract_available": true,
+   "abstract_sha256": "1c72d1f296d5a1bee4b19ead067ffe3b2e9817c45d4ffb534c163ab350b9f08f",
+   "excerpt": "the effect of learning and smartness on price dynamics and allocative efficiency",
+   "further_excerpts": [
+    "From the amelioration of price deviation and allocative efficiency, the effect of learning is vividly seen",
+    "the experiment with smarter agents (agents without a quote limit) results in a less stable price dynamics and lower allocative efficiency"
+   ]
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1016/J.JEBO.2019.06.017",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Profitability, efficiency, and inequality in double auction markets with snipers",
+   "authors_family": [
+    "Brewer",
+    "Ratan"
+   ],
+   "container": "Journal of Economic Behavior &amp; Organization",
+   "year": 2019,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.1016/j.jedc.2022.104387",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "The role of information in a continuous double auction: An experiment and learning model",
+   "authors_family": [
+    "Anufriev",
+    "Arifovic",
+    "Ledyard",
+    "Panchenko"
+   ],
+   "container": "Journal of Economic Dynamics and Control",
+   "year": 2022,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2139/ssrn.2163435",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Bubbles, Crashes and Efficiency with Double Auction Mechanisms",
+   "authors_family": [
+    "Ma",
+    "Li"
+   ],
+   "container": "SSRN Electronic Journal",
+   "year": 2011,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.2139/ssrn.2027516",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "The Effect of Boundary Conditions on Efficiency and Pricing in Double-Auction Markets with Zero-Intelligence Agents",
+   "authors_family": [
+    "Miller"
+   ],
+   "container": "SSRN Electronic Journal",
+   "year": 2012,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.4324/9780429492532-11",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "An Empirical Analysis of Price Formation in Double Auction Markets",
+   "authors_family": [
+    "Cason",
+    "Friedman"
+   ],
+   "container": "The Double Auction Market Institutions, Theories, and Evidence",
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "CrossRef REST API (works/{doi})",
+   "id": "10.4324/9780429492532-8",
+   "saved_utc": "2026-11-29T22:43:48Z",
+   "title": "Behavior of Trading Automata in a Computerized Double Auction Market",
+   "authors_family": [
+    "Rust",
+    "Miller",
+    "Palmer"
+   ],
+   "container": "The Double Auction Market Institutions, Theories, and Evidence",
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.4324/9780429492532-15",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Convergence in experimental double auctions for stochastically live assets",
+   "authors": [
+    "Colin Camerer",
+    "K. Weigelt"
+   ],
+   "year": 1993,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.1109/TAC.2017.2737579",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Resource Allocation Game Under Double-Sided Auction Mechanism: Efficiency and Convergence",
+   "authors": [
+    "Suli Zou",
+    "Zhong-Jing Ma",
+    "Xiang-Dong Liu"
+   ],
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.1007/s10614-018-9866-x",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Price Convergence under a Probabilistic Double Auction",
+   "authors": [
+    "Xiao-Jing Xu",
+    "Jin-Peng Ma",
+    "Xiaoping Xie"
+   ],
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.2307/2297972",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Existence and Convergence of Equilibria in the Buyer's Bid Double Auction",
+   "authors": [
+    "Steven R. Williams"
+   ],
+   "year": 1991,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.1016/J.JEBO.2019.06.017",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Profitability, efficiency, and inequality in double auction markets with snipers",
+   "authors": [
+    "Paul J. Brewer",
+    "Anmol Ratan"
+   ],
+   "year": 2019,
+   "abstract_available": true,
+   "abstract_sha256": "ce9db6350854ac160512c4c35d67130544c478ca0d3942c74cd2dadf0e60c85d",
+   "excerpt": "a low bid-ask spread, or time was running out",
+   "further_excerpts": [
+    "The original version of Kaplan's Snipers achieved the highest profit in an early tournament (the Santa Fe Double Auction Tournament) in part by accepting others’ orders when there was an excellent price, a low bid-ask spread, or time was running out",
+    "As we increase the proportion of snipers in a market",
+    "the snipers’ parasitic and end-of-period behaviors eventually cause extreme price variance and divergence from competitive equilibrium, lower market efficiencies"
+   ]
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.1016/j.jedc.2022.104387",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "The Role of Information in a Continuous Double Auction: an Experiment and Learning Model",
+   "authors": [
+    "M. Anufriev",
+    "Jasmina Arifovic",
+    "J. Ledyard",
+    "V. Panchenko"
+   ],
+   "year": 2022,
+   "abstract_available": true,
+   "abstract_sha256": "f46a850fe80336bf1718bbdfa5a8e3f57c6287343b47cde544630ce03a915c26",
+   "excerpt": "more information reduces allocative eﬃciency in early rounds relative to less information but that the difference disappears in later rounds"
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.4324/9780429492532-11",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "An Empirical Analysis of Price Formation in Double Auction Markets",
+   "authors": [
+    "T. Cason",
+    "Daniel Friedman"
+   ],
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.4324/9780429492532-8",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Behavior of Trading Automata in a Computerized Double Auction Market",
+   "authors": [
+    "John P. Rust",
+    "John H. Miller",
+    "R. Palmer"
+   ],
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.1109/CAMAP.2005.1574189",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "title": "Bootstrap based nonparametric curve and confidence band estimates for spectral densities",
+   "authors": [
+    "R. Brcich",
+    "A. Zoubir"
+   ],
+   "year": 2005,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.4324/9780429492532-2",
+   "saved_utc": "2026-11-29T22:52:48Z",
+   "title": "The Double Auction Market Institution: A Survey",
+   "authors": [
+    "Daniel Friedman"
+   ],
+   "year": 2018,
+   "abstract_available": false,
+   "abstract_sha256": null
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.2139/ssrn.2163435",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "result": "null (not found)"
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/batch)",
+   "id": "DOI:10.2139/ssrn.2027516",
+   "saved_utc": "2026-11-29T22:43:56Z",
+   "result": "null (not found)"
+  },
+  {
+   "service": "Semantic Scholar Graph API (paper/search)",
+   "query": "Evolutionary Optimization of Parameter Sets for Adaptive Software-Agent Traders in Continuous Double Auction Markets",
+   "saved_utc": "2026-11-29T22:52:48Z",
+   "result": "refused, HTTP 429; no response kept"
+  }
+ ]
+}

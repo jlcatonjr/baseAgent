@@ -498,6 +498,16 @@
    "bytes": 3330
   },
   {
+   "path": "exp1-shapes/t51/turn_paths_synthetic-model.json",
+   "sha256": "41de45456befa9fa02e54f55de8f2c516c1ea85a6a74c4a8378d20b0ab975b1c",
+   "bytes": 18156
+  },
+  {
+   "path": "exp1-shapes/turn_paths_v99.json",
+   "sha256": "b3e35406942c014cb5e106abd0795e530e3fcded5ae402a63065e9a9826e6bd1",
+   "bytes": 104068
+  },
+  {
    "path": "hostile.trace.json",
    "sha256": "0eed3b731d7ec99db7792398ad303e0e065b9616779f9a6c78244e12a54bd379",
    "bytes": 394
@@ -594,13 +604,13 @@
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/experiment.json",
-   "sha256": "831964284b2b66517dd8cfec64dc87667601e6f1b8fde78d9053c637313ae133",
-   "bytes": 3265
+   "sha256": "4dd88b2f023c8000c01439bcbdded2955b368221e5418675a28acab47e464ef4",
+   "bytes": 3729
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/manifest.json",
-   "sha256": "8810d4212dba78f91d19d6b86fe22db7a99040cf5d016298f11f386f865b120e",
-   "bytes": 12783
+   "sha256": "1dea4f47418fba7038bc641d261e9b51c66ccffcfaf991a1156fa517bf79b0a7",
+   "bytes": 13247
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/runs/r00001/events.jsonl.gz",
@@ -614,33 +624,33 @@
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-controls-v99/runs.jsonl.gz",
-   "sha256": "bc9016f642cce443afbf5c851aa5a3c86f1d18116856900e850bc7a0920b4e80",
-   "bytes": 35769
+   "sha256": "ef8198e586c1bbcbe5c5a3480dea604c1d909d5ceb244d975c541415bd4b320b",
+   "bytes": 42192
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory/experiment.json",
-   "sha256": "08b86bb34960c6ff65dc17376f0ef8550710bc497cfa146fa36587c2406947dc",
-   "bytes": 4224
+   "sha256": "a7ed2ee327b2783632aa61d8eac7f8bd15a2901c5fc3098d7687bccab9e3cda0",
+   "bytes": 4550
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory/manifest.json",
-   "sha256": "eed349e8c23fa312221ab1987acebd4c84dbaed8aa5e308ac82c08113dac1b1f",
-   "bytes": 12022
+   "sha256": "86ee0a4b560f5474d0624cd7ce62bc49fe93cdddd026e2a89c059ae7d7e91df4",
+   "bytes": 12348
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-confirmatory/runs.jsonl.gz",
-   "sha256": "3317ba3ea40f764311c8492fc4d530e2f9739842f3f892ade55ac57cc13c4c99",
-   "bytes": 4469
+   "sha256": "627144ad7735d76b392ffd50abce98da501c5b6769af1f22269f73e7c48dc6ac",
+   "bytes": 6522
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-pilot/experiment.json",
-   "sha256": "e67f7d5845076cf96a39ddfdeebc4671eaaa3f1b4361de98fb74e594346ad1f4",
-   "bytes": 4112
+   "sha256": "c569f1d230f75652f64e2e93f2d910ab9f33fc81ecdc12b7c35ba6c5c0c6d81c",
+   "bytes": 4438
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-pilot/manifest.json",
-   "sha256": "2581f98b5936a3812a660f3dcebc298a1b829b1e983e3a83657128238be31cc7",
-   "bytes": 11917
+   "sha256": "b52d2fad53567571cb5b566f18e2a642885c9a21e54d4eae2841f1948db8de5b",
+   "bytes": 12243
   },
   {
    "path": "results-exp1/experiments/20261030-000000-synthetic-exp1-t51-synthetic-model-pilot/runs.jsonl.gz",

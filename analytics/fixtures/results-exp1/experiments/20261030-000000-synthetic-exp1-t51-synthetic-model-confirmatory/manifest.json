@@ -307,8 +307,8 @@
  "runs": [],
  "runs_table": {
   "path": "runs.jsonl.gz",
-  "sha256": "3317ba3ea40f764311c8492fc4d530e2f9739842f3f892ade55ac57cc13c4c99",
-  "bytes": 4469,
+  "sha256": "627144ad7735d76b392ffd50abce98da501c5b6769af1f22269f73e7c48dc6ac",
+  "bytes": 6522,
   "rows": 12
  },
  "release": null,
@@ -408,6 +408,15 @@
    "wealth"
   ],
   "nonfinite_to_null": 0,
+  "turn_paths": {
+   "path": "turn_paths_synthetic-model.json",
+   "sha256": "41de45456befa9fa02e54f55de8f2c516c1ea85a6a74c4a8378d20b0ab975b1c",
+   "bytes": 18156,
+   "turns": 20,
+   "runs_with_paths": 12,
+   "runs_without_paths": 0,
+   "config_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
   "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
   "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
  }

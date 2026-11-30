@@ -96,6 +96,17 @@ export async function readListed(source, ref, what) {
 const need = (cond, msg) => { if (!cond) throw new LoadError(msg); };
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
+// A run's `turn_paths` (baseagent/analytics/speed.py: the gains realized by the end of each turn of each period), or
+// null when it has none or any part is malformed: {turns, max_gains, gains: [[G(1)..G(T)] per period], stop_turn: [..]}.
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+function projectTurnPaths(tp) {
+  if (!isObj(tp) || !Number.isInteger(tp.turns) || tp.turns < 1 || !isNum(tp.max_gains) || tp.max_gains <= 0) return null;
+  if (!Array.isArray(tp.gains) || !Array.isArray(tp.stop_turn) || !tp.gains.length || tp.gains.length !== tp.stop_turn.length) return null;
+  const ok = tp.gains.every((g, j) => Array.isArray(g) && g.length === tp.turns && g.every(isNum)
+    && Number.isInteger(tp.stop_turn[j]) && tp.stop_turn[j] >= 1 && tp.stop_turn[j] <= tp.turns);
+  return ok ? { turns: tp.turns, max_gains: tp.max_gains, gains: tp.gains.map((g) => g.slice()), stop_turn: tp.stop_turn.slice() } : null;
+}
+
 // baseagent-manifest/v1 -> the fields the pages use.
 export function projectManifest(m) {
   need(isObj(m) && m.schema === "baseagent-manifest/v1", "not a baseagent-manifest/v1 file");
@@ -116,6 +127,7 @@ export function projectManifest(m) {
       time_unit: r.time_unit === "period" ? "period" : "tick",
       periods: isObj(r.periods) && Array.isArray(r.periods.columns) && Array.isArray(r.periods.rows) ? { columns: r.periods.columns.map(String), rows: r.periods.rows } : null,
       reference: isObj(r.reference) ? r.reference : {},
+      turn_paths: projectTurnPaths(r.turn_paths),
       llm: isObj(r.llm) ? r.llm : null,
       code_identity: typeof r.code?.identity === "string" ? r.code.identity : null,
       source: isObj(r.source) ? { adapter: String(r.source.adapter ?? ""), path: String(r.source.path ?? ""), sha256: String(r.source.sha256 ?? "") } : null,

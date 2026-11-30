@@ -361,6 +361,17 @@ experiments into a registered results root.
 - **T51:** one experiment per phase, tier and cohort, and each run carries its LLM call accounting. An imported run is
   "completed" when its result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does
   not read. A run is marked excluded only by its result file's own flags (`fixture: true`, `harness_verified: false`).
+- **Turn paths (within-period speed):** `--turn-paths FILE` adds, to each run it names, the gains realized by the end of
+  each turn of each period (`baseagent-turn-paths/v2`, which adds each period's trades and stop cause; v1 files are still read; `baseagent/analytics/speed.py`). The file is written by
+  `experiments/harness/exp1_turn_paths.py`, in the environment the results were made under: for controls it re-runs each
+  seed (no model calls) and requires the recorded trace_sha; for T51 it reads each run's journal and requires the
+  journal's stream to match the result's trace_sha. It holds gains only. Like every source file, a release must cover it.
+  The import refuses an entry whose trace_sha, period count or final gains disagrees with its run (and, for controls, its
+  stop turn: a T51 result records none), or that names no run. The **Within-period speed** page (`speed/`, offered on Compare families when the families' runs carry
+  paths) then shows, per family and never pooled: the path by turn, turns to 50/80/90% of the final gains, the share
+  of periods reaching a share of the maximum gains, time-weighted efficiency and delay loss, and period 1 against the
+  later periods within each run. It is descriptive: the methods follow agenticStats' within-period-speed plan, not yet
+  validated there.
 - **What it refuses:**
   - any source file that a verified release doesn't cover. Synthetic shapes are exempt only when they lie in
     `analytics/fixtures/exp1-shapes/` and are listed, with their sha256, in `analytics/fixtures/index.json`;

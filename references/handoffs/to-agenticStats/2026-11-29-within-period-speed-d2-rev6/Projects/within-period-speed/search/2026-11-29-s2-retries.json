@@ -1,0 +1,62 @@
+[
+ {
+  "query": "double auction within-period efficiency speed",
+  "attempt": 1,
+  "utc": "2026-11-29T22:44:07Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "double auction within-period efficiency speed",
+  "attempt": 2,
+  "utc": "2026-11-29T22:44:15Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "double auction within-period efficiency speed",
+  "attempt": 3,
+  "utc": "2026-11-29T22:44:23Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "double auction within-period efficiency speed",
+  "attempt": 4,
+  "utc": "2026-11-29T22:44:32Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "double auction within-period efficiency speed",
+  "attempt": 5,
+  "utc": "2026-11-29T22:44:40Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "sup-t simultaneous confidence band",
+  "attempt": 1,
+  "utc": "2026-11-29T22:44:48Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "sup-t simultaneous confidence band",
+  "attempt": 2,
+  "utc": "2026-11-29T22:44:56Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "sup-t simultaneous confidence band",
+  "attempt": 3,
+  "utc": "2026-11-29T22:45:05Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "sup-t simultaneous confidence band",
+  "attempt": 4,
+  "utc": "2026-11-29T22:45:13Z",
+  "error": "HTTP Error 429: "
+ },
+ {
+  "query": "sup-t simultaneous confidence band",
+  "attempt": 5,
+  "utc": "2026-11-29T22:45:21Z",
+  "error": "HTTP Error 429: "
+ }
+]

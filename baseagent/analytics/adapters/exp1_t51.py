@@ -15,6 +15,14 @@ converts analyses); the manifest's `source.note` says so. A run's `excluded` {ru
 file's own flags: `fixture: true` -> rule "fixture run (the record's own flag)", else `harness_verified: false` ->
 rule "harness not verified (the record's own flag)". The adapter applies no rule of its own.
 
+Turn paths. With `turn_paths=FILE` (`--turn-paths`; a `baseagent-turn-paths/v1` or `/v2` file of kind "t51", written from the
+runs' journals by experiments/harness/exp1_turn_paths.py, gated like the result files), each run whose result file stem
+is a key gets an inline `turn_paths` block (speed.py). An entry must match its run's trace_sha and period count; its
+period 1 final gains / M must equal the result's eff_first, and the mean over periods 2 onward its eff_later (within
+speed.TOLERANCE). Every entry is checked, and a key naming no result file refused, before anything is written. A result
+records neither a configuration hash nor per-period stop turns, so neither is compared here (the turn-paths file's
+config_sha256 is recorded, not verified); the tool ties each path to its journal's stream sha256 when it writes it.
+
 Gates, layout, the allowlists and the non-finite and timing rules are exp1.py's (`_gate.py`).
 """
 from __future__ import annotations
@@ -29,6 +37,8 @@ from ._gate import AdapterRefused, Source, check_root, gate_sources, importer
 from .exp1 import (ADAPTER, DICTIONARY, MODEL, _Counter, _RunsWriter, _experiment, _experiment_dir, _loads, _manifest,
                    _now, _outputs, _run_code, _slug, _utc, declaration)
 from .exp1 import _keys as _exp1_keys
+from .exp1 import attach_turn_paths, load_turn_paths, turn_paths_source, turn_paths_summary
+from .. import speed as _speed
 
 
 def _keys(obj, allowed: set, where: str, required: tuple = ()) -> dict:
@@ -75,22 +85,37 @@ def _t51_sources(folder: pathlib.Path) -> list:
     return [Source(p, folder.parent) for p in files]
 
 
-def read_t51(source) -> tuple:
+def read_t51(source, *, turn_paths=None) -> tuple:
     """Read a T51 model folder's result files once. Returns (sources, build): `build(root, release=None,
     supersedes=None)` gates them, then imports them as one experiment per (phase, tier, cohort), and returns the
     experiments' summaries."""
     srcs = _t51_sources(pathlib.Path(source))
+    tps = turn_paths_source(turn_paths)
 
     def build(root, release: Optional[str] = None, supersedes: Optional[dict] = None) -> list:
-        rel = gate_sources(srcs, release)
-        return _build_t51(srcs, check_root(pathlib.Path(root), synthetic=rel is None), rel, supersedes)
-    return srcs, build
+        rel = gate_sources(srcs + ([tps] if tps else []), release)
+        return _build_t51(srcs, check_root(pathlib.Path(root), synthetic=rel is None), rel, supersedes, tps)
+    return srcs + ([tps] if tps else []), build
 
 
-def import_t51(source, root, *, release: Optional[str] = None) -> list:
+def import_t51(source, root, *, release: Optional[str] = None, turn_paths=None) -> list:
     """Gate, then import a T51 model folder as one experiment per (phase, tier, cohort). Returns the experiments'
     summaries."""
-    return read_t51(source)[1](root, release)
+    return read_t51(source, turn_paths=turn_paths)[1](root, release)
+
+
+def _t51_turn_paths(tp, run_id: str, rec: dict, r: dict) -> None:
+    """Attach a run's turn paths, checked against the result's eff_first and eff_later (it records no per-period rows)."""
+    if tp is None or run_id not in tp["by_key"]:
+        return
+    n = r.get("periods") if isinstance(r.get("periods"), int) else 0
+    m = r.get("measures") or {}
+    attach_turn_paths(tp, run_id, rec, trace_sha=r.get("trace_sha"), effs=[m.get("eff_first")] + [None] * (n - 1))
+    tpb = rec["turn_paths"]
+    later = [g[-1] / tpb["max_gains"] for g in tpb["gains"][1:]]
+    if later and (m.get("eff_later") is None or abs(sum(later) / len(later) - m["eff_later"]) > _speed.TOLERANCE):
+        raise AdapterRefused(f"{tp['src'].rel}: {run_id}: the mean final gains / M over periods 2 to {n} is "
+                             f"{sum(later) / len(later)!r}, the result's eff_later {m.get('eff_later')!r}")
 
 
 def _llm(r: dict, where: str, c: _Counter) -> dict:
@@ -141,7 +166,7 @@ def _cohort(v):
     return v if isinstance(v, int) and not isinstance(v, bool) else None
 
 
-def _build_t51(srcs: list, root: pathlib.Path, release, supersedes: Optional[dict] = None) -> list:
+def _build_t51(srcs: list, root: pathlib.Path, release, supersedes: Optional[dict] = None, tps=None) -> list:
     """Write one experiment per (phase, tier, cohort) (no gate here: `import_t51` gates; this is its second half).
     Every key check of every file runs in this first pass, before any value check, so a dry run lists them all."""
     synthetic = release is None          # gate_sources returns no release only when every source is synthetic
@@ -166,15 +191,26 @@ def _build_t51(srcs: list, root: pathlib.Path, release, supersedes: Optional[dic
         tier = r.get("tier") if isinstance(r.get("tier"), str) else None
         groups.setdefault((phase, tier, _cohort(r.get("cohort"))), []).append((s, r))
     cohorts = {k[2] for k in groups}
+    tp = load_turn_paths(tps, "t51")
+    if tp is not None:
+        stems = {s.path.name[:-len(".result.json")] for s in srcs}
+        orphans = sorted(set(tp["by_key"]) - stems)
+        if orphans:
+            raise AdapterRefused(f"{tps.rel}: {len(orphans)} entries name no result file of this folder (e.g. "
+                                 f"{orphans[0]!r}); the file is not this folder's, so nothing was written")
+        for items in groups.values():          # every entry is checked before the first experiment is written
+            for s_, r_ in items:
+                _t51_turn_paths(tp, s_.path.name[:-len(".result.json")], {}, r_)
+        tp["used"] = set()
     made = []
     for (phase, tier, cohort), items in sorted(groups.items(), key=lambda kv: tuple(str(x) for x in kv[0])):
         made.append(_t51_experiment(phase, tier, cohort, len(cohorts) > 1, items, root, release, synthetic, c,
-                                    supersedes))
+                                    supersedes, tp))
     return made
 
 
 def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release, synthetic, c: _Counter,
-                    supersedes: Optional[dict] = None) -> dict:
+                    supersedes: Optional[dict] = None, tp=None) -> dict:
     first = items[0][1]
     llm_model = first.get("model") or {}
     slug_model = str(llm_model.get("slug") or "unknown-model")
@@ -188,6 +224,7 @@ def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release
     writer = _RunsWriter()
     configs, seeds, steps = {}, set(), None
     ft = fixed_time()
+    with_paths = 0
     for s, r in sorted(items, key=lambda x: x[0].rel):
         where = s.rel
         q, grid = r.get("Q"), r.get("grid_step")
@@ -221,6 +258,8 @@ def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release
                "outputs": _outputs(r["measures"], f"{where}.measures", c), "files": {},
                "phase": phase, "tier": tier, "cohort": cohort, "excluded": _excluded(r),
                "time_unit": "period", "periods": None, "llm": _llm(r, where, c), "source": src}
+        _t51_turn_paths(tp, run_id, rec, r)
+        with_paths += "turn_paths" in rec
         writer.add(rec)
     out = _experiment_dir(root, exp_id)
     table = writer.finish(out)
@@ -229,6 +268,7 @@ def _t51_experiment(phase, tier, cohort, name_cohort: bool, items, root, release
               "cohort": cohort,
               "synthetic": synthetic, **({"importer": imp} if imp else {}), "files": [s.entry() for s, _ in sorted(items, key=lambda x: x[0].rel)],
               "dropped": list(RESULT_DROPPED), "nonfinite_to_null": c.nonfinite,
+              **({"turn_paths": turn_paths_summary(tp, with_paths, writer.rows - with_paths)} if tp else {}),
               "timing": "the source records no start or wall time: started is each result file's modification time, "
                         "wall_s is 0",
               "note": "An imported run's status \"completed\" means only that a result file exists; the study's own "
