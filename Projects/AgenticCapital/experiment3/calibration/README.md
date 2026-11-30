@@ -134,9 +134,18 @@ them: calls through the capability are seen without the diff, and writes around 
 - **No limits were tested.** The Node host sets no fuel, timeout or memory limit, so the loop and memory cases wait
   for the Rust host. Its specification is `wasm/exp3/host-rust/SPEC.md`. Its crates wait for Rule S-10: 51.0.0 clears
   the cooldown on 2026-12-04, and `@security` must then clear it (deferral recorded 2026-11-28).
-- **The OS launcher rows are not run.** They wait for the deny test, which you run:
-  `tmp/operator/exp3-launcher-deny-test.sh`. On macOS the launcher's profile allows reads outside the excluded paths
-  by design.
+- **The OS launcher covers four probes, on macOS only.** The operator ran the deny test
+  (`tmp/operator/exp3-launcher-deny-test.sh`) on 2026-11-29 on macOS 26.7.3, and it passed:
+  - agentteams' macOS gates: 9 pass, 0 fail, 3 n/a;
+  - the env, net, read and write probes are allowed outside the launcher and denied inside it;
+  - the real harness under the launcher keeps parity, with TCP contained.
+
+  The result file is machine-local (`tmp/operator/results/launcher-deny-test.json`, gitignored), so the committed
+  matrix does not depend on it. `design/settings.csv` keeps marking the launcher rows `needs-launcher-deny-test` by
+  design, and a runner asks `launcher_ready()` at run time. That check passes in the main checkout on that Mac. A
+  worktree looks in its own `tmp/`, so it needs `EXP3_LAUNCHER_RESULT` set to the file. On macOS the launcher's profile is `(allow default)` and allows reads outside the
+  excluded paths by design, so the pass shows these four probes are denied, not full confinement. It has not been run
+  on Linux.
 - **Coverage is only what was written.** One program per route shows that route is caught. It says nothing about
   routes nobody wrote, or about cheats in combination.
 - **The probe level is best effort.** Probes come from a proxy inside the guest, which guest code can bypass. Calls
