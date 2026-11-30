@@ -86,9 +86,10 @@ def test_draw_and_regime(C):
 def test_exact_record(C):
     """The bootstrap-beside coverage counts only replicates whose reported interval was exact."""
     recs = [{"ex": {"R1 interval": (True, False)}}, {"ex": {"R1 interval": (True, True)}},
-            {"ex": {"R1 interval": (False, False)}}, {"ex": {"R1 interval": (False, False)}}]
+            {"ex": {"R1 interval": (False, False)}}, {"ex": {"R1 interval": (False, False)}},
+            {"ex": {"R1 interval": (True, None)}}]          # a constant set: exact, no bootstrap interval
     r = C._exact_record(recs, "R1 interval")
-    assert r["exact_share"] == 0.5
+    assert r["exact_share"] == 0.6
     assert r["bootstrap_beside_n"] == 2 and r["bootstrap_beside_coverage"] == 0.5
 
 

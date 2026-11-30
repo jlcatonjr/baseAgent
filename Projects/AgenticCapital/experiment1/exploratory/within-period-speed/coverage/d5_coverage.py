@@ -688,7 +688,9 @@ def _band_record(recs):
 def _exact_record(recs, k):
     """Share of replicates whose reported interval for statistic k is the exact one, and, over those replicates only,
     the coverage of the bootstrap interval shown beside it (descriptive; sets and clears no flag). Where the set is
-    not exact, the bootstrap interval is the reported one, so it is not "beside" anything and is not counted here."""
+    not exact, the bootstrap interval is the reported one, so it is not "beside" anything and is not counted here. In
+    a difference "exact" means both settings; where only one is, the reported interval is a hybrid and those replicates
+    are not counted either. A constant set has no bootstrap interval, so it adds to the exact share only."""
     e = [x["ex"][k] for x in recs]
     beside = [b for ex, b in e if ex and b is not None]
     return {"exact_share": float(np.mean([a for a, _ in e])),
