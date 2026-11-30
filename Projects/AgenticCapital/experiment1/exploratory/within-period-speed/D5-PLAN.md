@@ -94,7 +94,9 @@ page, as released data only, and into a short report for the authors.
 
 D3's own coverage grid ($T = 8$, five buyers, equal gains) does not carry over to Experiment 1, so D5 runs its own
 coverage study before reading any data. Its script is committed with this plan, before it is run, and its grid is
-final once committed. Every design in it is reported.
+final once committed, except for the run-2 additions recorded under "Run 1 and run 2" below, which were made after
+run 1's results and before any data was read. Both runs' verdicts are reported, and run 2's are the ones attached to
+results (or those of a rerun under §6's pin rule, which replace them). No further design is added: any change after run 2's commit is recorded as §8 says.
 
 - **The data-generating process** is Experiment 1's own rule-trader simulator (`sim/ac_sim02.run_one`), with the
   design's $T = 20$, 15 buyers, 15 sellers, $P = 5$, the three worlds' values and costs, the grid-5 menus and the
@@ -113,7 +115,8 @@ final once committed. Every design in it is reported.
   slightly conservative, and it is reported.
 - **Run counts.** These are the application's own: $n = 1{,}000$ for a control setting, and for each model cell the
   confirmatory run count of the model's approved plan. Where the realised count differs from the planned one, both
-  are run. Comparisons use the pair ($n_{\text{model}}$, 1,000).
+  are run. The realised count is the number of a cell's confirmatory result files, counted by name only, before
+  the study runs (no outcome is read); on 30 November 2026 it equalled the planned count in every cell. Comparisons use the pair ($n_{\text{model}}$, 1,000).
 - **Scoring.** As plan §5, item 3 (D1 revision 31):
   - coverage is scored per interval, with intervals that are not reported counted as misses;
   - each coverage is given with its Monte Carlo SE;
@@ -138,14 +141,82 @@ final once committed. Every design in it is reported.
   A 20-replicate smoke run on pools of 2,000 runs was used only to test the script. No design or run count was
   changed after it. The scoring rule for turns where no trader is at risk was added after it, to stop such turns
   being counted as cells.
+- **Run 1 and run 2.** Run 1 (30 November 2026, agenticStats `53e11aaf`) found that a band with zero width covers in
+  0 of 1,000 replicates where every sampled run has the same value at a turn (ZI-U at every run count). agenticStats
+  changed the method (D2 §5, "Constant values", proposed): such turns now take an exact interval. Run 1's results are
+  kept, unchanged, as `coverage/d5-coverage.run1-53e11aaf.*`. Run 2 repeats run 1's grid on the new pin (§6), and adds
+  the following, all fixed on 30 November 2026, before run 2 and before any data was read:
+  - **Bounds.** Every interval and band of R1, R2 and R5 and of their differences is given the variable's range from the menus, never from the sample: $[L, 1]$
+    for $A$ and the level path, $[(T - 1)L/T,\ (T - 1)/T]$ for $D$, and the hull of both settings' ranges in a
+    comparison.
+  - **Mixture designs, for nearly constant turns.** agenticStats' coverage study found that where at most two runs
+    differ at a turn, the bootstrap can cover as little as 0.068, depending on how usual near-constancy is at that turn
+    at the run count used. agenticStats asked for a design calibrated to each setting's late-turn completion. The
+    controls never reach that regime late in a period (97 to 99% of runs differ from the median at every late turn of
+    every control pool), and calibrating to an LLM setting would need its outcomes before coverage is validated. So,
+    by Jim's decision of 30 November 2026, D5 uses a grid instead: a population in which a run is a ZI-C run with
+    probability $q$ and a ZI-U run otherwise (symmetric world; in run 1's pool, 0.18% of ZI-U's runs differ from the median at turn 10 and none from turn 15), for
+    $q \in \{0.002, 0.005, 0.01, 0.02, 0.05\}$, at every model run count and 1,000, each also compared with ZI-U at
+    1,000 (disjoint draws). The expected number of ZI-C runs, $nq$, runs from 0.12 to 50, so ZI-U's late turns range
+    from constant to nearly constant to ordinary. The true values are the mixture of the two pools' means. They test
+    R1, R2, R5, and the differences in $A$ and $D$ and the difference band against ZI-U; not the hazard.
+    The mixture represents one shape of near-constancy: every deviant run comes from one benchmark (ZI-C) and lies
+    far above the common value (in run 1's pools ZI-C's final level is about 0.95, ZI-U's about 0.07), and the common
+    value is ZI-U's, far below the upper bound of 1. Every mixture comparison is against ZI-U, whose late turns are
+    constant or nearly so. It does not cover a comparison whose other setting is ordinary, deviants on both sides of
+    the common value, laggards that catch up at different turns,
+    deviants a single trade away, deviants below the common value (the laggards of a setting whose runs mostly end
+    fully efficient), a common value at 1, the steep and lopsided worlds, each model's 24 constrained comparisons in this regime, or the
+    hazard. Coverage there is not established, and the report says so.
+  - **Regimes.** Every pointwise cell is also scored by the turn's regime in each replicate: constant, one constant (a
+    comparison; agenticStats' tables have no such class and count those turns as few deviant or other), few deviant (at most two runs differing from the median) and other. Regime figures are descriptive:
+    they set and clear no flag.
+  - **Matching, after the data is read.** Once a release covers the turn-path files, every setting is matched, or
+    none is; a comparison is not matched itself, and each of its two settings carries its own match.
+    - **The statistic.** Late means turns 10 to 20. At each turn, count the runs whose level path (the run's mean
+      over its periods of $E_p(t)$, as passed to the band) differs from the turn's median by more than the constancy
+      tolerance of D2 §5, "Constant values" (`deviant_counts` of `mean_path_band`). That text is agenticStats'
+      proposal; the tolerance used is the one in the pinned code, whether or not D2 adopts the text. The setting's statistic is the
+      median of those 11 counts.
+    - **The grid's values.** Run 2 computes the same statistic in every replicate of every mixture design and records
+      its median over the 1,000 replicates, by design and run count (`median_late_deviants` on each mixture's "R5
+      sup-t band" row of `d5-coverage.json`; difference rows carry a different statistic and are not used).
+    - **The match.** Take the run count in the mixture grid nearest the setting's realised run count (ties to the
+      smaller). At that run count, the match is the mixture, among those whose recorded value is above 0, whose recorded value is nearest the setting's statistic
+      on the scale $\log(1 + x)$, with ties to the smaller $q$. If the setting's statistic is 0, it reads "constant",
+      and no point is matched; if it exceeds the largest recorded value at that run count, it reads "outside the
+      grid", and no point is matched.
+    - **Use.** Only the matched point's single-setting coverages (R1, R2 and R5, by turn and by regime) are shown, as
+      the simulated case the setting most resembles, never as the setting's coverage. Its difference-band coverage
+      (against ZI-U) is shown only for LS-U against ZI-U. This is descriptive only: nothing is rerun, and no interval or setting is dropped because
+      of it.
+  - **Joint claims and $B$.** D5 records no joint claim (D2 §4, item 2): each interval, bound and band is read on
+    its own, at $\beta = 0.05$ or $\gamma = 0.05$, and the tables of §4 are displays. A statement resting on several
+    at once (for example, a count of the comparisons whose interval excludes zero) is labelled post hoc. Under D2 a
+    post hoc joint claim either takes $m$ = every interval, bound and band in its table, or carries no level. D5 takes
+    the second: such a statement carries no level. (If every true difference were zero, about 12 of the 250 intervals
+    for differences in $A$ and $D$, at 0.05 each, would still exclude zero.) The minima D5 needs at its unsplit levels are 39 for a setting's band and intervals (D2 §5,
+    "Bootstrap" and "Band critical value", revision 13, and agenticStats' proposed constant-turn text) and 79 for a
+    difference interval or difference band (agenticStats' proposed constant-turn text of 30 November 2026, $B \ge 4/\beta - 1$, not yet in D2),
+    both below $B = 2{,}000$.
 - **How the verdicts are used.** A flag at an application's own run count is reported with that application's
-  results as a limitation (D2 §3.2). No interval is dropped, and no setting is excluded, because of a flag.
+  results as a limitation (D2 §3.2). No interval is dropped, and no setting is excluded, because of a flag. Every
+  design uses rule traders only: no verdict, flagged or clean, establishes coverage for a language-model setting.
+  A verdict at a model's run count is reported as what the method does with rule traders at that run count.
 
 ## 6. Software
 
-- **The agenticStats commit:** `53e11aafa3b0b0bfe8a9e81f00539d7cb9e39d32`, the merge of agenticStats PR #68 (D3 and
-  D4), sent by agenticStats on 30 November 2026 and pinned here before any data was read. agenticStats PR #69
-  (`3b6d1d59`) added records only and changed no code. Only catalogued functions are used, at their recorded status.
+- **The agenticStats commit:** `22be66b0468ea9045c8de3fc5eaca4a4d65e60e1`, on agenticStats' branch
+  `feat/wps-zero-se-exact` (the constant-turn change), sent by agenticStats on 30 November 2026 and pinned here before
+  any data was read. It replaces `53e11aaf` (the merge of agenticStats PR #68, D3 and D4), which run 1 used. Of the
+  eight files D5 imports, only `inference/cluster_bootstrap.py` differs; the script checks all eight by SHA-256. The
+  commit was not yet merged to agenticStats' `main` when pinned. If it is merged as a different commit with the same
+  eight files, the pin moves to that commit, which is not a departure. If any of the eight files differs, D5 reruns
+  its coverage study on run 2's grid, unchanged, and that rerun's verdicts are the ones attached to results. Both
+  rules hold only before step 4 of §7; from then on D5 stays on `22be66b0`, and any change
+  is a departure (§8). The commit's source archive is kept outside the repository, with its SHA-256 recorded in the
+  provenance file of run 2. Only the eight files are checked by hash; the script imports nothing else from
+  agenticStats, and those modules import only one another, numpy, scipy and the standard library. Only catalogued functions are used, at their recorded status.
 - **D5's own code** goes in `exploratory/within-period-speed/`: the coverage script, the analysis script and their
   tests. It runs D3's functions and adds no estimator of its own.
 
@@ -161,5 +232,8 @@ final once committed. Every design in it is reported.
 
 ## 8. Departures
 
-Any change to this plan after step 4 begins is recorded here, with its date and reason, before the result it affects
-is reported.
+Any change to this plan after run 2's commit (the commit that adds the mixture designs) is recorded here, with its
+date, its reason and the outcome knowledge held when it was made (the files or commits read), before the result it
+affects is reported. A change made after step 4 begins is also a departure in the sense of D2. The two pin rules of
+§6 (moving the pin to a merged commit with the same files, and rerunning coverage if a file differs), applied before
+step 4, are recorded here with their date and commit, but are not departures.
