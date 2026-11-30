@@ -6,8 +6,9 @@ Synthetic only. The data-generating process is Experiment 1's own rule-trader si
 config/experiment1_v16.json, framework = this checkout); no model is called and no Experiment 1 record is read. The
 grid below is final once this file is committed, and it is committed before the study is run (D5-PLAN section 5).
 
-Every statistic is agenticStats' (commit 22be66b0, the constant-turn change on feat/wps-zero-se-exact; PIN below.
-Run 1 used 53e11aaf, the D3/D4 merge; its results are kept as d5-coverage.run1-53e11aaf.*), imported from a source tree
+Every statistic is agenticStats' (commit 13a63b9f, the exact-set rule on feat/wps-zero-se-exact; PIN below. Run 1
+used 53e11aaf, the D3/D4 merge, and run 2 used 22be66b0, the constant-turn change; their results are kept as
+d5-coverage.run1-53e11aaf.* and d5-coverage.run2-22be66b0.*), imported from a source tree
 whose files must match the SHA-256 values pinned here (AS_FILES); nothing here estimates anything itself. The scoring
 helpers (rate, flag, chance_of_flag, the by-turn hazard scoring) follow agenticStats' validation/coverage/wps_coverage.py at
 the same commit, as D3 pass 2 asked.
@@ -45,15 +46,18 @@ contains the whole true path (closed, exact containment); widths in every design
 bound of R1 and R2 is scored as a two-sided interval at beta/2 per side on the rescaled range (L from the menus).
 Bounds (D2 section 5, "Constant values"): every bootstrap call passes the variable's range from the menus, never from
 the sample: [L, 1] for A and the level path, [(T - 1) L / T, (T - 1) / T] for D, and for a comparison the hull of the
-two settings' ranges. Regimes (agenticStats' run 5): each pointwise cell is also split by the turn's regime in each
-replicate (constant, few deviant, other; in a difference, both constant and one constant), descriptively; regimes
-set and clear no flag.
+two settings' ranges. Regimes: each pointwise cell is also split by the turn's regime in each replicate (constant;
+exact, meaning not constant but fewer than 10 runs off the median, where the exact interval is reported; other; in a
+difference, constant and exact mean both settings, and "one exact" is added), descriptively; regimes set and clear
+no flag. Run 3 also records, for R1, R2 and their differences, the share of replicates whose reported interval is
+exact (in a difference, both settings exact) and the coverage of the bootstrap interval shown beside it, and for each
+band the mean number of exact turns. These are descriptive and set no flag.
 
 Usage (from the repository root, under the Experiment 1 Python 3.11 environment, which has numpy and scipy):
     EXP1_CONFIG=experiment1_v16.json EXP1_FRAMEWORK=checkout .venv-exp1/bin/python -I \\
         Projects/AgenticCapital/experiment1/exploratory/within-period-speed/coverage/d5_coverage.py \\
-        --agenticstats ~/exp1-d5-coverage/agenticstats-22be66b0/src --agenticstats-archive ~/exp1-d5-coverage/as-22be66b0.tgz \\
-        --pool-dir ~/exp1-d5-coverage/pools-run2 [--workers 12]
+        --agenticstats ~/exp1-d5-coverage/agenticstats-13a63b9f/src --agenticstats-archive ~/exp1-d5-coverage/as-13a63b9f.tgz \\
+        --pool-dir ~/exp1-d5-coverage/pools-run3 [--workers 12]
     --quick: a smoke run (small pools, 20 replicates, two run counts); prints a summary and writes nothing here.
 Outputs (next to this file): d5-coverage.json, d5-coverage.md, d5-coverage.provenance.json. Pools go to --pool-dir,
 outside every git working tree; their SHA-256 values are in the provenance file.
@@ -79,11 +83,11 @@ REPO = HERE.parents[5]
 EXP1 = REPO / "Projects" / "AgenticCapital" / "experiment1"
 CONFIG = "experiment1_v16.json"
 CONFIGS_SAME_RULES = ("experiment1_v16.json", "experiment1_v19.json", "experiment1_v20.json", "experiment1_v22.json")
-PIN = "22be66b0468ea9045c8de3fc5eaca4a4d65e60e1"
+PIN = "13a63b9f15e3f4e1ec98b2bb3ec9c66de27f6a4e"
 AS_FILES = {   # SHA-256 of agenticStats' files at PIN (fetched from PIN on 2026-11-30; equal to agenticStats' list)
     "agenticstats/__init__.py": "ddefd432d39f43970450f314cb5c8acc4f3b93e1ae8afe9de22bde2a8794d1ed",
     "agenticstats/inference/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "agenticstats/inference/cluster_bootstrap.py": "6f346585731588709c4fce3c98b5f50dcc63f25d0212a300624ab79c5d08d52e",
+    "agenticstats/inference/cluster_bootstrap.py": "3af6cf980909d98ac954462310c96fdf7ef7430e8d2770f0a6ebbfba6ddaed84",
     "agenticstats/inference/bounded_mean.py": "a2a9e07735a72d2311df9cb3a4ac56370c85e35dbf293b9d84927ad123a1d5a8",
     "agenticstats/markets/__init__.py": "c7457aa90a53535e924981256dc4cf7a1ff1907cc65ea08151215cd30cbcbd16",
     "agenticstats/markets/double_auction.py": "ca22ad78934fba8c49b7827e74b39f835e08b819ee032e16a5626f4fc6d00f9a",
@@ -421,6 +425,13 @@ def _iv(mr, truth):
     return (bool(iv.lo <= truth <= iv.hi), True, iv.hi - iv.lo)
 
 
+def _ex(mr, truth):
+    """(exact, bootstrap-beside hit or None): whether the reported interval is the exact one (fewer than 10 runs off
+    the median, D2 "exact sets"), and whether the percentile interval shown beside it covers (descriptive only)."""
+    bi = mr.bootstrap_interval
+    return (bool(mr.exact), None if bi is None else bool(bi.lo <= truth <= bi.hi))
+
+
 def _kl(x, L, kind, truth):
     bm, da = _W["bm"], _W["da"]
     if kind == "A":
@@ -438,13 +449,16 @@ def _kl(x, L, kind, truth):
 
 
 def _regime(b, t):
-    """The turn's regime in this replicate (agenticStats run 5): constant, few deviant (not constant, at most two runs
-    differing from the median) or other; a difference adds "one constant" (one setting constant, not both)."""
+    """The turn's regime in this replicate: constant (every run equal), exact (not constant, but fewer than 10 runs off
+    the median: the exact interval is reported), or other; a difference adds "one exact" (one setting exact, not both).
+    In a difference, "constant" and "exact" mean both settings."""
     if b.constant_turns[t]:
         return "constant"
-    if b.constant_turns_a is not None and (b.constant_turns_a[t] or b.constant_turns_b[t]):
-        return "one constant"
-    return "few deviant" if b.few_deviant_turns[t] else "other"
+    if b.exact_turns[t]:
+        return "exact"
+    if b.exact_turns_a is not None and (b.exact_turns_a[t] or b.exact_turns_b[t]):
+        return "one exact"
+    return "other"
 
 
 def _band(b, truth):
@@ -454,7 +468,7 @@ def _band(b, truth):
     band = (bool(b.band_reported and np.all((b.band_lo <= truth) & (truth <= b.band_hi))), bool(b.band_reported),
             float(np.mean(b.band_hi - b.band_lo)) if b.band_reported else float("nan"))
     rec = {"all_constant": bool(b.all_constant), "constant_turns": int(np.sum(b.constant_turns)),
-           "few_deviant_turns": int(np.sum(b.few_deviant_turns)),
+           "exact_turns": int(np.sum(b.exact_turns)), "all_exact": bool(b.all_exact),
            "late_deviants": float(np.median(b.deviant_counts[LATE[0] - 1:LATE[1]]))}   # D5-PLAN section 5, matching
     return band, pw, [_regime(b, t) for t in range(T)], rec
 
@@ -517,10 +531,11 @@ def _single_rep(args):
     A, D, path, idx = _draw(design, n, rng)
     key = f"{design}|{n}"
     L = tr["L"]
-    res = {"R1 bootstrap": _iv(cb.bootstrap_mean(A, B, BETA, seed=r, key=key + "|A", lower=bounds(L, "A")[0],
-                                                 upper=bounds(L, "A")[1]), tr["A"]),
-           "R2 bootstrap": _iv(cb.bootstrap_mean(D, B, BETA, seed=r, key=key + "|D", lower=bounds(L, "D")[0],
-                                                 upper=bounds(L, "D")[1]), tr["D"]),
+    mA = cb.bootstrap_mean(A, B, BETA, seed=r, key=key + "|A", lower=bounds(L, "A")[0], upper=bounds(L, "A")[1])
+    mD = cb.bootstrap_mean(D, B, BETA, seed=r, key=key + "|D", lower=bounds(L, "D")[0], upper=bounds(L, "D")[1])
+    ex = {"R1 interval": _ex(mA, tr["A"]), "R2 interval": _ex(mD, tr["D"])}
+    res = {"R1 interval": _iv(mA, tr["A"]),
+           "R2 interval": _iv(mD, tr["D"]),
            "R1 bounded-mean": _kl(A, L, "A", tr["A"]),
            "R2 bounded-mean": _kl(D, L, "D", tr["D"])}
     band, pw, regime, rec = _band(cb.mean_path_band(path, B, BETA, GAMMA, seed=r, key=key + "|path",
@@ -532,6 +547,7 @@ def _single_rep(args):
         pool = _pool(design)
         bt = dh.bootstrap_hazard(_records(pool, idx, side), B, BETA, seed=r, key=f"{key}|hazard|{side}")
         haz[side] = _hazard(bt, np.array(tr[f"{side}_ev"]), np.array(tr[f"{side}_at"]))
+    rec["ex"] = ex
     return design, n, r, res, pw, regime, haz, rec
 
 
@@ -555,17 +571,18 @@ def _pair_rep(args):
     ta, tb = _W["truths"][da_], _W["truths"][db_]
     L = min(ta["L"], tb["L"])                        # the hull of the two settings' ranges
     ka, kb = f"a|{da_}|{na}", f"b|{db_}|{nb}"
-    res = {"difference in A": _iv(cb.bootstrap_mean_difference(xa[0], xb[0], B, BETA, seed=r, key_a=ka + "|A",
-                                                                key_b=kb + "|A", lower=bounds(L, "A")[0],
-                                                                upper=bounds(L, "A")[1]), ta["A"] - tb["A"]),
-           "difference in D": _iv(cb.bootstrap_mean_difference(xa[1], xb[1], B, BETA, seed=r, key_a=ka + "|D",
-                                                                key_b=kb + "|D", lower=bounds(L, "D")[0],
-                                                                upper=bounds(L, "D")[1]), ta["D"] - tb["D"])}
+    dA = cb.bootstrap_mean_difference(xa[0], xb[0], B, BETA, seed=r, key_a=ka + "|A", key_b=kb + "|A",
+                                      lower=bounds(L, "A")[0], upper=bounds(L, "A")[1])
+    dD = cb.bootstrap_mean_difference(xa[1], xb[1], B, BETA, seed=r, key_a=ka + "|D", key_b=kb + "|D",
+                                      lower=bounds(L, "D")[0], upper=bounds(L, "D")[1])
+    ex = {"difference in A": _ex(dA, ta["A"] - tb["A"]), "difference in D": _ex(dD, ta["D"] - tb["D"])}
+    res = {"difference in A": _iv(dA, ta["A"] - tb["A"]), "difference in D": _iv(dD, ta["D"] - tb["D"])}
     band, pw, regime, rec = _band(cb.difference_band(xa[2], xb[2], B, BETA, GAMMA, seed=r, key_a=ka + "|path",
                                                      key_b=kb + "|path", lower=bounds(L, "path")[0],
                                                      upper=bounds(L, "path")[1]),
                                   np.array(ta["path"]) - np.array(tb["path"]))
     res["difference band"] = band
+    rec["ex"] = ex
     return (da_, na, db_, nb), r, res, pw, regime, rec
 
 
@@ -646,7 +663,7 @@ def _rate3(triples):
 def _by_regime(triples, regimes):
     """One turn's coverage split by its regime in each replicate (descriptive; sets and clears no flag)."""
     out = {}
-    for g in ("constant", "one constant", "few deviant", "other"):
+    for g in ("constant", "exact", "one exact", "other"):
         sel = [x for x, rg in zip(triples, regimes) if rg == g]
         if sel:
             out[g] = _rate3(sel)
@@ -664,7 +681,19 @@ def _band_record(recs):
     return {"median_late_deviants": float(np.median([x["late_deviants"] for x in recs])),
             "replicates_all_constant": sum(x["all_constant"] for x in recs),
             "mean_constant_turns": float(np.mean([x["constant_turns"] for x in recs])),
-            "mean_few_deviant_turns": float(np.mean([x["few_deviant_turns"] for x in recs]))}
+            "mean_exact_turns": float(np.mean([x["exact_turns"] for x in recs])),
+            "replicates_all_exact": sum(x["all_exact"] for x in recs)}
+
+
+def _exact_record(recs, k):
+    """Share of replicates whose reported interval for statistic k is the exact one, and, over those replicates only,
+    the coverage of the bootstrap interval shown beside it (descriptive; sets and clears no flag). Where the set is
+    not exact, the bootstrap interval is the reported one, so it is not "beside" anything and is not counted here."""
+    e = [x["ex"][k] for x in recs]
+    beside = [b for ex, b in e if ex and b is not None]
+    return {"exact_share": float(np.mean([a for a, _ in e])),
+            "bootstrap_beside_coverage": float(np.mean(beside)) if beside else None,
+            "bootstrap_beside_n": len(beside)}
 
 
 def results(acc_s, acc_p):
@@ -676,6 +705,8 @@ def results(acc_s, acc_p):
             x.update(design=design, statistic=k, runs=n, nominal=nom, flag=flag(x, nom))
             if k == "R5 sup-t band":
                 x.update(_band_record(a["rec"]))
+            if k in ("R1 interval", "R2 interval"):
+                x.update(_exact_record(a["rec"], k))
             out.append(x)
         by = _pointwise(a)
         out.append({"design": design, "statistic": "R5 pointwise intervals", "runs": n, "nominal": 1 - BETA,
@@ -695,6 +726,8 @@ def results(acc_s, acc_p):
                 br = _band_record(a["rec"])
                 br["median_late_deviants_larger_setting"] = br.pop("median_late_deviants")
                 x.update(br)
+            if k in ("difference in A", "difference in D"):
+                x.update(_exact_record(a["rec"], k))
             out.append(x)
         by = _pointwise(a)
         out.append({"design": label, "statistic": "difference path pointwise intervals", "runs": [na, nb],
@@ -778,12 +811,12 @@ def write_md(res, meta, truths, path):
         cs = " | ".join(_f(x["coverage_misses_counted"]) if x["n_scored"] else "" for x in r["by_turn"])
         L.append(f"| {r['design']} | {r['statistic']} | {r['runs']} | {cs} | {r['flag_turns'] or ''} |")
     L += ["", "## By regime: R5 and difference-path pointwise intervals", "",
-          "Each turn's replicates split by the turn's regime in that replicate (agenticStats' run 5): constant (every",
-          "run equal within the tolerance; the exact interval), one constant (a difference with one setting constant),",
-          "few deviant (not constant; at most two runs differing from the median) and other. Descriptive: regime cells",
-          "set and clear no flag, and figures from a handful of replicates are noisy. Only turns with a constant, one",
-          "constant or few-deviant replicate are listed.", "",
-          "| design | runs | turn | constant: coverage (n) | one constant: coverage (n) | few deviant: coverage (n) | "
+          "Each turn's replicates split by the turn's regime in that replicate: constant (every run equal within the",
+          "tolerance), exact (not constant, but fewer than 10 runs off the median; the exact interval is reported), one",
+          "exact (a difference with one setting exact) and other. Descriptive: regime cells set and clear no flag, and",
+          "figures from a handful of replicates are noisy. Only turns with a constant, exact or one-exact replicate are",
+          "listed.", "",
+          "| design | runs | turn | constant: coverage (n) | exact: coverage (n) | one exact: coverage (n) | "
           "other: coverage (n) |", "|---|---|---|---|---|---|---|"]
     for r in res:
         if r["statistic"] not in ("R5 pointwise intervals", "difference path pointwise intervals"):
@@ -793,8 +826,25 @@ def write_md(res, meta, truths, path):
             if not set(g) - {"other"}:
                 continue
             cell = lambda k: f"{_f(g[k]['coverage_misses_counted'])} ({g[k]['n_scored']})" if k in g else ""
-            L.append(f"| {r['design']} | {r['runs']} | {t} | {cell('constant')} | {cell('one constant')} | "
-                     f"{cell('few deviant')} | {cell('other')} |")
+            L.append(f"| {r['design']} | {r['runs']} | {t} | {cell('constant')} | {cell('exact')} | "
+                     f"{cell('one exact')} | {cell('other')} |")
+    L += ["", "## Exact sets: R1, R2 and their differences", "",
+          "The share of replicates whose reported interval is the exact one (fewer than 10 runs off the median; in a",
+          "difference, both settings), and, over those replicates only, the coverage of the bootstrap interval shown",
+          "beside it. Descriptive: these columns set and clear no flag.", "",
+          "| design | statistic | runs | coverage (reported) | mean width | exact share | bootstrap beside: coverage |",
+          "|---|---|---|---|---|---|---|"]
+    for r in res:
+        if "exact_share" in r:
+            L.append(f"| {r['design']} | {r['statistic']} | {r['runs']} | {_f(r['coverage_misses_counted'])} | "
+                     f"{_f(r['mean_width'], 4)} | {_f(r['exact_share'])} | {_f(r['bootstrap_beside_coverage'])} |")
+    L += ["", "## Exact turns: R5 and difference bands", "",
+          "| design | statistic | runs | coverage | mean exact turns (of 20) | replicates with every turn exact |",
+          "|---|---|---|---|---|---|"]
+    for r in res:
+        if "mean_exact_turns" in r:
+            L.append(f"| {r['design']} | {r['statistic']} | {r['runs']} | {_f(r['coverage_misses_counted'])} | "
+                     f"{_f(r['mean_exact_turns'], 2)} | {r['replicates_all_exact']} |")
     Path(path).write_text("\n".join(L) + "\n")
 
 

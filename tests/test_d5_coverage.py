@@ -74,19 +74,28 @@ def test_draw_and_regime(C):
         C._draw("MIX-0.05/symmetric", 400, np.random.default_rng(2), avoid=np.arange(0, 490))
     C._POOLS.clear()
     f, t_ = np.zeros(T, bool), np.ones(T, bool)
-    single = NS(constant_turns=t_, constant_turns_a=None, constant_turns_b=None, few_deviant_turns=f)
+    single = NS(constant_turns=t_, exact_turns=t_, exact_turns_a=None, exact_turns_b=None)
     assert C._regime(single, 0) == "constant"
-    diff = NS(constant_turns=f, constant_turns_a=t_, constant_turns_b=f, few_deviant_turns=t_)
-    assert C._regime(diff, 0) == "one constant"
-    other = NS(constant_turns=f, constant_turns_a=f, constant_turns_b=f, few_deviant_turns=f)
+    assert C._regime(NS(constant_turns=f, exact_turns=t_, exact_turns_a=None, exact_turns_b=None), 0) == "exact"
+    diff = NS(constant_turns=f, exact_turns=f, exact_turns_a=t_, exact_turns_b=f)
+    assert C._regime(diff, 0) == "one exact"
+    other = NS(constant_turns=f, exact_turns=f, exact_turns_a=f, exact_turns_b=f)
     assert C._regime(other, 0) == "other"
-    assert C._regime(NS(**{**other.__dict__, "few_deviant_turns": t_}), 0) == "few deviant"
+
+
+def test_exact_record(C):
+    """The bootstrap-beside coverage counts only replicates whose reported interval was exact."""
+    recs = [{"ex": {"R1 interval": (True, False)}}, {"ex": {"R1 interval": (True, True)}},
+            {"ex": {"R1 interval": (False, False)}}, {"ex": {"R1 interval": (False, False)}}]
+    r = C._exact_record(recs, "R1 interval")
+    assert r["exact_share"] == 0.5
+    assert r["bootstrap_beside_n"] == 2 and r["bootstrap_beside_coverage"] == 0.5
 
 
 def test_pin(C):
-    assert C.PIN == "22be66b0468ea9045c8de3fc5eaca4a4d65e60e1"
+    assert C.PIN == "13a63b9f15e3f4e1ec98b2bb3ec9c66de27f6a4e"
     assert C.AS_FILES["agenticstats/inference/cluster_bootstrap.py"] == \
-        "6f346585731588709c4fce3c98b5f50dcc63f25d0212a300624ab79c5d08d52e"
+        "3af6cf980909d98ac954462310c96fdf7ef7430e8d2770f0a6ebbfba6ddaed84"
 
 
 def test_pool_seeds_outside_experiment_blocks(C):
