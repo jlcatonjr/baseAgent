@@ -6,9 +6,10 @@ Synthetic only. The data-generating process is Experiment 1's own rule-trader si
 config/experiment1_v16.json, framework = this checkout); no model is called and no Experiment 1 record is read. The
 grid below is final once this file is committed, and it is committed before the study is run (D5-PLAN section 5).
 
-Every statistic is agenticStats' (commit 53e11aaf, the D3/D4 merge; PIN below), imported from a source tree whose files
-must match the SHA-256 values pinned here (AS_FILES); nothing here estimates anything itself. The scoring helpers
-(rate, flag, chance_of_flag, the by-turn hazard scoring) follow agenticStats' validation/coverage/wps_coverage.py at
+Every statistic is agenticStats' (commit 22be66b0, the constant-turn change on feat/wps-zero-se-exact; PIN below.
+Run 1 used 53e11aaf, the D3/D4 merge; its results are kept as d5-coverage.run1-53e11aaf.*), imported from a source tree
+whose files must match the SHA-256 values pinned here (AS_FILES); nothing here estimates anything itself. The scoring
+helpers (rate, flag, chance_of_flag, the by-turn hazard scoring) follow agenticStats' validation/coverage/wps_coverage.py at
 the same commit, as D3 pass 2 asked.
 
 Lifecycle: RETAINED FOR PROVENANCE (its SHA-256 is in d5-coverage.provenance.json; never sweep it). Created 2026-11-30.
@@ -18,6 +19,12 @@ Designs (D5-PLAN section 5):
     ZI-C with a trade cap Q = 5 in the symmetric world (partway stops in the hazard; not used by the analysis);
   * comparisons: ZI-C (at a model's run count) against GD (at 1,000) in each world the constrained cells use, and ZI-U
     against ZI-U (disjoint draws, a null comparison) for LS-U.
+  * mixtures (run 2, before any data was read): a population in which a run is a ZI-C run with probability q and a
+    ZI-U run otherwise (symmetric world), for q in MIX_Q, at every model run count and 1,000, and each against ZI-U at
+    1,000 (disjoint draws). ZI-U's paths are constant from about turn 10, so late turns are constant or nearly
+    constant (at most two runs differing) as often as n * q makes them: 0.12 to 50 expected ZI-C runs. One shape of
+    near-constancy only (D5-PLAN section 5 lists what it does not cover). They test R1,
+    R2 and R5 and the difference band, not the hazard. The true values are the mixture of the two pools' means;
   * T = 20 turns, 15 buyers and 15 sellers, P = 5 periods, grid step 5, no cap except the capped design; the stopping
     rules are the configuration's (turn limit and 8 quiet turns; the cap in the capped design).
 Truth: each design's pool of POOL_N runs on seeds SEED_FIRST .. SEED_FIRST + POOL_N - 1 (outside every seed block the
@@ -36,11 +43,17 @@ interval of the bin that contains it, and only at turns where the pool has a tra
 every period has stopped, there is no hazard to cover; such turns are left blank); a band covers only if it
 contains the whole true path (closed, exact containment); widths in every design. The bounded-mean (Bernoulli-KL)
 bound of R1 and R2 is scored as a two-sided interval at beta/2 per side on the rescaled range (L from the menus).
+Bounds (D2 section 5, "Constant values"): every bootstrap call passes the variable's range from the menus, never from
+the sample: [L, 1] for A and the level path, [(T - 1) L / T, (T - 1) / T] for D, and for a comparison the hull of the
+two settings' ranges. Regimes (agenticStats' run 5): each pointwise cell is also split by the turn's regime in each
+replicate (constant, few deviant, other; in a difference, both constant and one constant), descriptively; regimes
+set and clear no flag.
 
 Usage (from the repository root, under the Experiment 1 Python 3.11 environment, which has numpy and scipy):
     EXP1_CONFIG=experiment1_v16.json EXP1_FRAMEWORK=checkout .venv-exp1/bin/python -I \\
         Projects/AgenticCapital/experiment1/exploratory/within-period-speed/coverage/d5_coverage.py \\
-        --agenticstats ~/exp1-d5-coverage/agenticstats-53e11aaf/src --pool-dir ~/exp1-d5-coverage/pools [--workers 12]
+        --agenticstats ~/exp1-d5-coverage/agenticstats-22be66b0/src --agenticstats-archive ~/exp1-d5-coverage/as-22be66b0.tgz \\
+        --pool-dir ~/exp1-d5-coverage/pools-run2 [--workers 12]
     --quick: a smoke run (small pools, 20 replicates, two run counts); prints a summary and writes nothing here.
 Outputs (next to this file): d5-coverage.json, d5-coverage.md, d5-coverage.provenance.json. Pools go to --pool-dir,
 outside every git working tree; their SHA-256 values are in the provenance file.
@@ -66,11 +79,11 @@ REPO = HERE.parents[5]
 EXP1 = REPO / "Projects" / "AgenticCapital" / "experiment1"
 CONFIG = "experiment1_v16.json"
 CONFIGS_SAME_RULES = ("experiment1_v16.json", "experiment1_v19.json", "experiment1_v20.json", "experiment1_v22.json")
-PIN = "53e11aafa3b0b0bfe8a9e81f00539d7cb9e39d32"
-AS_FILES = {   # SHA-256 of agenticStats' files at PIN (their git blob ids were checked against PIN's tree on 2026-11-30)
+PIN = "22be66b0468ea9045c8de3fc5eaca4a4d65e60e1"
+AS_FILES = {   # SHA-256 of agenticStats' files at PIN (fetched from PIN on 2026-11-30; equal to agenticStats' list)
     "agenticstats/__init__.py": "ddefd432d39f43970450f314cb5c8acc4f3b93e1ae8afe9de22bde2a8794d1ed",
     "agenticstats/inference/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "agenticstats/inference/cluster_bootstrap.py": "8f816962b0980651bd26a4a7e94c3dba306a0a9793e21779ee26b50983a2a181",
+    "agenticstats/inference/cluster_bootstrap.py": "6f346585731588709c4fce3c98b5f50dcc63f25d0212a300624ab79c5d08d52e",
     "agenticstats/inference/bounded_mean.py": "a2a9e07735a72d2311df9cb3a4ac56370c85e35dbf293b9d84927ad123a1d5a8",
     "agenticstats/markets/__init__.py": "c7457aa90a53535e924981256dc4cf7a1ff1907cc65ea08151215cd30cbcbd16",
     "agenticstats/markets/double_auction.py": "ca22ad78934fba8c49b7827e74b39f835e08b819ee032e16a5626f4fc6d00f9a",
@@ -96,6 +109,9 @@ DESIGNS = {   # name: (world, arm, Q)
     "ZI-U/symmetric": ("symmetric", "ZI-U", None),
     "ZI-C-Q5/symmetric": ("symmetric", "ZI-C", 5),
 }
+LATE = (10, 20)   # turns 10 to 20: the late turns of the matching rule (D5-PLAN section 5)
+MIX_Q = (0.002, 0.005, 0.01, 0.02, 0.05)   # share of ZI-C runs in a mixture design (run 2)
+MIX = {f"MIX-{q}/symmetric": ("ZI-U/symmetric", "ZI-C/symmetric", q) for q in MIX_Q}   # name: (base, other, q)
 CELL_WORLD = {"LS-B": "symmetric", "LT-B": "steep", "LL-B": "lopsided", "LS-A": "symmetric", "LS-U": "symmetric"}
 MODEL_PLAN = {   # model folder under results/t51: (plan file, configuration of its comparator block)
     "gpt-4o-mini": ("plan_c1.json", "v16"),
@@ -132,6 +148,10 @@ def grid(realised=None):
             pairs.add((f"ZI-C/{w}", n, f"GD/{w}", CONTROL_RUNS))
             if w == "symmetric":
                 singles["ZI-C-Q5/symmetric"].add(n)
+    model_ns = {n for _, n in counts} | {CONTROL_RUNS}
+    for m in MIX:
+        singles[m] = set(model_ns)
+        pairs |= {(m, n, MIX[m][0], CONTROL_RUNS) for n in model_ns}
     return {d: sorted(v) for d, v in singles.items()}, sorted(pairs)
 
 
@@ -394,7 +414,8 @@ def _records(pool, idx, side):
                           runs=tuple(range(len(idx))))
 
 
-def _iv(iv, truth):
+def _iv(mr, truth):
+    iv = mr.interval
     if iv is None:
         return (False, False, float("nan"))
     return (bool(iv.lo <= truth <= iv.hi), True, iv.hi - iv.lo)
@@ -416,13 +437,26 @@ def _kl(x, L, kind, truth):
     return (bool(lo <= truth <= hi), True, hi - lo)
 
 
+def _regime(b, t):
+    """The turn's regime in this replicate (agenticStats run 5): constant, few deviant (not constant, at most two runs
+    differing from the median) or other; a difference adds "one constant" (one setting constant, not both)."""
+    if b.constant_turns[t]:
+        return "constant"
+    if b.constant_turns_a is not None and (b.constant_turns_a[t] or b.constant_turns_b[t]):
+        return "one constant"
+    return "few deviant" if b.few_deviant_turns[t] else "other"
+
+
 def _band(b, truth):
     ok = b.pointwise_lo is not None
     pw = [((ok and bool(b.pointwise_lo[t] <= truth[t] <= b.pointwise_hi[t])), ok,
            (b.pointwise_hi[t] - b.pointwise_lo[t]) if ok else float("nan")) for t in range(T)]
     band = (bool(b.band_reported and np.all((b.band_lo <= truth) & (truth <= b.band_hi))), bool(b.band_reported),
             float(np.mean(b.band_hi - b.band_lo)) if b.band_reported else float("nan"))
-    return band, pw, bool(b.all_zero_width)
+    rec = {"all_constant": bool(b.all_constant), "constant_turns": int(np.sum(b.constant_turns)),
+           "few_deviant_turns": int(np.sum(b.few_deviant_turns)),
+           "late_deviants": float(np.median(b.deviant_counts[LATE[0] - 1:LATE[1]]))}   # D5-PLAN section 5, matching
+    return band, pw, [_regime(b, t) for t in range(T)], rec
 
 
 def _hazard(bt, ev_t, at_t):
@@ -451,52 +485,88 @@ def _hazard(bt, ev_t, at_t):
     return out
 
 
+def bounds(L, kind):
+    """The variable's range by its definition (D2 section 5), from the menus' L: [L, 1] for A and the level path,
+    [(T - 1) L / T, (T - 1) / T] for D. A comparison passes the hull, min of the two settings' L."""
+    return ((T - 1) * L / T, (T - 1) / T) if kind == "D" else (L, 1.0)
+
+
+def _draw(design, n, rng, avoid=None):
+    """n runs of a design: (A, D, path, pool indices or None). A mixture draws k ~ Binomial(n, q) runs from its other
+    pool and n - k from its base pool, without replacement in each; ``avoid`` (base-pool indices) keeps a comparison's
+    base-pool runs disjoint."""
+    if design not in MIX:
+        pool = _pool(design)
+        idx = np.sort(rng.choice(pool["A"].size, n, replace=False))
+        return pool["A"][idx], pool["D"][idx], pool["path"][idx], idx
+    base, other, q = MIX[design]
+    pb, po = _pool(base), _pool(other)
+    k = int(rng.binomial(n, q))
+    free = np.setdiff1d(np.arange(pb["A"].size), avoid) if avoid is not None else pb["A"].size
+    ib = np.sort(rng.choice(free, n - k, replace=False))
+    io = np.sort(rng.choice(po["A"].size, k, replace=False))
+    cat = lambda key: np.concatenate([pb[key][ib], po[key][io]])
+    return cat("A"), cat("D"), cat("path"), None
+
+
 def _single_rep(args):
     design, n, r = args
     cb, da, dh = _W["cb"], _W["da"], _W["dh"]
-    pool, tr = _pool(design), _W["truths"][design]
+    tr = _W["truths"][design]
     rng = cb.setting_rng(SEED, f"sample|{design}|{n}|{r}")
-    idx = np.sort(rng.choice(pool["A"].size, n, replace=False))
-    A, D = pool["A"][idx], pool["D"][idx]
+    A, D, path, idx = _draw(design, n, rng)
     key = f"{design}|{n}"
-    res = {"R1 bootstrap": _iv(cb.bootstrap_mean(A, B, BETA, seed=r, key=key + "|A").interval, tr["A"]),
-           "R2 bootstrap": _iv(cb.bootstrap_mean(D, B, BETA, seed=r, key=key + "|D").interval, tr["D"]),
-           "R1 bounded-mean": _kl(A, tr["L"], "A", tr["A"]),
-           "R2 bounded-mean": _kl(D, tr["L"], "D", tr["D"])}
-    band, pw, allzero = _band(cb.mean_path_band(pool["path"][idx], B, BETA, GAMMA, seed=r, key=key + "|path"),
-                              np.array(tr["path"]))
+    L = tr["L"]
+    res = {"R1 bootstrap": _iv(cb.bootstrap_mean(A, B, BETA, seed=r, key=key + "|A", lower=bounds(L, "A")[0],
+                                                 upper=bounds(L, "A")[1]), tr["A"]),
+           "R2 bootstrap": _iv(cb.bootstrap_mean(D, B, BETA, seed=r, key=key + "|D", lower=bounds(L, "D")[0],
+                                                 upper=bounds(L, "D")[1]), tr["D"]),
+           "R1 bounded-mean": _kl(A, L, "A", tr["A"]),
+           "R2 bounded-mean": _kl(D, L, "D", tr["D"])}
+    band, pw, regime, rec = _band(cb.mean_path_band(path, B, BETA, GAMMA, seed=r, key=key + "|path",
+                                                    lower=bounds(L, "path")[0], upper=bounds(L, "path")[1]),
+                                  np.array(tr["path"]))
     res["R5 sup-t band"] = band
     haz = {}
-    for side in ("buyer", "seller"):
+    for side in (() if idx is None else ("buyer", "seller")):
+        pool = _pool(design)
         bt = dh.bootstrap_hazard(_records(pool, idx, side), B, BETA, seed=r, key=f"{key}|hazard|{side}")
         haz[side] = _hazard(bt, np.array(tr[f"{side}_ev"]), np.array(tr[f"{side}_at"]))
-    return design, n, r, res, pw, haz, allzero
+    return design, n, r, res, pw, regime, haz, rec
 
 
 def _pair_rep(args):
     da_, na, db_, nb, r = args
     cb = _W["cb"]
-    pa, pb = _pool(da_), _pool(db_)
     rng = cb.setting_rng(SEED, f"pair|{da_}|{na}|{db_}|{nb}|{r}")
     if da_ == db_:
+        pa = _pool(da_)
         both = rng.choice(pa["A"].size, na + nb, replace=False)
         ia, ib = np.sort(both[:na]), np.sort(both[na:])
-    else:
-        ia = np.sort(rng.choice(pa["A"].size, na, replace=False))
+        xa = (pa["A"][ia], pa["D"][ia], pa["path"][ia])
+        xb = (pa["A"][ib], pa["D"][ib], pa["path"][ib])
+    elif da_ in MIX and MIX[da_][0] == db_:          # a mixture against its base: the base-pool runs are disjoint
+        pb = _pool(db_)
         ib = np.sort(rng.choice(pb["A"].size, nb, replace=False))
+        xb = (pb["A"][ib], pb["D"][ib], pb["path"][ib])
+        xa = _draw(da_, na, rng, avoid=ib)[:3]
+    else:
+        xa, xb = _draw(da_, na, rng)[:3], _draw(db_, nb, rng)[:3]
     ta, tb = _W["truths"][da_], _W["truths"][db_]
+    L = min(ta["L"], tb["L"])                        # the hull of the two settings' ranges
     ka, kb = f"a|{da_}|{na}", f"b|{db_}|{nb}"
-    res = {"difference in A": _iv(cb.bootstrap_mean_difference(pa["A"][ia], pb["A"][ib], B, BETA, seed=r,
-                                                                key_a=ka + "|A", key_b=kb + "|A").interval,
-                                  ta["A"] - tb["A"]),
-           "difference in D": _iv(cb.bootstrap_mean_difference(pa["D"][ia], pb["D"][ib], B, BETA, seed=r,
-                                                                key_a=ka + "|D", key_b=kb + "|D").interval,
-                                  ta["D"] - tb["D"])}
-    band, pw, _ = _band(cb.difference_band(pa["path"][ia], pb["path"][ib], B, BETA, GAMMA, seed=r,
-                                           key_a=ka + "|path", key_b=kb + "|path"),
-                        np.array(ta["path"]) - np.array(tb["path"]))
+    res = {"difference in A": _iv(cb.bootstrap_mean_difference(xa[0], xb[0], B, BETA, seed=r, key_a=ka + "|A",
+                                                                key_b=kb + "|A", lower=bounds(L, "A")[0],
+                                                                upper=bounds(L, "A")[1]), ta["A"] - tb["A"]),
+           "difference in D": _iv(cb.bootstrap_mean_difference(xa[1], xb[1], B, BETA, seed=r, key_a=ka + "|D",
+                                                                key_b=kb + "|D", lower=bounds(L, "D")[0],
+                                                                upper=bounds(L, "D")[1]), ta["D"] - tb["D"])}
+    band, pw, regime, rec = _band(cb.difference_band(xa[2], xb[2], B, BETA, GAMMA, seed=r, key_a=ka + "|path",
+                                                     key_b=kb + "|path", lower=bounds(L, "path")[0],
+                                                     upper=bounds(L, "path")[1]),
+                                  np.array(ta["path"]) - np.array(tb["path"]))
     res["difference band"] = band
-    return (da_, na, db_, nb), r, res, pw
+    return (da_, na, db_, nb), r, res, pw, regime, rec
 
 
 def truths_of(pool_files, as_src):
@@ -520,6 +590,13 @@ def truths_of(pool_files, as_src):
             t[f"{side}_at"] = np.bincount(tt, minlength=T + 1)[1:].astype(float).tolist()
             t[f"{side}_stopping_turns_left_out"] = int(z[f"{side}_left"].sum())
         out[design] = t
+    for m, (base, other, q) in MIX.items():           # the population mixture of the two pools
+        tb, to = out[base], out[other]
+        mix = lambda k: (1 - q) * np.asarray(tb[k]) + q * np.asarray(to[k])
+        out[m] = {"A": float(mix("A")), "D": float(mix("D")), "path": mix("path").tolist(), "L": min(tb["L"], to["L"]),
+                  "M": None, "M_star": None, "E_star": None, "pool_runs": None, "mixture": [base, other, q],
+                  "periods_non_monotone": None, "periods_quiet_stop": None, "periods_capacity_stop": None,
+                  "periods_kappa_0.9_never": None}
     return out
 
 
@@ -532,26 +609,30 @@ def collect(singles, pairs, pool_files, truths, as_src, workers, reps):
     jobs_p = [(a, na, b, nb, r) for (a, na, b, nb) in pairs for r in range(reps)]
     acc_s, acc_p = {}, {}
     with mp.get_context("spawn").Pool(workers, _init_rep_worker, (as_src, pool_files, truths)) as pool:
-        for design, n, r, res, pw, haz, allzero in pool.imap_unordered(_single_rep, jobs_s, chunksize=8):
-            a = acc_s.setdefault((design, n), {"iv": {}, "pw": [[] for _ in range(T)],
+        for design, n, r, res, pw, regime, haz, rec in pool.imap_unordered(_single_rep, jobs_s, chunksize=8):
+            a = acc_s.setdefault((design, n), {"iv": {}, "pw": [[] for _ in range(T)], "rg": [[] for _ in range(T)],
                                                "haz": {(s, k): [[] for _ in range(T)] for s in ("buyer", "seller")
-                                                       for k in ("bootstrap", "GEE")}, "allzero": 0})
+                                                       for k in ("bootstrap", "GEE")} if design not in MIX else {},
+                                               "rec": []})
             for k, v in res.items():
                 a["iv"].setdefault(k, []).append(v)
             for t in range(T):
                 a["pw"][t].append(pw[t])
+                a["rg"][t].append(regime[t])
             for side, by_turn in haz.items():
                 for t, x in enumerate(by_turn):
                     if x is not None:
                         a["haz"][(side, "bootstrap")][t].append(x[0])
                         a["haz"][(side, "GEE")][t].append(x[1])
-            a["allzero"] += allzero
-        for key, r, res, pw in pool.imap_unordered(_pair_rep, jobs_p, chunksize=8):
-            a = acc_p.setdefault(key, {"iv": {}, "pw": [[] for _ in range(T)]})
+            a["rec"].append(rec)
+        for key, r, res, pw, regime, rec in pool.imap_unordered(_pair_rep, jobs_p, chunksize=8):
+            a = acc_p.setdefault(key, {"iv": {}, "pw": [[] for _ in range(T)], "rg": [[] for _ in range(T)], "rec": []})
             for k, v in res.items():
                 a["iv"].setdefault(k, []).append(v)
             for t in range(T):
                 a["pw"][t].append(pw[t])
+                a["rg"][t].append(regime[t])
+            a["rec"].append(rec)
     return acc_s, acc_p
 
 
@@ -562,6 +643,30 @@ def _rate3(triples):
     return rate(h, rep, w)
 
 
+def _by_regime(triples, regimes):
+    """One turn's coverage split by its regime in each replicate (descriptive; sets and clears no flag)."""
+    out = {}
+    for g in ("constant", "one constant", "few deviant", "other"):
+        sel = [x for x, rg in zip(triples, regimes) if rg == g]
+        if sel:
+            out[g] = _rate3(sel)
+    return out
+
+
+def _pointwise(a):
+    by = [_rate3(a["pw"][t]) for t in range(T)]
+    for t in range(T):
+        by[t]["by_regime"] = _by_regime(a["pw"][t], a["rg"][t])
+    return by
+
+
+def _band_record(recs):
+    return {"median_late_deviants": float(np.median([x["late_deviants"] for x in recs])),
+            "replicates_all_constant": sum(x["all_constant"] for x in recs),
+            "mean_constant_turns": float(np.mean([x["constant_turns"] for x in recs])),
+            "mean_few_deviant_turns": float(np.mean([x["few_deviant_turns"] for x in recs]))}
+
+
 def results(acc_s, acc_p):
     out = []
     for (design, n), a in sorted(acc_s.items()):
@@ -570,9 +675,9 @@ def results(acc_s, acc_p):
             x = _rate3(v)
             x.update(design=design, statistic=k, runs=n, nominal=nom, flag=flag(x, nom))
             if k == "R5 sup-t band":
-                x["all_zero_width"] = a["allzero"]
+                x.update(_band_record(a["rec"]))
             out.append(x)
-        by = [_rate3(a["pw"][t]) for t in range(T)]
+        by = _pointwise(a)
         out.append({"design": design, "statistic": "R5 pointwise intervals", "runs": n, "nominal": 1 - BETA,
                     "by_turn": by, "flag_turns": [t + 1 for t in range(T) if by[t]["n_scored"] and flag(by[t], 1 - BETA)]})
         for (side, kind), turns in a["haz"].items():
@@ -586,8 +691,12 @@ def results(acc_s, acc_p):
             nom = 1 - GAMMA if "band" in k else 1 - BETA
             x = _rate3(v)
             x.update(design=label, statistic=k, runs=[na, nb], nominal=nom, flag=flag(x, nom))
+            if k == "difference band":   # the pair's deviant counts are the larger setting's: not the matching statistic
+                br = _band_record(a["rec"])
+                br["median_late_deviants_larger_setting"] = br.pop("median_late_deviants")
+                x.update(br)
             out.append(x)
-        by = [_rate3(a["pw"][t]) for t in range(T)]
+        by = _pointwise(a)
         out.append({"design": label, "statistic": "difference path pointwise intervals", "runs": [na, nb],
                     "nominal": 1 - BETA, "by_turn": by,
                     "flag_turns": [t + 1 for t in range(T) if by[t]["n_scored"] and flag(by[t], 1 - BETA)]})
@@ -639,9 +748,14 @@ def write_md(res, meta, truths, path):
          "| design | A | D | E* | L | periods non-monotone | quiet stops | capacity stops | kappa_0.9 never |",
          "|---|---|---|---|---|---|---|---|---|"]
     for d, t in truths.items():
+        nz = lambda v: "" if v is None else v
         L.append(f"| {d} | {_f(t['A'], 4)} | {_f(t['D'], 4)} | {_f(t['E_star'], 4)} | {_f(t['L'], 4)} | "
-                 f"{t['periods_non_monotone']} | {t['periods_quiet_stop']} | {t['periods_capacity_stop']} | "
-                 f"{t['periods_kappa_0.9_never']} |")
+                 f"{nz(t['periods_non_monotone'])} | {nz(t['periods_quiet_stop'])} | "
+                 f"{nz(t['periods_capacity_stop'])} | "
+                 f"{nz(t['periods_kappa_0.9_never'])} |")
+    L += ["", "Mixture designs (MIX-q): a run is a ZI-C run with probability q and a ZI-U run otherwise; their true",
+          "values are (1 - q) times ZI-U's plus q times ZI-C's, and L is the smaller of the two. They test R1, R2, R5",
+          "and the difference band, not the hazard."]
     L += ["", "## Intervals and bands", "",
           "| design | statistic | runs | coverage (misses counted) | MC SE | conditional | not reported | mean width | flag |",
           "|---|---|---|---|---|---|---|---|---|"]
@@ -663,6 +777,24 @@ def write_md(res, meta, truths, path):
             continue
         cs = " | ".join(_f(x["coverage_misses_counted"]) if x["n_scored"] else "" for x in r["by_turn"])
         L.append(f"| {r['design']} | {r['statistic']} | {r['runs']} | {cs} | {r['flag_turns'] or ''} |")
+    L += ["", "## By regime: R5 and difference-path pointwise intervals", "",
+          "Each turn's replicates split by the turn's regime in that replicate (agenticStats' run 5): constant (every",
+          "run equal within the tolerance; the exact interval), one constant (a difference with one setting constant),",
+          "few deviant (not constant; at most two runs differing from the median) and other. Descriptive: regime cells",
+          "set and clear no flag, and figures from a handful of replicates are noisy. Only turns with a constant, one",
+          "constant or few-deviant replicate are listed.", "",
+          "| design | runs | turn | constant: coverage (n) | one constant: coverage (n) | few deviant: coverage (n) | "
+          "other: coverage (n) |", "|---|---|---|---|---|---|---|"]
+    for r in res:
+        if r["statistic"] not in ("R5 pointwise intervals", "difference path pointwise intervals"):
+            continue
+        for t, x in enumerate(r["by_turn"], 1):
+            g = x.get("by_regime", {})
+            if not set(g) - {"other"}:
+                continue
+            cell = lambda k: f"{_f(g[k]['coverage_misses_counted'])} ({g[k]['n_scored']})" if k in g else ""
+            L.append(f"| {r['design']} | {r['runs']} | {t} | {cell('constant')} | {cell('one constant')} | "
+                     f"{cell('few deviant')} | {cell('other')} |")
     Path(path).write_text("\n".join(L) + "\n")
 
 
@@ -672,11 +804,15 @@ def main():
     ap.add_argument("--pool-dir", required=True, help="where the pools are written (outside every git working tree)")
     ap.add_argument("--workers", type=int, default=min(8, max(1, (os.cpu_count() or 2) - 2)),
                     help="worker processes (each needs up to about 1 GB at n = 1000)")
+    ap.add_argument("--agenticstats-archive", help="the source archive of PIN (outside the repository); its SHA-256 "
+                    "goes into the provenance file (required unless --quick)")
     ap.add_argument("--quick", action="store_true", help="smoke run: pools of 2000, 20 replicates; writes nothing here")
     a = ap.parse_args()
     started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     t0 = time.time()
     load_agenticstats(a.agenticstats)
+    if not a.quick and not (a.agenticstats_archive and Path(os.path.expanduser(a.agenticstats_archive)).is_file()):
+        sys.exit("d5_coverage: --agenticstats-archive (the source archive of PIN) is required for a full run")
     check_configs()
     realised = check_run_counts()
     pool_dir = Path(os.path.expanduser(a.pool_dir)).resolve() / ("quick" if a.quick else "full")
@@ -688,7 +824,8 @@ def main():
     pool_n, reps = (2000, 20) if a.quick else (POOL_N, REPS)
     if a.quick:
         singles = {d: [ns[0], CONTROL_RUNS] for d, ns in singles.items()}
-        pairs = [p for p in pairs if p[1] in {singles[p[0]][0]}][:4]
+        pairs = ([p for p in pairs if p[0] not in MIX and p[1] in {singles[p[0]][0]}][:4]
+                 + [p for p in pairs if p[0] in MIX and p[1] == singles[p[0]][0]][-2:])   # the two largest q
     pool_files = {}
     for d in DESIGNS:
         pool_files[d] = str(build_pool(d, pool_dir, a.agenticstats, a.workers, pool_n))
@@ -699,6 +836,7 @@ def main():
     meta = {"reps": reps, "B": B, "beta": BETA, "gamma": GAMMA, "seed": SEED, "pool_n": pool_n,
             "pool_seeds": [SEED_FIRST, SEED_FIRST + pool_n - 1], "config": CONFIG, "agenticstats": PIN,
             "singles": singles, "pairs": [list(p) for p in pairs], "model_runs": MODEL_RUNS, "realised_runs": realised,
+            "mixtures": {m: list(v) for m, v in MIX.items()},
             "shared_pool_seeds": "every design's pool uses the same seeds; a comparison's two settings can share a few "
                                  "seeds (about n_a * n_b / pool runs per replicate)",
             "seconds": time.time() - t0, "quick": a.quick, "flag_summary": summary(res)}
@@ -712,6 +850,13 @@ def main():
                     c[(r["statistic"], str(r["runs"]))] += 1
         for k, v in sorted(c.items()):
             print("  flagged cells:", k, v)
+        rg = Counter()
+        for r in res:
+            for x in r.get("by_turn", []):
+                for g, y in x.get("by_regime", {}).items():
+                    rg[(r["design"].split(" ")[0], g)] += y["n_scored"]
+        for k, v in sorted(rg.items()):
+            print("  replicate-turns by regime:", k, v)
         print("quick run (not a result); nothing written here")
         return
     rep = HERE / "d5-coverage.json"
@@ -725,10 +870,12 @@ def main():
     S, _ = load_sim()
     prov = {"files": {f: sha_file(REPO / f) for f in hashed}, "simulator_code_id": json.loads(json.dumps(S.CODE_ID, default=str)),
             "baseagent_clean_at_end": not git("status", "--porcelain", "--", "baseagent"),
-            "agenticstats": {"commit": PIN, "files": AS_FILES},
+            "agenticstats": {"commit": PIN, "files": AS_FILES,
+                             "archive_sha256": sha_file(os.path.expanduser(a.agenticstats_archive))},
             "pools": {d: sha_file(f) for d, f in pool_files.items()},
             "report_sha256": sha_file(rep), "markdown_sha256": sha_file(HERE / "d5-coverage.md"),
-            "command": " ".join(["EXP1_CONFIG=" + CONFIG, "EXP1_FRAMEWORK=checkout", "python", "-I", rel] + sys.argv[1:]),
+            "command": " ".join(["EXP1_CONFIG=" + CONFIG, "EXP1_FRAMEWORK=checkout", "python", "-I", rel]
+                                + [x.replace(os.path.expanduser("~"), "~") for x in sys.argv[1:]]),   # S-8: no home path
             "started": started, "seconds": round(meta["seconds"]), "head": git("rev-parse", "HEAD"),
             "hashed_files_clean_at_start": not git("status", "--porcelain", "--", *hashed),
             "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__}}
