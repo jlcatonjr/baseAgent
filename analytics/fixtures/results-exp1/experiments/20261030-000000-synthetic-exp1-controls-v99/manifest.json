@@ -380,8 +380,8 @@
  "runs": [],
  "runs_table": {
   "path": "runs.jsonl.gz",
-  "sha256": "bc9016f642cce443afbf5c851aa5a3c86f1d18116856900e850bc7a0920b4e80",
-  "bytes": 35769,
+  "sha256": "ef8198e586c1bbcbe5c5a3480dea604c1d909d5ceb244d975c541415bd4b320b",
+  "bytes": 42192,
   "rows": 100
  },
  "release": null,
@@ -448,6 +448,11 @@
     "path": "events_v99/symmetric_ZIP_Q5_g5_100001.jsonl.gz",
     "sha256": "bbb99f4f5faf3672e6219c7a2381a7b9aa5544288d6744d0bd62c9ec3fb07c47",
     "bytes": 1602
+   },
+   {
+    "path": "turn_paths_v99.json",
+    "sha256": "b3e35406942c014cb5e106abd0795e530e3fcded5ae402a63065e9a9826e6bd1",
+    "bytes": 104068
    }
   ],
   "dropped": [
@@ -463,6 +468,15 @@
    "tuning": null,
    "analysis_frozen": null,
    "violations_total": 0
+  },
+  "turn_paths": {
+   "path": "turn_paths_v99.json",
+   "sha256": "b3e35406942c014cb5e106abd0795e530e3fcded5ae402a63065e9a9826e6bd1",
+   "bytes": 104068,
+   "turns": 60,
+   "runs_with_paths": 30,
+   "runs_without_paths": 70,
+   "config_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
   }
  }
 }

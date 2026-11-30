@@ -143,6 +143,15 @@
    "wealth"
   ],
   "nonfinite_to_null": 0,
+  "turn_paths": {
+   "path": "turn_paths_synthetic-model.json",
+   "sha256": "41de45456befa9fa02e54f55de8f2c516c1ea85a6a74c4a8378d20b0ab975b1c",
+   "bytes": 18156,
+   "turns": 20,
+   "runs_with_paths": 0,
+   "runs_without_paths": 12,
+   "config_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
   "timing": "the source records no start or wall time: started is each result file's modification time, wall_s is 0",
   "note": "An imported run's status \"completed\" means only that a result file exists; the study's own exclusions are in its ANALYSIS.json, which this import does not read. `excluded` carries the result file's own flags (fixture, harness_verified), nothing else."
  }

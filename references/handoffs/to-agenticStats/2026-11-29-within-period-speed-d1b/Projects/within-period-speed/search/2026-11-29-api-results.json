@@ -1,0 +1,737 @@
+{
+ "arxiv": {
+  "all:\"double auction\" AND all:efficiency AND all:speed": {
+   "total": 1,
+   "entries": [
+    [
+     "2210.06427v1",
+     "Peer-to-Peer Energy Trading meets IOTA: Toward a Scalable, Low-Cost, and Efficient Trading System",
+     "2022-10-12"
+    ]
+   ]
+  },
+  "all:\"double auction\" AND all:\"within period\"": {
+   "total": 0,
+   "entries": []
+  },
+  "all:\"double auction\" AND all:convergence AND all:time": {
+   "total": 4,
+   "entries": [
+    [
+     "2001.02071v2",
+     "Efficient allocations in double auction markets",
+     "2020-01-05"
+    ],
+    [
+     "2510.02985v1",
+     "Real-Time Peer-to-Peer Energy Trading for Multi-Microgrids: Improved Double Auction Mechanism and Prediction-Free Online Trading Approach",
+     "2025-10-03"
+    ],
+    [
+     "1505.04936v1",
+     "Ergodicity and diffusivity of Markovian order book models: a general framework",
+     "2015-05-19"
+    ],
+    [
+     "2609.05462v1",
+     "Large Language Models as Strategic Bidding Agents in P2P Energy Trading Markets",
+     "2026-08-12"
+    ]
+   ]
+  },
+  "all:\"time-weighted efficiency\"": {
+   "total": 0,
+   "entries": []
+  },
+  "all:\"sup-t\" AND all:band": {
+   "total": 2,
+   "entries": [
+    [
+     "2510.07076v1",
+     "Confidence Regions for Multiple Outcomes, Effect Modifiers, and Other Multiple Comparisons",
+     "2025-10-08"
+    ],
+    [
+     "2609.05883v2",
+     "Fixed-smoothing Uniform Inference for Quantile Regression",
+     "2026-09-05"
+    ]
+   ]
+  },
+  "all:\"simultaneous confidence band\" AND all:bootstrap AND all:\"mean function\"": {
+   "total": 1,
+   "entries": [
+    [
+     "2003.05968v1",
+     "Statistical Inference for High Dimensional Panel Functional Time Series",
+     "2020-03-12"
+    ]
+   ]
+  }
+ },
+ "crossref": {
+  "\"double auction\" efficiency speed within period": {
+   "total": 2067984,
+   "entries": [
+    [
+     "10.3982/te2275",
+     "Double auction with interdependent values: Incentives and efficiency",
+     "Theoretical Economics",
+     2017
+    ],
+    [
+     "10.4324/9780429492532-9",
+     "Lower Bounds for Efficiency of Surplus Extraction in Double Auctions",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.2139/ssrn.2163435",
+     "Bubbles, Crashes and Efficiency with Double Auction Mechanisms",
+     "SSRN Electronic Journal",
+     2011
+    ],
+    [
+     "10.1017/9781108691079.008",
+     "Double-Sided Auction",
+     "Auction Theory for Computer Networks",
+     2020
+    ],
+    [
+     "10.4324/9780429492532-2",
+     "The Double Auction Market Institution: A Survey",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.1016/b978-0-12-374507-1.00005-4",
+     "Efficiency and the English Auction",
+     "Auction Theory",
+     2010
+    ],
+    [
+     "10.1109/pesgm41954.2020.9282153",
+     "Distributed Energy Sharing within Community: A Game-Theoretic Double Auction Approach",
+     "2020 IEEE Power &amp; Energy Society General Meeting (PESGM)",
+     2020
+    ],
+    [
+     "10.1016/b978-012426297-3.50035-7",
+     "Efficiency and the English auction",
+     "Auction Theory",
+     2003
+    ],
+    [
+     "10.4324/9780429492532-11",
+     "An Empirical Analysis of Price Formation in Double Auction Markets",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-6",
+     "The Bayesian Theory of the k-Double Auction",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-3",
+     "Automating the Continuous Double Auction in Practice: Automated Trade Execution Systems in Financial Markets",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-8",
+     "Behavior of Trading Automata in a Computerized Double Auction Market",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.2139/ssrn.2027516",
+     "The Effect of Boundary Conditions on Efficiency and Pricing in Double-Auction Markets with Zero-Intelligence Agents",
+     "SSRN Electronic Journal",
+     2012
+    ],
+    [
+     "10.2139/ssrn.5125632",
+     "Opening Call Auction Designs and the Spillover Effect to a Continuous Double-Auction Market",
+     "",
+     2025
+    ],
+    [
+     "10.4324/9780429492532-13",
+     "Designing a Uniform-Price Double Auction: An Experimental Evaluation",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.2139/ssrn.6748904",
+     "Opening call auction design and cross-session spillover effects in continuous double-auction markets",
+     "",
+     2026
+    ],
+    [
+     "10.1016/j.mathsocsci.2012.08.001",
+     "Impact of second-order uncertainty on the efficiency of the 0.5-double auction",
+     "Mathematical Social Sciences",
+     2013
+    ],
+    [
+     "10.2139/ssrn.5233613",
+     "Opening Call Auction Designs and the Spillover Effect to a Continuous Double-Auction Market",
+     "",
+     2025
+    ],
+    [
+     "10.1007/978-3-642-58953-9_2",
+     "The Alternating Double Auction Market Game",
+     "Lecture Notes in Economics and Mathematical Systems",
+     1998
+    ],
+    [
+     "10.1016/j.econlet.2011.09.027",
+     "Bargaining and inequity aversion: On the efficiency of the double auction",
+     "Economics Letters",
+     2012
+    ]
+   ]
+  },
+  "time-weighted efficiency market experiment": {
+   "total": 3222797,
+   "entries": [
+    [
+     "10.1093/oso/9780192847096.003.0017",
+     "Money- and Time-weighted Returns",
+     "The Economics of the Stock Market",
+     2022
+    ],
+    [
+     "10.2139/ssrn.2940173",
+     "The British Pound on Brexit Night: A Natural Experiment of Market Efficiency and Real-Time Predictability",
+     "SSRN Electronic Journal",
+     2017
+    ],
+    [
+     "10.3386/w24552",
+     "Sophisticated Investors and Market Efficiency: Evidence from a Natural Experiment",
+     "",
+     2018
+    ],
+    [
+     "10.1002/9781119196679.ch68",
+     "Market Efficiency and the Bean Jar Experiment",
+     "Treynor on Institutional Investing",
+     2012
+    ],
+    [
+     "10.1257/rct.7381",
+     "Improving Labour Market Efficiency in Ghana: The Job Centre Experiment",
+     "AEA Randomized Controlled Trials",
+     2021
+    ],
+    [
+     "10.1257/rct.7381-1.0",
+     "Improving Labour Market Efficiency in Ghana: The Job Centre Experiment",
+     "AEA Randomized Controlled Trials",
+     2021
+    ],
+    [
+     "10.3386/w18831",
+     "The boats that did not sail: Asset Price Volatility and Market Efficiency in a Natural Experiment",
+     "",
+     2013
+    ],
+    [
+     "10.2139/ssrn.4135269",
+     "How Price Limit Affects the Market Efficiency in a Short-sale Constrained Market? Evidence from a Quasi-Natural Experiment",
+     "",
+     2022
+    ],
+    [
+     "10.1257/rct.9327-2.0",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.1257/rct.9327-1.1",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.1257/rct.9327-1.0",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.1257/rct.9327-2.1",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.2139/ssrn.1343659",
+     "The Boats That Did Not Sail: Asset Price Volatility and Market Efficiency in a Natural Experiment",
+     "",
+     2009
+    ],
+    [
+     "10.1257/rct.9327",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.1257/rct.9327-1.2",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.1257/rct.9327-1.3",
+     "Job Preference Signaling and Matching Efficiency: Experiment in a Large Online Job Market",
+     "AEA Randomized Controlled Trials",
+     2022
+    ],
+    [
+     "10.2139/ssrn.1443595",
+     "Summary Disclosure and the Efficiency of the OTC Market: Evidence from the Recent Pink Sheets Experiment",
+     "",
+     2009
+    ],
+    [
+     "10.2139/ssrn.270958",
+     "Market Efficiency in Real-Time",
+     "",
+     2001
+    ],
+    [
+     "10.1109/sice.2008.4654880",
+     "Realtime estimation of the degree of market efficiency using variable weighted Sample Entropy",
+     "2008 SICE Annual Conference",
+     2008
+    ],
+    [
+     "10.1111/j.1467-6419.2009.00611.x",
+     "THE EVOLUTION OF STOCK MARKET EFFICIENCY OVER TIME: A SURVEY OF THE EMPIRICAL LITERATURE",
+     "Journal of Economic Surveys",
+     2011
+    ]
+   ]
+  },
+  "double auction \"speed of convergence\" efficiency": {
+   "total": 1524704,
+   "entries": [
+    [
+     "10.1016/b978-0-12-370182-4.50041-6",
+     "Rate of Convergence to Full Efficiency in the Buyers' Bid Double Auction as the Market Becomes Large",
+     "Game Theory and Applications",
+     1990
+    ],
+    [
+     "10.3982/te2275",
+     "Double auction with interdependent values: Incentives and efficiency",
+     "Theoretical Economics",
+     2017
+    ],
+    [
+     "10.1109/tac.2017.2737579",
+     "Resource Allocation Game Under Double-Sided Auction Mechanism: Efficiency and Convergence",
+     "IEEE Transactions on Automatic Control",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-15",
+     "Convergence in Experimental Double Auctions for Stochastically Lived Assets",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-9",
+     "Lower Bounds for Efficiency of Surplus Extraction in Double Auctions",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.2307/2297496",
+     "The Rate of Convergence to Efficiency in the Buyer's Bid Double Auction as the Market Becomes Large",
+     "The Review of Economic Studies",
+     1989
+    ],
+    [
+     "10.2139/ssrn.2163435",
+     "Bubbles, Crashes and Efficiency with Double Auction Mechanisms",
+     "SSRN Electronic Journal",
+     2011
+    ],
+    [
+     "10.1007/s10614-018-9866-x",
+     "Price Convergence under a Probabilistic Double Auction",
+     "Computational Economics",
+     2018
+    ],
+    [
+     "10.1017/9781108691079.008",
+     "Double-Sided Auction",
+     "Auction Theory for Computer Networks",
+     2020
+    ],
+    [
+     "10.2139/ssrn.2031016",
+     "Speed of Convergence to Market Efficiency in the ETFs Market",
+     "",
+     2012
+    ],
+    [
+     "10.4324/9780429492532-2",
+     "The Double Auction Market Institution: A Survey",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.2139/ssrn.1757970",
+     "Speed of Convergence to Market Efficiency: The Role of ECNs",
+     "",
+     2011
+    ],
+    [
+     "10.2139/ssrn.282408",
+     "Evidence on the Speed of Convergence to Market Efficiency",
+     "",
+     2001
+    ],
+    [
+     "10.1016/b978-0-12-374507-1.00005-4",
+     "Efficiency and the English Auction",
+     "Auction Theory",
+     2010
+    ],
+    [
+     "10.1016/b978-012426297-3.50035-7",
+     "Efficiency and the English auction",
+     "Auction Theory",
+     2003
+    ],
+    [
+     "10.4324/9780429492532-11",
+     "An Empirical Analysis of Price Formation in Double Auction Markets",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-6",
+     "The Bayesian Theory of the k-Double Auction",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.2307/2297972",
+     "Existence and Convergence of Equilibria in the Buyer's Bid Double Auction",
+     "The Review of Economic Studies",
+     1991
+    ],
+    [
+     "10.4324/9780429492532-3",
+     "Automating the Continuous Double Auction in Practice: Automated Trade Execution Systems in Financial Markets",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ],
+    [
+     "10.4324/9780429492532-8",
+     "Behavior of Trading Automata in a Computerized Double Auction Market",
+     "The Double Auction Market Institutions, Theories, and Evidence",
+     2018
+    ]
+   ]
+  },
+  "sup-t confidence band bootstrap": {
+   "total": 1192640,
+   "entries": [
+    [
+     "10.7717/peerj.18725/table-3",
+     "Table 3: Unbiased conditional\n                      <i>\n                        R\n                        <sup>2</sup>\n                        c\n                      </i>\n                      values and their 95% confidence interval (\n                      <i>\n                        CI\n                        <sub>95%</sub>\n                      </i>\n                      ) by bootstrap (10,000 iterations) for predictor variables.",
+     "",
+     null
+    ],
+    [
+     "10.59350/2386a-rje24",
+     "Bootstrap Confidence Limits for Bootstrap Overfitting-Corrected Model Performance",
+     "",
+     2025
+    ],
+    [
+     "10.59350/3aysm-pst86",
+     "Bootstrap Confidence Limits for Bootstrap Overfitting-Corrected Model Performance",
+     "",
+     2025
+    ],
+    [
+     "10.5353/th_b4775299",
+     "Uniformly consistent bootstrap confidence intervals",
+     "",
+     null
+    ],
+    [
+     "10.21236/ada147572",
+     "Bootstrap Confidence Intervals",
+     "",
+     1984
+    ],
+    [
+     "10.21236/ada150798",
+     "Better Bootstrap Confidence Intervals",
+     "",
+     1984
+    ],
+    [
+     "10.7717/peerj-cs.4118/table-23",
+     "Table 23: Bootstrap confidence intervals for individual models.",
+     "",
+     null
+    ],
+    [
+     "10.7717/peerj.9850/supp-7",
+     "Supplemental Information 7: Time computation using bootstrap confidence intervals.",
+     "",
+     null
+    ],
+    [
+     "10.21236/ada161786",
+     "Bayesian Nonparametric Bootstrap Confidence Intervals",
+     "",
+     1985
+    ],
+    [
+     "10.1007/978-1-4899-4541-9_14",
+     "Better bootstrap confidence intervals",
+     "An Introduction to the Bootstrap",
+     1993
+    ],
+    [
+     "10.1109/camap.2005.1574189",
+     "Bootstrap Based Nonparametric Curve and Confidence Band Estimates for Spectral Densities",
+     "1st IEEE International Workshop on Computational Advances in Multi-Sensor Adaptive Processing, 2005.",
+     null
+    ],
+    [
+     "10.2139/ssrn.1507451",
+     "Bootstrap Confidence Bands for Forecast Paths",
+     "",
+     2009
+    ],
+    [
+     "10.21236/ada279802",
+     "Iterated-Bootstrap Confidence Intervals for the Mean.",
+     "",
+     1993
+    ],
+    [
+     "10.4135/9781412983532.n3",
+     "Applications of Bootstrap Confidence Intervals",
+     "Bootstrapping",
+     1993
+    ],
+    [
+     "10.7717/peerj-cs.3960/supp-1",
+     "Supplemental Information 1: Bootstrap-based 95% Confidence Intervals for Overall Performance.",
+     "",
+     null
+    ],
+    [
+     "10.1007/978-1-4899-4541-9_22",
+     "Further topics in bootstrap confidence intervals",
+     "An Introduction to the Bootstrap",
+     1993
+    ],
+    [
+     "10.7717/peerj-cs.4152/fig-6",
+     "Figure 6: Dimension-level reliability and error with bootstrap 95% confidence intervals.",
+     "",
+     null
+    ],
+    [
+     "10.1007/978-1-4899-4541-9_12",
+     "Confidence intervals based on bootstrap “tables”",
+     "An Introduction to the Bootstrap",
+     1993
+    ],
+    [
+     "10.1007/978-1-4899-4541-9_13",
+     "Confidence intervals based on bootstrap percentiles",
+     "An Introduction to the Bootstrap",
+     1993
+    ],
+    [
+     "10.5194/hess-2016-264-rc2",
+     "Referee Comment on Quantifying uncertainty on sediment loads using bootstrap confidence intervals",
+     "",
+     2016
+    ]
+   ]
+  }
+ },
+ "s2": {
+  "double auction within-period efficiency speed": {
+   "error": "HTTP Error 429: "
+  },
+  "double auction convergence speed allocative efficiency": {
+   "total": 878,
+   "entries": [
+    [
+     "Evolutionary Optimization of Parameter Sets for Adaptive Software-Agent Traders in Continuous Double Auction Markets",
+     2001,
+     "",
+     null
+    ],
+    [
+     "A Genetic Algorithm-Based Double Auction Framework for Secure and Scalable Resource Allocation in Cloud-Integrated Intrusion Detection Systems",
+     2025,
+     "Comput. Mater. Continua",
+     "10.32604/cmc.2025.068566"
+    ],
+    [
+     "Dynamic Double-sided Rolling-Horizon Auction Mechanisms for Additive Manufacturing Collaboration in Social Manufacturing*",
+     2025,
+     "2025 IEEE 21st International Conference on Automation Science and Engineering (CASE)",
+     "10.1109/CASE58245.2025.11163772"
+    ],
+    [
+     "Resource Allocation Game Under Double-Sided Auction Mechanism: Efficiency and Convergence",
+     2018,
+     "IEEE Transactions on Automatic Control",
+     "10.1109/TAC.2017.2737579"
+    ],
+    [
+     "Distributed Double Auction Mechanisms for Large-Scale Device-to-Device Resource Trading",
+     2023,
+     "IEEE/ACM Transactions on Networking",
+     "10.1109/TNET.2022.3218552"
+    ],
+    [
+     "Adaptive Agents in Spatial Double-Auction Markets: Modeling the Emergence of Industrial Symbiosis",
+     2025,
+     "Adaptive Agents and Multi-Agent Systems",
+     "10.65109/EXII2056"
+    ],
+    [
+     "Hybrid Framework for Parking Slot Allocation Using Double Auction and Cooperative Game Theory in Fog-Based Systems",
+     2025,
+     "2025 3rd International Conference on Intelligent Systems, Advanced Computing and Communication (ISACC)",
+     "10.1109/ISACC65211.2025.10969201"
+    ],
+    [
+     "Optimizing EPR Allocation Using Double Auction in Quantum Networks",
+     2025,
+     "IEEE International Conference on Consumer Electronics",
+     "10.1109/ICCE-Taiwan66881.2025.11207824"
+    ],
+    [
+     "Multiparticipant Double Auction for Resource Allocation and Pricing in Edge Computing",
+     2024,
+     "IEEE Internet of Things Journal",
+     "10.1109/JIOT.2023.3339655"
+    ],
+    [
+     "A Novel High-Efficiency Variable Parameter Double Integration ZNN Model for Time-Varying Sylvester Equations",
+     2025,
+     "Mathematics",
+     "10.3390/math13050706"
+    ],
+    [
+     "Trading Restrictions, Price Dynamics and allocative Efficiency in Double Auction Markets: Analysis Based on Agent-Based Modeling and Simulations",
+     2003,
+     "Advances in Complex Systems",
+     "10.1142/S021952590300089X"
+    ],
+    [
+     "Profitability, efficiency, and inequality in double auction markets with snipers",
+     2019,
+     "Journal of Economic Behavior and Organization",
+     "10.1016/J.JEBO.2019.06.017"
+    ],
+    [
+     "A novel genetic algorithm-driven double auction approach for efficient cloud resource management",
+     2026,
+     "Cluster Computing",
+     "10.1007/s10586-026-06089-7"
+    ],
+    [
+     "The Role of Information in a Continuous Double Auction: an Experiment and Learning Model",
+     2022,
+     "Journal of Economic Dynamics and Control",
+     "10.1016/j.jedc.2022.104387"
+    ],
+    [
+     "Iterative Double Auction for Local Energy Trading in Microgrids: The Monash Microgrid Case Study",
+     2021,
+     "2021 IEEE PES Innovative Smart Grid Technologies - Asia (ISGT Asia)",
+     "10.1109/ISGTAsia49270.2021.9715556"
+    ],
+    [
+     "A Distributed Double Auction for Shared Energy Storage: Differentiated Pricing and Welfare Maximization",
+     2026,
+     "IEEE Transactions on Energy Markets, Policy and Regulation",
+     "10.1109/TEMPR.2025.3649660"
+    ],
+    [
+     "Truthful Online Double Auction-Based Resource Allocation Mechanisms for Partial Computation Offloading in Collaborative Edge Computing",
+     2026,
+     "IEEE Transactions on Mobile Computing",
+     "10.1109/TMC.2026.3674081"
+    ],
+    [
+     "TRUST-SC: truthful multi-task double auction for quality-aware spatial crowdsourcing in strategic environment",
+     2026,
+     "Scientific Reports",
+     "10.1038/s41598-026-60761-x"
+    ],
+    [
+     "Integrating buyer and supplier objectives in an iterative combinatorial auction for procurement",
+     2025,
+     "Journal of the Operational Research Society",
+     "10.1080/01605682.2025.2599390"
+    ],
+    [
+     "Double Auction-Based Manufacturing Cloud Service Allocation in an Industrial Park",
+     2022,
+     "IEEE Transactions on Automation Science and Engineering",
+     "10.1109/tase.2020.3029081"
+    ],
+    [
+     "Auction Mechanism and Vehicle Routing Problem of Dynamic Logistics",
+     2024,
+     "ICCBD",
+     "10.1145/3695080.3695190"
+    ],
+    [
+     "Novel Double Auction Mechanisms for Agricultural Supply Chain Trading",
+     2023,
+     "IEEE Access",
+     "10.1109/ACCESS.2023.3272118"
+    ],
+    [
+     "Double auction with interdependent values: Incentives and efficiency",
+     2017,
+     "",
+     "10.3982/TE2275"
+    ],
+    [
+     "The Rate of Convergence to Efficiency in the Buyer's Bid Double Auction as the Market Becomes Large",
+     1989,
+     "",
+     "10.2307/2297496"
+    ],
+    [
+     "The Double Auction Market and Inequality",
+     2018,
+     "",
+     null
+    ]
+   ]
+  },
+  "sup-t simultaneous confidence band": {
+   "error": "HTTP Error 429: "
+  }
+ }
+}

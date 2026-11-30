@@ -1,0 +1,1145 @@
+# within-period-speed D1: doubled citation and claim audit (2026-11-28; revision 2 to 22 re-checks appended; D2 audit appended 2026-11-29)
+
+Procedure: `docs/citation-claim-audit-protocol.md`. Deliverable audited: `01-research-plan.src.md` (rendered
+`01-research-plan.md`), with `analysis-plan.md`, `README.md`, `terminology/terms.json` and
+`interpretation/interpretive-map.md`, as placed from baseAgent's handoff package on 2026-11-28.
+
+- **Pass 1.** `@reference-manager` ran Dimension A; `@technical-validator` ran Dimension B.
+- **Pass 2.** `@adversarial` ran a fabrication hunt; a second `@technical-validator` re-audited both dimensions from
+  the deliverable alone. Neither saw pass 1's conclusions.
+- **Consolidation.** Done by the orchestrator (this file).
+
+**Ceiling.** WELL-FORMED is not RESOLVED. All four agents read the repository only, not the cited papers. Every
+judgement about what a paper says rests on the agents' general knowledge and is marked so. The CrossRef evidence for
+Dimension A was fetched by the session that wrote the entries, so it is correlated evidence.
+
+## Mechanical layer
+
+`bash tools/check.sh` PASS (515 tests passed); term gate PASS (1 advisory: `turns-to-threshold` label unused);
+citation detector PASS (advisory `[PE]`, as for core-canon: the detector does not map rendered author-date text back
+to keys); history check SETTING-OK (13 rows, all sourced).
+
+## Dimension A: citations and bibliography
+
+Both passes: all 13 `[@key]` markers resolve; every entry has author, title, year and a DOI or URL; every reference-list
+item embeds its link; no drift between `references.bib` and the list. The 10 DOI entries match CrossRef field by field.
+No fabricated reference was found.
+
+| # | Located finding | Passes | Remediation | Status |
+|---|---|---|---|---|
+| A1 | cliff1997 rendered with no institution and a double space | 1, 2 | `tools/render_citations.py` falls back to `institution` | FIXED |
+| A2 | ramsay2005: the renderer drops `edition` ("2nd") | 1, 2 | Renderer change affects other documents (core-canon, practice); separate follow-up | OPEN (follow-up, non-blocking) |
+| A3 | cox1972, field2007: CrossRef's current journal title, not the title at publication | 1 | Recorded in the entry notes and the interpretive map; check the printed titles | OPEN (non-blocking) |
+| A4 | allison1982: last page unknown | 1 | Left out, marked UNVERIFIED in the entry note | ACCEPTED |
+| A5 | cliff1997 URL is an Internet Archive copy of HP's PDF | 1, 2 | HP no longer serves it; the entry note says so. Confirm in an independent index (DBLP, CiteSeerX) | ACCEPTED |
+| A6 | Interpretive map said every date came from CrossRef | 2 | Corrected (two rows rest on registry entries) | FIXED |
+
+## Dimension B: claims and interpretation
+
+Findings in the plan's own content are routed to its authors through baseAgent; this session does not rewrite a
+draft its authors have not reviewed. Each blocks D1 being marked *reviewed* until resolved.
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| F1 | AE | src §1 (efficiency definition cited to smith1962); `terms.json` `period` source | 1, 2 (both agents) | Smith (1962) measured price convergence; efficiency as realized over maximum gains is usually credited to Gode and Sunder (1993) [general knowledge] | Cite gode1993 for the definition and smith1962 for the period structure, or check Smith's text and record what it supports | OPEN |
+| F2 | AE | src §3.1, §4 (ast:0009 applied to $A_p$, $D_p$); analysis-plan item 4 | 1, 2 (both agents) | ast:0009 needs i.i.d. draws on [0, 1] (its method.md, Pitfalls); periods are nested in runs, and $D_p$ (and $A_p$ where losses occur) can leave [0, 1] | Apply it to run-level means only; rescale $D$ to stated bounds or exclude it | OPEN |
+| F3 | AE | src §3.3 ($\kappa$ right-censored at $T_p$) against §2 ($G_p$ known after $T_p$) | 2 (both agents) | A period that ends below $q$ is a known non-event, not a censored one; censoring at $T_p$ biases the Kaplan–Meier curve | Censor administratively at $T$, or treat "never" as its own outcome (cumulative incidence or a cure model); update `turns-to-threshold` | OPEN |
+| F4 | FU | src §1 "There is no standard statistic for this"; §3.1 "has no literature source" | 1, 2 (both agents) | A novelty claim with no recorded search; Smith's α is a standard within-period measure, for prices | Narrow it to the speed of gains realization, name α as related, and record the search, or mark it UNVERIFIED | OPEN |
+| F5 | CU | src §3.3 Cox (1972) "likely ill-suited here, with ties at every turn" | 1, 2 (both agents) | Cox (1972) itself proposes a discrete logistic model for tied times; Breslow and Efron tie corrections exist [general knowledge] | Soften the wording; name the tie-handling variant compared | OPEN |
+| F6 | FU | src §1 "nothing can be learned across periods" against §4 "the methods must not assume it" | 2 | Agents without memory can still give correlated periods (shared prompts, seeds) | State it as design intent the data must check | OPEN |
+| F7 | FU | `terms.json` `level-path` source gode1993 | 2 | Not confirmed that the paper defines a running within-period path | Mark it as a project definition, or confirm it in the text | OPEN |
+| F8 | note | src §1 gains "rise with each trade" against §2 (paths can fall) | 2 | Internal inconsistency | "typically rise" | OPEN |
+| F9 | note | src §5.4 edge cases cover $F_p = 0$ only | 2 | $F_p < 0$ is possible where trades can lose gains | Add $F_p < 0$ | OPEN |
+| F10 | AE | analysis-plan item 2 cites `practice/data-provenance.md` for data staying in the project's repository | 1 | That file covers series IDs, vintages and checksums; the rule is CLAUDE.md rule 1 and GUIDE.md | Cite those | OPEN |
+| F11 | note | `terms.json` `period` ("standing quotes expire", not in the plan); `turn` ("still active" against the plan's "not yet traded") | 1 | Register and plan wording differ | Use one wording | OPEN |
+| F12 | FU | Interpretive map anachronism notes (added in agenticStats) said the benchmarks were the traders the cited papers studied, and did not match the protocol's directions | 1 | Smith studied human subjects; the notes did not fit the protocol's definitions | Rewritten against rule 2 of the protocol | FIXED |
+
+## Divergence between passes
+
+- No pass contradicts another.
+- F3, F6, F7, F8 and F9 appear in pass 2 only, and F10 and F11 in pass 1 only. Each is recorded above; none is a
+  disagreement.
+- F1 to F5 were found independently in both passes. That raises confidence against a non-systematic slip, not against
+  a shared blind spot.
+
+## Residual UNVERIFIED items for human resolution
+
+1. What Smith (1962) defines (F1). Needs a reading of the paper.
+2. Whether Gode and Sunder (1993) define a running efficiency path (F7).
+3. allison1982's last page (A4).
+4. The 1972 and 2007 printed titles of JRSS-B (A3).
+
+**Verdict.** Dimension A: PASS. Dimension B: OPEN. D1 is placed and audited, but not reviewed, until F1 to F11 are
+resolved by the plan's authors.
+
+## Revision 2 re-check (2026-11-28)
+
+baseAgent session `baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json`
+against F1 to F11; its list is in the package's HANDOFF.md ("Revision 2"). The bibliography is unchanged (same 13
+keys).
+
+- **Pass 1.** `@technical-validator` checked each prior finding and every new claim.
+- **Pass 2.** `@adversarial` worked without the ledger. It saw one ledger row through a grep and says it disregarded
+  it.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS (the advisory is resolved); citation
+  detector PASS; history check SETTING-OK.
+
+### Prior findings
+
+| # | Status | Where it stands |
+|---|---|---|
+| F1 | RESOLVED | Smith (1962) is cited for the period structure and α (price dispersion); efficiency is cited to Gode and Sunder (1993); `period` is a project definition |
+| F2 | PARTIAL (both passes) | The plan, §4, restricts the bound to run-level means and covers losses. `analysis-plan.md` item 4 still says "beside each bounded mean" without either rule |
+| F3 | RESOLVED | κ is no longer censored; "never" is an outcome; Kaplan–Meier only for truly censored data |
+| F4 | PARTIAL (both passes) | §1 and D1b scope the novelty claim; §3.1 "has no literature source" and §2 "this project's definition" are still unscoped |
+| F5 | RESOLVED | Cox's discrete logistic model described |
+| F6 | RESOLVED | No-learning limited to the motivating agents; independence is tested |
+| F7 | RESOLVED | The level path is a project definition |
+| F8 | RESOLVED | The rise is conditional on no losses |
+| F9 | RESOLVED | $F_p < 0$ is in the edge cases |
+| F10 | RESOLVED | The data rule is cited to CLAUDE.md rule 1 and GUIDE.md |
+| F11 | PARTIAL (both passes) | `turn` is aligned. `period`: "standing bids and asks expire" is not in the plan, and "restarts from the same state" is false for the benchmarks that learn |
+| Advisory | RESOLVED | "Turns to threshold" is used in the text |
+
+### New findings in revision 2
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N1 | CU | src §3.3 κ "never" when $E_p(T) < q$; §5.4 κ a first crossing; `terms.json` `turns-to-threshold` | 1, 2 | A path that reaches $q$ and then falls gets both a crossing turn and "never" | "never" = the path does not reach $q$ by turn $T$ | OPEN (blocks) |
+| N2 | CU | src §3.4 trade-arrival hazard; `terms.json` `trade-arrival-hazard` | 1, 2 | The unit is undefined. Several trades can occur in one turn, and a trade removes a buyer and a seller together, so per-turn "a trade occurs" is not a single-event hazard [general knowledge] | Define the unit (per trader at risk) and the dependence between the two sides | OPEN |
+| N3 | note | src §3.4 Cox's model "compared with" the discrete-time hazard | 1, 2 | Cox's discrete logistic model is essentially the logit discrete-time hazard [general knowledge] | Say that the logit specification originates in Cox (1972) | OPEN |
+| N4 | note | src §3.1 "additive over periods" | 1, 2 | Unclear and unsupported | Say what it means (run mean = mean of period values) or drop it | OPEN |
+| N5 | FU | src §4 run-level means "are independent across runs" | 1 | A design assumption (shared seeds, shared provider), stated as fact | State it as a condition the project checks | OPEN |
+| N6 | AE | src §5 "agenticStats rule 3" for validation before use | 1 | Rule 3 governs catalogue status. The use rule is `practice/estimation-reporting.md` / analysis-plan item 3 | Cite the right rule | OPEN |
+| N7 | note | src §5.2 R `glm` as a cross-implementation | 1 | `glm` checks the logit estimates only; GEE needs `geepack` or `gee` [general knowledge] | Name the GEE package | OPEN |
+| N8 | note | src §4 "known worst-case range" for rescaling | 2 | How it is derived is not stated | Derive it from the induced value and cost schedule | OPEN |
+| N9 | note | `analysis-plan.md` item 1 fixes 50/80/90% | 2 | Open question 1 still asks which thresholds; $T$ vs $T_p$, the loss case and the $F_p \le 0$ share are not carried over | Mark them as provisional, pending §7 | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N1 to N4, F2, F4 and F11 were found in both passes. N5 to N7 are pass 1 only, and N8 and N9 pass 2 only.
+
+**Verdict, revision 2.** Dimension A: PASS. Dimension B: 8 of F1 to F11 resolved, 3 partial (F2, F4, F11); new
+findings N1 to N9 open, of which N1 blocks. D1 remains placed and audited, but not reviewed.
+
+## Revision 3 re-check (2026-11-28)
+
+`baseagent-b2` revised the same three files against F2, F4, F11 and N1 to N9 (package HANDOFF.md, "Revision 3").
+The bibliography is unchanged.
+
+- **Pass 1.** `@technical-validator` checked the open findings and every changed claim.
+- **Pass 2.** `@adversarial` worked without the ledger.
+- **Mechanical layer.**
+  - `tools/check.sh` PASS (515 tests); term gate PASS, with no advisories; history check SETTING-OK.
+  - The citation detector passes. One new advisory, `[STRUCT]`, is on this ledger: it names sources in author-date
+    form and has no References section. It is a working ledger, not a deliverable.
+
+### Open findings from revision 2
+
+| # | Status | Where it stands |
+|---|---|---|
+| F2, F4, F11 | RESOLVED | Both passes |
+| N1 | RESOLVED | κ is the first crossing by $T$; "never" = not reached by $T$ |
+| N2 | PARTIAL (both passes) | The plan defines the hazard per trader at risk, buyers and sellers separately. `terms.json` `trade-arrival-hazard` still says "a trade occurs in a turn" |
+| N3 to N7, N9 | RESOLVED | N6: `practice/estimation-reporting.md` requirement 7 does say a method is used only once `unit-tested` or validated |
+| N8 | PARTIAL (both passes) | The range derived is that of period gains. $A$ lies in $[m, 1]$, where $m$ is the lowest possible gains over $M$, but $D = E_p(T) - A_p$ lies in $[m - 1, 1 - m]$, and $D$'s range is not stated |
+
+### New findings in revision 3
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N10 | CU | src §3.4: the risk set for the per-trader hazard | 2 | A trader who has not traded stays "at risk" after $T_p$, when trading has stopped. Those turns count as non-events and push the hazard down | Restrict the risk set to $t \le T_p$ | OPEN (blocks) |
+| N11 | FU | src §2, §3.4: "has not yet traded" | 1, 2 | Assumes at most one trade (one unit) per trader per period; the risk set depends on it, but it is not stated | State the design assumption | OPEN |
+| N12 | note | src §3.4: the turn-level count alternative; "still active" | 1 | The old `turn` wording is left over. The count model names no distribution, is not bounded by min(buyers, sellers) and has no citation | Align the wording; specify the model or mark it to be chosen in D2 | OPEN |
+| N13 | note | `analysis-plan.md` items 1 and 5 | 2 | Omits family 4 (the hazard), family 5's simultaneous bands and the §5.4 edge-case checks | Carry them over | OPEN |
+| N14 | note | src opening paragraph against §2 | 2 | "Every number about a particular market belongs to the project", yet §2 gives the motivating study's $N$, $P$ and $T$ (design parameters, not results) | Narrow to "every result" or "all data" | OPEN |
+| N15 | note | src §4: "independent" observations for ast:0009 | 2 | The entry requires i.i.d. draws | Say "i.i.d. within a setting" | OPEN |
+| N16 | note | src §2, §3: $S_p(t)$ can exceed 1 where the path can fall; §3.1 "non-decreasing on [0, 1]" reads as a domain; §1 "rises with each trade" is wrong for a zero-gain trade; `analysis-plan.md` writes $E(t)$ for $\bar E(t)$ | 1, 2 | Wording and notation | Fix the wording | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N2, N8 and N11 were found in both passes. N10 and N13 to N15 are pass 2 only, N12 is pass 1 only, and N16
+  combines items from both.
+- On blocking, pass 1 says no new finding blocks, while pass 2 says N8, N10 and N2 do. This ledger takes the stricter
+  view: D1 cannot be marked reviewed until N2, N8 and N10 are fixed.
+
+**Verdict, revision 3.** Dimension A: PASS. Dimension B: N2 and N8 partial; N10 to N16 open. N2, N8 and N10 block
+D1 being marked reviewed. The rest are wording.
+
+## Revision 4 re-check (2026-11-28)
+
+`baseagent-b2` revised the same three files against N2, N8 and N10 to N16 (package HANDOFF.md, "Revision 4"). The
+files placed match the sha256 sums recorded when the package was frozen. The bibliography is unchanged. Placed on
+branch `feat/within-period-speed-d1-rev4`, off `main` at the merge of PR #56 (`5821702`).
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS, with no advisories; history check
+  SETTING-OK. The citation detector passes (advisory `[STRUCT]` on this ledger, as before).
+
+### Open findings from revision 3
+
+| # | Status |
+|---|---|
+| N2 | RESOLVED: `terms.json` defines the hazard per trader, buyers and sellers separately |
+| N8 | RESOLVED: $A \in [m, 1]$ and $D \in [m - 1, 1 - m]$, with affine rescalings to $[0, 1]$; both passes checked the maps |
+| N10 | RESOLVED: the risk set is $t \le T_p$ |
+| N11 to N16 | RESOLVED |
+
+### New findings in revision 4 (none blocks)
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N17 | note | src §3.1 and §4: $D \in [m - 1, 1 - m]$; "(section 4)" pointer | 1, 2 | Valid but not tight: the $t = T$ term is zero, so $\lvert D \rvert \le (T-1)(1-m)/T$. The loose range only widens the ast:0009 bound. Section 4 does not derive it | Give the tight range, or call this one conservative; fix the pointer | OPEN (before D3) |
+| N18 | note | src §4: $m$ as "the total of the most negative trades"; "menus" | 1, 2 | Can be read as summing pairwise minima that reuse a trader. $m$ must be the minimum gains over all feasible sets of trades with at most one unit per trader, which bounds every $E_p(t)$ | Define $m$ that way; define "menus" | OPEN (before D3) |
+| N19 | note | src §3.1 and `terms.json` `delay-loss` "realized late"; `trade-arrival-hazard` "up to the period's last" | 1 | With losses $D$ can be negative, so the reading fails; "up to $T_p$" is clearer | Qualify the reading; say $T_p$ | OPEN |
+| N20 | note | src §3 "The clock"; `analysis-plan.md` item 5 | 2 | On the decision-opportunity clock, no normalizer is given for $A$ and no cap for $\kappa$ | State them, or limit the clock check to $\tau$ and the hazard | OPEN |
+| N21 | note | src §4: the bound text names only $A$ | 2 | $D$ is missing. ast:0009 (its method.md) says to transform the bound back to the original scale | Name $D$; state the back-transform | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N17 and N18 were found in both passes. N19 is pass 1 only; N20 and N21 are pass 2 only.
+- Both passes say no finding blocks.
+
+**Verdict, revision 4.** Dimension A: PASS. Dimension B: no blocking finding; the notes N17 to N21 are open. Two
+passes rest on the agents' general knowledge for what Smith (1962), Cox (1972) and Kaplan and Meier (1958) say; the
+residual items in the first section's list still need a reading of the papers. The audit is complete for D1. Whether
+D1 counts as *reviewed* is for the plan's authors to record.
+
+## Revision 5 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md` and `terminology/terms.json` against N17 to N21 (package
+HANDOFF.md, "Revision 5"). `analysis-plan.md` is unchanged. The files placed match the sha256 sums recorded at the
+freeze. Placed on branch `feat/within-period-speed-d1-rev5`, off `main` at the merge of PR #57 (`b8a1320`).
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS, with no advisories; history check
+  SETTING-OK.
+
+### Open notes from revision 4
+
+| # | Status |
+|---|---|
+| N17 | RESOLVED: $\lvert D \rvert \le c = (T-1)(1-m)/T$, derived from the zero $t = T$ term; $D \in [0, (T-1)/T]$ with no losses (both ends attainable) |
+| N18 | RESOLVED: $m$ is the minimum, over feasible one-unit-per-trader trade sets, of total gains over $M$; "menu" is defined |
+| N19 | RESOLVED |
+| N20 | PARTIAL (both passes): the plan limits the decision-opportunity check to $\tau$ and the hazard; `analysis-plan.md` item 5 still recomputes "the turn-based results" |
+| N21 | RESOLVED: the bound covers $A$ and $D$, with back-transforms $m + b(1-m)$ and $2cb - c$. ast:0009's method.md, lines 60-61, supports rescaling and transforming back; the formulas are the plan's own |
+
+### New findings in revision 5
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N22 | note | src §3.1 and §4: the range $\pm c$ for $D$ | 1, 2 | Each term $E_p(T) - E_p(t)$ is the gain of a feasible set (the trades after $t$), so it lies in $[m, 1]$. That gives $D_p \in [(T-1)m/T, (T-1)/T]$, of width $c$, not $2c$. The stated bound is valid but about twice as wide as needed (checked by the orchestrator) | State the tight range and rescale by $((T/(T-1))D - m)/(1-m)$, or call $\pm c$ conservative | OPEN (recommended before D3) |
+| N23 | note | src §3.1 "the lowest possible $E_p(t)$" against §4, where $m$ is defined as a lower bound | 1 | The two are equal only if every feasible set can occur as a partial path [general knowledge] | Say "a lower bound on $E_p(t)$" | OPEN |
+| N24 | CU | `analysis-plan.md` item 4: the worst-case range is derived "from the value and cost schedule" | 1, 2 | $m$ also depends on the menus, and $c$ on $T$ | "from the menus and the value and cost schedule ($m$, $c$)" | OPEN (blocks reviewed) |
+| N25 | note | src §3.1 and `terms.json` `delay-loss` "the part of the period's gains realized late" | 2 | $D$ is on the scale of $M$, not $F_p$ | "time-averaged share of maximum gains not yet realized" | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N20, N22 and N24 were found in both passes. N23 is pass 1 only, and N25 pass 2 only.
+- On blocking, pass 2 counts N20 and N24, two contradictions between the analysis plan and the plan, as blocking;
+  pass 1 does not. This ledger takes the stricter view, as in earlier revisions: both are one-line fixes to
+  `analysis-plan.md`.
+
+**Verdict, revision 5.** Dimension A: PASS. Dimension B: N20 (partial) and N24 must be fixed before D1 is marked
+reviewed. N22, N23 and N25 are notes, and N22 is recommended before D3.
+
+## Revision 6 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N20 and N22
+to N25 (package HANDOFF.md, "Revision 6"). The files match the sha256 sums recorded at the freeze. Placed on the
+batched follow-up branch `feat/within-period-speed-d1-rev6`, off `main` at the merge of PR #58 (`4457709`). The
+operator chose one follow-up PR, batched until nothing blocks *reviewed*.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.**
+  - `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+  - The retired constant $c$ appears nowhere in the plan, the analysis plan or the register.
+
+### Open items from revision 5
+
+| # | Status |
+|---|---|
+| N20 | RESOLVED: `analysis-plan.md` item 5 names $\tau$ and the hazard |
+| N22 | RESOLVED: $D \in [(T-1)m/T, (T-1)/T]$; rescaling $((T/(T-1))D - m)/(1-m)$ and back-transform $((T-1)/T)(m + b(1-m))$, both re-derived in both passes |
+| N23 | RESOLVED |
+| N24 | RESOLVED |
+| N25 | SUPERSEDED by N26 (the wording this ledger proposed was itself wrong) |
+
+### New findings in revision 6
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N26 | CU | src §3.1 and `terms.json` `delay-loss`: "the time-averaged share of maximum gains not yet realized" | 1, 2 | Read literally, this is $\text{mean}_t(1 - E_p(t)) = 1 - A_p$, not $D_p$. $D_p = \text{mean}_t(E_p(T) - E_p(t))$: the gains still to come in the period, as a share of $M$. The wording came from this ledger's N25 remediation, which was wrong | "the time-averaged share of $M$ still to be realized later in the period" | OPEN (blocks reviewed) |
+| N27 | CU | src §3.4: the hazard's risk set ("has not yet traded", $t \le T_p$) | 2 | Has structural zeros. A trader can have no feasible counterpart left (no opposite-side trader remains, or none at a compatible price), or never get an opportunity in the stopping turn. Keeping them depresses the hazard, for the same reason turns after $T_p$ are excluded [general knowledge] | Define at-risk as "has an opportunity and at least one feasible counterpart remains", or report the structural zeros separately | OPEN (blocks reviewed) |
+| N28 | note | `analysis-plan.md` item 3 and src §6: methods used once `unit-tested` | 2 | `unit-tested` needs one evidence item (`catalog/vocab/facets.yaml`), weaker than the two cross-implementations of §5 | Require `cross-implemented` where §5 achieves it, or say that `unit-tested` does not certify §5 | OPEN |
+| N29 | note | src §3 "The clock" (fixed horizon); §5.1 synthetic recovery; §4 (ast:0009 one-sided) | 2 | $D$ is missing from the measures needing a fixed horizon and from synthetic recovery. ast:0009 bounds are one-sided (its method.md), so the α split is not stated | Add $D$ in both places; state the α split | OPEN |
+| N30 | note | src §7, open question 2 ($T$ or $T_p$) | 1 | If $T_p$ is adopted, $D$'s range and rescaling must use $T_p$, per period | One line for D2 | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N26 was found in both passes. N27 to N29 are pass 2 only, and N30 pass 1 only.
+- On blocking, pass 1 says nothing blocks, while pass 2 counts N26 and N27. This ledger takes the stricter view, as in
+  earlier revisions.
+
+**Verdict, revision 6.** Dimension A: PASS. Dimension B: N26 and N27 block D1 being marked reviewed. N28 to N30 are
+notes to fix on the same batched branch.
+
+## Revision 7 re-check (2026-11-28)
+
+`baseagent-b2` revised the same three files against N26 to N30 (package HANDOFF.md, "Revision 7"). The files match
+the sha256 sums sent at the freeze. Placed on the batch branch `feat/within-period-speed-d1-rev6`.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+**Stopping rule (operator ruling, picker 2026-11-28: "Keep the strict rule").** The branch iterates until neither pass
+flags a blocker.
+
+### Open items from revision 6
+
+| # | Status |
+|---|---|
+| N26 | RESOLVED: the gloss now matches $D = \text{mean}_t(E(T) - E(t))$; $1 - A = (1 - E(T)) + D$ |
+| N27 | RESOLVED as a definition; see N31 for timing |
+| N28 | RESOLVED: `cross-implemented` (two cross-implementation items, `catalog/vocab/facets.yaml`) where §5 checks two implementations; see N34 |
+| N29 | RESOLVED: $D$ in the clock list and in synthetic recovery; one-sided at α, α/2 per side (ast:0009 method.md) |
+| N30 | RESOLVED; see N32 |
+
+### New findings in revision 7
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N31 | CU | src §3.4: the hazard's risk set and its event | 1 (note), 2 (blocks) | When in the turn is the counterpart condition checked? With a random order, a counterpart present at the start of the turn may already have traded before this trader's opportunity, and a check at the start of the turn biases the hazard down. If quotes stand, a trader can trade when its standing quote is accepted on another trader's opportunity, including in the stopping turn, so the event falls outside the risk set [general knowledge] | Say whether quotes stand; check the counterpart condition at the trader's opportunity; define the event and the risk set so that every trade, including acceptance of a standing quote, falls inside it | OPEN (blocks) |
+| N32 | CU | src §7, open question 2, and §4: the $T_p$ option | 1 (note), 2 (blocks) | With $T_p$, $D$'s range varies by period, so a run-level mean has no single range; the rescaling and back-transform are undefined; `analysis-plan.md` item 4 says only $T$ | Rescale each period with its own $T_p$ before averaging (report on [0, 1]), or use the widest range across the run; say "$T$ or $T_p$" in the analysis plan | OPEN (blocks) |
+| N33 | CU | `analysis-plan.md` item 4 "sets no multiplicity control" against src §4 "state the split" | 2 | Conflict | Say that each bound is one-sided at α and is not read as a family, or state the split | OPEN |
+| N34 | note | src §5.2 / `analysis-plan.md` item 3: the two independent implementations for `cross-implemented` | 2 | statsmodels is not independent if the D3 functions wrap it | Name the two independent implementations (for example, statsmodels and R `geepack`) | OPEN |
+| N35 | note | src §3 "The clock": the reason given for excluding κ | 2 | κ's "never" is set by the period's end, not by a horizon, so the stated reason does not apply | Give the right reason, or include κ | OPEN |
+| N36 | note | Notation and register | 2 | α is both Smith's coefficient and the bound level; $m$ clashes with ast:0009's $m$; the register has no entries for menu, decision opportunity, structural zero or $M$ | Rename one α and $m$, or say so; add the four terms | OPEN |
+
+**Verdict, revision 7.** Dimension A: PASS. Dimension B: under the strict rule, N31 and N32 block D1 being marked
+reviewed. N33 to N36 are to fix on the same branch.
+
+## Revision 8 re-check (2026-11-28)
+
+`baseagent-b2` revised the same three files against N31 to N36 (package HANDOFF.md, "Revision 8"). The files match
+the sha256 sums sent at the freeze. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as
+ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 7
+
+| # | Status |
+|---|---|
+| N31 | RESOLVED: standing quotes; the event covers both routes; the risk set is checked at the start of turn $t$, so every trade falls inside it (both passes). The route-specific version is deferred to D2. See N39 and N40 |
+| N32 | RESOLVED: under $T_p$, each period's $D$ is rescaled with its own $T_p$ before the run mean. See N37 |
+| N33 | RESOLVED: each bound is one-sided at level β and not read as a family |
+| N34 | PARTIAL (both passes): for GEE, if D3 wraps statsmodels, it is statsmodels that loses independence (so geepack plus gee). No substitute is named for the logit |
+| N35 | PARTIAL (both passes): the plan's reason is right and κ is now on the decision-opportunity clock, but `analysis-plan.md` item 5 still lists only $\tau$ and the hazard |
+| N36 | RESOLVED: β is the bound level; the minimum-gains bound is $L$; no stray α or $m$; four register terms added |
+
+### New findings in revision 8
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N37 | CU | src §7, open question 2: per-period rescaling under $T_p$ | 1 (note), 2 (blocks) | When $T_p = 1$, $D_p$'s range is $\{0\}$ and the rescaling divides by $T_p - 1 = 0$ | Treat $T_p = 1$ as its own case ($D_p = 0$; left out of the rescaled mean or reported separately); add it to the §5.4 edge cases; say the rescaled mean has no back-transform to a share of $M$ | OPEN (blocks) |
+| N38 | CU | `analysis-plan.md` item 5 against src §3 "The clock" (N35) | 1, 2 (blocks) | The plan rechecks $\tau$, κ and the hazard; the analysis plan omits κ | Add κ | OPEN (blocks) |
+| N39 | note | src §3.4: the cost of the start-of-turn check | 1, 2 | Its direction is not stated: a counterpart can trade before the trader acts, which lowers the measured hazard | Say so | OPEN |
+| N40 | note | src §2 and §3.4: a stop in the middle of turn $T_p$ | 2 | If the stopping rule or trade cap can end a period partway through a turn, traders later in that turn's order never act but are counted at risk [design-dependent] | Say when the stop is checked; if it is mid-turn, truncate the risk set or flag the bias | OPEN |
+| N41 | note | `terms.json` `maximum-gains` source gode1993 | 1 | Gode and Sunder support $M$ as maximum surplus, but their traders held several units, so the "one unit per trader" clause comes from this project's design [general knowledge] | Credit the clause to the project definition | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N34, N35/N38, N37 and N39 were found in both passes. N40 is pass 2 only, and N41 pass 1 only.
+- Under the strict rule, N37 and N38 block.
+
+**Verdict, revision 8.** Dimension A: PASS. Dimension B: N37 ($T_p = 1$) and N38 (κ in the analysis plan) block D1
+being marked reviewed. N34, N39, N40 and N41 are to fix on the same branch.
+
+## Revision 9 re-check (2026-11-28)
+
+`baseagent-b2` revised the same three files against N34 and N37 to N41 (package HANDOFF.md, "Revision 9"). The files
+match the sha256 sums sent at the freeze. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as
+ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 8
+
+| # | Status |
+|---|---|
+| N34 | RESOLVED: implementations named for both D3 cases (R `glm` and `GLM.jl`; `geepack` and `gee` if D3 wraps statsmodels) |
+| N37 | RESOLVED as written, but superseded by N42 |
+| N38 | RESOLVED: `analysis-plan.md` item 5 rechecks $\tau$, κ and the hazard |
+| N39 | RESOLVED: the downward direction is stated |
+| N40 | RESOLVED: a stopping-turn item, fitted separately or left out, with the choice reported |
+| N41 | RESOLVED: the one-unit clause is a project definition |
+
+### New findings in revision 9
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N42 | CU | src §5.4 and §7 open question 2: $T_p = 1$ periods left out of the rescaled $D$ mean | 1 (notes), 2 (blocks) | The exclusion is unnecessary. $D_p \in [(T_p-1)L/T_p, (T_p-1)/T_p] \subseteq [(T-1)L/T, (T-1)/T]$, because $T_p \le T$ and $L \le 0$ (checked by the orchestrator). Every period can be rescaled with $T$, keeping the back-transform. Dropping $T_p = 1$ periods biases the $D$ mean, makes $A$ and $D$ average over different periods, and is undefined when every period in a run has $T_p = 1$ | Rescale every period with the common range in $T$; drop the exclusion; restore the back-transform | OPEN (blocks) |
+| N43 | CU | src §3.5 and `analysis-plan.md` item 1: simultaneous bands for $\bar E(t)$ | 2 | No band construction, D3 function or §5 validation is named | Name the band method, add it to D3, and add a coverage check to §5 | OPEN (blocks) |
+| N44 | note | src §3.4: "the risk set above is exact" | 2 | Contradicts the admitted downward bias of the start-of-turn check | "exact with respect to stopping" | OPEN |
+| N45 | note | src §5.2 and §6 D3; `analysis-plan.md` item 3 | 2 | Kaplan–Meier is cross-checked but has no D3 function and is not in the cross-implemented gate; `replicated` ranks above `cross-implemented` (`catalog/vocab/facets.yaml`) | Reconcile the two; say "at least `cross-implemented`" | OPEN |
+| N46 | note | src §3 "The clock" and `analysis-plan.md` item 5: the hazard on the decision-opportunity clock | 2 | A passive trade happens on another trader's opportunity, so the interval and risk set on that clock are not defined | Define them, or drop the hazard from that check | OPEN |
+| N47 | note | src §4: "β/2" | 2 | β is each bound's level, so "uses β/2 per side" is ambiguous | "A two-sided interval at level β uses β/2 per side" | OPEN |
+| N48 | note | `terms.json` `time-weighted-efficiency` "over the T turns"; $M$ against $L$ | 2 | Leaves out the $T_p$ option. $M$ ignores menus while $L$ uses them | Note $T$ or $T_p$; state the menu treatment of $M$ | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- The $T_p = 1$ exclusion (N42) was raised in both passes: pass 1 as notes on its consequences, pass 2 as
+  unnecessary.
+- N43 to N48 are pass 2 only. Pass 1 says nothing blocks; under the strict rule N42 and N43 block.
+
+**Verdict, revision 9.** Dimension A: PASS. Dimension B: N42 and N43 block D1 being marked reviewed. N44 to N48 are
+to fix on the same branch.
+
+## Revision 10 re-check (2026-11-28)
+
+`baseagent-b2` revised the same three files against N42 to N48 (package HANDOFF.md, "Revision 10"). The files match
+the sha256 sums sent at the freeze, confirmed again before replacing. Placed on the batch branch
+`feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 9
+
+| # | Status |
+|---|---|
+| N42 | RESOLVED: every period, including $T_p = 1$ ($D_p = 0$), is rescaled on the common range in $T$, with the back-transform kept; both passes re-derived the containment |
+| N43 | RESOLVED: sup-t band from the run-level bootstrap (standardize by the bootstrap SE at each turn; the 1 − β quantile of the maximum absolute standardized deviation; band = ±quantile × SE); in D3, §5.3 and the analysis plan. See N49 |
+| N44 to N48 | RESOLVED |
+
+### New findings in revision 10
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N49 | AE | src §3.5: davison1997 and field2007 cited right after "A sup-t band" | 2 | They support resampling runs (the cluster bootstrap), not the simultaneous band, whose source the same paragraph defers to D1b [general knowledge]. As placed, the citation seems to back the band | Attach both keys to "resample runs" only; mark the sup-t construction as unsourced until D1b | OPEN (blocks) |
+| N50 | note | src §3.5: the band's standardized deviation | 1, 2 | Its reference point is not named, and turns with bootstrap SE = 0 (for example, before any run has traded) have no rule | "Deviation from the full-sample $\bar E(t)$"; leave SE = 0 turns out of the maximum, with zero band width there | OPEN |
+| N51 | note | src §7, open question 2: "and so do D's range and rescaling" | 1 | Contradicts the next sentences, which rescale on the common range in $T$ | "and so does D's range; the rescaling stays on the common range" | OPEN |
+| N52 | note | src §3.4: the hazard on the decision-opportunity clock | 2 | An untraded non-actor with no standing quote is counted at risk although it cannot trade at that opportunity, which lowers the hazard. Unlike the start-of-turn case, this is not disclosed | Disclose it, or require a standing quote for the passive route | OPEN |
+| N53 | note | src §5.2: Kaplan–Meier cross-check against lifelines | 2 | Not independent if D3 wraps lifelines; the hazard row has a branch for that case, this row does not | Add the same branch (for example, R `survival` plus one other) | OPEN |
+| N54 | note | `terms.json` `maximum-gains`: the concept credited to gode1993 | 2 | Smith (1962) already measured against competitive-equilibrium surplus [general knowledge] | "efficiency as used in gode1993" | OPEN |
+| N55 | note | src §4: "Smith's coefficient" without its symbol | 2 | Pass 2 asks for "(α)". That conflicts with N36, which dropped the symbol to avoid a clash with the bound level | Name it in words only ("Smith's coefficient of convergence"); do not reintroduce α | OPEN (wording) |
+
+### Divergence between passes
+
+- None contradicts another on substance.
+- N50 was found in both passes, N51 in pass 1 only, and N49 and N52 to N55 in pass 2 only.
+- Pass 1 says nothing blocks. Pass 2 counts only N49. Under the strict rule N49 blocks.
+
+**Verdict, revision 10.** Dimension A: PASS. Dimension B: N49 (a citation placement) blocks D1 being marked reviewed.
+N50 to N55 are to fix on the same branch.
+
+## Revision 11 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md` and `terminology/terms.json` against N49 to N55 (package HANDOFF.md,
+"Revision 11"). `analysis-plan.md` is unchanged. The files match the sha256 sums sent at the freeze, confirmed again
+before replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled: an item blocks
+if either pass calls it blocking.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 10
+
+| # | Status |
+|---|---|
+| N49 | RESOLVED: davison1997 and field2007 sit only on "resample runs"; the sup-t construction is marked unsourced until D1b |
+| N50 | RESOLVED: deviation from the full-sample $\bar E(t)$; SE = 0 turns are left out of the maximum, with zero band width (sound: SE = 0 means every run agrees at that turn) |
+| N51, N53, N54, N55 | RESOLVED (Survival.jl exists [general knowledge]; α not reintroduced) |
+| N52 | PARTIAL: see N56 |
+
+### New findings in revision 11
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N56 | CU | src §3.4: the risk set on the decision-opportunity clock (the actor plus the owner of the opposite-side standing quote) | 1, 2 (blocks) | The actor can trade only by accepting the standing opposite quote. With no such quote, or one whose price is not in the actor's menu, the actor (and the owner) are still counted at risk, which adds structural zeros the text says it removes. "Which quote" is not stated (one bid and one ask standing is implied, not said). Once fixed, the two sides' risk sets are always paired, so a single acceptance probability drives both sides' hazards | Risk set = {actor, owner} when a standing opposite quote exists at a price in the actor's menu, and empty otherwise; state that at most one bid and one ask stand; model the actor's acceptance, by role, and say the buyer and seller rates are not separate | OPEN (blocks) |
+| N57 | note | `terms.json` `trade-arrival-hazard` and `structural-zero` | 1, 2 | Define only the turn-clock versions | Add the decision-opportunity versions once N56 is fixed | OPEN |
+| N58 | note | src §3.5 and §4: β | 2 | β is both the band's simultaneous level and each bound's one-sided level; "kept distinct from Smith's coefficient" assumes the reader knows Smith's symbol | Use distinct symbols or say each use; drop or explain the remark | OPEN |
+| N59 | note | src §2 and §4: division by $M$; `[@kaplan1958]` placement in §3.3 | 2 | $E$ and $L$ need $M > 0$, which is not stated. The Kaplan–Meier citation sits where it reads as support for the bias claim | State $M > 0$; move the citation onto "a Kaplan–Meier estimate" | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N56 and N57 were found in both passes; N58 and N59 are pass 2 only.
+- Pass 1 calls N56 a note that blocks if the strict rule covers definition errors. Pass 2 calls it blocking. It
+  blocks.
+
+**Verdict, revision 11.** Dimension A: PASS. Dimension B: N56 (the decision-opportunity risk set) blocks D1 being
+marked reviewed. N57 to N59 are to fix on the same branch.
+
+## Revision 12 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md` and `terminology/terms.json` against N56 to N59 (package HANDOFF.md,
+"Revision 12"). `analysis-plan.md` is unchanged. The files match the sha256 sums sent at the freeze, confirmed again
+before replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled: an item blocks
+if either pass calls it blocking.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 11
+
+| # | Status |
+|---|---|
+| N56 | RESOLVED: at most one bid and one ask stand; risk set {actor, owner} when an acceptable opposite quote exists, empty otherwise (a structural zero); the event is the actor's acceptance, modelled by role, with no separate buyer and seller hazards on that clock |
+| N57 | RESOLVED: the register carries the decision-opportunity versions |
+| N58 | RESOLVED: the band's level is $1 - \gamma$; the bounds' level is β. See N66 |
+| N59 | RESOLVED: $M > 0$ stated; `[@kaplan1958]` on "a Kaplan–Meier estimate", with the bias reason in the text |
+
+### New findings in revision 12
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N63 | CU | src §3 "The clock" (the hazard on both clocks); `analysis-plan.md` items 1 and 5 | 1 (note), 2 (blocks) | On the decision-opportunity clock the hazard is a different quantity (an acceptance probability by role), so there is nothing to compare across clocks. The analysis plan does not say what it becomes | Name the quantity compared across clocks (for example, implied trades per turn), or drop the hazard from the clock check; say so in the analysis plan | OPEN (blocks) |
+| N64 | CU | src §3.4: the market mechanics | 2 | "A quote that does not trade at once" implies that a submitted quote can execute on arrival, while the decision-opportunity item says the only route is accepting the standing quote. The menu condition depends on the trade price | Say whether a crossing quote counts as acceptance, and at what price | OPEN (blocks) |
+| N65 | CU | src §3.4: the bullets on structural zeros, "Sellers are modelled the same way" and "Why the sides stay separate" | 1 (note), 2 (blocks) | They follow the decision-opportunity item at the same level, so they appear to apply there too, which contradicts it | Label them "on the turn clock", or move them above | OPEN (blocks) |
+| N66 | note | src §3.5 and §4: "level" | 1, 2 | The band's level $1 - \gamma$ is a coverage level; the bounds' level β is an error rate | One convention ("error level β", or $1 - \beta$) | OPEN |
+| N67 | note | src §2 and §3 "The clock": $\tau$ and κ on the decision-opportunity clock | 2 | $G_p(t)$ is defined only at the end of each turn | Define $G$ at each opportunity | OPEN |
+| N68 | note | src §3.4: "downward bias" of the start-of-turn check | 2 | Relative to which estimand is not said | Name the estimand (the hazard with the risk set checked at each trader's own opportunity) | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N63, N65 and N66 were found in both passes; N64, N67 and N68 in pass 2 only.
+- Pass 1 says nothing blocks; pass 2 counts N63, N64 and N65 as blocking. Under the strict rule they block.
+
+**Verdict, revision 12.** Dimension A: PASS. Dimension B: N63, N64 and N65 block D1 being marked reviewed. N66 to N68
+are to fix on the same branch.
+
+## Revision 13 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N63 to N68
+(package HANDOFF.md, "Revision 13"). §3.4 is now in three labelled blocks: how trades happen; the turn clock; and the
+decision-opportunity clock. The files match the sha256 sums sent at the freeze, confirmed again before replacing.
+Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 12
+
+| # | Status |
+|---|---|
+| N63 | RESOLVED: the cross-clock check covers $\tau$ and κ only, in the plan and in the analysis plan |
+| N64 | RESOLVED: a crossing quote trades at once at the standing quote's price and counts as acceptance; it is the only route. See N69 |
+| N65 | RESOLVED: the blocks are labelled |
+| N66 | RESOLVED: "error level" for γ (coverage $1 - \gamma$) and β (coverage $1 - \beta$) |
+| N67 | RESOLVED: $G_p(k)$ is defined at each opportunity, with $E$ and $S$ built from it |
+| N68 | RESOLVED: the reference estimand is named. See N70 |
+
+### New findings in revision 13
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N69 | CU | src §3.4 (turn-clock risk set), §4 (definition of $L$); `terms.json` `menu` | 1, 2 (both block) | Under block (1) a pair can trade when some price in the buyer's menu is at or above some price in the seller's (the trade is at the standing quote's price). These three places still require the two traders to share a menu price, a stricter condition. A buyer menu {10} and a seller menu {9} share no price, yet a bid of 10 crosses an ask of 9 (checked by the orchestrator). Such a trade falls outside the turn-clock risk set, contradicting "every trade falls inside it", and outside $L$'s feasible sets, so where losses are possible $L$ may not bound $E_p(t)$ | Define a feasible pair by crossing (some buyer-menu price ≥ some seller-menu price) in all three places, and recompute $L$ on it; or state a menu assumption under which the two conditions agree | OPEN (blocks) |
+| N70 | note | src §3.4: the reference estimand for the start-of-turn bias | 1, 2 | A trader whose standing quote is crossed before its own opportunity has no own opportunity at which to check the counterpart. The downward direction holds only because counterparts only leave | Define the reference on the route-specific version, or say why the direction is safe | OPEN (for D2) |
+| N71 | note | src §5.2 and `analysis-plan.md` item 3: validation pairs | 2 | No pair is listed for Kaplan–Meier if D3 builds it on statsmodels. The cluster-bootstrap route for the hazard has no cross-implementation check, and the analysis plan assumes GEE | Add the missing pairs | OPEN |
+| N72 | note | src §2: "every untraded trader gets one opportunity" | 2 | Not true for a period that stops partway through a turn | Qualify it: "until the period stops" | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N69 and N70 were found in both passes; N71 and N72 are pass 2 only.
+- Both passes say N69 must be fixed before D1 is marked reviewed.
+
+**Verdict, revision 13.** Dimension A: PASS. Dimension B: N69 (the feasible-pair condition) blocks D1 being marked
+reviewed. N70 to N72 are notes.
+
+## Revision 14 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N69 to N72
+(package HANDOFF.md, "Revision 14"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK. The only
+  remaining shared-price wording is "need not share a price".
+
+### Open items from revision 13
+
+| # | Status |
+|---|---|
+| N69 | RESOLVED: a feasible pair (some buyer-menu price ≥ some seller-menu price) is used in the turn-clock risk set, $L$, the decision-opportunity risk set and the three register terms. $L$ again bounds every $E_p(t)$, because every trade is between a feasible pair, one unit each. $L = 0$ with no-loss menus (value ≥ bid ≥ ask ≥ cost; checked by the orchestrator) |
+| N70 | RESOLVED: within a turn counterparts only leave, so the start-of-turn risk set can only be too large; the route-specific hazard goes to D2 |
+| N71 | PARTIAL: Kaplan–Meier pairs cover all three ways D3 might be built. See N73 for the bootstrap |
+| N72 | RESOLVED |
+
+### New findings in revision 14
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N73 | CU | `analysis-plan.md` item 3 against src §5.2 and §6 D4 | 1 (note), 2 (blocks) | The analysis plan requires `cross-implemented` for clustered standard errors "by GEE or by the cluster bootstrap", but the bootstrap has one independent implementation (R `boot`). The GEE standard errors are a different estimator, not a second implementation, so the gate (two independent implementations, `catalog/vocab/facets.yaml`) cannot be met; D4 omits it | Add a second independent bootstrap implementation, or drop the bootstrap from the gate and call the GEE comparison a sanity check | OPEN (blocks) |
+| N74 | note | src §3.4: the route-specific hazard is called "the reference" and then "a check"; the D2 sentence is repeated | 1, 2 | Wording | Keep one sentence and one name | OPEN |
+| N75 | note | `terms.json` `maximum-gains` "ignores the menus" against src §2 | 2 | The plan does not say $M$ ignores menus; if menus bind, $E_p(T) < 1$ even under full trade | Align the two | OPEN |
+| N76 | note | src §7, open question 2: "$D_p = 0$ under $T_p$" when $T_p = 1$ | 2 | Also holds under $T$ | Drop "under $T_p$" | OPEN |
+| N77 | note | src §3.5: zero-SE turns get zero band width | 2 | May undercover with few runs | Add zero-SE turns to the §5.3 coverage check | OPEN |
+| N78 | note | src §4: "a buyer's highest price is its value"; a "section 3" cross-reference | 1 | The value need not lie on the grid; the reference should be "section 3.4" | "at most its value"; fix the reference | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N73 and N74 were found in both passes. N75 to N77 are pass 2 only, and N78 is pass 1 only.
+- Pass 2 counts N73 as blocking; pass 1 calls it a note, because status is assigned at D4. Under the strict rule it
+  blocks.
+
+**Verdict, revision 14.** Dimension A: PASS. Dimension B: N73 (the bootstrap gate) blocks D1 being marked reviewed.
+N74 to N78 are editorial.
+
+## Revision 15 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N73 to N78
+(package HANDOFF.md, "Revision 15"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 14
+
+| # | Status |
+|---|---|
+| N71 | RESOLVED |
+| N73 | RESOLVED: the cluster bootstrap is held to `unit-tested` (against R `boot`); GEE is a sanity check. Use while `unit-tested` is allowed (`practice/estimation-reporting.md`, requirement 7) |
+| N74 to N78 | RESOLVED. See N79 for a break the N75 edit introduced |
+
+### New findings in revision 15
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N79 | CU | src §2: "…$E_p(T) < 1$. and $F_p = G_p(T_p)$ the period's final gains." | 1, 2 (blocks) | The N75 insertion broke the sentence; this is the only place $F_p$ is defined | Give $F_p$ its own bullet | OPEN (blocks) |
+| N80 | CU | src §4: the wild cluster bootstrap [@cameron2008] for "regression-type estimators" | 1 (note), 2 (blocks) | Cameron, Gelbach and Miller treat linear regression; the logit hazard would need a score-type variant [general knowledge]. It has no D3 function and no §5 validation, so it fails the use rule | Limit it to linear estimators and defer it to D2, or add it to D3 and §5 with a source | OPEN (blocks) |
+| N81 | note | src §3 "The clock": cross-clock check of τ and κ | 2 | With losses, a path can cross $q$ partway through a turn and fall back by its end, so the clocks can differ by definition, not by choice | Run the check only where losses are impossible, or report the expected discrepancy | OPEN |
+| N82 | note | `analysis-plan.md` item 3 ("its GEE standard errors") against src §5.2 (the GEE fit; standard errors a sanity check) | 2 | Scope differs | Say whether the GEE check covers the coefficients and the sandwich standard errors, with tolerances | OPEN |
+| N83 | note | src §5.2: comparison with R `boot` | 2 | Needs shared resample indices or a Monte Carlo tolerance [general knowledge] | Say which | OPEN |
+| N84 | note | src §2: "every feasible pair trades" | 2 | Impossible with one unit per trader | "a maximal set of feasible pairs trades" | OPEN |
+| N85 | note | src §7, open question 2: a repeated sentence; `terms.json`: no entries for run, risk set, acceptance probability, feasible pair; the gode1993 multi-unit caveat is missing from src §2 | 2 | Editorial | Fix | OPEN |
+| N86 | note | src §3.5: the sup-t band's source | 2 | Pass 2 suggested a candidate from memory (Montiel Olea and Plagborg-Møller 2019). It is UNVERIFIED and is not added to the bibliography | Pass it to D1b's search as a candidate to verify | OPEN (D1b) |
+
+### Divergence between passes
+
+- None contradicts another.
+- N79 and N80 were found in both passes; N81 to N86 are pass 2 only.
+- Pass 2 counts N79 and N80 as blocking. Under the strict rule they block.
+
+**Verdict, revision 15.** Dimension A: PASS. Dimension B: N79 (a broken sentence defining $F_p$) and N80 (the wild
+cluster bootstrap's scope) block D1 being marked reviewed. N81 to N86 are notes.
+
+## Revision 16 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N79 to N86
+(package HANDOFF.md, "Revision 16"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.**
+  - `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+  - The D1b candidate source is in neither bibliography, and the citation detector does not flag it.
+
+### Open items from revision 15
+
+| # | Status |
+|---|---|
+| N79 | RESOLVED: $F_p$ has its own bullet; the $M$ sentence is whole |
+| N80 | RESOLVED: the wild cluster bootstrap is limited to linear estimators and deferred to D2; nothing uses it for the logit |
+| N81 | PARTIAL: see N88 |
+| N82 | RESOLVED in the plan; the analysis plan gives the scope for GEE only |
+| N83 | RESOLVED. Caution, low confidence [general knowledge]: R's `boot()` may not accept a resample-index matrix from outside, so the R side may need to loop over the shared indices itself |
+| N84, N85 | RESOLVED |
+| N86 | RESOLVED: the candidate is plain text, "unverified and not cited", with no `[@key]` and no bib entry (`@security` condition met) |
+
+### New findings in revision 16
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N87 | CU | src §3 "The clock": the cross-clock check of $\tau$ and κ | 2 (blocks) | With no losses, the first opportunity at which $G \ge q$ falls in turn $t$ exactly when the turn-clock crossing is $t$, so mapped back to turns the two agree by construction (checked by the orchestrator). Raw opportunity counts are in different units, so "the results do not depend on the choice" is undefined | Say what is compared: for example, the direction and size of the contrasts between settings in $\tau$ and κ on each clock, with a tolerance | OPEN (blocks) |
+| N88 | CU | `analysis-plan.md` item 5 against src §3 "The clock" | 1 (partial), 2 (blocks) | The analysis plan recomputes $\tau$ and κ on the decision-opportunity clock without the plan's "only where losses are impossible" | Add the restriction | OPEN (blocks) |
+| N89 | note | `analysis-plan.md` item 3: comparison scope | 1 | Covers the GEE fit only, not the logit's model-based standard errors | Add the logit | OPEN |
+| N90 | note | `terms.json` `risk-set` (turn clock) | 1 | Drops "untraded" for the counterpart | Add it | OPEN |
+| N91 | note | src §3.1 and §4: the $D$ rescaling divides by $T - 1$ | 2 | Needs $T \ge 2$ | State it | OPEN |
+| N92 | note | src §2: $G_p(k)$ and $G_p(t)$ share one symbol | 2 | Ambiguous across the two clocks | Use a separate symbol for the opportunity clock | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N88 was found in both passes. N87, N91 and N92 are pass 2 only, and N89 and N90 pass 1 only.
+- Pass 2 counts N87 and N88 as blocking. Under the strict rule they block.
+
+**Verdict, revision 16.** Dimension A: PASS. Dimension B: N87 (what the cross-clock check compares) and N88 (its loss
+restriction in the analysis plan) block D1 being marked reviewed. N89 to N92 are notes.
+
+## Revision 17 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N87 to N92
+(package HANDOFF.md, "Revision 17"). The cross-clock check is dropped; the decision-opportunity clock is descriptive
+only. The files match the sha256 sums sent at the freeze, confirmed again before replacing. Placed on the batch
+branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.**
+  - `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+  - The D1b candidate source is still in neither bibliography.
+
+### Open items from revision 16
+
+| # | Status |
+|---|---|
+| N87 | RESOLVED: the cross-clock check is gone from the plan, the analysis plan's estimands, §3.4 block (3), §5, D3/D4 and the register; the reason is stated (agreement by construction with no losses; different units) |
+| N88 (N81) | PARTIAL: see N93 |
+| N83, N89 to N92 | RESOLVED ($H_p(k)$ on the opportunity clock; $T \ge 2$, with $D_p = 0$ unrescaled when $T = 1$) |
+
+### New findings in revision 17
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N93 | CU | `analysis-plan.md` item 5: the opportunity clock "matches by construction" | 1, 2 (both block) | The plan limits that agreement to settings without losses, and the analysis plan covers markets where losses are possible. There, a path can cross $q$ partway through a turn and fall back by its end, so the clocks can disagree | "matches by construction where losses are impossible"; say what is reported when they diverge under losses | OPEN (blocks) |
+| N94 | note | src §3 "The clock" and `analysis-plan.md` item 1: the descriptive opportunity-clock quantities | 1 | No D3 function and no §5 validation, so under the analysis plan's use rule they could not be used | Add them to D3, D4 and §5, or leave the choice to D2 | OPEN |
+| N95 | note | `terms.json`: the decision-opportunity risk set | 1, 2 | Omits "period running" and "actor untraded" | Add them | OPEN |
+| N96 | note | `analysis-plan.md`: the turn-1 edge case limited to $T_p$ | 1 | The plan says "under either $T$ or $T_p$" | Align | OPEN |
+| N97 | note | src §3.4: "downward against the route-specific hazard" | 2 | That hazard is defined only in D2, and it has two routes | Say the claim holds against any hazard whose risk set is checked later in the turn; add "route-specific hazard" to the register | OPEN |
+| N98 | note | src §2: sentence order after the $H_p$ insertion; $S_p$ | 2 | "Trading stops at $T_p$, so $G_p(t) = \dots$" follows the $H_p$ sentence. $S_p$ can also be negative partway through a period, not only above 1 | Move the $H_p$ sentence after it; note the negative case | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N93 and N95 were found in both passes. N94 and N96 are pass 1 only, and N97 and N98 pass 2 only.
+- Both passes count N93 as blocking.
+
+**Verdict, revision 17.** Dimension A: PASS. Dimension B: N93 (a missing "where losses are impossible" in the
+analysis plan) blocks D1 being marked reviewed. N94 to N98 are notes.
+
+## Revision 18 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N93 to N98
+(package HANDOFF.md, "Revision 18"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.**
+  - `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+  - The D1b candidate is still in neither bibliography.
+
+### Open items from revision 17
+
+| # | Status |
+|---|---|
+| N93 | RESOLVED for "where losses are impossible", in the plan and the analysis plan. See N99: the share added for the loss case came from this ledger's own suggested remediation |
+| N94, N95, N96, N98 | RESOLVED |
+| N97 | PARTIAL: the "can only be too large" argument concerns the denominator and holds only for the same event. The turn-clock event is "either route", and each route of the route-specific hazard counts only its own trades, so "downward … including both routes" is not shown |
+
+### New findings in revision 18
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N99 | CU | src §3 "The clock" and `analysis-plan.md` item 5: "the share of periods in which the two clocks' crossing turns differ is reported" | 1, 2 (both block) | The share is itself an opportunity-clock quantity, yet the next paragraph says those are not covered by D3, D4 or §5 and are not used until D2 decides. The "two things" list and the analysis plan's estimands leave it out. "Every statistic above is defined on turns" is no longer true, since §3.4 defines the acceptance probability on the opportunity clock | Simplest: drop the share, and say that where losses are possible the clocks can differ and the opportunity clock is not used for $\tau$ or κ. Otherwise make it conditional on D2, list it, and reword "every statistic" | OPEN (blocks) |
+| N100 | CU | The same share | 2 (blocks) | Which path it uses ($E$/κ or $S$/τ) is not stated, nor how a period is counted that crosses $q$ mid-turn but has turn-clock κ = never | Resolved by dropping the share; otherwise define it per path, including the never case | OPEN (blocks) |
+| N101 | note | src §3.5, §6 D3 and D4: the sup-t band | 2 | Built in D3 and D4 while marked unsourced until D1b; every estimator must cite its primary source | Make the band's D3 part depend on D1b | OPEN |
+| N102 | note | `terms.json` `trade-arrival-hazard` and `turns-to-threshold` | 2 | The hazard entry includes the acceptance probability, which the plan calls a different quantity. turns-to-threshold says "first turn" only | Move the opportunity-clock text to the acceptance-probability entry; add the opportunity-count variant | OPEN |
+| N103 | note | `analysis-plan.md`: the band's error level γ | 2 | Not stated | Add it | OPEN |
+| N104 | note | src §3.4 block (1): "The second can happen in the stopping turn too" | 2 | Leftover sentence; meaning unclear | Reword or remove | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- N99 was found in both passes. N100 to N104 are pass 2 only, and the N97 residual is pass 1 only.
+- N99 blocks in both passes and N100 blocks in pass 2.
+
+**Verdict, revision 18.** Dimension A: PASS. Dimension B: N99 and N100 block D1 being marked reviewed. Both concern the
+share added for the loss case, and both are resolved by dropping it. N97 (residual) and N101 to N104 are notes.
+
+## Revision 19 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N97 and N99 to
+N104 (package HANDOFF.md, "Revision 19"). The share of periods whose crossing turns differ is dropped. The files match
+the sha256 sums sent at the freeze, confirmed again before replacing. Placed on the batch branch
+`feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+**Date correction.** The sections for revisions 7 to 18, and the revision 6 follow-up row in the security log, were first dated 2026-11-29 in error. All the work is of
+2026-11-28 (system clock checked). Their dates are corrected here, and the security log carries a correction row.
+
+### Open items from revision 18
+
+| # | Status |
+|---|---|
+| N99, N100 | RESOLVED: the share is gone from all three files. Where losses are possible, the opportunity clock is not used for $\tau$ or κ. "Every statistic" excepts the acceptance probability |
+| N97 | RESOLVED: the bias claim is limited to a hazard with the same event (a trade by either route) whose risk set is checked later in the turn. See N106 |
+| N101 to N104 | RESOLVED |
+
+### New findings in revision 19
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N105 | CU | src §3 "The clock": "On it the plan reports two things"; §3.4 block (3) "It is modelled" | 2 (blocks) | Unconditional, which contradicts the next paragraph (these quantities are not covered by D3, D4 or §5 and are not used until D2 decides) and the §5 rule that a function is validated before use | "would report, once D2 builds them and they pass §5" | OPEN (blocks) |
+| N106 | CU | src §3.4: the start-of-turn bias claim | 1 (resolved), 2 (blocks) | The comparison is not a proper hazard: a later check leaves out buyers who traded passively earlier in the turn but still counts their trades. "Downward" is only a ratio with a fixed numerator. "Never arrive" assumes menus are fixed within a period, which is not stated [general knowledge] | State it as a superset of the denominator, not a bias against a target hazard; state that menus are fixed within a period | OPEN (blocks) |
+| N107 | note | src §6 D1b: "unverified" in lower case | 2 | The style rules use UNVERIFIED | "UNVERIFIED" | OPEN |
+| N108 | note | src §2: opportunities within a turn | 2 | Whether a trader whose quote was hit earlier in a turn still gets its opportunity is not stated; this changes $H$ and the opportunity counts | State it | OPEN |
+| N109 | note | src §3.1 "feasible set"; register | 2 | "Feasible set" is not defined; the register has no entries for $L$ or the sup-t band | Define it; add the entries | OPEN |
+| N110 | note | `analysis-plan.md` item 5: "matches them by construction" | 2 | Says more than the plan's "agree … different units" | Align with the plan | OPEN |
+| N111 | note | src §5.2: the independence rule | 2 | No rule for the mixed case (logit wraps statsmodels, GEE written from scratch) | Add it | OPEN |
+| — | note | Band coverage check; turns to threshold in opportunities (`analysis-plan.md` item 1) | 1 | Optional: condition the coverage check on D1b explicitly; carry the no-loss limit into item 1 | Optional | OPEN |
+
+### Divergence between passes
+
+- Pass 1 says nothing blocks and calls N97 resolved. Pass 2 counts N105 and N106 as blocking. Under the strict
+  rule they block.
+- N107 to N111 are pass 2 only.
+
+**Verdict, revision 19.** Dimension A: PASS. Dimension B: N105 and N106 block D1 being marked reviewed, under the
+strict rule, on pass 2 alone. N107 to N111 are notes.
+
+**Stopping rule, confirmed again (operator ruling, picker 2026-11-28, after revision 19: "Keep the strict rule").**
+The branch iterates until neither pass flags a blocker.
+
+## Revision 20 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N105 to N111
+(package HANDOFF.md, "Revision 20"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled: an item blocks if
+either pass calls it blocking.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 19
+
+| # | Status |
+|---|---|
+| N105 | PARTIAL (pass 1, non-blocking): §3 and §3.4 are conditional, but "so it is reported on its own" (§3.4) and the register's "reported on its own" are not |
+| N106 | Restated as an inequality, but see N112 |
+| N107 to N111 | RESOLVED: UNVERIFIED in capitals; fixed menus stated; the crossed-quote opportunity rule stated; feasible set, $L$ and the sup-t band in the register; the analysis plan's clock sentence aligned; the mixed-case independence rule |
+
+### New findings in revision 20
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N112 | CU | src §3.4: "for the same event, the start-of-turn rate is no larger than the rate with a later check" | 1 (holds), 2 (blocks) — divergence | The numerators differ. Traders dropped between the start of the turn and a later check include those who traded passively (event) and those left stranded (no event), so the start-of-turn rate can be higher or lower. Only the superset claim on the risk sets holds (orchestrator's check sides with pass 2) | Keep only the superset claim, or define the later rate to count every turn-$t$ event (and say it is then not a hazard) | OPEN (blocks) |
+| N113 | note | src §3 and §3.4: "passes section 5" against "not covered by … section 5" | 2 | §5 has no opportunity-clock checks | "passes the checks D2 adds to section 5" | OPEN |
+| N114 | note | src §4: the $D$ rescaling with no losses | 2 | With $L = 0$ the formula gives $TD/(T-1)$, tighter than $D$ on [0, 1]; the two settings are treated differently | Pick one and list it among the conventions to report | OPEN |
+| N115 | note | `terms.json` `turn` (every trader gets an opportunity) against src §2 (a trader whose quote was crossed gets none); `route-specific-hazard` "reference"; the sup-t band entry omits "absolute" and the zero-SE rule | 1, 2 | Register drift | Align | OPEN |
+| N116 | note | `analysis-plan.md`: the band's coverage check without the D1b condition; src §3.4: a stray line break | 1, 2 | Editorial | Fix | OPEN |
+
+### Divergence between passes
+
+- The passes contradict each other on N112: pass 1 calls the inequality correct, pass 2 says it is not shown.
+- The orchestrator re-derived it and sides with pass 2: the start-of-turn and later-check rates have different
+  numerators, so their order is not fixed.
+- N115 and N116 were found in both passes. N113 and N114 are pass 2 only, and the N105 remainder pass 1 only.
+
+**Verdict, revision 20.** Dimension A: PASS. Dimension B: N112 (the start-of-turn inequality) blocks D1 being marked
+reviewed. N105 (remainder) and N113 to N116 are notes.
+
+## Revision 21 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N105 and N112
+to N116 (package HANDOFF.md, "Revision 21"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.**
+  - `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+  - The citation detector does not flag the UNVERIFIED D1b candidate.
+
+### Open items from revision 20
+
+| # | Status |
+|---|---|
+| N112 | RESOLVED: only the containment claim remains ("No claim is made about how the two rates compare"), with the right reason; both passes re-derived it |
+| N113, N115, N116 | RESOLVED |
+| N114 | RESOLVED: one rescaling convention for both settings; $((T/(T-1))D - L)/(1 - L)$ maps $D$'s range onto [0, 1], and gives $TD/(T-1)$ when $L = 0$; the back-transforms are the inverses (both passes and the orchestrator) |
+| N105 | PARTIAL (note): `terms.json` `turns-to-threshold` still says the opportunity-count variant "is used only where losses are impossible", without "once D2 builds it" |
+
+### New findings in revision 21
+
+| # | Code | Located finding | Passes | Challenge | Proposed remediation | Status |
+|---|---|---|---|---|---|---|
+| N117 | CU | src §3.5 and §4; `analysis-plan.md` items 1 and 4: the error levels β and γ | 2 (blocks) | Neither document gives a value, and the analysis plan does not list them as provisional | State the values, or list them with the thresholds as provisional | OPEN (blocks) |
+| N118 | CU | src §3.5: the band "shows where in a period two settings differ" | 2 (blocks) | The band is built for one setting's $\bar E(t)$; two overlapping bands do not test a difference [general knowledge] | Build a sup-t band for $\bar E_a(t) - \bar E_b(t)$, resampling runs within each setting, with its coverage check; or drop the claim | OPEN (blocks) |
+| N119 | note | src §3.4 and §5.3: clustered or GEE standard errors for the logit | 2 | With 12 runs they can undercover [general knowledge]; §5.3 tests coverage only for a difference in $A$ | Add a hazard-coefficient coverage check, or state the limitation | OPEN |
+| N120 | note | src §5.2: shared resample indices | 2 | Passing the indices to both sides skips testing that runs are what is resampled; in the fallback the R side is no longer `boot` | Unit-test that the index generator draws runs; relabel the fallback | OPEN |
+| N121 | note | src §2: the fill step after a crossed quote | 2 | Called an "opportunity" and then said not to count as one | "its next slot" | OPEN |
+| N122 | note | src §3.4: the reason for containment | 1 | "Leave by trading passively" holds when the later check is the trader's own opportunity; a check after that also loses active trades | Say "by trading" | OPEN |
+| N123 | note | `terms.json` `lower-gains-bound`: the label "L" | 2 | A one-letter label may make the term index noisy | Label it "lower gains bound" | OPEN |
+
+### Divergence between passes
+
+- None contradicts another.
+- Pass 1 finds nothing blocking. Pass 2 counts N117 and N118 as blocking, and under the strict rule they block.
+- N119 to N121 and N123 are pass 2 only; N122 and the N105 remainder are pass 1 only.
+
+**Verdict, revision 21.** Dimension A: PASS. Dimension B: N117 (the error levels β and γ) and N118 (the band for
+differences between settings) block D1 being marked reviewed. N105 (remainder) and N119 to N123 are notes.
+
+## Revision 22 re-check (2026-11-28)
+
+`baseagent-b2` revised `01-research-plan.src.md`, `analysis-plan.md` and `terminology/terms.json` against N105 and N117
+to N123 (package HANDOFF.md, "Revision 22"). The files match the sha256 sums sent at the freeze, confirmed again before
+replacing. Placed on the batch branch `feat/within-period-speed-d1-rev6`. Strict rule as ruled.
+
+- **Pass 1.** `@technical-validator`.
+- **Pass 2.** `@adversarial`, working without the ledger.
+- **Mechanical layer.** `tools/check.sh` PASS (515 tests); term gate PASS; history check SETTING-OK.
+
+### Open items from revision 21
+
+| # | Status |
+|---|---|
+| N117 | RESOLVED: provisional β = 0.05 per one-sided bound and γ = 0.05 for the band (coverage 95%), in §7 and in the analysis plan; settled in D2; the β/2 rule matches the ast:0009 entry |
+| N118 | RESOLVED: the band describes one setting's path; overlapping bands are said not to test a difference; a difference band is left to D2 |
+| N119 to N123, N105 | RESOLVED |
+
+### Notes in revision 22 (none blocks)
+
+| # | Code | Located finding | Passes | Note | Status |
+|---|---|---|---|---|---|
+| N124 | note | src §2 and `terms.json` `maximum-gains`: "so where menus bind" | 2 | A maximal set of feasible pairs can end below $E = 1$ even without binding menus, because extramarginal pairs can displace intramarginal ones [general knowledge]. Say that $M$ ignores both the menus and which pairs trade | OPEN (for D2) |
+| N125 | note | src §3.1: "this measure" | 2 | Write "these measures" | OPEN |
+| N126 | note | `terms.json` `lower-gains-bound` | 1, 2 | The label never appears in the text; stray capital after a colon | OPEN |
+| N127 | note | §3.5 and §4 | 1 | No pointer to §7 for the provisional values | OPEN |
+| N128 | note | src §3.5: ramsay2005 for an unsmoothed mean path | 2 | A loose fit; acceptable, could be narrowed | OPEN |
+| A3, A4 | — | cox1972's journal title (A3); allison1982 pages = {61} (A4) | 2 | Already recorded in Dimension A: A3 OPEN, A4 ACCEPTED (agenticStats-owned entries) | as before |
+
+### Divergence between passes
+
+- None. Both passes say nothing blocks D1 being marked reviewed.
+
+**Verdict, revision 22.** Dimension A: PASS. Dimension B: no blocking finding in either pass, so the strict rule (an
+item blocks if either pass calls it blocking) is met. N124 to N128 and the residual UNVERIFIED items stay open. D1 is
+audited, with no blocking findings. Marking D1 *reviewed* is still for its authors to record.
+
+**Close-out (Rule 8, `@conflict-auditor`, 2026-11-28).** Four minor record conflicts, all fixed before #59 opened:
+
+1. The date correction now covers the revision 6 follow-up row, by a second correction row.
+2. A note row says the log's timestamps give order only.
+3. A3 and A4 are corrected in the revision 22 note.
+4. A plan step id gap is filled.
+
+None of them touches the verdict.
+
+## D2 (method note) and D1 revisions 23 and 24: doubled citation and claim audit (2026-11-29)
+
+Written in baseAgent and appended here when D2 was placed (agenticStats, 2026-11-29); the heading levels were lowered
+by one and the title names both D1 revisions, as the section's own file list does. It follows the procedure that baseAgent's
+`docs/citation-claim-audit-protocol.md` sets out for that ledger. Audited files are `03-method-note.src.md`
+(revisions 1 to 3), `01-research-plan.src.md` (revisions 23 and 24, diffed against revision 22 on agenticStats
+`main` `7db49364`), `analysis-plan.md`, `terminology/terms.json` and `references.bib`.
+
+### Layer 1 (mechanical)
+
+`scripts/check_citation_integrity.sh` (baseAgent) with `--bib references.bib` reports DEFECT 0 and one
+NEEDS-REVIEW[STRUCT]. The STRUCT item is expected: the `.src.md` form has no reference list until
+`tools/render_citations.py` renders one. Re-run the detector on the rendered `.md` in agenticStats.
+
+`references.bib` here holds the 14 cited entries copied verbatim from agenticStats' `references/bibliography.bib`.
+The one key new since revision 22 is `cameron2015`, which the registry already marks VERIFIED. Regenerate the file
+with `tools/project_bib.py`.
+
+### Round 1 (baseline, 29 November 2026)
+
+Dimension A, `@reference-manager`: PASS, nothing blocking. All 14 keys resolve and all are cited. Every entry has a
+title, an author, a year and a DOI or URL. The `cameron2015` metadata was confirmed from knowledge only, not checked
+live.
+
+Dimension B, `@technical-validator`: PASS with notes, nothing blocking.
+
+| id | class | finding | remediation | status |
+|---|---|---|---|---|
+| B1 | PE | The bin rule ignored turns where every trader at risk trades, where the hazard is 1 and the logit intercept infinite | Bins now merge turns with hazard 0 or 1 (§3.1) | RESOLVED (rev 2) |
+| B2 | PE | Bins were not fixed across resamples | Bins are fixed on the full sample, and resamples with an empty bin are counted (§3.1, R7) | RESOLVED (rev 2) |
+| B3 | AE | The 95% reading overreached | §2 now gives the attainable share and the qualified reading | RESOLVED (rev 2) |
+| B4 | AE | "Two ways" for $E_p(T) < 1$ | Plan §2 now reads "without slow trading in two ways", with the other ways named and "a pair including an extramarginal trader"; terms.json aligned | RESOLVED (rev 23) |
+| B5 | CU | Header pointer named §4 | The status note now points to §2 and §3.4 for questions 1 to 3, and to §3.5 (rev 3) | RESOLVED |
+| B6 | AE | The turn-range claim held only with equal final gains | Condition added (§2) | RESOLVED (rev 2) |
+| B7 | CU | D2's checks were not referenced from plan §5 or the analysis plan | Pointers added to both | RESOLVED |
+| B8 | CU | The reason the route-specific hazard is not built was not stated | Reason stated in D2 §3.2, plan §3.4 and terms.json | RESOLVED |
+| B9 | note | Plan §3.4 still listed alternatives that D2 settles | Pointers added to D2 §3.1 | RESOLVED |
+| B10 | note | "in few periods" was ambiguous | Now "in a small share of periods" | RESOLVED |
+| B11 | note | One citation covered both the interval type and the resampling | Split: davison1997 for percentile intervals, field2007 for run resampling | RESOLVED |
+| B12 | note | Carry-forward N128: ramsay2005 was a loose fit for an unsmoothed mean path (recorded here at the conflict auditor's request, X4) | Plan §3, item 5 narrowed: the fixed-grid framing follows ramsay2005; the curve is the unsmoothed mean, and no other functional-data method is used. Round 1's Dimension B source list assessed the narrowed sentence as supported | RESOLVED (rev 23) |
+
+### Round 2 (adversarial, independent, 29 November 2026)
+
+`@adversarial`, working from the deliverable alone.
+
+| id | class | finding | remediation | status |
+|---|---|---|---|---|
+| F1 | CU, blocking | The hazard's bootstrap was undefined when a resample produced a new empty turn, and hazard-1 turns were not handled | As B1 and B2. With intercepts only, the bin hazard is events over traders at risk, so it is defined on the probability scale (§3.1) | RESOLVED (rev 2) |
+| F2 | CU, blocking | "Never" at 95% may be structural under the menus | Attainable share $E^{*} = M^{*}/M$ added (§2, R4, §5, §6). Where $E^{*} < q$, $\kappa_q$ is reported as structural. Check 3.6.1 extended | RESOLVED (rev 2) |
+| F3 | CU, blocking | Feasible pairs, structural zeros and $L$ were missing from the build list | Added to D3 (§6) with check 3.6.5 | RESOLVED (rev 2) |
+| F4 | RX | The §5 table said "merged forward", but the tail merges backward | Table and §7.3 now describe both directions | RESOLVED (rev 2) |
+| F5 | RX | Section references were ambiguous between the plan and D2 | "plan §" and "§" conventions used throughout | RESOLVED (rev 2) |
+| F6 | CU | Turn-range condition | As B6 | RESOLVED (rev 2) |
+| F7 | note | Leaving out the stopping turn selects periods | Disclosed in §3.1 and the §5 table, with the affected turns reported | RESOLVED (rev 2) |
+| F8 | note | Weighting, and $P$ for ast:0009's i.i.d. condition | Weights stated per statistic (§1). The bound applies only within runs of equal $P$ (§2, §5) | RESOLVED (rev 2) |
+| F9 | note | The case for separate fits was overstated, and check 3.6.4 was trivial | Narrowed (§3.1). Check 3.6.4 now also fixes the bootstrap stream, with one stream per setting | RESOLVED (rev 2) |
+| F10 | note | This draft's own choices were unmarked | Every choice is now *proposed*, with its owner named (status note). §2 retitled "Definitions proposed". §7 adds review of the draft's choices | RESOLVED (rev 2) |
+| F11 | note | The confidence level of the intervals was not stated | Two-sided at $\beta/2$ per side, so 95% (§2) | RESOLVED (rev 2) |
+
+`practice/estimation-reporting.md`: the requirement 8 pointer was removed, because requirement 8 concerns
+preregistration ambiguity. Requirement 4 (multiplicity) and requirement 7 (software) were checked against the
+practice file.
+
+### Re-audit of revision 2, and consolidation (29 November 2026)
+
+`@adversarial` re-checked revision 2 and found F1 to F3 resolved and nothing blocking. `@conflict-auditor` read every
+file, without relying on this ledger, and confirmed that all 22 rows above are carried out. It found the two rounds
+consistent in substance: Round 2's three blocking items were absent from Round 1 (only B1, B2 and B6 overlap them), and
+each is resolved and re-checked. The items below were raised in that pass and are resolved in revision 3 of D2 and
+revision 24 of the plan.
+
+| id | class | finding | remediation | status |
+|---|---|---|---|---|
+| N1 | note | $E^{*}$ and $L$ were assumed equal across periods, but menus are fixed only within a period | $E^{*}$ is computed per period, structural "never" is flagged per period, and $L$ is the minimum over the setting's periods (§2, §5) | RESOLVED |
+| N2 | RX | The plan changed after being labelled revision 23 | Plan raised to revision 24, and D2 now points to revision 24 | RESOLVED |
+| N3 | CU | "different variances" should be "can have"; output for mixed $P$ was unstated | Reworded; R1, R2 and the bound are reported per value of $P$ (§2) | RESOLVED |
+| N4, X3 | CU | The plan's D3 row and the analysis plan lagged D2 §6 and R4 | D3 row lists the menu computations, pointwise intervals and the difference band, and points to D2 §6; the analysis plan's $\kappa$ estimand adds $E^{*}$ | RESOLVED |
+| N5 | note | Intervals from resamples with an empty bin are conditional | Check 3.6.2 adds such bins to the coverage designs | RESOLVED |
+| N6 | CU | The not-built reason covered only the active route | The reason for the passive route is stated (§3.2), and the question is left open (§7, item 5) | RESOLVED |
+| N7, F1 residue | note | The GEE check fails for a bin with hazard 0 or 1; the liang1986 locator is not shown | The check is skipped and the skip reported; the identity is stated from the GEE's definition, and the page is marked UNVERIFIED (§3.1) | RESOLVED |
+| X1 | CU | No re-audit of revision 2 was recorded | This section | RESOLVED |
+| X2 | CU | B5's description was wrong | Corrected (row B5) | RESOLVED |
+| X4 | CU | The ramsay2005 narrowing had no row | Row B12 | RESOLVED |
+| X5, X6 | CU | baseAgent's speed report claimed a simultaneous band, and "the period's turns" was ambiguous | Fixed in baseAgent (`Projects/AgenticCapital/integration/speed-of-convergence-2026-11-28/REPORT.md`) | RESOLVED |
+| X7 | RX | baseAgent cites D1 at `c0917f18` | Confirmed through the GitHub API: `c0917f18` is "Merge pull request #59: within-period-speed D1 revisions 6-22", and the last commit touching `Projects/within-period-speed/` is `218f1f5d`, before that merge, so revision 22 is unchanged at `7db49364` | RESOLVED |
+| R1, R2 | CU | Confirmation pass: $L$ over periods, and $E^{*}$ per period, were stated only in D2 | Plan §4 "Defining $L$" and terms.json (`lower-gains-bound`, `attainable-share`) aligned | RESOLVED |
+| R4 | note | Ledger: B12's wording and order, and a duplicated residual item | Reworded, moved after B11, duplicate removed | RESOLVED |
+
+### Residual UNVERIFIED items (for human resolution)
+
+- Every attribution was assessed from knowledge of the works. Nobody read the source pages for this audit.
+- Two attributions in particular: that singer1993 recommends a separate intercept per period, and that liang1986
+  states the identity between the independence-GEE and logit estimates. The identity itself holds, because the
+  estimating equations coincide.
+- `cameron2015` metadata: confirmed from knowledge only, and VERIFIED in agenticStats' registry.
+- The D1b candidate for the sup-t construction (Montiel Olea and Plagborg-Møller 2019) stays UNVERIFIED and uncited.
+- Carried from D1: allison1982's last page.
+
+## agenticStats re-check of D2 revision 3 and D1 revision 24 (2026-11-29)
+
+This is agenticStats' own doubled audit of the placed files (`docs/citation-claim-audit-protocol.md`). It is
+independent of baseAgent's rounds above. Pass 1 is `@technical-validator` and pass 2 is `@adversarial`; each read the
+files directly and did not rely on this ledger. The strict rule the operator ruled for D1 applies: an item blocks if
+either pass calls it blocking. Every quoted sentence below was checked against the file by this session.
+
+The mechanical layer is clean on this branch:
+- `tools/check.sh` passes, with 515 tests;
+- term-check reports DEFECT 0, after one `allow` entry. "Round 1" and "Round 2" in baseAgent's section above name
+  audit rounds, not trading periods;
+- history-check gives SETTING-OK (14 rows, `cameron2015` added);
+- citation-audit reports DEFECT 0.
+
+One record of process. A first pass-1 report cited text that the method note does not contain. It quoted a "fewer
+than about 50" threshold and the word "explains", and it gave the threshold set as {0.5, 0.8, 0.9}. That report was set
+aside. Pass 1 was then rerun with a verbatim quote required for every finding, and the findings below come from the
+reports whose quotes match the files.
+
+### Blocking
+
+| id | Passes | Where | Finding | Status |
+|---|---|---|---|---|
+| G1 | P1 blocking; P2 blocking | `03-method-note.src.md:46-48` | "So of two periods with the same path up to the earlier stop and the same final gains, the one that stops sooner has the larger $A_p$ and the smaller $D_p$" is false. At the earlier stop both periods are at $F$. Without losses the later path stays at $F$, so the two $A_p$ are equal. With losses either period can have the larger $A_p$. A correct contrast: of two periods with the same final gains, the one that reaches them sooner has the larger $A_p$, whatever its stopping turn. | OPEN (sent to baseAgent) |
+| G2 | P1 blocking; P2 note | `01-research-plan.src.md:197-198` against `analysis-plan.md:18-20` and `03-method-note.src.md` §3.5 | The plan says "the analysis plan does not use them" (the opportunity-clock quantities). The analysis plan and the note let an application compute them as descriptive quantities, used for turns to threshold only where losses are impossible. Suggested wording: "the analysis plan does not treat them as estimands; if computed, they are descriptive only (D2, §3.5)". | OPEN (sent to baseAgent) |
+
+### Notes (neither pass calls them blocking)
+
+| id | Where | Note |
+|---|---|---|
+| G3 | `03-method-note.src.md:58` | "'never' means only that the period ended below 95% of $M$": with first crossings, "never" means the path stayed below 95% of $M$ at every turn. |
+| G4 | `03-method-note.src.md:26` (and the R4 row) | "none: a distribution, not an estimate": an empirical distribution does estimate the setting's distribution. The choice is to report it without intervals. |
+| G5 | `03-method-note.src.md:56-57`; `terminology/terms.json` | "structural" is used both for the registered structural zero and for a "never" forced by $E^{*} < q$. |
+| G6 | `terminology/terms.json` (`time-weighted-efficiency`) | The definition still reads "or its T_p turns, if open question 2 adopts T_p", but D2 proposes all $T$ turns. |
+| G7 | `analysis-plan.md:17` | The plan gives the hazard "by turn", but the note gives it by turn bin, with merging (§3.1). |
+| G8 | `03-method-note.src.md:93-98`; `01-research-plan.src.md:271-273` | The GEE check has three wording problems. The note calls one working correlation both "independence" and "identity", which are the same thing, so one word should be kept. Its GEE standard errors are on the logit scale, set "beside" a hazard on the probability scale; the note should say which comparison is meant. The plan's §5.3 asks for coverage of "logit coefficient intervals, under GEE", while the note calls GEE "a check, not a second interval". |
+| G9 | `03-method-note.src.md:101-107`; `01-research-plan.src.md:141-143` | The selection caveat covers only stops partway through a turn. A stopping rule checked at the end of a turn, and driven by trading, also leaves later turns' hazards resting on the periods that kept trading. The risk set is exact; which periods remain is not random. A competing-risks reading of the stop is not listed among the open items in §7. |
+| G10 | `03-method-note.src.md:38-41`; `analysis-plan.md:26` | Comparisons resample runs independently within each setting. If settings share seeds, the runs are paired, so the note should state that runs are independent across settings or treat matched seeds as pairs. |
+| G12 | `analysis-plan.md:37` against `03-method-note.src.md:69-71` | The analysis plan reports the bounded-mean bound (ast:0009) for run-level means, without the note's restriction to runs of equal $P$. Add "within runs of equal $P$ (D2, §2)". |
+| G11 | `03-method-note.src.md:10-12` | "James Caton's proposal of 29 November 2026" has no record in agenticStats outside the note and baseAgent's HANDOFF. A pointer to baseAgent's record would make it traceable. Nothing is claimed as approved by Schuler or Vallier. |
+
+Both passes confirm the following:
+- every `[@key]` resolves, `cameron2015` (few clusters) is used within its record, and no page, edition or default is
+  invented;
+- the three documents agree on the thresholds (0.5, 0.8, 0.9, 0.95), $\beta = \gamma = 0.05$, all $T$ turns, the
+  opportunity clock not being built, pointwise intervals until D1b, and $E^{*}$;
+- there is no causal language.
+
+Divergence between passes: the pass-1 rerun (with verbatim quotes) confirms G1 but reads the opportunity-clock
+wording as agreeing across the three documents, so it does not flag G2. The earlier pass-1 report, whose quotes match
+the files, called G2 blocking, and pass 2 called it a note. Under the strict rule, G2 blocks.
+
+**Verdict:** G1 and G2 block placement. D2 is not offered for merge until baseAgent sends a revision that resolves them.
+
+## baseAgent revision: D2 revision 4 and D1 revision 25 (2026-11-29)
+
+Prepared in baseAgent from agenticStats branch `docs/within-period-speed-d2` at `73d5ca6`, carrying that branch's
+edits (the `period` allow entry in `terms.json`, and this ledger's heading levels). Each item of the re-check above:
+
+| id | resolution | status |
+|---|---|---|
+| G1 | D2 §2, turn range: a stopping turn does not by itself change $A_p$; of two periods with the same final gains, the one whose path is everywhere at least as high has the larger or equal $A_p$ and the smaller or equal $D_p$, whatever its stopping turn. Reaching the final gains sooner does not by itself imply this (the re-check's A1: the example first drafted, and the suggested fix, were both false) | RESOLVED |
+| G2 | Plan §3 ("The clock"): "does not treat them as estimands; if computed, they are descriptive only (D2, §3.5)" | RESOLVED |
+| G3 | D2 §2: "never" means the level path stayed below 95% of $M$ at every turn (with no losses, the same as ending below it) | RESOLVED |
+| G4 | R3 row and §4, item 3: the empirical distribution is an estimate, reported without intervals | RESOLVED |
+| G5 | A "never" forced by $E^{*} < q$ is now flagged *unattainable*, distinct from a structural zero (D2 §2, §3.6.1; analysis plan; `attainable-share`) | RESOLVED |
+| G6 | `time-weighted-efficiency`: all $T$ turns, including any after an early stop (D2 §2, proposed) | RESOLVED |
+| G7 | Analysis plan: "by turn bin (D2, §3.1)" | RESOLVED |
+| G8 | "independence" used throughout; the comparison is the GEE sandwich SE of each bin's logit coefficient against the bootstrap SE of the same coefficient from the same resamples (§3.1, §5); plan §5, item 3 still measures the GEE intervals' coverage, so the check's reliability is known | RESOLVED |
+| G9 | §3.1 and §5: the selection caveat covers any trading-driven stopping rule, including end-of-turn rules; §7 adds competing risks | RESOLVED |
+| G10 | §1, Comparisons, and §5: the interval treats the settings' runs as independent; where settings share seeds, the application says so and that the interval ignores the pairing. A paired design is open (§7, item 7); the matched-seed option first drafted was dropped because it contradicted §2, §3.3, §3.6.6 and plan §5 (re-check A2) | RESOLVED |
+| G11 | The status note points to baseAgent's plan `tmp/by-week/2026-W48/within-period-speed-d2.plan.md` and quotes the proposal in summary. The file was uncommitted when this revision was prepared; the commit is named once it lands | RESOLVED (pointer and inline text); commit pending |
+| G12 | Analysis plan: the bound applies "within runs of equal $P$ (D2, §2)" | RESOLVED |
+
+### baseAgent's doubled check of revision 4 (2026-11-29)
+
+Pass 1 (`@technical-validator`) and pass 2 (`@adversarial`, independent) read the diffs against `73d5ca6` and the files.
+Both found G1's first repair false, and pass 2 found two more blocking items. All are fixed in the revision sent:
+
+| id | class | finding | resolution | status |
+|---|---|---|---|---|
+| A1 (= pass 1 G1) | AE, blocking | "for example the one that reaches those gains sooner" is false: a path that rises early and finishes late can have the larger $A_p$; "no losses" is unnecessary | Example removed, the counter-case stated, "no losses" dropped (§2) | RESOLVED |
+| A2 | CU, blocking | Matched-seed resampling contradicted one random stream per setting, §3.3's independent resampling, §3.6.6's unequal run counts and plan §5's coverage design | Option dropped; pairing stated as ignored where seeds are shared; a paired design is open (§7, item 7) | RESOLVED |
+| A3 (= pass 1 N2) | CU, blocking | A bin interior on the full sample can be 0 or 1 in a resample, so its logit coefficient is infinite there; the coefficient bootstrap was not in §6 | Those resamples are left out of the GEE comparison only and counted (R7); §6 lists the bootstrap on both scales | RESOLVED |
+| A4 (= pass 1 N1) | RX | §1's inserted sentence broke the R3/R4 clause | Reordered | RESOLVED |
+| A5 | note | A trading-driven end-of-turn stop selects the periods running at every later turn | Hazard read as conditional from the first turn at which a stop is possible onward (§3.1, §5) | RESOLVED |
+| A6 | note | Treating the stop as a competing event leaves the cause-specific hazard unchanged | §7, item 6 restated: a cumulative-incidence summary and informative censoring | RESOLVED |
+| A7 | note | The pointer names an uncommitted file outside agenticStats' reach | The proposal is quoted in summary in the status note; the commit is named when it lands | RESOLVED (commit pending) |
+
+Re-check of the fixes: both passes find A1, A2, A4 and A6 resolved and nothing blocking. Three follow-ups are applied:
+the GEE comparison's bootstrap SE is stated as conditional and probably biased low, and §3.6, item 2 counts the
+resamples behind it (A3, N2); one start turn for the conditional reading, "every turn after the first turn in which a
+stop can occur", is used in §3.1 and §5, covering stops partway through a turn and at its end alike (A5); "in full"
+becomes "in summary" (A7).
+

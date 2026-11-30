@@ -149,7 +149,10 @@ async function load() {
 // clear the saved choice when there is one to clear (no button that does nothing).
 function drawSteps() {
   const clear = readBasket().length ? clearStep(() => { drawSteps(); $("next").querySelector(".cta")?.focus(); status($("status"), "The saved choice is cleared; the families shown stay until you leave this page."); }) : null;
-  nextSteps($("next"), { secondary: [{ text: "Change the families", href: resultsAt(state.fams[0].url), id: "change" }, clear] });
+  // Within-period speed, offered only when these families' runs carry turn paths (speed/; Jim, 2026-11-28).
+  const speed = state.fams.some((f) => f.all.some((r) => r.turn_paths)) ? { text: "Within-period speed of these families",
+    href: `../speed/index.html?${state.fams.map((f) => `f=${encodeURIComponent(`${f.url}|${f.config}`)}`).join("&")}`, id: "speed" } : null;
+  nextSteps($("next"), { secondary: [{ text: "Change the families", href: resultsAt(state.fams[0].url), id: "change" }, speed, clear] });
 }
 
 // The runs each family contributes: those of the chosen phase when the families span several (never a mix), and of

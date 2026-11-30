@@ -30,5 +30,5 @@ def generate(fix: pathlib.Path) -> None:
     src = fix / "exp1-shapes"
     root = fix / "results-exp1"
     root.mkdir()
-    exp1.import_controls(src / "controls_v99.json", root, events=True)
-    exp1_t51.import_t51(src / "t51" / shapes().MODEL, root)
+    exp1.import_controls(src / "controls_v99.json", root, events=True, turn_paths=src / "turn_paths_v99.json")
+    exp1_t51.import_t51(src / "t51" / shapes().MODEL, root, turn_paths=src / "t51" / f"turn_paths_{shapes().MODEL}.json")

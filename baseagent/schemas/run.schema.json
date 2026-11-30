@@ -240,6 +240,43 @@
             }
           ]
         },
+        "turn_paths": {
+          "type": "object",
+          "description": "the gains realized by the end of each turn of each period (baseagent/analytics/speed.py; Experiment 1 imports with --turn-paths): gains[p][t] for turn t + 1 of period p + 1, and the turn each period stopped at; max_gains must be above 0 (the importer refuses 0, speed.validate)",
+          "required": [
+            "turns",
+            "max_gains",
+            "gains",
+            "stop_turn"
+          ],
+          "properties": {
+            "turns": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_gains": {
+              "type": "number",
+              "minimum": 0
+            },
+            "gains": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "stop_turn": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "reference": {
           "type": "object",
           "description": "run-level reference values by name (e.g. ce_price, ce_quantity, price_band)"

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Within-period speed · baseAgent analytics</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="speed.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Within-period speed</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
+      <li><a href="../results/index.html">Results</a></li>
+      <li><a href="../families/index.html" data-nav="compare-families">Compare families</a></li>
+      <li><a href="../versions/index.html">Versions</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="../compare/index.html">Analysis file</a></li>
+      <li><a href="../conformance/index.html">Conformance</a></li>
+      <li><a href="../replay/index.html">Trace replay</a></li>
+    </ul></div>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <div id="context" class="context">
+    <nav aria-label="Breadcrumb" id="crumbs" class="crumbs" hidden></nav>
+    <nav aria-label="This experiment" id="exp-nav" class="exp-nav" hidden></nav>
+    <p id="data-line" class="data-line" hidden></p>
+  </div>
+  <p class="lede">How fast each family's markets realize a period's gains, turn by turn, and whether that changes from the first period to the later ones. Each family is summarised on its own and nothing is pooled across families. Intervals use the run as the unit; the turn and reach panels count periods, pooled over each family's runs. Nothing here is a test or a verdict.</p>
+  <p class="notice info" role="note">Descriptive and exploratory: the definitions come from a methods plan whose code is not yet validated. Read this page beside the registered results, never in place of them.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Families chosen</h2>
+    <p class="status" id="status" role="status" aria-live="polite">Loading the families in this page's link…</p>
+    <div id="chosen"></div>
+  </section>
+  <section class="panel" id="view" hidden aria-labelledby="fam-h">
+    <h2 id="fam-h">Families</h2>
+    <div data-pin>
+    <div class="controls">
+      <label>Path<select id="path"><option value="level">share of the maximum gains (level)</option><option value="shape">share of the period's final gains (shape)</option></select></label>
+      <label>Periods<select id="periods"></select></label>
+      <label>Share of final gains (turns-to panel)<select id="qf"></select></label>
+      <label>Share of maximum gains (reach panel)<select id="qm"></select></label>
+      <label id="phase-wrap" hidden>Phase (runs of one phase only)<select id="phase"></select></label>
+    </div>
+    </div>
+    <div id="notices"></div>
+    <div id="family-list"></div>
+    <div id="next"></div>
+  </section>
+  <section class="panel" id="path-panel" hidden aria-labelledby="path-h">
+    <h2 id="path-h">Gains realized by turn</h2>
+    <div id="pathchart"></div>
+    <p id="path-cap" class="lede"></p>
+    <div id="path-twin"></div>
+  </section>
+  <div class="grid-2" id="lower" hidden>
+    <section class="panel" aria-labelledby="tau-h">
+      <h2 id="tau-h">Turns to a share of the period's final gains</h2>
+      <figure><div class="chart" id="tau"></div><figcaption id="tau-cap"></figcaption><div id="tau-twin"></div></figure>
+    </section>
+    <section class="panel" aria-labelledby="reach-h">
+      <h2 id="reach-h">Periods reaching a share of the maximum gains</h2>
+      <div id="reach"></div>
+      <p id="reach-cap" class="lede"></p>
+      <div id="reach-twin"></div>
+    </section>
+  </div>
+  <section class="panel" id="ad-panel" hidden aria-labelledby="ad-h">
+    <h2 id="ad-h">Time-weighted efficiency and delay loss</h2>
+    <figure><div class="chart" id="ad"></div><figcaption id="ad-cap"></figcaption><div id="ad-twin"></div></figure>
+  </section>
+  <section class="panel" id="change-panel" hidden aria-labelledby="change-h">
+    <h2 id="change-h">Period 1 against the later periods</h2>
+    <figure><div class="chart" id="change"></div><figcaption id="change-cap"></figcaption><div id="change-twin"></div></figure>
+  </section>
+  <section class="panel" aria-labelledby="about-h">
+    <h2 id="about-h">About these measures</h2>
+    <p>A period's <strong>level path</strong> is the share of the period's maximum possible gains realized by the end of each turn; its last value is the period's efficiency. The <strong>shape path</strong> divides by the period's own final gains instead, so it shows timing alone. <strong>Time-weighted efficiency</strong> is the mean of the level path over the turns; <strong>delay loss</strong> is the period's efficiency minus it: the time-averaged share of the maximum gains still to be realized later in the period. A period that never reaches a share of the maximum gains is recorded as never reaching it, an observed outcome.</p>
+    <p>The definitions follow agenticStats' within-period-speed methods plan (<code>Projects/within-period-speed</code>, commit <code>c0917f18</code>). Its functions are not yet validated there. Two settings choose the shares: Share of final gains sets the turns-to panel and the turn columns of the period 1 table; Share of maximum gains sets the reach panel.</p>
+  </section>
+</main>
+</body>
+</html>

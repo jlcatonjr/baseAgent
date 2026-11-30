@@ -1,0 +1,245 @@
+{
+  "schema": "researchteam-term-register",
+  "schema_version": "1.0",
+  "scope": {
+    "include": [
+      "**/*.md"
+    ],
+    "exclude": []
+  },
+  "allow": [
+    {
+      "term": "period",
+      "file": "02-adversarial-conflict-audit.md",
+      "reason": "'Round 1' and 'Round 2' name the D2 audit's rounds, not trading periods (added in agenticStats, 2026-11-29)."
+    },
+    {
+      "term": "period",
+      "file": "04-literature-search.src.md",
+      "reason": "'rounds' is Ikica et al.'s (2023) own word for their experiment's trading sessions (added in agenticStats, 2026-11-29)."
+    },
+    {
+      "term": "period",
+      "file": "04-literature-search.md",
+      "reason": "'rounds' is Ikica et al.'s (2023) own word for their experiment's trading sessions (added in agenticStats, 2026-11-29)."
+    },
+    {
+      "term": "period",
+      "file": "01-research-plan.src.md",
+      "reason": "'round' is Struski et al.'s (2026) own word for its trading period, which the plan reports (added in agenticStats, 2026-11-29)."
+    },
+    {
+      "term": "period",
+      "file": "01-research-plan.md",
+      "reason": "'round' is Struski et al.'s (2026) own word for its trading period, which the plan reports (added in agenticStats, 2026-11-29)."
+    },
+    {
+      "term": "period",
+      "file": "search/2026-11-29-screening-log.md",
+      "reason": "'round' is the screened works' own word for their trading sessions, reported in the screening reasons (added in agenticStats, 2026-11-29)."
+    }
+  ],
+  "terms": [
+    {
+      "id": "period",
+      "label": "period",
+      "definition": "One trading session of a market, of at most T turns; in the motivating design every trader keeps the same induced value or cost in every period.",
+      "variants": [
+        "trading period"
+      ],
+      "discouraged": [
+        "round"
+      ],
+      "source": "project definition"
+    },
+    {
+      "id": "turn",
+      "label": "turn",
+      "definition": "One pass through the traders who have not yet traded in the period, each getting one decision opportunity in a random order, until the period stops; a trader whose standing quote is crossed earlier in the turn makes no decision later in it. The primary clock for speed.",
+      "variants": [
+        "market turn"
+      ],
+      "discouraged": [
+        "tick"
+      ],
+      "source": "project definition"
+    },
+    {
+      "id": "level-path",
+      "label": "level path",
+      "definition": "E(t): gains realized by the end of turn t divided by the maximum possible gains per period; its end point is the period's allocative efficiency.",
+      "variants": [
+        "running efficiency"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "shape-path",
+      "label": "shape path",
+      "definition": "S(t): gains realized by the end of turn t divided by the period's final gains, defined when final gains are positive; timing without level.",
+      "variants": [
+        "running share of final gains"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "time-weighted-efficiency",
+      "label": "time-weighted efficiency",
+      "definition": "A: the mean of the level path over all T turns of a period, including any after an early stop (method note, D2, §2, proposed); constructed for this project.",
+      "variants": [
+        "area under the level path"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "delay-loss",
+      "label": "delay loss",
+      "definition": "D: end efficiency minus time-weighted efficiency; the time-averaged share of M still to be realized later in the period; with losses it can be negative (gains realized early and later lost).",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "turns-to-threshold",
+      "label": "turns to threshold",
+      "definition": "The first turn at which a path reaches a stated share: of final gains (always reached when final gains are positive), or of maximum gains (recorded as never when the path does not reach it by turn T). A descriptive variant counts decision opportunities instead of turns; the method note (D2) does not build it, and it would be used only where losses are impossible.",
+      "variants": [
+        "time to threshold"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "trade-arrival-hazard",
+      "label": "trade-arrival hazard",
+      "definition": "The probability that a trader trades during a given turn, by either route (accepting a standing quote, or having its own standing quote accepted), among traders at risk at the start of the turn: not yet traded, period still running, and at least one untraded trader on the other side forming a feasible pair with it; buyers and sellers are modelled separately, as a discrete-time hazard. It is defined on the turn clock; the decision-opportunity counterpart is the acceptance probability, a different quantity.",
+      "variants": [
+        "discrete-time trade hazard"
+      ],
+      "discouraged": [],
+      "source": [
+        "allison1982",
+        "singer1993"
+      ]
+    },
+    {
+      "id": "menu",
+      "label": "menu",
+      "definition": "A trader's set of legal quote prices on the grid. A buyer and a seller form a feasible pair, and can trade, when some price in the buyer's menu is at or above some price in the seller's menu; they need not share a price.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "decision-opportunity",
+      "label": "decision opportunity",
+      "definition": "One chance for one trader to act, within a turn; the unit of the descriptive decision-opportunity clock.",
+      "variants": [
+        "opportunity"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "structural-zero",
+      "label": "structural zero",
+      "definition": "On the turn clock, a trader who has not traded but cannot trade in a turn because no untraded trader on the other side forms a feasible pair with it; on the decision-opportunity clock, an opportunity with no opposite standing quote that some price in the actor's menu crosses. Left out of the risk set and reported separately.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "maximum-gains",
+      "label": "maximum gains",
+      "definition": "M: the largest total gains from trade a period can realize, given the induced values and costs; in this project, with one unit per trader. Efficiency measured against it is efficiency as used in gode1993, whose traders held several units; the one-unit restriction is the project's. M is computed from values and costs alone and ignores both the menus and which pairs trade, so E_p(T) can be below 1 without slow trading: where menus bind, even when a maximal set of feasible pairs trades, and where no menu binds, when a pair including an extramarginal trader trades in place of an intramarginal pair. The lower bound L and the attainable share (method note, D2) take the menus into account.",
+      "variants": [
+        "maximum possible gains"
+      ],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "run",
+      "label": "run",
+      "definition": "One market of N traders over P periods; the unit of resampling and clustering.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "risk-set",
+      "label": "risk set",
+      "definition": "The traders who can have the event in an interval: on the turn clock, untraded traders in a running period that form a feasible pair with at least one untraded trader on the other side, checked at the start of the turn; on the decision-opportunity clock, while the period is running and the actor is untraded, the actor and the owner of an opposite standing quote that some price in the actor's menu crosses.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "acceptance-probability",
+      "label": "acceptance probability",
+      "definition": "On the decision-opportunity clock, the probability that the acting trader crosses the opposite standing quote, given a non-empty risk set (period running, actor untraded, and an opposite standing quote that some price in the actor's menu crosses); it would be modelled by the actor's role and reported on its own, not compared with the turn-clock trade-arrival hazard. The method note (D2) does not build it: it stays descriptive.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "feasible-pair",
+      "label": "feasible pair",
+      "definition": "A buyer and a seller where some price in the buyer's menu is at or above some price in the seller's menu, so one can cross the other's standing quote; they need not share a price.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "route-specific-hazard",
+      "label": "route-specific hazard",
+      "definition": "A hazard with two routes: the active route, at the trader's own opportunity with the counterpart condition tested then, and the passive route, by the trader's standing quote. The method note (D2) keeps the start-of-turn definition and does not build this one, because its active route is a quantity on the decision-opportunity clock, which stays descriptive.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "feasible-set",
+      "label": "feasible set",
+      "definition": "A set of trades between feasible pairs in which each trader trades at most one unit.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "lower-gains-bound",
+      "label": "lower gains bound",
+      "definition": "Written L in the plan: the minimum, over every feasible set, of the set's total gains divided by M; a lower bound on the level path at every turn, equal to 0 for no-loss menus. Where menus differ between periods, L is the minimum of the periods' values.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "sup-t-band",
+      "label": "sup-t band",
+      "definition": "A simultaneous band for the mean level path from the run-level bootstrap, at error level gamma: the band is the mean plus or minus the 1 - gamma quantile of the maximum absolute standardized deviation over turns, times each turn's standard error; turns with zero standard error are left out of the maximum and get zero width. Its construction follows montielolea2019 (the bootstrap critical-value band, read in its working-paper version; D1b); leaving zero-standard-error turns out is this project's convention.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "difference-band",
+      "label": "difference band",
+      "definition": "A simultaneous band for the difference between two settings' mean level paths, built as the sup-t band is but resampling runs independently within each setting (method note, D2, section 3.3); built in D3 with the sup-t band, as this project's extension: D1b records a source for the single-setting construction only. A turn where it excludes zero is described, not tested.",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    },
+    {
+      "id": "attainable-share",
+      "label": "attainable share",
+      "definition": "Written E* in the method note (D2): the largest total gains of a feasible set, divided by M; at most 1, and computed for each period, since menus may change between periods. Where a period's E* is below a share q of maximum gains, that period's turns to threshold of maximum gains at q is 'never' by construction and is flagged unattainable (a flag distinct from a structural zero of the risk set).",
+      "variants": [],
+      "discouraged": [],
+      "source": "project definition"
+    }
+  ]
+}

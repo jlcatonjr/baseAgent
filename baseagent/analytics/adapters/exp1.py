@@ -1,8 +1,9 @@
 """Import Experiment 1's control records and T51 run results as baseagent experiments (metaplan P1, P4, P5, P7).
 
     python -m baseagent.analytics.adapters.exp1 controls --source controls[_final]_vN.json --root ROOT_REF
-                                                         [--release ID] [--events]
+                                                         [--release ID] [--events] [--turn-paths FILE]
     python -m baseagent.analytics.adapters.exp1 t51 --source T51_MODEL_FOLDER --root ROOT_REF [--release ID]
+                                                         [--turn-paths FILE]
                                                          (the T51 import lives in exp1_t51.py)
 
 ROOT_REF is a registered results root (its id, label or path; see `python -m baseagent.analytics.results roots`).
@@ -20,7 +21,13 @@ and its `runs_table` names the runs file (metaplan C2), which the pages read eag
     harness identity and file hashes). The manifest's `checks` carry the record's determinism block and every
     `regression_vX_vN.json` beside it. With `--events`, each run's
     `events_vN/<world>_<arm>_<Q>_g<grid>_<seed>.jsonl.gz` (`events_final_vN/` beside a final record) is copied into `runs/<run_id>/events.jsonl.gz` and listed in the run's `files` with its sha256; without it, event
-    files are not read at all.
+    files are not read at all. With `--turn-paths FILE` (a `baseagent-turn-paths/v1` or `/v2` file written by
+    experiments/harness/exp1_turn_paths.py; a source file like any other, so a release must cover it), each run with an
+    entry gets an inline `turn_paths` block: the gains realized by the end of each turn of each period (speed.py). The
+    file's config_sha256 must be the record's code.config; each entry must match its run's trace_sha and period count,
+    its final gains / M each period's recorded efficiency, and its stop turn the period's recorded turns used; an entry
+    naming no run of the record halts the import.
+    Runs without an entry get none, and the manifest's `source.turn_paths` counts both.
     The summary's cell keys must include at least one key built from the runs (world|arm|Q[|gN]), else the import halts.
   * t51 (`exp1_t51.py`): one experiment per (phase, tier, cohort) in a model's folder of
     `<cell>_<tier>_<seed>.result.json` files; see that module.
@@ -67,6 +74,7 @@ from ..record import RUN_SCHEMA, STATUSES, config_id, fixed_time
 from ..results import EXPERIMENT_SCHEMA, ResultsError, find_root, load_registry, restricted
 from ._gate import REPO, AdapterRefused, Source, check_root, gate_sources, release_path  # noqa: F401 (re-exported)
 from ._gate import importer as _gate_importer
+from .. import speed as _speed
 
 ADAPTER = "exp1"
 MODEL = "exp1-cda"
@@ -347,6 +355,57 @@ def _gunzip_lines(src: Source) -> tuple:
     return n, it()
 
 
+# -- turn paths (shared by the controls and T51 imports; speed.py) ---------------------------------------------------
+def turn_paths_source(path) -> Optional[Source]:
+    """The turn-paths file as a gated source (read once), or None when none is given."""
+    if path is None:
+        return None
+    p = pathlib.Path(path)
+    return Source(p, p.parent)
+
+
+def load_turn_paths(src: Optional[Source], kind: str) -> Optional[dict]:
+    """The validated turn-paths document of `src` (of the given kind), keyed by run key; None when there is none."""
+    if src is None:
+        return None
+    try:
+        doc = _speed.validate(_loads(src.data, src.rel))
+    except _speed.PathError as exc:
+        raise AdapterRefused(f"{src.rel}: {exc}") from None
+    if doc["kind"] != kind:
+        raise AdapterRefused(f"{src.rel}: a {doc['kind']} turn-paths file, not a {kind} one")
+    return {"doc": doc, "by_key": {r["key"]: r for r in doc["runs"]}, "used": set(), "src": src}
+
+
+def attach_turn_paths(tp: Optional[dict], key: str, rec: dict, *, trace_sha, effs: list, stops: Optional[list] = None) -> None:
+    """Set rec["turn_paths"] from the entry for `key`, after speed.attach's checks; nothing when there is no entry."""
+    if tp is None or key not in tp["by_key"]:
+        return
+    try:
+        rec["turn_paths"] = _speed.attach(tp["by_key"][key], trace_sha=trace_sha, effs=effs, turns=tp["doc"]["turns"],
+                                          stops=stops)
+    except _speed.PathError as exc:
+        raise AdapterRefused(f"{tp['src'].rel}: {exc}") from None
+    tp["used"].add(key)
+
+
+def finish_turn_paths(tp: Optional[dict], runs: int) -> Optional[dict]:
+    """The manifest's source.turn_paths summary; refuses when an entry named no run of the import."""
+    if tp is None:
+        return None
+    orphans = sorted(set(tp["by_key"]) - tp["used"])
+    if orphans:
+        raise AdapterRefused(f"{tp['src'].rel}: {len(orphans)} entries name no run of this import (e.g. {orphans[0]!r}); "
+                             "the file is not this record's, so nothing was written")
+    return turn_paths_summary(tp, len(tp["used"]), runs - len(tp["used"]))
+
+
+def turn_paths_summary(tp: dict, with_paths: int, without: int) -> dict:
+    """The manifest's source.turn_paths entry: the file, its turns, how many runs got a path, and its configuration."""
+    return {**tp["src"].entry(), "turns": tp["doc"]["turns"], "runs_with_paths": with_paths,
+            "runs_without_paths": without, "config_sha256": tp["doc"]["config_sha256"]}
+
+
 # -- controls -----------------------------------------------------------------------------------------------------
 def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
     m = CONTROLS_NAME.match(summary_path.name)
@@ -366,31 +425,36 @@ def _controls_sources(summary_path: pathlib.Path, events: bool) -> tuple:
     return version, summary, runs, regs, evs
 
 
-def read_controls(source, *, events: bool = False) -> tuple:
+def read_controls(source, *, events: bool = False, turn_paths=None) -> tuple:
     """Read one control record's files once. Returns (sources, build): `build(root, release=None, supersedes=None)`
     gates them, then imports them into a new experiment under `root`, and returns [the experiment's summary]."""
     version, summary, runs, regs, evs = _controls_sources(pathlib.Path(source), events)
-    srcs = [summary, runs, *regs, *evs.values()]
+    tps = turn_paths_source(turn_paths)
+    srcs = [summary, runs, *regs, *evs.values(), *([tps] if tps else [])]
 
     def build(root, release: Optional[str] = None, supersedes: Optional[dict] = None) -> list:
         rel = gate_sources(srcs, release)
         return [_build_controls(version, summary, runs, regs, evs, check_root(pathlib.Path(root), synthetic=rel is None),
-                                rel, supersedes)]
+                                rel, supersedes, tps)]
     return srcs, build
 
 
-def import_controls(source, root, *, release: Optional[str] = None, events: bool = False) -> dict:
+def import_controls(source, root, *, release: Optional[str] = None, events: bool = False, turn_paths=None) -> dict:
     """Gate, then import one control record into a new experiment under `root`. Returns the experiment's summary."""
-    return read_controls(source, events=events)[1](root, release)[0]
+    return read_controls(source, events=events, turn_paths=turn_paths)[1](root, release)[0]
 
 
 def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dict, root: pathlib.Path,
-                    release, supersedes: Optional[dict] = None) -> dict:
+                    release, supersedes: Optional[dict] = None, tps: Optional[Source] = None) -> dict:
     """Write the experiment (no gate here: `import_controls` gates; this is its second half)."""
     synthetic = release is None          # gate_sources returns no release only when every source is synthetic
     c = _Counter()
     doc = _keys(_loads(summary.data, summary.rel), SUMMARY_KEYS, summary.rel, required=("code", "cells"))
     code = _code(doc["code"], f"{summary.rel}.code")
+    tp = load_turn_paths(tps, "controls")
+    if tp is not None and tp["doc"]["config_sha256"] != code["files"].get("config"):
+        raise AdapterRefused(f"{tps.rel}: made under configuration {tp['doc']['config_sha256'][:16]}…, not the record's "
+                             f"{str(code['files'].get('config'))[:16]}…")
     runtime = _keys(doc.get("runtime") or {}, RUNTIME_KEYS, f"{summary.rel}.runtime")
     host = {"id": "exp1-" + hashlib.sha256(json.dumps(runtime, sort_keys=True).encode()).hexdigest()[:12],
             "system": str(runtime.get("platform") or "unknown"), "machine": "unknown",
@@ -462,6 +526,9 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
                "periods": {"columns": list(PERIOD_FIELDS), "rows": rows}, "source": src}
         if isinstance(line.get("reference"), dict):
             rec["reference"] = c.clean(line["reference"])
+        attach_turn_paths(tp, _speed.control_key(line["world"], line["arm"], q, grid, seed), rec,
+                          trace_sha=line.get("trace_sha"), effs=[r[PERIOD_FIELDS.index("eff")] for r in rows],
+                          stops=[r[PERIOD_FIELDS.index("ticks")] for r in rows])
         ev_name = f"{line['world']}_{line['arm']}_{'Qnone' if q is None else f'Q{q}'}_g{grid}_{seed}.jsonl.gz"
         ev = evs.get(ev_name)
         if ev is not None:
@@ -470,6 +537,7 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
         writer.add(rec)
     if not writer.rows:
         raise AdapterRefused(f"{runs.rel} has no runs")
+    tp_summary = finish_turn_paths(tp, writer.rows)
     # The summary's cell keys are the study's; the run keys are built here (world|arm|Q[|gN], a guessed format). When
     # none matches, the runs-per-cell check would compare nothing with nothing, so the import halts instead.
     declared = {k: v.get("runs") for k, v in cells.items()}
@@ -484,14 +552,15 @@ def _build_controls(version, summary: Source, runs: Source, regs: list, evs: dic
     checks["runs_per_cell"] = {k: {"declared": declared.get(k), "found": found.get(k, 0)}
                                for k in sorted(set(declared) | set(found))}
     files = [summary.entry(), runs.entry(), *(s.entry() for s in regs),
-             *(ev.entry() for ev in used_events.values())]
+             *(ev.entry() for ev in used_events.values()), *([tps.entry()] if tps else [])]
     imp = importer_identity()                 # None when generating fixtures: the key is then left out
     source = {"adapter": ADAPTER, "kind": "controls", "version": doc.get("version", version), "synthetic": synthetic,
               **({"importer": imp} if imp else {}), "files": files, "dropped": list(LINE_DROPPED), "nonfinite_to_null": c.nonfinite,
               "timing": "the source records no start or wall time: started is the runs file's modification time, "
                         "wall_s is 0",
               "summary": c.clean({k: doc.get(k) for k in ("mode", "seeds", "runs_per_cell", "tuning",
-                                                            "analysis_frozen", "violations_total")})}
+                                                            "analysis_frozen", "violations_total")}),
+              **({"turn_paths": tp_summary} if tp_summary else {})}
     decl = declaration(False, PERIOD_ONLY)
     man = _manifest(decl=decl, steps=steps or 0, seeds=seeds, configs=configs, code=code, host=host,
                     counts=writer.counts, table=table, rows=writer.rows, release=release, checks=checks, phase=None,
@@ -518,14 +587,15 @@ def main(argv: Optional[list] = None) -> int:
         p.add_argument("--release", help="the release that must cover every source file")
         if kind == "controls":
             p.add_argument("--events", action="store_true", help="also copy each run's events file (needs coverage)")
+        p.add_argument("--turn-paths", help="a baseagent-turn-paths/v1 or /v2 file for these runs (needs coverage)")
     a = ap.parse_args(argv)
     try:
         r = find_root(load_registry(), a.root)
         if a.kind == "controls":
-            made = [import_controls(a.source, r["path"], release=a.release, events=a.events)]
+            made = [import_controls(a.source, r["path"], release=a.release, events=a.events, turn_paths=a.turn_paths)]
         else:
             from .exp1_t51 import import_t51      # here, not at the top: exp1_t51 imports this module
-            made = import_t51(a.source, r["path"], release=a.release)
+            made = import_t51(a.source, r["path"], release=a.release, turn_paths=a.turn_paths)
     except (AdapterRefused, ResultsError, OSError) as exc:
         print(f"import refused: {exc}", file=sys.stderr)
         return 1

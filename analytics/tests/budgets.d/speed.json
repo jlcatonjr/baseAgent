@@ -1,0 +1,17 @@
+{
+ "note": "Within-period speed (Jim, 2026-11-28; tmp/by-week/2026-W48/speed-explorer.plan.md): the speed page's choice budget, recorded 2026-11-28 at 1280x900 on the synthetic results-exp1 fixture, and Compare families on two of its control families, which shows one more next step (Within-period speed) because their runs carry turn paths. Raised by one each on 2026-11-28, before first commit, when Share reached was split into Share of final gains and Share of maximum gains (Jim's choice).",
+ "pages": {
+  "speed-controls": {
+   "controls": 36,
+   "aboveFold": 16
+  },
+  "speed-t51": {
+   "controls": 36,
+   "aboveFold": 16
+  },
+  "speed-families-link": {
+   "controls": 41,
+   "aboveFold": 28
+  }
+ }
+}
