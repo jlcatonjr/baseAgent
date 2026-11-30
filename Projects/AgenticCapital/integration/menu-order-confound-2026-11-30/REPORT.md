@@ -226,7 +226,8 @@ among these five. agenticStats points out two limits that no reanalysis of the r
 
 Cost per run is taken from the released records (cost by source, reported). It is about $0.07–0.10 for
 GPT-4o-mini and $0.17–0.27 for Gemma; Luna is $0.07–0.10. Those figures were recorded on the menus actually used,
-so cells with the full menu will be nearer the rule-off figure.
+so cells with the full menu will be nearer the rule-off figure. (For GPT-4o-mini the rule-off figure is the lower
+one, because its rule-off markets end early; see §7.4.)
 
 **Precision.** Run-to-run standard deviations of efficiency are 0.016–0.038 in these cells (Luna's rule-off cell,
 0.077, is the exception). With 60 runs per cell, agenticStats' calculation gives a minimum detectable effect of
@@ -252,7 +253,8 @@ rule and the order. So it tests the rule against the order on the full menu. It 
 the menu, so it does not reproduce the LS-B to LS-U contrast itself. The paper should say which contrast each claim
 rests on.
 
-**Four changes to option (b).**
+**Four changes to option (b).** (Kevin's decisions on these, and on the primary measure, are in §7, which
+replaces this part where they differ.)
 
 1. **Run all four cells fresh for each model, interleaved in time.** Reusing the October LS-U cell would put any
    change on the provider's side into whichever factor that cell represents. The cost is one more cell per model,
@@ -325,6 +327,149 @@ equivalence test reported.
 - **The role counts come from the review-response package,** built on 8 November from the journals. They were not
   recomputed here.
 - **Costs are recorded costs on the menus actually used,** not quotes.
+
+## 7. Addendum, 30 November: Kevin's decisions, and what they change
+
+Kevin read a summary of the report and the letter. His Claude replied on his behalf on 30 November. He agrees to a
+version of option (b), registered publicly before any run, and will approve the spending separately, on the final
+plan, its hash and its cap. This section records his decisions, checks the technical points his Claude raised, and
+says what the registration now needs. Where it differs from §4, this section replaces it. Kevin's decisions came
+through his Claude, relayed by Jim, and are pending his confirmation on the final plan.
+
+### 7.1 Kevin's decisions on the four changes
+
+1. **Fresh cells, interleaved.** Yes: all four cells for each model, interleaved in time.
+2. **What "rule on" means.** A refused losing choice costs the trader the turn, and refusals are counted by side.
+   The prompt stays the same with the rule on or off. Re-prompting or marking lines unavailable, which §4 offered,
+   would change the presentation the test holds fixed. To show how much of a difference is lost turns, Kevin adds a
+   control: the unconstrained random trader (ZI-U) under the same refusal rule. It makes no model calls.
+3. **Wording.** The rule-off wording in every cell, and the paper says the wording effect is untested.
+4. **Luna.** Included. The test has three models: GPT-4o-mini, Gemma and Luna.
+
+### 7.2 The primary measure: comparison 6, read in the rule-off cells
+
+§4 asked for an efficiency equivalence margin. Kevin chose instead comparison 6 (C6), read in the two rule-off
+cells, one for each menu order, with efficiency and the mechanism measures of §4 reported beside it.
+
+- **What C6 is.** The registered test of self-imposed discipline. It has three outcomes: "disciplined", "partly
+  disciplined" and "not shown". A setting is "disciplined" when the upper bounds on both mean run-level loss rates
+  (the loss-exposure share and the realized-loss share) lie below 10% and below ZI-U's lower bounds. It is
+  "partly disciplined" when both improvements over ZI-U are established but not both tolerance conditions, and
+  "not shown" otherwise (manuscript §3.9). The bounds are the KL form of the Chernoff–Hoeffding bound (Bernoulli-KL; manuscript Appendices A.9 and
+  D.2), at one-sided α = 0.003125. The registration should say which ZI-U the comparison uses: the released block or
+  a fresh one.
+- **What C6 answers.** Whether each model keeps its own losses within the tolerance without the rule, under each
+  menu order. That is the strong claim's question: whether the rule sits inside an agent. It is not Kevin's
+  original question about Table 5, whether the rule's effect on efficiency survives a change of order. Efficiency,
+  reported beside C6, describes that; it is not tested.
+- **What was chosen after the data.** C6's tolerance and bounds predate the data. But choosing C6 as the primary
+  measure, and setting the run counts (§7.3), were done after seeing the released C6 results. The registration
+  should disclose both choices and the planning values, give the probability of each verdict under those values,
+  fix the counts with no top-up, and say which cells are cut if the cap binds.
+- **Rule-on cells.** With the rule on, both C6 shares are zero by construction, because a refused choice neither
+  stands nor trades. Kevin's Claude proposes counting losing choices before they are refused. That is a new,
+  secondary measure, an attempted-loss share, with no 10% bound. It is not C6 (§7.5).
+
+
+### 7.3 Run counts: C6's bounds are strict
+
+The bounds were checked here. At zero observed losses the upper bound is 1 − α^(1/n), which reproduces Gemma's
+saved bound (0.0888 at 62 runs). The released lower bounds reproduce too: 34.31% for GPT-4o-mini and 9.46% for
+Luna. The largest observed mean share whose upper bound is still below 10%:
+
+| Rule-off runs | 60 | 80 | 100 | 120 | 150 | 200 | 240 |
+|---|---|---|---|---|---|---|---|
+| Largest passing mean share | 0.18% | 0.97% | 1.64% | 2.19% | 2.85% | 3.66% | 4.13% |
+
+These agree with Kevin's Claude's figures (about 0.2%, 1.6% and 2.8% at 60, 100 and 150 runs).
+
+The strong claim needs verdicts in both directions. This section proposes three, fixed in advance for each model
+and order; they are proposals, not Kevin's decisions (agenticStats agrees with them):
+- **"Inside":** the KL upper bound is below 10% on both shares. This is C6's "disciplined", without the ZI-U
+  condition, which the registration should keep or drop explicitly.
+- **"Outside":** the KL lower bound on the realized-loss share is above 10%. C6 itself never shows indiscipline;
+  "not shown" is not a finding of it. "Outside" uses the realized-loss share only, because a realized loss is the
+  failure the claim is about; exposure without a realized loss is not. The registration should state that reason.
+- **"Not shown":** neither.
+
+"Inside" and "outside" are exclusive, so each cell gets one verdict. Each one-sided bound runs at α. When both true
+shares lie on the same side of 10%, at most one verdict can be wrong, so the chance of a wrong verdict is at most α.
+When they straddle it (exposure at or above 10%, realized losses below), both can be wrong, and the bound is 2α.
+The registration should state which of the two it uses.
+The bound is valid for the mean of a [0, 1] variable only with the run as the unit: one share per run, n = runs.
+Pooling trades or choices across runs would overstate n.
+
+Planning values from the released rule-off cells, which may not carry over to the fresh cells, least of all in
+descending order:
+
+| Model | Role in the claim | Released rule-off shares (exposure, realized) | What C6's bounds need |
+|---|---|---|---|
+| Gemma | inside | 0.0%, 0.075% | Passed at 62 runs, narrowly (bounds 8.9% and 9.3%). About 100 runs or more per order leaves room for the shares to rise to about 1.6%. |
+| GPT-4o-mini | outside | 13.8%, 55.8% | Realized-loss lower bound 34% at 60 runs, so 60 per order is enough. |
+| Luna | outside | 1.5%, 24.5% | Realized-loss lower bound 9.5% at 60 runs, short of 10%. It is 11.0% at 80 and 12.1% at 100, so about 100 per order. |
+
+Setting run counts from released rates is a choice made after the data (§7.2). It is acceptable only if the counts
+are fixed in the registration before any run, with these planning values disclosed.
+
+### 7.4 A sizing sketch, for the registration to fix
+
+Rule-off cells sized as above; rule-on cells at 60 runs, where C6 is not the test. Every cell is costed at the
+model's released rule-off cost per run (GPT-4o-mini $0.068, Luna $0.101, Gemma $0.267), since the rule-on cells
+also show the full menu. Costs are recorded costs, not quotes. GPT-4o-mini's rule-off cost is low because its
+rule-off markets end early (about 500 calls a run, against about 1,340 with the rule on), so its rule-on cells will
+probably cost more than shown. Gemma's and Luna's rule-on cells will probably cost less, since their rule-on runs
+cost less.
+
+| Model | Rule-off runs per order | Rule-on runs per order | Runs in all | Approximate cost |
+|---|---|---|---|---|
+| GPT-4o-mini | 60 | 60 | 240 | about $16 |
+| Luna | 100 | 60 | 320 | about $32 |
+| Gemma | 120 | 60 | 360 | about $96 |
+| ZI-U under refusal | (as the registration sets) | | | no model calls |
+| **Total** | | | **920** | **about $145** |
+
+This is about twice the 60-runs-a-cell estimate of §4 ($60–90 for two models): Luna is added, and Gemma's
+rule-off cells are larger. Kevin will approve the cap separately, on the final plan and its hash.
+
+### 7.5 What the registration still has to fix
+
+- **Run counts.** Fixed before any run, with the planning values and α that set them, no top-up, and which cells are
+  cut if the cap binds.
+- **The verdicts.** "Inside", "outside" and "not shown" as in §7.3, at one α per cell, with the run as the unit.
+- **How the two orders combine for each model.** "Inside" if inside in both orders; "outside" if outside in both;
+  "differs by order" only if one order gives "inside" and the other "outside"; anything else unresolved. A pass in
+  one order and "not shown" in the other is not evidence that order matters.
+- **Whether order changes discipline.** If the paper wants that claim, it needs a pre-registered contrast of its
+  own: the difference in run-level shares between orders, with its own interval and α. Otherwise the registration
+  says that order effects are described, not tested.
+- **The family's α.** The family is 3 models × 2 orders = 6 verdicts. Bonferroni at a familywise 0.05 gives 0.0083
+  one-sided. Keeping 0.003125 is stricter and keeps the bounds comparable with the saved ones; agenticStats prefers
+  it. Either works if registered with its reason.
+- **The attempted-loss share** in the rule-on cells:
+  - its denominator: choices, turns or would-be trades;
+  - how attempts after a refusal count, since a refusal costs the turn and later paths differ from the rule-off
+    cells (first attempts only, if comparability with C6 matters);
+  - whether the trader sees its refusal in what it is shown next;
+  - that it is secondary and has no 10% bound.
+- **The ZI-U refusal control.** Its run count, and that it measures the share of any rule effect due to lost turns.
+- **Efficiency and the mechanism measures,** reported beside C6 as description.
+
+### 7.6 What did not change
+
+- Option (b) still holds the menu at the full band, so it does not test LS-B's truncation (§4).
+- With C6 as the primary measure, option (b) tests each model's discipline in each menu order. It does not test
+  whether the rule's effect on efficiency survives the change of order, nor, without the §7.5 contrast, whether
+  order changes discipline.
+- Table 5 stays described as a joint effect. Kevin will fix the sentence on menu order.
+- D5's LS-U label (§5) stands.
+- **Related, from D5's coverage run 2.** The run-level bootstrap undercovers badly when a few runs lie far from the
+  rest, which is the shape of GPT-4o-mini's rule-off cell (54 of 60 runs at one value). Jim has adopted
+  agenticStats' rule for such samples: where fewer than 10 runs differ from the median, the bounded interval leads
+  and the bootstrap is shown beside it. agenticStats is implementing it. C6's bounds are already of the bounded
+  kind, so the menu-order test's primary measure is not affected.
+
+Sources for this section: Kevin's Claude's reply of 30 November, relayed by Jim; `c6_rates_and_bounds.csv` in the
+review-response package; manuscript §3.9, §4.1 and Appendices A.9 and D.2; the bound computations above, done in this session.
 
 ## Sources
 
