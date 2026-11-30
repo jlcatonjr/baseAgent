@@ -1,0 +1,228 @@
+{
+ "checked_utc": "2026-11-30T12:49:35Z",
+ "excerpts": 21,
+ "all_match": true,
+ "script_sha256": "409920e001b7d7adc3a51322f3eb4667fd637c3e1e43e78b650e5f2e033bd327",
+ "saved_files_sha256": {
+  "arxiv-2001.02071.xml": "ebe48a958e4f3f8085e09e539db2d73aa1818005295be08633f268e804d8e2de",
+  "arxiv-2003.05968.xml": "9f0fcfe97a06472a1f7c2b983822182ba183ba232bf1d8803a17dc71347e56e7",
+  "arxiv-2510.07076.xml": "c4dd33ac5b8966489321a7a54b37784434224033ffd0623998821d7631c7ef19",
+  "arxiv-2609.05883.xml": "8788b217f0beaddf579b12b0e8ac6b197b60b6ccd158d26c78c42cc09b762e5a",
+  "crossref-abstracts.json": "5d9211ea2d32c0fdebe0ddb0960444977cb982c84fb9f62a374a6ac3f6940e52",
+  "s2-batch-2.json": "386da0e1a1de4651f13fa44d55cbb0aea0736a163ab52197e7fdf70589166bde",
+  "s2-batch.json": "b8effcd9c4f47d1231f9e8114e8f276dc0509f3aa9fd7bbfb541d385541b6913",
+  "s2-rerun.json": "7a16095fe100d75de1af3d0f3e8bbabc56d4fce1c33460c3d58349e2549b97f5"
+ },
+ "rows": [
+  {
+   "id": "2001.02071",
+   "excerpt_index": 0,
+   "saved_file": "arxiv-2001.02071.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "2003.05968",
+   "excerpt_index": 0,
+   "saved_file": "arxiv-2003.05968.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "2003.05968",
+   "excerpt_index": 1,
+   "saved_file": "arxiv-2003.05968.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "2510.07076",
+   "excerpt_index": 0,
+   "saved_file": "arxiv-2510.07076.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "2510.07076",
+   "excerpt_index": 1,
+   "saved_file": "arxiv-2510.07076.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "2510.07076",
+   "excerpt_index": 2,
+   "saved_file": "arxiv-2510.07076.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "2609.05883",
+   "excerpt_index": 0,
+   "saved_file": "arxiv-2609.05883.xml",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.2139/ssrn.2031016",
+   "excerpt_index": 0,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.2139/ssrn.1757970",
+   "excerpt_index": 0,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.2139/ssrn.282408",
+   "excerpt_index": 0,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.2139/ssrn.1507451",
+   "excerpt_index": 0,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.2139/ssrn.1507451",
+   "excerpt_index": 1,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.2139/ssrn.1507451",
+   "excerpt_index": 2,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.1142/S021952590300089X",
+   "excerpt_index": 0,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.1142/S021952590300089X",
+   "excerpt_index": 1,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "10.1142/S021952590300089X",
+   "excerpt_index": 2,
+   "saved_file": "crossref-abstracts.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "DOI:10.1016/J.JEBO.2019.06.017",
+   "excerpt_index": 0,
+   "saved_file": "s2-batch.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "DOI:10.1016/J.JEBO.2019.06.017",
+   "excerpt_index": 1,
+   "saved_file": "s2-batch.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "DOI:10.1016/J.JEBO.2019.06.017",
+   "excerpt_index": 2,
+   "saved_file": "s2-batch.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "DOI:10.1016/J.JEBO.2019.06.017",
+   "excerpt_index": 3,
+   "saved_file": "s2-batch.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": false,
+   "nfkc_substring": true
+  },
+  {
+   "id": "DOI:10.1016/j.jedc.2022.104387",
+   "excerpt_index": 0,
+   "saved_file": "s2-batch.json",
+   "abstract_found": true,
+   "abstract_sha256_matches": true,
+   "exact_substring": true,
+   "nfkc_differs": true,
+   "nfkc_substring": false
+  }
+ ]
+}
