@@ -31,9 +31,62 @@ def test_grid(C):
     assert singles["ZI-C/steep"] == singles["GD/steep"] == [70, 90, 200, 240, 1000]
     assert singles["ZI-C/lopsided"] == singles["GD/lopsided"] == [60, 1000]
     assert singles["ZI-U/symmetric"] == [60, 62, 141, 240, 1000]
-    assert len(pairs) == 13
+    assert len(pairs) == 13 + 5 * 11               # run 1's 13, plus each mixture at 11 run counts against ZI-U
     assert ("ZI-U/symmetric", 141, "ZI-U/symmetric", 1000) in pairs
     assert all(p[3] == 1000 for p in pairs)
+
+
+def test_mixtures(C):
+    singles, pairs = C.grid()
+    ns = [60, 62, 70, 90, 100, 140, 141, 160, 200, 240, 1000]
+    assert sorted(C.MIX) == sorted(f"MIX-{q}/symmetric" for q in (0.002, 0.005, 0.01, 0.02, 0.05))
+    for m, (base, other, q) in C.MIX.items():
+        assert (base, other) == ("ZI-U/symmetric", "ZI-C/symmetric")
+        assert singles[m] == ns
+        assert {(p[1], p[2]) for p in pairs if p[0] == m} == {(n, base) for n in ns}
+    assert min(n * q for n in ns for q in C.MIX_Q) == pytest.approx(0.12)
+    assert max(n * q for n in ns for q in C.MIX_Q) == pytest.approx(50)
+
+
+def test_bounds(C):
+    assert C.bounds(-0.2, "A") == C.bounds(-0.2, "path") == (-0.2, 1.0)
+    lo, hi = C.bounds(-0.2, "D")
+    assert lo == pytest.approx(19 * -0.2 / 20) and hi == pytest.approx(19 / 20)
+
+
+def test_draw_and_regime(C):
+    """A mixture draw takes k ~ Binomial(n, q) runs from the other pool and keeps the base runs disjoint from ``avoid``;
+    a turn's regime follows the band's markers."""
+    from types import SimpleNamespace as NS
+    T = C.T
+    pools = {"ZI-U/symmetric": {"A": -np.arange(1.0, 501), "D": np.zeros(500), "path": np.zeros((500, T))},
+             "ZI-C/symmetric": {"A": np.ones(500), "D": np.ones(500), "path": np.ones((500, T))}}
+    C._POOLS.clear()
+    C._POOLS.update(pools)
+    rng = np.random.default_rng(1)
+    A, D, path, idx = C._draw("MIX-0.05/symmetric", 400, rng, avoid=np.arange(0, 50))
+    assert idx is None and A.size == D.size == path.shape[0] == 400
+    k = int((A == 1).sum())
+    assert 5 <= k <= 40                              # about 20 runs from ZI-C
+    base = -A[A < 0] - 1                             # the base-pool indices drawn
+    assert base.size == 400 - k and base.min() >= 50 and np.unique(base).size == base.size   # disjoint from avoid
+    with pytest.raises(ValueError):                  # only 10 base runs are free: 400 - k cannot be drawn
+        C._draw("MIX-0.05/symmetric", 400, np.random.default_rng(2), avoid=np.arange(0, 490))
+    C._POOLS.clear()
+    f, t_ = np.zeros(T, bool), np.ones(T, bool)
+    single = NS(constant_turns=t_, constant_turns_a=None, constant_turns_b=None, few_deviant_turns=f)
+    assert C._regime(single, 0) == "constant"
+    diff = NS(constant_turns=f, constant_turns_a=t_, constant_turns_b=f, few_deviant_turns=t_)
+    assert C._regime(diff, 0) == "one constant"
+    other = NS(constant_turns=f, constant_turns_a=f, constant_turns_b=f, few_deviant_turns=f)
+    assert C._regime(other, 0) == "other"
+    assert C._regime(NS(**{**other.__dict__, "few_deviant_turns": t_}), 0) == "few deviant"
+
+
+def test_pin(C):
+    assert C.PIN == "22be66b0468ea9045c8de3fc5eaca4a4d65e60e1"
+    assert C.AS_FILES["agenticstats/inference/cluster_bootstrap.py"] == \
+        "6f346585731588709c4fce3c98b5f50dcc63f25d0212a300624ab79c5d08d52e"
 
 
 def test_pool_seeds_outside_experiment_blocks(C):
