@@ -8,7 +8,7 @@ accuracy the self-check at the start verifies against the registration's referen
 
 usage: planning_counts.py <journals dir> <rule-arms json> [--sleep START END] ...
 """
-import argparse, datetime, glob, json, math, os, random, statistics, sys
+import argparse, datetime, glob, heapq, json, math, os, random, statistics
 
 # ------------------------------------------------------------------ distributions (pure Python)
 def _gser(a, x):
@@ -115,6 +115,10 @@ def required_n(sd_u, alpha):
     return n
 
 def counts(eff, complete, losses, drop_pair=False):
+    """Per contrast its SD, sigma_U and required n; per family n_f, L_f (floor 5%) and blocks; and the count (the
+    largest over families, D4-04). `eff` maps arm -> {block: efficiency}; `complete` family -> complete blocks;
+    `losses` family -> the pilot's share of blocks lost to a provider loss or a breach; `drop_pair` applies the X23
+    fallback (the rules-stated medium pair out, the two remaining secondary contrasts at 2.5%)."""
     out = {}; fam_n = {}
     for fam, cs in CONTRASTS.items():
         if drop_pair and fam.startswith('secondary'):
@@ -133,6 +137,23 @@ def counts(eff, complete, losses, drop_pair=False):
         fam_n[fam] = dict(n_f=best, L_f=L, blocks=math.ceil(max(best, 100) / (1 - L)))
     return out, fam_n, max(v['blocks'] for v in fam_n.values())
 
+def loss_shares(summary, families):
+    """L_f before its floor (registration section 9, D4-03): the share of the pilot's closed blocks that left family f
+    through a provider loss (after its resumes) or a breach. A block missing from a family's complete list for any
+    other reason is refused, not counted: the summary must explain every loss (fail-closed)."""
+    closed = [int(b) for b, st in summary['status'].items() if st == 'closed']
+    explained = {int(b) for b in (summary.get('failures') or {})}
+    explained |= {int(x['block']) for x in summary.get('breaches') or [] if isinstance(x, dict) and 'block' in x}
+    out = {}
+    for f in families:
+        lost = sorted(set(closed) - {int(b) for b in summary['complete'][f]})
+        unexplained = [b for b in lost if b not in explained]
+        if unexplained:
+            raise SystemExit(f'family {f!r}: blocks {unexplained} are incomplete with no provider loss or breach on '
+                             'record; the allowance counts only those two causes (section 9)')
+        out[f] = len(lost) / len(closed)
+    return out
+
 # ------------------------------------------------------------------ timing and the calendar (§2, proposed)
 def run_hours(jd, sleeps):
     """Per cell, each block's run time (first request to last receipt), minus any overlap with a sleep window."""
@@ -140,7 +161,9 @@ def run_hours(jd, sleeps):
     for f in sorted(glob.glob(os.path.join(jd, 'block-*', '*.jsonl'))):
         cell = os.path.basename(f)[:-6]; b = int(f.split(os.sep)[-2].split('-')[1])
         t0 = None; last = {}; end = None
-        for ln in open(f):
+        with open(f) as fh:
+            lines = fh.readlines()
+        for ln in lines:
             d = json.loads(ln)
             if d.get('j') == 'req':
                 t0 = d['wall'] if t0 is None else t0; last[d['rid']] = d['wall']
@@ -152,9 +175,10 @@ def run_hours(jd, sleeps):
     return out
 
 def calendar(nblocks, hours, schedules, W=48, B=3, reps=500, seed=20261130):
-    """Simulate the confirmatory schedule: blocks open in plan order, up to B in flight, up to W runs at a time, each
+    """Days to finish `nblocks` blocks (median and 90th percentile over `reps` draws, fixed `seed`). `hours`: cell ->
+    {block: awake run hours}; `schedules`: block -> its recorded run order; W workers, B blocks in flight.
+    Simulate the confirmatory schedule: blocks open in plan order, up to B in flight, up to W runs at a time, each
     block's runs queued in its schedule order; an LLM run's time is drawn from that cell's pilot runs; other arms 0."""
-    import heapq
     rng = random.Random(seed); cells = sorted(hours); res = []
     orders = list(schedules.values())
     for _ in range(reps):
@@ -184,26 +208,32 @@ def main():
                     help='a machine-sleep window to exclude from run times (ISO local times)')
     a = ap.parse_args()
     ratio = selfcheck()
-    s = json.load(open(os.path.join(a.journals, 'summary.json')))
-    rules = json.load(open(a.rule_arms))
+    with open(os.path.join(a.journals, 'summary.json')) as fh:
+        s = json.load(fh)
+    with open(a.rule_arms) as fh:
+        rules = json.load(fh)
     eff = {c: s['closed_efficiency'][c] for c in s['closed_efficiency']}
     eff.update({k: {str(b): v for b, v in d.items()} for k, d in rules.items()})
     complete = s['complete']
     closed = [b for b, st in s['status'].items() if st == 'closed']
-    losses = {f: 1 - len(complete[f]) / len(closed) for f in CONTRASTS}
+    losses = loss_shares(s, CONTRASTS)
     print(f'self-check passed (k=10 bound ratio {ratio:.4f}); closed blocks {len(closed)}; losses {losses}')
+    totals = {}
     for drop in (False, True):
         per, fam, total = counts(eff, complete, losses, drop_pair=drop)
         print(f'\n== counts with {"the rules-stated pair dropped (2.5%)" if drop else "all twelve cells (1.25%)"}')
         for k, v in per.items(): print(f'  {k:22s} {json.dumps(v)}')
         for f, v in fam.items(): print(f'  family {f}: {v}')
         print(f'  COUNT (blocks) = {total}')
-        if not drop: total_all = total
+        totals[drop] = total
+    total_all = totals[False]
     sleeps = [tuple(datetime.datetime.fromisoformat(x).timestamp() for x in w) for w in a.sleep]
     hrs = run_hours(a.journals, sleeps)
     scheds = {}
     for f in glob.glob(os.path.join(a.journals, 'block-*', 'schedule.json')):
-        r = json.load(open(f)); scheds[r['block']] = r['order']
+        with open(f) as fh:
+            r = json.load(fh)
+        scheds[r['block']] = r['order']
     print('\n== LLM run hours (awake), per cell: median / max')
     for c in sorted(hrs):
         v = sorted(hrs[c].values()); print(f'  {c:8s} {v[len(v)//2]:.2f} / {v[-1]:.2f}')
