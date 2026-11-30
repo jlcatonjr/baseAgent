@@ -99,8 +99,10 @@ page, as released data only, and into a short report for the authors.
 D3's own coverage grid ($T = 8$, five buyers, equal gains) does not carry over to Experiment 1, so D5 runs its own
 coverage study before reading any data. Its script is committed with this plan, before it is run, and its grid is
 final once committed, except for the run-2 additions recorded under "Run 1 and run 2" below, which were made after
-run 1's results and before any data was read. Both runs' verdicts are reported, and run 2's are the ones attached to
-results (or those of a rerun under §6's pin rule, which replace them). No further design is added: any change after run 2's commit is recorded as §8 says.
+run 1's results and before any data was read. Every run's verdicts are reported. The latest run's are the ones
+attached to results (run 3's, since 30 November 2026), and each earlier flag that a later run clears is listed beside
+it, with the method change that cleared it. No further design is added: any change after run 2's commit is recorded
+as §8 says.
 
 - **The data-generating process** is Experiment 1's own rule-trader simulator (`sim/ac_sim02.run_one`), with the
   design's $T = 20$, 15 buyers, 15 sellers, $P = 5$, the three worlds' values and costs, the grid-5 menus and the
@@ -148,7 +150,7 @@ results (or those of a rerun under §6's pin rule, which replace them). No furth
 - **Run 1 and run 2.** Run 1 (30 November 2026, agenticStats `53e11aaf`) found that a band with zero width covers in
   0 of 1,000 replicates where every sampled run has the same value at a turn (ZI-U at every run count). agenticStats
   changed the method (D2 §5, "Constant values", proposed): such turns now take an exact interval. Run 1's results are
-  kept, unchanged, as `coverage/d5-coverage.run1-53e11aaf.*`. Run 2 repeats run 1's grid on the new pin (§6), and adds
+  kept, unchanged, as `coverage/d5-coverage.run1-53e11aaf.*`. Run 2 repeats run 1's grid on `22be66b0` (§6), and adds
   the following, all fixed on 30 November 2026, before run 2 and before any data was read:
   - **Bounds.** Every interval and band of R1, R2 and R5 and of their differences is given the variable's range from the menus, never from the sample: $[L, 1]$
     for $A$ and the level path, $[(T - 1)L/T,\ (T - 1)/T]$ for $D$, and the hull of both settings' ranges in a
@@ -172,9 +174,12 @@ results (or those of a rerun under §6's pin rule, which replace them). No furth
     deviants a single trade away, deviants below the common value (the laggards of a setting whose runs mostly end
     fully efficient), a common value at 1, the steep and lopsided worlds, each model's 24 constrained comparisons in this regime, or the
     hazard. Coverage there is not established, and the report says so.
-  - **Regimes.** Every pointwise cell is also scored by the turn's regime in each replicate: constant, one constant (a
-    comparison; agenticStats' tables have no such class and count those turns as few deviant or other), few deviant (at most two runs differing from the median) and other. Regime figures are descriptive:
-    they set and clear no flag.
+  - **Regimes.** Every pointwise cell is also scored by the turn's regime in each replicate. In run 2 these were
+    constant, one constant (a comparison; agenticStats' tables have no such class and count those turns as few
+    deviant or other), few deviant (at most two runs differing from the median) and other. From run 3 they are
+    constant, exact (not constant, but fewer than 10 runs off the median, so the exact interval is reported), one
+    exact (a comparison with one setting exact) and other; in a comparison, constant and exact mean both settings.
+    Regime figures are descriptive: they set and clear no flag.
   - **Matching, after the data is read.** Once a release covers the turn-path files, every setting is matched, or
     none is; a comparison is not matched itself, and each of its two settings carries its own match.
     - **The statistic.** Late means turns 10 to 20. At each turn, count the runs whose level path (the run's mean
@@ -182,7 +187,8 @@ results (or those of a rerun under §6's pin rule, which replace them). No furth
       tolerance of D2 §5, "Constant values" (`deviant_counts` of `mean_path_band`). That text is agenticStats'
       proposal; the tolerance used is the one in the pinned code, whether or not D2 adopts the text. The setting's statistic is the
       median of those 11 counts.
-    - **The grid's values.** Run 2 computes the same statistic in every replicate of every mixture design and records
+    - **The grid's values.** The latest coverage run (run 3) computes the same statistic, with its pinned code's
+      tolerance, in every replicate of every mixture design and records
       its median over the 1,000 replicates, by design and run count (`median_late_deviants` on each mixture's "R5
       sup-t band" row of `d5-coverage.json`; difference rows carry a different statistic and are not used).
     - **The match.** Take the run count in the mixture grid nearest the setting's realised run count (ties to the
@@ -190,7 +196,7 @@ results (or those of a rerun under §6's pin rule, which replace them). No furth
       on the scale $\log(1 + x)$, with ties to the smaller $q$. If the setting's statistic is 0, it reads "constant",
       and no point is matched; if it exceeds the largest recorded value at that run count, it reads "outside the
       grid", and no point is matched.
-    - **Use.** Only the matched point's single-setting coverages (R1, R2 and R5, by turn and by regime) are shown, as
+    - **Use.** Only the matched point's single-setting coverages, from that same run, (R1, R2 and R5, by turn and by regime) are shown, as
       the simulated case the setting most resembles, never as the setting's coverage. Its difference-band coverage
       (against ZI-U) is shown only for LS-U against ZI-U. This is descriptive only: nothing is rerun, and no interval or setting is dropped because
       of it.
@@ -206,20 +212,23 @@ results (or those of a rerun under §6's pin rule, which replace them). No furth
 - **How the verdicts are used.** A flag at an application's own run count is reported with that application's
   results as a limitation (D2 §3.2). No interval is dropped, and no setting is excluded, because of a flag. Every
   design uses rule traders only: no verdict, flagged or clean, establishes coverage for a language-model setting.
-  A verdict at a model's run count is reported as what the method does with rule traders at that run count.
+  A verdict at a model's run count is reported as what the method does with rule traders at that run count. Run 3's
+  verdicts are reported with §8's caveat that the exact-set threshold was set partly on this grid.
 
 ## 6. Software
 
-- **The agenticStats commit:** `22be66b0468ea9045c8de3fc5eaca4a4d65e60e1`, on agenticStats' branch
-  `feat/wps-zero-se-exact` (the constant-turn change), sent by agenticStats on 30 November 2026 and pinned here before
-  any data was read. It replaces `53e11aaf` (the merge of agenticStats PR #68, D3 and D4), which run 1 used. Of the
-  eight files D5 imports, only `inference/cluster_bootstrap.py` differs; the script checks all eight by SHA-256. The
+- **The agenticStats commit:** `13a63b9f15e3f4e1ec98b2bb3ec9c66de27f6a4e`, on agenticStats' branch
+  `feat/wps-zero-se-exact` (the exact-set rule, which Jim adopted on 30 November 2026), sent by agenticStats on 30
+  November 2026 and pinned here before any data was read. It replaces `22be66b0` (the constant-turn change), which
+  run 2 used, and which replaced `53e11aaf` (the merge of agenticStats PR #68, D3 and D4), which run 1 used. Of the
+  eight files D5 imports, only `inference/cluster_bootstrap.py` differs from `22be66b0`; the script checks all eight
+  by SHA-256. The
   commit was not yet merged to agenticStats' `main` when pinned. If it is merged as a different commit with the same
   eight files, the pin moves to that commit, which is not a departure. If any of the eight files differs, D5 reruns
   its coverage study on run 2's grid, unchanged, and that rerun's verdicts are the ones attached to results. Both
-  rules hold only before step 4 of §7; from then on D5 stays on `22be66b0`, and any change
+  rules hold only before step 4 of §7; from then on D5 stays on the pinned commit, and any change
   is a departure (§8). The commit's source archive is kept outside the repository, with its SHA-256 recorded in the
-  provenance file of run 2. Only the eight files are checked by hash; the script imports nothing else from
+  provenance file of each run. Only the eight files are checked by hash; the script imports nothing else from
   agenticStats, and those modules import only one another, numpy, scipy and the standard library. Only catalogued functions are used, at their recorded status.
 - **D5's own code** goes in `exploratory/within-period-speed/`: the coverage script, the analysis script and their
   tests. It runs D3's functions and adds no estimator of its own.
@@ -241,6 +250,35 @@ date, its reason and the outcome knowledge held when it was made (the files or c
 affects is reported. A change made after step 4 begins is also a departure in the sense of D2. The two pin rules of
 §6 (moving the pin to a merged commit with the same files, and rerunning coverage if a file differs), applied before
 step 4, are recorded here with their date and commit, but are not departures.
+
+- **30 November 2026: the pin moves to `13a63b9f` (§6), and run 3 is run.** `inference/cluster_bootstrap.py` differs
+  from `22be66b0`: it adds the exact-set rule (where fewer than 10 runs differ from the median, the exact interval is
+  reported and the bootstrap shown beside it). The commit was chosen after run 2's coverage results (and
+  agenticStats' own study on `22be66b0`) showed undercoverage when outlying runs are rare; Jim adopted the rule on 30
+  November 2026. §6's pin rules do not cover this move: they concern `22be66b0` being merged as a different
+  commit. Run 3 uses the same procedure, run 2's grid unchanged, but the choice of method was informed by coverage
+  results, so this is a departure under this plan. It was made before step 4, so it is not one
+  in D2's sense. Outcome knowledge held: run 2's synthetic results, agenticStats' coverage runs, and what the
+  30 November LS-U entry below lists; no turn-path file.
+  - **What it means for reading run 3.** The threshold of 10 was set by agenticStats, partly in light of run 2's
+    finding that coverage recovers once about 10 outlying runs are present. Run 3 scores the rule on the same grid
+    that exposed the failure, so its coverage here may be optimistic.
+  - **Every run is reported.** Run 2's verdicts stay in the record, unchanged, as `coverage/d5-coverage.run2-22be66b0.*`,
+    and each run-2 flag that run 3 clears is listed beside it, with the method change that cleared it, in a
+    companion file to the run-3 report. A committed script generates that file from both runs' JSON, mapping run 2's
+    statistic names to run 3's, and it is committed with the run-3 results; `d5-coverage.md` is not edited by hand.
+- **30 November 2026: scoring additions for run 3.** The regimes become constant, exact, one exact and other (§5).
+  For R1, R2 and their differences, run 3 also records the share of replicates whose interval is exact and the
+  coverage of the bootstrap interval shown beside it, and for each band the mean number of exact turns, as
+  agenticStats asked. R1 and R2 are named "R1 interval" and "R2 interval", since the reported interval is no longer
+  always a bootstrap interval. The flag rule is unchanged, but it now scores the reported interval, which is the exact
+  one at exact sets. Where the reported interval is wholly exact (in a difference, both settings exact), the bootstrap interval shown
+  beside it has its own coverage recorded too, unflagged; in a difference with one setting exact the reported interval
+  is a hybrid, and no beside coverage is recorded. The
+  new regimes are not comparable with run 2's: run 2's "few deviant" meant at most 2 runs off the median, and run 3's
+  "exact" means fewer than 10. The added records are descriptive and set no flag; the grid and the other statistics
+  are unchanged. A departure under this plan, made before step 4, so not one in D2's sense. Outcome
+  knowledge held: as in the 30 November LS-U entry below; run 2's synthetic results; no turn-path file.
 
 - **30 November 2026: the LS-U label (§2).** The LS-U comparison is relabelled as the model under LS-U's menu and
   wording against ZI-U, and LS-U's within-period divergence is to be described, not read as speed. Reason: Kevin's
