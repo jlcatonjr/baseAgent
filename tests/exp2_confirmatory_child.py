@@ -105,18 +105,19 @@ def plan_checks():
     out = {}
     restore()
     p = S.confirmatory_plan([1, 2])
-    # the battery freeze (E2-4, EP5, 28 Nov 2026) sets the caps, the level and the bounds: the real plan is ready
-    out["frozen_ready"] = p["ready"] is True and p["not_ready"] == [] and p["draft"] is True
+    # the battery freeze (E2-4, EP5, 28 Nov 2026) sets the caps and the level; the counts (EP8, D5-17, D5-18) set the
+    # bounds from the pilot, 12 blocks in flight, the 96 h limit and draft false: the real plan is ready
+    out["frozen_ready"] = p["ready"] is True and p["not_ready"] == [] and p["draft"] is False
     out["frozen_drain_hours"] = p["worst_case_drain_hours"]
-    # the proposed re-derivation rule (pending the PI): a larger bound from the pilot that puts the drain past the
-    # limit at B = 3 makes the frozen plan not ready, until B drops to the largest value whose drain fits
-    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"]["medium"] = 40.0
+    # the re-derivation rule (D5-18): a larger bound that puts the drain past the limit at B = 12 makes the plan not
+    # ready, until B drops to the largest value whose drain fits
+    S.CFG["llm"]["concurrency"]["seconds_per_call_bound"]["medium"] = 44.0
     over = S.confirmatory_plan([1, 2])
     out["rederived_over"] = (over["ready"], round(over["worst_case_drain_hours"], 1),
                              [x for x in over["not_ready"] if "shorter than its worst case" in x][:1])
-    S.CFG["llm"]["concurrency"]["confirmatory"]["blocks_in_flight"] = 2
+    S.CFG["llm"]["concurrency"]["confirmatory"]["blocks_in_flight"] = 11
     under = S.confirmatory_plan([1, 2])
-    out["rederived_b2"] = (under["ready"], round(under["worst_case_drain_hours"], 1))
+    out["rederived_b11"] = (under["ready"], round(under["worst_case_drain_hours"], 1))
     restore()
     unset = copy.deepcopy(S.CFG)
     unset["spend_cap_usd_per_run"] = None

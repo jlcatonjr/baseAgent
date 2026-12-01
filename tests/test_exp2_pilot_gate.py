@@ -25,7 +25,9 @@ def test_c1_the_scope_selects_the_check_and_the_confirmatory_gate_is_unchanged(R
     assert d["order"] == ["pilot", "confirmatory"]             # each scope selects its own check (E2-12)
     assert "no scope is set" in d["outside_scopes"]            # @security E2-12 condition 1: no scope, no client
     assert d["paid_source_sha"] == REQUIRE_PAID_EXP2_SHA       # require_paid_exp2 is not edited
-    assert "is a draft" in d["confirmatory_refuses_draft"]     # C8: the confirmatory gate still refuses this config
+    # C8: the confirmatory gate still refuses this config (draft false since the counts, EP8: the harness block waits
+    # for the signed v1.3.0 tag)
+    assert "declares no framework commit" in d["confirmatory_refuses_draft"]
 
 
 def test_c3_c4_the_pilot_check_refuses_in_order(R):
@@ -74,7 +76,7 @@ def test_c5_c6_the_gate_reserves_settles_caps_and_checks_who_served(R):
 def test_a_pilot_block_runs_through_the_gate_and_records_the_plan(R):
     b = R["block"]
     assert b["all_arms"] and b["reserved_every_request"] and b["seed"] and b["start_seen"]
-    assert b["run_info"]["namespace"] == "pilot" and b["run_info"]["draft"] is True
+    assert b["run_info"]["namespace"] == "pilot" and b["run_info"]["draft"] is False
     assert b["run_info"]["pending_decisions"] == [] and len(b["run_info"]["plan_sha256"]) == 64
 
 

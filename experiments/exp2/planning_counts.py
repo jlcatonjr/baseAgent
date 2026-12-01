@@ -174,6 +174,36 @@ def run_hours(jd, sleeps):
         out.setdefault(cell, {})[b] = dur / 3600
     return out
 
+def call_bounds(jd, settings_of, sleeps, q=0.999):
+    """D5-17: per setting, seconds per successful call from the decision's first request to its successful receipt
+    (retries and waits included; the throughput probe's definition), over every period of every block, a call whose
+    span overlaps a machine-sleep window excluded. Returns setting -> {n, p (nearest-rank quantile q), max}, and the
+    number of calls excluded."""
+    per = {}; excluded = 0
+    for f in sorted(glob.glob(os.path.join(jd, 'block-*', '*.jsonl'))):
+        st = settings_of[os.path.basename(f)[:-6]]; first = {}; last = {}
+        with open(f) as fh:
+            lines = fh.readlines()
+        for ln in lines:
+            d = json.loads(ln)
+            if d.get('j') == 'req':
+                first.setdefault(d['oid'], d['wall']); last[d['oid']] = d['wall']
+            elif d.get('j') == 'recv' and 'err' not in d:
+                a = first[d['oid']]; e = last[d['oid']] + d['latency_ms'] / 1000
+                if any(a < s1 and e > s0 for s0, s1 in sleeps):
+                    excluded += 1; continue
+                per.setdefault(st, []).append(e - a)
+    out = {}
+    for st, v in per.items():
+        v.sort(); out[st] = dict(n=len(v), p=round(v[int(q * len(v))], 3), max=round(v[-1], 3))
+    return out, excluded
+
+def drain_hours(bounds, settings_of, workers, blocks_in_flight, calls_per_run=3000, pauses_s=(120, 600, 1800)):
+    """The registration's worst-case drain (ac_sim_exp2.worst_case_drain_hours): each LLM run at calls_per_run calls at
+    its setting's bound plus every resume pause; B blocks' runs shared among W workers, plus the longest run."""
+    run_s = {c: calls_per_run * bounds[st] + sum(pauses_s) for c, st in settings_of.items()}
+    return (blocks_in_flight * sum(run_s.values()) / workers + max(run_s.values())) / 3600
+
 def calendar(nblocks, hours, schedules, W=48, B=3, reps=500, seed=20261130):
     """Days to finish `nblocks` blocks (median and 90th percentile over `reps` draws, fixed `seed`). `hours`: cell ->
     {block: awake run hours}; `schedules`: block -> its recorded run order; W workers, B blocks in flight.
@@ -204,6 +234,11 @@ def calendar(nblocks, hours, schedules, W=48, B=3, reps=500, seed=20261130):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('journals'); ap.add_argument('rule_arms')
+    ap.add_argument('--config', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Projects',
+                    'AgenticCapital', 'experiment2', 'config', 'experiment2_v0.json'),
+                    help="the configuration: each cell's setting, the probe's bounds, the level")
+    ap.add_argument('--workers', type=int, default=48)
+    ap.add_argument('--blocks-in-flight', type=int, default=12, help='the level for the drain and the X23 calendar')
     ap.add_argument('--sleep', nargs=2, action='append', default=[], metavar=('START', 'END'),
                     help='a machine-sleep window to exclude from run times (ISO local times)')
     a = ap.parse_args()
@@ -237,8 +272,18 @@ def main():
     print('\n== LLM run hours (awake), per cell: median / max')
     for c in sorted(hrs):
         v = sorted(hrs[c].values()); print(f'  {c:8s} {v[len(v)//2]:.2f} / {v[-1]:.2f}')
-    cal = calendar(total_all, hrs, scheds)
-    print(f'\n== X23 calendar at W=48, B=3, {total_all} blocks: {cal}  (limit 28 days)')
+    with open(a.config) as fh:
+        cfg = json.load(fh)
+    settings_of = {c: v['setting'] for c, v in cfg['cells'].items()}
+    probe = {'none': 15.031, 'medium': 35.829}      # the X27 probe's provisional bounds (the freeze, D5-11)
+    bnd, excl = call_bounds(a.journals, settings_of, sleeps)
+    use = {st: max(probe[st], bnd[st]['p']) for st in bnd}
+    print(f'\n== per-call bounds (D5-17; {excl} calls across a sleep window excluded): {bnd}')
+    print(f'   set: larger of the probe and the pilot p99.9 = {use}')
+    print(f'   worst-case drain at W={a.workers}, B={a.blocks_in_flight}: '
+          f'{drain_hours(use, settings_of, a.workers, a.blocks_in_flight):.1f} h')
+    cal = calendar(total_all, hrs, scheds, W=a.workers, B=a.blocks_in_flight)
+    print(f'\n== X23 calendar at W={a.workers}, B={a.blocks_in_flight}, {total_all} blocks: {cal}  (limit 28 days)')
     print('   X23 cut:', 'DROP the rules-stated pair' if cal['median_days'] > 28 else 'keep all four medium cells')
 
 if __name__ == '__main__':
