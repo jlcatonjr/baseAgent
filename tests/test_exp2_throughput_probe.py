@@ -399,9 +399,12 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # limit 96 h, 12 blocks in flight and the pilot-derived medium bound. The X15 pilot (plan e118adf8) was complete first.
 # All three re-recorded again for D5-19 (30 Nov 2026): the configuration gains llm.breach_policy (retry) and the
 # driver's STOPPING_RULES gain 'breach_retry'.
-PILOT_PINNED = "a77239a9a807bec4207946a8c2c72a5b9b5e1f98e850a27fb80bf21c7faaa372"
-CONF_SHAPE = "46fd2a3ab47457935596d45d1613466938a838fc20f1007bc23a3e9ac2a4b8b2"
-CONF_PINNED = "349f8d58bcfda65a389ba6fbcb279c7d9892d829c40161e169212a7e8ddfc273"
+# Re-recorded for the PI's D5-19 threshold (1 Dec 2026): llm.breach_policy halt_share and halt_min, and the rule text.
+PILOT_PINNED = "8c2889d5faaa7bd6f8afd62161605d2fc1f2fcc73d3d42df28ae16219e23db48"
+# All three re-recorded for the final registration (EP6b, 1 Dec 2026): the registration (a confirmatory gate source),
+# the configuration's version and settings note, and the driver's breach texts (STOPPING_RULES).
+CONF_SHAPE = "2df9597ac379c0c22724d36a4adf1ad112fa41246e2adb52416d65d2f2b3a617"
+CONF_PINNED = "e2a9f63486c601ecc0eaddd1906234d027177dee0f936aaa45e3e11b7125732c"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

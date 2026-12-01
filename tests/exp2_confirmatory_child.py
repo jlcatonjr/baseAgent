@@ -516,7 +516,7 @@ def breach_retry_checks():
     and the runner still neither drains nor halts; (3) an unknown mode is refused."""
     out = {}
     ready_caps()
-    S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+    S.CFG["llm"]["breach_policy"] = {"mode": "retry", "halt_share": 0.001, "halt_min": 3}
     S.CFG["periods_per_run"] = 1
     S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 4, "blocks_in_flight": 2}
     real = (ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate)
@@ -562,17 +562,28 @@ def breach_retry_checks():
                            retried=summ["breach_retries_by_cell"], halts=summ["halts_by_cell"],
                            block6=(jd / "block-6").exists())
         restore(); ready_caps()
-        S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry", "halt_share": 0.001, "halt_min": 3}
         S.CFG["periods_per_run"] = 1
         S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 4, "blocks_in_flight": 2}
         S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]   # the resumes' pauses are E2-14's to test; here only the path
+        S.CFG["llm"]["breach_policy"]["halt_min"] = 10 ** 9   # the threshold out of reach: the provider-stop path alone
         SLEPT.clear()
         summ, jd = run("retry_always", [7], lambda: REASONED)
         out["always"] = dict(breaches=summ["breaches"], state=summ["state"], stopped=summ["stopped"] or "",
                              retried=summ["breach_retries_by_cell"], failures=sorted(summ["failures"]),
                              complete=summ["complete"], statuses=summ["status"])
+        # the PI's threshold (D5-19, 1 Dec 2026): every reply breaches, so a cell's third breach receipt is over 0.1% of
+        # its calls: the run stops as X19 has it, the runner drains and halts
         restore(); ready_caps()
-        S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry", "halt_share": 0.001, "halt_min": 3}
+        S.CFG["periods_per_run"] = 1
+        S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 4, "blocks_in_flight": 1}
+        S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]
+        summ, jd = run("retry_threshold", [8, 9], lambda: REASONED)
+        out["threshold"] = dict(breaches=len(summ["breaches"]), state=summ["state"], stopped=summ["stopped"] or "",
+                                first=(summ["breaches"] or [""])[0], block9=(jd / "block-9").exists())
+        restore(); ready_caps()
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry", "halt_share": 0.001, "halt_min": 3}
         # @security (c): a journal halted under 'stop' is refused on resume under 'retry'; a retried breach receipt is not
         h = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "rr" / "ledger.jsonl", SP.Permit())
         start = {"k": "start", "e": 0, "run": {"cell": "LC-0", "block": 3}}
@@ -585,6 +596,10 @@ def breach_retry_checks():
         restore()
         S.CFG["llm"]["breach_policy"] = {"mode": "warn"}
         out["unknown_mode"] = refusal(S.breach_policy)
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+        out["no_threshold"] = refusal(S.breach_halt)
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry", "halt_share": 0.001, "halt_min": 0}
+        out["bad_min"] = refusal(S.breach_halt)
     finally:
         ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate = real
         restore()

@@ -397,6 +397,16 @@ def test_d5_19_retries_that_run_out_take_the_provider_stop_path(B):
     assert a["retried"] == {c: 12 for c in off} and a["failures"] == [f"7/{c}" for c in off]
     assert a["complete"]["primary"] == [] and a["complete"]["secondary (X16, X23)"] == [7]
     assert "must be one of ('stop', 'retry')" in B["breach_retry"]["unknown_mode"]
+    assert "halt_share must be a share" in B["breach_retry"]["no_threshold"]
+    assert "halt_min must be a whole number" in B["breach_retry"]["bad_min"]
+
+
+def test_d5_19_the_pis_threshold_stops_and_drains_a_cell_past_0_1_percent(B):
+    """The PI (D5-19, 1 Dec 2026): once a cell's breaches reach 3 and exceed 0.1% of its calls, the run stops as X19 and
+    X26 have it: the runner drains (no new block opens) and halts until the PI rules."""
+    t = B["breach_retry"]["threshold"]
+    assert t["breaches"] >= 1 and t["state"] == "halted" and t["block9"] is False
+    assert "reach 3 and exceed 0.10% (D5-19)" in t["first"] and t["stopped"].startswith(("drained after", "a second breach"))
 
 
 def test_d5_19_retry_never_reopens_a_halted_run_and_governs_the_confirmatory_runner_only(B):
