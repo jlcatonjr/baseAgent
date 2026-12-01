@@ -85,6 +85,12 @@ D5-14–D5-21; evidence `../../../../experiments/exp2/evidence/planning_pilot_20
 - §13: nothing open for the confirmatory runs. D5-19–D5-21 reached the operator relayed; the PI's own D26 for the
   confirmatory runs names them (@security, 1 December 2026).
 
+**Correction** (1 December 2026, from the PI; before the PI's D26, so no approved plan hash changes):
+- §12 item 4: the timing of the PI's ruling on the level (D5-18) corrected.
+- The ruling was sent on 29 November and recorded in `809fcc60` that evening, before the pilot's times were read. It
+  had wrongly been dated to 30 November, after them.
+- No setting, count or rule changes.
+
 ## 1. Question and target patterns (E-DOC-04)
 
 A1's question, "do LLM traders act like zero-intelligence traders", asked with the ZI trader's own information. Each
@@ -679,10 +685,19 @@ cells existed; D3-11):
    runs:** mains power and a held sleep assertion for the whole run, to be checked by the confirmatory launcher (EP10)
    before the run starts; the launcher is written and reviewed before the PI's D26.
 4. **The X23 calendar's level is 48 with 12 blocks, not the 48 with 3 that D5-15 fixed** (§2). D5-15 chose "the runs'
-   level", fixed before the pilot so its times could not steer the cut; the PI's ruling dated 29 November 2026 set
-   the runs' level at 12 blocks (D5-18). It reached the operator on 30 November, after the pilot's times were read;
-   nothing on file times the ruling against them. The cut is the same at either level (11.7 days at 3 blocks, 3.6 at
-   12, both under four weeks), so the order cannot have steered it.
+   level", fixed before the pilot so its times could not steer the cut, and the PI could overrule it until the
+   pilot's times were read (D5-15). The PI's ruling set the runs' level at 12 blocks (D5-18).
+   - **When the ruling was sent.** The PI sent it on 29 November 2026 at 08:29 EST, and the operator answered it at
+     09:08 (the PI's account, 1 December 2026).
+   - **The record on file.** The status report committed that evening, `809fcc60` (29 November, 23:00 EST), records
+     the ruling, with the re-derivation from the pilot's runs still to come. That report dates its contents in UTC,
+     which is why the ruling was earlier dated here to 30 November.
+   - **When the pilot's times were read.** The pilot was still running on the morning of 30 November (item 3), and
+     its times were read that day, for the bounds and the counts (D5-17, EP8).
+
+   So the ruling came before the pilot's times were read, within D5-15's provision. It is listed here because it
+   changes the level D5-15 fixed. The cut is also the same at either level (11.7 days at 3 blocks, 3.6 at 12, both
+   under four weeks).
 5. **The planning pilot ran one block in flight per set** (§11; D5-16, the operator, 29 November 2026), not five: 24
    workers per set, 48 in all, two blocks in flight, within the frozen level. `--workers` and `--blocks-in-flight`
    are not hashed into the pilot's plan. Effect: the pilot took longer (about 24 hours); its variances and per-run
