@@ -54,6 +54,11 @@ function parse_second_int(v::Vector{UInt8})
     while i <= n && 0x30 <= v[i] <= 0x39; val = val * 10 + Int(v[i] - 0x30); i += 1; end
     return val
 end
+# "y N" benchmark cap. N comes from the untrusted reply, so every guest (C, C++, Rust, Endo.js, Python, Julia)
+# runs at most Y_MAX_ITERS iterations: 50x the benchmark's W = 20,000 (wasm/bench/bench-compute.mjs), so the
+# benchmark is unchanged. A liveness bound; tests/test_guest_y_cap.py checks that the guests agree.
+const Y_MAX_ITERS = 1_000_000
+
 # NB: the other guests' `y N` sink is a 32-bit integer-mix loop; WAC rejects that u32 bit-mix
 # (`Unsupported trunc_int (UInt8, Int32)`), so the Julia guest uses a Float64-accumulate loop of the
 # same iteration count — a documented deviation (it is a compute sink for parity, not agent logic).
@@ -83,7 +88,7 @@ function step()::Int32
         _post_ask(Float64(parse_first_int(ans)))
         return Int32(1)
     elseif c == 0x79                        # 'y' benchmark (compute sink; Float64 loop, see bench())
-        _post_bid(bench(parse_first_int(ans)))
+        _post_bid(bench(min(parse_first_int(ans), Y_MAX_ITERS)))   # cap N at Y_MAX_ITERS (see its declaration)
         return Int32(1)
     elseif c == 0x64                        # 'd' die
         return Int32(0)
