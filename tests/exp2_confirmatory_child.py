@@ -37,7 +37,15 @@ S._SLEEP = SLEPT.append                # E2-14: a resume's pause without a gate 
 CFG0 = copy.deepcopy(S.CFG)
 
 
+# A check runs in this process unless EXP2_CONF_CHILD_ONLY names others, or EXP2_CONF_CHILD_SKIP names it (the D5-19
+# checks run in a child of their own, so the main child stays within its fixture's time limit).
+ONLY = set(filter(None, os.environ.get("EXP2_CONF_CHILD_ONLY", "").split(",")))
+SKIP = set(filter(None, os.environ.get("EXP2_CONF_CHILD_SKIP", "").split(",")))
+
+
 def check(name, fn):
+    if (ONLY and name not in ONLY) or name in SKIP:
+        return
     try:
         OUT[name] = fn()
     except BaseException as e:  # noqa: BLE001 - reported to the parent test
