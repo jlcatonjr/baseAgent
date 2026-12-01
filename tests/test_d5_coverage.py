@@ -93,10 +93,32 @@ def test_exact_record(C):
     assert r["bootstrap_beside_n"] == 2 and r["bootstrap_beside_coverage"] == 0.5
 
 
+def test_betting_scoring(C):
+    """An empty betting interval is reported and misses; a path is scored turn by turn and the band needs every turn."""
+    from types import SimpleNamespace as NS
+    T = C.T
+    assert C._bet_iv(None, 0.5)[:2] == (False, False)
+    hit, rep, w = C._bet_iv(NS(empty=True, lo=None, hi=None), 0.5)
+    assert (hit, rep) == (False, True) and w != w          # NaN width
+    assert C._bet_iv(NS(empty=False, lo=0.4, hi=0.6), 0.5)[:2] == (True, True)
+    truth = np.full(T, 0.5)
+    lo, hi = np.full(T, 0.4), np.full(T, 0.6)
+    lo2 = lo.copy(); lo2[3] = np.nan
+    bp = NS(pointwise_lo=lo2, pointwise_hi=hi, band_lo=lo, band_hi=hi, pointwise_empty=np.isnan(lo2),
+            band_empty=np.zeros(T, bool))
+    band, pw, pe, be = C._bet_path(bp, truth)
+    assert band[0] is True and pe == 1 and be == 0
+    assert pw[3][:2] == (False, True) and all(x[0] for i, x in enumerate(pw) if i != 3)
+    bp.band_lo = lo2
+    assert C._bet_path(bp, truth)[0][0] is False
+
+
 def test_pin(C):
-    assert C.PIN == "13a63b9f15e3f4e1ec98b2bb3ec9c66de27f6a4e"
+    assert C.PIN == "0a251523d607eb7674d4199e293110bfdb055c28"
     assert C.AS_FILES["agenticstats/inference/cluster_bootstrap.py"] == \
         "3af6cf980909d98ac954462310c96fdf7ef7430e8d2770f0a6ebbfba6ddaed84"
+    assert C.AS_FILES["agenticstats/inference/betting_ci.py"] == \
+        "57ef95b4bfb259e6ee2b580b0c790a4aca65bf018cc5e65f87df4d2941a3c754"
 
 
 def test_pool_seeds_outside_experiment_blocks(C):

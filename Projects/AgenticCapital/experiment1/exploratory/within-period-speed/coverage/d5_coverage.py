@@ -6,9 +6,9 @@ Synthetic only. The data-generating process is Experiment 1's own rule-trader si
 config/experiment1_v16.json, framework = this checkout); no model is called and no Experiment 1 record is read. The
 grid below is final once this file is committed, and it is committed before the study is run (D5-PLAN section 5).
 
-Every statistic is agenticStats' (commit 13a63b9f, the exact-set rule on feat/wps-zero-se-exact; PIN below. Run 1
-used 53e11aaf, the D3/D4 merge, and run 2 used 22be66b0, the constant-turn change; their results are kept as
-d5-coverage.run1-53e11aaf.* and d5-coverage.run2-22be66b0.*), imported from a source tree
+Every statistic is agenticStats' (commit 0a251523, which adds the betting confidence interval on
+feat/wps-zero-se-exact; PIN below. Run 1 used 53e11aaf, run 2 22be66b0 and run 3 13a63b9f; their results are kept as
+d5-coverage.run1-53e11aaf.*, d5-coverage.run2-22be66b0.* and d5-coverage.run3-13a63b9f.*), imported from a source tree
 whose files must match the SHA-256 values pinned here (AS_FILES); nothing here estimates anything itself. The scoring
 helpers (rate, flag, chance_of_flag, the by-turn hazard scoring) follow agenticStats' validation/coverage/wps_coverage.py at
 the same commit, as D3 pass 2 asked.
@@ -51,13 +51,18 @@ exact, meaning not constant but fewer than 10 runs off the median, where the exa
 difference, constant and exact mean both settings, and "one exact" is added), descriptively; regimes set and clear
 no flag. Run 3 also records, for R1, R2 and their differences, the share of replicates whose reported interval is
 exact (in a difference, both settings exact) and the coverage of the bootstrap interval shown beside it, and for each
-band the mean number of exact turns. These are descriptive and set no flag.
+band the mean number of exact turns. These are descriptive and set no flag. Run 4 adds agenticStats' betting
+confidence interval (betting_ci, Waudby-Smith and Ramdas 2024) beside every bootstrap statistic except the hazard, as
+scored rows of its own: "R1 betting", "R2 betting", "R5 betting pointwise intervals", "R5 betting band", "difference
+in A betting", "difference in D betting", "difference path betting pointwise intervals" and "difference betting band".
+They use the same replicate draws, seeds and keys as the bootstrap rows, which are computed exactly as in run 3. An
+empty betting interval counts as reported and missed, and the share empty and uninformative is recorded per row.
 
 Usage (from the repository root, under the Experiment 1 Python 3.11 environment, which has numpy and scipy):
     EXP1_CONFIG=experiment1_v16.json EXP1_FRAMEWORK=checkout .venv-exp1/bin/python -I \\
         Projects/AgenticCapital/experiment1/exploratory/within-period-speed/coverage/d5_coverage.py \\
-        --agenticstats ~/exp1-d5-coverage/agenticstats-13a63b9f/src --agenticstats-archive ~/exp1-d5-coverage/as-13a63b9f.tgz \\
-        --pool-dir ~/exp1-d5-coverage/pools-run3 [--workers 12]
+        --agenticstats ~/exp1-d5-coverage/agenticstats-0a251523/src --agenticstats-archive ~/exp1-d5-coverage/as-0a251523.tgz \\
+        --pool-dir ~/exp1-d5-coverage/pools-run4 [--workers 12]
     --quick: a smoke run (small pools, 20 replicates, two run counts); prints a summary and writes nothing here.
 Outputs (next to this file): d5-coverage.json, d5-coverage.md, d5-coverage.provenance.json. Pools go to --pool-dir,
 outside every git working tree; their SHA-256 values are in the provenance file.
@@ -83,11 +88,12 @@ REPO = HERE.parents[5]
 EXP1 = REPO / "Projects" / "AgenticCapital" / "experiment1"
 CONFIG = "experiment1_v16.json"
 CONFIGS_SAME_RULES = ("experiment1_v16.json", "experiment1_v19.json", "experiment1_v20.json", "experiment1_v22.json")
-PIN = "13a63b9f15e3f4e1ec98b2bb3ec9c66de27f6a4e"
+PIN = "0a251523d607eb7674d4199e293110bfdb055c28"
 AS_FILES = {   # SHA-256 of agenticStats' files at PIN (fetched from PIN on 2026-11-30; equal to agenticStats' list)
     "agenticstats/__init__.py": "ddefd432d39f43970450f314cb5c8acc4f3b93e1ae8afe9de22bde2a8794d1ed",
     "agenticstats/inference/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "agenticstats/inference/cluster_bootstrap.py": "3af6cf980909d98ac954462310c96fdf7ef7430e8d2770f0a6ebbfba6ddaed84",
+    "agenticstats/inference/betting_ci.py": "57ef95b4bfb259e6ee2b580b0c790a4aca65bf018cc5e65f87df4d2941a3c754",
     "agenticstats/inference/bounded_mean.py": "a2a9e07735a72d2311df9cb3a4ac56370c85e35dbf293b9d84927ad123a1d5a8",
     "agenticstats/markets/__init__.py": "c7457aa90a53535e924981256dc4cf7a1ff1907cc65ea08151215cd30cbcbd16",
     "agenticstats/markets/double_auction.py": "ca22ad78934fba8c49b7827e74b39f835e08b819ee032e16a5626f4fc6d00f9a",
@@ -182,6 +188,16 @@ def load_agenticstats(src: str):
         if not Path(m.__file__).resolve().is_relative_to(src):
             sys.exit(f"d5_coverage: {m.__name__} was imported from {m.__file__}, not {src}")
     return bm, cb, da, dh
+
+
+def load_betting(src: str):
+    """agenticStats' betting_ci, after load_agenticstats has checked every pinned file (betting_ci.py included)."""
+    load_agenticstats(src)
+    src = Path(src).resolve()
+    from agenticstats.inference import betting_ci as bet
+    if not Path(bet.__file__).resolve().is_relative_to(src):
+        sys.exit(f"d5_coverage: {bet.__name__} was imported from {bet.__file__}, not {src}")
+    return bet
 
 
 def load_sim():
@@ -390,6 +406,7 @@ _POOLS = {}
 
 def _init_rep_worker(as_src, pool_files, truths):
     _W["bm"], _W["cb"], _W["da"], _W["dh"] = load_agenticstats(as_src)
+    _W["bet"] = load_betting(as_src)
     _W["files"], _W["truths"] = pool_files, truths
 
 
@@ -446,6 +463,33 @@ def _kl(x, L, kind, truth):
     lo = back(bm.bounded_mean_bound(y, BETA / 2, "lower"))
     hi = back(bm.bounded_mean_bound(y, BETA / 2, "upper"))
     return (bool(lo <= truth <= hi), True, hi - lo)
+
+
+DESC_B = 200   # B for the bootstrap that betting_ci computes beside its interval; D5 scores the run-3 bootstrap rows
+               # (computed separately at B) and ignores this one, and B does not affect the betting interval.
+
+
+def _bet_iv(iv, truth):
+    """A betting interval scored like the others: an empty interval is reported and misses; width NaN when empty."""
+    if iv is None:
+        return (False, False, float("nan"))
+    if iv.empty or iv.lo is None:
+        return (False, True, float("nan"))
+    return (bool(iv.lo <= truth <= iv.hi), True, iv.hi - iv.lo)
+
+
+def _bet_path(bp, truth):
+    """(band triple, pointwise triples, empty turns, band-empty turns) for a BettingPath."""
+    pw = []
+    for t in range(T):
+        lo, hi = bp.pointwise_lo[t], bp.pointwise_hi[t]
+        ok = not (np.isnan(lo) or np.isnan(hi))
+        pw.append((bool(ok and lo <= truth[t] <= hi), True, (hi - lo) if ok else float("nan")))
+    blo, bhi = bp.band_lo, bp.band_hi
+    okb = ~(np.isnan(blo) | np.isnan(bhi))
+    band = (bool(okb.all() and np.all((blo <= truth) & (truth <= bhi))), True,
+            float(np.nanmean(bhi - blo)) if okb.any() else float("nan"))
+    return band, pw, int(np.sum(bp.pointwise_empty)), int(np.sum(bp.band_empty))
 
 
 def _regime(b, t):
@@ -542,6 +586,18 @@ def _single_rep(args):
                                                     lower=bounds(L, "path")[0], upper=bounds(L, "path")[1]),
                                   np.array(tr["path"]))
     res["R5 sup-t band"] = band
+    bet = _W["bet"]
+    lA, uA = bounds(L, "A"); lD, uD = bounds(L, "D"); lP, uP = bounds(L, "path")
+    gA = bet.betting_mean(A, BETA, lower=lA, upper=uA, seed=r, key=key + "|A", B=DESC_B)
+    gD = bet.betting_mean(D, BETA, lower=lD, upper=uD, seed=r, key=key + "|D", B=DESC_B)
+    gP = bet.betting_path(path, BETA, GAMMA, lower=lP, upper=uP, seed=r, key=key + "|path", B=DESC_B)
+    res["R1 betting"] = _bet_iv(gA.interval, tr["A"])
+    res["R2 betting"] = _bet_iv(gD.interval, tr["D"])
+    res["R5 betting band"], bpw, pe, be = _bet_path(gP, np.array(tr["path"]))
+    rec["bet"] = {"R1 betting": (bool(gA.interval.empty), bool(gA.interval.uninformative)),
+                  "R2 betting": (bool(gD.interval.empty), bool(gD.interval.uninformative)),
+                  "R5 betting band": (be > 0, None), "pointwise_empty_turns": pe}
+    rec["bpw"] = bpw
     haz = {}
     for side in (() if idx is None else ("buyer", "seller")):
         pool = _pool(design)
@@ -583,6 +639,21 @@ def _pair_rep(args):
                                   np.array(ta["path"]) - np.array(tb["path"]))
     res["difference band"] = band
     rec["ex"] = ex
+    bet = _W["bet"]
+    lA, uA = bounds(L, "A"); lD, uD = bounds(L, "D"); lP, uP = bounds(L, "path")
+    gA = bet.betting_mean_difference(xa[0], xb[0], BETA, lower=lA, upper=uA, seed=r, key_a=ka + "|A", key_b=kb + "|A",
+                                     B=DESC_B)
+    gD = bet.betting_mean_difference(xa[1], xb[1], BETA, lower=lD, upper=uD, seed=r, key_a=ka + "|D", key_b=kb + "|D",
+                                     B=DESC_B)
+    gP = bet.betting_difference_path(xa[2], xb[2], BETA, GAMMA, lower=lP, upper=uP, seed=r, key_a=ka + "|path",
+                                     key_b=kb + "|path", B=DESC_B)
+    res["difference in A betting"] = _bet_iv(gA.interval, ta["A"] - tb["A"])
+    res["difference in D betting"] = _bet_iv(gD.interval, ta["D"] - tb["D"])
+    res["difference betting band"], bpw, pe, be = _bet_path(gP, np.array(ta["path"]) - np.array(tb["path"]))
+    rec["bet"] = {"difference in A betting": (bool(gA.interval.empty), bool(gA.interval.uninformative)),
+                  "difference in D betting": (bool(gD.interval.empty), bool(gD.interval.uninformative)),
+                  "difference betting band": (be > 0, None), "pointwise_empty_turns": pe}
+    rec["bpw"] = bpw
     return (da_, na, db_, nb), r, res, pw, regime, rec
 
 
@@ -642,6 +713,9 @@ def collect(singles, pairs, pool_files, truths, as_src, workers, reps):
                         a["haz"][(side, "bootstrap")][t].append(x[0])
                         a["haz"][(side, "GEE")][t].append(x[1])
             a["rec"].append(rec)
+            bp = a.setdefault("bpw", [[] for _ in range(T)])
+            for t in range(T):
+                bp[t].append(rec["bpw"][t])
         for key, r, res, pw, regime, rec in pool.imap_unordered(_pair_rep, jobs_p, chunksize=8):
             a = acc_p.setdefault(key, {"iv": {}, "pw": [[] for _ in range(T)], "rg": [[] for _ in range(T)], "rec": []})
             for k, v in res.items():
@@ -650,6 +724,9 @@ def collect(singles, pairs, pool_files, truths, as_src, workers, reps):
                 a["pw"][t].append(pw[t])
                 a["rg"][t].append(regime[t])
             a["rec"].append(rec)
+            bp = a.setdefault("bpw", [[] for _ in range(T)])
+            for t in range(T):
+                bp[t].append(rec["bpw"][t])
     return acc_s, acc_p
 
 
@@ -698,6 +775,22 @@ def _exact_record(recs, k):
             "bootstrap_beside_n": len(beside)}
 
 
+def _bet_record(recs, k):
+    """Share of replicates whose betting interval was empty, and uninformative (the whole range). For a band, "empty"
+    means at least one turn's band interval was empty, and the uninformative share is not measured (None)."""
+    e = [x["bet"][k] for x in recs]
+    u = [b for _, b in e if b is not None]
+    return {"empty_share": float(np.mean([a for a, _ in e])),
+            "uninformative_share": float(np.mean(u)) if u else None}
+
+
+def _bet_pointwise_row(design, stat, runs, a):
+    by = [_rate3(a["bpw"][t]) for t in range(T)]
+    return {"design": design, "statistic": stat, "runs": runs, "nominal": 1 - BETA, "by_turn": by,
+            "flag_turns": [t + 1 for t in range(T) if by[t]["n_scored"] and flag(by[t], 1 - BETA)],
+            "mean_pointwise_empty_turns": float(np.mean([x["bet"]["pointwise_empty_turns"] for x in a["rec"]]))}
+
+
 def results(acc_s, acc_p):
     out = []
     for (design, n), a in sorted(acc_s.items()):
@@ -709,10 +802,13 @@ def results(acc_s, acc_p):
                 x.update(_band_record(a["rec"]))
             if k in ("R1 interval", "R2 interval"):
                 x.update(_exact_record(a["rec"], k))
+            if k in ("R1 betting", "R2 betting", "R5 betting band"):
+                x.update(_bet_record(a["rec"], k))
             out.append(x)
         by = _pointwise(a)
         out.append({"design": design, "statistic": "R5 pointwise intervals", "runs": n, "nominal": 1 - BETA,
                     "by_turn": by, "flag_turns": [t + 1 for t in range(T) if by[t]["n_scored"] and flag(by[t], 1 - BETA)]})
+        out.append(_bet_pointwise_row(design, "R5 betting pointwise intervals", n, a))
         for (side, kind), turns in a["haz"].items():
             by = [_rate3(turns[t]) for t in range(T)]
             out.append({"design": design, "statistic": f"R6 hazard logit interval ({kind}), {side}s", "runs": n,
@@ -730,11 +826,14 @@ def results(acc_s, acc_p):
                 x.update(br)
             if k in ("difference in A", "difference in D"):
                 x.update(_exact_record(a["rec"], k))
+            if k in ("difference in A betting", "difference in D betting", "difference betting band"):
+                x.update(_bet_record(a["rec"], k))
             out.append(x)
         by = _pointwise(a)
         out.append({"design": label, "statistic": "difference path pointwise intervals", "runs": [na, nb],
                     "nominal": 1 - BETA, "by_turn": by,
                     "flag_turns": [t + 1 for t in range(T) if by[t]["n_scored"] and flag(by[t], 1 - BETA)]})
+        out.append(_bet_pointwise_row(label, "difference path betting pointwise intervals", [na, nb], a))
     return out
 
 
@@ -747,7 +846,11 @@ def cells(res):
             yield r, r["nominal"]
 
 
-def summary(res):
+def summary(res, kind=None):
+    """Flags over every scored cell; kind "bootstrap" or "betting" restricts to rows without or with "betting" in the
+    statistic's name (D5-PLAN section 5: the two are reported separately and never pooled)."""
+    if kind is not None:
+        res = [r for r in res if ("betting" in r["statistic"]) == (kind == "betting")]
     n_flag = expected = 0.0
     n_cells = 0
     for x, nom in cells(res):
@@ -764,7 +867,7 @@ def _f(v, d=3):
 
 
 def write_md(res, meta, truths, path):
-    sm = meta["flag_summary"]
+    sb, sg = meta["flag_summary_bootstrap"], meta["flag_summary_betting"]
     L = ["# D5 coverage study: the within-period-speed intervals in Experiment 1's markets", "",
          "Generated by `d5_coverage.py` (this folder) under D5-PLAN.md section 5 and the scoring of agenticStats D1",
          "revision 31, section 5, item 3. Synthetic: Experiment 1's rule-trader simulator under "
@@ -775,8 +878,13 @@ def write_md(res, meta, truths, path):
          f"variance 1 - n/{meta['pool_n']}, at most {1 - 1000 / meta['pool_n']:.2f}). Run time {meta['seconds']:.0f} s.", "",
          "A cell is flagged (FLAG) when its coverage with unreported intervals counted as misses, plus 2 Monte Carlo SE,",
          "is below nominal. Overcoverage is not flagged; conditional coverage never clears a flag. "
-         f"**Flags: {sm['flags']} of {sm['cells']} cells; expected by chance at nominal coverage: "
-         f"{sm['expected_by_chance_at_nominal']:.1f}** (an expectation only: cells are correlated). No flag is set "
+         f"**Non-betting rows (bootstrap rows, the bounded-mean bound and the hazard): {sb['flags']} of {sb['cells']} "
+         "cells flagged; "
+         f"expected by chance at nominal coverage: {sb['expected_by_chance_at_nominal']:.1f}. Betting rows: "
+         f"{sg['flags']} of {sg['cells']} cells flagged; expected by chance: {sg['expected_by_chance_at_nominal']:.1f}.** "
+         "The two are reported separately and never pooled (D5-PLAN section 5). The betting interval is the reported "
+         "one wherever it exists; the bootstrap, constant-turn and exact-set intervals are shown beside it (D5-PLAN "
+         "section 8). Expectations only: cells are correlated. No flag is set "
          "aside as chance. A flag at an application's run count is reported with that application's results as a "
          "limitation (D2 section 3.2); no interval is dropped and no setting is excluded because of one.", "",
          "## The designs' true values (pool means)", "",
@@ -840,6 +948,32 @@ def write_md(res, meta, truths, path):
         if "exact_share" in r:
             L.append(f"| {r['design']} | {r['statistic']} | {r['runs']} | {_f(r['coverage_misses_counted'])} | "
                      f"{_f(r['mean_width'], 4)} | {_f(r['exact_share'])} | {_f(r['bootstrap_beside_coverage'])} |")
+    pairs_bb = (("R1 interval", "R1 betting"), ("R2 interval", "R2 betting"), ("R5 sup-t band", "R5 betting band"),
+                ("difference in A", "difference in A betting"), ("difference in D", "difference in D betting"),
+                ("difference band", "difference betting band"))
+    idx = {(r["design"], json.dumps(r["runs"]), r["statistic"]): r for r in res if "by_turn" not in r}
+    L += ["", "## Betting intervals beside the bootstrap", "",
+          "Coverage (misses counted) and mean width of the bootstrap row and the betting row for the same design, run",
+          "count and statistic, with the shares of betting intervals empty (counted as misses) and uninformative (the",
+          "whole range, which covers trivially and counts as covered). For a band, empty means at least one turn's",
+          "interval was empty, and the uninformative share is not measured. Both rows are scored; their flags are in",
+          "the tables above.", "",
+          "| design | runs | statistic | bootstrap: coverage | bootstrap: width | betting: coverage | betting: width | "
+          "width ratio | betting empty | betting uninformative |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for (d, rn, st), r in sorted(idx.items(), key=lambda kv: (kv[0][0], kv[0][2], kv[0][1])):
+        for bs, bt in pairs_bb:
+            if st == bs and (d, rn, bt) in idx:
+                g = idx[(d, rn, bt)]
+                ratio = (g["mean_width"] / r["mean_width"]) if (g.get("mean_width") and r.get("mean_width")) else None
+                L.append(f"| {d} | {r['runs']} | {bs} | {_f(r['coverage_misses_counted'])} | {_f(r['mean_width'], 4)} | "
+                         f"{_f(g['coverage_misses_counted'])} | {_f(g['mean_width'], 4)} | {_f(ratio, 2)} | "
+                         f"{_f(g.get('empty_share'))} | {_f(g.get('uninformative_share'))} |")
+    L += ["", "## Betting pointwise rows: empty turns", "",
+          "The mean number of turns per replicate (of 20) at which the betting pointwise interval was empty; an empty",
+          "interval counts as a miss at its turn.", "", "| design | statistic | runs | mean empty turns |", "|---|---|---|---|"]
+    for r in res:
+        if "mean_pointwise_empty_turns" in r:
+            L.append(f"| {r['design']} | {r['statistic']} | {r['runs']} | {_f(r['mean_pointwise_empty_turns'], 3)} |")
     L += ["", "## Exact turns: R5 and difference bands", "",
           "| design | statistic | runs | coverage | mean exact turns (of 20) | replicates with every turn exact |",
           "|---|---|---|---|---|---|"]
@@ -891,8 +1025,9 @@ def main():
             "mixtures": {m: list(v) for m, v in MIX.items()},
             "shared_pool_seeds": "every design's pool uses the same seeds; a comparison's two settings can share a few "
                                  "seeds (about n_a * n_b / pool runs per replicate)",
-            "seconds": time.time() - t0, "quick": a.quick, "flag_summary": summary(res)}
-    print(json.dumps(meta["flag_summary"]), flush=True)
+            "seconds": time.time() - t0, "quick": a.quick,
+            "flag_summary_bootstrap": summary(res, "bootstrap"), "flag_summary_betting": summary(res, "betting")}
+    print(json.dumps({"bootstrap": meta["flag_summary_bootstrap"], "betting": meta["flag_summary_betting"]}), flush=True)
     if a.quick:
         from collections import Counter
         c = Counter()

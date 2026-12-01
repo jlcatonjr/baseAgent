@@ -100,7 +100,7 @@ D3's own coverage grid ($T = 8$, five buyers, equal gains) does not carry over t
 coverage study before reading any data. Its script is committed with this plan, before it is run, and its grid is
 final once committed, except for the run-2 additions recorded under "Run 1 and run 2" below, which were made after
 run 1's results and before any data was read. Every run's verdicts are reported. The latest run's are the ones
-attached to results (run 3's, since 30 November 2026), and each earlier flag that a later run clears is listed beside
+attached to results (run 4's, since 1 December 2026), and each earlier flag that a later run clears is listed beside
 it, with the method change that cleared it. No further design is added: any change after run 2's commit is recorded
 as §8 says.
 
@@ -187,7 +187,7 @@ as §8 says.
       tolerance of D2 §5, "Constant values" (`deviant_counts` of `mean_path_band`). That text is agenticStats'
       proposal; the tolerance used is the one in the pinned code, whether or not D2 adopts the text. The setting's statistic is the
       median of those 11 counts.
-    - **The grid's values.** The latest coverage run (run 3) computes the same statistic, with its pinned code's
+    - **The grid's values.** The latest coverage run (run 4) computes the same statistic, with its pinned code's
       tolerance, in every replicate of every mixture design and records
       its median over the 1,000 replicates, by design and run count (`median_late_deviants` on each mixture's "R5
       sup-t band" row of `d5-coverage.json`; difference rows carry a different statistic and are not used).
@@ -196,7 +196,8 @@ as §8 says.
       on the scale $\log(1 + x)$, with ties to the smaller $q$. If the setting's statistic is 0, it reads "constant",
       and no point is matched; if it exceeds the largest recorded value at that run count, it reads "outside the
       grid", and no point is matched.
-    - **Use.** Only the matched point's single-setting coverages, from that same run, (R1, R2 and R5, by turn and by regime) are shown, as
+    - **Use.** Only the matched point's single-setting coverages, from that same run, for both the bootstrap and the betting rows
+      (R1, R2 and R5, by turn and by regime) are shown, as
       the simulated case the setting most resembles, never as the setting's coverage. Its difference-band coverage
       (against ZI-U) is shown only for LS-U against ZI-U. This is descriptive only: nothing is rerun, and no interval or setting is dropped because
       of it.
@@ -212,23 +213,29 @@ as §8 says.
 - **How the verdicts are used.** A flag at an application's own run count is reported with that application's
   results as a limitation (D2 §3.2). No interval is dropped, and no setting is excluded, because of a flag. Every
   design uses rule traders only: no verdict, flagged or clean, establishes coverage for a language-model setting.
-  A verdict at a model's run count is reported as what the method does with rule traders at that run count. Run 3's
-  verdicts are reported with §8's caveat that the exact-set threshold was set partly on this grid.
+  A verdict at a model's run count is reported as what the method does with rule traders at that run count. Run 4's
+  verdicts are reported with §8's caveats: the bootstrap rows carry run 3's (the exact-set threshold was set partly
+  on this grid), and the betting rows carry the caveat that the method was adopted after run 3 exposed the failure on
+  this grid. Flags, and the number expected by chance, are reported separately for bootstrap rows and betting rows,
+  and never pooled. A betting interval that is uninformative (the whole range) covers trivially and counts as covered.
+  Each betting row's coverage is shown beside its empty share and its width (for the pointwise rows, the widths are
+  in the result JSON); for R1, R2 and the differences also its
+  uninformative share, and for the pointwise rows the mean number of empty turns.
 
 ## 6. Software
 
-- **The agenticStats commit:** `13a63b9f15e3f4e1ec98b2bb3ec9c66de27f6a4e`, on agenticStats' branch
-  `feat/wps-zero-se-exact` (the exact-set rule, which Jim adopted on 30 November 2026), sent by agenticStats on 30
-  November 2026 and pinned here before any data was read. It replaces `22be66b0` (the constant-turn change), which
-  run 2 used, and which replaced `53e11aaf` (the merge of agenticStats PR #68, D3 and D4), which run 1 used. Of the
-  eight files D5 imports, only `inference/cluster_bootstrap.py` differs from `22be66b0`; the script checks all eight
-  by SHA-256. The
+- **The agenticStats commit:** `0a251523d607eb7674d4199e293110bfdb055c28`, on agenticStats' branch
+  `feat/wps-zero-se-exact`, which adds the betting confidence interval (`inference/betting_ci.py`; Waudby-Smith and
+  Ramdas 2024), decided by Jim on 30 November 2026. It was sent by agenticStats on 1 December 2026 and pinned here
+  before any data was read. It replaces `13a63b9f` (the exact-set rule), which run 3 used; run 2 used `22be66b0` and
+  run 1 `53e11aaf`. D5 now imports nine files, the eight before plus `betting_ci.py`, and the script checks all nine
+  by SHA-256; the other eight are unchanged from `13a63b9f`. The
   commit was not yet merged to agenticStats' `main` when pinned. If it is merged as a different commit with the same
-  eight files, the pin moves to that commit, which is not a departure. If any of the eight files differs, D5 reruns
+  nine files, the pin moves to that commit, which is not a departure. If any of the nine files differs, D5 reruns
   its coverage study on run 2's grid, unchanged, and that rerun's verdicts are the ones attached to results. Both
   rules hold only before step 4 of §7; from then on D5 stays on the pinned commit, and any change
   is a departure (§8). The commit's source archive is kept outside the repository, with its SHA-256 recorded in the
-  provenance file of each run. Only the eight files are checked by hash; the script imports nothing else from
+  provenance file of each run. Only the nine files are checked by hash; the script imports nothing else from
   agenticStats, and those modules import only one another, numpy, scipy and the standard library. Only catalogued functions are used, at their recorded status.
 - **D5's own code** goes in `exploratory/within-period-speed/`: the coverage script, the analysis script and their
   tests. It runs D3's functions and adds no estimator of its own.
@@ -251,6 +258,27 @@ affects is reported. A change made after step 4 begins is also a departure in th
 §6 (moving the pin to a merged commit with the same files, and rerunning coverage if a file differs), applied before
 step 4, are recorded here with their date and commit, but are not departures.
 
+- **1 December 2026: the pin moves to `0a251523` (§6), and run 4 adds the betting interval.** agenticStats added
+  the betting confidence interval for bounded means (Waudby-Smith and Ramdas 2024) after D5's run 3 showed that the
+  exact-set rule does not fire for a varying majority with rare far-off runs; Jim decided it on 30 November 2026.
+  `cluster_bootstrap.py` and the other pinned files are unchanged, so run 3's rows are computed exactly as before.
+  Run 4 adds the betting interval beside every bootstrap statistic except the hazard, as scored rows of its own (R1,
+  R2, R5 pointwise and band, the differences in A and D, and the difference path pointwise and band), on the same
+  replicate draws, seeds and keys, with the share of betting intervals empty or uninformative recorded. An empty
+  betting interval counts as reported and missed. The grid and the flag rule are unchanged; the new rows add cells to
+  the betting flag count, reported separately from the bootstrap's. This is a departure under this plan, informed by run 3's coverage results; it was made before
+  step 4, so it is not one in D2's sense. Outcome knowledge held: runs 1 to 3's synthetic results, agenticStats'
+  coverage runs 8 and 9, and what the 30 November LS-U entry below lists; no turn-path file. Run 3's outputs are kept,
+  unchanged, as `coverage/d5-coverage.run3-13a63b9f.*`, and `compare_runs.py` lists the run-3 flags that run 4 clears
+  and the new betting cells; it also checks that every bootstrap row of run 4 reproduces run 3 exactly, and stops on
+  any difference.
+  - **Which interval leads, fixed before run 4.** D5 follows agenticStats' betting D2 text (at `0a251523`,
+    `references/plans/within-period-speed-betting-ci.d2-text.md`, SHA-256 `3b6d115a…`): the betting interval is the
+    reported one, and the bootstrap, constant-turn and exact-set intervals are descriptive, beside it. Both intervals
+    are reported for every statistic that has a betting interval, each with its own run-4 verdict, whichever leads;
+    the hazard has no betting interval and keeps the bootstrap. This choice is fixed in the commit that adds this
+    entry, before run 4 runs. A later change on this point,
+    in D2 or here, is a departure.
 - **30 November 2026: the pin moves to `13a63b9f` (§6), and run 3 is run.** `inference/cluster_bootstrap.py` differs
   from `22be66b0`: it adds the exact-set rule (where fewer than 10 runs differ from the median, the exact interval is
   reported and the bootstrap shown beside it). The commit was chosen after run 2's coverage results (and
