@@ -42,6 +42,9 @@ static size_t append_str(char *buf, size_t pos, size_t cap, const char *s) {
     while (*s && pos < cap) buf[pos++] = *s++;
     return pos;
 }
+/* "y N" benchmark cap, the same in the C, C++, Rust and Endo.js guests (tests/test_guest_y_cap.py). */
+#define Y_MAX_ITERS 1000000u
+
 /* Read the next unsigned integer from p[*pos..len), skipping any leading non-digits. */
 static uint32_t parse_uint(const uint8_t *p, size_t len, size_t *pos) {
     while (*pos < len && (p[*pos] < '0' || p[*pos] > '9')) (*pos)++;
@@ -92,9 +95,11 @@ bool exports_augmented_agent_step(void) {
             /* BENCHMARK action "y N": run N iterations of a 32-bit integer-mix loop IN C, then post
              * the result as a bid — a non-elidable capability sink (see wasm/bench/bench-compute.mjs).
              * The loop is byte-for-byte the same 4 ops as the Rust and Endo.js guests, so the sweep's
-             * slope isolates raw per-language compute. */
+             * slope isolates raw per-language compute. The reply is untrusted, so N is capped at Y_MAX_ITERS (1,000,000 = 50x bench-compute.mjs's W = 20,000) in all four
+             * guests alike: an out-of-range N cannot spin the guest (a liveness bound; tests/test_guest_y_cap.py checks parity). */
             size_t pos = 1;
             uint32_t n = parse_uint(ret.ptr, ret.len, &pos);
+            if (n > Y_MAX_ITERS) n = Y_MAX_ITERS;
             uint32_t h = (uint32_t)(here.x * 73856093u) ^ (uint32_t)(here.y * 19349663u) ^ 0x9e3779b9u;
             for (uint32_t i = 0; i < n; i++) { h ^= h << 13; h ^= h >> 17; h ^= h << 5; h *= 0x9e3779b1u; }
             baseagent_abm_market_own_handle_t mkt_own = baseagent_abm_market_get_handle();

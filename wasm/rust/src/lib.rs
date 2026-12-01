@@ -59,6 +59,9 @@ mod bindings;
 use bindings::baseagent::abm::{locale, market, model_access};
 use bindings::Guest;
 
+/// "y N" benchmark cap, the same in the C, C++, Rust and Endo.js guests (tests/test_guest_y_cap.py).
+const Y_MAX_ITERS: u32 = 1_000_000;
+
 /// The unit struct the world export is implemented on. It holds NO fields: an augmented agent's
 /// endowment is the world's imports, not any captured state — the strongest possible statement of
 /// "authority = imports, nothing ambient".
@@ -109,7 +112,9 @@ impl Guest for Component {
                 // BENCHMARK action "y N": run N iterations of a 32-bit integer-mix loop IN RUST, then
                 // post the result as a bid — a non-elidable capability sink (wasm/bench/bench-compute.mjs).
                 // Same 4 ops as the C and Endo.js guests, so the sweep's slope isolates raw compute.
-                let n = nums.next().unwrap_or(0);
+                // The reply is untrusted, so N is capped at Y_MAX_ITERS (1,000,000 = 50x bench-compute.mjs's W = 20,000) in all four
+                // guests alike: an out-of-range N cannot spin the guest (a liveness bound; tests/test_guest_y_cap.py checks parity).
+                let n = nums.next().unwrap_or(0).min(Y_MAX_ITERS);
                 let mut h: u32 = here.x.wrapping_mul(73856093) ^ here.y.wrapping_mul(19349663) ^ 0x9e37_79b9;
                 for _ in 0..n {
                     h ^= h << 13;

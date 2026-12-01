@@ -34,6 +34,9 @@ import { maybeHarden } from "../../ports/endojs/core/harden.mjs";
  *   "m X Y" move · "b P" post bid · "a P" post ask · "y N" benchmark compute · "d" die · else stay.
  * FAIL-CLOSED: a refused / rate-limited / unavailable ask → STAY (return true), matching the reference.
  */
+// "y N" benchmark cap, the same in the C, C++, Rust and Endo.js guests (tests/test_guest_y_cap.py).
+export const Y_MAX_ITERS = 1_000_000;
+
 export class AugmentedAgent extends Agent {
   step() {
     // POLA locale read: THIS agent's own cell — never the whole grid.
@@ -71,7 +74,9 @@ export class AugmentedAgent extends Agent {
         // wasm/bench/bench-compute.mjs). Same 4 ops (Math.imul + shifts) and same `(here.x, here.y)`
         // hash seed as the C and Rust guests, so the sweep's slope isolates this engine's raw integer
         // compute against the AOT-compiled guests.
-        const n = nums.length ? nums[0] : 0;
+        // The reply is untrusted, so N is capped at Y_MAX_ITERS (1,000,000 = 50x bench-compute.mjs's W = 20,000) in all four
+        // guests alike: an out-of-range N cannot spin the guest (a liveness bound; tests/test_guest_y_cap.py checks parity).
+        const n = Math.min(nums.length ? nums[0] : 0, Y_MAX_ITERS);
         let h = (Math.imul(here.x, 73856093) ^ Math.imul(here.y, 19349663) ^ 0x9e3779b9) | 0;
         for (let i = 0; i < n; i++) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h = Math.imul(h, 0x9e3779b1); }
         this.cap("market").postBid((h >>> 0) % 1000);
