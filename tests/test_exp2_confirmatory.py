@@ -47,21 +47,21 @@ def test_a_plan_is_ready_only_with_caps_that_cover_each_setting(R):
     """@abm-methodology-expert B2: a per-setting cap at least its worst-case run and within the approval's."""
     p = R["plan"]
     assert p["draft_not_ready"] is True and p["approval_cap_unset"] is True
-    # the battery freeze (D5-11, D5-12): the configuration's own plan is ready, its drain within the 48 h limit
-    assert p["frozen_ready"] is True and 44.7 < p["frozen_drain_hours"] < 44.9
+    # the counts (D5-17, D5-18): the configuration's own plan is ready, its drain at 48/12 within the 96 h limit
+    assert p["frozen_ready"] is True and 88.4 < p["frozen_drain_hours"] < 88.5
     assert "below its worst-case run" in p["cap_below_worst_run"][0]
     assert "above spend_cap_usd_per_run" in p["cap_above_approval"][0]
     assert p["ready"] is True and p["plan_total"] is True
 
 
 def test_a_rederived_bound_past_the_drains_limit_refuses_the_frozen_plan(R):
-    """The methodology review of #547, finding 4 (a rule proposed, pending the PI): if the planning pilot's re-derived
-    bound pushes the worst-case drain past drain_deadline_hours at B = 3, the confirmatory plan is refused until B drops
-    to the largest value whose drain fits (here medium at 40 s: 49.2 h at B = 3, 44.1 h at B = 2)."""
+    """The methodology review of #547, finding 4 (the PI accepted the rule, D5-18): if a re-derived bound pushes the
+    worst-case drain past drain_deadline_hours at B = 12, the confirmatory plan is refused until B drops to the largest
+    value whose drain fits (here medium at 44 s: 101.2 h at B = 12, 95.9 h at B = 11, within 96 h)."""
     p = R["plan"]
     ready, hours, why = p["rederived_over"]
-    assert ready is False and hours == 49.2 and "the drain's time limit 48 h is shorter than its worst case 49.2 h" in why[0]
-    assert p["rederived_b2"] == [True, 44.1]                         # JSON: a list
+    assert ready is False and hours == 101.2 and "the drain's time limit 96 h is shorter than its worst case 101.2 h" in why[0]
+    assert p["rederived_b11"] == [True, 95.9]                         # JSON: a list
 
 
 def test_cells_settings_profiles_and_families(R):
@@ -105,7 +105,8 @@ def test_the_approval_must_name_the_plan_and_its_security_row(R):
     assert "recomputed now differs" in v["scope_differs"]
     assert "the plan is not ready" in v["not_ready"]
     assert "malformed confirmatory scope" in v["malformed"]
-    assert "is a draft" in v["draft"]                             # require_paid_exp2 runs first, unchanged
+    assert "declares no framework commit" in v["draft"]           # require_paid_exp2 runs first (draft false since the
+    # counts, EP8: the harness block waits for the signed v1.3.0 tag)
     assert "needs a terminal" in v["no_terminal"]
 
 

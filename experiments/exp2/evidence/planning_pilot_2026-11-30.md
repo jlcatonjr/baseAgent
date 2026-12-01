@@ -40,7 +40,7 @@ The maxima are a 60-second client timeout followed by a retry. Applied to all 3,
 reasoning-off run at about 53 hours, so the 48-hour drain would fail at every number of blocks in flight (133 h at 3,
 97.5 h at 1). The operator set the bound at the larger of the probe's value and the pilot's p99.9 (D5-17), a departure
 from "the worst observed" that the PI may overrule. With it the worst-case drain at 48 workers and 3 blocks is
-**45.3 h**, within 48 h, so B stays 3.
+**45.4 h**, within 48 h, so B stays 3.
 
 ## The counts (X15; registration §9)
 
@@ -78,12 +78,25 @@ Awake run hours per cell (median / maximum): reasoning-off 0.2–0.5 / up to 3.8
 At the pilot's $2.38 a block, 175 blocks cost about **$417**. The plan's total of per-run caps is $6,790 (8 cells at
 $1.10 and 4 at $7.50, per block); the ledger reserves each call's worst case before it is sent.
 
+## Amended after the PI's answers (D5-18, 30 November 2026)
+
+- **The level:** the PI's ruling of 29 November 2026 stands: a drain limit of **96 hours** with **12 blocks in
+  flight** (48 workers). The 48-hour limit and 3 blocks used above are superseded. With the D5-17 bounds the
+  worst-case drain at 48/12 is **88.4 h**, within 96.
+- **The X23 calendar at the runs' level (48/12):** median **3.6 days**, 90th percentile 3.7 (same method, same
+  draws, 175 blocks). All four medium cells stay.
+- **Accepted by the PI:** D5-17 (the bound) and the count of **175 blocks**. The spending is approved separately, on
+  the final plan, its hash and its cap.
+- The configuration carries these values from the counts PR (EP8): `drain_deadline_hours` 96,
+  `confirmatory.blocks_in_flight` 12, the bounds, and `draft` false.
+
 ## Pending
 
-The PI's word on D5-17 (the bound) and on the count; the departure to 3 blocks (D5-11); the two proposed rules (the
-calendar's method, used here, and B re-derived from the pilot's bounds). Then the re-freeze (bounds) and the counts PR
-(`draft: false`), the final registration, v1.3.0, and the D26 for the confirmatory runs.
+Answered by the PI (D5-18, above). Next: the counts PR (`draft: false`), the final registration, v1.3.0, and the D26
+for the confirmatory runs.
 
 Reproduce: `python3 -I experiments/exp2/planning_counts.py tmp/exp2-planning-pilot/journals/e118adf8208d
 experiments/exp2/evidence/planning_pilot_2026-11-30.rule_arms.json --sleep 2026-11-30T03:19:43 2026-11-30T06:41:11`
-(from the operator's main checkout, which holds the journals).
+(from the operator's main checkout, which holds the journals). It prints the counts, the per-call bounds (D5-17, the
+sleep-spanning calls excluded), the worst-case drain and the X23 calendar at the level given by `--workers` and
+`--blocks-in-flight` (default 48 and 12, the PI's level; `--blocks-in-flight 3` gives the 11.7 days above).

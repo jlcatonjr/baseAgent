@@ -174,11 +174,11 @@ def test_the_gate_accepts_a_matching_exp2_approval(staged):
     assert rec["template_pins"]["zic-script-tool"].tools and rec["template_pins"]["zic-script"].draws == "live"
 
 
-def test_the_frozen_configuration_is_still_refused_as_a_draft():
+def test_the_counted_configuration_is_still_refused_without_its_harness():
     """The battery freeze (E2-4, EP5, 28 Nov 2026) empties pending_decisions and fills the pins, the interpreter and
-    the spend cap; `draft` stays true until the counts (E2-6), and the harness block waits for the signed tag (B10)."""
+    the spend cap; the counts (E2-6, EP8) set `draft` false; the harness block waits for the signed tag (B10)."""
     skel = json.loads(SKELETON.read_text())
-    assert skel["draft"] is True and skel["pending_decisions"] == []
+    assert skel["draft"] is False and skel["pending_decisions"] == []
     assert set(skel["script"]["pins"]) == set(skel["cells"]) and skel["script"]["python"] == "3.12.7"
     assert all(p["tools"] is False and p["draws"] == "aligned" and len(p["template_sha256"]) == 64
                for p in skel["script"]["pins"].values())
@@ -188,7 +188,7 @@ def test_the_frozen_configuration_is_still_refused_as_a_draft():
     cid = {"identity": ID.EXP2_SCHEMA, "config": hashlib.sha256(SKELETON.read_bytes()).hexdigest()}
     sci = types.SimpleNamespace(CONFIG_PATH=str(SKELETON), CODE_ID=cid, compose_identity=lambda: cid,
                                 FRAMEWORK_SOURCE="installed")
-    with pytest.raises(RuntimeError, match="is a draft"):
+    with pytest.raises(RuntimeError, match="declares no framework commit"):
         ID.require_paid_exp2(sci)
 
 
