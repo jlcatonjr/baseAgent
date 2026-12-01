@@ -37,7 +37,7 @@ included; the probe's definition), over every period of all ten blocks, the six 
 | medium | 49,805 | 36.352 s | 94.7 s | 35.829 s | **36.352 s** |
 
 The maxima are a 60-second client timeout followed by a retry. Applied to all 3,000 calls of a run, they put a single
-reasoning-off run at about 53 hours, so the 48-hour drain would fail at every number of blocks in flight (133 h at 3,
+reasoning-off run at about 67 hours, so the 48-hour drain would fail at every number of blocks in flight (133 h at 3,
 97.5 h at 1). The operator set the bound at the larger of the probe's value and the pilot's p99.9 (D5-17), a departure
 from "the worst observed" that the PI may overrule. With it the worst-case drain at 48 workers and 3 blocks is
 **45.4 h**, within 48 h, so B stays 3.

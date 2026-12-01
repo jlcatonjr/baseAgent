@@ -1452,7 +1452,8 @@ BREACH_POLICIES = ('stop', 'retry')
 
 
 def breach_policy():
-    """`llm.breach_policy.mode` (D5-19, the operator's proposal of 30 Nov 2026, pending the PI): 'stop' (absent: X19 and
+    """`llm.breach_policy.mode` (D5-19, the operator's proposal of 30 Nov 2026, approved by the PI on 1 Dec 2026 with his
+    threshold, breach_halt): 'stop' (absent: X19 and
     X26 as registered; a breach stops its run, drains and halts) or 'retry' (a reasoning-off reply that carries
     reasoning is a failed attempt: its receipt is kept as evidence, counted per cell, and the decider retries the
     call under the infrastructure retries; when they run out the run takes the provider-stop path, STOPPING_RULES
@@ -1465,7 +1466,7 @@ def breach_policy():
 
 def breach_halt():
     """D5-19 as the PI approved it (1 Dec 2026): under 'retry', a cell whose breaches reach `halt_min` and exceed
-    `halt_share` of its calls stops the run as X19 and X26 have it (drain, then halt until the PI rules), so retrying
+    `halt_share` of its receipts (replies and errors) stops the run as X19 and X26 have it (drain, then halt until the PI rules), so retrying
     never hides a provider that switched reasoning on. Returns (halt_share, halt_min); both are required under 'retry'
     and refused when missing or malformed (fail-closed). None under 'stop'."""
     if breach_policy() != 'retry':
@@ -2300,7 +2301,7 @@ STOPPING_RULES = {
             "stops every run in flight. A block in flight at a full stop counts for no family, is reported apart, by "
             "cause, and is not rerun."),                 # X19 as amended, final (the PI, 24 Nov 2026, evening)
     'breach': 'the breached run is never rerun; its block leaves that cell\'s family only (X26)',
-    'breach_retry': ('in the confirmatory runs, under llm.breach_policy.mode "retry" (D5-19, pending the PI): a reasoning-off reply that carries '
+    'breach_retry': ('in the confirmatory runs, under llm.breach_policy.mode "retry" (D5-19, the PI, 1 Dec 2026): a reasoning-off reply that carries '
                      'reasoning is a failed attempt, never applied: its receipt keeps the reply\'s meta as evidence and '
                      'is counted per cell (breach_retries_by_cell), and the call is retried under llm.infra_retries; '
                      'when the retries run out the run takes provider_stop (resumed from its journal, then lost). It '

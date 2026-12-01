@@ -400,9 +400,11 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # All three re-recorded again for D5-19 (30 Nov 2026): the configuration gains llm.breach_policy (retry) and the
 # driver's STOPPING_RULES gain 'breach_retry'.
 # Re-recorded for the PI's D5-19 threshold (1 Dec 2026): llm.breach_policy halt_share and halt_min, and the rule text.
-PILOT_PINNED = "3715670bda3ce130e22bcd1c07f72527e9b8b15885fbdba3828277bdc1529cd6"
-CONF_SHAPE = "b4dd2cd615e4d506ca355ffe87135402074250309497e48a248d8d1f646888e5"
-CONF_PINNED = "cd7c439fbb7495d190d24d5689f7ba6123469c6a87888e94a95b80bc0ec9eaa1"
+PILOT_PINNED = "8c2889d5faaa7bd6f8afd62161605d2fc1f2fcc73d3d42df28ae16219e23db48"
+# All three re-recorded for the final registration (EP6b, 1 Dec 2026): the registration (a confirmatory gate source),
+# the configuration's version and settings note, and the driver's breach texts (STOPPING_RULES).
+CONF_SHAPE = "a3509abc2beb863c44d916d8bff1e2597bfdda4cc6133840ffc7cd13c618dd33"
+CONF_PINNED = "d15f8d27f6ec5e2550172bd2bd3b3b2cc920d84c3aa03658cc9db8c51ed6bcd1"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
