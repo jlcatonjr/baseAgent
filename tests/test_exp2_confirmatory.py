@@ -359,3 +359,32 @@ def test_e2_14_an_interrupt_stops_every_set(R):
     assert e["interrupt"] == "raised" and e["interrupt_stopped"].startswith("the pilot stopped: KeyboardInterrupt")
     assert e["interrupt_extra_reserves"] <= 16                       # the two sets' workers, at most one call each
     assert e["interrupt_no_secret"] is True
+
+
+def test_d5_19_a_breach_under_retry_is_a_counted_failed_attempt_not_a_stop(R):
+    """D5-19 (the operator, pending the PI): under llm.breach_policy 'retry' a reasoning-off reply that carries reasoning
+    is counted and retried; the runner neither drains nor halts, and every block closes."""
+    b = R["breach_retry"]
+    o = b["once"]
+    assert o["mode"] == "retry" and o["breaches"] == [] and o["state"] == "running" and o["stopped"] == ""
+    assert o["statuses"] == ["closed"] and o["block6"] is True and o["halts"] == {}
+    assert sum(o["retried"].values()) == 1
+
+
+def test_d5_19_retries_that_run_out_take_the_provider_stop_path(R):
+    """Every reply breaches: each reasoning-off run makes 3 attempts per decision over its first and 3 resumed sessions
+    (12 breach receipts), is lost, and its block leaves the families that need it; the runner does not halt."""
+    a = R["breach_retry"]["always"]
+    off = ["LC-0", "LC-N", "LC-R", "LC-V", "LU-0", "LU-N", "LU-R", "LU-V"]
+    assert a["breaches"] == [] and a["state"] == "running" and a["stopped"] == ""
+    assert a["retried"] == {c: 12 for c in off} and a["failures"] == [f"7/{c}" for c in off]
+    assert a["complete"]["primary"] == [] and a["complete"]["secondary (X16, X23)"] == [7]
+    assert "must be one of ('stop', 'retry')" in R["breach_retry"]["unknown_mode"]
+
+
+def test_d5_19_retry_never_reopens_a_halted_run_and_governs_the_confirmatory_runner_only(R):
+    """@security (30 Nov 2026), conditions (b) and (c)."""
+    b = R["breach_retry"]
+    assert b["halted_refused"] and "a stopped run is not resumed" in b["halted_refused"]
+    assert b["retried_receipt_resumes"] is True
+    assert b["pilot_gate_mode"] == ["stop", "retry"]                 # JSON: a list

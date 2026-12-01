@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "Projects/AgenticCapital/experiment2/sim"))
 
 import ac_sim_exp2 as S                                                       # noqa: E402  (binds the production layer)
+S.CFG['llm']['breach_policy'] = {'mode': 'stop'}   # these checks test the registered breach rule; D5-19's
+#   'retry' (the configuration's) is checked on its own (breach_retry_checks in exp2_confirmatory_child.py)
 from baseagent.production import decider as DC, llm_runner as LR             # noqa: E402
 from baseagent.production import identity as ID                              # noqa: E402
 
