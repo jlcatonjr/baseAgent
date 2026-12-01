@@ -1,13 +1,15 @@
-# Experiment 2: registration draft (from the PI's answers of 19 to 25 November 2026)
+# Experiment 2: registration (from the PI's answers of 19 November to 1 December 2026)
 
-*Draft 5 · 26 November 2026 · not registered · the plan is P01 (`../../integration/remaining-items-2026-11-16/`)*
+*Final · 1 December 2026 · registered at the counts (EP6b), before any confirmatory run · the plan is P01
+(`../../integration/remaining-items-2026-11-16/`); draft 5 of 26 November 2026, amended as recorded below*
 
 This draft lays out the PI's answers to X1–X28 and to draft 3's items (rows D3-01–D3-15 and E3-A–E3-C; record:
 `decisions.csv` in that folder; his emails: `../../integration/kevin-answers-2026-11-19/`), the operator's decisions of
 25 November 2026 (X29–X32), and the configuration (`../config/experiment2_v0.json`) as the sections a registration
-needs. **OPEN** marks what is not yet decided. Under
+needs. **OPEN** marked what was not yet decided; in this final version nothing is open for the confirmatory runs
+(§13), and the drafts' history is kept below. Under
 X28 the registration's content (the cells, the contrasts, the settings, the stopping and breach rules) is the PI's, as
-are the counts (X15) and the breach threshold (X26). Where this draft offers something not yet decided, it is an OPEN
+are the counts (X15) and the breach rule (X26, replaced by D5-19, §9). Where this draft offers something not yet decided, it is an OPEN
 question for the PI with its options; at most one option is marked as the agents' recommendation, with the reason.
 Nothing here comes from Experiment 1's LLM-arm results (D9). Experiment 2's runs are never pooled with Experiment 1's
 prose-prompt runs.
@@ -70,6 +72,19 @@ and D4-07):
 - §13: a question for the PI before the planning pilot (the X23 calendar's level); the seed rule's integer listed as
   open (EP6).
 
+**The final registration** (EP6b, 1 December 2026; the planning pilot of 29–30 November, plan `e118adf8`; rows
+D5-14–D5-21; evidence `../../../../experiments/exp2/evidence/planning_pilot_2026-11-30.md`):
+- §2: the calendar's method and order approved (D5-18); the cut computed at the PI's level, 48 workers with 12 blocks:
+  3.6 days, so all four medium cells stay.
+- §8: the seed rule's integer, 20261201 (D5-21).
+- §9: the counts, 175 blocks (D5-18); the per-call bounds re-derived from the pilot (D5-17); the PI's level and drain
+  limit, 48 with 12 blocks and 96 hours (D5-18); the breach rule, retry with the PI's threshold (D5-19); X30's
+  threshold, 1% (D5-20).
+- §11: the pilot's sets as run (D5-16) and the confirmatory blocks in flight.
+- §12: the departures recorded; the first now records B lowered to 3 at the freeze and then set to 12 by the PI.
+- §13: nothing open for the confirmatory runs. D5-19–D5-21 reached the operator relayed; the PI's own D26 for the
+  confirmatory runs names them (@security, 1 December 2026).
+
 ## 1. Question and target patterns (E-DOC-04)
 
 A1's question, "do LLM traders act like zero-intelligence traders", asked with the ZI trader's own information. Each
@@ -107,19 +122,24 @@ times make four unworkable, the rules-stated pair (LC-R-M, LU-R-M) is dropped be
   1. compute the count with all twelve cells, every secondary contrast at 1.25%, using the upper bound and the loss
      allowance (§9);
   2. compute the confirmatory runs' calendar from that count, at the clean level, from the pilot's times (which level,
-     and how, is open for the PI before the planning pilot: §13, item 1);
+     and how: decided, D5-15 and D5-18; §12, item 4);
   3. if that calendar is over four weeks, drop the rules-stated pair and recompute the count with the two remaining
      secondary contrasts at 2.5%; otherwise keep all four.
 - **The sequence is confirmed (D4-07, the PI, 25 November 2026):** the pilot's variance enters the cut through the
   count (step 1), as well as its times; the pilot's effect estimates do not.
-- **How the calendar is computed (proposed, pending the PI):** by simulating the confirmatory schedule (W = 48,
-  B = 3, blocks in plan order, each block's runs queued as X19 has them) from the pilot's per-run times, not from the
-  pilot's elapsed time, because the pilot runs ten blocks in flight in two sets and so finishes blocks at a different
-  rate. Per-call times carry over between levels: in the throughput probe, medium's seconds per call were flat across
+- **How the calendar is computed (approved by the PI, D5-18, 30 November 2026):** by simulating the confirmatory
+  schedule (W = 48, B at the runs' level, blocks in plan order, each block's runs queued as X19 has them) from the pilot's per-run times, not from the
+  pilot's elapsed time, because the pilot ran in two sets with one block in flight each (D5-16) and so finished
+  blocks at a different rate. Per-call times carry over between levels: in the throughput probe, medium's seconds per call were flat across
   the levels (p50 7.7–8.4 s and p95 13.5–14.7 s at every stage, 8 to 48 workers).
-- **The order (proposed, pending the PI):** (i) re-derive the per-call bounds from the pilot's runs (§9); (ii) fix B
-  (§9: the largest value whose worst-case drain fits the 48 hours); (iii) compute the calendar at that W and B, as
-  above; (iv) make the cut (step 3).
+- **The order (approved by the PI, D5-18):** (i) re-derive the per-call bounds from the pilot's runs (§9); (ii) fix B
+  (§9: the largest value whose worst-case drain fits the drain's limit); (iii) compute the calendar at that W and B,
+  as above; (iv) make the cut (step 3).
+- **The cut (EP8, 30 November 2026):** with all twelve cells the count is 175 blocks (§9). The simulated calendar at
+  the PI's level, 48 workers with 12 blocks in flight (D5-18), is 3.6 days (median of 500 draws; 90th percentile
+  3.7), each LLM run's time drawn from that cell's ten pilot runs, awake time only (§12). That is under four weeks, so
+  **all four medium cells stay**, each secondary contrast at 1.25%. The pilot's effect estimates played no part
+  (`experiments/exp2/planning_counts.py`; it reports variances, times and counts only).
 
 **X21, ruled `choose` (the operator, 19 November 2026; the PI's question):** `<w>` = `choose`. The code is shown as it
 runs, draw included, and the model chooses the menu price it expects to give the trader the highest earnings this
@@ -260,7 +280,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - **Report-only (D3-01, the PI, 25 November 2026):** reported per cell, gating nothing. A gate's pass rule (D3-02)
     is therefore moot.
   - **The screen and X26 (D3-03):** reasoning found in a `none` cell during the screen counts toward the X26 breach
-    evidence, beside the planning pilot's count, from which the threshold's number is set (§9).
+    evidence, beside the planning pilot's count (none; §9). X26's threshold was replaced by the breach rule (D5-19, §9).
 
 ## 8. Outcomes and analysis (X13, X14, X16)
 
@@ -312,7 +332,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     differences; otherwise 100,000 random sign assignments drawn with replacement, the p-value being (1 + the number at
     least as extreme, in absolute mean) / (1 + 100,000), two-sided. At 100,000 resamples a p-value near 1.25% carries
     a Monte Carlo standard error of about 0.035 percentage points. An alternative is 1,000,000 resamples.
-  - **The seed rule:** one integer fixed and recorded in the registration at the freeze, before any confirmatory run.
+  - **The seed rule:** one integer fixed and recorded in the registration at the freeze, before any confirmatory run:
+    **20261201** (D5-21, the PI, 1 December 2026; a date chosen before any confirmatory data existed).
     For each contrast, the bytes are the UTF-8 encoding of `"<integer>|<contrast name>"` (for example
     `"<integer>|LU-0-M vs ZI-U"`); the seed is the first 8 bytes of their SHA-256 digest, read as a big-endian unsigned
     integer; the generator is NumPy's PCG64 with that seed. Each contrast's draws are then fixed, independent of the
@@ -340,8 +361,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   contrast, at 80% power, at the registered level.
 - **Planning pilot:** on fresh seeds, never Experiment 1's, at least 10 blocks, with the four reasoning-on cells
   (X23, X25). It estimates run-to-run variance only, and its runs are excluded from the confirmatory analysis.
-- **Counts (X15):** fixed before any confirmatory run, with a floor of 100 runs per cell. The numbers wait for the
-  planning pilot. The procedure (D3-13, accepted by the PI on 25 November 2026, with two additions (three requests)):
+- **Counts (X15):** fixed before any confirmatory run, with a floor of 100 runs per cell; set at 175 blocks
+  (below). The procedure (D3-13, accepted by the PI on 25 November 2026, with two additions (three requests)):
   - the contrast with the largest required n sets the count;
   - the variance is that of the paired differences (the registered contrasts are within-block; DESIGN-E2-13 §12),
     with each cell's own variance shown beside it;
@@ -350,6 +371,16 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   - the PI's additions: the bound's confidence level is fixed now, the count allows for expected losses, and the
     registration says whether a reasoning-on contrast may set the count for all twelve cells. The three proposals
     follow.
+- **The counts (EP8, accepted by the PI on 30 November 2026, D5-18): 175 blocks**, every block running all twelve
+  cells. From the planning pilot's ten blocks (k = 10 in every family; every block complete in every family, so each
+  L_f takes its 5% floor): the primary family's largest n is 166 (LU-R against LU-0; SD of the paired differences
+  0.0778, σ_U 0.1144), so ⌈166/0.95⌉ = 175; the secondary family's is 135 (LC-R-M against LC-0-M), 143 blocks. The
+  per-contrast SDs, bounds and counts are in `experiments/exp2/evidence/planning_pilot_2026-11-30.md`.
+  - **A full stop and the count:** a full stop abandons every block in flight, up to 12 at the PI's level, and
+    abandoned blocks are outside L_f by design (above). One full stop could therefore leave about 163 complete blocks,
+    below 166. Unless the runs resume under the PI's replacement rule, the achieved power is then reported, for each
+    contrast at its family's achieved number of complete blocks, at its registered α, with the pilot's σ_U, by the
+    paired t-test's power at 3 points (`experiments/exp2/planning_counts.py`, `t_power`).
 - **The upper bound's confidence level (D4-02, the PI, 25 November 2026: (a), 90%):** a one-sided 90% chi-square upper
   bound on each contrast's SD of paired differences, σ_U = s·√((k − 1)/χ²_{0.10, k−1}), where s is the pilot's SD and
   k the number of pilot blocks complete for that contrast's family. The count is then n = ((z_{1−α/2} + z_{0.80})·σ_U
@@ -436,11 +467,16 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   probe (X28). **Set at the freeze (D5-11):** the probe's worst observed seconds per successful call, 15.031 s at
   `none` and 35.829 s at `medium` (the X27 probe at plan `0d2082c1`), **provisional**, because the probe reached only
   early periods: they are re-derived from every period of the planning pilot's runs, and the larger value is set
-  before the counts. At 48 workers with 3 blocks in flight the worst-case drain is 44.8 hours, within the 48-hour
-  limit; at 12 blocks in flight it would be 87.6 hours.
-  - **If the re-derived bound breaks the limit (proposed, pending the PI):** if the bound re-derived from the
-    planning pilot puts the worst-case drain past 48 hours at B = 3, B drops, before the counts, to the largest value
-    whose drain fits. The code already refuses such a plan: it is not ready while `drain_deadline_hours` is below its
+  before the counts.
+  - **Re-derived at the counts (D5-17, the operator's, accepted by the PI on 30 November 2026, D5-18):** the larger
+    of the probe's value and the planning pilot's 99.9th percentile per setting, over every period of all ten blocks
+    (74,416 reasoning-off and 49,805 medium successful calls): **15.031 s at `none`** (the pilot's p99.9 was 14.362 s)
+    and **36.352 s at `medium`**. A departure from "the worst observed" (§12).
+  - **The PI's limit and level (D5-18; the PI's ruling of 29 November 2026):** `drain_deadline_hours` **96**, with
+    **12 blocks in flight**. The worst-case drain at 48 workers with 12 blocks is **88.4 hours**, within 96.
+  - **If the re-derived bound breaks the limit (approved by the PI, D5-18):** if the bound re-derived from the
+    planning pilot puts the worst-case drain past the limit, B drops, before the counts, to the largest value whose
+    drain fits. At the bounds above it does not: B stays 12. The code already refuses such a plan: it is not ready while `drain_deadline_hours` is below its
     computed worst case (`tests/test_exp2_confirmatory.py::test_the_drains_limit_covers_its_worst_case` and
     `::test_a_rederived_bound_past_the_drains_limit_refuses_the_frozen_plan`).
   - Under D3-07 (below) the worst case also counts a run's resumes and their pauses. Time the operator has paused the runner (below) does not count toward the limit (D5-04).
@@ -472,12 +508,13 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
   freeze; in the pilot, run as two sets under X29, the level is split between the sets. If the pilot shows it isn't clean, it may be lowered, never raised, before the counts are set.
   - **The probe's result (plan `0d2082c1`, 28 November 2026):** every stage clean (8, 16, 24, 32 and 48 workers); the
     highest clean level is 48 workers with 12 blocks in flight.
-  - **The confirmatory level (the operator, D5-11):** 48 workers with **3 blocks in flight**
-    (`llm.concurrency.confirmatory`), so that the worst-case drain (above) stays within the PI's 48 hours. X27 does
-    not cover this: it lowers the level only if the pilot shows it isn't clean. It is recorded in §12 as a departure,
-    pending the PI's written approval.
-  - Three blocks hold at most 36 LLM runs, so the workers in use never exceed 36: W = 48 is a ceiling that is never
-    reached, and the runs' level is in effect 36 with 3 blocks in flight.
+  - **The confirmatory level (the PI, D5-18; his ruling of 29 November 2026):** 48 workers with **12 blocks in
+    flight** (`llm.concurrency.confirmatory`), the probe's clean level, with the drain's limit raised to 96 hours
+    (above). The operator's lowering to 3 blocks at the freeze (D5-11) is superseded; the move from 3 to 12 is a departure the
+    PI approved (§12, item 1).
+  - **The planning pilot held the level clean:** 71 retried attempts in about 124,000 calls (0.06%), every one
+    answered; no run stopped by a provider error.
+  - Twelve blocks hold up to 144 LLM runs, so W = 48 binds: runs queue for workers, in plan order.
   - **The probe's design (X32, the operator's under X28, adopting the PI's three requests of 25 November 2026):** each
     stage is held for 20 minutes, starting new work as runs end; the load is the pilot's mix, as whole blocks (eight
     reasoning-off LLM runs to four at medium; blocks in flight = the level divided by four); a failing stage is
@@ -486,7 +523,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     (the operator, 25 November 2026). This supersedes the five-stage design on the four medium cells and LC-0, and
     its $160 ceiling. The probe's plan still needs the PI's D26 against its hash.
   - **Blocks in flight (X31):** see §11. With four medium runs to a block, the probe's level of 48 ran twelve blocks
-    in flight; the confirmatory runs use three (above).
+    in flight; the confirmatory runs use twelve (D5-18, above).
 - **Provider errors (X17; D3-07, the PI, 25 November 2026):** a run stopped by the provider is **resumed from its
   journal, never rerun**: a resume repeats no recorded call and redraws nothing.
   - **The limit:** up to three resumes, each after a pause, since a resume right after an outage will often fail
@@ -502,17 +539,39 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     D3-07)".
   - If the budget or a rate limit ends the experiment early, a partial block is reported apart, and the achieved power
     is stated.
-- **Breaches (X26):** a breach is a reply carrying reasoning in a reasoning-off cell. The breached run is never
-  rerun; its block leaves that cell's family only. Breaches are counted for each cell over every run, including runs
-  in blocks a full stop abandoned. Above a threshold the treatment counts as undelivered. Dropping a breached block
-  from a family assumes that whether a run breaches does not depend on its outcome; the results say so.
+- **Breaches (X26):** a breach is a reply carrying reasoning in a reasoning-off cell. Breaches are counted for each
+  cell over every run, including runs in blocks a full stop abandoned. **In the confirmatory runs the breach rule below
+  (D5-19) governs:** a breach costs a reply, not a run, and a cell past the PI's threshold stops its run and halts
+  the runs. **Under mode `stop`, and in the planning pilot and the probe,** draft 5's rule holds: the breached run is
+  never rerun, its block leaves that cell's family only, and dropping a breached block from a family assumes that
+  whether a run breaches does not depend on its outcome (the results say so); a run stopped past the PI's threshold
+  is treated the same way.
+  - *Draft 5's rules (D3-08), replaced for the confirmatory runs by the breach rule below (D5-19); kept for the
+    record:*
   - **The unit (D3-08, the PI, 25 November 2026):** the share of a cell's runs breached, since a breach costs a run.
   - **What "undelivered" does (D3-08):** an undelivered cell's contrasts are reported and flagged, and not counted as
     confirmatory findings. Its family keeps its alpha levels: the other contrasts are tested at their registered
     levels, with no reallocation.
   - **The evidence:** the planning pilot's breach count and the card screen's (D3-03, §7).
-  - **OPEN (the PI, X26): the threshold's number,** set at the final registration once the planning pilot has counted
-    breaches (the PI: so far none in 1,606 reasoning-off calls, a 95% upper bound of about 0.19% a call).
+  - **The planning pilot:** no breach in 74,416 reasoning-off replies (a 95% upper bound of about 0.004% a call).
+  - **The confirmatory rule (D5-19, the operator's proposal of 30 November 2026, approved by the PI on 1 December 2026
+    with one change; it replaces X26's threshold, and X19's breach sentences apply only past it):** in the confirmatory
+    runs a reasoning-off reply that carries reasoning is a failed attempt, never applied. Its receipt keeps the reply's
+    metadata as evidence, every one is counted and reported by cell, and the call is retried under the infrastructure
+    retries; when those run out the run takes the provider-stop path (resumed from its journal, then lost).
+    - **The PI's change:** once a cell's breach receipts reach **3** and exceed **0.1%** of its receipts (in the
+      invocation), the run stops as X19 and X26 have it: the runner drains and halts until the PI rules. So retrying
+      cannot hide a provider that has switched reasoning on. The count of 3 is the operator's, on the PI's point that
+      one stray reply early in a cell would pass 0.1% by itself.
+    - **What it assumes:** an accepted reply is conditioned on carrying no reasoning. Given the pilot, the effect is
+      negligible; the results report the counts by cell.
+    - **Scope:** the confirmatory runs only; the planning pilot and the probe kept any breach a full stop.
+    - **Counted per invocation:** the threshold's counts restart when the runner is invoked again (after a stop or a
+      resume of the runner), so breaches spread across invocations may not reach 3 in any one of them. Every breach is
+      still counted and reported by cell from the journals (`breach_retries_by_cell`), over all invocations.
+    - **The code:** `llm.breach_policy` (`mode` retry, `halt_share` 0.001, `halt_min` 3) and
+      `STOPPING_RULES['breach_retry']` in `../sim/ac_sim_exp2.py`; the summary's `breach_retries_by_cell`. Mode `stop`
+      restores the registered rule.
 - **Medium replies that report no reasoning (X30, decided by the PI on 25 November 2026: the reply-level share).**
   Nothing in draft 3 covered a medium cell whose effort is not delivered (the PI, 25 November 2026). Registered:
   - **Definition:** a medium reply's effort is not delivered when `reasoning_present` is false or `reasoning_tokens`
@@ -521,11 +580,15 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     a possible reporting artefact: it is tallied separately and not counted as undelivered.
   - **The rule:** such a reply is recorded, not a breach; the run goes on and its replies are used as they are. Unlike
     a breach (D3-08), an undelivered medium reply doesn't cost a run. A medium cell is undelivered when its measure
-    (below) is above a threshold set at the final registration from the planning pilot; the effect is as in D3-08:
+    (below) is above **1%** (D5-20, the PI, 1 December 2026); the effect is as in D3-08:
     the cell's contrasts are reported and flagged, and not counted as confirmatory findings.
   - **The measure (the PI's choice):** the reply-level share, such replies as a share of the cell's medium replies.
-    X26 counts runs because a breach costs a run (D3-08), but an undelivered medium reply doesn't.
-  - **What the planning pilot will measure,** per medium cell: replies with `reasoning_present` false, replies with
+    Draft 5's X26 counted runs because a breach cost a run (D3-08); an undelivered medium reply doesn't cost one.
+  - **What the planning pilot measured (30 November 2026):** LC-0-M 8 of 14,470 replies (0.055%, in 5 of its 10
+    runs), each with `reasoning_present` false and `reasoning_tokens` 0; LU-0-M, LC-R-M and LU-R-M none; no reply with
+    `reasoning_tokens` absent. Reasoning tokens per reply, p1 to p99, about 28 to 2,060. The threshold is about 18
+    times the worst cell.
+  - **What the planning pilot was to measure,** per medium cell: replies with `reasoning_present` false, replies with
     `reasoning_tokens` reported 0, replies with it absent (apart), their shares of the cell's replies, the share of
     runs with any and each run's own share, and the distribution of reasoning tokens per reply.
 
@@ -566,15 +629,17 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
 - **Blocks in flight (X31, the operator's under X28, 25 November 2026, on the PI's point about speed):** the
   configuration's bound on blocks in flight (`llm.concurrency.max_blocks_in_flight`) is 12 (E2-14; 4 in draft 3's
   configuration), hashed into the plan's shape. The confirmatory value (`llm.concurrency.confirmatory.blocks_in_flight`)
-  is 3, set at the freeze (D5-11; §9), at or below the bound. The pilot runs five blocks in flight per set, as
-  two sets (X29, adopted). The reason: five per set, two sets, ten in flight in all, so a breach loses at most five
+  is 12, the PI's (D5-18; §9), at the bound. The pilot was planned with five blocks in flight per set, as two sets
+  (X29, adopted); it ran with one block in flight per set and 24 workers per set (D5-16, §12). The reason: five per set, two sets, ten in flight in all, so a breach loses at most five
   blocks (any other full stop still stops both sets), and with workers = the level/2 per set about 40 of 48 runs are busy
   at steady state. The pilot's level is the probe's clean level, split between the sets. A full stop loses every block in flight (X19, D3-09), so more blocks in flight put more spend at
   risk of counting for no family; each call's worst case is still reserved in the ledger before it is sent.
 - **Upper bound for the reasoning-off cells only** (`experiments/exp2/evidence/probe_crn_divergence_2026-11-19.md`,
   at Luna's frozen `openai` tariff, $0.10 per million prompt tokens and $0.50 per million completion tokens, with
   bytes as an upper bound on tokens): at most 3,000 calls per run. That is about $0.45 per run on a no-rules card and
-  $0.76 on a rules-stated card, or about $420 for 8 cells × 100 runs. It excludes the medium cells.
+  $0.76 on a rules-stated card, or about $420 for 8 cells × 100 runs. It excludes the medium cells. (An earlier,
+  token-based estimate, kept for the record; the binding worst cases are the dry run's above, priced at each card's
+  dearest call.)
 
 ## 12. Deviations
 
@@ -590,42 +655,52 @@ with one addition, D3-11):
 - **Reported:** every departure is listed in the results, with its date and approval, and its effect on the analysis
   stated.
 
-**Departures recorded:**
-1. **Blocks in flight lowered to 3** (§9, X27; found 28 November 2026 by the operator at the battery freeze, before any
-   outcome data from the confirmatory cells were seen; **pending the PI's written approval**). The throughput probe's
-   highest clean level is 48 workers with 12 blocks in flight, and X27 has the confirmatory runs use it, lowering it
-   only if the pilot shows it isn't clean. At 12 blocks the worst-case drain is 87.6 hours, past the PI's 48-hour limit
-   (§9), so the operator set B to 3 (44.8 hours), keeping W at 48. X19 is unaffected: it fixes B at the freeze, and
-   B is fixed there. Three blocks also lose fewer blocks at a full stop (X19, D3-09): at most three count for no family,
-   where twelve could.
+**Departures recorded** (each found before any confirmatory run, so before any outcome data from the confirmatory
+cells existed; D3-11):
+1. **Blocks in flight: lowered to 3 at the freeze, then set to 12 by the PI** (§9, X27, X19). Found 28 November 2026
+   by the operator at the battery freeze: at the probe's clean level of 12 blocks the worst-case drain (87.6 hours)
+   passed the 48-hour limit, so the operator set B to 3 (D5-11). The PI's ruling dated 29 November 2026 (D5-18) raised
+   the drain's limit to 96 hours and set B to 12, the probe's clean level. X27 lets the level be lowered, never
+   raised, before the counts, and X19 fixes B at the freeze; moving B from the frozen 3 to 12 is therefore a departure,
+   approved in writing by the PI (relayed; to be confirmed by his D26), made before the counts were set. Effect: up to 12
+   blocks can be lost at a full stop (§9).
+2. **The per-call bound at the 99.9th percentile, not the worst observed** (§9; D5-17, the operator's, 30 November
+   2026, accepted by the PI the same day, D5-18). Found when the pilot's maxima (80.1 s reasoning-off, 94.7 s medium:
+   a 60-second client timeout followed by a retry) made the drain fail at every B (133 hours at 3 blocks, 97.5 at 1).
+   The reason: the drain's worst case already assumes every run makes all 3,000 of its permitted calls (the pilot's
+   longest used 1,546), each at the bound; with the maximum it would put one reasoning-off run at about 67 hours,
+   where the pilot's longest run took about 3.8 hours awake. Effect on the analysis: none (the bound sizes the drain,
+   not any contrast).
+3. **The pilot's timings exclude a machine sleep** (§2, §9; found by the operator on 30 November 2026). The operator's
+   Mac ran out of battery and slept from 03:19:43 to 06:41:11 EST on 30 November, while the planning pilot ran. Six
+   medium calls in flight failed on waking and were retried and answered; no run was lost and nothing was breached.
+   It was not an operator pause (D5-05) and no network was changed by the operator. The six calls are left out of the
+   per-call bounds, and the window is subtracted from run times for the calendar. **A requirement for the confirmatory
+   runs:** mains power and a held sleep assertion for the whole run, to be checked by the confirmatory launcher (EP10)
+   before the run starts; the launcher is written and reviewed before the PI's D26.
+4. **The X23 calendar's level is 48 with 12 blocks, not the 48 with 3 that D5-15 fixed** (§2). D5-15 chose "the runs'
+   level", fixed before the pilot so its times could not steer the cut; the PI's ruling dated 29 November 2026 set
+   the runs' level at 12 blocks (D5-18). It reached the operator on 30 November, after the pilot's times were read;
+   nothing on file times the ruling against them. The cut is the same at either level (11.7 days at 3 blocks, 3.6 at
+   12, both under four weeks), so the order cannot have steered it.
+5. **The planning pilot ran one block in flight per set** (§11; D5-16, the operator, 29 November 2026), not five: 24
+   workers per set, 48 in all, two blocks in flight, within the frozen level. `--workers` and `--blocks-in-flight`
+   are not hashed into the pilot's plan. Effect: the pilot took longer (about 24 hours); its variances and per-run
+   times are unaffected, and the calendar is simulated from per-run times, not the pilot's elapsed time.
+6. **The breach rule for the confirmatory runs** (§9; D5-19, approved by the PI on 1 December 2026 with his threshold).
+   It replaces X26's threshold, and X19's breach sentences apply only past the threshold. X19's hashed wording stays
+   as it is; the change is registered beside it, as D3-09 and D5-07 are.
 
 ## 13. Open items
 
-Decided since draft 4, and registered above: X29 and X30 (§9, §11), D4-02–D4-04 (§9), D4-06 (§8) and D4-07 (§2)
-(the PI's email of the evening of 25 November 2026).
+All of draft 5's open items are decided: the X23 calendar's level and the PI's written approvals of the rules in §2
+and §9 (D5-15, D5-18); the counts, 175 blocks (D5-18); X26, replaced by the breach rule (D5-19); X30, 1% (D5-20);
+X23's fallback, all four medium cells kept (§2); the seed rule's integer, 20261201 (D5-21).
 
-**Open for the PI before the planning pilot:**
-
-1. **The level of the X23 calendar** (D3-15's "four weeks at the clean level", §2). The confirmatory runs use 48
-   workers with 3 blocks in flight (§9; a departure, §12), below the probe's clean level of 48 with 12.
-   - (a) **at the runs' level, 48 with 3 (proposed):** that is the level that measures the real calendar;
-   - (b) at the probe's level, 48 with 12: the clean level X27 names, but the runs will not use it.
-
-   Either way the order is the one proposed in §2: re-derive the bound, fix B, compute the calendar, then make the
-   cut. The pilot's times decide the cut, so the level has to be fixed before the pilot.
-2. The departure in §12 (B lowered to 3), and the proposed rules in §2 (the calendar's method and order) and §9 (B
-   after the bound is re-derived): the PI's written approval.
-
-**Waiting for the planning pilot:**
-
-3. X15: the counts' numbers, by the procedure in §9.
-4. X26: the breach threshold's number (D3-14).
-5. X30: the medium cells' threshold on the reply-level share.
-6. X23's fallback: whether the pilot's times put the confirmatory runs past four weeks, so the rules-stated medium
-   pair is dropped (§2), at the level item 1 fixes.
-
-**Before the confirmatory runs (EP6):**
-
-7. The permutation test's seed rule integer (§8), fixed and recorded in the registration before any confirmatory run.
+**Before the confirmatory runs:**
+1. the confirmatory launcher (EP10), written and reviewed, with its checks for mains power and a held sleep assertion
+   (§12, item 3);
+2. the PI's own D26 for the confirmatory plan (its hash and cap), which also names D5-19–D5-21 and confirms the
+   departures in §12, since those answers reached the operator relayed (@security, 1 December 2026).
 
 **Deferred:** X6's pass rule, until models are added.
