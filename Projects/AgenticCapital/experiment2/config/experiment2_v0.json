@@ -245,6 +245,10 @@
         "medium": 36.352
       }
     },
+    "breach_policy": {
+      "mode": "retry",
+      "note": "D5-19 (the operator, 30 Nov 2026; pending the PI's written approval, which replaces X26's threshold and the breach sentences of X19): in a reasoning-off cell a reply that carries reasoning is a failed attempt, never applied: its receipt keeps the meta as evidence, every one is counted per cell (summary breach_retries_by_cell), and the call is retried under infra_retries; when those run out the run takes the provider-stop path (resumed from its journal, then lost). No drain and no halt. mode stop (or no breach_policy) restores the registered rule. The planning pilot saw no breach in 74,416 reasoning-off replies"
+    },
     "retry_backoff": {
       "base_s": 2,
       "factor": 2,

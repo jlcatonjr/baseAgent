@@ -19,6 +19,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "Projects/AgenticCapital/experiment2/sim"))
 
 import ac_sim_exp2 as S                                                       # noqa: E402  (binds the production layer)
+S.CFG['llm']['breach_policy'] = {'mode': 'stop'}   # these checks test the registered breach rule; D5-19's
+#   'retry' (the configuration's) is checked on its own (breach_retry_checks in exp2_confirmatory_child.py)
 from baseagent.production import decider as DC, llm_runner as LR             # noqa: E402
 from baseagent.production import identity as ID, spend as SP                 # noqa: E402
 
@@ -35,7 +37,15 @@ S._SLEEP = SLEPT.append                # E2-14: a resume's pause without a gate 
 CFG0 = copy.deepcopy(S.CFG)
 
 
+# A check runs in this process unless EXP2_CONF_CHILD_ONLY names others, or EXP2_CONF_CHILD_SKIP names it (the D5-19
+# checks run in a child of their own, so the main child stays within its fixture's time limit).
+ONLY = set(filter(None, os.environ.get("EXP2_CONF_CHILD_ONLY", "").split(",")))
+SKIP = set(filter(None, os.environ.get("EXP2_CONF_CHILD_SKIP", "").split(",")))
+
+
 def check(name, fn):
+    if (ONLY and name not in ONLY) or name in SKIP:
+        return
     try:
         OUT[name] = fn()
     except BaseException as e:  # noqa: BLE001 - reported to the parent test
@@ -497,6 +507,91 @@ def drain_checks():
 
 
 check("drain", drain_checks)
+
+
+def breach_retry_checks():
+    """D5-19 (pending the PI): under llm.breach_policy 'retry' a reasoning-off reply that carries reasoning is a failed
+    attempt: counted, retried, never applied; no drain and no halt. (1) one breach, then clean replies: every block
+    closes; (2) every reply breaches in one cell: its retries run out, the run takes the provider-stop path and is lost,
+    and the runner still neither drains nor halts; (3) an unknown mode is refused."""
+    out = {}
+    ready_caps()
+    S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+    S.CFG["periods_per_run"] = 1
+    S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 4, "blocks_in_flight": 2}
+    real = (ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate)
+    caught = []
+
+    class Capture(real[3]):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            caught.append(self)
+
+    def run(tag, blocks, meta_now):
+        p = S.confirmatory_plan(blocks)
+        jd = TMP / tag / "journals"
+        ledger = TMP / tag / "ledger.jsonl"
+
+        class T(Trader):
+            def answer(self, prompt):
+                self.meta = meta_now()
+                return super().answer(prompt)
+
+        def fake_client_for(profile, key=None, permit=None):
+            c = DC.endowment_custody(T(CLEAN), dict(PROFILE, max_tokens=profile["max_tokens"]), budget=10 ** 6)[0]
+            return type("F", (), {"for_run": staticmethod(lambda: c)})()
+        S.confirmatory_paths = lambda plan: (ledger, jd)
+        ID.require_confirmatory_exp2 = lambda s: {"plan": p}
+        LR.client_for = fake_client_for
+        S.ConfirmatoryGate = Capture
+        caught.clear()
+        return S.confirmatory_run(p, SECRET), jd
+
+    try:
+        seen = []
+
+        def once():                                         # the first contract call breaches, every later one is clean
+            g = caught[-1] if caught else None
+            if g is not None and not g.breach_retries:
+                seen.append(1)
+                return REASONED
+            return CLEAN
+        summ, jd = run("retry_once", [4, 5, 6], once)
+        out["once"] = dict(breaches=summ["breaches"], state=summ["state"], stopped=summ["stopped"] or "",
+                           statuses=sorted(set(summ["status"].values())), mode=summ["breach_mode"],
+                           retried=summ["breach_retries_by_cell"], halts=summ["halts_by_cell"],
+                           block6=(jd / "block-6").exists())
+        restore(); ready_caps()
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+        S.CFG["periods_per_run"] = 1
+        S.CFG["llm"]["concurrency"]["confirmatory"] = {"workers": 4, "blocks_in_flight": 2}
+        S.CFG["llm"]["resume"]["pauses_s"] = [0, 0, 0]   # the resumes' pauses are E2-14's to test; here only the path
+        SLEPT.clear()
+        summ, jd = run("retry_always", [7], lambda: REASONED)
+        out["always"] = dict(breaches=summ["breaches"], state=summ["state"], stopped=summ["stopped"] or "",
+                             retried=summ["breach_retries_by_cell"], failures=sorted(summ["failures"]),
+                             complete=summ["complete"], statuses=summ["status"])
+        restore(); ready_caps()
+        S.CFG["llm"]["breach_policy"] = {"mode": "retry"}
+        # @security (c): a journal halted under 'stop' is refused on resume under 'retry'; a retried breach receipt is not
+        h = S.ConfirmatoryGate(S.confirmatory_plan([1]), TMP / "rr" / "ledger.jsonl", SP.Permit())
+        start = {"k": "start", "e": 0, "run": {"cell": "LC-0", "block": 3}}
+        receipt = {"j": "recv", "rid": 1, "err": {"kind": DC.REASONING_BREACH, "detail": "reasoning_present is True"},
+                   "meta": dict(REASONED)}
+        out["halted_refused"] = stopped(lambda: h.check_resume([start, receipt, {"j": "halt", "kind": DC.REASONING_BREACH,
+                                                                                 "rid": 1, "reason": "a breach"}]))
+        out["retried_receipt_resumes"] = h.check_resume([start, receipt]) is None and h.breaches == []
+        out["pilot_gate_mode"] = (S.PilotGate(S.pilot_plan([1], periods=1), cap=1.0).breach_mode, h.breach_mode)
+        restore()
+        S.CFG["llm"]["breach_policy"] = {"mode": "warn"}
+        out["unknown_mode"] = refusal(S.breach_policy)
+    finally:
+        ID.require_confirmatory_exp2, LR.client_for, S.confirmatory_paths, S.ConfirmatoryGate = real
+        restore()
+    return out
+
+
+check("breach_retry", breach_retry_checks)
 
 
 def stop_checks():
