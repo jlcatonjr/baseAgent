@@ -49,7 +49,13 @@
                   supports asymmetric-market motivation; sections 6.1--6.2 and Appendix A.4.2,
                   pp. 80--83, supply ZIP adaptation and momentum code. Technical report, not peer-reviewed.
                   Study-specific grid, public-feed and latent-versus-posted learning adaptations
-                  are documented separately; no exact literature-replication claim is made.}
+                  are documented separately; no exact literature-replication claim is made.
+                  Section 5 ('Critique: Zero is not enough', printed pp. 27--38) read 2026-12-01 from
+                  the same scan (SHA-256 ae71e143...dc08, OCR plus page images of pp. 27 and 38): in
+                  general the expected ZI-C transaction price differs from the equilibrium price; the
+                  simulations' mean price was only close to it when supply and demand were symmetric
+                  (sec. 5.5, p. 38); with flat supply E(P) = P0 + (Dmax - P0)/3, simulated about 233
+                  against P0 = 200 (pp. 32--35).}
 }
 
 @article{Smith1982Hayek,
@@ -112,6 +118,42 @@
   note         = {Commit 281a8def88e91143d6722989c0718cadc51548ed (tags v0.1.0, harness-a12-v5). Private repository.
                   VERIFIED 2026-10-12: the commit exists on the repository and both tags resolve to it
                   (git ls-remote). Not a CrossRef record; software has no DOI. VERIFIED 2026-11-08: cohort-specific versions and commits are recorded in the hash-bound approvals and run records, as listed in manuscript Appendix A.11. The v0.1.0 identity is the separate historical control benchmark.}
+}
+
+@article{terHoeven2025Mesa3,
+  author       = {{ter Hoeven}, Ewout and Kwakkel, Jan and Hess, Vincent and Pike, Thomas and Wang, Boyu and {rht} and Kazil, Jackie},
+  title        = {{Mesa} 3: Agent-based modeling with {Python} in 2025},
+  journal      = {Journal of Open Source Software},
+  year         = {2025},
+  month        = mar,
+  volume       = {10},
+  number       = {107},
+  pages        = {7668},
+  doi          = {10.21105/joss.07668},
+  url          = {https://doi.org/10.21105/joss.07668},
+  urldate      = {2026-12-01},
+  note         = {VERIFIED 2026-12-01 against Crossref (published 2025-03-28) and Mesa's own
+                  CITATION.cff preferred-citation (repository main 35bfb12, 2026-12-01). Cited for
+                  Mesa agents holding a reference to the whole model (mesa/agent.py:84 at 35bfb12).}
+}
+
+@software{MesaTeam2026MesaLLM,
+  author       = {{Mesa Team}},
+  title        = {{Mesa-LLM}: Generative Agent-Based Modeling with Large Language Models Empowered Agents},
+  year         = {2026},
+  month        = apr,
+  date         = {2026-04-26},
+  version      = {0.3.2},
+  license      = {MIT},
+  url          = {https://github.com/mesa/mesa-llm},
+  urldate      = {2026-12-01},
+  note         = {VERIFIED 2026-12-01 against PyPI JSON (pypi.org/pypi/mesa-llm/0.3.2/json; upload
+                  2026-04-26T16:41:24Z) and the git tag v0.3.2 (commit 4d062489, pyproject name
+                  "Mesa-LLM", authors "Mesa Team"). PyPI's author field is null; its author_email reads
+                  "Mesa Team <maintainers@projectmesa.dev>", so the author is given as the corporate
+                  name. No paper or citation file exists, so cited as software. Source read for the
+                  paper's Mesa paragraph:
+                  Projects/AgenticCapital/integration/kevin-nine-questions-2026-12-01/MESA-REVIEW.md.}
 }
 % ---------------------------------------------------------------------------
 % Complexity and system architecture

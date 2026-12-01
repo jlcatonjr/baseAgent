@@ -48,7 +48,7 @@ recommendation with its reason.
 | 4 | Is Table 7's 2.3 the Gjerstad–Dickhaut trader? | Yes. Define "GD" in the note of any appendix table that shows it. | `descriptive_summaries.csv`; manuscript A.5 |
 | 5 | Does the record support "Luna may rely more on reasoning"? | No. Cut it. Also correct the stated reason for adding Luna. | Run records; Luna proposal and admission record |
 | 6 | Should we say we plan to release the data? | Jim's decision. Promise only what will happen; the journals' reply text needs a terms check. | Judgement |
-| 7 | Is HPL-97-91 §5 the source intended? | Yes. Don't add HPL-97-141 unless someone reads it. Read §5's pages before submission. | Verification record; bibliography |
+| 7 | Is HPL-97-91 §5 the source intended? | Yes. Don't add HPL-97-141 unless someone reads it. §5 read on 1 December (`FOLLOWUPS.md` §1): supported. | Verification record; bibliography |
 | 8 | Swap Tables 8 and 9, or call them A1 and A2? | Number appendix tables by their appendix; otherwise number by first mention. | Convention |
 | 9 | Harness definition, term changes, cut paragraph | Option 1; accept the term changes; restore the paragraph as a present-tense footnote. Also: the Mesa claim needs a source. | Jim's §3.3; glossary; changelog and tags |
 
@@ -316,8 +316,8 @@ report (HPL-97-141) states the same result. Is HPL-97-91 §5 the source intended
   2026-11-07-manuscript-citations.md`) inspected its cover: Cliff and Bruten, HP Laboratories Bristol, HPL-97-91,
   August 1997, with the scan's SHA-256.
 - **What the record verified about §5.** It found that "the cover abstract supports the asymmetric-schedule motivation"
-  and that "contents place the critique in Section 5." Its visual check of the body covered printed pp. 80–82, which
-  are Appendix A.4.2 (the learning-trader code), not §5.
+  and that "contents place the critique in Section 5." Its visual check of the body covered printed pp. 80–82, within
+  Appendix A.4.2 (pp. 80–83, the learning-trader code), not §5.
 - **The same report supplies the learning traders.** The bibliography entry (`CliffBruten1997HPL9791`) and manuscript
   A.5 cite §§6.1–6.2 and Appendix A.4.2 of HPL-97-91 for the three learning traders.
 - **HPL-97-141 is not in the record.** It is not in the bibliography and was not checked.
@@ -327,10 +327,17 @@ report (HPL-97-141) states the same result. Is HPL-97-91 §5 the source intended
 - **Why keep HPL-97-91.** One verified report supports both uses, so a second citation adds nothing.
 - **Why not add HPL-97-141.** Adding it without reading it would break the project's rule against unverified
   references, even though Kevin may well be right that it states the same result.
-- **What is still unverified.** The record establishes that §5 is where the report says the critique is, not that §5
+- **What was still unverified before 1 December.** The record establishes that §5 is where the report says the critique is, not that §5
   says exactly what our sentence attributes to it. Someone should read §5's pages before submission.
 
 **Recommended action.** Keep the citation. Before submission, read HPL-97-91 §5 and check our sentence against it.
+
+**Done, 1 December 2026** (`FOLLOWUPS.md` §1). §5 (printed pp. 27–38) was read from the same scan.
+
+- **The manuscript's "can produce" is supported.**
+- **Kevin's "miss … if supply and demand are not symmetric" is supported in substance, but slightly overstated.**
+  §5 says "in general," with special cases where the mean equals P₀. Suggested wording: "generally miss … when
+  supply and demand are not symmetric."
 
 ---
 
@@ -492,8 +499,8 @@ other framework than to its own.
 ## What this report does not settle
 
 - Kevin's newer draft was not read; items 1, 2, 3 and 8 should be checked against it.
-- HPL-97-91 §5 itself has not been read (item 7).
+- HPL-97-91 §5: read on 1 December 2026 (`FOLLOWUPS.md` §1); HPL-97-141 still unread (item 7).
 - The providers' terms for republishing reply text were not checked (item 6).
 - Jim's original future-releases paragraph was not found (item 9c).
-- The Mesa-LLM review rests on reading the source, not on running it. Mesa's DOI has not been resolved, and neither
-  reference has been entered in the bibliography (item 9, added flag).
+- The Mesa-LLM review rests on reading the source, not on running it (item 9, added flag). Both references were
+  verified and entered in the bibliography on 1 December 2026 (`FOLLOWUPS.md` §2).
