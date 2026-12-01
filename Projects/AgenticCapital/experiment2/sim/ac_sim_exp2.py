@@ -1463,6 +1463,22 @@ def breach_policy():
     return mode
 
 
+def breach_halt():
+    """D5-19 as the PI approved it (1 Dec 2026): under 'retry', a cell whose breaches reach `halt_min` and exceed
+    `halt_share` of its calls stops the run as X19 and X26 have it (drain, then halt until the PI rules), so retrying
+    never hides a provider that switched reasoning on. Returns (halt_share, halt_min); both are required under 'retry'
+    and refused when missing or malformed (fail-closed). None under 'stop'."""
+    if breach_policy() != 'retry':
+        return None
+    bp = CFG['llm'].get('breach_policy') or {}
+    share, low = bp.get('halt_share'), bp.get('halt_min')
+    if not (isinstance(share, (int, float)) and not isinstance(share, bool) and 0 < share < 1):
+        raise ValueError(f'llm.breach_policy.halt_share must be a share in (0, 1) under retry, not {share!r}')
+    if not (isinstance(low, int) and not isinstance(low, bool) and low >= 1):
+        raise ValueError(f'llm.breach_policy.halt_min must be a whole number of breaches, at least 1, not {low!r}')
+    return float(share), low
+
+
 class _CellGate:
     """What the planning pilot's and the confirmatory runner's gates share (E2-5, E2-12, E2-13; X23 @security
     conditions 1-2; E2-12 conditions 2 and 9; E2-13 S1-S10 and D1-D9). The decider calls the gate before every attempt
@@ -1510,6 +1526,8 @@ class _CellGate:
         # 2026): the pilot's and the probe's gates keep 'any breach is a full stop' (D4)
         mode = breach_policy()
         self.breach_mode = mode if self.drain_on_breach else 'stop'
+        self.breach_halt = breach_halt() if self.breach_mode == 'retry' else None
+        self.cell_calls, self.cell_breaches = {}, {}           # D5-19: receipts and breach receipts per cell, this invocation
         self.breach_retries = {}                              # D5-19: run key -> retried breach receipts
         self.drain_deadline = None
         self.drain_started = None                             # when the drain began (E2-15: paused time since then)
@@ -1905,18 +1923,33 @@ class _CellGate:
         (fail-closed); a settlement halt is a full stop. The receipt is already on disk, so the call is no longer in
         flight (E2-15). Other errors are the decider's retries, as before."""
         self._release_call()
+        self._count_call(run)
         self._halt_if_settlement(run, recv)
         if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
             if self.breach_mode == 'retry' and self._reasoning_off(run):
                 with self.lock:                               # D5-19: a failed attempt, counted; the decider retries
-                    key = self._key(run)
+                    key, cell = self._key(run), self._label(run)
                     self.breach_retries[key] = self.breach_retries.get(key, 0) + 1
-                return None
+                    b = self.cell_breaches[cell] = self.cell_breaches.get(cell, 0) + 1
+                    n = self.cell_calls.get(cell, 0)
+                    share, low = self.breach_halt
+                    over = b >= low and b > share * n
+                if not over:
+                    return None
+                self._stop(run, recv, f"{(recv.get('err') or {}).get('detail')}; cell {cell}'s breaches, {b} of its "
+                                      f"{n} calls this invocation, reach {low} and exceed {share:.2%} (D5-19)")
             self._stop(run, recv, (recv.get('err') or {}).get('detail'))
         return None
 
+    def _count_call(self, run):
+        """D5-19: one more receipt (a reply or an error) for the run's cell, the denominator of the halt share."""
+        with self.lock:
+            cell = self._label(run)
+            self.cell_calls[cell] = self.cell_calls.get(cell, 0) + 1
+
     def after_receipt(self, run, recv):
         self._release_call()                                  # E2-15: the receipt is on disk; the call is not in flight
+        self._count_call(run)
         self._halt_if_settlement(run, recv)
         meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else None
         m = meta or {}
@@ -2271,8 +2304,9 @@ STOPPING_RULES = {
                      'reasoning is a failed attempt, never applied: its receipt keeps the reply\'s meta as evidence and '
                      'is counted per cell (breach_retries_by_cell), and the call is retried under llm.infra_retries; '
                      'when the retries run out the run takes provider_stop (resumed from its journal, then lost). It '
-                     'neither drains nor halts, and replaces "breach" and the breach sentences of x19; under "stop" '
-                     'those apply as registered'),
+                     'neither drains nor halts, unless the cell\'s breach receipts reach llm.breach_policy.halt_min and '
+                     'exceed llm.breach_policy.halt_share of its receipts (this invocation\'s): then the run stops as '
+                     '"breach" and x19 have it (the PI, D5-19, 1 Dec 2026). Under "stop" those apply as registered'),
     'completeness': ('per family: a block counts for a family when its cells, twins and controls all finished; '
                      'comparisons across families use the blocks complete in both (X17, X27)'),
     'drain_limit': ('the drain\'s time limit covers the worst-case drain of the blocks in flight: the plan is not ready '
