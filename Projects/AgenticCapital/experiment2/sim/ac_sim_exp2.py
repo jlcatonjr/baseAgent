@@ -1448,6 +1448,21 @@ def _gate_paused(gate):
 
 
 # ------------------------------------------------------------------------------------------------ the gates
+BREACH_POLICIES = ('stop', 'retry')
+
+
+def breach_policy():
+    """`llm.breach_policy.mode` (D5-19, the operator's proposal of 30 Nov 2026, pending the PI): 'stop' (absent: X19 and
+    X26 as registered; a breach stops its run, drains and halts) or 'retry' (a reasoning-off reply that carries
+    reasoning is a failed attempt: its receipt is kept as evidence, counted per cell, and the decider retries the
+    call under the infrastructure retries; when they run out the run takes the provider-stop path, STOPPING_RULES
+    ['breach_retry']). Anything else is refused (fail-closed)."""
+    mode = ((CFG['llm'].get('breach_policy') or {}).get('mode')) or 'stop'
+    if mode not in BREACH_POLICIES:
+        raise ValueError(f'llm.breach_policy.mode must be one of {BREACH_POLICIES}, not {mode!r}')
+    return mode
+
+
 class _CellGate:
     """What the planning pilot's and the confirmatory runner's gates share (E2-5, E2-12, E2-13; X23 @security
     conditions 1-2; E2-12 conditions 2 and 9; E2-13 S1-S10 and D1-D9). The decider calls the gate before every attempt
@@ -1491,6 +1506,11 @@ class _CellGate:
         self.state = 'running'
         self.final = None                                     # the cause of the full stop (or of the drain's halt)
         self.breached, self.breaches, self.reasons = set(), [], {}
+        # D5-19: 'stop' (X26 as registered) or 'retry'; retry governs the confirmatory runner only (@security, 30 Nov
+        # 2026): the pilot's and the probe's gates keep 'any breach is a full stop' (D4)
+        mode = breach_policy()
+        self.breach_mode = mode if self.drain_on_breach else 'stop'
+        self.breach_retries = {}                              # D5-19: run key -> retried breach receipts
         self.drain_deadline = None
         self.drain_started = None                             # when the drain began (E2-15: paused time since then)
         self.pause = None                                     # the operator's pause (E2-15), set by the entry points
@@ -1765,6 +1785,8 @@ class _CellGate:
             if r.get('j') == 'halt':
                 return 'recorded', r.get('kind') or DC.REASONING_BREACH, r.get('rid'), r.get('reason') or ''
             if r.get('j') == 'recv' and (r.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+                if self.breach_mode == 'retry' and under_contract(label):
+                    continue                                  # D5-19: a retried attempt, not a stop
                 return 'receipt', DC.REASONING_BREACH, r.get('rid'), (r.get('err') or {}).get('detail') or ''
             if r.get('j') == 'recv' and 'err' not in r and under_contract(label):
                 why = self._breach_of(r.get('meta') if isinstance(r.get('meta'), dict) else None)
@@ -1783,6 +1805,24 @@ class _CellGate:
             except Exception:                                 # noqa: BLE001  @security (1): never lose the summary
                 cell = None
             out[cell] = out.get(cell, 0) + 1
+        return out
+
+    def breach_retries_by_cell(self, jd):
+        """D5-19: every reasoning-breach receipt under `jd`, by cell, from the journals themselves (every invocation's,
+        and the runs of abandoned blocks): under 'retry' each is a retried attempt; under 'stop' each also stopped its
+        run. An unreadable journal is counted under None."""
+        from baseagent.production import journal as J
+        out = {}
+        for f in sorted(pathlib.Path(jd).glob('block-*/*.jsonl')):
+            try:
+                recs, _, _ = J.scan_journal(str(f))
+                cell = self._journal_cell(recs)
+                n = sum(1 for r in recs if r.get('j') == 'recv'
+                        and (r.get('err') or {}).get('kind') == DC.REASONING_BREACH)
+            except Exception:                                 # noqa: BLE001  @security (1): never lose the summary
+                cell, n = None, 0
+            if n:
+                out[cell] = out.get(cell, 0) + n
         return out
 
     def halts_by_cell(self, jd):
@@ -1867,6 +1907,11 @@ class _CellGate:
         self._release_call()
         self._halt_if_settlement(run, recv)
         if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+            if self.breach_mode == 'retry' and self._reasoning_off(run):
+                with self.lock:                               # D5-19: a failed attempt, counted; the decider retries
+                    key = self._key(run)
+                    self.breach_retries[key] = self.breach_retries.get(key, 0) + 1
+                return None
             self._stop(run, recv, (recv.get('err') or {}).get('detail'))
         return None
 
@@ -2076,6 +2121,7 @@ def _pilot_summary(p, gates, ran, todo, skipped, jd, workers, blocks_in_flight, 
                 set_stopped=list(stops), status=ran['status'], failures=ran['failures'],
                 stopped=next((x for x in stops if x), None), breaches=[b for g in gates for b in g.breaches],
                 halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd), complete=complete,
+                breach_mode=gate.breach_mode, breach_retries_by_cell=gate.breach_retries_by_cell(jd),
                 comparison_blocks=comparison_blocks(complete), closed_efficiency=closed)
 
 
@@ -2221,6 +2267,12 @@ STOPPING_RULES = {
             "stops every run in flight. A block in flight at a full stop counts for no family, is reported apart, by "
             "cause, and is not rerun."),                 # X19 as amended, final (the PI, 24 Nov 2026, evening)
     'breach': 'the breached run is never rerun; its block leaves that cell\'s family only (X26)',
+    'breach_retry': ('in the confirmatory runs, under llm.breach_policy.mode "retry" (D5-19, pending the PI): a reasoning-off reply that carries '
+                     'reasoning is a failed attempt, never applied: its receipt keeps the reply\'s meta as evidence and '
+                     'is counted per cell (breach_retries_by_cell), and the call is retried under llm.infra_retries; '
+                     'when the retries run out the run takes provider_stop (resumed from its journal, then lost). It '
+                     'neither drains nor halts, and replaces "breach" and the breach sentences of x19; under "stop" '
+                     'those apply as registered'),
     'completeness': ('per family: a block counts for a family when its cells, twins and controls all finished; '
                      'comparisons across families use the blocks complete in both (X17, X27)'),
     'drain_limit': ('the drain\'s time limit covers the worst-case drain of the blocks in flight: the plan is not ready '
@@ -2528,6 +2580,7 @@ def confirmatory_run(p, key, journal_dir=None):
                            blocks=p['blocks'], skipped=skipped, stopped=stop, capped=gate.capped,
                            breaches=gate.breaches, state=gate.state, status=ran['status'], failures=ran['failures'],
                            halts_by_cell=gate.halts_by_cell(jd), runs_by_cell=gate.runs_by_cell(jd),
+                           breach_mode=gate.breach_mode, breach_retries_by_cell=gate.breach_retries_by_cell(jd),
                            complete=complete, comparison_blocks=comparison_blocks(complete),
                            runs={f'{b}/{lab}': (r is not None) for (b, lab), r in results.items()}, journals=str(jd),
                            pauses=hold.records(), pause_record_errors=hold.record_errors + hold.status_errors,

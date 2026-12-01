@@ -13,9 +13,26 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
+def _child(**extra):
+    env = dict(os.environ, EXP2_FRAMEWORK="checkout", **extra)
+    p = subprocess.run([sys.executable, str(ROOT / "tests/exp2_confirmatory_child.py"), str(ROOT)],
+                       capture_output=True, text=True, cwd=ROOT, timeout=1800, stdin=subprocess.DEVNULL, env=env)
+    assert p.returncode == 0, p.stderr[-3000:]
+    out = json.loads(p.stdout.strip().splitlines()[-1])
+    errors = {k: v for k, v in out.items() if isinstance(v, str) and v.startswith("ERROR")}
+    assert not errors, errors
+    return out
+
+
+@pytest.fixture(scope="module")
+def B():
+    """D5-19's checks, in a child of their own."""
+    return _child(EXP2_CONF_CHILD_ONLY="breach_retry")
+
+
 @pytest.fixture(scope="module")
 def R():
-    env = dict(os.environ, EXP2_FRAMEWORK="checkout")
+    env = dict(os.environ, EXP2_FRAMEWORK="checkout", EXP2_CONF_CHILD_SKIP="breach_retry")
     p = subprocess.run([sys.executable, str(ROOT / "tests/exp2_confirmatory_child.py"), str(ROOT)],
                        capture_output=True, text=True, cwd=ROOT, timeout=1800, stdin=subprocess.DEVNULL, env=env)
     assert p.returncode == 0, p.stderr[-3000:]
@@ -359,3 +376,32 @@ def test_e2_14_an_interrupt_stops_every_set(R):
     assert e["interrupt"] == "raised" and e["interrupt_stopped"].startswith("the pilot stopped: KeyboardInterrupt")
     assert e["interrupt_extra_reserves"] <= 16                       # the two sets' workers, at most one call each
     assert e["interrupt_no_secret"] is True
+
+
+def test_d5_19_a_breach_under_retry_is_a_counted_failed_attempt_not_a_stop(B):
+    """D5-19 (the operator, pending the PI): under llm.breach_policy 'retry' a reasoning-off reply that carries reasoning
+    is counted and retried; the runner neither drains nor halts, and every block closes."""
+    b = B["breach_retry"]
+    o = b["once"]
+    assert o["mode"] == "retry" and o["breaches"] == [] and o["state"] == "running" and o["stopped"] == ""
+    assert o["statuses"] == ["closed"] and o["block6"] is True and o["halts"] == {}
+    assert sum(o["retried"].values()) == 1
+
+
+def test_d5_19_retries_that_run_out_take_the_provider_stop_path(B):
+    """Every reply breaches: each reasoning-off run makes 3 attempts per decision over its first and 3 resumed sessions
+    (12 breach receipts), is lost, and its block leaves the families that need it; the runner does not halt."""
+    a = B["breach_retry"]["always"]
+    off = ["LC-0", "LC-N", "LC-R", "LC-V", "LU-0", "LU-N", "LU-R", "LU-V"]
+    assert a["breaches"] == [] and a["state"] == "running" and a["stopped"] == ""
+    assert a["retried"] == {c: 12 for c in off} and a["failures"] == [f"7/{c}" for c in off]
+    assert a["complete"]["primary"] == [] and a["complete"]["secondary (X16, X23)"] == [7]
+    assert "must be one of ('stop', 'retry')" in B["breach_retry"]["unknown_mode"]
+
+
+def test_d5_19_retry_never_reopens_a_halted_run_and_governs_the_confirmatory_runner_only(B):
+    """@security (30 Nov 2026), conditions (b) and (c)."""
+    b = B["breach_retry"]
+    assert b["halted_refused"] and "a stopped run is not resumed" in b["halted_refused"]
+    assert b["retried_receipt_resumes"] is True
+    assert b["pilot_gate_mode"] == ["stop", "retry"]                 # JSON: a list
