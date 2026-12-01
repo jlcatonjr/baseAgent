@@ -44,6 +44,11 @@ private:
   std::size_t len_ = 0;
 };
 
+// "y N" benchmark cap. N comes from the untrusted reply, so every guest (C, C++, Rust, Endo.js, Python, Julia)
+// runs at most Y_MAX_ITERS iterations: 50x the benchmark's W = 20,000 (wasm/bench/bench-compute.mjs), so the
+// benchmark is unchanged. A liveness bound; tests/test_guest_y_cap.py checks that the guests agree.
+constexpr std::uint32_t Y_MAX_ITERS = 1000000u;
+
 // Scan the next unsigned integer out of a byte span, skipping leading non-digits.
 std::uint32_t parse_uint(const std::uint8_t* p, std::size_t len, std::size_t& pos) {
   while (pos < len && (p[pos] < '0' || p[pos] > '9')) ++pos;
@@ -109,6 +114,7 @@ extern "C" bool exports_augmented_agent_step(void) {
       // guests, then post the result as a bid — a non-elidable capability sink (bench-compute.mjs).
       std::size_t pos = 1;
       std::uint32_t n = parse_uint(ret.ptr, ret.len, pos);
+      if (n > Y_MAX_ITERS) n = Y_MAX_ITERS;   // cap N at Y_MAX_ITERS (see its declaration)
       std::uint32_t h = static_cast<std::uint32_t>(here.x * 73856093u) ^ static_cast<std::uint32_t>(here.y * 19349663u) ^ 0x9e3779b9u;
       for (std::uint32_t i = 0; i < n; ++i) { h ^= h << 13; h ^= h >> 17; h ^= h << 5; h *= 0x9e3779b1u; }
       MarketHandle mkt;

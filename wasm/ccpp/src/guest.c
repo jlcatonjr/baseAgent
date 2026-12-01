@@ -42,6 +42,11 @@ static size_t append_str(char *buf, size_t pos, size_t cap, const char *s) {
     while (*s && pos < cap) buf[pos++] = *s++;
     return pos;
 }
+/* "y N" benchmark cap. N comes from the untrusted reply, so every guest (C, C++, Rust, Endo.js, Python, Julia)
+ * runs at most Y_MAX_ITERS iterations: 50x the benchmark's W = 20,000 (wasm/bench/bench-compute.mjs), so the
+ * benchmark is unchanged. A liveness bound; tests/test_guest_y_cap.py checks that the guests agree. */
+#define Y_MAX_ITERS 1000000u
+
 /* Read the next unsigned integer from p[*pos..len), skipping any leading non-digits. */
 static uint32_t parse_uint(const uint8_t *p, size_t len, size_t *pos) {
     while (*pos < len && (p[*pos] < '0' || p[*pos] > '9')) (*pos)++;
@@ -95,6 +100,7 @@ bool exports_augmented_agent_step(void) {
              * slope isolates raw per-language compute. */
             size_t pos = 1;
             uint32_t n = parse_uint(ret.ptr, ret.len, &pos);
+            if (n > Y_MAX_ITERS) n = Y_MAX_ITERS;   /* cap N at Y_MAX_ITERS (see its declaration) */
             uint32_t h = (uint32_t)(here.x * 73856093u) ^ (uint32_t)(here.y * 19349663u) ^ 0x9e3779b9u;
             for (uint32_t i = 0; i < n; i++) { h ^= h << 13; h ^= h >> 17; h ^= h << 5; h *= 0x9e3779b1u; }
             baseagent_abm_market_own_handle_t mkt_own = baseagent_abm_market_get_handle();

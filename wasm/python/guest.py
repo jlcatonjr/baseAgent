@@ -49,6 +49,12 @@ from wit_world.imports import locale, market, model_access
 from wit_world.imports.locale import Cell
 
 
+# "y N" benchmark cap. N comes from the untrusted reply, so every guest (C, C++, Rust, Endo.js, Python, Julia)
+# runs at most Y_MAX_ITERS iterations: 50x the benchmark's W = 20,000 (wasm/bench/bench-compute.mjs), so the
+# benchmark is unchanged. A liveness bound; tests/test_guest_y_cap.py checks that the guests agree.
+Y_MAX_ITERS = 1_000_000
+
+
 def _ints(s):
     """Pull the integer args out of the model's reply (untrusted DATA, C-4). Mirrors the Rust guest's
     split-on-non-digit parse: every maximal digit run becomes one int, in order."""
@@ -103,7 +109,7 @@ class WitWorld(wit_world.WitWorld):
                 # post the result as a bid — a non-elidable capability sink (wasm/bench/bench-compute.mjs).
                 # Byte-for-byte the same 4 ops as the Rust/C/Endo.js guests, so the sweep's slope
                 # isolates raw per-language compute (masking keeps every step within u32).
-                n = nums[0] if nums else 0
+                n = min(nums[0], Y_MAX_ITERS) if nums else 0   # cap N at Y_MAX_ITERS (see its declaration)
                 h = ((here.x * 73856093) ^ (here.y * 19349663) ^ 0x9E3779B9) & 0xFFFFFFFF
                 for _ in range(n):
                     h ^= (h << 13) & 0xFFFFFFFF
