@@ -16,7 +16,7 @@ From the introduction of Kevin's draft (Jim's copy of 30 November), in the harne
 
 | Source | Version read | Where |
 |---|---|---|
-| Mesa-LLM, latest release | tag `v0.3.2` (26 April 2026), commit `4d06248` | `github.com/projectmesa/mesa-llm` |
+| Mesa-LLM, latest release | tag `v0.3.2` (26 April 2026), commit `4d06248` | `github.com/projectmesa/mesa-llm` (redirects to `github.com/mesa/mesa-llm`) |
 | Mesa-LLM, development branch | `main` at `27a1fd1` (4 November 2026), unreleased | same |
 | Mesa | `main` at `35bfb12` (1 December 2026) | `github.com/projectmesa/mesa` |
 | baseAgent | this repository's working tree | `baseagent/agent.py`, `baseagent/capability.py` |
@@ -191,18 +191,20 @@ Suggested footnote, so that the comparison isn't dated by Mesa-LLM's next releas
 - replace "path of escape" with "the tools an LLM calls can be handed the whole simulation";
 - keep the version footnote.
 
-## 6. References to add (for `@reference-manager` to verify and enter)
+## 6. References (verified 1 December 2026)
 
-These were taken from the projects' own metadata. They have not yet been entered in `references/bibliography.bib`.
+Verified on 1 December 2026 (Crossref and PyPI) and entered in `references/bibliography.bib` as `terHoeven2025Mesa3` and
+`MesaTeam2026MesaLLM` (`FOLLOWUPS.md` §2).
 
 - **Mesa.** ter Hoeven, Ewout, Jan Kwakkel, Vincent Hess, Thomas Pike, Boyu Wang, rht, and Jackie Kazil. 2025. "Mesa
-  3: Agent-Based Modeling with Python in 2025." *Journal of Open Source Software* 10 (107): 7668.
+  3: Agent-based modeling with Python in 2025." *Journal of Open Source Software* 10 (107): 7668.
   https://doi.org/10.21105/joss.07668.
-  - Source: Mesa's `CITATION.cff`, its "preferred-citation." The DOI has not been resolved yet.
+  - Source: Mesa's `CITATION.cff`, its "preferred-citation", confirmed against Crossref, whose capitalization of the
+    title is used.
 - **Mesa-LLM.** Mesa Team. 2026. *Mesa-LLM: Generative Agent-Based Modeling with Large Language Models Empowered
-  Agents*. Version 0.3.2, released 26 April 2026. MIT License. https://github.com/projectmesa/mesa-llm.
-  - Source: the package's `pyproject.toml` at tag `v0.3.2`. The project has no citation file, so it is cited as
-    software.
+  Agents*. Version 0.3.2, released 26 April 2026. MIT License. https://github.com/mesa/mesa-llm.
+  - Source: the package's `pyproject.toml` at tag `v0.3.2`, and PyPI (uploaded 2026-04-26). PyPI's author field is
+    empty; "Mesa Team" is the maintainers' name. The project has no citation file, so it is cited as software.
 
 ## 7. Limits of this review
 
