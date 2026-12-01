@@ -114,7 +114,8 @@ def main():
          f"{sum(v[1] for k, v in cl.items() if 'betting' in k[1])} betting-row cells (reported separately, never "
          f"pooled).** Of the {len(common)} cells in both runs, {len(cleared)} are cleared by "
          f"the later run, {len(raised)} are newly flagged, and {len(kept)} stay flagged. Cells only in the earlier "
-         f"run: {len(only_e)}; only in the later run: {len(only_l)}.", "",
+         f"run: {len(only_e)}; only in the later run: {len(only_l)}." + (" The later run clears nothing; the sections on "
+         "cleared cells below are empty by construction." if not cleared and not raised else ""), "",
          "**Read the residual flags first.** The table below gives flags by statistic in both runs. Where a statistic's",
          "flags do not fall, the method change does not fix it on this grid.", "",
          "Both runs use the same replicate draws and seeds, so every difference here comes from the code change, not",
@@ -140,16 +141,19 @@ def main():
     if only_l:
         new = {}
         for k in only_l:
-            g = new.setdefault(_group(k), [0, 0])
-            g[0] += 1; g[1] += cl[k][1]
+            g = new.setdefault(_group(k), [0, 0, 1.0])
+            g[0] += 1; g[1] += cl[k][1]; g[2] = min(g[2], cl[k][0])
         L += ["## Cells only in the later run, by statistic", ""]
         if a.pair == "3-4":
             L += ["Every cell common to both runs reproduces exactly (checked; the comparison stops otherwise), so the",
                   "bootstrap rows of run 4 are run 3's. Run 4's new cells are the betting rows, below. The sections on",
                   "cleared cells and exact shares further down apply to the common cells, of which none changed.", ""]
-        L += ["| designs | statistic | cells | flagged |", "|---|---|---|---|"]
-        for g, (n, fl) in sorted(new.items()):
-            L.append(f"| {g[0]} | {g[1]} | {n} | {fl} |")
+        L += ["The flag rule detects only undercoverage, so a conservative interval shows 0 flags; minimum coverage is",
+              "given beside it. Widths, and their ratios to the bootstrap's, are in d5-coverage.md; how to read them is in",
+              "d5-coverage.run4-notes.md.",
+              "", "| designs | statistic | cells | flagged | minimum coverage |", "|---|---|---|---|---|"]
+        for g, (n, fl, mn) in sorted(new.items()):
+            L.append(f"| {g[0]} | {g[1]} | {n} | {fl} | {mn:.3f} |")
         L.append("")
     for title, keys in (("Cleared by the later run", cleared), ("Newly flagged by the later run", raised)):
         L += [f"## {title}", "",
