@@ -46,7 +46,7 @@ count of tables in the 18 November manuscript finds them in Appendices A, B and 
 These are unchanged, and are listed at the end of REPORT.md:
 
 - Kevin's newer draft, not read;
-- HPL-97-91 §5, not read;
+- HPL-97-91 §5, not read (read on 1 December; see `FOLLOWUPS.md` §1);
 - the providers' terms for reply text, not checked;
 - Jim's original footnote paragraph, not found;
 - the Mesa-LLM claim, not checked.
