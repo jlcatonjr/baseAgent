@@ -81,7 +81,7 @@ D5-14–D5-21; evidence `../../../../experiments/exp2/evidence/planning_pilot_20
   limit, 48 with 12 blocks and 96 hours (D5-18); the breach rule, retry with the PI's threshold (D5-19); X30's
   threshold, 1% (D5-20).
 - §11: the pilot's sets as run (D5-16) and the confirmatory blocks in flight.
-- §12: the departures recorded, with the first (B lowered to 3) withdrawn.
+- §12: the departures recorded; the first now records B lowered to 3 at the freeze and then set to 12 by the PI.
 - §13: nothing open for the confirmatory runs. D5-19–D5-21 reached the operator relayed; the PI's own D26 for the
   confirmatory runs names them (@security, 1 December 2026).
 
@@ -510,7 +510,8 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     highest clean level is 48 workers with 12 blocks in flight.
   - **The confirmatory level (the PI, D5-18; his ruling of 29 November 2026):** 48 workers with **12 blocks in
     flight** (`llm.concurrency.confirmatory`), the probe's clean level, with the drain's limit raised to 96 hours
-    (above). The operator's lowering to 3 blocks at the freeze (D5-11) is withdrawn (§12).
+    (above). The operator's lowering to 3 blocks at the freeze (D5-11) is superseded; the move from 3 to 12 is a departure the
+    PI approved (§12, item 1).
   - **The planning pilot held the level clean:** 71 retried attempts in about 124,000 calls (0.06%), every one
     answered; no run stopped by a provider error.
   - Twelve blocks hold up to 144 LLM runs, so W = 48 binds: runs queue for workers, in plan order.
@@ -538,11 +539,15 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     D3-07)".
   - If the budget or a rate limit ends the experiment early, a partial block is reported apart, and the achieved power
     is stated.
-- **Breaches (X26):** a breach is a reply carrying reasoning in a reasoning-off cell. The breached run is never
-  rerun; its block leaves that cell's family only. Breaches are counted for each cell over every run, including runs
-  in blocks a full stop abandoned. Draft 5 had a cell count as undelivered above a threshold; under the breach rule
-  below (D5-19) a breach costs a reply, not a run, and a cell past the PI's threshold halts the runs instead. Dropping a breached block
-  from a family assumes that whether a run breaches does not depend on its outcome; the results say so.
+- **Breaches (X26):** a breach is a reply carrying reasoning in a reasoning-off cell. Breaches are counted for each
+  cell over every run, including runs in blocks a full stop abandoned. **In the confirmatory runs the breach rule below
+  (D5-19) governs:** a breach costs a reply, not a run, and a cell past the PI's threshold stops its run and halts
+  the runs. **Under mode `stop`, and in the planning pilot and the probe,** draft 5's rule holds: the breached run is
+  never rerun, its block leaves that cell's family only, and dropping a breached block from a family assumes that
+  whether a run breaches does not depend on its outcome (the results say so); a run stopped past the PI's threshold
+  is treated the same way.
+  - *Draft 5's rules (D3-08), replaced for the confirmatory runs by the breach rule below (D5-19); kept for the
+    record:*
   - **The unit (D3-08, the PI, 25 November 2026):** the share of a cell's runs breached, since a breach costs a run.
   - **What "undelivered" does (D3-08):** an undelivered cell's contrasts are reported and flagged, and not counted as
     confirmatory findings. Its family keeps its alpha levels: the other contrasts are tested at their registered
@@ -578,7 +583,7 @@ the placebo control (X20b) needs. `draws: "aligned"` goes into every cell's pin.
     (below) is above **1%** (D5-20, the PI, 1 December 2026); the effect is as in D3-08:
     the cell's contrasts are reported and flagged, and not counted as confirmatory findings.
   - **The measure (the PI's choice):** the reply-level share, such replies as a share of the cell's medium replies.
-    X26 counts runs because a breach costs a run (D3-08), but an undelivered medium reply doesn't.
+    Draft 5's X26 counted runs because a breach cost a run (D3-08); an undelivered medium reply doesn't cost one.
   - **What the planning pilot measured (30 November 2026):** LC-0-M 8 of 14,470 replies (0.055%, in 5 of its 10
     runs), each with `reasoning_present` false and `reasoning_tokens` 0; LU-0-M, LC-R-M and LU-R-M none; no reply with
     `reasoning_tokens` absent. Reasoning tokens per reply, p1 to p99, about 28 to 2,060. The threshold is about 18
@@ -657,7 +662,7 @@ cells existed; D3-11):
    passed the 48-hour limit, so the operator set B to 3 (D5-11). The PI's ruling dated 29 November 2026 (D5-18) raised
    the drain's limit to 96 hours and set B to 12, the probe's clean level. X27 lets the level be lowered, never
    raised, before the counts, and X19 fixes B at the freeze; moving B from the frozen 3 to 12 is therefore a departure,
-   approved in writing by the PI (relayed; confirmed by his D26), made before the counts were set. Effect: up to 12
+   approved in writing by the PI (relayed; to be confirmed by his D26), made before the counts were set. Effect: up to 12
    blocks can be lost at a full stop (§9).
 2. **The per-call bound at the 99.9th percentile, not the worst observed** (§9; D5-17, the operator's, 30 November
    2026, accepted by the PI the same day, D5-18). Found when the pilot's maxima (80.1 s reasoning-off, 94.7 s medium:
@@ -692,7 +697,10 @@ All of draft 5's open items are decided: the X23 calendar's level and the PI's w
 and §9 (D5-15, D5-18); the counts, 175 blocks (D5-18); X26, replaced by the breach rule (D5-19); X30, 1% (D5-20);
 X23's fallback, all four medium cells kept (§2); the seed rule's integer, 20261201 (D5-21).
 
-**Before the confirmatory runs:** the PI's own D26 for the confirmatory plan (its hash and cap), which also names
-D5-19–D5-21, since those answers reached the operator relayed (@security, 1 December 2026).
+**Before the confirmatory runs:**
+1. the confirmatory launcher (EP10), written and reviewed, with its checks for mains power and a held sleep assertion
+   (§12, item 3);
+2. the PI's own D26 for the confirmatory plan (its hash and cap), which also names D5-19–D5-21 and confirms the
+   departures in §12, since those answers reached the operator relayed (@security, 1 December 2026).
 
 **Deferred:** X6's pass rule, until models are added.

@@ -403,8 +403,8 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 PILOT_PINNED = "8c2889d5faaa7bd6f8afd62161605d2fc1f2fcc73d3d42df28ae16219e23db48"
 # All three re-recorded for the final registration (EP6b, 1 Dec 2026): the registration (a confirmatory gate source),
 # the configuration's version and settings note, and the driver's breach texts (STOPPING_RULES).
-CONF_SHAPE = "a3509abc2beb863c44d916d8bff1e2597bfdda4cc6133840ffc7cd13c618dd33"
-CONF_PINNED = "d15f8d27f6ec5e2550172bd2bd3b3b2cc920d84c3aa03658cc9db8c51ed6bcd1"
+CONF_SHAPE = "2df9597ac379c0c22724d36a4adf1ad112fa41246e2adb52416d65d2f2b3a617"
+CONF_PINNED = "e2a9f63486c601ecc0eaddd1906234d027177dee0f936aaa45e3e11b7125732c"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
