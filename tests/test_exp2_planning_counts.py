@@ -78,3 +78,26 @@ def test_calendar_matches_hand_case():
     # one worker: six hours in series
     cal = PC.calendar(6, {"LC-0": {1: 1.0}}, {1: ["LC-0"]}, W=1, B=3, reps=5)
     assert abs(cal["median_days"] - 6 / 24) < 1e-9
+
+
+def test_drain_hours_matches_the_driver_at_the_counted_level():
+    # ac_sim_exp2.worst_case_drain_hours at 48/12 with the D5-17 bounds: 88.438 h; at 48/3: 45.355 h
+    settings = {**{c: "none" for c in ("LC-0", "LU-0", "LC-R", "LU-R", "LC-N", "LU-N", "LC-V", "LU-V")},
+                **{c: "medium" for c in ("LC-0-M", "LU-0-M", "LC-R-M", "LU-R-M")}}
+    b = {"none": 15.031, "medium": 36.352}
+    assert abs(PC.drain_hours(b, settings, 48, 12) - 88.43833) < 1e-4
+    assert abs(PC.drain_hours(b, settings, 48, 3) - 45.35458) < 1e-4
+
+
+def test_call_bounds_exclude_calls_across_a_sleep(tmp_path):
+    import json as _j
+    d = tmp_path / "block-1"; d.mkdir()
+    recs = [{"j": "req", "oid": 1, "rid": 1, "wall": 100.0}, {"j": "recv", "oid": 1, "rid": 1, "latency_ms": 2000},
+            {"j": "req", "oid": 2, "rid": 2, "wall": 200.0}, {"j": "recv", "oid": 2, "rid": 2, "err": {"kind": "x"},
+                                                            "latency_ms": 60000},
+            {"j": "req", "oid": 2, "rid": 3, "wall": 262.0}, {"j": "recv", "oid": 2, "rid": 3, "latency_ms": 1000},
+            {"j": "req", "oid": 3, "rid": 4, "wall": 1000.0}, {"j": "recv", "oid": 3, "rid": 4, "latency_ms": 9000000}]
+    (d / "LC-0.jsonl").write_text("\n".join(_j.dumps(r) for r in recs) + "\n")
+    out, excluded = PC.call_bounds(str(tmp_path), {"LC-0": "none"}, [(1500.0, 5000.0)])
+    assert excluded == 1                                 # oid 3 spans the sleep
+    assert out["none"]["n"] == 2 and out["none"]["max"] == 63.0     # first request to successful receipt, retry included

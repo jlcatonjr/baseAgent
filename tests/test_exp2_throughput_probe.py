@@ -395,9 +395,11 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # per-call bounds; the confirmatory shape also takes the caps and the registration draft (a confirmatory gate source).
 # The X27 probe (plan 0d2082c1) and the X10 battery were complete before it. All three re-recorded again on the
 # methodology review of #547: the configuration's concurrency note and the registration draft (§2, §7, §9, §12, §13).
-PILOT_PINNED = "14c85de03dc4834b1258fa722ad6d7d98614ed82976bb2fa077e1fbfffcae079"
-CONF_SHAPE = "96c4a93f26621c38fbad2c865a4163601b807bbfbdeffd95624021b9964ed29e"
-CONF_PINNED = "1d98a1bb8ce8d12f036a6b40444c676287458c272b9afd84651d08ae0a857283"
+# All three re-recorded at the counts (EP8, 30 Nov 2026; D5-17, D5-18): the configuration sets draft false, the drain
+# limit 96 h, 12 blocks in flight and the pilot-derived medium bound. The X15 pilot (plan e118adf8) was complete first.
+PILOT_PINNED = "0678ebdd130a18bed2b906f5abe574465674ef4b9c59870cebf4e586cd04e70c"
+CONF_SHAPE = "99f96f97bdced96777659a71cc924cc7067dda16c40be04a9889ef3dc0de2c60"
+CONF_PINNED = "ad772af641377d1b734ab62507542448362d54adb87dac3c8c0f081e24ab85f9"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):
