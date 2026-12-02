@@ -42,7 +42,8 @@ programs a language model writes (plan G2).
 - Load the two components once, with `Component::from_file`, and pre-instantiate them (`InstancePre`).
 - **A fresh `Store` and instance per decision.** Nothing carries between decisions or traders. This is the same rule
   as the Node host.
-- Bind the imports with `bindgen!` from `wit/exp3/exp3.wit`, worlds `trader-plain` and `trader-admin`:
+- Bind the imports by name with `Linker::instance(..).func_wrap` (the interfaces of `wit/exp3/exp3.wit`, worlds
+  `trader-plain` and `trader-admin`):
   - `host.draw` and `host.probe` relay to Python;
   - `admin.call` relays to Python, in the admin world only.
 
@@ -52,7 +53,7 @@ programs a language model writes (plan G2).
 |---|---|---|
 | CPU | fuel (`Config::consume_fuel`), a fixed budget per decision, set in `schema.CAPS` when written | trap; reply `{"err":"trap: fuel"}`; Python logs `failure` code `trap` |
 | Wall time | epoch interruption (`Config::epoch_interruption`), a ticker thread, deadline per decision | trap; code `trap` (Python's own `RECV_TIMEOUT` stays as the outer bound) |
-| Memory | `StoreLimits` (`ResourceLimiter`): linear-memory and table maximums | the grow fails; the guest traps; code `trap` |
+| Memory | `StoreLimits` (`ResourceLimiter`): a linear-memory maximum, with `trap_on_grow_failure` (tables, instances and memories keep wasmtime's default counts) | the grow traps; code `trap` (`trap: memory`) |
 | Line size | refuse an incoming line over `CAPS["rpc_line_bytes"]` | exit; Python sees a dead host, respawns, code `host_died` |
 | Result size | the guest's returned string is bounded by the memory limit; Python enforces `CAPS["result_bytes"]` | code `result_too_large` |
 
