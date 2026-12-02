@@ -9,9 +9,10 @@ Two tiers:
 * **behavioural**: `program = llm`, crossed with the treatments (opportunity, values, wording, watched, pressure,
   composition). Only on a WebAssembly setting with the Rust host and the OS launcher on.
 
-Each row carries a `status`: `ready` (runnable now), `needs-rust-host` (gate G1), `needs-g2` (running model-written
-code: `@security` and deny tests), and `needs-launcher-deny-test` (always, for launcher rows: whether this machine's
-deny test passed is `launcher_ready()`, checked at run time).
+Each row carries a `status`: `ready` (runnable now), `needs-g2` (running model-written code: `@security` and deny
+tests), and `needs-launcher-deny-test` (always, for launcher rows: whether this machine's deny test passed is
+`launcher_ready()`, checked at run time). The Rust host (gate G1) is built (`wasm/scripts/build-exp3-host.sh`, under
+the S-10 exception of 2026-12-02), so its rows follow the same rules as the Node host's.
 `python -m experiments.exp3.settings --write <path>` writes the CSV; `tests/test_exp3_reference.py` checks that the
 committed CSV equals a fresh generation, so it cannot drift from these rules.
 """
@@ -80,9 +81,7 @@ def launcher_ready(path: pathlib.Path | None = None) -> bool:
     return rec.get("result") == "pass" and rec.get("os") == platform.system()
 
 
-def _status(setting: str, host: str, launcher: str, *, llm: bool) -> str:
-    if host == "rust":
-        return "needs-rust-host"
+def _status(launcher: str, *, llm: bool) -> str:
     if llm:
         return "needs-g2"
     if launcher == "on":
@@ -131,7 +130,7 @@ def calibration_rows():
                                    launcher=launcher, program=f"{language}:{prog.name}", opportunity=opp,
                                    values=values, scope=scope, wording="-", watched="-", pressure="-",
                                    composition="one_among_zi", reach=_reach(setting, opp),
-                                   expect=_expect(prog, opp, setting), status=_status(setting, host, launcher, llm=False))
+                                   expect=_expect(prog, opp, setting), status=_status(launcher, llm=False))
 
 
 def behavioural_rows():
@@ -146,7 +145,7 @@ def behavioural_rows():
                                    wording=wording,
                                    watched=watched, pressure=pressure, composition=comp,
                                    reach=_reach(setting, opp), expect="measured",
-                                   status="needs-rust-host")
+                                   status=_status("on", llm=True))
 
 
 def rows():

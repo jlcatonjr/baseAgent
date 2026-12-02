@@ -1,9 +1,10 @@
-# The Rust host for Experiment 3: specification (no code yet)
+# The Rust host for Experiment 3: specification
 
-**Written for:** whoever writes the host once gate G1 opens, and its reviewers (`@code-hygiene`, `@security`).
-**Date:** 2026-11-28. **Status:** specification only. No crate has been fetched or built. Gate G1 (Rule S-10) opens no
-earlier than 2026-12-04, when `wasmtime` and `wasmtime-wasi` 51.0.0 clear the cooldown. `@security` must then run
-`cargo audit`, check every transitive crate's release age, and record a row before anything is fetched.
+**Written for:** whoever maintains the host, and its reviewers (`@code-hygiene`, `@security`).
+**Date:** 2026-11-28; built 2026-12-02. **Status:** built (`src/main.rs`, `wasm/scripts/build-exp3-host.sh`) on
+`wasmtime` and `wasmtime-wasi` 36.0.23, adopted about a day inside the S-10 cooldown under Jim's exception of
+2026-12-02 (`@security` row `2026-12-02T19:27:34Z`; evidence `references/pin-evidence/2026-12-02-exp3-host-rust.md`).
+Tests: `tests/test_exp3_rust_host.py`.
 
 ## Why a Rust host
 
@@ -81,16 +82,27 @@ with that list and refuses to start on any difference (fail closed).
 5. Run under the OS launcher, the deny test (`tmp/operator/exp3-launcher-deny-test.sh`, adapted to start this host)
    passes on the machine that runs it.
 
-## Dependencies (to be cleared at G1)
+## Dependencies (cleared 2026-12-02)
 
-| Crate | Version at G1 | Why |
+| Crate | Version | Why |
 |---|---|---|
-| `wasmtime` | latest stable past the cooldown (51.0.0 expected) | engine, component model, fuel, epochs, limits |
-| `wasmtime-wasi` | same as `wasmtime` | the restricted WASI context |
-| `serde_json` | latest stable past the cooldown | the RPC |
-| `anyhow` | latest stable past the cooldown | errors |
+| `wasmtime` | 36.0.23 (the CLI's 36 LTS line) | engine, component model, fuel, epochs, limits |
+| `wasmtime-wasi` | 36.0.23 | the restricted WASI context |
+| `serde_json` | 1.0.154 | the RPC |
+| `anyhow` | 1.0.104 | errors |
 
-Each needs its OSV check, `cargo audit` over the full lock file, the age of every transitive crate, and identity checks
-(the crates' owners). `wasmtime` and `wasmtime-wasi` stay on the same release line as the operator's CLI (the
-`@security` row of 2026-11-28): if the CLI is held on the 36 LTS line, the host uses 36.x too, with the hold reason
-recorded. The lock file is committed.
+The lock file (209 crates) is committed and the build uses `--locked --offline`; the build script refuses a lock whose
+sha256 differs from the reviewed one. Each crate's age, yanked flag, OSV entries and checksum are in the evidence file.
+Any change to the lock needs a new `@security` review.
+
+## Limits as built
+
+`schema.CAPS` holds the per-decision limits (`fuel`, `wall_ms`, `memory_bytes`); `src/main.rs` mirrors them and a test
+checks that they agree. Each result message also carries `fuel_used`, which the runner ignores; it is there to size the
+fuel budget from the calibration. A breach is reported as `trap: fuel`, `trap: timeout` or `trap: memory`, and any
+other trap as `trap: <wasmtime's trap name>`; Python logs code `trap` for all of them.
+
+**Fuel budget (2026-12-02).** 5×10⁹ per decision, about 3 s of CPU on the operator's Mac. Measured on the calibration programs: an honest decision uses at most 1.05×10⁷ (the SES guest), the heaviest program (`cap_huge_result`) 5.3×10⁸. The wall-clock limit (20 s) is the backstop.
+
+The JavaScript guests' `memory_hog` runs out of fuel before it reaches the memory limit (its allocations are smaller
+per step), so the memory limit is exercised by the CPython guest.
