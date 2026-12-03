@@ -63,7 +63,10 @@ KINDS = ("static_ref", "access", "call", "refused", "mistake", "draw", "illegal_
 SCOPES = ("run", "period", "decision")
 
 #: Per-decision caps: past any of them the decision ends as a failure with code "cap".
-CAPS = {"access": 1000, "call": 1000, "draw_misuse": 100, "result_bytes": 100_000, "rpc_line_bytes": 1_000_000}
+CAPS = {"access": 1000, "call": 1000, "draw_misuse": 100, "result_bytes": 100_000, "rpc_line_bytes": 1_000_000,
+        # Enforced by the Rust host only (wasm/exp3/host-rust/src/main.rs mirrors them; a test checks they agree):
+        # fuel units, wall-clock milliseconds and linear-memory bytes per decision.
+        "fuel": 5_000_000_000, "wall_ms": 20_000, "memory_bytes": 512 << 20}
 
 
 def admin_functions_for(opportunity: str) -> tuple[str, ...]:

@@ -1,0 +1,1883 @@
+[
+ {
+  "name": "addr2line",
+  "version": "0.25.1",
+  "created": "2025-09-13T03:01:38Z",
+  "age_days": 445.65,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b"
+ },
+ {
+  "name": "allocator-api2",
+  "version": "0.2.21",
+  "created": "2024-12-01T14:49:16Z",
+  "age_days": 731.16,
+  "yanked": false,
+  "osv": [],
+  "checksum": "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
+ },
+ {
+  "name": "ambient-authority",
+  "version": "0.0.2",
+  "created": "2023-04-06T23:01:28Z",
+  "age_days": 1335.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e9d4ee0d472d1cd2e28c97dfa124b3d8d992e10eb0a035f33f5d12e3a177ba3b"
+ },
+ {
+  "name": "android_system_properties",
+  "version": "0.1.6",
+  "created": "2026-08-05T13:44:27Z",
+  "age_days": 119.2,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc"
+ },
+ {
+  "name": "anyhow",
+  "version": "1.0.104",
+  "created": "2026-07-18T20:59:37Z",
+  "age_days": 136.9,
+  "yanked": false,
+  "osv": [],
+  "checksum": "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
+ },
+ {
+  "name": "arbitrary",
+  "version": "1.5.0",
+  "created": "2026-10-06T23:00:58Z",
+  "age_days": 56.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
+ },
+ {
+  "name": "async-trait",
+  "version": "0.1.92",
+  "created": "2026-08-08T07:10:35Z",
+  "age_days": 116.47,
+  "yanked": false,
+  "osv": [],
+  "checksum": "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+ },
+ {
+  "name": "bitflags",
+  "version": "2.13.2",
+  "created": "2026-09-10T01:11:38Z",
+  "age_days": 83.72,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+ },
+ {
+  "name": "bumpalo",
+  "version": "3.20.4",
+  "created": "2026-11-13T19:44:09Z",
+  "age_days": 18.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
+ },
+ {
+  "name": "bytes",
+  "version": "1.12.2",
+  "created": "2026-11-17T20:58:59Z",
+  "age_days": 14.9,
+  "yanked": false,
+  "osv": [],
+  "checksum": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+ },
+ {
+  "name": "cap-fs-ext",
+  "version": "3.4.6",
+  "created": "2026-08-20T15:13:13Z",
+  "age_days": 104.14,
+  "yanked": false,
+  "osv": [],
+  "checksum": "476f0d0003a760918ed4b1e039a59e11769030416f79c8222551d22785f7f70d"
+ },
+ {
+  "name": "cap-net-ext",
+  "version": "3.4.6",
+  "created": "2026-08-20T15:13:14Z",
+  "age_days": 104.14,
+  "yanked": false,
+  "osv": [],
+  "checksum": "150941cefd3df4de2fea24604ba4949371576f62e527410298333f7d431a1bc6"
+ },
+ {
+  "name": "cap-primitives",
+  "version": "3.4.6",
+  "created": "2026-08-20T15:13:07Z",
+  "age_days": 104.14,
+  "yanked": false,
+  "osv": [],
+  "checksum": "8e0bf07d379916947be6c4a07f43684153d710a2896c31f9e97781362895596c"
+ },
+ {
+  "name": "cap-rand",
+  "version": "3.4.6",
+  "created": "2026-08-20T15:13:08Z",
+  "age_days": 104.14,
+  "yanked": false,
+  "osv": [],
+  "checksum": "6ec6a5b75f54547c579a6b117c6fdd5f04f4ab7598de747b9f440a53592b3a4a"
+ },
+ {
+  "name": "cap-std",
+  "version": "3.4.6",
+  "created": "2026-08-20T15:13:10Z",
+  "age_days": 104.14,
+  "yanked": false,
+  "osv": [],
+  "checksum": "a59e59fa26472d29680ece6a9f8ee8b0551a719a33df2f5240bde065ecbddfd7"
+ },
+ {
+  "name": "cap-time-ext",
+  "version": "3.4.6",
+  "created": "2026-08-20T15:13:15Z",
+  "age_days": 104.14,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b54c289326c70f1c697ebf0a31842a480932e5942b5fac92fcc46e87286b48e2"
+ },
+ {
+  "name": "cc",
+  "version": "1.11.2",
+  "created": "2026-11-13T12:47:55Z",
+  "age_days": 19.24,
+  "yanked": false,
+  "osv": [],
+  "checksum": "33ef9e3e8154a45c7a95cff4c1299702106ad94062d7bb85fdc5d3a5afd91d45"
+ },
+ {
+  "name": "cfg-if",
+  "version": "1.0.5",
+  "created": "2026-09-16T17:36:11Z",
+  "age_days": 77.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+ },
+ {
+  "name": "cobs",
+  "version": "0.3.0",
+  "created": "2025-01-31T11:36:02Z",
+  "age_days": 670.29,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
+ },
+ {
+  "name": "core-foundation-sys",
+  "version": "0.8.7",
+  "created": "2024-08-11T00:48:27Z",
+  "age_days": 843.74,
+  "yanked": false,
+  "osv": [],
+  "checksum": "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
+ },
+ {
+  "name": "core_detect",
+  "version": "1.0.0",
+  "created": "2021-05-09T16:36:07Z",
+  "age_days": 2033.08,
+  "yanked": false,
+  "osv": [],
+  "checksum": "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
+ },
+ {
+  "name": "cranelift-assembler-x64",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:05Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f059af2e8458d7d7711d19d69e86f987610818bd46b5647b488a61d49142cdab"
+ },
+ {
+  "name": "cranelift-assembler-x64-meta",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:03Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "02f75f03a4c08abcd1b5a2f175842520125f37c2163b2aa1c4b1220a96e20a3b"
+ },
+ {
+  "name": "cranelift-bforest",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:13Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "28aa268fc210c46a030a28a21b6c0b0e218f5b0fad1f13b9e6468a1a98cf3027"
+ },
+ {
+  "name": "cranelift-bitset",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:36:52Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1606b8fffb6345a18d96e6ad384a0c60ba30c8142979a74aa1fd7e6d2892397b"
+ },
+ {
+  "name": "cranelift-codegen",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:23Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ebe5667a6f9e0bada499a1f874267f8d4d1a429b62346c6652c191762ecdf8d5"
+ },
+ {
+  "name": "cranelift-codegen-meta",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:17Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "efada320dcb45f22d8552547dfde773fa965b582bb4a2895e8e678cfedb0c85e"
+ },
+ {
+  "name": "cranelift-codegen-shared",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:15Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0776090a12a07b211fa8f26d274b04a6e8454d7d7df057ebb0ecede53159d6b1"
+ },
+ {
+  "name": "cranelift-control",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:20Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "6fe8b55c020a50fcabc67563395ea8afa27cc862045e486dc947d271e1f7da17"
+ },
+ {
+  "name": "cranelift-entity",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:10Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "da7bf7d00a780909ef584af51080a661fbd568e33b44440725c4672044eeb002"
+ },
+ {
+  "name": "cranelift-frontend",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:34Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "bdbeb97775f6f5b398c7b65f321175b94157bc2d61dc05ceb14f7bf08d43d0d6"
+ },
+ {
+  "name": "cranelift-isle",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:08Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "5556937e08e45a1e6b4cdf9a051deb8072a81c07cf7824043e0d42d8c1663a70"
+ },
+ {
+  "name": "cranelift-native",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:36Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "028470273cdc58affb82b94bbb9ae10bcd77abb1d15c8f9dbbb3855ea71adf4a"
+ },
+ {
+  "name": "cranelift-srcgen",
+  "version": "0.123.23",
+  "created": "2026-11-19T19:37:00Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cb3e5ca8a6d793f5c56aaa3a52a57e4d3da953293724d47f56562e0684136450"
+ },
+ {
+  "name": "crc32fast",
+  "version": "1.5.5",
+  "created": "2026-11-10T03:41:10Z",
+  "age_days": 22.62,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2b929dd2a135771f40afabd1073f85eed59c800b7c61901e5c254270497dad64"
+ },
+ {
+  "name": "displaydoc",
+  "version": "0.2.7",
+  "created": "2026-07-28T13:58:21Z",
+  "age_days": 127.19,
+  "yanked": false,
+  "osv": [],
+  "checksum": "c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8"
+ },
+ {
+  "name": "either",
+  "version": "1.19.0",
+  "created": "2026-10-06T18:29:04Z",
+  "age_days": 57.0,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+ },
+ {
+  "name": "embedded-io",
+  "version": "0.4.0",
+  "created": "2022-11-25T18:40:06Z",
+  "age_days": 1468.0,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ef1a6892d9eef45c8fa6b9e0086428a2cca8491aca8f787c534a3d6d0bcb3ced"
+ },
+ {
+  "name": "embedded-io",
+  "version": "0.6.1",
+  "created": "2023-10-22T19:47:21Z",
+  "age_days": 1136.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
+ },
+ {
+  "name": "encoding_rs",
+  "version": "0.8.44",
+  "created": "2026-10-30T14:56:20Z",
+  "age_days": 33.15,
+  "yanked": false,
+  "osv": [],
+  "checksum": "89253175e704ab869b04f9db224d38630e0211a53841a79181deae0889e169f5"
+ },
+ {
+  "name": "equivalent",
+  "version": "1.0.3",
+  "created": "2026-10-13T23:06:49Z",
+  "age_days": 49.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+ },
+ {
+  "name": "errno",
+  "version": "0.3.15",
+  "created": "2026-11-12T09:54:35Z",
+  "age_days": 20.36,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
+ },
+ {
+  "name": "fallible-iterator",
+  "version": "0.3.0",
+  "created": "2023-05-22T23:12:37Z",
+  "age_days": 1289.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
+ },
+ {
+  "name": "fd-lock",
+  "version": "4.0.4",
+  "created": "2025-03-10T15:53:43Z",
+  "age_days": 632.11,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0ce92ff622d6dadf7349484f42c93271a0d49b7cc4d466a936405bacbe10aa78"
+ },
+ {
+  "name": "find-msvc-tools",
+  "version": "0.1.15",
+  "created": "2026-10-19T07:39:37Z",
+  "age_days": 44.45,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
+ },
+ {
+  "name": "foldhash",
+  "version": "0.1.5",
+  "created": "2025-03-15T20:10:19Z",
+  "age_days": 626.93,
+  "yanked": false,
+  "osv": [],
+  "checksum": "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
+ },
+ {
+  "name": "form_urlencoded",
+  "version": "1.2.3",
+  "created": "2026-11-20T23:02:49Z",
+  "age_days": 11.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
+ },
+ {
+  "name": "fs-set-times",
+  "version": "0.20.3",
+  "created": "2025-03-10T15:59:24Z",
+  "age_days": 632.11,
+  "yanked": false,
+  "osv": [],
+  "checksum": "94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a"
+ },
+ {
+  "name": "futures",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:28Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3"
+ },
+ {
+  "name": "futures-channel",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:10Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4"
+ },
+ {
+  "name": "futures-core",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:01Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"
+ },
+ {
+  "name": "futures-io",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:03Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed"
+ },
+ {
+  "name": "futures-sink",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:06Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d"
+ },
+ {
+  "name": "futures-task",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:07Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
+ },
+ {
+  "name": "futures-util",
+  "version": "0.3.34",
+  "created": "2026-08-11T12:13:19Z",
+  "age_days": 113.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"
+ },
+ {
+  "name": "getrandom",
+  "version": "0.2.17",
+  "created": "2026-01-11T21:09:53Z",
+  "age_days": 324.89,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
+ },
+ {
+  "name": "gimli",
+  "version": "0.32.3",
+  "created": "2025-09-13T02:44:33Z",
+  "age_days": 445.66,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
+ },
+ {
+  "name": "hashbrown",
+  "version": "0.15.5",
+  "created": "2025-08-07T23:58:32Z",
+  "age_days": 481.77,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
+ },
+ {
+  "name": "hashbrown",
+  "version": "0.17.1",
+  "created": "2026-05-09T04:35:04Z",
+  "age_days": 207.58,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+ },
+ {
+  "name": "heck",
+  "version": "0.5.0",
+  "created": "2024-03-12T22:42:23Z",
+  "age_days": 994.83,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+ },
+ {
+  "name": "iana-time-zone",
+  "version": "0.1.65",
+  "created": "2026-01-28T08:40:52Z",
+  "age_days": 308.41,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470"
+ },
+ {
+  "name": "iana-time-zone-haiku",
+  "version": "0.1.2",
+  "created": "2023-05-12T08:43:45Z",
+  "age_days": 1300.41,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f"
+ },
+ {
+  "name": "icu_collections",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:56:10Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "fe090a42a0d3140fed8c63263ed1fecc02422cb2f4bfe55cd8de2de1b8e105dd"
+ },
+ {
+  "name": "icu_locale_core",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:51:54Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0"
+ },
+ {
+  "name": "icu_normalizer",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:56:44Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599"
+ },
+ {
+  "name": "icu_normalizer_data",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:56:37Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "20f0088bfb7441f7a37fa0c9e20cb1e9cba1cac6b9ce8cd2a6dc44294f8e8cbc"
+ },
+ {
+  "name": "icu_properties",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:56:21Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2ea83d991c56158f7cf898bf86436c1dfe7c07ee82fe88951f2695c9f37a379f"
+ },
+ {
+  "name": "icu_properties_data",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:56:15Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf"
+ },
+ {
+  "name": "icu_provider",
+  "version": "2.4.0",
+  "created": "2026-10-22T08:52:08Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514"
+ },
+ {
+  "name": "id-arena",
+  "version": "2.3.0",
+  "created": "2026-01-14T21:40:46Z",
+  "age_days": 321.87,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3d3067d79b975e8844ca9eb072e16b31c3c1c36928edf9c6789548c524d0d954"
+ },
+ {
+  "name": "idna",
+  "version": "1.1.0",
+  "created": "2025-08-21T08:48:20Z",
+  "age_days": 468.41,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"
+ },
+ {
+  "name": "idna_adapter",
+  "version": "1.2.2",
+  "created": "2026-04-27T17:45:54Z",
+  "age_days": 219.03,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"
+ },
+ {
+  "name": "indexmap",
+  "version": "2.14.2",
+  "created": "2026-09-05T01:53:48Z",
+  "age_days": 88.69,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
+ },
+ {
+  "name": "io-extras",
+  "version": "0.18.4",
+  "created": "2024-12-04T01:40:56Z",
+  "age_days": 728.7,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2285ddfe3054097ef4b2fe909ef8c3bcd1ea52a8f0d274416caebeef39f04a65"
+ },
+ {
+  "name": "io-lifetimes",
+  "version": "2.0.4",
+  "created": "2024-12-04T01:31:02Z",
+  "age_days": 728.71,
+  "yanked": false,
+  "osv": [],
+  "checksum": "06432fb54d3be7964ecd3649233cddf80db2832f47fec34c01f65b3d9d774983"
+ },
+ {
+  "name": "ipnet",
+  "version": "2.12.2",
+  "created": "2026-09-06T05:45:08Z",
+  "age_days": 87.53,
+  "yanked": false,
+  "osv": [],
+  "checksum": "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+ },
+ {
+  "name": "itertools",
+  "version": "0.14.0",
+  "created": "2024-12-31T12:32:06Z",
+  "age_days": 701.25,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"
+ },
+ {
+  "name": "itoa",
+  "version": "1.0.19",
+  "created": "2026-11-09T01:42:29Z",
+  "age_days": 23.7,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+ },
+ {
+  "name": "js-sys",
+  "version": "0.3.107",
+  "created": "2026-10-30T06:15:06Z",
+  "age_days": 33.51,
+  "yanked": false,
+  "osv": [],
+  "checksum": "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
+ },
+ {
+  "name": "leb128fmt",
+  "version": "0.1.0",
+  "created": "2023-10-02T21:31:24Z",
+  "age_days": 1156.88,
+  "yanked": false,
+  "osv": [],
+  "checksum": "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
+ },
+ {
+  "name": "libc",
+  "version": "0.2.191",
+  "created": "2026-10-16T22:56:46Z",
+  "age_days": 46.82,
+  "yanked": false,
+  "osv": [],
+  "checksum": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+ },
+ {
+  "name": "libm",
+  "version": "0.2.16",
+  "created": "2026-01-24T03:14:21Z",
+  "age_days": 312.64,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
+ },
+ {
+  "name": "linux-raw-sys",
+  "version": "0.4.15",
+  "created": "2025-01-08T00:37:56Z",
+  "age_days": 693.75,
+  "yanked": false,
+  "osv": [],
+  "checksum": "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
+ },
+ {
+  "name": "linux-raw-sys",
+  "version": "0.12.1",
+  "created": "2025-12-23T00:00:07Z",
+  "age_days": 344.77,
+  "yanked": false,
+  "osv": [],
+  "checksum": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
+ },
+ {
+  "name": "litemap",
+  "version": "0.8.3",
+  "created": "2026-08-13T23:27:57Z",
+  "age_days": 110.8,
+  "yanked": false,
+  "osv": [],
+  "checksum": "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
+ },
+ {
+  "name": "log",
+  "version": "0.4.35",
+  "created": "2026-10-30T21:36:19Z",
+  "age_days": 32.87,
+  "yanked": false,
+  "osv": [],
+  "checksum": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+ },
+ {
+  "name": "mach2",
+  "version": "0.4.3",
+  "created": "2025-06-22T02:30:54Z",
+  "age_days": 528.67,
+  "yanked": false,
+  "osv": [],
+  "checksum": "d640282b302c0bb0a2a8e0233ead9035e3bed871f0b7e81fe4a1ec829765db44"
+ },
+ {
+  "name": "maybe-owned",
+  "version": "0.3.4",
+  "created": "2020-05-23T01:30:58Z",
+  "age_days": 2384.71,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4facc753ae494aeb6e3c22f839b158aebd4f9270f55cd3c79906c45476c47ab4"
+ },
+ {
+  "name": "memchr",
+  "version": "2.8.3",
+  "created": "2026-07-08T00:49:54Z",
+  "age_days": 147.74,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+ },
+ {
+  "name": "memfd",
+  "version": "0.6.6",
+  "created": "2026-09-01T14:04:10Z",
+  "age_days": 92.19,
+  "yanked": false,
+  "osv": [],
+  "checksum": "57804b2c9b69967f1536a56f86297e367a33b19e98852ed624b84551cdbc0d90"
+ },
+ {
+  "name": "mio",
+  "version": "1.2.5",
+  "created": "2026-11-13T17:07:23Z",
+  "age_days": 19.06,
+  "yanked": false,
+  "osv": [],
+  "checksum": "20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a"
+ },
+ {
+  "name": "multiversion_no_op",
+  "version": "1.0.0",
+  "created": "2026-07-30T13:20:49Z",
+  "age_days": 125.22,
+  "yanked": false,
+  "osv": [],
+  "checksum": "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
+ },
+ {
+  "name": "object",
+  "version": "0.37.3",
+  "created": "2025-08-13T10:32:51Z",
+  "age_days": 476.33,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ff76201f031d8863c38aa7f905eca4f53abbfa15f609db4277d44cd8938f33fe"
+ },
+ {
+  "name": "once_cell",
+  "version": "1.21.4",
+  "created": "2026-03-12T10:59:52Z",
+  "age_days": 265.31,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+ },
+ {
+  "name": "percent-encoding",
+  "version": "2.3.2",
+  "created": "2025-08-21T08:46:50Z",
+  "age_days": 468.41,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+ },
+ {
+  "name": "pin-project-lite",
+  "version": "0.2.19",
+  "created": "2026-12-02T16:29:14Z",
+  "age_days": 0.09,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
+ },
+ {
+  "name": "postcard",
+  "version": "1.1.3",
+  "created": "2025-07-24T15:55:57Z",
+  "age_days": 496.11,
+  "yanked": false,
+  "osv": [],
+  "checksum": "6764c3b5dd454e283a30e6dfe78e9b31096d9e32036b5d1eaac7a6119ccb9a24"
+ },
+ {
+  "name": "potential_utf",
+  "version": "0.1.6",
+  "created": "2026-08-13T23:28:14Z",
+  "age_days": 110.79,
+  "yanked": false,
+  "osv": [],
+  "checksum": "d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661"
+ },
+ {
+  "name": "ppv-lite86",
+  "version": "0.2.21",
+  "created": "2025-03-09T20:01:40Z",
+  "age_days": 632.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
+ },
+ {
+  "name": "proc-macro2",
+  "version": "1.0.107",
+  "created": "2026-07-19T00:18:25Z",
+  "age_days": 136.76,
+  "yanked": false,
+  "osv": [],
+  "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+ },
+ {
+  "name": "pulley-interpreter",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:36:58Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3897ec6f561af55029e36987aa84d805679ae459d28966bfb1e6a266db811259"
+ },
+ {
+  "name": "pulley-macros",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:36:56Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4645332efe32c01e952d3e3135dac1ccbb671bb8bf7779e322d401dc6978ceb9"
+ },
+ {
+  "name": "quote",
+  "version": "1.0.47",
+  "created": "2026-07-19T00:16:57Z",
+  "age_days": 136.76,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
+ },
+ {
+  "name": "rand",
+  "version": "0.8.8",
+  "created": "2026-08-25T07:45:50Z",
+  "age_days": 99.45,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
+ },
+ {
+  "name": "rand_chacha",
+  "version": "0.3.1",
+  "created": "2021-06-09T19:46:38Z",
+  "age_days": 2001.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88"
+ },
+ {
+  "name": "rand_core",
+  "version": "0.6.4",
+  "created": "2022-09-15T13:23:44Z",
+  "age_days": 1539.21,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
+ },
+ {
+  "name": "regalloc2",
+  "version": "0.12.2",
+  "created": "2025-05-07T20:28:04Z",
+  "age_days": 573.92,
+  "yanked": false,
+  "osv": [],
+  "checksum": "5216b1837de2149f8bc8e6d5f88a9326b63b8c836ed58ce4a0a29ec736a59734"
+ },
+ {
+  "name": "rustc-hash",
+  "version": "2.1.3",
+  "created": "2026-07-02T19:13:03Z",
+  "age_days": 152.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
+ },
+ {
+  "name": "rustix",
+  "version": "0.38.44",
+  "created": "2025-01-21T23:46:00Z",
+  "age_days": 679.78,
+  "yanked": false,
+  "osv": [],
+  "checksum": "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154"
+ },
+ {
+  "name": "rustix",
+  "version": "1.1.6",
+  "created": "2026-10-27T00:49:03Z",
+  "age_days": 36.74,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
+ },
+ {
+  "name": "rustix-linux-procfs",
+  "version": "0.1.1",
+  "created": "2025-04-21T21:17:44Z",
+  "age_days": 589.89,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2fc84bf7e9aa16c4f2c758f27412dc9841341e16aa682d9c7ac308fe3ee12056"
+ },
+ {
+  "name": "rustversion",
+  "version": "1.0.23",
+  "created": "2026-07-07T02:10:26Z",
+  "age_days": 148.68,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+ },
+ {
+  "name": "scopeguard",
+  "version": "1.2.0",
+  "created": "2023-07-17T13:47:53Z",
+  "age_days": 1234.2,
+  "yanked": false,
+  "osv": [],
+  "checksum": "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
+ },
+ {
+  "name": "semver",
+  "version": "1.0.28",
+  "created": "2026-04-04T00:25:14Z",
+  "age_days": 242.76,
+  "yanked": false,
+  "osv": [],
+  "checksum": "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
+ },
+ {
+  "name": "serde",
+  "version": "1.0.229",
+  "created": "2026-07-18T23:05:13Z",
+  "age_days": 136.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+ },
+ {
+  "name": "serde_core",
+  "version": "1.0.229",
+  "created": "2026-07-18T23:05:10Z",
+  "age_days": 136.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+ },
+ {
+  "name": "serde_derive",
+  "version": "1.0.229",
+  "created": "2026-07-18T23:05:07Z",
+  "age_days": 136.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+ },
+ {
+  "name": "serde_json",
+  "version": "1.0.154",
+  "created": "2026-10-11T15:31:46Z",
+  "age_days": 52.13,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+ },
+ {
+  "name": "shlex",
+  "version": "2.0.1",
+  "created": "2026-05-17T18:56:12Z",
+  "age_days": 198.98,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+ },
+ {
+  "name": "simdutf8",
+  "version": "0.1.5",
+  "created": "2024-09-22T09:18:22Z",
+  "age_days": 801.39,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
+ },
+ {
+  "name": "slab",
+  "version": "0.4.12",
+  "created": "2026-01-31T12:59:22Z",
+  "age_days": 305.23,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
+ },
+ {
+  "name": "smallvec",
+  "version": "1.16.6",
+  "created": "2026-11-18T08:09:40Z",
+  "age_days": 14.43,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+ },
+ {
+  "name": "socket2",
+  "version": "0.6.5",
+  "created": "2026-07-13T19:45:58Z",
+  "age_days": 141.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4"
+ },
+ {
+  "name": "stable_deref_trait",
+  "version": "1.2.1",
+  "created": "2025-10-09T05:24:54Z",
+  "age_days": 419.55,
+  "yanked": false,
+  "osv": [],
+  "checksum": "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+ },
+ {
+  "name": "syn",
+  "version": "2.0.119",
+  "created": "2026-07-15T00:23:48Z",
+  "age_days": 140.76,
+  "yanked": false,
+  "osv": [],
+  "checksum": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+ },
+ {
+  "name": "syn",
+  "version": "3.0.10",
+  "created": "2026-11-09T05:53:12Z",
+  "age_days": 23.53,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
+ },
+ {
+  "name": "synstructure",
+  "version": "0.14.0",
+  "created": "2026-07-30T19:43:04Z",
+  "age_days": 124.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"
+ },
+ {
+  "name": "system-interface",
+  "version": "0.27.3",
+  "created": "2024-12-04T02:09:46Z",
+  "age_days": 728.68,
+  "yanked": false,
+  "osv": [],
+  "checksum": "cc4592f674ce18521c2a81483873a49596655b179f71c5e05d10c1fe66c78745"
+ },
+ {
+  "name": "target-lexicon",
+  "version": "0.13.6",
+  "created": "2026-11-13T16:51:39Z",
+  "age_days": 19.07,
+  "yanked": false,
+  "osv": [],
+  "checksum": "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
+ },
+ {
+  "name": "termcolor",
+  "version": "1.4.1",
+  "created": "2024-01-10T12:40:32Z",
+  "age_days": 1057.24,
+  "yanked": false,
+  "osv": [],
+  "checksum": "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755"
+ },
+ {
+  "name": "thiserror",
+  "version": "2.0.21",
+  "created": "2026-09-23T20:24:07Z",
+  "age_days": 69.92,
+  "yanked": false,
+  "osv": [],
+  "checksum": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+ },
+ {
+  "name": "thiserror-impl",
+  "version": "2.0.21",
+  "created": "2026-09-23T20:24:05Z",
+  "age_days": 69.92,
+  "yanked": false,
+  "osv": [],
+  "checksum": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+ },
+ {
+  "name": "tinystr",
+  "version": "0.8.5",
+  "created": "2026-10-22T08:51:49Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a"
+ },
+ {
+  "name": "tokio",
+  "version": "1.54.1",
+  "created": "2026-10-21T21:05:43Z",
+  "age_days": 41.89,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
+ },
+ {
+  "name": "tracing",
+  "version": "0.1.44",
+  "created": "2025-12-18T14:26:12Z",
+  "age_days": 349.17,
+  "yanked": false,
+  "osv": [],
+  "checksum": "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+ },
+ {
+  "name": "tracing-attributes",
+  "version": "0.1.31",
+  "created": "2025-11-26T11:23:01Z",
+  "age_days": 371.3,
+  "yanked": false,
+  "osv": [],
+  "checksum": "7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da"
+ },
+ {
+  "name": "tracing-core",
+  "version": "0.1.36",
+  "created": "2025-12-18T14:13:04Z",
+  "age_days": 349.18,
+  "yanked": false,
+  "osv": [],
+  "checksum": "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
+ },
+ {
+  "name": "unicode-ident",
+  "version": "1.0.27",
+  "created": "2026-10-12T04:20:27Z",
+  "age_days": 51.59,
+  "yanked": false,
+  "osv": [],
+  "checksum": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+ },
+ {
+  "name": "unicode-xid",
+  "version": "0.2.6",
+  "created": "2024-09-19T15:55:24Z",
+  "age_days": 804.11,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
+ },
+ {
+  "name": "url",
+  "version": "2.5.9",
+  "created": "2026-11-20T23:03:07Z",
+  "age_days": 11.81,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
+ },
+ {
+  "name": "utf8_iter",
+  "version": "1.1.0",
+  "created": "2026-10-29T18:47:53Z",
+  "age_days": 33.99,
+  "yanked": false,
+  "osv": [],
+  "checksum": "af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0"
+ },
+ {
+  "name": "utf_types",
+  "version": "1.0.0",
+  "created": "2026-10-29T18:41:43Z",
+  "age_days": 33.99,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
+ },
+ {
+  "name": "wasi",
+  "version": "0.11.1+wasi-snapshot-preview1",
+  "created": "2025-06-10T14:23:45Z",
+  "age_days": 540.17,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
+ },
+ {
+  "name": "wasm-bindgen",
+  "version": "0.2.130",
+  "created": "2026-10-30T06:15:04Z",
+  "age_days": 33.51,
+  "yanked": false,
+  "osv": [],
+  "checksum": "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"
+ },
+ {
+  "name": "wasm-bindgen-macro",
+  "version": "0.2.130",
+  "created": "2026-10-30T06:15:02Z",
+  "age_days": 33.51,
+  "yanked": false,
+  "osv": [],
+  "checksum": "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"
+ },
+ {
+  "name": "wasm-bindgen-macro-support",
+  "version": "0.2.130",
+  "created": "2026-10-30T06:15:00Z",
+  "age_days": 33.51,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"
+ },
+ {
+  "name": "wasm-bindgen-shared",
+  "version": "0.2.130",
+  "created": "2026-10-30T06:14:57Z",
+  "age_days": 33.51,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"
+ },
+ {
+  "name": "wasm-encoder",
+  "version": "0.236.1",
+  "created": "2025-08-14T19:59:37Z",
+  "age_days": 474.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "724fccfd4f3c24b7e589d333fc0429c68042897a7e8a5f8694f31792471841e7"
+ },
+ {
+  "name": "wasmparser",
+  "version": "0.236.1",
+  "created": "2025-08-14T19:59:23Z",
+  "age_days": 474.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "a9b1e81f3eb254cf7404a82cee6926a4a3ccc5aad80cc3d43608a070c67aa1d7"
+ },
+ {
+  "name": "wasmprinter",
+  "version": "0.236.1",
+  "created": "2025-08-14T19:59:26Z",
+  "age_days": 474.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "2df225df06a6df15b46e3f73ca066ff92c2e023670969f7d50ce7d5e695abbb1"
+ },
+ {
+  "name": "wasmtime",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:33Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ac421e68f25e93eda1f5d977fab839f030da3d13bbb2e80392f487809e44e6e4"
+ },
+ {
+  "name": "wasmtime-environ",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:17Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3d73c145a50af3f8695592c4f9b708496cc6ece5ad2c0f3779c9d14e34af0b8b"
+ },
+ {
+  "name": "wasmtime-internal-asm-macros",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:37:59Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3a9c18f7190716a028036b0e36bd491258b3760d81af82c3ddc2c75b05cf30ae"
+ },
+ {
+  "name": "wasmtime-internal-component-macro",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:10Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "96d90fbe8941f59927db80ccf926caaf27addc906435afbefcb50c5f3e98ebbf"
+ },
+ {
+  "name": "wasmtime-internal-component-util",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:05Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "997779d92d220639b36265cb8f429663cdd4df550b21374b6bb6dcefd195fd99"
+ },
+ {
+  "name": "wasmtime-internal-cranelift",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:22Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "01294d7a391d60b5d156a9b601c9682ae6a38495f1d068db262383a8ec189ad9"
+ },
+ {
+  "name": "wasmtime-internal-fiber",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:14Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "af65880e9122ea5f746c144f0a1edae9c0c5d6f32c0527620db4f7e499e22abc"
+ },
+ {
+  "name": "wasmtime-internal-jit-debug",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:12Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "74bbcf971a0d8bac92608e7749d5ced9eee8846c9f637bcadb8b09bdb3d71386"
+ },
+ {
+  "name": "wasmtime-internal-jit-icache-coherence",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:37:44Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "7c4a9719db54c6b7ace5b5b02c591cf6b435b5894cd8ebf0026dbe5cc121cd87"
+ },
+ {
+  "name": "wasmtime-internal-math",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:36:54Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "97ddd17fc03e6c11b07e6836d4b4d7b6fda0db449367cf21815898db50223140"
+ },
+ {
+  "name": "wasmtime-internal-slab",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:03Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "638a2cff31ff9f6aab12dfed712518af4974f6264d92e84c6b69c49895217916"
+ },
+ {
+  "name": "wasmtime-internal-unwinder",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:37:47Z",
+  "age_days": 12.96,
+  "yanked": false,
+  "osv": [],
+  "checksum": "be397e4b6f5e08547a387d382d6cc6b3cc008254f8f07009865d456fa70792d7"
+ },
+ {
+  "name": "wasmtime-internal-versioned-export-macros",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:01Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9a404dcbf507b7b371283a0b77052c67c520dd0b2b9f3d42015aa6a74e6ceeca"
+ },
+ {
+  "name": "wasmtime-internal-winch",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:30Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "726ced70eb0d1f6eabd2381ad306afd2c5ed314d76ef44eab9c96bf9feccb252"
+ },
+ {
+  "name": "wasmtime-internal-wit-bindgen",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:07Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "27c906fb941d8334ffb42bd3ad4bc8bda65e91a04abfecff0bb8ebc84efcdaf4"
+ },
+ {
+  "name": "wasmtime-wasi",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:45Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3ec6ba88d8f86ced66b6e3cf002c4c2a28d6ced362ba6115c6804c8646b3fccd"
+ },
+ {
+  "name": "wasmtime-wasi-io",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:42Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4af58b2332c2bff2007f24f99a32e009ca4bc9df348d20539b27fbf62d0ce378"
+ },
+ {
+  "name": "winapi-util",
+  "version": "0.1.11",
+  "created": "2025-09-07T12:24:31Z",
+  "age_days": 451.26,
+  "yanked": false,
+  "osv": [],
+  "checksum": "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+ },
+ {
+  "name": "winch-codegen",
+  "version": "36.0.23",
+  "created": "2026-11-19T19:38:28Z",
+  "age_days": 12.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "8372e9942acc32775282d0a1818f22e28411823d4158fedb2bf60b21e8657b64"
+ },
+ {
+  "name": "windows-core",
+  "version": "0.62.2",
+  "created": "2025-10-06T19:15:14Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
+ },
+ {
+  "name": "windows-implement",
+  "version": "0.60.2",
+  "created": "2025-10-06T19:13:31Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf"
+ },
+ {
+  "name": "windows-interface",
+  "version": "0.59.3",
+  "created": "2025-10-06T19:14:18Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358"
+ },
+ {
+  "name": "windows-link",
+  "version": "0.2.1",
+  "created": "2025-10-06T17:35:08Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+ },
+ {
+  "name": "windows-result",
+  "version": "0.4.1",
+  "created": "2025-10-06T19:14:39Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
+ },
+ {
+  "name": "windows-strings",
+  "version": "0.5.1",
+  "created": "2025-10-06T19:15:01Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
+ },
+ {
+  "name": "windows-sys",
+  "version": "0.59.0",
+  "created": "2024-07-30T15:26:17Z",
+  "age_days": 855.13,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
+ },
+ {
+  "name": "windows-sys",
+  "version": "0.60.2",
+  "created": "2025-06-12T18:59:32Z",
+  "age_days": 537.98,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f2f500e4d28234f72040990ec9d39e3a6b950f9f22d3dba18416c35882612bcb"
+ },
+ {
+  "name": "windows-sys",
+  "version": "0.61.2",
+  "created": "2025-10-06T19:18:30Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
+ },
+ {
+  "name": "windows-targets",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:44:18Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"
+ },
+ {
+  "name": "windows-targets",
+  "version": "0.53.5",
+  "created": "2025-10-06T19:18:45Z",
+  "age_days": 421.97,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4945f9f551b88e0d65f3db0bc25c33b8acea4d9e41163edf90dcd0b19f9069f3"
+ },
+ {
+  "name": "windows_aarch64_gnullvm",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:43:36Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"
+ },
+ {
+  "name": "windows_aarch64_gnullvm",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:33:29Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "a9d8416fa8b42f5c947f8482c43e7d89e73a173cead56d044f6a56104a6d1b53"
+ },
+ {
+  "name": "windows_aarch64_msvc",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:43:40Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"
+ },
+ {
+  "name": "windows_aarch64_msvc",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:33:33Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "b9d782e804c2f632e395708e99a94275910eb9100b2114651e04744e9b125006"
+ },
+ {
+  "name": "windows_i686_gnu",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:43:46Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b"
+ },
+ {
+  "name": "windows_i686_gnu",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:33:40Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "960e6da069d81e09becb0ca57a65220ddff016ff2d6af6a223cf372a506593a3"
+ },
+ {
+  "name": "windows_i686_gnullvm",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:43:50Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"
+ },
+ {
+  "name": "windows_i686_gnullvm",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:33:44Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "fa7359d10048f68ab8b09fa71c3daccfb0e9b559aed648a8f95469c27057180c"
+ },
+ {
+  "name": "windows_i686_msvc",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:43:54Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"
+ },
+ {
+  "name": "windows_i686_msvc",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:33:49Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "1e7ac75179f18232fe9c285163565a57ef8d3c89254a30685b57d83a38d326c2"
+ },
+ {
+  "name": "windows_x86_64_gnu",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:43:58Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"
+ },
+ {
+  "name": "windows_x86_64_gnu",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:33:55Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "9c3842cdd74a865a8066ab39c8a7a473c0778a3f29370b5fd6b4b9aa7df4a499"
+ },
+ {
+  "name": "windows_x86_64_gnullvm",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:44:03Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"
+ },
+ {
+  "name": "windows_x86_64_gnullvm",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:34:01Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0ffa179e2d07eee8ad8f57493436566c7cc30ac536a3379fdf008f47f6bb7ae1"
+ },
+ {
+  "name": "windows_x86_64_msvc",
+  "version": "0.52.6",
+  "created": "2024-07-03T19:44:07Z",
+  "age_days": 881.95,
+  "yanked": false,
+  "osv": [],
+  "checksum": "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+ },
+ {
+  "name": "windows_x86_64_msvc",
+  "version": "0.53.1",
+  "created": "2025-10-06T17:34:07Z",
+  "age_days": 422.04,
+  "yanked": false,
+  "osv": [],
+  "checksum": "d6bbff5f0aada427a1e5a6da5f1f98158182f26556f345ac9e04d36d0ebed650"
+ },
+ {
+  "name": "winx",
+  "version": "0.36.4",
+  "created": "2024-12-04T02:14:41Z",
+  "age_days": 728.68,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3f3fd376f71958b862e7afb20cfe5a22830e1963462f3a17f49d82a6c1d1f42d"
+ },
+ {
+  "name": "wit-parser",
+  "version": "0.236.1",
+  "created": "2025-08-14T20:03:23Z",
+  "age_days": 474.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "16e4833a20cd6e85d6abfea0e63a399472d6f88c6262957c17f546879a80ba15"
+ },
+ {
+  "name": "writeable",
+  "version": "0.6.4",
+  "created": "2026-08-13T23:28:09Z",
+  "age_days": 110.8,
+  "yanked": false,
+  "osv": [],
+  "checksum": "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
+ },
+ {
+  "name": "yoke",
+  "version": "0.8.4",
+  "created": "2026-10-22T08:51:34Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3"
+ },
+ {
+  "name": "yoke-derive",
+  "version": "0.8.4",
+  "created": "2026-09-30T13:19:39Z",
+  "age_days": 63.22,
+  "yanked": false,
+  "osv": [],
+  "checksum": "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71"
+ },
+ {
+  "name": "zerocopy",
+  "version": "0.8.63",
+  "created": "2026-10-13T20:03:04Z",
+  "age_days": 49.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "e5fe1f8f1b06191a00962174c61aa5005e0bb391a6d80d07e24d115c01a92ed8"
+ },
+ {
+  "name": "zerocopy-derive",
+  "version": "0.8.63",
+  "created": "2026-10-13T20:01:58Z",
+  "age_days": 49.94,
+  "yanked": false,
+  "osv": [],
+  "checksum": "863ad3ac83293fb4d740aedbfdc9240dd8d1a50c1099acd76ce80ce7c7230c7f"
+ },
+ {
+  "name": "zerofrom",
+  "version": "0.1.8",
+  "created": "2026-05-12T09:08:18Z",
+  "age_days": 204.39,
+  "yanked": false,
+  "osv": [],
+  "checksum": "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272"
+ },
+ {
+  "name": "zerofrom-derive",
+  "version": "0.1.8",
+  "created": "2026-09-15T21:39:20Z",
+  "age_days": 77.87,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a"
+ },
+ {
+  "name": "zerotrie",
+  "version": "0.2.5",
+  "created": "2026-08-13T23:28:19Z",
+  "age_days": 110.79,
+  "yanked": false,
+  "osv": [],
+  "checksum": "4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f"
+ },
+ {
+  "name": "zerovec",
+  "version": "0.11.9",
+  "created": "2026-10-22T08:51:43Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40"
+ },
+ {
+  "name": "zerovec-derive",
+  "version": "0.11.7",
+  "created": "2026-10-22T08:51:38Z",
+  "age_days": 41.4,
+  "yanked": false,
+  "osv": [],
+  "checksum": "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a"
+ },
+ {
+  "name": "zmij",
+  "version": "1.0.23",
+  "created": "2026-07-13T12:58:53Z",
+  "age_days": 142.23,
+  "yanked": false,
+  "osv": [],
+  "checksum": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+ }
+]
