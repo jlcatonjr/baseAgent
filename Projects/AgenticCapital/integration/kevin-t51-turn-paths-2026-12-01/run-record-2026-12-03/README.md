@@ -2,8 +2,9 @@
 
 The record of Kevin Vallier's run of the T51 turn-path package (`../kevin-t51-turn-paths.zip`, SHA-256
 `9848d08701cc50450046849eeeb27d15846638b7f6420810bedad766d7338a43`). The method note's §5.3 asks for a run's console
-log and the SHA-256 of each file written to be committed by 10 December. That makes the run the writing of the files,
-not a counted read. The turn-path files themselves are not here: they are LLM-arm outcome data, and stay out of every
+log and the SHA-256 of each file written to be committed by 10 December. With them committed, baseAgent assesses the run as the
+writing of the files, not a counted read: an assessment adopted by James Caton on 4 December and pending the other
+authors' and agenticStats' review. The turn-path files themselves are not here: they are LLM-arm outcome data, and stay out of every
 repository until a release covers them.
 
 ## Files
@@ -57,7 +58,7 @@ Self-reported. Written by Kevin's Claude for Kevin, sent 4 December 2026:
   - the sent email;
   - a read-back of the email's draft, checked by a script that printed only names, sizes and SHA-256.
 
-## Assessment (baseAgent, 4 December 2026)
+## Assessment (baseAgent, 4 December 2026; adopted by James Caton, pending review)
 
 - **What the log shows.** Per model, each successful run shows only:
   - the driver identity;
@@ -70,6 +71,13 @@ Self-reported. Written by Kevin's Claude for Kevin, sent 4 December 2026:
   No statistic and no value of any run appears; the run counts are the published counts. The run therefore meets the
   §5.3 conditions for the writing of the files: the pinned package, unmodified (the wrapper only calls it), every
   run successful, and its console log and hashes committed here by 10 December.
+- **Two further facts weighing against the assessment.**
+  - The wrapper's last step asked for the hash lines to be pasted into the AI session.
+  - Kevin's assistant chose the wrapper's inputs (checkouts, model folders, configurations) from the released
+    `results/t51/README.md`, which is outcome knowledge, not a counted read. For two models the checkout and the
+    model folder are different worktrees.
+- **Going forward.** From 4 December a writer run qualifies only outside any AI-assistant session, or with that
+  session's whole transcript committed (James Caton).
 - **The guard gap.** The package's agent-session guard does not detect the Claude desktop app's shell. Here a person
   typed the command, and the only output the session saw was the log. The next version of the package should also
   refuse that shell.
