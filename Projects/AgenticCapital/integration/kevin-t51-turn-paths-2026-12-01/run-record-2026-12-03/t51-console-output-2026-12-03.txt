@@ -1,0 +1,65 @@
+Step 1 of 2: checks only, all five models
+--- gpt-4o-mini
+driver identity: installed 3b4306df15293c85344c0e0b022741018a280a50
+checks passed; output ~/exp1-turn-paths/t51/gpt-4o-mini.turn_paths.json
+CHECK_ONLY: stopping before reading the journals
+--- jev-1.13
+driver identity: installed 3b4306df15293c85344c0e0b022741018a280a50
+checks passed; output ~/exp1-turn-paths/t51/jev-1.13.turn_paths.json
+CHECK_ONLY: stopping before reading the journals
+--- gemma-4-31b-it-deepinfra
+driver identity: installed 0023b79014e56d6f229486c7c2358852a0e16a5e
+checks passed; output ~/exp1-turn-paths/t51/gemma-4-31b-it-deepinfra.turn_paths.json
+CHECK_ONLY: stopping before reading the journals
+--- gemini-3.1-flash-lite
+driver identity: installed c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8
+checks passed; output ~/exp1-turn-paths/t51/gemini-3.1-flash-lite.turn_paths.json
+CHECK_ONLY: stopping before reading the journals
+--- gpt-6-luna
+driver identity: installed 6fac2e35fdef92b7b06818020e6155790b7a9640
+checks passed; output ~/exp1-turn-paths/t51/gpt-6-luna.turn_paths.json
+CHECK_ONLY: stopping before reading the journals
+
+Step 2 of 2: writing the five files (this reads the run journals and may take a while)
+--- gpt-4o-mini
+driver identity: installed 3b4306df15293c85344c0e0b022741018a280a50
+checks passed; output ~/exp1-turn-paths/t51/gpt-4o-mini.turn_paths.json
+{"written": "~/exp1-turn-paths/t51/gpt-4o-mini.turn_paths.json", "runs": 770, "kind": "t51"}
+
+SHA-256: a9fafbcbb3d80aafb36c35e49a4eca2c93a76aab5ac9e4e27b64ff9ecbca7170  ~/exp1-turn-paths/t51/gpt-4o-mini.turn_paths.json
+Send the file and its SHA-256 for the release; it is LLM-arm outcome data, so keep it out of every repository until a release covers it.
+--- jev-1.13
+driver identity: installed 3b4306df15293c85344c0e0b022741018a280a50
+checks passed; output ~/exp1-turn-paths/t51/jev-1.13.turn_paths.json
+{"written": "~/exp1-turn-paths/t51/jev-1.13.turn_paths.json", "runs": 940, "kind": "t51"}
+
+SHA-256: 4625ce71a432d18c18dcaed88cf8f7b22ded091ad15025de2321391434d47822  ~/exp1-turn-paths/t51/jev-1.13.turn_paths.json
+Send the file and its SHA-256 for the release; it is LLM-arm outcome data, so keep it out of every repository until a release covers it.
+--- gemma-4-31b-it-deepinfra
+driver identity: installed 0023b79014e56d6f229486c7c2358852a0e16a5e
+checks passed; output ~/exp1-turn-paths/t51/gemma-4-31b-it-deepinfra.turn_paths.json
+{"written": "~/exp1-turn-paths/t51/gemma-4-31b-it-deepinfra.turn_paths.json", "runs": 672, "kind": "t51"}
+
+SHA-256: 41a3e4e379c9a3b9375544d94d15a111ff44a809ba998641d0229c59e7e88d24  ~/exp1-turn-paths/t51/gemma-4-31b-it-deepinfra.turn_paths.json
+Send the file and its SHA-256 for the release; it is LLM-arm outcome data, so keep it out of every repository until a release covers it.
+--- gemini-3.1-flash-lite
+driver identity: installed c0ee55185b6a41c6d5fc7f9aaa8f1206b1bf27d8
+checks passed; output ~/exp1-turn-paths/t51/gemini-3.1-flash-lite.turn_paths.json
+{"written": "~/exp1-turn-paths/t51/gemini-3.1-flash-lite.turn_paths.json", "runs": 801, "kind": "t51"}
+
+SHA-256: 68ec5fa869320ca3140763e58d9ce7686e68efd23ca5b5227ed8325564a8fc6b  ~/exp1-turn-paths/t51/gemini-3.1-flash-lite.turn_paths.json
+Send the file and its SHA-256 for the release; it is LLM-arm outcome data, so keep it out of every repository until a release covers it.
+--- gpt-6-luna
+driver identity: installed 6fac2e35fdef92b7b06818020e6155790b7a9640
+checks passed; output ~/exp1-turn-paths/t51/gpt-6-luna.turn_paths.json
+{"written": "~/exp1-turn-paths/t51/gpt-6-luna.turn_paths.json", "runs": 740, "kind": "t51"}
+
+SHA-256: c358b4fe110600633eb464b24f6dab685b89dc59183dee48b9301e9c4c6ea74c  ~/exp1-turn-paths/t51/gpt-6-luna.turn_paths.json
+Send the file and its SHA-256 for the release; it is LLM-arm outcome data, so keep it out of every repository until a release covers it.
+
+Done. Text these five lines to Jim, and paste them to Claude:
+a9fafbcbb3d80aafb36c35e49a4eca2c93a76aab5ac9e4e27b64ff9ecbca7170  gpt-4o-mini.turn_paths.json
+4625ce71a432d18c18dcaed88cf8f7b22ded091ad15025de2321391434d47822  jev-1.13.turn_paths.json
+41a3e4e379c9a3b9375544d94d15a111ff44a809ba998641d0229c59e7e88d24  gemma-4-31b-it-deepinfra.turn_paths.json
+68ec5fa869320ca3140763e58d9ce7686e68efd23ca5b5227ed8325564a8fc6b  gemini-3.1-flash-lite.turn_paths.json
+c358b4fe110600633eb464b24f6dab685b89dc59183dee48b9301e9c4c6ea74c  gpt-6-luna.turn_paths.json
