@@ -70,7 +70,13 @@ def _make_repo(tmp_path: pathlib.Path, stub_text: str = STUB) -> pathlib.Path:
 
 
 def _clean_env(extra: dict[str, str] | None = None) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX")}
+    env = {
+        k: v for k, v in os.environ.items()
+        if k not in (
+            "CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CODEX_SANDBOX", "CODEX_THREAD_ID",
+            "COPILOT_CLI", "GOOSE_SESSION", "EXP2_LOCK_FILE",
+        )
+    }
     env["EXP2_PYTHON"] = sys.executable
     if extra:
         env.update(extra)
@@ -156,12 +162,62 @@ def test_refuses_without_terminal(tmp_path: pathlib.Path) -> None:
 
 def test_refuses_live_flag_in_args(tmp_path: pathlib.Path) -> None:
     repo = _make_repo(tmp_path)
+    script = str(repo / "scripts/operator/run-exp2-confirmatory.sh")
+    for bad in (
+        ["--blocks", "1-175", "--live"],
+        ["--blocks", "1-175", "--l"],
+        ["--blocks", "1-175", "--li"],
+        ["--blocks", "1-175", "--liv"],
+        ["--blocks", "1-175", "--unknown"],
+        ["--blocks", "../bad"],
+        ["--blocks"],
+    ):
+        rc, out = _run_pty(["/bin/bash", "-p", script, *bad], env=_clean_env())
+        assert rc != 0, f"expected refusal for {bad}, got rc=0: {out}"
+        assert "only '--blocks" in out or "invalid --blocks" in out, out
+
+
+@pytest.mark.skipif(not _on_ac_power(), reason="host is not on AC power")
+def test_accepts_blocks_equals_syntax(tmp_path: pathlib.Path) -> None:
+    repo = _make_repo(tmp_path)
     rc, out = _run_pty(
-        ["/bin/bash", "-p", str(repo / "scripts/operator/run-exp2-confirmatory.sh"), "--blocks", "1-175", "--live"],
-        env=_clean_env(),
+        ["/bin/bash", "-p", str(repo / "scripts/operator/run-exp2-confirmatory.sh"), "--blocks=1-175"],
+        env=_clean_env({"CHECK_ONLY": "1"}),
     )
-    assert rc != 0
-    assert "--live is added by this script" in out
+    assert rc == 0, out
+    assert "CHECK_ONLY: would start live Experiment 2 confirmatory run" in out
+
+
+def test_runner_refuses_abbreviated_live_flag() -> None:
+    import importlib.util
+    runner_path = SCRIPT.parents[2] / RUNNER_REL
+    spec = importlib.util.spec_from_file_location("exp2_confirmatory_test", runner_path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    with pytest.raises(SystemExit) as exc:
+        mod.main(["--blocks", "1-5", "--li"])
+    assert exc.value.code == 2
+
+
+@pytest.mark.skipif(not _on_ac_power(), reason="host is not on AC power")
+def test_refuses_when_lock_is_held(tmp_path: pathlib.Path) -> None:
+    import fcntl
+    repo = _make_repo(tmp_path)
+    lock_file = repo / "tmp" / "operator" / "exp2-runner.lock"
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(lock_file, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        rc, out = _run_pty(
+            ["/bin/bash", "-p", str(repo / "scripts/operator/run-exp2-confirmatory.sh"), "--blocks", "1-175"],
+            env=_clean_env({"CHECK_ONLY": "1"}),
+        )
+        assert rc != 0, out
+        assert "holds lock" in out, out
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
 
 
 @pytest.mark.skipif(not _on_ac_power(), reason="host is not on AC power")

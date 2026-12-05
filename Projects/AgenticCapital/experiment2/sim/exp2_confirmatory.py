@@ -25,7 +25,7 @@ import ac_sim_exp2 as S                                                       # 
 
 
 def main(argv=None, *, isatty=None, read_key=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
     ap.add_argument("--blocks", required=True, help="a range (1-100) or a comma list (1,2,5)")
     ap.add_argument("--live", action="store_true")
     args = ap.parse_args(argv)

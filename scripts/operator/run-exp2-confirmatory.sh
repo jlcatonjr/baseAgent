@@ -25,7 +25,7 @@
 [[ $- == *p* ]] || { printf 'STOP: run it as /bin/bash -p <path>\n' >&2; exit 1; }
 set -euo pipefail
 die() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
-[[ -z "${CLAUDECODE:-}${CLAUDE_CODE_ENTRYPOINT:-}${CODEX_SANDBOX:-}" ]] || die "run this in your own terminal, not an agent session"
+[[ -z "${CLAUDECODE:-}${CLAUDE_CODE_ENTRYPOINT:-}${CODEX_SANDBOX:-}${CODEX_THREAD_ID:-}${COPILOT_CLI:-}${GOOSE_SESSION:-}" ]] || die "run this in your own terminal, not an agent session"
 [[ -t 0 && -t 1 ]] || die "run this from a terminal (stdin and stdout)"
 
 PY="${EXP2_PYTHON:-$(command -v python3 || true)}"
@@ -38,10 +38,18 @@ export GIT_TERMINAL_PROMPT=0
 ASSUME_YES="${ASSUME_YES:-}"; CHECK_ONLY="${CHECK_ONLY:-}"
 [[ "$ASSUME_YES" == "" || "$ASSUME_YES" == 1 ]] || die "ASSUME_YES must be 1 or unset"
 [[ "$CHECK_ONLY" == "" || "$CHECK_ONLY" == 1 ]] || die "CHECK_ONLY must be 1 or unset"
-[[ $# -gt 0 ]] || die "pass runner arguments (e.g. --blocks 1-175)"
-for a in "$@"; do
-  [[ "$a" != --live && "$a" != --live=* ]] || die "--live is added by this script; do not pass it"
-done
+
+# Strict argument allowlist: accept ONLY `--blocks <spec>` or `--blocks=<spec>`.
+# Rejects `--live`, any abbreviated option (`--l`, `--li`, `--liv`, etc.), and any unknown flag.
+BLOCKS_VAL=""
+if [[ $# -eq 2 && "$1" == "--blocks" ]]; then
+  BLOCKS_VAL="$2"
+elif [[ $# -eq 1 && "$1" == --blocks=* ]]; then
+  BLOCKS_VAL="${1#--blocks=}"
+else
+  die "only '--blocks <range-or-list>' is accepted (do not pass --live or extra arguments)"
+fi
+[[ "$BLOCKS_VAL" =~ ^[0-9]+([,-][0-9]+)*$ ]] || die "invalid --blocks value '${BLOCKS_VAL}' (expected e.g. 1-175 or 1,2,5)"
 
 REPO="$(cd "$(/usr/bin/dirname "$0")/../.." && pwd -P)" || die "cannot resolve the repository root"
 g() { /usr/bin/env GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null /usr/bin/git -c core.hooksPath=/dev/null "$@"; }
@@ -107,14 +115,28 @@ case "$OS" in
     ;;
 esac
 
-# ---- 2. one-runner guard -------------------------------------------------------------------------------------------
+# ---- 2. one-runner guard (machine-local flock + ps defense-in-depth) -----------------------------------------------
+LOCK_FILE="${EXP2_LOCK_FILE:-$MAIN/tmp/operator/exp2-runner.lock}"
+/bin/mkdir -p "$(/usr/bin/dirname "$LOCK_FILE")"
+"$PY" -c '
+import fcntl, os, sys
+p = sys.argv[1]
+fd = os.open(p, os.O_CREAT | os.O_RDWR, 0o600)
+try:
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit(1)
+finally:
+    os.close(fd)
+' "$LOCK_FILE" || die "another Experiment 2 runner holds lock $LOCK_FILE"
+
 BUSY="$(/bin/ps -axo pid=,command= | /usr/bin/grep -E '(^|[ /])(experiments/exp2/(comprehension_pilot|card_screen|throughput_probe)\.py|exp2_(pilot|confirmatory)\.py|ac_sim_exp2\.py)([ ]|$)' | /usr/bin/grep -v grep || true)"
 [[ -z "$BUSY" ]] || die "another Experiment 2 runner is active: $BUSY"
-printf 'guard: no other Experiment 2 runner active\n'
+printf 'guard: no other Experiment 2 runner active (lock %s available)\n' "$LOCK_FILE"
 
 # ---- 3. dry-run gate -----------------------------------------------------------------------------------------------
 printf '== dry run (no key read, no spend)\n'
-DRY_OUT="$("$PY" "$RUNNER" "$@" 2>&1)" || { printf '%s\n' "$DRY_OUT" >&2; die "dry run failed"; }
+DRY_OUT="$("$PY" "$RUNNER" --blocks "$BLOCKS_VAL" 2>&1)" || { printf '%s\n' "$DRY_OUT" >&2; die "dry run failed"; }
 printf '%s\n' "$DRY_OUT"
 if printf '%s\n' "$DRY_OUT" | /usr/bin/grep -q '^not ready:'; then
   die "dry run reported plan not ready"
@@ -127,9 +149,23 @@ printf 'dry run: OK (plan_sha256 %s)\n' "$PLAN_SHA"
 
 check_only_stop "start live Experiment 2 confirmatory run (plan ${PLAN_SHA:0:12})"
 
-# ---- 4. confirmation and live launch under held sleep assertion ----------------------------------------------------
+# ---- 4. confirmation and live launch under held sleep assertion + flock --------------------------------------------
 ask "Start LIVE Experiment 2 confirmatory run (plan ${PLAN_SHA:0:12}) under held sleep assertion?" \
   || die "operator declined"
 
-printf '== launching LIVE confirmatory run under held sleep assertion\n'
-exec "${SLEEP_CMD[@]}" "$PY" "$RUNNER" "$@" --live
+printf '== launching LIVE confirmatory run under held sleep assertion and lock %s\n' "$LOCK_FILE"
+exec "$PY" -c '
+import fcntl, os, subprocess, sys
+lock_path = sys.argv[1]
+cmd = sys.argv[2:]
+fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+try:
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.stderr.write(f"STOP: another Experiment 2 runner holds lock {lock_path}\n")
+    sys.exit(1)
+os.ftruncate(fd, 0)
+os.write(fd, f"pid={os.getpid()}\n".encode())
+res = subprocess.run(cmd)
+sys.exit(res.returncode)
+' "$LOCK_FILE" "${SLEEP_CMD[@]}" "$PY" "$RUNNER" --blocks "$BLOCKS_VAL" --live
