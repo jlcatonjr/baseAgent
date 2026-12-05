@@ -1,0 +1,32 @@
+{
+ "item": "X27",
+ "go": {
+  "by": "Jim (operator)",
+  "date": "2026-11-28",
+  "channel": "in session, 28 Nov 2026: 'Proceed with all remaining items' and 'move forward with production runs' (decisions.csv D5-09)"
+ },
+ "d26": {
+  "by": "Kevin (PI), D5-01, carried to this plan by Jim (operator), D5-09",
+  "date": "2026-11-26 (D5-01); 2026-11-28 (D5-09)",
+  "channel": "Kevin's D26 of 26 Nov (D5-01: 'probe approve', plan c0a1d457 at 7129ed64, same stages, hold, worst case and cap) and D5-02 (the PI tasked the operator with completing the runs); the operator, in session 28 Nov 2026, ruled that the re-run at the #539 fix, whose plan differs only in code_sha256, needs no new D26: 'Kevin has tasked me with completing the production runs, which can entail this sort of change. I will inform him of the change, but additional permission is excessive. I take responsibility for this decision.' Kevin informed by note, 28 Nov"
+ },
+ "spend_cap_usd": 570.0,
+ "plan_sha256": "0d2082c1c251843808f9daec2003398a6a3e3c0eebd62e978554c183177643a5",
+ "security_row": "2026-11-28T16:32:18Z",
+ "plan": {
+  "name": "X27 throughput probe (X32)",
+  "command": "python experiments/exp2/throughput_probe.py --live",
+  "stages": [
+   8,
+   16,
+   24,
+   32,
+   48
+  ],
+  "hold_minutes_per_try": 20,
+  "total_worst_case_usd": 517.02,
+  "computed_on": "dev/main a0496fbf (the driver fix, #539), dry run on a clean detached checkout by the orchestrator, 28 Nov 2026. The probe's plan hashes the commit, so it runs only at a0496fbf. It replaces the 26 Nov plan c0a1d457, whose run on 27 Nov sent nothing (every attempt refused locally, ProfileMismatch); that ledger is archived read-only"
+ },
+ "cap_scope": "the cap bounds this machine's X27 ledger (tmp/exp2-probe/ledger.jsonl in the operator's main checkout); it is PROBE_CAP_CEILING_USD, the worst case $517.02 + 10% (the operator, 25 Nov 2026). Account balance: to be re-checked by the operator before the run (check-openrouter-balance.sh); the battery is complete",
+ "scope": "one live run of this plan, by the operator (Jim), in a terminal, on the OpenRouter key the PI gave him (openrouter_API_KEY in the main checkout's .env), through scripts/operator/run-exp2-pinned.sh with ITEM=X27 and COMMIT=a0496fbfd12d6ab04bbbcef280e43f0e39d296ec; never while a battery plan (X10) or any other run is spending on the same key, since concurrent calls would contaminate the probe's throughput and stop-rate measurement; no network change during the run"
+}
