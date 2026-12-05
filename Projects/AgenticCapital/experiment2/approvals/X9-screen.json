@@ -1,0 +1,27 @@
+{
+ "item": "X9",
+ "go": {
+  "by": "Jim (operator)",
+  "date": "2026-12-05",
+  "channel": "in session, 5 Dec 2026: Yes, move forward to unblock X9 (with D5-09 operator authority)"
+ },
+ "d26": {
+  "by": "Kevin (PI), D5-01/D5-02, carried to X9 by Jim (operator), D5-09",
+  "date": "2026-11-26 (D5-01/D5-02); 2026-11-28 (D5-09); 2026-12-05 (X9 approval)",
+  "channel": "Kevin D5-01/D5-02 (PI tasked operator with completing pre-confirmatory runs) and operator D5-09; X9 summary will be included in the confirmatory D26 letter to Kevin (letter-to-kevin-2026-12-04-exp2-confirmatory-d26.md)"
+ },
+ "spend_cap_usd": 0.5,
+ "plan_sha256": "0d872c5f7ade59f8b8fd21e2b4dbb810cf79eed97c10568dbe0c0c0c52972140",
+ "security_row": "2026-12-05T12:27:31Z",
+ "plan": {
+  "name": "Experiment 2 card screen (X9, report-only)",
+  "command": "python3 experiments/exp2/card_screen.py --live",
+  "total_calls": 240,
+  "total_worst_case_usd": 0.2091,
+  "panel_seed": 20261125,
+  "pins_frozen": true,
+  "computed_on": "dev/main 0ee4e9cc, dry run verified 2026-12-05"
+ },
+ "cap_scope": "bounds X9 ledger (tmp/exp2-screen/ledger.jsonl) at SCREEN_CAP_CEILING_USD ($0.50); worst case $0.2091",
+ "scope": "one live run of X9 card_screen (240 calls, <=$0.2091, ceiling $0.50), by the operator (Jim) in his own interactive terminal using only the simulation key from .env"
+}
