@@ -185,7 +185,7 @@ def test_accepts_blocks_equals_syntax(tmp_path: pathlib.Path) -> None:
         env=_clean_env({"CHECK_ONLY": "1"}),
     )
     assert rc == 0, out
-    assert "CHECK_ONLY: would start live Experiment 2 confirmatory run" in out
+    assert "CHECK_ONLY: every check passed; stopping before: start live Experiment 2 confirmatory run" in out
 
 
 def test_runner_refuses_abbreviated_live_flag() -> None:
