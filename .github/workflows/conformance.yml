@@ -73,14 +73,14 @@ jobs:
         run: |
           rustup toolchain install 1.98.0 --profile minimal --target wasm32-wasip1
           rustup default 1.98.0
-      - name: wasmtime 36.0.20 (release tarball, sha256 checked)
+      - name: wasmtime 36.0.24 (release tarball, sha256 checked)
         if: matrix.port == 'wasm'
         run: |
-          f=wasmtime-v36.0.20-x86_64-linux.tar.xz
-          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/bytecodealliance/wasmtime/releases/download/v36.0.20/$f"
-          echo "66d843c88cd9ecd5ca31004301ee337b8750bf08a839d06c2e7598e531b06de8  $RUNNER_TEMP/$f" | sha256sum -c -
+          f=wasmtime-v36.0.24-x86_64-linux.tar.xz
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/bytecodealliance/wasmtime/releases/download/v36.0.24/$f"
+          echo "efd5a621e5dbdbb2ecd31647d11f5b74b99bea74f3bbe52f65164efbf266ee61  $RUNNER_TEMP/$f" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/wasmtime-v36.0.20-x86_64-linux" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/wasmtime-v36.0.24-x86_64-linux" >> "$GITHUB_PATH"
       - name: Julia 1.12.7 (release tarball, sha256 checked)
         if: matrix.port == 'julia'
         run: |
