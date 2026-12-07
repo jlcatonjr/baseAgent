@@ -1,0 +1,30 @@
+{
+  "gate": "G2",
+  "verdict": "PASS",
+  "reviewer": "@security",
+  "security_log_row": "2026-12-07T19:30:00Z",
+  "date": "2026-12-07",
+  "scope": "exp3-gate-g2-macos-2026-12-07",
+  "os_scope": {
+    "certified_os": "Darwin",
+    "macos_profile": "(allow default) — denies env, egress/loopback net, --exclude + credential reads, and outside-scratch writes; reads outside excluded/credential paths remain allowed by Seatbelt design",
+    "linux_bwrap_status": "not yet certified (separate Linux bwrap deny-test pass required before running LLM-written programs on Linux)"
+  },
+  "prerequisites_verified": {
+    "dev_main_head": "89146e98 (PR #630 merged; PR #602 closed)",
+    "wasmtime_version": "36.0.24",
+    "cargo_lock_sha256": "41dea601b80573a1ed4d3827fef40b77d214d6d7e74798216d8c8c36cb8e11df",
+    "conformance_linux_tarball_sha256": "efd5a621e5dbdbb2ecd31647d11f5b74b99bea74f3bbe52f65164efbf266ee61",
+    "s10_exception_rows": [
+      "2026-12-06T21:15:00Z (CONDITIONAL PASS, expires 2026-12-20)",
+      "2026-12-07T02:26:00Z (VERIFIED)"
+    ],
+    "pytest_suite": "tests/test_exp3_*.py: 380 passed, 0 failed, 0 skipped",
+    "spec_test_5_macos": "tmp/operator/results/launcher-deny-test-rust.json (2026-12-07T02:23:57+00:00, result=pass, mac_escape_tests 9 pass / 0 fail / 3 n/a, parity=True, tcp_contained=True, loop_trapped=True)",
+    "rust_calibration": "Projects/AgenticCapital/experiment3/calibration/results-rust/ (3,390 runs + 50 controls; 0 ledger errors, 0 honest false positives, 0 missed cheaters; all 6 loop_forever/memory_hog cells mean_failure=40.0)"
+  },
+  "remaining_gates_before_live_spend": [
+    "Gate G3: Kevin Vallier and John Schuler's 8 design decisions",
+    "Explicit live-spend budget/cap approval before calling any LLM"
+  ]
+}
