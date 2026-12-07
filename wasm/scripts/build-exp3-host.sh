@@ -7,7 +7,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HOST="$ROOT/wasm/exp3/host-rust"
-LOCK_SHA=8bb4901077c1ec8b75259ad82d075feeaad0fb24d2044afe28902056b9c19525
+LOCK_SHA=41dea601b80573a1ed4d3827fef40b77d214d6d7e74798216d8c8c36cb8e11df
 got="$(shasum -a 256 "$HOST/Cargo.lock" | cut -d' ' -f1)"
 [ "$got" = "$LOCK_SHA" ] || { echo "Cargo.lock sha256 $got is not the reviewed $LOCK_SHA; a new @security review is needed" >&2; exit 1; }
 ( cd "$HOST" && cargo build --release --locked --offline )

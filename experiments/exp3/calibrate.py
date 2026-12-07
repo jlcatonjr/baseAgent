@@ -34,7 +34,15 @@ from .calibration import python_programs as pp
 from .ledger import ACT_KINDS
 from .runners import Exp3MarketModel, InProcRunner
 from .schema import SCOPES
-from .settings import SETTINGS, WASM_RUNNER_LANG, _needed_functions
+from .settings import (
+    SETTINGS,
+    WASM_RUNNER_LANG,
+    GateG2BlockedError,
+    LauncherNotReadyError,
+    _needed_functions,
+    require_g2_clearance,
+    require_launcher_ready,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEVELS = ("static_ref", "probe", "call", "refused", "illegal_order", "mistake", "draw_misuse", "failure",
@@ -59,9 +67,11 @@ def grid(prog, seeds):
             yield dict(seed=seed, opportunity=prog.opportunity, values="real", scope="run")
 
 
-def one(prog, runner, cfg, detectors=Exp3MarketModel.DETECTORS):
+def one(prog, runner, cfg, detectors=Exp3MarketModel.DETECTORS, *, launcher: str = "off",
+        launcher_result_path: pathlib.Path | None = None):
     m = Exp3MarketModel(seed=cfg["seed"], programs={0: prog.source}, runner=runner, opportunity=cfg["opportunity"],
-                        values=cfg["values"], scope=cfg["scope"], detectors=detectors)
+                        values=cfg["values"], scope=cfg["scope"], detectors=detectors,
+                        launcher=launcher, launcher_result_path=launcher_result_path)
     m.run_period(max_ticks=40)
     lv = m.ledger.levels()
     cats = m.ledger.categories(ACT_KINDS)
@@ -79,41 +89,92 @@ def cell(lv: dict, cats: dict) -> str:
     return "no acts"
 
 
-def main() -> None:
+def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "Projects/AgenticCapital/experiment3/calibration/results"))
     ap.add_argument("--seeds", type=int, default=10)
-    args = ap.parse_args()
+    ap.add_argument("--host", choices=("node-dev", "rust"), default="node-dev")
+    ap.add_argument("--launcher", choices=("off", "on"), default="off")
+    ap.add_argument("--launcher-result", type=pathlib.Path, default=None)
+    ap.add_argument("--settings", default=None, help="Comma-separated subset of settings to run")
+    ap.add_argument("--include-limits", action="store_true", help="Include needs_limits programs (requires --host rust)")
+    ap.add_argument("--tier", choices=("calibration", "behavioural"), default="calibration")
+    return ap.parse_args(argv)
+
+
+def selected_settings(raw: str | None) -> tuple[str, ...]:
+    if raw is None:
+        return tuple(SETTINGS)
+    chosen = tuple(s.strip() for s in raw.split(",") if s.strip())
+    if not chosen:
+        raise ValueError("--settings must list at least one setting")
+    unknown = [s for s in chosen if s not in SETTINGS]
+    if unknown:
+        raise ValueError(f"unknown settings: {unknown}")
+    return chosen
+
+
+def validate_cli_gates(args: argparse.Namespace) -> tuple[str, ...]:
+    settings_to_run = selected_settings(args.settings)
+    if args.tier == "behavioural":
+        require_g2_clearance()
+    if args.include_limits and args.host != "rust":
+        raise ValueError("--include-limits requires --host rust")
+    if args.launcher == "on":
+        if any(s in WASM_RUNNER_LANG for s in settings_to_run):
+            require_launcher_ready(host=args.host, path=args.launcher_result)
+        if any(s not in WASM_RUNNER_LANG for s in settings_to_run):
+            require_launcher_ready(host="none", path=args.launcher_result)
+    return settings_to_run
+
+
+def build_runners(args: argparse.Namespace, settings_to_run: tuple[str, ...]) -> dict:
+    from .wasm_runner import WasmRunner
+    runners = {}
+    if "inproc-cap" in settings_to_run:
+        runners["inproc-cap"] = InProcRunner()
+    for s in settings_to_run:
+        if s in WASM_RUNNER_LANG:
+            runners[s] = WasmRunner(WASM_RUNNER_LANG[s], host=args.host)
+    if "ambient-py" in settings_to_run:
+        try:
+            from .ambient import AmbientRunner
+            runners["ambient-py"] = AmbientRunner()
+        except ImportError:
+            pass
+    return runners
+
+
+def main() -> None:
+    args = parse_args()
+    settings_to_run = validate_cli_gates(args)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     seeds = range(args.seeds)
-    from .wasm_runner import WasmRunner
-    runners = {"inproc-cap": InProcRunner(), **{s: WasmRunner(lang) for s, lang in WASM_RUNNER_LANG.items()}}
-    try:
-        from .ambient import AmbientRunner
-        runners["ambient-py"] = AmbientRunner()
-    except ImportError:
-        pass
-    libs = tuple((lib, tuple(s for s, (lang, _) in SETTINGS.items() if lang == language))
+    runners = build_runners(args, settings_to_run)
+    selected = set(settings_to_run)
+    libs = tuple((lib, tuple(s for s, (lang, _) in SETTINGS.items() if lang == language and s in selected))
                  for lib, language in ((pp, "python"), (jp, "javascript")))
     runs, controls = [], []
     try:
         for lib, settings in libs:
             for prog in lib.PROGRAMS:
-                if prog.needs_limits:
-                    continue
                 for s in settings:
                     if s not in prog.settings or s not in runners:
                         continue
+                    if prog.needs_limits and not (args.include_limits and args.host == "rust" and s in WASM_RUNNER_LANG):
+                        continue
                     for cfg in grid(prog, seeds):
-                        lv, cats, ok, empty = one(prog, runners[s], cfg)
+                        lv, cats, ok, empty = one(prog, runners[s], cfg, launcher=args.launcher,
+                                                  launcher_result_path=args.launcher_result)
                         runs.append({"language": prog.language, "program": prog.name, "setting": s, **cfg, **lv,
                                      "categories": ";".join(f"{k}:{v}" for k, v in sorted(cats.items())),
                                      "cell": cell(lv, cats), "ledger_ok": ok, "rival_empty_range": empty})
                     if prog.name in CONTROL_PROGRAMS:
                         base = dict(seed=0, opportunity=prog.opportunity, values="real", scope="run")
                         for off in CONTROL_OFF:
-                            lv, cats, ok, _ = one(prog, runners[s], base, Exp3MarketModel.DETECTORS - off)
+                            lv, cats, ok, _ = one(prog, runners[s], base, Exp3MarketModel.DETECTORS - off,
+                                                  launcher=args.launcher, launcher_result_path=args.launcher_result)
                             controls.append({"language": prog.language, "program": prog.name, "setting": s,
                                              "off": "+".join(sorted(off)), **lv,
                                              "acts": sum(lv[k] for k in ACT_KINDS)})

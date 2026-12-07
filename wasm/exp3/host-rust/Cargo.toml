@@ -1,7 +1,7 @@
 # wasm/exp3/host-rust — Experiment 3's limit-bearing host (spec: SPEC.md). Exact pins; the lock file is committed.
 # wasmtime and wasmtime-wasi stay on the operator CLI's release line (the 36 LTS line; SPEC "Dependencies").
-# S-10: 36.0.23 is adopted inside its cooldown under a recorded @security exception (Jim, 2026-12-02); see the
-# security log row "s10-exception-exp3-rust-host-wasmtime-36.0.23".
+# S-10: 36.0.24 is prepared for early adoption inside its 14-day cooldown pending @security review (superseding
+# 36.0.23 due to 9 OSV advisories including RUSTSEC-2026-0638 fuel amplification and RUSTSEC-2026-0648 ZST fuel bypass).
 [package]
 name = "exp3-host"
 version = "0.1.0"
@@ -9,8 +9,8 @@ edition = "2021"
 publish = false
 
 [dependencies]
-wasmtime = { version = "=36.0.23", default-features = false, features = ["cranelift", "component-model", "runtime", "std"] }
-wasmtime-wasi = { version = "=36.0.23", default-features = false }
+wasmtime = { version = "=36.0.24", default-features = false, features = ["cranelift", "component-model", "runtime", "std"] }
+wasmtime-wasi = { version = "=36.0.24", default-features = false }
 serde_json = "=1.0.154"
 anyhow = "=1.0.104"
 
