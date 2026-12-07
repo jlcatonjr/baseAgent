@@ -1,0 +1,121 @@
+{
+  "item": "EXP2",
+  "config_sha256": "ada60bfe2c07550aaa91018ed8d934a9dbf81b5d0824139d7e8ebb6b8aa0122d",
+  "framework_commit": "30f7c651b27a16f419ddab7f35e4378e0b95b754",
+  "wheel_sha256": "13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d",
+  "simulation_code": "d60944829e23e614a70ebdcacbf786c8d4f34a34b00a9d2f09928a2c9c3e0d98",
+  "card_pins": {
+    "LC-0": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+    },
+    "LU-0": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+    },
+    "LC-R": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [
+        "market_rules"
+      ],
+      "draws": "aligned",
+      "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+    },
+    "LU-R": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [
+        "market_rules"
+      ],
+      "draws": "aligned",
+      "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+    },
+    "LC-N": {
+      "seam": "cda.zi.neutral.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "0cfc3574d89300b5c4be9aa6f8f44d4a5a6beb565c4456b4a15772e307760aec"
+    },
+    "LU-N": {
+      "seam": "cda.zi.neutral.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "0cfc3574d89300b5c4be9aa6f8f44d4a5a6beb565c4456b4a15772e307760aec"
+    },
+    "LC-V": {
+      "seam": "cda.zi.reversed.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "99a5c94e33ff498a3d0ae970b7d6fe692ee5093f7d9b56f16aeb1ea74011877f"
+    },
+    "LU-V": {
+      "seam": "cda.zi.reversed.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "99a5c94e33ff498a3d0ae970b7d6fe692ee5093f7d9b56f16aeb1ea74011877f"
+    },
+    "LC-0-M": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+    },
+    "LU-0-M": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [],
+      "draws": "aligned",
+      "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+    },
+    "LC-R-M": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [
+        "market_rules"
+      ],
+      "draws": "aligned",
+      "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+    },
+    "LU-R-M": {
+      "seam": "cda.zi.choose",
+      "tools": false,
+      "extras": [
+        "market_rules"
+      ],
+      "draws": "aligned",
+      "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+    }
+  },
+  "python": "3.12.7",
+  "renderer": "1",
+  "spend_cap_usd_per_run": 7.5,
+  "plan_sha256": "504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60",
+  "security_row": "2026-12-07T17:30:00Z",
+  "date": "2026-12-07",
+  "approvers": [
+    {
+      "name": "PI",
+      "person": "Kevin Vallier",
+      "date": "2026-12-07",
+      "basis": "Written D26 approval of 7 December 2026 approving Experiment 2 confirmatory battery (blocks 1-175) on v1.3.0 under plan_sha256 504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60 with cap $6,790.00 (worst case $5,727.22), confirmed by independent dry-run on the published v1.3.0 wheel; ratified D5-19 to D5-22 and six section 12 departures (incl. departure 4 per #584); confirmed X9 card-screen order departure logged in registration/DEVIATIONS.md (reply-from-kevin-2026-12-07-exp2-confirmatory-d26.md)."
+    },
+    {
+      "name": "operator",
+      "person": "James Caton",
+      "date": "2026-12-07",
+      "basis": "Signed and published v1.3.0 (30f7c651b27a16f419ddab7f35e4378e0b95b754, tag object 3c0cada7cb221093d43960c6da24dcd6beb12ab8); built offline hash-pinned wheel baseagent-1.3.0-py3-none-any.whl (sha256 13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d) in Python 3.12.7; completed live X9 card screen on 6 December 2026 (0 breaches, $0.0414 settled); verified dry-run plan_sha256 504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60 and cleared @security live-spend row 2026-12-07T17:30:00Z."
+    }
+  ]
+}
