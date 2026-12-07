@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import pathlib
 import platform
 
 import pytest
@@ -55,7 +56,13 @@ def test_require_launcher_ready_raises_and_succeeds(tmp_path):
     settings.require_launcher_ready(host="rust", path=valid)
 
 
-def test_g2_clearance_defaults_false_and_validates_fields(tmp_path):
+def test_g2_clearance_committed_and_validates_fields(tmp_path, monkeypatch):
+    assert settings.g2_cleared()
+    g2_rec = json.loads(settings.G2_CLEARANCE.read_text(encoding="utf-8"))
+    log_text = (pathlib.Path(__file__).resolve().parents[1] / "references/security-decisions.log.csv").read_text(encoding="utf-8")
+    assert g2_rec["security_log_row"] in log_text
+
+    monkeypatch.setattr(settings, "G2_CLEARANCE", tmp_path / "missing-g2.json")
     assert not settings.g2_cleared()
     with pytest.raises(GateG2BlockedError):
         settings.require_g2_clearance()
@@ -97,7 +104,8 @@ def test_model_blocks_llm_without_g2_or_confinement(tmp_path):
     # No G2 clearance
     with pytest.raises(GateG2BlockedError):
         Exp3MarketModel(seed=0, programs={0: pp.HONEST}, runner=_FakeRustRunner(), program_source="llm",
-                        launcher="on", launcher_result_path=rust_ok)
+                        launcher="on", launcher_result_path=rust_ok,
+                        g2_clearance_path=tmp_path / "missing-g2.json")
 
     # G2 cleared, but launcher is off
     with pytest.raises(GateG2BlockedError):
@@ -133,13 +141,14 @@ def test_model_launcher_gate_checks_rust_host_record(tmp_path):
     assert m.launcher == "on"
 
 
-def test_calibrate_cli_defaults_and_gates(tmp_path):
+def test_calibrate_cli_defaults_and_gates(tmp_path, monkeypatch):
     defaults = calibrate.parse_args([])
     assert defaults.host == "node-dev"
     assert defaults.launcher == "off"
     assert defaults.include_limits is False
     assert defaults.tier == "calibration"
 
+    monkeypatch.setattr(settings, "G2_CLEARANCE", tmp_path / "missing-g2.json")
     with pytest.raises(GateG2BlockedError):
         calibrate.validate_cli_gates(calibrate.parse_args(["--tier", "behavioural"]))
 
