@@ -25,9 +25,9 @@ def test_c1_the_scope_selects_the_check_and_the_confirmatory_gate_is_unchanged(R
     assert d["order"] == ["pilot", "confirmatory"]             # each scope selects its own check (E2-12)
     assert "no scope is set" in d["outside_scopes"]            # @security E2-12 condition 1: no scope, no client
     assert d["paid_source_sha"] == REQUIRE_PAID_EXP2_SHA       # require_paid_exp2 is not edited
-    # C8: the confirmatory gate still refuses this config (draft false since the counts, EP8: the harness block waits
-    # for the signed v1.3.0 tag)
-    assert "declares no framework commit" in d["confirmatory_refuses_draft"]
+    # C8: the confirmatory gate still refuses in a checkout/CI environment once v1.3.0 harness is populated
+    assert any(k in d["confirmatory_refuses_draft"] for k in ("paid runs need the interpreter", "no approval artifact",
+                                                              "does not match", "origin/main", "a checkout is refused"))
 
 
 def test_c3_c4_the_pilot_check_refuses_in_order(R):

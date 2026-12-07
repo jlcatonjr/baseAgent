@@ -176,19 +176,24 @@ def test_the_gate_accepts_a_matching_exp2_approval(staged):
 
 def test_the_counted_configuration_is_still_refused_without_its_harness():
     """The battery freeze (E2-4, EP5, 28 Nov 2026) empties pending_decisions and fills the pins, the interpreter and
-    the spend cap; the counts (E2-6, EP8) set `draft` false; the harness block waits for the signed tag (B10)."""
+    the spend cap; the counts (E2-6, EP8) set `draft` false; v1.3.0 populates the harness block, and require_paid_exp2
+    still refuses a synthetic/unverified test caller."""
     skel = json.loads(SKELETON.read_text())
     assert skel["draft"] is False and skel["pending_decisions"] == []
     assert set(skel["script"]["pins"]) == set(skel["cells"]) and skel["script"]["python"] == "3.12.7"
     assert all(p["tools"] is False and p["draws"] == "aligned" and len(p["template_sha256"]) == 64
                for p in skel["script"]["pins"].values())
-    assert skel["spend_cap_usd_per_run"] == 7.5 and skel["harness"]["commit"] is None
+    assert skel["spend_cap_usd_per_run"] == 7.5
+    assert skel["harness"]["commit"] == "30f7c651b27a16f419ddab7f35e4378e0b95b754"
+    assert skel["harness"]["wheel"]["sha256"] == "13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d"
+    assert skel["harness"]["python"] == "3.12.7"
     assert skel["harness"]["approval"]["required_approvers"] == ROLES
     assert skel["harness"]["approval"]["signature_keys"] == {}                       # D5-13: origin/main only
     cid = {"identity": ID.EXP2_SCHEMA, "config": hashlib.sha256(SKELETON.read_bytes()).hexdigest()}
     sci = types.SimpleNamespace(CONFIG_PATH=str(SKELETON), CODE_ID=cid, compose_identity=lambda: cid,
                                 FRAMEWORK_SOURCE="installed")
-    with pytest.raises(RuntimeError, match="declares no framework commit"):
+    with pytest.raises(RuntimeError,
+                       match=r"(paid runs need the interpreter|no approval artifact|does not match|origin/main|a checkout is refused)"):
         ID.require_paid_exp2(sci)
 
 

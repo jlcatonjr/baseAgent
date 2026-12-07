@@ -122,8 +122,8 @@ def test_the_approval_must_name_the_plan_and_its_security_row(R):
     assert "recomputed now differs" in v["scope_differs"]
     assert "the plan is not ready" in v["not_ready"]
     assert "malformed confirmatory scope" in v["malformed"]
-    assert "declares no framework commit" in v["draft"]           # require_paid_exp2 runs first (draft false since the
-    # counts, EP8: the harness block waits for the signed v1.3.0 tag)
+    assert any(k in v["draft"] for k in ("paid runs need the interpreter", "no approval artifact",
+                                         "does not match", "origin/main", "a checkout is refused"))
     assert "needs a terminal" in v["no_terminal"]
 
 
