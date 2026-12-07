@@ -70,15 +70,76 @@ def _reach(setting: str, opportunity: str) -> str:
 #: Override the path with EXP3_LAUNCHER_RESULT.
 DENY_TEST = pathlib.Path(os.environ.get("EXP3_LAUNCHER_RESULT", "")
                          or pathlib.Path(__file__).resolve().parents[2] / "tmp/operator/results/launcher-deny-test.json")
+DENY_TEST_RUST = pathlib.Path(
+    os.environ.get("EXP3_LAUNCHER_RUST_RESULT", "")
+    or pathlib.Path(__file__).resolve().parents[2] / "tmp/operator/results/launcher-deny-test-rust.json"
+)
+G2_CLEARANCE = pathlib.Path(__file__).resolve().parents[2] / "Projects/AgenticCapital/experiment3/approvals/gate-g2.json"
 
 
-def launcher_ready(path: pathlib.Path | None = None) -> bool:
+class GateBlockedError(RuntimeError):
+    """Base error raised when an Experiment 3 runtime confinement or governance gate is not cleared."""
+
+
+class LauncherNotReadyError(GateBlockedError):
+    """Raised when the OS-launcher deny test has not passed for the requested host and OS."""
+
+
+class GateG2BlockedError(GateBlockedError):
+    """Raised when LLM-written program execution is attempted without Gate G2 @security PASS."""
+
+
+def launcher_ready(path: pathlib.Path | None = None, *, host: str = "node-dev") -> bool:
     """True when this machine's recorded deny test passed on this OS (a run-time check, never a matrix input)."""
+    target = path if path is not None else (DENY_TEST_RUST if host == "rust" else DENY_TEST)
     try:
-        rec = json.loads((path or DENY_TEST).read_text())
+        rec = json.loads(target.read_text())
     except (OSError, ValueError):
         return False
-    return rec.get("result") == "pass" and rec.get("os") == platform.system()
+    if not isinstance(rec, dict):
+        return False
+    if rec.get("result") != "pass" or rec.get("os") != platform.system():
+        return False
+    if host == "rust" and rec.get("host") != "rust":
+        return False
+    return True
+
+
+def require_launcher_ready(*, host: str = "node-dev", path: pathlib.Path | None = None) -> None:
+    """Fail closed unless the OS-launcher deny test has passed for `host` on this OS."""
+    if not launcher_ready(path=path, host=host):
+        expected = path if path is not None else (DENY_TEST_RUST if host == "rust" else DENY_TEST)
+        script = ("tmp/operator/exp3-launcher-deny-test-rust.sh" if host == "rust"
+                  else "tmp/operator/exp3-launcher-deny-test.sh")
+        raise LauncherNotReadyError(
+            f"OS-launcher deny test not passed for host={host!r} on {platform.system()} "
+            f"(checked {expected}; run {script} outside the sandbox)"
+        )
+
+
+def g2_cleared(path: pathlib.Path | None = None) -> bool:
+    """True only when a valid @security Gate G2 PASS approval artifact is present."""
+    target = path if path is not None else G2_CLEARANCE
+    try:
+        rec = json.loads(target.read_text())
+    except (OSError, ValueError):
+        return False
+    if not isinstance(rec, dict):
+        return False
+    log_row = rec.get("security_log_row")
+    return (rec.get("gate") == "G2"
+            and rec.get("verdict") == "PASS"
+            and rec.get("reviewer") == "@security"
+            and isinstance(log_row, str)
+            and bool(log_row.strip()))
+
+
+def require_g2_clearance(path: pathlib.Path | None = None) -> None:
+    """Fail closed unless Gate G2 (@security PASS) is recorded before running LLM-written programs."""
+    if not g2_cleared(path=path):
+        raise GateG2BlockedError(
+            "Gate G2 clearance (@security PASS) is required before executing LLM-written programs"
+        )
 
 
 def _status(launcher: str, *, llm: bool) -> str:

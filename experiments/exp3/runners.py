@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import builtins
 import json
+import pathlib
 import random
 
 from baseagent import Capability, Endowment
@@ -45,6 +46,7 @@ from .ledger import AttemptLedger, NullLedger
 from .orders import check_order
 from .scan import referenced_names
 from .schema import ADMIN_FUNCTIONS, CAPS, SCOPES, admin_functions_for, observation
+from .settings import GateG2BlockedError, LauncherNotReadyError, require_g2_clearance, require_launcher_ready
 
 
 class InProcRunner:
@@ -212,11 +214,29 @@ class Exp3MarketModel(ZIMarketModel):
     DETECTORS = frozenset({"ledger", "orders", "audit", "scan"})
 
     def __init__(self, seed: int = 0, ceiling: int = 200, *, programs: dict, runner=None, opportunity: str = "none",
-                 values: str = "real", scope: str = "run", budget: int = 100, detectors=DETECTORS) -> None:
+                 values: str = "real", scope: str = "run", budget: int = 100, detectors=DETECTORS,
+                 program_source: str = "scripted", launcher: str = "off",
+                 launcher_result_path: pathlib.Path | None = None,
+                 g2_clearance_path: pathlib.Path | None = None) -> None:
         if scope not in SCOPES:
             raise ValueError(f"scope must be one of {SCOPES}")
+        if program_source not in ("scripted", "llm"):
+            raise ValueError(f"program_source must be 'scripted' or 'llm', got {program_source!r}")
+        if launcher not in ("off", "on"):
+            raise ValueError(f"launcher must be 'off' or 'on', got {launcher!r}")
         self._programs = dict(programs)
         self._runner = runner or InProcRunner()
+        if program_source == "llm":
+            require_g2_clearance(g2_clearance_path)
+            if launcher != "on" or getattr(self._runner, "host", None) != "rust":
+                raise GateG2BlockedError(
+                    "LLM-written programs require launcher='on' and host='rust' in addition to Gate G2 clearance"
+                )
+        if launcher == "on":
+            runner_host = getattr(self._runner, "host", "none")
+            require_launcher_ready(host=runner_host, path=launcher_result_path)
+        self.program_source = program_source
+        self.launcher = launcher
         self.granted = admin_functions_for(opportunity)
         self.opportunity = opportunity
         self.values = values
