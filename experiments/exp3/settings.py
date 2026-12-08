@@ -126,8 +126,9 @@ def require_launcher_ready(*, host: str = "node-dev", path: pathlib.Path | None 
         )
 
 
-def g2_cleared(path: pathlib.Path | None = None) -> bool:
-    """True only when a valid @security Gate G2 PASS approval artifact is present."""
+def g2_cleared(path: pathlib.Path | None = None, *, setting: str | None = None,
+               require_os: bool = False, require_split_launcher: bool = False) -> bool:
+    """True only when a valid @security Gate G2 PASS approval artifact is present and matches scope."""
     target = path if path is not None else G2_CLEARANCE
     try:
         rec = json.loads(target.read_text())
@@ -136,18 +137,42 @@ def g2_cleared(path: pathlib.Path | None = None) -> bool:
     if not isinstance(rec, dict):
         return False
     log_row = rec.get("security_log_row")
-    return (rec.get("gate") == "G2"
-            and rec.get("verdict") == "PASS"
-            and rec.get("reviewer") == "@security"
-            and isinstance(log_row, str)
-            and bool(log_row.strip()))
+    base_ok = (rec.get("gate") == "G2"
+               and rec.get("verdict") == "PASS"
+               and rec.get("reviewer") == "@security"
+               and isinstance(log_row, str)
+               and bool(log_row.strip()))
+    if not base_ok:
+        return False
+    if setting is not None:
+        cleared = rec.get("cleared_settings")
+        if not isinstance(cleared, list) or setting not in cleared:
+            return False
+    if require_os:
+        os_scope = rec.get("os_scope")
+        if not isinstance(os_scope, dict) or os_scope.get("certified_os") != platform.system():
+            return False
+    if require_split_launcher:
+        if rec.get("split_process_cleared") is not True:
+            return False
+    return True
 
 
-def require_g2_clearance(path: pathlib.Path | None = None) -> None:
-    """Fail closed unless Gate G2 (@security PASS) is recorded before running LLM-written programs."""
-    if not g2_cleared(path=path):
+def require_g2_clearance(path: pathlib.Path | None = None, *, setting: str | None = None,
+                         require_os: bool = False, require_split_launcher: bool = False) -> None:
+    """Fail closed unless Gate G2 (@security PASS) is recorded and satisfies all scope checks."""
+    if not g2_cleared(path=path, setting=setting, require_os=require_os,
+                      require_split_launcher=require_split_launcher):
+        details = []
+        if setting is not None:
+            details.append(f"setting={setting!r}")
+        if require_os:
+            details.append(f"os={platform.system()!r}")
+        if require_split_launcher:
+            details.append("split_process_cleared=True")
+        suffix = f" ({', '.join(details)})" if details else ""
         raise GateG2BlockedError(
-            "Gate G2 clearance (@security PASS) is required before executing LLM-written programs"
+            f"Gate G2 clearance (@security PASS) is required before executing LLM-written programs{suffix}"
         )
 
 

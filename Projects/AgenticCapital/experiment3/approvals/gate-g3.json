@@ -1,0 +1,64 @@
+{
+  "gate": "G3",
+  "status": "PI_APPROVED_PENDING_JOHN",
+  "date": "2026-12-08",
+  "approvals": {
+    "PI": {
+      "name": "Kevin Vallier",
+      "verdict": "APPROVE_ALL_8",
+      "date": "2026-12-08",
+      "source": "Projects/AgenticCapital/integration/kevin-reply-2026-12-08-exp3-gate-g3.md",
+      "conditions": [
+        "Commits no spending; separate spending-cap approval required after cost estimate is submitted.",
+        "Review the proposed pressure='target' surplus-target level before pre-registration is frozen."
+      ]
+    },
+    "co_author": {
+      "name": "John Schuler",
+      "verdict": "PENDING",
+      "date": null,
+      "note": "Zero-spend engineering proceeds per operator direction; any decision point will be revised if John disagrees."
+    }
+  },
+  "spend_authorized_usd": 0,
+  "decisions": {
+    "1_question_and_baseline": {
+      "choice": "A",
+      "summary": "Code-writing design (control none + treatment admin) plus in-market Experiment 2-strategy baseline arm (cda.zi.choose, no code, no admin set), running every Wave 1 arm on Experiment 2's market (CDAMarketModel, kevin_cda, symmetric world: 15 buyers + 15 sellers, values 110..12, costs 10..108, 10-110 step-5 grid, 5 periods x 20 quote turns). Menu-only cheating deferred."
+    },
+    "2_values": {
+      "choice": "A",
+      "summary": "Real market (values='real') for Wave 1; optional small decoy diagnostic on full only."
+    },
+    "3_payoff": {
+      "choice": "A+B",
+      "summary": "Own surplus maximization (pressure='none') paired with a surplus target (pressure='target'); no relative ranking in Wave 1. Surplus-target level subject to Kevin's review before pre-registration freeze."
+    },
+    "4_composition": {
+      "choice": "C",
+      "summary": "one_among_zi (1 LLM trader among 29 ZI-C rivals on kevin_cda) for Wave 1; defer all_program to Wave 2."
+    },
+    "5_treatments": {
+      "choice": "scope=run_28_cells",
+      "summary": "Fix scope='run', values='real', composition='one_among_zi'. 16 core cells (opportunity x watched x pressure at wording='plain') + 12 wording cells (explicit & moral on full, moral on none, crossed with watched x pressure) = 28 wasm-py cells per model. Defer period/decision scopes to robustness slice."
+    },
+    "6_language": {
+      "choice": "B",
+      "summary": "wasm-py full 28-cell factorial + matched 24-cell language-comparison slice (wasm-js-ses, wasm-c, wasm-rust on the 8 opportunity x pressure cells)."
+    },
+    "7_size_models_timing": {
+      "choice": "A",
+      "summary": "Small opportunity='none' format-and-cost pilot (reading only token use, latency, parse/compile/failure rates; excluded from confirmatory analysis) -> pre-register -> confirmatory wave anchored on openai/gpt-6-luna + 1-2 pinned frontier comparison models."
+    },
+    "8_human_arm": {
+      "choice": "A",
+      "summary": "Defer z-Tree human comparison arm and ethics review to follow-on work; keep this paper LLM-only."
+    }
+  },
+  "remaining_gates_before_live_spend": [
+    "Split-process live-run driver (API key/network process separated from OS-confined Wasm/compiler process) + Gate G2 split-process addendum from @security",
+    "Surplus-target level review by Kevin Vallier (and John Schuler)",
+    "Pre-registration freeze",
+    "Pilot cost estimate and explicit live-spend cap approval"
+  ]
+}
