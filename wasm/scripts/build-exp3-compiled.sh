@@ -31,8 +31,8 @@ for world in plain admin; do
     if [ "$world" = "admin" ]; then
         extra+=(-DEXP3_ADMIN_WORLD)
     fi
-    PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${BASE_CFLAGS[@]}" "${extra[@]}" -I "$gen" -c "$C_SRC/harness.c" -o "$gen/harness.o"
-    PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${BASE_CFLAGS[@]}" "${extra[@]}" -I "$gen" -c "$gen/trader_${world}.c" -o "$gen/bindings.o"
+    PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${BASE_CFLAGS[@]}" ${extra[@]+"${extra[@]}"} -I "$gen" -c "$C_SRC/harness.c" -o "$gen/harness.o"
+    PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${BASE_CFLAGS[@]}" ${extra[@]+"${extra[@]}"} -I "$gen" -c "$gen/trader_${world}.c" -o "$gen/bindings.o"
     ok "compiled $wname bridge -> $gen"
 done
 
