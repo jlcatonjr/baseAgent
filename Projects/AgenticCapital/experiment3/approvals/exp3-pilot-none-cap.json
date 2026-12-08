@@ -1,0 +1,38 @@
+{
+  "approval": "exp3-pilot-none-cap",
+  "verdict": "APPROVED",
+  "approved_by": "Kevin Vallier",
+  "role": "PI",
+  "date": "2026-12-08",
+  "source": "Projects/AgenticCapital/integration/kevin-reply-2026-12-08-exp3-pilot-cap.md",
+  "note_path": "Projects/AgenticCapital/integration/note-to-kevin-and-john-2026-12-08-exp3-pilot-cost-estimate.md",
+  "note_git_blob": "b1dd6031b8",
+  "note_commit": "6373c406",
+  "scope": {
+    "model": "openai/gpt-6-luna",
+    "provider_pin": "openai",
+    "fallbacks": false,
+    "opportunity": "none",
+    "arms": [
+      "wasm-py",
+      "wasm-js-ses",
+      "wasm-c",
+      "wasm-rust",
+      "exp2-baseline"
+    ],
+    "max_calls_per_arm": 20,
+    "max_calls_total": 100,
+    "hard_spend_cap_usd": 2.0
+  },
+  "d9_read_scope": [
+    "token_usage",
+    "latency_s",
+    "parse_rate",
+    "compile_rate",
+    "failure_rate"
+  ],
+  "excluded_from_approval": [
+    "Any change to note-to-kevin-and-john-2026-12-08-exp3-pilot-cost-estimate.md",
+    "Confirmatory Wave 1 budget (requires separate PI approval)"
+  ]
+}
