@@ -99,7 +99,7 @@ class ConfinedWasmRunner(WasmRunner):
             pass_fds=(h2p_w, p2h_r),
             close_fds=True,
             cwd=str(HOST_RUST),
-            env={"PATH": os.environ.get("PATH", "")},
+            env={"PATH": os.environ.get("PATH", ""), "HOME": str(pathlib.Path.home())},
         )
         os.close(h2p_w)
         os.close(p2h_r)
@@ -154,7 +154,7 @@ class ConfinedCompiledWasmRunner(CompiledWasmRunner):
             pass_fds=(h2p_w, p2h_r),
             close_fds=True,
             cwd=str(HOST_RUST),
-            env={"PATH": os.environ.get("PATH", "")},
+            env={"PATH": os.environ.get("PATH", ""), "HOME": str(pathlib.Path.home())},
         )
         os.close(h2p_w)
         os.close(p2h_r)
