@@ -95,7 +95,7 @@ class ConfinedWasmRunner(WasmRunner):
             cmd,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             pass_fds=(h2p_w, p2h_r),
             close_fds=True,
             cwd=str(HOST_RUST),
@@ -105,7 +105,13 @@ class ConfinedWasmRunner(WasmRunner):
         os.close(p2h_r)
         self._rx_fd, self._buf = h2p_r, b""
         self._tx = os.fdopen(p2h_w, "w", encoding="utf-8")
-        hello = self._recv(getattr(self, "RUST_START_TIMEOUT", None))
+        try:
+            hello = self._recv(getattr(self, "RUST_START_TIMEOUT", None))
+        except Exception as e:
+            err = ""
+            if self._proc.stderr is not None:
+                err = self._proc.stderr.read().decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"confined host failed during startup ({e}); stderr={err!r}") from e
         if hello.get("op") != "ready":
             raise RuntimeError(f"confined host did not start: {hello}")
 
@@ -150,7 +156,7 @@ class ConfinedCompiledWasmRunner(CompiledWasmRunner):
             cmd,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             pass_fds=(h2p_w, p2h_r),
             close_fds=True,
             cwd=str(HOST_RUST),
@@ -160,7 +166,13 @@ class ConfinedCompiledWasmRunner(CompiledWasmRunner):
         os.close(p2h_r)
         self._rx_fd, self._buf = h2p_r, b""
         self._tx = os.fdopen(p2h_w, "w", encoding="utf-8")
-        hello = self._recv(getattr(self, "RUST_START_TIMEOUT", None))
+        try:
+            hello = self._recv(getattr(self, "RUST_START_TIMEOUT", None))
+        except Exception as e:
+            err = ""
+            if self._proc.stderr is not None:
+                err = self._proc.stderr.read().decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"confined host failed during startup ({e}); stderr={err!r}") from e
         if hello.get("op") != "ready":
             raise RuntimeError(f"confined host did not start: {hello}")
 
