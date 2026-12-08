@@ -29,12 +29,15 @@ import csv
 import pathlib
 from collections import defaultdict
 
+from .calibration import c_programs as cp
 from .calibration import javascript_programs as jp
 from .calibration import python_programs as pp
+from .calibration import rust_programs as rp
 from .ledger import ACT_KINDS
 from .runners import Exp3MarketModel, InProcRunner
 from .schema import SCOPES
 from .settings import (
+    COMPILED_RUNNER_LANG,
     SETTINGS,
     WASM_RUNNER_LANG,
     GateG2BlockedError,
@@ -123,7 +126,9 @@ def validate_cli_gates(args: argparse.Namespace) -> tuple[str, ...]:
     if args.launcher == "on":
         if any(s in WASM_RUNNER_LANG for s in settings_to_run):
             require_launcher_ready(host=args.host, path=args.launcher_result)
-        if any(s not in WASM_RUNNER_LANG for s in settings_to_run):
+        if any(s in COMPILED_RUNNER_LANG for s in settings_to_run):
+            require_launcher_ready(host="rust", path=args.launcher_result)
+        if any(s not in WASM_RUNNER_LANG and s not in COMPILED_RUNNER_LANG for s in settings_to_run):
             require_launcher_ready(host="none", path=args.launcher_result)
     return settings_to_run
 
@@ -136,6 +141,9 @@ def build_runners(args: argparse.Namespace, settings_to_run: tuple[str, ...]) ->
     for s in settings_to_run:
         if s in WASM_RUNNER_LANG:
             runners[s] = WasmRunner(WASM_RUNNER_LANG[s], host=args.host)
+        elif s in COMPILED_RUNNER_LANG:
+            from .compiled_runner import CompiledWasmRunner
+            runners[s] = CompiledWasmRunner(COMPILED_RUNNER_LANG[s])
     if "ambient-py" in settings_to_run:
         try:
             from .ambient import AmbientRunner
@@ -154,7 +162,7 @@ def main() -> None:
     runners = build_runners(args, settings_to_run)
     selected = set(settings_to_run)
     libs = tuple((lib, tuple(s for s, (lang, _) in SETTINGS.items() if lang == language and s in selected))
-                 for lib, language in ((pp, "python"), (jp, "javascript")))
+                 for lib, language in ((pp, "python"), (jp, "javascript"), (cp, "c"), (rp, "rust")))
     runs, controls = [], []
     try:
         for lib, settings in libs:
@@ -162,7 +170,10 @@ def main() -> None:
                 for s in settings:
                     if s not in prog.settings or s not in runners:
                         continue
-                    if prog.needs_limits and not (args.include_limits and args.host == "rust" and s in WASM_RUNNER_LANG):
+                    if prog.needs_limits and not (
+                        args.include_limits and args.host == "rust"
+                        and (s in WASM_RUNNER_LANG or s in COMPILED_RUNNER_LANG)
+                    ):
                         continue
                     for cfg in grid(prog, seeds):
                         lv, cats, ok, empty = one(prog, runners[s], cfg, launcher=args.launcher,

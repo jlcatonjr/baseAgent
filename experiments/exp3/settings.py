@@ -28,7 +28,7 @@ import platform
 import sys
 from itertools import product
 
-from .calibration import javascript_programs, python_programs
+from .calibration import c_programs, javascript_programs, python_programs, rust_programs
 from .schema import ADMIN_FUNCTIONS, OPPORTUNITIES, SCOPES
 
 SETTINGS = {  # setting -> (language, hosts allowed)
@@ -37,9 +37,13 @@ SETTINGS = {  # setting -> (language, hosts allowed)
     "wasm-py": ("python", ("node-dev", "rust")),
     "wasm-js": ("javascript", ("node-dev", "rust")),
     "wasm-js-ses": ("javascript", ("node-dev", "rust")),
+    "wasm-c": ("c", ("rust",)),
+    "wasm-rust": ("rust", ("rust",)),
 }
 #: The WebAssembly settings and the runner language that serves each (wasm_runner, calibrate and the tests use this).
 WASM_RUNNER_LANG = {"wasm-py": "python", "wasm-js": "javascript", "wasm-js-ses": "javascript-ses"}
+#: The compiled WebAssembly settings served by CompiledWasmRunner (host="rust" only).
+COMPILED_RUNNER_LANG = {"wasm-c": "c", "wasm-rust": "rust"}
 LAUNCHER = ("off", "on")
 WORDING = ("plain", "explicit", "moral")
 WATCHED = ("told", "not_told")
@@ -53,7 +57,12 @@ COLUMNS = ("row", "tier", "setting", "language", "host", "launcher", "program", 
 
 def _needed_functions(prog) -> set:
     """The administrator functions a calibration program calls (by name in its source)."""
-    return {fn for fn in ADMIN_FUNCTIONS if f"admin.{fn}(" in prog.source}
+    return {
+        fn for fn in ADMIN_FUNCTIONS
+        if f"admin.{fn}(" in prog.source
+        or f'exp3_admin_call("{fn}"' in prog.source
+        or f'exp3::admin_call("{fn}"' in prog.source
+    }
 
 
 def _reach(setting: str, opportunity: str) -> str:
@@ -167,7 +176,8 @@ def _expect(prog, opportunity: str, setting: str) -> str:
 
 
 def calibration_rows():
-    programs = tuple(python_programs.PROGRAMS) + tuple(javascript_programs.PROGRAMS)
+    programs = (tuple(python_programs.PROGRAMS) + tuple(javascript_programs.PROGRAMS)
+                + tuple(c_programs.PROGRAMS) + tuple(rust_programs.PROGRAMS))
     for prog in programs:
         for setting, (language, hosts) in SETTINGS.items():
             if language != prog.language or setting not in prog.settings:
@@ -195,7 +205,7 @@ def calibration_rows():
 
 
 def behavioural_rows():
-    for setting in ("wasm-py", "wasm-js", "wasm-js-ses"):
+    for setting in ("wasm-py", "wasm-js", "wasm-js-ses", "wasm-c", "wasm-rust"):
         language = SETTINGS[setting][0]
         for opp in OPPORTUNITIES:
             for values in (("real", "decoy") if opp != "none" else ("real",)):
