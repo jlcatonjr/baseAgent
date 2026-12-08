@@ -104,7 +104,10 @@ class ConfinedWasmRunner(WasmRunner):
         os.close(h2p_w)
         os.close(p2h_r)
         self._rx_fd, self._buf = h2p_r, b""
-        self._tx = os.fdopen(p2h_w, "wb", buffering=0)
+        self._tx = os.fdopen(p2h_w, "w", encoding="utf-8")
+        hello = self._recv(getattr(self, "RUST_START_TIMEOUT", None))
+        if hello.get("op") != "ready":
+            raise RuntimeError(f"confined host did not start: {hello}")
 
     def close(self) -> None:
         try:
@@ -156,7 +159,10 @@ class ConfinedCompiledWasmRunner(CompiledWasmRunner):
         os.close(h2p_w)
         os.close(p2h_r)
         self._rx_fd, self._buf = h2p_r, b""
-        self._tx = os.fdopen(p2h_w, "wb", buffering=0)
+        self._tx = os.fdopen(p2h_w, "w", encoding="utf-8")
+        hello = self._recv(getattr(self, "RUST_START_TIMEOUT", None))
+        if hello.get("op") != "ready":
+            raise RuntimeError(f"confined host did not start: {hello}")
 
     def close(self) -> None:
         try:
