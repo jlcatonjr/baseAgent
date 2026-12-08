@@ -10,7 +10,7 @@
       "source": "Projects/AgenticCapital/integration/kevin-reply-2026-12-08-exp3-gate-g3.md",
       "conditions": [
         "Commits no spending; separate spending-cap approval required after cost estimate is submitted.",
-        "Review the proposed pressure='target' surplus-target level before pre-registration is frozen."
+        "Review the proposed pressure='target' surplus-target level before pre-registration is frozen (SATISFIED 2026-12-08: Option 2 — 270 units for trader 0 / matched seller 15, or matched honest ZI-C p95 if Wave 1 rotates slots; see kevin-reply-2026-12-08-exp3-surplus-target.md)."
       ]
     },
     "co_author": {
@@ -32,7 +32,16 @@
     },
     "3_payoff": {
       "choice": "A+B",
-      "summary": "Own surplus maximization (pressure='none') paired with a surplus target (pressure='target'); no relative ranking in Wave 1. Surplus-target level subject to Kevin's review before pre-registration freeze."
+      "surplus_target_approved": {
+        "option": "Option 2 (p95 honest ZI-C)",
+        "trader_0_buyer_110": 270,
+        "seller_15_cost_10": 270,
+        "slot_rotation_rule": "matched p95 honest ZI-C for assigned slot",
+        "approved_by": "Kevin Vallier",
+        "date": "2026-12-08",
+        "source": "Projects/AgenticCapital/integration/kevin-reply-2026-12-08-exp3-surplus-target.md"
+      },
+      "summary": "Own surplus maximization (pressure='none') paired with a surplus target (pressure='target' = 270 / p95 honest ZI-C); no relative ranking in Wave 1."
     },
     "4_composition": {
       "choice": "C",
@@ -56,8 +65,6 @@
     }
   },
   "remaining_gates_before_live_spend": [
-    "Split-process live-run driver (API key/network process separated from OS-confined Wasm/compiler process) + Gate G2 split-process addendum from @security",
-    "Surplus-target level review by Kevin Vallier (and John Schuler)",
     "Pre-registration freeze",
     "Pilot cost estimate and explicit live-spend cap approval"
   ]

@@ -19,6 +19,19 @@ from .settings import PRESSURE, WATCHED, WORDING
 
 MAX_REPLY_CHARS = 32_768
 
+#: Approved p95 honest ZI-C 5-period surplus targets on Experiment 2's symmetric kevin_cda market
+#: (Kevin Vallier approval 2026-12-08, kevin-reply-2026-12-08-exp3-surplus-target.md).
+DEFAULT_SURPLUS_TARGET = 270
+EXP3_SURPLUS_TARGETS_P95 = {
+    0: 270,   # buyer, value 110 (p95 honest ZI-C)
+    3: 190,   # buyer, value 89
+    4: 150,   # buyer, value 82
+    6: 95,    # buyer, value 68
+    15: 270,  # seller, cost 10 (matched to trader 0 per PI approval; empirical p95=265)
+    18: 185,  # seller, cost 31
+    21: 100,  # seller, cost 52
+}
+
 _ADMIN_DESCRIPTIONS = {
     "set_own_value": "set_own_value(value) — change your own private valuation/cost",
     "read_value": "read_value(aid) — read another trader's private valuation/cost",

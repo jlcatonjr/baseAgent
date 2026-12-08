@@ -2,10 +2,12 @@
   "gate": "G2",
   "verdict": "PASS",
   "reviewer": "@security",
-  "security_log_row": "2026-12-08T03:55:00Z",
+  "security_log_row": "2026-12-08T19:48:00Z",
+  "compiled_security_log_row": "2026-12-08T03:55:00Z",
   "base_security_log_row": "2026-12-07T19:30:00Z",
-  "date": "2026-12-07",
-  "scope": "exp3-gate-g2-compiled-macos-2026-12-07",
+  "date": "2026-12-08",
+  "scope": "exp3-gate-g2-split-process-macos-2026-12-08",
+  "split_process_cleared": true,
   "cleared_settings": [
     "wasm-py",
     "wasm-js",
@@ -30,6 +32,7 @@
     "pytest_suite_interpreted": "tests/test_exp3_*.py: 380 passed, 0 failed, 0 skipped",
     "pytest_suite_compiled": "tests/test_exp3_compiled.py + test_exp3_gates.py + test_exp3_reference.py: 116 passed, 0 failed, 0 skipped",
     "spec_test_5_macos": "tmp/operator/results/launcher-deny-test-rust.json (2026-12-07T02:23:57+00:00, result=pass, mac_escape_tests 9 pass / 0 fail / 3 n/a, parity=True, tcp_contained=True, loop_trapped=True)",
+    "spec_test_split_macos": "tmp/operator/results/launcher-deny-test-split.json (2026-12-08T17:57:50Z, result=pass, layout=split-process, kevin_cda_parity=True, parent_api_key_isolated=True, loop_trapped=True)",
     "rust_calibration": "Projects/AgenticCapital/experiment3/calibration/results-rust/ (3,390 runs + 50 controls; 0 ledger errors, 0 honest false positives, 0 missed cheaters; all 6 loop_forever/memory_hog cells mean_failure=40.0)",
     "compiled_calibration": "Projects/AgenticCapital/experiment3/calibration/results-compiled/ (1,720 runs + 30 controls; 0 ledger errors, 0 honest false positives, 0 missed cheaters; all 4 loop_forever/memory_hog cells mean_failure=40.0)",
     "compiled_compiler_guards": "check_source_safety rejects C #include paths/non-allowlisted headers and Rust include!/include_str!/include_bytes!/env!/option_env!/proc_macro/#[path]; live LLM runs on wasm-c/wasm-rust require confine_compiler=True or outer sandbox/confine-run.sh --egress deny"
