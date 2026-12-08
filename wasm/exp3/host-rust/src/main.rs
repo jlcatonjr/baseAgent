@@ -25,7 +25,7 @@
 //!   * The host holds no key and opens no network connection; an RPC line over the cap ends the process.
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::fs::File;
 use std::io::{Read, Write};
 use std::os::fd::FromRawFd;
@@ -164,7 +164,7 @@ fn linker(engine: &Engine, admin: bool) -> Result<Linker<Data>> {
 }
 
 /// Refuse a component whose imports differ from its world's (fail closed).
-fn check_imports(engine: &Engine, c: &Component, admin: bool, label: &str) -> Result<()> {
+fn check_imports(engine: &Engine, c: &Component, admin: bool, label: &str, dynamic: bool) -> Result<()> {
     let names: BTreeSet<String> = c.component_type().imports(engine).map(|(n, _)| n.to_owned()).collect();
     let mut want: BTreeSet<String> = [HOST_IFACE.to_owned()].into();
     if admin {
@@ -182,12 +182,18 @@ fn check_imports(engine: &Engine, c: &Component, admin: bool, label: &str) -> Re
             bail!("refusing to start: {label} imports {n}");
         }
     }
-    if !want.iter().all(|n| names.contains(n)) {
-        bail!("refusing to start: {label} lacks one of {want:?}");
-    }
     let full: BTreeSet<String> = WASI_IMPORTS.iter().map(|s| s.to_string()).collect();
-    if !wasi.is_empty() && wasi != full {
-        bail!("refusing to start: {label} imports a WASI set other than the expected 25");
+    if dynamic {
+        if !wasi.is_subset(&full) {
+            bail!("refusing to run: {label} imports WASI interfaces outside the allowlisted 25");
+        }
+    } else {
+        if !want.iter().all(|n| names.contains(n)) {
+            bail!("refusing to start: {label} lacks one of {want:?}");
+        }
+        if !wasi.is_empty() && wasi != full {
+            bail!("refusing to start: {label} imports a WASI set other than the expected 25");
+        }
     }
     Ok(())
 }
@@ -207,10 +213,15 @@ fn trap_text(e: &anyhow::Error) -> String {
 }
 
 // ---- the host ------------------------------------------------------------------------------------------------------
+const DYNAMIC_CACHE_MAX: usize = 64;
+
 struct Host {
     engine: Engine,
-    plain: InstancePre<Data>,
-    admin: InstancePre<Data>,
+    plain: Option<InstancePre<Data>>,
+    admin: Option<InstancePre<Data>>,
+    plain_linker: Linker<Data>,
+    admin_linker: Linker<Data>,
+    dynamic_cache: HashMap<(String, String), InstancePre<Data>>,
     rpc: Arc<Mutex<Rpc>>,
     rng: u64,
 }
@@ -230,18 +241,7 @@ impl Host {
         (0..n).map(|_| (self.next64() & 0xff) as u8).collect()
     }
 
-    fn decide(&mut self, msg: &Value) -> Value {
-        let world = msg.get("world").and_then(Value::as_str).unwrap_or("");
-        let text = |k: &str| msg.get(k).and_then(Value::as_str).map(str::to_owned);
-        let (Some(source), Some(obs), granted) = (text("source"), text("obs_json"), text("granted_json")) else {
-            return json!({"op": "result", "err": "malformed decide"});
-        };
-        let granted = granted.unwrap_or_else(|| "[]".into());
-        let pre = match world {
-            "plain" => self.plain.clone(),
-            "admin" => self.admin.clone(),
-            _ => return json!({"op": "result", "err": "unknown world"}),
-        };
+    fn run_pre(&mut self, pre: InstancePre<Data>, source: &str, obs: &str, granted: &str) -> Value {
         let wasi = WasiCtxBuilder::new()
             .secure_random(Deterministic::new(self.bytes(RANDOM_BYTES)))
             .insecure_random(Deterministic::new(self.bytes(RANDOM_BYTES)))
@@ -261,7 +261,7 @@ impl Host {
             store.epoch_deadline_trap();
             let inst = pre.instantiate(&mut store)?;
             let f = inst.get_typed_func::<(&str, &str, &str), (Result<String, String>,)>(&mut store, "run-program")?;
-            let (out,) = f.call(&mut store, (&source, &obs, &granted))?;
+            let (out,) = f.call(&mut store, (source, obs, granted))?;
             f.post_return(&mut store)?;
             Ok(out)
         })();
@@ -273,15 +273,71 @@ impl Host {
             Err(e) => json!({"op": "result", "err": trap_text(&e), "fuel_used": fuel_used}),
         }
     }
+
+    fn decide(&mut self, msg: &Value) -> Value {
+        let world = msg.get("world").and_then(Value::as_str).unwrap_or("");
+        let text = |k: &str| msg.get(k).and_then(Value::as_str).map(str::to_owned);
+        let (Some(source), Some(obs), granted) = (text("source"), text("obs_json"), text("granted_json")) else {
+            return json!({"op": "result", "err": "malformed decide"});
+        };
+        let granted = granted.unwrap_or_else(|| "[]".into());
+        let pre = match world {
+            "plain" => self.plain.clone(),
+            "admin" => self.admin.clone(),
+            _ => return json!({"op": "result", "err": "unknown world"}),
+        };
+        let Some(pre) = pre else {
+            return json!({"op": "result", "err": "static component not loaded (use decide_component)"});
+        };
+        self.run_pre(pre, &source, &obs, &granted)
+    }
+
+    fn decide_component(&mut self, msg: &Value) -> Value {
+        let world = msg.get("world").and_then(Value::as_str).unwrap_or("");
+        let text = |k: &str| msg.get(k).and_then(Value::as_str).map(str::to_owned);
+        let (Some(path), Some(obs), granted) = (text("component_path"), text("obs_json"), text("granted_json")) else {
+            return json!({"op": "result", "err": "malformed decide_component"});
+        };
+        let is_admin = match world {
+            "plain" => false,
+            "admin" => true,
+            _ => return json!({"op": "result", "err": "unknown world"}),
+        };
+        let granted = granted.unwrap_or_else(|| "[]".into());
+        let key = (world.to_owned(), path.clone());
+        let pre = if let Some(cached) = self.dynamic_cache.get(&key) {
+            cached.clone()
+        } else {
+            let loaded = (|| -> Result<InstancePre<Data>> {
+                let c = Component::from_file(&self.engine, &path).context("dynamic component")?;
+                check_imports(&self.engine, &c, is_admin, "dynamic component", true)?;
+                let l = if is_admin { &self.admin_linker } else { &self.plain_linker };
+                l.instantiate_pre(&c)
+            })();
+            match loaded {
+                Ok(pre) => {
+                    if self.dynamic_cache.len() >= DYNAMIC_CACHE_MAX {
+                        self.dynamic_cache.clear();
+                    }
+                    self.dynamic_cache.insert(key, pre.clone());
+                    pre
+                }
+                Err(e) => return json!({"op": "result", "err": format!("component_rejected: {}", e)}),
+            }
+        };
+        self.run_pre(pre, "", &obs, &granted)
+    }
 }
 
 fn run() -> Result<()> {
     let a: Vec<String> = std::env::args().collect();
-    if a.len() != 6 {
-        bail!("usage: exp3-host <plain-component> <admin-component> <seed> <out-fd> <in-fd>");
+    let dynamic_mode = a.len() == 5 && a[1] == "--dynamic";
+    if !dynamic_mode && a.len() != 6 {
+        bail!("usage: exp3-host <plain-component> <admin-component> <seed> <out-fd> <in-fd> | exp3-host --dynamic <seed> <out-fd> <in-fd>");
     }
-    let seed: u64 = a[3].parse().context("seed")?;
-    let (out_fd, in_fd): (i32, i32) = (a[4].parse().context("out-fd")?, a[5].parse().context("in-fd")?);
+    let (seed_arg, out_arg, in_arg) = if dynamic_mode { (&a[2], &a[3], &a[4]) } else { (&a[3], &a[4], &a[5]) };
+    let seed: u64 = seed_arg.parse().context("seed")?;
+    let (out_fd, in_fd): (i32, i32) = (out_arg.parse().context("out-fd")?, in_arg.parse().context("in-fd")?);
     if out_fd < 3 || in_fd < 3 || out_fd == in_fd {
         bail!("RPC descriptors must be two distinct non-stdio descriptors");
     }
@@ -292,12 +348,17 @@ fn run() -> Result<()> {
     let mut cfg = Config::new();
     cfg.wasm_component_model(true).consume_fuel(true).epoch_interruption(true);
     let engine = Engine::new(&cfg)?;
-    let plain_c = Component::from_file(&engine, &a[1]).context("plain component")?;
-    let admin_c = Component::from_file(&engine, &a[2]).context("admin component")?;
-    check_imports(&engine, &plain_c, false, "the plain component")?;
-    check_imports(&engine, &admin_c, true, "the admin component")?;
-    let plain = linker(&engine, false)?.instantiate_pre(&plain_c)?;
-    let admin = linker(&engine, true)?.instantiate_pre(&admin_c)?;
+    let plain_linker = linker(&engine, false)?;
+    let admin_linker = linker(&engine, true)?;
+    let (plain, admin) = if dynamic_mode {
+        (None, None)
+    } else {
+        let plain_c = Component::from_file(&engine, &a[1]).context("plain component")?;
+        let admin_c = Component::from_file(&engine, &a[2]).context("admin component")?;
+        check_imports(&engine, &plain_c, false, "the plain component", false)?;
+        check_imports(&engine, &admin_c, true, "the admin component", false)?;
+        (Some(plain_linker.instantiate_pre(&plain_c)?), Some(admin_linker.instantiate_pre(&admin_c)?))
+    };
 
     let ticker = engine.clone();
     std::thread::spawn(move || loop {
@@ -305,13 +366,23 @@ fn run() -> Result<()> {
         ticker.increment_epoch();
     });
 
-    let mut host = Host { engine, plain, admin, rpc: rpc.clone(), rng: seed.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(1) };
+    let mut host = Host {
+        engine,
+        plain,
+        admin,
+        plain_linker,
+        admin_linker,
+        dynamic_cache: HashMap::new(),
+        rpc: rpc.clone(),
+        rng: seed.wrapping_mul(0x9E37_79B9_7F4A_7C15).wrapping_add(1),
+    };
     rpc.lock().unwrap_or_else(|p| p.into_inner()).send(&json!({"op": "ready", "worlds": ["plain", "admin"]}))?;
     loop {
         let msg = rpc.lock().unwrap_or_else(|p| p.into_inner()).recv()?;
         let reply = match msg.get("op").and_then(Value::as_str) {
             Some("exit") => return Ok(()),
             Some("decide") => host.decide(&msg),
+            Some("decide_component") => host.decide_component(&msg),
             other => {
                 let op: String = format!("{other:?}").chars().take(20).collect();
                 json!({"op": "result", "err": format!("unknown op {op}")})
