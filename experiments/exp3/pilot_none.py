@@ -96,7 +96,20 @@ class _MeteredBackend:
         if self.total_usd >= self.hard_cap_usd:
             raise SpendCapReached(f"Hard spend cap (${self.hard_cap_usd:.2f}) reached")
         t0 = time.monotonic()
-        reply = self._inner.answer(prompt, sampling=sampling)
+        last_err = None
+        reply = None
+        for attempt in range(3):  # up to 2 infra retries on transient BackendError
+            try:
+                reply = self._inner.answer(prompt, sampling=sampling)
+                break
+            except Exception as exc:
+                last_err = exc
+                if attempt < 2 and type(exc).__name__ == "BackendError":
+                    time.sleep(2.0 * (attempt + 1))
+                    continue
+                raise
+        if reply is None and last_err is not None:
+            raise last_err
         dt = time.monotonic() - t0
         st = self.arm_stats[self._current_arm]
         st["calls"] += 1
@@ -233,6 +246,20 @@ def run_pilot(*, dry_run: bool, out_dir: pathlib.Path, split_deny_path: pathlib.
             "compile_errors": compile_errors,
             "runtime_failures": runtime_failures,
         }
+        # Persist D9-safe summary after every arm so partial runs always record token/cost metrics.
+        partial = {
+            "pilot": "exp3-pilot-none",
+            "mode": "dry-run" if dry_run else "live",
+            "opportunity": "none",
+            "model": "openai/gpt-6-luna",
+            "provider_pin": "openai",
+            "hard_spend_cap_usd": HARD_SPEND_CAP_USD,
+            "total_calls": metered.total_calls,
+            "total_settled_usd": round(metered.total_usd, 6),
+            "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "arms": summary_arms,
+        }
+        (out_dir / "summary.json").write_text(json.dumps(partial, indent=2) + "\n", encoding="utf-8")
 
     # Strict D9: ONLY token, latency, and format/compile/failure metrics — zero trading/market outcomes.
     summary = {
