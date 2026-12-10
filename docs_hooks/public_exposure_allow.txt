@@ -26,6 +26,11 @@ tutorial/index.html, search/search_index.json | /tmp/exp1-oracle | 2026-11-17T14
 
 # Published manuscripts (PR #647, operator-approved Option 1, 2026-12-09): co-author attribution and third-party academic citations.
 manuscripts/**, search/search_index.json | James Caton, John Schuler, Kevin Vallier | 2026-12-09T23:59:30Z | published manuscript co-author attribution
+manuscripts/**, search/search_index.json, explorer/api.json | James Caton, Visual Knowledge; John Schuler, George Mason University; Kevin Vallier, University of Toledo | 2026-12-09T23:59:30Z | published manuscript co-author affiliations
+manuscripts/** | John Schuler<sup> | 2026-12-09T23:59:30Z | published manuscript hyperlinked co-author attribution (HTML)
+manuscripts/** | Kevin Vallier<sup> | 2026-12-09T23:59:30Z | published manuscript hyperlinked co-author attribution (HTML)
+manuscripts/** | \hypertarget{author-b}{John Schuler} | 2026-12-09T23:59:30Z | published manuscript hyperlinked co-author attribution (LaTeX)
+manuscripts/** | \hypertarget{author-c}{Kevin Vallier} | 2026-12-09T23:59:30Z | published manuscript hyperlinked co-author attribution (LaTeX)
 explorer/api.json | "John Schuler" | 2026-12-09T23:59:30Z | published manuscript co-author in API registry
 explorer/api.json | "Kevin Vallier" | 2026-12-09T23:59:30Z | published manuscript co-author in API registry
 manuscripts/** | John Dickhaut | 2026-12-09T23:59:30Z | third-party academic citation (Gjerstad & Dickhaut 1998)

@@ -22,12 +22,13 @@
   <div class="brand">
     <h1>baseAgent API explorer</h1>
     <span class="version" id="version">loading…</span>
-    <p class="lede top-lede">Three views: look up a public name, test what an agent may reach, and run a model. <a href="../reference/glossary/">Terms</a></p>
+    <p class="lede top-lede">Four views: look up a public name, test what an agent may reach, run a model, and read research manuscripts. <a href="../reference/glossary/">Terms</a></p>
   </div>
   <nav aria-label="Explorer views" class="tabs">
     <a href="#/api" data-view="api">API browser</a>
     <a href="#/endowments" data-view="endowments">Endowments</a>
     <a href="#/models" data-view="models">Models</a>
+    <a href="#/manuscripts" data-view="manuscripts">Manuscripts</a>
   </nav>
   <div class="top-right">
     <a href="../" class="doclink">Documentation</a>
@@ -200,6 +201,13 @@
         </div>
       </details>
     </section>
+  </section>
+
+  <!-- ===================================================================== Manuscripts -->
+  <section id="view-manuscripts" class="view" aria-labelledby="ms-h" hidden>
+    <h2 id="ms-h">Manuscripts</h2>
+    <p class="lede">Research papers built on <code>baseAgent</code>, indexed from <code>docs_src/manuscripts/manifest.json</code> and exposed in <code>api.json</code>. Each manuscript provides an interactive HTML reader, compiled PDF, and LaTeX source.</p>
+    <div id="manuscripts-list" class="ms-grid"></div>
   </section>
 </main>
 

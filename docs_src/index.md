@@ -26,8 +26,7 @@ Contributors (porters, collaborators): see [Contributing](who-is-it-for.md#contr
 
 ## Use it
 
-Install from a checkout with `pip install -e .` (Python 3.11 or later, no runtime dependencies; collaborator access is needed while the
-repository is private), then run a first model
+Install from a checkout with `pip install -e .` (Python 3.11 or later, no runtime dependencies), then run a first model
 whose agents each hold one capability: [Install and first model](getting-started.md). The [tutorial](tutorial.md) then
 builds a double-auction study.
 <!-- source: docs_src/getting-started.md:5-13, :27-54 -->
@@ -99,8 +98,8 @@ reference implementation is not yet a safety boundary for untrusted agents in pr
   visualizing.
 - **[Reference](api-reference/index.md)**: every public name, the command-line checks, the trace format, the WIT
   interface and a glossary.
-- **[API explorer](interactive-explorer.md)**: search the API, inspect endowments, and run five of the six models in your
-browser (all but the CDA market).
+- **[API explorer](interactive-explorer.md)**: search the API, inspect endowments, run five of the six models in your
+browser (all but the CDA market), and browse registered research manuscripts.
 - **[Manuscripts](manuscripts/index.md)**: interactive HTML readers, PDFs, and LaTeX sources for research papers built on baseAgent (also exposed in `docs_src/explorer/api.json`).
 - **[Stability](stability.md)**: what is public, what is not, and the version policy; and the
   [known limitations](known-limitations.md).
@@ -110,5 +109,5 @@ browser (all but the CDA market).
 
 ## Status
 
-The repository is **private**, and the package is never published to PyPI. These pages are prepared for when the
-repository is made public. Until then, links to source files on GitHub only work for collaborators.
+`baseAgent` **v1.4.0** is publicly available at [github.com/jlcatonjr/baseAgent](https://github.com/jlcatonjr/baseAgent)
+under the Apache-2.0 license. See [Stability](stability.md) for the public API surface and version policy.

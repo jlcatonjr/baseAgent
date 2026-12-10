@@ -24,8 +24,8 @@ function applyTheme(v) {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 
 // ---------------------------------------------------------------------------------------------- routing
-const VIEWS = ["api", "endowments", "models"];
-const TITLES = { api: "API browser", endowments: "Endowments", models: "Models" };
+const VIEWS = ["api", "endowments", "models", "manuscripts"];
+const TITLES = { api: "API browser", endowments: "Endowments", models: "Models", manuscripts: "Manuscripts" };
 let lastView = null;
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, "");
@@ -55,6 +55,7 @@ function route() {
   }
   if (view === "models") models.redraw();
   if (view === "endowments") endowments.show(new URLSearchParams(query).get("from"));
+  if (view === "manuscripts") manuscriptsView.render();
   document.title = `${TITLES[view]} · baseAgent API explorer`;
   return view;
 }
@@ -441,6 +442,52 @@ const endowments = {
   },
 };
 
+// ---------------------------------------------------------------------------------------------- Manuscripts view
+const manuscriptsView = {
+  items: [],
+  init(ref) {
+    this.items = Array.isArray(ref && ref.manuscripts) ? ref.manuscripts : [];
+    this.render();
+  },
+  render() {
+    const el = $("#manuscripts-list");
+    if (!el) return;
+    if (!this.items.length) {
+      el.innerHTML = `<p class="hint">No manuscripts are registered in <code>api.json</code> yet. See <a href="../manuscripts/">Manuscripts</a>.</p>`;
+      return;
+    }
+    el.innerHTML = this.items.map((m) => {
+      const title = esc(m.title || m.slug || "Untitled");
+      const subtitle = m.subtitle ? `<p class="ms-subtitle">${esc(m.subtitle)}</p>` : "";
+      const authors = Array.isArray(m.authors) ? esc(m.authors.join(", ")) : "";
+      const affiliations = m.affiliations ? `<dd>${esc(m.affiliations)}</dd>` : "";
+      const statusDate = [m.status ? `<code>${esc(m.status)}</code>` : "", m.date ? esc(m.date) : "", m.experiment_ref ? esc(m.experiment_ref) : ""].filter(Boolean).join(" · ");
+      const versions = Array.isArray(m.baseagent_versions) && m.baseagent_versions.length
+        ? m.baseagent_versions.map((v) => `<code>${esc(v)}</code>`).join(", ")
+        : "";
+      const readerHref = m.reader_path ? `../${m.reader_path}` : "";
+      const pdfHref = m.pdf_path ? `../${m.pdf_path}` : "";
+      const texHref = m.tex_path ? `../${m.tex_path}` : "";
+      return `<article class="panel ms-card">
+        <h3>${title}</h3>
+        ${subtitle}
+        <dl class="kv ms-meta">
+          ${authors ? `<dt>Authors</dt><dd>${authors}</dd>` : ""}
+          ${affiliations ? `<dt>Affiliations</dt>${affiliations}` : ""}
+          ${statusDate ? `<dt>Status</dt><dd>${statusDate}</dd>` : ""}
+          ${versions ? `<dt>baseAgent</dt><dd>${versions}</dd>` : ""}
+        </dl>
+        ${m.abstract ? `<p class="ms-abstract">${esc(m.abstract)}</p>` : ""}
+        <div class="ms-actions">
+          ${readerHref ? `<a class="primary ms-btn" href="${esc(readerHref)}">Open interactive reader →</a>` : ""}
+          ${pdfHref ? `<a class="ms-btn" href="${esc(pdfHref)}">View PDF</a>` : ""}
+          ${texHref ? `<a class="ms-btn" href="${esc(texHref)}">LaTeX source</a>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+  },
+};
+
 // ---------------------------------------------------------------------------------------------- boot
 endowments.init();
 models.init();
@@ -448,7 +495,7 @@ models.init();
 window.__explorer = Object.freeze({ realm: () => globalThis.__realm ?? null, models: models.testHook });
 fetch("api.json")
   .then((r) => { if (!r.ok) throw new Error(`api.json: HTTP ${r.status}`); return r.json(); })
-  .then((ref) => { api.init(ref); lastView = route(); })
+  .then((ref) => { api.init(ref); manuscriptsView.init(ref); lastView = route(); })
   .catch((e) => {
     const el = $("#load-error");
     el.hidden = false;
