@@ -143,6 +143,7 @@ class DocumentMetadata:
     working_paper_notice: str = (
         "This is a working paper. Do not cite or share without permission of the authors."
     )
+    affiliations: str = ""
 
 
 @dataclass(frozen=True)

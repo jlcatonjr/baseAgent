@@ -132,6 +132,10 @@ def ir_to_html(doc: Document) -> str:
         f'        <p class="no-number doc-title" style="text-align: center; font-size: 30px; font-weight: bold; line-height: 1.15; padding-right: 50px;">{html.escape(m.title)}</p>',
         f'        <p class="no-number doc-subtitle" style="text-align: center; font-size: 24px; font-weight: bold; line-height: 1.15; padding-right: 50px; margin-top: 6px !important;">{html.escape(m.subtitle)}</p>',
         f'        <p class="no-number doc-authors" style="text-align: right; font-weight: bold; line-height: 1.2; padding-right: 50px;">{html.escape(m.authors)}</p>',
+        *(
+            [f'        <p class="no-number doc-affiliations" style="text-align: right; line-height: 1.2; padding-right: 50px; font-size: 0.95em; color: #333;">{html.escape(m.affiliations)}</p>']
+            if m.affiliations else []
+        ),
         f'        <p class="no-number doc-date" style="text-align: right; font-style: italic; line-height: 1.2; padding-right: 50px;">{html.escape(m.date_note)}</p>',
         f'        <p class="no-number doc-pdf-link" style="text-align: right; padding-right: 50px;"><a href="./{html.escape(m.pdf_filename)}">View PDF</a></p>',
         "        <h2>Abstract</h2>",
@@ -241,7 +245,7 @@ def _parse_inlines_from_tag(parent: HtmlElement, *, skip_first_sup: bool = False
 
 def _parse_blocks_from_section(sec_div: HtmlElement, *, skip_metadata: bool = False) -> tuple[BlockNode, ...]:
     blocks: list[BlockNode] = []
-    metadata_classes = {"doc-title", "doc-subtitle", "doc-authors", "doc-date", "doc-pdf-link", "doc-wp-notice"}
+    metadata_classes = {"doc-title", "doc-subtitle", "doc-authors", "doc-affiliations", "doc-date", "doc-pdf-link", "doc-wp-notice"}
     for child in sec_div.children:
         if not isinstance(child, HtmlElement):
             continue
@@ -310,6 +314,7 @@ def html_to_ir(html_text: str) -> Document:
     title = _meta_text("doc-title")
     subtitle = _meta_text("doc-subtitle")
     authors = _meta_text("doc-authors")
+    affiliations = _meta_text("doc-affiliations")
     date_note = _meta_text("doc-date")
     wp_notice = _meta_text("doc-wp-notice")
     pdf_el = abs_div.find("p", class_name="doc-pdf-link")
@@ -347,6 +352,7 @@ def html_to_ir(html_text: str) -> Document:
         date_note=date_note,
         pdf_filename=pdf_filename,
         working_paper_notice=wp_notice,
+        affiliations=affiliations,
     )
     return Document(
         metadata=metadata,

@@ -145,6 +145,10 @@ def ir_to_latex(doc: Document) -> str:
         f"\\newcommand{{\\ManuscriptTitle}}{{{escape_latex_text(m.title)}}}",
         f"\\newcommand{{\\ManuscriptSubtitle}}{{{escape_latex_text(m.subtitle)}}}",
         f"\\newcommand{{\\ManuscriptAuthors}}{{{escape_latex_text(m.authors)}}}",
+        *(
+            [f"\\newcommand{{\\ManuscriptAffiliations}}{{{escape_latex_text(m.affiliations)}}}"]
+            if m.affiliations else []
+        ),
         f"\\newcommand{{\\ManuscriptDateNote}}{{{escape_latex_text(m.date_note)}}}",
         f"\\newcommand{{\\ManuscriptPdfFile}}{{{escape_latex_text(m.pdf_filename)}}}",
         f"\\newcommand{{\\ManuscriptWPNotice}}{{{escape_latex_text(m.working_paper_notice)}}}",
@@ -157,6 +161,10 @@ def ir_to_latex(doc: Document) -> str:
         r"  {\Large\bfseries \ManuscriptSubtitle\par}",
         r"  \vspace{10pt}",
         r"  {\normalsize \ManuscriptAuthors\par}",
+        *(
+            [r"  \vspace{3pt}", r"  {\small \ManuscriptAffiliations\par}"]
+            if m.affiliations else []
+        ),
         r"  \vspace{3pt}",
         r"  {\small\itshape \ManuscriptDateNote\par}",
         r"\end{center}",
@@ -451,6 +459,7 @@ def latex_to_ir(latex_text: str) -> Document:
         date_note=_extract_preamble_cmd(preamble, "ManuscriptDateNote"),
         pdf_filename=_extract_preamble_cmd(preamble, "ManuscriptPdfFile", "manuscript.pdf"),
         working_paper_notice=_extract_preamble_cmd(preamble, "ManuscriptWPNotice"),
+        affiliations=_extract_preamble_cmd(preamble, "ManuscriptAffiliations"),
     )
 
     # Remove title center block at top of body
