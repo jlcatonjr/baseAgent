@@ -484,11 +484,13 @@ try {
     await page.click("#models-step");
     if ((await page.$$eval("#firm-table tbody tr", (r) => r.length)) < 1) fail("axtell", "no firm rows");
   });
-  await step(page, log, "theme select", async () => {
-    for (const v of ["dark", "light", "auto"]) {
-      await page.selectOption("#theme", v);
+  await step(page, log, "theme toggle", async () => {
+    for (const [expected, nextLabel] of [["dark", "Switch to light mode"], ["light", "Switch to dark mode"]]) {
+      await page.click("#theme");
       const attr = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-      if ((v === "auto" ? null : v) !== attr) fail("theme", `select ${v} gave data-theme=${attr}`);
+      const label = await page.$eval("#theme", (b) => b.getAttribute("aria-label"));
+      if (attr !== expected) fail("theme", `toggle expected data-theme=${expected}, got ${attr}`);
+      if (label !== nextLabel) fail("theme", `toggle expected aria-label=${nextLabel}, got ${label}`);
     }
   });
   if (AXE) for (const v of ["api", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell"]) {

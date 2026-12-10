@@ -9,21 +9,42 @@ import * as models from "./models.js";
 
 // ---------------------------------------------------------------------------------------------- theme
 const THEME_KEY = "baseagent-explorer-theme";
-function applyTheme(v) {
+const mqDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+function effectiveTheme() {
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light" || attr === "dark") return attr;
+  return mqDark && mqDark.matches ? "dark" : "light";
+}
+function syncThemeButton() {
+  const btn = $("#theme");
+  const next = effectiveTheme() === "dark" ? "light" : "dark";
+  const label = `Switch to ${next} mode`;
+  btn.setAttribute("aria-label", label);
+  btn.setAttribute("title", label);
+}
+function applyTheme(v, persist = true) {
   if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
   else document.documentElement.removeAttribute("data-theme");
-  try { localStorage.setItem(THEME_KEY, v); } catch { /* storage unavailable: theme still applies */ }
+  if (persist) {
+    try { localStorage.setItem(THEME_KEY, v); } catch { /* storage unavailable: theme still applies */ }
+  }
+  syncThemeButton();
   if (models.state.run && !$("#view-models").hidden) models.redraw();
 }
 {
-  let saved = "auto";
-  try { saved = localStorage.getItem(THEME_KEY) || "auto"; } catch { /* ignore */ }
-  $("#theme").value = ["auto", "light", "dark"].includes(saved) ? saved : "auto";
-  $("#theme").addEventListener("change", (e) => applyTheme(e.target.value));
-  const mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
-  if (mq && mq.addEventListener) {
-    mq.addEventListener("change", () => {
-      if ($("#theme").value === "auto" && models.state.run && !$("#view-models").hidden) models.redraw();
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch { /* ignore */ }
+  if (saved === "light" || saved === "dark") applyTheme(saved, false);
+  else syncThemeButton();
+  $("#theme").addEventListener("click", () => {
+    applyTheme(effectiveTheme() === "dark" ? "light" : "dark", true);
+  });
+  if (mqDark && mqDark.addEventListener) {
+    mqDark.addEventListener("change", () => {
+      if (!document.documentElement.hasAttribute("data-theme")) {
+        syncThemeButton();
+        if (models.state.run && !$("#view-models").hidden) models.redraw();
+      }
     });
   }
 }
