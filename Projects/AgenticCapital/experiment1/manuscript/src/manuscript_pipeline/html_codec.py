@@ -92,6 +92,35 @@ def _render_block_html(block: BlockNode, *, force_no_number: bool = False) -> st
     raise TypeError(f"Unsupported block node: {type(block)!r}")
 
 
+def _render_authors_and_affiliations_html(authors: str, affiliations: str) -> list[str]:
+    author_list = [a.strip() for a in authors.split(",") if a.strip()]
+    affil_list = [a.strip() for a in affiliations.split(";") if a.strip()]
+    if not affil_list:
+        return [
+            f'        <p class="no-number doc-authors" style="text-align: right; font-weight: bold; line-height: 1.2; padding-right: 50px;">{html.escape(authors)}</p>'
+        ]
+    # Pair each author with a, b, c... hyperlinked superscript footnote markers
+    author_parts = []
+    for idx, name in enumerate(author_list):
+        if idx < len(affil_list):
+            lbl = chr(ord("a") + idx)
+            author_parts.append(
+                f'{html.escape(name)}<sup><a href="#affil-{lbl}" id="author-{lbl}">{lbl}</a></sup>'
+            )
+        else:
+            author_parts.append(html.escape(name))
+    affil_parts = []
+    for idx, affil in enumerate(affil_list):
+        lbl = chr(ord("a") + idx)
+        affil_parts.append(
+            f'<span id="affil-{lbl}"><sup><a href="#author-{lbl}">{lbl}</a></sup>{html.escape(affil)}</span>'
+        )
+    return [
+        f'        <p class="no-number doc-authors" style="text-align: right; font-weight: bold; line-height: 1.2; padding-right: 50px;">{", ".join(author_parts)}</p>',
+        f'        <p class="no-number doc-affiliations" style="text-align: right; line-height: 1.2; padding-right: 50px; font-size: 0.95em; color: #333;">{"; ".join(affil_parts)}</p>',
+    ]
+
+
 def ir_to_html(doc: Document) -> str:
     """Render a Document IR to a commodityMoney-standard interactive HTML document."""
     m = doc.metadata
@@ -131,11 +160,7 @@ def ir_to_html(doc: Document) -> str:
         '    <div class="section_div" id="Abstract" style="margin:5%;">',
         f'        <p class="no-number doc-title" style="text-align: center; font-size: 30px; font-weight: bold; line-height: 1.15; padding-right: 50px;">{html.escape(m.title)}</p>',
         f'        <p class="no-number doc-subtitle" style="text-align: center; font-size: 24px; font-weight: bold; line-height: 1.15; padding-right: 50px; margin-top: 6px !important;">{html.escape(m.subtitle)}</p>',
-        f'        <p class="no-number doc-authors" style="text-align: right; font-weight: bold; line-height: 1.2; padding-right: 50px;">{html.escape(m.authors)}</p>',
-        *(
-            [f'        <p class="no-number doc-affiliations" style="text-align: right; line-height: 1.2; padding-right: 50px; font-size: 0.95em; color: #333;">{html.escape(m.affiliations)}</p>']
-            if m.affiliations else []
-        ),
+        *_render_authors_and_affiliations_html(m.authors, m.affiliations),
         f'        <p class="no-number doc-date" style="text-align: right; font-style: italic; line-height: 1.2; padding-right: 50px;">{html.escape(m.date_note)}</p>',
         f'        <p class="no-number doc-pdf-link" style="text-align: right; padding-right: 50px;"><a href="./{html.escape(m.pdf_filename)}">View PDF</a></p>',
         "        <h2>Abstract</h2>",
@@ -311,10 +336,24 @@ def html_to_ir(html_text: str) -> Document:
         el = abs_div.find("p", class_name=cls)
         return el.get_text(strip=True) if el else default
 
+    def _meta_text_no_sup(cls: str, default: str = "") -> str:
+        el = abs_div.find("p", class_name=cls)
+        if not el:
+            return default
+        def _collect(node) -> str:
+            if isinstance(node, str):
+                return node
+            if isinstance(node, HtmlElement):
+                if node.tag == "sup":
+                    return ""
+                return "".join(_collect(c) for c in node.children)
+            return ""
+        return _collect(el).strip()
+
     title = _meta_text("doc-title")
     subtitle = _meta_text("doc-subtitle")
-    authors = _meta_text("doc-authors")
-    affiliations = _meta_text("doc-affiliations")
+    authors = _meta_text_no_sup("doc-authors")
+    affiliations = _meta_text_no_sup("doc-affiliations")
     date_note = _meta_text("doc-date")
     wp_notice = _meta_text("doc-wp-notice")
     pdf_el = abs_div.find("p", class_name="doc-pdf-link")

@@ -106,6 +106,35 @@ def _render_block_latex(block: BlockNode, fn_map: dict[str, FootnoteDef]) -> str
     raise TypeError(f"Unsupported block node: {type(block)!r}")
 
 
+def _render_authors_and_affiliations_latex(authors: str, affiliations: str) -> list[str]:
+    author_list = [a.strip() for a in authors.split(",") if a.strip()]
+    affil_list = [a.strip() for a in affiliations.split(";") if a.strip()]
+    if not affil_list:
+        return [r"  {\normalsize \ManuscriptAuthors\par}"]
+    author_parts = []
+    for idx, name in enumerate(author_list):
+        esc = escape_latex_text(name)
+        if idx < len(affil_list):
+            lbl = chr(ord("a") + idx)
+            author_parts.append(
+                f"\\hypertarget{{author-{lbl}}}{{{esc}}}\\hyperlink{{affil-{lbl}}}{{\\textsuperscript{{{lbl}}}}}"
+            )
+        else:
+            author_parts.append(esc)
+    affil_parts = []
+    for idx, affil in enumerate(affil_list):
+        lbl = chr(ord("a") + idx)
+        esc = escape_latex_text(affil)
+        affil_parts.append(
+            f"\\hypertarget{{affil-{lbl}}}{{\\hyperlink{{author-{lbl}}}{{\\textsuperscript{{{lbl}}}}}{esc}}}"
+        )
+    return [
+        f"  {{\\normalsize {', '.join(author_parts)}\\par}}",
+        r"  \vspace{3pt}",
+        f"  {{\\small {'; '.join(affil_parts)}\\par}}",
+    ]
+
+
 def ir_to_latex(doc: Document) -> str:
     """Render a Document IR into an academic LaTeX manuscript with imported external assets."""
     m = doc.metadata
@@ -167,11 +196,7 @@ def ir_to_latex(doc: Document) -> str:
         r"  \vspace{4pt}",
         r"  {\Large\bfseries \ManuscriptSubtitle\par}",
         r"  \vspace{10pt}",
-        r"  {\normalsize \ManuscriptAuthors\par}",
-        *(
-            [r"  \vspace{3pt}", r"  {\small \ManuscriptAffiliations\par}"]
-            if m.affiliations else []
-        ),
+        *_render_authors_and_affiliations_latex(m.authors, m.affiliations),
         r"  \vspace{3pt}",
         r"  {\small\itshape \ManuscriptDateNote\par}",
         r"\end{center}",
