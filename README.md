@@ -2,55 +2,57 @@
 
 > **Quick links:** **[API Documentation & Site](https://jlcatonjr.github.io/baseAgent/)** · **[Interactive API Explorer](https://jlcatonjr.github.io/baseAgent/explorer/)** · **[Manuscripts Tab (Interactive Readers & PDFs)](https://jlcatonjr.github.io/baseAgent/explorer/#/manuscripts)** ([Docs Index](https://jlcatonjr.github.io/baseAgent/manuscripts/))
 
-Design and build baseAgent: a generalized, POLA-enforcing agent-based-modeling (ABM) framework whose language-neutral template ports to C, Rust, C++, Python, Julia, and hardened JavaScript (Endo.js/SES). Every agent and object is treated as an object-capability holder that receives only strictly-attributed authority, minimal by default: privileges such as a scoped, attenuated file-write are granted explicitly and confined to the relevant filesystem domain, and an agent that calls the model never inherits the model's authority (confused-deputy-safe). Every agent is FIRST a standard object-oriented agent-based-modeling object (state and behavior, scheduled by the model, like NetLogo, MASON, MESA, Repast, Agents.jl); LLM access and an agentic Goose harness are OPTIONAL, POLA-governed CAPABILITIES an agent may be endowed with -- an augmentation of the agent class, never the base. A plain agent runs native and fast with no LLM or adversarial-confinement overhead; per-agent confinement of a potentially adversarial LLM-augmented agent is a first-class requirement for the augmented case only. The framework is therefore SECURE (confinement and the caveat machinery engage only where the LLM/harness capability is held), HIGHLY EFFICIENT (plain agents pay no per-agent LLM/adversarial-confinement cost, given their interactions stay off the mediated boundary -- the common ABM case of many cheap agents), and FLEXIBLE (capabilities are a la carte; a single model mixes plain and LLM-augmented agents freely, and augmentation itself is attenuable and revocable). The project carries a heavy scholarly-research element: rigorous, source-grounded literature reviews on (1) agent-based computation, (2) agent-based modeling frameworks (NetLogo, MASON, MESA, Repast, Agents.jl, FLAME, Helipad, and peers), and (3) security — agentic security, the Principle of Least Authority, and the object-capability model — feeding an architecture-and-capability specification and reference implementations (an Endo.js managed-ocap baseline and a C bare-metal port). Deliverables span verified research reports and software specifications and implementations; all scholarly claims must be grounded in peer-reviewed or primary computer-science sources and cited, and every privilege example must obey POLA.
+**baseAgent** is an open-source, object-capability agent-based modeling (ABM) framework designed for running large-scale, mixed populations of rule-based and LLM-augmented agents without sacrificing security, experimental validity, or performance. Every agent starts as a lightweight, standard ABM object scheduled by the model; language-model access and tool harnesses are explicit, attenuable, and revocable capabilities granted only to the agents that need them.
 
-## Deliverables
+Mixing thousands of deterministic agents with prompt-driven, nondeterministic LLM agents exposes simulations to privilege escalation, silent configuration drift, runaway API spend, and irreproducible results. `baseAgent` prevents those failure modes in one integrated stack.
 
-- Markdown research reports (literature reviews and architecture specification)
-- BibTeX bibliography
-- Object-capability / POLA architecture and capability-model specification
-- Reference implementations (Endo.js baseline, C port) and a generalized multi-language template
-- Executive summary
+## The `baseAgent` Nexus: Built for Secure, Reproducible Agentic Experiments
 
-- **Output format:** Markdown with Chicago citations; source code with module documentation
-- **Primary output directory:** `Projects/`
+### 1. ABM-First Object-Capability Security (POLA by Construction)
+- **Least authority by default:** Every agent reaches only the capabilities explicitly placed in its `Endowment` at construction. There is no global model registry and no back-reference from an agent to the `Model` authority root; reaching beyond granted capabilities raises `CapabilityError`.
+- **Confused-deputy safe:** An LLM-augmented agent never holds the underlying model backend—only a `ModelAccess` handle bound to its own agent identity, budget, and `CaveatSet` (restrictions that only narrow authority and fail closed on revocation via `CapabilityManager`).
+- **Pay-as-you-go confinement:** Plain agents run natively with zero LLM mediation or adversarial-confinement tax (provided their interactions stay off the mediated boundary). Runtime confinement layers—Endo.js/SES (`lockdown()` / `harden()`), WebAssembly components, or OS sandboxes—engage only where augmented agents hold authority. *(In the Python reference core, capability boundaries are enforced by object-graph and manager logic rather than a hard VM boundary; see [Stability → Honest ceiling](https://jlcatonjr.github.io/baseAgent/stability/#honest-ceiling).)*
 
-## Repository layout
+### 2. Cryptographically Governed Experimental Integrity
+- **Tamper-evident run gates:** Experiment runners bind live-run approvals to SHA-256 hashes of both experiment configuration and gate source code, automatically voiding stale approvals on code or config drift.
+- **Hard budget & contract enforcement:** Fixed-ledger spend and attempt ceilings enforce hard cost caps via one-shot reservations, while the public sealed-backend surface (`sealed_backend`, `freeze_profile`) verifies served-model identity and per-cell reasoning-mode contracts.
+- **Fault isolation & deterministic resume:** Append-only run journals support deterministic replay and bounded resume after provider interruptions, isolating reasoning or contract breaches cleanly without corrupting completed blocks.
+
+### 3. Verifiable From Formal Model to Published Manuscript
+- **Multi-language ocap architecture:** A zero-dependency Python 3.11+ reference core (`baseagent`, `augment`) paired with a hardened JavaScript (Endo.js/SES) port and language-neutral ports/prototypes in C, C++, Rust, Julia, and WebAssembly (`wit/`).
+- **Formal & empirical alignment:** Optional proof-harness integration (`pip install -e ".[proofs]"`, pinned to signed `mathAgents v1.4.0` Lean 4 gates) alongside double-auction market benchmarks (`baseagent.markets`) and empirical LLM studies.
+- **Interactive API & manuscript publishing:** The [Interactive API Explorer](https://jlcatonjr.github.io/baseAgent/explorer/) lets readers search every public API symbol, test capability endowments live under SES `lockdown()`, run five reference ABM models directly in the browser, and open compiled [Research Manuscripts](https://jlcatonjr.github.io/baseAgent/explorer/#/manuscripts) (starting with Experiment 1: *Stateless AI Traders in a Continuous Double Auction*).
+
+## Installation & Quickstart
+
+`baseAgent` requires **Python 3.11+** and has **zero runtime dependencies** for the core and augmented tiers (licensed under **Apache-2.0**):
+
+```bash
+git clone https://github.com/jlcatonjr/baseAgent.git
+cd baseAgent
+pip install -e .          # core + augment (stdlib-only)
+pip install -e ".[dev]"   # test suite & schema validation
+pytest -q tests/test_api_lite.py
+```
+
+- **Getting Started & First Model:** [Getting Started](https://jlcatonjr.github.io/baseAgent/getting-started/)
+- **Double-Auction Tutorial:** [Tutorial](https://jlcatonjr.github.io/baseAgent/tutorial/)
+- **Public API & Version Policy:** [STABILITY.md](STABILITY.md) · [API Reference](https://jlcatonjr.github.io/baseAgent/api-reference/) · [CHANGELOG.md](CHANGELOG.md)
+
+## Repository Layout
 
 | Path | Purpose |
 |---|---|
-| `Projects/` | Primary deliverables authored by this project |
-| `Projects/` | Working project deliverables (active) |
-| `references/` | Bibliography, registries, and shared references |
-| `.github/agents/` | Agent team infrastructure (generated from `brief.json`) |
-| `.claude/` | Claude bridge templates and checklists |
-| `docs/` | Project + framework documentation |
-| `tmp/by-week/` | Weekly plan and step artifacts |
+| `baseagent/` | Python reference core (`Agent`, `Model`, `Endowment`, `Capability`, `Grid`, `Scheduler`, `markets`, `production`) |
+| `augment/` | Optional POLA-governed LLM/harness tier (`CapabilityManager`, `ModelAccess`, `CaveatSet`, `llm_choice`, `sealed`, `gateway_client`) |
+| `ports/` & `wasm/` | Endo.js/SES, C, C++, Rust, Julia, and WebAssembly component ports and conformance artifacts |
+| `models/` & `experiments/` | Reference ABM models (Schelling, Sugarscape, Sugarscape Exchange, Axtell Firms, ZI Traders, CDA) and experiment harnesses |
+| `docs_src/` | Source for the [Documentation Site](https://jlcatonjr.github.io/baseAgent/), [Interactive API Explorer](https://jlcatonjr.github.io/baseAgent/explorer/), and staged [Manuscripts](https://jlcatonjr.github.io/baseAgent/manuscripts/) |
+| `Projects/` | Scholarly research deliverables, literature reviews, architecture specs, and Experiment 1 manuscript sources |
+| `tests/` & `conformance/` | Unit, API, cross-port conformance, exposure-gate, and Playwright E2E test suites |
 
-## Working with the agent team
+## Contributing & Governance
 
-- **Claude users:** start from [`CLAUDE.md`](CLAUDE.md).
-- **Copilot / agentteams users:** start from [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
+See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for development setup, test commands, and release-policy conventions. Maintainer workflows and multi-framework agent-team definitions live under `.github/agents/`, `.claude/`, and `docs/researchteam-framework.md` (`agentteams v1.4.5` and `researchteam v1.4.2` are pinned in `toolchain.lock`; `mathAgents v1.4.0` is pinned in `pyproject.toml`).
 
-The agent team is generated from [`brief.json`](brief.json). Edit `brief.json` to describe this
-project, then regenerate the team (see below). Do not hand-edit files under `.github/agents/**` —
-they are generated and the next sync discards manual edits.
-
-## Keeping the team in sync with the brief
-
-This repository was scaffolded with the **researchteam** framework and receives infrastructure
-updates without touching your research content.
-
-- `researchteam update` — sync framework files from upstream and merge agent infrastructure.
-- `researchteam materialize` — **re-render** the agent team from `brief.json` after you change
-  the project's identity or domain (a plain `update` deliberately preserves enriched bodies and
-  will not re-brand them).
-- `researchteam personalize` — regenerate this `README.md` and `CLAUDE.md`'s project header from
-  `brief.json`.
-
-Full command reference, installation, the two-layer update model, and CI details live in
-[`docs/researchteam-framework.md`](docs/researchteam-framework.md).
-
-`brief.json`, `Projects/`, and `references/` are user-owned and are never overwritten by an
-update.
-<!-- researchteam:generated sha256=19cab85a35c67275659129ec805029097f4f5dfee191c07bd16847685321da66 — regenerate with `researchteam personalize`; edits to generated regions are overwritten -->
+<!-- Hand-authored public README.md (detached from `researchteam personalize` auto-overwrite). -->
