@@ -913,6 +913,7 @@ def render_manuscripts_index(manuscripts: list[dict]) -> str:
         title = m["title"]
         subtitle = m.get("subtitle", "")
         authors = ", ".join(m.get("authors", []))
+        affiliations = m.get("affiliations", "")
         status = m.get("status", "draft")
         date = m.get("date", "")
         exp_ref = m.get("experiment_ref", "")
@@ -925,6 +926,10 @@ def render_manuscripts_index(manuscripts: list[dict]) -> str:
             heading,
             "",
             f"- **Authors:** {authors}",
+            *(
+                [f"- **Affiliations:** {affiliations}"]
+                if affiliations else []
+            ),
             f"- **Status / Date:** `{status}` ({date})" + (f" · {exp_ref}" if exp_ref else ""),
             f"- **baseAgent versions:** {versions}" if versions else "",
             f"- **Read & Download:** [Open interactive reader ->]({reader_rel}) · [View PDF]({pdf_rel}) · [LaTeX source]({tex_rel})",

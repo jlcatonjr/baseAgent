@@ -7,7 +7,8 @@ Research manuscripts tied to `baseAgent`, indexed from `docs_src/manuscripts/man
 ## Stateless AI Traders in a Continuous Double Auction: A Study of Agentic Markets and Agentic Institutions
 
 - **Authors:** James Caton, John Schuler, Kevin Vallier
-- **Status / Date:** `working-paper` (2026-12-09) · Experiment 1
+- **Affiliations:** James Caton, Visual Knowledge; John Schuler, George Mason University; Kevin Vallier, University of Toledo
+- **Status / Date:** `working-paper` (December 2026) · Experiment 1
 - **baseAgent versions:** `0.1.0`, `0.2.3`, `0.2.6`, `0.2.7`, `0.2.9`
 - **Read & Download:** [Open interactive reader ->](exp1-stateless-ai-traders/StatelessAITraders.html) · [View PDF](exp1-stateless-ai-traders/StatelessAITraders.pdf) · [LaTeX source](exp1-stateless-ai-traders/StatelessAITraders.tex)
 

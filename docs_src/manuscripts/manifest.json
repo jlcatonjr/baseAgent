@@ -10,8 +10,9 @@
         "John Schuler",
         "Kevin Vallier"
       ],
+      "affiliations": "James Caton, Visual Knowledge; John Schuler, George Mason University; Kevin Vallier, University of Toledo",
       "status": "working-paper",
-      "date": "2026-12-09",
+      "date": "December 2026",
       "experiment_ref": "Experiment 1",
       "baseagent_versions": [
         "0.1.0",
