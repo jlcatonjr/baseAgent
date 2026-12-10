@@ -1,0 +1,30 @@
+{
+  "approval": "exp3-wave1-luna-cap",
+  "verdict": "APPROVED",
+  "approved_by": "Kevin Vallier",
+  "role": "PI",
+  "date": "2026-12-10",
+  "source": "Projects/AgenticCapital/integration/kevin-reply-2026-12-10-exp3-wave1-approval.md",
+  "preregistration_path": "Projects/AgenticCapital/experiment3/registration/PRE_REGISTRATION_WAVE1.md",
+  "preregistration_sha256": "9201f1ababf858930ffaa7840b14a92ca30b3bb3d3ea5db43742ebf30810df57",
+  "scope": {
+    "model": "openai/gpt-6-luna",
+    "provider_pin": "openai",
+    "fallbacks": false,
+    "max_tokens": 1024,
+    "reasoning": {"effort": "none"},
+    "cells": 54,
+    "replications_per_cell": 30,
+    "total_runs": 1620,
+    "periods_per_run": 5,
+    "turns_per_period": 20,
+    "surplus_target": 270,
+    "grid_only_orders": false,
+    "hard_spend_cap_usd": 25.0
+  },
+  "planned_comparison_models_pending_approval": [
+    "anthropic/claude-haiku-5.5",
+    "google/gemma-4 (open-weight; slug/endpoint to be pinned)",
+    "optional comparable-size Gemini model"
+  ]
+}
