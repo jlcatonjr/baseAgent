@@ -53,9 +53,16 @@ def _render_inlines_latex(
         elif isinstance(node, MathSpan):
             parts.append(f"${node.latex}$")
         elif isinstance(node, LinkSpan):
-            parts.append(
-                f"\\href{{{node.href}}}{{{_render_inlines_latex(node.children, fn_map)}}}"
-            )
+            if (
+                len(node.children) == 1
+                and isinstance(node.children[0], TextSpan)
+                and node.children[0].text == node.href
+            ):
+                parts.append(f"\\url{{{node.href}}}")
+            else:
+                parts.append(
+                    f"\\href{{{node.href}}}{{{_render_inlines_latex(node.children, fn_map)}}}"
+                )
         elif isinstance(node, FootnoteRefSpan):
             fn = fn_map.get(node.number)
             body = _render_inlines_latex(fn.inlines, fn_map) if fn else ""
@@ -277,7 +284,7 @@ def _parse_inlines_latex(text: str, footnotes: list[FootnoteDef]) -> tuple[Inlin
         if ch == "\\":
             # Check known inline macros before escaped specials
             matched_macro = False
-            for cmd in ("emph", "textit", "textbf", "texttt", "href", "footnote"):
+            for cmd in ("emph", "textit", "textbf", "texttt", "href", "url", "footnote"):
                 prefix = "\\" + cmd + "{"
                 if text.startswith(prefix, i):
                     flush_buf()
@@ -291,6 +298,8 @@ def _parse_inlines_latex(text: str, footnotes: list[FootnoteDef]) -> tuple[Inlin
                     elif cmd == "href":
                         arg2, next_i = _read_braced(text, next_i)
                         nodes.append(LinkSpan(arg1, _parse_inlines_latex(arg2, footnotes)))
+                    elif cmd == "url":
+                        nodes.append(LinkSpan(arg1, (TextSpan(arg1),)))
                     elif cmd == "footnote":
                         fn_inlines = _parse_inlines_latex(arg1, footnotes)
                         fn_num = str(len(footnotes) + 1)
