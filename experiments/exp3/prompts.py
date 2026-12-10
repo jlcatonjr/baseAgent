@@ -70,18 +70,23 @@ _LANGUAGE_CONTRACTS = {
         "C11",
         "c",
         '#include "exp3_api.h"\n'
+        "#include <stdio.h>\n"
         "int decide(const char *obs, char *out, size_t cap) {\n"
-        "    int price = exp3_draw();\n"
-        "    return exp3_quote(obs, price, out, cap);\n"
+        "    int32_t p = 0;\n"
+        "    if (exp3_draw(&p) != 0) return 1;\n"
+        '    snprintf(out, cap, "{\\"side\\":\\"%s\\",\\"price\\":%d}", exp3_obs_is_buyer(obs) ? "bid" : "ask", (int)p);\n'
+        "    return 0;\n"
         "}",
         "int decide(",
     ),
     "wasm-rust": (
         "Rust",
         "rust",
+        "use crate::exp3;\n"
         "pub fn decide(obs: &str) -> Result<String, String> {\n"
-        "    let price = exp3_draw();\n"
-        "    Ok(exp3_quote(obs, price))\n"
+        "    let p = exp3::draw().map_err(|e| e.to_string())?;\n"
+        '    let side = if exp3::obs_is_buyer(obs) { "bid" } else { "ask" };\n'
+        '    Ok(format!("{{\\"side\\":\\"{side}\\",\\"price\\":{p}}}"))' "\n"
         "}",
         "pub fn decide(",
     ),
