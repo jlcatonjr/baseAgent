@@ -13,6 +13,8 @@ What it writes (and, with `--check`, verifies are current; exit 1 with a list of
 - `docs_src/reference/_generated/cli.md`: the check runners' command-line options.
 - `docs_src/project/_generated/changelog-public.md`: the public edition of `CHANGELOG.md` the site shows, with names
   replaced by roles and internal paths and decision ids removed (P09; `CHANGELOG.md` itself is never edited).
+- `docs_src/manuscripts/index.md` and `docs_src/manuscripts/<slug>/`: the manuscripts catalog and staged reader bundles
+  indexed from `docs_src/manuscripts/manifest.json` (also exposed in `docs_src/explorer/api.json` with `source_dist` stripped).
 
 Scope is the public surface listed in STABILITY.md, held in `SURFACE` below; nothing else is documented. A name
 exported by a module's `__all__` but absent from STABILITY.md is listed on its page as "exported, not covered", never
@@ -931,8 +933,11 @@ def render_manuscripts_index(manuscripts: list[dict]) -> str:
                 if affiliations else []
             ),
             f"- **Status / Date:** `{status}` ({date})" + (f" · {exp_ref}" if exp_ref else ""),
-            f"- **baseAgent versions:** {versions}" if versions else "",
-            f"- **Read & Download:** [Open interactive reader ->]({reader_rel}) · [View PDF]({pdf_rel}) · [LaTeX source]({tex_rel})",
+            *(
+                [f"- **baseAgent versions:** {versions}"]
+                if versions else []
+            ),
+            f"- **Read & Download:** [Open interactive reader →]({reader_rel}) · [View PDF]({pdf_rel}) · [LaTeX source (.tex)]({tex_rel})",
             "",
             m.get("abstract", ""),
             "",
@@ -996,7 +1001,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     files = outputs()
     expected_dirs = {API_DIR, EXPLORER / "endojs", EXPLORER / "endojs" / "core", EXPLORER / "endojs" / "models",
-                     MODELS_GEN, REFERENCE_GEN, PROJECT_GEN}
+                     MODELS_GEN, REFERENCE_GEN, PROJECT_GEN, DOCS / "manuscripts"}
     strays = [p for d in expected_dirs if d.is_dir() for p in d.iterdir()
               if p.is_file() and p not in files and p.suffix in (".md", ".mjs")]
     if a.check:

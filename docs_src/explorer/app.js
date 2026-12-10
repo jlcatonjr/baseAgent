@@ -1,5 +1,5 @@
-// baseAgent API explorer. Three views, hash-routed: #/api[/module[/name]], #/endowments[?from=<model>:<aid>],
-// #/models/<id>[?<params>]. The views run the vendored Endo.js core and models (./endojs/, a byte-identical copy of
+// baseAgent API explorer. Four views, hash-routed: #/api[/module[/name]], #/endowments[?from=<model>:<aid>],
+// #/models/<id>[?<params>], #/manuscripts[/<slug>]. The views run the vendored Endo.js core and models (./endojs/, a byte-identical copy of
 // ports/endojs that scripts/build_api_site.py writes and checks), under SES lockdown() when it loads (see index.html).
 
 import { Agent, Model, Grid, CapabilityError, maybeHarden, markAugmentation } from "./endojs/core/index.mjs";
@@ -13,13 +13,19 @@ function applyTheme(v) {
   if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v);
   else document.documentElement.removeAttribute("data-theme");
   try { localStorage.setItem(THEME_KEY, v); } catch { /* storage unavailable: theme still applies */ }
-  if (models.state.run && !$("#view-models").hidden) models.select(models.state.id, location.hash.split("?")[1]);
+  if (models.state.run && !$("#view-models").hidden) models.redraw();
 }
 {
   let saved = "auto";
   try { saved = localStorage.getItem(THEME_KEY) || "auto"; } catch { /* ignore */ }
   $("#theme").value = ["auto", "light", "dark"].includes(saved) ? saved : "auto";
   $("#theme").addEventListener("change", (e) => applyTheme(e.target.value));
+  const mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq && mq.addEventListener) {
+    mq.addEventListener("change", () => {
+      if ($("#theme").value === "auto" && models.state.run && !$("#view-models").hidden) models.redraw();
+    });
+  }
 }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 
@@ -27,10 +33,13 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip();
 const VIEWS = ["api", "endowments", "models", "manuscripts"];
 const TITLES = { api: "API browser", endowments: "Endowments", models: "Models", manuscripts: "Manuscripts" };
 let lastView = null;
+function safeDecode(seg) {
+  try { return decodeURIComponent(seg); } catch { return seg; }
+}
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, "");
   const [path, query = ""] = raw.split("?");
-  return { parts: path.split("/").map(decodeURIComponent), query };
+  return { parts: path.split("/").map(safeDecode), query };
 }
 function route() {
   // old links keep working
@@ -55,7 +64,7 @@ function route() {
   }
   if (view === "models") models.redraw();
   if (view === "endowments") endowments.show(new URLSearchParams(query).get("from"));
-  if (view === "manuscripts") manuscriptsView.render();
+  if (view === "manuscripts") manuscriptsView.render(parts[1] || null);
   document.title = `${TITLES[view]} · baseAgent API explorer`;
   return view;
 }
@@ -329,7 +338,7 @@ const endowments = {
     for (const id of ["#reach", "#peek"]) $(id).disabled = !this.agent;
     $("#augment").disabled = !this.agent || this.agent.endowment.names().includes("model");
     const opts = model && this.agent ? [...this.agent.endowment.names(), "grid", "fs"] : ["rng", "locale", "model", "grid", "fs"];
-    $("#capname").innerHTML = opts.map((o) => `<option value="${o}">${o}${o === "grid" ? " (the whole grid)" : o === "fs" ? " (the file system)" : ""}</option>`).join("");
+    $("#capname").innerHTML = opts.map((o) => `<option value="${esc(o)}">${esc(o)}${o === "grid" ? " (the whole grid)" : o === "fs" ? " (the file system)" : ""}</option>`).join("");
   },
 
   construct() {
@@ -431,7 +440,12 @@ const endowments = {
     });
     $("#from-model").innerHTML = ENGINE_ORDER.map((id) => `<option value="${id}">${esc(ENGINES[id].label)}</option>`).join("");
     $("#from-model").addEventListener("change", () => this.pickModel($("#from-model").value));
-    $("#clearlog").addEventListener("click", () => { $("#log").innerHTML = ""; $("#log-empty").hidden = false; $("#clearlog").disabled = true; $("#construct").focus(); });
+    $("#clearlog").addEventListener("click", () => {
+      $("#log").innerHTML = "";
+      $("#log-empty").hidden = false;
+      $("#clearlog").disabled = true;
+      (this.source === "model" ? $("#use-model-agent") : $("#construct")).focus();
+    });
     $("#endow-head").innerHTML = `<h2 id="end-h">Endowments</h2>
       <p class="lede"><strong>Looking at an agent here never changes its run.</strong> The sandbox agent lives only on this tab and is placed in no model. An agent from a model belongs to the run the Models tab shows: this tab only reads it, so no step runs and no random draw is made. Picking another model here starts that model in Models. The tab shows the one rule baseAgent rests on: an agent can reach exactly what its model granted, and nothing else.</p>
       ${strip({ question: "What can an agent reach, and what happens when it reaches further?",
@@ -443,48 +457,75 @@ const endowments = {
 };
 
 // ---------------------------------------------------------------------------------------------- Manuscripts view
+function safeRelHref(p) {
+  if (!p || typeof p !== "string") return "";
+  const segs = p.replace(/^\/+/, "").split("/").filter(Boolean);
+  if (!segs.length || segs.some((s) => s === "..")) return "";
+  return "../" + segs.map(encodeURIComponent).join("/");
+}
+
 const manuscriptsView = {
   items: [],
+  loadFailed: false,
   init(ref) {
+    this.loadFailed = false;
     this.items = Array.isArray(ref && ref.manuscripts) ? ref.manuscripts : [];
-    this.render();
+    this.render(null);
   },
-  render() {
+  render(targetSlug = null) {
     const el = $("#manuscripts-list");
+    const alertEl = $("#manuscripts-alert");
     if (!el) return;
-    if (!this.items.length) {
-      el.innerHTML = `<p class="hint">No manuscripts are registered in <code>api.json</code> yet. See <a href="../manuscripts/">Manuscripts</a>.</p>`;
+    if (alertEl) { alertEl.hidden = true; alertEl.textContent = ""; }
+    if (this.loadFailed) {
+      el.innerHTML = `<p class="hint">The manuscript index could not be loaded because <code>api.json</code> was unavailable. You can still browse the static <a href="../manuscripts/">Manuscripts page</a>.</p>`;
       return;
     }
+    if (!this.items.length) {
+      el.innerHTML = `<p class="hint">No manuscripts are registered yet. See <a href="../manuscripts/">Manuscripts</a>.</p>`;
+      return;
+    }
+    let matched = !targetSlug;
     el.innerHTML = this.items.map((m) => {
-      const title = esc(m.title || m.slug || "Untitled");
+      const slug = m.slug || "";
+      const isTarget = !!targetSlug && slug === targetSlug;
+      if (isTarget) matched = true;
+      const title = esc(m.title || slug || "Untitled");
       const subtitle = m.subtitle ? `<p class="ms-subtitle">${esc(m.subtitle)}</p>` : "";
-      const authors = Array.isArray(m.authors) ? esc(m.authors.join(", ")) : "";
-      const affiliations = m.affiliations ? `<dd>${esc(m.affiliations)}</dd>` : "";
+      const authors = Array.isArray(m.authors) && m.authors.length ? esc(m.authors.join(", ")) : "";
+      const affiliations = m.affiliations ? esc(m.affiliations) : "";
       const statusDate = [m.status ? `<code>${esc(m.status)}</code>` : "", m.date ? esc(m.date) : "", m.experiment_ref ? esc(m.experiment_ref) : ""].filter(Boolean).join(" · ");
       const versions = Array.isArray(m.baseagent_versions) && m.baseagent_versions.length
         ? m.baseagent_versions.map((v) => `<code>${esc(v)}</code>`).join(", ")
         : "";
-      const readerHref = m.reader_path ? `../${m.reader_path}` : "";
-      const pdfHref = m.pdf_path ? `../${m.pdf_path}` : "";
-      const texHref = m.tex_path ? `../${m.tex_path}` : "";
-      return `<article class="panel ms-card">
+      const metaRows = [
+        authors ? `<dt>Authors</dt><dd>${authors}</dd>` : "",
+        affiliations ? `<dt>Affiliations</dt><dd>${affiliations}</dd>` : "",
+        statusDate ? `<dt>Status</dt><dd>${statusDate}</dd>` : "",
+        versions ? `<dt>baseAgent</dt><dd>${versions}</dd>` : "",
+      ].filter(Boolean).join("");
+      const readerHref = safeRelHref(m.reader_path);
+      const pdfHref = safeRelHref(m.pdf_path);
+      const texHref = safeRelHref(m.tex_path);
+      return `<article class="panel ms-card${isTarget ? " is-target" : ""}" id="ms-${esc(slug)}">
         <h3>${title}</h3>
         ${subtitle}
-        <dl class="kv ms-meta">
-          ${authors ? `<dt>Authors</dt><dd>${authors}</dd>` : ""}
-          ${affiliations ? `<dt>Affiliations</dt>${affiliations}` : ""}
-          ${statusDate ? `<dt>Status</dt><dd>${statusDate}</dd>` : ""}
-          ${versions ? `<dt>baseAgent</dt><dd>${versions}</dd>` : ""}
-        </dl>
+        ${metaRows ? `<dl class="kv ms-meta">${metaRows}</dl>` : ""}
         ${m.abstract ? `<p class="ms-abstract">${esc(m.abstract)}</p>` : ""}
         <div class="ms-actions">
-          ${readerHref ? `<a class="primary ms-btn" href="${esc(readerHref)}">Open interactive reader →</a>` : ""}
-          ${pdfHref ? `<a class="ms-btn" href="${esc(pdfHref)}">View PDF</a>` : ""}
-          ${texHref ? `<a class="ms-btn" href="${esc(texHref)}">LaTeX source</a>` : ""}
+          ${readerHref ? `<a class="primary ms-btn" href="${esc(readerHref)}">Open interactive reader <span aria-hidden="true">→</span><span class="visually-hidden"> for ${title}</span></a>` : ""}
+          ${pdfHref ? `<a class="ms-btn" href="${esc(pdfHref)}">View PDF<span class="visually-hidden"> for ${title}</span></a>` : ""}
+          ${texHref ? `<a class="ms-btn" href="${esc(texHref)}">LaTeX source (.tex)<span class="visually-hidden"> for ${title}</span></a>` : ""}
         </div>
       </article>`;
     }).join("");
+    if (targetSlug && !matched && alertEl) {
+      alertEl.hidden = false;
+      alertEl.textContent = `No manuscript matched "${targetSlug}". Showing all registered manuscripts below.`;
+    } else if (targetSlug && matched) {
+      const card = document.getElementById(`ms-${targetSlug}`);
+      if (card) card.scrollIntoView({ block: "nearest" });
+    }
   },
 };
 
@@ -497,9 +538,12 @@ fetch("api.json")
   .then((r) => { if (!r.ok) throw new Error(`api.json: HTTP ${r.status}`); return r.json(); })
   .then((ref) => { api.init(ref); manuscriptsView.init(ref); lastView = route(); })
   .catch((e) => {
+    manuscriptsView.loadFailed = true;
     const el = $("#load-error");
     el.hidden = false;
-    el.textContent = `The API index could not be loaded (${e.message}). The API browser needs api.json next to this page; Endowments and Models still work. Serve the site over HTTP rather than opening the file directly.`;
+    el.textContent = `The API index could not be loaded (${e.message}). The API browser and Manuscripts views need api.json next to this page; Endowments and Models still work. Serve the site over HTTP rather than opening the file directly.`;
     $("#version").textContent = "";
+    $("#foot-version").textContent = "unavailable";
+    $("#detail").innerHTML = `<p class="hint">The API index could not be loaded. Serve the site over HTTP or open the static <a href="../api-reference/">API reference</a>.</p>`;
     lastView = route();
   });

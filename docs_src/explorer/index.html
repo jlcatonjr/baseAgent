@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>baseAgent API explorer</title>
-<meta name="description" content="Search baseAgent's public API, see what an agent is granted, and run baseAgent's models in the browser.">
+<meta name="description" content="Search baseAgent's public API, test agent endowments, run models in the browser, and read research manuscripts.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a78d6'/%3E%3Cpath d='M4 4h4.5a2 2 0 0 1 0 4H4zm0 4h5a2 2 0 0 1 0 4H4z' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <!-- SES first, as in the viz app: lockdown() freezes the realm's shared objects before any framework code loads, so
@@ -152,12 +152,12 @@
 
   <!-- ===================================================================== Models -->
   <section id="view-models" class="view" aria-labelledby="models-h" hidden>
+    <div id="models-head"><h2 id="models-h">Models</h2></div>
     <div class="model-pick">
       <label for="model-select">Model</label>
       <select id="model-select"></select>
       <button type="button" id="models-copy">Copy link to this run</button>
     </div>
-    <div id="models-head"></div>
     <div id="models-error" role="alert" hidden></div>
     <form class="controls" id="model-params" aria-label="Model settings"></form>
     <div class="btn-row run-row">
@@ -180,7 +180,7 @@
       </figure>
       <section class="panel" aria-labelledby="insp-h">
         <h3 id="insp-h">Agent inspector</h3>
-        <p class="hint">Click an agent, or move the cursor with the arrow keys on the world and press Enter, or enter an id.</p>
+        <p id="insp-hint" class="hint">Click an agent, or move the cursor with the arrow keys on the world and press Enter, or enter an id.</p>
         <div class="inline-field">
           <label for="model-aid">Agent id</label>
           <input id="model-aid" type="number" min="0" step="1" value="0" inputmode="numeric">
@@ -206,7 +206,17 @@
   <!-- ===================================================================== Manuscripts -->
   <section id="view-manuscripts" class="view" aria-labelledby="ms-h" hidden>
     <h2 id="ms-h">Manuscripts</h2>
-    <p class="lede">Research papers built on <code>baseAgent</code>, indexed from <code>docs_src/manuscripts/manifest.json</code> and exposed in <code>api.json</code>. Each manuscript provides an interactive HTML reader, compiled PDF, and LaTeX source.</p>
+    <p class="lede">Research papers built on <code>baseAgent</code>, with interactive HTML readers, compiled PDFs, and LaTeX sources where available.</p>
+    <details class="about" open>
+      <summary>About this view</summary>
+      <dl class="strip">
+        <div><dt>Question</dt><dd>Which research papers use baseAgent, and where can I read or cite them?</dd></div>
+        <div><dt>What runs</dt><dd>Nothing: a generated index of registered manuscripts and their compiled reader bundles.</dd></div>
+        <div><dt>How to read it</dt><dd>Choose a paper below to open its interactive reader, PDF, or LaTeX source.</dd></div>
+        <div><dt>Try next</dt><dd>Open Experiment 1's interactive reader, or inspect the API symbols it cites in <a href="#/api">API browser</a>.</dd></div>
+      </dl>
+    </details>
+    <div id="manuscripts-alert" class="ms-alert" role="alert" hidden></div>
     <div id="manuscripts-list" class="ms-grid"></div>
   </section>
 </main>

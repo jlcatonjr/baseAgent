@@ -102,6 +102,7 @@ function rebuild(updateHash) {
     $("#models-status").textContent = "";
     $("#models-error").hidden = false;
     $("#models-error").textContent = `This model could not start: ${e.message}. Reset the settings, or open the viz app.`;
+    pause();
     return;
   }
   $("#models-error").hidden = true;
@@ -115,7 +116,7 @@ function rebuild(updateHash) {
 }
 
 function stepOnce() {
-  const r = state.run, E = ENGINES[state.id];
+  const r = state.run;
   if (!r || r.done()) { pause(); return; }
   r.step();
   state.history.push({ t: r.t(), ...r.values() });
@@ -126,7 +127,7 @@ function stepOnce() {
 
 function play() {
   if (state.timer) { pause(); return; }
-  if (state.run.done()) return;
+  if (!state.run || state.run.done()) return;
   state.timer = setInterval(stepOnce, TICK_MS[state.id]);
   $("#models-play").textContent = "Pause"; $("#models-play").setAttribute("aria-pressed", "true");
 }
@@ -137,7 +138,7 @@ export function pause() {
   const b = $("#models-play");
   if (!b) return;
   b.textContent = "Play"; b.setAttribute("aria-pressed", "false");
-  const done = !!state.run && state.run.done();
+  const done = !state.run || state.run.done();
   b.disabled = done; $("#models-step").disabled = done;
   if (wasPlaying && state.run) draw();   // the status was held during Play; write it once now
 }
@@ -149,12 +150,18 @@ function buildMain() {
   wrap.innerHTML = "";
   $("#model-legend").innerHTML = legendHTML();
   $("#model-main-h").textContent = r.spatial ? "The world" : state.id === "zi" ? "Trade prices by period" : "Largest firms";
+  const inspHint = $("#insp-hint");
+  if (inspHint) {
+    inspHint.textContent = r.spatial
+      ? "Click an agent, or move the cursor with the arrow keys on the world and press Enter, or enter an id."
+      : "Enter an agent id below to inspect its state and endowment.";
+  }
   if (r.spatial) {
     const { width: w, height: h } = r.spatial;
     const svg = document.createElementNS(SVGNS, "svg");
     svg.id = "world"; svg.setAttribute("viewBox", `0 0 ${w * 10} ${h * 10}`);
     svg.setAttribute("tabindex", "0"); svg.setAttribute("role", "application");
-    svg.setAttribute("aria-roledescription", "world map"); svg.setAttribute("aria-describedby", "insp-h");
+    svg.setAttribute("aria-roledescription", "world map"); svg.setAttribute("aria-describedby", "insp-hint");
     svg.setAttribute("aria-label", "The world. Arrow keys move the cursor; Enter inspects the agent under it.");
     svg.innerHTML = `<rect class="bg" width="${w * 10}" height="${h * 10}"/><g class="cells"></g><g class="markers"></g><rect id="cursor" width="10" height="10" fill="none" stroke-width="1.6" style="display:none"/><rect id="sel" width="11" height="11" rx="2" fill="none" stroke-width="1.6" style="display:none"/>`;
     wrap.appendChild(svg);
@@ -345,9 +352,16 @@ export function init() {
   $("#models-play").addEventListener("click", play);
   $("#models-reset").addEventListener("click", () => { state.params = paramsFromQuery(state.id, ""); renderShell(state.id); rebuild(true); $("#models-step").focus(); });
   $("#models-copy").addEventListener("click", async () => {
+    const btn = $("#models-copy"), orig = "Copy link to this run";
     const url = location.href;
-    try { await navigator.clipboard.writeText(url); $("#models-live").textContent = "Link copied."; }
-    catch { $("#models-live").textContent = `Copy this link: ${url}`; }
+    try {
+      await navigator.clipboard.writeText(url);
+      $("#models-live").textContent = "Link copied.";
+      btn.textContent = "Link copied";
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    } catch {
+      $("#models-live").textContent = `Copy this link: ${url}`;
+    }
   });
   $("#model-inspect").addEventListener("click", () => inspect(Number($("#model-aid").value), true));
   $("#model-aid").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("#model-inspect").click(); } });

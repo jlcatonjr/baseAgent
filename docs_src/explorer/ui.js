@@ -108,13 +108,17 @@ export function lineChart(svg, { points, label, unit, timeUnit, live, yMin = nul
     showTip(`<strong>${esc(timeUnit)} ${p.t}</strong>${esc(fmt(p.v, unit))} ${esc(label)}`, cx, cy);
     if (live) live.textContent = `${timeUnit} ${p.t}: ${label} ${fmt(p.v, unit)}.`;
   };
+  svg._points = points;
+  svg._meta = { W, tMax, M };
   if (!svg._wired) {
     svg._wired = true;
     svg.addEventListener("mousemove", (e) => {
-      const pts = svg._points; if (!pts?.length) return;
-      const r = svg.getBoundingClientRect(), sx = ((e.clientX - r.left) / r.width) * W;
-      const t = Math.round(((sx - M.l) / (W - M.l - M.r)) * tMax);
-      const i = Math.max(0, Math.min(pts.length - 1, pts.findIndex((p) => p.t >= t) === -1 ? pts.length - 1 : pts.findIndex((p) => p.t >= t)));
+      const pts = svg._points, meta = svg._meta;
+      if (!pts?.length || !meta) return;
+      const r = svg.getBoundingClientRect(), sx = ((e.clientX - r.left) / r.width) * meta.W;
+      const t = Math.round(((sx - meta.M.l) / (meta.W - meta.M.l - meta.M.r)) * meta.tMax);
+      const found = pts.findIndex((p) => p.t >= t);
+      const i = Math.max(0, Math.min(pts.length - 1, found === -1 ? pts.length - 1 : found));
       svg._hover = i; svg._redraw(); say(i, e.clientX, e.clientY);
     });
     svg.addEventListener("mouseleave", () => { svg._hover = undefined; svg._redraw(); hideTip(); });
@@ -132,5 +136,4 @@ export function lineChart(svg, { points, label, unit, timeUnit, live, yMin = nul
     });
     svg.addEventListener("blur", () => { svg._hover = undefined; svg._redraw(); hideTip(); });
   }
-  svg._points = points;
 }

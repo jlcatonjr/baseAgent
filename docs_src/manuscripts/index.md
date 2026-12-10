@@ -10,7 +10,7 @@ Research manuscripts tied to `baseAgent`, indexed from `docs_src/manuscripts/man
 - **Affiliations:** James Caton, Visual Knowledge; John Schuler, George Mason University; Kevin Vallier, University of Toledo
 - **Status / Date:** `working-paper` (December 2026) · Experiment 1
 - **baseAgent versions:** `0.1.0`, `0.2.3`, `0.2.6`, `0.2.7`, `0.2.9`
-- **Read & Download:** [Open interactive reader ->](exp1-stateless-ai-traders/StatelessAITraders.html) · [View PDF](exp1-stateless-ai-traders/StatelessAITraders.pdf) · [LaTeX source](exp1-stateless-ai-traders/StatelessAITraders.tex)
+- **Read & Download:** [Open interactive reader →](exp1-stateless-ai-traders/StatelessAITraders.html) · [View PDF](exp1-stateless-ai-traders/StatelessAITraders.pdf) · [LaTeX source (.tex)](exp1-stateless-ai-traders/StatelessAITraders.tex)
 
 Compares five AI trading agents (four LLMs and one decision model, Jev) against zero-intelligence and algorithmic benchmarks across 2,983 continuous double auction runs using the baseAgent capability harness.
 

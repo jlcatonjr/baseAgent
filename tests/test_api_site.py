@@ -32,10 +32,18 @@ def test_manuscripts_manifest_exposed_in_api_json_and_staged():
     assert "manuscripts" in ref and len(ref["manuscripts"]) == len(manifest["manuscripts"])
     by_slug = {m["slug"]: m for m in ref["manuscripts"]}
     assert "exp1-stateless-ai-traders" in by_slug
+    for m in ref["manuscripts"]:
+        assert "source_dist" not in m, f"P09 leak: source_dist exposed in api.json for {m.get('slug')}"
     for m in manifest["manuscripts"]:
-        for key in ("reader_path", "pdf_path", "tex_path"):
-            p = ROOT / "docs_src" / m[key]
+        slug = m["slug"]
+        for fkey, pkey in (("reader_file", "reader_path"), ("pdf_file", "pdf_path"), ("tex_file", "tex_path")):
+            assert m[pkey] == f"manuscripts/{slug}/{m[fkey]}", f"manifest path mismatch: {m[pkey]}"
+            p = ROOT / "docs_src" / m[pkey]
             assert p.is_file(), f"missing staged manuscript asset: {p}"
+    exp_html = (ROOT / "docs_src" / "explorer" / "index.html").read_text(encoding="utf-8")
+    exp_js = (ROOT / "docs_src" / "explorer" / "app.js").read_text(encoding="utf-8")
+    assert 'data-view="manuscripts"' in exp_html and 'id="view-manuscripts"' in exp_html
+    assert '"manuscripts"' in exp_js and "manuscriptsView" in exp_js
 
 
 def test_documented_names_are_stability_md_public_names():

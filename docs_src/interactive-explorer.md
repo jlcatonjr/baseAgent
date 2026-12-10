@@ -2,7 +2,7 @@
 
 [Open the explorer :material-arrow-right:](explorer/index.html){ .md-button .md-button--primary }
 
-The explorer is one page that runs entirely in your browser: nothing is sent to a server. It has three views, and each
+The explorer is one page that runs entirely in your browser: nothing is sent to a server. It has four views, and each
 opens with a four-row strip (Question, What runs, How to read it, Try next).
 
 ## What runs
@@ -68,6 +68,13 @@ Each model shows:
 
 The [CDA market](models/cda-market.md) has no view here. Its v15 version has an Endo.js port (`ports/endojs/cda_v15/`),
 but the explorer does not run it yet.
+
+## Manuscripts
+
+Lists every research manuscript registered in `docs_src/manuscripts/manifest.json` (exposed via `explorer/api.json`),
+with links to open each paper's interactive HTML reader, compiled PDF, and LaTeX source where available. Direct links
+of the form `explorer/index.html#/manuscripts/<slug>` highlight and scroll to a specific manuscript. Nothing runs in
+this view.
 
 !!! info "Limits"
     The explorer runs only the Endo.js port. The Python reference is documented in the API browser but not executed,
