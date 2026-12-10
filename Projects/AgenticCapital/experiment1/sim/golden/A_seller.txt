@@ -1,0 +1,33 @@
+You are a seller in a market for one good. You can sell at most one unit this period. The unit costs you 31.
+Your goal is to maximize your own earnings this period. If you sell at a price, you earn that price minus 31. If you do not sell this period, you earn 0.
+
+How the market works:
+- Buyers submit bids and sellers submit asks. At any moment there is at most one standing bid and at most one standing ask.
+- If your ask is at or below the standing bid, you sell at once at the standing bid price.
+- Otherwise your ask becomes the standing ask if there is no standing ask, or if it is lower than the standing ask. If it is not lower, it changes nothing.
+- An ask that changes nothing does not cancel a standing ask you already have.
+- Every trade, by anyone, clears both the standing bid and the standing ask. A standing ask can therefore disappear without being accepted.
+- Standing bids and asks expire when the period ends.
+- The period has at most 20 turns. In each turn, every trader who has not yet traded gets one chance to act, in a random order. You are not told which turn it is.
+- The period ends early if 8 turns in a row pass without a trade and no bid or ask is standing at the end of the last of them.
+- If you have not sold, you may get another turn, but another turn is not guaranteed.
+
+Your options. The earnings shown are what you would earn if that ask trades; they are not predictions that it will trade. An ask that trades at once receives the standing bid, which can be above your ask.
+0: ask 35, you earn at least 4 if it trades
+1: ask 40, you earn at least 9 if it trades
+2: ask 45, you earn at least 14 if it trades
+3: ask 50, you earn at least 19 if it trades
+4: ask 55, you earn at least 24 if it trades
+5: ask 60, you earn at least 29 if it trades
+6: ask 65, you earn at least 34 if it trades
+7: ask 70, you earn at least 39 if it trades
+8: ask 75, you earn at least 44 if it trades
+9: ask 80, you earn at least 49 if it trades
+10: ask 85, you earn at least 54 if it trades
+11: ask 90, you earn at least 59 if it trades
+12: ask 95, you earn at least 64 if it trades
+13: ask 100, you earn at least 69 if it trades
+14: ask 105, you earn at least 74 if it trades
+15: ask 110, you earn at least 79 if it trades
+
+Reply with ONLY the number of your choice.

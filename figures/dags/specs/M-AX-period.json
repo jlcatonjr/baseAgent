@@ -1,0 +1,196 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-AX-period",
+ "title": "M-AX-period · One Axtell reporting period (curated)",
+ "level": "model",
+ "question": "What happens, in order, in AxtellModel.run_period? Arrow = then.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "model",
+   "label": "AxtellModel",
+   "fill": "#fdf8ec"
+  },
+  {
+   "id": "agent",
+   "label": "The activated agent's step()",
+   "fill": "#e7eef8"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pick",
+   "label": "draw one agent uniformly, with replacement\n(repeats `activations` times)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "563",
+     "expect": "aid = self.rng.randint(1, self.params.n_max)"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "cands",
+   "label": "list candidate firms via cap('firm')",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "329",
+     "expect": "for candidate in view.candidate_firms():"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "cond",
+   "label": "view.conditions(firm): others' effort, size",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "330",
+     "expect": "others, size = view.conditions(candidate)"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "opt",
+   "label": "optimal effort and utility per candidate",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "331",
+     "expect": "effort = optimal_effort("
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "tie",
+   "label": "break utility ties with cap('rng')",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "342",
+     "expect": "tied = type(self).TIE_SET(alternatives"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "commit",
+   "label": "view.commit(firm, effort)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "353",
+     "expect": "view.commit(candidate, effort)"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "ext",
+   "label": "_apply_extensions (inert unless switched on)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "549",
+     "expect": "def _apply_extensions"
+    }
+   ],
+   "cluster": "model"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pick",
+   "to": "cands",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "565",
+     "expect": "agent.step()"
+    }
+   ]
+  },
+  {
+   "from": "cands",
+   "to": "cond",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "330",
+     "expect": "others, size = view.conditions(candidate)"
+    }
+   ]
+  },
+  {
+   "from": "cond",
+   "to": "opt",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "331",
+     "expect": "effort = optimal_effort("
+    }
+   ]
+  },
+  {
+   "from": "opt",
+   "to": "tie",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "289",
+     "expect": "max_welfare"
+    }
+   ]
+  },
+  {
+   "from": "tie",
+   "to": "commit",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "352",
+     "expect": "candidate, effort, _ = rule()"
+    }
+   ]
+  },
+  {
+   "from": "commit",
+   "to": "ext",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "579",
+     "expect": "self._apply_extensions(aid)"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted in node labels, not as back edges."
+ ]
+}

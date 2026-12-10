@@ -1,0 +1,303 @@
+% Bibliography — LLM-Agent Strategy Families & Integration Paths
+% baseAgent :: Projects/LLMAgentStrategies/
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries arXiv ids / DOIs.
+% Prepared: 2026-09-01. Author: Claude Code (researchteam literature-review-expert / primary-producer
+% role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / conference paper / working paper of record.
+%   PREPRINT       = arXiv preprint cited as such (no peer-reviewed venue confirmed this session).
+%   SURVEY         = survey / review / position paper.
+%   SOFTWARE-PAPER = a paper describing a released software library, cited as such.
+%   INTERNAL       = baseAgent document (path is source of record).
+%   ARXIV-VERIFIED = arXiv abstract page fetched and confirmed on 2026-09-01 (title, authors,
+%                    year-of-submission read from the abs page).
+%   XREF-VERIFIED  = DOI/metadata confirmed via the CrossRef REST API (api.crossref.org/works/DOI).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving arXiv id establishes that a source
+% exists and says roughly what its title/abstract claims — never that it supports the *specific*
+% claim a citation attaches to it. Every entry below was resolved on 2026-09-01 against the arXiv
+% abstract page (ARXIV-VERIFIED) or CrossRef (XREF-VERIFIED). Venues stated on the abs page (ACL,
+% NeurIPS, ICLR, Science Advances, ICML) are recorded; where the abs page showed no venue the entry
+% is stamped PREPRINT. Nothing here is fabricated; no load-bearing entry could not be resolved.
+
+% ------------------------------------------------------------------------------------------------
+% Foundational single-agent architectures (memory / reflection / planning / grounded action)
+% ------------------------------------------------------------------------------------------------
+
+@misc{park2023generative,
+  author       = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  title        = {Generative Agents: Interactive Simulacra of Human Behavior},
+  year         = {2023},
+  eprint       = {2304.03442},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.HC},
+  url          = {https://arxiv.org/abs/2304.03442},
+  note         = {PRIMARY (UIST 2023). ARXIV-VERIFIED 2026-09-01. Memory stream + reflection + planning architecture.}
+}
+
+@misc{yao2022react,
+  author       = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  title        = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  year         = {2022},
+  eprint       = {2210.03629},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  url          = {https://arxiv.org/abs/2210.03629},
+  note         = {PRIMARY (ICLR 2023, per abs page). ARXIV-VERIFIED 2026-09-01. Interleaved reasoning + acting loop.}
+}
+
+@misc{shinn2023reflexion,
+  author       = {Shinn, Noah and Cassano, Federico and Berman, Edward and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu},
+  title        = {Reflexion: Language Agents with Verbal Reinforcement Learning},
+  year         = {2023},
+  eprint       = {2303.11366},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2303.11366},
+  note         = {PRIMARY (NeurIPS 2023). ARXIV-VERIFIED 2026-09-01. Verbal RL: reflect on failure into episodic memory, no weight update.}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Economic / market / trading LLM agents
+% ------------------------------------------------------------------------------------------------
+
+@misc{li2023econagent,
+  author       = {Li, Nian and Gao, Chen and Li, Mingyu and Li, Yong and Liao, Qingmin},
+  title        = {{EconAgent}: Large Language Model-Empowered Agents for Simulating Macroeconomic Activities},
+  year         = {2023},
+  eprint       = {2310.10436},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2310.10436},
+  note         = {PRIMARY (ACL 2024). ARXIV-VERIFIED 2026-09-01. Households/firms; work + consumption decisions with memory + reflection.}
+}
+
+@misc{lopezlira2025can,
+  author       = {Lopez-Lira, Alejandro},
+  title        = {Can Large Language Models Trade? Testing Financial Theories with {LLM} Agents in Market Simulations},
+  year         = {2025},
+  eprint       = {2504.10789},
+  archivePrefix= {arXiv},
+  primaryClass = {q-fin.CP},
+  url          = {https://arxiv.org/abs/2504.10789},
+  note         = {PREPRINT. ARXIV-VERIFIED 2026-09-01. Heterogeneous LLM traders; price discovery, bubbles, underreaction, liquidity.}
+}
+
+@article{gode1993allocative,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {PRIMARY. XREF-VERIFIED 2026-09-01 (CrossRef 10.1086/261868). The zero-intelligence (ZI) result our ZI-traders model implements.}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Game theory / strategic behavior of LLM agents
+% ------------------------------------------------------------------------------------------------
+
+@misc{akata2023playing,
+  author       = {Akata, Elif and Schulz, Lion and Coda-Forno, Julian and Oh, Seong Joon and Bethge, Matthias and Schulz, Eric},
+  title        = {Playing repeated games with Large Language Models},
+  year         = {2023},
+  eprint       = {2305.16867},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  url          = {https://arxiv.org/abs/2305.16867},
+  note         = {PREPRINT. ARXIV-VERIFIED 2026-09-01. LLMs strong at Prisoner's Dilemma, sub-optimal at coordination (Battle of the Sexes).}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Multi-agent frameworks / harnesses (role-play, conversation, orchestration)
+% ------------------------------------------------------------------------------------------------
+
+@misc{wu2023autogen,
+  author       = {Wu, Qingyun and Bansal, Gagan and Zhang, Jieyu and Wu, Yiran and Li, Beibin and Zhu, Erkang and Jiang, Li and Zhang, Xiaoyun and Zhang, Shaokun and Liu, Jiale and Awadallah, Ahmed Hassan and White, Ryen W. and Burger, Doug and Wang, Chi},
+  title        = {{AutoGen}: Enabling Next-Gen {LLM} Applications via Multi-Agent Conversation},
+  year         = {2023},
+  eprint       = {2308.08155},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2308.08155},
+  note         = {SOFTWARE-PAPER. ARXIV-VERIFIED 2026-09-01. Multi-agent conversation framework (LLMs + humans + tools).}
+}
+
+@misc{li2023camel,
+  author       = {Li, Guohao and Hammoud, Hasan Abed Al Kader and Itani, Hani and Khizbullin, Dmitrii and Ghanem, Bernard},
+  title        = {{CAMEL}: Communicative Agents for ``Mind'' Exploration of Large Language Model Society},
+  year         = {2023},
+  eprint       = {2303.17760},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2303.17760},
+  note         = {PRIMARY (NeurIPS 2023). ARXIV-VERIFIED 2026-09-01. Role-playing agents + inception prompting for autonomous cooperation.}
+}
+
+@misc{vezhnevets2023generative,
+  author       = {Vezhnevets, Alexander Sasha and Agapiou, John P. and Aharon, Avia and Ziv, Ron and Matyas, Jayd and Du{\'e}{\~n}ez-Guzm{\'a}n, Edgar A. and Cunningham, William A. and Osindero, Simon and Karmon, Danny and Leibo, Joel Z.},
+  title        = {Generative agent-based modeling with actions grounded in physical, social, or digital space using {Concordia}},
+  year         = {2023},
+  eprint       = {2312.03664},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2312.03664},
+  note         = {SOFTWARE-PAPER (Google DeepMind). ARXIV-VERIFIED 2026-09-01. GABM library; a Game Master LLM adjudicates the shared world.}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Emergent society: conventions, cooperation, coordination
+% ------------------------------------------------------------------------------------------------
+
+@article{ashery2024emergent,
+  author       = {Ashery, Ariel Flint and Aiello, Luca Maria and Baronchelli, Andrea},
+  title        = {Emergent social conventions and collective bias in {LLM} populations},
+  journal      = {Science Advances},
+  year         = {2025},
+  volume       = {11},
+  number       = {20},
+  pages        = {eadu9368},
+  eprint       = {2410.08948},
+  archivePrefix= {arXiv},
+  url          = {https://arxiv.org/abs/2410.08948},
+  note         = {PRIMARY (Science Advances 2025; arXiv 2024). ARXIV-VERIFIED 2026-09-01. Spontaneous conventions; committed-minority tipping points.}
+}
+
+@misc{piatti2024cooperate,
+  author       = {Piatti, Giorgio and Jin, Zhijing and Kleiman-Weiner, Max and Sch{\"o}lkopf, Bernhard and Sachan, Mrinmaya and Mihalcea, Rada},
+  title        = {Cooperate or Collapse: Emergence of Sustainable Cooperation in a Society of {LLM} Agents},
+  year         = {2024},
+  eprint       = {2404.16698},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  url          = {https://arxiv.org/abs/2404.16698},
+  note         = {PRIMARY (NeurIPS 2024). ARXIV-VERIFIED 2026-09-01. GovSim commons; highest survival <54%; communication + universalization help.}
+}
+
+@misc{takata2025emergent,
+  author       = {Takata, Ryosuke and Masumori, Atsushi and Ikegami, Takashi},
+  title        = {Emergent Social Dynamics of {LLM} Agents in the {El Farol} Bar Problem},
+  year         = {2025},
+  eprint       = {2509.04537},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.MA},
+  url          = {https://arxiv.org/abs/2509.04537},
+  note         = {PREPRINT. ARXIV-VERIFIED 2026-09-01. LLM agents balance formal rationality with socially-influenced, human-like coordination.}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Persona / heterogeneity / silicon sampling
+% ------------------------------------------------------------------------------------------------
+
+@misc{argyle2022out,
+  author       = {Argyle, Lisa P. and Busby, Ethan C. and Fulda, Nancy and Gubler, Joshua and Rytting, Christopher and Wingate, David},
+  title        = {Out of One, Many: Using Language Models to Simulate Human Samples},
+  year         = {2022},
+  eprint       = {2209.06899},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.LG},
+  url          = {https://arxiv.org/abs/2209.06899},
+  note         = {PRIMARY (Political Analysis 2023). ARXIV-VERIFIED 2026-09-01. "Silicon samples" + "algorithmic fidelity" from demographic conditioning.}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Methodology, surveys, and cautions (the validity axis)
+% ------------------------------------------------------------------------------------------------
+
+@misc{larooij2025do,
+  author       = {Larooij, Maik and T{\"o}rnberg, Petter},
+  title        = {Do Large Language Models Solve the Problems of Agent-Based Modeling? A Critical Review of Generative Social Simulations},
+  year         = {2025},
+  eprint       = {2504.03274},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.MA},
+  url          = {https://arxiv.org/abs/2504.03274},
+  note         = {SURVEY/critical review. ARXIV-VERIFIED 2026-09-01. Cautions LLMs may exacerbate ABM's validity/black-box problems.}
+}
+
+@misc{wu2025boundary,
+  author       = {Wu, Zengqing and Peng, Run and Ito, Takayuki and Onizuka, Makoto and Xiao, Chuan},
+  title        = {{LLM}-Based Social Simulations Require a Boundary},
+  year         = {2025},
+  eprint       = {2506.19806},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CY},
+  url          = {https://arxiv.org/abs/2506.19806},
+  note         = {SURVEY/position (ICML 2026 Position track, per abs page). ARXIV-VERIFIED 2026-09-01. "Average persona" homogeneity limits behavioral diversity.}
+}
+
+@misc{gao2023survey,
+  author       = {Gao, Chen and Lan, Xiaochong and Li, Nian and Yuan, Yuan and Ding, Jingtao and Zhou, Zhilun and Xu, Fengli and Li, Yong},
+  title        = {Large Language Models Empowered Agent-based Modeling and Simulation: A Survey and Perspectives},
+  year         = {2023},
+  eprint       = {2312.11970},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2312.11970},
+  note         = {SURVEY. ARXIV-VERIFIED 2026-09-01. Perception, human alignment, action generation, evaluation across cyber/physical/social.}
+}
+
+@misc{mou2024individual,
+  author       = {Mou, Xinyi and Ding, Xuanwen and He, Qi and Wang, Liang and Liang, Jingcong and Zhang, Xinnong and Sun, Libo and Lin, Jiayu and Zhou, Jie and Huang, Xuanjing and Wei, Zhongyu},
+  title        = {From Individual to Society: A Survey on Social Simulation Driven by Large Language Model-based Agents},
+  year         = {2024},
+  eprint       = {2412.03563},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  url          = {https://arxiv.org/abs/2412.03563},
+  note         = {SURVEY. ARXIV-VERIFIED 2026-09-01. Individual / scenario / societal simulation categories.}
+}
+
+@misc{garcianavarro2024designing,
+  author       = {Garc{\'i}a Navarro, Alejandro Leonardo and Koneva, Nataliia and S{\'a}nchez-Maci{\'a}n, Alfonso and Hern{\'a}ndez, Jos{\'e} Alberto and Goyanes, Manuel},
+  title        = {Designing Reliable Experiments with Generative Agent-Based Modeling: A Comprehensive Guide Using {Concordia} by {Google DeepMind}},
+  year         = {2024},
+  eprint       = {2411.07038},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2411.07038},
+  note         = {SURVEY/methodology guide. ARXIV-VERIFIED 2026-09-01. Tool selection, model design, protocols, validation for GABM.}
+}
+
+@misc{vanhee2025large,
+  author       = {Vanh{\'e}e, Lo{\"i}s and Borit, Melania and Siebers, Peer-Olaf and Cremades, Roger and Frantz, Christopher and G{\"u}rcan, {\"O}nder and Kalvas, Franti{\v{s}}ek and Kera, Denisa Reshef and Nallur, Vivek and Narasimhan, Kavin and Neumann, Martin},
+  title        = {Large Language Models for Agent-Based Modelling: Current and possible uses across the modelling cycle},
+  year         = {2025},
+  eprint       = {2507.05723},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.MA},
+  url          = {https://arxiv.org/abs/2507.05723},
+  note         = {SURVEY/position (Social Simulation Conference 2025, per abs page). ARXIV-VERIFIED 2026-09-01. Balanced view across the modelling lifecycle.}
+}
+
+% ------------------------------------------------------------------------------------------------
+% Internal baseAgent references (source of record = the path)
+% ------------------------------------------------------------------------------------------------
+
+@misc{baseagent2026inputrichness,
+  author       = {{baseAgent}},
+  title        = {Findings --- does LLM-agent performance depend on WHICH values are in the input?},
+  year         = {2026},
+  howpublished = {tmp/by-week/2026-W36/llm-input-richness-findings.md},
+  note         = {INTERNAL. baseAgent empirical finding (2026-08-31): availability vs utilization; Schelling positive, Sugarscape null, ZI negative.}
+}
+
+@misc{baseagent2026choiceprotocol,
+  author       = {{baseAgent}},
+  title        = {augment/llm\_choice.py --- model-agnostic constrained-choice protocol for ABM LLM agents},
+  year         = {2026},
+  howpublished = {augment/llm_choice.py},
+  note         = {INTERNAL. The fail-closed index/scalar choice seam (request_choice / request_value) the current LLM tier uses.}
+}
+
+@misc{baseagent2026abmframeworks,
+  author       = {{baseAgent}},
+  title        = {Literature Review: Agent-Based Modeling Frameworks (Comparative) for baseAgent},
+  year         = {2026},
+  howpublished = {Projects/ABMFrameworks/01-literature-review.md},
+  note         = {INTERNAL. The confinement-gap review this Project builds on (agents-hold-LLM-access as adversarial principals).}
+}

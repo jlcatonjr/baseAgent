@@ -1,0 +1,35 @@
+{
+  "artifact_type": "source-corpus-quality",
+  "schema_version": "0.1",
+  "project": "CorpusSmokeTest",
+  "principle": "FLAG, never rewrite. Quality is a navigation signal; the extracted text is unchanged.",
+  "thresholds": {
+    "clean": 0.75,
+    "suspect": 0.5,
+    "whitelist_min": 5
+  },
+  "whitelist_terms": 10,
+  "counts": {
+    "pages_scored": 1,
+    "sources": 1,
+    "bands": {
+      "CLEAN": 1,
+      "SUSPECT": 0,
+      "GARBAGE": 0
+    }
+  },
+  "worst_sources": [
+    {
+      "bibkey": "sample",
+      "pages": 1,
+      "mean_quality": 0.859,
+      "bands": {
+        "CLEAN": 1,
+        "SUSPECT": 0,
+        "GARBAGE": 0
+      },
+      "mean_ocr_conf": null
+    }
+  ],
+  "calibration": []
+}

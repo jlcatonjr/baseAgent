@@ -1,0 +1,24 @@
+You are a buyer in a continuous double auction. Public state: best bid=60, best ask=120, ceiling=200.
+Choose a bid price for one unit.
+bid 98
+bid 99
+bid 100
+bid 101
+bid 102
+bid 103
+bid 104
+bid 105
+bid 106
+bid 107
+bid 108
+bid 109
+bid 110
+bid 111
+bid 112
+bid 113
+bid 114
+bid 115
+bid 116
+bid 117
+bid 118
+Reply with ONLY the price you choose.

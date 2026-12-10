@@ -1,0 +1,5 @@
+{
+  "enforce_decision_signing": true,
+  "note": "Strict agent-privilege switch (colocated at the gate's read path, references/). When true, an unsigned AUTHORIZING security-decision row is refused (fail-closed) rather than trusted on its author name. Read by the security gate at <workspace>/references/. Turn off by setting enforce_decision_signing:false in the project brief and re-running --update.",
+  "baseagent_decision": "Kept true deliberately (Jim, 2026-10-12), although the fleet renders enforce_decision_signing:false downstream until each repo has keys and a signing workflow. Why: baseAgent's GV1 hardening (2026-08-30) declares this repo governed (signing-governed.marker); scripts/check_signing_governance.py and tests/test_check_signing_governance.py require this switch to read true, and agentteams' gate reads this file for destructive operations at the root (e.g. update --overwrite), so those need a signed clearance here. Rendered surfaces may say false; this root file is outside every render and its owner keeps it on. Turning it off means deactivating GV1 as a whole (marker, check, test, docs, the log's signature column), as its own reviewed change."
+}

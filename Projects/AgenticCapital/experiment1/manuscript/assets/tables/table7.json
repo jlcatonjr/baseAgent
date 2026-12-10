@@ -1,0 +1,26 @@
+{
+  "id": "table7",
+  "number": 7,
+  "caption": "Table 7: Lopsided-market price error (distance of the mean trade price from the competitive midpoint).",
+  "alignments": ["left", "center", "center", "left"],
+  "latex_colspec": "lccl",
+  "headers": [
+    [
+      {"text": "Trader", "align": "left"},
+      {"text": "Price error (price units)", "align": "center"},
+      {"text": "Change from zero-intelligence traders", "align": "center"},
+      {"text": "Decision", "align": "left"}
+    ]
+  ],
+  "rows": [
+    ["GPT-4o-mini", "1.1", "−10.7", "materially better"],
+    ["Luna", "4.2", "−7.6", "materially better"],
+    ["Jev", "5.8", "−6.0", "materially better, on this grid only"],
+    ["Gemma", "8.0", "−3.8", "better, below the 5-unit margin"],
+    ["Gemini", "12.2", "+0.4", "unresolved"]
+  ],
+  "footer_rows": [
+    ["Gjerstad–Dickhaut trader", "2.3", "—", "benchmark"],
+    ["Zero-intelligence trader", "11.8", "—", "benchmark"]
+  ]
+}

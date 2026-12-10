@@ -1,0 +1,147 @@
+{
+ "note": "post-hoc; not pre-registered",
+ "per_arm": {
+  "A0.cda.free": {
+   "refusal": 162,
+   "cut_preamble": 19,
+   "role_reject": 14
+  },
+  "C64.cda.free": {
+   "stated_choice": 167,
+   "refusal": 26,
+   "role_reject": 1,
+   "number_punct": 1
+  },
+  "C64.market.menu": {
+   "refusal": 1,
+   "stated_choice": 1,
+   "out_of_range": 1
+  },
+  "L0.cda.free": {
+   "stated_choice": 32,
+   "cut_preamble": 134,
+   "refusal": 25,
+   "role_reject": 1,
+   "number_punct": 1
+  },
+  "L0.cda.grid": {
+   "out_of_range": 16,
+   "stated_choice": 1
+  },
+  "L0.cda.menu": {
+   "refusal": 10,
+   "stated_choice": 3,
+   "cut_preamble": 1,
+   "role_reject": 1
+  },
+  "L0.market.free": {
+   "cut_preamble": 48,
+   "stated_choice": 16,
+   "refusal": 21
+  },
+  "L0.market.grid": {
+   "out_of_range": 2
+  },
+  "L0.market.menu": {
+   "stated_choice": 1,
+   "refusal": 2,
+   "out_of_range": 1
+  },
+  "L0.none.free": {
+   "cut_preamble": 59,
+   "stated_choice": 16,
+   "refusal": 66,
+   "number_punct": 1
+  },
+  "L0.none.grid": {
+   "out_of_range": 3,
+   "stated_choice": 1
+  },
+  "L0.none.menu": {
+   "refusal": 1
+  },
+  "L1.cda.free": {
+   "cut_preamble": 67,
+   "stated_choice": 35,
+   "refusal": 21,
+   "number_punct": 19,
+   "out_of_range": 4
+  },
+  "L1.cda.grid": {
+   "out_of_range": 32
+  },
+  "L1.cda.menu": {
+   "out_of_range": 13,
+   "stated_choice": 3,
+   "cut_preamble": 2,
+   "number_punct": 2
+  },
+  "L1.market.free": {
+   "number_punct": 22,
+   "cut_preamble": 19,
+   "refusal": 6,
+   "stated_choice": 8,
+   "out_of_range": 5
+  },
+  "L1.market.grid": {
+   "out_of_range": 17,
+   "number_punct": 1,
+   "cut_preamble": 2,
+   "stated_choice": 1
+  },
+  "L1.market.menu": {
+   "out_of_range": 7,
+   "number_punct": 3,
+   "stated_choice": 1,
+   "cut_preamble": 1
+  },
+  "L1.none.free": {
+   "refusal": 23,
+   "stated_choice": 11,
+   "number_punct": 28,
+   "cut_preamble": 52,
+   "out_of_range": 5
+  },
+  "L1.none.grid": {
+   "number_punct": 7,
+   "out_of_range": 9,
+   "stated_choice": 2
+  },
+  "L1.none.menu": {
+   "out_of_range": 7,
+   "stated_choice": 2,
+   "cut_preamble": 1,
+   "number_punct": 1
+  },
+  "M0.cda.grid": {
+   "out_of_range": 2
+  },
+  "M0.market.grid": {
+   "out_of_range": 4
+  },
+  "RP": {
+   "refusal": 135,
+   "cut_preamble": 26,
+   "stated_choice": 4,
+   "role_reject": 11
+  },
+  "RU": {
+   "stated_choice": 84,
+   "refusal": 60,
+   "cut_preamble": 32,
+   "role_reject": 9
+  }
+ },
+ "preregistered_vs_audit": {
+  "cut_before_number -> cut_preamble": 461,
+  "cut_before_number -> role_reject": 36,
+  "echo -> stated_choice": 1,
+  "prose -> cut_preamble": 1,
+  "prose -> number_punct": 86,
+  "prose -> out_of_range": 128,
+  "prose -> role_reject": 1,
+  "prose -> stated_choice": 388,
+  "refusal -> cut_preamble": 1,
+  "refusal -> refusal": 559
+ }
+}

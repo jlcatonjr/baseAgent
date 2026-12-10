@@ -1,0 +1,6 @@
+model,spacing_5_difference,spacing_1_difference,point_agreement,diagnostic_runs,scope
+gpt-4o-mini,-10.730651317460511,-8.803946723747092,TRUE,30,"point-estimate agreement, not an independent replication"
+gemma-4-31b-it-deepinfra,-3.7827796267884626,-3.7096643601869275,TRUE,30,"point-estimate agreement, not an independent replication"
+gemini-3.1-flash-lite,0.36138219981091524,-3.117821356072131,FALSE,30,"point-estimate agreement, not an independent replication"
+jev-1.13,-5.97451244050573,-3.652633594207783,FALSE,30,"point-estimate agreement, not an independent replication"
+gpt-6-luna,-7.6437083298092015,-10.253270745190651,TRUE,30,"point-estimate agreement, not an independent replication"

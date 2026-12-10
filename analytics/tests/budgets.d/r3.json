@@ -1,0 +1,20 @@
+{
+ "pages": {
+  "r3-notice-stays": {
+   "controls": 19,
+   "aboveFold": 19
+  },
+  "r3-alert-recovers": {
+   "controls": 44,
+   "aboveFold": 26
+  },
+  "r3-replay-title": {
+   "controls": 33,
+   "aboveFold": 27
+  },
+  "r3-market-legend": {
+   "controls": 78,
+   "aboveFold": 27
+  }
+ }
+}

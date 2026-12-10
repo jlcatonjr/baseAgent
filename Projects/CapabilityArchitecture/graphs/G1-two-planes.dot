@@ -1,0 +1,25 @@
+digraph G1 {
+  rankdir=TB; compound=true; labelloc=t; fontname="Helvetica"; fontsize=16;
+  label="G1 — Two confinement planes (do not conflate)";
+  node [shape=box style="rounded,filled" fillcolor=white fontname="Helvetica" fontsize=11];
+  subgraph cluster_OT {
+    label="OPERATING-TEAM PLANE — os-enforced-confinement (metaplan Track 1) — LIVE, verified";
+    style=filled; color="#c6dafc"; fontname="Helvetica-Bold";
+    OTA [label="baseAgent's own agents\n(the team BUILDING the framework)"];
+    OTS [label="macOS Seatbelt sandbox\n.claude/settings.json\nallowWrite = repo; denyWrite = control plane"];
+    OTC [label="Control plane\nagent-privilege switch, approver roster,\nSIGNED decisions log"];
+    OTA -> OTS [label="every Bash/write kernel-confined" fontsize=9];
+    OTS -> OTC [label="denyWrite protects (exact paths)" fontsize=9];
+  }
+  subgraph cluster_MA {
+    label="MODELED-AGENT PLANE — inside the ABM (design)";
+    style=filled; color="#fbcfc9"; fontname="Helvetica-Bold";
+    MAA [label="simulated agents INSIDE the model\neach holds LLM + Goose\nASSUMED ADVERSARIAL"];
+    MAL [label="Layers A / B / C confinement\n(per modeled agent)"];
+    MAA -> MAL [label="confined by layers + OS\n(manager path: mediation-verified)" fontsize=9];
+  }
+  NOTE [label="Same mechanism vocabulary (Seatbelt, WASI, Landlock)\nbut DIFFERENT threat models:\noperating team cooperative-by-default; modeled agent hostile"
+        shape=note fillcolor="#fff3c4"];
+  OTA -> NOTE [style=dashed dir=none];
+  NOTE -> MAA [style=dashed dir=none];
+}

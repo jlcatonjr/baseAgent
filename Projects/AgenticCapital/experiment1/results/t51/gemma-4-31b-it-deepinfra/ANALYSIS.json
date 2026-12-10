@@ -1,0 +1,521 @@
+{
+ "analysis_code": "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368",
+ "cohort": 1,
+ "collapse_sensitivity": {
+  "C1": {
+   "probability_unseen": 0.10945332895323581,
+   "sensitive": "True",
+   "tipping_share": 0.02187966089953904
+  },
+  "C7": {
+   "LS-B": {
+    "probability_unseen": 2.625154230543338e-08,
+    "sensitive": "False",
+    "tipping_share": 0.16016968285701452
+   },
+   "sensitive": false
+  }
+ },
+ "contrasts": {
+  "C1": {
+   "classification": "equivalent",
+   "delta": 0.02,
+   "diff": 0.005547058823529417,
+   "directional_interval": [
+    0.00041876677669903505,
+    0.010082143385027149
+   ],
+   "equivalence_interval": [
+    0.0009586773302040314,
+    0.009778861010590226
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 100,
+   "n_llm_undefined": 0,
+   "se": 0.0017249892093638387,
+   "welch_directional_interval": [
+    0.0007526529650414455,
+    0.010341464682017475
+   ]
+  },
+  "C2": {
+   "classification": "equivalent",
+   "delta": 2.0,
+   "diff": -0.323725295813555,
+   "directional_interval": [
+    -0.5661022074952607,
+    -0.05063765570309242
+   ],
+   "equivalence_interval": [
+    -0.5453575722179478,
+    -0.07218926398716713
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 100,
+   "n_llm_undefined": 0,
+   "se": 0.0914310903210362,
+   "welch_directional_interval": [
+    -0.577677025165618,
+    -0.06977356646149196
+   ]
+  },
+  "C3": {
+   "classification": "unresolved",
+   "delta": 0.02,
+   "diff": 0.018431212121212123,
+   "directional_interval": [
+    0.008421621545992625,
+    0.027975879926002853
+   ],
+   "equivalence_interval": [
+    0.009000685404527137,
+    0.02704806376767896
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 90,
+   "n_llm_undefined": 0,
+   "se": 0.0035159046822399887,
+   "welch_directional_interval": [
+    0.008639599727473642,
+    0.02822282451495061
+   ]
+  },
+  "C4": {
+   "classification": "equivalent",
+   "delta": 2.0,
+   "diff": 0.16315133871552634,
+   "directional_interval": [
+    -0.22680412235611125,
+    0.5933798962659269
+   ],
+   "equivalence_interval": [
+    -0.19537210365611268,
+    0.5559617979113803
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 90,
+   "n_llm_undefined": 0,
+   "se": 0.1493427920987365,
+   "welch_directional_interval": [
+    -0.25340115966916377,
+    0.5797038371002164
+   ]
+  },
+  "C5": {
+   "activity_safeguard": true,
+   "classification": "adds",
+   "diff": -3.7827796267884617,
+   "dispersion_safeguard": true,
+   "interval": [
+    -4.22588733560017,
+    -3.339375857832418
+   ],
+   "kind": "directional",
+   "level": 0.00625,
+   "material": 5.0,
+   "method": "bootstrap-t",
+   "runs": 60,
+   "runs_trading": 60,
+   "se": 0.1587325891963479
+  },
+  "C6": {
+   "classification": "disciplined",
+   "kind": "bounds",
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.0,
+     "llm_n": 62,
+     "llm_ucb": 0.08884060997315552,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.19817375795392522,
+     "ziu_mean": 0.2420950824799657
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.0007501875468867217,
+     "llm_n": 62,
+     "llm_ucb": 0.09287533224485796,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.7676581949162188,
+     "ziu_mean": 0.8119333333333333
+    }
+   },
+   "runs": 62,
+   "runs_trading": 62,
+   "tau": 0.1
+  },
+  "C7": {
+   "classification": "materially higher",
+   "delta": 0.02,
+   "diff": 0.1839754901960784,
+   "direction": "Tier B minus Tier A",
+   "directional_interval": [
+    0.17342763841244008,
+    0.1937389812078127
+   ],
+   "equivalence_interval": [
+    0.17409824216298686,
+    0.19304072181198098
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 100,
+   "n_llm": 100,
+   "n_llm_undefined": 0,
+   "se": 0.0037522883721586493,
+   "welch_directional_interval": [
+    0.17355942574558986,
+    0.19439155464656716
+   ]
+  },
+  "C8": {
+   "classification": "not shown",
+   "kind": "all_controls",
+   "level": 0.00625,
+   "per_control": {
+    "GD": {
+     "diff": -0.02201666666666667,
+     "lower": -0.026906528762460073,
+     "method": "bootstrap-t"
+    },
+    "TAKE": {
+     "diff": 0.07485539215686275,
+     "lower": 0.06948831941359791,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": 0.058779411764705886,
+     "lower": 0.05029565467451198,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.09177794117647059,
+     "lower": 0.08393490438684707,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": 0.012310294117647065,
+     "lower": 0.0067312508764997385,
+     "method": "bootstrap-t"
+    }
+   }
+  }
+ },
+ "expected_service": {
+  "model": "google/gemma-4-31b-it",
+  "model_aliases": [],
+  "provider": "DeepInfra",
+  "provider_aliases": []
+ },
+ "exploratory": false,
+ "final_comparator_block": {
+  "code_sha": "c9c048d06e5b9880f84edae36bb460ed4352d29767e76413cf1c94d2afca2734",
+  "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v19_runs.jsonl.gz",
+  "runs_per_cell": 1000,
+  "runs_sha256": "e5506bd5e183eec98deb87c6aed03b711e5626adaef26eaf06068b5e31e28964",
+  "seeds": "300001-301000",
+  "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v19.json",
+  "summary_sha256": "6782d45ef8b87d1b08b04fd1c21afb329cf799244b0729ae82058e7f39e828dd"
+ },
+ "incomplete_cells": {},
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "interaction": {
+  "ci95": [
+   -0.850376498291156,
+   -0.8355249564843025
+  ],
+  "estimate": -0.8429507273877292,
+  "note": "descriptive; outside the family"
+ },
+ "labels": {
+  "LL-B": "price: adds",
+  "LS-B": "follows [sensitive to the specified unseen-collapse scenario]",
+  "LS-B against the informed controls": "not shown",
+  "LS-U": "discipline: disciplined",
+  "LT-B": "follows on price; efficiency unresolved",
+  "Tier B minus Tier A (LS-B against LS-A)": "materially higher"
+ },
+ "lower_tail": {
+  "LL-B": {
+   "mean": 0.9777447744774478,
+   "minimum": 0.9584158415841584,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 0
+  },
+  "LS-A": {
+   "mean": 0.7739313725490196,
+   "minimum": 0.6936274509803921,
+   "n": 100,
+   "runs_below_comparator_1st_percentile": 100
+  },
+  "LS-B": {
+   "mean": 0.9579068627450981,
+   "minimum": 0.9205882352941176,
+   "n": 100,
+   "runs_below_comparator_1st_percentile": 0
+  },
+  "LS-U": {
+   "mean": 0.9220271979759646,
+   "minimum": 0.8607843137254902,
+   "n": 62,
+   "runs_below_comparator_1st_percentile": 16
+  },
+  "LT-B": {
+   "mean": 0.9123939393939394,
+   "minimum": 0.8209090909090909,
+   "n": 90,
+   "runs_below_comparator_1st_percentile": 0
+  }
+ },
+ "model": {
+  "frequency_penalty": 0,
+  "max_tokens": 8,
+  "min_p": 0,
+  "presence_penalty": 0,
+  "provider": "deepinfra/fp8",
+  "reasoning": {
+   "enabled": false
+  },
+  "seed_policy": {
+   "rule": "call-identity-v1-int31"
+  },
+  "slug": "google/gemma-4-31b-it",
+  "temperature": 1.0,
+  "top_k": 0,
+  "top_p": 1
+ },
+ "pilot_runs_excluded": 50,
+ "plan_sha": "01d931e1f23357b6d7f18b39f7b786b798b4da7aaeeae0ef5134e3ccab064801",
+ "robustness": {
+  "cells": {
+   "LL-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   },
+   "LS-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   },
+   "LT-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   }
+  },
+  "labels": {
+   "C1": "agrees at T=0",
+   "C2": "agrees at T=0",
+   "C3": "no T=1 claim to qualify; the T=0 result is description",
+   "C4": "agrees at T=0",
+   "C5": "agrees at T=0",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell",
+   "C8": "no T=1 claim to qualify; the T=0 result is description"
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+  "t0_classifications": {
+   "C1": {
+    "classification": "equivalent",
+    "delta": 0.02,
+    "diff": 0.009167973856209153,
+    "directional_interval": [
+     0.003726781268698078,
+     0.014571487358799932
+    ],
+    "equivalence_interval": [
+     0.0042033946194463215,
+     0.013987765643153446
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.0018842388141528158,
+    "welch_directional_interval": [
+     0.003864900942340985,
+     0.014471046770077326
+    ]
+   },
+   "C2": {
+    "classification": "equivalent",
+    "delta": 2.0,
+    "diff": -0.11570254486752019,
+    "directional_interval": [
+     -0.47135259901169374,
+     0.2969175643625262
+    ],
+    "equivalence_interval": [
+     -0.44690700207148654,
+     0.24749124134600092
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.13578172108683123,
+    "welch_directional_interval": [
+     -0.4989249521996084,
+     0.26751986246456805
+    ]
+   },
+   "C3": {
+    "classification": "unresolved",
+    "delta": 0.02,
+    "diff": 0.014522121212121219,
+    "directional_interval": [
+     0.0032334323975948993,
+     0.026129061890283176
+    ],
+    "equivalence_interval": [
+     0.00448910280824681,
+     0.025221034308478493
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.004040668174030753,
+    "welch_directional_interval": [
+     0.003139898447876672,
+     0.025904343976365634
+    ]
+   },
+   "C4": {
+    "classification": "equivalent",
+    "delta": 2.0,
+    "diff": 0.10184314722359566,
+    "directional_interval": [
+     -0.39406459013824774,
+     0.7210169526236582
+    ],
+    "equivalence_interval": [
+     -0.3494425522418764,
+     0.6612215746968144
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.1957702411122035,
+    "welch_directional_interval": [
+     -0.4512471320705407,
+     0.654933426517732
+    ]
+   },
+   "C5": {
+    "activity_safeguard": true,
+    "classification": "adds",
+    "diff": -4.032651894522147,
+    "dispersion_safeguard": true,
+    "interval": [
+     -4.45153278255403,
+     -3.543099142066188
+    ],
+    "kind": "directional",
+    "level": 0.00625,
+    "material": 5.0,
+    "method": "bootstrap-t",
+    "runs": 60,
+    "runs_trading": 60,
+    "se": 0.15649218309262394
+   },
+   "C8": {
+    "classification": "not shown",
+    "kind": "all_controls",
+    "level": 0.00625,
+    "per_control": {
+     "GD": {
+      "diff": -0.018395751633986934,
+      "lower": -0.023569162404375166,
+      "method": "bootstrap-t"
+     },
+     "TAKE": {
+      "diff": 0.0784763071895425,
+      "lower": 0.07294266465586242,
+      "method": "bootstrap-t"
+     },
+     "ZIP": {
+      "diff": 0.06240032679738562,
+      "lower": 0.05381534639353128,
+      "method": "bootstrap-t"
+     },
+     "ZIP-posted": {
+      "diff": 0.09539885620915033,
+      "lower": 0.08711332486646409,
+      "method": "bootstrap-t"
+     },
+     "ZIP-tuned": {
+      "diff": 0.015931209150326794,
+      "lower": 0.009720823961533006,
+      "method": "bootstrap-t"
+     }
+    }
+   }
+  },
+  "t0_screen": {
+   "cutoff": 6,
+   "outcome": "passed",
+   "passed": true,
+   "prompts": 240,
+   "unusable": 0
+  }
+ },
+ "runs_of_other_cohorts_excluded": 0,
+ "runtime": {
+  "numpy": "2.4.6",
+  "python": "3.11.15",
+  "scipy": "1.17.1"
+ },
+ "side_runs": {
+  "extensions": {},
+  "finer_grid": {
+   "agree": true,
+   "d_spacing_1": -3.7096643601869275,
+   "d_spacing_5": -3.7827796267884626,
+   "note": "point-estimate agreement, not an independent replication",
+   "planned": 30,
+   "runs": 30
+  },
+  "note": "reported beside the family, never inside it",
+  "robustness": {
+   "LL-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   },
+   "LS-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   },
+   "LT-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   }
+  }
+ }
+}

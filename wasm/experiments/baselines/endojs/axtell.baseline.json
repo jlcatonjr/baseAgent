@@ -1,0 +1,114 @@
+{
+  "model": "axtell",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-09T01:11:08.880Z",
+  "params": {
+    "n": 400
+  },
+  "ticks": 40,
+  "seeds": [
+    1,
+    7,
+    42
+  ],
+  "representative_trace": "traces/endojs-axtell.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 1,
+      "ticks": 40,
+      "final_scalars": {
+        "n_firms": 143,
+        "mean_firm_size": 2.7972,
+        "largest_firm_size": 27,
+        "mean_effort": 0.2983,
+        "free_rider_share": 0.5225,
+        "total_output": 344.7995
+      },
+      "asks": 16000,
+      "steps": 16000,
+      "rng_draws": 0,
+      "series_digest": "b52d3f538db3d1c6",
+      "assertions": [
+        {
+          "name": "right-skew: largest >= 3x mean firm size",
+          "pass": true
+        },
+        {
+          "name": "free-riding emerges (share > 0)",
+          "pass": true
+        },
+        {
+          "name": "consolidation: n_firms < agents",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 40,
+      "final_scalars": {
+        "n_firms": 168,
+        "mean_firm_size": 2.381,
+        "largest_firm_size": 14,
+        "mean_effort": 0.3409,
+        "free_rider_share": 0.4625,
+        "total_output": 335.9919
+      },
+      "asks": 16000,
+      "steps": 16000,
+      "rng_draws": 0,
+      "series_digest": "cdefd2658cb25a20",
+      "assertions": [
+        {
+          "name": "right-skew: largest >= 3x mean firm size",
+          "pass": true
+        },
+        {
+          "name": "free-riding emerges (share > 0)",
+          "pass": true
+        },
+        {
+          "name": "consolidation: n_firms < agents",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "ticks": 40,
+      "final_scalars": {
+        "n_firms": 147,
+        "mean_firm_size": 2.7211,
+        "largest_firm_size": 58,
+        "mean_effort": 0.2959,
+        "free_rider_share": 0.53,
+        "total_output": 413.281
+      },
+      "asks": 16000,
+      "steps": 16000,
+      "rng_draws": 0,
+      "series_digest": "c5921510cd1989dc",
+      "assertions": [
+        {
+          "name": "right-skew: largest >= 3x mean firm size",
+          "pass": true
+        },
+        {
+          "name": "free-riding emerges (share > 0)",
+          "pass": true
+        },
+        {
+          "name": "consolidation: n_firms < agents",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}

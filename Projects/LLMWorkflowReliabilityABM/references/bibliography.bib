@@ -1,0 +1,505 @@
+% Bibliography — Reliability of LLMs in an ABM decision-workflow
+% baseAgent :: Projects/LLMWorkflowReliabilityABM/
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries arXiv ids / DOIs.
+% Prepared: 2026-09-16. Author: Claude (Opus 4.8, ResearchTeam literature-review / primary-producer
+% role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   ARXIV-VERIFIED  = arXiv id + title + authors + year confirmed via the arXiv API (export.arxiv.org)
+%                     on 2026-09-16 (title searched; the returned entry's metadata is recorded verbatim).
+%   XREF-VERIFIED   = DOI + title confirmed live via the CrossRef REST API (api.crossref.org/works) on
+%                     2026-09-16 (title searched; DOI used only where the returned title MATCHED).
+%   REUSED-VERBATIM = entry copied verbatim from an already-verified sibling baseAgent bibliography; the
+%                     source-of-record project is named below. No new external claim is introduced.
+%
+% PROVENANCE (anti-fabrication, Constitutional Rule 5 + C-4). Every entry here is either (a) resolved
+% live this session against arXiv/CrossRef with its metadata recorded verbatim from the API response, or
+% (b) copied verbatim from a sibling project's verified bib. Ported entries and their source-of-record:
+%   Schelling1971, EpsteinAxtell1996, gode1993allocative, axtell-emergence-of-firms, park2023generative,
+%   yao2022react, shinn2023reflexion, li2023econagent
+%       <- Projects/AgentHarnessExperiments/references/bibliography.bib (itself sourced from
+%          ABMComputation / LLMAgentStrategies / DistributedGeneticAlgorithms, verified there).
+% All other entries were retrieved and verified fresh this session (2026-09-16).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). WELL-FORMED != RESOLVED. A resolving arXiv id or
+% DOI establishes that a source EXISTS and says roughly what its title/abstract claims — never that it
+% supports the SPECIFIC claim a citation attaches to it. A citation is navigation for a human to
+% confirm, not proof. Nothing below is fabricated; any source that could not be resolved this session
+% was EXCLUDED rather than guessed (e.g. a "tau-bench" and a "Generative Agent-Based Modeling" title
+% search returned no clean match and were dropped).
+
+% ==================================================================================================
+% 1. CANONICAL ABM ANCHORS — the four models the baseAgent harness attaches to (REUSED-VERBATIM)
+% ==================================================================================================
+
+@article{Schelling1971,
+  author  = {Schelling, Thomas C.},
+  title   = {Dynamic Models of Segregation},
+  journal = {The Journal of Mathematical Sociology},
+  volume  = {1},
+  number  = {2},
+  pages   = {143--186},
+  year    = {1971},
+  doi     = {10.1080/0022250X.1971.9989794},
+  url     = {https://doi.org/10.1080/0022250X.1971.9989794},
+  note    = {PRIMARY. REUSED-VERBATIM from Projects/AgentHarnessExperiments (XREF-VERIFIED there,
+             2026-08-27). Founding demonstration that macro segregation emerges from micro agents with
+             mild same-neighbour preferences — the canonical bounded-agent model.}
+}
+
+@book{EpsteinAxtell1996,
+  author    = {Epstein, Joshua M. and Axtell, Robert L.},
+  title     = {Growing Artificial Societies: Social Science from the Bottom Up},
+  publisher = {Brookings Institution Press / The MIT Press},
+  address   = {Washington, DC / Cambridge, MA},
+  series    = {Complex Adaptive Systems},
+  year      = {1996},
+  isbn      = {9780262550253},
+  url       = {https://direct.mit.edu/books/monograph/2503/Growing-Artificial-SocietiesSocial-Science-from},
+  note      = {PRIMARY. REUSED-VERBATIM from Projects/AgentHarnessExperiments (MIT Press catalog + ISBN,
+               2026-08-27). The Sugarscape program: the archetypal multi-agent framework of simple,
+               trusted, homogeneous-rule agents on a spatial grid.}
+}
+
+@article{gode1993allocative,
+  author  = {Gode, Dhananjay K. and Sunder, Shyam},
+  title   = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal = {Journal of Political Economy},
+  year    = {1993},
+  volume  = {101},
+  number  = {1},
+  pages   = {119--137},
+  doi     = {10.1086/261868},
+  url     = {https://doi.org/10.1086/261868},
+  note    = {PRIMARY. REUSED-VERBATIM from Projects/AgentHarnessExperiments (XREF-VERIFIED there,
+             10.1086/261868). The zero-intelligence (ZI) traders result the baseAgent ZI model implements.}
+}
+
+@techreport{axtell-emergence-of-firms,
+  author      = {Axtell, Robert},
+  title       = {The Emergence of Firms in a Population of Agents: Local Increasing Returns, Unstable Nash Equilibria, and Power Law Size Distributions},
+  year        = {1999},
+  institution = {Brookings Institution, Center on Social and Economic Dynamics},
+  type        = {Working Paper},
+  number      = {3},
+  url         = {https://www.brookings.edu/wp-content/uploads/2016/06/firms.pdf},
+  note        = {REUSED-VERBATIM from Projects/AgentHarnessExperiments (CORPUS-GROUNDED there; working
+                 paper, NO DOI; the url is a Brookings-hosted descriptive locator). The Axtell firm
+                 model the baseAgent AxtellModel implements.}
+}
+
+% ==================================================================================================
+% 2. STREAM 2 — LLM / GENERATIVE AGENTS IN AGENT-BASED & SOCIAL SIMULATION
+% ==================================================================================================
+
+@misc{park2023generative,
+  author        = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  title         = {Generative Agents: Interactive Simulacra of Human Behavior},
+  year          = {2023},
+  eprint        = {2304.03442},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.HC},
+  doi           = {10.1145/3586183.3606763},
+  url           = {https://arxiv.org/abs/2304.03442},
+  note          = {PRIMARY (UIST 2023). REUSED-VERBATIM from Projects/AgentHarnessExperiments; DOI
+                   10.1145/3586183.3606763 additionally XREF-VERIFIED 2026-09-16. Memory-stream +
+                   reflection + planning architecture for believable simulated agents.}
+}
+
+@article{argyle2023oneofmany,
+  author  = {Argyle, Lisa P. and Busby, Ethan C. and Fulda, Nancy and Gubler, Joshua R. and Rytting, Christopher and Wingate, David},
+  title   = {Out of One, Many: Using Language Models to Simulate Human Samples},
+  journal = {Political Analysis},
+  year    = {2023},
+  volume  = {31},
+  number  = {3},
+  pages   = {337--351},
+  doi     = {10.1017/pan.2023.2},
+  url     = {https://doi.org/10.1017/pan.2023.2},
+  note    = {PRIMARY (Political Analysis). XREF-VERIFIED 2026-09-16 (10.1017/pan.2023.2, exact-title
+             match). Abstract proposes LLMs as effective proxies for specific human sub-populations and
+             characterizes the model's biases as fine-grained rather than a uniform property. (The
+             paper's own key term "algorithmic fidelity" was NOT in the retrieved abstract; not quoted.)}
+}
+
+@techreport{horton2023homosilicus,
+  author      = {Horton, John J. and Filippas, Apostolos and Manning, Benjamin S.},
+  title       = {Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?},
+  year        = {2023},
+  institution = {National Bureau of Economic Research},
+  type        = {NBER Working Paper},
+  number      = {31122},
+  doi         = {10.3386/w31122},
+  url         = {https://doi.org/10.3386/w31122},
+  note        = {PRIMARY (NBER WP 31122; also arXiv 2301.07543). XREF-VERIFIED 2026-09-16 (exact-title
+                 match). Endows LLMs with preferences/information and explores their behaviour as
+                 "Homo silicus" replications of classic behavioural-economics experiments.}
+}
+
+@misc{aher2023turingexp,
+  author        = {Aher, Gati and Arriaga, Rosa I. and Kalai, Adam Tauman},
+  title         = {Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies},
+  year          = {2022},
+  eprint        = {2208.10264},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2208.10264},
+  note          = {PRIMARY (ICML 2023; venue via arXiv comment field, 2026-09-16). ARXIV-VERIFIED 2026-09-16. Introduces "Turing
+                   Experiments" and explicitly reports that LLM simulations can reveal CONSISTENT
+                   DISTORTIONS of the human behaviour being simulated.}
+}
+
+@inproceedings{park2022socialsimulacra,
+  author    = {Park, Joon Sung and Popowski, Lindsay and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  title     = {Social Simulacra: Creating Populated Prototypes for Social Computing Systems},
+  booktitle = {Proceedings of the 35th Annual ACM Symposium on User Interface Software and Technology (UIST)},
+  year      = {2022},
+  doi       = {10.1145/3526113.3545616},
+  url       = {https://doi.org/10.1145/3526113.3545616},
+  note      = {PRIMARY (UIST 2022). XREF-VERIFIED 2026-09-16 (exact-title match). LLM-generated
+               populated social prototypes for design-time evaluation of social systems.}
+}
+
+@misc{tornberg2023socialmedia,
+  author        = {T{\"o}rnberg, Petter and Valeeva, Diliara and Uitermark, Justus and Bail, Christopher},
+  title         = {Simulating Social Media Using Large Language Models to Evaluate Alternative News Feed Algorithms},
+  year          = {2023},
+  eprint        = {2310.05984},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SI},
+  url           = {https://arxiv.org/abs/2310.05984},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16. LLM-agent social-media simulation used to
+                   compare news-feed ranking algorithms.}
+}
+
+@misc{li2023econagent,
+  author        = {Li, Nian and Gao, Chen and Li, Mingyu and Li, Yong and Liao, Qingmin},
+  title         = {{EconAgent}: Large Language Model-Empowered Agents for Simulating Macroeconomic Activities},
+  year          = {2023},
+  eprint        = {2310.10436},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2310.10436},
+  note          = {PRIMARY (ACL 2024). REUSED-VERBATIM from Projects/AgentHarnessExperiments
+                   (ARXIV-VERIFIED there). LLM households/firms making work + consumption decisions.}
+}
+
+@misc{piao2025agentsociety,
+  author        = {Piao, Jinghua and Yan, Yuwei and Zhang, Jun and Li, Nian and Yan, Junbo and Lan, Xiaochong and Lu, Zhihong and Zheng, Zhiheng and Wang, Jing Yi and Zhou, Di and Gao, Chen and Xu, Fengli and Zhang, Fang and Rong, Ke and Su, Jun and Li, Yong},
+  title         = {{AgentSociety}: Large-Scale Simulation of {LLM}-Driven Generative Agents Advances Understanding of Human Behaviors and Society},
+  year          = {2025},
+  eprint        = {2502.08691},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2502.08691},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16. A large-scale (10k+ agent) LLM-driven social
+                   simulation platform — evidence of the scale at which reliability/cost of per-agent
+                   LLM decisions becomes load-bearing.}
+}
+
+@misc{xie2024trust,
+  author        = {Xie, Chengxing and Chen, Canyu and Jia, Feiran and Ye, Ziyu and Lai, Shiyang and Shu, Kai and Gu, Jindong and Bibi, Adel and Hu, Ziniu and Jurgens, David and Evans, James and Torr, Philip and Ghanem, Bernard and Li, Guohao},
+  title         = {Can Large Language Model Agents Simulate Human Trust Behavior?},
+  year          = {2024},
+  eprint        = {2402.04559},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  doi           = {10.52202/079017-0501},
+  url           = {https://arxiv.org/abs/2402.04559},
+  note          = {PRIMARY (NeurIPS 2024). ARXIV-VERIFIED + XREF-VERIFIED 2026-09-16 (CrossRef
+                   10.52202/079017-0501, exact-title match). Asks the validity question directly —
+                   whether LLM agents reproduce a specific human behaviour (trust).}
+}
+
+% ==================================================================================================
+% 3. STREAM 1 — AGENT-WORKFLOW RELIABILITY (reasoning, tool use, planning, agent benchmarks, limits)
+% ==================================================================================================
+
+@misc{wei2022cot,
+  author        = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Ichter, Brian and Xia, Fei and Chi, Ed and Le, Quoc and Zhou, Denny},
+  title         = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  year          = {2022},
+  eprint        = {2201.11903},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2201.11903},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16. No peer-reviewed venue asserted: arXiv carries no
+                   comment/journal_ref for this id and CrossRef returned no matching record this session
+                   (widely published as NeurIPS 2022, but NOT confirmed here). Abstract: intermediate
+                   reasoning steps ("chain of thought") "significantly improve" complex reasoning.}
+}
+
+@misc{wang2022selfconsistency,
+  author        = {Wang, Xuezhi and Wei, Jason and Schuurmans, Dale and Le, Quoc and Chi, Ed and Narang, Sharan and Chowdhery, Aakanksha and Zhou, Denny},
+  title         = {Self-Consistency Improves Chain of Thought Reasoning in Language Models},
+  year          = {2022},
+  eprint        = {2203.11171},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2203.11171},
+  note          = {PRIMARY (ICLR 2023; venue via arXiv comment field "Published at ICLR 2023",
+                   2026-09-16). ARXIV-VERIFIED 2026-09-16 — TITLE-ONLY (no abstract retrieved this
+                   session). Title asserts self-consistency IMPROVES chain-of-thought reasoning; the
+                   internal mechanism is not claimed here beyond the title (pending full-text read).}
+}
+
+@misc{yao2022react,
+  author        = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  title         = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  year          = {2022},
+  eprint        = {2210.03629},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2210.03629},
+  note          = {PRIMARY (ICLR 2023). REUSED-VERBATIM from Projects/AgentHarnessExperiments
+                   (ARXIV-VERIFIED there). Interleaved reasoning + acting loop — the canonical agent
+                   scaffold.}
+}
+
+@misc{yao2023tot,
+  author        = {Yao, Shunyu and Yu, Dian and Zhao, Jeffrey and Shafran, Izhak and Griffiths, Thomas L. and Cao, Yuan and Narasimhan, Karthik},
+  title         = {Tree of Thoughts: Deliberate Problem Solving with Large Language Models},
+  year          = {2023},
+  eprint        = {2305.10601},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.52202/075280-0517},
+  url           = {https://arxiv.org/abs/2305.10601},
+  note          = {PRIMARY (NeurIPS 2023; CrossRef 10.52202/075280-0517). ARXIV-VERIFIED + XREF-VERIFIED
+                   2026-09-16. Search over reasoning branches — added deliberation to raise reliability.}
+}
+
+@misc{shinn2023reflexion,
+  author        = {Shinn, Noah and Cassano, Federico and Berman, Edward and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu},
+  title         = {Reflexion: Language Agents with Verbal Reinforcement Learning},
+  year          = {2023},
+  eprint        = {2303.11366},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2303.11366},
+  note          = {PRIMARY (NeurIPS 2023). REUSED-VERBATIM from Projects/AgentHarnessExperiments
+                   (ARXIV-VERIFIED there). Verbal self-reflection on failed trajectories into episodic
+                   memory — an error-recovery scaffold.}
+}
+
+@misc{schick2023toolformer,
+  author        = {Schick, Timo and Dwivedi-Yu, Jane and Dess{\`i}, Roberto and Raileanu, Roberta and Lomeli, Maria and Zettlemoyer, Luke and Cancedda, Nicola and Scialom, Thomas},
+  title         = {Toolformer: Language Models Can Teach Themselves to Use Tools},
+  year          = {2023},
+  eprint        = {2302.04761},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.52202/075280-2997},
+  url           = {https://arxiv.org/abs/2302.04761},
+  note          = {PRIMARY (NeurIPS 2023; CrossRef 10.52202/075280-2997). ARXIV-VERIFIED + XREF-VERIFIED
+                   2026-09-16. Abstract states LMs "struggle with basic functionality, such as
+                   arithmetic or factual lookup, where much simpler and smaller models excel" and shows
+                   they can learn to call external TOOLS — the direct external anchor for this project's
+                   "math via tools" finding.}
+}
+
+@misc{jimenez2024swebench,
+  author        = {Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},
+  title         = {{SWE-bench}: Can Language Models Resolve Real-World {GitHub} Issues?},
+  year          = {2023},
+  eprint        = {2310.06770},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2310.06770},
+  note          = {PRIMARY (ICLR 2024; arXiv comment field "ICLR 2024"). ARXIV-VERIFIED 2026-09-16.
+                   Abstract: a "rich, sustainable, and challenging testbed" of 2,294 problems from real
+                   GitHub issues + pull requests. (Resolution-rate figures NOT retrieved this session; not
+                   asserted.)}
+}
+
+@misc{liu2023agentbench,
+  author        = {Liu, Xiao and Yu, Hao and Zhang, Hanchen and Xu, Yifan and Lei, Xuanyu and Lai, Hanyu and Gu, Yu and Ding, Hangliang and Men, Kaiwen and Yang, Kejuan and Zhang, Shudan and Deng, Xiang and Zeng, Aohan and Du, Zhengxiao and Zhang, Chenhui and Shen, Sheng and Zhang, Tianjun and Su, Yu and Sun, Huan and Huang, Minlie and Dong, Yuxiao and Tang, Jie},
+  title         = {{AgentBench}: Evaluating {LLMs} as Agents},
+  year          = {2023},
+  eprint        = {2308.03688},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2308.03688},
+  note          = {PRIMARY (ICLR 2024; venue via arXiv comment field, 2026-09-16). ARXIV-VERIFIED 2026-09-16. 8 interactive
+                   environments for LLM-as-agent; reports a large gap between top commercial and
+                   open-source models on multi-step decision-making.}
+}
+
+@misc{mialon2023gaia,
+  author        = {Mialon, Gr{\'e}goire and Fourrier, Cl{\'e}mentine and Swift, Craig and Wolf, Thomas and LeCun, Yann and Scialom, Thomas},
+  title         = {{GAIA}: a benchmark for General {AI} Assistants},
+  year          = {2023},
+  eprint        = {2311.12983},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2311.12983},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (arXiv carries no venue comment/journal_ref for
+                   this id; ICLR-2024 not confirmed this session). Tasks "conceptually simple for humans
+                   yet challenging for most advanced AIs"; the abstract reports human 92% vs. 15% for
+                   GPT-4 with plugins — a headline reliability gap on tool-use tasks.}
+}
+
+@misc{valmeekam2023planning,
+  author        = {Valmeekam, Karthik and Marquez, Matthew and Sreedharan, Sarath and Kambhampati, Subbarao},
+  title         = {On the Planning Abilities of Large Language Models: A Critical Investigation},
+  year          = {2023},
+  eprint        = {2305.15771},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2305.15771},
+  note          = {PRIMARY (NeurIPS 2023; venue via arXiv comment field, 2026-09-16). ARXIV-VERIFIED 2026-09-16. Systematic study
+                   finding LLMs are weak at autonomously generating valid plans, and better used as
+                   heuristic guidance for external verifiers/planners.}
+}
+
+@misc{dziri2023faithfate,
+  author        = {Dziri, Nouha and Lu, Ximing and Sclar, Melanie and Li, Xiang Lorraine and Jiang, Liwei and Lin, Bill Yuchen and West, Peter and Bhagavatula, Chandra and Le Bras, Ronan and Hwang, Jena D. and Sanyal, Soumya and Welleck, Sean and Ren, Xiang and Ettinger, Allyson and Harchaoui, Zaid and Choi, Yejin},
+  title         = {Faith and Fate: Limits of Transformers on Compositionality},
+  year          = {2023},
+  eprint        = {2305.18654},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  doi           = {10.52202/075280-3081},
+  url           = {https://arxiv.org/abs/2305.18654},
+  note          = {PRIMARY (NeurIPS 2023; CrossRef 10.52202/075280-3081). ARXIV-VERIFIED + XREF-VERIFIED
+                   2026-09-16. Transformers "show failures on surprisingly trivial problems"; studies
+                   compositional tasks incl. multi-digit multiplication — the mechanistic anchor for why
+                   arithmetic-bearing rules are unreliable for LLMs.}
+}
+
+@misc{huang2023selfcorrect,
+  author        = {Huang, Jie and Chen, Xinyun and Mishra, Swaroop and Zheng, Huaixiu Steven and Yu, Adams Wei and Song, Xinying and Zhou, Denny},
+  title         = {Large Language Models Cannot Self-Correct Reasoning Yet},
+  year          = {2023},
+  eprint        = {2310.01798},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2310.01798},
+  note          = {PRIMARY (ICLR 2024; venue via arXiv comment field, 2026-09-16). ARXIV-VERIFIED 2026-09-16. Finds intrinsic
+                   self-correction of reasoning without external feedback does not reliably help and can
+                   hurt — bounding "the agent fixes its own mistakes" hopes.}
+}
+
+@article{jin2024reasoningsteplength,
+  author  = {Jin, Mingyu and Yu, Qinkai and Shu, Dong and Zhao, Haiyan and Hua, Wenyue and Meng, Yanda and Zhang, Yongfeng and Du, Mengnan},
+  title   = {The Impact of Reasoning Step Length on Large Language Models},
+  journal = {Findings of the Association for Computational Linguistics: ACL 2024},
+  year    = {2024},
+  doi     = {10.18653/v1/2024.findings-acl.108},
+  url     = {https://doi.org/10.18653/v1/2024.findings-acl.108},
+  note    = {PRIMARY (ACL 2024 Findings). XREF-VERIFIED 2026-09-16 (exact-title match; also arXiv
+             2401.04925). Empirically links reasoning-chain length to CoT effectiveness — reliability is
+             sensitive to how the workflow is presented.}
+}
+
+@misc{xie2024travelplanner,
+  author        = {Xie, Jian and Zhang, Kai and Chen, Jiangjie and Zhu, Tinghui and Lou, Renze and Tian, Yuandong and Xiao, Yanghua and Su, Yu},
+  title         = {{TravelPlanner}: A Benchmark for Real-World Planning with Language Agents},
+  year          = {2024},
+  eprint        = {2402.01622},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2402.01622},
+  note          = {PRIMARY (ICML 2024; venue via arXiv comment field, 2026-09-16). ARXIV-VERIFIED 2026-09-16. A constrained
+                   real-world planning benchmark on which language agents score very low — reliability
+                   collapses as multi-constraint workflow complexity rises.}
+}
+
+% ==================================================================================================
+% 4. METHODS ANCHORS (statistics for the protocol — component 02)
+% ==================================================================================================
+
+@article{benjamini1995fdr,
+  author  = {Benjamini, Yoav and Hochberg, Yosef},
+  title   = {Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  year    = {1995},
+  volume  = {57},
+  number  = {1},
+  pages   = {289--300},
+  doi     = {10.1111/j.2517-6161.1995.tb02031.x},
+  url     = {https://doi.org/10.1111/j.2517-6161.1995.tb02031.x},
+  note    = {PRIMARY (JRSS B). XREF-VERIFIED 2026-09-16 (10.1111/j.2517-6161.1995.tb02031.x, exact-title
+             match). The false-discovery-rate correction used to control multiplicity across the
+             protocol's exploratory (ABM x tier x condition) grid.}
+}
+
+% ==================================================================================================
+% 5. INSTRUCTION / RULE-FOLLOWING & AGENT-RELIABILITY MEASUREMENT (the closest published analogs to
+%    this project's per-decision rule-following measurement) — added 2026-09-16
+% ==================================================================================================
+
+@misc{zhou2023ifeval,
+  author        = {Zhou, Jeffrey and Lu, Tianjian and Mishra, Swaroop and Brahma, Siddhartha and Basu, Sujoy and Luan, Yi and Zhou, Denny and Hou, Le},
+  title         = {Instruction-Following Evaluation for Large Language Models},
+  year          = {2023},
+  eprint        = {2311.07911},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2311.07911},
+  note          = {PREPRINT (IFEval). ARXIV-VERIFIED 2026-09-16 (no venue in arXiv comment/journal_ref;
+                   none asserted). Abstract: instruction-following is "one core capability" of LLMs but
+                   its evaluation is "not standardized"; proposes a standardized instruction-following
+                   evaluation. The canonical measurement of rule/instruction-following COMPLIANCE — the
+                   response-level analog of this project's per-decision rule-consistency.}
+}
+
+@misc{qin2024infobench,
+  author        = {Qin, Yiwei and Song, Kaiqiang and Hu, Yebowen and Yao, Wenlin and Cho, Sangwoo and Wang, Xiaoyang and Wu, Xuansheng and Liu, Fei and Liu, Pengfei and Yu, Dong},
+  title         = {{InFoBench}: Evaluating Instruction Following Ability in Large Language Models},
+  year          = {2024},
+  eprint        = {2401.03601},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2401.03601},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (no venue asserted). Abstract: introduces the
+                   "Decomposed Requirements Following Ratio (DRFR)", a metric that breaks a complex
+                   instruction into simpler criteria to analyze compliance — methodologically kindred to
+                   this project's decomposition of a rule into legality + optimal-selection.}
+}
+
+@misc{jiang2023followbench,
+  author        = {Jiang, Yuxin and Wang, Yufei and Zeng, Xingshan and Zhong, Wanjun and Li, Liangyou and Mi, Fei and Shang, Lifeng and Jiang, Xin and Liu, Qun and Wang, Wei},
+  title         = {{FollowBench}: A Multi-level Fine-grained Constraints Following Benchmark for Large Language Models},
+  year          = {2023},
+  eprint        = {2310.20410},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2310.20410},
+  note          = {PRIMARY (ACL 2024, main; arXiv comment "ACL 2024 main camera-ready"). ARXIV-VERIFIED
+                   2026-09-16. Abstract: existing benchmarks evaluate response QUALITY rather than
+                   "whether the response follows constraints stated in the instruction"; measures
+                   multi-level constraint-following — the analog of this project's no-loss / optimality
+                   constraints.}
+}
+
+@misc{yao2024taubench,
+  author        = {Yao, Shunyu and Shinn, Noah and Razavi, Pedram and Narasimhan, Karthik},
+  title         = {{$\tau$-bench}: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+  year          = {2024},
+  eprint        = {2406.12045},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2406.12045},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (no venue asserted). Abstract: existing benchmarks
+                   do not test agents' "ability to follow domain-specific rules"; emulates dynamic
+                   user-agent conversations under domain-specific rules. The closest published framing of
+                   agent RULE-following reliability in the retrieved abstract. (This benchmark is also
+                   known for a repeated-trial reliability metric, but that detail was NOT in the retrieved
+                   abstract and is not asserted here — pending full-text read.)}
+}
+
+@misc{huang2024socialsim,
+  author        = {Huang, Yue and Yuan, Zhengqing and Zhou, Yujun and Guo, Kehan and Wang, Xiangqi and Zhuang, Haomin and Sun, Weixiang and Sun, Lichao and Wang, Jindong and Ye, Yanfang and Zhang, Xiangliang},
+  title         = {Social Science Meets {LLMs}: How Reliable Are Large Language Models in Social Simulations?},
+  year          = {2024},
+  eprint        = {2410.23426},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2410.23426},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (no venue asserted). Abstract: LLMs are
+                   "increasingly employed for simulations" (role-playing agents, computational social
+                   science) but "the reliability of these simulations is under-explored"; directly
+                   investigates that reliability — the closest published analog on this project's
+                   Stream-2 / RQ3 (aggregate-simulation reliability) side.}
+}

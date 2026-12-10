@@ -1,0 +1,284 @@
+% Bibliography — Agentic Harness Comparison
+% baseAgent :: Projects/AgenticHarnessComparison/
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs/URLs/paths.
+% Seeded: 2026-09-03. Author: Claude Code (ResearchTeam reference-manager role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / thesis / standard / RFC.
+%   DOCS           = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   BLOG           = expert opinion / independent analysis.
+%   INTERNAL       = baseAgent / agentteams document (the path IS the source of record).
+%   VERIFIED       = record confirmed against an authoritative resolver on the stamped date.
+%   READ-VERBATIM  = the source body text was opened and read (not only metadata).
+%   NOT-YET-GROUNDED = target of a later phase; NOT a claim. Must be VERIFIED before load-bearing use.
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). "Well-formed is not resolved": a resolving
+% DOI/URL establishes a source exists and roughly matches its title — never that it supports the
+% specific attached claim. Nothing here is fabricated. External-framework entries are deliberately
+% withheld until Phase 2 (literature review) verifies them; see the NOT-YET-GROUNDED register in
+% references/roadmap.md. No external framework is characterized from memory.
+%
+% ============================================================================
+% INTERNAL sources of record (Phase-1 baseline: 01-agentteams-feature-inventory.md)
+% These are grounded by PATH; open the file to confirm. No DOI applies.
+% ============================================================================
+
+@misc{agentteams_constitution_baseAgent,
+  title        = {ResearchTeam Copilot Instructions — Constitutional Core and Rules},
+  howpublished = {baseAgent repository, file .claude/CLAUDE.md},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for C-1..C-5, Constitutional Rules 1--10,
+                  agent roster tiers, and read-only-vs-producing role split.}
+}
+
+@misc{agentteams_bridge_baseAgent,
+  title        = {Claude Interface Bridge for ResearchTeam},
+  howpublished = {baseAgent repository, file CLAUDE.md},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for working rules, citation-audit gate (Rule 6),
+                  and toolchain-integrity self-check guidance.}
+}
+
+@misc{agentteams_instruction_authority_baseAgent,
+  title        = {Instruction Authority — baseAgent (fact- vs. instruction-authority ordering)},
+  howpublished = {baseAgent repository, file .github/agents/references/instruction-authority.reference.md},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for Tier-0 host constraints, Tier-1 Constitutional
+                  Core, and the prompt-injection threat model (content-is-data, C-4).}
+}
+
+@misc{agentteams_agent_privilege_baseAgent,
+  title        = {Agent-privilege switch — enforce\_decision\_signing},
+  howpublished = {baseAgent repository, file .github/agents/references/agent-privilege.json},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for fail-closed decision signing (D1.5).}
+}
+
+@misc{agentteams_parallelization_baseAgent,
+  title        = {Parallelization Reference — dependency-driven parallel waves},
+  howpublished = {baseAgent repository, file .github/agents/references/parallelization.reference.md},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for depends\_on / footprint-based independence (D3.3).}
+}
+
+@misc{agentteams_framework_watch_baseAgent,
+  title        = {Framework Watch — upstream sub-agent spec vs. local adapter constants},
+  howpublished = {baseAgent repository, file .github/agents/references/framework-watch.reference.md},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for cross-framework portability (D4.4) and the
+                  STALE-DATA staleness discipline (gap G2).}
+}
+
+@misc{agentteams_citation_audit_protocol_baseAgent,
+  title        = {Citation and Claim Audit Protocol (2-fold, fail-closed)},
+  howpublished = {baseAgent repository, file docs/citation-claim-audit-protocol.md},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for the anti-fabrication audit gate (D4.1).}
+}
+
+@misc{agentteams_goose_confinement_baseAgent,
+  title        = {agentteams Goose confinement — integration audit report},
+  howpublished = {baseAgent repository, folder docs/agentteams-goose-confinement/ (integration-audit.report.md, README.md)},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for the generative OS-confinement emitter (D1.10):
+                  emits macOS Seatbelt + Claude/Goose sandbox config the host enforces; macOS-only
+                  Goose emission; enforcement UNVERIFIED until a platform deny test; agentteams' slice
+                  is Layer D (its emission supplies Layer C's boundary; Layers A/B/C enforcement are
+                  baseAgent's) of CapabilityArchitecture's four-layer model. Corrects the earlier D1d "delegated" score.}
+}
+
+@misc{agentteams_provenance_evalsuite_baseAgent,
+  title        = {agentteams emitted provenance + machine-checkable eval suite},
+  howpublished = {baseAgent repository, files .github/agents/references/{eval-suite.json, build-log.json, delivery-receipt.json, defaults-audit.csv}},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for D4.8 (eval-suite: typed predicates over emitted
+                  agent files) and the D4.6 provenance surface (build log, delivery receipt,
+                  defaults audit). CI enforcement of the eval suite is UNVERIFIED on-disk.}
+}
+
+@misc{agentteams_coordination_ledger_baseAgent,
+  title        = {agentteams durable coordination ledger (Rule 9 steps + coord.csv)},
+  howpublished = {baseAgent repository, .github/agents/references/parallelization.reference.md; tmp/by-week/*/**.steps.csv},
+  year         = {2026},
+  note         = {INTERNAL. Source of record for D3e durable-coordination score: the steps-CSV
+                  status lifecycle and the .coord.csv described verbatim as "the durable source of
+                  truth". Execution-checkpointing remains absent (baseAgent SQLite/Lima persistence
+                  is baseAgent, not agentteams).}
+}
+
+% ---------------------------------------------------------------------------
+% Cross-project INTERNAL references reused by this project (do NOT re-survey)
+% ---------------------------------------------------------------------------
+
+@misc{securitypola_litreview_baseAgent,
+  title        = {Literature Review: Security, Agentic Security, POLA, and Object-Capabilities},
+  howpublished = {baseAgent repository, file Projects/SecurityPOLA/01-literature-review.md},
+  year         = {2026},
+  note         = {INTERNAL. Reused for Dimension 1; its bibliography carries the VERIFIED
+                  POLA/object-capability primary sources. Not redone here.}
+}
+
+@misc{capabilityarchitecture_spec_baseAgent,
+  title        = {CapabilityArchitecture — Architecture Specification},
+  howpublished = {baseAgent repository, folder Projects/CapabilityArchitecture/},
+  year         = {2026},
+  note         = {INTERNAL. Referenced for the confinement architecture context; not duplicated.}
+}
+
+% ============================================================================
+% EXTERNAL comparison targets — VERIFIED in Phase 2 (fetched 2026-09-03)
+% ----------------------------------------------------------------------------
+% Every entry below was replaced from its NOT-YET-GROUNDED placeholder by a source
+% fetched this session; verbatim excerpts and per-dimension mapping live in the
+% scratchpad dossiers and in 02-literature-review.md. Label per entry `note`.
+% "Well-formed is not resolved": a reachable docs URL proves the page exists and
+% matches its title; the specific mechanism claim is the fetched excerpt in 02/03.
+% Most are DOCS (official vendor documentation) — labelled as such, never dressed
+% up as PRIMARY. The one PRIMARY here is the MetaGPT paper.
+% ============================================================================
+
+% ---- OpenAI Agents SDK (equal-depth target) — DOCS ----
+@online{openai_agents_sdk_docs,
+  title        = {OpenAI Agents SDK — Documentation (Guardrails, Handoffs, Agents, Running Agents, Tracing, Sessions, Models)},
+  organization = {OpenAI},
+  url          = {https://openai.github.io/openai-agents-python/},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS, VERIFIED 2026-09-03. Pages fetched: /guardrails/, /handoffs/,
+                  /agents/, /running_agents/, /multi_agent/, /tools/, /tracing/, /sessions/,
+                  /models/. Default-model string returned by fetch flagged UNVERIFIED (summarizer
+                  artifact); not relied upon.}
+}
+
+% ---- Claude Agent SDK + Claude Code subagents — DOCS + BLOG ----
+@online{claude_agent_sdk_docs,
+  title        = {Claude Agent SDK and Claude Code — Documentation (Permissions, Hooks, Sandboxing, Subagents, MCP)},
+  organization = {Anthropic},
+  url          = {https://code.claude.com/docs/en/agent-sdk/overview},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS, VERIFIED 2026-09-03. Requested docs.anthropic.com / docs.claude.com URLs
+                  301/302/307-redirect to code.claude.com/docs and platform.claude.com/docs (current
+                  official hosts). Pages: /agent-sdk/permissions, /hooks, /sandboxing, /sub-agents,
+                  /agent-sdk/subagents, /agent-sdk/mcp, /agent-sdk/overview. Docs enumerate SIX
+                  permission modes (default, dontAsk, acceptEdits, bypassPermissions, plan, auto).}
+}
+
+@online{claude_code_sandboxing_blog,
+  title        = {How we built the sandbox for Claude Code (engineering)},
+  organization = {Anthropic},
+  url          = {https://www.anthropic.com/engineering/claude-code-sandboxing},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {BLOG (vendor engineering). VERIFIED 2026-09-03. Source of the "sandboxing safely
+                  reduces permission prompts by 84\%" and SSH-key-exfiltration rationale; OS-level
+                  enforcement via macOS Seatbelt / Linux bubblewrap. Not load-bearing alone.}
+}
+
+% ---- LangGraph (LangChain) — DOCS (+ one BLOG for edgeless routing) ----
+@online{langgraph_docs,
+  title        = {LangGraph — Documentation (Overview, Graph API, Interrupts, Persistence, Streaming, Custom Auth)},
+  organization = {LangChain},
+  url          = {https://docs.langchain.com/oss/python/langgraph/overview},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS, VERIFIED 2026-09-03. Pages fetched: /overview, /graph-api, /interrupts,
+                  /persistence, /streaming, /langchain/multi-agent/handoffs, and langgraph-platform
+                  /custom-auth. Durability-mode wording (exit/async/sync) obtained via WebSearch
+                  summary, not a clean full-page fetch — flagged PARTIAL in 02.}
+}
+
+@online{langgraph_command_blog,
+  title        = {Command: a new tool for multi-agent architectures in LangGraph},
+  organization = {LangChain},
+  url          = {https://blog.langchain.com/command-a-new-tool-for-multi-agent-architectures-in-langgraph/},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {BLOG. VERIFIED 2026-09-03. Supports the edgeless-routing / cyclic-flow reading
+                  ("Nodes no longer need edges to connect"); corroborated by the DOCS graph-api page.}
+}
+
+% ---- Microsoft AutoGen (v0.2 + stable) — DOCS ----
+@online{autogen_docs,
+  title        = {AutoGen — Documentation (Agent Chat: ConversableAgent, GroupChat, Human-in-the-Loop, Teams)},
+  organization = {Microsoft},
+  url          = {https://microsoft.github.io/autogen/},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS, VERIFIED 2026-09-03. v0.2 pages: /0.2/docs/Use-Cases/agent_chat/,
+                  /0.2/docs/tutorial/conversation-patterns/, /0.2/docs/tutorial/human-in-the-loop/.
+                  stable pages: /stable//user-guide/agentchat-user-guide/tutorial/{agents,teams}.html.
+                  stable UserProxyAgent definition not returned by fetch — UNVERIFIED for stable.}
+}
+
+% ---- AG2 (fork of AutoGen) — DOCS (official source repository/README) ----
+% NOTE: labelled DOCS, not PRIMARY. This project's legend reserves PRIMARY for peer-reviewed
+% papers/theses/standards/RFCs; an official GitHub README is vendor documentation (DOCS), the same
+% class as metagpt_repo. The only PRIMARY external source in this project is metagpt_paper.
+@online{ag2_repo,
+  title        = {AG2 (formerly AutoGen): The Open-Source AgentOS},
+  organization = {ag2ai},
+  url          = {https://github.com/ag2ai/ag2},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS (official source repository / README). VERIFIED 2026-09-03. Self-describes
+                  as "formerly AutoGen"; describes a Hub owning "the registry, the write-ahead log,
+                  and the audit trail." AG2-vs-Microsoft "maintenance-mode" framing seen only in BLOG
+                  summaries — UNVERIFIED against official docs, excluded from load-bearing claims.}
+}
+
+% ---- CrewAI — DOCS ----
+@online{crewai_docs,
+  title        = {CrewAI — Documentation (Agents, Crews, Processes, Tasks, Memory)},
+  organization = {CrewAI},
+  url          = {https://docs.crewai.com/en/concepts/crews},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS, VERIFIED 2026-09-03. Pages: /concepts/agents, /concepts/crews,
+                  /concepts/processes, /concepts/tasks, /concepts/memory. Dedicated Tools page not
+                  fetched; tool-use verified via agents/tasks pages only.}
+}
+
+% ---- MetaGPT — PRIMARY (arXiv) + DOCS (repo) ----
+@article{metagpt_paper,
+  author       = {Hong, Sirui and Zhuge, Mingchen and Chen, Jiaqi and Zheng, Xiawu and Cheng, Yuheng
+                  and Zhang, Ceyao and Wang, Jinlin and Wang, Zili and Yau, Steven Ka Shing and Lin, Zijuan
+                  and Zhou, Liyang and Ran, Chenyu and Xiao, Lingfeng and Wu, Chenglin and Schmidhuber, J{\"u}rgen},
+  title        = {{MetaGPT: Meta Programming for A Multi-Agent Collaborative Framework}},
+  journal      = {arXiv preprint arXiv:2308.00352},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2308.00352},
+  urldate      = {2026-09-03},
+  note         = {PRIMARY. Title + full 15-author list VERIFIED against the arXiv abstract page
+                  2026-09-03; full HTML (arxiv.org/html/2308.00352v6) fetched for the role/SOP/
+                  shared-message-pool excerpts. Widely reported as accepted to ICLR 2024; the ICLR
+                  venue was NOT confirmed on the fetched abstract page and is not relied upon.}
+}
+
+@online{metagpt_repo,
+  title        = {MetaGPT: The Multi-Agent Framework (geekan/MetaGPT)},
+  organization = {geekan / DeepWisdom},
+  url          = {https://github.com/geekan/MetaGPT},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS (official source repo README). VERIFIED 2026-09-03. "Code = SOP(Team)";
+                  one-line requirement -> user stories/APIs/documents; PM/architect/PjM/engineer roles.}
+}
+
+% ---- GitHub Copilot agents — DOCS ----
+@online{copilot_agents_docs,
+  title        = {GitHub Copilot — Custom Agents (VS Code) and Coding Agent (GitHub Docs)},
+  organization = {GitHub / Microsoft},
+  url          = {https://code.visualstudio.com/docs/agent-customization/custom-agents},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {DOCS, VERIFIED 2026-09-03. Pages: code.visualstudio.com/docs/agent-customization
+                  /custom-agents, code.visualstudio.com/docs/agents/run/approvals, and docs.github.com
+                  copilot coding-agent about-assigning-tasks. Custom agents = former "custom chat
+                  modes", .github/agents/*.agent.md. A hard human-approval-before-merge mandate was
+                  NOT found on the assigning-tasks page — UNVERIFIED, not asserted.}
+}
+
+% END OF VERIFIED EXTERNAL ENTRIES. No fabricated references appear in this file.
+% Every external mechanism claim in 02/03 traces to one of the above, fetched 2026-09-03,
+% or is explicitly marked UNVERIFIED. Well-formed sourcing is not proof of framework behavior.

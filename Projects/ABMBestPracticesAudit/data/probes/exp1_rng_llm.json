@@ -1,0 +1,184 @@
+{
+ "same_process_repeat_equal": true,
+ "seed": 400999,
+ "by_arm": {
+  "ZI-C": {
+   "turns": 100,
+   "identical_prefix_turns": 100,
+   "all_turn_orders_identical": true,
+   "traders_whose_rng_advanced": 30,
+   "stops": [
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit"
+   ],
+   "ticks": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "opportunities": 1653,
+   "no_quote": 0,
+   "usable": 0,
+   "eff": 0.9519607843137254,
+   "violations": 0
+  },
+  "TAKE": {
+   "turns": 100,
+   "identical_prefix_turns": 100,
+   "all_turn_orders_identical": true,
+   "traders_whose_rng_advanced": 30,
+   "stops": [
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit"
+   ],
+   "ticks": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "opportunities": 1124,
+   "no_quote": 0,
+   "usable": 0,
+   "eff": 0.8058823529411765,
+   "violations": 0
+  },
+  "GD": {
+   "turns": 100,
+   "identical_prefix_turns": 100,
+   "all_turn_orders_identical": true,
+   "traders_whose_rng_advanced": 6,
+   "stops": [
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit"
+   ],
+   "ticks": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "opportunities": 1516,
+   "no_quote": 0,
+   "usable": 0,
+   "eff": 1.0,
+   "violations": 0
+  },
+  "LLM-B_uniform": {
+   "turns": 100,
+   "identical_prefix_turns": 100,
+   "all_turn_orders_identical": true,
+   "traders_whose_rng_advanced": 0,
+   "stops": [
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit"
+   ],
+   "ticks": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "opportunities": 1594,
+   "no_quote": 0,
+   "usable": 1594,
+   "eff": 0.9598039215686275,
+   "violations": 0
+  },
+  "LLM-B_middle": {
+   "turns": 100,
+   "identical_prefix_turns": 100,
+   "all_turn_orders_identical": true,
+   "traders_whose_rng_advanced": 0,
+   "stops": [
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit"
+   ],
+   "ticks": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "opportunities": 2810,
+   "no_quote": 0,
+   "usable": 2810,
+   "eff": 0.24509803921568626,
+   "violations": 0
+  },
+  "LLM-B_script": {
+   "turns": 100,
+   "identical_prefix_turns": 100,
+   "all_turn_orders_identical": true,
+   "traders_whose_rng_advanced": 0,
+   "stops": [
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit",
+    "turn_limit"
+   ],
+   "ticks": [
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "opportunities": 3000,
+   "no_quote": 1579,
+   "usable": 1421,
+   "eff": 0.0,
+   "violations": 0
+  },
+  "LLM-B_refuser": {
+   "turns": 40,
+   "identical_prefix_turns": 8,
+   "all_turn_orders_identical": false,
+   "traders_whose_rng_advanced": 0,
+   "stops": [
+    "quiet",
+    "quiet",
+    "quiet",
+    "quiet",
+    "quiet"
+   ],
+   "ticks": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "opportunities": 1200,
+   "no_quote": 1200,
+   "usable": 0,
+   "eff": 0.0,
+   "violations": 0
+  }
+ },
+ "pythonhashseed_runs": 42,
+ "pythonhashseed_identical": true,
+ "probe": "exp1_rng_llm"
+}

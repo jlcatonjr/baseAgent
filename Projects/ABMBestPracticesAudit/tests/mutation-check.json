@@ -1,0 +1,11 @@
+{
+ "date": "2026-10-12",
+ "harness": "tests/report_e2e.mjs",
+ "method": "REPORT_FILE pointed at a deliberately broken copy of the built page; the harness must fail. Copies were deleted after the run.",
+ "mutations": [
+  {"id": "wide", "change": "a 900px-wide element inserted at the top of <main>", "caught_by": "no horizontal page scroll at 320/375/400px", "caught": true},
+  {"id": "noskip", "change": "skip link removed", "caught_by": "first Tab focuses the skip link", "caught": true},
+  {"id": "dropcell", "change": "one matrix cell's class renamed", "caught_by": "matrix has one cell per verdict (496 vs 497), both themes", "caught": true},
+  {"id": "lowcontrast", "change": "secondary text colour lightened to #d8d7d2 in the light theme", "caught_by": "axe-core color-contrast (serious, 229 nodes)", "caught": true}
+ ]
+}

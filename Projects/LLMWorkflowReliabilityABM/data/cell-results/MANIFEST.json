@@ -1,0 +1,219 @@
+{
+ "generated": "2026-10-02",
+ "note": "per-run cell RESULTS (captures stripped); one JSONL per run, each line = one cell row as written (duplicates kept; the analysis dedupes by (substrate, model, seed)). <run>.quarantine.jsonl = rows replaced by the 2026-10-01/02 reruns (report #16 v2 Appendix A).",
+ "canonical_sources": {
+  "schelling|contentless": [
+   "paid-schelling-llama-t0-minimal",
+   "paid-schelling-clean-minimal-t0",
+   "paid-schelling-clean-minimal-v1"
+  ],
+  "schelling|informed": [
+   "paid-schelling-llama-t0-rich",
+   "paid-schelling-clean-rich-t0"
+  ],
+  "zi|contentless": [
+   "paid-zi-v1"
+  ],
+  "zi|informed": [
+   "paid-zi-nodeup"
+  ],
+  "dga|contentless": [
+   "paid-dga-v1"
+  ],
+  "dga|informed": [
+   "paid-dga-nodeup"
+  ],
+  "sugarscape|contentless": [
+   "paid-sugarscape-contentless"
+  ],
+  "sugarscape|informed": [
+   "paid-sugarscape-nodeup"
+  ]
+ },
+ "runs": [
+  {
+   "run": "bridge-sugarscape-contentless-julia-native",
+   "cells": 125,
+   "bytes": 78231,
+   "canonical": false
+  },
+  {
+   "run": "paid-dga-nodeup",
+   "cells": 1375,
+   "bytes": 843376,
+   "canonical": true
+  },
+  {
+   "run": "paid-dga-v1",
+   "cells": 1375,
+   "bytes": 373785,
+   "canonical": true
+  },
+  {
+   "run": "paid-dga-v1-python",
+   "cells": 125,
+   "bytes": 67062,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-clean-minimal-t0",
+   "cells": 550,
+   "bytes": 337186,
+   "canonical": true
+  },
+  {
+   "run": "paid-schelling-clean-minimal-v1",
+   "cells": 1100,
+   "bytes": 306353,
+   "canonical": true
+  },
+  {
+   "run": "paid-schelling-clean-rich-t0",
+   "cells": 1100,
+   "bytes": 675963,
+   "canonical": true,
+   "quarantined_rows": 12
+  },
+  {
+   "run": "paid-schelling-clean-v1-python",
+   "cells": 1,
+   "bytes": 510,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-llama-t0-minimal",
+   "cells": 275,
+   "bytes": 80768,
+   "canonical": true
+  },
+  {
+   "run": "paid-schelling-llama-t0-rich",
+   "cells": 275,
+   "bytes": 79749,
+   "canonical": true
+  },
+  {
+   "run": "paid-schelling-llama-v1",
+   "cells": 275,
+   "bytes": 74482,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-llama-v1-minimal",
+   "cells": 275,
+   "bytes": 75473,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-llama-v1-minimal-python",
+   "cells": 25,
+   "bytes": 13182,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-llama-v1-python",
+   "cells": 25,
+   "bytes": 13202,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-minimal",
+   "cells": 560,
+   "bytes": 131207,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-pilot",
+   "cells": 12576,
+   "bytes": 2508495,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-pynative-minimal-v1",
+   "cells": 125,
+   "bytes": 64287,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-pynative-rich-v1",
+   "cells": 125,
+   "bytes": 64664,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-pynative-v1",
+   "cells": 18,
+   "bytes": 9416,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-pynative-v1cap",
+   "cells": 15,
+   "bytes": 7832,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-python",
+   "cells": 329,
+   "bytes": 160465,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-rich",
+   "cells": 1940,
+   "bytes": 400141,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-testAB",
+   "cells": 50,
+   "bytes": 11322,
+   "canonical": false
+  },
+  {
+   "run": "paid-schelling-testAB-python",
+   "cells": 25,
+   "bytes": 12607,
+   "canonical": false
+  },
+  {
+   "run": "paid-sugarscape-contentless",
+   "cells": 1375,
+   "bytes": 857084,
+   "canonical": true,
+   "quarantined_rows": 125
+  },
+  {
+   "run": "paid-sugarscape-nodeup",
+   "cells": 1414,
+   "bytes": 881387,
+   "canonical": true,
+   "quarantined_rows": 1
+  },
+  {
+   "run": "paid-sugarscape-v1",
+   "cells": 134,
+   "bytes": 37142,
+   "canonical": false
+  },
+  {
+   "run": "paid-zi-nodeup",
+   "cells": 1532,
+   "bytes": 888027,
+   "canonical": true,
+   "quarantined_rows": 3
+  },
+  {
+   "run": "paid-zi-v1",
+   "cells": 1375,
+   "bytes": 378383,
+   "canonical": true
+  },
+  {
+   "run": "paid-zi-v1-python",
+   "cells": 125,
+   "bytes": 67419,
+   "canonical": false
+  }
+ ]
+}

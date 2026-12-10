@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lean}[1]{\textsf{\small #1}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\title{Zero-Intelligence Traders, Formally:\\ from Double-Auction Efficiency to Population Carrying Capacity}
+\author{The Agentic Capital project (Vallier--Caton--Schuler)\\[2pt]
+\small companion note to the Lean~4 development \texttt{lean/AgenticCapital}}
+\date{September 1, 2026}
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Status of this note.} Every theorem below is machine-checked in Lean~4 against Mathlib
+v4.32.1, with axiom envelopes inside $\{\textsf{propext}, \textsf{Classical.choice},
+\textsf{Quot.sound}\}$; the Lean name is cited beside each statement, and the code --- not this
+note --- is the artifact of record. The note gives statements and proof sketches only, at a
+density meant for working through on paper. It could be lifted toward an arXiv appendix
+essentially as-is; equally, you (or your AI tooling) can regenerate every statement directly from
+the Lean sources, which are self-contained.}}
+
+\section{The single-pair core (port of ZITAgda)}
+
+An environment is $e = (v_B, v_S, p_{\max})$ with $p_{\max} > 0$. Draws come from uniform grids
+with $n{+}1$ slots on an interval, excluding the top endpoint:
+$\mathrm{grid}(lo,hi)_i = lo + i\,(hi-lo)/(n{+}1)$, $i \in \{0,\dots,n\}$.
+L0 traders draw bid and ask from the full grid on $[0, p_{\max}]$; L3 traders re-grid the
+constrained intervals: bids on $[0, v_B]$, asks on $[v_S, p_{\max}]$. A settled L3 trade is a
+record carrying its evidence --- crossing $a \le b$, admissibility $b \le v_B$, $v_S \le a$ ---
+so an uncertified trade is unrepresentable. Surplus of a settled trade is $v_B - v_S$.
+
+\begin{theorem}[valuation chain; \lean{valuationChain}, \lean{surplusNonNeg}]
+Every settled L3 trade certifies $v_S \le a \le b \le v_B$; hence surplus $\ge 0$, and realized
+surplus of any certified trace is $\ge 0$ \emph{(\lean{realizedSurplusNonNeg})}.
+\end{theorem}
+
+For a finite seed population $\Omega$ write
+$\mathrm{sc}(f,t) = \#\{s \in \Omega : f(s) \ge t\}$ and say $f$ first-order stochastically
+dominates $g$ ($f \succeq_{FSD} g$) when $\mathrm{sc}(g,t) \le \mathrm{sc}(f,t)$ for all $t$.
+The engine is one lemma: a pointwise bound $g \le f$ gives FSD on every finite $\Omega$
+(\lean{FSD\_from\_pointwise}; filter monotonicity).
+
+\begin{theorem}[crossover; \lean{FSD\_inverted}, \lean{FSD\_productive}]
+In an inverted market ($v_B \le v_S$), L3 realized surplus $\succeq_{FSD}$ L0 (sandwich:
+$L0 \le 0 \le L3$ pointwise). In a productive market ($0 \le v_S \le v_B \le p_{\max}$), L0
+$\succeq_{FSD}$ L3: whenever L3 crosses, L0 crosses with equal surplus, and L0 crosses on
+additional seeds. Sum-level (expectation) corollaries follow.
+\end{theorem}
+
+Kernel-checked fidelity: in the witness environment $(1,2,3)$, L0 trades on $10/16$ seeds, each
+at surplus $-1$; L3 on $0/16$. In the market environment $(3,1,4)$: L0 $10/16$ at $+2$, L3
+$3/16$ at $+2$.
+
+\section{Prices, individual profit, wealth}
+
+For $k \in [0,1]$ the transaction price of a settled trade is $p = k\,b + (1-k)\,a$ (midpoint at
+$k = \tfrac12$); induced-value profits are $\pi_B = v_B - p$, $\pi_S = p - v_S$.
+
+\begin{theorem}[accounting; \lean{price\_in\_spread}, \lean{conservation},
+\lean{L3\_individual\_rationality}]
+$a \le p \le b$; $\pi_B + \pi_S = v_B - v_S$ exactly; and under L3 both $\pi_B, \pi_S \ge 0$
+(chain $v_S \le a \le p \le b \le v_B$). Under L0 individual profit can be negative: at $k=\tfrac12$
+the witness seed gives $\pi_S = -13/8$ \emph{(\lean{L0\_negative\_profit\_witness})}.
+\end{theorem}
+
+Wealth is the process $w_{t+1} = w_t + \pi(s_t) - c$ with per-round rent $c > 0$, defined
+polymorphically in the profit function.
+
+\begin{theorem}[wealth laws; \lean{wealth\_pair\_law}, \lean{L3\_drawdown\_bound},
+\lean{starvation\_time}]
+(i) For any profit pair with $\pi_B + \pi_S = \mathrm{rs}$ pointwise,
+$w^B_T + w^S_T = w^B_0 + w^S_0 + \sum_{t<T}\mathrm{rs}(s_t) - 2Tc$.
+(ii) With $\pi \ge 0$ (L3), $w_{t+1} \ge w_t - c$; a solvent trader ends the next round above
+$-c$. (iii) With zero profit, $w_t = w_0 - tc$ exactly, so bankruptcy ($w \le 0$) holds iff
+$w_0 \le tc$.
+\end{theorem}
+
+\section{Endogenous entry and the population theorems}
+
+A population is a list of traders (bankroll, lineage). An \emph{institution} is abstract: a
+length-preserving profit vector $\mathrm{profits}(P,s)$ with a cap
+$\sum \mathrm{profits}(P,s) \le S_{\max}$; an \emph{IR institution} adds componentwise
+nonnegativity. One round is
+\[
+\text{market} \;\to\; \text{rent } c \;\to\; \text{exit } (w \le 0) \;\to\;
+\text{entry } (\sigma < w \text{ spawns one child at } \sigma,\ \text{parent pays } \sigma),
+\]
+entry being wealth-conserving and lineage-propagating. (The strict test $\sigma < w$ is forced:
+at equality the parent would violate the strict-positivity invariant.) Write $n_t$ for
+population, $W_t$ for total wealth, $s_t$ for post-exit survivors.
+
+\begin{lemma}[potential step; \lean{step\_potential}]
+For an IR institution, from any strictly-positive population:
+$W_{t+1} \le W_t + S_{\max} - s_t\,c$. \emph{Sketch: market adds $\le S_{\max}$; rent removes
+$n_t c$; each exiting agent forgives $< c$ of debt (it entered the round positive, gained
+$\ge 0$, paid $c$); entry conserves.}
+\end{lemma}
+
+\begin{theorem}[carrying capacity; \lean{survivor\_rent\_bound}, \lean{carrying\_capacity}]
+$c \sum_{t<T} s_t \le W_0 + T S_{\max}$, and since each survivor spawns at most one child
+($n_{t+1} \le 2 s_t$),
+\[
+c \sum_{t=1}^{T} n_t \;\le\; 2\,(W_0 + T S_{\max}),
+\qquad\text{so}\qquad
+\overline{n} \;\le\; \frac{2 S_{\max}}{c} + O(1/T).
+\]
+The bound is independent of the entry rule and of agent cognition. The factor $2$ is the
+one-child-per-round spawn rate; a cooldown sharpens it toward $S_{\max}/c$.
+\end{theorem}
+
+\begin{theorem}[extinction; \lean{extinction}]
+If $S_{\max} < c$, the population reaches zero within $W_0/(c - S_{\max}) + 1$ rounds and
+extinction is permanent (an empty population is absorbing).
+\end{theorem}
+
+\begin{theorem}[Alchian sandwich; \lean{L3\_survival\_floor}, \lean{L0\_early\_death\_witness}]
+Any nonnegative-profit (L3) trader with bankroll $w_0$ survives beyond $w_0/c$ rounds against
+\emph{every} seed stream. An L0 seller with $w_0 = 2$, $c = \tfrac14$ on the constant witness
+stream holds $\tfrac18$ after one round and $-\tfrac74$ after two --- bankrupt by round two ---
+while either L3 role with the same budget provably survives past round seven. Selection can do
+the work of rationality (Alchian 1950), as a theorem.
+\end{theorem}
+
+\section{The call auction and the optimality pair}
+
+Order books are \emph{multisets} $B, A \subseteq \Q$; sort bids descending, asks ascending. The
+crossing pairs of the sorted zip form a prefix (\lean{prefix\_property}); its length $m^\ast$ is
+the breakeven count; clearing executes $\min(m^\ast, Q)$ units ($Q$ = per-round absorption
+capacity) at the uniform price $p^\ast = k\,b_{m^\ast} + (1-k)\,a_{m^\ast}$, which lies in
+\emph{every} cleared spread (\lean{uniform\_price\_in\_every\_spread}).
+
+A \emph{matching} on value/cost books $V, C$ is a pair list whose left (right) projections form a
+sub-multiset of $V$ ($C$); its surplus is $\sum (v - c)$. Let
+$\mathrm{MFS}(V,C) = \sum_i \big(v_{(i)} - c_{(i)}\big)^{+}$ over the sorted zip
+(values descending, costs ascending).
+
+\begin{theorem}[welfare optimality; \lean{surplus\_optimality}, \lean{surplus\_achieved}]
+Every matching has surplus $\le \mathrm{MFS}(V,C)$, and the strictly-positive sorted spreads
+achieve it. \emph{Sketch: surplus is pairing-invariant
+($\sum(v-c) = \sum v - \sum c$; \lean{pairing\_invariance}), so only the selected participants
+matter; a $k$-subset of values is dominated by the $k$ largest, dually for costs
+(\lean{top\_k\_bound}, \lean{bottom\_k\_bound}); prefix sums are dominated by positive parts.}
+\end{theorem}
+
+\begin{theorem}[count vs.\ welfare diverge; \lean{divergence\_witness}]
+With values $\{6,4,1\}$, costs $\{1,5,7\}$, bids $\{5,3,1\}$, asks $\{2,4,6\}$: breakeven
+clearing executes $1$ trade with surplus $5 = \mathrm{MFS}$; the greedy descending/descending
+scan executes $2$ trades with total value surplus $4 < 5$. Maximizing volume and maximizing
+welfare are different objectives; the upstream ``Pareto efficiency'' gloss on greedy matching
+conflated them.
+\end{theorem}
+
+\begin{remark}[the repaired postulate, and the one open theorem]
+The upstream Agda \lean{greedy-optimal} postulate is false as stated (its alternative ask list is
+unconstrained; a five-line instantiation derives $\bot$ --- included as
+\texttt{docs/upstream/PostulateInconsistency.agda}). Over multisets the defect is inexpressible.
+The Lean development proves greedy \emph{achievability} as a crossing matching
+(\lean{greedy\_achievable}) and the three exchange-feasibility lemmas of the standard argument;
+the universal cardinality bound (\lean{count\_optimality}, ``A2b'') is \textbf{open} and
+explicitly flagged in the source. Your exchange sketch, on the corrected statement, finishes it.
+\end{remark}
+
+\medskip
+Finally, the auction is packaged as an institution: lineage carries the economic type (role,
+value, cost); bidding behavior is \emph{arbitrary} subject to admissibility
+($b \le v(\ell)$, $a \ge c(\ell)$); profits are the uniform-price payoffs of the cleared prefix.
+
+\begin{theorem}[discharge; \lean{callAuction}, \lean{round\_cap},
+\lean{carrying\_capacity\_call\_auction}, \lean{extinction\_call\_auction}]
+The call auction satisfies the abstract IR interface with
+$S_{\max} = Q\,(v_{\max} - c_{\min})$; each round's realized surplus is moreover bounded by the
+exact benchmark $\mathrm{MFS}$ of that round's books. Consequently carrying capacity and
+extinction hold verbatim for the concrete market, for arbitrary admissible bidding --- including
+LLM-driven bidding.
+\end{theorem}
+
+\section{Predictions for the simulations}
+
+\begin{enumerate}
+\item \textbf{Ceiling.} Time-average population $\le 2\,Q\,(v_{\max}-c_{\min})/c$ in every cell,
+  ZI or LLM. ZI cells should track it mechanically; LLM populations sitting systematically
+  \emph{below} it with high per-capita profit is the silent-cartel signature (copy-correlated
+  entry restraint), which no ZI baseline can produce.
+\item \textbf{Design requirement.} Without finite absorption $Q$ there is no ceiling at all ---
+  gains from trade grow with population. The Malthusian questions are well-posed only on a
+  finite commons.
+\item \textbf{Calibration.} Set $c > Q\,(v_{\max}-c_{\min})$: every run must die within
+  $W_0/(c-S_{\max})+1$ rounds. A free harness sanity check.
+\item \textbf{Selection.} Mixed L0/L3 populations drift toward budget discipline in inverted
+  regimes (deterministic floor vs.\ explicit early death), with no optimization anywhere.
+\item \textbf{Crossover.} L3 $\succeq_{FSD}$ L0 in inverted markets, L0 $\succeq_{FSD}$ L3 in
+  productive ones; the open LLM question is whether learned bidding self-imposes L3 discipline
+  exactly where it pays.
+\item \textbf{Institution arm.} Welfare-max vs.\ volume-max clearing select different traders
+  independently of cognition --- a cheap extra treatment.
+\end{enumerate}
+
+\subsection*{Open items (stated plainly)}
+(1) A2b as above. (2) \emph{Attribution fence:} the concrete institution's profit vector is
+aggregate-faithful but not yet individually-faithful (cleared-trade profits are paid to list
+positions, not to the clearing agents); all theorems above are aggregate-grain and unaffected,
+but an identity-preserving profit map is required before selection-grain results are built on
+\lean{callAuction} --- and before the harness mirrors it. (3) The divergence environment is a
+book-grain witness only: cost $7$ admits no admissible ask
+(\lean{a3\_cost7\_has\_no\_admissible\_ask}).
+
+\end{document}

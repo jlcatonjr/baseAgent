@@ -1,0 +1,102 @@
+// ask-the-model.wit
+//
+// ILLUSTRATIVE capability contract for one modeled-agent capability ("ask the model").
+// This is the INTERFACE-METALANGUAGE slice only (04-wasm-metalanguage-investigation.md §3.2):
+// it declares WHICH capability a modeled agent may hold and HOW it is passed — NOT how the
+// agent behaves. Authoring the behavior is the open metalanguage question (04 §6.1.1) and is
+// OUT OF SCOPE per the project guardrail.
+//
+// HARD STOP (guardrail): this file is a design artifact "on paper" (04 §6.2.3). It is NOT
+// compiled, NOT run through wit-bindgen/jco/componentize-py, and NO bindings or reference
+// implementation are generated from it. Doing any of those would cross into building the
+// shared language / a reference implementation, which is halted.
+//
+// Grounding (semantics verified verbatim 2026-08-27; keys in
+// Projects/CapabilityArchitecture/references/bibliography.bib):
+//   - resource = "a handle to some entity that exists outside of the component";
+//     own/borrow drop semantics ......................... WasmComponentModelWIT
+//   - world = "a set of imports and exports";
+//     interface = "a named set of types and functions" .. WasmComponentModelWIT
+//   - shared-nothing; values copied across the Canonical ABI  WasmComponentModelWhy
+//   - WASI-style no-ambient-authority / import-only surface .. WASIDesignPrinciples
+
+// NOTE: the package namespace below is ILLUSTRATIVE — a sketch identifier, NOT a committed
+// baseAgent contract or a reserved namespace. Version 0.0.1 signals "sketch," not "release."
+package baseagent-sketch:modeled-agent@0.0.1;
+
+/// The "ask the model" capability, expressed as a capability CONTRACT.
+interface model-access {
+    /// Error surface of a model call. Illustrative, not exhaustive.
+    variant ask-error {
+        rate-limited,
+        refused(string),
+        backend-unavailable,
+    }
+
+    /// An unforgeable, engine-managed handle to a model endpoint that lives on the HOST side
+    /// of the boundary. The modeled agent holds this handle but cannot fabricate, forge, or
+    /// dereference the underlying model (S2, unforgeable capabilities — WasmComponentModelWIT).
+    ///
+    /// Confused-deputy safety (S3): the agent receives a handle *to* "ask the model", never the
+    /// model instance itself, so invoking `ask` cannot leak the host's model authority back to
+    /// the guest. The capability IS the handle; passing it is passing exactly this authority and
+    /// no more.
+    resource model {
+        /// The ONLY authority this handle confers: send a prompt, receive a completion.
+        ask: func(prompt: string) -> result<string, ask-error>;
+    }
+}
+
+/// An ATTENUATED facet of a model handle — strictly weaker authority than `model`.
+///
+/// HONEST CEILING (04 §2.5.1, §3.5): WASM/WIT provide NO built-in attenuation or revocation. This
+/// attenuated resource is a HOST/LIBRARY pattern (a caretaker/macaroon-style wrapper the host
+/// must implement), NOT a language guarantee. It is included to make the gap explicit — it
+/// illustrates the macaroon/caretaker lineage (Miller2006, Birgisson2014) that WASM does not
+/// close for free — not to claim WASM closes it.
+///
+/// CRITICAL — DO NOT READ THE STRUCTURE AS ENFORCEMENT: WIT has NO SUBTYPING. Nothing in the type
+/// system expresses that `attenuated-model` is WEAKER than `model`; declaring it as a peer
+/// `resource` with `revoke`/`remaining-budget` methods does NOT make the runtime enforce
+/// attenuation. All weakening/revocation is HOST-ENFORCED behind these methods. The interface
+/// structure here is illustrative of a pattern; it is not a language-level attenuation guarantee.
+/// This is the "third axis" the interface/behavior split omits (04 §3.5) — the policy layer with
+/// no home in WIT.
+interface attenuated-model-access {
+    use model-access.{ask-error};
+
+    /// A caretaker-wrapped, revocable, budget-limited facet of a `model`.
+    resource attenuated-model {
+        /// Same call shape as `model.ask`, but bounded by the caretaker's policy.
+        ask: func(prompt: string) -> result<string, ask-error>;
+
+        /// Remaining call budget — an attenuation the base `model` handle does not express.
+        /// Enforced by the host wrapper, not by the language.
+        remaining-budget: func() -> u32;
+
+        /// Revoke this facet. After revocation, `ask` returns `refused`. Revocation is a host
+        /// pattern (Redell caretaker), not a WIT primitive.
+        revoke: func();
+    }
+}
+
+/// The modeled agent's WORLD: its total possible authority is the closure of its imports and
+/// nothing else (least authority, machine-checkable — WasmComponentModelWIT). It imports ONLY
+/// model access; there is NO filesystem, socket, clock, or process import, so those capabilities
+/// are not "denied by policy" — they are unreachable by construction (S1 — WASIDesignPrinciples).
+world modeled-agent {
+    /// The one capability granted to a base (unattenuated) modeled agent.
+    import model-access;
+
+    /// The agent's behavior surface. NOTE: the BEHAVIOR behind `step` is authored in the (still
+    /// open) behavioral metalanguage — NOT here. This world fixes only the capability contract.
+    export step: func() -> bool;
+}
+
+/// A more-confined world: the agent gets only an ATTENUATED model facet. Demonstrates that
+/// tightening authority is a change to the WORLD's imports — a machine-checkable reduction of
+/// the agent's capability closure.
+world confined-modeled-agent {
+    import attenuated-model-access;
+    export step: func() -> bool;
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ztree-public-goods-endojs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SES-hardened Endo.js launcher for the z-Tree public-goods translation. Pins `ses` to THIS directory so npm cannot walk up into a parent node_modules (the repo root has no package.json; a past install landed in $HOME/node_modules — see ports/endojs/harden.mjs). Mirrors wasm/endojs/package.json.",
+  "devDependencies": {
+    "ses": "1.15.0"
+  }
+}

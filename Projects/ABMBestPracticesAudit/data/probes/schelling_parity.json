@@ -1,0 +1,263 @@
+{
+ "PYTHONHASHSEED": null,
+ "config": {
+  "height": 20,
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "ticks": 15,
+  "width": 20
+ },
+ "errors": [
+  "E-RNG-04",
+  "E-LLM-02",
+  "E-LLM-03"
+ ],
+ "identical_to_plain_count_of_5": {
+  "harness_on_p0.5": 5,
+  "harness_on_p1.0": 5,
+  "llm_0.5_failing_backend": 0,
+  "llm_True_failing_backend": 0,
+  "llm_agents_False_explicit": 5
+ },
+ "max_option_lines": 9,
+ "move_direction": {
+  "llm_True_failing_backend": {
+   "mean_dx": -4.678720445062587,
+   "mean_dy": -0.33657858136300417,
+   "moves": 2157,
+   "share_dx_negative": 0.9930458970792768
+  },
+  "plain": {
+   "mean_dx": 0.031023368251410152,
+   "mean_dy": -0.0789685737308622,
+   "moves": 2482,
+   "share_dx_negative": 0.4580983078162772
+  }
+ },
+ "n_prompts": 358,
+ "per_seed": {
+  "1": {
+   "harness_on_p0.5": {
+    "fallback_decisions": 0,
+    "final_seg": 0.8818936011904762,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.8818936011904762,
+    "seg_identical": true
+   },
+   "harness_on_p1.0": {
+    "fallback_decisions": 0,
+    "final_seg": 0.8818936011904762,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.8818936011904762,
+    "seg_identical": true
+   },
+   "llm_0.5_failing_backend": {
+    "fallback_decisions": 209,
+    "final_seg": 0.9228943452380953,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.8818936011904762,
+    "seg_identical": false
+   },
+   "llm_True_failing_backend": {
+    "fallback_decisions": 425,
+    "final_seg": 0.9215141369047618,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.8818936011904762,
+    "seg_identical": false
+   },
+   "llm_agents_False_explicit": {
+    "fallback_decisions": 0,
+    "final_seg": 0.8818936011904762,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.8818936011904762,
+    "seg_identical": true
+   }
+  },
+  "2": {
+   "harness_on_p0.5": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9238095238095237,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9238095238095237,
+    "seg_identical": true
+   },
+   "harness_on_p1.0": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9238095238095237,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9238095238095237,
+    "seg_identical": true
+   },
+   "llm_0.5_failing_backend": {
+    "fallback_decisions": 237,
+    "final_seg": 0.904985119047619,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9238095238095237,
+    "seg_identical": false
+   },
+   "llm_True_failing_backend": {
+    "fallback_decisions": 455,
+    "final_seg": 0.9291108630952382,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9238095238095237,
+    "seg_identical": false
+   },
+   "llm_agents_False_explicit": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9238095238095237,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9238095238095237,
+    "seg_identical": true
+   }
+  },
+  "3": {
+   "harness_on_p0.5": {
+    "fallback_decisions": 0,
+    "final_seg": 0.910811011904762,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.910811011904762,
+    "seg_identical": true
+   },
+   "harness_on_p1.0": {
+    "fallback_decisions": 0,
+    "final_seg": 0.910811011904762,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.910811011904762,
+    "seg_identical": true
+   },
+   "llm_0.5_failing_backend": {
+    "fallback_decisions": 285,
+    "final_seg": 0.9134747023809524,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.910811011904762,
+    "seg_identical": false
+   },
+   "llm_True_failing_backend": {
+    "fallback_decisions": 436,
+    "final_seg": 0.9019680059523809,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.910811011904762,
+    "seg_identical": false
+   },
+   "llm_agents_False_explicit": {
+    "fallback_decisions": 0,
+    "final_seg": 0.910811011904762,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.910811011904762,
+    "seg_identical": true
+   }
+  },
+  "4": {
+   "harness_on_p0.5": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9144680059523809,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9144680059523809,
+    "seg_identical": true
+   },
+   "harness_on_p1.0": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9144680059523809,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9144680059523809,
+    "seg_identical": true
+   },
+   "llm_0.5_failing_backend": {
+    "fallback_decisions": 246,
+    "final_seg": 0.9320870535714286,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9144680059523809,
+    "seg_identical": false
+   },
+   "llm_True_failing_backend": {
+    "fallback_decisions": 454,
+    "final_seg": 0.9161235119047619,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9144680059523809,
+    "seg_identical": false
+   },
+   "llm_agents_False_explicit": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9144680059523809,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9144680059523809,
+    "seg_identical": true
+   }
+  },
+  "5": {
+   "harness_on_p0.5": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9074293154761905,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9074293154761905,
+    "seg_identical": true
+   },
+   "harness_on_p1.0": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9074293154761905,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9074293154761905,
+    "seg_identical": true
+   },
+   "llm_0.5_failing_backend": {
+    "fallback_decisions": 249,
+    "final_seg": 0.9135863095238095,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9074293154761905,
+    "seg_identical": false
+   },
+   "llm_True_failing_backend": {
+    "fallback_decisions": 387,
+    "final_seg": 0.9208258928571429,
+    "identical_to_plain": false,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9074293154761905,
+    "seg_identical": false
+   },
+   "llm_agents_False_explicit": {
+    "fallback_decisions": 0,
+    "final_seg": 0.9074293154761905,
+    "identical_to_plain": true,
+    "llm_decisions": 0,
+    "plain_final_seg": 0.9074293154761905,
+    "seg_identical": true
+   }
+  }
+ },
+ "probe": "schelling_parity",
+ "prompt_samples": [
+  "Pick the option with the highest same-kind fraction (pre-computed). Reply with ONLY the integer index.\n0: STAY (fraction 0.40)\n1: move (fraction 0.17)\n2: move (fraction 0.00)\n3: move (fraction 0.33)\n4: move (fraction 0.25)\n5: move (fraction 0.57)\n6: move (fraction 0.40)\n7: move (fraction 0.25)\n8: move (fraction 0.17)",
+  "Pick the option with the highest same-kind fraction (pre-computed). Reply with ONLY the integer index.\n0: STAY (fraction 0.33)\n1: move (fraction 0.60)\n2: move (fraction 0.57)\n3: move (fraction 0.71)\n4: move (fraction 0.14)\n5: move (fraction 0.57)\n6: move (fraction 0.75)\n7: move (fraction 0.43)\n8: move (fraction 0.33)",
+  "Pick the option with the highest same-kind fraction (pre-computed). Reply with ONLY the integer index.\n0: STAY (fraction 0.40)\n1: move (fraction 0.50)\n2: move (fraction 0.50)\n3: move (fraction 0.38)\n4: move (fraction 0.25)\n5: move (fraction 0.57)\n6: move (fraction 0.43)\n7: move (fraction 0.43)\n8: move (fraction 0.25)"
+ ],
+ "python": "3.14.6",
+ "target": "model-schelling"
+}

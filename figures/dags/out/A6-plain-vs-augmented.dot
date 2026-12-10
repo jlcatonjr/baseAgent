@@ -1,0 +1,32 @@
+digraph "A6-plain-vs-augmented" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="A6 · Plain and LLM-augmented agents share one class; only the augmented one crosses the mediated boundary\n(curated)\nWhat does an LLM-augmented trader add to a plain one, and where does the mediated boundary sit? Example: the\nZI market." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_plain" { label="Every trader (plain path: native, no LLM cost)" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "model" [label="ZIMarketModel\nselects which traders are augmented" shape=doubleoctagon style="filled" fillcolor="#e3f3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:524"];
+    "plain" [label="ZITrader\n(state + step())" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:198"];
+    "caps" [label="Endowment: market handle\n+ private RNG stream" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:535-537"];
+  }
+  subgraph "cluster_aug" { label="Added only for an LLM-augmented trader" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "llmt" [label="LLMTrader\n(the same base class)" shape=box style="rounded,filled" fillcolor="#e7eef8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:332"];
+    "access" [label="+ ModelAccess in the endowment" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:541"];
+    "req" [label="request_value over the no-loss range\n(fails closed to the ZI draw)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:403"];
+  }
+  subgraph "cluster_boundary" { label="The mediated boundary" style="rounded,filled" fillcolor="#fff8e0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "mgr" [label="CapabilityManager._ask:\nrevocation → budget → caveats" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:274"];
+    "backend" [label="ModelBackend.answer" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:316"];
+  }
+  "model" -> "plain" [style=bold color="#1c5cab" arrowhead=normal];
+  "model" -> "caps" [style=bold color="#7a3e9d" arrowhead=vee];
+  "caps" -> "plain" [style=bold color="#1c5cab" arrowhead=normal];
+  "plain" -> "llmt" [style=solid color="#4a3aa7" arrowhead=empty label="specialised by"];
+  "model" -> "access" [style=bold color="#7a3e9d" arrowhead=vee label="only if augmented"];
+  "access" -> "llmt" [style=bold color="#1c5cab" arrowhead=normal];
+  "llmt" -> "req" [style=solid color="#52514e" arrowhead=normal];
+  "req" -> "mgr" [style=solid color="#52514e" arrowhead=normal];
+  "mgr" -> "backend" [style=solid color="#8a5a00" arrowhead=normal label="iff every check passes"];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#1c5cab'>━━━&#9654;</FONT></TD><TD ALIGN='LEFT'>grants</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#8a5a00'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>mediates</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#7a3e9d'>━━━&#9654;</FONT></TD><TD ALIGN='LEFT'>creates (mints)</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#4a3aa7'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>extends</TD></TR><TR><TD BGCOLOR='#e7eef8' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>agent (box)</TD></TR><TR><TD BGCOLOR='#cde2fb' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>capability (box)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD BGCOLOR='#fbe3e3' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>external (box)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD BGCOLOR='#e3f3e3' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>root (doubleoctagon)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• A plain trader has no edge into the boundary: it pays no mediation cost. The same<BR ALIGN='LEFT'/>scheduler steps both kinds.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• This is the framework's opt-in LLM tier; Experiment 1 instead routes LLM decisions through<BR ALIGN='LEFT'/>its own driver and the hosted production layer (M-EXP1-period, I1).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: A6-plain-vs-augmented.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

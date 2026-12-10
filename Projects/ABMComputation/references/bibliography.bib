@@ -1,0 +1,472 @@
+% Bibliography — Agent-Based Computation (Foundations) Literature Review
+% baseAgent :: Projects/ABMComputation/01-literature-review.md
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs / URLs / ISBNs.
+% Prepared: 2026-08-27. Author: Claude Code (researchteam literature-review-expert / primary-producer, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper, or research monograph / canonical text.
+%   TEXTBOOK       = pedagogical text / secondary synthesis (cited as textbook, not as a result).
+%   SECONDARY      = review / tutorial / methods overview.
+%   INTERNAL       = baseAgent document (path is the source of record).
+%   VERIFIED       = record confirmed on 2026-08-27 against an authoritative resolver
+%                    (CrossRef DOI, JSTOR stable id, or the publisher's own catalog page).
+%   ABSTRACT-READ  = CrossRef/publisher abstract or summary was read this session (not full text).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI / valid ISBN establishes that
+% a source EXISTS and says roughly what its title claims — never that it supports the SPECIFIC claim
+% a citation attaches to it. Where a claim rests on content beyond metadata, the prose flags the
+% altitude at which the source supports it. Nothing here is fabricated; every entry below resolved
+% on 2026-08-27. No load-bearing citation was left unverifiable; the review's audit section lists
+% the (few) items deliberately kept OUT of load-bearing use.
+%
+% RELATIONSHIP TO SIBLING REVIEWS. This is Phase 1 surface (1) of baseAgent's three literature
+% reviews: (1) agent-based computation [this file], (2) ABM frameworks, (3) security/POLA/ocap.
+% It cross-references but does not redo Projects/SecurityPOLA/01-literature-review.md; the single
+% carried-over external key (Greshake2023) reuses the URL/DOI verified in that review's bibliography.
+
+% ===========================================================================
+% 1. FOUNDATIONAL MODELS — the canonical bottom-up simulations
+% ===========================================================================
+
+@article{Schelling1971,
+  author  = {Schelling, Thomas C.},
+  title   = {Dynamic Models of Segregation},
+  journal = {The Journal of Mathematical Sociology},
+  volume  = {1},
+  number  = {2},
+  pages   = {143--186},
+  year    = {1971},
+  doi     = {10.1080/0022250X.1971.9989794},
+  url     = {https://doi.org/10.1080/0022250X.1971.9989794},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The founding demonstration that
+             macro-level segregation EMERGES from micro-level agents with only mild same-neighbor
+             preferences — the canonical proof that aggregate pattern need not mirror individual
+             intent. Grounds baseAgent's emergence / bottom-up theme and the whole premise that a
+             modeled agent is a locally-acting, boundedly-informed unit, not a global optimizer.}
+}
+
+@book{EpsteinAxtell1996,
+  author    = {Epstein, Joshua M. and Axtell, Robert L.},
+  title     = {Growing Artificial Societies: Social Science from the Bottom Up},
+  publisher = {Brookings Institution Press / The MIT Press},
+  address   = {Washington, DC / Cambridge, MA},
+  series    = {Complex Adaptive Systems},
+  year      = {1996},
+  isbn      = {9780262550253},
+  url       = {https://direct.mit.edu/books/monograph/2503/Growing-Artificial-SocietiesSocial-Science-from},
+  note      = {PRIMARY, VERIFIED (2026-08-27, MIT Press catalog + ISBN). The Sugarscape program:
+               a single artificial society from which trade, wealth distributions, migration,
+               combat, disease and cultural transmission are GROWN bottom-up. The paradigm statement
+               of "generative" social science and the archetypal multi-agent framework of simple,
+               trusted, homogeneous-rule agents on a spatial grid — exactly the trust model
+               baseAgent identifies as the foundational blind spot.}
+}
+
+@book{Axelrod1984,
+  author    = {Axelrod, Robert},
+  title     = {The Evolution of Cooperation},
+  publisher = {Basic Books},
+  address   = {New York},
+  year      = {1984},
+  isbn      = {9780465021215},
+  url       = {https://archive.org/details/evolutionofcoop00axel},
+  note      = {PRIMARY, VERIFIED (2026-08-27, Internet Archive copy + publisher record). The
+               computer-tournament study of the iterated Prisoner's Dilemma in which TIT FOR TAT
+               prevailed; the origin text for agent-based study of how cooperation emerges among
+               self-interested agents WITHOUT central authority. Foundational for interaction-rule
+               and repeated-game agent design.}
+}
+
+@book{Axelrod1997,
+  author    = {Axelrod, Robert},
+  title     = {The Complexity of Cooperation: Agent-Based Models of Competition and Collaboration},
+  publisher = {Princeton University Press},
+  address   = {Princeton, NJ},
+  series    = {Princeton Studies in Complexity},
+  year      = {1997},
+  isbn      = {9780691015675},
+  url       = {https://press.princeton.edu/books/paperback/9780691015675/the-complexity-of-cooperation},
+  note      = {PRIMARY, VERIFIED (2026-08-27, Princeton University Press catalog + ISBN). Collected
+               agent-based studies extending the cooperation program to norms, alliances and
+               culture; also carries Axelrod's methodological argument that simulation is a THIRD
+               way of doing science between induction and deduction. Load-bearing for the review's
+               "methodological status of ABM" theme.}
+}
+
+@article{AxelrodHamilton1981,
+  author  = {Axelrod, Robert and Hamilton, William D.},
+  title   = {The Evolution of Cooperation},
+  journal = {Science},
+  volume  = {211},
+  number  = {4489},
+  pages   = {1390--1396},
+  year    = {1981},
+  doi     = {10.1126/science.7466396},
+  url     = {https://doi.org/10.1126/science.7466396},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The peer-reviewed article underpinning the
+               1984 monograph; the primary-source anchor for the tournament results so that the
+               cooperation claim rests on a refereed record, not only the trade book.}
+}
+
+@article{Reynolds1987,
+  author  = {Reynolds, Craig W.},
+  title   = {Flocks, Herds and Schools: A Distributed Behavioral Model},
+  journal = {ACM SIGGRAPH Computer Graphics},
+  volume  = {21},
+  number  = {4},
+  pages   = {25--34},
+  year    = {1987},
+  doi     = {10.1145/37402.37406},
+  url     = {https://doi.org/10.1145/37402.37406},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The "boids" model: coherent flocking emerges
+               from three LOCAL rules (separation, alignment, cohesion) with no leader and no global
+               plan. The cleanest early demonstration that each agent is an independent actor acting
+               on local perception — the emergence / local-interaction theme in its purest form.}
+}
+
+% ===========================================================================
+% 2. COMPLEXITY, ADAPTATION, AND SELF-ORGANIZATION — the theoretical substrate
+% ===========================================================================
+
+@article{Holland1992,
+  author  = {Holland, John H.},
+  title   = {Complex Adaptive Systems},
+  journal = {Daedalus},
+  volume  = {121},
+  number  = {1},
+  pages   = {17--30},
+  year    = {1992},
+  url     = {https://www.jstor.org/stable/20025416},
+  note    = {PRIMARY, VERIFIED (2026-08-27, JSTOR stable 20025416; Daedalus 121(1), Winter 1992).
+               Holland's programmatic statement of complex adaptive systems: many dispersed,
+               interacting, adapting agents whose aggregate behavior is nonlinear and not reducible
+               to a representative agent. The theoretical substrate under which ABM is the natural
+               method. Grounds heterogeneity and adaptation as first-class.}
+}
+
+@book{Holland1995,
+  author    = {Holland, John H.},
+  title     = {Hidden Order: How Adaptation Builds Complexity},
+  publisher = {Addison-Wesley},
+  address   = {Reading, MA},
+  year      = {1995},
+  isbn      = {9780201442304},
+  url       = {https://archive.org/details/hiddenorderhowad0000holl},
+  note      = {PRIMARY, VERIFIED (2026-08-27, Internet Archive copy + ISBN). Book-length development
+               of complex adaptive systems (agents, tags, internal models, building blocks). Cited
+               as the extended treatment behind the Daedalus statement; supports the adaptation /
+               heterogeneity theme, not used for any narrow empirical claim.}
+}
+
+@article{BakTangWiesenfeld1987,
+  author  = {Bak, Per and Tang, Chao and Wiesenfeld, Kurt},
+  title   = {Self-Organized Criticality: An Explanation of the 1/f Noise},
+  journal = {Physical Review Letters},
+  volume  = {59},
+  number  = {4},
+  pages   = {381--384},
+  year    = {1987},
+  doi     = {10.1103/PhysRevLett.59.381},
+  url     = {https://doi.org/10.1103/PhysRevLett.59.381},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). Self-organized criticality: simple local
+               interaction rules drive a system to a critical state with scale-free (power-law)
+               dynamics, WITHOUT tuning. The physics anchor for "self-organization" as a distinct
+               emergence mechanism relevant to ABM; cited at the level of the concept, not a
+               specific sandpile result.}
+}
+
+% ===========================================================================
+% 3. METHODOLOGY OF AGENT-BASED COMPUTATION — status, tutorials, generative claim
+% ===========================================================================
+
+@article{Bonabeau2002,
+  author  = {Bonabeau, Eric},
+  title   = {Agent-Based Modeling: Methods and Techniques for Simulating Human Systems},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {99},
+  number  = {suppl\_3},
+  pages   = {7280--7287},
+  year    = {2002},
+  doi     = {10.1073/pnas.082080899},
+  url     = {https://doi.org/10.1073/pnas.082080899},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef), ABSTRACT-READ. The most-cited concise case
+               for WHEN ABM is the right method (heterogeneity, local interaction, emergence,
+               topology, learning) and its costs. The methodological-status anchor; a peer-reviewed
+               PNAS statement rather than a textbook assertion.}
+}
+
+@article{Epstein1999,
+  author  = {Epstein, Joshua M.},
+  title   = {Agent-Based Computational Models and Generative Social Science},
+  journal = {Complexity},
+  volume  = {4},
+  number  = {5},
+  pages   = {41--60},
+  year    = {1999},
+  doi     = {10.1002/(SICI)1099-0526(199905/06)4:5<41::AID-CPLX9>3.0.CO;2-F},
+  url     = {https://doi.org/10.1002/(SICI)1099-0526(199905/06)4:5<41::AID-CPLX9>3.0.CO;2-F},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). States the GENERATIVE epistemology: "if you
+               didn't grow it, you didn't explain it." The explicit articulation of ABM's distinct
+               mode of explanation (candidate sufficient micro-mechanisms), central to the review's
+               emergence / bottom-up and methodological-status themes.}
+}
+
+@article{MacalNorth2010,
+  author  = {Macal, Charles M. and North, Michael J.},
+  title   = {Tutorial on Agent-Based Modelling and Simulation},
+  journal = {Journal of Simulation},
+  volume  = {4},
+  number  = {3},
+  pages   = {151--162},
+  year    = {2010},
+  doi     = {10.1057/jos.2010.3},
+  url     = {https://doi.org/10.1057/jos.2010.3},
+  note    = {SECONDARY (peer-reviewed tutorial), VERIFIED (2026-08-27, CrossRef). The standard
+               "what is an agent / how do you build an ABM" reference: autonomy, heterogeneity,
+               local rules, an environment, a topology. Cited for definitional scaffolding and for
+               the practitioner consensus on ABM's constituent parts.}
+}
+
+@incollection{Tesfatsion2006,
+  author    = {Tesfatsion, Leigh},
+  title     = {Agent-Based Computational Economics: A Constructive Approach to Economic Theory},
+  booktitle = {Handbook of Computational Economics, Volume 2: Agent-Based Computational Economics},
+  editor    = {Tesfatsion, Leigh and Judd, Kenneth L.},
+  publisher = {North-Holland / Elsevier},
+  chapter   = {16},
+  pages     = {831--880},
+  year      = {2006},
+  doi       = {10.1016/S1574-0021(05)02016-2},
+  url       = {https://doi.org/10.1016/S1574-0021(05)02016-2},
+  note      = {PRIMARY (handbook chapter, refereed series), VERIFIED (2026-08-27, CrossRef). The
+               definitional statement of Agent-based Computational Economics (ACE): economies grown
+               from the bottom up as populations of interacting, boundedly-rational agents, studied
+               as evolving cultures. The economics-discipline anchor for agent-based computation and
+               a primary example domain for baseAgent's motivating LLM-agent economies.}
+}
+
+@book{MillerPage2007,
+  author    = {Miller, John H. and Page, Scott E.},
+  title     = {Complex Adaptive Systems: An Introduction to Computational Models of Social Life},
+  publisher = {Princeton University Press},
+  address   = {Princeton, NJ},
+  series    = {Princeton Studies in Complexity},
+  year      = {2007},
+  isbn      = {9780691127026},
+  url       = {https://press.princeton.edu/books/paperback/9780691127026/complex-adaptive-systems},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, Princeton University Press catalog + ISBN). Graduate
+               text synthesizing complex-adaptive-systems and agent-based computation; source for
+               the vocabulary of heterogeneity, interaction, emergence and the "computational models
+               of social life" framing. Cited as a textbook, never as an empirical result.}
+}
+
+@book{Gilbert2008,
+  author    = {Gilbert, Nigel},
+  title     = {Agent-Based Models},
+  publisher = {SAGE Publications},
+  address   = {Los Angeles / London},
+  series    = {Quantitative Applications in the Social Sciences},
+  number    = {153},
+  year      = {2008},
+  isbn      = {9781412949644},
+  url       = {https://methods.sagepub.com/book/mono/agent-based-models/toc},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, SAGE catalog + ISBN). Compact methods handbook
+               covering ABM design, verification, validation, and reporting; cited for the
+               verification/validation vocabulary and the practitioner account of how an ABM study
+               is structured. Secondary/pedagogical, not a result.}
+}
+
+% ===========================================================================
+% 4. TEXTBOOKS AND THE ODD PROTOCOL — standardization, replication, verification
+% ===========================================================================
+
+@book{RailsbackGrimm2019,
+  author    = {Railsback, Steven F. and Grimm, Volker},
+  title     = {Agent-Based and Individual-Based Modeling: A Practical Introduction},
+  edition   = {2nd},
+  publisher = {Princeton University Press},
+  address   = {Princeton, NJ},
+  year      = {2019},
+  isbn      = {9780691190839},
+  url       = {https://press.princeton.edu/books/hardcover/9780691190822/agent-based-and-individual-based-modeling},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, Princeton University Press catalog + ISBN). The
+               standard practical textbook (NetLogo-based), source for the discipline's own account
+               of model design, analysis, and the ODD documentation standard. Cited as the
+               canonical pedagogy; the "individual-based" lineage (ecology) is noted alongside the
+               social-science "agent-based" lineage.}
+}
+
+@book{WilenskyRand2015,
+  author    = {Wilensky, Uri and Rand, William},
+  title     = {An Introduction to Agent-Based Modeling: Modeling Natural, Social, and Engineered Complex Systems with NetLogo},
+  publisher = {The MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2015},
+  isbn      = {9780262731898},
+  url       = {https://mitpress.mit.edu/9780262731898/an-introduction-to-agent-based-modeling/},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, MIT Press catalog + ISBN; author Wilensky is the
+               NetLogo language author). Hands-on introduction anchoring ABM pedagogy to a concrete
+               platform; cited for the constituent-parts account (agents, patches/environment,
+               observer, topology) and for situating NetLogo as the de facto teaching framework.}
+}
+
+@article{Grimm2006ODD,
+  author  = {Grimm, Volker and Berger, Uta and Bastiansen, Finn and Eliassen, Sigrunn and Ginot, Vincent and Giske, Jarl and Goss-Custard, John and Grand, Tamara and Heinz, Simone K. and Huse, Geir and Huth, Andreas and Jepsen, Jane U. and J{\o}rgensen, Christian and Mooij, Wolf M. and M{\"u}ller, Birgit and Pe'er, Guy and Piou, Cyril and Railsback, Steven F. and Robbins, Andrew M. and Robbins, Martha M. and Rossmanith, Eva and R{\"u}ger, Nadja and Strand, Espen and Souissi, Sami and Stillman, Richard A. and Vab{\o}, Rune and Visser, Ute and DeAngelis, Donald L.},
+  title   = {A Standard Protocol for Describing Individual-Based and Agent-Based Models},
+  journal = {Ecological Modelling},
+  volume  = {198},
+  number  = {1--2},
+  pages   = {115--126},
+  year    = {2006},
+  doi     = {10.1016/j.ecolmodel.2006.04.023},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2006.04.023},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; 28 authors confirmed). The original ODD
+               (Overview, Design concepts, Details) protocol — the community's answer to the
+               communication and replication crisis in agent/individual-based modeling. Central to
+               the review's verification/replication theme and the standardization debate.}
+}
+
+@article{Grimm2010ODD,
+  author  = {Grimm, Volker and Berger, Uta and DeAngelis, Donald L. and Polhill, J. Gary and Giske, Jarl and Railsback, Steven F.},
+  title   = {The ODD Protocol: A Review and First Update},
+  journal = {Ecological Modelling},
+  volume  = {221},
+  number  = {23},
+  pages   = {2760--2768},
+  year    = {2010},
+  doi     = {10.1016/j.ecolmodel.2010.08.019},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2010.08.019},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; first three authors confirmed, et al.). First
+               revision of ODD after four years of use; documents adoption and remaining ambiguities.
+               Evidence that model documentation standardization is an active, contested engineering
+               problem, not a solved one.}
+}
+
+@article{Grimm2020ODD,
+  author  = {Grimm, Volker and Railsback, Steven F. and Vincenot, Christian E. and Berger, Uta and Gallagher, Cara and DeAngelis, Donald L. and Edmonds, Bruce and Ge, Jiaqi and Giske, Jarl and Groeneveld, J{\"u}rgen and Johnston, Alice S. A. and Milles, Alexander and Nabe-Nielsen, Jacob and Polhill, J. Gary and Radchuk, Viktoriia and Rohw{\"a}der, Marie-Sophie and Stillman, Richard A. and Th{\'e}le, Jan C. and Ayll{\'o}n, Daniel},
+  title   = {The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {23},
+  number  = {2},
+  pages   = {7},
+  year    = {2020},
+  doi     = {10.18564/jasss.4259},
+  url     = {https://doi.org/10.18564/jasss.4259},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; JASSS 23(2):7). The current ODD (second
+               update), explicitly framing itself around CLARITY and REPLICATION. The most recent
+               community standard for making an agent-based model describable and reproducible;
+               load-bearing for the verification/replication theme and the review's claim that ODD
+               addresses model-DESCRIPTION, not agent-PRIVILEGE.}
+}
+
+% ===========================================================================
+% 5. VERIFICATION, REPLICATION, AND TOPOLOGY — the debates
+% ===========================================================================
+
+@article{Grimm2005POM,
+  author  = {Grimm, Volker and Revilla, Eloy and Berger, Uta and Jeltsch, Florian and Mooij, Wolf M. and Railsback, Steven F. and Thulke, Hans-Hermann and Weiner, Jacob and Wiegand, Thorsten and DeAngelis, Donald L.},
+  title   = {Pattern-Oriented Modeling of Agent-Based Complex Systems: Lessons from Ecology},
+  journal = {Science},
+  volume  = {310},
+  number  = {5750},
+  pages   = {987--991},
+  year    = {2005},
+  doi     = {10.1126/science.1116681},
+  url     = {https://doi.org/10.1126/science.1116681},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). Pattern-oriented modeling (POM): use multiple
+               observed patterns at several scales to constrain agent rules and reduce the
+               "too-many-free-parameters" degeneracy. The methodological answer to ABM's
+               under-determination critique; anchors the verification/validation debate.}
+}
+
+@article{Axtell1996Docking,
+  author  = {Axtell, Robert and Axelrod, Robert and Epstein, Joshua M. and Cohen, Michael D.},
+  title   = {Aligning Simulation Models: A Case Study and Results},
+  journal = {Computational and Mathematical Organization Theory},
+  volume  = {1},
+  number  = {2},
+  pages   = {123--141},
+  year    = {1996},
+  doi     = {10.1007/BF01299065},
+  url     = {https://doi.org/10.1007/BF01299065},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The "docking" study: re-implementing one
+               model on another platform to test whether results ALIGN. The origin of the
+               replication/alignment methodology and the honest recognition that agent-based results
+               can be platform- and implementation-dependent. Central to the replication debate.}
+}
+
+@article{EdmondsHales2003,
+  author  = {Edmonds, Bruce and Hales, David},
+  title   = {Replication, Replication and Replication: Some Hard Lessons from Model Alignment},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {6},
+  number  = {4},
+  pages   = {11},
+  year    = {2003},
+  url     = {https://www.jasss.org/6/4/11.html},
+  note    = {PRIMARY, VERIFIED (2026-08-27, JASSS 6(4):11 article page). Independently re-implements
+               a published ABM and finds the original's conclusions did not fully survive — the
+               sharpest statement that publication of ABM results without independent replication is
+               unsafe. Load-bearing for the review's verification/replication theme and its argument
+               that ABM's reliability rests on process discipline, not on any per-agent guarantee.}
+}
+
+@article{WattsStrogatz1998,
+  author  = {Watts, Duncan J. and Strogatz, Steven H.},
+  title   = {Collective Dynamics of `Small-World' Networks},
+  journal = {Nature},
+  volume  = {393},
+  number  = {6684},
+  pages   = {440--442},
+  year    = {1998},
+  doi     = {10.1038/30918},
+  url     = {https://doi.org/10.1038/30918},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). Small-world networks: the interaction
+               TOPOLOGY over which agents connect materially changes system dynamics. The reference
+               grounding "interaction topologies" as a first-class ABM design axis distinct from
+               agent rules — connectivity is a modeling choice with outcomes of its own.}
+}
+
+% ===========================================================================
+% 6. THE THREAT LAYER AND INTERNAL DOCUMENTS — grounding the research gap
+% ===========================================================================
+
+@inproceedings{Greshake2023,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  year      = {2023},
+  doi       = {10.1145/3605764.3623985},
+  url       = {https://doi.org/10.1145/3605764.3623985},
+  note      = {PRIMARY, VERIFIED (carried from Projects/SecurityPOLA/references/bibliography.bib,
+               verified there 2026-08-27, CrossRef). Empirical demonstration that an LLM-driven,
+               tool-using agent is steerable by injected text — the evidence that when an ABM agent
+               becomes an LLM+harness actor, "the agent respects its rules" ceases to be a valid
+               assumption. Grounds the review's research gap; cross-surface link to the POLA review.}
+}
+
+@misc{baseAgentSecurityPOLA2026,
+  author       = {{baseAgent research team (Claude Code)}},
+  title        = {Literature Review: Security, Agentic Security, POLA, and Object-Capabilities for baseAgent},
+  howpublished = {baseAgent internal document},
+  year         = {2026},
+  url          = {Projects/SecurityPOLA/01-literature-review.md},
+  note         = {INTERNAL (path is source of record). The sibling Phase 1 review that develops the
+                  object-capability / POLA enforcement mechanisms this review names as the missing
+                  layer in foundational ABM. Cited to hand the "how to confine an untrusted agent"
+                  question to its proper surface rather than answer it here.}
+}
+
+@misc{baseAgentBrief2026,
+  author       = {{baseAgent research team}},
+  title        = {baseAgent Project Brief (brief.json): a generalized, POLA-enforcing agent-based-modeling framework},
+  howpublished = {baseAgent internal document},
+  year         = {2026},
+  url          = {brief.json},
+  note         = {INTERNAL (path is source of record). States baseAgent's goal: an ABM framework in
+                  which every agent/object is an object-capability holder receiving minimal,
+                  strictly-attributed authority, and an agent that calls the model never inherits
+                  the model's authority. The source of record for the contribution this review
+                  situates against the foundational literature.}
+}

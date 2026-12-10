@@ -1,0 +1,286 @@
+{
+  "generated": "2026-09-29T17:50:39.460Z",
+  "commit": "501f8b3e5ffe007f43ecd2fd690e54e17e134f5f",
+  "tracked_changes": false,
+  "caveat": "Identity shows faithful ACTUATION of the host-owned policy: guests draw no randomness and ask once per step, so any guest that parses the action and calls the right capability reproduces the host's trajectory. It is not evidence about language behavior, and the series digest is not sensitive to the guest's version (the artifact sha256s identify which bytes were run).",
+  "build_status": "Rebuilt 2026-09-29 (component mtimes 11:40-11:41 -05:00) with the security-cleared pinned toolchain from P5 part 1 (merged to main as e3c85ed): wasm/scripts/build-{ccpp,cxx,rust,endojs}.sh; Level-2 conformance (wasm/harness/run-component.mjs) 4/4 per artifact as recorded by the orchestrator. Not rebuilt by this run; the sha256 digests identify the exact bytes compared.",
+  "entries": [
+    {
+      "name": "cda",
+      "world": "cda",
+      "params": {
+        "strategy": "ZIP"
+      },
+      "ticks": 1000,
+      "note": "bare cda is ZIP only; ZI-C (with ZI-U and TAKE) actuation identity is covered by cda-mix"
+    },
+    {
+      "name": "cda-mix",
+      "world": "cda",
+      "params": {
+        "strategy": "mix"
+      },
+      "ticks": 1000
+    },
+    {
+      "name": "call",
+      "world": "call",
+      "params": {
+        "strategy": "ZI-C"
+      },
+      "ticks": 20
+    }
+  ],
+  "guests": [
+    {
+      "generated": "2026-09-29T17:49:30.684Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/ccpp-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run in node; the wasm side is the transpiled component in wasm_dir, identified by the sha256 digests in `artifacts` (build time = mtime). Each model uses its representative seed.",
+      "artifacts": [
+        {
+          "path": "wasm/wasm-artifacts/ccpp-augmented-transpiled/ccpp-augmented.component.core.wasm",
+          "sha256": "e1ab353b594581c4ff53ea3cd040393edd405c41c363e1aa4a76bec5c09389a5",
+          "bytes": 58320,
+          "mtime": "2026-09-29T16:40:16.330Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/ccpp-augmented-transpiled/ccpp-augmented.component.core2.wasm",
+          "sha256": "be350bd55425a754c93f60a81c425cbb98e300ea6bc022360a50b4bab0f014a4",
+          "bytes": 285,
+          "mtime": "2026-09-29T16:40:16.330Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/ccpp-augmented-transpiled/ccpp-augmented.component.core3.wasm",
+          "sha256": "ac1479455517ad5562cd4a0e0249ee0b4e0115d22f4979e2f7e8359f5da02f59",
+          "bytes": 140,
+          "mtime": "2026-09-29T16:40:16.330Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/ccpp-augmented-transpiled/ccpp-augmented.component.core4.wasm",
+          "sha256": "c31cc6ffd33735cbd42510e5afdd4cd5adf9b8591bd9c2af517674101268c9ea",
+          "bytes": 24,
+          "mtime": "2026-09-29T16:40:16.330Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/ccpp-augmented.component.wasm",
+          "sha256": "9ba5b309b8755183efca1cda394e28fd8776cf7caf646b1aeb6eaa24a33ced8e",
+          "bytes": 60132,
+          "mtime": "2026-09-29T16:40:15.702Z"
+        }
+      ],
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    },
+    {
+      "generated": "2026-09-29T17:49:35.046Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/cxx-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run in node; the wasm side is the transpiled component in wasm_dir, identified by the sha256 digests in `artifacts` (build time = mtime). Each model uses its representative seed.",
+      "artifacts": [
+        {
+          "path": "wasm/wasm-artifacts/cxx-augmented-transpiled/cxx-augmented.component.core.wasm",
+          "sha256": "d4a0e4706fcda5acd6c835da5f052f69a9d7ef9b2ed83b78c21e89223368e493",
+          "bytes": 58445,
+          "mtime": "2026-09-29T16:40:17.983Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/cxx-augmented-transpiled/cxx-augmented.component.core2.wasm",
+          "sha256": "be350bd55425a754c93f60a81c425cbb98e300ea6bc022360a50b4bab0f014a4",
+          "bytes": 285,
+          "mtime": "2026-09-29T16:40:17.983Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/cxx-augmented-transpiled/cxx-augmented.component.core3.wasm",
+          "sha256": "ac1479455517ad5562cd4a0e0249ee0b4e0115d22f4979e2f7e8359f5da02f59",
+          "bytes": 140,
+          "mtime": "2026-09-29T16:40:17.983Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/cxx-augmented-transpiled/cxx-augmented.component.core4.wasm",
+          "sha256": "c31cc6ffd33735cbd42510e5afdd4cd5adf9b8591bd9c2af517674101268c9ea",
+          "bytes": 24,
+          "mtime": "2026-09-29T16:40:17.983Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/cxx-augmented.component.wasm",
+          "sha256": "65a22f0e62dc914904d587962241e53a6355589051bf6926ce985fe328694a4b",
+          "bytes": 60257,
+          "mtime": "2026-09-29T16:40:17.320Z"
+        }
+      ],
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    },
+    {
+      "generated": "2026-09-29T17:49:39.259Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/rust-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run in node; the wasm side is the transpiled component in wasm_dir, identified by the sha256 digests in `artifacts` (build time = mtime). Each model uses its representative seed.",
+      "artifacts": [
+        {
+          "path": "wasm/wasm-artifacts/rust-augmented-transpiled/rust-augmented.component.core.wasm",
+          "sha256": "093ef95bf7b999fe523f96f38bc81b6dfc111591d3b99670e24dae7e193e3bec",
+          "bytes": 44329,
+          "mtime": "2026-09-29T16:41:14.571Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/rust-augmented-transpiled/rust-augmented.component.core2.wasm",
+          "sha256": "a9cdf73fe25d651014d04f3faa808446b931f54bde8897663b83dcc582f0ac14",
+          "bytes": 281,
+          "mtime": "2026-09-29T16:41:14.571Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/rust-augmented-transpiled/rust-augmented.component.core3.wasm",
+          "sha256": "e83632bd9d029b3f836af50fd5f350a5bf6314a3499472f7f1434ae207029918",
+          "bytes": 168,
+          "mtime": "2026-09-29T16:41:14.572Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/rust-augmented.component.wasm",
+          "sha256": "ec5836f600278139f87782d0c1ca7be16e10f4641ee724ea78ed00aa10d96b94",
+          "bytes": 53717,
+          "mtime": "2026-09-29T16:41:13.260Z"
+        }
+      ],
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    },
+    {
+      "generated": "2026-09-29T17:49:43.513Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/endojs-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run in node; the wasm side is the transpiled component in wasm_dir, identified by the sha256 digests in `artifacts` (build time = mtime). Each model uses its representative seed.",
+      "artifacts": [
+        {
+          "path": "wasm/wasm-artifacts/endojs-augmented-transpiled/endojs-augmented.component.core.wasm",
+          "sha256": "f840b3559a5f13802f81e2f88221cfcc1e056b88a723b90d48a4228e19020184",
+          "bytes": 14362170,
+          "mtime": "2026-09-29T16:40:27.973Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/endojs-augmented-transpiled/endojs-augmented.component.core2.wasm",
+          "sha256": "2c3d7a22aa3cec9c3d495b9872002ff602f14b03492ce02534ab9df8f9a6b6db",
+          "bytes": 12264,
+          "mtime": "2026-09-29T16:40:27.966Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/endojs-augmented-transpiled/endojs-augmented.component.core3.wasm",
+          "sha256": "8a83da81a83979df6c27a7e7d3e8875e9acad897190bc017cf9f621dc6055b5c",
+          "bytes": 1286,
+          "mtime": "2026-09-29T16:40:27.966Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/endojs-augmented-transpiled/endojs-augmented.component.core4.wasm",
+          "sha256": "d094e34b89a9b3bd21aa50f5ba496b02926f7eaa2835574a2ed62ef546b06c1d",
+          "bytes": 913,
+          "mtime": "2026-09-29T16:40:27.966Z"
+        },
+        {
+          "path": "wasm/wasm-artifacts/endojs-augmented.component.wasm",
+          "sha256": "231ca8ffa3ddddc8830f6065bf6af8dc2d26da9cbe2f7ea6d0048f936f371027",
+          "bytes": 14407132,
+          "mtime": "2026-09-29T16:40:26.723Z"
+        }
+      ],
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    }
+  ]
+}

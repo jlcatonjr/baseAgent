@@ -1,0 +1,25 @@
+{
+  "item": "T5-1",
+  "config_sha256": "36333465549a521d4bfd0d0f101501ac4b01bac25f4193ebf4372202cb7b2df7",
+  "framework_commit": "3b4306df15293c85344c0e0b022741018a280a50",
+  "wheel_sha256": "366a59c573bc76bbc7231d7ff7a0af903e57cdf49fe1888c5ad7d5514f57c337",
+  "simulation_code": "a16da698a40d1425864e909e3a192e138498cb897e825240f40c14e85fa55128",
+  "date": "2026-10-20",
+  "approvers": [
+    {
+      "name": "Kevin Vallier",
+      "date": "2026-10-19",
+      "basis": "confirmed the four values after an independent rebuild and preflight on his own machine"
+    },
+    {
+      "name": "John Schuler",
+      "date": "2026-10-19",
+      "basis": "accepts Kevin Vallier's and James Caton's approval as authoritative, for the four values and for Parts A to D with the Part C allocation (B4); stated verbally at the Zoom meeting of 2026-10-19, relayed by James Caton; confirmed in writing by John Schuler's email of 2026-10-20 (Projects/AgenticCapital/integration/john-email-2026-10-20-t51-step10-written-confirmation.md), in which he compared config_sha256, framework_commit and wheel_sha256 with the repository himself and did not run the preflight"
+    },
+    {
+      "name": "James Caton",
+      "date": "2026-10-20",
+      "basis": "confirmed the four values with t51_preflight.py on the installed v0.2.3 wheel"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+"""experiments.harness._live_spend — the key reader and the spend-cap core shared by the live preflights
+(`k2_preflight.py`, `a12_live_preflight.py`; K10 step 4). Since E2-12 the arithmetic and the key reader have one
+source, `baseagent.production.spend`, which the installed wheel carries; this module re-exports them.
+
+Stdlib only; no network. Nothing here runs on import, and nothing here reads or writes `os.environ`.
+
+  * `read_env_key(env_path)` — ONLY the simulation key from a `.env` file, parsed in-process: `OPENROUTER_API_KEY`
+    or its `.env` spelling `openrouter_API_KEY`, the first non-empty line in file order winning (an optional
+    `export ` prefix and surrounding quotes are accepted). Every other line is discarded without being kept. The key
+    is returned to the caller, which passes it to a backend as `key=`; it is never exported, printed or logged, and
+    an abort message never contains it. The process environment is never read: it may hold Goose's key, which is
+    deliberately separate from baseAgent's simulation key.
+    K10 step 4 dropped the lower-case spelling ("one name, one reader"); the operator reinstated it on 2 Oct 2026
+    because the repo-root `.env` uses it (`@security` CONDITIONAL PASS, security-decisions.log.csv).
+  * `committed(reserved, settled)` — the spend a cap is checked against: every reservation counts at its settled
+    cost when settled, else at the reservation itself (a crash or an error mid-call keeps its reservation).
+  * `over_cap(have, usd, cap)` — True when committing `usd` more on top of `have` would pass `cap` (1e-12 slack
+    for float sums). Callers refuse BEFORE the transport when it is True.
+  * `settled_cost(cost, reservation)` — a reported `usage.cost` if it is a finite non-negative number (not a bool),
+    else the reservation (never $0 for a missing or malformed report).
+"""
+from __future__ import annotations
+
+import pathlib
+
+__all__ = ["KEY_NAME", "read_env_key", "committed", "over_cap", "settled_cost"]
+
+KEY_NAME = "OPENROUTER_API_KEY"
+# The repo-root .env spells baseAgent's simulation key `openrouter_API_KEY`. That key is deliberately separate from
+# the one in Goose's config, so it is read from .env only, never from the process environment. Both spellings are
+# accepted, the first non-empty line in file order winning, exactly as experiments/battery/openrouter_backend.mjs
+# (readKey) does. Operator decision, 2 Oct 2026; reviewed by @security.
+from baseagent.production.spend import KEY_NAMES                     # noqa: E402
+from baseagent.production.spend import CAP_SLACK                     # noqa: E402
+
+
+def read_env_key(env_path: pathlib.Path) -> str:
+    """ONLY the simulation key (`OPENROUTER_API_KEY` or `openrouter_API_KEY`) from `.env`, parsed in-process.
+    Never read from the environment; never exported, printed or logged. `baseagent.production.spend.read_env_key` is
+    the one reader; this script's refusal stays a SystemExit."""
+    from baseagent.production import spend as SPEND
+    try:
+        return SPEND.read_env_key(env_path)
+    except SPEND.Refused as e:
+        raise SystemExit(str(e)) from None
+
+
+# The spend arithmetic has one source, baseagent.production.spend (E2-12; @security, condition 5): the confirmatory
+# runner uses the installed wheel, which has no experiments/, and this module and the wheel must never disagree.
+from baseagent.production.spend import committed, over_cap, settled_cost   # noqa: E402,F401

@@ -1,0 +1,4 @@
+# Experiment 1 expects a nested harness checkout at experiment1/baseAgent (see experiment1/README.md).
+# It is a local clone pinned to the harness commit and must never be committed. (The repository-root
+# .gitignore is managed by `researchteam update` and overwritten on sync, so this rule lives here.)
+experiment1/baseAgent/

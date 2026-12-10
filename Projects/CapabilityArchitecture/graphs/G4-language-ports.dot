@@ -1,0 +1,24 @@
+digraph G4 {
+  rankdir=TB; compound=true; labelloc=t; fontname="Helvetica"; fontsize=16;
+  label="G4 — Multi-language ports (invariant spine + two routes)";
+  node [shape=box style="rounded,filled" fillcolor=white fontname="Helvetica" fontsize=11];
+  subgraph cluster_SPINE {
+    label="INVARIANT SPINE (language-neutral)"; style=filled; color="#dfe1e5"; fontname="Helvetica-Bold";
+    WIT [label="WIT interface contracts\n(resource handles, own/borrow)"];
+    ABI [label="Canonical ABI (approx C ABI)"];
+    MGRs [label="Capability-Manager\n(enforcement site)"];
+    POL [label="Caveat-policy\n(portable data — proposed)"];
+  }
+  subgraph cluster_RW {
+    label="Route W — native wasm component (wit-bindgen / componentize-*)";
+    style=filled; color="#c6dafc"; fontname="Helvetica-Bold";
+    RustW [label="Rust"]; CppW [label="C / C++"]; PyW [label="Python"]; JSW [label="JS / Endo-SES"];
+  }
+  subgraph cluster_RC {
+    label="Route C — native + C-ABI FFI + Layer-C OS sandbox";
+    style=filled; color="#fbcfc9"; fontname="Helvetica-Bold";
+    RustC [label="Rust"]; CppC [label="C / C++"]; Jl [label="Julia — ONLY this route (no Layer B)"];
+  }
+  RustW -> WIT [ltail=cluster_RW lhead=cluster_SPINE label="Route W: WIT bindings;\nLayer-B confinement by construction" fontsize=9];
+  Jl -> ABI [ltail=cluster_RC lhead=cluster_SPINE label="Route C: C-ABI FFI;\nconfinement OUTSIDE-IN via Layer C" fontsize=9];
+}

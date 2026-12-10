@@ -1,0 +1,21 @@
+baseAgent Layer-C OS-sandbox — captured ON-TARGET transcript
+target: Lima VM (baseagent-vm), Ubuntu 25.10, Linux 6.17.0-40-generic aarch64
+date: 2026-08-29
+runner: serve/deploy/layerc-escape-tests.sh (sudo; unshare + bubblewrap + systemd-run/cgroup v2)
+scope: the OS confinement tier bounding T1/T4/T5/DoS on a real Linux kernel.
+
+== Layer-C escape tests ==
+kernel: 6.17.0-40-generic   userns: 1
+[1] network deny (T5)
+  PASS  net-ns has no external interface (egress denied by default)
+[2] filesystem confinement (T1/T4)
+  PASS  bwrap: write outside scratch denied (read-only root)
+[3] cgroup v2 memory cap (DoS)
+  PASS  memory-bomb hit MemoryError under the 64M cap (contained)
+[4] no-new-privileges (bwrap sandbox)
+  PASS  bwrap sandbox sets NoNewPrivs=1 (no privilege escalation inside the guest)
+
+SUMMARY: 4 pass, 0 fail, 0 n/a
+
+ON-TARGET LAYERC GATES GREEN
+All 4 gates passed on real Linux 6.17 kernel with systemd 257, bubblewrap 0.11.0, nftables 1.1.5.

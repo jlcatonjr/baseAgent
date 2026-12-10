@@ -1,0 +1,95 @@
+{
+ "source": "controls_v12 development block, 1,000 runs per world, run-level means of within-run shares",
+ "benchmarks": {
+  "symmetric": {
+   "inadmissible_share": {
+    "mean": 0.4858265919622453,
+    "sd": 0.028152136048380832,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0017448874698715862
+   },
+   "exposure_share": {
+    "mean": 0.24041933179332464,
+    "sd": 0.020375028860560373,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0012628573723843068
+   },
+   "realized_loss_share": {
+    "mean": 0.8129066666666667,
+    "sd": 0.035018404999209905,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0021704632285451113
+   },
+   "eff": {
+    "mean": 0.07352941176470588,
+    "sd": 0.0,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0
+   }
+  },
+  "steep": {
+   "inadmissible_share": {
+    "mean": 0.5936738728181236,
+    "sd": 0.027004412272927093,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0016737508132704214
+   },
+   "exposure_share": {
+    "mean": 0.29600007230575504,
+    "sd": 0.020322266171804642,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0012595871070542304
+   },
+   "realized_loss_share": {
+    "mean": 0.9185866666666667,
+    "sd": 0.025278390800957458,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0015667708940915231
+   },
+   "eff": {
+    "mean": -1.5,
+    "sd": 0.0,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0
+   }
+  },
+  "lopsided": {
+   "inadmissible_share": {
+    "mean": 0.3185840420695622,
+    "sd": 0.024405442468281326,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.001512664995877825
+   },
+   "exposure_share": {
+    "mean": 0.1555125411008566,
+    "sd": 0.018456530030426875,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0011439475829491362
+   },
+   "realized_loss_share": {
+    "mean": 0.6146533333333334,
+    "sd": 0.042347317976280725,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.002624713961047012
+   },
+   "eff": {
+    "mean": 0.9158415841584159,
+    "sd": 0.0,
+    "n": 1000,
+    "n_undefined": 0,
+    "desc_ci95": 0.0
+   }
+  }
+ }
+}

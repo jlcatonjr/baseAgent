@@ -1,0 +1,512 @@
+{
+ "analysis_code": "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368",
+ "cohort": 3,
+ "collapse_sensitivity": {
+  "C7": {
+   "LS-B": {
+    "probability_unseen": 2.0796200843488155e-09,
+    "sensitive": "False",
+    "tipping_share": 0.24842694771264587
+   },
+   "sensitive": false
+  }
+ },
+ "contrasts": {
+  "C1": {
+   "classification": "unresolved",
+   "delta": 0.02,
+   "diff": -0.024810784313725468,
+   "directional_interval": [
+    -0.033883314787131955,
+    -0.01712719289767639
+   ],
+   "equivalence_interval": [
+    -0.032964225897620575,
+    -0.017816745335247935
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 70,
+   "n_llm_undefined": 0,
+   "se": 0.002944838622161146,
+   "welch_directional_interval": [
+    -0.033094745427451555,
+    -0.016526823199999485
+   ]
+  },
+  "C2": {
+   "classification": "equivalent",
+   "delta": 2.0,
+   "diff": 0.9630668847929578,
+   "directional_interval": [
+    0.47217712842958115,
+    1.486980861525006
+   ],
+   "equivalence_interval": [
+    0.5194978805940151,
+    1.4332951076962237
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 70,
+   "n_llm_undefined": 0,
+   "se": 0.17877949367212254,
+   "welch_directional_interval": [
+    0.45997433488422057,
+    1.466159434701694
+   ]
+  },
+  "C3": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.034430909090909095,
+   "directional_interval": [
+    -0.04462607301775867,
+    -0.02504540061523717
+   ],
+   "equivalence_interval": [
+    -0.04373546771350002,
+    -0.025850012911622193
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 200,
+   "n_llm_undefined": 0,
+   "se": 0.0035037831828684386,
+   "welch_directional_interval": [
+    -0.04409008820621258,
+    -0.024771729975605554
+   ]
+  },
+  "C4": {
+   "classification": "equivalent",
+   "delta": 2.0,
+   "diff": 1.2817682468095513,
+   "directional_interval": [
+    0.8801857057264677,
+    1.7018022399071597
+   ],
+   "equivalence_interval": [
+    0.9246584734811957,
+    1.6569482949317689
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 200,
+   "n_llm_undefined": 0,
+   "se": 0.1478997178235073,
+   "welch_directional_interval": [
+    0.8737733657846419,
+    1.689763127834461
+   ]
+  },
+  "C5": {
+   "activity_safeguard": true,
+   "classification": "unresolved",
+   "diff": 0.3613821998109148,
+   "dispersion_safeguard": true,
+   "interval": [
+    -0.0993970399837828,
+    0.7734463627310221
+   ],
+   "kind": "directional",
+   "level": 0.00625,
+   "material": 5.0,
+   "method": "bootstrap-t",
+   "runs": 60,
+   "runs_trading": 60,
+   "se": 0.15177099942948394
+  },
+  "C6": {
+   "classification": "partly disciplined",
+   "kind": "bounds",
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.011204843927842037,
+     "llm_n": 141,
+     "llm_ucb": 0.07091002924592112,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.19817375795392522,
+     "ziu_mean": 0.2420950824799657
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.05104213650429013,
+     "llm_n": 141,
+     "llm_ucb": 0.13864617998129808,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.7676581949162188,
+     "ziu_mean": 0.8119333333333333
+    }
+   },
+   "runs": 141,
+   "runs_trading": 141,
+   "tau": 0.1
+  },
+  "C7": {
+   "classification": "materially higher",
+   "delta": 0.02,
+   "diff": 0.2671848739495798,
+   "direction": "Tier B minus Tier A",
+   "directional_interval": [
+    0.25042817179503357,
+    0.2834781624225059
+   ],
+   "equivalence_interval": [
+    0.2523062965899772,
+    0.2818340490298553
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 70,
+   "n_llm": 70,
+   "n_llm_undefined": 0,
+   "se": 0.005866184406750601,
+   "welch_directional_interval": [
+    0.2508262364548301,
+    0.2835435114443295
+   ]
+  },
+  "C8": {
+   "classification": "not shown",
+   "kind": "all_controls",
+   "level": 0.00625,
+   "per_control": {
+    "GD": {
+     "diff": -0.05237450980392157,
+     "lower": -0.06135415439020387,
+     "method": "bootstrap-t"
+    },
+    "TAKE": {
+     "diff": 0.044497549019607834,
+     "lower": 0.035320077612176565,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": 0.028421568627451002,
+     "lower": 0.017366963728514283,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.06142009803921569,
+     "lower": 0.0508007828818202,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": -0.01804754901960784,
+     "lower": -0.02739247664677376,
+     "method": "bootstrap-t"
+    }
+   }
+  }
+ },
+ "expected_service": {
+  "model": "google/gemini-3.1-flash-lite",
+  "model_aliases": [],
+  "provider": "Google",
+  "provider_aliases": []
+ },
+ "exploratory": false,
+ "final_comparator_block": {
+  "code_sha": "148991ed6498ba57e6cf3d876208441f88e00b77638aec22df665b9496ef8b78",
+  "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v20_runs.jsonl.gz",
+  "runs_per_cell": 1000,
+  "runs_sha256": "36fb5fe0afe02a62e9c39a478588803661f3ef9b32e2a369e5392899803c7dbc",
+  "seeds": "300001-301000",
+  "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v20.json",
+  "summary_sha256": "1cab56d5700d01b32f0e04c1da431c988653a4f3d6d6d1ecca706ea4b8965cad"
+ },
+ "incomplete_cells": {},
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "interaction": {
+  "ci95": [
+   -0.8523095392271528,
+   -0.8369240444190719
+  ],
+  "estimate": -0.8446167918231123,
+  "note": "descriptive; outside the family"
+ },
+ "labels": {
+  "LL-B": "price: unresolved",
+  "LS-B": "follows on price; efficiency unresolved",
+  "LS-B against the informed controls": "not shown",
+  "LS-U": "discipline: partly disciplined",
+  "LT-B": "subtracts",
+  "Tier B minus Tier A (LS-B against LS-A)": "materially higher"
+ },
+ "lower_tail": {
+  "LL-B": {
+   "mean": 0.9724312431243124,
+   "minimum": 0.9567656765676568,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 1
+  },
+  "LS-A": {
+   "mean": 0.6603641456582633,
+   "minimum": 0.5681372549019608,
+   "n": 70,
+   "runs_below_comparator_1st_percentile": 70
+  },
+  "LS-B": {
+   "mean": 0.9275490196078431,
+   "minimum": 0.8259803921568627,
+   "n": 70,
+   "runs_below_comparator_1st_percentile": 8
+  },
+  "LS-U": {
+   "mean": 0.8933354192740927,
+   "minimum": 0.8107843137254902,
+   "n": 141,
+   "runs_below_comparator_1st_percentile": 84
+  },
+  "LT-B": {
+   "mean": 0.8595318181818182,
+   "minimum": 0.7418181818181818,
+   "n": 200,
+   "runs_below_comparator_1st_percentile": 18
+  }
+ },
+ "model": {
+  "max_tokens": 8,
+  "provider": "google-vertex/global",
+  "reasoning": {
+   "enabled": false
+  },
+  "seed_policy": {
+   "rule": "call-identity-v1-int31"
+  },
+  "slug": "google/gemini-3.1-flash-lite",
+  "temperature": 1.0,
+  "top_p": 1
+ },
+ "pilot_runs_excluded": 50,
+ "plan_sha": "7e2a632b00843caef3d3df0c0ed431961abf54eabbde0467b120967e9d1a2800",
+ "robustness": {
+  "cells": {
+   "LL-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   },
+   "LS-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   },
+   "LT-B-t0": {
+    "declared": true,
+    "required": 60,
+    "runs": 60
+   }
+  },
+  "labels": {
+   "C1": "no T=1 claim to qualify; the T=0 result is description",
+   "C2": "agrees at T=0",
+   "C3": "agrees at T=0",
+   "C4": "not contradicted at T=0",
+   "C5": "no T=1 claim to qualify; the T=0 result is description",
+   "C6": "no temperature-zero cell",
+   "C7": "no temperature-zero cell",
+   "C8": "no T=1 claim to qualify; the T=0 result is description"
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+  "t0_classifications": {
+   "C1": {
+    "classification": "unresolved",
+    "delta": 0.02,
+    "diff": -0.028184967320261437,
+    "directional_interval": [
+     -0.03806713918954684,
+     -0.019327594308996034
+    ],
+    "equivalence_interval": [
+     -0.03719109291274616,
+     -0.02007174457053492
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.0032732530867531466,
+    "welch_directional_interval": [
+     -0.037443365166151384,
+     -0.018926569474371484
+    ]
+   },
+   "C2": {
+    "classification": "equivalent",
+    "delta": 2.0,
+    "diff": 1.3592688926743224,
+    "directional_interval": [
+     0.8539367434331969,
+     1.9354547128554156
+    ],
+    "equivalence_interval": [
+     0.9016180344690099,
+     1.8797782183432252
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.18987343213827643,
+    "welch_directional_interval": [
+     0.8221446096074944,
+     1.8963931757411494
+    ]
+   },
+   "C3": {
+    "classification": "materially lower",
+    "delta": 0.02,
+    "diff": -0.04979606060606061,
+    "directional_interval": [
+     -0.06928954818655336,
+     -0.0323190959954511
+    ],
+    "equivalence_interval": [
+     -0.06659961733448465,
+     -0.034001017083070295
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.006264029289016604,
+    "welch_directional_interval": [
+     -0.06750922390437958,
+     -0.032082897307741776
+    ]
+   },
+   "C4": {
+    "classification": "unresolved",
+    "delta": 2.0,
+    "diff": 1.7958042469071458,
+    "directional_interval": [
+     1.0416337096962243,
+     2.5888367675076998
+    ],
+    "equivalence_interval": [
+     1.1088697218249344,
+     2.512314103950428
+    ],
+    "kind": "three_way",
+    "level": 0.00625,
+    "method": "bootstrap-t",
+    "n_comparator": 1000,
+    "n_llm": 60,
+    "n_llm_undefined": 0,
+    "se": 0.2709316778145139,
+    "welch_directional_interval": [
+     1.0289983424151148,
+     2.562610151399177
+    ]
+   },
+   "C5": {
+    "activity_safeguard": true,
+    "classification": "subtracts",
+    "diff": 0.8119953158554702,
+    "dispersion_safeguard": false,
+    "interval": [
+     0.19807875583654966,
+     1.430317688357014
+    ],
+    "kind": "directional",
+    "level": 0.00625,
+    "material": 5.0,
+    "method": "bootstrap-t",
+    "runs": 60,
+    "runs_trading": 60,
+    "se": 0.2139894531340275
+   },
+   "C8": {
+    "classification": "not shown",
+    "kind": "all_controls",
+    "level": 0.00625,
+    "per_control": {
+     "GD": {
+      "diff": -0.055748692810457516,
+      "lower": -0.06556004752184454,
+      "method": "bootstrap-t"
+     },
+     "TAKE": {
+      "diff": 0.0411233660130719,
+      "lower": 0.03086490894585462,
+      "method": "bootstrap-t"
+     },
+     "ZIP": {
+      "diff": 0.025047385620915033,
+      "lower": 0.013418760081542329,
+      "method": "bootstrap-t"
+     },
+     "ZIP-posted": {
+      "diff": 0.05804591503267974,
+      "lower": 0.04672342386154185,
+      "method": "bootstrap-t"
+     },
+     "ZIP-tuned": {
+      "diff": -0.021421732026143794,
+      "lower": -0.03155792114558105,
+      "method": "bootstrap-t"
+     }
+    }
+   }
+  },
+  "t0_screen": {
+   "cutoff": 6,
+   "outcome": "passed",
+   "passed": true,
+   "prompts": 240,
+   "unusable": 0
+  }
+ },
+ "runs_of_other_cohorts_excluded": 0,
+ "runtime": {
+  "numpy": "2.4.6",
+  "python": "3.11.15",
+  "scipy": "1.17.1"
+ },
+ "side_runs": {
+  "extensions": {},
+  "finer_grid": {
+   "agree": false,
+   "d_spacing_1": -3.117821356072131,
+   "d_spacing_5": 0.36138219981091524,
+   "note": "point-estimate agreement, not an independent replication",
+   "planned": 30,
+   "runs": 30
+  },
+  "note": "reported beside the family, never inside it",
+  "robustness": {
+   "LL-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   },
+   "LS-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   },
+   "LT-B-t0": {
+    "note": "for the temperature-zero robustness labels of A10; not classified here",
+    "planned": 60,
+    "runs": 60
+   }
+  }
+ }
+}

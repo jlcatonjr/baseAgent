@@ -1,0 +1,123 @@
+// caveat-policy.wit
+//
+// ILLUSTRATIVE WIT for the caveat-policy-composition prototype — the CONCEPT DEMO for
+// 06-policy-expression-layer-design.md Candidate 1 ("policy-as-portable-caveat-DATA"), composed
+// with the 05 §F5 Capability-Manager enforcement SITE. It EXTENDS the sibling
+// `capability-manager-attenuation` prototype (A2) by replacing A2's IMPERATIVE budget/revoke logic
+// with a DATA caveat token evaluated at the manager by an EXISTING evaluator (the `biscuit-auth`
+// Rust crate). The manager is the AUTHORIZER HOST; biscuit-auth is the evaluator. This file authors
+// NO policy language, NO Datalog engine, NO caveat evaluator (guardrail HARD STOP — that is why we
+// depend on biscuit-auth rather than writing a check interpreter).
+//
+// It ALSO scaffolds the carried-over negative control (05 §3 COMPOSITION residual): a `raw-model`
+// interface exposing the UNDERLYING capability directly. A consumer wired to `raw-model` bypasses
+// the manager (and therefore the token evaluation) entirely.
+//
+// Adapts the semantics of ../capability-manager-attenuation/wit/capability-manager.wit and
+// ../../wit/ask-the-model.wit. HARD STOP (guardrail): design artifact "on paper." NOT a committed
+// baseAgent contract (@0.0.1 = "sketch"); NOT compiled/bound in-session (nothing runs — Seatbelt).
+// Per 06 §4 / 05 §3 SCOPE: revocation = call-time DENIAL of FUTURE calls, not mid-hold reclamation.
+//
+// Grounding (keys in Projects/CapabilityArchitecture/references/bibliography.bib):
+//   - offline monotonic (narrow-only) attenuation + Datalog checks, logic-language policy ... Biscuit
+//   - macaroon / caveat lineage (policy as appended caveat data) ...................... Birgisson2014
+//   - caretaker / revocation via a checked revoked-identifier set ......................... Miller2006
+//   - the component that EXPORTS the resource implements its methods; opaque handles . WasmComponentModelWIT
+//
+// NOTE on the token as portable DATA: the caveat token crosses the WIT boundary as an opaque
+// `list<u8>` (Candidate 1's core claim — policy is DATA, not code). A holder in ANY language can
+// carry it; only the EVALUATOR host (the manager) needs a biscuit implementation. We put the
+// evaluator in Rust because `biscuit-auth` (Rust) is the reference / most-complete implementation —
+// putting the TCB evaluator in the most-complete binding is the honest choice (06 §4 evaluator-is-TCB,
+// and "varying implementation completeness"). Cross-language is shown by a JS consumer (holder of
+// opaque token bytes) driving the Rust evaluator manager across WIT.
+
+package baseagent-sketch:caveat-policy@0.0.1;
+
+/// The UNDERLYING, UNATTENUATED capability. Whoever imports THIS holds full, unbounded authority to
+/// ask the model — NO token is consulted. In the mediated wiring, ONLY the manager imports this. In
+/// the MIS-WIRED negative control, the consumer imports this directly and the token is never evaluated.
+interface raw-model {
+    variant ask-error {
+        refused(string),
+        backend-unavailable,
+    }
+
+    /// The raw, unbudgeted, non-revocable, non-caveated model handle. `ask` is the only authority —
+    /// but it is UNLIMITED here. This is exactly the authority the manager gates behind a caveat token.
+    resource model {
+        ask: func(prompt: string) -> result<string, ask-error>;
+    }
+
+    /// Obtain the raw handle. (Illustrative: a real backend might mint per-session handles.)
+    get: func() -> model;
+}
+
+/// The CAVEAT-GATED capability the Capability-Manager EXPORTS. Same `ask` shape as `raw-model`, but
+/// the manager evaluates a portable BISCUIT TOKEN (policy-as-DATA) on every call before delegating.
+/// The policy is NOT imperative code here (contrast A2): it is the token's Datalog blocks + checks,
+/// evaluated by the biscuit-auth authorizer the manager hosts (05 §F5 SITE, 06 Candidate 1).
+interface attenuated-model {
+    use raw-model.{ask-error};
+
+    /// A biscuit-token-gated facet of the underlying model. The facet carries the token bytes the
+    /// caller supplied at `mint`; each `ask` re-evaluates them against fresh authorizer facts.
+    resource model {
+        /// Caveat-gated ask: the manager builds a biscuit `Authorizer`, injects context facts
+        /// (`operation("ask")`, `call_count($n)`), runs the authorizer (token checks + allow/deny
+        /// policy), AND checks the token's revocation identifiers against the manager's revocation
+        /// set. Succeeds and delegates to the raw handle ONLY if the authorizer ALLOWS and the token
+        /// is not revoked; else returns `refused` with the biscuit denial reason. Call-time only.
+        ask: func(prompt: string) -> result<string, ask-error>;
+
+        /// The number of `ask` calls this facet has evaluated (the `$n` injected as `call_count`).
+        /// Illustrative introspection — the attenuation itself lives in the token DATA, not here.
+        call-count: func() -> u32;
+    }
+
+    /// Mint a caveat-gated facet from a portable biscuit token (opaque bytes — the token is DATA that
+    /// may have been minted and ATTENUATED offline, in another language, and delivered out of band).
+    /// The manager verifies the token against its embedded root public key at first use.
+    mint: func(token: list<u8>) -> model;
+
+    /// Manager-admin call-time REVOCATION: add a biscuit block revocation identifier (its signature
+    /// bytes; biscuit generates one per block) to the manager's revocation set. SUBSEQUENT `ask`s on
+    /// any facet whose token carries that identifier are denied. Grounded in the caretaker revoked-set
+    /// (Miller2006); the revocation-identifier mechanism is biscuit's (Biscuit — flag: API illustrative,
+    /// see manager/src/lib.rs). Per 05 §3 SCOPE this is CALL-TIME: a call already in flight is untouched.
+    revoke: func(revocation-id: list<u8>);
+}
+
+// ---------------------------------------------------------------------------------------------
+// WORLDS — each component targets exactly one. The COMPOSITION (run.sh) wires imports to exports.
+// ---------------------------------------------------------------------------------------------
+
+/// The raw backend component: provides the underlying capability. (Rust, cargo-component.)
+world raw-backend {
+    export raw-model;
+}
+
+/// The Capability-Manager component (05 §F5 SITE; 06 Candidate 1 EVALUATOR HOST): imports the raw
+/// capability, exports the caveat-gated facet. It hosts the biscuit-auth authorizer — the token is
+/// evaluated as DATA here. Policy is NOT imperative code; it is the token's blocks/checks. (Rust +
+/// biscuit-auth crate, cargo-component.)
+world manager {
+    import raw-model;
+    export attenuated-model;
+}
+
+/// MEDIATED consumer: holds ONLY the caveat-gated facet plus opaque token bytes. Cannot reach the
+/// raw model. (JS via componentize-js — CROSS-LANGUAGE: a JS holder of portable token DATA driving
+/// the Rust biscuit evaluator across WIT.) Composed as: consumer-mediated -> manager -> raw-backend.
+world consumer-mediated {
+    import attenuated-model;
+    export run: func() -> bool;
+}
+
+/// MIS-WIRED consumer (NEGATIVE CONTROL, 05 §3 COMPOSITION): holds a DIRECT import of the raw,
+/// underlying capability — the manager (and thus the token evaluation) is absent from the wiring.
+/// The caveat never runs. (JS via componentize-js.) Composed as: consumer-miswired -> raw-backend.
+world consumer-miswired {
+    import raw-model;
+    export run: func() -> bool;
+}

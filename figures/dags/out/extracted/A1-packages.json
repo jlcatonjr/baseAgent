@@ -1,0 +1,931 @@
+{
+ "allow_warnings": [
+  "transitive"
+ ],
+ "clusters": [
+  {
+   "fill": "#f4f3f0",
+   "id": "exp1",
+   "label": "Experiment 1 (Projects/AgenticCapital/experiment1)"
+  },
+  {
+   "fill": "#f4f3f0",
+   "id": "hosted",
+   "label": "Hosted experiment code"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "harness",
+   "label": "Experiment runners and checks"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "serving",
+   "label": "Serving plane"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "checks",
+   "label": "Check runners (baseagent.checks)"
+  },
+  {
+   "fill": "#fdf8ec",
+   "id": "models",
+   "label": "Models"
+  },
+  {
+   "fill": "#eef4fc",
+   "id": "augment",
+   "label": "Augmentation (LLM capability)"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "core",
+   "label": "Core"
+  }
+ ],
+ "edges": [
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "from": "baseagent",
+   "label": "1",
+   "rel": "violates",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "14",
+     "path": "baseagent/checks/_repo.py"
+    }
+   ],
+   "from": "baseagent.checks",
+   "label": "9",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "57",
+     "path": "baseagent/checks/drift.py"
+    }
+   ],
+   "from": "baseagent.checks",
+   "label": "4",
+   "rel": "imports_deferred",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "26",
+     "path": "baseagent/production/script_custody.py"
+    }
+   ],
+   "from": "baseagent.production",
+   "label": "1",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "29",
+     "path": "baseagent/production/conformance.py"
+    }
+   ],
+   "from": "baseagent.production",
+   "label": "21",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "22",
+     "path": "augment/example.py"
+    }
+   ],
+   "from": "cycle:augment+augment.backends",
+   "label": "6",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "augment/backends/agentteams_runner.py"
+    }
+   ],
+   "from": "cycle:augment+augment.backends",
+   "label": "1",
+   "rel": "violates",
+   "to": "baseagent.checks"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "63",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "cycle:baseagent.markets+baseagent.markets.cda",
+   "label": "12",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "22",
+     "path": "baseagent/markets/script_seams.py"
+    }
+   ],
+   "from": "cycle:baseagent.markets+baseagent.markets.cda",
+   "label": "16",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "48",
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
+    }
+   ],
+   "from": "experiment1.analysis",
+   "label": "3",
+   "rel": "imports",
+   "to": "baseagent.production"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "98",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "from": "experiment1.sim",
+   "label": "2",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "60",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "experiment1.sim",
+   "label": "10",
+   "rel": "imports",
+   "to": "baseagent.production"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "58",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "experiment1.sim",
+   "label": "2",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "57",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "experiment1.sim",
+   "label": "5",
+   "rel": "imports",
+   "to": "cycle:baseagent.markets+baseagent.markets.cda"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "108",
+     "path": "experiments/battery/run_inloop.py"
+    }
+   ],
+   "from": "experiments.battery",
+   "label": "2",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "310",
+     "path": "experiments/battery/run_inloop.py"
+    }
+   ],
+   "from": "experiments.battery",
+   "label": "1",
+   "rel": "imports_deferred",
+   "to": "cycle:baseagent.markets+baseagent.markets.cda"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "experiments/battery/python_askline_reference.py"
+    }
+   ],
+   "from": "experiments.battery",
+   "label": "1",
+   "rel": "imports",
+   "to": "models.ask_entry"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "289",
+     "path": "experiments/battery/run_inloop.py"
+    }
+   ],
+   "from": "experiments.battery",
+   "label": "1",
+   "rel": "imports_deferred",
+   "to": "models.schelling"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "105",
+     "path": "experiments/battery/python_askline_reference.py"
+    }
+   ],
+   "from": "experiments.battery",
+   "label": "3",
+   "rel": "imports_deferred",
+   "to": "models.sugarscape"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "experiments/dga_experiments.py"
+    }
+   ],
+   "from": "experiments.dga",
+   "label": "3",
+   "rel": "imports",
+   "to": "models.sugarscape"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "31",
+     "path": "experiments/harness/wasm_cda_draw_parity.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "3",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "experiments/harness/_live_spend.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "20",
+   "rel": "imports",
+   "to": "baseagent.production"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "18",
+     "path": "experiments/harness/a12_compat_driver.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "11",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "8",
+     "path": "experiments/harness/cda_v15_batch_ref.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "6",
+   "rel": "imports",
+   "to": "cycle:baseagent.markets+baseagent.markets.cda"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "125",
+     "path": "experiments/harness/provenance.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "1",
+   "rel": "imports_deferred",
+   "to": "models.axtell_firms"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "84",
+     "path": "experiments/harness/provenance.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "1",
+   "rel": "imports_deferred",
+   "to": "models.schelling"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "experiments/harness/metrics.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "4",
+   "rel": "imports_deferred",
+   "to": "models.sugarscape"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "59",
+     "path": "models/ask_entry.py"
+    }
+   ],
+   "from": "models.ask_entry",
+   "label": "1",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "90",
+     "path": "models/ask_entry.py"
+    }
+   ],
+   "from": "models.ask_entry",
+   "label": "2",
+   "rel": "imports_deferred",
+   "to": "cycle:baseagent.markets+baseagent.markets.cda"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "88",
+     "path": "models/ask_entry.py"
+    }
+   ],
+   "from": "models.ask_entry",
+   "label": "2",
+   "rel": "imports_deferred",
+   "to": "models.schelling"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "89",
+     "path": "models/ask_entry.py"
+    }
+   ],
+   "from": "models.ask_entry",
+   "label": "3",
+   "rel": "imports_deferred",
+   "to": "models.sugarscape"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "74",
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "from": "models.axtell_firms",
+   "label": "6",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "391",
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "from": "models.axtell_firms",
+   "label": "7",
+   "rel": "imports_deferred",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "66",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "models.schelling",
+   "label": "6",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "253",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "models.schelling",
+   "label": "8",
+   "rel": "imports_deferred",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "19",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "models.sugarscape",
+   "label": "10",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "151",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "models.sugarscape",
+   "label": "25",
+   "rel": "imports_deferred",
+   "to": "cycle:augment+augment.backends"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "76",
+     "path": "serve/llm_gateway.py"
+    }
+   ],
+   "from": "serve",
+   "label": "1",
+   "rel": "imports",
+   "to": "baseagent.production"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "10",
+     "path": "serve/__init__.py"
+    }
+   ],
+   "from": "serve",
+   "label": "15",
+   "rel": "imports",
+   "to": "cycle:augment+augment.backends"
+  }
+ ],
+ "id": "A1-packages",
+ "layer_order": [
+  "exp1",
+  "harness",
+  "serving",
+  "hosted",
+  "checks",
+  "models",
+  "augment",
+  "core"
+ ],
+ "layer_rows": true,
+ "layout": {
+  "rankdir": "TB"
+ },
+ "level": "architecture",
+ "nodes": [
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "id": "baseagent",
+   "kind": "package",
+   "label": "baseagent (core)\n(12 modules)"
+  },
+  {
+   "cluster": "checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/__init__.py"
+    }
+   ],
+   "id": "baseagent.checks",
+   "kind": "package",
+   "label": "baseagent.checks\n(10 modules)"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "path": "baseagent/production/__init__.py"
+    }
+   ],
+   "id": "baseagent.production",
+   "kind": "package",
+   "label": "production layer\n(baseagent.production)\n(13 modules)"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/__init__.py"
+    }
+   ],
+   "id": "cycle:augment+augment.backends",
+   "kind": "package",
+   "label": "CYCLE:\naugment\naugment.backends\n(25 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "baseagent/markets/__init__.py"
+    }
+   ],
+   "id": "cycle:baseagent.markets+baseagent.markets.cda",
+   "kind": "package",
+   "label": "CYCLE:\nbaseagent.markets\nbaseagent.markets.cda\n(13 modules)"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analysis.py"
+    }
+   ],
+   "id": "experiment1.analysis",
+   "kind": "package",
+   "label": "Experiment 1 analysis\n(11 modules)"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "experiment1.sim",
+   "kind": "package",
+   "label": "Experiment 1 sim\n(11 modules)"
+  },
+  {
+   "cluster": "harness",
+   "evidence": [
+    {
+     "path": "experiments/battery/_keys.py"
+    }
+   ],
+   "id": "experiments.battery",
+   "kind": "package",
+   "label": "experiments/battery (py)\n(10 modules)"
+  },
+  {
+   "cluster": "harness",
+   "evidence": [
+    {
+     "path": "experiments/dga_experiments.py"
+    }
+   ],
+   "id": "experiments.dga",
+   "kind": "package",
+   "label": "experiments/dga_experiments\n(1 modules)"
+  },
+  {
+   "cluster": "harness",
+   "evidence": [
+    {
+     "path": "experiments/harness/__init__.py"
+    }
+   ],
+   "id": "experiments.harness",
+   "kind": "package",
+   "label": "experiments/harness\n(38 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "models/ask_entry.py"
+    }
+   ],
+   "id": "models.ask_entry",
+   "kind": "package",
+   "label": "models/ask_entry\n(1 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py"
+    }
+   ],
+   "id": "models.axtell_firms",
+   "kind": "package",
+   "label": "models/axtell_firms\n(1 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "models/schelling.py"
+    }
+   ],
+   "id": "models.schelling",
+   "kind": "package",
+   "label": "models/schelling\n(1 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "id": "models.sugarscape",
+   "kind": "package",
+   "label": "models/sugarscape (4 files)\n(4 modules)"
+  },
+  {
+   "cluster": "serving",
+   "evidence": [
+    {
+     "path": "serve/__init__.py"
+    }
+   ],
+   "id": "serve",
+   "kind": "package",
+   "label": "serve\n(13 modules)"
+  }
+ ],
+ "notes": [
+  "Edges are collapsed from module-level imports; imports inside a package are not drawn. Edge label = import sites.",
+  "Red dashed edge points up a layer (a layering violation, drawn but not used for the acyclic check): augment.backends \u2192 baseagent.checks at augment/backends/agentteams_runner.py:34",
+  "Red dashed edge points up a layer (a layering violation, drawn but not used for the acyclic check): baseagent \u2192 augment at baseagent/script_mode.py:28 (deferred)",
+  "Cycle on the full graph before any exclusion: augment \u2194 augment.backends \u2194 baseagent \u2194 baseagent.checks",
+  "Cycle on the full graph before any exclusion: baseagent.markets \u2194 baseagent.markets.cda"
+ ],
+ "provenance": {
+  "findings": [
+   {
+    "kind": "cycle-before-exclusions",
+    "members": [
+     "augment",
+     "augment.backends",
+     "baseagent",
+     "baseagent.checks"
+    ]
+   },
+   {
+    "kind": "cycle-before-exclusions",
+    "members": [
+     "baseagent.markets",
+     "baseagent.markets.cda"
+    ]
+   },
+   {
+    "from": "augment.backends",
+    "kind": "upward-dependency",
+    "sites": [
+     "augment/backends/agentteams_runner.py:34"
+    ],
+    "to": "baseagent.checks"
+   },
+   {
+    "from": "baseagent",
+    "kind": "upward-dependency",
+    "sites": [
+     "baseagent/script_mode.py:28 (deferred)"
+    ],
+    "to": "augment"
+   },
+   {
+    "kind": "cycle",
+    "members": [
+     "augment",
+     "augment.backends"
+    ]
+   },
+   {
+    "kind": "cycle",
+    "members": [
+     "baseagent.markets",
+     "baseagent.markets.cda"
+    ]
+   }
+  ],
+  "generator": "figures/dags/extract/imports.py",
+  "inputs": [
+   "Projects/AgenticCapital/experiment1/analysis/analysis.py",
+   "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+   "Projects/AgenticCapital/experiment1/analysis/bootstrap_calibration.py",
+   "Projects/AgenticCapital/experiment1/analysis/calibration.py",
+   "Projects/AgenticCapital/experiment1/analysis/collapse_illustration.py",
+   "Projects/AgenticCapital/experiment1/analysis/dryrun.py",
+   "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
+   "Projects/AgenticCapital/experiment1/analysis/planner.py",
+   "Projects/AgenticCapital/experiment1/analysis/production_check.py",
+   "Projects/AgenticCapital/experiment1/analysis/simengine.py",
+   "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
+   "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+   "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
+   "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+   "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
+   "Projects/AgenticCapital/experiment1/sim/make_golden.py",
+   "Projects/AgenticCapital/experiment1/sim/prompts.py",
+   "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+   "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
+   "Projects/AgenticCapital/experiment1/sim/screen.py",
+   "Projects/AgenticCapital/experiment1/sim/screen02.py",
+   "augment/__init__.py",
+   "augment/_cause.py",
+   "augment/ask_line.py",
+   "augment/backends/__init__.py",
+   "augment/backends/agentteams_runner.py",
+   "augment/backends/augmented_goose_backend.py",
+   "augment/backends/goose_adapter.py",
+   "augment/backends/openrouter.py",
+   "augment/backends/openrouter_multiturn.py",
+   "augment/backends/reference_adapter.py",
+   "augment/backends/reply.py",
+   "augment/backends/sklearn_markup_backend.py",
+   "augment/backends/tool_chat.py",
+   "augment/backends/uniformity.py",
+   "augment/backends/uniformity_manifest.py",
+   "augment/caveat.py",
+   "augment/example.py",
+   "augment/gateway_client.py",
+   "augment/harness.py",
+   "augment/live_goose.py",
+   "augment/llm_choice.py",
+   "augment/llm_params.py",
+   "augment/manager.py",
+   "augment/sealed.py",
+   "augment/validity.py",
+   "baseagent/__init__.py",
+   "baseagent/_alias.py",
+   "baseagent/_version.py",
+   "baseagent/agent.py",
+   "baseagent/capability.py",
+   "baseagent/checks/__init__.py",
+   "baseagent/checks/_json.py",
+   "baseagent/checks/_repo.py",
+   "baseagent/checks/_report.py",
+   "baseagent/checks/_schema.py",
+   "baseagent/checks/drift.py",
+   "baseagent/checks/manifest.py",
+   "baseagent/checks/runs.py",
+   "baseagent/checks/stream.py",
+   "baseagent/checks/trace.py",
+   "baseagent/errors.py",
+   "baseagent/markets/__init__.py",
+   "baseagent/markets/cda/__init__.py",
+   "baseagent/markets/cda/capabilities.py",
+   "baseagent/markets/cda/exp1_prompt.py",
+   "baseagent/markets/cda/information.py",
+   "baseagent/markets/cda/institutions.py",
+   "baseagent/markets/cda/market.py",
+   "baseagent/markets/cda/model.py",
+   "baseagent/markets/cda/script_trader.py",
+   "baseagent/markets/cda/strategies.py",
+   "baseagent/markets/cda/v15.py",
+   "baseagent/markets/script_seams.py",
+   "baseagent/markets/zi_traders.py",
+   "baseagent/model.py",
+   "baseagent/mutation.py",
+   "baseagent/production/__init__.py",
+   "baseagent/production/calllog.py",
+   "baseagent/production/conformance.py",
+   "baseagent/production/decider.py",
+   "baseagent/production/failure_labels.py",
+   "baseagent/production/identity.py",
+   "baseagent/production/journal.py",
+   "baseagent/production/llm_runner.py",
+   "baseagent/production/plans.py",
+   "baseagent/production/script_controls.py",
+   "baseagent/production/script_custody.py",
+   "baseagent/production/service.py",
+   "baseagent/production/spend.py",
+   "baseagent/scheduler.py",
+   "baseagent/script_mode.py",
+   "baseagent/space.py",
+   "baseagent/trace.py",
+   "experiments/battery/_keys.py",
+   "experiments/battery/analyze.py",
+   "experiments/battery/battery_significance.py",
+   "experiments/battery/make_ci_plot.py",
+   "experiments/battery/make_dist_plot.py",
+   "experiments/battery/python_askline_reference.py",
+   "experiments/battery/refresh_dashboard.py",
+   "experiments/battery/run_battery.py",
+   "experiments/battery/run_inloop.py",
+   "experiments/battery/tune_params.py",
+   "experiments/dga_experiments.py",
+   "experiments/harness/__init__.py",
+   "experiments/harness/_live_spend.py",
+   "experiments/harness/a12_compat_check.py",
+   "experiments/harness/a12_compat_driver.py",
+   "experiments/harness/a12_live_preflight.py",
+   "experiments/harness/boundary.py",
+   "experiments/harness/cda_parity_check.py",
+   "experiments/harness/cda_v15_batch_ref.py",
+   "experiments/harness/cda_v15_conformance.py",
+   "experiments/harness/cda_v15_port_conformance.py",
+   "experiments/harness/check_snapshot_drift.py",
+   "experiments/harness/exp1_replay_oracle.py",
+   "experiments/harness/exp1_trace_export.py",
+   "experiments/harness/exp1_turn_paths.py",
+   "experiments/harness/k10_haiku_t0_check.py",
+   "experiments/harness/k11_gemma_preflight.py",
+   "experiments/harness/k11_gemma_preflight_retry.py",
+   "experiments/harness/k2_preflight.py",
+   "experiments/harness/manifest_preflight.py",
+   "experiments/harness/metrics.py",
+   "experiments/harness/production_pricing_check.py",
+   "experiments/harness/provenance.py",
+   "experiments/harness/reconcile_r28.py",
+   "experiments/harness/runner.py",
+   "experiments/harness/spec.py",
+   "experiments/harness/t25_custody_equivalence.py",
+   "experiments/harness/t31_driver_acceptance.py",
+   "experiments/harness/t32_installed_identity.py",
+   "experiments/harness/t51_analysis_versions_check.py",
+   "experiments/harness/t51_index_price_misreads.py",
+   "experiments/harness/t51_jev_argmax_census.py",
+   "experiments/harness/t51_preflight.py",
+   "experiments/harness/t51_reasoning_sensitivity.py",
+   "experiments/harness/t51_reasoning_set_asides.py",
+   "experiments/harness/t51_run_model.py",
+   "experiments/harness/uniformity_policy_pin.py",
+   "experiments/harness/wasm_cda_draw_parity.py",
+   "experiments/harness/wasm_cda_side_by_side.py",
+   "figures/dags/extract/_common.py",
+   "figures/dags/extract/imports.py",
+   "models/ask_entry.py",
+   "models/axtell_firms.py",
+   "models/schelling.py",
+   "models/sugarscape.py",
+   "models/sugarscape_agents.py",
+   "models/sugarscape_control.py",
+   "models/sugarscape_genetics.py",
+   "serve/__init__.py",
+   "serve/audit.py",
+   "serve/egress.py",
+   "serve/gateway.py",
+   "serve/gateway_config.py",
+   "serve/host.py",
+   "serve/limits.py",
+   "serve/llm_gateway.py",
+   "serve/secrets.py",
+   "serve/secrets_providers.py",
+   "serve/store.py",
+   "serve/telemetry.py",
+   "serve/tenancy.py"
+  ],
+  "inputs_sha256": "d60d96840308642956ba593d9a75ad3d1ae159dfabba7105168f10b2294a61b6",
+  "kind": "extracted"
+ },
+ "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
+ "schema": "baseagent-dag/v1",
+ "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)"
+}

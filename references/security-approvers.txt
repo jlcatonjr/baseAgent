@@ -1,0 +1,14 @@
+# baseAgent — security-approver roster
+# Authors permitted to issue AUTHORIZING @security decisions (PASS / CONDITIONAL PASS /
+# HALT-RETRACTED), and principals permitted to approve cross-workspace (P2) capability grants.
+#
+# Format: one entry per line; blank lines and '#' comments ignored; '@' and case are normalized.
+# A NON-EMPTY roster REPLACES the built-in {security, @security} default — so 'security' MUST
+# stay here or the @security sentinel can no longer clear local decisions.
+#
+# Decision clearances are authored by the @security sentinel ('security').
+# Cross-workspace GRANT approvals should name the human operator (below), never the sentinel
+# (a grant that self-approves as @security is the footgun the explicit-roster rule prevents).
+
+security
+jlcatonjr

@@ -1,0 +1,230 @@
+{
+ "schema": "abm-audit-summary/v1",
+ "catalogue_errors": 71,
+ "targets": 7,
+ "cells": 497,
+ "totals": {
+  "fail": 40,
+  "partial": 164,
+  "pass": 177,
+  "not-tested": 4,
+  "n/a": 112
+ },
+ "high_fail": 11,
+ "high_partial": 12,
+ "probe_outputs": 42,
+ "probe_scripts": 42,
+ "by_target": {
+  "architecture": {
+   "name": "baseAgent framework (core, augment seam, port contracts)",
+   "kind": "architecture",
+   "counts": {
+    "fail": 7,
+    "partial": 23,
+    "pass": 8,
+    "not-tested": 0,
+    "n/a": 33
+   },
+   "high_fail": 3,
+   "high_partial": 1,
+   "checked": 38,
+   "pass_share": 0.21052631578947367,
+   "probes": 7
+  },
+  "model-schelling": {
+   "name": "Schelling segregation (Schelling 1971) on baseAgent",
+   "kind": "model",
+   "counts": {
+    "fail": 9,
+    "partial": 21,
+    "pass": 22,
+    "not-tested": 2,
+    "n/a": 17
+   },
+   "high_fail": 2,
+   "high_partial": 2,
+   "checked": 52,
+   "pass_share": 0.4230769230769231,
+   "probes": 5
+  },
+  "model-sugarscape": {
+   "name": "Sugarscape (Epstein & Axtell 1996) with exchange and distributed-GA tiers",
+   "kind": "model",
+   "counts": {
+    "fail": 5,
+    "partial": 29,
+    "pass": 21,
+    "not-tested": 2,
+    "n/a": 14
+   },
+   "high_fail": 3,
+   "high_partial": 6,
+   "checked": 55,
+   "pass_share": 0.38181818181818183,
+   "probes": 9
+  },
+  "model-axtell-firms": {
+   "name": "Axtell endogenous firms (Schuler continuous-effort baseline port)",
+   "kind": "model",
+   "counts": {
+    "fail": 7,
+    "partial": 23,
+    "pass": 29,
+    "not-tested": 0,
+    "n/a": 12
+   },
+   "high_fail": 1,
+   "high_partial": 0,
+   "checked": 59,
+   "pass_share": 0.4915254237288136,
+   "probes": 8
+  },
+  "model-zi-traders": {
+   "name": "ZI traders (Gode-Sunder CDA)",
+   "kind": "model",
+   "counts": {
+    "fail": 11,
+    "partial": 23,
+    "pass": 21,
+    "not-tested": 0,
+    "n/a": 16
+   },
+   "high_fail": 2,
+   "high_partial": 2,
+   "checked": 55,
+   "pass_share": 0.38181818181818183,
+   "probes": 5
+  },
+  "model-cda": {
+   "name": "Kevin Vallier's CDA, strategies and call market (models/cda)",
+   "kind": "model",
+   "counts": {
+    "fail": 1,
+    "partial": 29,
+    "pass": 28,
+    "not-tested": 0,
+    "n/a": 13
+   },
+   "high_fail": 0,
+   "high_partial": 1,
+   "checked": 58,
+   "pass_share": 0.4827586206896552,
+   "probes": 6
+  },
+  "experiment1": {
+   "name": "AgenticCapital Experiment 1: zero-intelligence traders versus LLM traders",
+   "kind": "experiment",
+   "counts": {
+    "fail": 0,
+    "partial": 16,
+    "pass": 48,
+    "not-tested": 0,
+    "n/a": 7
+   },
+   "high_fail": 0,
+   "high_partial": 0,
+   "checked": 64,
+   "pass_share": 0.75,
+   "probes": 3
+  }
+ },
+ "by_category": {
+  "DOC": {
+   "fail": 8,
+   "partial": 17,
+   "pass": 12,
+   "not-tested": 1,
+   "n/a": 4
+  },
+  "SCH": {
+   "fail": 2,
+   "partial": 15,
+   "pass": 25,
+   "not-tested": 0,
+   "n/a": 7
+  },
+  "RNG": {
+   "fail": 4,
+   "partial": 13,
+   "pass": 18,
+   "not-tested": 0,
+   "n/a": 7
+  },
+  "NUM": {
+   "fail": 0,
+   "partial": 7,
+   "pass": 24,
+   "not-tested": 0,
+   "n/a": 4
+  },
+  "SPC": {
+   "fail": 2,
+   "partial": 8,
+   "pass": 4,
+   "not-tested": 1,
+   "n/a": 13
+  },
+  "AGT": {
+   "fail": 2,
+   "partial": 8,
+   "pass": 27,
+   "not-tested": 2,
+   "n/a": 3
+  },
+  "OUT": {
+   "fail": 10,
+   "partial": 17,
+   "pass": 23,
+   "not-tested": 0,
+   "n/a": 27
+  },
+  "PAR": {
+   "fail": 8,
+   "partial": 21,
+   "pass": 2,
+   "not-tested": 0,
+   "n/a": 4
+  },
+  "VER": {
+   "fail": 2,
+   "partial": 22,
+   "pass": 10,
+   "not-tested": 0,
+   "n/a": 1
+  },
+  "VAL": {
+   "fail": 2,
+   "partial": 10,
+   "pass": 7,
+   "not-tested": 0,
+   "n/a": 9
+  },
+  "SWE": {
+   "fail": 0,
+   "partial": 14,
+   "pass": 14,
+   "not-tested": 0,
+   "n/a": 7
+  },
+  "LLM": {
+   "fail": 0,
+   "partial": 12,
+   "pass": 11,
+   "not-tested": 0,
+   "n/a": 26
+  }
+ },
+ "inputs": {
+  "error-catalogue.json": "f53b818e8beabe45",
+  "findings-architecture.json": "e90a8fb6613326c6",
+  "findings-experiment1.json": "bb068ee10232c462",
+  "findings-model-axtell-firms.json": "4fc3339d8ef9121d",
+  "findings-model-cda.json": "8d02a5530fd4e14f",
+  "findings-model-schelling.json": "7170ac71d3846e7a",
+  "findings-model-sugarscape.json": "28d19810f15e7b50",
+  "findings-model-zi-traders.json": "154535ad5fda4154",
+  "key-findings.json": "69dc2456ce0ac854",
+  "report-audit.json": "52db3272d402b1c8",
+  "report-meta.json": "6bf032d92eeb4719"
+ }
+}

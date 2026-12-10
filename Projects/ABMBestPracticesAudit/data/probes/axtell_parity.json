@@ -1,0 +1,61 @@
+{
+  "probe": "axtell_parity",
+  "n_max": 200,
+  "periods": 6,
+  "seed": 11,
+  "plain_hash": "777f7912051f721ddf32ea012e9835ebe3231dbab8d9989d1ef5b9763b596b8b",
+  "variants": {
+    "all_flags_on": {
+      "full_state_identical_to_plain": true,
+      "first10_activation_draws_identical": true,
+      "n_llm_agents": 0,
+      "llm_decisions": 0,
+      "fallback_decisions": 0
+    },
+    "llm_agents_False": {
+      "full_state_identical_to_plain": true,
+      "first10_activation_draws_identical": true,
+      "n_llm_agents": 0,
+      "llm_decisions": 0,
+      "fallback_decisions": 0
+    },
+    "llm_agents_0": {
+      "full_state_identical_to_plain": true,
+      "first10_activation_draws_identical": true,
+      "n_llm_agents": 0,
+      "llm_decisions": 0,
+      "fallback_decisions": 0
+    },
+    "harness_on_prob1": {
+      "full_state_identical_to_plain": true,
+      "first10_activation_draws_identical": true,
+      "n_llm_agents": 0,
+      "llm_decisions": 0,
+      "fallback_decisions": 0
+    },
+    "refusing_llm_all": {
+      "full_state_identical_to_plain": true,
+      "first10_activation_draws_identical": true,
+      "n_llm_agents": 200,
+      "llm_decisions": 0,
+      "fallback_decisions": 1200
+    },
+    "refusing_llm_fraction_0.5": {
+      "full_state_identical_to_plain": false,
+      "first10_activation_draws_identical": false,
+      "n_llm_agents": 111,
+      "llm_decisions": 0,
+      "fallback_decisions": 640
+    },
+    "refusing_llm_fraction_0.0001": {
+      "full_state_identical_to_plain": false,
+      "first10_activation_draws_identical": false,
+      "n_llm_agents": 0,
+      "llm_decisions": 0,
+      "fallback_decisions": 0
+    }
+  },
+  "prompt_sample": "Choose ONE option. Reply with ONLY the integer index of your choice.\nindex: description\n0: firm: others_effort=0.000 size=1 projected_welfare=0.59800 startup=False\n1: firm: others_effort=0.500 size=2 projected_welfare=0.70874 startup=False\n2: firm: others_effort=0.500 size=2 projected_welfare=0.70874 startup=False\n3: firm: others_effort=0.000 size=1 projected_welfare=0.59800 startup=True",
+  "n_prompts": 30,
+  "prompt_contains_any_agent_theta_prefix": false
+}

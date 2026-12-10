@@ -1,0 +1,1783 @@
+{
+  "generated": "2026-10-07T15:05:15.233Z",
+  "python": "3.14.6",
+  "node": "v23.7.0",
+  "entry": "models/ask_entry.py",
+  "entry_sha256": "9b30131f13184ff2789866b3600d879d5199d85f24bc593188433578324e76c2",
+  "transport_sha256": "061090fe3720ab395fab36fd61f1b8cfa19d83778cea3ff331034af60c60d1a4",
+  "git_head": "aca1d6dd5f54230a54da81f99a1f6422541ee57d",
+  "git_dirty": false,
+  "tally": {
+    "schelling/inloop a.plain==ref_plain": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop a.noask==ref_plain": {
+      "PASS": 0,
+      "FAIL": 0,
+      "KNOWN": 10
+    },
+    "schelling/inloop a.plain~run_inloop.baseline(rounded)": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop b.empty~run_inloop.llm_leg(rounded)": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop b.empty==ref_legacy_allfallback": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop b.PARITY empty==noask": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop b.asks==legacy_decisions": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop b.accepted==0&&malformed==0&&exit0": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop c.no_unexplained_prompt_diff": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop c.prompt_bytes_all_equal": {
+      "PASS": 0,
+      "FAIL": 0,
+      "KNOWN": 10
+    },
+    "schelling/inloop D14.rule_suffix_on_every_ctx/desc_line": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop d.last.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop d.last.scored==accepted": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop d.last.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop d.hash.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop d.hash.scored==accepted": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "schelling/inloop d.hash.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop a.plain==ref_plain": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop a.noask==ref_plain": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop a.plain~run_inloop.baseline(rounded)": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop b.empty~run_inloop.llm_leg(rounded)": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop b.empty==ref_legacy_allfallback": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop b.PARITY empty==noask": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop b.asks==legacy_decisions": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop b.accepted==0&&malformed==0&&exit0": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop c.no_unexplained_prompt_diff": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop c.prompt_bytes_all_equal": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop D14.rule_suffix_on_every_ctx/desc_line": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop d.last.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop d.last.scored==accepted": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop d.last.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop d.hash.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop d.hash.scored==accepted": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/inloop d.hash.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop a.plain==ref_plain": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop a.noask==ref_plain": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop a.plain~run_inloop.baseline(rounded)": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop b.empty~run_inloop.llm_leg(rounded)": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop b.empty==ref_legacy_allfallback": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop b.PARITY empty==noask": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop b.asks==legacy_decisions": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop b.accepted==0&&malformed==0&&exit0": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop c.no_unexplained_prompt_diff": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop c.prompt_bytes_all_equal": {
+      "PASS": 10,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop d.last.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop d.last.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop d.hash.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "zi/inloop d.hash.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports a.plain==ref_plain": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports a.noask==ref_plain": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports b.empty==ref_legacy_allfallback": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports b.PARITY empty==noask": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports b.asks==legacy_decisions": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports b.accepted==0&&malformed==0&&exit0": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports c.no_unexplained_prompt_diff": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports c.prompt_bytes_all_equal": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports D14.rule_suffix_on_every_ctx/desc_line": {
+      "PASS": 3,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports d.last.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports d.last.scored==accepted": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports d.last.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports d.hash.accepted==asks&&malformed==0": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports d.hash.scored==accepted": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    },
+    "sugarscape/ports d.hash.deterministic": {
+      "PASS": 1,
+      "FAIL": 0,
+      "KNOWN": 0
+    }
+  },
+  "prompts": {
+    "n": 213436,
+    "eq": 210768,
+    "tie": 2668,
+    "un": 0
+  },
+  "registry": {
+    "schelling": {
+      "ok": true,
+      "end": "END seg0=0.507766 segF=0.756068",
+      "asks": 540
+    },
+    "sugarscape": {
+      "ok": true,
+      "end": "END population=398 gini=0.258338",
+      "asks": 800
+    },
+    "zi": {
+      "ok": true,
+      "end": "END ce_price=105.000000 mean_price=102.826087 efficiency=0.895000 trades=23",
+      "asks": 7043
+    }
+  },
+  "rows": [
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 0,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.507766 segF=0.922555 vs END seg0=0.507766 segF=0.914888",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 247/904 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS",
+        "d.last.accepted==asks&&malformed==0": "PASS",
+        "d.last.scored==accepted": "PASS",
+        "d.last.deterministic": "PASS",
+        "d.hash.accepted==asks&&malformed==0": "PASS",
+        "d.hash.scored==accepted": "PASS",
+        "d.hash.deterministic": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.507766 segF=0.914888",
+        "ref_legacy_allfallback": "END seg0=0.507766 segF=0.922555",
+        "plain": "END seg0=0.507766 segF=0.914888",
+        "noask": "END seg0=0.507766 segF=0.922555",
+        "empty": "END seg0=0.507766 segF=0.922555"
+      },
+      "prompts": {
+        "n": 904,
+        "equal": 657,
+        "tie": 247,
+        "unexplained": 0,
+        "host_sha": "611d214e06e386fd0794d7420c788e822e7448637122410578415b4ab907fb1b",
+        "ref_sha": "cdb9057a2b747789c669fbe7ea2ae00485c4f94640e54068d859de38eab8d9f3"
+      },
+      "counts": {
+        "asks": 904,
+        "fallbacks": 904,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 904,
+      "live": {
+        "last": {
+          "end": "END seg0=0.507766 segF=0.924841",
+          "asks": 972,
+          "accepted": 972,
+          "accN": 972,
+          "agree": 972,
+          "malformed": 0
+        },
+        "hash": {
+          "end": "END seg0=0.507766 segF=0.924388",
+          "asks": 1047,
+          "accepted": 1047,
+          "accN": 1047,
+          "agree": 908,
+          "malformed": 0
+        }
+      }
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 0,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS",
+        "d.last.accepted==asks&&malformed==0": "PASS",
+        "d.last.scored==accepted": "PASS",
+        "d.last.deterministic": "PASS",
+        "d.hash.accepted==asks&&malformed==0": "PASS",
+        "d.hash.scored==accepted": "PASS",
+        "d.hash.deterministic": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=76 gini=0.348456",
+        "ref_legacy_allfallback": "END population=76 gini=0.348456",
+        "plain": "END population=76 gini=0.348456",
+        "noask": "END population=76 gini=0.348456",
+        "empty": "END population=76 gini=0.348456"
+      },
+      "prompts": {
+        "n": 1960,
+        "equal": 1960,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "e46850c5bb199c372667c5afd11c135672c2e873880fda2e07b9d755d23ee4a0",
+        "ref_sha": "e46850c5bb199c372667c5afd11c135672c2e873880fda2e07b9d755d23ee4a0"
+      },
+      "counts": {
+        "asks": 1960,
+        "fallbacks": 1960,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1960,
+      "live": {
+        "last": {
+          "end": "END population=69 gini=0.337256",
+          "asks": 1892,
+          "accepted": 1892,
+          "accN": 1892,
+          "agree": 1210,
+          "malformed": 0
+        },
+        "hash": {
+          "end": "END population=54 gini=0.331719",
+          "asks": 1678,
+          "accepted": 1678,
+          "accN": 1678,
+          "agree": 659,
+          "malformed": 0
+        }
+      }
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 0,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "d.last.accepted==asks&&malformed==0": "PASS",
+        "d.last.deterministic": "PASS",
+        "d.hash.accepted==asks&&malformed==0": "PASS",
+        "d.hash.deterministic": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=103.021739 efficiency=0.922500 trades=46",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=103.021739 efficiency=0.922500 trades=46",
+        "plain": "END ce_price=105.000000 mean_price=103.021739 efficiency=0.922500 trades=46",
+        "noask": "END ce_price=105.000000 mean_price=103.021739 efficiency=0.922500 trades=46",
+        "empty": "END ce_price=105.000000 mean_price=103.021739 efficiency=0.922500 trades=46"
+      },
+      "prompts": {
+        "n": 14010,
+        "equal": 14010,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "5b1b443f30e9c59f532f3317917270edb0be0656b311fad4236460a51aeb9e14",
+        "ref_sha": "5b1b443f30e9c59f532f3317917270edb0be0656b311fad4236460a51aeb9e14"
+      },
+      "counts": {
+        "asks": 14010,
+        "fallbacks": 14010,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0,
+      "live": {
+        "last": {
+          "end": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.070000 trades=4",
+          "asks": 30408,
+          "accepted": 30408,
+          "accN": 13592,
+          "agree": 1,
+          "malformed": 0
+        },
+        "hash": {
+          "end": "END ce_price=105.000000 mean_price=101.428571 efficiency=0.765000 trades=35",
+          "asks": 18146,
+          "accepted": 18146,
+          "accN": 3455,
+          "agree": 35,
+          "malformed": 0
+        }
+      }
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 1,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.488016 segF=0.913805 vs END seg0=0.488016 segF=0.907720",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 279/1146 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.488016 segF=0.907720",
+        "ref_legacy_allfallback": "END seg0=0.488016 segF=0.913805",
+        "plain": "END seg0=0.488016 segF=0.907720",
+        "noask": "END seg0=0.488016 segF=0.913805",
+        "empty": "END seg0=0.488016 segF=0.913805"
+      },
+      "prompts": {
+        "n": 1146,
+        "equal": 867,
+        "tie": 279,
+        "unexplained": 0,
+        "host_sha": "3d5a3d11246499b3fecf037d14881a9a5a51bde5505072da3dfaa30632b15370",
+        "ref_sha": "6cef36cba6b0d59068bab0b2ee314d88a266aaf2a61d06cae4e020cafacdb68b"
+      },
+      "counts": {
+        "asks": 1146,
+        "fallbacks": 1146,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1146
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 1,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=75 gini=0.336903",
+        "ref_legacy_allfallback": "END population=75 gini=0.336903",
+        "plain": "END population=75 gini=0.336903",
+        "noask": "END population=75 gini=0.336903",
+        "empty": "END population=75 gini=0.336903"
+      },
+      "prompts": {
+        "n": 1957,
+        "equal": 1957,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "a6db35104dd1d0122ab122bd009c7f63431498c90475facf9877689b56afa33e",
+        "ref_sha": "a6db35104dd1d0122ab122bd009c7f63431498c90475facf9877689b56afa33e"
+      },
+      "counts": {
+        "asks": 1957,
+        "fallbacks": 1957,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1957
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 1,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=105.521739 efficiency=0.937500 trades=46",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=105.521739 efficiency=0.937500 trades=46",
+        "plain": "END ce_price=105.000000 mean_price=105.521739 efficiency=0.937500 trades=46",
+        "noask": "END ce_price=105.000000 mean_price=105.521739 efficiency=0.937500 trades=46",
+        "empty": "END ce_price=105.000000 mean_price=105.521739 efficiency=0.937500 trades=46"
+      },
+      "prompts": {
+        "n": 13918,
+        "equal": 13918,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "d94bd45c41a8f2405476ef97141b3e4319e072150440dc72d0dbe01ca09e98b8",
+        "ref_sha": "d94bd45c41a8f2405476ef97141b3e4319e072150440dc72d0dbe01ca09e98b8"
+      },
+      "counts": {
+        "asks": 13918,
+        "fallbacks": 13918,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 2,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.498163 segF=0.916106 vs END seg0=0.498163 segF=0.906822",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 226/975 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.498163 segF=0.906822",
+        "ref_legacy_allfallback": "END seg0=0.498163 segF=0.916106",
+        "plain": "END seg0=0.498163 segF=0.906822",
+        "noask": "END seg0=0.498163 segF=0.916106",
+        "empty": "END seg0=0.498163 segF=0.916106"
+      },
+      "prompts": {
+        "n": 975,
+        "equal": 749,
+        "tie": 226,
+        "unexplained": 0,
+        "host_sha": "1ce881d22c64883ad9ad2c504de7b1f28a94bf34ef8dc42cd3d6010a307d39b4",
+        "ref_sha": "1b5a2483e995b6303d9973b49b9a3964c1f6cb8212890da2ade3fbc9e3458328"
+      },
+      "counts": {
+        "asks": 975,
+        "fallbacks": 975,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 975
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 2,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=71 gini=0.382395",
+        "ref_legacy_allfallback": "END population=71 gini=0.382395",
+        "plain": "END population=71 gini=0.382395",
+        "noask": "END population=71 gini=0.382395",
+        "empty": "END population=71 gini=0.382395"
+      },
+      "prompts": {
+        "n": 1898,
+        "equal": 1898,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "e0674697bc1df97f0cea7e8ac10a19e2554c3b866e02b3417269f4fe0b0560f6",
+        "ref_sha": "e0674697bc1df97f0cea7e8ac10a19e2554c3b866e02b3417269f4fe0b0560f6"
+      },
+      "counts": {
+        "asks": 1898,
+        "fallbacks": 1898,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1898
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 2,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=103.302326 efficiency=0.985000 trades=43",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=103.302326 efficiency=0.985000 trades=43",
+        "plain": "END ce_price=105.000000 mean_price=103.302326 efficiency=0.985000 trades=43",
+        "noask": "END ce_price=105.000000 mean_price=103.302326 efficiency=0.985000 trades=43",
+        "empty": "END ce_price=105.000000 mean_price=103.302326 efficiency=0.985000 trades=43"
+      },
+      "prompts": {
+        "n": 15597,
+        "equal": 15597,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "87b875f0e19c49f7c8ab7b05183715ba5fa6eb505c2a2893cb7e3f434a765d30",
+        "ref_sha": "87b875f0e19c49f7c8ab7b05183715ba5fa6eb505c2a2893cb7e3f434a765d30"
+      },
+      "counts": {
+        "asks": 15597,
+        "fallbacks": 15597,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 3,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.499664 segF=0.924562 vs END seg0=0.499664 segF=0.904304",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 285/1052 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.499664 segF=0.904304",
+        "ref_legacy_allfallback": "END seg0=0.499664 segF=0.924562",
+        "plain": "END seg0=0.499664 segF=0.904304",
+        "noask": "END seg0=0.499664 segF=0.924562",
+        "empty": "END seg0=0.499664 segF=0.924562"
+      },
+      "prompts": {
+        "n": 1052,
+        "equal": 767,
+        "tie": 285,
+        "unexplained": 0,
+        "host_sha": "00ac206affe8c3daa42640857eb87a1ff5bebec78af39380bbbda8fafe8ca86d",
+        "ref_sha": "fac67562fb268813996a4ac239c2e43c30b3f2515bdc9ea5bb3fa243c9ab2ae8"
+      },
+      "counts": {
+        "asks": 1052,
+        "fallbacks": 1052,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1052
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 3,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=71 gini=0.332688",
+        "ref_legacy_allfallback": "END population=71 gini=0.332688",
+        "plain": "END population=71 gini=0.332688",
+        "noask": "END population=71 gini=0.332688",
+        "empty": "END population=71 gini=0.332688"
+      },
+      "prompts": {
+        "n": 1936,
+        "equal": 1936,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "679107a481d3ff3afdb277bedab0691c0a624a3aa8a2665865d57b2333a92975",
+        "ref_sha": "679107a481d3ff3afdb277bedab0691c0a624a3aa8a2665865d57b2333a92975"
+      },
+      "counts": {
+        "asks": 1936,
+        "fallbacks": 1936,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1936
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 3,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=106.166667 efficiency=0.927500 trades=48",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=106.166667 efficiency=0.927500 trades=48",
+        "plain": "END ce_price=105.000000 mean_price=106.166667 efficiency=0.927500 trades=48",
+        "noask": "END ce_price=105.000000 mean_price=106.166667 efficiency=0.927500 trades=48",
+        "empty": "END ce_price=105.000000 mean_price=106.166667 efficiency=0.927500 trades=48"
+      },
+      "prompts": {
+        "n": 13536,
+        "equal": 13536,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "73404ef76ccc75ae9885a015c4f899a54195278c5e7d3f1216668fab4efe782e",
+        "ref_sha": "73404ef76ccc75ae9885a015c4f899a54195278c5e7d3f1216668fab4efe782e"
+      },
+      "counts": {
+        "asks": 13536,
+        "fallbacks": 13536,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 4,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.481536 segF=0.927427 vs END seg0=0.481536 segF=0.916739",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 292/1107 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.481536 segF=0.916739",
+        "ref_legacy_allfallback": "END seg0=0.481536 segF=0.927427",
+        "plain": "END seg0=0.481536 segF=0.916739",
+        "noask": "END seg0=0.481536 segF=0.927427",
+        "empty": "END seg0=0.481536 segF=0.927427"
+      },
+      "prompts": {
+        "n": 1107,
+        "equal": 815,
+        "tie": 292,
+        "unexplained": 0,
+        "host_sha": "245313fa69e658f920403709924bc719eb4cfc9c22ba6d1994dc6521b22419c2",
+        "ref_sha": "68ff725d95008b029a983b59265566e146e0f36ecefca488552d19d3458ddc8a"
+      },
+      "counts": {
+        "asks": 1107,
+        "fallbacks": 1107,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1107
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 4,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=71 gini=0.323846",
+        "ref_legacy_allfallback": "END population=71 gini=0.323846",
+        "plain": "END population=71 gini=0.323846",
+        "noask": "END population=71 gini=0.323846",
+        "empty": "END population=71 gini=0.323846"
+      },
+      "prompts": {
+        "n": 1943,
+        "equal": 1943,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "e8c589fe95f8b4dcd0e7889e8eb3b3d330114b8f3d9e1a1948588f9375b63a1b",
+        "ref_sha": "e8c589fe95f8b4dcd0e7889e8eb3b3d330114b8f3d9e1a1948588f9375b63a1b"
+      },
+      "counts": {
+        "asks": 1943,
+        "fallbacks": 1943,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1943
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 4,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=101.581395 efficiency=0.965000 trades=43",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=101.581395 efficiency=0.965000 trades=43",
+        "plain": "END ce_price=105.000000 mean_price=101.581395 efficiency=0.965000 trades=43",
+        "noask": "END ce_price=105.000000 mean_price=101.581395 efficiency=0.965000 trades=43",
+        "empty": "END ce_price=105.000000 mean_price=101.581395 efficiency=0.965000 trades=43"
+      },
+      "prompts": {
+        "n": 15103,
+        "equal": 15103,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "f93fc821a50c85af60e53990f0170c1ab9aa33697c8f87608352bf9ddb09ad73",
+        "ref_sha": "f93fc821a50c85af60e53990f0170c1ab9aa33697c8f87608352bf9ddb09ad73"
+      },
+      "counts": {
+        "asks": 15103,
+        "fallbacks": 15103,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 5,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.505241 segF=0.922030 vs END seg0=0.505241 segF=0.913175",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 319/1066 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.505241 segF=0.913175",
+        "ref_legacy_allfallback": "END seg0=0.505241 segF=0.922030",
+        "plain": "END seg0=0.505241 segF=0.913175",
+        "noask": "END seg0=0.505241 segF=0.922030",
+        "empty": "END seg0=0.505241 segF=0.922030"
+      },
+      "prompts": {
+        "n": 1066,
+        "equal": 747,
+        "tie": 319,
+        "unexplained": 0,
+        "host_sha": "fafad21dd769e5a3b5ed4ddab1800b6e3f95df3aca53f05e8a0e194e15d4b10b",
+        "ref_sha": "a4122c96b65cee0aa948846fd62f927491696e401e404963f6b4bc60ebbdcb93"
+      },
+      "counts": {
+        "asks": 1066,
+        "fallbacks": 1066,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1066
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 5,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=67 gini=0.324192",
+        "ref_legacy_allfallback": "END population=67 gini=0.324192",
+        "plain": "END population=67 gini=0.324192",
+        "noask": "END population=67 gini=0.324192",
+        "empty": "END population=67 gini=0.324192"
+      },
+      "prompts": {
+        "n": 1892,
+        "equal": 1892,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "a436a0a6e375eff8947f7ae6ebbdea71a78a6819150027b41fef1f3e2e4f0bdb",
+        "ref_sha": "a436a0a6e375eff8947f7ae6ebbdea71a78a6819150027b41fef1f3e2e4f0bdb"
+      },
+      "counts": {
+        "asks": 1892,
+        "fallbacks": 1892,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1892
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 5,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=104.488372 efficiency=0.965000 trades=43",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=104.488372 efficiency=0.965000 trades=43",
+        "plain": "END ce_price=105.000000 mean_price=104.488372 efficiency=0.965000 trades=43",
+        "noask": "END ce_price=105.000000 mean_price=104.488372 efficiency=0.965000 trades=43",
+        "empty": "END ce_price=105.000000 mean_price=104.488372 efficiency=0.965000 trades=43"
+      },
+      "prompts": {
+        "n": 15122,
+        "equal": 15122,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "ce1277df4d8eb153a015eb2cdbbdf88e44f73cc09e3e2758f305f4b0679d2270",
+        "ref_sha": "ce1277df4d8eb153a015eb2cdbbdf88e44f73cc09e3e2758f305f4b0679d2270"
+      },
+      "counts": {
+        "asks": 15122,
+        "fallbacks": 15122,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 6,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.495985 segF=0.930182 vs END seg0=0.495985 segF=0.930116",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 280/1015 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.495985 segF=0.930116",
+        "ref_legacy_allfallback": "END seg0=0.495985 segF=0.930182",
+        "plain": "END seg0=0.495985 segF=0.930116",
+        "noask": "END seg0=0.495985 segF=0.930182",
+        "empty": "END seg0=0.495985 segF=0.930182"
+      },
+      "prompts": {
+        "n": 1015,
+        "equal": 735,
+        "tie": 280,
+        "unexplained": 0,
+        "host_sha": "5a78984ebd4ad1bbdc34cf549c7382b1fe0d99b6cafa60cca6fe89fc043b6893",
+        "ref_sha": "33007b5f32969b3dc5fa3294e191c53e9306f3d3cba42b664216854c209f5714"
+      },
+      "counts": {
+        "asks": 1015,
+        "fallbacks": 1015,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1015
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 6,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=71 gini=0.338091",
+        "ref_legacy_allfallback": "END population=71 gini=0.338091",
+        "plain": "END population=71 gini=0.338091",
+        "noask": "END population=71 gini=0.338091",
+        "empty": "END population=71 gini=0.338091"
+      },
+      "prompts": {
+        "n": 1929,
+        "equal": 1929,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "5694780f44ab93f39f850f5552e5a62197ffbe81c9efabd74580da66885c79d1",
+        "ref_sha": "5694780f44ab93f39f850f5552e5a62197ffbe81c9efabd74580da66885c79d1"
+      },
+      "counts": {
+        "asks": 1929,
+        "fallbacks": 1929,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1929
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 6,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=101.888889 efficiency=0.980000 trades=45",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=101.888889 efficiency=0.980000 trades=45",
+        "plain": "END ce_price=105.000000 mean_price=101.888889 efficiency=0.980000 trades=45",
+        "noask": "END ce_price=105.000000 mean_price=101.888889 efficiency=0.980000 trades=45",
+        "empty": "END ce_price=105.000000 mean_price=101.888889 efficiency=0.980000 trades=45"
+      },
+      "prompts": {
+        "n": 15171,
+        "equal": 15171,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "a57e4397f2a32170b6691a697b3792c8e01a60133c9e0c8503b45b2e1eff9f55",
+        "ref_sha": "a57e4397f2a32170b6691a697b3792c8e01a60133c9e0c8503b45b2e1eff9f55"
+      },
+      "counts": {
+        "asks": 15171,
+        "fallbacks": 15171,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 7,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.511047 segF=0.910815 vs END seg0=0.511047 segF=0.909299",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 284/923 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.511047 segF=0.909299",
+        "ref_legacy_allfallback": "END seg0=0.511047 segF=0.910815",
+        "plain": "END seg0=0.511047 segF=0.909299",
+        "noask": "END seg0=0.511047 segF=0.910815",
+        "empty": "END seg0=0.511047 segF=0.910815"
+      },
+      "prompts": {
+        "n": 923,
+        "equal": 639,
+        "tie": 284,
+        "unexplained": 0,
+        "host_sha": "54e320791601c41e3f7bbe0c56a3eeddb44c45c01cef5a741ce7e15903aaf0a1",
+        "ref_sha": "069aed37883eb768b5cbd2f15f4a8406c050c4ed1c991f5a00b5314566d15b69"
+      },
+      "counts": {
+        "asks": 923,
+        "fallbacks": 923,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 923
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 7,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=70 gini=0.315460",
+        "ref_legacy_allfallback": "END population=70 gini=0.315460",
+        "plain": "END population=70 gini=0.315460",
+        "noask": "END population=70 gini=0.315460",
+        "empty": "END population=70 gini=0.315460"
+      },
+      "prompts": {
+        "n": 1894,
+        "equal": 1894,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "a2841d10ed85aafacc6f94d8fe44b441bc6f251e4a81cfade422c949d4c208a2",
+        "ref_sha": "a2841d10ed85aafacc6f94d8fe44b441bc6f251e4a81cfade422c949d4c208a2"
+      },
+      "counts": {
+        "asks": 1894,
+        "fallbacks": 1894,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1894
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 7,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=104.023256 efficiency=0.965000 trades=43",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=104.023256 efficiency=0.965000 trades=43",
+        "plain": "END ce_price=105.000000 mean_price=104.023256 efficiency=0.965000 trades=43",
+        "noask": "END ce_price=105.000000 mean_price=104.023256 efficiency=0.965000 trades=43",
+        "empty": "END ce_price=105.000000 mean_price=104.023256 efficiency=0.965000 trades=43"
+      },
+      "prompts": {
+        "n": 15093,
+        "equal": 15093,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "6a67db209c73ee6c76f0a171a9b419d2e5052c53919c2bbe266e25b646cfbb5d",
+        "ref_sha": "6a67db209c73ee6c76f0a171a9b419d2e5052c53919c2bbe266e25b646cfbb5d"
+      },
+      "counts": {
+        "asks": 15093,
+        "fallbacks": 15093,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 8,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.499587 segF=0.927712 vs END seg0=0.499587 segF=0.913770",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 220/903 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.499587 segF=0.913770",
+        "ref_legacy_allfallback": "END seg0=0.499587 segF=0.927712",
+        "plain": "END seg0=0.499587 segF=0.913770",
+        "noask": "END seg0=0.499587 segF=0.927712",
+        "empty": "END seg0=0.499587 segF=0.927712"
+      },
+      "prompts": {
+        "n": 903,
+        "equal": 683,
+        "tie": 220,
+        "unexplained": 0,
+        "host_sha": "e10f61dd7caee9be303e8248019a7e692e9baedf6a367d4cb735465ddab9d2fb",
+        "ref_sha": "6562d2a8d373f95aa5473e2abf9a743a189fb38fa7cfca58ef586afdc900d255"
+      },
+      "counts": {
+        "asks": 903,
+        "fallbacks": 903,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 903
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 8,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=72 gini=0.339414",
+        "ref_legacy_allfallback": "END population=72 gini=0.339414",
+        "plain": "END population=72 gini=0.339414",
+        "noask": "END population=72 gini=0.339414",
+        "empty": "END population=72 gini=0.339414"
+      },
+      "prompts": {
+        "n": 1950,
+        "equal": 1950,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "5dafefaa83758b465b78e086015143039f5d28ba49b86a27f8fca4bdf4653007",
+        "ref_sha": "5dafefaa83758b465b78e086015143039f5d28ba49b86a27f8fca4bdf4653007"
+      },
+      "counts": {
+        "asks": 1950,
+        "fallbacks": 1950,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1950
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 8,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=106.790698 efficiency=0.992500 trades=43",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=106.790698 efficiency=0.992500 trades=43",
+        "plain": "END ce_price=105.000000 mean_price=106.790698 efficiency=0.992500 trades=43",
+        "noask": "END ce_price=105.000000 mean_price=106.790698 efficiency=0.992500 trades=43",
+        "empty": "END ce_price=105.000000 mean_price=106.790698 efficiency=0.992500 trades=43"
+      },
+      "prompts": {
+        "n": 15359,
+        "equal": 15359,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "3e11b8aeac42630526ecf09011175507ea65a36f46f79e69c09e05cfda065724",
+        "ref_sha": "3e11b8aeac42630526ecf09011175507ea65a36f46f79e69c09e05cfda065724"
+      },
+      "counts": {
+        "asks": 15359,
+        "fallbacks": 15359,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "schelling",
+      "config": "inloop",
+      "steps": 40,
+      "seed": 9,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "KNOWN-DIFF END seg0=0.501435 segF=0.923414 vs END seg0=0.501435 segF=0.908216",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "KNOWN-DIFF 236/1131 decisions differ only by .2f tie rounding",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END seg0=0.501435 segF=0.908216",
+        "ref_legacy_allfallback": "END seg0=0.501435 segF=0.923414",
+        "plain": "END seg0=0.501435 segF=0.908216",
+        "noask": "END seg0=0.501435 segF=0.923414",
+        "empty": "END seg0=0.501435 segF=0.923414"
+      },
+      "prompts": {
+        "n": 1131,
+        "equal": 895,
+        "tie": 236,
+        "unexplained": 0,
+        "host_sha": "7fe7bd6a298f4bc488ce4b39588adb6c646feabbd69d968f12a21adb8cdd32d7",
+        "ref_sha": "50ae39976463b65da7cc0649929967831cc4784ebcbd21560318977d03140dbe"
+      },
+      "counts": {
+        "asks": 1131,
+        "fallbacks": 1131,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1131
+    },
+    {
+      "seam": "sugarscape",
+      "config": "inloop",
+      "steps": 25,
+      "seed": 9,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=70 gini=0.328913",
+        "ref_legacy_allfallback": "END population=70 gini=0.328913",
+        "plain": "END population=70 gini=0.328913",
+        "noask": "END population=70 gini=0.328913",
+        "empty": "END population=70 gini=0.328913"
+      },
+      "prompts": {
+        "n": 1931,
+        "equal": 1931,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "3b253eb6b37fdd42e421867ae40fce93dca7722df9f1a31fe4b60a7e8ddf85b5",
+        "ref_sha": "3b253eb6b37fdd42e421867ae40fce93dca7722df9f1a31fe4b60a7e8ddf85b5"
+      },
+      "counts": {
+        "asks": 1931,
+        "fallbacks": 1931,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 1931
+    },
+    {
+      "seam": "zi",
+      "config": "inloop",
+      "steps": 4,
+      "seed": 9,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "a.plain~run_inloop.baseline(rounded)": "PASS",
+        "b.empty~run_inloop.llm_leg(rounded)": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END ce_price=105.000000 mean_price=103.022727 efficiency=0.965000 trades=44",
+        "ref_legacy_allfallback": "END ce_price=105.000000 mean_price=103.022727 efficiency=0.965000 trades=44",
+        "plain": "END ce_price=105.000000 mean_price=103.022727 efficiency=0.965000 trades=44",
+        "noask": "END ce_price=105.000000 mean_price=103.022727 efficiency=0.965000 trades=44",
+        "empty": "END ce_price=105.000000 mean_price=103.022727 efficiency=0.965000 trades=44"
+      },
+      "prompts": {
+        "n": 14845,
+        "equal": 14845,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "b024c5002cc3630b0bf94911931acf2c44b2506d086a03a655f06c84ce182bb0",
+        "ref_sha": "b024c5002cc3630b0bf94911931acf2c44b2506d086a03a655f06c84ce182bb0"
+      },
+      "counts": {
+        "asks": 14845,
+        "fallbacks": 14845,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 0
+    },
+    {
+      "seam": "sugarscape",
+      "config": "ports",
+      "steps": 40,
+      "seed": 0,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS",
+        "d.last.accepted==asks&&malformed==0": "PASS",
+        "d.last.scored==accepted": "PASS",
+        "d.last.deterministic": "PASS",
+        "d.hash.accepted==asks&&malformed==0": "PASS",
+        "d.hash.scored==accepted": "PASS",
+        "d.hash.deterministic": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=247 gini=0.349010",
+        "ref_legacy_allfallback": "END population=247 gini=0.349010",
+        "plain": "END population=247 gini=0.349010",
+        "noask": "END population=247 gini=0.349010",
+        "empty": "END population=247 gini=0.349010"
+      },
+      "prompts": {
+        "n": 12010,
+        "equal": 12010,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "56937e4db5c91c9a9334f5e79c843243e74611d33c3f692e0d018e7f40cc9238",
+        "ref_sha": "56937e4db5c91c9a9334f5e79c843243e74611d33c3f692e0d018e7f40cc9238"
+      },
+      "counts": {
+        "asks": 12010,
+        "fallbacks": 12010,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 12010,
+      "live": {
+        "last": {
+          "end": "END population=163 gini=0.321065",
+          "asks": 9632,
+          "accepted": 9632,
+          "accN": 9632,
+          "agree": 1197,
+          "malformed": 0
+        },
+        "hash": {
+          "end": "END population=149 gini=0.360046",
+          "asks": 9100,
+          "accepted": 9100,
+          "accN": 9100,
+          "agree": 1843,
+          "malformed": 0
+        }
+      }
+    },
+    {
+      "seam": "sugarscape",
+      "config": "ports",
+      "steps": 40,
+      "seed": 1,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=254 gini=0.339050",
+        "ref_legacy_allfallback": "END population=254 gini=0.339050",
+        "plain": "END population=254 gini=0.339050",
+        "noask": "END population=254 gini=0.339050",
+        "empty": "END population=254 gini=0.339050"
+      },
+      "prompts": {
+        "n": 12282,
+        "equal": 12282,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "4da78b984c222b348e1b1dc9fdc050253469e1a4978c32f6e20fdf8aac6a004f",
+        "ref_sha": "4da78b984c222b348e1b1dc9fdc050253469e1a4978c32f6e20fdf8aac6a004f"
+      },
+      "counts": {
+        "asks": 12282,
+        "fallbacks": 12282,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 12282
+    },
+    {
+      "seam": "sugarscape",
+      "config": "ports",
+      "steps": 40,
+      "seed": 2,
+      "checks": {
+        "a.plain==ref_plain": "PASS",
+        "a.noask==ref_plain": "PASS",
+        "b.empty==ref_legacy_allfallback": "PASS",
+        "b.PARITY empty==noask": "PASS",
+        "b.asks==legacy_decisions": "PASS",
+        "b.accepted==0&&malformed==0&&exit0": "PASS",
+        "c.no_unexplained_prompt_diff": "PASS",
+        "c.prompt_bytes_all_equal": "PASS",
+        "D14.rule_suffix_on_every_ctx/desc_line": "PASS"
+      },
+      "ends": {
+        "ref_plain": "END population=248 gini=0.350429",
+        "ref_legacy_allfallback": "END population=248 gini=0.350429",
+        "plain": "END population=248 gini=0.350429",
+        "noask": "END population=248 gini=0.350429",
+        "empty": "END population=248 gini=0.350429"
+      },
+      "prompts": {
+        "n": 11878,
+        "equal": 11878,
+        "tie": 0,
+        "unexplained": 0,
+        "host_sha": "7ab4dfe00f7e4d3ed8bd0f78e71e2b1249f801cee4bd3d1d72a9a5a4480ecd22",
+        "ref_sha": "7ab4dfe00f7e4d3ed8bd0f78e71e2b1249f801cee4bd3d1d72a9a5a4480ecd22"
+      },
+      "counts": {
+        "asks": 11878,
+        "fallbacks": 11878,
+        "accepted": 0,
+        "malformed": 0
+      },
+      "rule_suffix_lines": 11878
+    }
+  ]
+}

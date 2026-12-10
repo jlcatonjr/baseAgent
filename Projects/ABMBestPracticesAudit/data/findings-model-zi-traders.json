@@ -1,0 +1,1457 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "model-zi-traders",
+  "name": "ZI traders (Gode-Sunder CDA)",
+  "kind": "model",
+  "paths": [
+   "models/zi_traders.py",
+   "tests/test_zi_traders.py",
+   "tests/test_zi_traders_calibration.py",
+   "tests/test_zi_traders_llm.py",
+   "Projects/ReproductionIntegration/12-plan-zi-traders.md"
+  ]
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "The order book is consistent and reproducible (PYTHONHASHSEED-invariant, no crossed book or double fill over 1.83M submissions). The documented stopping rule never fires: all 500 probed periods end at the 200-tick cap; efficiency is insensitive to the cap above 20. Passive fills settle only on the trader's next activation, so small caps understate surplus (0.8561 vs 0.8672 at 5); the default and Experiment 1's own driver avoid it. Main gaps are undocumented departures from Gode-Sunder, a fractional llm_agents that perturbs the scheduler stream, single-seed reporting with no uncertainty, no sensitivity analysis, and a convergence claim tested only on a symmetric schedule. Fixes to the model need a harness re-pin (the file is hash-pinned for Experiment 1).",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "1-41",
+     "note": "module docstring: purpose, POLA structure, LLM tier; no ODD sections"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/12-plan-zi-traders.md",
+     "lines": "1-130",
+     "note": "a GA/RL extension plan, not a model description"
+    }
+   ],
+   "observation": "There is no ODD or equivalent description of the ZI model. The module docstring covers purpose and the capability structure, but scheduling (a tick activates every trader once in random order), the period stopping rule, initialization (the fixed 20+20 linear schedule), and the settlement rule are only readable from code. The Experiment 1 spec describes its own driver, not this model's run_period.",
+   "recommendation": "Write a short ODD (purpose, entities, process overview and scheduling, initialization, submodels: matching, settlement, stopping) for models/zi_traders.py, kept next to the model and cited from its docstring."
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422-423",
+     "note": "run_period docstring: 'Run one trading period until the market goes quiet'"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "437-440",
+     "note": "the quiescence break needs an empty book after 8 trade-less ticks"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "364-366",
+     "note": "comment: rng_substream keys on hash((seed, aid)); string keys PYTHONHASHSEED-dependent"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "rng_substream now seeds random.Random from a stable string, not hash()"
+    },
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "79-83",
+     "note": "settle-guard test docstring says 'After a quiescence-terminated period'"
+    },
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "98",
+     "note": "skip reason: 'the concrete call-auction pole is not built yet'"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "1-30",
+     "note": "a call market now exists (clear_call)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "417-420",
+     "note": "_all_settled is dead code (no caller in the repository) whose comment says quiescence is used instead"
+    },
+    {
+     "path": "baseagent/README.md",
+     "lines": "37",
+     "note": "'allocative efficiency 0.95; prices converge to CE = 105'"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "run_simulation(seed=0, periods=25) re-run by the lead auditor: efficiency 0.9516, mean price 102.06; baseagent/README.md:37 quotes 0.95"
+    }
+   ],
+   "probe": "probes/zi_period_termination.py",
+   "observation": "Probe zi_period_termination: over 20 seeds x 25 periods every one of 500 periods ran to max_ticks=200 and none broke on quiescence; the book was non-empty at the end of all 500 (active extramarginal traders keep posting; 97.8% of 1.83M submissions are ignored, probe zi_book). So 'until the market goes quiet' never describes what happens; the cap is the stopping rule. The comment at :364-366 describes a seeding scheme the core no longer uses. The calibration test's docstring describes a quiescence-terminated period that does not occur, and a skip reason is stale. The README's single-seed figure (seed 0: 0.9516, mean price 102.06) is presented as the result; the 20-seed mean is 0.961. [Lead-auditor revision 2026-10-12 after @technical-validator: the 0.9516 / 102.06 figures were reproduced by re-running run_simulation(0, 25).]",
+   "recommendation": "Re-pin zi_traders.py (it is hash-pinned) with: run_period docstring stating that max_ticks is the operative stop and quiescence fires only once one side is exhausted; the :364-366 comment pointing at baseagent/model.py:65-72; remove _all_settled. Fix the calibration docstring and the _CALL skip reason. Report a multi-seed mean with spread in the README."
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "289-301",
+     "note": "one symmetric linear 20+20 schedule, one unit per trader"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "182",
+     "note": "active = holds an untraded unit this period (single unit)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "115-120",
+     "note": "book cleared after every trade"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422-443",
+     "note": "tick = every trader activated once, random order; cap 200 ticks"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "329",
+     "note": "ceiling=200"
+    },
+    {
+     "path": "Projects/GLOSSARY-market-and-llm-experiments.md",
+     "lines": "27-28",
+     "note": "describes the CDA (single outstanding bid/ask, per-period reset) but not as departures from Gode-Sunder"
+    }
+   ],
+   "observation": "Departures from Gode and Sunder (1993) are not recorded anywhere I could find. From the code: one unit per trader (the source used multi-unit redemption/cost schedules per trader across several markets); one fixed symmetric linear schedule (the source used several market designs); time is a tick in which every trader is activated once in a random order, capped at 200 ticks per period (the source ran fixed-length periods with traders submitting asynchronously; how a tick maps to its trader selection is not stated); book clearing after each trade and the 200 ceiling appear to match the source but are not stated as such. Characterizations of the source are the auditor's reading of GodeSunder1993 and are not checked against a copy on disk. Also undocumented: a passively filled trader settles only on its own next activation. [Lead-auditor revision 2026-10-12 after @technical-validator: the statements about Gode and Sunder's design are the auditor's reading of the paper, which is not on disk. The verdict rests on what is checkable: no departure from the source is recorded anywhere in the repository.]",
+   "recommendation": "Add a 'Departures from Gode-Sunder (1993)' table to the model docstring or ODD: units per trader, schedule(s), activation/time base and period length, book clearing, ceiling, settlement timing; each with a page citation to the source and whether it is intended."
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "3-8",
+     "note": "states the question (ZI-C reaches high efficiency, prices approach CE) and the target patterns"
+    },
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "45-59",
+     "note": "the two patterns are tested"
+    }
+   ],
+   "observation": "Purpose and target patterns (allocative efficiency, price convergence to CE) are stated and tested.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422",
+     "note": "max_ticks=200, quiescence=8 defaults, no basis given"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "289-301",
+     "note": "schedule constants hard-coded"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "196-200",
+     "note": "deferred passive settlement (implementation choice)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "100-101",
+     "note": "strict improvement rule: equal bid does not replace the standing one"
+    }
+   ],
+   "probe": "probes/zi_period_termination.py",
+   "observation": "Implementation choices that are not in the conceptual model (cap 200, quiescence 8, deferred passive settlement, strict-improvement tie rule, aid-ordered population) are not labelled as accessory. Two of them matter: the cap is the actual stopping rule, and deferred settlement loses the passive side's surplus when a period ends right after a trade (probe zi_settlement). The defaults happen to make both harmless (efficiency plateaus at about 0.961 for caps >= 20; 0 unsettled at 200).",
+   "recommendation": "List accessory assumptions in the docstring/ODD and add tests that pin their effect (e.g. efficiency insensitive to max_ticks above 20; no unsettled fill at period end)."
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "1-131",
+     "note": "R4 calibration tests (conservation, settle guard) with scaffolded drills"
+    },
+    {
+     "path": "Projects/LLMAgentStrategies/docs/reconciliation/R4-calibration-ci-report.md",
+     "lines": "1",
+     "note": "a calibration report exists (not read in full)"
+    }
+   ],
+   "observation": "There is a test record (tests plus R4 calibration report) but no TRACE-style document tying what was tested, how, and with what result to the model. Four drills are skipped with reasons, one stale.",
+   "recommendation": "Keep a short verification log next to the model: each test, what it shows, last result, and the known gaps (settlement at small caps, quiescence inert)."
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "RandomActivation shuffles a fresh copy each tick from model.rng"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "430",
+     "note": "run_period uses scheduler.step(self.agents, self.rng)"
+    }
+   ],
+   "observation": "Activation order is reshuffled every tick from the model RNG; no fixed-order advantage.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55-67",
+     "note": "Market docstring: sequential CDA, a crossing order executes at once"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "asynchronous random activation"
+    }
+   ],
+   "observation": "The CDA is sequential by design and presented as such; nothing claims a synchronous update.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "367-370",
+     "note": "a fixed 40-trader population; no births or deaths"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/12-plan-zi-traders.md",
+     "lines": "37-40",
+     "note": "births planned only at period boundaries"
+    }
+   ],
+   "observation": "The population is fixed; no agent is added or removed during iteration. (The plan puts future births between periods.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "63-66",
+     "note": "matching rule documented: execute at the standing price; non-crossing orders stand only if they improve"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "100-101",
+     "note": "strict > : an equal bid does not displace the standing one (earlier order keeps priority)"
+    }
+   ],
+   "probe": "probes/zi_book.py",
+   "observation": "The contested resource is the standing quote; who takes it is decided by random activation order, and the priority rule (strict improvement, earlier order wins ties) is explicit. Probe zi_book found no crossed book, no execution away from the standing price, and no double fill over 1.83M submissions.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422",
+     "note": "max_ticks=200, quiescence=8"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "437-440",
+     "note": "quiescence break requires an empty book"
+    }
+   ],
+   "probe": "probes/zi_period_termination.py",
+   "observation": "Probe zi_period_termination: the cap is the operative stopping rule (500/500 periods hit 200; the quiescence break never fired). The cap is a stated parameter, and the outcome is insensitive at the default: 20-seed mean efficiency 0.9599/0.9614/0.9616/0.9613/0.9605 for caps 20/50/100/200/400, but 0.8561 at 5 and 0.9398 at 10. Trades occur as late as tick 195 (mean last-trade tick 29.5; 11.13 trades per period vs q*=10, i.e. extramarginal trades keep happening late). The heuristic stop is effectively dead, and the period length is not justified.",
+   "recommendation": "Either state max_ticks as the period length (and justify 200) or define a stopping rule that can fire (e.g. no trade for k ticks regardless of the book). Record the stop reason per period as models/cda does."
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422-443",
+     "note": "a period is up to max_ticks ticks; a tick activates every trader once"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "190-217",
+     "note": "one quote per active trader per tick"
+    }
+   ],
+   "observation": "The time base (tick = one random-order pass over all traders; period = up to 200 ticks) is only in code, and its relation to Gode-Sunder's fixed-duration periods and trader selection is not stated (see E-DOC-03).",
+   "recommendation": "Define tick and period in the docstring/ODD and state how they map to the source's period length and trader-selection process."
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "196-200",
+     "note": "a passively filled trader settles only on its own next activation"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "254-257",
+     "note": "same in LLMTrader"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "424-426",
+     "note": "run_period resets every trader's surplus at the next period start"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "454",
+     "note": "run_simulation sums agent.surplus right after run_period"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "722-726",
+     "note": "Experiment 1's own driver books every outstanding fill at period end (late_bookings)"
+    }
+   ],
+   "probe": "probes/zi_settlement.py",
+   "observation": "Probe zi_settlement (20 seeds x 25 periods, Market._execute logged): unsettled filled traders at period end were 235/38/7/3/2/0 for max_ticks 5/10/20/50/100/200; recorded efficiency 0.8561 vs true 0.8672 at 5, 0.9398 vs 0.9407 at 10, equal from 50 up. The passive side's surplus of a last-tick trade is lost from period_surplus and then wiped by the next reset. The default cap avoids it in this sample; Experiment 1 avoids it with its own end-of-period booking, and models/cda kevin_cda does the same. Any other caller using small caps (or a future stopping rule that ends periods right after a trade) gets understated efficiency.",
+   "recommendation": "At the end of run_period, settle every trader with a fill that is still active (as ac_sim.py:722-726 and models/cda/model.py:310-314 do), and add a test that ends a period one tick after a trade. Needs a harness re-pin."
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "62-67",
+     "note": "same-seed determinism test"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "460-473",
+     "note": "run_simulation's output has no seed field"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "476-477",
+     "note": "main() fixes seed=0 and does not print it"
+    }
+   ],
+   "probe": "probes/zi_rng.py",
+   "observation": "Probe zi_rng: same seed twice gives identical trades. But the seed is not in run_simulation's output dict or main()'s printout, so an output cannot be traced to its seed.",
+   "recommendation": "Return seed (and max_ticks, quiescence, ceiling) in run_simulation's result and print it in main()."
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "substreams seeded from a stable string (SHA-512), not hash()"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "76-79",
+     "note": "fills keyed by integer aid, not id()"
+    }
+   ],
+   "probe": "probes/zi_rng.py",
+   "observation": "Probe zi_rng: the same seed under PYTHONHASHSEED=0, 1, 12345 in fresh subprocesses gives the same trade digest (e548c2c93716890c). No id()- or set-ordered iteration feeds decisions.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "392",
+     "note": "per-trader substream rng_substream(aid) for price draws"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "430",
+     "note": "scheduler shuffles from model.rng"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "378",
+     "note": "_select_llm draws Bernoulli membership from the same model.rng"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "387",
+     "note": "harness membership uses a dedicated ('harness', aid) substream"
+    }
+   ],
+   "observation": "Price draws use per-trader substreams and the minimal-harness membership uses a dedicated substream, but LLM membership shares model.rng with the scheduler, coupling an unrelated draw into the activation order (see E-RNG-04).",
+   "recommendation": "Draw LLM membership from a dedicated substream, e.g. rng_substream(('llm', aid)), as harness membership already does."
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "372-378",
+     "note": "a fractional llm_agents draws self.rng.random() once per trader at construction"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "380-381",
+     "note": "called for every trader in _make_trader"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "430",
+     "note": "the same model.rng then drives every tick's shuffle"
+    }
+   ],
+   "probe": "probes/zi_rng.py",
+   "observation": "Probe zi_rng: with llm_agents=1e-12 (a stub backend; no trader is selected as LLM, the backend is never asked, the population is identical to the plain model), 0 of 10 seeds reproduce the plain trade series, because 40 membership draws shift the scheduler stream. By contrast agentic_harness with prob 0.0 and 1.0 is byte-identical to plain in 10/10 seeds (dedicated substream). So a mixed-population arm is not on common random numbers with its plain baseline: treatment differences include scheduling noise. Not a bias in expectation and the default (llm_agents=False) is unaffected, hence medium.",
+   "recommendation": "Use rng_substream(('llm', aid)) for _select_llm, and add a test: llm_agents=1e-12 with a stub backend reproduces the plain run byte for byte. Needs a harness re-pin."
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "49",
+     "note": "random.Random(seed) (Mersenne Twister)"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "substreams: independent MT instances seeded from a SHA-512-hashed string"
+    }
+   ],
+   "observation": "Generator is CPython's Mersenne Twister; substreams are separately seeded instances derived from (seed, key) through a cryptographic hash, so correlated streams are not a practical concern. No cross-port identity is claimed for ZI (see E-RNG-06).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ReproductionIntegration/12-plan-zi-traders.md",
+     "lines": "96-97",
+     "note": "'Parity = internal determinism per seed' for the ports"
+    }
+   ],
+   "observation": "The ZI ports (C, C++, Rust, Julia, endo.js) claim only per-seed internal determinism, not identity with Python, so no cross-language identity is claimed without matched generators.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "95-112",
+     "note": "integer price comparisons only"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "228",
+     "note": "integer surplus"
+    }
+   ],
+   "observation": "Prices, values and surplus are integers; no float equality or threshold on accumulated floats in the rules.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "454-458",
+     "note": "integer sums"
+    }
+   ],
+   "observation": "Aggregates are integer sums; order cannot change them.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "209",
+     "note": "rng.randint(1, value) inclusive"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "213",
+     "note": "rng.randint(cost, ceiling) inclusive"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "322",
+     "note": "CE price as float midpoint"
+    }
+   ],
+   "observation": "Integer prices with inclusive uniform draws match the no-loss ranges; the CE price is a float midpoint used only for reporting.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "460-473",
+     "note": "run_simulation returns raw integers and unrounded floats; rounding only in main()'s printing"
+    }
+   ],
+   "observation": "Outputs are not rounded before analysis; only main() formats for display.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "312-321",
+     "note": "competitive_equilibrium with q=0 indexes sup[-1]/dem[-1]"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "465",
+     "note": "realized / max_possible without a zero guard"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "468-469",
+     "note": "mean prices return nan explicitly when empty"
+    }
+   ],
+   "observation": "Mean prices handle the empty case. A schedule with no crossing unit (q=0) would give a meaningless CE band and max_surplus 0, and run_simulation would divide by zero. Latent: the only schedule used is the fixed one.",
+   "recommendation": "Guard q == 0 in competitive_equilibrium (return None for the price) and efficiency when max_surplus is 0."
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55-67",
+     "note": "a non-spatial order book"
+    }
+   ],
+   "observation": "No space: the ZI model is an order book with no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55-67",
+     "note": "a non-spatial order book"
+    }
+   ],
+   "observation": "No space: the ZI model is an order book with no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55-67",
+     "note": "a non-spatial order book"
+    }
+   ],
+   "observation": "No space: the ZI model is an order book with no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55-67",
+     "note": "a non-spatial order book"
+    }
+   ],
+   "observation": "No space: the ZI model is an order book with no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "141-157",
+     "note": "MarketHandle: post, best bid/ask price, ceiling, own fill"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "272-275",
+     "note": "LLM prompt: role, best bid/ask, ceiling"
+    },
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "34-42",
+     "note": "test of the handle surface"
+    }
+   ],
+   "probe": "probes/zi_llm.py",
+   "observation": "A trader can reach only its own valuation, the best bid/ask prices, the ceiling and its own fill, which matches the stated information set (docstring :16-28). Probe zi_llm found no prompt number outside public state and the trader's own range over 12,022 prompts.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "135-157",
+     "note": "every handle method returns an int or None; the owner and market are private slots"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "30-31",
+     "note": "honest ceiling: Python POLA is discipline, not a runtime boundary"
+    }
+   ],
+   "observation": "No capability method returns an object reference (prices, ceiling and own fill are ints). Private attributes remain reachable by reflection, which the module states openly; that is the declared ceiling, not a leak through the API.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "115-120",
+     "note": "each execution fills one buyer and one seller at one price"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "196-200",
+     "note": "deferred passive settlement"
+    },
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "56-96",
+     "note": "conservation and settle-guard tests, one seed, one period, default cap"
+    }
+   ],
+   "probe": "probes/zi_settlement.py",
+   "observation": "Probe zi_settlement: market-level conservation holds (no trader filled twice, no trade outside the no-loss band, in all 3,000 periods). But agent books disagree with the transaction log at small caps: 195/500 periods at max_ticks=5 and 34/500 at 10 record less surplus than the log implies. The settle-guard test checks this only at the default cap, where it holds.",
+   "recommendation": "Settle outstanding fills at period end (E-SCH-07) and parametrize the settle-guard test over max_ticks in {5, 10, 200} and several seeds."
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "76-79",
+     "note": "fills keyed by integer aid, with the id() recycling rationale"
+    },
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "30-38",
+     "note": "test that fills are keyed by aid"
+    }
+   ],
+   "observation": "Outcomes are keyed by unique, never-recycled integer aids.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "73-80",
+     "note": "per-period book state rebuilt by reset_period"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "390-396",
+     "note": "per-trader handle and substream"
+    }
+   ],
+   "observation": "No mutable default arguments or shared containers between agents; each trader gets its own handle and RNG stream.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "289-301",
+     "note": "one symmetric linear schedule, one unit per trader"
+    }
+   ],
+   "observation": "Heterogeneity is a single symmetric linear value/cost ladder. It is not compared with the source's market designs, and symmetry matters: the mean ZI-C price sits near CE partly by symmetry of the ranges (see E-VAL-03).",
+   "recommendation": "Expose the schedule as a parameter and add at least one asymmetric design from the source or from Cliff and Bruten (1997)."
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "452-454",
+     "note": "surplus read immediately after run_period, before passive settlement completes"
+    }
+   ],
+   "probe": "probes/zi_settlement.py",
+   "observation": "Surplus is read at the right point (after the period, before the next reset), but before deferred passive fills are booked, so the measurement misses them at small caps (E-SCH-07).",
+   "recommendation": "Book outstanding fills inside run_period before returning."
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "424-426",
+     "note": "every period starts from the same state; traders do not learn"
+    }
+   ],
+   "observation": "Periods are independent replications of the same stationary market (full reset, no learning), so there is no warm-up transient.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "476-477",
+     "note": "main() runs one seed"
+    },
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "45-59",
+     "note": "efficiency and convergence asserted on seed 0 only"
+    },
+    {
+     "path": "baseagent/README.md",
+     "lines": "37",
+     "note": "single-seed figures reported"
+    }
+   ],
+   "probe": "probes/zi_period_termination.py",
+   "observation": "The model's reported result comes from one seed and there is no replication rule. Probe zi_period_termination over 20 seeds: mean efficiency 0.9613 (sd 0.0069, range 0.942-0.968) vs the reported 0.9516 for seed 0. The single-seed figure is within the spread, so the conclusion survives, hence medium.",
+   "recommendation": "Report results over a stated number of seeds (e.g. 30) in main() and the README, and assert thresholds on the multi-seed mean in tests."
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "476-490",
+     "note": "main prints point estimates only"
+    },
+    {
+     "path": "baseagent/README.md",
+     "lines": "37",
+     "note": "no uncertainty"
+    }
+   ],
+   "observation": "No variance or interval is reported for efficiency or price convergence.",
+   "recommendation": "Print mean, sd and a 95% interval across seeds."
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "449-455",
+     "note": "one entry per period in period_prices and period_surplus"
+    }
+   ],
+   "observation": "run_simulation appends exactly one observation per period; the base collector machinery is not used.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "457-458",
+     "note": "efficiency denominator = max_surplus * periods (fixed)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "459",
+     "note": "'last period' = the last NON-EMPTY period"
+    }
+   ],
+   "observation": "The efficiency denominator is fixed and correct. 'mean_price_last_period' silently falls back to an earlier period when the last one had no trades, so its reference period moves.",
+   "recommendation": "Report the period index used, or return nan when the last period had no trades."
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "a model with a demo runner; no experiment plan"
+    }
+   ],
+   "observation": "Experiment-level error; the model target has no planned run set, tests of significance or exclusions. (Experiment 1 is audited separately.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "a model with a demo runner; no experiment plan"
+    }
+   ],
+   "observation": "Experiment-level error; the model target has no planned run set, tests of significance or exclusions. (Experiment 1 is audited separately.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-448",
+     "note": "run_simulation exposes only seed and periods"
+    },
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "45-59",
+     "note": "one setting tested"
+    }
+   ],
+   "probe": "probes/zi_period_termination.py",
+   "observation": "No sensitivity analysis is reported for the cap, quiescence, ceiling or schedule. The probe shows efficiency is insensitive to the cap above 20 but drops below it, and the convergence claim is untested on any other schedule.",
+   "recommendation": "Run and record at least an OAT sweep over max_ticks, ceiling and schedule shape (including an asymmetric schedule)."
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "fail",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-448",
+     "note": "no SA design at all"
+    }
+   ],
+   "observation": "There is no sensitivity design at all, so not even OAT; interactions (e.g. cap x schedule) are unexplored.",
+   "recommendation": "After an OAT pass, a small factorial over cap, ceiling and schedule shape."
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "298-300",
+     "note": "n=20, 200-10k, 10+10k hard-coded"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422",
+     "note": "200 and 8 as defaults"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "448",
+     "note": "run_simulation constructs ZIMarketModel(seed) and cannot pass ceiling, caps or schedule"
+    }
+   ],
+   "observation": "Ceiling, cap and quiescence are parameters with defaults, but the schedule is hard-coded and run_simulation cannot pass any parameter except seed and periods.",
+   "recommendation": "Make the schedule a constructor parameter and let run_simulation forward max_ticks, quiescence, ceiling and schedule."
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "460-473",
+     "note": "result dict: no seed, no max_ticks/quiescence/ceiling, no code version"
+    }
+   ],
+   "observation": "Run output records neither the seed nor the parameters nor the commit.",
+   "recommendation": "Add seed, parameters and a code identifier (git commit or file hash) to run_simulation's output."
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "329",
+     "note": "ceiling=200 (no basis stated)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422",
+     "note": "max_ticks=200, quiescence=8 (no basis stated)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "290-296",
+     "note": "schedule chosen for a 'clean, known' CE"
+    }
+   ],
+   "observation": "The schedule's basis (a clean CE) is stated; the ceiling, cap and quiescence values have no stated basis or source.",
+   "recommendation": "State the basis of each default (source value or calibration) in the docstring."
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "19-67",
+     "note": "POLA surface, efficiency, convergence, determinism"
+    },
+    {
+     "path": "tests/test_zi_traders_llm.py",
+     "lines": "54-75",
+     "note": "no-loss range under LLM answers"
+    },
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "56-96",
+     "note": "conservation, settle guard"
+    }
+   ],
+   "probe": "probes/zi_book.py",
+   "observation": "The matching rule itself (execute at the standing price, strict improvement, book cleared after a trade) has no rule-level test; it is exercised only through aggregates. Probe zi_book checked these invariants dynamically and found no violation.",
+   "recommendation": "Add direct Market tests: crossing bid executes at the standing ask; equal bid does not displace; book empty after a trade; one fill per trader per period."
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_zi_traders_calibration.py",
+     "lines": "56-96",
+     "note": "conservation asserted in tests (one seed, one period)"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "93-120",
+     "note": "no runtime assertions in the market"
+    }
+   ],
+   "observation": "Invariants are asserted in two tests on one seed at the default cap; the model has no runtime invariant checks (Experiment 1's driver adds its own).",
+   "recommendation": "Optional runtime checks (book never crossed, one fill per trader, ledger equals log) behind a debug flag, and multi-seed invariant tests."
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "30-39",
+     "note": "models/cda harness institution docks to ZIMarketModel byte for byte"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/12-plan-zi-traders.md",
+     "lines": "96-97",
+     "note": "ports: internal determinism only"
+    }
+   ],
+   "observation": "The only docking is the models/cda golden test, which shares the same Market and trader code, so it is not independent. No independent replication against the source's reported numbers or across the language ports.",
+   "recommendation": "Dock against at least one independent implementation (a port with matched RNG, or published Gode-Sunder figures under a stated standard)."
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "45-59",
+     "note": "efficiency > 0.9 and |mean price - CE| <= 15 (loose thresholds)"
+    }
+   ],
+   "observation": "Tests assert quantities, not just that the code runs, but the thresholds are loose and single-seed; the conservation tests are exact.",
+   "recommendation": "Tighten to multi-seed bounds derived from a reference run."
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "405-407",
+     "note": "fallback_rate computed"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "409-415",
+     "note": "assert_llm_ran raises only when llm_decisions == 0"
+    },
+    {
+     "path": "tests/test_zi_traders_llm.py",
+     "lines": "45-51",
+     "note": "only the all-fail case is tested"
+    }
+   ],
+   "probe": "probes/zi_llm.py",
+   "observation": "Fallbacks are counted per decision, but the only built-in alarm fires at zero LLM decisions. Probe zi_llm: a backend that answers once and then fails gives 1 LLM decision and 10,298 fallbacks (rate 0.9999), and assert_llm_ran() does not raise. Reporting the rate is left to the caller.",
+   "recommendation": "Add a threshold check (e.g. assert_llm_ran(max_fallback_rate=...)) and have any LLM-arm runner report fallback_rate next to every result."
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "45-59",
+     "note": "two stylized facts tested (high efficiency, mean price near CE)"
+    }
+   ],
+   "observation": "Named stylized facts are checked, but not against the source's reported efficiencies or price paths.",
+   "recommendation": "Compare with Gode-Sunder's reported ZI-C efficiencies for a matching design, under a stated replication standard."
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "no calibration step"
+    }
+   ],
+   "observation": "No calibration is done, so calibration and validation data cannot coincide; experiment-level.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "3-8",
+     "note": "'transaction prices converge toward the competitive-equilibrium price'"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "290-296",
+     "note": "tested only on a symmetric linear schedule"
+    },
+    {
+     "path": "tests/test_zi_traders.py",
+     "lines": "52-59",
+     "note": "convergence test on that schedule, seed 0"
+    }
+   ],
+   "observation": "The convergence claim is stated generally but tested only on a symmetric schedule, where ZI-C's mean price sits near CE partly by symmetry of the no-loss ranges. [Revised 2026-10-12: a citation to Cliff and Bruten (1997) on schedule-dependence was removed, because its source link could not be verified; the verdict rests on the single symmetric test schedule alone.]",
+   "recommendation": "Scope the claim to the tested schedule, or test it on asymmetric schedules and report the result."
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "3",
+     "note": "'Reproduces the central Gode-Sunder result'"
+    },
+    {
+     "path": "baseagent/README.md",
+     "lines": "37",
+     "note": "same claim"
+    }
+   ],
+   "observation": "The replication claim names no standard (numerical identity, distributional equivalence, or relational alignment) and no comparison target.",
+   "recommendation": "State the standard (e.g. relational: ZI-C efficiency > 0.9 and above ZI-U) and the comparison it rests on."
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "headless run_simulation"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "476-490",
+     "note": "printing confined to main()"
+    }
+   ],
+   "observation": "Model logic is headless; I/O is only in main().",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ReproductionIntegration/12-plan-zi-traders.md",
+     "lines": "94-113",
+     "note": "ports are separate targets"
+    }
+   ],
+   "observation": "Porting semantics belong to the architecture/port targets, not this Python model.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "pyproject.toml",
+     "lines": "19",
+     "note": "requires-python >=3.11; no Python lock file found"
+    },
+    {
+     "path": "tests/test_harness_pin_guard.py",
+     "lines": "10-24",
+     "note": "zi_traders.py is hash-pinned to 7cc1600 for Experiment 1; any fix needs a harness re-pin"
+    }
+   ],
+   "observation": "No Python lock file; the model uses only the standard library, and its file is hash-pinned for Experiment 1, which limits drift. Random.Random string seeding is stable across Python 3 versions in practice but not pinned.",
+   "recommendation": "Record the interpreter version in run outputs; keep the hash pin."
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55-120",
+     "note": "all state on instances"
+    }
+   ],
+   "probe": "probes/zi_rng.py",
+   "observation": "Probe zi_rng: two models interleaved period by period in one process equal fresh runs. No mutable module-level state.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "47",
+     "note": "sys.path.insert(0, repo root) at import"
+    },
+    {
+     "path": "STABILITY.md",
+     "lines": "43",
+     "note": "a collaborator imports models.zi_traders from a nested harness clone"
+    }
+   ],
+   "observation": "The module inserts the repository root into sys.path at import time. With Experiment 1 importing it from a nested clone, which copy of baseagent is imported depends on path order.",
+   "recommendation": "Drop the sys.path insert in library modules; run as a package (python -m) or install it."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "356-360",
+     "note": "the model delegates calls to an injected backend via CapabilityManager"
+    }
+   ],
+   "observation": "Per-call records (model id, snapshot, sampling) are the backend's and the experiment's job; the model makes no provider call itself.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "272-275",
+     "note": "context: role, best bid/ask, ceiling"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "343-347",
+     "note": "plus 'integer between lo and hi'"
+    }
+   ],
+   "probe": "probes/zi_llm.py",
+   "observation": "Probe zi_llm: over 12,022 rendered prompts, no number outside public state (best bid/ask, ceiling) and the trader's own range. The own valuation is implicit as a range bound (buyer hi = value, seller lo = cost), which is within the trader's information set.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "281",
+     "note": "decided_by copied from Choice"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "285-301",
+     "note": "tally separates 'llm' from 'default'"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "352-357",
+     "note": "clamp only when clamp=True (not used here)"
+    }
+   ],
+   "probe": "probes/zi_llm.py",
+   "observation": "Fallback decisions are labelled 'default' and counted separately from 'llm'; clamp rescue is off for ZI. Probe zi_llm confirms the split.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "no experiment schedule, budget plan or framing here"
+    }
+   ],
+   "observation": "Experiment-level error; the model target runs no provider schedule, framing or budgeted sample.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "no experiment schedule, budget plan or framing here"
+    }
+   ],
+   "observation": "Experiment-level error; the model target runs no provider schedule, framing or budgeted sample.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "446-473",
+     "note": "no experiment schedule, budget plan or framing here"
+    }
+   ],
+   "observation": "Experiment-level error; the model target runs no provider schedule, framing or budgeted sample.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "282",
+     "note": "decide_reason stored per trader, overwritten every decision"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "361-362",
+     "note": "model keeps only llm/fallback totals"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "268-271",
+     "note": "budget exhaustion is labelled 'rate-limited'"
+    }
+   ],
+   "probe": "probes/zi_llm.py",
+   "observation": "Probe zi_llm: the model aggregates only llm vs fallback; unparseable, out-of-range, budget and backend failures are not tallied separately at model level (the manager keeps per-kind denials, but not unusable replies). Budget exhaustion appears as 'rate-limited'.",
+   "recommendation": "Tally fallbacks by Choice.reason in run_period (e.g. a Counter) and expose it next to fallback_rate."
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "460-473",
+     "note": "outputs are efficiency, prices and trades"
+    }
+   ],
+   "probe": null,
+   "observation": "No scaling or distribution-law claim. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "476-490",
+     "note": "main() prints seed-0 point estimates"
+    }
+   ],
+   "probe": null,
+   "observation": "No interval or test is reported. If intervals are added, the seed should stay the unit (periods share one stream). [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ABMBestPracticesAudit/data/probes/zi_period_termination.json",
+     "note": "20 seeds: efficiency 0.9424-0.9684 at the default cap"
+    }
+   ],
+   "probe": "probes/zi_period_termination.py",
+   "observation": "Run efficiency over 20 seeds spans 0.026 with no separate regime. Price metrics' across-seed distributions were not probed. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  }
+ ],
+ "probes": [
+  {
+   "id": "zi_period_termination",
+   "script": "probes/zi_period_termination.py",
+   "output": "data/probes/zi_period_termination.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/zi_period_termination.py",
+   "summary": "20 seeds x 25 periods: 500/500 periods hit max_ticks=200, 0 quiescence breaks, book non-empty at every period end; efficiency 0.856/0.940/0.960/0.961/0.962/0.961/0.961 for caps 5/10/20/50/100/200/400."
+  },
+  {
+   "id": "zi_settlement",
+   "script": "probes/zi_settlement.py",
+   "output": "data/probes/zi_settlement.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/zi_settlement.py",
+   "summary": "Unsettled filled traders at period end 235/38/7/3/2/0 for caps 5/10/20/50/100/200; recorded vs true efficiency 0.8561 vs 0.8672 at 5; no double fills, no trades outside the no-loss band."
+  },
+  {
+   "id": "zi_rng",
+   "script": "probes/zi_rng.py",
+   "output": "data/probes/zi_rng.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/zi_rng.py",
+   "summary": "Same-seed and PYTHONHASHSEED-invariant (0/1/12345); interleaved = fresh; llm_agents=1e-12 (no LLM trader selected) differs from plain in 10/10 seeds; minimal harness p=0/1 identical in 10/10; seed absent from run_simulation output."
+  },
+  {
+   "id": "zi_book",
+   "script": "probes/zi_book.py",
+   "output": "data/probes/zi_book.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/zi_book.py",
+   "summary": "1.83M submissions: 0 crossed books, 0 inactive/filled standing owners, 0 executions away from the standing price, 0 double fills; 193k re-posts while standing (188k ignored, 4k improve, 628 cross); 97.8% of all submissions ignored."
+  },
+  {
+   "id": "zi_llm",
+   "script": "probes/zi_llm.py",
+   "output": "data/probes/zi_llm.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/zi_llm.py",
+   "summary": "12,022 prompts carry only public state and own range; a backend failing after one answer gives fallback_rate 0.9999 and assert_llm_ran() does not raise; budget refusals labelled 'rate-limited'; no per-reason tally."
+  }
+ ]
+}

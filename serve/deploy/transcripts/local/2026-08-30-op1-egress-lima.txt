@@ -1,0 +1,25 @@
+# OP1 egress on-target run — VM=baseagent-vm — driven from macOS — 2026-08-30
+# pre: relax apparmor unprivileged-userns restriction (Ubuntu >=24.04 default)
+kernel.apparmor_restrict_unprivileged_userns = 0
+# ---
+=== baseAgent OP1 egress — on-target run Linux 6.17.0-40-generic aarch64 | python3 Python 3.13.7 ===
+userns check: 1 (1 or n/a = ok on most distros)
+-- G1 deny-by-default (no external route in the namespace) --
+denied:OSError
+  [ok  ] external host (1.1.1.1:443) is DENIED — deny-by-default holds
+-- G2 only-proxy-egress (a loopback proxy is the sole reachable endpoint) --
+PROXY_OK
+  [ok  ] loopback proxy reachable AND external denied — proxy is the sole egress
+-- G3 egress controls run on the target (allowlist + DLP + size + rate) --
+  ok   allowed clean payload passes
+  ok   non-allowlisted endpoint denied
+  ok   secret-bearing payload blocked
+  ok   oversize payload blocked
+  ok   rate limit trips after capacity
+  [ok  ] egress controls (allowlist/DLP/size/rate) enforce on the target
+-- G4 key-isolation: RECORD-ONLY (W8 address-space exclusion is operator-OOB; not claimed here) --
+
+TRANSCRIPT: {"target":"Linux 6.17.0-40-generic","gates":{"G1_deny_default":"see-above"},"pass":3,"fail":0}
+RESULT: 3 passed, 0 failed  (T6 BOUNDED, never closed; G4 record-only/OOB)
+=> ON-TARGET EGRESS GATES GREEN
+=== end on-target run ===

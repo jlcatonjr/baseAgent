@@ -1,0 +1,42 @@
+{
+  "_comment": "EXAMPLE pin manifest — SUPPLY-CHAIN INTEGRITY REFERENCE, NOT ATTESTATION INFRA. The sha256 values below are OBVIOUSLY-FAKE placeholders (all-zero or REPLACE-ME), NOT real content digests. An operator replaces them with the real released-artifact digests out-of-band. This file detects a CHANGED pinned artifact; it does NOT prove provenance, and it is NOT signed.",
+  "_warning": "Do NOT deploy against these placeholder digests. Every sha256 here is a placeholder and will fail-closed against any real artifact.",
+  "schema_version": 1,
+  "pins": [
+    {
+      "name": "wasmtime",
+      "kind": "runtime",
+      "version": "48.0.1",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "source": "serve/deploy/README.md (wasmtime 48.0.1); replace with the real released-artifact digest OOB"
+    },
+    {
+      "name": "wasm-tools",
+      "kind": "toolchain",
+      "version": "REPLACE-ME",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "source": "serve/deploy/README.md build toolchain; replace with the real released-artifact digest OOB"
+    },
+    {
+      "name": "cargo",
+      "kind": "toolchain",
+      "version": "REPLACE-ME",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "source": "rust toolchain (cargo); replace with the real released-artifact digest OOB"
+    },
+    {
+      "name": "rustc",
+      "kind": "toolchain",
+      "version": "REPLACE-ME",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "source": "rust toolchain (rustc); replace with the real released-artifact digest OOB"
+    },
+    {
+      "name": "model-backend",
+      "kind": "backend",
+      "version": "REPLACE-ME",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "source": "augment/manager.py ModelBackend (OP6, operator-supplied); placeholder pin — replace with the real backend-ref digest OOB"
+    }
+  ]
+}

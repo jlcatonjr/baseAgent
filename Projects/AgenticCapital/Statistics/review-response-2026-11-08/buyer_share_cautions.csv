@@ -1,0 +1,11 @@
+model,version,parameterization,policy,defined_runs,outside_unit_interval,mean_ratio,caution
+control,v15,NA,ZI-U,2000,1110,0.2556256756756756,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+control,v16,NA,ZI-U,2000,1110,0.2556256756756757,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+control,v19,NA,ZI-U,2000,1110,0.2556256756756757,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+control,v20,NA,ZI-U,2000,1110,0.2556256756756756,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+control,v22,NA,ZI-U,2000,1110,0.2556256756756757,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+gemini-3.1-flash-lite,v20,LS-U,LLM-B-U,141,0,0.4580343240186438,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+gemma-4-31b-it-deepinfra,v19,LS-U,LLM-B-U,62,0,0.530095740795126,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+gpt-4o-mini,v16,LS-U,LLM-B-U,60,60,11.077782993939064,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+gpt-6-luna,v22,LS-U,LLM-B-U,60,33,1.0123986567937162,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv
+jev-1.13,v16,LS-U,LLM-B-U,240,0,0.7597978783436284,Signed-gain ratio can be extreme near zero total gains; not a bounded distributional share; omitted from allocation_and_losses.csv

@@ -1,0 +1,127 @@
+{
+ "arms": {
+  "RP-J": {
+   "ci95": [
+    0.21567445381410327,
+    0.33175014905409017
+   ],
+   "cost": 0.00030904,
+   "flags": {},
+   "lenient_rate": 0.2833333333333333,
+   "mean_prompt_tokens": 51.63333333333333,
+   "models": {
+    "meta-llama/llama-3.1-8b-instruct": 240
+   },
+   "n": 240,
+   "providers": {
+    "DeepInfra": 240
+   },
+   "rate": 0.2708333333333333,
+   "shares": {
+    "cut_before_number": 0.20416666666666666,
+    "cut_structure": 0.0,
+    "echo": 0.0,
+    "empty": 0.0,
+    "prose": 0.016666666666666666,
+    "refusal": 0.5083333333333333,
+    "usable": 0.2708333333333333
+   },
+   "usable": 65
+  },
+  "RU-J": {
+   "ci95": [
+    0.1550273896168148,
+    0.2607726736956733
+   ],
+   "cost": 0.000380952,
+   "flags": {},
+   "lenient_rate": 0.5166666666666667,
+   "mean_prompt_tokens": 53.61666666666667,
+   "models": {
+    "meta-llama/llama-3.1-8b-instruct": 240
+   },
+   "n": 240,
+   "providers": {
+    "Cloudflare": 2,
+    "DeepInfra": 100,
+    "Groq": 14,
+    "Novita": 124
+   },
+   "rate": 0.20416666666666666,
+   "shares": {
+    "cut_before_number": 0.14583333333333334,
+    "cut_structure": 0.0,
+    "echo": 0.0,
+    "empty": 0.0,
+    "prose": 0.4375,
+    "refusal": 0.2125,
+    "usable": 0.20416666666666666
+   },
+   "usable": 49
+  }
+ },
+ "infrastructure_excluded": {},
+ "js_world_vs_native_unpaired": {
+  "RU_J_panel_J": {
+   "ci95": [
+    0.1550273896168148,
+    0.2607726736956733
+   ],
+   "rate": 0.20416666666666666
+  },
+  "RU_panel_N": {
+   "ci95": [
+    0.17755370610455676,
+    0.28760177801104947
+   ],
+   "rate": 0.22916666666666666
+  }
+ },
+ "provider_contrast_RUJ_minus_RPJ": {
+  "a_only": 12,
+  "b_only": 28,
+  "diff": -0.06666666666666667,
+  "n": 240,
+  "p": 0.01658900337497471
+ },
+ "weighted_reproduction": {
+  "RP": {
+   "R": 0.2689393939393939,
+   "band": [
+    0.18,
+    0.38
+   ],
+   "ci95_delta": [
+    0.2290996104000217,
+    0.30877917747876615
+   ],
+   "panel_J": 0.2708333333333333,
+   "panel_N": 0.26666666666666666,
+   "role": "secondary; Panel N verdict is primary",
+   "verdict": "consistent",
+   "weights": [
+    0.45454545454545453,
+    0.5454545454545454
+   ]
+  },
+  "RU": {
+   "R": 0.21553030303030302,
+   "band": [
+    0.18,
+    0.38
+   ],
+   "ci95_delta": [
+    0.17867923358772334,
+    0.2523813724728827
+   ],
+   "panel_J": 0.20416666666666666,
+   "panel_N": 0.22916666666666666,
+   "role": "secondary; Panel N verdict is primary",
+   "verdict": "consistent",
+   "weights": [
+    0.45454545454545453,
+    0.5454545454545454
+   ]
+  }
+ }
+}

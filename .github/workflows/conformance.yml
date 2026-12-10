@@ -1,0 +1,109 @@
+name: Conformance (v15 market in every port)
+
+# Integration plan item T4-8 (decision D11). Every implementation of the v15 market (docs/specs/cda-v15.spec.md) — the
+# Python reference, the C, C++, Rust, Julia and Endo.js ports and the Rust build as a WASI module — is checked against
+# Experiment 1's control record by experiments/harness/cda_v15_port_conformance.py (conformance/PROTOCOL.md):
+#   pull requests: a fast subset (1 run per cell + the 132 saved streams + the generator vectors) in every port;
+#   nightly:       the full record (44,000 control runs + 132 saved streams) in every port;
+#   release/1.0:   pull requests get the fast subset, and every push (each 1.0 release candidate's head) the full record
+#                  (shared release policy draft 8, s6: conformance must pass on release/1.0; the nightly runs on main only).
+#
+# Security (@security conditions for T4-8): read-only token, no secrets, pull_request, schedule and push-to-release/1.0
+# triggers only; actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
+# least 14 days old: Rust 1.98.0 via the runner's rustup (manifest-hash checked), Julia 1.12.7 (2026-08-15) and wasmtime
+# 36.0.20 (2026-10-29) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
+# ports build offline (no crates, no packages). Inputs are control arms only
+# (D9): a guard fails the run if conformance/ holds a pilot, LLM-arm or final-results path.
+#
+# Script-card check (plan P06; @security CONDITIONAL PASS 2026-11-16T21:40:00Z): after its conformance step, each port job
+# runs tests/test_script_smoke.py Part B against the binary that step just built, with SCRIPT_SMOKE_REQUIRE_PORT set to
+# the job's port, so the cell fails, never skips, if it cannot run. NEW EGRESS for this job: it now also installs
+# .github/ci-requirements.txt from PyPI with --require-hashes (every transitive dependency pinned and hashed, the same
+# file and command as tests.yml; no new lock file), only to run that one pytest node per port. The port builds stay
+# offline. The step's inputs are the three synthetic v15 runs in the test (no Experiment 1 record); the D9 corpus guard
+# is unchanged. The wider path list below (augment/script/**, baseagent/script_mode.py and the two script tests) makes
+# the whole 7-job matrix run on pull requests touching only those paths; that is intended.
+
+on:
+  pull_request:
+    branches: [main, "dev/main", "release/1.0"]   # dev/main: the persistent development branch (Jim, 2026-11-16)
+    paths:
+      - "ports/**"
+      - "conformance/**"
+      - "docs/specs/**"
+      - "baseagent/markets/**"
+      - "experiments/harness/cda_v15_*"
+      - "augment/script/**"
+      - "baseagent/script_mode.py"
+      - "tests/test_script_smoke.py"
+      - "tests/test_script_seams.py"
+      - ".github/workflows/conformance.yml"
+  push:
+    branches: ["release/1.0"]   # full record on each release candidate's head
+  schedule:
+    - cron: "17 5 * * *"   # nightly, full record
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [python-ref, c, cpp, rust, wasm, julia, endojs]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
+        with:
+          python-version: "3.12"
+      - name: Corpus guard (D9)
+        run: |
+          if git ls-files conformance | grep -iE 'pilot|llm|final'; then echo "conformance/ holds a restricted path"; exit 1; fi
+      - name: Rust 1.98.0
+        if: matrix.port == 'rust' || matrix.port == 'wasm'
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --target wasm32-wasip1
+          rustup default 1.98.0
+      - name: wasmtime 36.0.24 (release tarball, sha256 checked)
+        if: matrix.port == 'wasm'
+        run: |
+          f=wasmtime-v36.0.24-x86_64-linux.tar.xz
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/bytecodealliance/wasmtime/releases/download/v36.0.24/$f"
+          echo "efd5a621e5dbdbb2ecd31647d11f5b74b99bea74f3bbe52f65164efbf266ee61  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/wasmtime-v36.0.24-x86_64-linux" >> "$GITHUB_PATH"
+      - name: Julia 1.12.7 (release tarball, sha256 checked)
+        if: matrix.port == 'julia'
+        run: |
+          f=julia-1.12.7-linux-x86_64.tar.gz
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://julialang-s3.julialang.org/bin/linux/x64/1.12/$f"
+          echo "4e7e9e776634d24835250de67cde39b0d4af15bc432eb20697e6be6c28ea69e8  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/julia-1.12.7/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020   # v7.0.0
+        if: matrix.port == 'endojs'
+        with:
+          node-version: "24.21.0"   # LTS (Krypton), released 2026-09-07
+      - name: Fast subset (pull requests)
+        if: github.event_name == 'pull_request'
+        run: python experiments/harness/cda_v15_port_conformance.py --port ${{ matrix.port }} --build --rng --per-cell 1 --shards 2
+      - name: Full record (nightly; pushes to release/1.0)
+        if: github.event_name == 'schedule' || github.event_name == 'push'
+        run: python experiments/harness/cda_v15_port_conformance.py --port ${{ matrix.port }} --build --rng --shards 4
+      - name: Test dependencies (hash-locked, as tests.yml)
+        run: python -m pip install --require-hashes -r .github/ci-requirements.txt
+      - name: Script-card follower matches this port (tests/test_script_smoke.py Part B)
+        env:
+          SCRIPT_SMOKE_REQUIRE_PORT: ${{ matrix.port }}
+        run: >-
+          python -m pytest -q -rs -p no:cacheprovider
+          "tests/test_script_smoke.py::test_cda_zi_card_follower_matches_each_language[${{ matrix.port }}]"

@@ -1,0 +1,31 @@
+{
+  "id": "table8",
+  "number": 8,
+  "caption": "Table 8: Values and costs in the three markets.",
+  "alignments": ["left", "left", "left"],
+  "latex_colspec": "p{0.15\\textwidth}p{0.39\\textwidth}p{0.39\\textwidth}",
+  "headers": [
+    [
+      {"text": "Market", "align": "left"},
+      {"text": "Buyers’ values, highest to lowest", "align": "left"},
+      {"text": "Sellers’ costs, lowest to highest", "align": "left"}
+    ]
+  ],
+  "rows": [
+    [
+      "Symmetric",
+      "110, 103, 96, 89, 82, 75, 68, 61,\n54, 47, 40, 33, 26, 19, 12",
+      "10, 17, 24, 31, 38, 45, 52, 59,\n66, 73, 80, 87, 94, 101, 108"
+    ],
+    [
+      "Steep",
+      "110, 95, 80, 65, 50, 47, 44, 41,\n38, 35, 32, 29, 26, 23, 20",
+      "10, 25, 40, 55, 70, 73, 76, 79,\n82, 85, 88, 91, 94, 97, 100"
+    ],
+    [
+      "Lopsided",
+      "110, 103, 96, 89, 82, 75, 68, 61,\n54, 47, 40, 33, 26, 19, 12",
+      "10, 12, 14, 16, 18, 20, 22, 24,\n26, 28, 30, 32, 34, 36, 38"
+    ]
+  ]
+}

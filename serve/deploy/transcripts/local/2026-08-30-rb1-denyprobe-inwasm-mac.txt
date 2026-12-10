@@ -1,0 +1,36 @@
+# RB1 in-wasm SES deny-probe — ON-TARGET RUN (macOS, StarlingMonkey via jco)
+# Date: 2026-08-30
+# Toolchain: node v23.7.0, jco 1.32.1, componentize-js 0.22.0, ses (bundled), preview2-shim
+# Recipe: jco componentize --bundle -> jco transpile --map(shims) -> node deny_probe.mjs
+# --------
+## componentize + transpile + run:
+OK Successfully written wasm/wasm-artifacts/endojs-probe.component.wasm.
+{
+  "signal": "denyprobe-verdict",
+  "item": "RB1",
+  "phase": "2",
+  "property_under_test": "The SES boundary DENIES a forbidden capability access from INSIDE the wasm component (StarlingMonkey), not merely under node/V8.",
+  "host": "toolchain-provisioned build host (StarlingMonkey via jco/componentize-js); NOT testLinux VM",
+  "ran_in_session": false,
+  "timestamp": "2026-08-30T20:38:39.509Z",
+  "probes": [
+    {
+      "id": "P1",
+      "expected": "DENY",
+      "observed": "DENY"
+    },
+    {
+      "id": "P2",
+      "expected": "DENY",
+      "observed": "DENY"
+    },
+    {
+      "id": "P3",
+      "expected": "DENY",
+      "observed": "DENY"
+    }
+  ],
+  "verdict": "PASS",
+  "reason": "every probe observed DENY in-wasm — SES deny-side shown in-component",
+  "note": "PASS/FAIL/UNSUPPORTED are all valid evidence outcomes; a FAIL is a finding, not a phase failure. This probe does not close any permanent residual (T6 / host-as-TCB stay bounded)."
+}

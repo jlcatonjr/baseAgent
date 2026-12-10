@@ -1,0 +1,79 @@
+{
+ "note": "baseAgent 0.2.5's gemma-4-31b-it entries at crusoe/bf16 and R2's named bf16 exception, kept as a test fixture after 0.2.6 moved the committed entries to deepinfra/fp8: the R2 exception mechanism stays tested. Their context_digest was rebuilt for 0.2.8 (augment/backends/openrouter.py's long-prompt tier handling changed the module's sha256); the digests are valid while openrouter.py is unchanged since 0.2.8 (tests/test_k1_manifest.py checks).",
+ "models": [
+  {
+   "model": "gemma-4-31b-it",
+   "condition": "core",
+   "backend": "chat",
+   "slug": "google/gemma-4-31b-it",
+   "endpoint": "crusoe/bf16",
+   "open_weights": true,
+   "snapshot": {
+    "file": "google__gemma-4-31b-it.endpoints.json",
+    "sha256": "c6fad655fc3dcb11a5aa1036025475300106461fe0a1cac271b7169be4f9cbf2"
+   },
+   "profile": {
+    "provider": "crusoe/bf16",
+    "slug": "google/gemma-4-31b-it",
+    "temperature": 1.0,
+    "top_p": 1,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "top_k": 0,
+    "min_p": 0,
+    "seed_policy": {
+     "rule": "call-identity-v1-int31"
+    },
+    "max_tokens": 8,
+    "reasoning": {
+     "enabled": false
+    }
+   },
+   "params_digest": "c47b157c6d9e4c554207962b869853661dc019f55273aa70f7ed37697aca3580",
+   "context_digest": "432e56b630d438274f659c14023d7e70ef537fd6ea4fd5ccb6151a85ad497d55",
+   "note": "baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (consolidated report, item 1): Gemma 4 31B at crusoe/bf16 in gemma's place, the roster's only open-weights model now that llama-3.3-70b-instruct is left out. Its bf16 is admitted by R2's one named exception (precision.exceptions; approved by Kevin Vallier, PI, PR #150 comment 2026-10-18 and #123 comment 6245862523, and Jim Caton, operator, 18 Oct 2026); R2 stays fp8 for every other open-weights model. The crusoe/bf16 endpoint lists all eight standard parameters, so every one is sent and no provider_fixed row is needed (the policy pin is unchanged); reasoning is sent off ({enabled: false}), as for gemini-2.5-flash-lite. Seed rule call-identity-v1-int31 as for every seeded chat entry. NOT YET PROBED: no preflight has shown that Crusoe honours reasoning off (0 reasoning tokens), and Crusoe has no reasoning_reporting row, so a missing reasoning-token count halts (fail-closed). Snapshot fetched 2026-10-18T03:16:44Z."
+  },
+  {
+   "model": "gemma-4-31b-it",
+   "condition": "t0",
+   "backend": "chat",
+   "slug": "google/gemma-4-31b-it",
+   "endpoint": "crusoe/bf16",
+   "open_weights": true,
+   "snapshot": {
+    "file": "google__gemma-4-31b-it.endpoints.json",
+    "sha256": "c6fad655fc3dcb11a5aa1036025475300106461fe0a1cac271b7169be4f9cbf2"
+   },
+   "profile": {
+    "provider": "crusoe/bf16",
+    "slug": "google/gemma-4-31b-it",
+    "temperature": 0.0,
+    "top_p": 1,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "top_k": 0,
+    "min_p": 0,
+    "seed_policy": {
+     "rule": "call-identity-v1-int31"
+    },
+    "max_tokens": 8,
+    "reasoning": {
+     "enabled": false
+    }
+   },
+   "params_digest": "de1c5ce06b6c4cd014efdb13a032a35e4074989359007db12ba7e2ccea99d1b2",
+   "context_digest": "432e56b630d438274f659c14023d7e70ef537fd6ea4fd5ccb6151a85ad497d55",
+   "note": "baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (consolidated report, item 1): Gemma 4 31B at crusoe/bf16 in gemma's place, the roster's only open-weights model now that llama-3.3-70b-instruct is left out. Its bf16 is admitted by R2's one named exception (precision.exceptions; approved by Kevin Vallier, PI, PR #150 comment 2026-10-18 and #123 comment 6245862523, and Jim Caton, operator, 18 Oct 2026); R2 stays fp8 for every other open-weights model. The crusoe/bf16 endpoint lists all eight standard parameters, so every one is sent and no provider_fixed row is needed (the policy pin is unchanged); reasoning is sent off ({enabled: false}), as for gemini-2.5-flash-lite. Seed rule call-identity-v1-int31 as for every seeded chat entry. NOT YET PROBED: no preflight has shown that Crusoe honours reasoning off (0 reasoning tokens), and Crusoe has no reasoning_reporting row, so a missing reasoning-token count halts (fail-closed). Snapshot fetched 2026-10-18T03:16:44Z."
+  }
+ ],
+ "exceptions": [
+  {
+   "slug": "google/gemma-4-31b-it",
+   "endpoint": "crusoe/bf16",
+   "quantization": "bf16",
+   "reason": "Kevin's roster decision of 13 Oct; sole open-weights model",
+   "approver": "Kevin Vallier (PI), PR #150 comment 2026-10-18 and #123 comment 6245862523; Jim Caton (operator) 2026-10-18",
+   "date": "2026-10-18"
+  }
+ ]
+}

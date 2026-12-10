@@ -1,0 +1,61 @@
+# baseAgent 1.4.0 public packaging (see STABILITY.md).
+#
+# Packaged: `baseagent` and `augment` (with `augment.backends`) only, plus their data files (the JSON Schemas and the
+# frozen endpoint snapshots). Since 0.2 (plan item T2-8) `baseagent` includes the double-auction market
+# (`baseagent.markets`, was `models/zi_traders.py` and `models/cda/`) and Experiment 1's production layer
+# (`baseagent.production`, was `experiments/agenticcapital_production/`); `augment` includes `augment.sealed` and
+# `augment.gateway_client`. NOT packaged, used from the checkout: `models/` (it must stay a PEP 420 namespace
+# portion of the nested harness clone a collaborator imports `models.zi_traders` from; there is deliberately no
+# `models/__init__.py`, and the market is never packaged as a top-level `models`), the old paths' alias shims,
+# `serve/`, `experiments/`, `viz/`, `ports/`, `wasm/`.
+# T3-2 (installing Experiment 1's framework pinned to a commit, docs/operator/install-0.2.md): `setup.py` adds copies of
+# the uniformity manifest and its policy pin (`experiments/harness/llm_uniformity.json`, `uniformity_policy_pin.py`) as
+# `baseagent/production/_harness/`, and the commit stamp `baseagent/_commit_stamp.txt` (filled in by `git archive`,
+# `.gitattributes` export-subst) is package data. Since 0.2.3 `setup.py` also copies every evidence file the manifest's
+# `reasoning_reporting` rows name, at its repository path under `baseagent/production/_harness/` (the hook writes them
+# into the build directory, like the two copies above, so they need no package-data entry).
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "baseagent"
+dynamic = ["version"]
+description = "baseAgent: a POLA-enforcing agent-based-modeling framework (Python reference core and augmented tier)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+# The base install is stdlib only. The check runners validate against the shipped schemas with a stdlib validator,
+# so `jsonschema` is not a runtime dependency.
+dependencies = []
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.optional-dependencies]
+# Kept separate from the base: these are needed only to run the tests and to build a wheel, never to import or
+# run baseagent/augment. `jsonschema` is used only by tests/test_api_lite.py, to cross-check the stdlib validator
+# and to check that each shipped schema is a valid Draft 2020-12 schema.
+dev = ["pytest", "build", "jsonschema>=4.18"]
+# The mathAgents proof harness (Lean gates, dossier pipeline, pipeline agents) for the Projects/AgenticCapital
+# instance. From the public github.com/jlcatonjr/mathAgents over HTTPS (no credentials). Pinned to v1.4.0: the tag's
+# peeled commit 9b568375 (tag object be734896, signed by the release key SHA256:IPdnLwlF…; evidence
+# references/pin-evidence/2026-12-10-waterfall-v140-pins.md), a SHA, since a tag can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
+# Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
+proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@9b568375f0f1e0955b70c40323002d2e9f5ed002"]
+
+[tool.setuptools.dynamic]
+version = {attr = "baseagent._version.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["baseagent", "baseagent.*", "augment", "augment.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+baseagent = ["schemas/*.schema.json", "_commit_stamp.txt", "analytics/dictionaries/*.json", "analytics/catalogs/*.json"]
+"augment.backends" = ["snapshots/*.json"]

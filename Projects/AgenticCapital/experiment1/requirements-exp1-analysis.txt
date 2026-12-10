@@ -1,0 +1,12 @@
+# Experiment 1's analysis dependencies for the final runs (T5-1, amendment open item 11), installed into .venv-exp1
+# with --require-hashes alongside the v0.2.1 wheel. CPython 3.11 on macOS arm64 only (the operator machine).
+# Rule S-10, resolved 2026-10-13: the newest release with a cp311 macOS arm64 wheel uploaded at least 14 days before
+# 2026-10-13 (numpy 2.5 and scipy 1.18 publish no CPython 3.11 wheels); OSV: no known vulnerability for either.
+# scipy 1.17.1 requires numpy>=1.26.4,<2.7. Every hash is a file of that exact release on PyPI. Jim's decision
+# (2026-10-13): the newest set past the cooldown. Regenerate only in a reviewed change.
+numpy==2.4.6 \
+    --hash=sha256:110f8b71aacb688ec69062bb7f6938a0f8acb01b7c1c4beb453c65b6d234584d \
+    --hash=sha256:4cfe66903cc32a9921a6733d96b19bb6abf310397581bbad89c228f5abaf0ee8
+scipy==1.17.1 \
+    --hash=sha256:e18f12c6b0bc5a592ed23d3f7b891f68fd7f8241d69b7883769eb5d5dfb52696 \
+    --hash=sha256:a3472cfbca0a54177d0faa68f697d8ba4c80bbdc19908c3465556d9f7efce9ee

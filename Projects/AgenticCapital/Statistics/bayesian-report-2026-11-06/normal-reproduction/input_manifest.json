@@ -1,0 +1,80 @@
+{
+  "status": "LLM-generated preparation, pending author review",
+  "models": [
+    {
+      "model": "gpt-4o-mini",
+      "cohort": 1,
+      "confirmatory_runs": 510,
+      "analysis_sha256": "792d7e2530af6ea1e8f430d670afae2f14dfe64b4cd18302e69449998ebe428d",
+      "plan_file": "Projects/AgenticCapital/experiment1/results/t51/gpt-4o-mini/plan_c1.json",
+      "plan_sha": "c451812d39e68db148f15c783c5eeed37b28869f480ef4e6a8b8ed15b207d98b",
+      "llm_runs_sha256": "0726e18923e90b067dea1106a93f5e5d21cdd8dcd02f5dd4914d400a6407bf22",
+      "comparator": {
+        "code_sha": "a16da698a40d1425864e909e3a192e138498cb897e825240f40c14e85fa55128",
+        "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16_runs.jsonl.gz",
+        "runs_per_cell": 1000,
+        "runs_sha256": "898df7902085094873ff048d05bbe61f3b711f6db14db3d233ed7e1eddd0ba13",
+        "seeds": "300001-301000",
+        "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16.json",
+        "summary_sha256": "fc62fa64437a1685f5804b500dd311e03c13c75d9e7f1175e1c8abc1a8a9c7b2"
+      }
+    },
+    {
+      "model": "gemma-4-31b-it-deepinfra",
+      "cohort": 1,
+      "confirmatory_runs": 412,
+      "analysis_sha256": "b3361460f449c1cc8cee61c1705aee90cae618fdbee27a358c4cd07cf912378e",
+      "plan_file": "Projects/AgenticCapital/experiment1/results/t51/gemma-4-31b-it-deepinfra/plan_c1.json",
+      "plan_sha": "01d931e1f23357b6d7f18b39f7b786b798b4da7aaeeae0ef5134e3ccab064801",
+      "llm_runs_sha256": "778045264144c3abdecd538757919dd0d60bcca4ca8a4184a71689531e28064d",
+      "comparator": {
+        "code_sha": "c9c048d06e5b9880f84edae36bb460ed4352d29767e76413cf1c94d2afca2734",
+        "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v19_runs.jsonl.gz",
+        "runs_per_cell": 1000,
+        "runs_sha256": "e5506bd5e183eec98deb87c6aed03b711e5626adaef26eaf06068b5e31e28964",
+        "seeds": "300001-301000",
+        "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v19.json",
+        "summary_sha256": "6782d45ef8b87d1b08b04fd1c21afb329cf799244b0729ae82058e7f39e828dd"
+      }
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "cohort": 3,
+      "confirmatory_runs": 541,
+      "analysis_sha256": "06a6b70fa6fdf0c509d85693df3c0c0403f5ba42097c5ffe4a86777dfec3e4bd",
+      "plan_file": "Projects/AgenticCapital/experiment1/results/t51/gemini-3.1-flash-lite/plan_c3.json",
+      "plan_sha": "7e2a632b00843caef3d3df0c0ed431961abf54eabbde0467b120967e9d1a2800",
+      "llm_runs_sha256": "46271386ccb1e26c8a5cc98268e2fa32045fa918520ea4f5758a3eab7de9c8b4",
+      "comparator": {
+        "code_sha": "148991ed6498ba57e6cf3d876208441f88e00b77638aec22df665b9496ef8b78",
+        "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v20_runs.jsonl.gz",
+        "runs_per_cell": 1000,
+        "runs_sha256": "36fb5fe0afe02a62e9c39a478588803661f3ef9b32e2a369e5392899803c7dbc",
+        "seeds": "300001-301000",
+        "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v20.json",
+        "summary_sha256": "1cab56d5700d01b32f0e04c1da431c988653a4f3d6d6d1ecca706ea4b8965cad"
+      }
+    },
+    {
+      "model": "jev-1.13",
+      "cohort": 1,
+      "confirmatory_runs": 860,
+      "analysis_sha256": "66faeeb8022ba840f44a40610d1f4ef6b527fdbe962ff6f6baf74608b86822d6",
+      "plan_file": "Projects/AgenticCapital/experiment1/results/t51/jev-1.13/plan_c1.json",
+      "plan_sha": "47b4a94d2e1533d4f606f82da4a4d67eafe4e8df6928d0b4de524a30213cdb92",
+      "llm_runs_sha256": "6a5792d29bddf44077ab84bc3e4129454044e4acffd9b28c9585e87707a227c3",
+      "comparator": {
+        "code_sha": "a16da698a40d1425864e909e3a192e138498cb897e825240f40c14e85fa55128",
+        "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16_runs.jsonl.gz",
+        "runs_per_cell": 1000,
+        "runs_sha256": "898df7902085094873ff048d05bbe61f3b711f6db14db3d233ed7e1eddd0ba13",
+        "seeds": "300001-301000",
+        "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16.json",
+        "summary_sha256": "fc62fa64437a1685f5804b500dd311e03c13c75d9e7f1175e1c8abc1a8a9c7b2"
+      }
+    }
+  ],
+  "selected_runs_sha256": "1997bc376673777c902803bde85ccf0e2de0059a07f7f7b692ebdf6e371ff3fc",
+  "outcome_specific_cell_selection": "post-data, retained from November 1 selected analysis; no structural-loss modeling",
+  "row_count": 42910
+}

@@ -1,0 +1,37 @@
+digraph "M-SCH-calls" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-SCH-calls · Schelling (models/schelling.py): runtime calls (extracted by profiling)\nWhich classes call which while the model runs? Arrow = caller → callee." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "schelling:NeighbourCensus" [label="schelling\nNeighbourCensus" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:126-129"];
+    "schelling:SchellingAgent" [label="schelling\nSchellingAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:163-166"];
+    "schelling:SchellingModel" [label="schelling\nSchellingModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:382"];
+    "schelling:relocation_target" [label="schelling\nrelocation_target" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:70-73"];
+  }
+  subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];
+    "capability:Endowment" [label="capability\nEndowment" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:66-69"];
+    "model:Model" [label="model\nModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:85-88"];
+    "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:35-38"];
+    "scheduler:Scheduler" [label="scheduler\nScheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:23-26"];
+    "space:Grid" [label="space\nGrid" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:88-91"];
+    "space:LocaleView" [label="space\nLocaleView" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:291-294"];
+    "space:_check_class" [label="space\n_check_class" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:186-189"];
+  }
+  "agent:Agent" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="28,665"];
+  "model:Model" -> "scheduler:Scheduler" [style=solid color="#52514e" arrowhead=normal label="15"];
+  "model:Model" -> "schelling:SchellingModel" [style=solid color="#52514e" arrowhead=normal label="34"];
+  "scheduler:Scheduler" -> "schelling:SchellingAgent" [style=solid color="#52514e" arrowhead=normal label="10,800"];
+  "schelling:NeighbourCensus" -> "space:LocaleView" [style=solid color="#52514e" arrowhead=normal label="26,790"];
+  "schelling:SchellingAgent" -> "schelling:NeighbourCensus" [style=solid color="#52514e" arrowhead=normal label="26,790"];
+  "schelling:SchellingAgent" -> "schelling:relocation_target" [style=solid color="#52514e" arrowhead=normal label="1,875"];
+  "schelling:SchellingModel" -> "schelling:SchellingAgent" [style=solid color="#52514e" arrowhead=normal label="12,240"];
+  "schelling:SchellingModel" -> "space:Grid" [style=solid color="#52514e" arrowhead=normal label="220,320"];
+  "schelling:relocation_target" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="1,875"];
+  "space:LocaleView" -> "space:Grid" [style=solid color="#52514e" arrowhead=normal label="1,055,970"];
+  "space:LocaleView" -> "space:_check_class" [style=solid color="#52514e" arrowhead=normal label="2"];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these<BR ALIGN='LEFT'/>runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Calls between methods of the same object are not drawn (703,022 calls; class pairs:<BR ALIGN='LEFT'/>Model→SchellingModel, Scheduler→RandomActivation, SchellingAgent→Agent,<BR ALIGN='LEFT'/>SchellingModel→Model).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• 0 leaf helper functions (calling no other repository code) are folded into one '(helpers)'<BR ALIGN='LEFT'/>node per module.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Return values are not edges (they would form cycles); recursion and callbacks between<BR ALIGN='LEFT'/>classes are condensed into one double-outlined node.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-SCH-calls.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

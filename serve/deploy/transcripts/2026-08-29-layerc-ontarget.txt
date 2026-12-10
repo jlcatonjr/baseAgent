@@ -1,0 +1,23 @@
+baseAgent Layer-C OS-sandbox — captured ON-TARGET transcript
+target: testLinux VM (VirtualBox), Linux 7.0.0-30-generic aarch64, python3 3.14.4
+date: 2026-08-29
+runner: serve/deploy/vm-ontarget-layerc.sh (self-contained; unshare + bubblewrap + systemd-run/cgroup v2)
+scope: the OS confinement tier bounding T1/T4/T5/DoS on a real Linux kernel.
+honesty: this bounds the OS-tier threats it names; it does NOT close T6 (LLM-endpoint exfiltration) or
+         host-as-TCB — both stay ⛔ permanent. A green run is evidence the confinement holds on this
+         kernel, not that the framework is production-deployed.
+
+--- captured stdout ---
+=== baseAgent Layer-C — on-target run Linux 7.0.0-30-generic aarch64 | Python 3.14.4 ===
+-- LC-T5-netns-deny --
+  [ok  ] rootless netns denies external egress (T5)
+-- LC-T1T4-fs-confinement + LC-no-new-privs (bubblewrap) --
+  [ok  ] write outside the read-only root is denied (T1/T4)
+  [ok  ] NoNewPrivs=1 inside the sandbox
+-- LC-DoS-cgroup-memcap --
+  [ok  ] memory-bomb OOM-killed under 64M cgroup cap (rc=137; DoS bounded)
+
+TRANSCRIPT: {"target":"Linux 7.0.0-30-generic","pass":4,"fail":0,"skip":0}
+RESULT: 4 passed, 0 failed, 0 skipped  (OS-confinement tier; T6/host-TCB stay permanent)
+=> ON-TARGET LAYERC GATES GREEN (4/4)
+=== end on-target run ===

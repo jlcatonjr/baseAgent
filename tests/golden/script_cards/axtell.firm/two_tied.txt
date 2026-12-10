@@ -1,0 +1,15 @@
+The Python code below runs for one agent in a simulation. Your reply is the firm k of the alternative choose_among(tied, rng) returns.
+
+def choose_among(tied, rng):
+    return tied[rng.randint(0, len(tied) - 1)]
+
+def tied_alternatives(alternatives, tolerance):
+    max_welfare = max((alt[2] for alt in alternatives))
+    return [alt for alt in alternatives if max_welfare - alt[2] <= tolerance]
+
+Inputs for this call:
+tied = [(0, 0.5, 1.25), (3, 0.5, 1.25)]
+tied = tied_alternatives(alternatives, tolerance) was computed for this agent: its candidate firms within tolerance of the best welfare, each written (k, effort, welfare). k is the firm's position in the agent's candidate list; k = 0 is its current firm.
+The agent joins firm k at that effort.
+
+Reply with ONLY the firm k (the first element of the tuple choose_among(tied, rng) returns): one of the k in tied.

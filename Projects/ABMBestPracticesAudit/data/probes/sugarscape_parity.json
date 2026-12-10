@@ -1,0 +1,1109 @@
+{
+ "PYTHONHASHSEED": null,
+ "cases": {
+  "exchange:decisions_llm_failing": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 103,
+    "final_pop_variant": 103,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 5442
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 109,
+    "final_pop_variant": 109,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 5692
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 110,
+    "final_pop_variant": 110,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 5608
+    },
+    "variant_only_series": []
+   }
+  ],
+  "exchange:llm_movement_True_failing": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 103,
+    "final_pop_variant": 103,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 5447,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 109,
+    "final_pop_variant": 109,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 5694,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 110,
+    "final_pop_variant": 110,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 5609,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ],
+  "ga:directed_mutation_llm_failing": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1292,
+    "final_pop_variant": 1292,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 1387,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1405,
+    "final_pop_variant": 1405,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 1811,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 912,
+    "final_pop_variant": 912,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 1314,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ],
+  "ga:harness_p0.5": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1292,
+    "final_pop_variant": 1292,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1405,
+    "final_pop_variant": 1405,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 912,
+    "final_pop_variant": 912,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ],
+  "ga:operator_controller_failing": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1292,
+    "final_pop_variant": 1292,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 8,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": [
+     "r_scale"
+    ]
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1405,
+    "final_pop_variant": 1405,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 8,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": [
+     "r_scale"
+    ]
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 912,
+    "final_pop_variant": 912,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 8,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": [
+     "r_scale"
+    ]
+   }
+  ],
+  "ga:param_controller_failing": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1292,
+    "final_pop_variant": 1292,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 1387,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 1405,
+    "final_pop_variant": 1405,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 1811,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "basic_share",
+     "births",
+     "capital",
+     "mean_children",
+     "mean_gamma",
+     "mean_r",
+     "mean_theta",
+     "population",
+     "tfp",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 912,
+    "final_pop_variant": 912,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "basic_share": true,
+     "births": true,
+     "capital": true,
+     "mean_children": true,
+     "mean_gamma": true,
+     "mean_r": true,
+     "mean_theta": true,
+     "population": true,
+     "tfp": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 1314,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ],
+  "ga:reproduction_False_vs_exchange_only": [
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 103,
+    "final_pop_variant": 103,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 109,
+    "final_pop_variant": 109,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "average_price",
+     "population",
+     "total_spice",
+     "total_sugar"
+    ],
+    "final_pop_base": 110,
+    "final_pop_variant": 110,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "average_price": true,
+     "population": true,
+     "total_spice": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ],
+  "single:harness_p0.5": [
+   {
+    "compared_keys": [
+     "agents",
+     "population",
+     "total_sugar"
+    ],
+    "final_pop_base": 186,
+    "final_pop_variant": 186,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "population": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "population",
+     "total_sugar"
+    ],
+    "final_pop_base": 194,
+    "final_pop_variant": 194,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "population": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "population",
+     "total_sugar"
+    ],
+    "final_pop_base": 192,
+    "final_pop_variant": 192,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "population": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 0,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ],
+  "single:llm_0.5_failing": [
+   {
+    "at_tick": 0,
+    "crash_site": "models/sugarscape.py:837",
+    "crashed": "AttributeError: 'SugarAgent' object has no attribute 'decided_by'",
+    "identical": false,
+    "seed": 0
+   },
+   {
+    "at_tick": 0,
+    "crash_site": "models/sugarscape.py:837",
+    "crashed": "AttributeError: 'SugarAgent' object has no attribute 'decided_by'",
+    "identical": false,
+    "seed": 1
+   },
+   {
+    "at_tick": 0,
+    "crash_site": "models/sugarscape.py:837",
+    "crashed": "AttributeError: 'SugarAgent' object has no attribute 'decided_by'",
+    "identical": false,
+    "seed": 2
+   }
+  ],
+  "single:llm_True_failing": [
+   {
+    "compared_keys": [
+     "agents",
+     "population",
+     "total_sugar"
+    ],
+    "final_pop_base": 186,
+    "final_pop_variant": 186,
+    "identical": true,
+    "seed": 0,
+    "series_identical": {
+     "population": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 12966,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "population",
+     "total_sugar"
+    ],
+    "final_pop_base": 194,
+    "final_pop_variant": 194,
+    "identical": true,
+    "seed": 1,
+    "series_identical": {
+     "population": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 13423,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   },
+   {
+    "compared_keys": [
+     "agents",
+     "population",
+     "total_sugar"
+    ],
+    "final_pop_base": 192,
+    "final_pop_variant": 192,
+    "identical": true,
+    "seed": 2,
+    "series_identical": {
+     "population": true,
+     "total_sugar": true
+    },
+    "telemetry": {
+     "controller_decisions": 0,
+     "controller_fallbacks": 0,
+     "directed_mut_decisions": 0,
+     "directed_mut_fallbacks": 0,
+     "fallback_decisions": 13056,
+     "llm_decisions": 0,
+     "param_controller_decisions": 0,
+     "param_controller_fallbacks": 0,
+     "trade_backend_decisions": 0,
+     "trade_fallback_decisions": 0
+    },
+    "variant_only_series": []
+   }
+  ]
+ },
+ "errors": [
+  "E-RNG-04",
+  "E-LLM-03",
+  "E-VER-05"
+ ],
+ "identical_count_of_3": {
+  "exchange:decisions_llm_failing": 3,
+  "exchange:llm_movement_True_failing": 3,
+  "ga:directed_mutation_llm_failing": 3,
+  "ga:harness_p0.5": 3,
+  "ga:operator_controller_failing": 3,
+  "ga:param_controller_failing": 3,
+  "ga:reproduction_False_vs_exchange_only": 3,
+  "single:harness_p0.5": 3,
+  "single:llm_0.5_failing": 0,
+  "single:llm_True_failing": 3
+ },
+ "probe": "sugarscape_parity",
+ "python": "3.14.6",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "target": "model-sugarscape"
+}

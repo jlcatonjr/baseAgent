@@ -1,0 +1,126 @@
+{
+  "model": "cda",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-29T17:49:30.635Z",
+  "params": {
+    "strategy": "ZIP"
+  },
+  "ticks": 1000,
+  "seeds": [
+    0,
+    1,
+    7
+  ],
+  "representative_trace": "traces/endojs-cda.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "ticks": 1000,
+      "final_scalars": {
+        "period": 5,
+        "efficiency": 0.91,
+        "mean_efficiency": 0.918,
+        "trades": 9,
+        "mean_price": 96.4444,
+        "ce_price": 105
+      },
+      "asks": 40000,
+      "steps": 40000,
+      "rng_draws": 0,
+      "series_digest": "705245a3d1156094",
+      "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
+          "name": "at least 4 periods completed",
+          "pass": true
+        },
+        {
+          "name": "ZIP efficiency high (mean over periods > 0.75)",
+          "pass": true
+        },
+        {
+          "name": "CE price is the schedule constant (105)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "ticks": 1000,
+      "final_scalars": {
+        "period": 5,
+        "efficiency": 0.84,
+        "mean_efficiency": 0.868,
+        "trades": 9,
+        "mean_price": 95.6667,
+        "ce_price": 105
+      },
+      "asks": 40000,
+      "steps": 40000,
+      "rng_draws": 0,
+      "series_digest": "40d27bdb4d777d98",
+      "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
+          "name": "at least 4 periods completed",
+          "pass": true
+        },
+        {
+          "name": "ZIP efficiency high (mean over periods > 0.75)",
+          "pass": true
+        },
+        {
+          "name": "CE price is the schedule constant (105)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 1000,
+      "final_scalars": {
+        "period": 5,
+        "efficiency": 1,
+        "mean_efficiency": 0.984,
+        "trades": 10,
+        "mean_price": 103.8,
+        "ce_price": 105
+      },
+      "asks": 40000,
+      "steps": 40000,
+      "rng_draws": 0,
+      "series_digest": "b0c92d5332feae14",
+      "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
+          "name": "at least 4 periods completed",
+          "pass": true
+        },
+        {
+          "name": "ZIP efficiency high (mean over periods > 0.75)",
+          "pass": true
+        },
+        {
+          "name": "CE price is the schedule constant (105)",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}

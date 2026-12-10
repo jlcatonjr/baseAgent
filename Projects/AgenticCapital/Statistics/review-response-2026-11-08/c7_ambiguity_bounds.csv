@@ -1,0 +1,6 @@
+model,tier_a_affected_runs,tier_a_runs,tier_b_affected_runs,tier_b_runs,c7_mean_lower,c7_mean_upper,recorded_c7,scope
+gpt-4o-mini,160,160,160,160,-1.0,1.0,0.00037990196078431515,Worst-case descriptive mean range under arbitrary changes in possibly affected runs; no intended-choice imputation or reclassification
+jev-1.13,0,160,0,160,0.8322273284313725,0.8322273284313725,0.8322273284313725,Worst-case descriptive mean range under arbitrary changes in possibly affected runs; no intended-choice imputation or reclassification
+gemma-4-31b-it-deepinfra,98,100,100,100,-0.9949509803921569,0.9850490196078432,0.1839754901960784,Worst-case descriptive mean range under arbitrary changes in possibly affected runs; no intended-choice imputation or reclassification
+gemini-3.1-flash-lite,70,70,70,70,-1.0,1.0,0.2671848739495798,Worst-case descriptive mean range under arbitrary changes in possibly affected runs; no intended-choice imputation or reclassification
+gpt-6-luna,140,140,160,160,-1.0,1.0,0.04403974089635855,Worst-case descriptive mean range under arbitrary changes in possibly affected runs; no intended-choice imputation or reclassification

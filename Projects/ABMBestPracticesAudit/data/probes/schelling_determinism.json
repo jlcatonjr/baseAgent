@@ -1,0 +1,76 @@
+{
+ "PYTHONHASHSEED": null,
+ "configs": {
+  "default_seed42": {
+   "seed": 42
+  },
+  "harness_on_seed3": {
+   "agentic_harness": true,
+   "harness_prob": 0.5,
+   "height": 20,
+   "seed": 3,
+   "width": 20
+  },
+  "radius2_ntypes3_seed7": {
+   "height": 20,
+   "num_types": 3,
+   "radius": 2,
+   "seed": 7,
+   "width": 20
+  }
+ },
+ "digests": {
+  "fresh": {
+   "0": {
+    "default_seed42": "c1511948314de1754ab85545922083c8f5dac62b7799c8a06c277be2509b4029",
+    "harness_on_seed3": "97dff8d296f0d71e6912bd7302d5e0ba155190b431888eca4deec4488f7921e9",
+    "radius2_ntypes3_seed7": "d418d137dc431561cfc156118f74e234bb7b6c69e3c460cb8a565344735f85bc"
+   },
+   "4242": {
+    "default_seed42": "c1511948314de1754ab85545922083c8f5dac62b7799c8a06c277be2509b4029",
+    "harness_on_seed3": "97dff8d296f0d71e6912bd7302d5e0ba155190b431888eca4deec4488f7921e9",
+    "radius2_ntypes3_seed7": "d418d137dc431561cfc156118f74e234bb7b6c69e3c460cb8a565344735f85bc"
+   }
+  },
+  "in_process": {
+   "default_seed42": "c1511948314de1754ab85545922083c8f5dac62b7799c8a06c277be2509b4029",
+   "harness_on_seed3": "97dff8d296f0d71e6912bd7302d5e0ba155190b431888eca4deec4488f7921e9",
+   "radius2_ntypes3_seed7": "d418d137dc431561cfc156118f74e234bb7b6c69e3c460cb8a565344735f85bc"
+  }
+ },
+ "errors": [
+  "E-RNG-01",
+  "E-RNG-02",
+  "E-SWE-04"
+ ],
+ "fresh_process_equals_in_process": true,
+ "hashseed_0_vs_4242_identical": true,
+ "output_carries": {
+  "collector_names": [
+   "segregation",
+   "unhappy"
+  ],
+  "seed_attribute": 42,
+  "stored_param_attributes": [
+   "_agentic_harness",
+   "_harness_prob",
+   "_llm_agents",
+   "_manager",
+   "agents",
+   "fallback_decisions",
+   "grid",
+   "llm_decisions",
+   "num_types",
+   "rng",
+   "scheduler",
+   "seed",
+   "threshold",
+   "ticks"
+  ]
+ },
+ "probe": "schelling_determinism",
+ "python": "3.14.6",
+ "same_process_repeat_identical": true,
+ "target": "model-schelling",
+ "ticks": 40
+}

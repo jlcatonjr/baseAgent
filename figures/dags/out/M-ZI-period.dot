@@ -1,0 +1,35 @@
+digraph "M-ZI-period" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-ZI-period · One trading period of the ZI market, as baseAgent runs it (curated)\nWhat happens, in order, in ZIMarketModel.run_period? Arrow = then." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="Model (baseagent/markets/zi_traders.py)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "reset" [label="reset the book and every trader" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:586"];
+    "order" [label="each tick: RandomActivation steps\nevery trader in a fresh random order" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:592"];
+    "match" [label="crosses? Market executes at the standing\nprice and clears the book; else the order may stand" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:134"];
+    "stop" [label="after the tick: stop once 8+ ticks without a trade\nend with an empty book, or at max_ticks (200)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:602"];
+  }
+  subgraph "cluster_agent" { label="Each trader's step(), via its capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "active" [label="active? (holds an untraded unit)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:233"];
+    "fill" [label="my_fill(): filled while standing?" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:239"];
+    "settle" [label="settle own surplus (passive side)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:241"];
+    "draw" [label="draw a price in the no-loss range\nfrom cap('rng')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:194"];
+    "post" [label="post_bid / post_ask via cap('market')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:255"];
+    "settle2" [label="settle own surplus (crossing side)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:260"];
+  }
+  "reset" -> "order" [style=solid color="#0b0b0b" arrowhead=normal];
+  "order" -> "active" [style=solid color="#0b0b0b" arrowhead=normal];
+  "active" -> "fill" [style=solid color="#0b0b0b" arrowhead=normal label="yes"];
+  "active" -> "stop" [style=solid color="#0b0b0b" arrowhead=normal label="no: skip"];
+  "fill" -> "settle" [style=solid color="#0b0b0b" arrowhead=normal label="yes"];
+  "fill" -> "draw" [style=solid color="#0b0b0b" arrowhead=normal label="no"];
+  "draw" -> "post" [style=solid color="#0b0b0b" arrowhead=normal];
+  "post" -> "match" [style=solid color="#0b0b0b" arrowhead=normal];
+  "match" -> "settle2" [style=solid color="#0b0b0b" arrowhead=normal label="traded"];
+  "match" -> "stop" [style=solid color="#0b0b0b" arrowhead=normal label="did not cross"];
+  "settle2" -> "stop" [style=solid color="#0b0b0b" arrowhead=normal];
+  "settle" -> "stop" [style=solid color="#0b0b0b" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>institution (box3d)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted<BR ALIGN='LEFT'/>in node labels, not as back edges.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• A passive side is settled only on its own next activation; a fill in a period's last tick<BR ALIGN='LEFT'/>is lost (ABM best-practices audit, KF-06).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-ZI-period.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

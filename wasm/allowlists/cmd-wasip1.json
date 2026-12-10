@@ -1,0 +1,87 @@
+{
+  "schema": "wasi-allowlist/cmd-wasip1/v1",
+  "reader": "operator and agents certifying the wasip1 command-module legs (P0-WASI-ALLOWLIST)",
+  "pinned": "2026-10-02",
+  "method": "union of the function imports of wasm/wasm-artifacts/cmd/<lang>/{schelling,sugarscape,zi,dga}.wasm (wave-1 artifacts; build commit and sha256 in each BUILD-INFO.json, sha256 repeated under pinned_artifacts), read with wasm-tools 1.220.0 print and cross-checked by experiments/battery/check_wasi_allowlist.mjs (direct import-section parse). Entry form: <module>::<field> for function imports; non-function imports would carry #<kind> and none is allowed.",
+  "meaning": "A module PASSES iff its imports are a subset of its language list. This pins the declared surface; it is NOT a structural (Layer-1) confinement claim. Every list contains path_open/fd_* (and environ_* for cpp and rust, random_get for rust): filesystem, environment and network denial for these modules comes from the runtime grant (no preopens, empty env, no sockets) enforced by wasmtime (Layer 5 grant over the Layer 3 engine), evidenced by experiments/battery/test_deny_probe.mjs. No list contains sock_* : wasip1 command modules from these toolchains import no socket function.",
+  "pinned_artifacts": {
+    "c": {
+      "dga.wasm": "8d70fdc84fbb1ceff841a8724ef4c676f5a4a791084dc96d31c490e8df9c8d6a",
+      "schelling.wasm": "76a74341340fbb0055c8850da5ab8856172b61babedd1c23b1900a8a781cfaa7",
+      "sugarscape.wasm": "f1a943e6224e723b736eb919930c1184893641338b064592c20688c1fdb05aec",
+      "zi.wasm": "4586c745f42d03e57292bd995278b663b6a6a793ff1bbaaae24229b67674d462"
+    },
+    "cpp": {
+      "dga.wasm": "348f7cf15b38881f847665e7f8dc1da18fbd49ab9dd4aff3425d6df7fe6728f1",
+      "schelling.wasm": "cf5c5f6b722540e93e8c7888cf35172c0aa82a25497ea239f18cedd886ed7202",
+      "sugarscape.wasm": "28dfb1e7604173a63e53d02b378ac41fe5f25659f426aff222aae9bbd5d26e63",
+      "zi.wasm": "af416c673936a378921c4bc948f408761abefadad8f2ad1ce2298804764a4126"
+    },
+    "rust": {
+      "dga.wasm": "cba36b8c8365ace3e6d0e2e0733764b3d5406458c24f763a502d5c11d52cb458",
+      "schelling.wasm": "830fef219c006f4c674b65284d967a33ab83ce108e4959a49be09d1114ad169b",
+      "sugarscape.wasm": "145b794e872ec549a2829f347f3104938d5fdc1eb49e75a4d7816d70a3f44beb",
+      "zi.wasm": "7511bda548f812a6b70dc59dacbc87fa9ba3741b68657b6516565115a59a326a"
+    }
+  },
+  "languages": {
+    "c": {
+      "imports": [
+        "wasi_snapshot_preview1::args_get",
+        "wasi_snapshot_preview1::args_sizes_get",
+        "wasi_snapshot_preview1::clock_time_get",
+        "wasi_snapshot_preview1::fd_close",
+        "wasi_snapshot_preview1::fd_fdstat_get",
+        "wasi_snapshot_preview1::fd_fdstat_set_flags",
+        "wasi_snapshot_preview1::fd_prestat_dir_name",
+        "wasi_snapshot_preview1::fd_prestat_get",
+        "wasi_snapshot_preview1::fd_read",
+        "wasi_snapshot_preview1::fd_seek",
+        "wasi_snapshot_preview1::fd_write",
+        "wasi_snapshot_preview1::path_open",
+        "wasi_snapshot_preview1::proc_exit"
+      ],
+      "notes": "wasi-libc (wasi-sdk clang 18.1.2). Likely sources (inference, not traced): path_open/fd_seek from the trace writer (core/ba_trace.c), clock_time_get from timing."
+    },
+    "cpp": {
+      "imports": [
+        "wasi_snapshot_preview1::args_get",
+        "wasi_snapshot_preview1::args_sizes_get",
+        "wasi_snapshot_preview1::clock_time_get",
+        "wasi_snapshot_preview1::environ_get",
+        "wasi_snapshot_preview1::environ_sizes_get",
+        "wasi_snapshot_preview1::fd_close",
+        "wasi_snapshot_preview1::fd_fdstat_get",
+        "wasi_snapshot_preview1::fd_fdstat_set_flags",
+        "wasi_snapshot_preview1::fd_prestat_dir_name",
+        "wasi_snapshot_preview1::fd_prestat_get",
+        "wasi_snapshot_preview1::fd_read",
+        "wasi_snapshot_preview1::fd_seek",
+        "wasi_snapshot_preview1::fd_write",
+        "wasi_snapshot_preview1::path_open",
+        "wasi_snapshot_preview1::proc_exit"
+      ],
+      "notes": "wasi-libc + libc++ (wasi-sdk clang++ 18.1.2). Adds environ_get/environ_sizes_get over C (source inferred to be libc++/libc init; not traced)."
+    },
+    "rust": {
+      "imports": [
+        "wasi_snapshot_preview1::args_get",
+        "wasi_snapshot_preview1::args_sizes_get",
+        "wasi_snapshot_preview1::clock_time_get",
+        "wasi_snapshot_preview1::environ_get",
+        "wasi_snapshot_preview1::environ_sizes_get",
+        "wasi_snapshot_preview1::fd_close",
+        "wasi_snapshot_preview1::fd_fdstat_get",
+        "wasi_snapshot_preview1::fd_prestat_dir_name",
+        "wasi_snapshot_preview1::fd_prestat_get",
+        "wasi_snapshot_preview1::fd_read",
+        "wasi_snapshot_preview1::fd_write",
+        "wasi_snapshot_preview1::path_open",
+        "wasi_snapshot_preview1::proc_exit",
+        "wasi_snapshot_preview1::random_get"
+      ],
+      "notes": "Rust std wasm32-wasip1 (rustc 1.98.0). random_get is imported by schelling/sugarscape/zi but not dga (inferred: std HashMap RandomState; not traced). No fd_seek/fd_fdstat_set_flags."
+    }
+  },
+  "pinned_artifacts_note": "pinned_artifacts = the clean wave-1 builds (commit 2ac63d9, sources_dirty false). The rust/ artifacts were rebuilt on 2026-10-02 by the concurrent Rust bin-to-lib session from uncommitted sources (BUILD-INFO sources_dirty true, commit 1a47f40); that rebuild also passes this list (14/14/14/13 imports, identical sets). The allow-list is keyed by language, not by sha; re-run the check after every rebuild."
+}

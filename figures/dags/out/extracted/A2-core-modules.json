@@ -1,0 +1,1452 @@
+{
+ "allow_warnings": [
+  "transitive",
+  "isolated"
+ ],
+ "clusters": [
+  {
+   "fill": "#e9f5e9",
+   "id": "baseagent",
+   "label": "baseagent"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "baseagent_checks",
+   "label": "baseagent.checks"
+  },
+  {
+   "fill": "#eef4fc",
+   "id": "augment",
+   "label": "augment"
+  },
+  {
+   "fill": "#eef4fc",
+   "id": "augment_backends",
+   "label": "augment.backends"
+  }
+ ],
+ "edges": [
+  {
+   "evidence": [
+    {
+     "lines": "17",
+     "path": "augment/__init__.py"
+    }
+   ],
+   "from": "augment",
+   "rel": "imports",
+   "to": "augment.backends.augmented_goose_backend"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "10",
+     "path": "augment/__init__.py"
+    }
+   ],
+   "from": "augment",
+   "rel": "imports",
+   "to": "augment.caveat"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "25",
+     "path": "augment/__init__.py"
+    }
+   ],
+   "from": "augment",
+   "rel": "imports",
+   "to": "augment.llm_choice"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "9",
+     "path": "augment/__init__.py"
+    }
+   ],
+   "from": "augment",
+   "rel": "imports",
+   "to": "augment.manager"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "19",
+     "path": "augment/__init__.py"
+    }
+   ],
+   "from": "augment",
+   "rel": "imports",
+   "to": "augment.validity"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "11",
+     "path": "augment/_cause.py"
+    }
+   ],
+   "from": "augment._cause",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "31",
+     "path": "augment/backends/agentteams_runner.py"
+    }
+   ],
+   "from": "augment.backends.agentteams_runner",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "augment/backends/agentteams_runner.py"
+    }
+   ],
+   "from": "augment.backends.agentteams_runner",
+   "rel": "imports",
+   "to": "augment.backends.openrouter_multiturn"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "augment/backends/agentteams_runner.py"
+    }
+   ],
+   "from": "augment.backends.agentteams_runner",
+   "rel": "imports",
+   "to": "augment.backends.reply"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "augment/backends/agentteams_runner.py"
+    }
+   ],
+   "from": "augment.backends.agentteams_runner",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "augment/backends/augmented_goose_backend.py"
+    }
+   ],
+   "from": "augment.backends.augmented_goose_backend",
+   "rel": "imports",
+   "to": "augment.backends.goose_adapter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "35",
+     "path": "augment/backends/augmented_goose_backend.py"
+    }
+   ],
+   "from": "augment.backends.augmented_goose_backend",
+   "rel": "imports",
+   "to": "augment.backends.reference_adapter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "79",
+     "path": "augment/backends/openrouter.py"
+    }
+   ],
+   "from": "augment.backends.openrouter",
+   "rel": "imports",
+   "to": "augment.backends.reply"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "29",
+     "path": "augment/backends/openrouter_multiturn.py"
+    }
+   ],
+   "from": "augment.backends.openrouter_multiturn",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "augment/backends/openrouter_multiturn.py"
+    }
+   ],
+   "from": "augment.backends.openrouter_multiturn",
+   "rel": "imports",
+   "to": "augment.backends.reply"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "102",
+     "path": "augment/backends/openrouter_multiturn.py"
+    }
+   ],
+   "from": "augment.backends.openrouter_multiturn",
+   "rel": "imports_deferred",
+   "to": "augment.sealed"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "augment/backends/tool_chat.py"
+    }
+   ],
+   "from": "augment.backends.tool_chat",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "augment/backends/uniformity.py"
+    }
+   ],
+   "from": "augment.backends.uniformity",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "augment/backends/uniformity.py"
+    }
+   ],
+   "from": "augment.backends.uniformity",
+   "rel": "imports",
+   "to": "augment.backends.uniformity_manifest"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "42",
+     "path": "augment/backends/uniformity_manifest.py"
+    }
+   ],
+   "from": "augment.backends.uniformity_manifest",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "122",
+     "path": "augment/example.py"
+    }
+   ],
+   "from": "augment.example",
+   "rel": "imports_deferred",
+   "to": "augment.caveat"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "23",
+     "path": "augment/example.py"
+    }
+   ],
+   "from": "augment.example",
+   "rel": "imports",
+   "to": "augment.manager"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "22",
+     "path": "augment/example.py"
+    }
+   ],
+   "from": "augment.example",
+   "rel": "imports",
+   "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "22",
+     "path": "augment/example.py"
+    }
+   ],
+   "from": "augment.example",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "44",
+     "path": "augment/gateway_client.py"
+    }
+   ],
+   "from": "augment.gateway_client",
+   "rel": "imports",
+   "to": "augment.manager"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "51",
+     "path": "augment/harness.py"
+    }
+   ],
+   "from": "augment.harness",
+   "rel": "imports",
+   "to": "baseagent.mutation"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "36",
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "from": "augment.live_goose",
+   "rel": "imports",
+   "to": "augment.backends.goose_adapter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "37",
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "from": "augment.live_goose",
+   "rel": "imports",
+   "to": "augment.backends.reference_adapter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "38",
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "from": "augment.live_goose",
+   "rel": "imports",
+   "to": "augment.caveat"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "39",
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "from": "augment.live_goose",
+   "rel": "imports",
+   "to": "augment.manager"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "35",
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "from": "augment.live_goose",
+   "rel": "imports",
+   "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "35",
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "from": "augment.live_goose",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "38",
+     "path": "augment/manager.py"
+    }
+   ],
+   "from": "augment.manager",
+   "rel": "imports",
+   "to": "augment.caveat"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "37",
+     "path": "augment/manager.py"
+    }
+   ],
+   "from": "augment.manager",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "41",
+     "path": "augment/sealed.py"
+    }
+   ],
+   "from": "augment.sealed",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "43",
+     "path": "augment/sealed.py"
+    }
+   ],
+   "from": "augment.sealed",
+   "rel": "imports",
+   "to": "augment.backends.reply"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "42",
+     "path": "augment/sealed.py"
+    }
+   ],
+   "from": "augment.sealed",
+   "rel": "imports",
+   "to": "augment.backends.uniformity_manifest"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "baseagent._alias"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "22",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "baseagent._version"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "23",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "25",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "baseagent.model"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "26",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "baseagent.scheduler"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "24",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "12",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "from": "baseagent.agent",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "13",
+     "path": "baseagent/checks/__init__.py"
+    }
+   ],
+   "from": "baseagent.checks",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "14",
+     "path": "baseagent/checks/_repo.py"
+    }
+   ],
+   "from": "baseagent.checks._repo",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "17",
+     "path": "baseagent/checks/_report.py"
+    }
+   ],
+   "from": "baseagent.checks._report",
+   "rel": "imports",
+   "to": "baseagent._version"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "17",
+     "path": "baseagent/checks/_schema.py"
+    }
+   ],
+   "from": "baseagent.checks._schema",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "57",
+     "path": "baseagent/checks/drift.py"
+    }
+   ],
+   "from": "baseagent.checks.drift",
+   "rel": "imports_deferred",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "38",
+     "path": "baseagent/checks/drift.py"
+    }
+   ],
+   "from": "baseagent.checks.drift",
+   "rel": "imports",
+   "to": "baseagent.checks._repo"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "37",
+     "path": "baseagent/checks/drift.py"
+    }
+   ],
+   "from": "baseagent.checks.drift",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "39",
+     "path": "baseagent/checks/drift.py"
+    }
+   ],
+   "from": "baseagent.checks.drift",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "78",
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "from": "baseagent.checks.manifest",
+   "rel": "imports_deferred",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "79",
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "from": "baseagent.checks.manifest",
+   "rel": "imports_deferred",
+   "to": "augment.backends.uniformity"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "from": "baseagent.checks.manifest",
+   "rel": "imports",
+   "to": "baseagent.checks._repo"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "27",
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "from": "baseagent.checks.manifest",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "29",
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "from": "baseagent.checks.manifest",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "from": "baseagent.checks.manifest",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "31",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.checks._json"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "34",
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "from": "baseagent.checks.runs",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "25",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.checks._json"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "26",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "27",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "from": "baseagent.checks.stream",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "26",
+     "path": "baseagent/checks/trace.py"
+    }
+   ],
+   "from": "baseagent.checks.trace",
+   "rel": "imports",
+   "to": "baseagent.checks._json"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "27",
+     "path": "baseagent/checks/trace.py"
+    }
+   ],
+   "from": "baseagent.checks.trace",
+   "rel": "imports",
+   "to": "baseagent.checks._report"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/checks/trace.py"
+    }
+   ],
+   "from": "baseagent.checks.trace",
+   "rel": "imports",
+   "to": "baseagent.checks._schema"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "29",
+     "path": "baseagent/checks/trace.py"
+    }
+   ],
+   "from": "baseagent.checks.trace",
+   "rel": "imports",
+   "to": "baseagent.errors"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "13",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "baseagent.model",
+   "rel": "imports",
+   "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "15",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "baseagent.model",
+   "rel": "imports",
+   "to": "baseagent.scheduler"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "14",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "baseagent.model",
+   "rel": "imports",
+   "to": "cycle:baseagent.capability+baseagent.space"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "13",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "from": "baseagent.scheduler",
+   "rel": "imports",
+   "to": "baseagent.agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "28",
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "from": "baseagent.script_mode",
+   "rel": "imports_deferred",
+   "to": "augment"
+  }
+ ],
+ "id": "A2-core-modules",
+ "layout": {
+  "rankdir": "TB",
+  "ranksep": 0.35
+ },
+ "level": "architecture",
+ "nodes": [
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/__init__.py"
+    }
+   ],
+   "id": "augment",
+   "kind": "module",
+   "label": "augment"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/_cause.py"
+    }
+   ],
+   "id": "augment._cause",
+   "kind": "module",
+   "label": "augment._cause"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/ask_line.py"
+    }
+   ],
+   "id": "augment.ask_line",
+   "kind": "module",
+   "label": "augment.ask_line"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/__init__.py"
+    }
+   ],
+   "id": "augment.backends",
+   "kind": "module",
+   "label": "augment.backends"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/agentteams_runner.py"
+    }
+   ],
+   "id": "augment.backends.agentteams_runner",
+   "kind": "module",
+   "label": "augment.backends.agentteams_runner"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/augmented_goose_backend.py"
+    }
+   ],
+   "id": "augment.backends.augmented_goose_backend",
+   "kind": "module",
+   "label": "augment.backends.augmented_goose_backend"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/goose_adapter.py"
+    }
+   ],
+   "id": "augment.backends.goose_adapter",
+   "kind": "module",
+   "label": "augment.backends.goose_adapter"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/openrouter.py"
+    }
+   ],
+   "id": "augment.backends.openrouter",
+   "kind": "module",
+   "label": "augment.backends.openrouter"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/openrouter_multiturn.py"
+    }
+   ],
+   "id": "augment.backends.openrouter_multiturn",
+   "kind": "module",
+   "label": "augment.backends.openrouter_multiturn"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/reference_adapter.py"
+    }
+   ],
+   "id": "augment.backends.reference_adapter",
+   "kind": "module",
+   "label": "augment.backends.reference_adapter"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/reply.py"
+    }
+   ],
+   "id": "augment.backends.reply",
+   "kind": "module",
+   "label": "augment.backends.reply"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/sklearn_markup_backend.py"
+    }
+   ],
+   "id": "augment.backends.sklearn_markup_backend",
+   "kind": "module",
+   "label": "augment.backends.sklearn_markup_backend"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/tool_chat.py"
+    }
+   ],
+   "id": "augment.backends.tool_chat",
+   "kind": "module",
+   "label": "augment.backends.tool_chat"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/uniformity.py"
+    }
+   ],
+   "id": "augment.backends.uniformity",
+   "kind": "module",
+   "label": "augment.backends.uniformity"
+  },
+  {
+   "cluster": "augment_backends",
+   "evidence": [
+    {
+     "path": "augment/backends/uniformity_manifest.py"
+    }
+   ],
+   "id": "augment.backends.uniformity_manifest",
+   "kind": "module",
+   "label": "augment.backends.uniformity_manifest"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/caveat.py"
+    }
+   ],
+   "id": "augment.caveat",
+   "kind": "module",
+   "label": "augment.caveat"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/example.py"
+    }
+   ],
+   "id": "augment.example",
+   "kind": "module",
+   "label": "augment.example"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/gateway_client.py"
+    }
+   ],
+   "id": "augment.gateway_client",
+   "kind": "module",
+   "label": "augment.gateway_client"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/harness.py"
+    }
+   ],
+   "id": "augment.harness",
+   "kind": "module",
+   "label": "augment.harness"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/live_goose.py"
+    }
+   ],
+   "id": "augment.live_goose",
+   "kind": "module",
+   "label": "augment.live_goose"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/llm_choice.py"
+    }
+   ],
+   "id": "augment.llm_choice",
+   "kind": "module",
+   "label": "augment.llm_choice"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/llm_params.py"
+    }
+   ],
+   "id": "augment.llm_params",
+   "kind": "module",
+   "label": "augment.llm_params"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/manager.py"
+    }
+   ],
+   "id": "augment.manager",
+   "kind": "module",
+   "label": "augment.manager"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/sealed.py"
+    }
+   ],
+   "id": "augment.sealed",
+   "kind": "module",
+   "label": "augment.sealed"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/validity.py"
+    }
+   ],
+   "id": "augment.validity",
+   "kind": "module",
+   "label": "augment.validity"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "id": "baseagent",
+   "kind": "module",
+   "label": "baseagent"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/_alias.py"
+    }
+   ],
+   "id": "baseagent._alias",
+   "kind": "module",
+   "label": "baseagent._alias"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/_version.py"
+    }
+   ],
+   "id": "baseagent._version",
+   "kind": "module",
+   "label": "baseagent._version"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "id": "baseagent.agent",
+   "kind": "module",
+   "label": "baseagent.agent"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/__init__.py"
+    }
+   ],
+   "id": "baseagent.checks",
+   "kind": "module",
+   "label": "baseagent.checks"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/_json.py"
+    }
+   ],
+   "id": "baseagent.checks._json",
+   "kind": "module",
+   "label": "baseagent.checks._json"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/_repo.py"
+    }
+   ],
+   "id": "baseagent.checks._repo",
+   "kind": "module",
+   "label": "baseagent.checks._repo"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/_report.py"
+    }
+   ],
+   "id": "baseagent.checks._report",
+   "kind": "module",
+   "label": "baseagent.checks._report"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/_schema.py"
+    }
+   ],
+   "id": "baseagent.checks._schema",
+   "kind": "module",
+   "label": "baseagent.checks._schema"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/drift.py"
+    }
+   ],
+   "id": "baseagent.checks.drift",
+   "kind": "module",
+   "label": "baseagent.checks.drift"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/manifest.py"
+    }
+   ],
+   "id": "baseagent.checks.manifest",
+   "kind": "module",
+   "label": "baseagent.checks.manifest"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/runs.py"
+    }
+   ],
+   "id": "baseagent.checks.runs",
+   "kind": "module",
+   "label": "baseagent.checks.runs"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/stream.py"
+    }
+   ],
+   "id": "baseagent.checks.stream",
+   "kind": "module",
+   "label": "baseagent.checks.stream"
+  },
+  {
+   "cluster": "baseagent_checks",
+   "evidence": [
+    {
+     "path": "baseagent/checks/trace.py"
+    }
+   ],
+   "id": "baseagent.checks.trace",
+   "kind": "module",
+   "label": "baseagent.checks.trace"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/errors.py"
+    }
+   ],
+   "id": "baseagent.errors",
+   "kind": "module",
+   "label": "baseagent.errors"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "baseagent.model",
+   "kind": "module",
+   "label": "baseagent.model"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/mutation.py"
+    }
+   ],
+   "id": "baseagent.mutation",
+   "kind": "module",
+   "label": "baseagent.mutation"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "id": "baseagent.scheduler",
+   "kind": "module",
+   "label": "baseagent.scheduler"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/script_mode.py"
+    }
+   ],
+   "id": "baseagent.script_mode",
+   "kind": "module",
+   "label": "baseagent.script_mode"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py"
+    }
+   ],
+   "id": "baseagent.trace",
+   "kind": "module",
+   "label": "baseagent.trace"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "cycle:baseagent.capability+baseagent.space",
+   "kind": "module",
+   "label": "CYCLE:\nbaseagent.capability\nbaseagent.space"
+  }
+ ],
+ "notes": [
+  "Names imported from a package (`from baseagent import Agent`) are resolved to the module that defines them.",
+  "Modules no other core module imports appear unconnected."
+ ],
+ "provenance": {
+  "findings": [
+   {
+    "kind": "cycle",
+    "members": [
+     "baseagent.capability",
+     "baseagent.space"
+    ]
+   }
+  ],
+  "generator": "figures/dags/extract/imports.py",
+  "inputs": [
+   "augment/__init__.py",
+   "augment/_cause.py",
+   "augment/ask_line.py",
+   "augment/backends/__init__.py",
+   "augment/backends/agentteams_runner.py",
+   "augment/backends/augmented_goose_backend.py",
+   "augment/backends/goose_adapter.py",
+   "augment/backends/openrouter.py",
+   "augment/backends/openrouter_multiturn.py",
+   "augment/backends/reference_adapter.py",
+   "augment/backends/reply.py",
+   "augment/backends/sklearn_markup_backend.py",
+   "augment/backends/tool_chat.py",
+   "augment/backends/uniformity.py",
+   "augment/backends/uniformity_manifest.py",
+   "augment/caveat.py",
+   "augment/example.py",
+   "augment/gateway_client.py",
+   "augment/harness.py",
+   "augment/live_goose.py",
+   "augment/llm_choice.py",
+   "augment/llm_params.py",
+   "augment/manager.py",
+   "augment/sealed.py",
+   "augment/validity.py",
+   "baseagent/__init__.py",
+   "baseagent/_alias.py",
+   "baseagent/_version.py",
+   "baseagent/agent.py",
+   "baseagent/capability.py",
+   "baseagent/checks/__init__.py",
+   "baseagent/checks/_json.py",
+   "baseagent/checks/_repo.py",
+   "baseagent/checks/_report.py",
+   "baseagent/checks/_schema.py",
+   "baseagent/checks/drift.py",
+   "baseagent/checks/manifest.py",
+   "baseagent/checks/runs.py",
+   "baseagent/checks/stream.py",
+   "baseagent/checks/trace.py",
+   "baseagent/errors.py",
+   "baseagent/model.py",
+   "baseagent/mutation.py",
+   "baseagent/scheduler.py",
+   "baseagent/script_mode.py",
+   "baseagent/space.py",
+   "baseagent/trace.py",
+   "figures/dags/extract/_common.py",
+   "figures/dags/extract/imports.py"
+  ],
+  "inputs_sha256": "e342236d26af1073f65c17c40bcc3fd177e1c6aad9ebac69b05c68a3776da4b2",
+  "kind": "extracted"
+ },
+ "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",
+ "schema": "baseagent-dag/v1",
+ "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)"
+}

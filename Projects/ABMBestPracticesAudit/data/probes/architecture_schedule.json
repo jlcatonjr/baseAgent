@@ -1,0 +1,105 @@
+{
+ "run_twice": {
+  "ticks": 10,
+  "observations": 12,
+  "expected_ticks_plus_1": 11,
+  "series": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "after_first_run": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "step_only_no_baseline": {
+  "ticks": 3,
+  "observations": 3,
+  "series": [
+   1,
+   2,
+   3
+  ]
+ },
+ "removal_mid_tick": {
+  "trials": 20,
+  "trials_where_removed_agent_still_stepped": 14,
+  "example": {
+   "log": [
+    "P1",
+    "K",
+    "removed:P0",
+    "P0",
+    "P2"
+   ],
+   "removed": [
+    "P0"
+   ],
+   "removed_agent_stepped_after_removal": true
+  },
+  "core_has_remove_primitive": false
+ },
+ "newborn_mid_tick": {
+  "child_stepped_same_tick": false,
+  "population_after": 2
+ },
+ "simultaneous_unstaged_write": {
+  "x": 1,
+  "y": 2,
+  "symmetric_if_truly_simultaneous": false,
+  "order_source": "list order (SimultaneousActivation.step ignores rng)"
+ },
+ "simultaneous_staged": {
+  "x": 1,
+  "y": 1
+ },
+ "random_activation_orders": [
+  [
+   0,
+   2,
+   3,
+   5,
+   4,
+   1
+  ],
+  [
+   1,
+   3,
+   2,
+   0,
+   4,
+   5
+  ],
+  [
+   4,
+   5,
+   0,
+   1,
+   2,
+   3
+  ],
+  [
+   2,
+   0,
+   1,
+   3,
+   5,
+   4
+  ]
+ ],
+ "model_default_scheduler": "RandomActivation"
+}

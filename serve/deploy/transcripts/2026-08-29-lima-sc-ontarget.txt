@@ -1,0 +1,14 @@
+baseAgent SC supply-chain verify-pins — captured ON-TARGET transcript
+target: Lima VM (baseagent-vm), Ubuntu 25.10, Linux 6.17.0-40-generic aarch64
+date: 2026-08-29
+runner: scripts/supply_chain_pins.py::verify_pins (fail-closed; real on-disk artifacts)
+scope: supply-chain INTEGRITY over the real on-disk backend artifacts now on the VM.
+
+SC1 verify_pins: ALL PINS MATCH ✅
+  backend:goose: ab9872806e52f060... MATCH (musl static 1.48.0, 150MB)
+  backend:goose-recipes-bundle: 951ef922781d919c... MATCH (31 recipe files)
+  toolchain:wasmtime: 0000000000000000... MATCH (placeholder — not hash-pinned)
+  signed: False (reference only — operator-OOB for real attestation)
+
+ON-TARGET SC VERIFY-PINS GREEN
+verify_pins matched real on-disk goose + recipes digests; fail-closed verification passed.

@@ -1,0 +1,123 @@
+{
+ "what": "Production screens at harness-a12-v5 (configuration v15), cohort 1: the record. 240 prompts per condition; pass: at most 6 unusable replies; infrastructure failures are retried and not counted as unusable. The 5% rule (spec Part A, item 22; Part B, B2 item 1): an endpoint with more than 5% infrastructure failures in its screen is reported to Kevin and Jim before anything more runs on it. Counts only; no reply text.",
+ "as_of": "2026-10-06 16:54 EDT (every screen complete)",
+ "models": {
+  "gpt-4o-mini": {
+   "endpoint": "OpenAI",
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 1,
+    "infrastructure_failures": 0,
+    "calls_settled": 240,
+    "infrastructure_failure_share": 0.0,
+    "above_5pct": false,
+    "cost_usd_reported": 0.02501
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 1,
+    "infrastructure_failures": 0,
+    "calls_settled": 240,
+    "infrastructure_failure_share": 0.0,
+    "above_5pct": false,
+    "cost_usd_reported": 0.02501
+   }
+  },
+  "gemini-2.5-flash-lite": {
+   "endpoint": "Google AI Studio",
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 3,
+    "infrastructure_failures": 0,
+    "calls_settled": 240,
+    "infrastructure_failure_share": 0.0,
+    "above_5pct": false,
+    "cost_usd_reported": 0.01789
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 0,
+    "infrastructure_failures": 0,
+    "calls_settled": 240,
+    "infrastructure_failure_share": 0.0,
+    "above_5pct": false,
+    "cost_usd_reported": 0.0178
+   }
+  },
+  "llama-3.3-70b-instruct": {
+   "endpoint": "AkashML fp8",
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 0,
+    "infrastructure_failures": 18,
+    "calls_settled": 258,
+    "infrastructure_failure_share": 0.0698,
+    "above_5pct": true,
+    "cost_usd_reported": 0.03151
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 0,
+    "infrastructure_failures": 3,
+    "calls_settled": 243,
+    "infrastructure_failure_share": 0.0123,
+    "above_5pct": false,
+    "cost_usd_reported": 0.02904
+   },
+   "note": "AkashML failed 18 of 258 calls in the temperature-1 screen (7.0%, above 5%: reported to Kevin and Jim under the rule), in short bursts of fast rejections (16:35, and 16:48 to 16:52), and 3 of 243 at temperature 0 (1.2%); the screens resumed and passed with 0 unusable replies"
+  },
+  "gemma-3-27b-it": {
+   "endpoint": "Parasail fp8",
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 2,
+    "infrastructure_failures": 0,
+    "calls_settled": 240,
+    "infrastructure_failure_share": 0.0,
+    "above_5pct": false,
+    "cost_usd_reported": 0.01275
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 3,
+    "infrastructure_failures": 1,
+    "calls_settled": 241,
+    "infrastructure_failure_share": 0.0041,
+    "above_5pct": false,
+    "cost_usd_reported": 0.01234
+   }
+  },
+  "jev-1.13": {
+   "endpoint": "TypeSafe",
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 0,
+    "infrastructure_failures": 0,
+    "calls_settled": 240,
+    "infrastructure_failure_share": 0.0,
+    "above_5pct": false,
+    "cost_usd_reported": 0.01498
+   },
+   "note": "the decisions-only model is screened once, with its own profile"
+  }
+ },
+ "cost_usd_reported_total": 0.1863
+}

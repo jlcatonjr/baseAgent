@@ -1,0 +1,591 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "synthetic-trend",
+ "declaration": {
+  "model": "synthetic-trend",
+  "reporters": [
+   {
+    "name": "level",
+    "level": "model",
+    "unit": "fraction",
+    "description": "synthetic: an invented level that ends near 0.8 in every family"
+   },
+   {
+    "name": "change",
+    "level": "model",
+    "unit": "fraction",
+    "description": "synthetic: level minus the previous tick's level"
+   }
+  ],
+  "augmented": false,
+  "warmup": null,
+  "portrayal": null,
+  "has_stop": false,
+  "has_trace": false,
+  "time_unit": "tick"
+ },
+ "design": {
+  "steps": 30,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "levels": [
+   "model"
+  ],
+  "kind": "factorial",
+  "params": {
+   "factorial": {
+    "shape": [
+     "settles-early",
+     "settles-late",
+     "still-rising"
+    ]
+   }
+  }
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "b1e023e7356da92a",
+   "params": {
+    "shape": "settles-early"
+   }
+  },
+  {
+   "config_index": 1,
+   "config_id": "49a189ae772d633a",
+   "params": {
+    "shape": "settles-late"
+   }
+  },
+  {
+   "config_index": 2,
+   "config_id": "5089b6581cfba22f",
+   "params": {
+    "shape": "still-rising"
+   }
+  }
+ ],
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "counts": {
+  "completed": 9,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r1",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "b1e023e7356da92a",
+   "params": {
+    "shape": "settles-early"
+   },
+   "seed": 1,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.7988,
+    "change": -0.0009
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r1/model.table.json",
+     "sha256": "5b94b197aacd741525918dfa4793d35097ff3c204385da45a7a7e1d05e92e46c",
+     "bytes": 1052
+    },
+    "model_table_csv": {
+     "path": "runs/r1/model.table.csv",
+     "sha256": "4adad93fc24c790604dbeb0b36dfa6af4185c3399b4e279dcf6017d69dcb7950",
+     "bytes": 524
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r2",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "b1e023e7356da92a",
+   "params": {
+    "shape": "settles-early"
+   },
+   "seed": 2,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.8023,
+    "change": 0.0017
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r2/model.table.json",
+     "sha256": "71f4961f1ee324eb3be05e882a6fba5b3f5deaa5bb6c5573c94765db25c40de4",
+     "bytes": 1049
+    },
+    "model_table_csv": {
+     "path": "runs/r2/model.table.csv",
+     "sha256": "9fe2fb20117120a71cc9bfe94492553a58d38036b60b8f024da400795c4becc8",
+     "bytes": 521
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r3",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "b1e023e7356da92a",
+   "params": {
+    "shape": "settles-early"
+   },
+   "seed": 3,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.798,
+    "change": 0.0002
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r3/model.table.json",
+     "sha256": "3b73ee1055e7be24fc1c7518e7063394698a9f5eff52a09bb07838b1950106e0",
+     "bytes": 1057
+    },
+    "model_table_csv": {
+     "path": "runs/r3/model.table.csv",
+     "sha256": "5b9b7f54e63267664294a61d6936f6fdcbbd3f8efb1076fb518235fe719586e8",
+     "bytes": 529
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r4",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "49a189ae772d633a",
+   "params": {
+    "shape": "settles-late"
+   },
+   "seed": 1,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.796,
+    "change": -0.0006
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r4/model.table.json",
+     "sha256": "f5ed1866f7cc6e31128e74bda45ab7f8903fa3d754a90cae87ddb8aff8752f34",
+     "bytes": 1052
+    },
+    "model_table_csv": {
+     "path": "runs/r4/model.table.csv",
+     "sha256": "e23e503b5e9c699cc49125f6b73e5196ff9cefa3e12ae3650814dcd06ca93c43",
+     "bytes": 524
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 1
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r5",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "49a189ae772d633a",
+   "params": {
+    "shape": "settles-late"
+   },
+   "seed": 2,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.7923,
+    "change": 0.0006
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r5/model.table.json",
+     "sha256": "9c24aff8b081100013053b1dce05d450386f23b2c0786a43bd2bf345109ab63b",
+     "bytes": 1052
+    },
+    "model_table_csv": {
+     "path": "runs/r5/model.table.csv",
+     "sha256": "ea0b6ebba06720f3359306c91449d50c82253ac1da5b9ddc566313a0b9b28322",
+     "bytes": 524
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 1
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r6",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "49a189ae772d633a",
+   "params": {
+    "shape": "settles-late"
+   },
+   "seed": 3,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.7963,
+    "change": 0.005
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r6/model.table.json",
+     "sha256": "415ef1d511316bd7f274ec5a7df33ac0b21c22822f611386d4f0b73142003242",
+     "bytes": 1047
+    },
+    "model_table_csv": {
+     "path": "runs/r6/model.table.csv",
+     "sha256": "d7776b26c5d806dc221459b8b94ff6736c2c5af5d8443d64673aa22317bd2889",
+     "bytes": 519
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 1
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r7",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "5089b6581cfba22f",
+   "params": {
+    "shape": "still-rising"
+   },
+   "seed": 1,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.8022,
+    "change": 0.0305
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r7/model.table.json",
+     "sha256": "ac3c2497b782dd512963a9154a29b3f8bd1f884b86864c02d53b26d5ac2221db",
+     "bytes": 1049
+    },
+    "model_table_csv": {
+     "path": "runs/r7/model.table.csv",
+     "sha256": "d1722a5976bef7427e121b741129be6eaac5fa30f17f465a1940c0bcb9d1a490",
+     "bytes": 521
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 2
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r8",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "5089b6581cfba22f",
+   "params": {
+    "shape": "still-rising"
+   },
+   "seed": 2,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.7986,
+    "change": 0.0224
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r8/model.table.json",
+     "sha256": "b162671e4f2d7a58657352d3f9ddcf7b8eb3d977a4ecec12c76ee471a56dc148",
+     "bytes": 1046
+    },
+    "model_table_csv": {
+     "path": "runs/r8/model.table.csv",
+     "sha256": "3d6194501f54742131ede0c13f3399d52334acd05d37b503fdefaa792055ed8d",
+     "bytes": 518
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 2
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r9",
+   "model": "synthetic-trend",
+   "port": "python",
+   "config_id": "5089b6581cfba22f",
+   "params": {
+    "shape": "still-rising"
+   },
+   "seed": 3,
+   "steps_requested": 30,
+   "steps_done": 30,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "ran the 30 requested steps",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "level": 0.8006,
+    "change": 0.0289
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r9/model.table.json",
+     "sha256": "8078adc42cb9ed8d510148ccb0608b21ebb76c46f706c290becb4df39ebdd6dc",
+     "bytes": 1047
+    },
+    "model_table_csv": {
+     "path": "runs/r9/model.table.csv",
+     "sha256": "f74b342dd59b85c911f8837ac9bc2e829a52a409a9bdb582cf02cd5d245696f9",
+     "bytes": 519
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 2
+  }
+ ]
+}

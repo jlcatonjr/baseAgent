@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Trace replay · baseAgent analytics</title>
+<link rel="icon" href="../lib/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../lib/theme.css">
+<script src="../vendor/d3.v7.min.js"></script>
+<script type="module" src="replay.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="app">
+  <h1>Trace replay</h1>
+  <nav aria-label="Analytics applications">
+    <a href="../index.html">Overview</a>
+    <div class="nav-group"><span class="nav-label" id="nav-browse">Browse</span><ul aria-labelledby="nav-browse">
+      <li><a href="../results/index.html">Results</a></li>
+      <li><a href="../families/index.html" data-nav="compare-families">Compare families</a></li>
+      <li><a href="../versions/index.html">Versions</a></li>
+    </ul></div>
+    <div class="nav-group"><span class="nav-label" id="nav-files">Open a file</span><ul aria-labelledby="nav-files">
+      <li><a href="../compare/index.html">Analysis file</a></li>
+      <li><a href="../conformance/index.html">Conformance</a></li>
+      <li><a href="../replay/index.html" aria-current="page">Trace replay</a></li>
+    </ul></div>
+  </nav>
+  <button type="button" id="theme">Theme</button>
+</header>
+<main id="main">
+  <div id="context" class="context">
+    <nav aria-label="Breadcrumb" id="crumbs" class="crumbs" hidden></nav>
+    <nav aria-label="This experiment" id="exp-nav" class="exp-nav" hidden></nav>
+    <p id="data-line" class="data-line" hidden></p>
+  </div>
+  <p class="lede" id="replay-intro">Open a saved <code>baseagent-trace/v1</code> file to scrub through one run. Or open a batch folder to
+    see several seeds of one setting side by side, so a single run isn't read as the result.</p>
+  <section class="panel" aria-labelledby="open-h">
+    <h2 id="open-h">Data</h2>
+    <p class="status" id="status" role="status" aria-live="polite">Nothing opened yet.</p>
+    <div id="open"></div>
+  </section>
+  <section class="panel" id="view" hidden aria-labelledby="view-h">
+    <h2 id="view-h">Replay</h2>
+    <div id="notices"></div>
+    <div class="controls" data-pin>
+      <label id="config-wrap" hidden>Family (setting)<select id="config"></select></label>
+      <span id="playback" class="group">
+      <label>Series<select id="series"></select></label>
+      <label id="mrun-wrap" hidden>Market of<select id="mrun"></select></label>
+      <button type="button" id="back" aria-label="Step back to the previous tick"><span aria-hidden="true">◀ </span>Step</button>
+      <button type="button" id="play">Play</button>
+      <button type="button" id="fwd" aria-label="Step forward to the next tick">Step<span aria-hidden="true"> ▶</span></button>
+      <label><span id="tick-word">Tick</span><input type="range" id="tick" min="0" max="0" value="0" step="1"></label>
+      <label>Speed<select id="speed"><option value="2">2 ticks/s</option><option value="5" selected>5 ticks/s</option><option value="10">10 ticks/s</option></select></label>
+      </span>
+      <p id="tick-label" class="in-pin" aria-live="off"></p>
+    </div>
+    <div id="legend" class="legend"></div>
+    <div id="grids" class="strip"></div>
+    <figure>
+      <div class="controls" id="series-axis"></div>
+      <div class="chart" id="series-chart"></div>
+      <figcaption id="series-cap"></figcaption>
+      <div id="series-twin"></div>
+    </figure>
+    <div id="market" hidden></div>
+    <figure id="events-fig" hidden>
+      <div class="chart" id="events-chart"></div>
+      <figcaption id="events-cap"></figcaption>
+      <div id="events-twin"></div>
+    </figure>
+    <div id="next"></div>
+  </section>
+</main>
+</body>
+</html>

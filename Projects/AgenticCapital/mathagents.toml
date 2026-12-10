@@ -1,0 +1,25 @@
+# A mathAgents instance (D35): lean/, reports/dossiers/ and references/ here are checked by the
+# mathagents harness. Gates: `mathagents run <gate>`. After `pip install -U mathagents`:
+# `mathagents sync` (dry run), then `mathagents sync --write`.
+[instance]
+name = "AgenticCapital"
+created_with = "0.2.0"
+
+[agents]
+# where `mathagents sync` keeps the pipeline agents (relative to this file)
+export_to = "../../.github/agents"   # Phase 5: exported under Jim's signed decision (docs/mathagents-integration-startup.md §11)
+# the team name in the agents' `name:` lines (default: mathAgents)
+team = "baseAgent"
+# the agents' declaration namespace: baseAgent's Lean lives in namespace ZIT, not AgenticCapital (v0.2.1, b2)
+namespace = "ZIT"
+# agents not to export, e.g. one the consumer already maintains
+# baseAgent keeps its own interpretation-advisor (generated) and lean-informalization (canonical here; mathAgents
+# copied it from baseAgent). Phase 0 decisions 2 and 3, 2026-10-05.
+exclude = ["lean-informalization", "interpretation-advisor"]
+# v0.2.2+: mathagents derives, scopes (to tools:) and locks these surfaces; never derive them by hand.
+# All three since v0.2.5, under Jim's signed decision of 2026-10-06 (references/security-decisions.log.csv). Goose and
+# Codex are generated but not operational until their orchestrator carries the D39 duties (@security condition 3).
+# D67 (Jim, 2026-10-18): Codex is frozen for 1.0 (D63; shared policy §5), and mathagents (v1.0.0-rc.1 and v1.0.0) refuses a
+# codex surface, so it is left out here. The committed .codex/ files for the nine stay as committed (not re-rendered); codex
+# returns to this list at the 1.0.x write_policy backport.
+surfaces = ["claude", "goose"]

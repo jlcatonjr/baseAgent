@@ -1,0 +1,57 @@
+digraph "M-CDA-information" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-CDA-information · Information as capabilities in the CDA package (curated)\nHow does baseagent.markets.cda grant what a trader may see under each Hayek treatment and each Experiment 1\nprompt tier? Every input reaches the decision through a capability." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="CDAMarketModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "mint" [label="information.mint(treatment)\n(nothing under 'none')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:370"];
+    "mintx" [label="mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:396"];
+    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:334-336"];
+    "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:508-509"];
+  }
+  subgraph "cluster_caps" { label="Information capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "own" [label="OwnValuationView\n(private, complete; Exp. 1 tiers A and B)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:386"];
+    "hist" [label="HistoryView\n(private and complete)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:387"];
+    "sched" [label="ScheduleView\n(complete only: aggregate or named)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:389-390"];
+    "shout" [label="ShoutView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:391-392"];
+    "quote" [label="OwnQuoteView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:392"];
+    "rules" [label="RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:422"];
+    "book" [label="BookView\n(Exp. 1 tier B: standing prices)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:425"];
+    "flags" [label="OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:425"];
+    "count" [label="TradeCountView\n(Exp. 1 tier B: trades this period)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:426"];
+  }
+  subgraph "cluster_dec" { label="Decision" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "render" [label="render_information(views)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:443"];
+    "llm" [label="InformedLLMTrader prompt" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:481"];
+    "xinputs" [label="exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/exp1_prompt.py:63"];
+    "xrender" [label="Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/prompts.py:36"];
+  }
+  "mint" -> "own" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mint" -> "hist" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mint" -> "sched" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mint" -> "shout" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mint" -> "quote" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mint" -> "mintx" [style=solid color="#52514e" arrowhead=normal];
+  "mintx" -> "own" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mintx" -> "rules" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mintx" -> "book" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mintx" -> "flags" [style=bold color="#7a3e9d" arrowhead=vee];
+  "mintx" -> "count" [style=bold color="#7a3e9d" arrowhead=vee];
+  "own" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "hist" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "sched" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "shout" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "quote" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "rules" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "book" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "flags" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "count" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "endow" -> "render" [style=solid color="#0b6e4f" arrowhead=normal];
+  "render" -> "llm" [style=solid color="#0b6e4f" arrowhead=normal];
+  "handle" -> "llm" [style=solid color="#0b6e4f" arrowhead=normal];
+  "endow" -> "xinputs" [style=solid color="#0b6e4f" arrowhead=normal];
+  "xinputs" -> "xrender" [style=solid color="#0b6e4f" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>feeds</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#2a78d6'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>is held in</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#7a3e9d'>━━━&#9654;</FONT></TD><TD ALIGN='LEFT'>creates (mints)</TD></TR><TR><TD BGCOLOR='#cde2fb' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>capability (box)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-CDA-information.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

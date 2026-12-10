@@ -1,0 +1,11 @@
+{
+  "source_labels": 30,
+  "contrast_qualification_rows": 40,
+  "collapse_components": 7,
+  "finer_grid_records": 5,
+  "primary_source_hashes_unchanged": true,
+  "existing_R_chunks_preserved": 7,
+  "new_fits": 0,
+  "classification_changes": 0,
+  "independent_agent_review": false
+}

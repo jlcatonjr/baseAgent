@@ -1,0 +1,81 @@
+{
+ "F1_wrong_model_screen": {
+  "passed": true,
+  "calllog_model": "different-model",
+  "screen_result_model": "review-model",
+  "screen_passed_for_review_model": true
+ },
+ "F1_unverified_harness_screen": {
+  "screen_ran_without_verified_harness": true,
+  "passed": true
+ },
+ "F1_scripted_transport_fixture": {
+  "fixture_recorded": false
+ },
+ "F2_crash_window": {
+  "reopened_without_halt": true,
+  "halt": null,
+  "served_by": {
+   "model": "v1",
+   "provider": "P"
+  }
+ },
+ "F2_resolution_keeps_authorization": {
+  "approved_plan_after_resolution": true,
+  "cohort": null
+ },
+ "F3_service_check": {
+  "v9_rule_refuses_harmless_gap": true,
+  "v9_rule_refuses_two_versions": false
+ },
+ "F4_partial_usage": {
+  "completion_only": [
+   0.0,
+   "tokens"
+  ],
+  "negative_cost": [
+   -1.0,
+   "reported"
+  ]
+ },
+ "F4_screen_tiny_allocation": {
+  "screen_completed": 240,
+  "passed": true,
+  "ledger_usd": 0.0
+ },
+ "F4_tampered_ledger": {
+  "accepted": true,
+  "usd_before": 0.5620000000000004,
+  "usd_after_tamper": 0.5610000000000004
+ },
+ "F5_ceiling_and_screen": {
+  "screen_calls_recorded": 240,
+  "ceiling": 1,
+  "status": null
+ },
+ "F6_jev_request": {
+  "request_keys": [
+   "model",
+   "questions",
+   "state"
+  ],
+  "has_provider_routing": false
+ },
+ "F7_shallow_profile": {
+  "backend_profile_after_caller_mutation": {
+   "effort": "high"
+  },
+  "request_reasoning": {
+   "effort": "low"
+  },
+  "invalid_reasoning_accepted": true
+ },
+ "F8_cached_harness_check": {
+  "edited_backend_accepted_by_require_verified_harness": true,
+  "checkout_clean_after": true,
+  "coordinator_in_code_id": false
+ },
+ "N2_key_echo": {
+  "key_in_records": true
+ }
+}

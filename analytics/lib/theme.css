@@ -1,0 +1,312 @@
+/* baseAgent analytics: shared tokens and layout. Palette: the dataviz skill's reference instance (validated
+   categorical order, first three slots all-pairs safe); status colours are reserved and always carry a label. */
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0;
+  --surface-1: #fcfcfb;
+  --border: #d9d7d0;
+  --grid: #e7e5df;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #6d6c67;
+  --accent: #1f5fae;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --band: rgba(42, 120, 214, 0.16);
+  --band-strong: rgba(42, 120, 214, 0.30);
+  --margin-band: rgba(109, 108, 103, 0.14);
+  --warmup: rgba(109, 108, 103, 0.12);
+  --trace-line: rgba(82, 81, 78, 0.28);
+  --status-good: #0f7b3d;
+  --status-warning: #8a5a00;
+  --status-critical: #b42318;
+  --empty-cell: #eeeeee;
+  --focus: #1f5fae;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #121211;
+    --surface-1: #1a1a19;
+    --border: #3a3936;
+    --grid: #2b2a28;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #a3a29a;
+    --accent: #7fb0ef;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --band: rgba(57, 135, 229, 0.22);
+    --band-strong: rgba(57, 135, 229, 0.40);
+    --margin-band: rgba(195, 194, 183, 0.14);
+    --warmup: rgba(195, 194, 183, 0.10);
+    --trace-line: rgba(195, 194, 183, 0.30);
+    --status-good: #4cc27e;
+    --status-warning: #e0a63a;
+    --status-critical: #f0716a;
+    --empty-cell: #2a2a28;
+    --focus: #7fb0ef;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #121211;
+  --surface-1: #1a1a19;
+  --border: #3a3936;
+  --grid: #2b2a28;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #a3a29a;
+  --accent: #7fb0ef;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --band: rgba(57, 135, 229, 0.22);
+  --band-strong: rgba(57, 135, 229, 0.40);
+  --margin-band: rgba(195, 194, 183, 0.14);
+  --warmup: rgba(195, 194, 183, 0.10);
+  --trace-line: rgba(195, 194, 183, 0.30);
+  --status-good: #4cc27e;
+  --status-warning: #e0a63a;
+  --status-critical: #f0716a;
+  --empty-cell: #2a2a28;
+  --focus: #7fb0ef;
+}
+
+* { box-sizing: border-box; }
+/* The hidden attribute always wins (UX-101): rules such as `.controls label { display: flex }` would otherwise show a
+   hidden control as a dead one. */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--surface-1); padding: 4px 8px; z-index: 10; }
+
+header.app {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-1);
+}
+header.app h1 { font-size: 1.15rem; margin: 0; }
+header.app h1 { order: 0; }
+header.app #theme { order: 1; }
+/* The nav takes its own row: "All applications", then three labelled groups (UX-004). */
+header.app nav { order: 3; flex: 1 1 100%; display: flex; gap: 4px 24px; flex-wrap: wrap; align-items: baseline; font-size: 0.9rem; }
+header.app nav a[aria-current="page"] { font-weight: 600; text-decoration: none; color: var(--text-primary); }
+.nav-group { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; min-width: 0; }
+.nav-label { font-size: 0.8rem; color: var(--text-muted); }
+.nav-label::after { content: ":"; }
+.nav-group ul { display: flex; flex-wrap: wrap; gap: 2px 12px; list-style: none; margin: 0; padding: 0; }
+/* The "Data:" line under the h1 (UX-015). */
+.data-line { order: 2; flex: 1 1 100%; margin: 0; font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.hint { margin: 6px 0 0; font-size: 0.9rem; color: var(--text-secondary); }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.lede { color: var(--text-secondary); max-width: 75ch; margin-top: 0; }
+
+.panel {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
+  margin: 0 0 16px;
+}
+.panel h2 { font-size: 1rem; margin: 0 0 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.controls label { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; color: var(--text-secondary); }
+.controls .only-choice { color: var(--text-primary); font-size: 0.9rem; min-height: 32px; display: flex; align-items: center; }
+.controls .inline { flex-direction: row; align-items: center; gap: 6px; }
+.controls .x-hint { flex-basis: 100%; margin: 0; }
+select, input, button {
+  font: inherit; font-size: 0.9rem; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; min-height: 32px;
+}
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+input[type="range"] { padding: 0; min-width: 160px; }
+.drop {
+  border: 2px dashed var(--border); border-radius: 8px; padding: 12px; color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.drop.over { border-color: var(--accent); }
+
+.status { margin: 8px 0 0; font-size: 0.9rem; min-height: 1.5em; }
+.status[data-kind="error"] { color: var(--status-critical); }
+.status[data-kind="warn"] { color: var(--status-warning); }
+.notice {
+  border-left: 4px solid var(--status-warning); padding: 6px 12px; margin: 8px 0; background: var(--surface-1);
+  font-size: 0.9rem;
+}
+.notice.info { border-left-color: var(--accent); }
+
+figure { margin: 0 0 16px; }
+figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; max-width: 80ch; }
+.chart { width: 100%; overflow: hidden; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.chart .axis path, .chart .axis line { stroke: var(--border); }
+.chart .grid line { stroke: var(--grid); }
+.empty-state { color: var(--text-muted); font-size: 0.9rem; padding: 16px 0; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.strip figure { margin: 0; }
+.strip .hint { grid-column: 1 / -1; margin: 0; }
+canvas.grid-canvas { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--border); }
+
+details.twin { margin-top: 6px; font-size: 0.85rem; }
+details.twin summary { cursor: pointer; color: var(--accent); }
+.table-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface-1); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.badge { display: inline-flex; gap: 4px; align-items: center; font-weight: 600; }
+.badge[data-status="completed"] { color: var(--status-good); }
+.badge[data-status="censored"] { color: var(--status-warning); }
+.badge[data-status="failed"] { color: var(--status-critical); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 0.85rem; margin: 0; }
+.kv dt { color: var(--text-muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; color: var(--text-secondary); margin: 4px 0; }
+.legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 20; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 0.8rem; max-width: 280px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); display: none;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+ul.labels { display: block; margin: 6px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-secondary); }
+pre { overflow-x: auto; background: var(--surface-0); padding: 8px; border-radius: 6px; font-size: 0.85rem; }
+code { overflow-wrap: anywhere; }
+input[type="file"] { max-width: 100%; }
+.controls label { min-width: 0; max-width: 100%; } .controls select, .controls input { max-width: 100%; }
+details.help { margin-top: 6px; font-size: 0.85rem; }
+details.help summary { cursor: pointer; color: var(--accent); }
+#root-path { overflow-wrap: anywhere; }
+.linkish { background: none; border: none; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; cursor: pointer; text-align: left; }
+h3 { font-size: 0.95rem; margin: 16px 0 6px; }
+h2.group-h { font-size: 1rem; margin: 20px 0 8px; }
+.panel h3 { font-size: 1rem; margin: 0 0 8px; }
+
+/* -- Navigation redesign (UX round 1) ---------------------------------------------------------------------------- */
+/* The context bar, first in <main>: the breadcrumb, this experiment's views, and the Data line (UX-002/003/016). */
+.context { margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.context:not(:has(> :not([hidden]))) { display: none; }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 2px 0; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.crumbs li + li::before { content: "›"; color: var(--text-muted); padding: 0 8px; }
+.crumbs [aria-current="page"] { font-weight: 600; }
+.exp-nav { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+/* The experiment's views are tabs: one flat strip, the current view underlined, never filled, so a tab never looks like
+   a call to action (G4; path map §3). On a narrow screen the strip keeps one row and scrolls inside itself. */
+.exp-nav ul { display: flex; flex-wrap: nowrap; gap: 0; list-style: none; margin: 0; padding: 0; max-width: 100%; min-width: 0;
+  overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); }
+.exp-nav li + li a { border-left: 1px solid var(--border); }
+.exp-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; white-space: nowrap;
+  font-size: 0.9rem; text-decoration: none; color: var(--text-secondary); border-bottom: 3px solid transparent; }
+.exp-nav a:hover { color: var(--accent); }
+.exp-nav a[aria-current="page"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--text-primary); }
+.exp-nav p { margin: 0; }
+.context .data-line { order: 0; }
+header.app nav a[aria-current="true"] { font-weight: 600; color: var(--text-primary); }
+/* Calls to action: the steps along a path (path map §3). A step that goes somewhere is a link styled as a button, so a
+   new tab and copying still work. One primary per view (filled); secondary ones are outlined. */
+.cta, a.primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px;
+  padding: 0 16px; border: 2px solid var(--accent); border-radius: 6px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.cta.primary, a.primary { background: var(--accent); color: var(--surface-1); }
+.cta.secondary { background: var(--surface-1); color: var(--accent); }
+.cta:hover, a.primary:hover { text-decoration: underline; }
+/* The steps after the answer: the same place on every view, primary first; a line may say why the primary is first. */
+.next-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+.next-steps .why { flex-basis: 100%; margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+@media (max-width: 600px) {
+  .next-steps { flex-direction: column; align-items: stretch; }
+  .cta, a.primary { min-height: 44px; }
+}
+/* A step from one row of a table (open this family, this run): bold, no underline at rest, a target of at least 24 px. */
+.row-action { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px; padding: 2px 4px; margin: -2px -4px;
+  font-weight: 600; text-decoration: none; }
+.row-action::after { content: "\00a0›" / ""; }
+.row-action:hover, .row-action:focus-visible { text-decoration: underline; }
+/* The empty state's routes (UX-008) and the folded choosers once data is open (UX-009). */
+.routes p { margin: 8px 0 4px; }
+.routes ul { margin: 0 0 8px; padding-left: 20px; }
+details.open-other { margin-top: 8px; font-size: 0.9rem; }
+details.open-other > summary { cursor: pointer; color: var(--accent); margin-bottom: 6px; }
+/* The hub (UX-013). */
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-bottom: 16px; }
+.grid-3 .panel { margin: 0; }
+ul.plain { margin: 0; padding-left: 18px; }
+ul.plain li { margin: 4px 0; }
+#server { margin: 0 0 12px; }
+/* Results: the comparison tray sits under the families it is filled from (UX-005). */
+.tray { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 12px 0; }
+.tray h3 { margin: 0 0 4px; }
+#detail h3 { margin-top: 20px; }
+label.check { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; cursor: pointer; }
+.controls label { white-space: nowrap; }
+input[type="number"] { width: 10ch; }
+@media (max-width: 600px) { table.exps .narrow { display: none; } }
+.toc { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; font-size: 0.85rem; }
+.toc ul { display: flex; flex-wrap: wrap; gap: 2px 12px; list-style: none; margin: 0; padding: 0; }
+/* The Data panel once something is open (UX-033): one line, the status and "Open other data"; its heading still names
+   the region for assistive technology. */
+.panel.loaded { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; padding: 6px 16px; }
+.panel.loaded > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.panel.loaded .status { margin: 0; flex: 1 1 auto; }
+.panel.loaded details.open-other { margin: 0; }
+.panel.loaded details.open-other[open] { flex: 1 1 100%; }
+/* A set of controls laid out with its siblings, hidden together when they have nothing to act on (UX-216). */
+.group { display: contents; }
+.muted { color: var(--text-secondary); }
+/* A focused run link in a chart rings its own dot (UX-264): some browsers draw no outline on SVG, and dots sit 9 px apart. */
+svg a.run:focus-visible circle { stroke: var(--focus); stroke-width: 3; }
+svg a.run:focus-visible { outline: none; }
+/* A tab strip wider than the screen fades at the edge with more tabs (UX-268), so it reads as scrollable. */
+.exp-nav ul.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.exp-nav ul.more-left { mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+.exp-nav ul.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+
+/* Show each run (runMarks): a toggle that says whether it is on, and its opacity slider. */
+button.toggle { display: inline-flex; align-items: center; gap: 6px; }
+button.toggle .tick { display: inline-block; width: 1em; height: 1em; line-height: 1em; text-align: center; border: 1px solid var(--text-secondary); border-radius: 3px; font-size: 0.8rem; }
+button.toggle[aria-pressed="true"] { border-color: var(--accent); }
+button.toggle[aria-pressed="true"] .tick { background: var(--accent); border-color: var(--accent); color: var(--surface-1); }
+.run-marks-controls { margin: 8px 0 0; align-items: center; }
+/* a focused run stays fully visible whatever the opacity, with its focus ring (UX-280; CSS beats the attribute) */
+svg g.run-marks:focus-within { opacity: 1; }
+/* the run under the pointer, lit up whole: its dots larger, its line thicker and darker */
+svg g.run-marks g.run.hot circle { r: 4px; stroke: var(--text-primary); stroke-width: 1px; }
+svg g.run-marks g.run.hot path:not(.hit) { stroke-width: 2.5px; stroke: var(--text-secondary); }
+.run-marks-controls .inline { display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.run-marks-controls input[type="range"] { min-width: 0; flex: 1 1 120px; max-width: 200px; }
+.run-marks-controls .inline label { color: var(--text-secondary); font-size: 0.85rem; }
+.run-marks-note { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
+.run-marks-controls output { min-width: 3.5em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* Pinned chart settings (pinOnScroll): fixed at the top while scrolling, over the page, under tooltips. */
+html { scroll-padding-top: calc(var(--pin-h, 0px) + 8px); }
+[data-pin].pinned {
+  position: fixed; top: 0; z-index: 15; box-sizing: border-box; margin: 0; padding: 8px 12px;
+  background: var(--surface-1); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+[data-pin].pinned .run-marks-note { display: none; }   /* still the toggle's description */
+/* compact rows while pinned (UX-303) */
+[data-pin].pinned .controls, [data-pin].pinned.controls { gap: 4px 12px; }
+[data-pin].pinned .run-marks-controls { margin-top: 4px; }
+#tick-label.in-pin { flex-basis: 100%; margin: 0; }
+/* Too tall to pin: the Settings button at the top, and the settings opened as a panel over the page */
+.pin-open {
+  position: fixed; top: 8px; right: 16px; z-index: 15; min-height: 44px; padding: 4px 16px; font-weight: 600;
+  color: var(--accent); background: var(--surface-1); border: 2px solid var(--accent); border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.pin-close { display: none; }
+[data-pin].overlay .pin-close { display: inline-block; margin: 0 0 6px; min-height: 44px; }
+[data-pin].overlay { max-height: 50vh; overflow-y: auto; }

@@ -1,0 +1,15 @@
+# Pre-publish checklist (explorer pages)
+- [ ] Every number in prose comes from a `{{metric}}` placeholder resolved at render time; no verdict is stale; the parity test passes.
+- [ ] `index.json` regenerated after the last edit; every indexed file matches its sha256.
+- [ ] Each view states its unit and denominator; rates show n and an interval.
+- [ ] One filter row; every view responds to every filter, including the time brush.
+- [ ] Empty slice → a designed empty state, not a broken chart.
+- [ ] Light and dark both checked; palette validated; legend present for ≥ 2 series.
+- [ ] 400px width: no horizontal page scroll; wide tables scroll inside their own container.
+- [ ] `<title>` is a 2–4 word name; D3 pinned with SRI; no fetches outside the folder except the pinned D3 CDN.
+- [ ] Exposure: every dataset's keys listed and checked against its whitelist.
+- [ ] Caveats sit beside the view they qualify, not only at the bottom.
+- [ ] Playwright end-to-end over HTTP (`playwright-e2e.md`): PASS with 0 failures on the exact file to publish; the step count is recorded.
+- [ ] The page declares an icon (`<link rel="icon" href="data:…">`); no `/favicon.ico` request.
+- [ ] Every table and chart has a designed empty state (exercised by turning every filter off).
+- [ ] `<meta charset="utf-8">` (and the viewport meta) at the very top of the page; the harness serves `text/html` without a charset, as local servers do.

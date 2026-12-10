@@ -1,0 +1,52 @@
+{
+  "files": {
+    "../../.claude/agents/axiom-auditor.md": "dda5205631220f35f0ce5bf801cabab98a3d20bba930b935b9c5c49577756bee",
+    "../../.claude/agents/counterexample-hunter.md": "391874dc0baedd68601f2aa6b20ac6b5d1e0243fad3cc823aaf3d6cc911bd31d",
+    "../../.claude/agents/engine-advisor.md": "bb39800250eed010b4af17ab42cdedc2c448bd12385561a4cf88bf2507d1d62f",
+    "../../.claude/agents/fidelity-auditor.md": "25e4b15fb2b32943d77cf588c69a8d1fe3abad75d208d8b5e923f2e5023b89fd",
+    "../../.claude/agents/lean-prover.md": "3bc246bacb2816b2f03b78a0cc6bf8af2e31ce94500bd10685fc294d1e0a0567",
+    "../../.claude/agents/logic-articulator.md": "bba2e97fba8b4b2a5aad9c561112ec8941ab6ae512b6126d6d0d103d8c1973d7",
+    "../../.claude/agents/proof-strategist.md": "0aa75842d11734fc3b65e796d59ec961a7bf565ad8f146fc31c4bc331cf99282",
+    "../../.claude/agents/statement-formalizer.md": "6b12eff0e1a763e3fd3d72d97c200f42a5f9af9f240a59b5b79c38d308eda4bb",
+    "../../.claude/agents/tactic-planner.md": "1440debeef4a713a2712349d3a895a76c2ebaa39e6a19aa83c6c3c156c9bf1cd",
+    "../../.github/agents/axiom-auditor.agent.md": "987105ef216b45465af532ee762d959256ef8b20d75a6c22dfa6f5e55a4d13df",
+    "../../.github/agents/counterexample-hunter.agent.md": "877ee31b57ad313a8958b3c1f85bb86290427bc6558e4770fc6ba2e284948c59",
+    "../../.github/agents/engine-advisor.agent.md": "f38b71768b961b9443aa7dbff267fbdc8dc72fe6bc9c352f14540455666733dd",
+    "../../.github/agents/fidelity-auditor.agent.md": "b361fff313a4c4c6f5e1b7da4abeaadd3f095389fae4bf318db6c03cc38608d1",
+    "../../.github/agents/lean-prover.agent.md": "133535cefa1f1a7d31f84bb21ce58f3f06d099ad1265b4673918c98592f1da8c",
+    "../../.github/agents/logic-articulator.agent.md": "b42097b1764023c7c1e766e6e94a40096965b3af981af0f4166943931115e711",
+    "../../.github/agents/proof-strategist.agent.md": "fc4ff1b76d24db40b2c783ac0f616b4c4f552c72986e611881d1b44e5360641a",
+    "../../.github/agents/statement-formalizer.agent.md": "b9562d0fa89517c439c43136b7ea7cb28aa761b07faa686a100cf8587f6437cf",
+    "../../.github/agents/tactic-planner.agent.md": "94fe9b376b0c8c97d53a5b256b79a0584f0624fd762b7fd7de765513f24fca94",
+    "../../.goose/recipes/axiom-auditor.yaml": "a0413f34cd6846db73705d111b7a63d5efcf0dd22c0204e9d6640b864e78ae06",
+    "../../.goose/recipes/counterexample-hunter.yaml": "b878c8c74e610f8c35f514544f340bc8735c8508b3325ddf563b1aee990cf0aa",
+    "../../.goose/recipes/engine-advisor.yaml": "05bfc5c5206e9a86918243ddcbef1c3e4d55008465847f91e3254724666af86d",
+    "../../.goose/recipes/fidelity-auditor.yaml": "58ba0037b03502091f145ba5837520eeffdf9d814cf59274280ae7433413ee86",
+    "../../.goose/recipes/lean-prover.yaml": "c786edb87a884c8f7ef3934bcc0bba00dda78e6adb882fe887b9b85b8ad22190",
+    "../../.goose/recipes/logic-articulator.yaml": "4da934fa72de539ae53a3b8994df3a2d8e65fe05d398834f3d26b4e9054e4a9e",
+    "../../.goose/recipes/proof-strategist.yaml": "d4f130991dbddb5329080d9a4a1e9bb128ce46578368e1127e5219c176f79752",
+    "../../.goose/recipes/statement-formalizer.yaml": "dba79e4cf8ec220f7e45087824da7b0b2db202a3ae97d8d94a45296aa3e1b5aa",
+    "../../.goose/recipes/tactic-planner.yaml": "0dfa16bb68676ad4d2e225e914156a067330de928477b2529d7d74a394dfbc86",
+    "docs/charter/03-decisions.md": "9c7ae760021b71b7653d179d22c7c64e7c05510e74ed7cc4513713e96aa73d74",
+    "docs/charter/decisions-summary.md": "cc3ff6157655caa3acd51b713a9bfcf863df1fb195a21a89a8f516a9dfb3499c",
+    "docs/kernel-gate.md": "be6e41210ed50df3baa246001be0d5e79d592bc1568c38b54cfd5b0acdcf8a04",
+    "docs/lean-version-governance.md": "d6ce7fa9fdd7ca628e57762b833145ddcf83b74b9f7e3fb18195f70268f3f34a",
+    "references/object-logics.json": "ddf222a7dc9248d6157da13b83799f73359211e7c09fe5dc7f5efe51a094edfd",
+    "references/prover-engines.json": "52659e681d465280f04d2e7eca37331239cbfde18f7a3230c469aaf114fe63ec",
+    "references/schemas/counterexample-log.schema.json": "dc40d5f79e7450c18ecee4e8967c0f59f87017269989dadbf3cfc077cfa3296a",
+    "references/schemas/fidelity-record.schema.json": "06a7f6b20573ed25279fc793713679489d20684a60c11a72d346ad738fc79560",
+    "references/schemas/gax-record.schema.json": "d9e547688a14ab996126bc0a09b78248589fb412b4e2a483ddc8c1fe79ed84bc",
+    "references/schemas/object-logics.schema.json": "cad405d47403fea0aca5b76c95bd5198df331aa960959089c71e8a56beaa583d",
+    "references/schemas/prover-engines.schema.json": "ebda842d0203d4e7fe609900c0d8c53faa636f4d10258ef778989b03cfe3b08c"
+  },
+  "mathagents_version": "1.4.0.dev0",
+  "harness_sha256": "58ae2594ad369eb944e637381d4d993306e1df0b9d2bedb7da79ee4a4621f175",
+  "surfaces": {
+    "surfaces": [
+      "claude",
+      "goose"
+    ],
+    "agentteams": "1.4.4 (vcs-pin 5c2d1ac7e18b)",
+    "goose_tool_map": "1.37.0"
+  }
+}

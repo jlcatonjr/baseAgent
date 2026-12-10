@@ -1,0 +1,142 @@
+{
+ "schema": "baseagent-experiment/v1",
+ "id": "20261030-000000-synthetic-exp1-controls-v99",
+ "name": "SYNTHETIC Experiment 1 controls v99-synthetic",
+ "question": null,
+ "tags": [
+  "imported",
+  "exp1",
+  "controls",
+  "synthetic"
+ ],
+ "notes": "SYNTHETIC: invented values in the shape of Experiment 1's files; they describe no result. Imported by python -m baseagent.analytics.adapters.exp1 controls.",
+ "study": "exp1-synthetic",
+ "supersedes": null,
+ "started": "2026-10-30T00:00:00Z",
+ "spec": {
+  "target": "adapter:exp1:controls",
+  "model": "exp1-cda"
+ },
+ "design": {
+  "steps": 5,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   100001,
+   100002,
+   100003,
+   100004,
+   100005,
+   100006,
+   100007,
+   100008,
+   100009,
+   100010,
+   100011,
+   100012,
+   100013,
+   100014,
+   100015,
+   100016,
+   100017,
+   100018,
+   100019,
+   100020,
+   100021,
+   100022,
+   100023,
+   100024,
+   100025
+  ],
+  "kind": "rows",
+  "levels": [
+   "model"
+  ],
+  "params": {}
+ },
+ "code": {
+  "package": "exp1-harness",
+  "version": "synthetic",
+  "commit": "8888888888888888888888888888888888888888",
+  "ref": null,
+  "dirty": null,
+  "identity": "6666666666666666666666666666666666666666666666666666666666666666",
+  "files": {
+   "driver": "0000000000000000000000000000000000000000000000000000000000000000",
+   "prompts": "1111111111111111111111111111111111111111111111111111111111111111",
+   "config": "2222222222222222222222222222222222222222222222222222222222222222",
+   "screen02.py": "3333333333333333333333333333333333333333333333333333333333333333",
+   "diagnostics02.py": "4444444444444444444444444444444444444444444444444444444444444444",
+   "run_controls02.py": "5555555555555555555555555555555555555555555555555555555555555555",
+   "baseagent/model.py": "7777777777777777777777777777777777777777777777777777777777777777"
+  }
+ },
+ "host": {
+  "id": "exp1-58190d28860d",
+  "system": "synthetic",
+  "machine": "unknown",
+  "python": "synthetic"
+ },
+ "release": null,
+ "source": {
+  "adapter": "exp1",
+  "kind": "controls",
+  "version": "v99-synthetic",
+  "synthetic": true,
+  "files": [
+   {
+    "path": "controls_v99.json",
+    "sha256": "6ec3ae040dcb2a4bf865e4a2750a257faaef354e74767092b959b3cdd0a6b873",
+    "bytes": 2077
+   },
+   {
+    "path": "controls_v99_runs.jsonl.gz",
+    "sha256": "864314daf8c30ca5ffbcd710ecfd877da63ee7fab732fa3703586eb8ee5229c9",
+    "bytes": 41543
+   },
+   {
+    "path": "regression_v98_v99.json",
+    "sha256": "863b9f19c4b1d330ca814e1a0b74b292753d3b9c2532e493a4325483ce6cd13a",
+    "bytes": 45
+   },
+   {
+    "path": "events_v99/symmetric_ZI-C_Q5_g5_100001.jsonl.gz",
+    "sha256": "585cdeb04b4ba11af03914246681d0898f2f809c39330e06211534f3221f2240",
+    "bytes": 1390
+   },
+   {
+    "path": "events_v99/symmetric_ZIP_Q5_g5_100001.jsonl.gz",
+    "sha256": "bbb99f4f5faf3672e6219c7a2381a7b9aa5544288d6744d0bd62c9ec3fb07c47",
+    "bytes": 1602
+   },
+   {
+    "path": "turn_paths_v99.json",
+    "sha256": "b3e35406942c014cb5e106abd0795e530e3fcded5ae402a63065e9a9826e6bd1",
+    "bytes": 104068
+   }
+  ],
+  "dropped": [
+   "wealth",
+   "violation_detail"
+  ],
+  "nonfinite_to_null": 0,
+  "timing": "the source records no start or wall time: started is the runs file's modification time, wall_s is 0",
+  "summary": {
+   "mode": "synthetic",
+   "seeds": "100001..",
+   "runs_per_cell": 25,
+   "tuning": null,
+   "analysis_frozen": null,
+   "violations_total": 0
+  },
+  "turn_paths": {
+   "path": "turn_paths_v99.json",
+   "sha256": "b3e35406942c014cb5e106abd0795e530e3fcded5ae402a63065e9a9826e6bd1",
+   "bytes": 104068,
+   "turns": 60,
+   "runs_with_paths": 30,
+   "runs_without_paths": 70,
+   "config_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+  }
+ }
+}

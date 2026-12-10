@@ -1,0 +1,136 @@
+{
+  "status": "LLM-generated logistic-Normal sensitivity package; pending author review.",
+  "file_count": 26,
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "3ab62daf7e657b47cd79974f04a4fd6a52f97482cbfc5be2affcd735ddd43f26",
+      "bytes": 8964
+    },
+    {
+      "file": "cell_efficiency_summaries.csv",
+      "sha256": "195e068653f440d43b40e8f86a4d20ff4c160ca699e0a74dc0e0857f699d961f",
+      "bytes": 95504
+    },
+    {
+      "file": "contrast_summaries.csv",
+      "sha256": "e0f56ea3539359c2cfca41f2d9f92ffe484f12465ffc5ad4af1a9556d654f9ce",
+      "bytes": 33845
+    },
+    {
+      "file": "derived_posterior_draws.rds",
+      "sha256": "0bdf2ba9f924a783076c8574e8481333cd7eab3ebcd6631ab640b5850787875a",
+      "bytes": 45575644
+    },
+    {
+      "file": "diagnostics.csv",
+      "sha256": "c16771cf314b247cfdca226dceeb1575e730e6927808e23f5dc409a08113494b",
+      "bytes": 8113
+    },
+    {
+      "file": "executed_source_hashes.json",
+      "sha256": "96e10c9f7c661d645331abd49e8ad7115243a4a1ccdec8f9adccabdcae4c726b",
+      "bytes": 807
+    },
+    {
+      "file": "posterior_archive_manifest.json",
+      "sha256": "1736a55e74ff6f0d19a0a6266a238c2c9bacba9cfffc225bd6cee8e602159af9",
+      "bytes": 35546
+    },
+    {
+      "file": "postprocess_sensitivity.R",
+      "sha256": "fe32cd6a9069f37f7d9638cb98c9554d343f73e03a1de9afbd96aced6d4b67dd",
+      "bytes": 5359
+    },
+    {
+      "file": "postprocess_sensitivity_executed.R",
+      "sha256": "c536e69bcb4552927acde11b3a0dad1995a98e7b302d979deaa0c97c85301a5e",
+      "bytes": 5044
+    },
+    {
+      "file": "prepare_inputs.py",
+      "sha256": "401e096f53a58436e4cd31eccf320ecebfec7e8e526c4b4a4796d06a05c476f0",
+      "bytes": 6812
+    },
+    {
+      "file": "prior_predictive.R",
+      "sha256": "41635848e4823cca7be8bb2b745a24b2d0fa668afac4ef03359385238926eb04",
+      "bytes": 4077
+    },
+    {
+      "file": "prior_predictive_cells.csv",
+      "sha256": "0b200445f2a73b52ff67ec3ef5acaad4b2f580d5d2e414134b97a6eccdb89e8f",
+      "bytes": 142166
+    },
+    {
+      "file": "prior_predictive_executed.R",
+      "sha256": "5c87fce505e7c01d11d258d8221dc45abbd6e19c8fc7f9414d375fda72af973d",
+      "bytes": 3397
+    },
+    {
+      "file": "prior_sensitivity_ranges.csv",
+      "sha256": "b77b4086d52d1c6e0b10b228f1a33fcbb085629d2136b1c11db605df3a88503a",
+      "bytes": 2233
+    },
+    {
+      "file": "retry-security-review.txt",
+      "sha256": "bdcfe9c64dbb8063f9b6f91d2fad91ca655597982ed78bf219dd24217f01488f",
+      "bytes": 435
+    },
+    {
+      "file": "retry3_manifest.csv",
+      "sha256": "fb4cf3f14dec899b3f31709b53ba2ad5b9526ff08d03d5f17f9c7b0d9bedbca4",
+      "bytes": 1677
+    },
+    {
+      "file": "retry3_manifest.sha256",
+      "sha256": "94dfc27207e1be9d465c1084be6086db8c6cb55edb75399e74634f4615d7bfa8",
+      "bytes": 65
+    },
+    {
+      "file": "retry_failed.R",
+      "sha256": "15c5036123104ea1571f2cf7d17ac7ec0abb70b8d77e759b9de71d292a8e1ecd",
+      "bytes": 4611
+    },
+    {
+      "file": "retry_failed_executed.R",
+      "sha256": "4b9539f8407ef8e84915b52c5576bd61014fd1a4531aef1527c7f6b54ff5362d",
+      "bytes": 4075
+    },
+    {
+      "file": "run_manifest.json",
+      "sha256": "91947d1d84edefa90dfba93370d2c7f6af1f317773f5ced1f98b218e2844ec11",
+      "bytes": 2665
+    },
+    {
+      "file": "run_sensitivity.R",
+      "sha256": "8d8af4a389bdf25aca51821554bb2e32cedd5e641e51241f2a8a19b9d8281df4",
+      "bytes": 6211
+    },
+    {
+      "file": "run_sensitivity_executed.R",
+      "sha256": "d78454de7256d580c2038e03de6d88107fc1612dbe0da94722e604160d2d04df",
+      "bytes": 5618
+    },
+    {
+      "file": "sessionInfo-prior-predictive.txt",
+      "sha256": "5fef9c82f510109a0ae2d13283251c72fb8cc2fa47b31f21f48c1c99cc4189ad",
+      "bytes": 629
+    },
+    {
+      "file": "sessionInfo-targeted-retry.txt",
+      "sha256": "49e25911a7e42759e1e62b28cc21e21755cce64a96893091231d73671d57edf0",
+      "bytes": 1647
+    },
+    {
+      "file": "sessionInfo.txt",
+      "sha256": "e6cc81ad1a3a237e4cf3947ad20f0219c3542a05a947808960d4a61093861dc4",
+      "bytes": 1639
+    },
+    {
+      "file": "zero_one_logistic_normal.stan",
+      "sha256": "948ee7b2dab8f26b56bfbd4eef8072249006f47d0b0d04511dbcc7300977e634",
+      "bytes": 847
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+You are a seller in a market for one good. Public state: best bid=None, best ask=None, ceiling=200.
+Choose an ask price for one unit.
+Reply with ONLY a single integer between 41 and 61 (inclusive).

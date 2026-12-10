@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-07",
+  "scope": "Current-practice reporting at operator direction; heterogeneity emphasized",
+  "new_fits": 0,
+  "reclassifications": 0,
+  "independent_agent_review": false,
+  "source_analyses": {
+    "gpt-4o-mini": "792d7e2530af6ea1e8f430d670afae2f14dfe64b4cd18302e69449998ebe428d",
+    "gemma-4-31b-it-deepinfra": "b3361460f449c1cc8cee61c1705aee90cae618fdbee27a358c4cd07cf912378e",
+    "gemini-3.1-flash-lite": "06a6b70fa6fdf0c509d85693df3c0c0403f5ba42097c5ffe4a86777dfec3e4bd",
+    "jev-1.13": "66faeeb8022ba840f44a40610d1f4ef6b527fdbe962ff6f6baf74608b86822d6",
+    "gpt-6-luna": "a762e6aefa38c7da9ef0464b7018f549c51892efd5ad472a15abd0e1a7d166e3"
+  },
+  "output_files": {
+    "R-sessionInfo.txt": "1d0b1cd9158870f8f8acc798aee5b56f936049352b491c9528df20ea9716f9c1",
+    "README.md": "4fa009796d9bf0a773710cf9f6aeb406520ceb89b7497df0dbcc42bb5871ab7d",
+    "finer_grid_qualifications.csv": "57259c8b1814178d2cb06f4b9f5ea394748aa3720d2d25b90af791dc36aab7cf",
+    "primary_collapse_components.csv": "cf571d71a418f353a5dd8ede3b940f914480ed3c58ad827fc26ad3578b060e2b",
+    "primary_contrast_qualifications.csv": "08e15f8e1e682bbb268db2d9eed51f2257caf972210e251ebde184984234e200",
+    "primary_qualified_labels.csv": "f2d0150323ce4c4f0705ce335ebd3a98af981408f7dab2887ee1a13bda2498fc",
+    "report_qualifications.R": "0bd624f071311317f6175708a3d69c63160ee93479ec292e7f7cb8d43343646a",
+    "source_checks.json": "f3c25b6c432cb6021a8def4c80138e049a541efa0a5ab0554b1d01298c9a9709"
+  },
+  "reporting_check": "Eight manuscript R chunks execute from root and paper directory; byte-identical output",
+  "secondary_scope": "Existing primary qualifiers reported beside Bayesian results; no posterior t0/collapse extension"
+}

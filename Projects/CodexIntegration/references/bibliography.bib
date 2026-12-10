@@ -1,0 +1,126 @@
+% Bibliography — CodexIntegration (baseAgent: OpenAI Codex CLI integration research)
+% Companion to 01-codex-integration-research.md.
+%
+% Verification legend (see the note on each entry):
+%   PRIMARY = source code / spec | DOCS = official vendor documentation
+%   RESOLVER_CHECK=PASS    = URL returned HTTP 200 (curl -L) in a recorded check
+%   RESOLVER_CHECK=PENDING = URL not yet fetched; do not cite until confirmed
+%
+% Provenance: the sources were fetched 2026-09-29 by @research-analyst via curl. The
+% learn.chatgpt.com docs pages are client-rendered HTML, so their Markdown twins (<url>.md) were
+% fetched instead. developers.openai.com/codex URLs 308-redirect to learn.chatgpt.com/docs; the
+% canonical post-redirect URLs are recorded below.
+%
+% Resolver status: @reference-manager has no network tool. Resolver results below are the
+% orchestrator's curl -L checks of 2026-09-29 (recorded as orchestrator-verified), relayed to
+% @reference-manager; they were not independently re-run by @reference-manager. Token spot-checks
+% are counts of literal strings in the fetched Markdown twin, as reported by the orchestrator.
+% Per-entry content summaries are as reported by @research-analyst.
+%
+% Correction log (2026-09-29): CodexConfigReference URL corrected from
+% https://learn.chatgpt.com/docs/config-reference (Markdown twin returned HTTP 404 per orchestrator
+% curl) to https://learn.chatgpt.com/docs/config-file/config-reference (listed in
+% learn.chatgpt.com/docs/llms.txt, section "Config File"). The corrected URL and CodexConfigBasic
+% were then confirmed HTTP 200 by orchestrator curl -L (2026-09-29), and the content attributed to
+% CodexConfigReference was re-confirmed against the corrected page (see its note).
+%
+% Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
+% human to confirm, NOT proof. Vendor docs change without notice — re-check before quoting.
+
+% ---------------------------------------------------------------------------
+% Codex CLI official documentation (learn.chatgpt.com/docs)
+% ---------------------------------------------------------------------------
+
+@misc{CodexAgentsMd,
+  author       = {{OpenAI}},
+  title        = {Codex docs: AGENTS.md (custom instructions)},
+  howpublished = {learn.chatgpt.com},
+  url          = {https://learn.chatgpt.com/docs/agent-configuration/agents-md},
+  note         = {DOCS. Accessed 2026-09-29 (Markdown twin fetched via curl by @research-analyst;
+                  HTML page is client-rendered). Discovery order: override, then AGENTS.md, then
+                  fallback, one file per directory; project_doc_max_bytes is 32 KiB combined.
+                  RESOLVER_CHECK=PASS (orchestrator curl -L 2026-09-29 of agents-md.md, HTTP 200;
+                  token spot-check: "AGENTS.override.md" x9, "project_doc_max_bytes" x3).}
+}
+
+@misc{CodexSubagents,
+  author       = {{OpenAI}},
+  title        = {Codex docs: Subagents / custom agents},
+  howpublished = {learn.chatgpt.com},
+  url          = {https://learn.chatgpt.com/docs/agent-configuration/subagents},
+  note         = {DOCS. Accessed 2026-09-29 (Markdown twin fetched via curl by @research-analyst;
+                  HTML page is client-rendered). Custom agents in .codex/agents/*.toml; required
+                  fields name, description, developer_instructions; sandbox inheritance; docs state
+                  the format may evolve. RESOLVER_CHECK=PASS (orchestrator curl -L 2026-09-29 of
+                  subagents.md, HTTP 200; token spot-check: ".codex/agents" x8,
+                  "developer_instructions" x8).}
+}
+
+@misc{CodexSkills,
+  author       = {{OpenAI}},
+  title        = {Codex docs: Build skills},
+  howpublished = {learn.chatgpt.com},
+  url          = {https://learn.chatgpt.com/docs/build-skills},
+  note         = {DOCS. Accessed 2026-09-29 (Markdown twin fetched via curl by @research-analyst;
+                  HTML page is client-rendered). Skills live at .agents/skills/<name>/SKILL.md.
+                  RESOLVER_CHECK=PASS (orchestrator curl -L 2026-09-29 of build-skills.md, HTTP 200;
+                  no token spot-check reported).}
+}
+
+@misc{CodexConfigReference,
+  author       = {{OpenAI}},
+  title        = {Codex docs: Configuration reference},
+  howpublished = {learn.chatgpt.com (docs section "Config File")},
+  url          = {https://learn.chatgpt.com/docs/config-file/config-reference},
+  note         = {DOCS. URL corrected 2026-09-29: the previously recorded path /docs/config-reference
+                  returned HTTP 404 (orchestrator curl); corrected path taken from
+                  learn.chatgpt.com/docs/llms.txt, section "Config File". RESOLVER_CHECK=PASS
+                  (orchestrator curl -L 2026-09-29 of .../config-file/config-reference.md, HTTP 200).
+                  Content re-confirmed on the corrected page (orchestrator, line refs in the Markdown
+                  twin): l.17 provider, notification and telemetry settings belong in user config,
+                  not project-local .codex/config.toml; l.87 approval_policy: "untrusted is
+                  unsupported, and on-failure is deprecated; use on-request for interactive runs or
+                  never for non-interactive runs"; granular policy supported. Sandbox-mode values
+                  were not among the re-confirmed items; check before quoting them.}
+}
+
+@misc{CodexConfigBasic,
+  author       = {{OpenAI}},
+  title        = {Codex docs: Config basics},
+  howpublished = {learn.chatgpt.com (docs section "Config File")},
+  url          = {https://learn.chatgpt.com/docs/config-file/config-basic},
+  note         = {DOCS. Added 2026-09-29 on orchestrator report. RESOLVER_CHECK=PASS (orchestrator
+                  curl -L 2026-09-29 of .../config-file/config-basic.md, HTTP 200). Content confirmed
+                  (orchestrator, line refs in the Markdown twin): l.24 project .codex/config.toml
+                  files are layered root to cwd, closest wins, "trusted projects only"; l.37 marking a
+                  project untrusted skips project-scoped .codex/ layers (config, hooks, rules); l.99
+                  web search defaults to a cached index, and --yolo/full-access defaults it to live
+                  results.}
+}
+
+@misc{CodexApprovalsSecurity,
+  author       = {{OpenAI}},
+  title        = {Codex docs: Agent approvals and security},
+  howpublished = {learn.chatgpt.com},
+  url          = {https://learn.chatgpt.com/docs/agent-approvals-security},
+  note         = {DOCS. Accessed 2026-09-29 (Markdown twin fetched via curl by @research-analyst;
+                  HTML page is client-rendered). Auto preset defaults; protected paths .git,
+                  .agents, .codex. RESOLVER_CHECK=PASS (orchestrator curl -L 2026-09-29 of
+                  agent-approvals-security.md, HTTP 200; no token spot-check reported).}
+}
+
+% ---------------------------------------------------------------------------
+% Codex CLI source code (openai/codex)
+% ---------------------------------------------------------------------------
+
+@misc{CodexAgentsMdSource,
+  author       = {{OpenAI}},
+  title        = {openai/codex: codex-rs/core/src/agents_md.rs (main branch)},
+  howpublished = {GitHub},
+  url          = {https://github.com/openai/codex/blob/main/codex-rs/core/src/agents_md.rs},
+  note         = {PRIMARY. Accessed 2026-09-29 (fetched via curl by @research-analyst). Main-branch
+                  source: AGENTS.md loading is skipped for untrusted projects; combined byte budget.
+                  Main branch is unpinned; tagged release rust-v0.159.0 may differ — pin a commit
+                  or tag before quoting. RESOLVER_CHECK=PASS (orchestrator curl -L 2026-09-29,
+                  HTTP 200; no token spot-check reported).}
+}

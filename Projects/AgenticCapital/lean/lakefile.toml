@@ -1,0 +1,15 @@
+name = "zitcheck"
+defaultTargets = ["AgenticCapital", "AgenticCapitalWIP"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "AgenticCapital"
+
+# Open work: theorem stubs and partial proofs (mathAgents instance rule, D35). `sorry` is tolerated here as an
+# open marker; AgenticCapital (the proved library) must never import it.
+[[lean_lib]]
+name = "AgenticCapitalWIP"

@@ -1,0 +1,10 @@
+[package]
+name = "wt-limits"
+version = "0.1.0"
+edition = "2021"
+
+# Acceptance gate: proves wasmtime resource limits (fuel + memory) stop a runaway / memory-bomb guest.
+# Build+run in a writable CARGO_HOME:
+#   CARGO_HOME=$TMPDIR/cargohome cargo run --release
+[dependencies]
+wasmtime = "48"

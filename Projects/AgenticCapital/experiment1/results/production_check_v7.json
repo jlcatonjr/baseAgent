@@ -1,0 +1,160 @@
+{
+ "settings": "analysis defaults: B = 9999, seed 20261001",
+ "target": 0.00625,
+ "draws": 2000,
+ "scenarios": [
+  {
+   "name": "C1 efficiency, gap +0.02",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 13,
+   "rate": 0.0065,
+   "upper95": 0.010314468121596716,
+   "outcomes": {
+    "unresolved": 0.9905,
+    "FALSE": 0.0065,
+    "materially higher": 0.003
+   }
+  },
+  {
+   "name": "C1 efficiency, gap +0.02, 120 runs",
+   "n": 120,
+   "draws": 2000,
+   "false_claims": 10,
+   "rate": 0.005,
+   "upper95": 0.00846634820551852,
+   "outcomes": {
+    "unresolved": 0.9905,
+    "FALSE": 0.005,
+    "materially higher": 0.0045
+   }
+  },
+  {
+   "name": "C1 efficiency, gap -0.02",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 12,
+   "rate": 0.006,
+   "upper95": 0.009703194529571085,
+   "outcomes": {
+    "unresolved": 0.9875,
+    "FALSE": 0.006,
+    "materially lower": 0.0065
+   }
+  },
+  {
+   "name": "C1 efficiency, gap 0 (directions false)",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 0,
+   "rate": 0.0,
+   "upper95": 0.0014967448951882837,
+   "outcomes": {
+    "equivalent": 1.0
+   }
+  },
+  {
+   "name": "C3 efficiency, gap +0.02",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 7,
+   "rate": 0.0035,
+   "upper95": 0.006563954853350077,
+   "outcomes": {
+    "unresolved": 0.9945,
+    "FALSE": 0.0035,
+    "materially higher": 0.002
+   }
+  },
+  {
+   "name": "C3 efficiency, gap -0.02",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 12,
+   "rate": 0.006,
+   "upper95": 0.009703194529571085,
+   "outcomes": {
+    "unresolved": 0.989,
+    "materially lower": 0.005,
+    "FALSE": 0.006
+   }
+  },
+  {
+   "name": "C2 price error, gap +2",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 13,
+   "rate": 0.0065,
+   "upper95": 0.010314468121596716,
+   "outcomes": {
+    "unresolved": 0.991,
+    "materially higher": 0.0025,
+    "FALSE": 0.0065
+   }
+  },
+  {
+   "name": "C4 price error, gap +2",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 16,
+   "rate": 0.008,
+   "upper95": 0.012125364173913439,
+   "outcomes": {
+    "unresolved": 0.9905,
+    "FALSE": 0.008,
+    "materially higher": 0.0015
+   }
+  },
+  {
+   "name": "C7 two LLM cells, gap +0.02",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 12,
+   "rate": 0.006,
+   "upper95": 0.009703194529571085,
+   "outcomes": {
+    "unresolved": 0.9905,
+    "FALSE": 0.006,
+    "materially higher": 0.0035
+   }
+  },
+  {
+   "name": "C5 price error, gap 0",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 16,
+   "rate": 0.008,
+   "upper95": 0.012125364173913439,
+   "outcomes": {
+    "unresolved": 0.992,
+    "FALSE": 0.008
+   }
+  },
+  {
+   "name": "C5 price error, gap -4.99",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 6,
+   "rate": 0.003,
+   "upper95": 0.00591255200189675,
+   "outcomes": {
+    "adds (centering only)": 0.492,
+    "adds": 0.505,
+    "FALSE": 0.003
+   }
+  },
+  {
+   "name": "C8 GD against the informed controls (GD included)",
+   "n": 60,
+   "draws": 2000,
+   "false_claims": 5,
+   "rate": 0.0025,
+   "upper95": 0.005249275286933494,
+   "outcomes": {
+    "not shown": 0.9975,
+    "FALSE": 0.0025
+   }
+  }
+ ],
+ "seconds": 580.4398121833801
+}

@@ -1,0 +1,24 @@
+You are a seller in a market for one good. Public state: best bid=None, best ask=None, ceiling=200.
+Choose an ask price for one unit.
+ask 41
+ask 42
+ask 43
+ask 44
+ask 45
+ask 46
+ask 47
+ask 48
+ask 49
+ask 50
+ask 51
+ask 52
+ask 53
+ask 54
+ask 55
+ask 56
+ask 57
+ask 58
+ask 59
+ask 60
+ask 61
+Reply with ONLY the price you choose.

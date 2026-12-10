@@ -1,0 +1,393 @@
+{
+ "cells": {
+  "call|ZI-C": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 0,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.40282570792704187,
+    "excess_kurtosis": -0.5622970050839378,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      5,
+      8,
+      23,
+      32,
+      29,
+      31,
+      38,
+      21,
+      10,
+      3
+     ],
+     "hi": 0.575,
+     "lo": 0.23431372549019608
+    },
+    "largest_gap": {
+     "from": 0.540686274509804,
+     "runs_above": 3,
+     "runs_below": 197,
+     "share_of_range": 0.07625899280575514,
+     "to": 0.5666666666666667
+    },
+    "max": 0.575,
+    "mean": 0.4049485294117647,
+    "median": 0.4107843137254902,
+    "min": 0.23431372549019608,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.01344803240269005,
+    "q10": 0.3142156862745098,
+    "q90": 0.49411764705882344,
+    "sd": 0.06943941696816532,
+    "skew": -0.020090331010033578
+   }
+  },
+  "call|ZI-U": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 0,
+    "at_or_below_lower": 62,
+    "bimodality_coefficient": 0.3536788606908085,
+    "excess_kurtosis": -0.09872019619308459,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      6,
+      10,
+      24,
+      43,
+      42,
+      32,
+      19,
+      17,
+      5,
+      2
+     ],
+     "hi": 0.30049019607843136,
+     "lo": -0.17107843137254902
+    },
+    "largest_gap": {
+     "from": 0.24362745098039218,
+     "runs_above": 2,
+     "runs_below": 198,
+     "share_of_range": 0.09251559251559242,
+     "to": 0.2872549019607843
+    },
+    "max": 0.30049019607843136,
+    "mean": 0.04401470588235294,
+    "median": 0.03774509803921569,
+    "min": -0.17107843137254902,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.0011508497733815758,
+    "q10": -0.057352941176470586,
+    "q90": 0.17009803921568628,
+    "sd": 0.08944797040547554,
+    "skew": 0.20568532988639046
+   }
+  },
+  "harness|ZI-C": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 0,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.40094507069794133,
+    "excess_kurtosis": 1.2497626670913915,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      2,
+      2,
+      3,
+      4,
+      19,
+      29,
+      36,
+      55,
+      37,
+      13
+     ],
+     "hi": 0.9941176470588236,
+     "lo": 0.9053921568627452
+    },
+    "largest_gap": {
+     "from": 0.9098039215686274,
+     "runs_above": 198,
+     "runs_below": 2,
+     "share_of_range": 0.1325966850828726,
+     "to": 0.9215686274509803
+    },
+    "max": 0.9941176470588236,
+    "mean": 0.9655539215686274,
+    "median": 0.9676470588235293,
+    "min": 0.9053921568627452,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.02290318927307293,
+    "q10": 0.9455882352941176,
+    "q90": 0.9823529411764707,
+    "sd": 0.01562416190113557,
+    "skew": -0.8498644113531153
+   }
+  },
+  "harness|ZIP": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 2,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.47055200098012057,
+    "excess_kurtosis": 0.7366188770470723,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      3,
+      4,
+      3,
+      10,
+      11,
+      25,
+      34,
+      43,
+      34,
+      33
+     ],
+     "hi": 1.0,
+     "lo": 0.6490196078431373
+    },
+    "largest_gap": {
+     "from": 0.6509803921568628,
+     "runs_above": 198,
+     "runs_below": 2,
+     "share_of_range": 0.08240223463687153,
+     "to": 0.6799019607843138
+    },
+    "max": 1.0,
+    "mean": 0.8905098039215686,
+    "median": 0.9004901960784313,
+    "min": 0.6490196078431373,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.009208019869633812,
+    "q10": 0.7911764705882354,
+    "q90": 0.9730392156862745,
+    "sd": 0.072400654658146,
+    "skew": -0.883066803685721
+   }
+  },
+  "kevin_cda|GD": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 7,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.4637624869484425,
+    "excess_kurtosis": 0.8510447009742919,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      1,
+      2,
+      2,
+      6,
+      15,
+      20,
+      34,
+      33,
+      62,
+      25
+     ],
+     "hi": 1.0,
+     "lo": 0.9352941176470588
+    },
+    "largest_gap": {
+     "from": 0.9352941176470588,
+     "runs_above": 199,
+     "runs_below": 1,
+     "share_of_range": 0.1969696969696963,
+     "to": 0.9480392156862745
+    },
+    "max": 1.0,
+    "mean": 0.9816544117647058,
+    "median": 0.9838235294117647,
+    "min": 0.9352941176470588,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.024087829562445914,
+    "q10": 0.9651960784313726,
+    "q90": 0.9941176470588236,
+    "sd": 0.011701458795496106,
+    "skew": -0.8984391215416453
+   }
+  },
+  "kevin_cda|TAKE": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 0,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.38051441104655936,
+    "excess_kurtosis": -0.205496658022692,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      1,
+      10,
+      8,
+      22,
+      36,
+      40,
+      36,
+      30,
+      13,
+      4
+     ],
+     "hi": 0.9549019607843137,
+     "lo": 0.8004901960784313
+    },
+    "largest_gap": {
+     "from": 0.8004901960784313,
+     "runs_above": 199,
+     "runs_below": 1,
+     "share_of_range": 0.11111111111111142,
+     "to": 0.8176470588235294
+    },
+    "max": 0.9549019607843137,
+    "mean": 0.8857745098039216,
+    "median": 0.8867647058823529,
+    "min": 0.8004901960784313,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.00033113219524085136,
+    "q10": 0.8480392156862745,
+    "q90": 0.9225490196078431,
+    "sd": 0.029607273800251206,
+    "skew": -0.2841864991175022
+   }
+  },
+  "kevin_cda|ZI-C": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 0,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.3612953560731371,
+    "excess_kurtosis": -0.250132585208946,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      1,
+      3,
+      12,
+      12,
+      33,
+      50,
+      31,
+      23,
+      21,
+      14
+     ],
+     "hi": 0.9921568627450981,
+     "lo": 0.8985294117647058
+    },
+    "largest_gap": {
+     "from": 0.8985294117647058,
+     "runs_above": 199,
+     "runs_below": 1,
+     "share_of_range": 0.11518324607330026,
+     "to": 0.9093137254901962
+    },
+    "max": 0.9921568627450981,
+    "mean": 0.9537916666666666,
+    "median": 0.9529411764705882,
+    "min": 0.8985294117647058,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.0072158931289823935,
+    "q10": 0.9299019607843138,
+    "q90": 0.9784313725490197,
+    "sd": 0.018002201316228192,
+    "skew": -0.10023968110361428
+   }
+  },
+  "kevin_cda|ZI-U": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 0,
+    "at_or_below_lower": 0,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "max": 0.07352941176470588,
+    "mean": 0.07352941176470588,
+    "median": 0.07352941176470588,
+    "min": 0.07352941176470588,
+    "n": 200,
+    "q10": 0.07352941176470588,
+    "q90": 0.07352941176470588,
+    "sd": 0.0
+   }
+  },
+  "kevin_cda|ZIP": {
+   "periods_undefined": 0,
+   "runs_undefined": 0,
+   "shape": {
+    "at_or_above_upper": 14,
+    "at_or_below_lower": 0,
+    "bimodality_coefficient": 0.5597390720858145,
+    "excess_kurtosis": 1.190279812245362,
+    "flag_mean_in_gap": false,
+    "flag_multimodal": false,
+    "histogram": {
+     "counts": [
+      2,
+      2,
+      1,
+      3,
+      10,
+      26,
+      19,
+      15,
+      51,
+      71
+     ],
+     "hi": 1.0,
+     "lo": 0.5593137254901961
+    },
+    "largest_gap": {
+     "from": 0.6490196078431373,
+     "runs_above": 195,
+     "runs_below": 5,
+     "share_of_range": 0.12013348164627347,
+     "to": 0.7019607843137254
+    },
+    "max": 1.0,
+    "mean": 0.9036004901960785,
+    "median": 0.9318627450980392,
+    "min": 0.5593137254901961,
+    "n": 200,
+    "nearest_run_to_mean_in_sd": 0.0018809325537270144,
+    "q10": 0.7852941176470588,
+    "q90": 0.9941176470588236,
+    "sd": 0.08991159556658984,
+    "skew": -1.1709304931956026
+   }
+  }
+ },
+ "errors": [
+  "E-OUT-11"
+ ],
+ "flagged": [],
+ "n_seeds": 200,
+ "periods": 5,
+ "probe": "cda_multimodality",
+ "seeds": [
+  100001,
+  100200
+ ]
+}

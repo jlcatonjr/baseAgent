@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 797 1098" width="797" height="1098" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#475569"/></marker></defs><rect x="0" y="0" width="797" height="1098" fill="#ffffff"/>
+<text x="40" y="36" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#0f172a">ZI traders — base workflow (no LLM)</text><text x="40" y="58" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#475569">per period: reset → each tick activate traders → random no-loss quote → post → settle → record vs CE=105</text>
+<path d="M 398.5 174 L 398.5 228" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 398.5 294 L 398.5 348" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 398.5 414 L 398.5 468" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="385.5" y="430.0" width="26" height="15" rx="4" fill="#ffffff" opacity="0.92"/><text x="398.5" y="441.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#475569">yes</text>
+<path d="M 398.5 534 L 398.5 588" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 398.5 654 L 398.5 708" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 398.5 774 L 398.5 828" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="258.5" y="108" width="280" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.7"/>
+<text x="398.5" y="139.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#134e4a">reset book + traders</text>
+<text x="398.5" y="156.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#134e4a">start of period</text>
+<rect x="258.5" y="228" width="280" height="66" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+<text x="398.5" y="259.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#334155">each tick: activate traders</text>
+<text x="398.5" y="276.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#334155">random order, until quiescence</text>
+<path d="M 398.5 345.0 L 538.5 381.0 L 398.5 417.0 L 258.5 381.0 Z" fill="#fef3c7" stroke="#d69e2e" stroke-width="2"/>
+<text x="398.5" y="385.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#713f12">active &amp; unfilled?</text>
+<text x="398.5" y="430.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.2" fill="#475569">else: skip to next trader</text>
+<rect x="258.5" y="468" width="280" height="66" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.7"/>
+<text x="398.5" y="499.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">draw random no-loss quote</text>
+<text x="398.5" y="516.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#064e3b">rng.randint in budget — LLM-replaceable seam</text>
+<rect x="258.5" y="588" width="280" height="66" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.7"/>
+<text x="398.5" y="619.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">post bid / ask to book</text>
+<text x="398.5" y="636.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#1e1b4b">submit_bid / submit_ask</text>
+<rect x="258.5" y="708" width="280" height="66" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.7"/>
+<text x="398.5" y="739.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">match &amp; settle at standing price</text>
+<text x="398.5" y="756.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#1e1b4b">Market._execute → _settle</text>
+<rect x="258.5" y="828" width="280" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.7"/>
+<text x="398.5" y="859.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#134e4a">record price; efficiency vs CE=105</text>
+<text x="398.5" y="876.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#134e4a">run_simulation</text>
+<rect x="196.5" y="958" width="404" height="96" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="212.5" y="979" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">Visual grammar (same in every graph)</text>
+<rect x="212.5" y="989" width="15" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/><text x="233.5" y="1000" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">perceive world</text>
+<rect x="410.5" y="989" width="15" height="14" rx="3" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.6"/><text x="431.5" y="1000" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">decide · rule (LLM-replaceable seam)</text>
+<rect x="212.5" y="1009" width="15" height="14" rx="3" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.6"/><text x="233.5" y="1020" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">act on world</text>
+<rect x="410.5" y="1009" width="15" height="14" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/><text x="431.5" y="1020" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">update / record metric</text>
+<rect x="212.5" y="1029" width="15" height="14" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="233.5" y="1040" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">per-agent / period loop</text>
+<rect x="410.5" y="1029" width="15" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/><text x="431.5" y="1040" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">◇ diamond = decision branch</text>
+</svg>

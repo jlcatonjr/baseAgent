@@ -1,0 +1,230 @@
+{
+  "status": "LLM-generated post-data computational refinement; pending author review",
+  "original_fits": 16,
+  "retry_jobs": {
+    "gpt-4o-mini/eff/A": {
+      "model": "gpt-4o-mini",
+      "outcome": "eff",
+      "prior": "A",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611071,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 11,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.83656044251085104, 0.86413319391798216, 0.75303125355256928, 0.8485644671233894]
+    },
+    "gpt-4o-mini/eff/B": {
+      "model": "gpt-4o-mini",
+      "outcome": "eff",
+      "prior": "B",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611072,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 1,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.83766527358225273, 0.83031540032690454, 0.82014127688285066, 0.90051613367039662]
+    },
+    "gpt-4o-mini/abs_err/A": {
+      "model": "gpt-4o-mini",
+      "outcome": "abs_err",
+      "prior": "A",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611073,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 9,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.90120545251863204, 0.91484693400095474, 0.84662446246735723, 0.81256065030819158]
+    },
+    "gemma-4-31b-it-deepinfra/eff/A": {
+      "model": "gemma-4-31b-it-deepinfra",
+      "outcome": "eff",
+      "prior": "A",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611081,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 2,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.87136757359810624, 0.83246049781767151, 0.84085700895155857, 0.85813981527187899]
+    },
+    "gemma-4-31b-it-deepinfra/eff/B": {
+      "model": "gemma-4-31b-it-deepinfra",
+      "outcome": "eff",
+      "prior": "B",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611082,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 1,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.89594777046878649, 0.94280703453326531, 0.95561205304882268, 0.83448785564147532]
+    },
+    "gemini-3.1-flash-lite/abs_err/B": {
+      "model": "gemini-3.1-flash-lite",
+      "outcome": "abs_err",
+      "prior": "B",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611094,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 3,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.86604434872969915, 0.98231780960531045, 0.87255101840142457, 0.93783991479525641]
+    },
+    "jev-1.13/eff/A": {
+      "model": "jev-1.13",
+      "outcome": "eff",
+      "prior": "A",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611101,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 2,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.81681762150995041, 0.82567551829343055, 0.79436836731305371, 0.83641806070927938]
+    },
+    "jev-1.13/abs_err/A": {
+      "model": "jev-1.13",
+      "outcome": "abs_err",
+      "prior": "A",
+      "source_attempt": 1,
+      "retry_attempt": 2,
+      "seed": 202611103,
+      "chains": 4,
+      "warmup": 4000,
+      "retained_per_chain": 2000,
+      "metric": "dense_e",
+      "adapt_delta": 0.98999999999999999,
+      "max_treedepth": 15,
+      "initial_divergences": 5,
+      "initial_tree_depth_hits": 0,
+      "initial_ebfmi": [0.8534993229067116, 0.91607255061967097, 0.83518231198782755, 0.86897934260875564]
+    }
+  },
+  "source_files": {
+    "gpt-4o-mini/eff/A": {
+      "metadata_file": "fresh-results-v2/gpt-4o-mini/eff_A/attempt1_metadata.json",
+      "metadata_sha256": "d5effd34082cce1e69c2617b127792e8b4a6f547336d3a8d186e72f30d4ab9e9",
+      "draws_sha256": "d1c185bddfa08cb2a57651ba27b79794b919534aeb2d912723c5b3ac289626e6"
+    },
+    "gpt-4o-mini/eff/B": {
+      "metadata_file": "fresh-results-v2/gpt-4o-mini/eff_B/attempt1_metadata.json",
+      "metadata_sha256": "5865fb19294f8f329e37e4cd2e70ab4e795ee43d86eb3a5986c7601115738b1d",
+      "draws_sha256": "94dfa175cd3f0b5056a92baef68be7424145d7f401dacd1f32807e1e3dc687ba"
+    },
+    "gpt-4o-mini/abs_err/A": {
+      "metadata_file": "fresh-results-v2/gpt-4o-mini/abs_err_A/attempt1_metadata.json",
+      "metadata_sha256": "97a812e5d82ff12b48d83476d0cadd6003770199e2c18843f0e82c01a8b1b09a",
+      "draws_sha256": "6f53815afdc5212402ecd0351cbf6fc5c610a4dd79eb85b4ff8b3f04d1e111fa"
+    },
+    "gpt-4o-mini/abs_err/B": {
+      "metadata_file": "fresh-results-v2/gpt-4o-mini/abs_err_B/attempt1_metadata.json",
+      "metadata_sha256": "1962da9fd061737afba36a28c55573693bb9d5798cee432f09485231a1f033c1",
+      "draws_sha256": "1059ea2ce7279852ab94b2a3ce3283120e4f956cf9053e24289a79f8f6ed1028"
+    },
+    "gemma-4-31b-it-deepinfra/eff/A": {
+      "metadata_file": "fresh-results-v2/gemma-4-31b-it-deepinfra/eff_A/attempt1_metadata.json",
+      "metadata_sha256": "d29002802b848c7006d0302205b8068ad13dfc025c91bb3bc6f4617efbda1e42",
+      "draws_sha256": "45914b60747ee589b24f0991f2b4b53bcffa8b19db35abe55b2285b745702204"
+    },
+    "gemma-4-31b-it-deepinfra/eff/B": {
+      "metadata_file": "fresh-results-v2/gemma-4-31b-it-deepinfra/eff_B/attempt1_metadata.json",
+      "metadata_sha256": "ea5a940323345d28663f9844cfb9c7ef63873fb26a4f8a04b5153fdd1150c19f",
+      "draws_sha256": "bbbb9dd44b822f7049326bbb3fd9083c24c4012f0e16a646980884bfde6a4d69"
+    },
+    "gemma-4-31b-it-deepinfra/abs_err/A": {
+      "metadata_file": "fresh-results-v2/gemma-4-31b-it-deepinfra/abs_err_A/attempt1_metadata.json",
+      "metadata_sha256": "21e968ac3ac8107658e03d1cd4ea95ea9c34ac509ef558492721a02a441fb59e",
+      "draws_sha256": "719b19d24532544de735bbaf421b865e2998a6b4ee609818f3078908d43f630d"
+    },
+    "gemma-4-31b-it-deepinfra/abs_err/B": {
+      "metadata_file": "fresh-results-v2/gemma-4-31b-it-deepinfra/abs_err_B/attempt1_metadata.json",
+      "metadata_sha256": "f33642a0514bce2a6303f08c8f0c2ff4ad94ef810cf64fe9b68b4156ba7782d5",
+      "draws_sha256": "23a114ee2ce738bd97d5a92ab7c687cfa843472501a264128070ab977161be3d"
+    },
+    "gemini-3.1-flash-lite/eff/A": {
+      "metadata_file": "fresh-results-v2/gemini-3.1-flash-lite/eff_A/attempt1_metadata.json",
+      "metadata_sha256": "e9def45bf8ce51e912ccb9e6439c862bd078aa62b20ca1e6719bd5b43e5680d4",
+      "draws_sha256": "f095b0c60e448aab6f8b6eb85f953eb3fbd25debbd69aae69022355a0d9907df"
+    },
+    "gemini-3.1-flash-lite/eff/B": {
+      "metadata_file": "fresh-results-v2/gemini-3.1-flash-lite/eff_B/attempt1_metadata.json",
+      "metadata_sha256": "73a2a447aef2984b9a97f99e799fe77816db3724716a69a6106dd6cc6f408853",
+      "draws_sha256": "485ce89dd50407ae904d76e7e1f57d4563b79d878506f615cb796a29aea27099"
+    },
+    "gemini-3.1-flash-lite/abs_err/A": {
+      "metadata_file": "fresh-results-v2/gemini-3.1-flash-lite/abs_err_A/attempt1_metadata.json",
+      "metadata_sha256": "9625c328537b523c84ee966c984f358575cd49d53d9bd22d1c76fb090c314e2f",
+      "draws_sha256": "3eeb24ce218c276713d15dc46269e0ea666669d3cb2b064b72f7d020ba9b8e3a"
+    },
+    "gemini-3.1-flash-lite/abs_err/B": {
+      "metadata_file": "fresh-results-v2/gemini-3.1-flash-lite/abs_err_B/attempt1_metadata.json",
+      "metadata_sha256": "4b516a5a8ce4e9e25ae2ff92940f5e48633c6addf0508835ffaeb22fefdd23b9",
+      "draws_sha256": "07b85564d3c24c6d3ea8f4e1a5b0bf6eb9ae83d822de8bfe0cd89c8ce1fbebdc"
+    },
+    "jev-1.13/eff/A": {
+      "metadata_file": "fresh-results-v2/jev-1.13/eff_A/attempt1_metadata.json",
+      "metadata_sha256": "31baef84c9ff4aa37d335db0f1ce408f2ab329648e7a8abf0cd3985211a9be0c",
+      "draws_sha256": "26cc55fe2d73e8390623dd72f426a1ef84a0950f30aec97bb8508612daa4d11e"
+    },
+    "jev-1.13/eff/B": {
+      "metadata_file": "fresh-results-v2/jev-1.13/eff_B/attempt1_metadata.json",
+      "metadata_sha256": "96e3e206b05f3946aa8d89c8ad958343549e12c0b22c268a6b3240079e1850f0",
+      "draws_sha256": "6ca06aa7660c78328bdd65017107e51d46445c96d95e4a4ca90e96110fa8d3c8"
+    },
+    "jev-1.13/abs_err/A": {
+      "metadata_file": "fresh-results-v2/jev-1.13/abs_err_A/attempt1_metadata.json",
+      "metadata_sha256": "5b4a0ce236eb9071ba92f954c68d09897d5c6957a7013e7c66bbde57803507fb",
+      "draws_sha256": "69fddc4f2e0ecdcf7bd3e182454be0ca62709003d61e72d55a95ddcedfe290ae"
+    },
+    "jev-1.13/abs_err/B": {
+      "metadata_file": "fresh-results-v2/jev-1.13/abs_err_B/attempt1_metadata.json",
+      "metadata_sha256": "1c50b3393ec96d440f0c57b59250ccb94cb26f434e8e825ca7f91978828012d7",
+      "draws_sha256": "2f22637370c2ff564df955ec0e2caa43f2371b924e8ab3a41a01a428b90a3522"
+    }
+  },
+  "input_sha256": "1997bc376673777c902803bde85ccf0e2de0059a07f7f7b692ebdf6e371ff3fc",
+  "model_sha256": "fa6ef6d5ea7ebe7eae02d7c062c20c8fbd1034dca80c750835fbd327991bb00b",
+  "script_sha256": "b9e1fc3a440ddc03f8e79b91ccc65b9c1e69e594219dc4ff65a666b87cd98484",
+  "trigger": "Original attempt1 divergence >0 OR tree-depth hits >0 OR any chain E-BFMI <0.2 (nonfinite diagnostics also fail).",
+  "selection_rule": "Prefer a complete four-chain fit meeting Rhat<1.01, bulkESS>400, zero divergences, zero depth hits, all E-BFMI>=0.2. Geometry-triggered jobs receive exactly one attempt2; original clean fits are retained. If neither attempt is clean, retain both but make no sampling-qualified inference; never average or concatenate attempts.",
+  "refinement_scope": "Post-data computational refinement, not a newly attributed original preregistration rejection rule; unchanged posterior target and priors."
+}

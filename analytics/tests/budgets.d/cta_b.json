@@ -1,0 +1,40 @@
+{
+ "pages": {
+  "cta-b-list": {
+   "controls": 18,
+   "aboveFold": 18
+  },
+  "cta-b-summary-runs": {
+   "controls": 50,
+   "aboveFold": 32
+  },
+  "cta-b-summary-compare": {
+   "controls": 35,
+   "aboveFold": 27
+  },
+  "cta-b-summary-one": {
+   "controls": 26,
+   "aboveFold": 22
+  },
+  "cta-b-summary-study": {
+   "controls": 18,
+   "aboveFold": 18
+  },
+  "cta-b-incomplete": {
+   "controls": 12,
+   "aboveFold": 12
+  },
+  "cta-b-withheld": {
+   "controls": 18,
+   "aboveFold": 18
+  },
+  "cta-b-cap": {
+   "controls": 18,
+   "aboveFold": 18
+  },
+  "cta-b-versions": {
+   "controls": 22,
+   "aboveFold": 17
+  }
+ }
+}

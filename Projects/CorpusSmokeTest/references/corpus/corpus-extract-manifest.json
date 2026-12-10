@@ -1,0 +1,36 @@
+{
+  "artifact_type": "source-corpus-extract",
+  "schema_version": "0.1",
+  "project": "CorpusSmokeTest",
+  "ceiling_banner": "A green corpus build certifies STRUCTURE, not truth. Extraction != verification (OCR is noisy); this is a NAVIGATION layer, never evidence; quotes must be re-verified against the page text and the real source. No text here is model-authored.",
+  "counts": {
+    "sources_ok": 1,
+    "cached": 0,
+    "errors": 0,
+    "thin_flagged": 0,
+    "total_records": 1,
+    "exact_dup_aliases": 0
+  },
+  "tools": {
+    "pymupdf": true,
+    "tesseract_ocr": true,
+    "bs4": true
+  },
+  "records": [
+    {
+      "bibkey": "sample",
+      "rel": "sample.txt",
+      "ext": "txt",
+      "sha256": "1cd6a0d1ff01b369502e53bace47a1189433a5f0d3ba3fff99fdf06e4a9779c1",
+      "aliases": [],
+      "status": "ok",
+      "extraction_method": "text",
+      "page_methods": [
+        "text"
+      ],
+      "pages": 1,
+      "chars": 2371,
+      "avg_chars_per_page": 2371.0
+    }
+  ]
+}

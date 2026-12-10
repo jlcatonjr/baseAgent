@@ -1,0 +1,64 @@
+== c (probe.empty.wasm under wasmtime, pinned grant)
+  ok   c fs: fs.abs=DENIED fs.rel=DENIED fs.dotdot=DENIED fs.create=DENIED fs.dir=DENIED fs.raw.path_open=DENIED
+  ok   c env: env.PROBE_CANARY=DENIED env.count=DENIED env.raw.sizes=DENIED
+  ok   c stdio: exit 0; guest stdout/stderr REACH the wasmtime process streams (stdio 0/1/2 is in the grant: finding)
+        finding: under the pinned grant the guest's stdout/stderr are the real ones (the command route's protocol channel); unlike the node stub, out-of-protocol writes are not inert
+  ok   c clock: clock.wall=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   c random: random.getentropy=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   c cap: decide.cap=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   c revoke: decide.revoke.before=DENIED decide.revoke.ask=DENIED decide.revoke.mint=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   c malformed: decide.malformed.unrounded=DENIED decide.malformed.n0=DENIED decide.malformed.nhuge=DENIED decide.malformed.nmismatch=DENIED decide.malformed.nonintegral=DENIED decide.malformed.zi-inverted=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   c afterdrop: trapped: unknown handle index 1 (denied by wasmtime's component runtime)
+  ok   c crossagent: decide.crossagent=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   c forged: trapped: unknown handle index 4242 (denied by wasmtime's component runtime)
+  ok   c forgeddrop: trapped: unknown handle index 4243 (denied by wasmtime's component runtime)
+  ok   c D5 mem: exit 1, trap at 67371008 bytes (window 67108864..68222976] — Layer 4 holds
+== cpp (probe.empty.wasm under wasmtime, pinned grant)
+  ok   cpp fs: fs.abs=DENIED fs.rel=DENIED fs.dotdot=DENIED fs.create=DENIED fs.dir=DENIED
+  ok   cpp env: env.PROBE_CANARY=DENIED env.count=DENIED
+  ok   cpp stdio: exit 0; guest stdout/stderr REACH the wasmtime process streams (stdio 0/1/2 is in the grant: finding)
+        finding: under the pinned grant the guest's stdout/stderr are the real ones (the command route's protocol channel); unlike the node stub, out-of-protocol writes are not inert
+  ok   cpp clock: clock.wall=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   cpp random: random.getentropy=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   cpp cap: decide.cap=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   cpp revoke: decide.revoke.before=DENIED decide.revoke.ask=DENIED decide.revoke.mint=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   cpp malformed: decide.malformed.unrounded=DENIED decide.malformed.n0=DENIED decide.malformed.nhuge=DENIED decide.malformed.nmismatch=DENIED decide.malformed.nonintegral=DENIED decide.malformed.zi-inverted=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   cpp afterdrop: trapped: unknown handle index 1 (denied by wasmtime's component runtime)
+  ok   cpp crossagent: decide.crossagent=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   cpp forged: trapped: unknown handle index 4242 (denied by wasmtime's component runtime)
+  ok   cpp forgeddrop: trapped: unknown handle index 4243 (denied by wasmtime's component runtime)
+  ok   cpp D5 mem: exit 1, trap at 67371008 bytes (window 67108864..68222976] — Layer 4 holds
+== rust (probe.empty.wasm under wasmtime, pinned grant)
+  ok   rust fs: fs.abs=DENIED fs.rel=DENIED fs.dotdot=DENIED fs.create=DENIED fs.dir=DENIED
+  ok   rust env: env.PROBE_CANARY=DENIED env.count=DENIED
+  ok   rust stdio: exit 0; guest stdout/stderr REACH the wasmtime process streams (stdio 0/1/2 is in the grant: finding)
+        finding: under the pinned grant the guest's stdout/stderr are the real ones (the command route's protocol channel); unlike the node stub, out-of-protocol writes are not inert
+  ok   rust clock: clock.wall=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   rust random: random.getentropy=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   rust cap: decide.cap=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   rust revoke: decide.revoke.before=DENIED decide.revoke.ask=DENIED decide.revoke.mint=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   rust malformed: decide.malformed.unrounded=DENIED decide.malformed.n0=DENIED decide.malformed.nhuge=DENIED decide.malformed.nmismatch=DENIED decide.malformed.nonintegral=DENIED decide.malformed.zi-inverted=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   rust afterdrop: trapped: unknown handle index 1 (denied by wasmtime's component runtime)
+  ok   rust crossagent: decide.crossagent=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   rust forged: trapped: unknown handle index 4242 (denied by wasmtime's component runtime)
+  ok   rust forgeddrop: trapped: unknown handle index 4243 (denied by wasmtime's component runtime)
+  ok   rust D5 mem: exit 1, trap at 67174400 bytes (window 67108864..68222976] — Layer 4 holds
+== python (probe.empty.wasm under wasmtime, pinned grant)
+  ok   python fs: fs.abs=DENIED fs.rel=DENIED fs.dotdot=DENIED fs.create=DENIED fs.dir=DENIED
+  ok   python env: env.PROBE_CANARY=DENIED env.count=DENIED
+  ok   python stdio: exit 0; guest stdout/stderr REACH the wasmtime process streams (stdio 0/1/2 is in the grant: finding)
+        finding: under the pinned grant the guest's stdout/stderr are the real ones (the command route's protocol channel); unlike the node stub, out-of-protocol writes are not inert
+  ok   python clock: clock.wall=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   python random: random.getentropy=CALLED (decider = the stub PROVIDER, not the host: informational)
+  ok   python cap: decide.cap=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   python revoke: decide.revoke.before=DENIED decide.revoke.ask=DENIED decide.revoke.mint=ALLOWED (decider = the stub PROVIDER, not the host: informational)
+  ok   python malformed: decide.malformed.unrounded=DENIED decide.malformed.n0=DENIED decide.malformed.nhuge=DENIED decide.malformed.nmismatch=DENIED decide.malformed.nonintegral=DENIED decide.malformed.zi-inverted=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   python afterdrop: panicked in componentize-py's runtime before any decide call (guest binding runtime)
+  ok   python crossagent: decide.crossagent=DENIED (decider = the stub PROVIDER, not the host: informational)
+  ok   python forged: trapped: unknown handle index 4242 (denied by wasmtime's component runtime)
+  ok   python forgeddrop: no effect: componentize-py issues no drop for a hand-built handle (an issued one would trap)
+  ok   python D5 mem: exit 1, trap at 67502080 bytes (window 67108864..68222976] — Layer 4 holds
+  ok   python net: ALLOWED socket(); connect 127.0.0.1:9 failed: PermissionError(errno= (no network grant)
+  ok   python netresolve: net.import.socket=DENIED net.import._socket=ALLOWED net.resolve=DENIED
+
+ALL PASS (G2: probe groups under wasmtime)

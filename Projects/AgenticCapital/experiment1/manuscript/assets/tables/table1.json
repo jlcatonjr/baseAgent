@@ -1,0 +1,21 @@
+{
+  "id": "table1",
+  "number": 1,
+  "caption": "Table 1: The three markets.",
+  "alignments": ["left", "center", "center", "center"],
+  "latex_colspec": "lccc",
+  "headers": [
+    [
+      {"text": "Market", "align": "left"},
+      {"text": "Efficient trades per period", "align": "center"},
+      {"text": "Competitive price", "align": "center"},
+      {"text": "Maximum gains per period", "align": "center"}
+    ]
+  ],
+  "rows": [
+    ["Symmetric", "8", "59–61", "408"],
+    ["Steep", "4", "55–65", "220"],
+    ["Lopsided", "12", "32–33", "606"]
+  ],
+  "note": "All markets have 15 buyers and 15 sellers, each with at most one unit per period. Table 8 lists the values and costs. The price grid runs from 10 to 110 in steps of 5. A run has five periods of up to 20 turns, with a fresh random order each turn. Prices and gains are in price units."
+}

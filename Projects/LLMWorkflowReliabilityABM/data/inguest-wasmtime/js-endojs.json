@@ -1,0 +1,6264 @@
+{
+  "schema": "inguest-wasmtime/v1",
+  "config": {
+    "langs": [
+      "js",
+      "endojs"
+    ],
+    "seams": [
+      "schelling",
+      "sugarscape",
+      "zi"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "steps": 40,
+    "policies": [
+      "empty",
+      "last",
+      "reqhash"
+    ],
+    "mediatedCheck": true,
+    "dir": "wasm/wasm-artifacts/inguest-wasmtime",
+    "limits": {
+      "js": {
+        "fuel": "1000000000000",
+        "timeout": "900s",
+        "maxMemory": "268435456"
+      },
+      "endojs": {
+        "fuel": "1000000000000",
+        "timeout": "900s",
+        "maxMemory": "268435456"
+      }
+    }
+  },
+  "provenance": {
+    "commit": "b02ffcb45c768f170249aaf8e8dc561bd295ac11",
+    "dirtyFiles": [],
+    "node": "v23.7.0",
+    "platform": "darwin-arm64",
+    "engine": {
+      "version": "wasmtime 36.0.16 (5cd4bf51a 2026-09-24)",
+      "sha256": "483a92b87f1699efee84ee1bfc57c7bd43039f623084b32bc545290889c93d72",
+      "profile": "component",
+      "flags": {
+        "js": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=1000000000000,timeout=900s,max-memory-size=268435456,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ],
+        "endojs": [
+          "-C",
+          "cache=n",
+          "-W",
+          "fuel=1000000000000,timeout=900s,max-memory-size=268435456,trap-on-grow-failure=y,max-instances=19,max-memories=2,max-tables=4",
+          "-S",
+          "cli=y,inherit-env=n,inherit-network=n,tcp=n,udp=n,allow-ip-name-lookup=n,http=n"
+        ]
+      }
+    },
+    "buildInfo": {
+      "lang": "inguest-wasmtime",
+      "commit": "2b86af348de3349d7ac4ac52b3b576cda1910398",
+      "sources": [
+        "wasm/inguest-wasmtime",
+        "wit-model/baseagent-model.wit",
+        "wasm/scripts/build-inguest-wasmtime.sh",
+        "wasm/scripts/inguest-common.sh",
+        "wasm/scripts/lib.sh",
+        "wasm/wasm-artifacts/inguest"
+      ],
+      "sources_dirty": false,
+      "toolchain": "clang version 18.1.2-wasi-sdk (https://github.com/llvm/llvm-project 26a1d6601d727a96f4301d0d8647b5a42760ae0c); wit-bindgen-cli 0.61.1; wasm-tools 1.220.0",
+      "wasi_sdk": "$WASI_SDK",
+      "wasi_sdk_source": "fallback:/opt/wasi-sdk",
+      "wasm_cmd": "clang --target=wasm32-wasip1 --sysroot=$WASI_SDK/share/wasi-sysroot -mexec-model=reactor -std=c11 -O2 -Wall -Wextra -Wpedantic -I wasm/wasm-artifacts/inguest-wasmtime/provider/generated -DBA_STUB_POLICY=<0 empty|1 last|2 reqhash> wasm/inguest-wasmtime/provider/decide_provider.c decide_provider.c decide_provider_component_type.o with -ffile-prefix-map {~=~, $WASI_SDK=/wasi-sdk, <repo>=.} (lib.sh repro_cflags_set); wasm-tools component new (no adapter); wasm-tools compose <model> -d <provider>",
+      "native_cmd": "",
+      "native_rebuilt": false,
+      "sha256": {},
+      "native_sha256": null
+    },
+    "host": {
+      "experiments/battery/compare_inguest_wasmtime.mjs": "299a047c193e096a1410ef42b9881742df9057eb5a250b3a1b88818221343e21",
+      "experiments/battery/wasmtime_cmd_runner.mjs": "bb9e2ed67fac0dc9852e53416f780cd0341f775a2d427116b1d4e2de78964cba",
+      "experiments/battery/native_augmented_host.mjs": "4348a41fcd1b8305722da58c1a82ecc0fa669c7623291b8bd08dc3f621e80238",
+      "experiments/battery/compare_common.mjs": "7e8188ca1e66ae7fde91f29f5be9d4a282faaa24c34b36a10a653a53f347a2a9"
+    },
+    "artifacts": {
+      "js/schelling": {
+        "native": {
+          "path": "ports/endojs/augmented.mjs",
+          "sha256": "f9e25d22098397956ff5a9ed3876e4c0dec4349802c5f111d1d0d49df1933180",
+          "interpreter": "node"
+        },
+        "composed": {
+          "empty": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/schelling.empty.wasm",
+            "sha256": "9844efd826983ef0fb8d211a68212034d504ed5923d836124bfc3026be929ab6"
+          },
+          "last": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/schelling.last.wasm",
+            "sha256": "a055e67fecb3039c3bf3b11c725421141a4317275d4e46c6c86fd7cc0ad40c01"
+          },
+          "reqhash": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/schelling.reqhash.wasm",
+            "sha256": "b19b06d34861d9c8675defe85811f37e2cb6cfaa221b7bc0744c42128bee5b46"
+          }
+        }
+      },
+      "js/sugarscape": {
+        "native": {
+          "path": "ports/endojs/augmented.mjs",
+          "sha256": "f9e25d22098397956ff5a9ed3876e4c0dec4349802c5f111d1d0d49df1933180",
+          "interpreter": "node"
+        },
+        "composed": {
+          "empty": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/sugarscape.empty.wasm",
+            "sha256": "997988866c8a55cd29b36999f76631487890adaaf318ea6ae15221022bfaa266"
+          },
+          "last": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/sugarscape.last.wasm",
+            "sha256": "8a81f48e9762ee2da59e4145107dc2853df9fdca38f4318fc5a1cf05b702e01b"
+          },
+          "reqhash": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/sugarscape.reqhash.wasm",
+            "sha256": "4dfa9d2a573133e6329b7e4805b3074f4192fac7a117572d490819a4e716179b"
+          }
+        }
+      },
+      "js/zi": {
+        "native": {
+          "path": "ports/endojs/augmented.mjs",
+          "sha256": "f9e25d22098397956ff5a9ed3876e4c0dec4349802c5f111d1d0d49df1933180",
+          "interpreter": "node"
+        },
+        "composed": {
+          "empty": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/zi.empty.wasm",
+            "sha256": "8a7b7fc28dfef7c8550a058e2adf72c1a2bfa615ede0c4149c27129219c9368d"
+          },
+          "last": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/zi.last.wasm",
+            "sha256": "52618f35f56363d3397286c4e60ab9b7e90dc4e4070081052a5851d5e63d20b2"
+          },
+          "reqhash": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/js/zi.reqhash.wasm",
+            "sha256": "89d273382e7c495bcc15bb5bb528ab09e83388072ce77b6cc7fb20f03ee57df9"
+          }
+        }
+      },
+      "endojs/schelling": {
+        "native": {
+          "path": "ports/endojs/augmented.mjs",
+          "sha256": "f9e25d22098397956ff5a9ed3876e4c0dec4349802c5f111d1d0d49df1933180",
+          "interpreter": "node"
+        },
+        "composed": {
+          "empty": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/schelling.empty.wasm",
+            "sha256": "3552cefdbad5a9bd2a5270913928a92b2329edee0e5ade3793691d6d674db935"
+          },
+          "last": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/schelling.last.wasm",
+            "sha256": "cefc84dae1e7d9ffe43f2b3fdff3fdbc86fa958ea9b577c8fa6461c5bb88a5e4"
+          },
+          "reqhash": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/schelling.reqhash.wasm",
+            "sha256": "f300ec8d8984d0476e08844e01e496ed72d592902e948a43648f7c9afb6a134e"
+          }
+        }
+      },
+      "endojs/sugarscape": {
+        "native": {
+          "path": "ports/endojs/augmented.mjs",
+          "sha256": "f9e25d22098397956ff5a9ed3876e4c0dec4349802c5f111d1d0d49df1933180",
+          "interpreter": "node"
+        },
+        "composed": {
+          "empty": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/sugarscape.empty.wasm",
+            "sha256": "d4edeed97008d08153de3c68e9954068a895f02f0b24b393884ff3d1896304fe"
+          },
+          "last": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/sugarscape.last.wasm",
+            "sha256": "b0f52589a1d0945120cc6b9a1755c312ed59132a666179247b65dd2b7393788f"
+          },
+          "reqhash": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/sugarscape.reqhash.wasm",
+            "sha256": "34e985d80a6943a5f6010bb516a2f75cac3bb9f5ec53e9ce1ed4987f27d8caeb"
+          }
+        }
+      },
+      "endojs/zi": {
+        "native": {
+          "path": "ports/endojs/augmented.mjs",
+          "sha256": "f9e25d22098397956ff5a9ed3876e4c0dec4349802c5f111d1d0d49df1933180",
+          "interpreter": "node"
+        },
+        "composed": {
+          "empty": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/zi.empty.wasm",
+            "sha256": "cd6c50d2cdd869239e18468f4d06211c197c3e519cdd533faa0aaed017cd5cd3"
+          },
+          "last": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/zi.last.wasm",
+            "sha256": "657ba31e5b23b0d83def26f5e7025605f72feae7b8e6ffe398e7e33ec1908d81"
+          },
+          "reqhash": {
+            "path": "wasm/wasm-artifacts/inguest-wasmtime/endojs/zi.reqhash.wasm",
+            "sha256": "508775924343537c91851366f41536909af40aeae96598cac702624cf823c6d7"
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "total": 180,
+    "pass": 180,
+    "parityTotal": 60,
+    "parityPass": 60,
+    "mismatches": 0,
+    "errors": 0,
+    "guestOutputAnomalies": 0,
+    "byLang": {
+      "js": {
+        "rows": 90,
+        "pass": 90,
+        "parity": "30/30"
+      },
+      "endojs": {
+        "rows": 90,
+        "pass": 90,
+        "parity": "30/30"
+      }
+    },
+    "layer4Trapped": "0/0",
+    "reqhashSensitivity": "60/60",
+    "distinctEndsPerRowSet": {
+      "min": 3,
+      "max": 3,
+      "of": 3
+    }
+  },
+  "results": [
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 0,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.919302",
+        "endLines": 1,
+        "asks": 1106,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.919302",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.486541 segF=0.919302",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19741
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 0,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.902799",
+        "endLines": 1,
+        "asks": 1219,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.902799",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.486541 segF=0.902799",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19739
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 0,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.917779",
+        "endLines": 1,
+        "asks": 1344,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.917779",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.486541 segF=0.914471",
+        "differs": true
+      },
+      "ms": 20277
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 1,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.914411",
+        "endLines": 1,
+        "asks": 1085,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.914411",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.487098 segF=0.914411",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19648
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 1,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.903672",
+        "endLines": 1,
+        "asks": 1226,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.903672",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.487098 segF=0.903672",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 18958
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 1,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.919883",
+        "endLines": 1,
+        "asks": 1136,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.919883",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.487098 segF=0.923899",
+        "differs": true
+      },
+      "ms": 18648
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 2,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.925309",
+        "endLines": 1,
+        "asks": 1036,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.925309",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.509530 segF=0.925309",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19503
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 2,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.914567",
+        "endLines": 1,
+        "asks": 1068,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.914567",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.509530 segF=0.914567",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19681
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 2,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.934289",
+        "endLines": 1,
+        "asks": 1198,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.934289",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.509530 segF=0.932497",
+        "differs": true
+      },
+      "ms": 19892
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 3,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.912264",
+        "endLines": 1,
+        "asks": 883,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.912264",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.506834 segF=0.912264",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19395
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 3,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.910513",
+        "endLines": 1,
+        "asks": 1205,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.910513",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.506834 segF=0.910513",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20089
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 3,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.922561",
+        "endLines": 1,
+        "asks": 1204,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.922561",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.506834 segF=0.912846",
+        "differs": true
+      },
+      "ms": 19784
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 4,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.933980",
+        "endLines": 1,
+        "asks": 1017,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.933980",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.494350 segF=0.933980",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19579
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 4,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.913882",
+        "endLines": 1,
+        "asks": 1150,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.913882",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.494350 segF=0.913882",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19408
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 4,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.932047",
+        "endLines": 1,
+        "asks": 1082,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.932047",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.494350 segF=0.914312",
+        "differs": true
+      },
+      "ms": 18972
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 5,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917277",
+        "endLines": 1,
+        "asks": 1024,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917277",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.507778 segF=0.917277",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19731
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 5,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.911982",
+        "endLines": 1,
+        "asks": 1322,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.911982",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.507778 segF=0.911982",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20744
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 5,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917374",
+        "endLines": 1,
+        "asks": 1187,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917374",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.507778 segF=0.907373",
+        "differs": true
+      },
+      "ms": 18189
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 6,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.917113",
+        "endLines": 1,
+        "asks": 1240,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.917113",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.489798 segF=0.917113",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 21886
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 6,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.912379",
+        "endLines": 1,
+        "asks": 1081,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.912379",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.489798 segF=0.912379",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20150
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 6,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.910956",
+        "endLines": 1,
+        "asks": 1195,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.910956",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.489798 segF=0.926743",
+        "differs": true
+      },
+      "ms": 19404
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 7,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.914213",
+        "endLines": 1,
+        "asks": 1021,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.914213",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.505544 segF=0.914213",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20890
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 7,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.905969",
+        "endLines": 1,
+        "asks": 1142,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.905969",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.505544 segF=0.905969",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20488
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 7,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.928719",
+        "endLines": 1,
+        "asks": 1263,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.928719",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.505544 segF=0.928489",
+        "differs": true
+      },
+      "ms": 20694
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 8,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.917803",
+        "endLines": 1,
+        "asks": 1062,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.917803",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.497168 segF=0.917803",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20922
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 8,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.904005",
+        "endLines": 1,
+        "asks": 1183,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.904005",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.497168 segF=0.904005",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20809
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 8,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.915926",
+        "endLines": 1,
+        "asks": 1071,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.915926",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.497168 segF=0.920532",
+        "differs": true
+      },
+      "ms": 19449
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 9,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.927021",
+        "endLines": 1,
+        "asks": 1025,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.927021",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.482973 segF=0.927021",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20371
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 9,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.906494",
+        "endLines": 1,
+        "asks": 1015,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.906494",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.482973 segF=0.906494",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19750
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 9,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.919727",
+        "endLines": 1,
+        "asks": 1314,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.919727",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.482973 segF=0.928391",
+        "differs": true
+      },
+      "ms": 20928
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 0,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=249 gini=0.315449",
+        "endLines": 1,
+        "asks": 11921,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=249 gini=0.315449",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=249 gini=0.315449",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 12284
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 0,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=171 gini=0.333783",
+        "endLines": 1,
+        "asks": 9720,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=171 gini=0.333783",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=171 gini=0.333783",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 13280
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 0,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=158 gini=0.348035",
+        "endLines": 1,
+        "asks": 9288,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=158 gini=0.348035",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=158 gini=0.360002",
+        "differs": true
+      },
+      "ms": 10118
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 1,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=266 gini=0.349972",
+        "endLines": 1,
+        "asks": 12440,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=266 gini=0.349972",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=266 gini=0.349972",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 12245
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 1,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=169 gini=0.334027",
+        "endLines": 1,
+        "asks": 9710,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=169 gini=0.334027",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=169 gini=0.334027",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 13251
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 1,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=161 gini=0.359974",
+        "endLines": 1,
+        "asks": 9418,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=161 gini=0.359974",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=166 gini=0.359664",
+        "differs": true
+      },
+      "ms": 9926
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 2,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=260 gini=0.354165",
+        "endLines": 1,
+        "asks": 12340,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=260 gini=0.354165",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=260 gini=0.354165",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 11376
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 2,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.303960",
+        "endLines": 1,
+        "asks": 9834,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.303960",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=168 gini=0.303960",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 12672
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 2,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.352733",
+        "endLines": 1,
+        "asks": 9440,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.352733",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=166 gini=0.369879",
+        "differs": true
+      },
+      "ms": 12038
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 3,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=252 gini=0.371868",
+        "endLines": 1,
+        "asks": 11939,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=252 gini=0.371868",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=252 gini=0.371868",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 11482
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 3,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=164 gini=0.344417",
+        "endLines": 1,
+        "asks": 9627,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=164 gini=0.344417",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=164 gini=0.344417",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 12484
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 3,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.396160",
+        "endLines": 1,
+        "asks": 9251,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.396160",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=147 gini=0.363067",
+        "differs": true
+      },
+      "ms": 12043
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 4,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=262 gini=0.364773",
+        "endLines": 1,
+        "asks": 12270,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=262 gini=0.364773",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=262 gini=0.364773",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 14814
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 4,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=172 gini=0.342704",
+        "endLines": 1,
+        "asks": 9701,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=172 gini=0.342704",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=172 gini=0.342704",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 13253
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 4,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.341695",
+        "endLines": 1,
+        "asks": 9312,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.341695",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=153 gini=0.357510",
+        "differs": true
+      },
+      "ms": 11860
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 5,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=253 gini=0.349491",
+        "endLines": 1,
+        "asks": 11951,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=253 gini=0.349491",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=253 gini=0.349491",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 14550
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 5,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=153 gini=0.279585",
+        "endLines": 1,
+        "asks": 9537,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=153 gini=0.279585",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=153 gini=0.279585",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 12804
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 5,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.365331",
+        "endLines": 1,
+        "asks": 9471,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.365331",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=153 gini=0.364022",
+        "differs": true
+      },
+      "ms": 12265
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 6,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=243 gini=0.352041",
+        "endLines": 1,
+        "asks": 11951,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=243 gini=0.352041",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=243 gini=0.352041",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 14684
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 6,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=152 gini=0.345647",
+        "endLines": 1,
+        "asks": 9424,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=152 gini=0.345647",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=152 gini=0.345647",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 12866
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 6,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=135 gini=0.387409",
+        "endLines": 1,
+        "asks": 9062,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=135 gini=0.387409",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=141 gini=0.421743",
+        "differs": true
+      },
+      "ms": 11818
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 7,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=263 gini=0.330863",
+        "endLines": 1,
+        "asks": 12297,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=263 gini=0.330863",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=263 gini=0.330863",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 14574
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 7,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=165 gini=0.295944",
+        "endLines": 1,
+        "asks": 9845,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=165 gini=0.295944",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=165 gini=0.295944",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 13306
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 7,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.359213",
+        "endLines": 1,
+        "asks": 9732,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.359213",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=170 gini=0.364488",
+        "differs": true
+      },
+      "ms": 13848
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 8,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=270 gini=0.355022",
+        "endLines": 1,
+        "asks": 12544,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=270 gini=0.355022",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=270 gini=0.355022",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 14526
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 8,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=170 gini=0.321403",
+        "endLines": 1,
+        "asks": 10119,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=170 gini=0.321403",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=170 gini=0.321403",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 13882
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 8,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=167 gini=0.392627",
+        "endLines": 1,
+        "asks": 9756,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=167 gini=0.392627",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=164 gini=0.371133",
+        "differs": true
+      },
+      "ms": 16125
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 9,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=257 gini=0.339317",
+        "endLines": 1,
+        "asks": 12117,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=257 gini=0.339317",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=257 gini=0.339317",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 14961
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 9,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=160 gini=0.322815",
+        "endLines": 1,
+        "asks": 9641,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=160 gini=0.322815",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=160 gini=0.322815",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 13749
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 9,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=151 gini=0.338323",
+        "endLines": 1,
+        "asks": 9294,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=151 gini=0.338323",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=147 gini=0.369291",
+        "differs": true
+      },
+      "ms": 15785
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 0,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+        "endLines": 1,
+        "asks": 144116,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 33556
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 0,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 61602
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 0,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.262887 efficiency=0.894000 trades=9.700000",
+        "endLines": 1,
+        "asks": 166727,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.262887 efficiency=0.894000 trades=9.700000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=102.536842 efficiency=0.892000 trades=9.500000",
+        "differs": true
+      },
+      "ms": 37273
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 1,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+        "endLines": 1,
+        "asks": 146946,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 33637
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 1,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 61088
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 1,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.773333 efficiency=0.861750 trades=9.375000",
+        "endLines": 1,
+        "asks": 171690,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.773333 efficiency=0.861750 trades=9.375000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=103.268041 efficiency=0.880000 trades=9.700000",
+        "differs": true
+      },
+      "ms": 38024
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 2,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+        "endLines": 1,
+        "asks": 146283,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 33199
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 2,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.078500 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.078500 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.078500 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 60715
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 2,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.597403 efficiency=0.902500 trades=9.625000",
+        "endLines": 1,
+        "asks": 167983,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.597403 efficiency=0.902500 trades=9.625000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=101.760638 efficiency=0.897000 trades=9.400000",
+        "differs": true
+      },
+      "ms": 37238
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 3,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+        "endLines": 1,
+        "asks": 147105,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 32203
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 3,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.087500 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.087500 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.087500 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 59851
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 3,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.331522 efficiency=0.891250 trades=9.200000",
+        "endLines": 1,
+        "asks": 174533,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.331522 efficiency=0.891250 trades=9.200000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=100.305263 efficiency=0.897750 trades=9.500000",
+        "differs": true
+      },
+      "ms": 41322
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 4,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+        "endLines": 1,
+        "asks": 144311,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31773
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 4,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096500 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096500 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096500 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 60280
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 4,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.330729 efficiency=0.875250 trades=9.600000",
+        "endLines": 1,
+        "asks": 168144,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.330729 efficiency=0.875250 trades=9.600000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=104.248603 efficiency=0.869500 trades=8.950000",
+        "differs": true
+      },
+      "ms": 40752
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 5,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+        "endLines": 1,
+        "asks": 146500,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 32090
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 5,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.093750 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.093750 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.093750 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 60144
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 5,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.261780 efficiency=0.886000 trades=9.550000",
+        "endLines": 1,
+        "asks": 169049,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.261780 efficiency=0.886000 trades=9.550000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=102.200528 efficiency=0.892000 trades=9.475000",
+        "differs": true
+      },
+      "ms": 42465
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 6,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+        "endLines": 1,
+        "asks": 145925,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 39657
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 6,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091750 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091750 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091750 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 67224
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 6,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.570292 efficiency=0.869750 trades=9.425000",
+        "endLines": 1,
+        "asks": 170972,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.570292 efficiency=0.869750 trades=9.425000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=101.903394 efficiency=0.911500 trades=9.575000",
+        "differs": true
+      },
+      "ms": 41406
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 7,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+        "endLines": 1,
+        "asks": 148014,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 39120
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 7,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.094250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.094250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.094250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 66007
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 7,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.680000 efficiency=0.871500 trades=9.375000",
+        "endLines": 1,
+        "asks": 171734,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.680000 efficiency=0.871500 trades=9.375000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=101.731959 efficiency=0.894750 trades=9.700000",
+        "differs": true
+      },
+      "ms": 39587
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 8,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+        "endLines": 1,
+        "asks": 144413,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 37348
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 8,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096000 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096000 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096000 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 65567
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 8,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.589674 efficiency=0.872500 trades=9.200000",
+        "endLines": 1,
+        "asks": 174473,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.589674 efficiency=0.872500 trades=9.200000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=102.083333 efficiency=0.859000 trades=9.000000",
+        "differs": true
+      },
+      "ms": 39858
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 9,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+        "endLines": 1,
+        "asks": 144358,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 35347
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 9,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.092250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.092250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.092250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 65164
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 9,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.880208 efficiency=0.878750 trades=9.600000",
+        "endLines": 1,
+        "asks": 168277,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.880208 efficiency=0.878750 trades=9.600000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=103.628571 efficiency=0.900750 trades=9.625000",
+        "differs": true
+      },
+      "ms": 38388
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 0,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.919302",
+        "endLines": 1,
+        "asks": 1106,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.919302",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.486541 segF=0.919302",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 32901
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 0,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.902799",
+        "endLines": 1,
+        "asks": 1219,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.902799",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.486541 segF=0.902799",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 30972
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 0,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.917779",
+        "endLines": 1,
+        "asks": 1344,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.486541 segF=0.917779",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.486541 segF=0.914471",
+        "differs": true
+      },
+      "ms": 31966
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 1,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.914411",
+        "endLines": 1,
+        "asks": 1085,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.914411",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.487098 segF=0.914411",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 32250
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 1,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.903672",
+        "endLines": 1,
+        "asks": 1226,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.903672",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.487098 segF=0.903672",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 30653
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 1,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.919883",
+        "endLines": 1,
+        "asks": 1136,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.487098 segF=0.919883",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.487098 segF=0.923899",
+        "differs": true
+      },
+      "ms": 30251
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 2,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.925309",
+        "endLines": 1,
+        "asks": 1036,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.925309",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.509530 segF=0.925309",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 34626
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 2,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.914567",
+        "endLines": 1,
+        "asks": 1068,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.914567",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.509530 segF=0.914567",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 30599
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 2,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.934289",
+        "endLines": 1,
+        "asks": 1198,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.509530 segF=0.934289",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.509530 segF=0.932497",
+        "differs": true
+      },
+      "ms": 31263
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 3,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.912264",
+        "endLines": 1,
+        "asks": 883,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.912264",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.506834 segF=0.912264",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 33394
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 3,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.910513",
+        "endLines": 1,
+        "asks": 1205,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.910513",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.506834 segF=0.910513",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31767
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 3,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.922561",
+        "endLines": 1,
+        "asks": 1204,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.506834 segF=0.922561",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.506834 segF=0.912846",
+        "differs": true
+      },
+      "ms": 31208
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 4,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.933980",
+        "endLines": 1,
+        "asks": 1017,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.933980",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.494350 segF=0.933980",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 33318
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 4,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.913882",
+        "endLines": 1,
+        "asks": 1150,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.913882",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.494350 segF=0.913882",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31372
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 4,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.932047",
+        "endLines": 1,
+        "asks": 1082,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.494350 segF=0.932047",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.494350 segF=0.914312",
+        "differs": true
+      },
+      "ms": 30462
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 5,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917277",
+        "endLines": 1,
+        "asks": 1024,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917277",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.507778 segF=0.917277",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 32136
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 5,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.911982",
+        "endLines": 1,
+        "asks": 1322,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.911982",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.507778 segF=0.911982",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31927
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 5,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917374",
+        "endLines": 1,
+        "asks": 1187,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.507778 segF=0.917374",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.507778 segF=0.907373",
+        "differs": true
+      },
+      "ms": 30872
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 6,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.917113",
+        "endLines": 1,
+        "asks": 1240,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.917113",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.489798 segF=0.917113",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 32186
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 6,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.912379",
+        "endLines": 1,
+        "asks": 1081,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.912379",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.489798 segF=0.912379",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31086
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 6,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.910956",
+        "endLines": 1,
+        "asks": 1195,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.489798 segF=0.910956",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.489798 segF=0.926743",
+        "differs": true
+      },
+      "ms": 30983
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 7,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.914213",
+        "endLines": 1,
+        "asks": 1021,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.914213",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.505544 segF=0.914213",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 30913
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 7,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.905969",
+        "endLines": 1,
+        "asks": 1142,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.905969",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.505544 segF=0.905969",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31199
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 7,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.928719",
+        "endLines": 1,
+        "asks": 1263,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.505544 segF=0.928719",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.505544 segF=0.928489",
+        "differs": true
+      },
+      "ms": 31308
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 8,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.917803",
+        "endLines": 1,
+        "asks": 1062,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.917803",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.497168 segF=0.917803",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31849
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 8,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.904005",
+        "endLines": 1,
+        "asks": 1183,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.904005",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.497168 segF=0.904005",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 35534
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 8,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.915926",
+        "endLines": 1,
+        "asks": 1071,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.497168 segF=0.915926",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.497168 segF=0.920532",
+        "differs": true
+      },
+      "ms": 35863
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 9,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.927021",
+        "endLines": 1,
+        "asks": 1025,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.927021",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.482973 segF=0.927021",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 31695
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 9,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.906494",
+        "endLines": 1,
+        "asks": 1015,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.906494",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END seg0=0.482973 segF=0.906494",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 34469
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 9,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.919727",
+        "endLines": 1,
+        "asks": 1314,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END seg0=0.482973 segF=0.919727",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END seg0=0.482973 segF=0.928391",
+        "differs": true
+      },
+      "ms": 36476
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 0,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=249 gini=0.315449",
+        "endLines": 1,
+        "asks": 11921,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=249 gini=0.315449",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=249 gini=0.315449",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 20918
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 0,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=171 gini=0.333783",
+        "endLines": 1,
+        "asks": 9720,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=171 gini=0.333783",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=171 gini=0.333783",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 17981
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 0,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=158 gini=0.348035",
+        "endLines": 1,
+        "asks": 9288,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=158 gini=0.348035",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=158 gini=0.360002",
+        "differs": true
+      },
+      "ms": 20166
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 1,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=266 gini=0.349972",
+        "endLines": 1,
+        "asks": 12440,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=266 gini=0.349972",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=266 gini=0.349972",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 22113
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 1,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=169 gini=0.334027",
+        "endLines": 1,
+        "asks": 9710,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=169 gini=0.334027",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=169 gini=0.334027",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 17628
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 1,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=161 gini=0.359974",
+        "endLines": 1,
+        "asks": 9418,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=161 gini=0.359974",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=166 gini=0.359664",
+        "differs": true
+      },
+      "ms": 20274
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 2,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=260 gini=0.354165",
+        "endLines": 1,
+        "asks": 12340,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=260 gini=0.354165",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=260 gini=0.354165",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 21876
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 2,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.303960",
+        "endLines": 1,
+        "asks": 9834,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.303960",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=168 gini=0.303960",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 17606
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 2,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.352733",
+        "endLines": 1,
+        "asks": 9440,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.352733",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=166 gini=0.369879",
+        "differs": true
+      },
+      "ms": 20220
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 3,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=252 gini=0.371868",
+        "endLines": 1,
+        "asks": 11939,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=252 gini=0.371868",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=252 gini=0.371868",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 22140
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 3,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=164 gini=0.344417",
+        "endLines": 1,
+        "asks": 9627,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=164 gini=0.344417",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=164 gini=0.344417",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 17440
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 3,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.396160",
+        "endLines": 1,
+        "asks": 9251,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=155 gini=0.396160",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=147 gini=0.363067",
+        "differs": true
+      },
+      "ms": 18698
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 4,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=262 gini=0.364773",
+        "endLines": 1,
+        "asks": 12270,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=262 gini=0.364773",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=262 gini=0.364773",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 21441
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 4,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=172 gini=0.342704",
+        "endLines": 1,
+        "asks": 9701,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=172 gini=0.342704",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=172 gini=0.342704",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 15884
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 4,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.341695",
+        "endLines": 1,
+        "asks": 9312,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.341695",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=153 gini=0.357510",
+        "differs": true
+      },
+      "ms": 17735
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 5,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=253 gini=0.349491",
+        "endLines": 1,
+        "asks": 11951,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=253 gini=0.349491",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=253 gini=0.349491",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19371
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 5,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=153 gini=0.279585",
+        "endLines": 1,
+        "asks": 9537,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=153 gini=0.279585",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=153 gini=0.279585",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 15565
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 5,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.365331",
+        "endLines": 1,
+        "asks": 9471,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=162 gini=0.365331",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=153 gini=0.364022",
+        "differs": true
+      },
+      "ms": 18211
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 6,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=243 gini=0.352041",
+        "endLines": 1,
+        "asks": 11951,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=243 gini=0.352041",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=243 gini=0.352041",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19529
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 6,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=152 gini=0.345647",
+        "endLines": 1,
+        "asks": 9424,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=152 gini=0.345647",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=152 gini=0.345647",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 15574
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 6,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=135 gini=0.387409",
+        "endLines": 1,
+        "asks": 9062,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=135 gini=0.387409",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=141 gini=0.421743",
+        "differs": true
+      },
+      "ms": 18433
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 7,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=263 gini=0.330863",
+        "endLines": 1,
+        "asks": 12297,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=263 gini=0.330863",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=263 gini=0.330863",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 19607
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 7,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=165 gini=0.295944",
+        "endLines": 1,
+        "asks": 9845,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=165 gini=0.295944",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=165 gini=0.295944",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 17054
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 7,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.359213",
+        "endLines": 1,
+        "asks": 9732,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=168 gini=0.359213",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=170 gini=0.364488",
+        "differs": true
+      },
+      "ms": 19606
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 8,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=270 gini=0.355022",
+        "endLines": 1,
+        "asks": 12544,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=270 gini=0.355022",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=270 gini=0.355022",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 25289
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 8,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=170 gini=0.321403",
+        "endLines": 1,
+        "asks": 10119,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=170 gini=0.321403",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=170 gini=0.321403",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 18085
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 8,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=167 gini=0.392627",
+        "endLines": 1,
+        "asks": 9756,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=167 gini=0.392627",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=164 gini=0.371133",
+        "differs": true
+      },
+      "ms": 16430
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 9,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=257 gini=0.339317",
+        "endLines": 1,
+        "asks": 12117,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=257 gini=0.339317",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=257 gini=0.339317",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 24994
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 9,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=160 gini=0.322815",
+        "endLines": 1,
+        "asks": 9641,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=160 gini=0.322815",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END population=160 gini=0.322815",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 18229
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 9,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END population=151 gini=0.338323",
+        "endLines": 1,
+        "asks": 9294,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END population=151 gini=0.338323",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END population=147 gini=0.369291",
+        "differs": true
+      },
+      "ms": 15964
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 0,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+        "endLines": 1,
+        "asks": 144116,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 48361
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 0,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 83475
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 0,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.262887 efficiency=0.894000 trades=9.700000",
+        "endLines": 1,
+        "asks": 166727,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.262887 efficiency=0.894000 trades=9.700000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=102.536842 efficiency=0.892000 trades=9.500000",
+        "differs": true
+      },
+      "ms": 45699
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 1,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+        "endLines": 1,
+        "asks": 146946,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 46778
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 1,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 81255
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 1,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.773333 efficiency=0.861750 trades=9.375000",
+        "endLines": 1,
+        "asks": 171690,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.773333 efficiency=0.861750 trades=9.375000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=103.268041 efficiency=0.880000 trades=9.700000",
+        "differs": true
+      },
+      "ms": 48763
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 2,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+        "endLines": 1,
+        "asks": 146283,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 46386
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 2,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.078500 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.078500 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.078500 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 80122
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 2,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.597403 efficiency=0.902500 trades=9.625000",
+        "endLines": 1,
+        "asks": 167983,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.597403 efficiency=0.902500 trades=9.625000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=101.760638 efficiency=0.897000 trades=9.400000",
+        "differs": true
+      },
+      "ms": 48042
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 3,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+        "endLines": 1,
+        "asks": 147105,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 46563
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 3,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.087500 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.087500 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.087500 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 80184
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 3,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.331522 efficiency=0.891250 trades=9.200000",
+        "endLines": 1,
+        "asks": 174533,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.331522 efficiency=0.891250 trades=9.200000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=100.305263 efficiency=0.897750 trades=9.500000",
+        "differs": true
+      },
+      "ms": 50204
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 4,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+        "endLines": 1,
+        "asks": 144311,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 41846
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 4,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096500 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096500 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096500 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 80328
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 4,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.330729 efficiency=0.875250 trades=9.600000",
+        "endLines": 1,
+        "asks": 168144,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.330729 efficiency=0.875250 trades=9.600000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=104.248603 efficiency=0.869500 trades=8.950000",
+        "differs": true
+      },
+      "ms": 50690
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 5,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+        "endLines": 1,
+        "asks": 146500,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 41523
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 5,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.093750 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.093750 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.093750 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 79856
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 5,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.261780 efficiency=0.886000 trades=9.550000",
+        "endLines": 1,
+        "asks": 169049,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.261780 efficiency=0.886000 trades=9.550000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=102.200528 efficiency=0.892000 trades=9.475000",
+        "differs": true
+      },
+      "ms": 50890
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 6,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+        "endLines": 1,
+        "asks": 145925,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 42972
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 6,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091750 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091750 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.091750 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 78980
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 6,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.570292 efficiency=0.869750 trades=9.425000",
+        "endLines": 1,
+        "asks": 170972,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=103.570292 efficiency=0.869750 trades=9.425000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=101.903394 efficiency=0.911500 trades=9.575000",
+        "differs": true
+      },
+      "ms": 46313
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 7,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+        "endLines": 1,
+        "asks": 148014,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 43420
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 7,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.094250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.094250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.094250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 78854
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 7,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.680000 efficiency=0.871500 trades=9.375000",
+        "endLines": 1,
+        "asks": 171734,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.680000 efficiency=0.871500 trades=9.375000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=101.731959 efficiency=0.894750 trades=9.700000",
+        "differs": true
+      },
+      "ms": 45932
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 8,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+        "endLines": 1,
+        "asks": 144413,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 41962
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 8,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096000 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096000 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.096000 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 78485
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 8,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.589674 efficiency=0.872500 trades=9.200000",
+        "endLines": 1,
+        "asks": 174473,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=107.589674 efficiency=0.872500 trades=9.200000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=102.083333 efficiency=0.859000 trades=9.000000",
+        "differs": true
+      },
+      "ms": 46718
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 9,
+      "policy": "empty",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+        "endLines": 1,
+        "asks": 144358,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 41381
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 9,
+      "policy": "last",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.092250 trades=1.000000",
+        "endLines": 1,
+        "asks": 304080,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.092250 trades=1.000000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": {
+        "endLine": "END ce_price=105.000000 mean_price=200.000000 efficiency=0.092250 trades=1.000000",
+        "code": 0,
+        "equal": true
+      },
+      "control": null,
+      "ms": 78460
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 9,
+      "policy": "reqhash",
+      "pass": true,
+      "ranOk": true,
+      "native": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.880208 efficiency=0.878750 trades=9.600000",
+        "endLines": 1,
+        "asks": 168277,
+        "invalid": 0
+      },
+      "wasmtime": {
+        "code": 0,
+        "endLine": "END ce_price=105.000000 mean_price=106.880208 efficiency=0.878750 trades=9.600000",
+        "err": null,
+        "parseError": null,
+        "anomaly": null,
+        "engineMessage": null
+      },
+      "mediated": null,
+      "control": {
+        "perturbedEnd": "END ce_price=105.000000 mean_price=103.628571 efficiency=0.900750 trades=9.625000",
+        "differs": true
+      },
+      "ms": 45203
+    }
+  ],
+  "parity": [
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 0,
+      "pass": true,
+      "noAskEnd": "END seg0=0.486541 segF=0.919302",
+      "nativeEmptyEnd": "END seg0=0.486541 segF=0.919302",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 1,
+      "pass": true,
+      "noAskEnd": "END seg0=0.487098 segF=0.914411",
+      "nativeEmptyEnd": "END seg0=0.487098 segF=0.914411",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 2,
+      "pass": true,
+      "noAskEnd": "END seg0=0.509530 segF=0.925309",
+      "nativeEmptyEnd": "END seg0=0.509530 segF=0.925309",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 3,
+      "pass": true,
+      "noAskEnd": "END seg0=0.506834 segF=0.912264",
+      "nativeEmptyEnd": "END seg0=0.506834 segF=0.912264",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 4,
+      "pass": true,
+      "noAskEnd": "END seg0=0.494350 segF=0.933980",
+      "nativeEmptyEnd": "END seg0=0.494350 segF=0.933980",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 5,
+      "pass": true,
+      "noAskEnd": "END seg0=0.507778 segF=0.917277",
+      "nativeEmptyEnd": "END seg0=0.507778 segF=0.917277",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 6,
+      "pass": true,
+      "noAskEnd": "END seg0=0.489798 segF=0.917113",
+      "nativeEmptyEnd": "END seg0=0.489798 segF=0.917113",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 7,
+      "pass": true,
+      "noAskEnd": "END seg0=0.505544 segF=0.914213",
+      "nativeEmptyEnd": "END seg0=0.505544 segF=0.914213",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 8,
+      "pass": true,
+      "noAskEnd": "END seg0=0.497168 segF=0.917803",
+      "nativeEmptyEnd": "END seg0=0.497168 segF=0.917803",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "schelling",
+      "seed": 9,
+      "pass": true,
+      "noAskEnd": "END seg0=0.482973 segF=0.927021",
+      "nativeEmptyEnd": "END seg0=0.482973 segF=0.927021",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 0,
+      "pass": true,
+      "noAskEnd": "END population=249 gini=0.315449",
+      "nativeEmptyEnd": "END population=249 gini=0.315449",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 1,
+      "pass": true,
+      "noAskEnd": "END population=266 gini=0.349972",
+      "nativeEmptyEnd": "END population=266 gini=0.349972",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 2,
+      "pass": true,
+      "noAskEnd": "END population=260 gini=0.354165",
+      "nativeEmptyEnd": "END population=260 gini=0.354165",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 3,
+      "pass": true,
+      "noAskEnd": "END population=252 gini=0.371868",
+      "nativeEmptyEnd": "END population=252 gini=0.371868",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 4,
+      "pass": true,
+      "noAskEnd": "END population=262 gini=0.364773",
+      "nativeEmptyEnd": "END population=262 gini=0.364773",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 5,
+      "pass": true,
+      "noAskEnd": "END population=253 gini=0.349491",
+      "nativeEmptyEnd": "END population=253 gini=0.349491",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 6,
+      "pass": true,
+      "noAskEnd": "END population=243 gini=0.352041",
+      "nativeEmptyEnd": "END population=243 gini=0.352041",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 7,
+      "pass": true,
+      "noAskEnd": "END population=263 gini=0.330863",
+      "nativeEmptyEnd": "END population=263 gini=0.330863",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 8,
+      "pass": true,
+      "noAskEnd": "END population=270 gini=0.355022",
+      "nativeEmptyEnd": "END population=270 gini=0.355022",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "sugarscape",
+      "seed": 9,
+      "pass": true,
+      "noAskEnd": "END population=257 gini=0.339317",
+      "nativeEmptyEnd": "END population=257 gini=0.339317",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 0,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 1,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 2,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 3,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 4,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 5,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 6,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 7,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 8,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "js",
+      "seam": "zi",
+      "seed": 9,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 0,
+      "pass": true,
+      "noAskEnd": "END seg0=0.486541 segF=0.919302",
+      "nativeEmptyEnd": "END seg0=0.486541 segF=0.919302",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 1,
+      "pass": true,
+      "noAskEnd": "END seg0=0.487098 segF=0.914411",
+      "nativeEmptyEnd": "END seg0=0.487098 segF=0.914411",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 2,
+      "pass": true,
+      "noAskEnd": "END seg0=0.509530 segF=0.925309",
+      "nativeEmptyEnd": "END seg0=0.509530 segF=0.925309",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 3,
+      "pass": true,
+      "noAskEnd": "END seg0=0.506834 segF=0.912264",
+      "nativeEmptyEnd": "END seg0=0.506834 segF=0.912264",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 4,
+      "pass": true,
+      "noAskEnd": "END seg0=0.494350 segF=0.933980",
+      "nativeEmptyEnd": "END seg0=0.494350 segF=0.933980",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 5,
+      "pass": true,
+      "noAskEnd": "END seg0=0.507778 segF=0.917277",
+      "nativeEmptyEnd": "END seg0=0.507778 segF=0.917277",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 6,
+      "pass": true,
+      "noAskEnd": "END seg0=0.489798 segF=0.917113",
+      "nativeEmptyEnd": "END seg0=0.489798 segF=0.917113",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 7,
+      "pass": true,
+      "noAskEnd": "END seg0=0.505544 segF=0.914213",
+      "nativeEmptyEnd": "END seg0=0.505544 segF=0.914213",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 8,
+      "pass": true,
+      "noAskEnd": "END seg0=0.497168 segF=0.917803",
+      "nativeEmptyEnd": "END seg0=0.497168 segF=0.917803",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "schelling",
+      "seed": 9,
+      "pass": true,
+      "noAskEnd": "END seg0=0.482973 segF=0.927021",
+      "nativeEmptyEnd": "END seg0=0.482973 segF=0.927021",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 0,
+      "pass": true,
+      "noAskEnd": "END population=249 gini=0.315449",
+      "nativeEmptyEnd": "END population=249 gini=0.315449",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 1,
+      "pass": true,
+      "noAskEnd": "END population=266 gini=0.349972",
+      "nativeEmptyEnd": "END population=266 gini=0.349972",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 2,
+      "pass": true,
+      "noAskEnd": "END population=260 gini=0.354165",
+      "nativeEmptyEnd": "END population=260 gini=0.354165",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 3,
+      "pass": true,
+      "noAskEnd": "END population=252 gini=0.371868",
+      "nativeEmptyEnd": "END population=252 gini=0.371868",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 4,
+      "pass": true,
+      "noAskEnd": "END population=262 gini=0.364773",
+      "nativeEmptyEnd": "END population=262 gini=0.364773",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 5,
+      "pass": true,
+      "noAskEnd": "END population=253 gini=0.349491",
+      "nativeEmptyEnd": "END population=253 gini=0.349491",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 6,
+      "pass": true,
+      "noAskEnd": "END population=243 gini=0.352041",
+      "nativeEmptyEnd": "END population=243 gini=0.352041",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 7,
+      "pass": true,
+      "noAskEnd": "END population=263 gini=0.330863",
+      "nativeEmptyEnd": "END population=263 gini=0.330863",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 8,
+      "pass": true,
+      "noAskEnd": "END population=270 gini=0.355022",
+      "nativeEmptyEnd": "END population=270 gini=0.355022",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "sugarscape",
+      "seed": 9,
+      "pass": true,
+      "noAskEnd": "END population=257 gini=0.339317",
+      "nativeEmptyEnd": "END population=257 gini=0.339317",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 0,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=105.423163 efficiency=0.951000 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 1,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.930337 efficiency=0.966250 trades=11.125000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 2,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.559551 efficiency=0.963500 trades=11.125000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 3,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.924276 efficiency=0.956500 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 4,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=103.575556 efficiency=0.956000 trades=11.250000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 5,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.372197 efficiency=0.964000 trades=11.150000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 6,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=105.819599 efficiency=0.963000 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 7,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=102.527149 efficiency=0.964500 trades=11.050000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 8,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.149220 efficiency=0.963000 trades=11.225000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    },
+    {
+      "lang": "endojs",
+      "seam": "zi",
+      "seed": 9,
+      "pass": true,
+      "noAskEnd": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+      "nativeEmptyEnd": "END ce_price=105.000000 mean_price=104.827051 efficiency=0.960000 trades=11.275000",
+      "code": 0,
+      "anomaly": null,
+      "err": null
+    }
+  ],
+  "layer4": [],
+  "caveat": "Second-engine (wasmtime/Cranelift, Layer 3) equivalence of the in-guest model components with the native binaries under deterministic stub answers, with Layer-4 bounds (fuel, timeout, per-memory max-memory-size, instance/memory/table counts) and the command route's pinned WASI grant (no --dir, no --env, no network). The decide import is satisfied INSIDE the composed component by a stub provider that imports nothing; it has no prompt, parser, scorer, mint cap, budget, revocation or per-agent accounting, so this certifies the model and the engine, not the host's mediation (node-only). reqhash keys on the canonical ASK line, not the host prompt. Wall times are incidental, not a benchmark."
+}

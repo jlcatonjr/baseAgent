@@ -1,0 +1,52 @@
+{
+ "probe": "exp1_tests",
+ "harness_commit": "281a8def88e91143d6722989c0718cadc51548ed",
+ "suites": [
+  {
+   "suite": "sim/test_ac_sim.py",
+   "returncode": 1,
+   "stdout_tail": [
+    "PASS test_zip_availability_uses_recorded_fills",
+    "54/57 passed"
+   ],
+   "failures": [
+    "FAIL test_paid_runs_require_a_verified_harness_checkout RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_the_execution_identity_is_rechecked_before_paid_work RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_the_pinned_harness_includes_the_backends_and_their_snapshots AssertionError "
+   ],
+   "stderr_tail": []
+  },
+  {
+   "suite": "sim/test_pipeline.py",
+   "returncode": 1,
+   "stdout_tail": [
+    "PASS test_v4_r28_modality_gemini_s_recipe_and_the_audio_and_image_guard",
+    "68/79 passed"
+   ],
+   "failures": [
+    "FAIL test_a_production_journal_is_continued_only_by_a_production_client RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_final_comparator_mode_needs_the_freeze_and_never_overwrites AssertionError ",
+    "FAIL test_k12_a_conforming_production_screen_records_its_digest_and_seeds_every_call RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k12_a_run_not_made_under_the_admitted_digest_is_not_adopted RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k12_every_worker_asserts_its_session_with_its_run_seed RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k12_production_style_worker_threads_assert_their_sessions_and_give_the_serial_results RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k12_production_work_without_an_admitted_session_is_refused_before_any_call RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k12_the_conformance_gate_admits_only_the_manifest_s_profiles RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_k13_production_style_robustness_cells_need_the_t0_manifest_entry_and_session RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start",
+    "FAIL test_production_needs_a_finite_allocation_and_validated_prices RuntimeError the harness checkout could not be verified as the declared commit 281a8def88e91143d6722989c0718cadc51548ed; paid runs and the final comparator block refuse to start"
+   ],
+   "stderr_tail": []
+  },
+  {
+   "suite": "analysis/test_analysis.py",
+   "returncode": 0,
+   "stdout_tail": [
+    "PASS test_v31_the_argmax_check_fails_closed",
+    "33/33 passed"
+   ],
+   "failures": [],
+   "stderr_tail": []
+  }
+ ]
+}

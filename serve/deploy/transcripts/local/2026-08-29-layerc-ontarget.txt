@@ -1,0 +1,14 @@
+=== baseAgent Layer-C — on-target run Linux 6.17.0-41-generic x86_64 | Python 3.11.7 ===
+-- LC-T5-netns-deny --
+  [ok  ] rootless netns denies external egress (T5)
+-- LC-T1T4-fs-confinement + LC-no-new-privs (bubblewrap) --
+  [ok  ] write outside the read-only root is denied (T1/T4)
+  [ok  ] NoNewPrivs=1 inside the sandbox
+-- LC-DoS-cgroup-memcap --
+serve/deploy/vm-ontarget-layerc.sh: linie 52: 14319 Omorât                 systemd-run --user --scope -q -p MemoryMax=64M -p MemorySwapMax=0 python3 -c 'b=bytearray(256*1024*1024); print(len(b))' > /dev/null 2>&1
+  [ok  ] memory-bomb OOM-killed under 64M cgroup cap (rc=137; DoS bounded)
+
+TRANSCRIPT: {"target":"Linux 6.17.0-41-generic","pass":4,"fail":0,"skip":0}
+RESULT: 4 passed, 0 failed, 0 skipped  (OS-confinement tier; T6/host-TCB stay permanent)
+=> ON-TARGET LAYERC GATES GREEN (4/4)
+=== end on-target run ===

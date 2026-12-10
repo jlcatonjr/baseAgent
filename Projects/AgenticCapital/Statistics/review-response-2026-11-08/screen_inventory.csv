@@ -1,0 +1,63 @@
+stage,model,condition,cohort,prompts,unusable,status,infrastructure_failures,source
+Exploratory 2 Oct,phi-4,T1,,7,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,mistral-small-24b-instruct-2501,T1,,20,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,nova-pro-v1,T1,,30,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,nova-lite-v1,T1,,67,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,mistral-medium-3.1,T1,,92,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,ministral-14b-2512,T1,,164,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gemma-3-12b-it,T1,,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gemma-3-12b-it,T0,,240,2,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gemini-2.5-flash-lite,T1,,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gemini-2.5-flash-lite,T0,,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,ministral-8b-2512,T1,,227,7,stopped/not passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,qwen3-30b-a3b-instruct-2507,T1,,240,5,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,qwen3-30b-a3b-instruct-2507,T0,,240,4,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,llama-4-scout,T1,,11,7,stopped/not passed,5,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,llama-3.3-70b-instruct,T1,,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,llama-3.3-70b-instruct,T0,,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gpt-4.1-nano,T1,,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gpt-4.1-nano,T0,,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gpt-4.1-mini,T1,,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+Exploratory 2 Oct,gpt-4.1-mini,T0,,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261002/exploratory/summary.json
+screens_20261005_v3,gpt-4o-mini,core,1,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,gpt-4o-mini,t0,1,240,2,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,qwen3-30b-a3b-instruct-2507,core,1,240,4,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,qwen3-30b-a3b-instruct-2507,t0,1,240,4,passed,8,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,llama-3.3-70b-instruct,core,1,240,1,passed,46,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,llama-3.3-70b-instruct,t0,1,240,1,passed,81,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,jev-1.13,core,1,240,0,passed,2,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,gemma-3-27b-it,core,1,127,0,incomplete,156,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261005_v3,gemma-3-27b-it,t0,1,39,0,incomplete,139,Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json
+screens_20261006_v4,gpt-4o-mini,core,1,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,gpt-4o-mini,t0,1,240,2,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,gemini-2.5-flash-lite,core,1,240,3,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,gemini-2.5-flash-lite,t0,1,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,qwen3-30b-a3b-instruct-2507,core,1,240,9,failed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,qwen3-30b-a3b-instruct-2507,t0,1,240,4,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,llama-3.3-70b-instruct,core,1,240,2,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,llama-3.3-70b-instruct,t0,1,240,1,passed,26,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,gemma-3-27b-it,core,1,240,1,passed,392,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,gemma-3-27b-it,t0,1,240,1,passed,477,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v4,jev-1.13,core,1,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json
+screens_20261006_v5,gpt-4o-mini,core,1,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,gpt-4o-mini,t0,1,240,1,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,gemini-2.5-flash-lite,core,1,240,3,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,gemini-2.5-flash-lite,t0,1,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,llama-3.3-70b-instruct,core,1,240,0,passed,18,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,llama-3.3-70b-instruct,t0,1,240,0,passed,3,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,gemma-3-27b-it,core,1,240,2,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,gemma-3-27b-it,t0,1,240,3,passed,1,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+screens_20261006_v5,jev-1.13,core,1,240,0,passed,0,Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json
+T5-1 cohort record,gemini-2.5-flash-lite,core,1,240,1,passed,,Projects/AgenticCapital/experiment1/results/t51/gemini-2.5-flash-lite/SCREEN_RESULT.json
+T5-1 cohort record,gemini-2.5-flash-lite,t0,1,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemini-2.5-flash-lite/SCREEN_RESULT.t0.json
+T5-1 cohort record,gemini-3.1-flash-lite,core,3,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemini-3.1-flash-lite/SCREEN_RESULT.json
+T5-1 cohort record,gemini-3.1-flash-lite,t0,3,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemini-3.1-flash-lite/SCREEN_RESULT.t0.json
+T5-1 cohort record,gemini-3.1-flash-lite,core,2,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemini-3.1-flash-lite/cohort2/SCREEN_RESULT.json
+T5-1 cohort record,gemini-3.1-flash-lite,t0,2,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemini-3.1-flash-lite/cohort2/SCREEN_RESULT.t0.json
+T5-1 cohort record,gemma-4-31b-it-deepinfra,core,1,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemma-4-31b-it-deepinfra/SCREEN_RESULT.json
+T5-1 cohort record,gemma-4-31b-it-deepinfra,t0,1,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gemma-4-31b-it-deepinfra/SCREEN_RESULT.t0.json
+T5-1 cohort record,gpt-4o-mini,core,1,240,2,passed,,Projects/AgenticCapital/experiment1/results/t51/gpt-4o-mini/SCREEN_RESULT.json
+T5-1 cohort record,gpt-4o-mini,t0,1,240,1,passed,,Projects/AgenticCapital/experiment1/results/t51/gpt-4o-mini/SCREEN_RESULT.t0.json
+T5-1 cohort record,gpt-6-luna,core,2,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gpt-6-luna/SCREEN_RESULT.json
+T5-1 cohort record,gpt-6-luna,core,1,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/gpt-6-luna/cohort1/SCREEN_RESULT.json
+T5-1 cohort record,jev-1.13,core,1,240,0,passed,,Projects/AgenticCapital/experiment1/results/t51/jev-1.13/SCREEN_RESULT.json

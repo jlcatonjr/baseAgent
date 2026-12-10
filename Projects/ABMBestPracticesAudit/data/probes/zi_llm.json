@@ -1,0 +1,27 @@
+{
+ "probe": "zi_llm",
+ "prompts_recorded": 12022,
+ "prompts_with_numbers_outside_public_state_or_own_range": 0,
+ "sample_prompt": "You are a buyer in a continuous double auction. Public state: best bid=50, best ask=136, ceiling=200.\nReply with ONLY a single integer between 1 and 200 (inclusive).",
+ "sample_prompt_trader": {
+  "aid": 0,
+  "role": "buyer",
+  "valuation": 200
+ },
+ "prompt_states_own_valuation_explicitly": false,
+ "mostly_bad_backend": {
+  "llm_decisions": 1,
+  "fallback_decisions": 10298,
+  "fallback_rate": 0.9999,
+  "assert_llm_ran_raises": false
+ },
+ "budget_1": {
+  "llm_decisions": 21,
+  "fallback_decisions": 6852,
+  "fallback_rate": 0.99694,
+  "last_reasons": [
+   "rate-limited"
+  ]
+ },
+ "model_keeps_per_reason_fallback_tally": false
+}

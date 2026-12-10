@@ -1,0 +1,519 @@
+{
+ "schema": "baseagent-manifest/v1",
+ "model": "schelling",
+ "declaration": {
+  "model": "schelling",
+  "reporters": [
+   {
+    "name": "segregation",
+    "level": "model",
+    "unit": "fraction",
+    "description": "mean share of same-kind occupied neighbours (agents with no occupied neighbour omitted)"
+   },
+   {
+    "name": "unhappy",
+    "level": "model",
+    "unit": "agents",
+    "description": "agents below their same-kind threshold"
+   },
+   {
+    "name": "share_unhappy",
+    "level": "model",
+    "unit": "fraction",
+    "description": "unhappy agents / all agents"
+   },
+   {
+    "name": "agents",
+    "level": "model",
+    "unit": "agents",
+    "description": "population size"
+   },
+   {
+    "name": "kind",
+    "level": "agent",
+    "unit": null,
+    "description": "the agent's type (0-based)"
+   },
+   {
+    "name": "happy",
+    "level": "agent",
+    "unit": null,
+    "description": "true when the agent meets its threshold"
+   },
+   {
+    "name": "x",
+    "level": "agent",
+    "unit": "cell",
+    "description": "column"
+   },
+   {
+    "name": "y",
+    "level": "agent",
+    "unit": "cell",
+    "description": "row"
+   }
+  ],
+  "augmented": false,
+  "warmup": null,
+  "portrayal": {
+   "kind": "grid",
+   "cell_kind": "categorical"
+  },
+  "has_stop": true,
+  "has_trace": true,
+  "time_unit": "tick"
+ },
+ "design": {
+  "steps": 20,
+  "every": 1,
+  "max_wall_s": null,
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "levels": [
+   "model"
+  ],
+  "kind": "factorial",
+  "params": {
+   "base": {
+    "width": 12,
+    "height": 12
+   },
+   "factorial": {
+    "threshold": [
+     0.3,
+     0.5
+    ]
+   }
+  }
+ },
+ "configs": [
+  {
+   "config_index": 0,
+   "config_id": "7b6f3f3b9f739b38",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.3
+   }
+  },
+  {
+   "config_index": 1,
+   "config_id": "b7d12e292a2f2ff2",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.5
+   }
+  }
+ ],
+ "code": {
+  "package": "baseagent",
+  "version": "1.1.0.dev0",
+  "commit": null,
+  "ref": null,
+  "dirty": null
+ },
+ "host": {
+  "system": "fixture",
+  "machine": "fixture",
+  "processor": null,
+  "cpu_count": null,
+  "python": "fixture",
+  "implementation": "fixture",
+  "id": "fixture"
+ },
+ "counts": {
+  "completed": 6,
+  "censored": 0,
+  "failed": 0
+ },
+ "runs": [
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r1",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "7b6f3f3b9f739b38",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.3
+   },
+   "seed": 1,
+   "steps_requested": 20,
+   "steps_done": 5,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=5",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.7158488612836439,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r1/model.table.json",
+     "sha256": "d0ec5953303bd1f4a98c7c501d711331844768f2b5fa3c93da24ddae48031518",
+     "bytes": 941
+    },
+    "model_table_csv": {
+     "path": "runs/r1/model.table.csv",
+     "sha256": "b02adeab6015189eefbe2cd236cb0dcbe1883d3071b8b0db30aee397627643a2",
+     "bytes": 295
+    },
+    "trace": {
+     "path": "runs/r1/trace.json",
+     "sha256": "5d3c4bc9ca623ade3810b8c5ecff9bd41ea9abda472d38e6a097861fa73a8aa0",
+     "bytes": 8683
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r2",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "7b6f3f3b9f739b38",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.3
+   },
+   "seed": 2,
+   "steps_requested": 20,
+   "steps_done": 6,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=6",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.7009627329192546,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r2/model.table.json",
+     "sha256": "1bb3b6afddfe9068fa339fe1c9d92a93ffb28e8ab681d5381aa20eede36db988",
+     "bytes": 1008
+    },
+    "model_table_csv": {
+     "path": "runs/r2/model.table.csv",
+     "sha256": "c07e6ca78c8bfd6ddee29ef049f5b7d3c89b6c1cb5b24fb96c290da350dc59e2",
+     "bytes": 360
+    },
+    "trace": {
+     "path": "runs/r2/trace.json",
+     "sha256": "4a7285e3293a67f6961c4de15f0d303a2d18bcebcd7585fc36054b9a447b873f",
+     "bytes": 10050
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r3",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "7b6f3f3b9f739b38",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.3
+   },
+   "seed": 3,
+   "steps_requested": 20,
+   "steps_done": 5,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=5",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.7736335403726708,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r3/model.table.json",
+     "sha256": "de6c724fc6644721cb1258247093a8c50bff76e8b6692acc7840dd54bae71eb6",
+     "bytes": 958
+    },
+    "model_table_csv": {
+     "path": "runs/r3/model.table.csv",
+     "sha256": "41493fb70e763c8e55d60e62e398fde5b45ff104cecee9cd4d4d6cb9269468e7",
+     "bytes": 312
+    },
+    "trace": {
+     "path": "runs/r3/trace.json",
+     "sha256": "ff61319139f02d50383ffad40daa1bec6792b6a1807783fc8da5847b6771a15f",
+     "bytes": 8659
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 0
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r4",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "b7d12e292a2f2ff2",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.5
+   },
+   "seed": 1,
+   "steps_requested": 20,
+   "steps_done": 7,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=7",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.8594306418219462,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r4/model.table.json",
+     "sha256": "550f8767660974422646531afb4e46881e92cfbafe3c5970db7e36ef60bb602f",
+     "bytes": 1057
+    },
+    "model_table_csv": {
+     "path": "runs/r4/model.table.csv",
+     "sha256": "5b075e3c217d7e33d8e981900c0bc1153d6c073f6fc0348bc757f62b5d8292c1",
+     "bytes": 407
+    },
+    "trace": {
+     "path": "runs/r4/trace.json",
+     "sha256": "b94b7e71a957e9cf67261ae07b74b3c9503474b4f728b316dae4fa02fb33aa07",
+     "bytes": 11456
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 1
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r5",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "b7d12e292a2f2ff2",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.5
+   },
+   "seed": 2,
+   "steps_requested": 20,
+   "steps_done": 10,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=10",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.8303209109730849,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r5/model.table.json",
+     "sha256": "cf83f3e7e04d6fdf8ee60f275f06b2ca422121d14801cd3b31c5c3c3c33653df",
+     "bytes": 1208
+    },
+    "model_table_csv": {
+     "path": "runs/r5/model.table.csv",
+     "sha256": "13398c504b4835325b65ec7e82bef4b23781d70afb20b080724177167d42dae4",
+     "bytes": 552
+    },
+    "trace": {
+     "path": "runs/r5/trace.json",
+     "sha256": "25b7867691b17eb3461bc5e70ea8aaed711889e599773236c2c1e94ca072416c",
+     "bytes": 15591
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 1
+  },
+  {
+   "schema": "baseagent-run/v1",
+   "run_id": "r6",
+   "model": "schelling",
+   "port": "python",
+   "config_id": "b7d12e292a2f2ff2",
+   "params": {
+    "width": 12,
+    "height": 12,
+    "threshold": 0.5
+   },
+   "seed": 3,
+   "steps_requested": 20,
+   "steps_done": 7,
+   "every": 1,
+   "max_wall_s": null,
+   "status": "completed",
+   "reason": "stop condition held at t=7",
+   "error": null,
+   "started": "2026-10-30T00:00:00Z",
+   "wall_s": 0.0,
+   "code": {
+    "package": "baseagent",
+    "version": "1.1.0.dev0",
+    "commit": null,
+    "ref": null,
+    "dirty": null
+   },
+   "host": {
+    "system": "fixture",
+    "machine": "fixture",
+    "processor": null,
+    "cpu_count": null,
+    "python": "fixture",
+    "implementation": "fixture",
+    "id": "fixture"
+   },
+   "augmented": false,
+   "outputs": {
+    "segregation": 0.8647412008281573,
+    "unhappy": 0,
+    "share_unhappy": 0.0,
+    "agents": 115
+   },
+   "files": {
+    "model_table_json": {
+     "path": "runs/r6/model.table.json",
+     "sha256": "7ca02d21016d2bc38a6c05ebf21deb2553178356533bc58b2ff1c2854799d5ae",
+     "bytes": 1056
+    },
+    "model_table_csv": {
+     "path": "runs/r6/model.table.csv",
+     "sha256": "0e2dc622cd5f6e402e9a39937fcad4ab9200fa4db75a96b28bb6ed8ee3033842",
+     "bytes": 406
+    },
+    "trace": {
+     "path": "runs/r6/trace.json",
+     "sha256": "302bb97cd9885b994d5f8d5193cd1d7cc55c90ece485d51368cd1bc940230e47",
+     "bytes": 11404
+    }
+   },
+   "time_unit": "tick",
+   "config_index": 1
+  }
+ ]
+}

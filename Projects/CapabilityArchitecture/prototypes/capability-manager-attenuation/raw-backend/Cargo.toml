@@ -1,0 +1,25 @@
+# Throwaway raw-backend component (05 §4 target 2). NOT a baseAgent crate; @0.0.x = "sketch".
+# Built OPERATOR-OOB with cargo-component. Exports the UNDERLYING (unattenuated) `raw-model`.
+[package]
+name = "raw-backend"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen-rt = "0.x"
+
+# cargo-component reads the shared illustrative WIT and generates bindings for the `raw-backend` world.
+[package.metadata.component]
+package = "baseagent-sketch:capability-manager"
+
+[package.metadata.component.target]
+path = "../wit"
+world = "raw-backend"
+
+[profile.release]
+opt-level = "s"
+strip = true

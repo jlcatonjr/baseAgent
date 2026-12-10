@@ -1,0 +1,35 @@
+{
+  "id": "table3",
+  "number": 3,
+  "caption": "Table 3: Runs per agent and setting.",
+  "alignments": ["left", "center", "center", "center", "center", "center", "center"],
+  "latex_colspec": "lcccccc",
+  "headers": [
+    [
+      {"text": "", "colspan": 1, "align": "left"},
+      {"text": "Standard prompt, no-loss rule", "colspan": 3, "align": "center", "cmidrule": [2, 4]},
+      {"text": "Symmetric market", "colspan": 2, "align": "center", "cmidrule": [5, 6]},
+      {"text": "", "colspan": 1, "align": "center"}
+    ],
+    [
+      {"text": "Agent", "align": "left"},
+      {"text": "Symmetric", "align": "center"},
+      {"text": "Steep", "align": "center"},
+      {"text": "Lopsided", "align": "center"},
+      {"text": "Reduced prompt", "align": "center"},
+      {"text": "No-loss rule removed", "align": "center"},
+      {"text": "Total", "align": "center"}
+    ]
+  ],
+  "rows": [
+    ["GPT-4o-mini", "160", "70", "60", "160", "60", "510"],
+    ["Gemma", "100", "90", "60", "100", "62", "412"],
+    ["Gemini", "70", "200", "60", "70", "141", "541"],
+    ["Jev", "160", "240", "60", "160", "240", "860"],
+    ["Luna", "160", "240", "60", "140", "60", "660"]
+  ],
+  "footer_rows": [
+    ["All agents", "650", "840", "300", "630", "563", "2,983"]
+  ],
+  "note": "Each benchmark trader: 1,000 runs per setting; benchmarks receive no prompt. Sample sizes set from a pilot of 10 runs per setting (excluded from the analysis) and fixed in a dated plan before the main data. Every agent completed the planned number of runs in every setting. Runs collected in interleaved order: run 1 of every setting, then run 2, and so on."
+}

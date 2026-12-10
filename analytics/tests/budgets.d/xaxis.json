@@ -1,0 +1,69 @@
+{
+ "note": "The chosen x-axis's pages (tests/pages/xaxis.mjs; tmp/by-week/2026-W45/analytics-x-axis-2026-11-02.plan.md), recorded 2026-11-02 at 1280x900 on the fixtures (x-edges-*: fixtures/xaxis-edges). x-clock*: a declared clock (fixtures/xaxis-clock, xaxis-clock-sparse, xaxis-clock-plain), recorded 2026-11-03 at 1280x900 (FU4; the other pages' counts unchanged).",
+ "pages": {
+  "x-one-family": {
+   "controls": 42,
+   "aboveFold": 26
+  },
+  "x-one-family-none": {
+   "controls": 40,
+   "aboveFold": 26
+  },
+  "x-compare": {
+   "controls": 41,
+   "aboveFold": 28
+  },
+  "x-one-run": {
+   "controls": 31,
+   "aboveFold": 21
+  },
+  "x-replay": {
+   "controls": 35,
+   "aboveFold": 30
+  },
+  "x-bad-address": {
+   "controls": 42,
+   "aboveFold": 26
+  },
+  "x-edges-gap": {
+   "controls": 40,
+   "aboveFold": 24
+  },
+  "x-edges-down": {
+   "controls": 40,
+   "aboveFold": 25
+  },
+  "x-edges-nox": {
+   "controls": 36,
+   "aboveFold": 24
+  },
+  "x-log-band": {
+   "controls": 42,
+   "aboveFold": 27
+  },
+  "x-clock": {
+   "controls": 40,
+   "aboveFold": 24
+  },
+  "x-clock-run": {
+   "controls": 33,
+   "aboveFold": 20
+  },
+  "x-clock-sparse": {
+   "controls": 40,
+   "aboveFold": 24
+  },
+  "x-clock-compare": {
+   "controls": 36,
+   "aboveFold": 23
+  },
+  "x-clock-undeclared": {
+   "controls": 36,
+   "aboveFold": 23
+  },
+  "x-clock-compare-on": {
+   "controls": 39,
+   "aboveFold": 26
+  }
+ }
+}

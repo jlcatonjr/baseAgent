@@ -1,0 +1,20 @@
+# A/B re-certification: identical artifacts, wasmtime 36.0.16 vs 36.0.20. Stub backends only (zero spend).
+export PATH=/opt/homebrew/bin:/usr/bin:/bin
+W=<a clean worktree of baseAgent at 6f7a8016>
+OUT=$1
+cd "$W" || exit 9
+for v in 36.0.16 36.0.20; do
+  export BA_WASMTIME=$HOME/.local/opt/wasmtime-v$v-aarch64-macos/wasmtime
+  O=$OUT/$v; mkdir -p "$O"
+  echo "== $v $(date -u +%FT%TZ) $($BA_WASMTIME --version)"
+  node experiments/battery/test_deny_probe.mjs > "$O/deny-probe.txt" 2>&1; echo "deny-probe rc=$?"
+  node experiments/battery/test_inguest_deny_probe_wasmtime.mjs > "$O/deny-probe-wasmtime.txt" 2>&1; echo "inguest-deny rc=$?"
+  for l in c cpp rust; do
+    node experiments/battery/compare_cmd_native.mjs --lang $l --runner wasmtime --seeds 0,1,2,3,4,5,6,7,8,9 --out "$O/$l-wasmtime.json" > "$O/$l-wasmtime.log" 2>&1; echo "cmd $l rc=$?"
+  done
+  node experiments/battery/compare_inguest_wasmtime.mjs --langs c,cpp,rust --out "$O/compiled.json" > "$O/compiled.log" 2>&1; echo "inguest compiled rc=$?"
+  node experiments/battery/compare_inguest_wasmtime.mjs --langs python --out "$O/python.json" > "$O/python.log" 2>&1; echo "inguest python rc=$?"
+  node experiments/battery/compare_inguest_wasmtime.mjs --langs js,endojs --out "$O/js-endojs.json" > "$O/js-endojs.log" 2>&1; echo "inguest js/endojs rc=$?"
+  node experiments/battery/compare_inguest_wasmtime.mjs --langs c,cpp,rust,python,js,endojs --layer4 --out "$O/layer4.json" > "$O/layer4.log" 2>&1; echo "layer4 rc=$?"
+done
+echo "== done $(date -u +%FT%TZ)"

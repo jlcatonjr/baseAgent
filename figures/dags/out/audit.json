@@ -1,0 +1,1100 @@
+{
+ "graphs": {
+  "A1-packages": {
+   "depth": 4,
+   "disclosed_exceptions": 2,
+   "dot_sha256": "9bdbcf634ed6a11755c55a45c060e0b539037291af3948778e78adac979d475d",
+   "edges": 39,
+   "errors": [],
+   "level": "architecture",
+   "nodes": 15,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "cycle-before-exclusions",
+      "members": [
+       "augment",
+       "augment.backends",
+       "baseagent",
+       "baseagent.checks"
+      ]
+     },
+     {
+      "kind": "cycle-before-exclusions",
+      "members": [
+       "baseagent.markets",
+       "baseagent.markets.cda"
+      ]
+     },
+     {
+      "from": "augment.backends",
+      "kind": "upward-dependency",
+      "sites": [
+       "augment/backends/agentteams_runner.py:34"
+      ],
+      "to": "baseagent.checks"
+     },
+     {
+      "from": "baseagent",
+      "kind": "upward-dependency",
+      "sites": [
+       "baseagent/script_mode.py:28 (deferred)"
+      ],
+      "to": "augment"
+     },
+     {
+      "kind": "cycle",
+      "members": [
+       "augment",
+       "augment.backends"
+      ]
+     },
+     {
+      "kind": "cycle",
+      "members": [
+       "baseagent.markets",
+       "baseagent.markets.cda"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/imports.py",
+    "inputs": [
+     "Projects/AgenticCapital/experiment1/analysis/analysis.py",
+     "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "Projects/AgenticCapital/experiment1/analysis/bootstrap_calibration.py",
+     "Projects/AgenticCapital/experiment1/analysis/calibration.py",
+     "Projects/AgenticCapital/experiment1/analysis/collapse_illustration.py",
+     "Projects/AgenticCapital/experiment1/analysis/dryrun.py",
+     "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
+     "Projects/AgenticCapital/experiment1/analysis/planner.py",
+     "Projects/AgenticCapital/experiment1/analysis/production_check.py",
+     "Projects/AgenticCapital/experiment1/analysis/simengine.py",
+     "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
+     "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+     "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
+     "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+     "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
+     "Projects/AgenticCapital/experiment1/sim/make_golden.py",
+     "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
+     "Projects/AgenticCapital/experiment1/sim/screen.py",
+     "Projects/AgenticCapital/experiment1/sim/screen02.py",
+     "augment/__init__.py",
+     "augment/_cause.py",
+     "augment/ask_line.py",
+     "augment/backends/__init__.py",
+     "augment/backends/agentteams_runner.py",
+     "augment/backends/augmented_goose_backend.py",
+     "augment/backends/goose_adapter.py",
+     "augment/backends/openrouter.py",
+     "augment/backends/openrouter_multiturn.py",
+     "augment/backends/reference_adapter.py",
+     "augment/backends/reply.py",
+     "augment/backends/sklearn_markup_backend.py",
+     "augment/backends/tool_chat.py",
+     "augment/backends/uniformity.py",
+     "augment/backends/uniformity_manifest.py",
+     "augment/caveat.py",
+     "augment/example.py",
+     "augment/gateway_client.py",
+     "augment/harness.py",
+     "augment/live_goose.py",
+     "augment/llm_choice.py",
+     "augment/llm_params.py",
+     "augment/manager.py",
+     "augment/sealed.py",
+     "augment/validity.py",
+     "baseagent/__init__.py",
+     "baseagent/_alias.py",
+     "baseagent/_version.py",
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/checks/__init__.py",
+     "baseagent/checks/_json.py",
+     "baseagent/checks/_repo.py",
+     "baseagent/checks/_report.py",
+     "baseagent/checks/_schema.py",
+     "baseagent/checks/drift.py",
+     "baseagent/checks/manifest.py",
+     "baseagent/checks/runs.py",
+     "baseagent/checks/stream.py",
+     "baseagent/checks/trace.py",
+     "baseagent/errors.py",
+     "baseagent/markets/__init__.py",
+     "baseagent/markets/cda/__init__.py",
+     "baseagent/markets/cda/capabilities.py",
+     "baseagent/markets/cda/exp1_prompt.py",
+     "baseagent/markets/cda/information.py",
+     "baseagent/markets/cda/institutions.py",
+     "baseagent/markets/cda/market.py",
+     "baseagent/markets/cda/model.py",
+     "baseagent/markets/cda/script_trader.py",
+     "baseagent/markets/cda/strategies.py",
+     "baseagent/markets/cda/v15.py",
+     "baseagent/markets/script_seams.py",
+     "baseagent/markets/zi_traders.py",
+     "baseagent/model.py",
+     "baseagent/mutation.py",
+     "baseagent/production/__init__.py",
+     "baseagent/production/calllog.py",
+     "baseagent/production/conformance.py",
+     "baseagent/production/decider.py",
+     "baseagent/production/failure_labels.py",
+     "baseagent/production/identity.py",
+     "baseagent/production/journal.py",
+     "baseagent/production/llm_runner.py",
+     "baseagent/production/plans.py",
+     "baseagent/production/script_controls.py",
+     "baseagent/production/script_custody.py",
+     "baseagent/production/service.py",
+     "baseagent/production/spend.py",
+     "baseagent/scheduler.py",
+     "baseagent/script_mode.py",
+     "baseagent/space.py",
+     "baseagent/trace.py",
+     "experiments/battery/_keys.py",
+     "experiments/battery/analyze.py",
+     "experiments/battery/battery_significance.py",
+     "experiments/battery/make_ci_plot.py",
+     "experiments/battery/make_dist_plot.py",
+     "experiments/battery/python_askline_reference.py",
+     "experiments/battery/refresh_dashboard.py",
+     "experiments/battery/run_battery.py",
+     "experiments/battery/run_inloop.py",
+     "experiments/battery/tune_params.py",
+     "experiments/dga_experiments.py",
+     "experiments/harness/__init__.py",
+     "experiments/harness/_live_spend.py",
+     "experiments/harness/a12_compat_check.py",
+     "experiments/harness/a12_compat_driver.py",
+     "experiments/harness/a12_live_preflight.py",
+     "experiments/harness/boundary.py",
+     "experiments/harness/cda_parity_check.py",
+     "experiments/harness/cda_v15_batch_ref.py",
+     "experiments/harness/cda_v15_conformance.py",
+     "experiments/harness/cda_v15_port_conformance.py",
+     "experiments/harness/check_snapshot_drift.py",
+     "experiments/harness/exp1_replay_oracle.py",
+     "experiments/harness/exp1_trace_export.py",
+     "experiments/harness/exp1_turn_paths.py",
+     "experiments/harness/k10_haiku_t0_check.py",
+     "experiments/harness/k11_gemma_preflight.py",
+     "experiments/harness/k11_gemma_preflight_retry.py",
+     "experiments/harness/k2_preflight.py",
+     "experiments/harness/manifest_preflight.py",
+     "experiments/harness/metrics.py",
+     "experiments/harness/production_pricing_check.py",
+     "experiments/harness/provenance.py",
+     "experiments/harness/reconcile_r28.py",
+     "experiments/harness/runner.py",
+     "experiments/harness/spec.py",
+     "experiments/harness/t25_custody_equivalence.py",
+     "experiments/harness/t31_driver_acceptance.py",
+     "experiments/harness/t32_installed_identity.py",
+     "experiments/harness/t51_analysis_versions_check.py",
+     "experiments/harness/t51_index_price_misreads.py",
+     "experiments/harness/t51_jev_argmax_census.py",
+     "experiments/harness/t51_preflight.py",
+     "experiments/harness/t51_reasoning_sensitivity.py",
+     "experiments/harness/t51_reasoning_set_asides.py",
+     "experiments/harness/t51_run_model.py",
+     "experiments/harness/uniformity_policy_pin.py",
+     "experiments/harness/wasm_cda_draw_parity.py",
+     "experiments/harness/wasm_cda_side_by_side.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/imports.py",
+     "models/ask_entry.py",
+     "models/axtell_firms.py",
+     "models/schelling.py",
+     "models/sugarscape.py",
+     "models/sugarscape_agents.py",
+     "models/sugarscape_control.py",
+     "models/sugarscape_genetics.py",
+     "serve/__init__.py",
+     "serve/audit.py",
+     "serve/egress.py",
+     "serve/gateway.py",
+     "serve/gateway_config.py",
+     "serve/host.py",
+     "serve/limits.py",
+     "serve/llm_gateway.py",
+     "serve/secrets.py",
+     "serve/secrets_providers.py",
+     "serve/store.py",
+     "serve/telemetry.py",
+     "serve/tenancy.py"
+    ],
+    "inputs_sha256": "d60d96840308642956ba593d9a75ad3d1ae159dfabba7105168f10b2294a61b6",
+    "kind": "extracted"
+   },
+   "sha256": "1aa5f8234a47e902407ba28a6402caf5ec646dafdd48c8ccf83ed661d54f7fa7",
+   "source": "figures/dags/out/extracted/A1-packages.json",
+   "status": "ok",
+   "svg_sha256": "5545729d2a165c262438579ce2a0e8bca7057552576fa49eb1710dc9df818dad",
+   "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
+   "warnings": []
+  },
+  "A2-core-modules": {
+   "depth": 5,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "27d849d6c58b5ef1c1e2f172bd588da124630864c6d82a8b6820f5d6e9d59608",
+   "edges": 76,
+   "errors": [],
+   "level": "architecture",
+   "nodes": 46,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "cycle",
+      "members": [
+       "baseagent.capability",
+       "baseagent.space"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/imports.py",
+    "inputs": [
+     "augment/__init__.py",
+     "augment/_cause.py",
+     "augment/ask_line.py",
+     "augment/backends/__init__.py",
+     "augment/backends/agentteams_runner.py",
+     "augment/backends/augmented_goose_backend.py",
+     "augment/backends/goose_adapter.py",
+     "augment/backends/openrouter.py",
+     "augment/backends/openrouter_multiturn.py",
+     "augment/backends/reference_adapter.py",
+     "augment/backends/reply.py",
+     "augment/backends/sklearn_markup_backend.py",
+     "augment/backends/tool_chat.py",
+     "augment/backends/uniformity.py",
+     "augment/backends/uniformity_manifest.py",
+     "augment/caveat.py",
+     "augment/example.py",
+     "augment/gateway_client.py",
+     "augment/harness.py",
+     "augment/live_goose.py",
+     "augment/llm_choice.py",
+     "augment/llm_params.py",
+     "augment/manager.py",
+     "augment/sealed.py",
+     "augment/validity.py",
+     "baseagent/__init__.py",
+     "baseagent/_alias.py",
+     "baseagent/_version.py",
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/checks/__init__.py",
+     "baseagent/checks/_json.py",
+     "baseagent/checks/_repo.py",
+     "baseagent/checks/_report.py",
+     "baseagent/checks/_schema.py",
+     "baseagent/checks/drift.py",
+     "baseagent/checks/manifest.py",
+     "baseagent/checks/runs.py",
+     "baseagent/checks/stream.py",
+     "baseagent/checks/trace.py",
+     "baseagent/errors.py",
+     "baseagent/model.py",
+     "baseagent/mutation.py",
+     "baseagent/scheduler.py",
+     "baseagent/script_mode.py",
+     "baseagent/space.py",
+     "baseagent/trace.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/imports.py"
+    ],
+    "inputs_sha256": "e342236d26af1073f65c17c40bcc3fd177e1c6aad9ebac69b05c68a3776da4b2",
+    "kind": "extracted"
+   },
+   "sha256": "03c010d246208729404758060c8ebe5bb60c3201521ca009a78632dd5e404e66",
+   "source": "figures/dags/out/extracted/A2-core-modules.json",
+   "status": "ok",
+   "svg_sha256": "ff8e12c71988d6b22e951880549ac94c93b64f638e4dce71d2a7b4fa7acaf6b1",
+   "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)",
+   "warnings": [
+    "46 nodes exceeds the size budget of 45; consider splitting by level"
+   ]
+  },
+  "A3-authority-flow": {
+   "depth": 4,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "4e6b119deddaada99a29c9ee5844f0aa3186aea8594daa2445fed34ec8f93021",
+   "edges": 17,
+   "errors": [],
+   "level": "architecture",
+   "nodes": 12,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "cab390256132dc80f0dd989d1ab1ca84f3709aba769d55b670846b28bfb9b057",
+   "source": "figures/dags/specs/A3-authority-flow.json",
+   "status": "ok",
+   "svg_sha256": "5d077c6c9f39c8033e978d102214aecdcce2e22e55b0a769ee8d4e3fa7dc612a",
+   "title": "A3 \u00b7 Where an agent's authority comes from (curated)",
+   "warnings": []
+  },
+  "A4-contracts-and-ports": {
+   "depth": 2,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "c5503f8d0ca42f101a0e708597dd494b847a101b4257961f86ddf085694d771d",
+   "edges": 10,
+   "errors": [],
+   "level": "architecture",
+   "nodes": 11,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "c7f66b15091e9a818b2e4592a8de22de71190140af859f7f8818f831910eac2d",
+   "source": "figures/dags/specs/A4-contracts-and-ports.json",
+   "status": "ok",
+   "svg_sha256": "2fbf4205b3da04be2dff2fd0013a1b295e386e678c55087dc40d542cfb781773",
+   "title": "A4 \u00b7 One contract, many implementations (curated)",
+   "warnings": []
+  },
+  "A5-extension-points": {
+   "depth": 4,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "b1fcd85e74f0e47c16dd4e7a1d990f3bef8203161445a00690574e7f887fa0a4",
+   "edges": 47,
+   "errors": [],
+   "level": "architecture",
+   "nodes": 52,
+   "provenance": {
+    "findings": [],
+    "generator": "figures/dags/extract/classes.py",
+    "inputs": [
+     "Projects/AgenticCapital/experiment1/analysis/analysis.py",
+     "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "Projects/AgenticCapital/experiment1/analysis/bootstrap_calibration.py",
+     "Projects/AgenticCapital/experiment1/analysis/calibration.py",
+     "Projects/AgenticCapital/experiment1/analysis/collapse_illustration.py",
+     "Projects/AgenticCapital/experiment1/analysis/dryrun.py",
+     "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
+     "Projects/AgenticCapital/experiment1/analysis/planner.py",
+     "Projects/AgenticCapital/experiment1/analysis/production_check.py",
+     "Projects/AgenticCapital/experiment1/analysis/simengine.py",
+     "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
+     "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+     "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
+     "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+     "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
+     "Projects/AgenticCapital/experiment1/sim/make_golden.py",
+     "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
+     "Projects/AgenticCapital/experiment1/sim/screen.py",
+     "Projects/AgenticCapital/experiment1/sim/screen02.py",
+     "augment/__init__.py",
+     "augment/_cause.py",
+     "augment/ask_line.py",
+     "augment/backends/__init__.py",
+     "augment/backends/agentteams_runner.py",
+     "augment/backends/augmented_goose_backend.py",
+     "augment/backends/goose_adapter.py",
+     "augment/backends/openrouter.py",
+     "augment/backends/openrouter_multiturn.py",
+     "augment/backends/reference_adapter.py",
+     "augment/backends/reply.py",
+     "augment/backends/sklearn_markup_backend.py",
+     "augment/backends/tool_chat.py",
+     "augment/backends/uniformity.py",
+     "augment/backends/uniformity_manifest.py",
+     "augment/caveat.py",
+     "augment/example.py",
+     "augment/gateway_client.py",
+     "augment/harness.py",
+     "augment/live_goose.py",
+     "augment/llm_choice.py",
+     "augment/llm_params.py",
+     "augment/manager.py",
+     "augment/sealed.py",
+     "augment/validity.py",
+     "baseagent/__init__.py",
+     "baseagent/_alias.py",
+     "baseagent/_version.py",
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/checks/__init__.py",
+     "baseagent/checks/_json.py",
+     "baseagent/checks/_repo.py",
+     "baseagent/checks/_report.py",
+     "baseagent/checks/_schema.py",
+     "baseagent/checks/drift.py",
+     "baseagent/checks/manifest.py",
+     "baseagent/checks/runs.py",
+     "baseagent/checks/stream.py",
+     "baseagent/checks/trace.py",
+     "baseagent/errors.py",
+     "baseagent/markets/__init__.py",
+     "baseagent/markets/cda/__init__.py",
+     "baseagent/markets/cda/capabilities.py",
+     "baseagent/markets/cda/exp1_prompt.py",
+     "baseagent/markets/cda/information.py",
+     "baseagent/markets/cda/institutions.py",
+     "baseagent/markets/cda/market.py",
+     "baseagent/markets/cda/model.py",
+     "baseagent/markets/cda/script_trader.py",
+     "baseagent/markets/cda/strategies.py",
+     "baseagent/markets/cda/v15.py",
+     "baseagent/markets/script_seams.py",
+     "baseagent/markets/zi_traders.py",
+     "baseagent/model.py",
+     "baseagent/mutation.py",
+     "baseagent/production/__init__.py",
+     "baseagent/production/calllog.py",
+     "baseagent/production/conformance.py",
+     "baseagent/production/decider.py",
+     "baseagent/production/failure_labels.py",
+     "baseagent/production/identity.py",
+     "baseagent/production/journal.py",
+     "baseagent/production/llm_runner.py",
+     "baseagent/production/plans.py",
+     "baseagent/production/script_controls.py",
+     "baseagent/production/script_custody.py",
+     "baseagent/production/service.py",
+     "baseagent/production/spend.py",
+     "baseagent/scheduler.py",
+     "baseagent/script_mode.py",
+     "baseagent/space.py",
+     "baseagent/trace.py",
+     "experiments/battery/_keys.py",
+     "experiments/battery/analyze.py",
+     "experiments/battery/battery_significance.py",
+     "experiments/battery/make_ci_plot.py",
+     "experiments/battery/make_dist_plot.py",
+     "experiments/battery/python_askline_reference.py",
+     "experiments/battery/refresh_dashboard.py",
+     "experiments/battery/run_battery.py",
+     "experiments/battery/run_inloop.py",
+     "experiments/battery/tune_params.py",
+     "experiments/dga_experiments.py",
+     "experiments/harness/__init__.py",
+     "experiments/harness/_live_spend.py",
+     "experiments/harness/a12_compat_check.py",
+     "experiments/harness/a12_compat_driver.py",
+     "experiments/harness/a12_live_preflight.py",
+     "experiments/harness/boundary.py",
+     "experiments/harness/cda_parity_check.py",
+     "experiments/harness/cda_v15_batch_ref.py",
+     "experiments/harness/cda_v15_conformance.py",
+     "experiments/harness/cda_v15_port_conformance.py",
+     "experiments/harness/check_snapshot_drift.py",
+     "experiments/harness/exp1_replay_oracle.py",
+     "experiments/harness/exp1_trace_export.py",
+     "experiments/harness/exp1_turn_paths.py",
+     "experiments/harness/k10_haiku_t0_check.py",
+     "experiments/harness/k11_gemma_preflight.py",
+     "experiments/harness/k11_gemma_preflight_retry.py",
+     "experiments/harness/k2_preflight.py",
+     "experiments/harness/manifest_preflight.py",
+     "experiments/harness/metrics.py",
+     "experiments/harness/production_pricing_check.py",
+     "experiments/harness/provenance.py",
+     "experiments/harness/reconcile_r28.py",
+     "experiments/harness/runner.py",
+     "experiments/harness/spec.py",
+     "experiments/harness/t25_custody_equivalence.py",
+     "experiments/harness/t31_driver_acceptance.py",
+     "experiments/harness/t32_installed_identity.py",
+     "experiments/harness/t51_analysis_versions_check.py",
+     "experiments/harness/t51_index_price_misreads.py",
+     "experiments/harness/t51_jev_argmax_census.py",
+     "experiments/harness/t51_preflight.py",
+     "experiments/harness/t51_reasoning_sensitivity.py",
+     "experiments/harness/t51_reasoning_set_asides.py",
+     "experiments/harness/t51_run_model.py",
+     "experiments/harness/uniformity_policy_pin.py",
+     "experiments/harness/wasm_cda_draw_parity.py",
+     "experiments/harness/wasm_cda_side_by_side.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/classes.py",
+     "models/ask_entry.py",
+     "models/axtell_firms.py",
+     "models/schelling.py",
+     "models/sugarscape.py",
+     "models/sugarscape_agents.py",
+     "models/sugarscape_control.py",
+     "models/sugarscape_genetics.py",
+     "serve/__init__.py",
+     "serve/audit.py",
+     "serve/egress.py",
+     "serve/gateway.py",
+     "serve/gateway_config.py",
+     "serve/host.py",
+     "serve/limits.py",
+     "serve/llm_gateway.py",
+     "serve/secrets.py",
+     "serve/secrets_providers.py",
+     "serve/store.py",
+     "serve/telemetry.py",
+     "serve/tenancy.py"
+    ],
+    "inputs_sha256": "74cf896e329b9154142e5541a690840ce4cadacaee294520bcdb27082ca9e4f9",
+    "kind": "extracted"
+   },
+   "sha256": "f17a35f6bf40ccde365273d209fcd5948e3eb88f0a46ac6eb85d143ea5a5be7f",
+   "source": "figures/dags/out/extracted/A5-extension-points.json",
+   "status": "ok",
+   "svg_sha256": "bdc5288feb047afe59e7e403ee694ede833ee219d5f63012d86b0e463bb13338",
+   "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
+   "warnings": [
+    "52 nodes exceeds the size budget of 45; consider splitting by level"
+   ]
+  },
+  "A6-plain-vs-augmented": {
+   "depth": 6,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "305187a54f2aa7d7930e87ff57ec311379e9eb2a804c3e1ae577318be297fbd5",
+   "edges": 9,
+   "errors": [],
+   "level": "architecture",
+   "nodes": 8,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "291a2e86bdff1848dddaa9456b431686000e6852ef757a869b7b7d8b71f7faf6",
+   "source": "figures/dags/specs/A6-plain-vs-augmented.json",
+   "status": "ok",
+   "svg_sha256": "2a8430d14430b0a8b1f0ee9cc0f4ddc8cb8c0deec2dc3f043206969efc17377b",
+   "title": "A6 \u00b7 Plain and LLM-augmented agents share one class; only the augmented one crosses the mediated boundary (curated)",
+   "warnings": []
+  },
+  "I1-integration-now": {
+   "depth": 1,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "a00aefd11ffbd532dc462599bb864fa910b33c7ef9958b452533438d8091ad46",
+   "edges": 17,
+   "errors": [],
+   "level": "integration",
+   "nodes": 24,
+   "provenance": {
+    "findings": [],
+    "generator": "figures/dags/extract/integration.py",
+    "inputs": [
+     "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "Projects/AgenticCapital/integration/baseagent-integration-review-2026-10-12/data/integration-matrix.json",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/integration.py"
+    ],
+    "inputs_sha256": "46b56bf5062f6628fb07ae3002215bc8f5cfe48539272e493ee5662bbe2d3338",
+    "kind": "extracted"
+   },
+   "sha256": "2443f49ad98cc122cb9eda0bf04b719509da762cea664c3256a41c7c0a321780",
+   "source": "figures/dags/out/extracted/I1-integration-now.json",
+   "status": "ok",
+   "svg_sha256": "b8e51a909b6355f8325aa58c05f6ce07cba68b46ed045b7e48e771ab1d6e9961",
+   "title": "I1 \u00b7 How Experiment 1 uses baseAgent today (from the integration review's matrix)",
+   "warnings": []
+  },
+  "I2-integration-target": {
+   "depth": 1,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "9cd925e4195da764e9c9ab18d13c5206b973e37b9043491d841da81e9b935134",
+   "edges": 17,
+   "errors": [],
+   "level": "plan",
+   "nodes": 24,
+   "provenance": {
+    "from": "out/extracted/I1-integration-now.json",
+    "kind": "derived",
+    "source": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json"
+   },
+   "sha256": "250506593ad518df825ee61ee3b91431bd295c0cb4482938de54c7dad15b8319",
+   "source": "figures/dags/plan/I2-integration-target.json",
+   "status": "ok",
+   "svg_sha256": "5f0e73cc26d54b5f90ab2553541ed8ee5819abc4817a1e0d266b5d01d2f9d234",
+   "title": "I2 \u00b7 How Experiment 1 would use baseAgent before the final runs (Tiers 0 to 4; from items.json)",
+   "warnings": []
+  },
+  "M-AX-calls": {
+   "depth": 4,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "0cde6e812880bc778a875ebdd510783016dd1d97d22e6ed26477cf8ef7a039d0",
+   "edges": 12,
+   "errors": [],
+   "level": "model",
+   "nodes": 12,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "same-object-calls-not-drawn",
+      "pairs": [
+       "AxtellAgent\u2192Agent"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/calltrace.py",
+    "inputs": [
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/model.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/calltrace.py",
+     "figures/dags/extract/calltrace.py",
+     "models/axtell_firms.py"
+    ],
+    "inputs_sha256": "b0ebbd47d78bcaa6193fdbecc8c448ba584dafe97f9ed8806e13febf7e1e40cf",
+    "kind": "extracted"
+   },
+   "sha256": "8d478dd07c0b55930eaee71dd22b2efd669cc69fbfa73f59380d2be68619f7bd",
+   "source": "figures/dags/out/extracted/M-AX-calls.json",
+   "status": "ok",
+   "svg_sha256": "1d3a28f239cf5c9eb8e65d1760598eb5197e1759a4642a15491c7fe75bbafb72",
+   "title": "M-AX-calls \u00b7 Axtell firms (models/axtell_firms.py): runtime calls (extracted by profiling)",
+   "warnings": []
+  },
+  "M-AX-period": {
+   "depth": 6,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "f7f9c3012413dac9a279927e8791f5023d17b085af1abb7d136a5307c5289820",
+   "edges": 6,
+   "errors": [],
+   "level": "model",
+   "nodes": 7,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "69143b3579adcda45dba534ed3960498976d69b6e47917a37a6b10dfcc92ba25",
+   "source": "figures/dags/specs/M-AX-period.json",
+   "status": "ok",
+   "svg_sha256": "00bb2f47c51cc9ef2eca7c174a28614378b8dea58e456780a2a689a873ae00c3",
+   "title": "M-AX-period \u00b7 One Axtell reporting period (curated)",
+   "warnings": []
+  },
+  "M-CDA-calls": {
+   "depth": 4,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "fe6cf3dab5ca4061e626dad78140187ff65257a0a0d40dc34da19debfcdac07b",
+   "edges": 15,
+   "errors": [],
+   "level": "model",
+   "nodes": 12,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "cycle",
+      "members": [
+       "market:ObservedMarket",
+       "strategies:CDATrader",
+       "strategies:GD",
+       "zi_traders:MarketHandle"
+      ]
+     },
+     {
+      "kind": "same-object-calls-not-drawn",
+      "pairs": [
+       "CDATrader\u2192Agent",
+       "GD\u2192ZIC",
+       "ObservedMarket\u2192Market"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/calltrace.py",
+    "inputs": [
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/markets/cda/institutions.py",
+     "baseagent/markets/cda/market.py",
+     "baseagent/markets/cda/model.py",
+     "baseagent/markets/cda/strategies.py",
+     "baseagent/markets/zi_traders.py",
+     "baseagent/model.py",
+     "baseagent/scheduler.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/calltrace.py",
+     "figures/dags/extract/calltrace.py"
+    ],
+    "inputs_sha256": "31cdcb96ce00fcb593191cfafdc03b2c5f165388fc373cfd36500000ee3c87c2",
+    "kind": "extracted"
+   },
+   "sha256": "6bbfe7773538656c5749b2b8234153f50489230b4741b830b5acfa3324afa007",
+   "source": "figures/dags/out/extracted/M-CDA-calls.json",
+   "status": "ok",
+   "svg_sha256": "c20d5b5277559cd74830b8ea8423f48a070a2ef9368665dd3bad845c2dedfd06",
+   "title": "M-CDA-calls \u00b7 CDA package (baseagent.markets.cda): runtime calls (extracted by profiling)",
+   "warnings": []
+  },
+  "M-CDA-information": {
+   "depth": 5,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "d5817f1efb3b85103509462b1cbd499921cd3cc77427a1b4c2ea0e2a8a223a34",
+   "edges": 25,
+   "errors": [],
+   "level": "model",
+   "nodes": 17,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "08fb4bc425fc302b8a0ac0d9deb60349742efe8ce3dbc4d78192529a49b04597",
+   "source": "figures/dags/specs/M-CDA-information.json",
+   "status": "ok",
+   "svg_sha256": "f34c0194885ecc07cf8113fc812e0092286213a708c127b5fa05383f10ddd158",
+   "title": "M-CDA-information \u00b7 Information as capabilities in the CDA package (curated)",
+   "warnings": [
+    "one citation supports several edges: {'baseagent/markets/cda/model.py:334-336': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow', 'rules->endow', 'book->endow', 'flags->endow', 'count->endow']}"
+   ]
+  },
+  "M-CDA-period": {
+   "depth": 4,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "9cad66cbc43ffd93a93fff5060e6308f5da8f998b2996ad9d183e8f32baf302a",
+   "edges": 8,
+   "errors": [],
+   "level": "model",
+   "nodes": 7,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "c14c768b901b5cc8605143937014774dd346c96673d63dd27f645502b42d9661",
+   "source": "figures/dags/specs/M-CDA-period.json",
+   "status": "ok",
+   "svg_sha256": "3b81da9f19c1ef2cb3e514651c8775f0e166ea44ccce1cb0b1856468ddbc6d5a",
+   "title": "M-CDA-period \u00b7 One period of the CDA package (curated)",
+   "warnings": [
+    "one citation supports several edges: {'baseagent/markets/cda/model.py:362': ['harness->wealth', 'kevin->wealth', 'call->wealth']}"
+   ]
+  },
+  "M-EXP1-calls": {
+   "depth": 8,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "edges": 45,
+   "errors": [],
+   "level": "model",
+   "nodes": 37,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "cycle",
+      "members": [
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
+      ]
+     },
+     {
+      "kind": "cycle",
+      "members": [
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
+      ]
+     },
+     {
+      "kind": "cycle",
+      "members": [
+       "ac_sim:Run",
+       "ac_sim:Trader"
+      ]
+     },
+     {
+      "kind": "same-object-calls-not-drawn",
+      "pairs": [
+       "ZIMarketModel\u2192Model",
+       "ZITrader\u2192Agent"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/calltrace.py",
+    "inputs": [
+     "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/calltrace.py",
+     "figures/dags/extract/calltrace.py"
+    ],
+    "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
+    "kind": "extracted"
+   },
+   "sha256": "fdfa4118348c4a97faae770c635ac3ce91e7223183fcc130f816ad810b87b7cf",
+   "source": "figures/dags/out/extracted/M-EXP1-calls.json",
+   "status": "ok",
+   "svg_sha256": "640208888e1ec6d6b203239ebe6fed5680d991cc2a513ec0a06ff34cd51b1214",
+   "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
+   "warnings": []
+  },
+  "M-EXP1-information": {
+   "depth": 2,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "70e3ed7a27122f700ab4dde4393864f07afca8de770d65d3d4776035511b3f54",
+   "edges": 19,
+   "errors": [],
+   "level": "model",
+   "nodes": 16,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "4aabe14e75c3f3066cb4c1120291c9d4934c5f0e08e6b22310be65226e8f2024",
+   "source": "figures/dags/specs/M-EXP1-information.json",
+   "status": "ok",
+   "svg_sha256": "1b1e6e004b6ed583f9d1d4b542fb80a30cd01d2d740b6d6616ba598b527bea32",
+   "title": "M-EXP1-information \u00b7 What a trader's decision reads in Experiment 1 (curated)",
+   "warnings": [
+    "edges implied by a longer path: ['val->take']",
+    "one citation supports several edges: {'Projects/AgenticCapital/experiment1/sim/ac_sim.py:428': ['menu->gd', 'book->gd', 'hist->gd']}"
+   ]
+  },
+  "M-EXP1-period": {
+   "depth": 13,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "d78e994c3228946850d77d09382357aa077b45dce9dd8f827b23138b839daf8e",
+   "edges": 20,
+   "errors": [],
+   "level": "model",
+   "nodes": 18,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "d9360d04218dcfb2ba7f2eea39daabfe5fc36c6d318a49095873b5056cd2726b",
+   "source": "figures/dags/specs/M-EXP1-period.json",
+   "status": "ok",
+   "svg_sha256": "10fa62ab706ecd858e4e44e39011ab68e7ce1bbbee932e6e8a1daba9274dc8ad",
+   "title": "M-EXP1-period \u00b7 One period of Experiment 1's own driver, and where it uses baseAgent (curated)",
+   "warnings": []
+  },
+  "M-EXP1-provenance": {
+   "depth": 10,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "321d391514931b97d8c387cea17bf4e867df963cc64a6114be78b25b544825ea",
+   "edges": 17,
+   "errors": [],
+   "level": "model",
+   "nodes": 13,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "fb77ae4f6464a2f49d0b43456e933771185d2877715f6359a3687ea7db8ed534",
+   "source": "figures/dags/specs/M-EXP1-provenance.json",
+   "status": "ok",
+   "svg_sha256": "b14902a0956c6a32f378e4ed1dcd578c2396597ef0b2d0b87720b702c1f133fa",
+   "title": "M-EXP1-provenance \u00b7 From pinned code and configuration to the frozen results (curated)",
+   "warnings": [
+    "edges implied by a longer path: ['cfg->runs']",
+    "one citation supports several edges: {'Projects/AgenticCapital/experiment1/sim/run_controls.py:100': ['code->fruns', 'code->runs', 'runs->stream']}"
+   ]
+  },
+  "M-SCH-calls": {
+   "depth": 5,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "36fd33799ba09f6dc0ab4a3dacf69dd092b168653b0a0f8e42dc360bdbdf1dd9",
+   "edges": 12,
+   "errors": [],
+   "level": "model",
+   "nodes": 12,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "same-object-calls-not-drawn",
+      "pairs": [
+       "Model\u2192SchellingModel",
+       "Scheduler\u2192RandomActivation",
+       "SchellingAgent\u2192Agent",
+       "SchellingModel\u2192Model"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/calltrace.py",
+    "inputs": [
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/model.py",
+     "baseagent/scheduler.py",
+     "baseagent/space.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/calltrace.py",
+     "figures/dags/extract/calltrace.py",
+     "models/schelling.py"
+    ],
+    "inputs_sha256": "35d8858ef2d2df98e2456a19a44ea6376a6719106cd465d83f488bfe452edbe2",
+    "kind": "extracted"
+   },
+   "sha256": "ff24dcc7e712b6c84a900fac89f7dff6fd429226726b0127c0f96182dcfe1563",
+   "source": "figures/dags/out/extracted/M-SCH-calls.json",
+   "status": "ok",
+   "svg_sha256": "3f007511e302f28f1571afc9b1e723aaef76ab515e21b82fb0ca04734579c75f",
+   "title": "M-SCH-calls \u00b7 Schelling (models/schelling.py): runtime calls (extracted by profiling)",
+   "warnings": []
+  },
+  "M-SCH-period": {
+   "depth": 6,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "2e47fdb9df952a47d87010cea302a86d46d07d68075fe73a54c45b242854f9ab",
+   "edges": 8,
+   "errors": [],
+   "level": "model",
+   "nodes": 7,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "51619e69c42dcf36eeabae2b58453f14c2214ab246660d08d5beb1d2fefcda64",
+   "source": "figures/dags/specs/M-SCH-period.json",
+   "status": "ok",
+   "svg_sha256": "3ebbe381e091596e0e94dc4d567ddf2ecb5d168fbec17f9917aff6efb0ce0026",
+   "title": "M-SCH-period \u00b7 One Schelling tick (curated)",
+   "warnings": [
+    "edges implied by a longer path: ['happy->next', 'empt->next']"
+   ]
+  },
+  "M-SUG-calls": {
+   "depth": 6,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "9d5abdb06d939fd6a0b87df33046c9baf060770e29097c8264b662265c2f6a69",
+   "edges": 30,
+   "errors": [],
+   "level": "model",
+   "nodes": 18,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "same-object-calls-not-drawn",
+      "pairs": [
+       "Model\u2192SugarscapeModel",
+       "ResourceView\u2192SugarView",
+       "Scheduler\u2192RandomActivation",
+       "SugarAgent\u2192Agent",
+       "SugarAgent\u2192TwoGoodSugarAgent",
+       "SugarscapeModel\u2192Model",
+       "TwoGoodSugarAgent\u2192Agent",
+       "TwoGoodSugarAgent\u2192SugarAgent"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/calltrace.py",
+    "inputs": [
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/model.py",
+     "baseagent/scheduler.py",
+     "baseagent/space.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/calltrace.py",
+     "figures/dags/extract/calltrace.py",
+     "models/sugarscape.py",
+     "models/sugarscape_agents.py",
+     "models/sugarscape_genetics.py"
+    ],
+    "inputs_sha256": "00600eb257706fd5eb1b7bc5c6309cc78e60a91d84abadcb957ca178994670b7",
+    "kind": "extracted"
+   },
+   "sha256": "4b569fd996b60a7119f6a7817e238f7e911ed356909cadee76efd925c2086526",
+   "source": "figures/dags/out/extracted/M-SUG-calls.json",
+   "status": "ok",
+   "svg_sha256": "6e969b9f8388e620ad1d286f9c188aa326aacba7f8f58b80744da5ce0217e684",
+   "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
+   "warnings": []
+  },
+  "M-SUG-period": {
+   "depth": 10,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "ef6a92af3398f97487e1dc1feef6474a88223248b72729be49345198d4ace924",
+   "edges": 10,
+   "errors": [],
+   "level": "model",
+   "nodes": 11,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "9bd5640eb319b28c29eac0d33547500a3321ee1b3a1f6e45341e8316fc54313f",
+   "source": "figures/dags/specs/M-SUG-period.json",
+   "status": "ok",
+   "svg_sha256": "b0e444b49d0e42642d0d288f5122421070662964aa01d963daf23c0529b21853",
+   "title": "M-SUG-period \u00b7 One Sugarscape tick (curated)",
+   "warnings": []
+  },
+  "M-ZI-calls": {
+   "depth": 4,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "6de82c0056894491d902e9eb0508c919eec892ad62506a3afdebcffe7dfd1fe4",
+   "edges": 9,
+   "errors": [],
+   "level": "model",
+   "nodes": 9,
+   "provenance": {
+    "findings": [
+     {
+      "kind": "same-object-calls-not-drawn",
+      "pairs": [
+       "Scheduler\u2192RandomActivation",
+       "ZITrader\u2192Agent"
+      ]
+     }
+    ],
+    "generator": "figures/dags/extract/calltrace.py",
+    "inputs": [
+     "baseagent/agent.py",
+     "baseagent/capability.py",
+     "baseagent/markets/zi_traders.py",
+     "baseagent/model.py",
+     "baseagent/scheduler.py",
+     "figures/dags/extract/_common.py",
+     "figures/dags/extract/calltrace.py",
+     "figures/dags/extract/calltrace.py"
+    ],
+    "inputs_sha256": "8f611037d097a5d28e6c94273538ed2d86284fe3bd9cf64cb559022b373c3100",
+    "kind": "extracted"
+   },
+   "sha256": "d93782248c7753f28a31e1b419881d8363f4ff08d2bf5dcf82f32f942d5b9e5a",
+   "source": "figures/dags/out/extracted/M-ZI-calls.json",
+   "status": "ok",
+   "svg_sha256": "a2ef86c58946e803da2aecdd89e436a9c9a284a53c74c1e8d2e5bbd498686a05",
+   "title": "M-ZI-calls \u00b7 ZI traders (baseagent/markets/zi_traders.py): runtime calls (extracted by profiling)",
+   "warnings": []
+  },
+  "M-ZI-period": {
+   "depth": 8,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "90e9dd4bc4d87ef434857f29d2b69ebd44b966f0eaa0e60a1b8b8f2d341b0035",
+   "edges": 12,
+   "errors": [],
+   "level": "model",
+   "nodes": 10,
+   "provenance": {
+    "kind": "curated",
+    "source": "figures/dags/specs_source.py"
+   },
+   "sha256": "c88b69345a6792469bc481029e1c9cebb10bddd9828ff62ed34b0e9c5e65c973",
+   "source": "figures/dags/specs/M-ZI-period.json",
+   "status": "ok",
+   "svg_sha256": "1ceb40049b67f09151d7787d078b37b3d7bbf9e33724e95b8dbba196f95c6128",
+   "title": "M-ZI-period \u00b7 One trading period of the ZI market, as baseAgent runs it (curated)",
+   "warnings": [
+    "edges implied by a longer path: ['active->stop', 'match->stop']"
+   ]
+  },
+  "P1-integration-plan": {
+   "depth": 12,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "3872cad24b3cf95c862b175d72a2320872c84c0fea5a6e62b41d57b71857ded6",
+   "edges": 77,
+   "errors": [],
+   "level": "plan",
+   "nodes": 41,
+   "provenance": {
+    "kind": "derived",
+    "source": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json"
+   },
+   "sha256": "01f161716e2166eb9aa8c9ddc54a851787b27b83cf6bc3bdfc9c0aef3f9c121e",
+   "source": "figures/dags/plan/P1-integration-plan.json",
+   "status": "ok",
+   "svg_sha256": "b6a94f48717f730ef718040125b6f82309df0e005673fc754bc5499ad020b860",
+   "title": "P1 \u00b7 The integration plan as a dependency graph (from items.json)",
+   "warnings": []
+  }
+ },
+ "renderer": "dot - graphviz version 14.0.5 (20251129.0259)",
+ "schema": "baseagent-dag-audit/v1"
+}

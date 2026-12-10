@@ -1,0 +1,25 @@
+# Throwaway MIS-WIRED consumer — the NEGATIVE CONTROL (05 §4 target 2, §3 COMPOSITION residual).
+# NOT a baseAgent crate; @0.0.x = "sketch". Built OPERATOR-OOB with cargo-component. Imports the
+# RAW underlying capability DIRECTLY (world consumer-miswired) — bypassing the manager.
+[package]
+name = "consumer-miswired"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen-rt = "0.x"
+
+[package.metadata.component]
+package = "baseagent-sketch:capability-manager"
+
+[package.metadata.component.target]
+path = "../wit"
+world = "consumer-miswired"
+
+[profile.release]
+opt-level = "s"
+strip = true

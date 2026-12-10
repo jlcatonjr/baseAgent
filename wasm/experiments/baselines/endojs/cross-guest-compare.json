@@ -1,0 +1,48 @@
+{
+  "generated": "2026-09-09T01:07:55.281Z",
+  "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+  "wasm_dir": "wasm/wasm-artifacts/ccpp-augmented-transpiled",
+  "note": "endojs digests here are the makeGuest-source run, NOT the (stale) transpiled endojs component; each model uses its representative seed.",
+  "per_model": [
+    {
+      "model": "schelling",
+      "seed": 42,
+      "endojs_digest": "bf48fc3b41ffd9a8",
+      "wasm_digest": "bf48fc3b41ffd9a8",
+      "identical": true,
+      "wasm_degenerate": false
+    },
+    {
+      "model": "sugarscape",
+      "seed": 42,
+      "endojs_digest": "b4e156399b891314",
+      "wasm_digest": "b4e156399b891314",
+      "identical": true,
+      "wasm_degenerate": false
+    },
+    {
+      "model": "zi",
+      "seed": 0,
+      "endojs_digest": "269e5d92e90e7f9e",
+      "wasm_digest": "269e5d92e90e7f9e",
+      "identical": true,
+      "wasm_degenerate": true
+    },
+    {
+      "model": "axtell",
+      "seed": 42,
+      "endojs_digest": "c5921510cd1989dc",
+      "wasm_digest": "c5921510cd1989dc",
+      "identical": true,
+      "wasm_degenerate": false
+    },
+    {
+      "model": "dga",
+      "seed": 42,
+      "endojs_digest": "a036045a0f828183",
+      "wasm_digest": "a036045a0f828183",
+      "identical": true,
+      "wasm_degenerate": false
+    }
+  ]
+}

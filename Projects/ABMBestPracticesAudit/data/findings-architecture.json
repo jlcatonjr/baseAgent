@@ -1,0 +1,1289 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "architecture",
+  "name": "baseAgent framework (core, augment seam, port contracts)",
+  "kind": "architecture",
+  "paths": [
+   "baseagent/",
+   "augment/manager.py",
+   "augment/caveat.py",
+   "augment/llm_choice.py",
+   "augment/harness.py",
+   "augment/validity.py",
+   "augment/llm_params.py",
+   "viz/trace-schema.md",
+   "wit/baseagent-abm.wit",
+   "ports/README.md",
+   "ports/*/README.md",
+   "STABILITY.md",
+   "tests/test_core.py",
+   "tests/test_capability_inheritance.py",
+   "tests/test_augment.py",
+   "tests/test_augment_edge.py",
+   "tests/test_caveat.py",
+   "tests/test_llm_choice.py",
+   "tests/test_validity_harness.py"
+  ]
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "The core is deterministic across processes and hash seeds, and keeps no module-level state. The augment seam mediates and labels infrastructure failures. The spatial capability is not attenuated: LocaleView lets an agent move anywhere (even off-grid), widen its view to the whole grid, and reach other agents' endowments through neighbours(), using only public calls. The engine also lacks a removal primitive, records duplicate observations on repeated run(), shares the scheduler's stream with model draws, and records no parameters. Budgets bound successful LLM calls but not failing provider calls. Unusable-reply labels are conflated. Port status docs contradict the port READMEs.",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scope is model/experiment. The framework is not a model; an ODD belongs to each model built on it.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "77-82,111-112",
+     "note": "LocaleView docstring: 'scoped ... This is the agent's entire spatial authority'; move_to forwards any cell"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "docstring: substream 'identical across processes regardless of key type'"
+    },
+    {
+     "path": "ports/README.md",
+     "lines": "23-36",
+     "note": "rust/cpp/julia listed as OOB (not built); Python 'pytest 46 passed'"
+    },
+    {
+     "path": "ports/rust/README.md",
+     "lines": "16-22",
+     "note": "'The crate builds and runs in-session'"
+    },
+    {
+     "path": "ports/cpp/README.md",
+     "lines": "9-18",
+     "note": "'STATUS — BUILT + RUN IN-SESSION (2026-09-06)'"
+    },
+    {
+     "path": "ports/julia/README.md",
+     "lines": "23-30",
+     "note": "'all four models RUN in-session'"
+    },
+    {
+     "path": "viz/trace-schema.md",
+     "lines": "84-90",
+     "note": "says non-finite scalars are emitted as null; says C++/Rust/Julia build is OOB"
+    },
+    {
+     "path": "baseagent/trace.py",
+     "lines": "128-140",
+     "note": "_num passes NaN/inf through; json.dumps writes bare NaN"
+    },
+    {
+     "path": "baseagent/README.md",
+     "lines": "27,39-46,51",
+     "note": "'46 passed'; says the reference 'deliberately does not build' the augmented tier, which augment/ now implements"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "70-87,366",
+     "note": "Choice.reason doc lists 'unparseable-or-refused'; request_value labels prose/empty replies 'out-of-range'"
+    }
+   ],
+   "probe": "probes/architecture_space.py",
+   "observation": "Several behavioural claims disagree with code or runs. (1) LocaleView claims scoped spatial authority, but move_to reaches any cell, including off-grid, and neighbours(radius=) widens the view to the whole grid (probes architecture_space, architecture_reach). (2) rng_substream claims process-independence for any key type; frozenset and default-repr object keys differ across processes (probe architecture_rng). (3) ports/README.md:34-36 marks rust/cpp/julia OOB, while each port README says it was built and run in-session; viz/trace-schema.md:88-90 repeats the stale status. (4) '46 passed' in ports/README.md and baseagent/README.md; the suite now collects 2388 tests. (5) viz/trace-schema.md:84-86 says non-finite scalars become null, but the Python emitter writes bare NaN/Infinity (probe architecture_trace). (6) baseagent/README.md says the augmented tier is not built here, but augment/ is the shipped augmented tier.",
+   "recommendation": "Fix the LocaleView docstring or (better) the code (see E-SPC-03, E-AGT-01). Restrict the rng_substream claim to int/str/tuple keys, or reject other key types. Update ports/README.md and viz/trace-schema.md status tables from the port READMEs. Replace hard-coded test counts with a command. Make Trace._num map non-finite floats to None."
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only: departures from a source model are recorded per model, not in the framework.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only: purpose and target patterns are per model.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-94",
+     "note": "tick-0 baseline only in run(); measurement after scheduler step"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "snapshot activation: removed agents still stepped, newborns wait a tick (undocumented)"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "15-34",
+     "note": "torus=True by default, single occupancy; move/place do not wrap"
+    },
+    {
+     "path": "baseagent/trace.py",
+     "lines": "128-140",
+     "note": "6-dp rounding of every float in traces, not stated in viz/trace-schema.md"
+    }
+   ],
+   "probe": "probes/architecture_schedule.py",
+   "observation": "Framework-level implementation choices that shape every model are not listed as accessory assumptions. Some are stated (RandomActivation as MESA's default regime; collectors record after step). Others are not stated anywhere: snapshot activation, so a removed agent is still stepped and a newborn waits one tick (probe architecture_schedule); the baseline recorded on each run() call; a torus default whose move() does not wrap; single occupancy; 6-dp rounding in traces.",
+   "recommendation": "Add an 'engine semantics' section to baseagent/README.md listing each choice (activation snapshot, newborn/removal rule, when collectors fire, boundary wrap, occupancy, trace rounding), and add a test for each one."
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "47-50",
+     "note": "default scheduler RandomActivation"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "fresh shuffle each tick"
+    }
+   ],
+   "probe": "probes/architecture_schedule.py",
+   "observation": "The default scheduler reshuffles every tick. The probe saw four different orders over four ticks (architecture_schedule: random_activation_orders). A fixed order needs an explicit scheduler choice.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "36-52",
+     "note": "SimultaneousActivation calls step() then advance() in list order; staging is by convention only"
+    }
+   ],
+   "probe": "probes/architecture_schedule.py",
+   "observation": "SimultaneousActivation is correct only if each agent writes only staged state in step(). Nothing enforces that, and it steps in list order with no shuffle. An agent that writes live state in step() gets sequential results: two mutually dependent cells came out x=1, y=2; staged, both were 1 (probe architecture_schedule). No model in models/ uses it today, so the defect is latent.",
+   "recommendation": "Make the staging structural: for example, have step() return the staged value and let the scheduler call advance(value), or freeze the readable state during the stage phase. Document that the stage phase must not mutate shared state, and test it."
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "22-33",
+     "note": "iterates a snapshot list(agents)"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "56-58",
+     "note": "add() only; no remove()"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "770-789",
+     "note": "a model works around it with an alive flag and a reap after the tick"
+    }
+   ],
+   "probe": "probes/architecture_schedule.py",
+   "observation": "RandomActivation steps a snapshot. When one agent removed another from model.agents mid-tick, the removed agent was still stepped afterwards in 14 of 20 seeds. A newborn added mid-tick is not stepped until the next tick. The core has no removal primitive and documents neither rule (probe architecture_schedule). Models that remove mid-tick must invent their own guard, as sugarscape.py does with alive and _reap. [Revised 2026-10-12 after the adversarial review: the probe removes the victim through a model back-reference that the framework forbids agents to hold, so '14 of 20 seeds' is how often the shuffle puts the victim after the remover, not a defect rate. The finding is the semantics: RandomActivation steps a snapshot, and the core gives no removal primitive or rule for the current tick.]",
+   "recommendation": "Add Model.remove(agent), which marks the agent dead and removes it from grid/collections. Have the scheduler skip agents marked removed. Document the newborn activation rule, and test both."
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model only: contested-resource tie rules belong to models.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only; run(steps) takes the cap as an explicit caller argument.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "43-49",
+     "note": "advance() commits within the same step"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-88",
+     "note": "record after the tick's activation"
+    }
+   ],
+   "probe": null,
+   "observation": "The core applies no state lazily. SimultaneousActivation commits in the same step() call, and collectors run after it, so no effect is deferred past a tick or run boundary at framework level. Deferred effects inside models (e.g. passive fills) are a model concern.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "47-49",
+     "note": "Model(seed) -> random.Random(seed)"
+    },
+    {
+     "path": "baseagent/schemas/trace.schema.json",
+     "lines": "1-12",
+     "note": "required: schema, model only; seed optional"
+    },
+    {
+     "path": "tests/test_core.py",
+     "lines": "34-42",
+     "note": "the determinism test compares a constant series"
+    }
+   ],
+   "probe": "probes/architecture_rng.py",
+   "observation": "The seed is controllable, and same-seed runs were bit-identical (trajectory sha256 equal in-process, across fresh processes and across PYTHONHASHSEED; probes architecture_rng, architecture_modstate). The seed is not written to output automatically, though. Trace.seed is optional and the schema does not require it. The core's own determinism test compares 'moved_home', which is always n, so it cannot detect nondeterminism.",
+   "recommendation": "Make seed required in baseagent-trace/v1, or have Model expose a run record that includes it. Change test_core's determinism test to compare positions."
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "seed string built from repr(key)"
+    }
+   ],
+   "probe": "probes/architecture_rng.py",
+   "observation": "A core model run gave the same trajectory hash under PYTHONHASHSEED 0, 1 and 12345. rng_substream derives its seed from repr(key): int, str, tuple and float keys were stable across processes. frozenset keys and objects with the default repr (memory address) gave different streams in each process (probe architecture_rng). The docstring claims stability 'regardless of key type'. Grid._pos is keyed on id(agent), but it is never iterated to make decisions.",
+   "recommendation": "Validate the key type in rng_substream (accept only int/str/bytes/tuples of these), or serialise keys canonically (sorted for sets), and raise on anything else."
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-86",
+     "note": "scheduler.step(self.agents, self.rng)"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "465-505,793,812",
+     "note": "model.rng also drives initialisation, activation order and the market"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "308,383",
+     "note": "model.rng also used for placement and LLM-membership draws"
+    }
+   ],
+   "probe": "probes/architecture_rng.py",
+   "observation": "Per-agent substreams exist (rng_substream), but activation order always comes from model.rng, which models also use for initialisation, membership and market draws. One extra model-level draw per tick changed the activation order in 5 of 5 ticks (probe architecture_rng). A treatment that adds or removes a main-stream draw therefore also reshuffles activation, coupling unrelated draws.",
+   "recommendation": "Give the scheduler its own substream (e.g. rng_substream('scheduler')), and document that model.rng is for model-level draws only."
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only (treatment toggles). The framework's harness placebo (augment/harness.py:83-103) is noted under the model audits.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "49,72",
+     "note": "MT19937; substreams seeded from a SHA-512-hashed string"
+    },
+    {
+     "path": "ports/endojs/README.md",
+     "lines": "78-80",
+     "note": "mulberry32/xmur3 PRNG"
+    },
+    {
+     "path": "ports/rust/README.md",
+     "lines": "131",
+     "note": "SplitMix64"
+    }
+   ],
+   "probe": null,
+   "observation": "Python uses MT19937, and substreams are separate MT instances seeded from a hashed string. These are distinct seeds, not provably independent streams, but adequate in practice. The Endo.js port uses mulberry32, which has 32-bit state (period 2^32): weak for long runs with many agents. Rust and Julia use SplitMix64. None of this is stated as a known limitation.",
+   "recommendation": "Document each port's generator and its period. Consider a counter-based or PCG64/Philox generator with spawn keys (numpy SeedSequence style) for the substreams, and replace mulberry32 in the Endo.js port."
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "viz/trace-schema.md",
+     "lines": "65-67",
+     "note": "cross-language traces need not match bit-for-bit"
+    },
+    {
+     "path": "ports/cpp/README.md",
+     "lines": "17-18,86-87",
+     "note": "parity not claimed (per-port RNG)"
+    },
+    {
+     "path": "ports/julia/README.md",
+     "lines": "78-80",
+     "note": "not identical across languages"
+    },
+    {
+     "path": "tests/test_wasm_cda_draw_parity.py",
+     "lines": "16-23",
+     "note": "the one draw-for-draw claim uses a mulberry32 shim matched to JS"
+    }
+   ],
+   "probe": null,
+   "observation": "The ports explicitly disclaim cross-language bit identity. The one draw-level identity test first checks that the Python shim reproduces the JS generator's known values.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "augment/harness.py",
+     "lines": "76",
+     "note": "exact compare of a user parameter to 0.0 (intended)"
+    },
+    {
+     "path": "augment/validity.py",
+     "lines": "73-76",
+     "note": "threshold comparison with a margin"
+    }
+   ],
+   "probe": null,
+   "observation": "Grepping baseagent/ and augment/ found no float equality on accumulated values. The only exact float comparison is on a user-supplied probability, where it is intended.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "128-140",
+     "note": "round(v, 6) for every float"
+    },
+    {
+     "path": "viz/trace-schema.md",
+     "lines": "1-90",
+     "note": "rounding not mentioned"
+    }
+   ],
+   "probe": "probes/architecture_trace.py",
+   "observation": "The trace emitter rounds every float to 6 dp, so 1e-7 becomes 0.0 (probe architecture_trace). The schema does not document this. The traces found feed the viewer and the JS battery (viz/check_render.mjs, wasm/experiments/baseline-battery.mjs), not Python statistical analysis, so the impact is limited today.",
+   "recommendation": "Document the rounding in viz/trace-schema.md, or emit full precision (repr) and round only in the viewer. Never use traces as analysis input without stating this."
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "128-140",
+     "note": "NaN/inf pass through _num"
+    },
+    {
+     "path": "baseagent/checks/trace.py",
+     "lines": "3-4,90-94",
+     "note": "a bare NaN token is a HIGH non-finite finding"
+    },
+    {
+     "path": "augment/validity.py",
+     "lines": "42-62",
+     "note": "zero-denominator guarded, returns 0.0"
+    }
+   ],
+   "probe": "probes/architecture_trace.py",
+   "observation": "Trace.frame(scalars={'ratio': nan}) writes bare NaN/Infinity, which is not strict JSON, which the trace check HALTs on, and which viz/trace-schema.md:84-86 forbids (probe architecture_trace). validity.py guards its zero denominators, but returns 0.0, which cannot be told apart from 'no fallbacks'.",
+   "recommendation": "Map non-finite floats to None in Trace._num, and pass allow_nan=False to json.dumps. Have fallback_share and genuine_failure_share return None (or NaN) when the denominator is 0."
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "15-48",
+     "note": "torus=True default; _wrap used only in neighbourhood(); place/move store raw coordinates"
+    }
+   ],
+   "probe": "probes/architecture_space.py",
+   "observation": "The boundary is applied inconsistently. neighbourhood() wraps, but place() and move() neither wrap nor bounds-check. On a 10x10 torus, an agent moved to (10,0) was stored at (10,0) while another agent sat at (0,0): two agents in one logical cell. place((9,9)) on a 4x4 bounded grid was accepted (probe architecture_space).",
+   "recommendation": "Normalise every coordinate through _wrap in place() and move(), and raise when _wrap returns None."
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "57-67",
+     "note": "Moore/von Neumann via |dx|+|dy|<=r; no dedup"
+    }
+   ],
+   "probe": "probes/architecture_space.py",
+   "observation": "On normal grids the Moore and von Neumann neighbourhoods are correct. On a torus narrower than 2r+1, neighbourhood() yields duplicate cells (5 duplicates on 2x2, r=1) and can include the agent's own cell (2x2, r=2). Then neighbours() counts the same agent more than once, or the agent itself (probe architecture_space).",
+   "recommendation": "Deduplicate the wrapped cells and exclude the centre, or reject radius >= width/2 on a torus."
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "42-48",
+     "note": "Grid.move: occupancy check only"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "77-82,111-112",
+     "note": "LocaleView.move_to forwards any cell; docstring claims scoped authority"
+    },
+    {
+     "path": "ports/endojs/core/space.mjs",
+     "lines": "36-44,106",
+     "note": "same in Endo.js"
+    },
+    {
+     "path": "ports/rust/src/space.rs",
+     "lines": "86-94,228-230",
+     "note": "same in Rust"
+    }
+   ],
+   "probe": "probes/architecture_space.py",
+   "observation": "Confirmed. Through its LocaleView an agent moved from (0,0) to (7,7) on a radius-1 view, to (99,-5) on a torus, to (-3,50) on a bounded grid, and to the string 'nowhere'. Every move was accepted (probe architecture_space). occupant() is reach-limited, but move_to is not. This is a POLA/attenuation defect in the capability that claims to be the agent's entire spatial authority, and it is replicated in the Endo.js and Rust ports.",
+   "recommendation": "In LocaleView.move_to, require cell in neighbour_cells() (or in a separately granted move radius), and validate/wrap it in Grid.move. Add a refusal test in every port."
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "26-27,50-52",
+     "note": "two indices; remove() pops both"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "56-58",
+     "note": "no Model.remove to keep population and grid in step"
+    }
+   ],
+   "probe": "probes/architecture_space.py",
+   "observation": "Grid.remove clears both indices, and move updates both. Keying on id(agent) did not produce stale hits: the grid holds a strong reference to every placed agent, so its id cannot be recycled while placed (0 reuses in 200 trials). This part of hypothesis 8 is refuted. But dropping an agent from model.agents without grid.remove left a ghost occupant blocking the cell (probe architecture_space), and the core offers no single removal call that does both.",
+   "recommendation": "Provide Model.remove(agent), which also removes the agent from any grid it was placed on, or have Grid track membership through the model."
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "95-103",
+     "note": "neighbour_cells/neighbours/empty_cells take a caller-supplied radius"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "105-109",
+     "note": "only occupant() checks reach"
+    }
+   ],
+   "probe": "probes/architecture_reach.py",
+   "observation": "A LocaleView minted with radius=1 returned 5 neighbours and 394 empty cells when called with radius=100, i.e. the whole 20x20 grid. occupant() on a far cell was still refused, which shows the intended limit (probe architecture_reach). Combined with E-AGT-02, every agent can observe every other agent's full state.",
+   "recommendation": "Drop the radius parameter from the agent-facing methods, or clamp it to the minted radius."
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "99-100",
+     "note": "neighbours() returns occupant objects"
+    },
+    {
+     "path": "baseagent/agent.py",
+     "lines": "22-30",
+     "note": "endowment is a public, writable slot; cap() public"
+    },
+    {
+     "path": "baseagent/capability.py",
+     "lines": "8-13",
+     "note": "the honest ceiling admits only reflection"
+    },
+    {
+     "path": "ports/endojs/core/space.mjs",
+     "lines": "88-89",
+     "note": "Endo.js flags neighbours as 'a WIDE authority'"
+    },
+    {
+     "path": "ports/rust/src/space.rs",
+     "lines": "37-42",
+     "note": "Rust returns Occupant{id, tag}, not the agent"
+    }
+   ],
+   "probe": "probes/architecture_space.py",
+   "observation": "Confirmed. From a neighbour returned by neighbours(), an agent read the other agent's private capability (other.endowment.get('secret')), moved it through other.cap('locale').move_to, and replaced its endowment wholesale (probe architecture_space). None of this needs reflection: it uses only the public API. The Python honest ceiling (capability.py:8-13, baseagent/README.md:39-46) covers reflection only, not this leak. Endo.js flags neighbours as a wide authority but still returns the objects, and harden() does not stop calling their methods. Rust returns only {id, tag}.",
+   "recommendation": "Return attenuated views (aid plus public tag, as in Rust) from neighbours(), and give agents' endowments a read-only, non-exported slot. Document the leak until fixed."
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only (conservation and books).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "56-58",
+     "note": "add() does not check aid uniqueness"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "190-201,264-271",
+     "note": "budget/revocation keyed on agent_id"
+    }
+   ],
+   "probe": "probes/architecture_reach.py",
+   "observation": "Model.add accepted two agents with aid=7. CapabilityManager keys budget and revocation on agent_id: a second grant to the same id overwrote the first handle's budget (5 became 0 after one call), and revoking one revoked both (probe architecture_reach). Grid's id(agent) key is safe while the agent is placed (see E-SPC-04).",
+   "recommendation": "Enforce unique aid in Model.add, and make CapabilityManager.grant refuse to grant again to a live agent_id unless explicitly asked to replace it."
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/capability.py",
+     "lines": "45-47,64-68",
+     "note": "Endowment copies its mapping; augmented() returns a new one"
+    },
+    {
+     "path": "baseagent/agent.py",
+     "lines": "26",
+     "note": "shared NO_ENDOWMENT has no mutating API"
+    }
+   ],
+   "probe": "probes/architecture_modstate.py",
+   "observation": "Endowment copies the caller's mapping, so a later mutation did not leak in. The shared default NO_ENDOWMENT exposes no mutator. Capability values are shared by reference by design (probe architecture_modstate). The core has no mutable default arguments or shared containers.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-94",
+     "note": "collectors fire after activation and tick increment; baseline before the first tick"
+    }
+   ],
+   "probe": null,
+   "observation": "Collectors run once per tick, after every agent has stepped, plus one baseline before the first tick, so the measurement point is defined and consistent. Models that override step() must call _record themselves (models/sugarscape.py:852-853 does).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-94",
+     "note": "run() records a baseline on every call"
+    },
+    {
+     "path": "ports/endojs/core/model.mjs",
+     "lines": "55-64",
+     "note": "the Endo.js port replicates it"
+    }
+   ],
+   "probe": "probes/architecture_schedule.py",
+   "observation": "Confirmed. run(5); run(5) gave 12 observations for 10 ticks, with tick 5 recorded twice ([0..5,5..10]). Driving the model with step() alone gave no baseline, so series length depends on how the model is driven (probe architecture_schedule). The Endo.js port behaves the same way.",
+   "recommendation": "Record the baseline only when ticks == 0 and the series are empty, or move it to construction/first step. Test that len(series) == ticks + 1 across repeated calls."
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "47-53",
+     "note": "Model stores seed only"
+    },
+    {
+     "path": "baseagent/schemas/trace.schema.json",
+     "lines": "8",
+     "note": "top-level additionalProperties: false; no params/commit field"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "79-80,372-373",
+     "note": "CDATrace adds a top-level 'metadata' block"
+    },
+    {
+     "path": "baseagent/checks/manifest.py",
+     "lines": "1-17",
+     "note": "LLM uniformity manifest check (LLM experiments only)"
+    }
+   ],
+   "probe": null,
+   "observation": "The core has no parameter record: Model keeps only seed, and baseagent-trace/v1 has no field for parameters, code version or commit. Its top-level additionalProperties:false rejects the 'metadata' block that models/cda adds ('unknown property metadata' when validated). Run provenance exists only for LLM experiments, in the uniformity manifest and its checker.",
+   "recommendation": "Add an optional 'run' object to baseagent-trace/v1 (params, baseagent version, git commit, python version), and a Model.run_record() helper that fills it."
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_core.py",
+     "lines": "38-73",
+     "note": "4 core tests: determinism, unendowed cap, augmentation, honest ceiling"
+    },
+    {
+     "path": "tests/test_augment.py",
+     "lines": "64-90",
+     "note": "budget/deputy rule tests"
+    }
+   ],
+   "probe": null,
+   "observation": "The augment tier has rule-level tests (125 passed across the core and augment test files run in this audit). The core engine does not: no test exercises Grid.move/remove/neighbourhood, LocaleView reach, scheduler order, removal, SimultaneousActivation or run() series length. These are the paths where this audit found defects.",
+   "recommendation": "Add unit tests for each Grid/LocaleView method (including refusals), for each scheduler, and for Model.run's series length."
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "40-94",
+     "note": "no invariant hook"
+    },
+    {
+     "path": "baseagent/checks/trace.py",
+     "lines": "40-67",
+     "note": "post-hoc trace invariants"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "176-180",
+     "note": "per-kind denials sum to total by construction"
+    }
+   ],
+   "probe": null,
+   "observation": "The framework gives models no invariant hook (e.g. a per-tick check callable), and Grid does not assert its two indices agree. Invariants exist only post hoc (the trace checker) and inside the manager.",
+   "recommendation": "Add Model.invariant(name, fn), called after each tick in debug/test mode, and a Grid._check() that asserts the two indices are consistent."
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_core.py",
+     "lines": "34-42",
+     "note": "the determinism test compares 'moved_home', which is always n=10"
+    }
+   ],
+   "probe": null,
+   "observation": "The core's only dynamic test asserts equality of a series that is constant by construction, so it would pass even if movement were nondeterministic. The augment tests assert specific values and are not smoke tests.",
+   "recommendation": "Compare agent positions or a trajectory hash in test_runs_and_is_deterministic, and add negative tests (a different seed gives a different trajectory)."
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "267-312",
+     "note": "budget checked before the call but decremented only on success"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "143-151",
+     "note": "recorder exceptions swallowed silently"
+    },
+    {
+     "path": "augment/validity.py",
+     "lines": "42-62",
+     "note": "fallback_share lumps kinds; genuine_failure_share not in __all__"
+    },
+    {
+     "path": "augment/__init__.py",
+     "lines": "24-31",
+     "note": "exports"
+    }
+   ],
+   "probe": "probes/architecture_augment.py",
+   "observation": "Fallbacks are counted. The manager tallies denials per kind, and every Choice carries decided_by and a reason. But (1) a backend failure never consumes budget: with budget 3, 10 calls all reached a failing backend and the budget stayed 3 (probe architecture_augment). The budget therefore bounds successes, not provider egress or billed calls, contrary to 'Budget / rate attenuation, fail-closed' (manager.py:18-19). (2) A failing recorder is swallowed without any count. (3) The exported fallback_share lumps free rate-limits, billed errors and parse failures. The honest metric, genuine_failure_share, is not exported.",
+   "recommendation": "Decrement the budget (or a separate attempt budget) on every backend reach, including failures. Count recorder failures. Export genuine_failure_share and have reports use it."
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Model/experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "1-11",
+     "note": "Trace is model-side and optional"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "74-94",
+     "note": "no I/O in the run loop"
+    }
+   ],
+   "probe": "probes/architecture_modstate.py",
+   "observation": "The core has no I/O or visualization in the run loop, and the same model gave identical trajectories with no trace attached, in-process and in a fresh process (probe architecture_modstate).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "ports/README.md",
+     "lines": "27-41",
+     "note": "status table stale; no table of semantic differences"
+    },
+    {
+     "path": "ports/rust/src/space.rs",
+     "lines": "37-42",
+     "note": "Rust neighbours return Occupant{id,tag}, a semantic departure"
+    },
+    {
+     "path": "ports/endojs/core/model.mjs",
+     "lines": "55-64",
+     "note": "Endo.js replicates the run() baseline defect"
+    },
+    {
+     "path": "ports/cpp/README.md",
+     "lines": "86-87,120",
+     "note": "the RNG difference is documented"
+    }
+   ],
+   "probe": null,
+   "observation": "Each port documents its RNG difference, but there is no per-port list of semantic differences. Rust's neighbours return {id, tag} rather than agent objects, an undocumented, behaviour-changing (and safer) departure. The Python defects (run() baseline, unvalidated moveTo) are copied into ports, and ports/README.md's build-status table contradicts the port READMEs.",
+   "recommendation": "Add a semantics conformance table to ports/README.md (activation, removal, boundary, move validation, neighbour return type, baseline, RNG), backed by a shared conformance test spec each port runs."
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "pyproject.toml",
+     "lines": "19-37",
+     "note": "stdlib-only core; dev extras unpinned (pytest, build, jsonschema>=4.18)"
+    },
+    {
+     "path": "ports/rust/Cargo.lock",
+     "lines": "-",
+     "note": "present"
+    },
+    {
+     "path": "ports/julia/Project.toml",
+     "lines": "-",
+     "note": "no Manifest.toml"
+    }
+   ],
+   "probe": null,
+   "observation": "The core needs nothing beyond the stdlib (Python >=3.11), which limits drift. The proofs extra is pinned to a commit. The dev/test dependencies are unpinned, and the Julia port has no Manifest.toml. Rust has Cargo.lock. Runs record no interpreter version (see E-PAR-04).",
+   "recommendation": "Add a constraints/lock file for dev extras, commit ports/julia/Manifest.toml, and record the Python version in run outputs."
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/capability.py",
+     "lines": "74-75",
+     "note": "the only module-level object is immutable via the API"
+    }
+   ],
+   "probe": "probes/architecture_modstate.py",
+   "observation": "Running seed 42, then seed 7, then seed 42 in one process gave the same trajectory hash as a fresh process (probe architecture_modstate). The core holds no mutable module-level state.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "augment/example.py",
+     "lines": "20",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "augment/live_goose.py",
+     "lines": "33",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "augment/harness.py",
+     "lines": "100-103",
+     "note": "augment imports models.sugarscape_genetics lazily"
+    },
+    {
+     "path": "augment/validity.py",
+     "lines": "8-11",
+     "note": "states that augment imports nothing from models"
+    }
+   ],
+   "probe": null,
+   "observation": "The core uses no sys.path manipulation or runtime patching. Two augment scripts and 41 test files insert the repo root into sys.path. augment/harness.py lazily imports models.*, inverting the stated layering (validity.py:8-11), so the code that runs depends on which 'models' package is first on the path. This matters because models/ is deliberately a PEP 420 namespace portion that a nested clone can shadow (STABILITY.md:42-44).",
+   "recommendation": "Move mutate_boolean into augment (or inject it), and run tests through the installed package rather than path inserts."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "augment/backends/openrouter.py",
+     "lines": "735-752",
+     "note": "Reply.meta: provider, model, system_fingerprint, finish_reason, tokens, generation_id"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "286-312",
+     "note": "meta passed only on success; no per-call log"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "70-87",
+     "note": "Choice has no meta field"
+    }
+   ],
+   "probe": "probes/architecture_augment.py",
+   "observation": "The OpenRouter backend records the served model, provider, fingerprint and (with a seed_policy) the per-call seed, and the manager passes them through as Ask.meta. But the framework's decision helpers (request_choice/request_value) return a Choice with no meta. The manager keeps no per-call record. Meta is None on a backend failure, and the sampling profile sent is not echoed back (probe architecture_augment). Per-call records therefore depend on each experiment wiring its own logger to the backend.",
+   "recommendation": "Add meta (and the sampling dict sent) to Choice, pass it to the recorder, and give the manager an optional per-call record sink that also logs failures."
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "113-126",
+     "note": "encode_choices data-only by convention"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "319-347",
+     "note": "request_value context passed verbatim"
+    },
+    {
+     "path": "augment/caveat.py",
+     "lines": "85-111",
+     "note": "caveats limit length/prefix/substring only"
+    }
+   ],
+   "probe": "probes/architecture_augment.py",
+   "observation": "The option-set encoder is data-only, but only by convention: describe() is caller-supplied. request_value's context and request_choice's prompt= are passed to the model verbatim, and a sentence revealing another trader's reservation value went straight through (probe architecture_augment). The seam has no notion of an agent's information set. Caveats can only bound length, prefix or substrings.",
+   "recommendation": "Let a model declare an information-set schema for prompt fields, and render prompts only from typed fields that pass it. At minimum, log every rendered prompt so it can be diffed against the information set."
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "264-279,348-365",
+     "note": "clamp=True: first integer anywhere is clamped and counted decided_by='llm'"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "285-301",
+     "note": "tally_decisions reads decided_by only"
+    }
+   ],
+   "probe": "probes/architecture_augment.py",
+   "observation": "decided_by separates LLM from default decisions. But with clamp=True, the reply 'Step 1: price 999' was accepted as an LLM decision with value 1, harvested from the preamble digit: the very scan the strict parser replaced. tally_decisions counted it as LLM, and the reason='clamped' flag is discarded by the shared tally (probe architecture_augment). clamp defaults to False.",
+   "recommendation": "Count 'clamped' separately in tally_decisions (llm_strict, llm_clamped, fallback), or apply the strict parser before clamping."
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment only.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "41-58,263-307",
+     "note": "rate-limited / refused / revoked / backend-unavailable kinds"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "191,280,366",
+     "note": "fallback reasons for unusable replies"
+    }
+   ],
+   "probe": "probes/architecture_augment.py",
+   "observation": "The manager separates infrastructure kinds (rate-limited, free; backend-unavailable, billed; refused; revoked), and they reach Choice.reason. Unusable replies are conflated and mislabelled, though. request_value labels prose, empty and out-of-range replies all 'out-of-range'. request_choice labels unparseable and out-of-range replies both 'unparseable-or-refused', which also wrongly suggests a refusal (probe architecture_augment).",
+   "recommendation": "Use distinct reasons: 'empty', 'unparseable', 'out-of-range', plus the mediated kinds. Align the request_value and request_choice vocabularies."
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Applies to models and experiments only; the framework estimates no scaling law or distribution. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "augment/validity.py",
+     "lines": "66-76",
+     "note": "MOVED takes a caller-supplied seed-to-seed noise floor"
+    }
+   ],
+   "probe": null,
+   "observation": "Applies to models and experiments only; the framework reports no intervals. The MOVED gate leaves the unit of replication to the caller and does not check it. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "augment/validity.py",
+     "lines": "80-92",
+     "note": "two_control compares three scalars"
+    }
+   ],
+   "probe": null,
+   "observation": "Applies to models and experiments only. Note for callers: the WHY gate takes one number per arm, so it cannot see a multimodal treatment distribution; letting it accept samples would help. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  }
+ ],
+ "probes": [
+  {
+   "id": "architecture_space",
+   "script": "probes/architecture_space.py",
+   "output": "data/probes/architecture_space.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_space.py",
+   "summary": "LocaleView.move_to accepts far, off-grid and non-tuple cells; torus move does not wrap (double occupancy); neighbours() exposes other agents' endowments; ghost occupant after model-only removal; no id reuse while placed; small-torus duplicate neighbours."
+  },
+  {
+   "id": "architecture_schedule",
+   "script": "probes/architecture_schedule.py",
+   "output": "data/probes/architecture_schedule.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_schedule.py",
+   "summary": "run(5);run(5) -> 12 observations; removed agent stepped after removal in 14/20 seeds; newborn waits a tick; SimultaneousActivation gives asymmetric results for unstaged writes; RandomActivation reshuffles each tick."
+  },
+  {
+   "id": "architecture_rng",
+   "script": "probes/architecture_rng.py",
+   "output": "data/probes/architecture_rng.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_rng.py",
+   "summary": "Core trajectory identical under PYTHONHASHSEED 0/1/12345; rng_substream unstable for frozenset and default-repr object keys; one extra model.rng draw changes activation order on 5/5 ticks."
+  },
+  {
+   "id": "architecture_trace",
+   "script": "probes/architecture_trace.py",
+   "output": "data/probes/architecture_trace.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_trace.py",
+   "summary": "Floats rounded to 6 dp (1e-7 -> 0.0); NaN/Infinity emitted as bare tokens (not strict JSON)."
+  },
+  {
+   "id": "architecture_augment",
+   "script": "probes/architecture_augment.py",
+   "output": "data/probes/architecture_augment.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_augment.py",
+   "summary": "Stub backends only. Backend failures never consume budget (10 reaches on budget 3); unusable-reply labels conflated; clamp rescue harvests a preamble digit and counts as LLM; Choice drops Ask.meta; free-text context passes verbatim."
+  },
+  {
+   "id": "architecture_modstate",
+   "script": "probes/architecture_modstate.py",
+   "output": "data/probes/architecture_modstate.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_modstate.py",
+   "summary": "Two models in one process equal a fresh process; Endowment copies its mapping."
+  },
+  {
+   "id": "architecture_reach",
+   "script": "probes/architecture_reach.py",
+   "output": "data/probes/architecture_reach.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/architecture_reach.py",
+   "summary": "LocaleView(radius=1).neighbours(radius=100) sees the whole grid; Model.add accepts duplicate aid; a duplicate grant overwrites the budget and shares revocation."
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+{
+  "probe": "axtell_activation",
+  "activation": {
+    "seed": 0,
+    "n": 1000,
+    "periods": 10,
+    "per_period": [
+      {
+        "period": 1,
+        "activations": 1000,
+        "distinct_agents": 637,
+        "fraction_distinct": 0.637,
+        "max_activations_one_agent": 7,
+        "agents_not_activated": 363
+      },
+      {
+        "period": 2,
+        "activations": 1000,
+        "distinct_agents": 645,
+        "fraction_distinct": 0.645,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 355
+      },
+      {
+        "period": 3,
+        "activations": 1000,
+        "distinct_agents": 631,
+        "fraction_distinct": 0.631,
+        "max_activations_one_agent": 6,
+        "agents_not_activated": 369
+      },
+      {
+        "period": 4,
+        "activations": 1000,
+        "distinct_agents": 637,
+        "fraction_distinct": 0.637,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 363
+      },
+      {
+        "period": 5,
+        "activations": 1000,
+        "distinct_agents": 638,
+        "fraction_distinct": 0.638,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 362
+      },
+      {
+        "period": 6,
+        "activations": 1000,
+        "distinct_agents": 644,
+        "fraction_distinct": 0.644,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 356
+      },
+      {
+        "period": 7,
+        "activations": 1000,
+        "distinct_agents": 638,
+        "fraction_distinct": 0.638,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 362
+      },
+      {
+        "period": 8,
+        "activations": 1000,
+        "distinct_agents": 614,
+        "fraction_distinct": 0.614,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 386
+      },
+      {
+        "period": 9,
+        "activations": 1000,
+        "distinct_agents": 619,
+        "fraction_distinct": 0.619,
+        "max_activations_one_agent": 5,
+        "agents_not_activated": 381
+      },
+      {
+        "period": 10,
+        "activations": 1000,
+        "distinct_agents": 631,
+        "fraction_distinct": 0.631,
+        "max_activations_one_agent": 6,
+        "agents_not_activated": 369
+      }
+    ],
+    "mean_fraction_distinct": 0.6334,
+    "expected_fraction_distinct_with_replacement": 0.6323045752290363,
+    "first_period_is_permutation": false,
+    "first_20_activated_ids": [
+      995,
+      142,
+      324,
+      673,
+      765,
+      281,
+      498,
+      493,
+      624,
+      935,
+      339,
+      277,
+      918,
+      662,
+      80,
+      470,
+      824,
+      773,
+      164,
+      920
+    ],
+    "invariant_violations": {
+      "agent_not_in_exactly_one_firm": 0,
+      "empty_firm_alive": 0,
+      "firm_id_reused": 0,
+      "next_id_moved_without_startup": 0,
+      "effort_out_of_range": 0,
+      "zombie_step_of_unknown_aid": 0
+    },
+    "within_tick_events": {
+      "moves": 6438,
+      "startups": 1390,
+      "firm_deaths": 1993,
+      "stay": 3562
+    }
+  },
+  "inherited_model_step": {
+    "model_step_callable": true,
+    "error": null,
+    "activations": 200,
+    "distinct": 200,
+    "is_permutation": true,
+    "ticks_after": 1,
+    "note": "Model.step() uses the RandomActivation scheduler passed in AxtellModel.__init__ (each agent once, shuffled), a different regime from run_period()."
+  },
+  "order_regime_comparison": {
+    "n": 500,
+    "periods": 30,
+    "seeds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "per_seed": {
+      "random_with_replacement": [
+        {
+          "n_firms": 186,
+          "largest": 42,
+          "mean_effort": 0.31651884005373127,
+          "free_rider_share": 0.498,
+          "singleton_share": 0.5053763440860215
+        },
+        {
+          "n_firms": 180,
+          "largest": 32,
+          "mean_effort": 0.3020583181907936,
+          "free_rider_share": 0.5,
+          "singleton_share": 0.45
+        },
+        {
+          "n_firms": 191,
+          "largest": 14,
+          "mean_effort": 0.3229460011205116,
+          "free_rider_share": 0.472,
+          "singleton_share": 0.5026178010471204
+        },
+        {
+          "n_firms": 191,
+          "largest": 38,
+          "mean_effort": 0.30051534629630033,
+          "free_rider_share": 0.502,
+          "singleton_share": 0.5235602094240838
+        }
+      ],
+      "fixed_order_1_to_n": [
+        {
+          "n_firms": 148,
+          "largest": 56,
+          "mean_effort": 0.28931511105401597,
+          "free_rider_share": 0.566,
+          "singleton_share": 0.5743243243243243
+        },
+        {
+          "n_firms": 145,
+          "largest": 26,
+          "mean_effort": 0.29787906112196183,
+          "free_rider_share": 0.52,
+          "singleton_share": 0.4
+        },
+        {
+          "n_firms": 154,
+          "largest": 41,
+          "mean_effort": 0.2904435724980703,
+          "free_rider_share": 0.526,
+          "singleton_share": 0.461038961038961
+        },
+        {
+          "n_firms": 166,
+          "largest": 36,
+          "mean_effort": 0.28784780513357106,
+          "free_rider_share": 0.53,
+          "singleton_share": 0.4879518072289157
+        }
+      ],
+      "shuffled_permutation": [
+        {
+          "n_firms": 134,
+          "largest": 48,
+          "mean_effort": 0.2896410950286661,
+          "free_rider_share": 0.55,
+          "singleton_share": 0.47761194029850745
+        },
+        {
+          "n_firms": 156,
+          "largest": 27,
+          "mean_effort": 0.30591122334715837,
+          "free_rider_share": 0.512,
+          "singleton_share": 0.4358974358974359
+        },
+        {
+          "n_firms": 159,
+          "largest": 46,
+          "mean_effort": 0.2967198524438628,
+          "free_rider_share": 0.51,
+          "singleton_share": 0.4779874213836478
+        },
+        {
+          "n_firms": 145,
+          "largest": 36,
+          "mean_effort": 0.28987974849572645,
+          "free_rider_share": 0.516,
+          "singleton_share": 0.32413793103448274
+        }
+      ]
+    },
+    "means": {
+      "random_with_replacement": {
+        "n_firms": 187,
+        "largest": 31.5,
+        "mean_effort": 0.3105096264153342,
+        "free_rider_share": 0.493,
+        "singleton_share": 0.4953885886393064
+      },
+      "fixed_order_1_to_n": {
+        "n_firms": 153.25,
+        "largest": 39.75,
+        "mean_effort": 0.2913713874519048,
+        "free_rider_share": 0.5355,
+        "singleton_share": 0.4808287731480503
+      },
+      "shuffled_permutation": {
+        "n_firms": 148.5,
+        "largest": 39.25,
+        "mean_effort": 0.29553797982885344,
+        "free_rider_share": 0.522,
+        "singleton_share": 0.42890868215351846
+      }
+    }
+  }
+}

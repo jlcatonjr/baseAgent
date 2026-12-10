@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="960" height="700" fill="#ffffff"/>
+  <text x="480" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">What Each CANNOT Protect Against</text>
+  <text x="480" y="64" text-anchor="middle" font-size="13" fill="#555">Left/right = a stack's own blind spots · overlap = what neither can stop</text>
+
+  <rect x="25" y="85" width="910" height="585" rx="12" fill="none" stroke="#aaaaaa" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="42" y="108" font-size="12" font-style="italic" fill="#777">THREAT UNIVERSE — everything that can go wrong</text>
+
+  <circle cx="360" cy="370" r="235" fill="#E8A87C" fill-opacity="0.45" stroke="#B85C2B" stroke-width="2.5"/>
+  <circle cx="600" cy="370" r="235" fill="#7CB4E8" fill-opacity="0.45" stroke="#2B6FB8" stroke-width="2.5"/>
+
+  <text x="240" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#8a3d15">Rust + WASM cannot</text>
+  <text x="720" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#1b4f8a">Endo.js + WASM cannot</text>
+
+  <!-- Rust-only cannot -->
+  <text x="243" y="318" text-anchor="middle" font-size="13" font-weight="700" fill="#7a3410">ONLY Rust cannot</text>
+  <text x="243" y="344" text-anchor="middle" font-size="12" fill="#222">Run / confine untrusted</text>
+  <text x="243" y="362" text-anchor="middle" font-size="12" fill="#222">live CODE (by design)</text>
+  <text x="243" y="386" text-anchor="middle" font-size="12" fill="#222">Stay safe past unsafe /</text>
+  <text x="243" y="404" text-anchor="middle" font-size="12" fill="#222">FFI (Route-C forgeable)</text>
+
+  <!-- Both cannot -->
+  <text x="480" y="278" text-anchor="middle" font-size="13" font-weight="700" fill="#a11212">BOTH cannot</text>
+  <text x="480" y="302" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Stop egress misuse (T6)</text>
+  <text x="480" y="324" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Bound CPU / memory</text>
+  <text x="480" y="342" text-anchor="middle" font-size="11.5" fill="#1a1a1a">(only wasmtime does)</text>
+  <text x="480" y="366" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Survive a host / runtime bug</text>
+  <text x="480" y="388" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Stop side channels</text>
+  <text x="480" y="410" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Fix logic / app bugs</text>
+  <text x="480" y="432" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Vet the supply chain</text>
+
+  <!-- Endo-only cannot -->
+  <text x="717" y="318" text-anchor="middle" font-size="13" font-weight="700" fill="#14406e">ONLY Endo.js cannot</text>
+  <text x="717" y="344" text-anchor="middle" font-size="12" fill="#222">Guarantee SES holds</text>
+  <text x="717" y="362" text-anchor="middle" font-size="12" fill="#222">in-engine (§F3 open)</text>
+  <text x="717" y="386" text-anchor="middle" font-size="12" fill="#222">Avoid ~176× cost /</text>
+  <text x="717" y="404" text-anchor="middle" font-size="12" fill="#222">its DoS surface</text>
+
+  <text x="480" y="646" text-anchor="middle" font-size="12" font-style="italic" fill="#777">The overlap is the same field that sits OUTSIDE both circles in the protections diagram — the shared blind spots.</text>
+</svg>

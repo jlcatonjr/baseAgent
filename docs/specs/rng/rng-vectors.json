@@ -1,0 +1,5537 @@
+{
+ "schema": "baseagent-rng-vectors/v1",
+ "spec": "docs/specs/rng-cpython-mt19937.spec.md",
+ "substream_seed": "f\"{model_seed}\\x00{key!r}\" (baseagent/model.py:72 at v0.1.0, 281a8de)",
+ "note": "Each case runs its ops in order on ONE fresh generator seeded with `seed`; state carries from op to op.",
+ "cases": [
+  {
+   "seed": {
+    "type": "int",
+    "value": "0"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3626764237"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1654615998"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3255389356"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3823568514"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1806341205"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "173879092"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.092178fb945a6p-2",
+      "repr": "0.25891675029296335"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.05c5ccdf19707p-1",
+      "repr": "0.5112747213686085"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.9ea70df588b3cp-2",
+      "repr": "0.4049341374504143"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.914e0c751c4f5p-1",
+      "repr": "0.7837985890347726"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.36979c7be0decp-2",
+      "repr": "0.30331272607892745"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.e809082dd48fcp-2",
+      "repr": "0.4765969541523558"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "1"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "114"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "1950157577"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "938204377"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "2167613558"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "1258718685988467"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "1749318759610081913"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "1208269594694528803942708375100"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "69"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "799288102385"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-41"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "1021097222135989374453"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "c"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "e"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "1",
+      "0"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "1",
+      "3",
+      "5",
+      "0",
+      "2",
+      "4",
+      "6",
+      "9",
+      "7",
+      "8"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "16",
+      "22",
+      "5",
+      "19",
+      "8",
+      "4",
+      "6",
+      "24",
+      "18",
+      "14",
+      "9",
+      "3",
+      "1",
+      "13",
+      "11",
+      "17",
+      "7",
+      "10",
+      "15",
+      "0",
+      "20",
+      "21",
+      "12",
+      "23",
+      "2"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "int",
+    "value": "1"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "577090037"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2444712010"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3639700191"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3445702192"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3280387012"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "271041745"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.0530d08f17f5cp-2",
+      "repr": "0.2550690257394217"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.fb5355e16737ap-2",
+      "repr": "0.49543508709194095"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.cc4762bc72882p-2",
+      "repr": "0.4494910647887381"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.4d9d98184b9dap-1",
+      "repr": "0.651592972722763"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.93d38c0d6fe64p-1",
+      "repr": "0.7887233511355132"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.8072e8f9c8590p-4",
+      "repr": "0.0938595867742349"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "114"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "1794791897"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1674216077"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "6153687686"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "6909944228268421"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "12835850853227824550"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "1007904241199015632446668727597"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "30"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "21606219489"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-47"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "28434041528019101662"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "b"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "2",
+      "9",
+      "4",
+      "1",
+      "5",
+      "7",
+      "6",
+      "3",
+      "8",
+      "0"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "20",
+      "22",
+      "12",
+      "23",
+      "4",
+      "15",
+      "2",
+      "18",
+      "10",
+      "6",
+      "8",
+      "19",
+      "16",
+      "11",
+      "1",
+      "24",
+      "5",
+      "3",
+      "17",
+      "13",
+      "0",
+      "9",
+      "14",
+      "7",
+      "21"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "int",
+    "value": "42"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2746317213"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "478163327"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "107420369"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3184935163"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1181241943"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1051802512"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.c922b623b8c1cp-3",
+      "repr": "0.22321073814882275"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.7912c1468f47ep-1",
+      "repr": "0.7364712141640124"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.5a785aef6719ap-1",
+      "repr": "0.6766994874229113"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.c8cbc2a2e7490p-1",
+      "repr": "0.8921795677048454"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.6419f92e55088p-4",
+      "repr": "0.08693883262941615"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.b00c460411746p-2",
+      "repr": "0.4219218196852704"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "11"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "469521477"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "999270936"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "6465451729"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "5055245340839859"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "13208230535885162025"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "518543687442706248304305296265"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "29"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "956959217040"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-50"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "383799623088288641804"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "c"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "4",
+      "9",
+      "1",
+      "7",
+      "8",
+      "6",
+      "0",
+      "5",
+      "3",
+      "2"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "23",
+      "20",
+      "5",
+      "21",
+      "10",
+      "7",
+      "6",
+      "18",
+      "4",
+      "13",
+      "0",
+      "22",
+      "15",
+      "24",
+      "16",
+      "11",
+      "9",
+      "2",
+      "12",
+      "3",
+      "17",
+      "14",
+      "1",
+      "8",
+      "19"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "int",
+    "value": "101"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2496029389"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3638342495"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "836464178"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3901453713"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "4145721927"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2315962756"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.d9136f56f486dp-1",
+      "repr": "0.9239764016767943"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.de599a0635ef8p-2",
+      "repr": "0.46713867819697397"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.53b26ca039ad7p-1",
+      "repr": "0.6634706445300605"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.b757d19a1f7a8p-3",
+      "repr": "0.21452296973796803"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.c608aeeae3730p-3",
+      "repr": "0.22169624952624067"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.27726cbe23ab8p-2",
+      "repr": "0.28852243338125616"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "1"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "100"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "456075635"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1413205252"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "4170868291"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "2299014691344677"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "2971153892533549958"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "694822423756927197385293022037"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "47"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "359859323768"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-20"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "955378919079582525705"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "b"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "6",
+      "1",
+      "9",
+      "2",
+      "8",
+      "5",
+      "0",
+      "3",
+      "4",
+      "7"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "20",
+      "9",
+      "15",
+      "3",
+      "16",
+      "18",
+      "22",
+      "4",
+      "11",
+      "10",
+      "19",
+      "17",
+      "5",
+      "1",
+      "8",
+      "6",
+      "14",
+      "0",
+      "21",
+      "23",
+      "2",
+      "13",
+      "7",
+      "24",
+      "12"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "int",
+    "value": "-7"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1390851128"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "4071050724"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "647892279"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1695753998"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2795742288"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "207388624"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.28b2f3a47e100p-4",
+      "repr": "0.07243628666754276"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.125f2046063a0p-1",
+      "repr": "0.5358820043066892"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.767727ca98cc2p-2",
+      "repr": "0.36568891691258554"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.db208fa389760p-5",
+      "repr": "0.057998924774706806"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.03ce9dcdbd9d7p-1",
+      "repr": "0.5074357331894203"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.332a1858028d0p-5",
+      "repr": "0.03749565844198488"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "53"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "150013383"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1033639716"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "4684576729"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "532418854210086"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "10430779633273967791"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "809968438216434163310578990115"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "81"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "1069659841185"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-22"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "983019784330391568046"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "b"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "e"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "5",
+      "3",
+      "0",
+      "9",
+      "7",
+      "6",
+      "4",
+      "1",
+      "2",
+      "8"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "9",
+      "0",
+      "8",
+      "21",
+      "22",
+      "20",
+      "11",
+      "7",
+      "24",
+      "23",
+      "12",
+      "2",
+      "3",
+      "4",
+      "5",
+      "16",
+      "14",
+      "10",
+      "13",
+      "17",
+      "15",
+      "6",
+      "19",
+      "1",
+      "18"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "int",
+    "value": "4294967301"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "675479763"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2085189291"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1213270837"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3822202474"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2596110301"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3587694693"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.dbe785ae59e00p-7",
+      "repr": "0.014523449205355199"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.416bcbcaf6e4cp-1",
+      "repr": "0.6277755437144577"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.8e22117cf64cfp-1",
+      "repr": "0.7776036706010475"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.db9efab4d81ffp-1",
+      "repr": "0.9289472909695745"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.5364167e5578ap-1",
+      "repr": "0.6628729848114159"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.fbac375d7ae96p-2",
+      "repr": "0.4957741404348125"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "119"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "1619994211"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3996425318"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "3497239160"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "6602521432133304"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "15412232876055085495"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "862362639278262006154008306656"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "26"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "899604736851"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "49"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "328844624476368332971"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "e"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "1",
+      "0"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "0",
+      "6",
+      "9",
+      "1",
+      "8",
+      "2",
+      "7",
+      "4",
+      "3",
+      "5"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "4",
+      "8",
+      "6",
+      "9",
+      "10",
+      "12",
+      "16",
+      "1",
+      "11",
+      "23",
+      "15",
+      "2",
+      "13",
+      "3",
+      "21",
+      "20",
+      "14",
+      "24",
+      "17",
+      "22",
+      "19",
+      "5",
+      "7",
+      "18",
+      "0"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "int",
+    "value": "12345678901234567890"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2199100970"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3695432519"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "4002396509"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2348474455"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2758709522"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1922189374"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.b4594614e7efbp-1",
+      "repr": "0.8522436047096272"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.6a86bec34d808p-2",
+      "repr": "0.35402963702233636"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.d601ff9247ab8p-3",
+      "repr": "0.2294959990039922"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.e84be5ae8da56p-2",
+      "repr": "0.47685202482117484"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.0a1590130d2ecp-3",
+      "repr": "0.1299239402593665"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.677f918a0f1a8p-3",
+      "repr": "0.17553628637859942"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "95"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "976928147"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2018646999"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "4318350466"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "3199594620656288"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "14117182652134913515"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "914175256336987434040150653902"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "15"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "841313336952"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-20"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "613496679807556029419"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "e"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "7",
+      "9",
+      "8",
+      "4",
+      "2",
+      "1",
+      "0",
+      "3",
+      "5",
+      "6"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "16",
+      "0",
+      "15",
+      "6",
+      "22",
+      "3",
+      "19",
+      "23",
+      "4",
+      "2",
+      "1",
+      "24",
+      "10",
+      "12",
+      "13",
+      "20",
+      "9",
+      "7",
+      "17",
+      "21",
+      "18",
+      "11",
+      "8",
+      "5",
+      "14"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": "0\u00000"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1101427934"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "275185528"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "580544499"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1198243561"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "892153819"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3764282298"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.0938c539603ecp-1",
+      "repr": "0.5180112488307009"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.cad05ccf23dd0p-2",
+      "repr": "0.44806046499522"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.df24f3e66b6fcp-2",
+      "repr": "0.46791440099592285"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.7323cf4d51818p-4",
+      "repr": "0.09061032273629654"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.0e7dde3c7e0b0p-3",
+      "repr": "0.13207601186855333"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.4b004c7951ca0p-2",
+      "repr": "0.3232433270499744"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "108"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "520873495"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2164611585"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "1828046106"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "7781591232656635"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "3106912915199047795"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "384499595204673857895600521448"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "52"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "9964118798"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-47"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "822108145221831729551"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "g"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "b"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "5",
+      "1",
+      "6",
+      "9",
+      "4",
+      "3",
+      "7",
+      "0",
+      "2",
+      "8"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "17",
+      "16",
+      "0",
+      "12",
+      "24",
+      "3",
+      "15",
+      "4",
+      "20",
+      "22",
+      "14",
+      "10",
+      "11",
+      "7",
+      "19",
+      "5",
+      "8",
+      "23",
+      "9",
+      "2",
+      "1",
+      "13",
+      "21",
+      "6",
+      "18"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": "42\u00003"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "4073820564"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2882111130"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3829501788"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2193897742"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1696704995"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "435475864"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.cdb38219ed39cp-2",
+      "repr": "0.45088008197063245"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.e7ead0b210b92p-1",
+      "repr": "0.9529633729329012"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.9544be2905d60p-1",
+      "repr": "0.7915400910450607"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.27ff402790bc3p-1",
+      "repr": "0.578119282560117"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.00abd1f2dedc8p-2",
+      "repr": "0.25065544171203813"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.3495086641e76p-2",
+      "repr": "0.3013497650540339"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "1"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "115"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "281193583"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1224514349"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "1742680324"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "7010759786864698"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "1033699571398560135"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "531572784843190140281380064029"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "60"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "210276401701"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "9"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "701930550654470212121"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "g"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "2",
+      "1",
+      "8",
+      "5",
+      "9",
+      "7",
+      "0",
+      "6",
+      "3",
+      "4"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "21",
+      "8",
+      "22",
+      "16",
+      "17",
+      "23",
+      "1",
+      "19",
+      "13",
+      "14",
+      "0",
+      "5",
+      "6",
+      "12",
+      "3",
+      "2",
+      "9",
+      "18",
+      "20",
+      "10",
+      "24",
+      "11",
+      "4",
+      "7",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": "101\u000017"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1410210609"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3618844029"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "996383812"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1421884707"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3342184222"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "806851271"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.e5f58b8ee7f9dp-1",
+      "repr": "0.9491389858194342"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.528eb4baf7b88p-2",
+      "repr": "0.33062250510368374"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.4c372b5721554p-1",
+      "repr": "0.6488584083423725"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.1c0d0ae0f2b6cp-1",
+      "repr": "0.5547870063395357"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.60b6378ce433bp-1",
+      "repr": "0.6888902053343381"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.dd6257d5c7720p-2",
+      "repr": "0.4661954616766355"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "80"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "1145911718"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1548868593"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "3667513496"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "1207786911893725"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "11918642559216268469"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "9430733445864062759115471271"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "20"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "947740522471"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "959831699695127394081"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "e"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "c"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "7",
+      "3",
+      "5",
+      "9",
+      "1",
+      "4",
+      "6",
+      "2",
+      "8",
+      "0"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "3",
+      "13",
+      "10",
+      "0",
+      "2",
+      "23",
+      "6",
+      "17",
+      "22",
+      "12",
+      "8",
+      "18",
+      "9",
+      "21",
+      "16",
+      "11",
+      "14",
+      "24",
+      "20",
+      "15",
+      "5",
+      "19",
+      "7",
+      "1",
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": "42\u0000('harness', 3)"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3028817023"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "982229571"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2911384883"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1779451101"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3074971852"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "448218732"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.0cc2c79cf620ap-1",
+      "repr": "0.5249235514739337"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.280f8f3add8acp-3",
+      "repr": "0.14456092737572612"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.a93475a2030dfp-1",
+      "repr": "0.8304783592480155"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.d331994441472p-1",
+      "repr": "0.9124877830332834"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.184eddbe09411p-1",
+      "repr": "0.5474767012098046"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.a61a8cb80faacp-1",
+      "repr": "0.8244213080104905"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "1"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "23"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "205672519"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3758511648"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "4624041241"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "1453518243390062"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "12983208164868399480"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "495066304777554207227624828933"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "97"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "1"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "29229523250"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-5"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "962438772591835229294"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "b"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "g"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "0",
+      "5",
+      "2",
+      "4",
+      "7",
+      "8",
+      "9",
+      "1",
+      "6",
+      "3"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "15",
+      "21",
+      "11",
+      "9",
+      "13",
+      "18",
+      "5",
+      "17",
+      "4",
+      "23",
+      "2",
+      "0",
+      "8",
+      "1",
+      "10",
+      "14",
+      "20",
+      "19",
+      "22",
+      "3",
+      "24",
+      "6",
+      "12",
+      "16",
+      "7"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": "7\u0000'trader-3'"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "307118812"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1936197423"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1220689673"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2789859115"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2549213536"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "834903123"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.262e270938540p-5",
+      "repr": "0.035910679094522724"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.5650a844e3be4p-1",
+      "repr": "0.6685841163724686"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.16277ec5c397fp-1",
+      "repr": "0.5432700745021036"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.69c1c61cf76a0p-1",
+      "repr": "0.7065565023765039"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.4d26c20d4b8fep-2",
+      "repr": "0.32534316259524576"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.876016100f098p-3",
+      "repr": "0.19110123859889394"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "119"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "1816331378"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3611589687"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "112393153"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "2150696230910029"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "13058583332340007774"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "645275647516381212454466388356"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "18"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "1074340572860"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-29"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "823644060103923575945"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "f"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "c"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "b"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "5",
+      "1",
+      "6",
+      "2",
+      "0",
+      "9",
+      "4",
+      "7",
+      "3",
+      "8"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "6",
+      "12",
+      "23",
+      "2",
+      "15",
+      "5",
+      "17",
+      "18",
+      "24",
+      "0",
+      "16",
+      "8",
+      "9",
+      "22",
+      "7",
+      "3",
+      "21",
+      "4",
+      "13",
+      "14",
+      "20",
+      "10",
+      "19",
+      "11",
+      "1"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": ""
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "4124137760"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1951988028"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2557274880"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "888572032"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1666497616"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3712356042"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.7797eef02ec3ep-1",
+      "repr": "0.7335810344878906"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.c44402db32d80p-3",
+      "repr": "0.22083284598771158"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.5fafb06317e42p-2",
+      "repr": "0.34344363789384513"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.3f21e5c07701dp-1",
+      "repr": "0.623305492157218"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.efa4b3667d531p-1",
+      "repr": "0.9680534422501862"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.42efffd4e44d3p-1",
+      "repr": "0.6307372996690453"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "0"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "110"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "104434730"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "1974625142"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "1675317098"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "7387091176085437"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "9412541591502902404"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "52543128314577513865473437345"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "32"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "190021325430"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "-9"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "1103592179071393844917"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "c"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "8",
+      "4",
+      "3",
+      "2",
+      "6",
+      "0",
+      "1",
+      "9",
+      "5",
+      "7"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "24",
+      "15",
+      "23",
+      "14",
+      "3",
+      "8",
+      "17",
+      "16",
+      "4",
+      "9",
+      "7",
+      "12",
+      "2",
+      "5",
+      "0",
+      "18",
+      "19",
+      "21",
+      "10",
+      "6",
+      "11",
+      "1",
+      "20",
+      "22",
+      "13"
+     ]
+    }
+   ]
+  },
+  {
+   "seed": {
+    "type": "str",
+    "value": "baseAgent"
+   },
+   "ops": [
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2284865917"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3271927066"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "728356272"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "30531057"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "2688973476"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "3038056045"
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.36c98708d7e38p-2",
+      "repr": "0.3035031413219005"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.172e9914e8376p-2",
+      "repr": "0.2726386946688345"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.255d6c376144cp-1",
+      "repr": "0.5729783837892994"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.6188de3f780a6p-1",
+      "repr": "0.6904973461605735"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.ae28988a9dfe0p-2",
+      "repr": "0.42007673593570694"
+     }
+    },
+    {
+     "op": "random",
+     "args": [],
+     "result": {
+      "hex": "0x1.752a387722ed8p-2",
+      "repr": "0.3644188711848364"
+     }
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      1
+     ],
+     "result": "1"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      7
+     ],
+     "result": "95"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      31
+     ],
+     "result": "562311016"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      32
+     ],
+     "result": "949644067"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      33
+     ],
+     "result": "1261811826"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      53
+     ],
+     "result": "381422917910497"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      64
+     ],
+     "result": "9724111854607118162"
+    },
+    {
+     "op": "getrandbits",
+     "args": [
+      100
+     ],
+     "result": "4797879188397957566743182510"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "100"
+     ],
+     "result": "72"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "0"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "0",
+      "1"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "5",
+      "1099511627776"
+     ],
+     "result": "324956082686"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "-50",
+      "50"
+     ],
+     "result": "0"
+    },
+    {
+     "op": "randint",
+     "args": [
+      "1",
+      "1180591620717411303424"
+     ],
+     "result": "839932498052040679883"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "d"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "g"
+    },
+    {
+     "op": "choice",
+     "args": [
+      [
+       "a",
+       "b",
+       "c",
+       "d",
+       "e",
+       "f",
+       "g"
+      ]
+     ],
+     "result": "a"
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "1",
+      "0"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "10"
+     ],
+     "result": [
+      "0",
+      "6",
+      "5",
+      "7",
+      "8",
+      "4",
+      "3",
+      "2",
+      "9",
+      "1"
+     ]
+    },
+    {
+     "op": "shuffle",
+     "args": [
+      "25"
+     ],
+     "result": [
+      "13",
+      "24",
+      "21",
+      "23",
+      "22",
+      "17",
+      "7",
+      "9",
+      "16",
+      "0",
+      "10",
+      "18",
+      "6",
+      "1",
+      "2",
+      "19",
+      "3",
+      "15",
+      "11",
+      "20",
+      "14",
+      "5",
+      "4",
+      "8",
+      "12"
+     ]
+    }
+   ]
+  }
+ ],
+ "experiment1_pattern": [
+  {
+   "model_seed": "0",
+   "n_traders": "6",
+   "ticks": "4",
+   "steps": [
+    {
+     "op": "substream",
+     "args": [
+      "0",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.0699d308337fap-2",
+       "repr": "0.2564461683040232"
+      },
+      {
+       "hex": "0x1.14d33f476bbecp-3",
+       "repr": "0.1351685470267222"
+      },
+      {
+       "hex": "0x1.a9697ee05e638p-3",
+       "repr": "0.2077207481595893"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "1",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.e39f6a82260e6p-1",
+       "repr": "0.9445756229279396"
+      },
+      {
+       "hex": "0x1.ba7b7ea583adcp-2",
+       "repr": "0.4321117199441866"
+      },
+      {
+       "hex": "0x1.a9cb44de41960p-5",
+       "repr": "0.05197680903261204"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "2",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.a58d89fe80478p-3",
+       "repr": "0.20583637054372494"
+      },
+      {
+       "hex": "0x1.08fabd58f4f21p-1",
+       "repr": "0.5175379916276804"
+      },
+      {
+       "hex": "0x1.58b7d6bb486b8p-3",
+       "repr": "0.16831939467470192"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "3",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.02c81ae955b69p-1",
+       "repr": "0.5054329309303799"
+      },
+      {
+       "hex": "0x1.37469c30739dbp-1",
+       "repr": "0.6079605874199915"
+      },
+      {
+       "hex": "0x1.5041900ccdc08p-3",
+       "repr": "0.16418755091737602"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "4",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.8cbd0b1e68c01p-1",
+       "repr": "0.7748797869320471"
+      },
+      {
+       "hex": "0x1.f7e969d08d97cp-1",
+       "repr": "0.9842026774484078"
+      },
+      {
+       "hex": "0x1.7869b41ea4862p-1",
+       "repr": "0.7351814544110875"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "5",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.a241161c2be0ep-1",
+       "repr": "0.8169028195752064"
+      },
+      {
+       "hex": "0x1.ad54ec54c7020p-2",
+       "repr": "0.4192692686790469"
+      },
+      {
+       "hex": "0x1.63246d62ce68fp-1",
+       "repr": "0.6936372931588312"
+      }
+     ]
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "0"
+     ],
+     "result": [
+      "4",
+      "2",
+      "1",
+      "0",
+      "5",
+      "3"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "89"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "31"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "123"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "133"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "155"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "172"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "1"
+     ],
+     "result": [
+      "4",
+      "0",
+      "1",
+      "5",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "151"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "115"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "171"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "14"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "186"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "151"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "5",
+      "3",
+      "0",
+      "2",
+      "1",
+      "4"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "93"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "111"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "159"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "74"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "75"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "10"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "3"
+     ],
+     "result": [
+      "5",
+      "0",
+      "3",
+      "1",
+      "2",
+      "4"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "172"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "120"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "196"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "84"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "73"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "192"
+    }
+   ]
+  },
+  {
+   "model_seed": "42",
+   "n_traders": "6",
+   "ticks": "4",
+   "steps": [
+    {
+     "op": "substream",
+     "args": [
+      "0",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.d30a08eed5750p-3",
+       "repr": "0.2280464837919518"
+      },
+      {
+       "hex": "0x1.e6d3bbe426789p-1",
+       "repr": "0.9508341518405682"
+      },
+      {
+       "hex": "0x1.1a02dca8344d3p-1",
+       "repr": "0.5508030848815458"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "1",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.191b5a1714972p-1",
+       "repr": "0.5490368035482744"
+      },
+      {
+       "hex": "0x1.a796a73c7fdd6p-2",
+       "repr": "0.41366063410529585"
+      },
+      {
+       "hex": "0x1.870920acda6a0p-4",
+       "repr": "0.09546768916848203"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "2",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.80da685253bc0p-7",
+       "repr": "0.01174478620364805"
+      },
+      {
+       "hex": "0x1.0d595be370ecap-1",
+       "repr": "0.5260723796022486"
+      },
+      {
+       "hex": "0x1.c4b683f6404cep-2",
+       "repr": "0.4421024912881649"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "3",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.e5a3232af261ap-1",
+       "repr": "0.9485102643895431"
+      },
+      {
+       "hex": "0x1.c8831ea0b10e4p-1",
+       "repr": "0.8916253634602325"
+      },
+      {
+       "hex": "0x1.9486a78cfa6acp-2",
+       "repr": "0.3950449161335239"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "4",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.482758869e169p-1",
+       "repr": "0.6409251846626322"
+      },
+      {
+       "hex": "0x1.47ca51ad6cc74p-3",
+       "repr": "0.1600538617181858"
+      },
+      {
+       "hex": "0x1.ba0401511d072p-1",
+       "repr": "0.8633118068232888"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "5",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.e09a911ea384dp-1",
+       "repr": "0.9386792516613781"
+      },
+      {
+       "hex": "0x1.688b14136c400p-2",
+       "repr": "0.3520930420737045"
+      },
+      {
+       "hex": "0x1.3e9e12c6a1376p-1",
+       "repr": "0.6222997539012869"
+      }
+     ]
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "0"
+     ],
+     "result": [
+      "3",
+      "1",
+      "2",
+      "4",
+      "0",
+      "5"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "116"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "42"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "10"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "200"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "146"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "75"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "1"
+     ],
+     "result": [
+      "3",
+      "0",
+      "2",
+      "4",
+      "5",
+      "1"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "52"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "191"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "101"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "120"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "132"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "111"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "3",
+      "1",
+      "2",
+      "0",
+      "4",
+      "5"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "165"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "97"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "25"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "66"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "43"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "177"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "3"
+     ],
+     "result": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "0"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "18"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "129"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "148"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "61"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "84"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "196"
+    }
+   ]
+  },
+  {
+   "model_seed": "101",
+   "n_traders": "6",
+   "ticks": "4",
+   "steps": [
+    {
+     "op": "substream",
+     "args": [
+      "0",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.c0a40213db3f0p-5",
+       "repr": "0.054765705163710154"
+      },
+      {
+       "hex": "0x1.910399864a402p-1",
+       "repr": "0.7832305885723374"
+      },
+      {
+       "hex": "0x1.c2418cc6e9177p-1",
+       "repr": "0.879406356125897"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "1",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.2c2cc61d0b9a6p-2",
+       "repr": "0.29313954880026427"
+      },
+      {
+       "hex": "0x1.791c52c748a00p-10",
+       "repr": "0.001438562919994113"
+      },
+      {
+       "hex": "0x1.49183db765dcbp-1",
+       "repr": "0.642763069760741"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "2",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.466f721738bc8p-1",
+       "repr": "0.637569012961074"
+      },
+      {
+       "hex": "0x1.2583a36933980p-8",
+       "repr": "0.004478671450853233"
+      },
+      {
+       "hex": "0x1.a97c5048a1cbbp-1",
+       "repr": "0.8310265625631453"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "3",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.6f391f374a6f6p-2",
+       "repr": "0.35861634039848356"
+      },
+      {
+       "hex": "0x1.4dff8f9f6892cp-1",
+       "repr": "0.6523404008951608"
+      },
+      {
+       "hex": "0x1.9e8f2b0024b76p-2",
+       "repr": "0.40484301746726403"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "4",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.eab53a2a79e50p-5",
+       "repr": "0.05990086899310809"
+      },
+      {
+       "hex": "0x1.e68035781c930p-2",
+       "repr": "0.4750984530029596"
+      },
+      {
+       "hex": "0x1.544576390ff12p-1",
+       "repr": "0.6645924515396209"
+      }
+     ]
+    },
+    {
+     "op": "substream",
+     "args": [
+      "5",
+      "random x3"
+     ],
+     "result": [
+      {
+       "hex": "0x1.d9f29d6b696acp-1",
+       "repr": "0.9256791299455549"
+      },
+      {
+       "hex": "0x1.5890bbc624ddap-1",
+       "repr": "0.6729792289137848"
+      },
+      {
+       "hex": "0x1.146110edfa601p-1",
+       "repr": "0.5398030558109782"
+      }
+     ]
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "0"
+     ],
+     "result": [
+      "3",
+      "0",
+      "5",
+      "2",
+      "1",
+      "4"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "103"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "7"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "150"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "19"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "167"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "107"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "1"
+     ],
+     "result": [
+      "3",
+      "0",
+      "2",
+      "1",
+      "4",
+      "5"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "165"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "32"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "139"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "173"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "133"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "64"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "2"
+     ],
+     "result": [
+      "0",
+      "5",
+      "4",
+      "1",
+      "3",
+      "2"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "129"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "176"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "3"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "119"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "146"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "193"
+    },
+    {
+     "op": "model.shuffle",
+     "args": [
+      "3"
+     ],
+     "result": [
+      "3",
+      "4",
+      "5",
+      "1",
+      "2",
+      "0"
+     ]
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "3",
+      "1",
+      "200"
+     ],
+     "result": "8"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "4",
+      "1",
+      "200"
+     ],
+     "result": "154"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "5",
+      "1",
+      "200"
+     ],
+     "result": "3"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "1",
+      "1",
+      "200"
+     ],
+     "result": "4"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "2",
+      "1",
+      "200"
+     ],
+     "result": "19"
+    },
+    {
+     "op": "substream.randint",
+     "args": [
+      "0",
+      "1",
+      "200"
+     ],
+     "result": "171"
+    }
+   ]
+  }
+ ]
+}

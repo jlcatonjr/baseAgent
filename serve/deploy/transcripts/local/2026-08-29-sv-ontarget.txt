@@ -1,0 +1,13 @@
+=== baseAgent SV per-tenant isolation — on-target Linux 6.17.0-41-generic x86_64 ===
+using wasmtime: wasmtime 48.0.1 (7bac2c277 2026-08-24)
+  tenant A: net:[4026533163] denied
+  tenant B: net:[4026533285] denied
+-- isolation assertions --
+  [ok  ] tenants in DISTINCT network namespaces (net:[4026533163] vs net:[4026533285]) — cannot share/reach each other's network
+  [ok  ] neither tenant can egress — per-tenant deny-by-default
+-- each tenant's wasmtime agent runs fuel-bounded inside its own netns + cgroup --
+  [ok  ] a tenant wasmtime agent ran in its own netns+cgroup and was fuel-trapped (rc=134)
+
+TRANSCRIPT: {"target":"Linux 6.17.0-41-generic","pass":3,"fail":0}
+=> ON-TARGET SV PER-TENANT ISOLATION GREEN
+=== end ===

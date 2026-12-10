@@ -1,0 +1,222 @@
+{
+ "analysis_code": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+ "cohort": 1,
+ "contrasts": {
+  "C1": {
+   "classification": "synthetic label A",
+   "delta": 0.05,
+   "diff": -0.0433,
+   "directional_interval": [
+    -0.0307,
+    0.0214
+   ],
+   "equivalence_interval": [
+    -0.0016,
+    0.0358
+   ],
+   "kind": "pair",
+   "level": 0.99,
+   "method": "synthetic",
+   "n_comparator": 1000,
+   "n_llm": 120,
+   "n_llm_undefined": 0,
+   "se": 0.01,
+   "welch_directional_interval": [
+    0.0485,
+    0.0853
+   ]
+  },
+  "C2": {
+   "classification": "synthetic label B",
+   "delta": 0.05,
+   "diff": 0.033,
+   "directional_interval": [
+    -0.0227,
+    0.005
+   ],
+   "equivalence_interval": [
+    0.0192,
+    0.0395
+   ],
+   "kind": "pair",
+   "level": 0.99,
+   "method": "synthetic",
+   "n_comparator": 1000,
+   "n_llm": 120,
+   "n_llm_undefined": 0,
+   "se": 0.01,
+   "welch_directional_interval": [
+    0.0438,
+    0.1195
+   ]
+  },
+  "C3": {
+   "classification": "synthetic label B",
+   "delta": 0.05,
+   "diff": 0.0163,
+   "directional_interval": [
+    0.0455,
+    0.1034
+   ],
+   "equivalence_interval": [
+    0.0326,
+    0.0873
+   ],
+   "kind": "pair",
+   "level": 0.99,
+   "method": "synthetic",
+   "n_comparator": 1000,
+   "n_llm": 120,
+   "n_llm_undefined": 0,
+   "se": 0.01,
+   "welch_directional_interval": [
+    -0.0766,
+    -0.0269
+   ]
+  },
+  "C4": {
+   "classification": "synthetic label B",
+   "delta": 0.05,
+   "diff": 0.0445,
+   "directional_interval": [
+    0.0344,
+    0.0563
+   ],
+   "equivalence_interval": [
+    -0.0473,
+    0.0156
+   ],
+   "kind": "pair",
+   "level": 0.99,
+   "method": "synthetic",
+   "n_comparator": 1000,
+   "n_llm": 120,
+   "n_llm_undefined": 0,
+   "se": 0.01,
+   "welch_directional_interval": [
+    -0.0199,
+    0.009
+   ]
+  },
+  "C5": {
+   "activity_safeguard": true,
+   "classification": "synthetic label C",
+   "diff": 0.01,
+   "dispersion_safeguard": false,
+   "interval": [
+    0.0184,
+    0.0625
+   ],
+   "kind": "centering",
+   "level": 0.99,
+   "material": 0.05,
+   "method": "synthetic",
+   "runs": 120,
+   "runs_trading": 110,
+   "se": 0.01
+  },
+  "C6": {
+   "classification": "synthetic label D",
+   "kind": "discipline",
+   "level": 0.99,
+   "rates": {
+    "llm": 0.1,
+    "zi_u": 0.3
+   },
+   "runs": 120,
+   "runs_trading": 118,
+   "tau": 0.1
+  },
+  "C7": {
+   "classification": "synthetic label A",
+   "delta": 0.05,
+   "diff": -0.0432,
+   "directional_interval": [
+    -0.0643,
+    0.0087
+   ],
+   "equivalence_interval": [
+    -0.0235,
+    0.0212
+   ],
+   "kind": "pair",
+   "level": 0.99,
+   "method": "synthetic",
+   "n_comparator": 1000,
+   "n_llm": 120,
+   "n_llm_undefined": 0,
+   "se": 0.01,
+   "welch_directional_interval": [
+    -0.0471,
+    -0.0074
+   ],
+   "direction": "synthetic"
+  },
+  "C8": {
+   "classification": "synthetic label E",
+   "kind": "per-control",
+   "level": 0.99,
+   "per_control": {
+    "ZIP": {
+     "diff": 0.01
+    },
+    "GD": {
+     "diff": -0.02
+    }
+   }
+  }
+ },
+ "collapse_sensitivity": {
+  "C1": {
+   "probability_unseen": 0.1,
+   "sensitive": "no",
+   "tipping_share": 0.2
+  }
+ },
+ "expected_service": {
+  "model": "synthetic-model",
+  "model_aliases": [],
+  "provider": "synthetic",
+  "provider_aliases": []
+ },
+ "exploratory": false,
+ "final_comparator_block": {
+  "code_sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "runs": "synthetic",
+  "runs_per_cell": 1000,
+  "runs_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "seeds": "100001..",
+  "summary": "synthetic",
+  "summary_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "incomplete_cells": {},
+ "inference": "synthetic",
+ "interaction": {
+  "ci95": [
+   -0.1,
+   0.1
+  ],
+  "estimate": 0.0,
+  "note": "synthetic"
+ },
+ "labels": {
+  "LS-B": "synthetic label A"
+ },
+ "lower_tail": {
+  "LS-B": {
+   "mean": 0.5,
+   "minimum": 0.1,
+   "n": 120,
+   "runs_below_comparator_1st_percentile": 2
+  }
+ },
+ "model": "synthetic-model",
+ "pilot_runs_excluded": 40,
+ "plan_sha": "1111111111111111111111111111111111111111111111111111111111111111",
+ "robustness": {},
+ "runs_of_other_cohorts_excluded": 0,
+ "runtime": {
+  "python": "synthetic"
+ },
+ "side_runs": {}
+}

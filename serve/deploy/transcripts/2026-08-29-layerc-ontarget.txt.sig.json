@@ -1,0 +1,7 @@
+{
+  "alg": "ed25519",
+  "clearance_id": "2026-08-30T22:37:22Z",
+  "nonce": "09cc520ee8bc0a7522bf89db4a955aa0",
+  "sha256": "aa2ae3312d8a06891d505c81ced70737658f679ba0bb570ea7698277d4615805",
+  "sig": "AfspeaND7RCQgJCI04ItmF2mVM7ucK+qhz7XkYAv88zCAc5faLIO2p48/Ibm+KJuMV3YeHzTklHBzxLPosRHAA=="
+}

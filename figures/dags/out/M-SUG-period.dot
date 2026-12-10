@@ -1,0 +1,32 @@
+digraph "M-SUG-period" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-SUG-period · One Sugarscape tick (curated)\nWhat happens, in order, in SugarscapeModel.step? Arrow = then; labels give the switch a step needs." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="SugarscapeModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "grow" [label="Rule G: grow sugar" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:807"];
+    "move" [label="Rule M: each agent moves + harvests\n(RandomActivation)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:808"];
+    "markup" [label="LLM trade tier: each agent decides a markup\n(only with exchange + trade manager)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:826"];
+    "trade" [label="Rule T: bilateral trade (model-owned Market)\n(only with exchange)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:827"];
+    "herd" [label="herding\n(only with exchange + herding)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:838"];
+    "resv" [label="Basic breed: end-of-period reservation check\n(only with exchange + Basic breed)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:842"];
+    "meta" [label="pay metabolism; die if a good depletes\n(only with exchange)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:845"];
+    "ctrl" [label="operator meta-controller (every k ticks)\n(only with controller)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:865"];
+    "reap" [label="reap the dead" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:866"];
+    "repro" [label="reproduce\n(only with reproduction)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:868"];
+    "rec" [label="record" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:870"];
+  }
+  "grow" -> "move" [style=solid color="#0b0b0b" arrowhead=normal];
+  "move" -> "markup" [style=solid color="#0b0b0b" arrowhead=normal];
+  "markup" -> "trade" [style=solid color="#0b0b0b" arrowhead=normal];
+  "trade" -> "herd" [style=solid color="#0b0b0b" arrowhead=normal];
+  "herd" -> "resv" [style=solid color="#0b0b0b" arrowhead=normal];
+  "resv" -> "meta" [style=solid color="#0b0b0b" arrowhead=normal];
+  "meta" -> "ctrl" [style=solid color="#0b0b0b" arrowhead=normal];
+  "ctrl" -> "reap" [style=solid color="#0b0b0b" arrowhead=normal];
+  "reap" -> "repro" [style=solid color="#0b0b0b" arrowhead=normal];
+  "repro" -> "rec" [style=solid color="#0b0b0b" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Steps marked 'only with …' are skipped when that switch is off; the order is otherwise<BR ALIGN='LEFT'/>fixed.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-SUG-period.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

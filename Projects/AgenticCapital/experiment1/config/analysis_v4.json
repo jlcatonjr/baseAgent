@@ -1,0 +1,74 @@
+{
+ "version": "analysis v4 (2026-09-29), spec Part A v2.4 section A10 (round-5 repairs)",
+ "alpha": 0.05,
+ "family_size_per_model": 8,
+ "contrasts": {
+  "C1": "LS-B efficiency vs ZI-C symmetric, three-way",
+  "C2": "LS-B price error vs ZI-C symmetric, three-way",
+  "C3": "LT-B efficiency vs ZI-C steep, three-way",
+  "C4": "LT-B price error vs ZI-C steep, three-way",
+  "C5": "LL-B price error vs ZI-C lopsided, directional",
+  "C6": "LS-U discipline vs tolerance and ZI-U, bounds",
+  "C7": "LS-B vs LS-A efficiency, three-way",
+  "C8": "LS-B efficiency vs every informed control, all-controls"
+ },
+ "delta_efficiency": 0.02,
+ "delta_price_equivalence": 2.0,
+ "price_materiality": 5.0,
+ "discipline_tolerance": 0.1,
+ "activity_share": 0.8,
+ "intervals": "studentized bootstrap (bootstrap-t), both samples resampled at the run level; approximate, calibrated by calibration.py with both samples drawn afresh; distribution-free Chernoff-Hoeffding bounds for degenerate samples (fewer than two distinct values or more than 1% zero-spread resamples)",
+ "bootstrap_resamples": 9999,
+ "bootstrap_seed": 20261001,
+ "pilot_runs_per_cell": 10,
+ "pilot_use": "planning only; never in a confirmatory test",
+ "min_confirmatory_runs_per_cell": 60,
+ "power": 0.8,
+ "kevin_decisions_pending": [
+  "delta_efficiency",
+  "delta_price_equivalence",
+  "discipline_tolerance",
+  "family_size_per_model",
+  "protection against unseen failure mixtures"
+ ],
+ "boundary_convention": "equivalent |D| < margin; materially higher D >= margin; materially lower D <= -margin; C5: adds materially D <= -5, adds D < 0, subtracts D > 0",
+ "outcome_ranges": {
+  "efficiency": [
+   0.0,
+   1.0
+  ],
+  "abs_price_error": [
+   0.0,
+   100.0
+  ],
+  "shares": [
+   0.0,
+   1.0
+  ]
+ },
+ "c8_controls": [
+  "TAKE",
+  "ZIP",
+  "ZIP-posted",
+  "ZIP-tuned",
+  "GD"
+ ],
+ "c6_rule": "disciplined: both LLM upper bounds below min(tolerance, ZI-U lower bound); partly: both below the ZI-U lower bounds",
+ "c6_sizing": "attainment sizes (the n at which a sample with the pilot mean would pass), not power; power is reported under the specified perfectly correlated all-or-nothing scenario, which is not a worst case (lower power is possible for other bounded distributions with the same mean)",
+ "price_contrast_gate": "C2, C4, C5: at least 80% of runs trade, else unassessable",
+ "planning": "simulation-based (planner.py): support-respecting planning populations (the comparator runs mapped on the logit scale of the outcome range, located and scaled to the planning mean and spread), both samples drawn afresh, the registered ranges, price participation included; smallest n on a fixed grid with estimated power >= 0.8, rechecked at the analysis settings; normal approximation reported as a starting point only",
+ "comparator": "the final comparator block (config: seed_blocks.comparator_final), generated after this analysis is frozen; every required cell must hold exactly the block, each seed once, no violations",
+ "c8_rule": "outperforms all five: every lower end of the (1 - a) two-sided interval of LLM minus control above zero (one-sided a/2, stricter than the intersection-union test needs; chosen after the calibration found the level-a version slightly liberal for GD)",
+ "collapse_sensitivity": "a descriptive sensitivity calculation, not error control: for every claim that unseen collapsed runs (efficiency 0) in the LLM cell could reverse, p* is the share of such runs at which the claim's current bound would reach its threshold under a fixed-width mean-shift adjustment (the bound lowered by p times the cell's mean, its width held fixed); (1 - p*)^n is the probability that n runs would contain none at that hypothetical rate, not the probability that the conclusion is wrong; the claim carries the qualifier \"sensitive to the specified unseen-collapse scenario\" when that probability is at least 0.05",
+ "collapse_unseen_threshold": 0.05,
+ "plan_schema": "plan v4: model profile; periods; cells {cell: {n, seeds}}; pilot_seeds; comparator; reserved_blocks; max_calls_per_run; analysis_code (the freeze marker's); simulation_code; budget accounting; identities; plan_sha, verified on loading and against the frozen configuration",
+ "incomplete_cells": "a planned cell with missing runs is not analysed confirmatorily: its contrasts are 'not completed' and its runs are reported descriptively",
+ "input_validation": "every run and pilot run: one model profile, not a fixture, its cell manifest, no violation, replayed, one simulation identity (the plan's), finite measures inside their domains and consistent (a run without trades has no price measures), seeds as planned, no seed shared between cells, phases or blocks; comparators: exactly the frozen final block from the same simulation identity; rows sorted by seed before resampling",
+ "bootstrap_settings": {
+  "analysis": "B = 9,999, fixed seed 20261001",
+  "calibration": "B = 1,999 for three_way with a fresh seed per replication; C5 and C8 at the analysis defaults",
+  "planner_scan": "B = 999 (exploratory sizing)",
+  "planner_recheck": "B = 9,999 with the analysis seed, at the selected sizes, with Monte Carlo standard errors"
+ },
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier"
+}

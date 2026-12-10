@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 873 1218" width="873" height="1218" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#475569"/></marker></defs><rect x="0" y="0" width="873" height="1218" fill="#ffffff"/>
+<text x="40" y="36" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#0f172a">Axtell firms — base workflow (no LLM)</text><text x="40" y="58" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#475569">per event (agent drawn w/ replacement): enumerate firms → best-response effort → argmax welfare → commit → snapshot</text>
+<path d="M 436.5 174 L 436.5 228" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 436.5 294 L 436.5 348" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 436.5 414 L 436.5 468" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 436.5 534 L 436.5 588" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 436.5 654 L 436.5 708" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 436.5 774 L 436.5 828" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 436.5 894 L 436.5 948" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="296.5" y="108" width="280" height="66" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+<text x="436.5" y="139.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#334155">draw agent (uniform, replacement)</text>
+<text x="436.5" y="156.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#334155">activations() events / period</text>
+<rect x="296.5" y="228" width="280" height="66" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="436.5" y="259.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">enumerate candidate firms</text>
+<text x="436.5" y="276.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#0f172a">own + neighbours + startup</text>
+<rect x="296.5" y="348" width="280" height="66" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="436.5" y="379.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">read each firm's conditions</text>
+<text x="436.5" y="396.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#0f172a">FirmView.conditions</text>
+<rect x="296.5" y="468" width="280" height="66" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.7"/>
+<text x="436.5" y="499.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">optimal_effort per candidate</text>
+<text x="436.5" y="516.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#064e3b">golden-section best response</text>
+<rect x="296.5" y="588" width="280" height="66" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.7"/>
+<text x="436.5" y="612.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">utility (Cobb-Douglas) per</text>
+<text x="436.5" y="627.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">candidate</text>
+<text x="436.5" y="644.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#064e3b">utility()</text>
+<rect x="296.5" y="708" width="280" height="66" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.7"/>
+<text x="436.5" y="732.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">argmax welfare; collect ties →</text>
+<text x="436.5" y="747.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">tie-break(rng)</text>
+<text x="436.5" y="764.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#064e3b">the LLM-replaceable firm-choice seam</text>
+<rect x="296.5" y="828" width="280" height="66" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.7"/>
+<text x="436.5" y="859.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">commit (effort, firm)</text>
+<text x="436.5" y="876.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#1e1b4b">FirmRegistry.commit</text>
+<rect x="296.5" y="948" width="280" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.7"/>
+<text x="436.5" y="979.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#134e4a">snapshot sizes, effort, free-rider</text>
+<text x="436.5" y="996.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#134e4a">per-period</text>
+<rect x="234.5" y="1078" width="404" height="96" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="250.5" y="1099" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">Visual grammar (same in every graph)</text>
+<rect x="250.5" y="1109" width="15" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/><text x="271.5" y="1120" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">perceive world</text>
+<rect x="448.5" y="1109" width="15" height="14" rx="3" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.6"/><text x="469.5" y="1120" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">decide · rule (LLM-replaceable seam)</text>
+<rect x="250.5" y="1129" width="15" height="14" rx="3" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.6"/><text x="271.5" y="1140" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">act on world</text>
+<rect x="448.5" y="1129" width="15" height="14" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/><text x="469.5" y="1140" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">update / record metric</text>
+<rect x="250.5" y="1149" width="15" height="14" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="271.5" y="1160" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">per-agent / period loop</text>
+<rect x="448.5" y="1149" width="15" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/><text x="469.5" y="1160" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">◇ diamond = decision branch</text>
+</svg>

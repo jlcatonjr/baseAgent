@@ -1,0 +1,56 @@
+# wasm/rust/Cargo.toml — the Rust GUEST crate for `world augmented-agent` (Route-W reference spoke).
+#
+# STATUS: authored + statically reviewed; NOT built in-session (no cargo/rustc/cargo-component — the
+# wasm toolchain is operator-OOB, probed 2026-08-28). Build is the operator's, per BUILD.md.
+#
+# VERSION FRAGILITY (audit O4) — READ THIS. cargo-component, wit-bindgen, wasm-tools, jco and the WASI
+# adapter co-evolve, and their generated-binding conventions + target names drift between releases. The
+# versions below are a KNOWN-GOOD EXAMPLE SET, not a canonical assertion. Two component targets exist
+# and the runbook documents BOTH (do not treat either as "the" target):
+#   * wasm32-wasip2  — newer cargo-component; native Preview-2, no adapter.
+#   * wasm32-wasip1 + wasi_snapshot_preview1 adapter — the historical path; adapter version-locked.
+# Pin whatever the operator actually has; re-pin all four tools together (see BUILD.md §Versions).
+
+[package]
+name = "rust-augmented-agent"
+version = "0.1.0"
+edition = "2021"
+description = "Route-W reference guest: binds world augmented-agent from the frozen baseagent:abm WIT; wraps the ports/rust Schelling/ZI behaviour as a WebAssembly component."
+license = "MIT OR Apache-2.0"
+publish = false
+
+# A component is a cdylib: cargo-component compiles this to core wasm, then wraps it into a component
+# against the WIT world below.
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+# cargo-component's runtime shim for generated bindings (resource tables, post-return glue). This is
+# the ONLY dependency; the guest logic is std-only. PIN it to the wit-bindgen that cargo-component
+# bundles — a mismatched wit-bindgen-rt vs generator is the most common "does not bind cleanly" cause.
+wit-bindgen-rt = { version = "=0.24.0", features = ["bitflags"] }
+
+[package.metadata.component]
+# The component's own package identity (distinct from the CONTRACT package baseagent:abm@0.1.0).
+package = "baseagent:rust-augmented"
+
+[package.metadata.component.target]
+# PRIMARY: bind the crate-local synced copy of the frozen world (self-contained target).
+path = "wit"
+world = "augmented-agent"
+# NO-COPY ALTERNATIVE (audit B2 — bind the main-owned source of truth directly instead of a copy):
+#   path = "../../wit"
+#   world = "augmented-agent"
+# Use one or the other. If you keep the copy, it MUST stay byte-identical to ../../wit (the guest
+# does not fork the contract). See BUILD.md §WIT and wit/baseagent-abm.wit's header.
+
+# cargo-component maps WIT interfaces to generated Rust module paths here if defaults need overriding.
+# The frozen world's four imports (locale/rng/market/model-access) generate under
+# bindings::baseagent::abm::* by default — no remapping needed. Left empty intentionally.
+# [package.metadata.component.target.dependencies]
+
+[profile.release]
+opt-level = "s"   # size-optimised: components ship as artifacts; keep rust-augmented.*.wasm small
+lto = true
+strip = true

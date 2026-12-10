@@ -1,0 +1,23 @@
+digraph G2 {
+  rankdir=TB; compound=true; labelloc=t; fontname="Helvetica"; fontsize=16;
+  label="G2 — Four-layer modeled-agent confinement stack (JS anchor = fullest nesting)";
+  node [shape=box style="rounded,filled" fillcolor=white fontname="Helvetica" fontsize=11];
+  subgraph cluster_C {
+    label="Layer C — OS sandbox (Seatbelt / Landlock+seccomp) — MANDATORY for native code";
+    style=filled; color="#cdeacd"; fontname="Helvetica-Bold";
+    subgraph cluster_B {
+      label="Layer B — WASM / WASI substrate (portable primary; confines authored code)";
+      style=filled; color="#c6dafc"; fontname="Helvetica-Bold";
+      subgraph cluster_A {
+        label="Layer A — Endo/SES in-process ocap (JS anchor ONLY)";
+        style=filled; color="#fdecc8"; fontname="Helvetica-Bold";
+        AGENT [label="Modeled agent's AUTHORED code (untrusted)"];
+      }
+    }
+    GOOSE [label="Native Goose harness / hot loops\n(embedder — OS authority, NOT in Layer B)"];
+  }
+  HOST [label="Host OS — full ambient authority"];
+  D [label="Layer D — agentteams goose:sandbox emission\n(provenance, not enforcement)" shape=note fillcolor="#fff3c4"];
+  GOOSE -> HOST [label="native embedder needs Layer C" fontsize=9 ltail=cluster_C];
+  D -> GOOSE [style=dashed label="emits Layer-C profile" fontsize=9 lhead=cluster_C];
+}

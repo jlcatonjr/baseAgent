@@ -1,0 +1,374 @@
+{
+  "id": "fig3",
+  "kind": "lopsided_price_error",
+  "caption": "Figure 3: Mean absolute price error in the lopsided market (distance from 32.5 midpoint).",
+  "note": "Lower bars indicate prices closer to competitive equilibrium (32–33); dashed vertical reference marks the 5-unit materiality improvement threshold relative to zero-intelligence traders (Table 7).",
+  "explorer_data": {
+    "title": "Interactive Experiment Explorer (Tables 1, 5–9 & Verified baseAgent Run Summaries)",
+    "markets": {
+      "symmetric": {
+        "label": "Symmetric",
+        "efficient_trades": 8,
+        "ce_range": [
+          59,
+          61
+        ],
+        "ce_mid": 60.0,
+        "max_gains": 408,
+        "buyers_wtp": [
+          110,
+          103,
+          96,
+          89,
+          82,
+          75,
+          68,
+          61,
+          54,
+          47,
+          40,
+          33,
+          26,
+          19,
+          12
+        ],
+        "sellers_wta": [
+          10,
+          17,
+          24,
+          31,
+          38,
+          45,
+          52,
+          59,
+          66,
+          73,
+          80,
+          87,
+          94,
+          101,
+          108
+        ]
+      },
+      "steep": {
+        "label": "Steep",
+        "efficient_trades": 4,
+        "ce_range": [
+          55,
+          65
+        ],
+        "ce_mid": 60.0,
+        "max_gains": 220,
+        "buyers_wtp": [
+          110,
+          95,
+          80,
+          65,
+          50,
+          47,
+          44,
+          41,
+          38,
+          35,
+          32,
+          29,
+          26,
+          23,
+          20
+        ],
+        "sellers_wta": [
+          10,
+          25,
+          40,
+          55,
+          70,
+          73,
+          76,
+          79,
+          82,
+          85,
+          88,
+          91,
+          94,
+          97,
+          100
+        ]
+      },
+      "lopsided": {
+        "label": "Lopsided",
+        "efficient_trades": 12,
+        "ce_range": [
+          32,
+          33
+        ],
+        "ce_mid": 32.5,
+        "max_gains": 606,
+        "buyers_wtp": [
+          110,
+          103,
+          96,
+          89,
+          82,
+          75,
+          68,
+          61,
+          54,
+          47,
+          40,
+          33,
+          26,
+          19,
+          12
+        ],
+        "sellers_wta": [
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38
+        ]
+      }
+    },
+    "efficiency_by_setting": {
+      "settings": [
+        {
+          "id": "LS-U",
+          "label": "Symmetric (No-loss OFF)"
+        },
+        {
+          "id": "LS-A",
+          "label": "Symmetric (Reduced prompt)"
+        },
+        {
+          "id": "LS-B",
+          "label": "Symmetric (Standard + rule)"
+        },
+        {
+          "id": "LT-B",
+          "label": "Steep (Standard + rule)"
+        },
+        {
+          "id": "LL-B",
+          "label": "Lopsided (Standard + rule)"
+        }
+      ],
+      "traders": [
+        {
+          "name": "Gemma",
+          "kind": "agent",
+          "values": [
+            92.2,
+            77.39,
+            95.79,
+            91.24,
+            97.77
+          ]
+        },
+        {
+          "name": "Gemini",
+          "kind": "agent",
+          "values": [
+            89.33,
+            66.04,
+            92.75,
+            85.95,
+            97.24
+          ]
+        },
+        {
+          "name": "Jev",
+          "kind": "agent",
+          "values": [
+            85.57,
+            6.9,
+            90.12,
+            81.63,
+            97.9
+          ]
+        },
+        {
+          "name": "Luna",
+          "kind": "agent",
+          "values": [
+            67.46,
+            84.75,
+            89.15,
+            79.22,
+            97.71
+          ]
+        },
+        {
+          "name": "GPT-4o-mini",
+          "kind": "agent",
+          "values": [
+            7.77,
+            89.11,
+            89.15,
+            81.16,
+            97.41
+          ]
+        },
+        {
+          "name": "Zero-intelligence",
+          "kind": "benchmark",
+          "values": [
+            7.35,
+            95.24,
+            95.24,
+            89.4,
+            97.36
+          ]
+        }
+      ]
+    },
+    "symmetric_behavior": [
+      {
+        "name": "GPT-4o-mini",
+        "kind": "agent",
+        "eff": 89.2,
+        "trades": 9.3,
+        "extramarginal": 31.8,
+        "take_rate": 77.5
+      },
+      {
+        "name": "Luna",
+        "kind": "agent",
+        "eff": 89.2,
+        "trades": 9.2,
+        "extramarginal": 31.4,
+        "take_rate": 66.4
+      },
+      {
+        "name": "Jev",
+        "kind": "agent",
+        "eff": 90.1,
+        "trades": 9.0,
+        "extramarginal": 28.4,
+        "take_rate": 48.8
+      },
+      {
+        "name": "Gemini",
+        "kind": "agent",
+        "eff": 92.8,
+        "trades": 8.8,
+        "extramarginal": 23.0,
+        "take_rate": 65.8
+      },
+      {
+        "name": "Gemma",
+        "kind": "agent",
+        "eff": 95.8,
+        "trades": 8.3,
+        "extramarginal": 15.9,
+        "take_rate": 46.1
+      },
+      {
+        "name": "Greedy order-taker",
+        "kind": "benchmark",
+        "eff": 88.3,
+        "trades": 9.3,
+        "extramarginal": 32.2,
+        "take_rate": 100.0
+      },
+      {
+        "name": "Zero-intelligence",
+        "kind": "benchmark",
+        "eff": 95.2,
+        "trades": 8.4,
+        "extramarginal": 16.8,
+        "take_rate": 28.9
+      },
+      {
+        "name": "Gjerstad–Dickhaut",
+        "kind": "benchmark",
+        "eff": 98.0,
+        "trades": 8.3,
+        "extramarginal": 10.0,
+        "take_rate": 66.0
+      }
+    ],
+    "lopsided_price_error": [
+      {
+        "name": "GPT-4o-mini",
+        "kind": "agent",
+        "error": 1.1,
+        "diff_vs_zi": -10.7,
+        "ci": [
+          -11.1,
+          -10.3
+        ],
+        "verdict": "materially better"
+      },
+      {
+        "name": "Gjerstad–Dickhaut",
+        "kind": "benchmark",
+        "error": 2.3,
+        "diff_vs_zi": null,
+        "ci": null,
+        "verdict": "benchmark"
+      },
+      {
+        "name": "Luna",
+        "kind": "agent",
+        "error": 4.2,
+        "diff_vs_zi": -7.6,
+        "ci": [
+          -8.3,
+          -7.0
+        ],
+        "verdict": "materially better"
+      },
+      {
+        "name": "Jev",
+        "kind": "agent",
+        "error": 5.8,
+        "diff_vs_zi": -6.0,
+        "ci": [
+          -6.5,
+          -5.6
+        ],
+        "verdict": "materially better, on this grid only"
+      },
+      {
+        "name": "Gemma",
+        "kind": "agent",
+        "error": 8.0,
+        "diff_vs_zi": -3.8,
+        "ci": [
+          -4.2,
+          -3.3
+        ],
+        "verdict": "better, below 5-unit margin"
+      },
+      {
+        "name": "Zero-intelligence",
+        "kind": "benchmark",
+        "error": 11.8,
+        "diff_vs_zi": null,
+        "ci": null,
+        "verdict": "benchmark"
+      },
+      {
+        "name": "Gemini",
+        "kind": "agent",
+        "error": 12.2,
+        "diff_vs_zi": 0.4,
+        "ci": [
+          -0.1,
+          0.8
+        ],
+        "verdict": "unresolved"
+      }
+    ]
+  }
+}

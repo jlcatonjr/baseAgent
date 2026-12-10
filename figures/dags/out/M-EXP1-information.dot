@@ -1,0 +1,50 @@
+digraph "M-EXP1-information" {
+  graph [rankdir=LR labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-EXP1-information · What a trader's decision reads in Experiment 1 (curated)\nThrough which path does each input reach a decision? Solid = via the trader's own state or capabilities; red\ndashed = read directly by the driver." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_caps" { label="Via the trader's state or capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "val" [label="own valuation\n(trader state)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:219"];
+    "rngc" [label="own random stream\ncap('rng')" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:352"];
+    "fillc" [label="own fill: cap('market').my_fill()\n(gates every policy)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:542"];
+    "menu" [label="legal price menu, precomputed\nfrom own valuation (no-loss range)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:265"];
+    "zst" [label="ZIP's private state\n(margins drawn at start)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:301"];
+  }
+  subgraph "cluster_direct" { label="Read from the model, or kept by the driver" style="rounded,filled" fillcolor="#fbe3e3" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "book" [label="best bid / ask and whether\nthe standing quote is one's own" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:336-339"];
+    "hist" [label="public quote history kept by\nthe driver (GD's window)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:411-413"];
+    "zev" [label="submission outcomes fed to ZIP\n(zip_event)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:391"];
+    "ntr" [label="trades so far this period\n(market.transactions)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:553"];
+    "fmap" [label="the fill map\n(market._fills)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:377"];
+  }
+  subgraph "cluster_dec" { label="Decisions (computed by the driver)" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "policy" [label="every policy" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:557"];
+    "zi" [label="ZI-C / ZI-U price" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:352"];
+    "take" [label="TAKE price" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:356"];
+    "zip" [label="ZIP price" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:373"];
+    "gd" [label="GD price" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:427"];
+    "llmp" [label="LLM prompt (tier A / B)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:480"];
+  }
+  "fillc" -> "policy" [style=bold color="#b42323" arrowhead=tee];
+  "val" -> "menu" [style=solid color="#0b6e4f" arrowhead=normal];
+  "val" -> "zst" [style=solid color="#0b6e4f" arrowhead=normal];
+  "val" -> "take" [style=solid color="#0b6e4f" arrowhead=normal];
+  "menu" -> "take" [style=solid color="#0b6e4f" arrowhead=normal label="fallback"];
+  "menu" -> "zi" [style=solid color="#0b6e4f" arrowhead=normal];
+  "menu" -> "gd" [style=solid color="#0b6e4f" arrowhead=normal];
+  "menu" -> "llmp" [style=solid color="#0b6e4f" arrowhead=normal];
+  "zst" -> "zip" [style=solid color="#0b6e4f" arrowhead=normal];
+  "rngc" -> "zi" [style=solid color="#0b6e4f" arrowhead=normal];
+  "rngc" -> "take" [style=solid color="#0b6e4f" arrowhead=normal label="fallback"];
+  "rngc" -> "gd" [style=solid color="#0b6e4f" arrowhead=normal label="cold start only"];
+  "book" -> "take" [style=dashed color="#b42323" arrowhead=normal];
+  "book" -> "gd" [style=dashed color="#b42323" arrowhead=normal];
+  "book" -> "llmp" [style=dashed color="#b42323" arrowhead=normal label="tier B"];
+  "hist" -> "gd" [style=dashed color="#b42323" arrowhead=normal];
+  "zev" -> "zip" [style=dashed color="#b42323" arrowhead=normal];
+  "ntr" -> "llmp" [style=dashed color="#b42323" arrowhead=normal];
+  "fmap" -> "zip" [style=dashed color="#b42323" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>feeds</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#b42323'>━━━&#9654;</FONT></TD><TD ALIGN='LEFT'>gates</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#b42323'>- - -&#9654;</FONT></TD><TD ALIGN='LEFT'>is read directly by</TD></TR><TR><TD BGCOLOR='#cde2fb' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>capability (box)</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>data (cylinder)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-EXP1-information.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

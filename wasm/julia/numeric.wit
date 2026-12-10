@@ -1,0 +1,21 @@
+// wasm/julia/numeric.wit — a hand-authored WIT world for a Julia-compiled NUMERIC kernel (Route J1).
+//
+// This is the "develop the missing wit-bindgen-for-Julia layer by hand" contribution (Plan 2, J4):
+// WebAssemblyCompiler.jl emits a bare core module (it has no Component-Model / WIT support), so to get
+// a real component we author the world ourselves and lift the core export with:
+//   wasm-tools component embed numeric.wit --world numeric bench.wasm -o embedded.wasm
+//   wasm-tools component new  embedded.wasm -o julia-numeric.component.wasm   # validates clean
+//
+// IT IS DELIBERATELY NOT `augmented-agent`. That world needs Component-Model **resource** imports
+// (`get-model()->model`, `model.ask(string)->result<string,ask-error>`) and Canonical-ABI
+// string/variant marshalling, which WebAssemblyCompiler does not emit (it produces flat `("js", fn)`
+// numeric-ABI imports). NOTE: the agent's *logic* IS expressible in Julia-wasm over `Vector{UInt8}`
+// (FEASIBILITY §2a) — the gap is the CM ABI shim, not the logic. This numeric world is the piece
+// achievable *today* with no shim; the full agent world is Route J1-agent (FEASIBILITY §4), unbuilt.
+
+package julia:kernel@0.1.0;
+
+world numeric {
+  /// The ABM `y N` benchmark hot-loop (kernel.jl `bench`). n iterations -> accumulated f64.
+  export f: func(n: s64) -> f64;
+}

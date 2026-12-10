@@ -1,0 +1,20 @@
+# GV1 signing-gate verification — EPHEMERAL-KEY DEMONSTRATION (NOT production activation)
+# Host: Mac M3 (Apple Silicon), interpreter: 3.14.6
+# Date: 2026-08-30
+# What this proves: the INSTALLED agentteams decision-signing gate refuses unsigned / wrong-sig /
+#   non-roster authorizing rows GIVEN a key. What it does NOT prove: production activation —
+#   real key custody (Keychain/TPM2) and operator-authored signed rows remain operator-OOB.
+# Key: a throwaway secrets.token_hex(32), never exported; script uses a throwaway temp dir and
+#   never touches references/security-decisions.log.csv.
+# ---- guard (a) governance check ----
+[ok] governed workspace and decision-signing enforcement is ON.
+# ---- decision-signing gate (verify_decision_signing.py) ----
+  [ok  ] enforce_decision_signing switch reads TRUE
+  [ok  ] a correctly-signed authorizing row CLEARS
+  [ok  ] an unsigned row is REFUSED (signing active)
+  [ok  ] a wrong-signature row is REFUSED
+  [ok  ] a non-roster author is REFUSED (no self-clear)
+  [ok  ] switch ON + signing inactive REFUSES an unsigned row
+  [ok  ] switch OFF falls back to author-only (switch confirmed to gate)
+
+  ALL CHECKS PASSED (7/7)

@@ -1,0 +1,34 @@
+baseAgent OP1 egress — captured ON-TARGET transcript
+target: testLinux VM (VirtualBox), Linux 7.0.0-30-generic aarch64, python3 3.14.4
+date: 2026-08-29
+runner: serve/deploy/vm-ontarget-egress.sh (rootless network namespace; no root, no wasmtime, no repo checkout)
+scope: the egress OS boundary in a rootless netns — G1 deny-by-default, G2 proxy-as-sole-egress,
+       G3 the app-tier allow-list/DLP/size/rate controls enforcing on the target's python3.
+honesty: this is a namespace demonstration on a real Linux kernel, not a deployed forward-proxy; the
+         production form (the proxy process + nftables on the deployed host) is operator-OOB. G4
+         key-isolation is record-only (address-space exclusion is W8, operator-OOB). T6 is BOUNDED,
+         never closed — a green run is evidence the boundary + controls hold, not that exfiltration
+         is impossible through the sanctioned endpoint.
+
+--- captured stdout ---
+=== baseAgent OP1 egress — on-target run Linux 7.0.0-30-generic aarch64 | python3 Python 3.14.4 ===
+userns check: 1 (1 or n/a = ok on most distros)
+-- G1 deny-by-default (no external route in the namespace) --
+denied:OSError
+  [ok  ] external host (1.1.1.1:443) is DENIED — deny-by-default holds
+-- G2 only-proxy-egress (a loopback proxy is the sole reachable endpoint) --
+PROXY_OK
+  [ok  ] loopback proxy reachable AND external denied — proxy is the sole egress
+-- G3 egress controls run on the target (allowlist + DLP + size + rate) --
+  ok   allowed clean payload passes
+  ok   non-allowlisted endpoint denied
+  ok   secret-bearing payload blocked
+  ok   oversize payload blocked
+  ok   rate limit trips after capacity
+  [ok  ] egress controls (allowlist/DLP/size/rate) enforce on the target
+-- G4 key-isolation: RECORD-ONLY (W8 address-space exclusion is operator-OOB; not claimed here) --
+
+TRANSCRIPT: {"target":"Linux 7.0.0-30-generic","gates":{"G1_deny_default":"see-above"},"pass":3,"fail":0}
+RESULT: 3 passed, 0 failed  (T6 BOUNDED, never closed; G4 record-only/OOB)
+=> ON-TARGET EGRESS GATES GREEN
+=== end on-target run ===

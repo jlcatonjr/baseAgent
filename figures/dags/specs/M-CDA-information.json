@@ -1,0 +1,556 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-CDA-information",
+ "title": "M-CDA-information · Information as capabilities in the CDA package (curated)",
+ "level": "model",
+ "question": "How does baseagent.markets.cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "model",
+   "label": "CDAMarketModel",
+   "fill": "#fdf8ec"
+  },
+  {
+   "id": "caps",
+   "label": "Information capabilities",
+   "fill": "#e7eef8"
+  },
+  {
+   "id": "dec",
+   "label": "Decision",
+   "fill": "#fafaf8"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "mint",
+   "label": "information.mint(treatment)\n(nothing under 'none')",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "370",
+     "expect": "def mint"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "mintx",
+   "label": "mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "396",
+     "expect": "def mint_exp1"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "own",
+   "label": "OwnValuationView\n(private, complete; Exp. 1 tiers A and B)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "386",
+     "expect": "own_valuation=OwnValuationView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "hist",
+   "label": "HistoryView\n(private and complete)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "387",
+     "expect": "history=HistoryView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "sched",
+   "label": "ScheduleView\n(complete only: aggregate or named)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "389-390",
+     "expect": "caps[\"schedule\"] = schedule_view"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "shout",
+   "label": "ShoutView\n(+tierb only)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "391-392",
+     "expect": "caps[\"shouts\"] = ShoutView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "quote",
+   "label": "OwnQuoteView\n(+tierb only)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "392",
+     "expect": "caps[\"own_quote\"] = OwnQuoteView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "rules",
+   "label": "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "422",
+     "expect": "rules=RulesView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "book",
+   "label": "BookView\n(Exp. 1 tier B: standing prices)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "425",
+     "expect": "book=BookView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "flags",
+   "label": "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "425",
+     "expect": "own_quote_flags=OwnQuoteFlagsView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "count",
+   "label": "TradeCountView\n(Exp. 1 tier B: trades this period)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "426",
+     "expect": "trade_count=TradeCountView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "endow",
+   "label": "trader's Endowment\n(augmented with the views)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "handle",
+   "label": "market handle: best bid / ask, ceiling\n(public state, every treatment)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "508-509",
+     "expect": "best bid={market.best_bid()}"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "render",
+   "label": "render_information(views)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "443",
+     "expect": "def render_information"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "llm",
+   "label": "InformedLLMTrader prompt",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "481",
+     "expect": "class InformedLLMTrader"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "xinputs",
+   "label": "exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/exp1_prompt.py",
+     "lines": "63",
+     "expect": "def prompt_inputs"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "xrender",
+   "label": "Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "lines": "36",
+     "expect": "def render"
+    }
+   ],
+   "cluster": "dec"
+  }
+ ],
+ "edges": [
+  {
+   "from": "mint",
+   "to": "own",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "386",
+     "expect": "own_valuation=OwnValuationView"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "hist",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "387",
+     "expect": "history=HistoryView"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "sched",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "388-389",
+     "expect": "caps[\"schedule\"]"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "shout",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "390-391",
+     "expect": "caps[\"shouts\"]"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "quote",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "392",
+     "expect": "caps[\"own_quote\"]"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "mintx",
+   "rel": "calls",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "380-381",
+     "expect": "return mint_exp1(model, trader, content)"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "own",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "421",
+     "expect": "own_valuation=OwnValuationView(trader)"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "rules",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "422",
+     "expect": "rules=RulesView"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "book",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "425",
+     "expect": "book=BookView"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "flags",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "425",
+     "expect": "own_quote_flags=OwnQuoteFlagsView"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "count",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "426",
+     "expect": "trade_count=TradeCountView"
+    }
+   ]
+  },
+  {
+   "from": "own",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "hist",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "sched",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "shout",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "quote",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "rules",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "book",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "flags",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "count",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "334-336",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "endow",
+   "to": "render",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "443",
+     "expect": "def render_information"
+    }
+   ]
+  },
+  {
+   "from": "render",
+   "to": "llm",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "481",
+     "expect": "class InformedLLMTrader"
+    }
+   ]
+  },
+  {
+   "from": "handle",
+   "to": "llm",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "508-509",
+     "expect": "best bid={market.best_bid()}"
+    }
+   ]
+  },
+  {
+   "from": "endow",
+   "to": "xinputs",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/exp1_prompt.py",
+     "lines": "65",
+     "expect": "trader.cap(\"own_valuation\")"
+    }
+   ]
+  },
+  {
+   "from": "xinputs",
+   "to": "xrender",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/exp1_prompt.py",
+     "lines": "84",
+     "expect": "renderer(path).render"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ }
+}

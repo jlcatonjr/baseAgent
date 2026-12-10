@@ -1,0 +1,129 @@
+{
+  "model": "call",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-29T17:49:30.683Z",
+  "params": {
+    "strategy": "ZI-C"
+  },
+  "ticks": 20,
+  "seeds": [
+    0,
+    1,
+    7
+  ],
+  "representative_trace": "traces/endojs-call.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "ticks": 20,
+      "final_scalars": {
+        "period": 20,
+        "efficiency": 0.61,
+        "mean_efficiency": 0.4535,
+        "cleared": 5,
+        "m_star": 5,
+        "price": 92.5,
+        "ce_price": 105
+      },
+      "asks": 800,
+      "steps": 800,
+      "rng_draws": 0,
+      "series_digest": "e4ac469628f02052",
+      "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
+          "name": "20 periods cleared",
+          "pass": true
+        },
+        {
+          "name": "every period clears at or below the CE quantity (m* <= 10)",
+          "pass": true
+        },
+        {
+          "name": "surplus realized (mean efficiency in (0.2, 0.8))",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "ticks": 20,
+      "final_scalars": {
+        "period": 20,
+        "efficiency": 0.55,
+        "mean_efficiency": 0.368,
+        "cleared": 5,
+        "m_star": 5,
+        "price": 100,
+        "ce_price": 105
+      },
+      "asks": 800,
+      "steps": 800,
+      "rng_draws": 0,
+      "series_digest": "3d744ab1925a6635",
+      "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
+          "name": "20 periods cleared",
+          "pass": true
+        },
+        {
+          "name": "every period clears at or below the CE quantity (m* <= 10)",
+          "pass": true
+        },
+        {
+          "name": "surplus realized (mean efficiency in (0.2, 0.8))",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 20,
+      "final_scalars": {
+        "period": 20,
+        "efficiency": 0.32,
+        "mean_efficiency": 0.3695,
+        "cleared": 3,
+        "m_star": 3,
+        "price": 105,
+        "ce_price": 105
+      },
+      "asks": 800,
+      "steps": 800,
+      "rng_draws": 0,
+      "series_digest": "3feba92ac2593b5e",
+      "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
+          "name": "20 periods cleared",
+          "pass": true
+        },
+        {
+          "name": "every period clears at or below the CE quantity (m* <= 10)",
+          "pass": true
+        },
+        {
+          "name": "surplus realized (mean efficiency in (0.2, 0.8))",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}

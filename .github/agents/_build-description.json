@@ -1,0 +1,332 @@
+{
+  "project_name": "baseAgent",
+  "project_goal": "Design and build baseAgent: a generalized, POLA-enforcing agent-based-modeling (ABM) framework whose language-neutral template ports to C, Rust, C++, Python, Julia, and hardened JavaScript (Endo.js/SES). Every agent and object is treated as an object-capability holder that receives only strictly-attributed authority, minimal by default: privileges such as a scoped, attenuated file-write are granted explicitly and confined to the relevant filesystem domain, and an agent that calls the model never inherits the model's authority (confused-deputy-safe). Every agent is FIRST a standard object-oriented agent-based-modeling object (state and behavior, scheduled by the model, like NetLogo, MASON, MESA, Repast, Agents.jl); LLM access and an agentic Goose harness are OPTIONAL, POLA-governed CAPABILITIES an agent may be endowed with -- an augmentation of the agent class, never the base. A plain agent runs native and fast with no LLM or adversarial-confinement overhead; per-agent confinement of a potentially adversarial LLM-augmented agent is a first-class requirement for the augmented case only. The framework is therefore SECURE (confinement and the caveat machinery engage only where the LLM/harness capability is held), HIGHLY EFFICIENT (plain agents pay no per-agent LLM/adversarial-confinement cost, given their interactions stay off the mediated boundary -- the common ABM case of many cheap agents), and FLEXIBLE (capabilities are a la carte; a single model mixes plain and LLM-augmented agents freely, and augmentation itself is attenuable and revocable). The project carries a heavy scholarly-research element: rigorous, source-grounded literature reviews on (1) agent-based computation, (2) agent-based modeling frameworks (NetLogo, MASON, MESA, Repast, Agents.jl, FLAME, Helipad, and peers), and (3) security \u2014 agentic security, the Principle of Least Authority, and the object-capability model \u2014 feeding an architecture-and-capability specification and reference implementations (an Endo.js managed-ocap baseline and a C bare-metal port). Deliverables span verified research reports and software specifications and implementations; all scholarly claims must be grounded in peer-reviewed or primary computer-science sources and cited, and every privilege example must obey POLA.",
+  "deliverables": [
+    "Markdown research reports (literature reviews and architecture specification)",
+    "BibTeX bibliography",
+    "Object-capability / POLA architecture and capability-model specification",
+    "Reference implementations (Endo.js baseline, C port) and a generalized multi-language template",
+    "Executive summary"
+  ],
+  "output_format": "Markdown with Chicago citations; source code with module documentation",
+  "primary_output_dir": "Projects/",
+  "build_output_dir": "output/",
+  "figures_dir": "figures/",
+  "reference_db_path": "Projects/*/references/bibliography.bib",
+  "governance_agents": [
+    "adversarial",
+    "agent-refactor",
+    "agent-updater",
+    "cleanup",
+    "code-hygiene",
+    "conflict-auditor",
+    "conflict-resolution",
+    "navigator",
+    "repo-liaison",
+    "security"
+  ],
+  "selected_archetypes": [
+    "primary-producer",
+    "quality-auditor",
+    "cohesion-repairer",
+    "technical-validator",
+    "format-converter",
+    "reference-manager",
+    "output-compiler",
+    "visual-designer",
+    "interpretation-advisor"
+  ],
+  "tools": [
+    {
+      "name": "BibTeX",
+      "category": "library"
+    },
+    {
+      "name": "Pandoc",
+      "category": "cli"
+    },
+    {
+      "name": "Node.js",
+      "category": "cli",
+      "docs_url": "https://nodejs.org/docs/latest/api/",
+      "common_patterns": "Runtime for the Endo.js/SES reference implementation. Prefer the SES lockdown/harden and Compartment APIs; never grant a compartment ambient authority it was not explicitly passed."
+    },
+    {
+      "name": "Endo / SES (Hardened JavaScript)",
+      "category": "library",
+      "docs_url": "https://github.com/endojs/endo",
+      "api_surface": "lockdown() \u2014 freeze intrinsics; harden(obj) \u2014 transitively freeze a capability; new Compartment({...endowments}) \u2014 a scope with only the authority explicitly endowed; E(target).method() \u2014 eventual-send for attenuated remote/compartment references.",
+      "common_patterns": "Model agents/objects as Compartments endowed only with the capabilities they are strictly attributed. Expose the model to agents as narrow hardened facets (attenuated forwarders), never the model object itself, so calling the model cannot leak its write authority (confused-deputy-safe)."
+    },
+    {
+      "name": "C toolchain (clang/LLVM)",
+      "category": "cli",
+      "docs_url": "https://clang.llvm.org/docs/",
+      "common_patterns": "Bare-metal POLA anchor. Reconstruct object-capability discipline from OS mechanisms: FreeBSD Capsicum, Linux Landlock + seccomp-bpf, file-descriptor passing as capabilities, and process isolation. Scope every write to a directory capability, never an ambient path."
+    },
+    {
+      "name": "CrossRef API",
+      "category": "other",
+      "docs_url": "https://api.crossref.org/swagger-ui/index.html",
+      "api_surface": "GET /works/{doi} \u2014 resolve a DOI and retrieve full bibliographic metadata. GET /works?query={title}&query.author={author} \u2014 search by title and author.",
+      "common_patterns": "Always verify DOIs via CrossRef before including a citation. Use the mailto query parameter for polite-pool access. Treat HTTP 404 as DOI not found; flag as UNVERIFIED."
+    },
+    {
+      "name": "Semantic Scholar API",
+      "category": "other",
+      "docs_url": "https://api.semanticscholar.org/api-docs/",
+      "api_surface": "GET /graph/v1/paper/search?query={q}&fields=title,authors,year,externalIds,venue \u2014 keyword search. GET /graph/v1/paper/{paperId}?fields=title,authors,year,abstract,externalIds,citationCount \u2014 paper details.",
+      "common_patterns": "Use Semantic Scholar for cross-disciplinary discovery and citation counts. Follow up with CrossRef, ACM, IEEE, USENIX, or arXiv to confirm metadata before adding to the bibliography."
+    }
+  ],
+  "components": [
+    {
+      "slug": "topic-scoping",
+      "name": "Topic Scoping and Research Plan",
+      "number": 1,
+      "output_file": "00-research-plan.md",
+      "description": "Defines the research question, scope boundaries, methodology, and a prioritised list of sources to consult. Produced before any drafting begins.",
+      "sections": [
+        "Research Question",
+        "Scope and Exclusions",
+        "Methodology",
+        "Source Strategy",
+        "Anticipated Structure"
+      ],
+      "quality_criteria": [
+        "Research question is specific and answerable",
+        "At least 5 candidate sources identified with repository URLs or DOIs",
+        "Scope explicitly states what is excluded",
+        "Methodology describes how evidence will be gathered and synthesised"
+      ]
+    },
+    {
+      "slug": "literature-review",
+      "name": "Literature Review",
+      "number": 2,
+      "output_file": "01-literature-review.md",
+      "description": "Surveys the existing scholarly literature on the topic, identifies key themes and debates, and states the research gap or synthesis the report will address.",
+      "sections": [
+        "Overview of the Field",
+        "Key Themes and Debates",
+        "Synthesis and Research Gap"
+      ],
+      "quality_criteria": [
+        "Minimum 10 Chicago-formatted citations",
+        "All citations verified via DOI or repository record",
+        "No citation fabrication",
+        "Research gap clearly articulated",
+        "Conflicting scholarly positions fairly represented"
+      ],
+      "cross_refs": [
+        "topic-scoping",
+        "main-analysis"
+      ]
+    },
+    {
+      "slug": "main-analysis",
+      "name": "Main Analysis",
+      "number": 3,
+      "output_file": "02-analysis.md",
+      "description": "Conducts the core analytical work of the report, engaging directly with primary sources, applying the chosen methodology, and building the argument from the literature.",
+      "sections": [
+        "Introduction to Analysis",
+        "Evidence and Argument",
+        "Counter-Arguments and Responses",
+        "Conclusion of Analysis"
+      ],
+      "quality_criteria": [
+        "Every factual claim supported by a verifiable Chicago citation",
+        "Counter-arguments acknowledged and addressed",
+        "Reasoning is logically valid and follows from cited evidence",
+        "No unsupported assertions"
+      ],
+      "cross_refs": [
+        "literature-review",
+        "architecture-specification"
+      ]
+    },
+    {
+      "slug": "architecture-specification",
+      "name": "Architecture and Object-Capability Specification",
+      "number": 4,
+      "output_file": "03-architecture-spec.md",
+      "description": "Specifies the POLA/object-capability architecture the reference implementations realise: how agents and objects hold capabilities, how the model grants scoped attenuated authority, how confinement and the confused-deputy problem are handled, and how the language-neutral template maps onto each target language. Produced only for design/specification deliverables, not for pure literature-review projects.",
+      "sections": [
+        "Capability Model",
+        "Agent and Object Privilege Schema",
+        "Confinement and Confused-Deputy Handling",
+        "Language-Port Mapping (Endo.js managed-ocap to C bare-metal, and peers)",
+        "Threat Model (LLM- and Goose-enabled agents)"
+      ],
+      "quality_criteria": [
+        "Every capability is minimal by default, explicitly granted, scoped, and attenuated (POLA / CH-26)",
+        "No design permits an agent to inherit the model's authority by calling it",
+        "Each abstraction maps to a concrete mechanism in at least the Endo.js and C anchors",
+        "Threat model names the adversary (a compromised or adversarial LLM/Goose agent) and the confinement that bounds it",
+        "Design claims are traceable to the security literature review"
+      ],
+      "cross_refs": [
+        "main-analysis",
+        "conclusion"
+      ]
+    },
+    {
+      "slug": "conclusion",
+      "name": "Conclusion and Executive Summary",
+      "number": 5,
+      "output_file": "04-conclusion.md",
+      "description": "Summarises the findings, states the contribution to the field, and provides a concise executive summary suitable for a non-specialist audience.",
+      "sections": [
+        "Summary of Findings",
+        "Contribution and Significance",
+        "Limitations and Future Research",
+        "Executive Summary (200 words)"
+      ],
+      "quality_criteria": [
+        "Executive summary is 150-250 words",
+        "All claims traceable to the Main Analysis or Architecture Specification",
+        "Limitations honestly stated",
+        "No new citations introduced without prior appearance in the report"
+      ],
+      "cross_refs": [
+        "main-analysis",
+        "architecture-specification"
+      ]
+    }
+  ],
+  "reference_key_convention": "AuthorYear",
+  "team_id": "baseagent",
+  "privilege_profile": "confined",
+  "capabilities": [
+    "research_verification"
+  ],
+  "authority_sources": [
+    {
+      "name": "arXiv",
+      "path": "https://arxiv.org",
+      "scope": "CS preprints \u2014 cs.MA (multiagent), cs.CR (security), cs.PL (programming languages), cs.SE, cs.DC",
+      "rank": 1
+    },
+    {
+      "name": "ACM Digital Library",
+      "path": "https://dl.acm.org",
+      "scope": "peer-reviewed computer-science conferences and journals",
+      "rank": 1
+    },
+    {
+      "name": "IEEE Xplore",
+      "path": "https://ieeexplore.ieee.org",
+      "scope": "peer-reviewed computer-science and engineering literature",
+      "rank": 1
+    },
+    {
+      "name": "USENIX",
+      "path": "https://www.usenix.org/publications/proceedings",
+      "scope": "systems and security proceedings (OSDI, USENIX Security, NSDI)",
+      "rank": 2
+    },
+    {
+      "name": "Semantic Scholar",
+      "path": "https://www.semanticscholar.org",
+      "scope": "cross-disciplinary scholarly discovery and metadata",
+      "rank": 2
+    },
+    {
+      "name": "DBLP",
+      "path": "https://dblp.org",
+      "scope": "computer-science bibliographic verification",
+      "rank": 2
+    },
+    {
+      "name": "JSTOR",
+      "path": "https://www.jstor.org",
+      "scope": "social-science foundations of agent-based modeling (Schelling, Axelrod, Epstein & Axtell)",
+      "rank": 2
+    },
+    {
+      "name": "SpringerLink (LNCS)",
+      "path": "https://link.springer.com",
+      "scope": "computer-science proceedings and monographs",
+      "rank": 3
+    },
+    {
+      "name": "CrossRef",
+      "path": "https://www.crossref.org",
+      "scope": "DOI resolution and bibliographic metadata verification",
+      "rank": 3
+    },
+    {
+      "name": "Google Scholar",
+      "path": "https://scholar.google.com",
+      "scope": "broad academic discovery and citation counts",
+      "rank": 3
+    }
+  ],
+  "style_rules": [
+    "All citations must follow Chicago Author-Date style (17th edition)",
+    "Include a full Chicago-formatted bibliography at the end of every report",
+    "Inline citations use the form (Author Year, page) or (Author Year) for general references",
+    "Never fabricate or hallucinate sources; every citation must be verifiable via DOI, URL, or repository record",
+    "Prefer primary and peer-reviewed computer-science sources (ACM, IEEE, USENIX, arXiv) and canonical texts; cite foundational capability-security work directly (Saltzer & Schroeder 1975; Miller 2006 Robust Composition; Miller, Yee & Shapiro, Capability Myths Demolished) rather than via secondary blogs",
+    "Launch a followup investigation for any citation missing a url",
+    "Audit all URLs for accuracy using playwright to load each (only use headless=False if loading fails or is anemic)",
+    "Flag any source that cannot be verified as UNVERIFIED and exclude it from the final report",
+    "Every privilege or capability example in any deliverable must obey POLA (code-hygiene CH-26): minimal authority by default, explicitly granted, scoped to the relevant domain, and attenuated; never illustrate an agent inheriting the model's write authority",
+    "Distinguish specification from implementation, and normative design claims from empirical benchmark results",
+    "Distinguish clearly between empirical findings, theoretical arguments, and author opinion",
+    "Summarise conflicting scholarly positions fairly before offering a synthesis",
+    "Use clear section headings appropriate to the deliverable (research reports: Introduction, Literature Review, Analysis, Conclusion, References; specifications: Capability Model, Privilege Schema, Confinement, Language-Port Mapping, Threat Model)"
+  ],
+  "conversion_pipeline": "pandoc --from markdown --to html -o output/{slug}.html",
+  "license": "Apache-2.0",
+  "write_policy": "orchestrator-only",
+  "write_policy_frameworks": [
+    "codex"
+  ],
+  "frozen_surfaces": [
+    "codex"
+  ],
+  "vulnerability_scanning": {
+    "level": "remediate",
+    "delivery": "handoff"
+  },
+  "authorized_managers": [
+    "ops-team",
+    "infrastructure-management"
+  ],
+  "memory_index_extra_dirs": [
+    "docs/operator",
+    "Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacemen[t].md",
+    "Projects/AgenticCapital/integration/kevin-2026-09-30/K2-conformance-tabl[e].md",
+    "Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-3[0].md",
+    "Projects/AgenticCapital/integration/kevin-2026-09-30/K10-temperature-evaluatio[n].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/READM[E].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/01-agent-architecture-guid[e].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/02-adding-opus-haiku-lun[a].md",
+    "Projects/AgenticCapital/integration/kevin-new-models-2026-11-02/03-remediation-report-2026-11-0[2].md",
+    "Projects/AgenticCapital/experiment1/READM[E].md",
+    "Projects/AgenticCapital/experiment1/BRIEF-what-experiment-1-can-sho[w].md",
+    "Projects/AgenticCapital/experiment1/EXPLAINER-what-experiment-1-measure[s].md"
+  ],
+  "project_rules_source": ".claude/CLAUDE.md",
+  "pr_management": true,
+  "github_management": true,
+  "enforce_decision_signing": true,
+  "goose_tool_scoping": "grant",
+  "coordination_protocol": {
+    "coordination_dir": "references/cross-orchestrator-requests",
+    "queue_mode": "bilateral",
+    "poll_interval_seconds": 15,
+    "max_poll_iterations": 20,
+    "bus_dir": "~/.agentteams/bus",
+    "event_log_format": "jsonl",
+    "archive_on_terminal": true
+  },
+  "post_production_audit": {
+    "trigger_contract_version": "v1",
+    "bulk_mutation_threshold": 10,
+    "duplicate_cluster_cap": 20,
+    "audit_slug": "post-production-audit"
+  }
+}

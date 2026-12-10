@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "pinned_framework": "claude",
+  "frameworks": [
+    "claude",
+    "copilot-vscode",
+    "goose",
+    "codex",
+    "grok",
+    "agents-md"
+  ],
+  "canonical_dir": ".agentteams/canonical",
+  "last_synced_commit": "317c96021aa2c5fdc25167ce184afac696d1c4a6",
+  "updated_at": "2026-12-08T13:48:37.147917+00:00"
+}

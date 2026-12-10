@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "manuscripts": [
+    {
+      "slug": "exp1-stateless-ai-traders",
+      "title": "Stateless AI Traders in a Continuous Double Auction",
+      "subtitle": "A Study of Agentic Markets and Agentic Institutions",
+      "authors": [
+        "James Caton",
+        "John Schuler",
+        "Kevin Vallier"
+      ],
+      "status": "working-paper",
+      "date": "2026-12-09",
+      "experiment_ref": "Experiment 1",
+      "baseagent_versions": [
+        "0.1.0",
+        "0.2.3",
+        "0.2.6",
+        "0.2.7",
+        "0.2.9"
+      ],
+      "source_dist": "Projects/AgenticCapital/experiment1/manuscript/dist",
+      "reader_file": "StatelessAITraders.html",
+      "pdf_file": "StatelessAITraders.pdf",
+      "tex_file": "StatelessAITraders.tex",
+      "reader_path": "manuscripts/exp1-stateless-ai-traders/StatelessAITraders.html",
+      "pdf_path": "manuscripts/exp1-stateless-ai-traders/StatelessAITraders.pdf",
+      "tex_path": "manuscripts/exp1-stateless-ai-traders/StatelessAITraders.tex",
+      "abstract": "Compares five AI trading agents (four LLMs and one decision model, Jev) against zero-intelligence and algorithmic benchmarks across 2,983 continuous double auction runs using the baseAgent capability harness."
+    }
+  ]
+}

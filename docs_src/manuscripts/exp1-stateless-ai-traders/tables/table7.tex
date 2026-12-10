@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption*{Table 7: Lopsided-market price error (distance of the mean trade price from the competitive midpoint).}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{lccl}
+\toprule
+\textbf{Trader} & \textbf{Price error (price units)} & \textbf{Change from zero-intelligence traders} & \textbf{Decision} \\
+\midrule
+GPT-4o-mini & 1.1 & \uMinus{}10.7 & materially better \\
+Luna & 4.2 & \uMinus{}7.6 & materially better \\
+Jev & 5.8 & \uMinus{}6.0 & materially better, on this grid only \\
+Gemma & 8.0 & \uMinus{}3.8 & better, below the 5-unit margin \\
+Gemini & 12.2 & +0.4 & unresolved \\
+\midrule
+Gjerstad–Dickhaut trader & 2.3 & — & benchmark \\
+Zero-intelligence trader & 11.8 & — & benchmark \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

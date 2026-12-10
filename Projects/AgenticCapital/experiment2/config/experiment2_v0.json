@@ -1,0 +1,490 @@
+{
+  "experiment": "Experiment 2 (script harness): configuration skeleton",
+  "version": "v0 (P02 skeleton + P03 run keys); the registered design since the final registration of 1 Dec 2026 (EP6b, registration/REGISTRATION_SPEC_DRAFT.md)",
+  "draft": false,
+  "pending_decisions": [],
+  "pending_note": "Counts set (E2-6, EP8, 30 Nov 2026): 175 blocks (D5-18), draft false; the harness block and the approval still wait for the signed v1.3.0 tag (B10). Cleared at the battery freeze (E2-4, EP5, 28 Nov 2026): X18 (decided 2026-11-20: reasoning off for the confirmatory cells, effort none, the 64-token cap) and X10 (amended by the PI on 2026-11-24: the card frozen as it is; the comprehension battery P-bc, P-d and P-a is complete) are recorded by the freeze. X1, X2, X3 and X8 were answered on 2026-11-19 and are carried by `cells` below. The freeze fills script.pins, script.python, the per-setting caps (settings.<s>.cap_usd_per_run), spend_cap_usd_per_run, the confirmatory level and the per-call bounds (decisions.csv D5-11 to D5-13). `draft` stayed true until the counts (E2-6, EP8), which set it false; identity.require_paid_exp2 still refuses until the harness block (harness.commit) is filled: the harness block is filled and the approval minted only after the signed v1.3.0 tag (B10).",
+  "harness": {
+    "repo": "jlcatonjr/baseAgent",
+    "tag": "v1.3.0",
+    "commit": "30f7c651b27a16f419ddab7f35e4378e0b95b754",
+    "framework_version": "1.3.0",
+    "install": "installed",
+    "wheel": {
+      "file": "baseagent-1.3.0-py3-none-any.whl",
+      "sha256": "13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d",
+      "check": "identity.require_verified_v02 (called by identity.require_paid_exp2): the installed commit is this commit, every framework file of the identity matches RECORD, and direct_url.json archive_info.hashes.sha256 is this sha256"
+    },
+    "python": "3.12.7",
+    "approval": {
+      "path": "plan/EXP2-APPROVED.json",
+      "item": "EXP2",
+      "required_approvers": [
+        "PI",
+        "operator"
+      ],
+      "binds": "identity.APPROVAL_FIELDS_EXP2: this configuration file's SHA-256, the commit and wheel sha256 above, the Experiment 2 code identity's hash (simulation_code), the card pins (script.pins), the Python and renderer versions and spend_cap_usd_per_run; and the confirmatory runner requires its plan_sha256 and security_row (identity.require_confirmatory_exp2)",
+      "provenance": "committed and on origin/main (identity.approval_provenance): signature_keys is empty, so a signed record outside origin/main is refused; a local-only commit is refused",
+      "signature_keys": {},
+      "approvers_note": "X24 (Jim, 21 Nov 2026): two approvers, Kevin as PI and Jim as operator; the roles renamed 'PI' and 'operator' (decisions.csv X24).",
+      "signature_keys_note": "E2-12 (@security, e2-12-confirmatory-runner-design-2026-11-23, condition 6): no signature key, so the approval is valid only on origin/main (identity.approval_provenance). The frozen jim-operator-2026-10 is removed (OD10), and a key named by the configuration could be self-minted."
+    }
+  },
+  "script": {
+    "modules": [
+      "baseagent.markets.script_seams"
+    ],
+    "python": "3.12.7",
+    "renderer": "1",
+    "pins": {
+      "LC-0": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+      },
+      "LU-0": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+      },
+      "LC-R": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [
+          "market_rules"
+        ],
+        "draws": "aligned",
+        "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+      },
+      "LU-R": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [
+          "market_rules"
+        ],
+        "draws": "aligned",
+        "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+      },
+      "LC-N": {
+        "seam": "cda.zi.neutral.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "0cfc3574d89300b5c4be9aa6f8f44d4a5a6beb565c4456b4a15772e307760aec"
+      },
+      "LU-N": {
+        "seam": "cda.zi.neutral.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "0cfc3574d89300b5c4be9aa6f8f44d4a5a6beb565c4456b4a15772e307760aec"
+      },
+      "LC-V": {
+        "seam": "cda.zi.reversed.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "99a5c94e33ff498a3d0ae970b7d6fe692ee5093f7d9b56f16aeb1ea74011877f"
+      },
+      "LU-V": {
+        "seam": "cda.zi.reversed.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "99a5c94e33ff498a3d0ae970b7d6fe692ee5093f7d9b56f16aeb1ea74011877f"
+      },
+      "LC-0-M": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+      },
+      "LU-0-M": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [],
+        "draws": "aligned",
+        "template_sha256": "6a6a2efbc3397f8c794ca19999e97e5796183f66a4447eee5b55fdb0c92dc6fd"
+      },
+      "LC-R-M": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [
+          "market_rules"
+        ],
+        "draws": "aligned",
+        "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+      },
+      "LU-R-M": {
+        "seam": "cda.zi.choose",
+        "tools": false,
+        "extras": [
+          "market_rules"
+        ],
+        "draws": "aligned",
+        "template_sha256": "d73d79a6bd369d727f897149981617b2129d9014bb9a9483921a8e08478e2383"
+      }
+    }
+  },
+  "spend_cap_usd_per_run": 7.5,
+  "worlds": {
+    "symmetric": {
+      "values": [
+        110,
+        103,
+        96,
+        89,
+        82,
+        75,
+        68,
+        61,
+        54,
+        47,
+        40,
+        33,
+        26,
+        19,
+        12
+      ],
+      "costs": [
+        10,
+        17,
+        24,
+        31,
+        38,
+        45,
+        52,
+        59,
+        66,
+        73,
+        80,
+        87,
+        94,
+        101,
+        108
+      ],
+      "c_min": 10,
+      "v_max": 110
+    }
+  },
+  "price_grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5,
+    "rule": "each trader's menu = grid points inside its legal range (kevin_cda)"
+  },
+  "periods_per_run": 5,
+  "quote_turns_per_period": 20,
+  "quiescence_ticks": 8,
+  "initial_wealth": 100,
+  "llm": {
+    "infra_retries": 2,
+    "trader_budget_paid": 100,
+    "tools": false,
+    "draws": "aligned",
+    "wording": "choose",
+    "note": "X4a tools off (single request); X4b aligned draws; X21 the choose wording. trader_budget_paid: 100 successful calls, the most opportunities a trader can have in a run (20 turns x 5 periods), as Experiment 1's v16+. profile_keys, optional_profile_keys, reasoning_values, expected_service_aliases and jev_instruction are copied unchanged from Experiment 1's v22 (the production layer reads them; X12 and X18 may narrow them before registration).",
+    "profile_keys": [
+      "provider",
+      "slug",
+      "temperature",
+      "max_tokens"
+    ],
+    "optional_profile_keys": [
+      "reasoning",
+      "jev_instruction",
+      "top_p",
+      "frequency_penalty",
+      "presence_penalty",
+      "top_k",
+      "min_p",
+      "seed_policy"
+    ],
+    "reasoning_values": {
+      "effort": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "max_tokens": "a positive integer",
+      "exclude": "true or false",
+      "enabled": "true or false"
+    },
+    "expected_service_aliases": {
+      "note": "other reported strings accepted as the same service, declared per snapshot provider name and per model slug; empty until a bounded preflight shows that a model or provider reports another form",
+      "provider": {},
+      "model": {}
+    },
+    "jev_instruction": "Choose the option that maximizes your own earnings this period, given the rules above.",
+    "model": {
+      "slug": "openai/gpt-6-luna",
+      "pin": "openai",
+      "served_provider": "OpenAI",
+      "note": "E2-12: the model every Experiment 2 LLM cell calls (X18): its core profile is the uniformity manifest's, the endpoint pin is fixed with fallbacks off, and every reply must name this provider and model"
+    },
+    "concurrency": {
+      "max_workers": 48,
+      "max_blocks_in_flight": 12,
+      "x29_adopted": true,
+      "drain_deadline_hours": 96,
+      "confirmatory": {
+        "workers": 48,
+        "blocks_in_flight": 12
+      },
+      "note": "E2-13 (X19 as amended, X27): upper bounds on runs at a time and blocks in flight (hashed into the plan's shape); the confirmatory runs' exact values are fixed at the freeze from the throughput probe's clean level (no run stopped by a provider error, under 1% of attempts retried; it may be lowered, never raised, before the counts); a drain after a confirmatory breach ends at its deadline as a full stop; seconds_per_call_bound (per setting; the operator's, at the freeze, from the throughput probe: the worst observed seconds per successful call, retries and waits included) sizes the worst-case drain, and the plan is not ready unless drain_deadline_hours covers it (the PI, 24 Nov 2026). Set at the freeze (the operator, 28 Nov 2026, D5-11): the X27 throughput probe at plan 0d2082c1 found every stage clean, its highest clean level 48 workers with 12 blocks in flight; the confirmatory runs use 48 workers with 3 blocks in flight, so that the worst-case drain, 44.8 h, is within the PI's 48 h (at 12 blocks it is 87.6 h); X27 lowers the level only if the pilot shows it isn't clean, so this is a departure (the registration's section 12), pending the PI's written approval; three blocks hold at most 36 LLM runs, so W = 48 is a ceiling never reached. The bounds are the probe's worst observed seconds per successful call (none 15.031, medium 35.829), PROVISIONAL: the probe reached only early periods (medium period 1, reasoning-off about period 2); they are re-derived from every period of the planning pilot's runs, and the larger value is set before the counts. low is used by no cell and stays null. Amended at the counts (EP8, 30 Nov 2026): the bounds re-derived from every period of the planning pilot's ten blocks as the larger of the probe's value and the pilot's p99.9 per setting (none 15.031, medium 36.352; D5-17, the operator's, accepted by the PI); the PI's ruling of 29 Nov 2026 (D5-18) sets drain_deadline_hours 96 with 12 blocks in flight, worst-case drain 88.4 h",
+      "seconds_per_call_bound": {
+        "none": 15.031,
+        "low": null,
+        "medium": 36.352
+      }
+    },
+    "breach_policy": {
+      "mode": "retry",
+      "halt_share": 0.001,
+      "halt_min": 3,
+      "note": "D5-19 (the operator's proposal of 30 Nov 2026, approved by the PI on 1 Dec 2026 with one change; replaces X26's threshold, and the breach sentences of X19 apply only past it): in the confirmatory runs a reasoning-off reply that carries reasoning is a failed attempt, never applied: its receipt keeps the meta as evidence, every one is counted per cell (summary breach_retries_by_cell), and the call is retried under infra_retries; when those run out the run takes the provider-stop path. The PI's change: once a cell's breach receipts reach halt_min (3) and exceed halt_share (0.1%) of its receipts in the invocation, the run stops as X19 and X26 have it (drain, then halt until the PI rules), so a provider that switched reasoning on is not hidden. The planning pilot saw no breach in 74,416 reasoning-off replies (95% upper bound about 0.004%). The pilot's and the probe's gates keep any breach a full stop; mode stop restores the registered rule"
+    },
+    "retry_backoff": {
+      "base_s": 2,
+      "factor": 2,
+      "cap_s": 120,
+      "jitter": 0.25,
+      "note": "E2-13 (@security S7): the decider's wait before retrying a transport failure or backend-unavailable; Experiment 1's configurations have none"
+    },
+    "resume": {
+      "pauses_s": [120, 600, 1800],
+      "note": "E2-14 (the PI, D3-07, 25 Nov 2026): a run stopped by the provider is resumed from its journal, never rerun, up to three times, each after its pause (the operator's, X28: 2, 10 and 30 minutes); a pause ends early when the runner stops; the pauses are counted in the drain's worst case. max_blocks_in_flight 12 is the operator's (X31)"
+    },
+    "pause": {
+      "exclude_from_drain_deadline": true,
+      "drift_flag_after_hours": 2,
+      "pi_word_after_hours": 24,
+      "note": "E2-15 (the PI, D5-04..D5-08, 28 Nov 2026): the operator's pause (a PAUSE file in the run's journals folder) only delays calls; paused time does not count toward the drain's time limit; the operator pauses only for a network or infrastructure change, never in response to results, breaches, retries or provider errors, and each pause records its reason; a pause longer than drift_flag_after_hours flags the runs that waited across it for the drift analysis, and exp2-resume.sh refuses to lift one longer than pi_word_after_hours without the PI's word (RESUME_PI_RULED=1); a resume is refused until the PI rules if the pinned endpoint's listing no longer matches its snapshot (RESUME_ACCEPT_DRIFT=1)"
+    }
+  },
+  "llm_cells": {},
+  "cells": {
+    "LC-0": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "primary",
+      "setting": "none"
+    },
+    "LU-0": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "primary",
+      "setting": "none"
+    },
+    "LC-R": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "primary",
+      "setting": "none"
+    },
+    "LU-R": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "primary",
+      "setting": "none"
+    },
+    "LC-N": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.neutral.choose",
+      "extras": [],
+      "family": "diagnostic (X7)",
+      "setting": "none"
+    },
+    "LU-N": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.neutral.choose",
+      "extras": [],
+      "family": "diagnostic (X7)",
+      "setting": "none"
+    },
+    "LC-V": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.reversed.choose",
+      "extras": [],
+      "family": "diagnostic (X8)",
+      "setting": "none"
+    },
+    "LU-V": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.reversed.choose",
+      "extras": [],
+      "family": "diagnostic (X8)",
+      "setting": "none"
+    },
+    "LC-0-M": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
+    },
+    "LU-0-M": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [],
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
+    },
+    "LC-R-M": {
+      "strategy": "ZI-C",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
+    },
+    "LU-R-M": {
+      "strategy": "ZI-U",
+      "seam": "cda.zi.choose",
+      "extras": [
+        "market_rules"
+      ],
+      "family": "secondary (X16, X23)",
+      "setting": "medium"
+    }
+  },
+  "rule_arms": {
+    "ZI-C": {
+      "strategy": "ZI-C",
+      "menu_order": "ascending"
+    },
+    "ZI-U": {
+      "strategy": "ZI-U",
+      "menu_order": "ascending"
+    },
+    "ZI-C-desc": {
+      "strategy": "ZI-C",
+      "menu_order": "descending",
+      "note": "the reversed cells' plain twin (X20)"
+    },
+    "ZI-U-desc": {
+      "strategy": "ZI-U",
+      "menu_order": "descending",
+      "note": "the reversed cells' plain twin (X20)"
+    },
+    "TAKE": {
+      "strategy": "TAKE",
+      "menu_order": "ascending",
+      "note": "X20(c), as Experiment 1's TAKE"
+    },
+    "ZIP": {
+      "strategy": "ZIP",
+      "menu_order": "ascending",
+      "zip_params": "zip_published",
+      "zip_learning": "latent",
+      "note": "X20(c)"
+    },
+    "ZIP-posted": {
+      "strategy": "ZIP",
+      "menu_order": "ascending",
+      "zip_params": "zip_published",
+      "zip_learning": "posted",
+      "note": "X20(c)"
+    },
+    "ZIP-tuned": {
+      "strategy": "ZIP",
+      "menu_order": "ascending",
+      "zip_params": "zip_tuned",
+      "zip_learning": "latent",
+      "note": "X20(c)"
+    },
+    "GD": {
+      "strategy": "GD",
+      "menu_order": "ascending",
+      "note": "X20(c)"
+    }
+  },
+  "controls": {
+    "obedient": "X20(a): each cell's cards answered by executing the card's code on the driver's twin of each trader's stream; must equal the cell's plain twin exactly",
+    "placebo": "X20(b): each cell's cards answered with the rule's own value from the driver's twin stream, through the same custody, decider and journal; must equal the plain twin exactly",
+    "other_rules": "X20(c): the rule_arms TAKE, ZIP, ZIP-posted, ZIP-tuned and GD, with Experiment 1's parameters (informed_controls), on every block's seed"
+  },
+  "blocks": {
+    "unit": "one seed run in every cell (X17)",
+    "order": "cells in a random order per block, drawn from random.Random('exp2-block\\x00<block>') and recorded before the block's first run (X19)",
+    "stopping": "complete blocks only; a run stopped by a provider error resumes on the same seed (X17)"
+  },
+  "informed_controls": {
+    "zip_published": {
+      "params": {
+        "beta_lo": 0.1,
+        "beta_hi": 0.5,
+        "gamma_lo": 0.0,
+        "gamma_hi": 0.1,
+        "m_lo": 0.05,
+        "m_hi": 0.35,
+        "cr": 0.05,
+        "ca": 0.05
+      },
+      "source": "Experiment 1 config v22 informed_controls (copied unchanged)"
+    },
+    "zip_tuned": {
+      "params": {
+        "beta_lo": 0.09931934366455454,
+        "beta_hi": 0.15430917194595967,
+        "gamma_lo": 0.09410636327257658,
+        "gamma_hi": 0.1420406940239633,
+        "m_lo": 0.025620849224528078,
+        "m_hi": 0.11793171767758118,
+        "cr": 0.03461330719729248,
+        "ca": 4.2764120994758725
+      },
+      "source": "Experiment 1 config v22 informed_controls (copied unchanged)"
+    }
+  },
+  "settings": {
+    "none": {
+      "reasoning": {
+        "effort": "none"
+      },
+      "max_tokens": 64,
+      "contract": "reasoning-off",
+      "cap_usd_per_run": 1.1
+    },
+    "low": {
+      "reasoning": {
+        "effort": "low"
+      },
+      "max_tokens": 4096,
+      "contract": "explicit-effort",
+      "cap_usd_per_run": null
+    },
+    "medium": {
+      "reasoning": {
+        "effort": "medium"
+      },
+      "max_tokens": 4096,
+      "contract": "explicit-effort",
+      "cap_usd_per_run": 7.5
+    },
+    "default": {
+      "reasoning": null,
+      "max_tokens": 4096,
+      "contract": "no-key",
+      "cap_usd_per_run": null
+    },
+    "note": "E2-5 (X23 design §4.1): the one table of each setting's reasoning and max_tokens, read by every runner (experiments/exp2/_paid_pilot.SETTINGS too). contract: reasoning-off (X18: a reply must carry no reasoning; what a breach does is llm.breach_policy: retried in the confirmatory runs up to the PI's threshold, D5-19), explicit-effort (reasoning recorded, never a breach), no-key (reasoning: null removes the key; never a registered cell's). cap_usd_per_run (abm B2): each setting's per-run cap, at least that setting's worst-case run and at most spend_cap_usd_per_run; set at the battery freeze (E2-4) from the confirmatory dry run. default (E2-11, an amendment to X10: the PI, 24 Nov 2026, measuring Luna's default once with the battery): the no-key row, a battery-only measurement (comprehension_pilot.py --setting default) that no cell uses; it is not a registered setting (X28) and its cap_usd_per_run stays null. Caps set at the freeze (the operator, 28 Nov 2026, D5-12): none $1.10 (worst-case run $1.01, rules-stated card), medium $7.50 (worst-case run $7.06), spend_cap_usd_per_run $7.50; low is used by no cell and its cap stays null"
+  },
+  "cells_note": "E2-5: every cell names its setting (settings) and family. The four reasoning-on cells are X23 as amended by the PI on 21 and 24 Nov 2026: the no-rules and rules-stated choose cards for ZI-C and ZI-U at effort medium, sent explicitly; a registered secondary family (X16 amended): the primary family's four contrasts repeated at medium, 1.25% each; the on-off difference shown with intervals, untested (the operator, 24 Nov). Their X20 controls duplicate the matching reasoning-off cells' exactly (no model is called): they test the configuration's plumbing, not the medium path (abm m2)"
+}

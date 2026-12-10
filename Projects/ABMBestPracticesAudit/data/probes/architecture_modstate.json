@@ -1,0 +1,9 @@
+{
+ "in_process_seed42_first": "77e8fe40b8ef5a251b0adceb9bec62e393b8f4d09a57f69a822a57334f73f8a3",
+ "in_process_seed42_after_other_model": "77e8fe40b8ef5a251b0adceb9bec62e393b8f4d09a57f69a822a57334f73f8a3",
+ "fresh_process_seed42": "77e8fe40b8ef5a251b0adceb9bec62e393b8f4d09a57f69a822a57334f73f8a3",
+ "all_equal": true,
+ "default_endowment_shared_instance": true,
+ "endowment_copies_mapping": true,
+ "endowment_values_shallow": true
+}

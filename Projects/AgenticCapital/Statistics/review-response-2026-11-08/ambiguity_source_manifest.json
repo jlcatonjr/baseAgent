@@ -1,0 +1,33 @@
+{
+  "manifest_sha256": "0181d0a539ede00d022b934b571f4963de0c5f21cbac97074f2290f1bb870822",
+  "archives": [
+    {
+      "model": "gpt-4o-mini",
+      "file": "exp1_journals_gpt-4o-mini.tar.gz",
+      "sha256": "218072f73fd93bb221b118e32e5ce34235649217535168584ab4b358ee43b5f9"
+    },
+    {
+      "model": "jev-1.13",
+      "file": "exp1_journals_jev-1.13.tar.gz",
+      "sha256": "87a4d6fdd2affa80f482094fcd4f83dbc7404ab7242fd9811f8779735e8cfa4d"
+    },
+    {
+      "model": "gemma-4-31b-it-deepinfra",
+      "file": "exp1_journals_gemma-4-31b-it-deepinfra.tar.gz",
+      "sha256": "a0a3753caf2574d5f320c82e8f5dc455ffcb31e2a4e91323f983557531e0730c"
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "file": "exp1_journals_gemini-3.1-flash-lite.tar.gz",
+      "sha256": "f3f58ce4b68adfcbf0383b5d55702f69fb7391fed309c0816f1b10c07dcf6653"
+    },
+    {
+      "model": "gpt-6-luna",
+      "file": "exp1_journals_gpt-6-luna.tar.gz",
+      "sha256": "fd0a2dde347fdfcee0ea83ec93f2523b5bc5c0191de33fcada4fa8bb1c9dd8e9"
+    }
+  ],
+  "selected_current_confirmatory_journals": 2983,
+  "raw_reply_text_exported": false,
+  "interpretation": "Candidates are ambiguities, not verified intended prices; Jev structured index responses excluded."
+}

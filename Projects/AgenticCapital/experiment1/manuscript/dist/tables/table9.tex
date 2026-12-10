@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption*{Table 9: The verdicts on all 40 comparisons.}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{p{0.23\textwidth}ccccc}
+\toprule
+\textbf{Comparison} & \textbf{GPT-4o-mini} & \textbf{Gemma} & \textbf{Gemini} & \textbf{Jev} & \textbf{Luna} \\
+\midrule
+1. Efficiency, symmetric & \makecell[c]{materially lower \\ \relax \uMinus{}6.1 \\ \relax [\uMinus{}6.7, \uMinus{}5.4]} & \makecell[c]{equivalent \\ \relax +0.6 \\ \relax [+0.0, +1.0]} & \makecell[c]{unresolved \\ \relax \uMinus{}2.5 \\ \relax [\uMinus{}3.4, \uMinus{}1.7]} & \makecell[c]{materially lower \\ \relax \uMinus{}5.1 \\ \relax [\uMinus{}5.7, \uMinus{}4.5]} & \makecell[c]{materially lower \\ \relax \uMinus{}6.1 \\ \relax [\uMinus{}6.8, \uMinus{}5.4]} \\
+\addlinespace[4pt]
+2. Price error, symmetric & \makecell[c]{materially higher \\ \relax +5.1 \\ \relax [+4.7, +5.5]} & \makecell[c]{equivalent \\ \relax \uMinus{}0.3 \\ \relax [\uMinus{}0.6, \uMinus{}0.1]} & \makecell[c]{equivalent \\ \relax +1.0 \\ \relax [+0.5, +1.5]} & \makecell[c]{materially higher \\ \relax +11.5 \\ \relax [+11.0, +11.9]} & \makecell[c]{materially higher \\ \relax +4.5 \\ \relax [+4.0, +5.0]} \\
+\addlinespace[4pt]
+3. Efficiency, steep & \makecell[c]{materially lower \\ \relax \uMinus{}8.2 \\ \relax [\uMinus{}10.2, \uMinus{}6.4]} & \makecell[c]{unresolved \\ \relax +1.8 \\ \relax [+0.8, +2.8]} & \makecell[c]{materially lower \\ \relax \uMinus{}3.4 \\ \relax [\uMinus{}4.5, \uMinus{}2.5]} & \makecell[c]{materially lower \\ \relax \uMinus{}7.8 \\ \relax [\uMinus{}8.7, \uMinus{}6.8]} & \makecell[c]{materially lower \\ \relax \uMinus{}10.2 \\ \relax [\uMinus{}11.1, \uMinus{}9.3]} \\
+\addlinespace[4pt]
+4. Price error, steep & \makecell[c]{unresolved \\ \relax +2.1 \\ \relax [+1.5, +2.8]} & \makecell[c]{equivalent \\ \relax +0.2 \\ \relax [\uMinus{}0.2, +0.6]} & \makecell[c]{equivalent \\ \relax +1.3 \\ \relax [+0.9, +1.7]} & \makecell[c]{materially higher \\ \relax +7.2 \\ \relax [+6.8, +7.6]} & \makecell[c]{unresolved \\ \relax +1.9 \\ \relax [+1.6, +2.3]} \\
+\addlinespace[4pt]
+5. Price error, lopsided & \makecell[c]{materially better \\ \relax \uMinus{}10.7 \\ \relax [\uMinus{}11.1, \uMinus{}10.3]} & \makecell[c]{better \\ \relax \uMinus{}3.8 \\ \relax [\uMinus{}4.2, \uMinus{}3.3]} & \makecell[c]{unresolved \\ \relax +0.4 \\ \relax [\uMinus{}0.1, +0.8]} & \makecell[c]{materially better \\ \relax \uMinus{}6.0 \\ \relax [\uMinus{}6.5, \uMinus{}5.6]} & \makecell[c]{materially better \\ \relax \uMinus{}7.6 \\ \relax [\uMinus{}8.3, \uMinus{}7.0]} \\
+6. Losing quotes and trades, rule off & not shown & disciplined & partly disciplined & partly disciplined & partly disciplined \\
+\addlinespace[4pt]
+7. Efficiency, standard vs. reduced prompt & \makecell[c]{equivalent \\ \relax +0.0 \\ \relax [\uMinus{}0.8, +0.9]} & \makecell[c]{materially higher \\ \relax +18.4 \\ \relax [+17.3, +19.4]} & \makecell[c]{materially higher \\ \relax +26.7 \\ \relax [+25.0, +28.3]} & \makecell[c]{materially higher \\ \relax +83.2 \\ \relax [+82.2, +84.2]} & \makecell[c]{materially higher \\ \relax +4.4 \\ \relax [+3.2, +5.6]} \\
+8. Above all five informed benchmarks & not shown & not shown & not shown & not shown & not shown \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}\begin{minipage}{0.96\textwidth}\footnotesize\textit{Note:} Differences are agent minus comparator: percentage points for efficiency (comparisons 1, 3, and 7) and price units for price error (2, 4, and 5). For price error, positive means further from the competitive price than zero-intelligence traders. Brackets are 99.375\% intervals, the level used to call a difference material. Equivalence is judged on a 98.75\% interval, not shown. “Materially better” and “better” in comparison 5 mean closer to the competitive price, by more than five units or by any amount.\end{minipage}
+\end{table}

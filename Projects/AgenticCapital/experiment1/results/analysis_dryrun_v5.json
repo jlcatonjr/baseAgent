@@ -1,0 +1,506 @@
+{
+ "draws": 2000,
+ "bootstrap_resamples": 1999,
+ "level": 0.00625,
+ "family_size": 8,
+ "comparator": "odd seeds of the evaluation block (500 runs)",
+ "pool": "even seeds (500 runs)",
+ "scenarios": {
+  "C1 symmetric efficiency: follows (ZI-C against ZI-C)": {
+   "true_gap_in_pool": -0.0016578431372548108,
+   "by_n": {
+    "30": {
+     "equivalent": 0.971,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.029
+    },
+    "60": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C1 symmetric efficiency: at the margin, gap exactly +0.02 (equivalence false)": {
+   "true_gap_in_pool": 0.020000000000000018,
+   "by_n": {
+    "30": {
+     "equivalent": 0.0055,
+     "materially_higher": 0.004,
+     "materially_lower": 0.0,
+     "unresolved": 0.9905
+    },
+    "60": {
+     "equivalent": 0.0065,
+     "materially_higher": 0.0025,
+     "materially_lower": 0.0,
+     "unresolved": 0.991
+    },
+    "120": {
+     "equivalent": 0.0005,
+     "materially_higher": 0.0015,
+     "materially_lower": 0.0,
+     "unresolved": 0.998
+    },
+    "240": {
+     "equivalent": 0.0005,
+     "materially_higher": 0.001,
+     "materially_lower": 0.0,
+     "unresolved": 0.9985
+    }
+   }
+  },
+  "C1 symmetric efficiency: tuned ZIP": {
+   "true_gap_in_pool": -0.002735294117646947,
+   "by_n": {
+    "30": {
+     "equivalent": 0.219,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.781
+    },
+    "60": {
+     "equivalent": 0.6025,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.3975
+    },
+    "120": {
+     "equivalent": 0.946,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.054
+    },
+    "240": {
+     "equivalent": 0.9995,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0005
+    }
+   }
+  },
+  "C1 symmetric efficiency: GD": {
+   "true_gap_in_pool": 0.027973529411764675,
+   "by_n": {
+    "30": {
+     "equivalent": 0.0,
+     "materially_higher": 0.4625,
+     "materially_lower": 0.0,
+     "unresolved": 0.5375
+    },
+    "60": {
+     "equivalent": 0.0,
+     "materially_higher": 0.8475,
+     "materially_lower": 0.0,
+     "unresolved": 0.1525
+    },
+    "120": {
+     "equivalent": 0.0,
+     "materially_higher": 0.9985,
+     "materially_lower": 0.0,
+     "unresolved": 0.0015
+    },
+    "240": {
+     "equivalent": 0.0,
+     "materially_higher": 1.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C1 symmetric efficiency: TAKE": {
+   "true_gap_in_pool": -0.06928823529411743,
+   "by_n": {
+    "30": {
+     "equivalent": 0.0,
+     "materially_higher": 0.0,
+     "materially_lower": 1.0,
+     "unresolved": 0.0
+    },
+    "60": {
+     "equivalent": 0.0,
+     "materially_higher": 0.0,
+     "materially_lower": 1.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "equivalent": 0.0,
+     "materially_higher": 0.0,
+     "materially_lower": 1.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "equivalent": 0.0,
+     "materially_higher": 0.0,
+     "materially_lower": 1.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C2 symmetric price error: follows (ZI-C against ZI-C)": {
+   "true_gap_in_pool": 0.010799516265547204,
+   "by_n": {
+    "30": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "60": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C2 symmetric price error: at the margin, gap exactly +2 (equivalence false)": {
+   "true_gap_in_pool": 2.0,
+   "by_n": {
+    "30": {
+     "equivalent": 0.009,
+     "materially_higher": 0.0015,
+     "materially_lower": 0.0,
+     "unresolved": 0.9895
+    },
+    "60": {
+     "equivalent": 0.007,
+     "materially_higher": 0.0015,
+     "materially_lower": 0.0,
+     "unresolved": 0.9915
+    },
+    "120": {
+     "equivalent": 0.004,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.996
+    },
+    "240": {
+     "equivalent": 0.0025,
+     "materially_higher": 0.0005,
+     "materially_lower": 0.0,
+     "unresolved": 0.997
+    }
+   }
+  },
+  "C2 symmetric price error: GD": {
+   "true_gap_in_pool": 0.03832034490977598,
+   "by_n": {
+    "30": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "60": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C3 steep efficiency: follows (ZI-C against ZI-C)": {
+   "true_gap_in_pool": -0.0008290909090910015,
+   "by_n": {
+    "30": {
+     "equivalent": 0.106,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.894
+    },
+    "60": {
+     "equivalent": 0.7275,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.2725
+    },
+    "120": {
+     "equivalent": 0.9895,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0105
+    },
+    "240": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C3 steep efficiency: at the margin, gap exactly +0.02 (equivalence false)": {
+   "true_gap_in_pool": 0.020000000000000018,
+   "by_n": {
+    "30": {
+     "equivalent": 0.0005,
+     "materially_higher": 0.0015,
+     "materially_lower": 0.0,
+     "unresolved": 0.998
+    },
+    "60": {
+     "equivalent": 0.0005,
+     "materially_higher": 0.0015,
+     "materially_lower": 0.0,
+     "unresolved": 0.998
+    },
+    "120": {
+     "equivalent": 0.002,
+     "materially_higher": 0.0015,
+     "materially_lower": 0.0,
+     "unresolved": 0.9965
+    },
+    "240": {
+     "equivalent": 0.0005,
+     "materially_higher": 0.002,
+     "materially_lower": 0.0,
+     "unresolved": 0.9975
+    }
+   }
+  },
+  "C3 steep efficiency: GD": {
+   "true_gap_in_pool": 0.06092909090909071,
+   "by_n": {
+    "30": {
+     "equivalent": 0.0,
+     "materially_higher": 1.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "60": {
+     "equivalent": 0.0,
+     "materially_higher": 1.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "equivalent": 0.0,
+     "materially_higher": 1.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "equivalent": 0.0,
+     "materially_higher": 1.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C5 lopsided price error: no difference, gap exactly 0 (adds and subtracts false)": {
+   "true_gap_in_pool": 0.0,
+   "by_n": {
+    "30": {
+     "adds_materially": 0.0,
+     "adds": 0.0035,
+     "subtracts": 0.0025,
+     "unresolved": 0.994
+    },
+    "60": {
+     "adds_materially": 0.0,
+     "adds": 0.002,
+     "subtracts": 0.001,
+     "unresolved": 0.997
+    },
+    "120": {
+     "adds_materially": 0.0,
+     "adds": 0.0005,
+     "subtracts": 0.0005,
+     "unresolved": 0.999
+    },
+    "240": {
+     "adds_materially": 0.0,
+     "adds": 0.0,
+     "subtracts": 0.001,
+     "unresolved": 0.999
+    }
+   }
+  },
+  "C5 lopsided price error: gap exactly -5 (adds materially false)": {
+   "true_gap_in_pool": -5.0,
+   "by_n": {
+    "30": {
+     "adds_materially": 0.003,
+     "adds": 0.997,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    },
+    "60": {
+     "adds_materially": 0.005,
+     "adds": 0.995,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "adds_materially": 0.0025,
+     "adds": 0.9975,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "adds_materially": 0.0,
+     "adds": 1.0,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C5 lopsided price error: ZIP": {
+   "true_gap_in_pool": -2.565231352550729,
+   "by_n": {
+    "30": {
+     "adds_materially": 0.0,
+     "adds": 0.1675,
+     "subtracts": 0.0,
+     "unresolved": 0.8325
+    },
+    "60": {
+     "adds_materially": 0.0,
+     "adds": 0.49,
+     "subtracts": 0.0,
+     "unresolved": 0.51
+    },
+    "120": {
+     "adds_materially": 0.0,
+     "adds": 0.8925,
+     "subtracts": 0.0,
+     "unresolved": 0.1075
+    },
+    "240": {
+     "adds_materially": 0.0,
+     "adds": 0.999,
+     "subtracts": 0.0,
+     "unresolved": 0.001
+    }
+   }
+  },
+  "C5 lopsided price error: GD": {
+   "true_gap_in_pool": -9.378927930794289,
+   "by_n": {
+    "30": {
+     "adds_materially": 1.0,
+     "adds": 0.0,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    },
+    "60": {
+     "adds_materially": 1.0,
+     "adds": 0.0,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    },
+    "120": {
+     "adds_materially": 1.0,
+     "adds": 0.0,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "adds_materially": 1.0,
+     "adds": 0.0,
+     "subtracts": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C7 two cells of the same trader (ZI-C against ZI-C, equal n)": {
+   "by_n": {
+    "30": {
+     "equivalent": 0.8295,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.1705
+    },
+    "60": {
+     "equivalent": 0.9975,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0025
+    },
+    "120": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    },
+    "240": {
+     "equivalent": 1.0,
+     "materially_higher": 0.0,
+     "materially_lower": 0.0,
+     "unresolved": 0.0
+    }
+   }
+  },
+  "C6 symmetric discipline: ZI-C against ZI-U (400 draws)": {
+   "by_n": {
+    "30": {
+     "partly disciplined": 1.0
+    },
+    "60": {
+     "disciplined": 1.0
+    },
+    "120": {
+     "disciplined": 1.0
+    },
+    "240": {
+     "disciplined": 1.0
+    }
+   }
+  },
+  "C6 symmetric discipline: ZI-U against ZI-U (400 draws)": {
+   "by_n": {
+    "30": {
+     "not shown": 1.0
+    },
+    "60": {
+     "not shown": 1.0
+    },
+    "120": {
+     "not shown": 1.0
+    },
+    "240": {
+     "not shown": 1.0
+    }
+   }
+  }
+ },
+ "seconds": 476.2701168060303
+}

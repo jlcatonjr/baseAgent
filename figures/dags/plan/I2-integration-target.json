@@ -1,0 +1,592 @@
+{
+ "allow_warnings": [
+  "isolated"
+ ],
+ "clusters": [
+  {
+   "fill": "#f4f3f0",
+   "id": "exp1",
+   "label": "Experiment 1 (its own code)"
+  },
+  {
+   "fill": "#f4f3f0",
+   "id": "hosted",
+   "label": "Hosted production layer"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "prov",
+   "label": "baseAgent provenance"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "augment",
+   "label": "baseAgent augmentation"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "inst",
+   "label": "baseAgent institution"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "core",
+   "label": "baseAgent core"
+  },
+  {
+   "fill": "#fafaf8",
+   "id": "else",
+   "label": "Elsewhere (not used, or formal)"
+  }
+ ],
+ "edges": [
+  {
+   "color": "#b42323",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
+    }
+   ],
+   "from": "analysis",
+   "penwidth": 1.2,
+   "rel": "replaces",
+   "to": "C-14"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "22-31",
+     "path": "baseagent/production/identity.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-01"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "352-354",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-02"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "223-235",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-03"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "213-219",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-04"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "684-690",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-05"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "674-789",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-06"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "613",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-07"
+  },
+  {
+   "color": "#b42323",
+   "evidence": [
+    {
+     "lines": "734-749",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 1.2,
+   "rel": "verifies",
+   "to": "C-18"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "334-345",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-19"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "595-600",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "driver",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-20"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "366-375",
+     "path": "baseagent/production/decider.py"
+    }
+   ],
+   "from": "llm",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-08"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "148-167",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "llm",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-09"
+  },
+  {
+   "color": "#256abf",
+   "evidence": [
+    {
+     "lines": "373-374",
+     "path": "baseagent/production/decider.py"
+    }
+   ],
+   "from": "llm",
+   "penwidth": 2.2,
+   "rel": "depends_on",
+   "to": "C-10"
+  },
+  {
+   "color": "#7a3e9d",
+   "evidence": [
+    {
+     "lines": "1-36",
+     "path": "baseagent/production/__init__.py"
+    }
+   ],
+   "from": "llm",
+   "penwidth": 1.2,
+   "rel": "depends_on",
+   "to": "C-11"
+  },
+  {
+   "color": "#b42323",
+   "evidence": [
+    {
+     "lines": "22-31, 71-88, 134-148",
+     "path": "baseagent/production/identity.py"
+    }
+   ],
+   "from": "record",
+   "penwidth": 1.2,
+   "rel": "replaces",
+   "to": "C-12"
+  },
+  {
+   "color": "#b42323",
+   "evidence": [
+    {
+     "lines": "143-145,313-328,835-852",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "record",
+   "penwidth": 1.2,
+   "rel": "replaces",
+   "to": "C-13"
+  }
+ ],
+ "id": "I2-integration-target",
+ "layout": {
+  "rankdir": "LR"
+ },
+ "level": "plan",
+ "nodes": [
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "377-394",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "id": "C-01",
+   "kind": "class",
+   "label": "C-01\nAgents, endowments and\nthe authority to act",
+   "status": "native"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "65-72",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "C-02",
+   "kind": "class",
+   "label": "C-02\nPer-agent randomness",
+   "status": "native"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "223-235",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-03",
+   "kind": "class",
+   "label": "C-03\nModel construction",
+   "status": "native"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "213-219",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-04",
+   "kind": "class",
+   "label": "C-04\nAgent behaviour",
+   "status": "native"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "684-690",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-05",
+   "kind": "class",
+   "label": "C-05\nActivation",
+   "status": "native"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "674-789",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-06",
+   "kind": "class",
+   "label": "C-06\nRun loop",
+   "status": "native"
+  },
+  {
+   "cluster": "inst",
+   "evidence": [
+    {
+     "lines": "613",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-07",
+   "kind": "class",
+   "label": "C-07\nOrder book and matching",
+   "status": "native"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "lines": "366-375",
+     "path": "baseagent/production/decider.py"
+    }
+   ],
+   "id": "C-08",
+   "kind": "class",
+   "label": "C-08\nLLM capability",
+   "status": "native"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "lines": "148-167",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-09",
+   "kind": "class",
+   "label": "C-09\nLLM decision protocol",
+   "status": "native"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "lines": "358-365,510-527,560-583",
+     "path": "augment/backends/openrouter.py"
+    }
+   ],
+   "id": "C-10",
+   "kind": "class",
+   "label": "C-10\nSealed backends and\nuniformity",
+   "status": "native"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "lines": "1-36",
+     "path": "baseagent/production/__init__.py"
+    }
+   ],
+   "id": "C-11",
+   "kind": "class",
+   "label": "C-11\nKevin Vallier's\nproduction layer",
+   "status": "hosted"
+  },
+  {
+   "cluster": "prov",
+   "evidence": [
+    {
+     "lines": "22-31, 71-88, 134-148",
+     "path": "baseagent/production/identity.py"
+    }
+   ],
+   "id": "C-12",
+   "kind": "class",
+   "label": "C-12\nCode identity and pins",
+   "status": "parallel"
+  },
+  {
+   "cluster": "prov",
+   "evidence": [
+    {
+     "lines": "143-145,313-328,835-852",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-13",
+   "kind": "class",
+   "label": "C-13\nTrace format",
+   "status": "parallel"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
+    }
+   ],
+   "id": "C-14",
+   "kind": "class",
+   "label": "C-14\nValidity gates",
+   "status": "parallel"
+  },
+  {
+   "cluster": "else",
+   "evidence": [
+    {
+     "lines": "286-311",
+     "path": "augment/backends/openrouter.py"
+    }
+   ],
+   "id": "C-15",
+   "kind": "unused",
+   "label": "C-15\nRuntime confinement",
+   "status": "unused"
+  },
+  {
+   "cluster": "else",
+   "evidence": [
+    {
+     "lines": "89, 119, 210-218",
+     "path": "baseagent/markets/cda/model.py"
+    }
+   ],
+   "id": "C-16",
+   "kind": "class",
+   "label": "C-16\nThe CDA package",
+   "status": "native"
+  },
+  {
+   "cluster": "else",
+   "evidence": [
+    {
+     "lines": "505-805",
+     "path": "wasm/demo/model-hosts.mjs"
+    }
+   ],
+   "id": "C-17",
+   "kind": "unused",
+   "label": "C-17\nWASM worlds and language\nports",
+   "status": "unused"
+  },
+  {
+   "cluster": "else",
+   "evidence": [
+    {
+     "lines": "9-72",
+     "path": "Projects/AgenticCapital/HARNESS_ALIGNMENT.md"
+    }
+   ],
+   "id": "C-18",
+   "kind": "class",
+   "label": "C-18\nLean alignment",
+   "status": "parallel"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "lines": "334-345",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-19",
+   "kind": "class",
+   "label": "C-19\nWhat a decision may read\n(the information set)",
+   "status": "native"
+  },
+  {
+   "cluster": "inst",
+   "evidence": [
+    {
+     "lines": "595-600",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "C-20",
+   "kind": "class",
+   "label": "C-20\nPeriod lifecycle and\nsettlement (fill map,\n_settle, book expiry)",
+   "status": "native"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
+    }
+   ],
+   "id": "analysis",
+   "kind": "experiment",
+   "label": "Experiment 1 registered analysis"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def run_period",
+     "lines": "674",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "driver",
+   "kind": "experiment",
+   "label": "Experiment 1 period driver\nand strategies (sim/ac_sim.py)"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def decide_llm",
+     "lines": "475",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "llm",
+   "kind": "experiment",
+   "label": "Experiment 1 LLM decision\n(prompts + classify_reply)"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def emit",
+     "lines": "313",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "record",
+   "kind": "experiment",
+   "label": "Experiment 1 event record\nand code identity"
+  }
+ ],
+ "notes": [
+  "Changed by the plan: C-03 → native (T3-1), C-04 → native (T3-1), C-06 → native (T3-1), C-08 → native (T3-1), C-09 → native (T3-1), C-16 → native (T3-1), C-19 → native (T3-1), C-20 → native (T3-1)",
+  "Components the plan leaves at I1's depth include deliberate ones: C-14 (the registered analysis is stronger than the validity gates), C-12 and C-13 (the experiment keeps its own identity and replayable record, with baseAgent's checks and trace export beside them), C-18 (Lean results mirrored by tested checks)."
+ ],
+ "provenance": {
+  "kind": "derived",
+  "source": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json",
+  "from": "out/extracted/I1-integration-now.json"
+ },
+ "question": "The same graph as I1, with each component at the depth the plan promises. Compare with I1.",
+ "schema": "baseagent-dag/v1",
+ "title": "I2 · How Experiment 1 would use baseAgent before the final runs (Tiers 0 to 4; from items.json)"
+}

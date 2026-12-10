@@ -1,0 +1,26 @@
+digraph "M-CDA-period" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-CDA-period · One period of the CDA package (curated)\nHow does CDAMarketModel.run_period dispatch on the institution, and what does it record? Arrow = then." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="CDAMarketModel (baseagent/markets/cda/model.py)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "start" [label="period += 1" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:353"];
+    "inst" [label="which institution?" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:356"];
+    "harness" [label="harness: ZIMarketModel.run_period,\nstep for step" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:380"];
+    "kevin" [label="kevin_cda: Kevin's driver semantics (v8)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:359"];
+    "call" [label="call: a uniform-price call market" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:361"];
+    "wealth" [label="add each trader's surplus to its wealth" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:364"];
+    "rec" [label="record: trades, gains, efficiency,\nstop cause, late bookings" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:366"];
+  }
+  "start" -> "inst" [style=solid color="#0b0b0b" arrowhead=normal];
+  "inst" -> "harness" [style=solid color="#0b0b0b" arrowhead=normal label="harness"];
+  "inst" -> "kevin" [style=solid color="#0b0b0b" arrowhead=normal label="kevin_cda"];
+  "inst" -> "call" [style=solid color="#0b0b0b" arrowhead=normal label="call"];
+  "harness" -> "wealth" [style=solid color="#0b0b0b" arrowhead=normal];
+  "kevin" -> "wealth" [style=solid color="#0b0b0b" arrowhead=normal];
+  "call" -> "wealth" [style=solid color="#0b0b0b" arrowhead=normal];
+  "wealth" -> "rec" [style=solid color="#0b0b0b" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>data (cylinder)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-CDA-period.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption*{Table 4: The eight comparisons fixed in advance for each agent.}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{cp{0.24\textwidth}p{0.22\textwidth}p{0.24\textwidth}p{0.15\textwidth}}
+\toprule
+\textbf{No.} & \textbf{Measure} & \textbf{Setting} & \textbf{Compared with} & \textbf{Margin} \\
+\midrule
+1 & Efficiency & Symmetric & Zero-intelligence traders & 2 points \\
+2 & Price error & Symmetric & Zero-intelligence traders & 2 price units \\
+3 & Efficiency & Steep & Zero-intelligence traders & 2 points \\
+4 & Price error & Steep & Zero-intelligence traders & 2 price units \\
+5 & Improvement in price error (one-sided) & Lopsided & Zero-intelligence traders & 5 price units \\
+6 & Loss-making quotes and trades & Symmetric, no-loss rule removed & Unconstrained random traders & 10\% tolerance \\
+7 & Efficiency & Symmetric, standard vs. reduced prompt & The same agent & 2 points \\
+8 & Efficiency, superiority & Symmetric & All five informed benchmarks & None (not powered) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}\begin{minipage}{0.96\textwidth}\footnotesize\textit{Note:} Settings use the standard prompt and the no-loss rule unless stated. Comparisons 1–4 and 7 have three verdicts. A comparison is equivalent if the interval lies entirely inside the margin, and materially higher or lower if it lies entirely beyond it. Otherwise it is unresolved. Each comparison is tested at 0.625\%, so an agent’s eight comparisons share a 5\% error rate—intervals: bootstrap-t, resampling runs (9,999 resamples). Agents are not compared with each other, and no adjustment is made between agents.\end{minipage}
+\end{table}

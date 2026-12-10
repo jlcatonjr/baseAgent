@@ -1,0 +1,325 @@
+% Bibliography: AgenticCapital (continuous double auction / call auction models, models/cda)
+%
+% Verification legend (see the note on each entry):
+%   VERIFIED = bibliographic or claim-level evidence checked as specified in the entry's dated note
+%   UNVERIFIED = the claim or content named in the note has not been confirmed against the source body
+%
+% Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
+% human to confirm, NOT proof. A verified record confirms that the source exists and that its
+% metadata is correct. It does not confirm any particular reading of the source's content.
+%
+% Claim-level source checks and implementation distinctions for Cliff--Bruten,
+% Gjerstad--Dickhaut and Smith 1962 are recorded in
+% references/verification/2026-11-07-manuscript-citations.md.
+
+% ---------------------------------------------------------------------------
+% Experimental and computational double-auction market literature
+% ---------------------------------------------------------------------------
+
+@article{Smith1962Competitive,
+  author       = {Smith, Vernon L.},
+  title        = {An Experimental Study of Competitive Market Behavior},
+  journal      = {Journal of Political Economy},
+  year         = {1962},
+  month        = apr,
+  volume       = {70},
+  number       = {2},
+  pages        = {111--137},
+  doi          = {10.1086/258609},
+  url          = {https://www.jstor.org/stable/1861810},
+  note         = {VERIFIED 2026-11-07: University of Chicago publisher record and JSTOR issue record
+                  confirm metadata. Original article scan, p. 116, defines the convergence coefficient
+                  using transaction-price deviations about equilibrium, expressed relative to that
+                  equilibrium price. The study uses its competitive-interval midpoint as the reference.}
+}
+
+@techreport{CliffBruten1997HPL9791,
+  author       = {Cliff, Dave and Bruten, Janet},
+  title        = {Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments},
+  institution  = {Hewlett-Packard Laboratories},
+  type         = {Technical Report},
+  number       = {HPL-97-91},
+  year         = {1997},
+  month        = aug,
+  url          = {https://shiftleft.com/mirrors/www.hpl.hp.com/techreports/97/HPL-97-91.pdf},
+  urldate      = {2026-11-07},
+  note         = {VERIFIED 2026-11-07 against the original HP report scan: cover names Dave Cliff and
+                  Janet Bruten, HPL-97-91, August 1997. The HP metadata mirror agrees; Bristol's
+                  single-author June record is not used to identify this version. Cover abstract
+                  supports asymmetric-market motivation; sections 6.1--6.2 and Appendix A.4.2,
+                  pp. 80--83, supply ZIP adaptation and momentum code. Technical report, not peer-reviewed.
+                  Study-specific grid, public-feed and latent-versus-posted learning adaptations
+                  are documented separately; no exact literature-replication claim is made.
+                  Section 5 ('Critique: Zero is not enough', printed pp. 27--38) read 2026-12-01 from
+                  the same scan (SHA-256 ae71e143...dc08, OCR plus page images of pp. 27 and 38): in
+                  general the expected ZI-C transaction price differs from the equilibrium price; the
+                  simulations' mean price was only close to it when supply and demand were symmetric
+                  (sec. 5.5, p. 38); with flat supply E(P) = P0 + (Dmax - P0)/3, simulated about 233
+                  against P0 = 200 (pp. 32--35).}
+}
+
+@article{Smith1982Hayek,
+  author       = {Smith, Vernon L.},
+  title        = {Markets as Economizers of Information: Experimental Examination of the ``{Hayek} Hypothesis''},
+  journal      = {Economic Inquiry},
+  year         = {1982},
+  month        = apr,
+  volume       = {20},
+  number       = {2},
+  pages        = {165--179},
+  doi          = {10.1111/j.1465-7295.1982.tb01149.x},
+  note         = {VERIFIED (CrossRef API, 2026-09-29; metadata only). The paper is closed-access.
+                  The content of its complete-information treatment is UNVERIFIED; see
+                  Projects/AgenticCapital/integration/P3-smith1982-verification.md.}
+}
+
+@article{GodeSunder1993,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  month        = feb,
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {VERIFIED (CrossRef API, 2026-09-29). Used for the ZI-C and ZI-U strategies
+                  in models/cda.}
+}
+
+@article{GjerstadDickhaut1998,
+  author       = {Gjerstad, Steven and Dickhaut, John},
+  title        = {Price Formation in Double Auctions},
+  journal      = {Games and Economic Behavior},
+  year         = {1998},
+  month        = jan,
+  volume       = {22},
+  number       = {1},
+  pages        = {1--29},
+  doi          = {10.1006/game.1997.0576},
+  url          = {https://www.sciencedirect.com/science/article/pii/S0899825697905765},
+  note         = {VERIFIED (CrossRef API, 2026-09-29; publisher record and original article body,
+                  2026-11-07). Sections 2.4.1--2.4.2 describe acceptance beliefs and trade-history
+                  memory; section 2.4.4 uses cubic spline interpolation; section 3.3 reports L=5.
+                  The study's GD comparator evaluates beliefs and expected earnings on its legal
+                  grid, without the original spline interpolation.}
+}
+
+% ---------------------------------------------------------------------------
+% Software
+% ---------------------------------------------------------------------------
+
+@software{Caton2026baseAgent,
+  author       = {Caton, James},
+  title        = {{baseAgent}},
+  year         = {2026},
+  version      = {0.1.0; 0.2.3; 0.2.6; 0.2.7; 0.2.9},
+  url          = {https://github.com/jlcatonjr/baseAgent},
+  note         = {Commit 281a8def88e91143d6722989c0718cadc51548ed (tags v0.1.0, harness-a12-v5). Private repository.
+                  VERIFIED 2026-10-12: the commit exists on the repository and both tags resolve to it
+                  (git ls-remote). Not a CrossRef record; software has no DOI. VERIFIED 2026-11-08: cohort-specific versions and commits are recorded in the hash-bound approvals and run records, as listed in manuscript Appendix A.11. The v0.1.0 identity is the separate historical control benchmark.}
+}
+
+@article{terHoeven2025Mesa3,
+  author       = {{ter Hoeven}, Ewout and Kwakkel, Jan and Hess, Vincent and Pike, Thomas and Wang, Boyu and {rht} and Kazil, Jackie},
+  title        = {{Mesa} 3: Agent-based modeling with {Python} in 2025},
+  journal      = {Journal of Open Source Software},
+  year         = {2025},
+  month        = mar,
+  volume       = {10},
+  number       = {107},
+  pages        = {7668},
+  doi          = {10.21105/joss.07668},
+  url          = {https://doi.org/10.21105/joss.07668},
+  urldate      = {2026-12-01},
+  note         = {VERIFIED 2026-12-01 against Crossref (published 2025-03-28) and Mesa's own
+                  CITATION.cff preferred-citation (repository main 35bfb12, 2026-12-01). Cited for
+                  Mesa agents holding a reference to the whole model (mesa/agent.py:84 at 35bfb12).}
+}
+
+@software{MesaTeam2026MesaLLM,
+  author       = {{Mesa Team}},
+  title        = {{Mesa-LLM}: Generative Agent-Based Modeling with Large Language Models Empowered Agents},
+  year         = {2026},
+  month        = apr,
+  date         = {2026-04-26},
+  version      = {0.3.2},
+  license      = {MIT},
+  url          = {https://github.com/mesa/mesa-llm},
+  urldate      = {2026-12-01},
+  note         = {VERIFIED 2026-12-01 against PyPI JSON (pypi.org/pypi/mesa-llm/0.3.2/json; upload
+                  2026-04-26T16:41:24Z) and the git tag v0.3.2 (commit 4d062489, pyproject name
+                  "Mesa-LLM", authors "Mesa Team"). PyPI's author field is null; its author_email reads
+                  "Mesa Team <maintainers@projectmesa.dev>", so the author is given as the corporate
+                  name. No paper or citation file exists, so cited as software. Source read for the
+                  paper's Mesa paragraph:
+                  Projects/AgenticCapital/integration/kevin-nine-questions-2026-12-01/MESA-REVIEW.md.}
+}
+% ---------------------------------------------------------------------------
+% Complexity and system architecture
+% ---------------------------------------------------------------------------
+
+@article{Simon1962,
+  author       = {Simon, Herbert A.},
+  title        = {The Architecture of Complexity},
+  journal      = {Proceedings of the American Philosophical Society},
+  year         = {1962},
+  volume       = {106},
+  number       = {6},
+  pages        = {467--482},
+  url          = {https://www.jstor.org/stable/985254},
+  note         = {VERIFIED (JSTOR issue record and Carnegie Mellon University archival scan, 2026-11-07; bibliographic metadata and title-page text). Interpretive claims must be checked against the essay itself.}
+}
+
+@misc{ImasKohLegg2026,
+  author       = {Imas, Alex and Koh, Andrew and Legg, Shane},
+  title        = {Organizing Intelligence},
+  year         = {2026},
+  eprint       = {2611.05417},
+  archivePrefix = {arXiv},
+  primaryClass = {econ.TH},
+  url          = {https://arxiv.org/abs/2611.05417},
+  note         = {Version 1 submitted October 31, 2026; verified against the arXiv record and primary manuscript on 2026-11-07.}
+}
+
+% Sources verified for the 2026-11-08 referee response; scope specified per entry.
+@article{GodeSunder1997,
+ author = {Gode, Dhananjay K. and Sunder, Shyam},
+ title = {What Makes Markets Allocationally Efficient?},
+ journal = {The Quarterly Journal of Economics}, year = {1997}, volume = {112}, number = {2}, pages = {603--630},
+ doi = {10.1162/003355397555307}, url = {https://academic.oup.com/qje/article-abstract/112/2/603/1870942},
+ note = {VERIFIED 2026-11-08: publisher metadata and abstract; abstract supports discussion of market rules and the shape of extramarginal demand and supply. No claim of replication.}
+}
+@article{RustMillerPalmer1994,
+ author = {Rust, John and Miller, John H. and Palmer, Richard},
+ title = {Characterizing Effective Trading Strategies: Insights from a Computerized Double Auction Tournament},
+ journal = {Journal of Economic Dynamics and Control}, year = {1994}, volume = {18}, number = {1}, pages = {61--96},
+ doi = {10.1016/0165-1889(94)90069-8}, url = {https://www.sciencedirect.com/science/article/pii/0165188994900698},
+ note = {VERIFIED 2026-11-08: publisher metadata and abstract, describing comparative analysis of 30 trading programs.}
+}
+@misc{Horton2023HomoSilicus,
+ author = {Horton, John J.}, title = {Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?},
+ year = {2023}, eprint = {2301.07543v1}, archivePrefix = {arXiv}, url = {https://arxiv.org/abs/2301.07543v1},
+ note = {VERIFIED 2026-11-08: arXiv v1 metadata and abstract, 18 January 2023. This pinned single-author version is distinct from the February 2026 revision with additional authors. Claims limited to the abstract's economic-agent experiments.}
+}
+@inproceedings{AherArriagaKalai2023,
+ author = {Aher, Gati V. and Arriaga, Rosa I. and Kalai, Adam Tauman},
+ title = {Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies},
+ booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+ series = {Proceedings of Machine Learning Research}, volume = {202}, pages = {337--371}, year = {2023},
+ url = {https://proceedings.mlr.press/v202/aher23a.html},
+ note = {VERIFIED 2026-11-08: PMLR metadata and abstract. Claims limited to study-specific behavioral replication and documented distortions.}
+}
+@article{ChenEtAl2023Rationality,
+ author = {Chen, Yiting and Liu, Tracy Xiao and Shan, You and Zhong, Songfa},
+ title = {The Emergence of Economic Rationality of GPT}, journal = {Proceedings of the National Academy of Sciences},
+ year = {2023}, volume = {120}, number = {51}, pages = {e2316205120}, doi = {10.1073/pnas.2316205120},
+ url = {https://doi.org/10.1073/pnas.2316205120},
+ note = {VERIFIED 2026-11-08: metadata/abstract at arXiv 2305.12763v3; journal volume, issue, article and DOI confirmed by the original PNAS PDF hosted by Tsinghua NCER. Claims limited to revealed-preference consistency and framing sensitivity.}
+}
+@misc{FishGonczarowskiShorrer2024,
+ author = {Fish, Sara and Gonczarowski, Yannai A. and Shorrer, Ran I.},
+ title = {Algorithmic Collusion by Large Language Models}, year = {2024}, eprint = {2404.00806v1}, archivePrefix = {arXiv},
+ url = {https://arxiv.org/abs/2404.00806v1},
+ note = {VERIFIED 2026-11-08: pinned arXiv v1 metadata and abstract; supports pricing/prompt sensitivity context. Does not establish collusion in the present experiment. Later revisions exist.}
+}
+@misc{LopezLira2025Trade,
+ author = {Lopez-Lira, Alejandro}, title = {Can Large Language Models Trade? Testing Financial Theories with LLM Agents in Market Simulations},
+ year = {2025}, eprint = {2504.10789v1}, archivePrefix = {arXiv}, url = {https://arxiv.org/abs/2504.10789v1},
+ note = {VERIFIED 2026-11-08: arXiv metadata and abstract, 15 April 2025. Supports comparison with a stock-market framework using heterogeneous agents and a persistent book, not a claim about this experiment's outcomes.}
+}
+
+@article{cameron2015,
+  author = {A. Colin Cameron and Douglas L. Miller},
+  title = {{A Practitioner's Guide to Cluster-Robust Inference}},
+  year = {2015},
+  journal = {Journal of Human Resources},
+  volume = {50},
+  number = {2},
+  pages = {317--372},
+  doi = {10.3368/jhr.50.2.317},
+  url = {https://doi.org/10.3368/jhr.50.2.317},
+  note = {Registry status: VERIFIED. Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@article{clopper1934,
+  author = {C. J. Clopper and E. S. Pearson},
+  title = {{The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial}},
+  year = {1934},
+  journal = {Biometrika},
+  volume = {26},
+  number = {4},
+  pages = {404--413},
+  doi = {10.1093/biomet/26.4.404},
+  url = {https://doi.org/10.1093/biomet/26.4.404},
+  note = {Registry status: VERIFIED. CrossRef DOI record checked 2026-11-17 (title, authors, volume, issue, pages, year). Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@book{davison1997,
+  author = {A. C. Davison and D. V. Hinkley},
+  title = {{Bootstrap Methods and their Application}},
+  year = {1997},
+  publisher = {Cambridge University Press},
+  doi = {10.1017/CBO9780511802843},
+  isbn = {9780521573917},
+  url = {https://doi.org/10.1017/CBO9780511802843},
+  note = {Registry status: VERIFIED. Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@article{field2007,
+  author = {C. A. Field and A. H. Welsh},
+  title = {{Bootstrapping Clustered Data}},
+  year = {2007},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  volume = {69},
+  number = {3},
+  pages = {369--390},
+  doi = {10.1111/j.1467-9868.2007.00593.x},
+  url = {https://doi.org/10.1111/j.1467-9868.2007.00593.x},
+  note = {checked against CrossRef 2026-11-28 (all fields match; journal title as CrossRef gives it, the journal's current title). Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@article{hoeffding1963,
+  author = {Wassily Hoeffding},
+  title = {{Probability Inequalities for Sums of Bounded Random Variables}},
+  year = {1963},
+  journal = {Journal of the American Statistical Association},
+  volume = {58},
+  number = {301},
+  pages = {13--30},
+  doi = {10.1080/01621459.1963.10500830},
+  url = {https://doi.org/10.1080/01621459.1963.10500830},
+  note = {Registry status: VERIFIED. CrossRef DOI record checked 2026-11-17 (title, author, volume, issue, pages, year). Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@article{liang1986,
+  author = {Kung-Yee Liang and Scott L. Zeger},
+  title = {{Longitudinal Data Analysis Using Generalized Linear Models}},
+  year = {1986},
+  journal = {Biometrika},
+  volume = {73},
+  number = {1},
+  pages = {13--22},
+  doi = {10.1093/biomet/73.1.13},
+  url = {https://doi.org/10.1093/biomet/73.1.13},
+  note = {checked against CrossRef 2026-11-28 (all fields match). Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@article{licalzi2007,
+  author = {Marco LiCalzi and Paolo Pellizzari},
+  title = {{Simple Market Protocols for Efficient Risk Sharing}},
+  journal = {Journal of Economic Dynamics and Control},
+  year = {2007},
+  volume = {31},
+  number = {11},
+  pages = {3568--3590},
+  doi = {10.1016/j.jedc.2006.12.007},
+  url = {https://doi.org/10.1016/j.jedc.2006.12.007},
+  note = {checked against CrossRef 2026-11-29 (all fields match). baseAgent: pp. 3571 and 3580 read in the authors' personal copy. Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}
+@article{montielolea2019,
+  author = {Jos{\'e} Luis Montiel Olea and Mikkel Plagborg-M{\o}ller},
+  title = {{Simultaneous Confidence Bands: Theory, Implementation, and an Application to SVARs}},
+  journal = {Journal of Applied Econometrics},
+  year = {2019},
+  volume = {34},
+  number = {1},
+  pages = {1--17},
+  doi = {10.1002/jae.2656},
+  url = {https://doi.org/10.1002/jae.2656},
+  note = {checked against CrossRef 2026-11-29 (all fields match; issued online 2018-10-09, issue 2019-01). baseAgent: read in the working-paper version of 8 August 2018 and its supplementary appendix of 28 June 2018; the published text was not read. Copied 2026-11-30 from agenticStats references/bibliography.bib at 22be66b0 for the within-period-speed methods brief}
+}

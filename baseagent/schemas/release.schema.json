@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/release.schema.json",
+  "title": "baseagent-release/v1",
+  "description": "A release of exposure-restricted data to named recipients (metaplan C4). Valid only when its Ed25519 signature verifies against the pinned operator key (.github/agents/references/authorized-verify-keys/); unsigned, test-key and template records are refused. Written and signed by the operator only. EXPERIMENTAL (STABILITY.md).",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "released_by",
+    "recorded_by",
+    "recipients",
+    "publication",
+    "files",
+    "signature"
+  ],
+  "properties": {
+    "schema": {
+      "const": "baseagent-release/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$"
+    },
+    "released_by": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "date",
+          "channel"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recorded_by": {
+      "type": "string"
+    },
+    "recipients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "publication": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revoked": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "scheme",
+        "key_id",
+        "sig"
+      ],
+      "properties": {
+        "scheme": {
+          "const": "ed25519"
+        },
+        "key_id": {
+          "type": "string"
+        },
+        "sig": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$"
+        }
+      }
+    }
+  }
+}

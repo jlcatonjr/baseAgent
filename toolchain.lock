@@ -1,0 +1,8 @@
+# Toolchain pin: the researchteam / agentteams commits this repository was last synced and verified
+# against (researchteam update + validate + gates). Written by the AgentTeams Autosync after a green
+# sync (scripts/check_toolchain.py --write-lock); read by scripts/bootstrap_toolchain.sh (builds .venv)
+# and scripts/check_toolchain.py (SessionStart hook, researchteam doctor). Bump only after a green sync.
+researchteam=jlcatonjr/researchteam@a55767b13c70b63d537d6720de7e0373e6dacbbd
+researchteam.tag=v1.4.2
+agentteams=jlcatonjr/agentteams@5c2d1ac7e18bfbc7b1801f86428c67078c830659
+agentteams.tag=v1.4.5

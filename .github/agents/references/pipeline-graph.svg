@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1880 2414" width="1880" height="2414" font-family="monospace">
+  <title>baseAgent — Agent Team Topology</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <polygon points="0,0 10,5 0,10" fill="#8a8a8a"/>
+    </marker>
+  </defs>
+  <path d="M312,31 L480,31 C516,31 516,1277 552,1277" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M312,31 L480,31 C516,31 516,1127 552,1127 L664,1127 C700,1127 700,1085 736,1085 L872,1085 C908,1085 908,1057 944,1057 L1104,1057 C1140,1057 1140,1043 1176,1043 L1328,1043 C1364,1043 1364,1047 1400,1047 L1592,1047 C1628,1047 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M312,31 L480,31 C516,31 516,1155 552,1155 L664,1155 C700,1155 700,1113 736,1113 L872,1113 C908,1113 908,1085 944,1085 L1104,1085 C1140,1085 1140,1099 1176,1099 L1328,1099 C1364,1099 1364,1141 1400,1141 L1404,1141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1400,1273 C1364,1273 1364,1211 1328,1211 L1176,1211 C1140,1211 1140,1169 1104,1169 L944,1169 C908,1169 908,1197 872,1197 L736,1197 C700,1197 700,1277 664,1277" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M1592,1273 C1628,1273 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M316,79 L480,79 C516,79 516,1183 552,1183 L664,1183 C700,1183 700,1141 736,1141 L872,1141 C908,1141 908,1113 944,1113 L1104,1113 C1140,1113 1140,1071 1176,1071 L1328,1071 C1364,1071 1364,1075 1400,1075 L1592,1075 C1628,1075 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M324,127 L480,127 C516,127 516,1211 552,1211 L664,1211 C700,1211 700,1169 736,1169 L872,1169 C908,1169 908,1141 944,1141 L1104,1141 C1140,1141 1140,1127 1176,1127 L1328,1127 C1364,1127 1364,1103 1400,1103 L1592,1103 C1628,1103 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M324,127 L480,127 C516,127 516,1239 552,1239 L664,1239 C700,1239 700,1225 736,1225 L872,1225 C908,1225 908,1197 944,1197 L1104,1197 C1140,1197 1140,1155 1176,1155 L1328,1155 C1364,1155 1364,1141 1400,1141 L1404,1141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M664,1277 C700,1277 700,1253 736,1253 L872,1253 L944,1253 L1104,1253 C1140,1253 1140,1287 1176,1287 L1328,1287 C1364,1287 1364,1207 1400,1207 L1592,1207 L1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M664,1277 C700,1277 700,1281 736,1281 L872,1281 C908,1281 908,1225 944,1225 L1104,1225 C1140,1225 1140,1183 1176,1183 L1328,1183 C1364,1183 1364,1141 1400,1141 L1404,1141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M664,1277 C700,1277 700,1319 736,1319" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M1104,1319 C1140,1319 1140,1315 1176,1315 L1328,1315 C1364,1315 1364,1311 1400,1311 L1592,1311 C1628,1311 1628,1255 1664,1255 L1708,1255" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1104,1319 C1140,1319 1140,1343 1176,1343 L1328,1343 C1364,1343 1364,1339 1400,1339 L1592,1339 C1628,1339 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1104,1319 C1140,1319 1140,1249 1176,1249" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M944,1319 L872,1319" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path d="M1328,1249 C1364,1249 1364,1235 1400,1235 L1592,1235 C1628,1235 1628,1255 1664,1255 L1708,1255" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1328,1249 C1364,1249 1364,1273 1400,1273" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1328,1249 C1364,1249 1364,1179 1400,1179 L1592,1179 C1628,1179 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1328,1249 C1364,1249 1364,1141 1400,1141 L1404,1141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1176,1249 C1140,1249 1140,1281 1104,1281 L944,1281 C908,1281 908,1319 872,1319" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <path d="M1588,1141 L1592,1141 C1628,1141 1628,1255 1664,1255 L1708,1255" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1588,1141 L1592,1141 C1628,1141 1628,1159 1664,1159" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M1588,1141 L1592,1141 C1628,1141 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M872,1319 C908,1319 908,1357 944,1357 L1104,1357 C1140,1357 1140,1371 1176,1371 L1328,1371 C1364,1371 1364,1367 1400,1367 L1592,1367 C1628,1367 1628,1207 1664,1207 L1704,1207" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="148" y="160" width="200" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="180" font-size="13" text-anchor="middle" fill="#000000">ABM Methodology Expert</text>
+  <rect x="1708" y="1240" width="112" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="1764" y="1260" font-size="13" text-anchor="middle" fill="#000000">adversarial</text>
+  <rect x="116" y="208" width="264" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="228" font-size="13" text-anchor="middle" fill="#000000">Agent-Based Computation Expert</text>
+  <rect x="180" y="256" width="136" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="276" font-size="13" text-anchor="middle" fill="#000000">agent-refactor</text>
+  <rect x="184" y="304" width="128" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="324" font-size="13" text-anchor="middle" fill="#000000">agent-updater</text>
+  <rect x="16" y="352" width="464" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="372" font-size="13" text-anchor="middle" fill="#000000">Architecture and Object-Capability Specification Expert</text>
+  <rect x="184" y="16" width="128" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="36" font-size="13" text-anchor="middle" fill="#000000">Axiom Auditor</text>
+  <rect x="208" y="400" width="80" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="420" font-size="13" text-anchor="middle" fill="#000000">cleanup</text>
+  <rect x="188" y="448" width="120" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="468" font-size="13" text-anchor="middle" fill="#000000">code-hygiene</text>
+  <rect x="168" y="496" width="160" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="516" font-size="13" text-anchor="middle" fill="#000000">cohesion-repairer</text>
+  <rect x="80" y="544" width="336" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="564" font-size="13" text-anchor="middle" fill="#000000">Conclusion and Executive Summary Expert</text>
+  <rect x="172" y="592" width="152" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="612" font-size="13" text-anchor="middle" fill="#000000">Conflict Auditor</text>
+  <rect x="160" y="640" width="176" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="660" font-size="13" text-anchor="middle" fill="#000000">Conflict Resolution</text>
+  <rect x="172" y="688" width="152" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="708" font-size="13" text-anchor="middle" fill="#000000">content-enricher</text>
+  <rect x="1400" y="1258" width="192" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="1496" y="1278" font-size="13" text-anchor="middle" fill="#000000">Counterexample Hunter</text>
+  <rect x="200" y="736" width="96" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="756" font-size="13" text-anchor="middle" fill="#000000">D3 Expert</text>
+  <rect x="144" y="784" width="208" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="804" font-size="13" text-anchor="middle" fill="#000000">Data Exploration Expert</text>
+  <rect x="188" y="832" width="120" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="852" font-size="13" text-anchor="middle" fill="#000000">DevOps Bloat</text>
+  <rect x="180" y="64" width="136" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="84" font-size="13" text-anchor="middle" fill="#000000">Engine Advisor</text>
+  <rect x="172" y="112" width="152" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="132" font-size="13" text-anchor="middle" fill="#000000">Fidelity Auditor</text>
+  <rect x="172" y="880" width="152" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="900" font-size="13" text-anchor="middle" fill="#000000">format-converter</text>
+  <rect x="180" y="928" width="136" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="948" font-size="13" text-anchor="middle" fill="#000000">git-operations</text>
+  <rect x="168" y="976" width="160" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="996" font-size="13" text-anchor="middle" fill="#000000">Harness Architect</text>
+  <rect x="1664" y="1144" width="200" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="1764" y="1164" font-size="13" text-anchor="middle" fill="#000000">interpretation-advisor</text>
+  <rect x="156" y="1024" width="184" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="1044" font-size="13" text-anchor="middle" fill="#000000">Lean Informalization</text>
+  <rect x="552" y="1262" width="112" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="608" y="1282" font-size="13" text-anchor="middle" fill="#000000">Lean Prover</text>
+  <rect x="140" y="1072" width="216" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="1092" font-size="13" text-anchor="middle" fill="#000000">Literature Review Expert</text>
+  <rect x="944" y="1304" width="160" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="1024" y="1324" font-size="13" text-anchor="middle" fill="#000000">Logic Articulator</text>
+  <rect x="156" y="1120" width="184" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="1140" font-size="13" text-anchor="middle" fill="#000000">Main Analysis Expert</text>
+  <rect x="168" y="1168" width="160" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1188" font-size="13" text-anchor="middle" fill="#000000">Module Doc Author</text>
+  <rect x="156" y="1216" width="184" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1236" font-size="13" text-anchor="middle" fill="#000000">Module Doc Validator</text>
+  <rect x="200" y="1264" width="96" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="1284" font-size="13" text-anchor="middle" fill="#000000">Navigator</text>
+  <rect x="1704" y="1192" width="120" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="1764" y="1212" font-size="13" text-anchor="middle" fill="#000000">Orchestrator</text>
+  <rect x="176" y="1312" width="144" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1332" font-size="13" text-anchor="middle" fill="#000000">output-compiler</text>
+  <rect x="144" y="1360" width="208" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="1380" font-size="13" text-anchor="middle" fill="#000000">Post-Production Auditor</text>
+  <rect x="196" y="1408" width="104" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="1428" font-size="13" text-anchor="middle" fill="#000000">PR Manager</text>
+  <rect x="192" y="1456" width="112" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="1476" font-size="13" text-anchor="middle" fill="#000000">PR Notifier</text>
+  <rect x="172" y="1504" width="152" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1524" font-size="13" text-anchor="middle" fill="#000000">primary-producer</text>
+  <rect x="1176" y="1234" width="152" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="1252" y="1254" font-size="13" text-anchor="middle" fill="#000000">Proof Strategist</text>
+  <rect x="176" y="1552" width="144" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1572" font-size="13" text-anchor="middle" fill="#000000">Quality Auditor</text>
+  <rect x="168" y="1600" width="160" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1620" font-size="13" text-anchor="middle" fill="#000000">reference-manager</text>
+  <rect x="188" y="1648" width="120" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="1668" font-size="13" text-anchor="middle" fill="#000000">Repo Liaison</text>
+  <rect x="172" y="1696" width="152" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="1716" font-size="13" text-anchor="middle" fill="#000000">Research Analyst</text>
+  <rect x="156" y="1744" width="184" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="1764" font-size="13" text-anchor="middle" fill="#000000">Retrieval Integrator</text>
+  <rect x="204" y="1792" width="88" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="1812" font-size="13" text-anchor="middle" fill="#000000">Security</text>
+  <rect x="1404" y="1126" width="184" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="1496" y="1146" font-size="13" text-anchor="middle" fill="#000000">Statement Formalizer</text>
+  <rect x="180" y="1840" width="136" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1860" font-size="13" text-anchor="middle" fill="#000000">Style Guardian</text>
+  <rect x="736" y="1304" width="136" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="804" y="1324" font-size="13" text-anchor="middle" fill="#000000">Tactic Planner</text>
+  <rect x="188" y="1888" width="120" height="30" rx="6" fill="#e8e8ff" stroke="#6666cc" stroke-width="1.5"/>
+  <text x="248" y="1908" font-size="13" text-anchor="middle" fill="#000000">team-builder</text>
+  <rect x="160" y="1936" width="176" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="1956" font-size="13" text-anchor="middle" fill="#000000">Technical Validator</text>
+  <rect x="120" y="1984" width="256" height="30" rx="6" fill="#ffe8e8" stroke="#cc6666" stroke-width="1.5"/>
+  <text x="248" y="2004" font-size="13" text-anchor="middle" fill="#000000">Tool Documentation Researcher</text>
+  <rect x="192" y="2032" width="112" height="30" rx="6" fill="#ffe8e8" stroke="#cc6666" stroke-width="1.5"/>
+  <text x="248" y="2052" font-size="13" text-anchor="middle" fill="#000000">tool-pandoc</text>
+  <rect x="84" y="2080" width="328" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="2100" font-size="13" text-anchor="middle" fill="#000000">Topic Scoping and Research Plan Expert</text>
+  <rect x="192" y="2128" width="112" height="30" rx="6" fill="#f5f5f5" stroke="#999999" stroke-width="1.5"/>
+  <text x="248" y="2148" font-size="13" text-anchor="middle" fill="#000000">UX Designer</text>
+  <rect x="176" y="2176" width="144" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="2196" font-size="13" text-anchor="middle" fill="#000000">visual-designer</text>
+  <rect x="176" y="2224" width="144" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="2244" font-size="13" text-anchor="middle" fill="#000000">WASM/WAT Expert</text>
+  <rect x="176" y="2272" width="144" height="30" rx="6" fill="#e8ffe8" stroke="#66aa66" stroke-width="1.5"/>
+  <text x="248" y="2292" font-size="13" text-anchor="middle" fill="#000000">work-summarizer</text>
+  <rect x="168" y="2320" width="160" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="2340" font-size="13" text-anchor="middle" fill="#000000">workstream-expert</text>
+  <rect x="184" y="2368" width="128" height="30" rx="6" fill="#fff8e8" stroke="#ccaa44" stroke-width="1.5"/>
+  <text x="248" y="2388" font-size="13" text-anchor="middle" fill="#000000">z-Tree Expert</text>
+</svg>

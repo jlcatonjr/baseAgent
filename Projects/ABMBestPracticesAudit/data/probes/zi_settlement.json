@@ -1,0 +1,135 @@
+{
+ "probe": "zi_settlement",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "periods_per_seed": 25,
+ "by_max_ticks": {
+  "5": {
+   "unsettled_filled_traders": 235,
+   "periods_recorded_ne_true": 195,
+   "recorded_efficiency": 0.8561,
+   "true_efficiency": 0.8672,
+   "traders_filled_twice": 0,
+   "trades_outside_no_loss_band": 0,
+   "first_example": {
+    "seed": 0,
+    "period": 3,
+    "recorded": 929,
+    "true": 950,
+    "unsettled": [
+     {
+      "aid": 8,
+      "role": "buyer",
+      "fill": 109
+     },
+     {
+      "aid": 4,
+      "role": "buyer",
+      "fill": 150
+     }
+    ]
+   }
+  },
+  "10": {
+   "unsettled_filled_traders": 38,
+   "periods_recorded_ne_true": 34,
+   "recorded_efficiency": 0.9398,
+   "true_efficiency": 0.9407,
+   "traders_filled_twice": 0,
+   "trades_outside_no_loss_band": 0,
+   "first_example": {
+    "seed": 0,
+    "period": 16,
+    "recorded": 909,
+    "true": 920,
+    "unsettled": [
+     {
+      "aid": 30,
+      "role": "seller",
+      "fill": 121
+     }
+    ]
+   }
+  },
+  "20": {
+   "unsettled_filled_traders": 7,
+   "periods_recorded_ne_true": 5,
+   "recorded_efficiency": 0.9599,
+   "true_efficiency": 0.96,
+   "traders_filled_twice": 0,
+   "trades_outside_no_loss_band": 0,
+   "first_example": {
+    "seed": 5,
+    "period": 14,
+    "recorded": 977,
+    "true": 980,
+    "unsettled": [
+     {
+      "aid": 29,
+      "role": "seller",
+      "fill": 103
+     }
+    ]
+   }
+  },
+  "50": {
+   "unsettled_filled_traders": 3,
+   "periods_recorded_ne_true": 1,
+   "recorded_efficiency": 0.9614,
+   "true_efficiency": 0.9614,
+   "traders_filled_twice": 0,
+   "trades_outside_no_loss_band": 0,
+   "first_example": {
+    "seed": 3,
+    "period": 4,
+    "recorded": 926,
+    "true": 930,
+    "unsettled": [
+     {
+      "aid": 10,
+      "role": "buyer",
+      "fill": 96
+     }
+    ]
+   }
+  },
+  "100": {
+   "unsettled_filled_traders": 2,
+   "periods_recorded_ne_true": 0,
+   "recorded_efficiency": 0.9616,
+   "true_efficiency": 0.9616,
+   "traders_filled_twice": 0,
+   "trades_outside_no_loss_band": 0,
+   "first_example": null
+  },
+  "200": {
+   "unsettled_filled_traders": 0,
+   "periods_recorded_ne_true": 0,
+   "recorded_efficiency": 0.9613,
+   "true_efficiency": 0.9613,
+   "traders_filled_twice": 0,
+   "trades_outside_no_loss_band": 0,
+   "first_example": null
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "item": "T5-1",
+ "kind": "development control run (run_controls02 vs the 0.1 record, seed subset), zero spend",
+ "date": "2026-10-13",
+ "command": "EXP1_CONFIG=experiment1_v16.json <python> Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py --out <scratch outside the repository> --seeds 10",
+ "commit": "d5e3254b5cb89437f9100a2b00309e2eae0435bb",
+ "commit_note": "origin/main at the time of the run (the v16 re-pin to v0.2.1 is merged); the framework was this checkout (FRAMEWORK_SOURCE checkout), not the installed v0.2.1 wheel",
+ "config": "experiment1_v16.json",
+ "config_sha256": "2fa55210f47d4ef47d8cc4c287b2dcfdc2108d0a9c78db9562f9c33c575c4b00",
+ "framework_pin": {
+  "tag": "v0.2.1",
+  "commit": "c420114626a2a96b83f2cbfa86d0888399293243",
+  "wheel_sha256": "8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7",
+  "python": "3.11.15"
+ },
+ "inputs_read": [
+  "results/controls_v15_runs.jsonl.gz",
+  "results/events_v15/ (the saved streams)"
+ ],
+ "outputs": "scratch directory outside the repository; nothing written under results/; scratch outputs not kept",
+ "runs": [
+  {
+   "interpreter": {
+    "version": "3.11.15",
+    "executable": "python3.11 (user install, 3.11.15)"
+   },
+   "exit_status": 0,
+   "passed": true,
+   "seeds": [
+    100001,
+    100010
+   ],
+   "runs": 440,
+   "rows_compared": 440,
+   "rows_with_measure_difference": 0,
+   "measure_differences_by_measure": {},
+   "max_relative_measure_difference": 0.0,
+   "trace_hashes_equal_under_recorded_identity": 440,
+   "streams_compared": 132,
+   "streams_equal": 132,
+   "cells_compared": 44,
+   "cells_equal": 44,
+   "determinism_02": {
+    "sampled_runs": 132,
+    "replay_mismatches": 0,
+    "record_vs_evaluation_mismatches": 0,
+    "rerun_mismatches": 0
+   },
+   "tuning": {
+    "winner": 44,
+    "tuned_equals_configured": true,
+    "published_stage2": 0.8179088115589048,
+    "winner_stage2": 0.8609239012928386
+   },
+   "mismatch_counts": {},
+   "code_sha_02": "bfcbeb4e448d7a64a898a18a6827ebf168641ccfec38bd041122cdf7be2ee72b",
+   "recorded_code_identity_sha": "467dacd009622ab4d7ef5812b32e526c536a6e3e348a4ef4d3ac67d9b9fa8c42",
+   "seconds": 107.4
+  },
+  {
+   "interpreter": {
+    "version": "3.12.7",
+    "executable": "python3.12 (conda-forge build)"
+   },
+   "exit_status": 1,
+   "passed": false,
+   "seeds": [
+    100001,
+    100010
+   ],
+   "runs": 440,
+   "rows_compared": 440,
+   "rows_with_measure_difference": 123,
+   "measure_differences_by_measure": {
+    "take_null": 110,
+    "rms_err": 18,
+    "rmsd_band": 17
+   },
+   "max_relative_measure_difference": 3.9853197639071023e-16,
+   "trace_hashes_equal_under_recorded_identity": 440,
+   "streams_compared": 132,
+   "streams_equal": 132,
+   "cells_compared": 44,
+   "cells_equal": 8,
+   "determinism_02": {
+    "sampled_runs": 132,
+    "replay_mismatches": 0,
+    "record_vs_evaluation_mismatches": 0,
+    "rerun_mismatches": 0
+   },
+   "tuning": {
+    "winner": 44,
+    "tuned_equals_configured": true,
+    "published_stage2": 0.8179088115589048,
+    "winner_stage2": 0.8609239012928386
+   },
+   "mismatch_counts": {
+    "measures": 123,
+    "cell summary": 36
+   },
+   "code_sha_02": "bfcbeb4e448d7a64a898a18a6827ebf168641ccfec38bd041122cdf7be2ee72b",
+   "recorded_code_identity_sha": "467dacd009622ab4d7ef5812b32e526c536a6e3e348a4ef4d3ac67d9b9fa8c42",
+   "seconds": 123.9
+  }
+ ],
+ "verdict": {
+  "python_3_11_15": "PASS: 440/440 rows, 440/440 trace hashes, 132/132 streams, 44/44 cell summaries equal; 0/0/0 determinism mismatches; tuning winner 44 equals the configured zip_tuned",
+  "python_3_12_7": "FAIL by the script's bitwise rule, as the amendment (Section 3.2) records: 123 rows differ in the last bits of take_null, rms_err or rmsd_band (max relative 4.0e-16), so 8/44 cell summaries are equal; trace hashes 440/440, streams 132/132, determinism 0/0/0 and tuning equal"
+ },
+ "honest_ceiling": "A development check on the checkout at origin/main, not the installed wheel and not the full block; the operator run on .venv-exp1 (amendment Section 6, step 4) is the one that counts."
+}

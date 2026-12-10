@@ -1,0 +1,26 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "cohort": 3,
+  "configuration": 20,
+  "archive_sha256": "f3f58ce4b68adfcbf0383b5d55702f69fb7391fed309c0816f1b10c07dcf6653",
+  "extractor_sha256": "8864e14eb132e335b8cb6d10ac234b8280e865c69bf1bde0553cf665c1463ffb",
+  "prompt_renderer_sha256": "ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf",
+  "journal_validator_sha256": "886c8c9c23d7b0ebda56ebde203b3f44282f8a0f2ff3e6367d90fcc12a6a978a",
+  "reply_parser_sha256": "f93c1b289f433ff92b2c311f26fc9a393140ef2141e1e2799930997e988d442b",
+  "manifest_journals": 926,
+  "validated_confirmatory_runs": 541,
+  "cells": {
+    "LL-B": 60,
+    "LS-A": 70,
+    "LS-B": 70,
+    "LS-U": 141,
+    "LT-B": 200
+  },
+  "runs_sha256": "46271386ccb1e26c8a5cc98268e2fa32045fa918520ea4f5758a3eab7de9c8b4",
+  "analysis_sha256": "06a6b70fa6fdf0c509d85693df3c0c0403f5ba42097c5ffe4a86777dfec3e4bd",
+  "plan_sha256": "38d32a1fee91996528e4d69398ea22b493aabfa2c22da8cd75fa3a306256f2ea",
+  "configuration_sha256": "c7429726e6dabc69d949bc06eee0f8407b8b99723632162ff4ec301a29aa8fd5",
+  "checks": "archive/member/journal/trace/code hashes; exact planned seeds; request/receipt integrity; prompt re-render; reply parse; activation RNG; quote/book/trade/wealth replay; saved native measure reconciliation",
+  "historical_code_replay": false,
+  "independent_agent_review": false
+}

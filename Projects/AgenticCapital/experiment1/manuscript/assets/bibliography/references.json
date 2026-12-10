@@ -1,0 +1,234 @@
+{
+  "entries": [
+    {
+      "key": "agrawal2025",
+      "chicago": "Agrawal, Kushal, Verona Teo, Juan J. Vazquez, Sudarsh Kunnavakkam, Vishak Srikanth, and Andy Liu. 2025. “Evaluating LLM Agent Collusion in Double Auctions.” arXiv:2507.01413.",
+      "url": "https://arxiv.org/abs/2507.01413"
+    },
+    {
+      "key": "aher2023",
+      "chicago": "Aher, Gati V., Rosa I. Arriaga, and Adam Tauman Kalai. 2023. “Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies.” *Proceedings of Machine Learning Research* 202: 337–371.",
+      "url": "https://proceedings.mlr.press/v202/aher23a.html"
+    },
+    {
+      "key": "alchian1950",
+      "chicago": "Alchian, Armen A. 1950. “Uncertainty, Evolution, and Economic Theory.” *Journal of Political Economy* 58 (3): 211–221.",
+      "url": "https://doi.org/10.1086/256940"
+    },
+    {
+      "key": "axtell2007",
+      "chicago": "Axtell, Robert L. 2007. “What Economic Agents Do: How Cognition and Interaction Lead to Emergence and Complexity.” *The Review of Austrian Economics* 20 (2): 105–122.",
+      "url": "https://doi.org/10.1007/s11138-007-0021-5"
+    },
+    {
+      "key": "becker1962",
+      "chicago": "Becker, Gary S. 1962. “Irrational Behavior and Economic Theory.” *Journal of Political Economy* 70 (1): 1–13.",
+      "url": "https://www.jstor.org/stable/1827018"
+    },
+    {
+      "key": "caton2026",
+      "chicago": "Caton, James. 2026. *baseAgent*. Versions 0.1.0, 0.2.3, 0.2.6, 0.2.7 and 0.2.9. Software, private repository (public access planned with release 1.4.0). Version/commit assignments are given in Appendix A.11.",
+      "url": "https://github.com/jlcatonjr/baseAgent"
+    },
+    {
+      "key": "chamberlin1948",
+      "chicago": "Chamberlin, Edward H. 1948. “An Experimental Imperfect Market.” *Journal of Political Economy* 56 (2): 95–108.",
+      "url": "https://doi.org/10.1086/256654"
+    },
+    {
+      "key": "chen2023",
+      "chicago": "Chen, Yiting, Tracy Xiao Liu, You Shan, and Songfa Zhong. 2023. “The Emergence of Economic Rationality of GPT.” *Proceedings of the National Academy of Sciences* 120 (51): e2316205120.",
+      "url": "https://doi.org/10.1073/pnas.2316205120"
+    },
+    {
+      "key": "chupilkin2026",
+      "chicago": "Chupilkin, Maxim. 2026. “Artificial Institutions: How Institutional Design Shapes LLM Simulations.” arXiv:2608.04020.",
+      "url": "https://arxiv.org/abs/2608.04020"
+    },
+    {
+      "key": "church1936",
+      "chicago": "Church, Alonzo. 1936. “A Note on the Entscheidungsproblem.” *Journal of Symbolic Logic* 1 (1): 40–41.",
+      "url": "https://doi.org/10.2307/2269326"
+    },
+    {
+      "key": "cliff1997",
+      "chicago": "Cliff, Dave, and Janet Bruten. 1997. *Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments*. Technical Report HPL-97-91. Hewlett-Packard Laboratories, August.",
+      "url": "https://shiftleft.com/mirrors/www.hpl.hp.com/techreports/97/HPL-97-91.pdf"
+    },
+    {
+      "key": "denzau1994",
+      "chicago": "Denzau, Arthur T., and Douglass C. North. 1994. “Shared Mental Models: Ideologies and Institutions.” *Kyklos* 47 (1): 3–31.",
+      "url": "https://doi.org/10.1111/j.1467-6435.1994.tb02246.x"
+    },
+    {
+      "key": "fish2024",
+      "chicago": "Fish, Sara, Yannai A. Gonczarowski, and Ran I. Shorrer. 2024. “Algorithmic Collusion by Large Language Models.” arXiv:2404.00806v1.",
+      "url": "https://arxiv.org/abs/2404.00806v1"
+    },
+    {
+      "key": "gjerstad1998",
+      "chicago": "Gjerstad, Steven, and John Dickhaut. 1998. “Price Formation in Double Auctions.” *Games and Economic Behavior* 22 (1): 1–29.",
+      "url": "https://doi.org/10.1006/game.1997.0576"
+    },
+    {
+      "key": "gjerstad2007",
+      "chicago": "Gjerstad, Steven, and Jason M. Shachat. 2007. “Individual Rationality and Market Efficiency.” Krannert Graduate School of Management, Institute for Research in the Behavioral, Economic, and Management Sciences, Purdue University, Paper No. 1204.",
+      "url": null
+    },
+    {
+      "key": "gjerstad2021",
+      "chicago": "Gjerstad, Steven, and Jason Shachat. 2021. “Individual Rationality and Market Efficiency.” *Nonlinear Dynamics, Psychology, and Life Sciences* 25 (4): 395–406.",
+      "url": null
+    },
+    {
+      "key": "gode1993",
+      "chicago": "Gode, Dhananjay K., and Shyam Sunder. 1993. “Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality.” *Journal of Political Economy* 101 (1): 119–137.",
+      "url": "https://doi.org/10.1086/261868"
+    },
+    {
+      "key": "gode1997",
+      "chicago": "Gode, Dhananjay K., and Shyam Sunder. 1997. “What Makes Markets Allocationally Efficient?” *The Quarterly Journal of Economics* 112 (2): 603–630.",
+      "url": "https://doi.org/10.1162/003355397555307"
+    },
+    {
+      "key": "godel1931",
+      "chicago": "Gödel, Kurt. 1931. “Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I.” *Monatshefte für Mathematik und Physik* 38: 173–198.",
+      "url": "https://doi.org/10.1007/BF01700692"
+    },
+    {
+      "key": "horton2023",
+      "chicago": "Horton, John J. 2023. “Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?” arXiv:2301.07543v1.",
+      "url": "https://arxiv.org/abs/2301.07543v1"
+    },
+    {
+      "key": "imas2026",
+      "chicago": "Imas, Alex, Andrew Koh, and Shane Legg. 2026. “Organizing Intelligence.” arXiv:2611.05417v1 [econ.TH].",
+      "url": "https://arxiv.org/abs/2611.05417"
+    },
+    {
+      "key": "jia2024",
+      "chicago": "Jia, Jingru, and Zehua Yuan. 2024. “An Experimental Study of Competitive Market Behavior Through LLMs.” arXiv:2409.08357.",
+      "url": "https://arxiv.org/abs/2409.08357"
+    },
+    {
+      "key": "kahneman2003",
+      "chicago": "Kahneman, Daniel. 2003. “Maps of Bounded Rationality: Psychology for Behavioral Economics.” *American Economic Review* 93 (5): 1449–1475.",
+      "url": "https://doi.org/10.1257/000282803322655392"
+    },
+    {
+      "key": "kazil2020",
+      "chicago": "Kazil, Jackie, David Masad, and Andrew Crooks. 2020. “Utilizing Python for Agent-Based Modeling: The Mesa Framework.” In *Social, Cultural, and Behavioral Modeling: 13th International Conference, SBP-BRiMS 2020*, edited by Robert Thomson, Halil Bisgin, Christopher Dancy, Ayaz Hyder, and Muhammad Hussain, Lecture Notes in Computer Science 12268, 308–317. Cham: Springer.",
+      "url": "https://doi.org/10.1007/978-3-030-61255-9_30"
+    },
+    {
+      "key": "lopezlira2025",
+      "chicago": "Lopez-Lira, Alejandro. 2025. “Can Large Language Models Trade? Testing Financial Theories with LLM Agents in Market Simulations.” arXiv:2504.10789v1.",
+      "url": "https://arxiv.org/abs/2504.10789v1"
+    },
+    {
+      "key": "masad2015",
+      "chicago": "Masad, David, and Jacqueline Kazil. 2015. “Mesa: An Agent-Based Modeling Framework.” In *Proceedings of the 14th Python in Science Conference*, 51–58.",
+      "url": "https://doi.org/10.25080/majora-7b98e3ed-009"
+    },
+    {
+      "key": "mesateam2026",
+      "chicago": "Mesa Team. 2026. *Mesa-LLM*. Version 0.3.2. Software.",
+      "url": "https://github.com/mesa/mesa-llm"
+    },
+    {
+      "key": "miller1988",
+      "chicago": "Miller, Mark S., and K. Eric Drexler. 1988. “Markets and Computation: Agoric Open Systems.” In *The Ecology of Computation*, edited by Bernardo A. Huberman, 133–176. Amsterdam: Elsevier Science Publishers / North-Holland.",
+      "url": "https://pdf.stafforini.com/miller-1988-markets-computation-agoric.pdf"
+    },
+    {
+      "key": "miller2003",
+      "chicago": "Miller, Mark S., Ka-Ping Yee, and Jonathan Shapiro. 2003. *Capability Myths Demolished*. Technical Report SRL2003-02. Systems Research Laboratory, Johns Hopkins University.",
+      "url": "https://papers.agoric.com/papers/capability-myths-demolished/abstract/"
+    },
+    {
+      "key": "north1990",
+      "chicago": "North, Douglass C. 1990. *Institutions, Institutional Change and Economic Performance*. Cambridge: Cambridge University Press.",
+      "url": null
+    },
+    {
+      "key": "openrouter2026",
+      "chicago": "OpenRouter. 2026. “Jev Documentation: Using the TypeSafe Decision Model on OpenRouter.” Accessed November 20, 2026.",
+      "url": "https://openrouter.ai/docs/guides/community/jev"
+    },
+    {
+      "key": "rust1994",
+      "chicago": "Rust, John, John H. Miller, and Richard Palmer. 1994. “Characterizing Effective Trading Strategies: Insights from a Computerized Double Auction Tournament.” *Journal of Economic Dynamics and Control* 18 (1): 61–96.",
+      "url": "https://doi.org/10.1016/0165-1889(94)90069-8"
+    },
+    {
+      "key": "simon1990",
+      "chicago": "Simon, Herbert A. 1990. “Invariants of Human Behavior.” *Annual Review of Psychology* 41: 1–19.",
+      "url": null
+    },
+    {
+      "key": "smith1962",
+      "chicago": "Smith, Vernon L. 1962. “An Experimental Study of Competitive Market Behavior.” *Journal of Political Economy* 70 (2): 111–137.",
+      "url": "https://doi.org/10.1086/258609"
+    },
+    {
+      "key": "smith1976",
+      "chicago": "Smith, Vernon L. 1976. “Experimental Economics: Induced Value Theory.” *American Economic Review* 66 (2): 274–279.",
+      "url": null
+    },
+    {
+      "key": "smith1982a",
+      "chicago": "Smith, Vernon L. 1982a. “Markets as Economizers of Information: Experimental Examination of the ‘Hayek Hypothesis.’” *Economic Inquiry* 20 (2): 165–179.",
+      "url": "https://doi.org/10.1111/j.1465-7295.1982.tb01149.x"
+    },
+    {
+      "key": "smith1982b",
+      "chicago": "Smith, Vernon L. 1982b. “Microeconomic Systems as an Experimental Science.” *American Economic Review* 72 (5): 923–955.",
+      "url": null
+    },
+    {
+      "key": "smith1991",
+      "chicago": "Smith, Vernon L. 1991. “Rational Choice: The Contrast between Economics and Psychology.” *Journal of Political Economy* 99 (4): 877–897.",
+      "url": "https://doi.org/10.1086/261782"
+    },
+    {
+      "key": "smith2003",
+      "chicago": "Smith, Vernon L. 2003. “Constructivist and Ecological Rationality in Economics.” *American Economic Review* 93 (3): 465–508.",
+      "url": "https://doi.org/10.1257/000282803322156954"
+    },
+    {
+      "key": "smith2008",
+      "chicago": "Smith, Vernon L. 2008. *Rationality in Economics: Constructivist and Ecological Forms*. New York: Cambridge University Press.",
+      "url": null
+    },
+    {
+      "key": "struski2026",
+      "chicago": "Struski, Pawel, Jakub Swistak, Inez Okulska, and Przemyslaw Biecek. 2026. “Competitive Market Behavior of LLMs.” arXiv:2609.02580.",
+      "url": "https://arxiv.org/abs/2609.02580"
+    },
+    {
+      "key": "sunder2004",
+      "chicago": "Sunder, Shyam. 2004. “Markets as Artifacts: Aggregate Efficiency from Zero-Intelligence Traders.” In *Models of a Man: Essays in Memory of Herbert A. Simon*, edited by Mie Augier and James G. March, 501–519. Cambridge, MA: MIT Press.",
+      "url": "https://doi.org/10.7551/mitpress/4709.003.0047"
+    },
+    {
+      "key": "terhoeven2025",
+      "chicago": "ter Hoeven, Ewout, Jan Kwakkel, Vincent Hess, Thomas Pike, Boyu Wang, rht, and Jackie Kazil. 2025. “Mesa 3: Agent-Based Modeling with Python in 2025.” *Journal of Open Source Software* 10 (107): 7668.",
+      "url": "https://doi.org/10.21105/joss.07668"
+    },
+    {
+      "key": "turing1936",
+      "chicago": "Turing, Alan M. 1936. “On Computable Numbers, with an Application to the Entscheidungsproblem.” *Proceedings of the London Mathematical Society*, ser. 2, 42 (1): 230–265.",
+      "url": "https://doi.org/10.1112/plms/s2-42.1.230"
+    },
+    {
+      "key": "typesafe2026",
+      "chicago": "TypeSafe. 2026. “System One.” TypeSafe documentation. Accessed November 20, 2026.",
+      "url": "https://docs.typesafe.ai/concepts/system-one"
+    },
+    {
+      "key": "vonneumann1966",
+      "chicago": "von Neumann, John. 1966. *Theory of Self-Reproducing Automata*. Edited by Arthur W. Burks. Urbana: University of Illinois Press.",
+      "url": null
+    }
+  ]
+}

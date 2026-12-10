@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption*{Table 2: The traders.}
+\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{%
+\begin{tabular}{p{0.18\textwidth}p{0.20\textwidth}p{0.15\textwidth}cp{0.24\textwidth}}
+\toprule
+\multicolumn{5}{l}{\textit{A. Agents}} \\
+\textbf{Agent} & \textbf{Model} & \textbf{Provider} & \textbf{Temperature} & \textbf{Reply} \\
+\midrule
+GPT-4o-mini & GPT-4o-mini & OpenAI & 1 & Chat reply \\
+Gemma & Gemma 4 31B & DeepInfra & 1 & Chat reply \\
+Gemini & Gemini 3.1 Flash Lite & Google Vertex & 1 & Chat reply \\
+Jev & Jev 1.13 & TypeSafe & Not applicable & Choice and option probabilities \\
+Luna & GPT-6-luna & OpenAI & Not sent & Chat reply \\
+\midrule
+\multicolumn{5}{l}{\textit{B. Benchmark traders}} \\
+\textbf{Trader} & \multicolumn{2}{l}{\textbf{Quoting rule}} & \multicolumn{2}{l}{\textbf{Source}} \\
+\midrule
+Zero-intelligence & \multicolumn{2}{l}{Picks at random from prices at which it cannot lose} & \multicolumn{2}{l}{Gode and Sunder (1993)} \\
+Unconstrained random & \multicolumn{2}{l}{Picks at random from all prices} & \multicolumn{2}{l}{Gode and Sunder (1993)} \\
+Greedy order-taker & \multicolumn{2}{l}{Takes any profitable standing offer; otherwise quotes at random} & \multicolumn{2}{l}{—} \\
+Gjerstad–Dickhaut trader & \multicolumn{2}{l}{Forms beliefs about which quotes will be accepted} & \multicolumn{2}{l}{Gjerstad and Dickhaut (1998)} \\
+Learning traders (three variants) & \multicolumn{2}{l}{Learn a profit margin from the quotes they see} & \multicolumn{2}{l}{Cliff and Bruten (1997)} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{4pt}\begin{minipage}{0.96\textwidth}\footnotesize\textit{Note:} All agents were reached through OpenRouter. Requests for the four chat agents were pinned to the provider shown, with no fallback; Jev’s went to its only endpoint, TypeSafe’s. Jev’s decisions interface accepts no sampling settings so that no temperature could be set. Agents keep no memory between turns. Luna’s provider default is 1, but its effective temperature is unverified. The greedy order-taker, the Gjerstad–Dickhaut trader, and the three learning traders are the five informed benchmarks in comparison 8 (Table 4).\end{minipage}
+\end{table}

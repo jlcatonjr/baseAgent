@@ -1,0 +1,128 @@
+name: Tests (pytest and DAG checks)
+
+# Integration plan item T0-4 (Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md).
+# Runs the Python test suite and the DAG checks on pull requests to main, dev/main, release/0.1, release/1.0, release/1.1, release/1.2 and release/1.3, on every push to
+# release/1.0, release/1.1, release/1.2 and release/1.3 (each release head; shared release policy draft 8, s6), and on release/0.1 (pull
+# requests and pushes) a guard that Experiment 1's pinned files are unchanged from v0.1.0. On main (0.2) the pinned
+# files may change and the in-suite pin guards skip; this job and the 0.1 line's own tests keep the 0.1 record guarded.
+#
+# Security (@security conditions for T0-4): read-only token, no secrets, pull_request (and push to release/0.1 and
+# release/1.0, release/1.1, release/1.2 and release/1.3 only), actions pinned to commit SHAs, no persisted credentials, a timeout and a concurrency group. No live or paid calls: CI has no keys, and tests
+# that need them skip. The private `proofs` extra (mathagents) is never installed, and MATHAGENTS_ENABLED is never set.
+# Test dependencies install only from .github/ci-requirements.txt, with --require-hashes (every transitive dependency
+# pinned and hashed; each release at least 14 days old when locked, Rule S-10).
+#
+# Deselected, each for a stated reason (they pass where their dependency is present):
+#   - test_codex_confine_hook.py::test_lean_roles_keep_their_commands: the Codex hook fails closed when the private
+#     `mathagents` package (scan_lean_draft) is absent, which it always is in CI.
+#   - the three scikit-learn Sugarscape backend tests: scikit-learn is not a test dependency.
+
+on:
+  pull_request:
+    branches: [main, "dev/main", "release/0.1", "release/1.0", "release/1.1", "release/1.2", "release/1.3"]   # dev/main: the persistent development branch (Jim, 2026-11-16); release/1.2 and release/1.3: the 1.2 and 1.3 release lines
+  push:
+    branches: ["release/0.1", "release/1.0", "release/1.1", "release/1.2", "release/1.3"]   # release/0.1: its guards (on 0.2+ they skip; D21); release/1.0, release/1.1, release/1.2 and release/1.3: each release head
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90   # suite ~25 min and growing (1.3.x battery tests); 30 was cancelling runs at the cap (2026-11-24); 60 then did on Python 3.11, which took 54m49s on #532 and was cancelled at 60 min on #533 (the operator, 27 Nov 2026). Cost-neutral; billed by actual duration.
+    env:
+      JULIA_PKG_OFFLINE: "true"
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]   # STABILITY.md: requires-python >= 3.11; 3.11 and 3.12 are the tested versions
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install test dependencies (hash-locked)
+        run: python -m pip install --require-hashes -r .github/ci-requirements.txt
+      # Julia, so tests/test_port_reach_julia.py runs instead of skipping (@security CONDITIONAL PASS 2026-10-23): the
+      # conformance.yml step verbatim (release tarball, sha256 checked before extraction, no third-party action), and
+      # JULIA_PKG_OFFLINE on the job: the ports use only the standard library.
+      - name: Julia 1.12.7 (release tarball, sha256 checked)
+        run: |
+          f=julia-1.12.7-linux-x86_64.tar.gz
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://julialang-s3.julialang.org/bin/linux/x64/1.12/$f"
+          echo "4e7e9e776634d24835250de67cde39b0d4af15bc432eb20697e6be6c28ea69e8  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/julia-1.12.7/bin" >> "$GITHUB_PATH"
+      - name: pytest
+        run: >-
+          python -m pytest -q -p no:cacheprovider tests
+          --deselect tests/test_codex_confine_hook.py::test_lean_roles_keep_their_commands
+          --deselect tests/test_sugarscape_exchange.py::test_trade_backend_selection_is_either_or
+          --deselect tests/test_sugarscape_exchange_backends.py::test_nn_backend_is_deterministic_and_forms_prices
+          --deselect tests/test_sugarscape_exchange_backends.py::test_degradation_guard_compares_backend_to_rule
+
+  analytics-data:
+    # The analytics applications' data path (analytics/tests/check_data.mjs): statistics against frozen numpy/scipy
+    # values, the loader's path rule, and the fixtures against their index. Plain Node from the runner image, no
+    # dependency installed, no network. The Playwright suite (analytics/tests/e2e.mjs) needs browsers and npm packages,
+    # which this workflow does not install; it runs locally before any page is published (report 06 §7.5).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+      - name: Analytics data check
+        run: node analytics/tests/check_data.mjs
+      - name: DGA viewer x-axis check (viz/xaxis.mjs builds on analytics/lib/xaxis.js)
+        run: node viz/check_xaxis.mjs
+
+  dags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ github.base_ref == 'main' || github.base_ref == 'dev/main' || github.base_ref == 'release/1.0' || github.ref == 'refs/heads/release/1.0' || github.base_ref == 'release/1.1' || github.ref == 'refs/heads/release/1.1' || github.base_ref == 'release/1.2' || github.ref == 'refs/heads/release/1.2' || github.base_ref == 'release/1.3' || github.ref == 'refs/heads/release/1.3' }}   # figures/dags exists on main, release/1.0, release/1.1, release/1.2 and release/1.3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # tags: Experiment 1's call graph cites the pinned code at v0.1.0 (git show)
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies (hash-locked)
+        run: python -m pip install --require-hashes -r .github/ci-requirements.txt
+      - name: Validator tests
+        run: python -m pytest -q -p no:cacheprovider figures/dags/tests
+      - name: Every graph fresh, valid and rendered from its current spec
+        run: python figures/dags/build_all.py --check
+
+  pinned-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ github.base_ref == 'release/0.1' || github.ref == 'refs/heads/release/0.1' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # brings the v0.1.0 tag with the history
+      - name: Experiment 1's pinned files are unchanged from v0.1.0
+        run: |
+          test "$(git rev-parse 'v0.1.0^{commit}')" = 281a8def88e91143d6722989c0718cadc51548ed
+          # The pinned set, read from v0.1.0's own identity.py (HARNESS_FILES, HARNESS_DIRS, PRODUCTION_DIR).
+          paths=$(git show v0.1.0:experiments/agenticcapital_production/identity.py | python3 -c '
+          import ast, sys
+          t = ast.parse(sys.stdin.read()); out = []
+          for n in ast.walk(t):
+              if isinstance(n, ast.Assign) and any(getattr(x, "id", "") in ("HARNESS_FILES", "HARNESS_DIRS", "PRODUCTION_DIR") for x in n.targets):
+                  v = ast.literal_eval(n.value)
+                  out += [v] if isinstance(v, str) else list(v)
+          print("\n".join(out))')
+          test -n "$paths"
+          echo "$paths"
+          git diff --exit-code v0.1.0 HEAD -- $paths

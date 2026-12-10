@@ -1,0 +1,62 @@
+{
+  "id": "table2",
+  "number": 2,
+  "caption": "Table 2: The traders.",
+  "alignments": ["left", "left", "left", "center", "left"],
+  "latex_colspec": "p{0.18\\textwidth}p{0.20\\textwidth}p{0.15\\textwidth}cp{0.24\\textwidth}",
+  "panels": [
+    {
+      "title": "A. Agents",
+      "headers": [
+        {"text": "Agent", "align": "left"},
+        {"text": "Model", "align": "left"},
+        {"text": "Provider", "align": "left"},
+        {"text": "Temperature", "align": "center"},
+        {"text": "Reply", "align": "left"}
+      ],
+      "rows": [
+        ["GPT-4o-mini", "GPT-4o-mini", "OpenAI", "1", "Chat reply"],
+        ["Gemma", "Gemma 4 31B", "DeepInfra", "1", "Chat reply"],
+        ["Gemini", "Gemini 3.1 Flash Lite", "Google Vertex", "1", "Chat reply"],
+        ["Jev", "Jev 1.13", "TypeSafe", "Not applicable", "Choice and option probabilities"],
+        ["Luna", "GPT-6-luna", "OpenAI", "Not sent", "Chat reply"]
+      ]
+    },
+    {
+      "title": "B. Benchmark traders",
+      "headers": [
+        {"text": "Trader", "align": "left", "colspan": 1},
+        {"text": "Quoting rule", "align": "left", "colspan": 2},
+        {"text": "Source", "align": "left", "colspan": 2}
+      ],
+      "rows": [
+        [
+          {"text": "Zero-intelligence", "colspan": 1},
+          {"text": "Picks at random from prices at which it cannot lose", "colspan": 2},
+          {"text": "Gode and Sunder (1993)", "colspan": 2}
+        ],
+        [
+          {"text": "Unconstrained random", "colspan": 1},
+          {"text": "Picks at random from all prices", "colspan": 2},
+          {"text": "Gode and Sunder (1993)", "colspan": 2}
+        ],
+        [
+          {"text": "Greedy order-taker", "colspan": 1},
+          {"text": "Takes any profitable standing offer; otherwise quotes at random", "colspan": 2},
+          {"text": "—", "colspan": 2}
+        ],
+        [
+          {"text": "Gjerstad–Dickhaut trader", "colspan": 1},
+          {"text": "Forms beliefs about which quotes will be accepted", "colspan": 2},
+          {"text": "Gjerstad and Dickhaut (1998)", "colspan": 2}
+        ],
+        [
+          {"text": "Learning traders (three variants)", "colspan": 1},
+          {"text": "Learn a profit margin from the quotes they see", "colspan": 2},
+          {"text": "Cliff and Bruten (1997)", "colspan": 2}
+        ]
+      ]
+    }
+  ],
+  "note": "All agents were reached through OpenRouter. Requests for the four chat agents were pinned to the provider shown, with no fallback; Jev’s went to its only endpoint, TypeSafe’s. Jev’s decisions interface accepts no sampling settings so that no temperature could be set. Agents keep no memory between turns. Luna’s provider default is 1, but its effective temperature is unverified. The greedy order-taker, the Gjerstad–Dickhaut trader, and the three learning traders are the five informed benchmarks in comparison 8 (Table 4)."
+}

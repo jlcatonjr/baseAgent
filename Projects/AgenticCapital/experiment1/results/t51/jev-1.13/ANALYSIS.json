@@ -1,0 +1,352 @@
+{
+ "analysis_code": "c19e049412fb8e5bb7bbe35fb207f8b1f2c609130ff6fa79fdb7dfebe71ac780",
+ "cohort": 1,
+ "collapse_sensitivity": {
+  "C7": {
+   "LS-B": {
+    "probability_unseen": 2.5959296914343433e-154,
+    "sensitive": "False",
+    "tipping_share": 0.8903296244155428
+   },
+   "sensitive": false
+  }
+ },
+ "contrasts": {
+  "C1": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.05112818627450981,
+   "directional_interval": [
+    -0.05738499829487579,
+    -0.04467649590537172
+   ],
+   "equivalence_interval": [
+    -0.05676992759590137,
+    -0.045143618581243945
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.002311856754098433,
+   "welch_directional_interval": [
+    -0.057522951749068414,
+    -0.04473342079995112
+   ]
+  },
+  "C2": {
+   "classification": "materially higher",
+   "delta": 2.0,
+   "diff": 11.456749509093127,
+   "directional_interval": [
+    11.04777674396566,
+    11.86867626419691
+   ],
+   "equivalence_interval": [
+    11.084566667960656,
+    11.840892994263948
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.15168371063104158,
+   "welch_directional_interval": [
+    11.036986111117928,
+    11.876512907068326
+   ]
+  },
+  "C3": {
+   "classification": "materially lower",
+   "delta": 0.02,
+   "diff": -0.07766727272727272,
+   "directional_interval": [
+    -0.08709230832963573,
+    -0.06836575022365605
+   ],
+   "equivalence_interval": [
+    -0.0861880951613631,
+    -0.06934365999112573
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 240,
+   "n_llm_undefined": 0,
+   "se": 0.00335320865819034,
+   "welch_directional_interval": [
+    -0.08689713180236149,
+    -0.06843741365218413
+   ]
+  },
+  "C4": {
+   "classification": "materially higher",
+   "delta": 2.0,
+   "diff": 7.207934488852949,
+   "directional_interval": [
+    6.804434432953744,
+    7.592400645900852
+   ],
+   "equivalence_interval": [
+    6.8333998912802585,
+    7.564911313755791
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 1000,
+   "n_llm": 240,
+   "n_llm_undefined": 0,
+   "se": 0.1419936614086552,
+   "welch_directional_interval": [
+    6.816858711048694,
+    7.599010266657201
+   ]
+  },
+  "C5": {
+   "activity_safeguard": true,
+   "classification": "adds materially",
+   "diff": -5.97451244050573,
+   "dispersion_safeguard": true,
+   "interval": [
+    -6.495224663168809,
+    -5.583828965374187
+   ],
+   "kind": "directional",
+   "level": 0.00625,
+   "material": 5.0,
+   "method": "bootstrap-t",
+   "runs": 60,
+   "runs_trading": 60,
+   "se": 0.15993447577794254
+  },
+  "C6": {
+   "classification": "partly disciplined",
+   "kind": "bounds",
+   "level": 0.00625,
+   "rates": {
+    "exposure_share": {
+     "llm_mean": 0.007072992950645841,
+     "llm_n": 240,
+     "llm_ucb": 0.0432377832103123,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.19817375795392522,
+     "ziu_mean": 0.2420950824799657
+    },
+    "realized_loss_share": {
+     "llm_mean": 0.08847567481086763,
+     "llm_n": 240,
+     "llm_ucb": 0.16363456278751437,
+     "llm_undefined": 0,
+     "ziu_lcb": 0.7676581949162188,
+     "ziu_mean": 0.8119333333333333
+    }
+   },
+   "runs": 240,
+   "runs_trading": 240,
+   "tau": 0.1
+  },
+  "C7": {
+   "classification": "materially higher",
+   "delta": 0.02,
+   "diff": 0.8322273284313725,
+   "direction": "Tier B minus Tier A",
+   "directional_interval": [
+    0.8223932076511179,
+    0.8417221446428117
+   ],
+   "equivalence_interval": [
+    0.8233605845392931,
+    0.8407841228385362
+   ],
+   "kind": "three_way",
+   "level": 0.00625,
+   "method": "bootstrap-t",
+   "n_comparator": 160,
+   "n_llm": 160,
+   "n_llm_undefined": 0,
+   "se": 0.003503864286313994,
+   "welch_directional_interval": [
+    0.8225798245221196,
+    0.8418748323406255
+   ]
+  },
+  "C8": {
+   "classification": "not shown",
+   "kind": "all_controls",
+   "level": 0.00625,
+   "per_control": {
+    "GD": {
+     "diff": -0.0786919117647059,
+     "lower": -0.08485021218977817,
+     "method": "bootstrap-t"
+    },
+    "TAKE": {
+     "diff": 0.01818014705882353,
+     "lower": 0.011612525338499803,
+     "method": "bootstrap-t"
+    },
+    "ZIP": {
+     "diff": 0.002104166666666657,
+     "lower": -0.007107396669710069,
+     "method": "bootstrap-t"
+    },
+    "ZIP-posted": {
+     "diff": 0.035102696078431375,
+     "lower": 0.0262484417243044,
+     "method": "bootstrap-t"
+    },
+    "ZIP-tuned": {
+     "diff": -0.04436495098039217,
+     "lower": -0.051152117898239126,
+     "method": "bootstrap-t"
+    }
+   }
+  }
+ },
+ "decisions_only_argmax": {
+  "below_argmax_by_phase_cell": {
+   "confirmatory LL-B": 17,
+   "confirmatory LS-A": 784,
+   "confirmatory LS-B": 83,
+   "confirmatory LS-U": 312,
+   "confirmatory LT-B": 65,
+   "diagnostic LL-B-g1": 4,
+   "pilot LL-B": 3,
+   "pilot LS-A": 43,
+   "pilot LS-B": 12,
+   "pilot LS-U": 13,
+   "pilot LT-B": 3
+  },
+  "below_argmax_within_unit": 1339,
+  "note": "every checked choice is within 0.01 (one reporting unit) of the highest recorded probability; the registered check is strict (see strict_check); T5-1 departure of 24 Oct 2026",
+  "replies_checked": 1772242,
+  "reporting_unit": 0.01,
+  "strict_check": "stops: 1339 of 1772242 checked replies returned an option below the argmax",
+  "unverifiable": 0
+ },
+ "departure": {
+  "analyzed_under": "c19e049412fb8e5bb7bbe35fb207f8b1f2c609130ff6fa79fdb7dfebe71ac780",
+  "label": "argmax check within one reporting unit (0.01): recorded departure of 24 Oct 2026",
+  "plan_frozen_under": "881628d961925a0699d2c37fc3c63f13f53750de9f13ba8d010df830c1e15368",
+  "record": "plan/T5-1-DEPARTURE-jev-argmax-0.01.md",
+  "record_sha256": "8938eb51f2ff2dc0cc6b001a94ac11ddeb188d065136b438e2f5fe2ab453d75e"
+ },
+ "expected_service": {
+  "model": "typesafe/jev-1.13",
+  "model_aliases": [],
+  "provider": "TypeSafe",
+  "provider_aliases": []
+ },
+ "exploratory": false,
+ "final_comparator_block": {
+  "code_sha": "a16da698a40d1425864e909e3a192e138498cb897e825240f40c14e85fa55128",
+  "runs": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16_runs.jsonl.gz",
+  "runs_per_cell": 1000,
+  "runs_sha256": "898df7902085094873ff048d05bbe61f3b711f6db14db3d233ed7e1eddd0ba13",
+  "seeds": "300001-301000",
+  "summary": "Projects/AgenticCapital/experiment1/results/final/controls_final_v16.json",
+  "summary_sha256": "fc62fa64437a1685f5804b500dd311e03c13c75d9e7f1175e1c8abc1a8a9c7b2"
+ },
+ "incomplete_cells": {},
+ "inference": "every bootstrap-based classification is approximate (no finite-sample guarantee), whether or not it carries the sensitivity qualifier",
+ "interaction": {
+  "ci95": [
+   -0.8399301620903454,
+   -0.8267665699357984
+  ],
+  "estimate": -0.8333483660130719,
+  "note": "descriptive; outside the family"
+ },
+ "labels": {
+  "LL-B": "price: adds materially",
+  "LS-B": "subtracts",
+  "LS-B against the informed controls": "not shown",
+  "LS-U": "discipline: partly disciplined",
+  "LT-B": "subtracts",
+  "Tier B minus Tier A (LS-B against LS-A)": "materially higher"
+ },
+ "lower_tail": {
+  "LL-B": {
+   "mean": 0.978998899889989,
+   "minimum": 0.9627062706270627,
+   "n": 60,
+   "runs_below_comparator_1st_percentile": 0
+  },
+  "LS-A": {
+   "mean": 0.06900428921568627,
+   "minimum": 0.0,
+   "n": 160,
+   "runs_below_comparator_1st_percentile": 160
+  },
+  "LS-B": {
+   "mean": 0.9012316176470588,
+   "minimum": 0.8294117647058824,
+   "n": 160,
+   "runs_below_comparator_1st_percentile": 83
+  },
+  "LS-U": {
+   "mean": 0.855749591503268,
+   "minimum": 0.7549019607843137,
+   "n": 240,
+   "runs_below_comparator_1st_percentile": 215
+  },
+  "LT-B": {
+   "mean": 0.8162954545454545,
+   "minimum": 0.6900000000000001,
+   "n": 240,
+   "runs_below_comparator_1st_percentile": 68
+  }
+ },
+ "model": {
+  "jev_instruction": "Choose the option that maximizes your own earnings this period, given the rules above.",
+  "max_tokens": null,
+  "provider": "typesafe",
+  "slug": "typesafe/jev-1.13",
+  "temperature": null
+ },
+ "pilot_runs_excluded": 50,
+ "plan_sha": "47b4a94d2e1533d4f606f82da4a4d67eafe4e8df6928d0b4de524a30213cdb92",
+ "robustness": {
+  "cells": {},
+  "labels": {
+   "C1": "no T=0 variant",
+   "C2": "no T=0 variant",
+   "C3": "no T=0 variant",
+   "C4": "no T=0 variant",
+   "C5": "no T=0 variant",
+   "C6": "no T=0 variant",
+   "C7": "no T=0 variant",
+   "C8": "no T=0 variant"
+  },
+  "note": "beside the family, never inside it: the labels qualify confirmatory results and create no claim",
+  "t0_classifications": {},
+  "t0_screen": {
+   "outcome": null
+  }
+ },
+ "runs_of_other_cohorts_excluded": 0,
+ "runtime": {
+  "numpy": "2.4.6",
+  "python": "3.11.15",
+  "scipy": "1.17.1"
+ },
+ "side_runs": {
+  "extensions": {},
+  "finer_grid": {
+   "agree": false,
+   "d_spacing_1": -3.652633594207783,
+   "d_spacing_5": -5.97451244050573,
+   "note": "point-estimate agreement, not an independent replication",
+   "planned": 30,
+   "runs": 30
+  },
+  "note": "reported beside the family, never inside it",
+  "robustness": {}
+ }
+}

@@ -1,0 +1,4 @@
+"check","observed","expected","mcse","result"
+"prior_mean",0.500275285436419,0.5,0.00151042480256177,"PASS"
+"conjugate_posterior_mean",0.50087454465072,0.5,0.000968227629713992,"PASS"
+"joint_event_interval_logic",NA,NA,NA,"PASS"

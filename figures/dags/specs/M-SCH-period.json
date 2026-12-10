@@ -1,0 +1,224 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-SCH-period",
+ "title": "M-SCH-period · One Schelling tick (curated)",
+ "level": "model",
+ "question": "What happens, in order, in one tick? Arrow = then.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "model",
+   "label": "SchellingModel",
+   "fill": "#fdf8ec"
+  },
+  {
+   "id": "agent",
+   "label": "Each agent's step()",
+   "fill": "#e7eef8"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "order",
+   "label": "RandomActivation: each agent in a\nfresh random order",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "29",
+     "expect": "class RandomActivation(Scheduler)"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "happy",
+   "label": "happy()? share of like neighbours\n≥ threshold (via the census capability)",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "163",
+     "expect": "def happy"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "empt",
+   "label": "census.empty_cells()",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "183",
+     "expect": "empties = self.cap(\"census\").empty_cells()"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "pick",
+   "label": "pick a target with cap('rng')\n(or the LLM tier)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "191",
+     "expect": "rng.choice(empties)"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "move",
+   "label": "census.move_to(target)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "203",
+     "expect": "census.move_to(rule())"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "next",
+   "label": "next agent; after the last:",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "25",
+     "expect": "for a in self.order(agents, rng):"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "rec",
+   "label": "once per tick, after every agent:\nModel._record() (segregation, unhappy)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "98",
+     "expect": "self._record()"
+    }
+   ],
+   "cluster": "model"
+  }
+ ],
+ "edges": [
+  {
+   "from": "order",
+   "to": "happy",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "26",
+     "expect": "a.step()"
+    }
+   ]
+  },
+  {
+   "from": "happy",
+   "to": "empt",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "181",
+     "expect": "if self.happy():"
+    }
+   ],
+   "label": "unhappy"
+  },
+  {
+   "from": "happy",
+   "to": "next",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "181-182",
+     "expect": "if self.happy():"
+    }
+   ],
+   "label": "happy"
+  },
+  {
+   "from": "empt",
+   "to": "pick",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "184",
+     "expect": "if empties else None"
+    }
+   ],
+   "label": "some empty"
+  },
+  {
+   "from": "empt",
+   "to": "next",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "184",
+     "expect": "if empties else None"
+    }
+   ],
+   "label": "none"
+  },
+  {
+   "from": "pick",
+   "to": "move",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "201-204",
+     "expect": "census.move_to"
+    }
+   ]
+  },
+  {
+   "from": "move",
+   "to": "next",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "203",
+     "expect": "census.move_to(rule())"
+    }
+   ]
+  },
+  {
+   "from": "next",
+   "to": "rec",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "96-98",
+     "expect": "self.scheduler.step(self.agents, self.rng)"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted in node labels, not as back edges."
+ ]
+}

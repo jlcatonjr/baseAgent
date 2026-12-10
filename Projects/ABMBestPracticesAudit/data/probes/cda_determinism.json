@@ -1,0 +1,209 @@
+{
+ "probe": "cda_determinism",
+ "cells": [
+  "harness|ZI-C",
+  "harness|ZIP",
+  "kevin_cda|ZI-C",
+  "kevin_cda|ZI-U",
+  "kevin_cda|TAKE",
+  "kevin_cda|ZIP",
+  "kevin_cda|GD",
+  "call|ZI-C",
+  "call|ZI-U"
+ ],
+ "same_process_repeat_identical": {
+  "harness|ZI-C": true,
+  "harness|ZIP": true,
+  "kevin_cda|ZI-C": true,
+  "kevin_cda|ZI-U": true,
+  "kevin_cda|TAKE": true,
+  "kevin_cda|ZIP": true,
+  "kevin_cda|GD": true,
+  "call|ZI-C": true,
+  "call|ZI-U": true
+ },
+ "pythonhashseed_identical": {
+  "harness|ZI-C": true,
+  "harness|ZIP": true,
+  "kevin_cda|ZI-C": true,
+  "kevin_cda|ZI-U": true,
+  "kevin_cda|TAKE": true,
+  "kevin_cda|ZIP": true,
+  "kevin_cda|GD": true,
+  "call|ZI-C": true,
+  "call|ZI-U": true
+ },
+ "interleaved_equals_fresh": {
+  "harness|ZI-C": true,
+  "harness|ZIP": true,
+  "kevin_cda|ZI-C": true,
+  "kevin_cda|ZI-U": true,
+  "kevin_cda|TAKE": true,
+  "kevin_cda|ZIP": true,
+  "kevin_cda|GD": true,
+  "call|ZI-C": true,
+  "call|ZI-U": true
+ },
+ "zero_effect_switches": {
+  "harness|ZI-C": [
+   {
+    "seed": 0,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 1,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 2,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 3,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 4,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   }
+  ],
+  "kevin_cda|ZI-C": [
+   {
+    "seed": 0,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 1,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 2,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 3,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 4,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   }
+  ],
+  "kevin_cda|ZIP": [
+   {
+    "seed": 0,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 1,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 2,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 3,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 4,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   }
+  ],
+  "kevin_cda|GD": [
+   {
+    "seed": 0,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 1,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 2,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 3,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   },
+   {
+    "seed": 4,
+    "llm_selected": 0,
+    "backend_calls_after": null,
+    "llm_fraction_identical": false,
+    "info_private_identical": true
+   }
+  ]
+ },
+ "llm_fraction_identical_count": {
+  "harness|ZI-C": 0,
+  "kevin_cda|ZI-C": 0,
+  "kevin_cda|ZIP": 0,
+  "kevin_cda|GD": 0
+ },
+ "info_private_identical_count": {
+  "harness|ZI-C": 5,
+  "kevin_cda|ZI-C": 5,
+  "kevin_cda|ZIP": 5,
+  "kevin_cda|GD": 5
+ }
+}

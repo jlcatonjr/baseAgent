@@ -1,0 +1,10 @@
+The Python code below runs for one agent in a simulation. Your reply is the cell relocation_target(empties, rng) returns. You may call the tool rng_choice(seq). It runs rng.choice(seq) on this agent's random stream and returns the result.
+
+def relocation_target(empties, rng):
+    return rng.choice(empties)
+
+Inputs for this call:
+empties = [(3, 4), (5, 1), (6, 6), (2, 7)]
+relocation_target runs because this agent is unhappy where it stands.
+
+Reply with ONLY the cell relocation_target(empties, rng) returns, written (x, y): one of empties.

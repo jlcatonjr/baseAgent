@@ -1,0 +1,1276 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "model-schelling",
+  "name": "Schelling segregation (Schelling 1971) on baseAgent",
+  "kind": "model",
+  "paths": [
+   "models/schelling.py",
+   "tests/test_schelling.py",
+   "tests/test_schelling_llm.py",
+   "Projects/ReproductionIntegration/10-plan-schelling.md"
+  ],
+  "source_model": "Schelling1971"
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "The plain model is deterministic (also across hash seeds) and shows no activation-order effect. Its emergent result holds over 20 seeds, though it is tested on one seed and at a 'mild' threshold (0.55) that is above a majority. The main defect is in the LLM tier: its fallback samples only the first 8 empty cells in scan order (99.3% westward moves), so an all-fallback LLM run is not the plain model, which breaks the plain-vs-LLM parity. Also: no rule-level tests, a radius-1 metric that ignores the `radius` parameter, unvalidated move_to, and a duplicated baseline on repeated run() calls.",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "1-33",
+     "note": "module docstring is the only model description"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/10-plan-schelling.md",
+     "lines": "1-14",
+     "note": "a reproduction design record, scoped out; not a model description"
+    }
+   ],
+   "probe": null,
+   "observation": "No ODD/ODD+D or equivalent document exists for Schelling. Purpose, entities and the POLA endowment are described in the module docstring; scheduling (random sequential, one activation per agent per tick), initialization (shuffled cells, minority split, torus) and the submodel rules have to be read from the code.",
+   "recommendation": "Write a short ODD for Schelling (purpose, entities, process overview and scheduling, initialization, submodels), including the torus, the move radius and the isolation convention."
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "190-196,219-224,245",
+     "note": "LLM agent docs: fail-closed 'to the random default'; 'The rule moves to a RANDOM empty'"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "228-231",
+     "note": "candidates truncated to the first 8 in neighbourhood scan order"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "354-363",
+     "note": "segregation docstring 'mean same-kind fraction of occupied neighbours' but radius=1 hard-coded"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/10-plan-schelling.md",
+     "lines": "20-21",
+     "note": "cites schelling.py:134-143 for happy(); happy() is now at 158-167"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "Three doc-code disagreements. (1) The LLM tier's fallback is documented as the random Schelling move, but it draws from only the first 8 empty cells in scan order (dx from -move_radius upward); the probe's all-fallback run moved west in 99.3% of 2157 moves (mean dx -4.68) versus 45.8% (mean dx +0.03) for the plain rule. (2) The segregation index is documented as the same-kind fraction of occupied neighbours but always uses radius 1, while agents use the `radius` parameter (see E-OUT-06). (3) The plan doc's line references are stale (happy() moved from 134-143 to 158-167).",
+   "recommendation": "Make the fallback the plain rule over all empties (or sample 8 uniformly, not the first 8), make the index use the model's radius, and refresh the plan doc's line references."
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "not-tested",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ABMComputation/01-literature-review.md",
+     "lines": "104-109",
+     "note": "Schelling (1971) grounded only for its emergence result"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "279-280,158-167,130-132",
+     "note": "torus, random activation, isolated agents content, move radius 6"
+    }
+   ],
+   "probe": null,
+   "observation": "The repo's literature reviews cite Schelling (1971) only for the headline result (mild preferences produce segregation). No repo text states the original's neighbourhood, vacancy/relocation rule, boundary or activation, so departures could not be listed against a grounded source. No departures record exists either. Implementation choices that would need checking: torus 30x30, Moore radius 1, relocation to a random empty cell within move_radius 6 (the docstring says a global move 'would segregate slightly faster'), isolated agents counted content, random sequential activation, and the N-type generalization.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "3-7",
+     "note": "purpose: emergent segregation from mild preference"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "1-9,22-44",
+     "note": "target patterns: index rises, unhappiness falls"
+    }
+   ],
+   "probe": null,
+   "observation": "A purpose statement and named target patterns (the segregation index rises from about 0.5, the unhappy count falls) are present and tested.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "158-167",
+     "note": "isolated agent is content: labelled as convention"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "228-230",
+     "note": "cap 8: labelled 'to match the WASM host'"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "315",
+     "note": "num_types clamped to [2,10], unlabelled"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "280",
+     "note": "torus=True, unlabelled"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "354-358",
+     "note": "metric omits isolated agents: labelled"
+    }
+   ],
+   "probe": null,
+   "observation": "Some accessory assumptions are labelled as conventions (isolation, the move-radius bound, the 8-option cap, the metric's omission of isolated agents). The torus and the num_types clamp are not labelled, and none of the accessory choices is tested for its effect. The 8-option cap does change behaviour (see E-DOC-02).",
+   "recommendation": "List the accessory assumptions in one place and add a sensitivity check for each one that can move results (cap, torus, move_radius)."
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "1-104",
+     "note": "tests with a printed summary"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/10-plan-schelling.md",
+     "lines": "142-152",
+     "note": "planned gates"
+    }
+   ],
+   "probe": null,
+   "observation": "Tests and a design plan exist, but there is no TRACE-style record of what was tested, how, and with what result for the Schelling model.",
+   "recommendation": "Add a short verification record (test, method, result, date) tied to the model."
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "279",
+     "note": "RandomActivation hard-coded"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "fresh shuffle every tick"
+    }
+   ],
+   "probe": "probes/schelling_activation.py",
+   "observation": "The model always uses RandomActivation. Over 20 seeds and 40 ticks the final segregation was 0.913 (sd 0.007) under random order versus 0.915 (sd 0.009) under a fixed list order (Welch t = -0.62). Happy share by aid quartile was flat (about 1.0). No order effect was detected.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "sequential random activation, named as such"
+    }
+   ],
+   "probe": null,
+   "observation": "The update is sequential, not presented as synchronous. Each agent sees earlier movers' relocations, as intended under RandomActivation.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "346-351",
+     "note": "'Schelling removes no agents'"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/10-plan-schelling.md",
+     "lines": "86-91",
+     "note": "no death in the shipped model"
+    }
+   ],
+   "probe": null,
+   "observation": "No births or deaths: the population is fixed for the run (reproduction was scoped out).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "176-187",
+     "note": "each agent re-reads empties at its own activation"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "42-48",
+     "note": "Grid.move refuses an occupied cell"
+    }
+   ],
+   "probe": null,
+   "observation": "Contested cells cannot be double-claimed, because each mover re-reads the empty cells at its own activation and the grid refuses an occupied target. In effect the earlier mover in the random order wins, but no document states that rule.",
+   "recommendation": "State the first-come (random-order) rule for contested cells in the model description."
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "90-94",
+     "note": "run(n) stops at n"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-30",
+     "note": "tests use 40 ticks"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "There is no internal stopping heuristic. At the default threshold the mean index was 0.9132 at tick 40 and 0.9134 at tick 200 (20 seeds), with unhappy agents at 0.2 and 0.0, so the tests' 40-tick cap does not change the outcome materially.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "tick = every agent once, fresh random order"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "253-259",
+     "note": "model docstring is silent on the time base"
+    }
+   ],
+   "probe": null,
+   "observation": "The time base is defined in the core scheduler (one activation per agent per tick, random order), but the model's own documentation does not state it. Whether it matches Schelling's procedure could not be checked against a grounded source.",
+   "recommendation": "State the tick semantics in the model description and record how they relate to Schelling (1971)."
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "134-135,169-187",
+     "note": "move applied immediately"
+    }
+   ],
+   "probe": null,
+   "observation": "No effects are deferred: relocation is applied at once and nothing is applied lazily on a later activation.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "47-50",
+     "note": "seed set from the constructor"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "33-38",
+     "note": "same seed -> same series"
+    }
+   ],
+   "probe": "probes/schelling_determinism.py",
+   "observation": "The seed is controllable, and runs repeat exactly: three configurations gave identical digests twice in one process. The seed is kept as `model.seed`, but the recorded output (`model.data`) holds only the series, not the seed.",
+   "recommendation": "Carry the seed (and parameters, see E-PAR-04) with the collected series."
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "substreams seeded from a stable string, not hash()"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "26-27",
+     "note": "id()-keyed position map, used only for lookups"
+    }
+   ],
+   "probe": "probes/schelling_determinism.py",
+   "observation": "The same seeds gave identical digests under PYTHONHASHSEED=0 and 4242 in fresh processes, for all three configurations (default, radius 2 with 3 kinds, harness on). The id()-keyed position map is never iterated to make a decision.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "335",
+     "note": "per-agent substream for move choice"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "308,383",
+     "note": "model rng: cell shuffle and LLM Bernoulli selection"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "30-33",
+     "note": "scheduler shuffles with the model rng"
+    }
+   ],
+   "probe": null,
+   "observation": "Agent decisions use per-agent substreams, and harness membership uses its own substream. The model rng is shared by the initial cell shuffle, the LLM-fraction Bernoulli draws and the per-tick scheduler shuffle, so any extra construction draw shifts every later activation order.",
+   "recommendation": "Give the scheduler, and the LLM/treatment selection, dedicated substreams."
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "228-231,245",
+     "note": "fallback = choice among first 8 candidates, not the plain rule"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "377-383",
+     "note": "fractional llm_agents draws from the model rng"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "282-289,322-325",
+     "note": "harness drawn off-sequence"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "The harness placebo (p=0.5 and p=1.0) and explicit llm_agents=False were byte-identical to the plain run in 5 of 5 seeds. Turning the LLM tier on with zero effect was not: with an always-failing backend, every decision fell back (llm 0, fallback 425 for seed 1), yet the run diverged from plain in 5 of 5 seeds (seed 1 final index 0.922 vs 0.882). The fallback is not the plain rule, and llm_agents=0.5 also consumes model-rng draws, so plain-vs-LLM comparisons at a seed confound the treatment with a different decision rule and random path.",
+   "recommendation": "Make the LLM fallback call exactly the plain rule (`rng.choice(empties)` over the same set), and draw LLM membership from a dedicated substream. Add a test: an always-failing backend reproduces the plain run byte for byte."
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "ports/rust/README.md",
+     "lines": "53-56",
+     "note": "ports claim internal determinism only"
+    }
+   ],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here. The Rust port README states that only internal determinism is claimed, not a cross-language bit match.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "163-167",
+     "note": "(same/total) >= threshold"
+    }
+   ],
+   "probe": null,
+   "observation": "The only threshold test compares a fresh ratio of small integers with a parameter, not an accumulated value. Both sides are correctly rounded, so boundary cases such as 4/8 vs 0.5 resolve as written.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "354-371",
+     "note": "index summed in population-list order"
+    }
+   ],
+   "probe": null,
+   "observation": "The aggregate is summed in list order, which does not depend on the activation order.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "309-310",
+     "note": "int(round(...)) for agent and minority counts"
+    }
+   ],
+   "probe": null,
+   "observation": "The only integer rounding is in the agent and minority counts at construction (Python round-half-even, off by at most one agent). The rules use integer counts and float fractions, with no truncation.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "164-166,234-238,369-371,393-395",
+     "note": "every ratio guards a zero denominator"
+    }
+   ],
+   "probe": null,
+   "observation": "Every ratio guards an empty denominator with an explicit convention (content, 1.0, omitted from the mean, 0.0).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "280",
+     "note": "Grid(..., torus=True) hard-coded"
+    },
+    {
+     "path": "ports/rust/README.md",
+     "lines": "58",
+     "note": "'30x30 torus' stated in the Rust README only"
+    }
+   ],
+   "probe": null,
+   "observation": "The boundary is a torus, hard-coded and not a parameter. The model's own docs do not state it (only the Rust port README does), and it could not be compared with a grounded statement of Schelling's boundary.",
+   "recommendation": "Expose torus/bounded as a parameter and state the choice, and its relation to the source, in the model description."
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "327",
+     "note": "Moore locale with the `radius` parameter"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "363",
+     "note": "index hard-codes radius=1, moore=True"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "Agents use a Moore neighbourhood of the `radius` parameter, excluding self. The segregation index always uses radius 1, so with radius=2 it reports a different neighbourhood than the rule (see E-OUT-06). A comparison with Schelling's own neighbourhood was not tested (not grounded in the repo).",
+   "recommendation": "Compute the index over the model's `radius` and document the neighbourhood against the source."
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "134-135",
+     "note": "census.move_to passes any cell"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "42-48",
+     "note": "Grid.move checks occupancy only: no bounds, wrap or radius"
+    }
+   ],
+   "probe": "probes/schelling_movement.py",
+   "observation": "On the rule path every executed move stayed within move_radius (0 of 1183 beyond). The capability itself does not validate: move_to((999,999)) and move_to((-3,-3)) were accepted, leaving the agent at an off-grid key that other agents cannot see. A move to an in-bounds cell beyond move_radius was also accepted. Only occupied cells are refused. The LLM path is protected because request_choice returns only a listed option.",
+   "recommendation": "Have NeighbourCensus.move_to (or Grid.move) refuse cells that are not in empty_cells(), and wrap or reject off-grid coordinates."
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "42-51",
+     "note": "move updates both maps"
+    }
+   ],
+   "probe": "probes/schelling_movement.py",
+   "observation": "After 40 ticks (seeds 0-4) occupancy equalled the agent count (720), positions were unique and in bounds, and every occupant matched its agent. There are no removals in Schelling. Off-grid moves are possible only through direct misuse (E-SPC-03).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "95-115",
+     "note": "candidate_social_counts reads occupancy around each empty cell within move_radius"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "414-421",
+     "note": "documented in the leak ledger"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "A plain agent observes only kind counts within its radius and nearby empty cells. The LLM agent also receives prospective same-kind fractions around up to 8 empty cells within move_radius 6, which is information from up to radius 7. This widening is deliberate and documented in the leak ledger, but it is a different information set from the plain agent's.",
+   "recommendation": "Record the LLM agent's information set (move_radius + obs radius) in the model description and in any LLM-vs-plain comparison."
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "69-135",
+     "note": "census returns counts and cells only"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "60-75",
+     "note": "test that no neighbour object is returned"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "406-412",
+     "note": "reflection reach documented"
+    }
+   ],
+   "probe": null,
+   "observation": "The census exposes only integer counts and cells, and the test pins the public surface. Reflection into `census._locale` is a documented, accepted ceiling for trusted plain agents.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ReproductionIntegration/10-plan-schelling.md",
+     "lines": "18-22",
+     "note": "Schelling has no wealth, budget, output or profit"
+    }
+   ],
+   "probe": null,
+   "observation": "No conserved resources or money in the model.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "317-321",
+     "note": "aid = construction index"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "26-27",
+     "note": "id()-keyed position map"
+    }
+   ],
+   "probe": null,
+   "observation": "Agent ids are the construction index, and none is recycled (no deaths). The id()-keyed grid map is safe because no agent is ever removed in Schelling.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "44-46",
+     "note": "module-level sentinel is immutable"
+    }
+   ],
+   "probe": null,
+   "observation": "No mutable default arguments or shared containers between agents.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "not-tested",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "265-268,317-318",
+     "note": "two kinds, equal shares, one threshold for all"
+    }
+   ],
+   "probe": null,
+   "observation": "Agents are homogeneous in threshold and split into two equal kinds. The repo holds no grounded statement of Schelling's population composition to compare against.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-94",
+     "note": "baseline before first step, then record after each step"
+    }
+   ],
+   "probe": null,
+   "observation": "Collectors run after each full tick, plus a tick-0 baseline.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-44",
+     "note": "claims are about the converged final state"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "No time-averaged long-run statistic is reported. Claims concern the end state, which is converged by tick 40 (unhappy is 0 or near 0).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-30,41-44",
+     "note": "emergent result asserted for seed 42 only"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "95-103",
+     "note": "summary printed for one seed"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "The emergent result is asserted and reported for one seed (42), with no rule for the number of replications. The probe found the default-threshold assertions hold in 20 of 20 seeds, so the result is robust, but the practice is a single run.",
+   "recommendation": "Assert the target patterns over a stated number of seeds (for example 20) and report the distribution."
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "95-103",
+     "note": "point values only"
+    }
+   ],
+   "probe": null,
+   "observation": "Results are point values from one seed, with no dispersion or interval.",
+   "recommendation": "Report the mean and sd (or an interval) across seeds for the index and the unhappy count."
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "90-94",
+     "note": "run() records a tick-0 baseline on every call"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "run(10) then run(5) on one model gave 17 observations for 15 ticks; entries 10 and 11 are the duplicated baseline. Any caller that advances a model in chunks gets a series that is off by one per extra call.",
+   "recommendation": "Record the baseline only when ticks == 0 (or once per model), and test that len(series) == ticks + 1 after repeated run() calls."
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "354-371",
+     "note": "index excludes isolated agents and hard-codes radius 1"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "The index's denominator is the agents with at least one neighbour (documented), and the neighbourhood is fixed at radius 1. With radius=2, the reported index (radius 1) was 0.957-0.964 while the same index over the agents' own radius was 0.869-0.888 (5 seeds), so the metric measures a different population of neighbours than the rule it summarizes.",
+   "recommendation": "Compute the index over the model's `radius`, or report both, and report the share of isolated agents excluded."
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/TAXONOMY-agent-harness-experiments-across-ABMs.md",
+     "lines": "192",
+     "note": "a tolerance sweep is planned for the LLM tier only"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "No sensitivity analysis of the plain model was found: results are reported at threshold 0.55, density 0.8, move_radius 6. The audit's own sweep found the index still rises at thresholds 0.30 (0.50 to 0.72) and 0.375 (to 0.76). But the tested magnitudes (final > 0.85) hold in 20 of 20 seeds only at 0.55 and in 12 of 20 at 0.50.",
+   "recommendation": "Run and report at least OAT sweeps over threshold, density and move_radius, preferably a global design."
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "fail",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/TAXONOMY-agent-harness-experiments-across-ABMs.md",
+     "lines": "192",
+     "note": "a tolerance sweep is planned for the LLM tier only (shared with E-PAR-01: the only sensitivity design found)"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "There is no sensitivity design at all (E-PAR-01), so interactions (for example threshold x density) are not explored. [Evidence attached by the lead auditor, 2026-10-12: the row derives from E-PAR-01.]",
+   "recommendation": "Use a factorial or global design over threshold, density and move_radius."
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "229-230",
+     "note": "8-option cap"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "363",
+     "note": "radius=1 in the metric"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "315",
+     "note": "num_types clamp 2..10"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "240",
+     "note": "prompt mode from the BATTERY_PROMPT_MODE env var"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "The core rule parameters are named. Behaviour-relevant literals remain: the 8-option cap (with the scan order, it makes fallback moves 99.3% westward), the metric's radius 1, and the num_types clamp. An environment variable also selects the LLM prompt without being a parameter.",
+   "recommendation": "Promote the option cap and the metric radius to parameters (or derive them), and pass the prompt mode as a model parameter that is recorded."
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "279-289,315",
+     "note": "only seed, threshold, num_types, harness flags stored"
+    }
+   ],
+   "probe": "probes/schelling_determinism.py",
+   "observation": "The model keeps seed, threshold and num_types, but not density, minority_share, radius or move_radius. Its output carries no parameter set and no code version.",
+   "recommendation": "Store the full constructor parameter set (and the code version) on the model, and emit it with the series."
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "253-259",
+     "note": "'Parameters mirror the classic setup' with no source"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "263-270",
+     "note": "defaults"
+    }
+   ],
+   "probe": null,
+   "observation": "Defaults (density 0.8, threshold 0.55, move_radius 6, 30x30) are said to 'mirror the classic setup' but have no stated source or argument, and the 'mild' threshold is above a majority (E-VAL-03).",
+   "recommendation": "Give each default a source or a reason."
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-84",
+     "note": "emergent, determinism and POLA tests only"
+    },
+    {
+     "path": "tests/test_schelling_llm.py",
+     "lines": "22-75",
+     "note": "LLM-tier contract tests"
+    }
+   ],
+   "probe": null,
+   "observation": "No test checks happy() or step() against a hand-computed case (a fixed small grid with known counts, threshold boundary, an isolated agent, a move to an empty cell). Rule correctness is inferred only from the emergent outcome.",
+   "recommendation": "Add rule-level tests on a hand-built grid: same/other counts, the threshold boundary (>=), the isolation convention, and the move target set."
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "36-48",
+     "note": "place/move refuse an occupied cell"
+    }
+   ],
+   "probe": "probes/schelling_movement.py",
+   "observation": "The core refuses double occupancy at runtime. Nothing asserts bounds or the move radius, and no test asserts occupancy invariants after a run (the probe found them holding).",
+   "recommendation": "Add an invariant test (unique, in-bounds positions; occupancy == population) and a runtime bounds check in move."
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "viz/samples/python-schelling.trace.json",
+     "lines": "-",
+     "note": "traces from six substrates"
+    },
+    {
+     "path": "ports/rust/README.md",
+     "lines": "53-61",
+     "note": "qualitative expected results; internal determinism only"
+    }
+   ],
+   "probe": null,
+   "observation": "Six ports emit Schelling traces, and the Rust README states the comparison standard (qualitative, internal determinism). No automated docking test compares the Python model with a port or with the original, distributionally.",
+   "recommendation": "Add a docking test that compares the index distributions across ports (for example a KS test over seeds)."
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-44",
+     "note": "asserts known qualitative results and exact determinism"
+    }
+   ],
+   "probe": null,
+   "observation": "The tests assert known results (rise > 0.30, final > 0.85, unhappiness falls) and exact repeatability, not just that the code runs.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "385-403",
+     "note": "fallbacks counted; H4 detector"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "228-231,245",
+     "note": "fallback behaviour differs from the plain rule"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "LLM failures are counted (fallback_decisions) and assert_llm_ran detects an all-fallback run. But the substituted behaviour is not the documented 'random default' over the legal set: it is a directionally biased choice among the first 8 candidates, so an all-fallback run looks like a valid plain-rule baseline when it is not.",
+   "recommendation": "Make the fallback identical to the plain rule and test that an all-fallback run equals the plain run."
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-44",
+     "note": "named stylized fact"
+    }
+   ],
+   "probe": null,
+   "observation": "The model is confronted with its named stylized fact (segregation emerges and unhappiness falls). There is no empirical data, as fits a classic thought-experiment model.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver. Nothing is calibrated.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "3-7",
+     "note": "'a threshold well below a majority'"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "267",
+     "note": "default threshold 0.55"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "27",
+     "note": "'a mild same-kind preference'"
+    },
+    {
+     "path": "ports/rust/README.md",
+     "lines": "58",
+     "note": "'mild ... (0.55)'"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "The docs claim the result for a 'mild' preference 'well below a majority', but the default and tested threshold is 0.55, above a majority. The audit's sweep supports a weaker version: the index rises at 0.30 and 0.375 (to about 0.72 and 0.76), but the tested magnitude (final > 0.85) holds only from 0.50 up.",
+   "recommendation": "Either test and report the result at a sub-majority threshold, or reword the claim to match the tested range."
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "ports/rust/README.md",
+     "lines": "53-56",
+     "note": "standard stated: qualitative / internal determinism"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "5-9",
+     "note": "'the CLASSIC emergent result' with no standard named"
+    }
+   ],
+   "probe": null,
+   "observation": "The Rust README names the replication standard (qualitative relational alignment, internal determinism). The Python model and tests claim the 'classic emergent result' without saying which standard they meet.",
+   "recommendation": "State the standard (relational alignment of the index trajectory) in the model docs and tests."
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "253-403",
+     "note": "no I/O in the model"
+    }
+   ],
+   "probe": null,
+   "observation": "Model logic contains no display or file I/O. (The LLM path reads an environment variable for prompt mode; see E-PAR-03.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "44-46",
+     "note": "only module state is an immutable sentinel"
+    }
+   ],
+   "probe": "probes/schelling_determinism.py",
+   "observation": "Models built back to back in one process gave the same digests as a fresh process for all three configurations.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "41",
+     "note": "sys.path.insert(repo root)"
+    },
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "16",
+     "note": "same in the test"
+    }
+   ],
+   "probe": null,
+   "observation": "The model module inserts the repository root into sys.path at import, so which `baseagent` is imported depends on the file location rather than the installed package.",
+   "recommendation": "Rely on the installed package or a test-runner rootdir instead of sys.path insertion in library code."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "240",
+     "note": "prompt mode from env var"
+    }
+   ],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here. Note for that audit: the model chooses the prompt variant from BATTERY_PROMPT_MODE without recording it.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "49-64",
+     "note": "shared prompt builder"
+    },
+    {
+     "path": "models/schelling.py",
+     "lines": "219-250",
+     "note": "options and fractions"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "The rendered prompts (probe samples) carry only the STAY option and up to 8 move options with pre-computed same-kind fractions: no other agents' identities or parameters. They do instruct 'Pick the option with the highest same-kind fraction', a behavioural cue the plain rule (a random empty cell) does not follow. They also draw on a wider window than the plain agent's (E-AGT-01), and the options are the first 8 in scan order, so they are spatially biased.",
+   "recommendation": "Document the prompt's instruction as part of the treatment, sample the options uniformly from all empties, and record the information set given to the LLM."
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "248-249,385-395",
+     "note": "decided_by recorded; llm vs fallback counted separately"
+    }
+   ],
+   "probe": "probes/schelling_parity.py",
+   "observation": "Fallbacks are labelled and counted apart from LLM decisions (all-failing backend: llm_decisions 0, fallback_decisions 425). Whether the fallback equals the plain rule is a separate defect (E-RNG-04, E-VER-05).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "249",
+     "note": "decide_reason kept per agent"
+    }
+   ],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "95-103",
+     "note": "outputs are the segregation index and unhappy count"
+    }
+   ],
+   "probe": null,
+   "observation": "No scaling or distribution-law claim. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_schelling.py",
+     "lines": "22-30,95-103",
+     "note": "point values from one seed"
+    }
+   ],
+   "probe": null,
+   "observation": "No interval or test is reported; single-seed reporting is scored under E-OUT-03/04. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ABMBestPracticesAudit/data/probes/schelling_series_threshold.json",
+     "note": "20 seeds per threshold; final segregation sd 0.0074 at 0.55"
+    }
+   ],
+   "probe": "probes/schelling_series_threshold.py",
+   "observation": "Across 20 seeds the final segregation index is tightly concentrated at every threshold from 0.3 to 0.55, and every run ends with no unhappy agents at 200 ticks; no run ends in a different state. Scope: 30x30, density 0.8, radius 1. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  }
+ ],
+ "probes": [
+  {
+   "id": "schelling_activation",
+   "script": "probes/schelling_activation.py",
+   "output": "data/probes/schelling_activation.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/schelling_activation.py",
+   "summary": "RandomActivation vs fixed and reversed order, 20 seeds x 40 ticks: no order effect (final index 0.913 vs 0.915, t=-0.62)."
+  },
+  {
+   "id": "schelling_determinism",
+   "script": "probes/schelling_determinism.py",
+   "output": "data/probes/schelling_determinism.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/schelling_determinism.py",
+   "summary": "Identical digests twice in one process, in fresh processes under PYTHONHASHSEED 0 and 4242, and after other models ran; the output carries no seed or parameters beyond seed/threshold/num_types."
+  },
+  {
+   "id": "schelling_movement",
+   "script": "probes/schelling_movement.py",
+   "output": "data/probes/schelling_movement.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/schelling_movement.py",
+   "summary": "move_to accepts off-grid and beyond-radius cells (only occupied cells are refused); the rule path never exceeds move_radius (0/1183); occupancy invariants hold after runs."
+  },
+  {
+   "id": "schelling_parity",
+   "script": "probes/schelling_parity.py",
+   "output": "data/probes/schelling_parity.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/schelling_parity.py",
+   "summary": "Harness placebo byte-identical (5/5); an all-fallback LLM run is not (0/5); fallback moves go west 99.3% of the time (first-8 truncation); prompt samples recorded."
+  },
+  {
+   "id": "schelling_series_threshold",
+   "script": "probes/schelling_series_threshold.py",
+   "output": "data/probes/schelling_series_threshold.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/schelling_series_threshold.py",
+   "summary": "Repeated run() duplicates the baseline (17 obs for 15 ticks); a threshold sweep shows a rise at 0.30-0.375 but the tested >0.85 only at >=0.5; the radius-1 metric diverges from the radius-2 rule."
+  }
+ ]
+}

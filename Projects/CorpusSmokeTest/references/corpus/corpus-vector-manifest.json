@@ -1,0 +1,23 @@
+{
+  "artifact_type": "source-corpus-vectors",
+  "schema_version": "0.1",
+  "project": "CorpusSmokeTest",
+  "embedder": {
+    "library": "fastembed",
+    "model_id": "BAAI/bge-small-en-v1.5",
+    "dim": 384,
+    "normalized": true,
+    "method": "dense-neural-local-offline"
+  },
+  "chunking": {
+    "words_per_chunk": 200,
+    "overlap_words": 30,
+    "min_chars": 40
+  },
+  "counts": {
+    "sources": 1,
+    "chunks": 3
+  },
+  "ceiling_banner": "A green vector build certifies STRUCTURE, not truth. Semantic retrieval here is NAVIGATION, not evidence; a chunk never anchors a claim or citation and must be re-verified against the page text and the real source. Vectors are computed by a real local embedder, never model-authored. Extraction != verification (some chunks are OCR). Absence of a chunk != absence of a source.",
+  "chunks_sha256": "8b2e65ed7e353cae70b59e690e611605cfc4861f2d6287779a5e7ed7371da73c"
+}

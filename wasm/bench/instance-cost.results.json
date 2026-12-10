@@ -1,0 +1,98 @@
+{
+  "node": "v23.7.0",
+  "generated": "2026-10-02",
+  "flags": "--expose-gc --no-maglev",
+  "component": "inguest/<lang>/transpiled/schelling (model-guest proxy)",
+  "declared": {
+    "c": {
+      "initial_pages": 2,
+      "initial_mib": 0.125
+    },
+    "rust": {
+      "initial_pages": 17,
+      "initial_mib": 1.063
+    }
+  },
+  "rows": [
+    {
+      "lang": "c",
+      "n": 1,
+      "held": 1,
+      "instantiate_ms_median": 3.66,
+      "instantiate_ms_p95": 3.66,
+      "external_plus_arraybuffers_mib_per_instance": 0,
+      "rss_mib_per_instance": 0.094,
+      "heap_used_mib_per_instance": 0.003
+    },
+    {
+      "lang": "c",
+      "n": 10,
+      "held": 10,
+      "instantiate_ms_median": 3.512,
+      "instantiate_ms_p95": 4.398,
+      "external_plus_arraybuffers_mib_per_instance": 0.113,
+      "rss_mib_per_instance": 0.275,
+      "heap_used_mib_per_instance": 0.14
+    },
+    {
+      "lang": "c",
+      "n": 100,
+      "held": 100,
+      "instantiate_ms_median": 3.367,
+      "instantiate_ms_p95": 4.195,
+      "external_plus_arraybuffers_mib_per_instance": 0.124,
+      "rss_mib_per_instance": 0.23,
+      "heap_used_mib_per_instance": 0.128
+    },
+    {
+      "lang": "c",
+      "n": 500,
+      "held": 500,
+      "instantiate_ms_median": 3.355,
+      "instantiate_ms_p95": 3.628,
+      "external_plus_arraybuffers_mib_per_instance": 0.125,
+      "rss_mib_per_instance": 0.193,
+      "heap_used_mib_per_instance": 0.127
+    },
+    {
+      "lang": "rust",
+      "n": 1,
+      "held": 1,
+      "instantiate_ms_median": 3.751,
+      "instantiate_ms_p95": 3.751,
+      "external_plus_arraybuffers_mib_per_instance": 0,
+      "rss_mib_per_instance": 0.047,
+      "heap_used_mib_per_instance": 0.003
+    },
+    {
+      "lang": "rust",
+      "n": 10,
+      "held": 10,
+      "instantiate_ms_median": 3.724,
+      "instantiate_ms_p95": 4.838,
+      "external_plus_arraybuffers_mib_per_instance": 0.956,
+      "rss_mib_per_instance": 0.291,
+      "heap_used_mib_per_instance": 0.147
+    },
+    {
+      "lang": "rust",
+      "n": 100,
+      "held": 100,
+      "instantiate_ms_median": 3.496,
+      "instantiate_ms_p95": 4.787,
+      "external_plus_arraybuffers_mib_per_instance": 1.052,
+      "rss_mib_per_instance": 0.245,
+      "heap_used_mib_per_instance": 0.136
+    },
+    {
+      "lang": "rust",
+      "n": 500,
+      "held": 500,
+      "instantiate_ms_median": 3.645,
+      "instantiate_ms_p95": 4.716,
+      "external_plus_arraybuffers_mib_per_instance": 1.06,
+      "rss_mib_per_instance": 0.194,
+      "heap_used_mib_per_instance": 0.133
+    }
+  ]
+}

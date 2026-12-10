@@ -1,0 +1,32 @@
+{
+  "id": "table5",
+  "number": 5,
+  "caption": "Table 5: Symmetric-market efficiency with and without the no-loss rule.",
+  "alignments": ["left", "center", "center", "center", "center"],
+  "latex_colspec": "lcccc",
+  "headers": [
+    [
+      {"text": "", "colspan": 1, "align": "left"},
+      {"text": "Efficiency", "colspan": 3, "align": "center", "cmidrule": [2, 4]},
+      {"text": "", "colspan": 1, "align": "center"}
+    ],
+    [
+      {"text": "Agent", "align": "left"},
+      {"text": "With the rule (%)", "align": "center"},
+      {"text": "Without the rule (%)", "align": "center"},
+      {"text": "Drop (points)", "align": "center"},
+      {"text": "Trades with a loss, without the rule (%)", "align": "center"}
+    ]
+  ],
+  "rows": [
+    ["Gemma", "95.8", "92.2", "3.6", "0.1"],
+    ["Gemini", "92.8", "89.3", "3.4", "5.1"],
+    ["Jev", "90.1", "85.6", "4.5", "8.8"],
+    ["Luna", "89.2", "67.5", "21.7", "24.5"],
+    ["GPT-4o-mini", "89.2", "7.8", "81.4", "55.8"]
+  ],
+  "footer_rows": [
+    ["Zero-intelligence traders", "95.2", "7.4", "87.9", "81.2"]
+  ],
+  "note": "Drops are computed from unrounded efficiencies. Without the rule, the last row is the unconstrained random trader (Table 2), which picks from all prices."
+}

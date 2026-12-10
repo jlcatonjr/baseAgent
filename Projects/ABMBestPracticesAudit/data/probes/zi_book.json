@@ -1,0 +1,19 @@
+{
+ "probe": "zi_book",
+ "seeds": 20,
+ "periods": 25,
+ "counts": {
+  "submissions": 1833373,
+  "crossed_book": 0,
+  "standing_owner_inactive": 0,
+  "standing_owner_filled": 0,
+  "wrong_side": 0,
+  "exec_not_at_standing": 0,
+  "repost_while_standing": 193154,
+  "repost_improves": 3998,
+  "repost_ignored": 188528,
+  "repost_crosses": 628,
+  "ignored_submissions": 1792378,
+  "double_fill": 0
+ }
+}

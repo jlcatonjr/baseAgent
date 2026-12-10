@@ -1,0 +1,21 @@
+digraph G3 {
+  rankdir=LR; compound=true; labelloc=t; fontname="Helvetica"; fontsize=16;
+  label="G3 — Capability enforcement flow (where each security component bites)";
+  node [shape=box style="rounded,filled" fillcolor=white fontname="Helvetica" fontsize=11];
+  subgraph cluster_SBX {
+    label="Layer B / C sandbox boundary (agent cannot escape)";
+    style=filled; color="#e0e0e0"; fontname="Helvetica-Bold";
+    AGENT [label="Modeled agent code\n(no ambient authority)"];
+    HANDLE [label="WIT resource handle\nthe CAPABILITY, not the model\n(unforgeable on Route W)"];
+  }
+  MGR [label="Capability-Manager component\nsole importer of the model — IF wired for\ncomplete mediation (verify per composition)\nauthorizer / caveat evaluator" fillcolor="#e6f4ea"];
+  CAVEAT [label="Caveat token = policy DATA\n+ revocation set" shape=note fillcolor="#fff3c4"];
+  MODEL [label="Underlying model backend / LLM" fillcolor="#fbcfc9"];
+  AGENT -> HANDLE [label="holds only what its\nWIT world imports" fontsize=9];
+  HANDLE -> MGR [label="ask(prompt) — own/borrow" fontsize=9];
+  MGR -> CAVEAT [label="per call: verify + inject facts" fontsize=9];
+  CAVEAT -> MGR [label="allow / DENY\n(attenuation, budget, call-time revoke)" fontsize=9];
+  MGR -> MODEL [label="iff ALLOW" fontsize=9];
+  MODEL -> MGR [label="completion" fontsize=9];
+  MGR -> AGENT [label="result (never the model object)" fontsize=9];
+}

@@ -1,0 +1,786 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "serve/schemas/gateway-config-agentteams-extension.schema.json",
+  "title": "baseagent.gateway-backend.agentteams/v1",
+  "description": "Closed additive schema (v1-rev2) for sessions[i].backend when kind == 'agentteams' in baseAgent's unpackaged serve/gateway_config.py, plus the reply_meta_extension reference shape in $defs. Uses only the Draft 2020-12 keyword and regex subset enforced by baseagent/checks/_schema.py; all fields are explicit with no silent defaults.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "runner_config",
+        "runner_config_sha256",
+        "reservation_multiplier"
+      ],
+      "properties": {
+        "kind": {
+          "const": "agentteams"
+        },
+        "runner_config": {
+          "$ref": "#/$defs/rel_path",
+          "description": "Relative path (anchored to gateway config parent dir) to a baseagent.agentteams-runner/v1 JSON file. Must also satisfy allow_orchestrator_ask_tool == false in gateway mode."
+        },
+        "runner_config_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "Pinned lowercase hex SHA-256 of the runner_config file bytes."
+        },
+        "reservation_multiplier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Gateway pre-call spend multiplier (reserves M * call_cost_microusd). Semantic rule: must be >= runner_config.caps.max_internal_calls."
+        },
+        "secret_id": {
+          "$ref": "#/$defs/plain_name",
+          "description": "Optional override logical secret id resolved via SystemdCredsProvider; takes precedence over runner_config.inner_backend.secret_id. Semantic rule requires secret_id here or in runner_config.inner_backend and top-level 'secrets' in gateway config when inner_backend.kind == 'sealed'."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "runner_config",
+        "reservation_multiplier"
+      ],
+      "properties": {
+        "kind": {
+          "const": "agentteams"
+        },
+        "runner_config": {
+          "$ref": "#/$defs/agentteams_runner"
+        },
+        "reservation_multiplier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Gateway pre-call spend multiplier (reserves M * call_cost_microusd). Semantic rule: must be >= runner_config.caps.max_internal_calls."
+        },
+        "secret_id": {
+          "$ref": "#/$defs/plain_name",
+          "description": "Optional override logical secret id resolved via SystemdCredsProvider; takes precedence over runner_config.inner_backend.secret_id. Semantic rule requires secret_id here or in runner_config.inner_backend and top-level 'secrets' in gateway config when inner_backend.kind == 'sealed'."
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "plain_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9._-]+)*$",
+      "not": {
+        "pattern": "(^|/)\\.[^/]*"
+      }
+    },
+    "chat_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "slug",
+        "max_tokens"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "temperature": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 2
+        },
+        "top_p": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "frequency_penalty": {
+          "type": ["number", "null"],
+          "minimum": -2,
+          "maximum": 2
+        },
+        "presence_penalty": {
+          "type": ["number", "null"],
+          "minimum": -2,
+          "maximum": 2
+        },
+        "top_k": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "min_p": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reasoning": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "effort": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                "max_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "seed_policy": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule"
+              ],
+              "properties": {
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "call-identity-v1",
+                    "call-identity-v1-int31"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "scripted_turn": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "content",
+            "tool_calls"
+          ],
+          "properties": {
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tool_calls": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name",
+                  "arguments"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "arguments": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "cut_source": {
+      "type": "string",
+      "pattern": "^(instructions|agent:[a-z0-9][a-z0-9-]{0,63})$"
+    },
+    "cut_class": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "M"
+      ]
+    },
+    "cut": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kind",
+            "section_id",
+            "sha256",
+            "class",
+            "reason"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/cut_source"
+            },
+            "kind": {
+              "const": "section"
+            },
+            "section_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "class": {
+              "$ref": "#/$defs/cut_class"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kind",
+            "start",
+            "end",
+            "sha256",
+            "class",
+            "reason"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/cut_source"
+            },
+            "kind": {
+              "const": "span"
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1
+            },
+            "end": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "class": {
+              "$ref": "#/$defs/cut_class"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kind",
+            "sha256",
+            "class",
+            "reason"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "pattern": "^agent:[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "kind": {
+              "const": "agent-body"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "class": {
+              "$ref": "#/$defs/cut_class"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "agentteams_runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Gateway inline equivalent of baseagent.agentteams-runner/v1; locks allow_orchestrator_ask_tool to false because baseagent-gateway/v1 carries no tools field.",
+      "required": [
+        "schema",
+        "mode",
+        "team",
+        "caps",
+        "accounting",
+        "inner_backend",
+        "data_framing"
+      ],
+      "properties": {
+        "schema": {
+          "const": "baseagent.agentteams-runner/v1"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "one",
+            "clones",
+            "clones-delib",
+            "team-voluntary",
+            "team-delib"
+          ]
+        },
+        "team": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "render_dir",
+            "sha256sums_sha256",
+            "environment",
+            "orchestrator",
+            "delegates",
+            "include_skills",
+            "include_references",
+            "cuts",
+            "contract",
+            "require_routing_closure"
+          ],
+          "properties": {
+            "render_dir": {
+              "$ref": "#/$defs/rel_path"
+            },
+            "sha256sums_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "non-repo",
+                "filtered-profile"
+              ]
+            },
+            "orchestrator": {
+              "$ref": "#/$defs/slug"
+            },
+            "delegates": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/slug"
+              }
+            },
+            "include_skills": {
+              "type": "boolean"
+            },
+            "include_references": {
+              "type": "boolean"
+            },
+            "cuts": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/cut"
+              }
+            },
+            "contract": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "sha256"
+                  ],
+                  "properties": {
+                    "path": {
+                      "$ref": "#/$defs/rel_path"
+                    },
+                    "sha256": {
+                      "$ref": "#/$defs/sha256"
+                    }
+                  }
+                }
+              ]
+            },
+            "require_routing_closure": {
+              "type": "boolean"
+            }
+          }
+        },
+        "deliberation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "critics_per_turn",
+            "selector"
+          ],
+          "properties": {
+            "critics_per_turn": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "selector": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "fixed_delegates"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "fixed"
+                    },
+                    "fixed_delegates": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 3,
+                      "uniqueItems": true,
+                      "items": {
+                        "$ref": "#/$defs/slug"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "catalog_path",
+                    "catalog_sha256",
+                    "max_specialists",
+                    "max_skills"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "catalog-enum-v1"
+                    },
+                    "catalog_path": {
+                      "$ref": "#/$defs/rel_path"
+                    },
+                    "catalog_sha256": {
+                      "$ref": "#/$defs/sha256"
+                    },
+                    "max_specialists": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "max_skills": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "caps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deadline_s",
+            "delegation_reserve_s",
+            "max_depth",
+            "max_children",
+            "max_internal_calls",
+            "per_request_tokens",
+            "provider_retries"
+          ],
+          "properties": {
+            "deadline_s": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 240
+            },
+            "delegation_reserve_s": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "max_depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "max_children": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "max_internal_calls": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "per_request_tokens": {
+              "type": "integer",
+              "minimum": 256,
+              "maximum": 200000
+            },
+            "provider_retries": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          }
+        },
+        "accounting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "budget_unit",
+            "record_internal_transcripts",
+            "dedup_inflight"
+          ],
+          "properties": {
+            "budget_unit": {
+              "const": "decision"
+            },
+            "record_internal_transcripts": {
+              "type": "boolean"
+            },
+            "transcript_dir": {
+              "$ref": "#/$defs/rel_path"
+            },
+            "dedup_inflight": {
+              "const": false
+            }
+          }
+        },
+        "inner_backend": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "profile",
+                "backend_kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "sealed"
+                },
+                "profile": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/rel_path"
+                    },
+                    {
+                      "$ref": "#/$defs/chat_profile"
+                    }
+                  ]
+                },
+                "backend_kind": {
+                  "const": "chat"
+                },
+                "secret_id": {
+                  "$ref": "#/$defs/plain_name"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "replies"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "scripted"
+                },
+                "replies": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/scripted_turn"
+                  }
+                },
+                "meta": {
+                  "type": "object"
+                }
+              }
+            }
+          ]
+        },
+        "data_framing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state_tag",
+            "delegates_have_tools",
+            "allow_orchestrator_ask_tool",
+            "final_output_contract"
+          ],
+          "properties": {
+            "state_tag": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+            },
+            "delegates_have_tools": {
+              "const": false
+            },
+            "allow_orchestrator_ask_tool": {
+              "const": false
+            },
+            "final_output_contract": {
+              "type": "string",
+              "enum": [
+                "strict-int",
+                "strict-index",
+                "raw"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "reply_meta_extension": {
+      "type": "object",
+      "description": "Companion reference shape for additive JSON-plain Reply.meta fields emitted by AgentTeamsRunnerBackend alongside openrouter.py's standard Reply.meta fields (prompt_tokens, completion_tokens, reasoning_tokens, optional cached_prompt_tokens, cost, reasoning_present, usage_invalid). Unreported or invalid numeric fields are OMITTED (never null or 0) per openrouter.py:27-32 so spend.py and llm_gateway.py fallbacks keep working. additionalProperties stays true for transport/provider metadata (generation_id, provider, seed).",
+      "additionalProperties": true,
+      "required": [
+        "team_profile_sha256",
+        "runner_mode",
+        "internal_calls",
+        "delegations",
+        "delegate_roles",
+        "reasoning_present"
+      ],
+      "properties": {
+        "team_profile_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "runner_mode": {
+          "type": "string",
+          "enum": [
+            "one",
+            "clones",
+            "clones-delib",
+            "team-voluntary",
+            "team-delib"
+          ]
+        },
+        "internal_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "delegations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "delegate_roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        },
+        "internal_transcript_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completion_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reasoning_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cached_prompt_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reasoning_present": {
+          "type": "boolean"
+        },
+        "usage_invalid": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

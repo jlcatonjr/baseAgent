@@ -1,0 +1,103 @@
+% References added for the T5-3 companion report (REPORT-draft.md in this folder).
+% Every entry below was verified on 2026-10-13 by fetching the source named in its `url`
+% (or, for the software entry, by `git` in this repository). The `note` field says what was
+% checked. Entries the report cites from other bibliographies stay in those files.
+
+@techreport{CliffBruten1997HPL9791,
+  author      = {Cliff, Dave and Bruten, Janet},
+  title       = {Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments},
+  institution = {Hewlett-Packard Laboratories},
+  type        = {Technical Report},
+  number      = {HPL-97-91},
+  year        = {1997},
+  month       = aug,
+  url         = {https://www.hpl.hp.com/techreports/97/HPL-97-91.html},
+  urldate     = {2026-10-13},
+  note        = {VERIFIED 2026-10-13 against HP Labs' own technical-report page for HPL-97-91. The live
+                 host did not respond, so the page was read from the Internet Archive's captures:
+                 http://web.archive.org/web/19980209020043/http://www.hpl.hp.com:80/techreports/97/HPL-97-91.html
+                 (captured 1998-02-09) and
+                 http://web.archive.org/web/20220123131627/https://www.hpl.hp.com/techreports/97/HPL-97-91.html.
+                 The page gives the title as above, the authors as "Cliff, Dave; Bruten, Janet", the
+                 number HPL-97-91, the date 970811 (11 August 1997), 128 pages, and an abstract stating
+                 that "'zero-intelligence-plus' (ZIP) traders are introduced". The full-text PDF capture
+                 was truncated and could not be read, so no page of the report body was checked.
+                 Technical report, not peer-reviewed; no DOI.}
+}
+
+@software{CPython311Random,
+  author       = {{Python Software Foundation}},
+  title        = {{CPython}: \texttt{Modules/\_randommodule.c} and \texttt{Lib/random.py}},
+  version      = {3.11.15},
+  year         = {2026},
+  url          = {https://github.com/python/cpython/tree/v3.11.15},
+  urldate      = {2026-10-13},
+  note         = {VERIFIED 2026-10-13 via the GitHub API: refs/tags/v3.11.15 is an annotated tag
+                  (object 2323bfc729b041c43b1e5e4c5f18c548fc345323, tagger Pablo Galindo Salgado,
+                  2026-03-03, message "Python 3.11.15", PGP signature reported valid) pointing at commit
+                  2340a037f7450e70fccfe411e6531afb4d57a312. Both files return HTTP 200 at that tag
+                  (raw.githubusercontent.com/python/cpython/v3.11.15/...), and Include/patchlevel.h there
+                  defines PY_VERSION "3.11.15". At the tag, Lib/random.py defines seed(a, version=2), which
+                  appends a SHA-512 digest to str/bytes seeds, _randbelow_with_getrandbits and shuffle;
+                  Modules/_randommodule.c defines the Mersenne Twister genrand_uint32 and init_by_array.
+                  The year is the tag date.}
+}
+
+@misc{Python312WhatsNewSum,
+  author       = {{Python Software Foundation}},
+  title        = {What's New In Python 3.12: Other Language Changes},
+  howpublished = {Python 3 documentation},
+  year         = {2023},
+  url          = {https://docs.python.org/3/whatsnew/3.12.html},
+  urldate      = {2026-10-13},
+  note         = {VERIFIED 2026-10-13. The "Other Language Changes" section states: "sum() now uses
+                  Neumaier summation to improve accuracy and commutativity when summing floats or mixed
+                  ints and floats. (Contributed by Raymond Hettinger in gh-100425.)" The issue
+                  https://github.com/python/cpython/issues/100425 ("Improve accuracy of builtin sum() for
+                  float inputs", opened by rhettinger, closed 2022-12-22) proposes switching sum() of
+                  floats to Neumaier's compensated summation. Year is Python 3.12's release year.}
+}
+
+@misc{WG14N3220,
+  author       = {{ISO/IEC JTC1/SC22/WG14}},
+  editor       = {Meneide, JeanHeyd and Wiedijk, Freek},
+  title        = {{N3220}: Working Draft, {ISO/IEC} 9899 (Programming Languages --- {C}), {C2y}},
+  howpublished = {WG14 document N3220},
+  year         = {2024},
+  month        = feb,
+  url          = {https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf},
+  urldate      = {2026-10-13},
+  note         = {A WORKING DRAFT, not the published ISO standard. VERIFIED 2026-10-13: the WG14
+                  document log lists "N3220 2024/02/22 Meneide & Wiedijk, Working Draft, C2y"; the PDF's
+                  header reads "ISO/IEC 9899:2024 (en) — N3220 working draft". Section 6.5.1 (General,
+                  under 6.5 Expressions), paragraph 3: "Except as specified later, side effects and value
+                  computations of subexpressions are unsequenced."}
+}
+
+@misc{WG21N4950,
+  author       = {{ISO/IEC JTC1/SC22/WG21}},
+  editor       = {K{\"o}ppe, Thomas},
+  title        = {{N4950}: Working Draft, Standard for Programming Language {C++}},
+  howpublished = {WG21 document N4950},
+  year         = {2023},
+  month        = may,
+  url          = {https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf},
+  urldate      = {2026-10-13},
+  note         = {A WORKING DRAFT, not the published ISO standard. VERIFIED 2026-10-13: the PDF gives
+                  Document Number N4950, Date 2023-05-10, Revises N4944, title "Working Draft, Standard
+                  for Programming Language C++". Section 6.9.1 [intro.execution], paragraph 10: "Except
+                  where noted, evaluations of operands of individual operators and of subexpressions of
+                  individual expressions are unsequenced."}
+}
+
+@software{Caton2026baseAgentV021,
+  author       = {Caton, James},
+  title        = {{baseAgent}},
+  version      = {0.2.1},
+  year         = {2026},
+  url          = {https://github.com/jlcatonjr/baseAgent},
+  note         = {Private repository (the URL resolves only for its collaborators), as for the v0.1.0 entry. Tag v0.2.1, commit
+                  c420114626a2a96b83f2cbfa86d0888399293243 (committed 2026-10-13). VERIFIED 2026-10-13 with
+                  `git rev-parse "v0.2.1^{commit}"` in this repository. Not a CrossRef record; software has
+                  no DOI.}
+}

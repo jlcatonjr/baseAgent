@@ -1,0 +1,28 @@
+{
+ "format": "researchteam-pinned-copy/1",
+ "upstream": {
+  "repository": "jlcatonjr/agentteams",
+  "tag": "v1.4.5",
+  "commit": "5c2d1ac7e18bfbc7b1801f86428c67078c830659"
+ },
+ "entry": "term_index",
+ "files": [
+  {
+   "upstream_path": "agentteams/_term_text.py",
+   "local_path": "scripts/term-index-core/_term_text.py",
+   "sha256": "03808430b14fe3c33aa7ca145fc368b981e36c0731738a2612420c6bbd517506"
+  },
+  {
+   "upstream_path": "agentteams/term_index.py",
+   "local_path": "scripts/term-index-core/term_index.py",
+   "sha256": "c94e163b309072637737a7a69c5e3c833ee38b639b789378c0e4b36edae143b9"
+  }
+ ],
+ "data_files": [
+  {
+   "upstream_path": "LICENSE",
+   "local_path": "scripts/term-index-core/LICENSE",
+   "sha256": "3724643f977baef433bba6c8927d99c5af94b827a9c93013df18f2bc8a0ed082"
+  }
+ ]
+}

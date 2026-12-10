@@ -1,0 +1,149 @@
+{
+  "schema": "baseagent-battery-wave/v1",
+  "wave_id": "lean-2026-10-zi-rerun",
+  "description": "Rerun of the Lean wave's R1-min zi-informed pool (Jim, 2026-10-07; tmp/by-week/2026-W41/wave-lean-zi-diagnosis.plan.md decisions 8 and 11). In lean-2026-10 that pool ran 0/120: gpt-5-nano needs ~13 s per zi call (diagnosis 2026-10-06), so a 400-call cell (~5,200 s) overran the 3600 s watchdog. Same cells as lean-2026-10 r1min/zi-informed (gpt-5-nano x 12 substrates x seeds 0-9); cell_timeout_s 7200; hard cap $50; fresh out_root so the old pool's charged upper bounds do not count against this cap.",
+  "expected_cells": 120,
+  "estimate_usd": 25.0,
+  "cap_usd": 50,
+  "concurrency": 15,
+  "global_concurrency_limit": 20,
+  "ticks": 40,
+  "percell": 400,
+  "max_body_bytes": 32768,
+  "cell_timeout_s": 7200,
+  "maglev": false,
+  "runner_cmd": "wasmtime",
+  "shuffle": true,
+  "prompt_mode": "rich",
+  "metadata": true,
+  "metadata_note": "every live pool gets --metadata: X-OpenRouter-Metadata receipts (served provider, reported usage.cost, finish_reason, native_finish_reason, reasoning tokens) feed the cell_diagnostics.mjs row aggregates; the ledger books the reported usage.cost when present (a cell may exceed its U by at most one call's overshoot)",
+  "out_root": "experiments/results/inloop/wave-lean-2026-10-zi-rerun",
+  "substrate_sets_note": "r1min12: the 5 natives + the 7 in-guest substrates (no wasm-cmd, no python-askline), as in lean-2026-10 R1-min",
+  "substrate_sets": {
+    "r1min12": [
+      "c-native",
+      "cpp-native",
+      "rust-native",
+      "julia-native",
+      "endojs-native",
+      "c-wasm-inguest",
+      "cpp-wasm-inguest",
+      "rust-wasm-inguest",
+      "julia-wasm-inguest",
+      "python-wasm-inguest",
+      "js-guest",
+      "endojs-guest"
+    ]
+  },
+  "blocks": {
+    "zi-informed": {
+      "seam": "zi",
+      "contentless": false
+    }
+  },
+  "parts": [
+    {
+      "name": "r1min",
+      "substrates": "r1min12",
+      "blocks": [
+        "zi-informed"
+      ],
+      "models": [
+        "gpt-5-nano"
+      ],
+      "seeds": 10
+    }
+  ],
+  "accuracy_labels": {
+    "accuracy_source_by_kind": {
+      "native": "port-reported",
+      "wasm-cmd": "port-reported",
+      "wasm-inguest": "guest-reported",
+      "wasm-actuator": "host-computed"
+    },
+    "accuracy_basis_by_seam": {
+      "schelling": "rule-agreement (provisional; scoring rule pending Kevin/John)",
+      "sugarscape": "rule",
+      "zi": "take"
+    }
+  },
+  "gates": {
+    "g1_untracked_forbidden": [
+      "experiments/battery",
+      "wasm",
+      "ports"
+    ],
+    "g1_upstream_ref": "origin/main",
+    "g2_runtime_files_note": "every host/runner/engine/WASI-shim file whose sha256 a certification report records must match on disk; certified source paths (buildInfo.sources; natives: ports/<lang>) unchanged from the report's commit to HEAD",
+    "g3_deny_probes": [
+      {
+        "path": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/deny-probe.txt",
+        "required": true,
+        "covers": "wasm-inguest components on the node-jco host (test_inguest_deny_probe.mjs)",
+        "pass_patterns": [
+          "^ALL PASS",
+          "^# exit code: 0\\s*$"
+        ],
+        "paths": [
+          "wasm/harness",
+          "wasm/demo/decision-accuracy.mjs",
+          "experiments/battery/inguest_cell.mjs",
+          "experiments/battery/native_augmented_host.mjs",
+          "experiments/battery/env_safety.mjs",
+          "experiments/battery/compare_common.mjs",
+          "experiments/battery/test_inguest_deny_probe.mjs",
+          "wit-model",
+          "wasm/inguest*",
+          "wasm/*-inguest",
+          "wasm/probes/inguest*",
+          "wasm/allowlists",
+          "wasm/endojs/package.json",
+          "wasm/endojs/package-lock.json",
+          "wasm/scripts/build-inguest-*.sh",
+          "wasm/scripts/inguest-common.sh",
+          "wasm/scripts/lib.sh"
+        ]
+      },
+      {
+        "path": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/deny-probe.txt",
+        "required": true,
+        "covers": "wasm-cmd command modules under node:wasi and wasmtime (test_deny_probe.mjs)",
+        "pass_patterns": [
+          "^\\d+/\\d+ checks PASS"
+        ],
+        "paths": [
+          "experiments/battery/wasmtime_cmd_runner.mjs",
+          "experiments/battery/wasi_cmd_runner.mjs",
+          "experiments/battery/test_deny_probe.mjs",
+          "wasm/probes/deny_probe.c",
+          "wasm/scripts/build-deny-probe.sh"
+        ]
+      },
+      {
+        "path": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/deny-probe-wasmtime.txt",
+        "required": false,
+        "covers": "in-guest components under wasmtime (not the paid path: the wave's in-guest cells run on node-jco)",
+        "pass_patterns": [
+          "^ALL PASS",
+          "^# exit code: 0\\s*$"
+        ],
+        "note": "the probe script test_inguest_deny_probe_wasmtime.mjs was added after its tested commit (untracked there), so it is not in the path list",
+        "paths": [
+          "experiments/battery/wasmtime_cmd_runner.mjs",
+          "wasm/inguest-wasmtime",
+          "wasm/scripts/build-inguest-wasmtime.sh",
+          "wit-model",
+          "wasm/probes/inguest*"
+        ]
+      }
+    ],
+    "g5_ledger": {
+      "path": "tmp/by-week/2026-W40/shared-spend-ledger.md",
+      "row_match": "zi rerun",
+      "ok_status": [
+        "announced",
+        "running"
+      ]
+    }
+  }
+}

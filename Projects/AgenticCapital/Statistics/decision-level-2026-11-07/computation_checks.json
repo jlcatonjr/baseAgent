@@ -1,0 +1,11 @@
+{
+  "control": "accepted as expected",
+  "activation_order": "rejected: activation RNG mismatch",
+  "quote_choice": "rejected: reply/price mismatch",
+  "wealth": "rejected: wealth mismatch",
+  "receipt_reply": "rejected: LL-B_confirmatory_520001.journal.jsonl: opportunity 1: the committed reply does not match its receipt",
+  "book_state": "rejected: LL-B_confirmatory_520001.journal.jsonl: request 1 does not carry opportunity 1's context and prompt",
+  "uniform_baseline": "63 exact-expectation/formula checks passed",
+  "transition_cases": "30 resting-price/crossing checks passed",
+  "R_summary_crosscheck": "1050 means/denominators/interval bounds cross-checked in Python"
+}

@@ -1,0 +1,107 @@
+{
+ "what": "Production screens of 5 October 2026 at harness-a12-v3 (configuration v13), run as a check after the re-pin; void at the re-pin to harness-a12-v4 (configuration v14), at which every model is screened again. 240 prompts per condition, pass rule: at most 6 unusable replies; infrastructure failures are retried and not counted as unusable. Counts only; no reply text.",
+ "models": {
+  "gpt-4o-mini": {
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 1,
+    "infrastructure_failures": 0,
+    "cost_usd_reported": 0.02501,
+    "reservations_settled_on_failed_calls_usd": 0
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 2,
+    "infrastructure_failures": 0,
+    "cost_usd_reported": 0.02501,
+    "reservations_settled_on_failed_calls_usd": 0
+   }
+  },
+  "qwen3-30b-a3b-instruct-2507": {
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 4,
+    "infrastructure_failures": 0,
+    "cost_usd_reported": 0.01776,
+    "reservations_settled_on_failed_calls_usd": 0
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 4,
+    "infrastructure_failures": 8,
+    "cost_usd_reported": 0.01776,
+    "reservations_settled_on_failed_calls_usd": 0.00227
+   }
+  },
+  "llama-3.3-70b-instruct": {
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 1,
+    "infrastructure_failures": 46,
+    "cost_usd_reported": 0.01681,
+    "reservations_settled_on_failed_calls_usd": 0.01123
+   },
+   "t0": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 1,
+    "infrastructure_failures": 81,
+    "cost_usd_reported": 0.01681,
+    "reservations_settled_on_failed_calls_usd": 0.0232
+   }
+  },
+  "jev-1.13": {
+   "core": {
+    "status": "passed",
+    "prompts": 240,
+    "answered": 240,
+    "unusable": 0,
+    "infrastructure_failures": 2,
+    "cost_usd_reported": 0.01498,
+    "reservations_settled_on_failed_calls_usd": 0.00061
+   },
+   "note": "the decisions-only model is screened once, with its own profile"
+  },
+  "gemma-3-27b-it": {
+   "core": {
+    "status": "incomplete",
+    "prompts": 240,
+    "answered": 127,
+    "unusable": 0,
+    "infrastructure_failures": 156,
+    "cost_usd_reported": 0.00689,
+    "reservations_settled_on_failed_calls_usd": 0.03069
+   },
+   "t0": {
+    "status": "incomplete",
+    "prompts": 240,
+    "answered": 39,
+    "unusable": 0,
+    "infrastructure_failures": 139,
+    "cost_usd_reported": 0.00174,
+    "reservations_settled_on_failed_calls_usd": 0.02213
+   },
+   "note": "incomplete: DeepInfra returned backend-unavailable on most calls; a resume loop of 40 rounds (16:29 to 17:42 EDT) stopped with the record kept"
+  },
+  "gemini-2.5-flash-lite": {
+   "status": "not run",
+   "note": "refused before any call, when the spending control built its pricing recipe: Google AI Studio prices audio, image and audio-cache tokens, which R28 at harness-a12-v3 did not cover (fixed in harness-a12-v4)"
+  },
+  "gpt-4.1-mini": {
+   "status": "not run",
+   "note": "the reserve; its free pre-screen check passed"
+  }
+ },
+ "cost_usd_reported_total": 0.1428
+}

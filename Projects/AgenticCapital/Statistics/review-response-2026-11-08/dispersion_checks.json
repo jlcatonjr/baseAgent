@@ -1,0 +1,4 @@
+{
+  "minimum_squared_dispersion_before_roundoff_clip": 0,
+  "no_substantive_negative_variance": true
+}

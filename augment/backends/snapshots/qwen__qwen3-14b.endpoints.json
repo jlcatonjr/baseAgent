@@ -1,0 +1,176 @@
+{
+ "fetched_at": "2026-09-30T14:08:28Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API.",
+ "response": {
+  "data": {
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "instruct_type": "qwen3",
+    "modality": "text->text",
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Qwen3"
+   },
+   "created": 1745876478,
+   "description": "Qwen3-14B is a dense 14.8B parameter causal language model from the Qwen3 series, designed for both complex reasoning and efficient dialogue. It supports seamless switching between a \"thinking\" mode for...",
+   "endpoints": [
+    {
+     "context_length": 40960,
+     "latency_last_30m": null,
+     "max_completion_tokens": 36864,
+     "max_prompt_tokens": null,
+     "model_id": "qwen/qwen3-14b",
+     "model_name": "Qwen: Qwen3 14B",
+     "name": "NextBit | qwen/qwen3-14b-04-28",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000022",
+      "discount": 0,
+      "prompt": "0.0000001"
+     },
+     "provider_name": "NextBit",
+     "quantization": "int4",
+     "status": 0,
+     "supported_parameters": [
+      "reasoning",
+      "include_reasoning",
+      "structured_outputs",
+      "response_format",
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "repetition_penalty",
+      "seed",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "nextbit/int4",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.99611951882034,
+     "uptime_last_30m": 100,
+     "uptime_last_5m": 100
+    },
+    {
+     "context_length": 40960,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16384,
+     "max_prompt_tokens": null,
+     "model_id": "qwen/qwen3-14b",
+     "model_name": "Qwen: Qwen3 14B",
+     "name": "DeepInfra | qwen/qwen3-14b-04-28",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000024",
+      "discount": 0,
+      "prompt": "0.00000012"
+     },
+     "provider_name": "DeepInfra",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "reasoning",
+      "include_reasoning",
+      "response_format",
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "repetition_penalty",
+      "top_k",
+      "seed",
+      "min_p",
+      "tools",
+      "tool_choice",
+      "structured_outputs",
+      "logit_bias"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": false,
+      "none": true,
+      "required": false
+     },
+     "supports_voice_cloning": false,
+     "tag": "deepinfra/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 98.68555881417618,
+     "uptime_last_30m": 99.93638676844783,
+     "uptime_last_5m": 99.69418960244649
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 8192,
+     "max_prompt_tokens": 98304,
+     "model_id": "qwen/qwen3-14b",
+     "model_name": "Qwen: Qwen3 14B",
+     "name": "Alibaba | qwen/qwen3-14b-04-28",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000091",
+      "discount": 0,
+      "prompt": "0.0000002275"
+     },
+     "provider_name": "Alibaba",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "reasoning",
+      "include_reasoning",
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "seed",
+      "presence_penalty",
+      "response_format",
+      "tools",
+      "tool_choice",
+      "top_k",
+      "frequency_penalty",
+      "stop"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": false,
+      "none": true,
+      "required": false
+     },
+     "supports_voice_cloning": false,
+     "tag": "alibaba",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.48798328108673,
+     "uptime_last_30m": 100,
+     "uptime_last_5m": 100
+    }
+   ],
+   "id": "qwen/qwen3-14b",
+   "name": "Qwen: Qwen3 14B"
+  }
+ },
+ "slug": "qwen/qwen3-14b",
+ "source_url": "https://openrouter.ai/api/v1/models/qwen/qwen3-14b/endpoints"
+}

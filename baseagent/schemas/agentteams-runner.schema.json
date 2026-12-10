@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/agentteams-runner.schema.json",
+  "title": "baseagent.agentteams-runner/v1",
+  "description": "Closed, explicit-fields-only configuration schema (v1-rev2) for running a frozen, SHA-256-verified agentteams canonical export behind baseAgent's ModelBackend / CapabilityManager mediation seam. Uses only the Draft 2020-12 keyword and regex subset enforced by baseagent/checks/_schema.py (no silent defaults).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "team",
+    "caps",
+    "accounting",
+    "inner_backend",
+    "data_framing"
+  ],
+  "properties": {
+    "schema": {
+      "const": "baseagent.agentteams-runner/v1"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "one",
+        "clones",
+        "clones-delib",
+        "team-voluntary",
+        "team-delib"
+      ],
+      "description": "Execution mode: 'one' (orchestrator only), 'clones' (anonymous clones with voluntary delegate tool), 'clones-delib' (compute-matched clone deliberation control), 'team-voluntary' (specialist roster with voluntary delegate tool), or 'team-delib' (structured post-proposal deliberation intervention, not raw agentteams)."
+    },
+    "team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "render_dir",
+        "sha256sums_sha256",
+        "environment",
+        "orchestrator",
+        "delegates",
+        "include_skills",
+        "include_references",
+        "cuts",
+        "contract",
+        "require_routing_closure"
+      ],
+      "properties": {
+        "render_dir": {
+          "$ref": "#/$defs/rel_path",
+          "description": "Relative path (anchored to config parent dir or explicit base_dir) to the frozen canonical export directory containing canonical/ and SHA256SUMS. Symlinks and hidden dot-segments are rejected."
+        },
+        "sha256sums_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "Pinned lowercase hex SHA-256 of <render_dir>/SHA256SUMS."
+        },
+        "environment": {
+          "type": "string",
+          "enum": [
+            "non-repo",
+            "filtered-profile"
+          ],
+          "description": "'filtered-profile' applies explicit hash-verified cuts to a shipped agentteams canonical export (Phase 1 default); 'non-repo' is forward-compatible for the proposed agentteams --environment non-repo CLI export (semantic rule: cuts must be empty)."
+        },
+        "orchestrator": {
+          "$ref": "#/$defs/slug"
+        },
+        "delegates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          },
+          "description": "Semantic rules: orchestrator must not appear in delegates; mode='one' and mode='clones' require empty delegates; team-voluntary/team-delib require non-empty delegates."
+        },
+        "include_skills": {
+          "type": "boolean"
+        },
+        "include_references": {
+          "type": "boolean"
+        },
+        "cuts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/cut"
+          }
+        },
+        "contract": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/rel_path"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/sha256"
+                }
+              }
+            }
+          ]
+        },
+        "require_routing_closure": {
+          "type": "boolean",
+          "description": "When true, fail closed at load time if any kept orchestrator routing clause names an agent outside [orchestrator] + delegates."
+        }
+      }
+    },
+    "deliberation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "critics_per_turn",
+        "selector"
+      ],
+      "properties": {
+        "critics_per_turn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "selector": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "fixed_delegates"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "fixed"
+                },
+                "fixed_delegates": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 3,
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/slug"
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "catalog_path",
+                "catalog_sha256",
+                "max_specialists",
+                "max_skills"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "catalog-enum-v1"
+                },
+                "catalog_path": {
+                  "$ref": "#/$defs/rel_path",
+                  "description": "Relative path to the immutable Tier-4 specialist/skill catalog manifest pinning SHA-256 digests of every referenced specialist/skill file."
+                },
+                "catalog_sha256": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "max_specialists": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "max_skills": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
+                }
+              },
+              "description": "C-4-compliant finite-enum selection over a pre-authored immutable Tier-4 catalog; zero scenario text enters Tier-4 prompts."
+            }
+          ]
+        }
+      },
+      "description": "Semantic rule: required when mode is 'clones-delib' or 'team-delib', and forbidden when mode is 'one' or 'clones'."
+    },
+    "caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deadline_s",
+        "delegation_reserve_s",
+        "max_depth",
+        "max_children",
+        "max_internal_calls",
+        "per_request_tokens",
+        "provider_retries"
+      ],
+      "properties": {
+        "deadline_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "delegation_reserve_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120,
+          "description": "Seconds reserved before deadline_s for orchestrator synthesis. Semantic rule: delegation_reserve_s < deadline_s."
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max_children": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "max_internal_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Hard upper bound on internal LLM calls per outer ask(). Semantic rule: max_internal_calls >= 1 + max_children."
+        },
+        "per_request_tokens": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 200000
+        },
+        "provider_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget_unit",
+        "record_internal_transcripts",
+        "dedup_inflight"
+      ],
+      "properties": {
+        "budget_unit": {
+          "const": "decision",
+          "description": "In v1, CapabilityManager debits 1 unit per outer ask() decision (bounded by caps.max_internal_calls), preserving ModelAccess.delegate_child birth-time ABM budget conservation without altering HARNESS_FILES."
+        },
+        "record_internal_transcripts": {
+          "type": "boolean"
+        },
+        "transcript_dir": {
+          "$ref": "#/$defs/rel_path",
+          "description": "Semantic rule: required when record_internal_transcripts is true."
+        },
+        "dedup_inflight": {
+          "const": false,
+          "description": "Locked false in v1 to prevent cross-agent state leakage, confused-deputy attribution errors, seed collisions, and spend-accounting skew."
+        }
+      }
+    },
+    "inner_backend": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "profile",
+            "backend_kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "sealed"
+            },
+            "profile": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/rel_path"
+                },
+                {
+                  "$ref": "#/$defs/chat_profile"
+                }
+              ]
+            },
+            "backend_kind": {
+              "const": "chat"
+            },
+            "secret_id": {
+              "$ref": "#/$defs/plain_name",
+              "description": "Logical secret identifier resolved via SystemdCredsProvider in gateway mode (or explicit key / OPENROUTER_API_KEY in Phase 1 in-process mode only); optional when supplied at gateway backend level; never an API key value."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "replies"
+          ],
+          "properties": {
+            "kind": {
+              "const": "scripted"
+            },
+            "replies": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/scripted_turn"
+              },
+              "description": "Sequence of scripted assistant turns (plain text or structured tool-call turn objects) enabling offline multi-turn delegation tests."
+            },
+            "meta": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "data_framing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state_tag",
+        "delegates_have_tools",
+        "allow_orchestrator_ask_tool",
+        "final_output_contract"
+      ],
+      "properties": {
+        "state_tag": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+        },
+        "delegates_have_tools": {
+          "const": false,
+          "description": "Hard POLA invariant: delegates never hold tools or actuators."
+        },
+        "allow_orchestrator_ask_tool": {
+          "type": "boolean",
+          "description": "Phase 1 in-process only (must be false in gateway mode). When true, 'delegate' is reserved against tool-name collision and external tool results are Tier-6 data-framed."
+        },
+        "final_output_contract": {
+          "type": "string",
+          "enum": [
+            "strict-int",
+            "strict-index",
+            "raw"
+          ],
+          "description": "Expected terminal output form for the orchestrator across all modes. augment/llm_choice remains the single parsing authority."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "plain_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9._-]+)*$",
+      "not": {
+        "pattern": "(^|/)\\.[^/]*"
+      }
+    },
+    "chat_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed CHAT_PROFILE_KEYS shape matching augment/backends/openrouter.py.",
+      "required": [
+        "provider",
+        "slug",
+        "max_tokens"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "temperature": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 2
+        },
+        "top_p": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "frequency_penalty": {
+          "type": ["number", "null"],
+          "minimum": -2,
+          "maximum": 2
+        },
+        "presence_penalty": {
+          "type": ["number", "null"],
+          "minimum": -2,
+          "maximum": 2
+        },
+        "top_k": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
+        "min_p": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reasoning": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "effort": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                "max_tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "exclude": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "seed_policy": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule"
+              ],
+              "properties": {
+                "rule": {
+                  "type": "string",
+                  "enum": [
+                    "call-identity-v1",
+                    "call-identity-v1-int31"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "scripted_turn": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "content",
+            "tool_calls"
+          ],
+          "properties": {
+            "content": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tool_calls": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name",
+                  "arguments"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "arguments": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "cut_source": {
+      "type": "string",
+      "pattern": "^(instructions|agent:[a-z0-9][a-z0-9-]{0,63})$"
+    },
+    "cut_class": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "M"
+      ]
+    },
+    "cut": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kind",
+            "section_id",
+            "sha256",
+            "class",
+            "reason"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/cut_source"
+            },
+            "kind": {
+              "const": "section"
+            },
+            "section_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "class": {
+              "$ref": "#/$defs/cut_class"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kind",
+            "start",
+            "end",
+            "sha256",
+            "class",
+            "reason"
+          ],
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/cut_source"
+            },
+            "kind": {
+              "const": "span"
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1
+            },
+            "end": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "class": {
+              "$ref": "#/$defs/cut_class"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "kind",
+            "sha256",
+            "class",
+            "reason"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "pattern": "^agent:[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "kind": {
+              "const": "agent-body"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "class": {
+              "$ref": "#/$defs/cut_class"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

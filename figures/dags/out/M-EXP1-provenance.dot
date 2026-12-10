@@ -1,0 +1,45 @@
+digraph "M-EXP1-provenance" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-EXP1-provenance · From pinned code and configuration to the frozen results (curated)\nWhat does each recorded result depend on, and what gates it? Arrow = feeds / produces / gates." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_in" { label="Inputs" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "pin" [label="harness pin 281a8de\n(hashed harness files)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/config/experiment1_v15.json:334-340"];
+    "cfg" [label="configuration v15\n(arms, worlds, seed blocks)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:62"];
+    "seeds" [label="seed blocks" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:64-65"];
+    "code" [label="code identity (CODE_SHA)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:68"];
+  }
+  subgraph "cluster_run" { label="Runs" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "runs" [label="development control runs\n(run_controls.py)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:100-102"];
+    "fruns" [label="final comparator runs\n(run_controls.py --final)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:125-126"];
+    "stream" [label="event stream per run + trace_sha" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:820"];
+    "replay" [label="replay and fresh-process rerun\n(first 3 seeds per cell)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:218-222"];
+  }
+  subgraph "cluster_out" { label="Records and analysis" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "summ" [label="controls_v15.json + runs.jsonl.gz" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/run_controls.py:102"];
+    "acode" [label="registered analysis code\n(analyze.py)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:55"];
+    "analysis" [label="confirmatory analysis\nof the final block" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:9"];
+    "freeze" [label="analysis freeze\nplan/ANALYSIS_FROZEN.json" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py:17"];
+    "final" [label="final comparator block\n(results/final/)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:9"];
+  }
+  "cfg" -> "seeds" [style=solid color="#0b6e4f" arrowhead=normal];
+  "seeds" -> "runs" [style=solid color="#0b6e4f" arrowhead=normal label="evaluation seeds"];
+  "seeds" -> "fruns" [style=solid color="#0b6e4f" arrowhead=normal label="final block"];
+  "cfg" -> "runs" [style=solid color="#0b6e4f" arrowhead=normal];
+  "pin" -> "fruns" [style=bold color="#b42323" arrowhead=tee];
+  "code" -> "fruns" [style=dotted color="#52514e" arrowhead=odot];
+  "code" -> "runs" [style=dotted color="#52514e" arrowhead=odot];
+  "runs" -> "stream" [style=solid color="#0b6e4f" arrowhead=normal];
+  "stream" -> "replay" [style=solid color="#0b6e4f" arrowhead=normal];
+  "replay" -> "summ" [style=bold color="#b42323" arrowhead=tee label="any mismatch stops the write"];
+  "runs" -> "summ" [style=solid color="#0b6e4f" arrowhead=normal];
+  "acode" -> "freeze" [style=solid color="#0b6e4f" arrowhead=normal label="hashed into"];
+  "acode" -> "analysis" [style=solid color="#0b6e4f" arrowhead=normal label="frozen code runs"];
+  "freeze" -> "fruns" [style=bold color="#b42323" arrowhead=tee];
+  "summ" -> "acode" [style=solid color="#0b6e4f" arrowhead=normal label="development data informs, before the freeze"];
+  "fruns" -> "final" [style=solid color="#0b6e4f" arrowhead=normal];
+  "final" -> "analysis" [style=solid color="#0b6e4f" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>feeds</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#b42323'>━━━&#9654;</FONT></TD><TD ALIGN='LEFT'>gates</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>produces</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>is recorded in</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>data (cylinder)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-EXP1-provenance.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

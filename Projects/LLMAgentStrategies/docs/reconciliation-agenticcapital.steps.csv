@@ -1,0 +1,6 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,primary-producer,Draft comparison report,"both project trees, models/zi_traders.py",RECONCILIATION-*.md,done,grounded in review findings,
+2,adversarial,Challenge complementary-not-duplicate thesis,draft report,findings F1-F6,done,found R3 category error/false seam/mis-diagnosed axes,1
+3,technical-validator,Verify every code/doc claim,"draft report, files",all 10 VERIFIED + 2 imprecisions,done,no fabrications; .lean count + 2x2 notation fixed,1
+4,primary-producer,Revise per audit findings,"draft, findings",revised report,done,F1-F6 + both imprecisions addressed,2;3
+5,conflict-auditor,Rule-8 close-out consistency,revised report,CLEAN all 6 points,done,1 minor Stage-label note fixed,4

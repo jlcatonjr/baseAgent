@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Marks analytics/*.js as ES modules for Node (tests/check_data.mjs imports lib/*.js). No dependencies."
+}

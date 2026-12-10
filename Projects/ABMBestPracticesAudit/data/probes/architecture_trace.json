@@ -1,0 +1,13 @@
+{
+ "rounding": {
+  "0.1234567891": 0.123457,
+  "1e-07": 0.0,
+  "123456.0000004": 123456.0,
+  "9007199254740992.0": 9007199254740992.0
+ },
+ "tiny_value_collapses_to_zero": true,
+ "emitted_json": "{\"schema\": \"baseagent-trace/v1\", \"model\": \"probe\", \"seed\": 1, \"cell_kind\": \"categorical\", \"frames\": [{\"t\": 0, \"scalars\": {\"ratio\": NaN, \"inf\": Infinity, \"small\": 0.0}}], \"series\": {\"ratio\": [NaN], \"inf\": [Infinity], \"small\": [0.0]}}",
+ "strict_json": false,
+ "strict_json_error": "NaN",
+ "schema_doc_requires_null_for_nonfinite": "see baseagent/checks/trace.py:3-4"
+}

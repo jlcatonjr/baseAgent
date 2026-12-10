@@ -1,0 +1,857 @@
+% Bibliography — Visualization and Trace-Rendering Subsystem (baseAgent)
+% baseAgent :: Projects/VisualizationAndTrace/01-literature-review.md (+ 04-conclusion)
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs / URLs.
+% Prepared: 2026-09-07. Author: Claude (Opus 4.8; ResearchTeam primary-producer role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / conference paper / handbook chapter.
+%   SOFTWARE       = canonical software citation (no DOI).
+%   DOCS           = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   TEXTBOOK       = pedagogical text / secondary synthesis (cited as textbook, not as a result).
+%   SECONDARY      = review / tutorial / methods overview.
+%   INTERNAL       = baseAgent document (path is the source of record).
+%   VERIFIED       = record confirmed against an authoritative resolver on the date in the note.
+%   XREF-VERIFIED  = confirmed via CrossRef metadata on the date in the note.
+%   READ-VERBATIM  = the source body text was opened and read (not only metadata).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI/valid record establishes a
+% source EXISTS and says roughly what its title claims — never that it supports the SPECIFIC claim
+% a citation attaches to it. Nothing here is fabricated; anything unverifiable is excluded and
+% listed in 01-literature-review.md §7 (UNVERIFIED).
+%
+% PROVENANCE OF THE ORIGINAL 18 ENTRIES (binding, for 00-04). Every entry above the 2026-10-30 marker is COPIED VERBATIM from an already-
+% verified baseAgent pool bibliography — keys, URLs, DOIs, and notes are unaltered. For 00-04 this project
+% authored NO new bib entry; where a needed source was absent from the pool it was marked UNVERIFIED
+% (01 §7), never invented.
+% AMENDED 2026-10-30 (for 06): entries below the 2026-10-30 marker near the end of this file were
+% added for 06. Those marked "copied verbatim" come from other verified project bibliographies; those
+% after the "new" marker were checked that day against Crossref or by fetching the page (see each note). Pool sources of record:
+%   * Projects/ABMComputation/references/bibliography.bib     (ODD; docking/alignment; WilenskyRand)
+%   * Projects/ABMFrameworks/references/bibliography.bib      (NetLogo/MASON/Repast/Mesa/Agents.jl)
+%   * Projects/CapabilityArchitecture/references/bibliography.bib  (SES; wasm Component Model / WIT)
+
+% ===========================================================================
+% 1. ABM VISUALIZATION PLATFORMS — where the renderer is coupled to the platform
+%    (verbatim from Projects/ABMFrameworks/references/bibliography.bib)
+% ===========================================================================
+
+@misc{Wilensky1999NetLogo,
+  author       = {Wilensky, Uri},
+  title        = {{NetLogo}},
+  howpublished = {Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL},
+  year         = {1999},
+  url          = {http://ccl.northwestern.edu/netlogo/},
+  note         = {SOFTWARE (canonical software citation), VERIFIED (2026-08-27; CCL Northwestern +
+                 corroborated). The most widely used ABM environment; Logo-derived language, turtles/
+                 patches/links topology, BehaviorSpace for parameter sweeps. Cited as software (no
+                 DOI). Design paper: Tisue and Wilensky 2004 (below).}
+}
+
+@inproceedings{TisueWilensky2004NetLogo,
+  author    = {Tisue, Seth and Wilensky, Uri},
+  title     = {{NetLogo}: Design and Implementation of a Multi-Agent Modeling Environment},
+  booktitle = {Proceedings of the Agent 2004 Conference on Social Dynamics: Interaction, Reflexivity and Emergence},
+  address   = {Chicago, IL},
+  year      = {2004},
+  url        = {https://ccl.northwestern.edu/2013/netlogo-agent2004c.pdf},
+  note      = {PRIMARY (conference paper; no DOI), VERIFIED (2026-08-27; CCL Northwestern host PDF +
+               Semantic Scholar record). Design/implementation of NetLogo: the language runtime,
+               agent scheduling (the observer/turtles/patches/links model), and the deliberately
+               low-threshold design. Agents run as trusted interpreted code with full access to
+               model state; no per-agent authority boundary is part of the design.}
+}
+
+@article{Luke2005MASON,
+  author  = {Luke, Sean and Cioffi-Revilla, Claudio and Panait, Liviu and Sullivan, Keith and Balan, Gabriel},
+  title   = {{MASON}: A Multiagent Simulation Environment},
+  journal = {SIMULATION},
+  volume  = {81},
+  number  = {7},
+  pages   = {517--527},
+  year    = {2005},
+  doi     = {10.1177/0037549705058073},
+  url     = {https://doi.org/10.1177/0037549705058073},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: SIMULATION 81(7):517-527) + RESOLVER-302
+             (doi.org -> journals.sagepub.com; landing 403s the fetcher). Fast Java discrete-event
+             ABM core with a strict MODEL/VISUALIZATION separation (models detach/attach to
+             visualizers, change platforms mid-run) and, per the paper's abstract, guaranteed
+             duplicable/replicable results across platforms — the load-bearing reproducibility claim.
+             Schedules Steppable objects at real-valued times. Agents are Java objects sharing model
+             state; no capability or isolation boundary between agents.}
+}
+
+@article{North2013RepastSimphony,
+  author  = {North, Michael J. and Collier, Nicholson T. and Ozik, Jonathan and Tatara, Eric R.
+             and Macal, Charles M. and Bragen, Mark and Sydelko, Pam},
+  title   = {Complex Adaptive Systems Modeling with {Repast Simphony}},
+  journal = {Complex Adaptive Systems Modeling},
+  volume  = {1},
+  number  = {3},
+  year    = {2013},
+  doi     = {10.1186/2194-3206-1-3},
+  url     = {https://doi.org/10.1186/2194-3206-1-3},
+  note    = {PRIMARY (open access), XREF-VERIFIED (2026-08-27, CrossRef: CASM vol 1, article 3;
+             online 2013-03-13). Repast Simphony: JVM ABM environment (Java + ReLogo + point-and-
+             click flowcharts), rich spatial/network topology (continuous, grid, GIS, network
+             projections via the JUNG-derived layer), integrated data logging and batch runs for
+             replication. The reference Repast paper for the desktop/JVM line. Agents are JVM objects
+             on a shared context; no per-agent authority model.}
+}
+
+@misc{Kazil2020Mesa,
+  author    = {Kazil, Jackie and Masad, David and Crooks, Andrew},
+  title     = {Utilizing {Python} for Agent-Based Modeling: The {Mesa} Framework},
+  booktitle = {Social, Cultural, and Behavioral Modeling (SBP-BRiMS 2020)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12268},
+  pages     = {308--317},
+  publisher = {Springer},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-61255-9_30},
+  url       = {https://doi.org/10.1007/978-3-030-61255-9_30},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: LNCS Social/Cultural/Behavioral
+               Modeling, pp.308-317, Springer 2020; SBP-BRiMS 2020 = LNCS 12268). Mesa: the
+               modular Python ABM framework (Model + Agent + a schedule/AgentSet activation regime +
+               space + a browser-based visualization/DataCollector). The reference for the
+               Python/desktop line. Agents are Python objects the scheduler activates; arbitrary
+               model/agent Python runs with full process authority — no sandbox. (@misc used because
+               this is a book-chapter in an LNCS proceedings; the DOI is the authority.)}
+}
+
+@misc{MesaDocs,
+  author       = {{Mesa project (Project Mesa)}},
+  title        = {Mesa: Agent-Based Modeling in Python (Documentation)},
+  howpublished = {mesa.readthedocs.io},
+  year         = {2025},
+  url          = {https://mesa.readthedocs.io/latest/},
+  note         = {DOCS, VERIFIED (2026-08-27). Scheduler/AgentSet activation, space (grid/continuous/
+                 network), DataCollector, batch_run for replication. Documentation for the scheduling/
+                 reproducibility/topology axes where the 2020 paper is silent on current API detail.}
+}
+
+@article{Datseris2022AgentsJL,
+  author  = {Datseris, George and Vahdati, Ali R. and DuBois, Timothy C.},
+  title   = {{Agents.jl}: A Performant and Feature-Full Agent-Based Modeling Software of Minimal Code Complexity},
+  journal = {SIMULATION},
+  volume  = {100},
+  number  = {10},
+  pages   = {1019--1031},
+  year    = {2022},
+  doi     = {10.1177/00375497211068820},
+  url     = {https://doi.org/10.1177/00375497211068820},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef). CITED AS 2022 = date of online-first
+             publication (2022-01-05); the PRINT issue is SIMULATION 100(10):1019-1031 (Oct 2024) —
+             both stamps recorded to avoid a year-mismatch flag. Preprint: arXiv:2101.10072. Julia
+             ABM framework; benchmarks itself as the most performant with least code among NetLogo/
+             MASON/Mesa peers; discrete/continuous/GraphSpace + standard scheduler set (by id, by
+             property, random). Agents are Julia structs stepped by the model; no isolation boundary.}
+}
+
+@book{WilenskyRand2015,
+  author    = {Wilensky, Uri and Rand, William},
+  title     = {An Introduction to Agent-Based Modeling: Modeling Natural, Social, and Engineered Complex Systems with NetLogo},
+  publisher = {The MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2015},
+  isbn      = {9780262731898},
+  url       = {https://mitpress.mit.edu/9780262731898/an-introduction-to-agent-based-modeling/},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, MIT Press catalog + ISBN; author Wilensky is the
+               NetLogo language author). Hands-on introduction anchoring ABM pedagogy to a concrete
+               platform; cited for the constituent-parts account (agents, patches/environment,
+               observer, topology) and for situating NetLogo as the de facto teaching framework.}
+}
+
+% ===========================================================================
+% 2. DOCUMENTATION / REPRODUCIBILITY STANDARDS AND PROVENANCE (docking/alignment)
+%    (verbatim from Projects/ABMComputation/references/bibliography.bib)
+% ===========================================================================
+
+@article{Grimm2006ODD,
+  author  = {Grimm, Volker and Berger, Uta and Bastiansen, Finn and Eliassen, Sigrunn and Ginot, Vincent and Giske, Jarl and Goss-Custard, John and Grand, Tamara and Heinz, Simone K. and Huse, Geir and Huth, Andreas and Jepsen, Jane U. and J{\o}rgensen, Christian and Mooij, Wolf M. and M{\"u}ller, Birgit and Pe'er, Guy and Piou, Cyril and Railsback, Steven F. and Robbins, Andrew M. and Robbins, Martha M. and Rossmanith, Eva and R{\"u}ger, Nadja and Strand, Espen and Souissi, Sami and Stillman, Richard A. and Vab{\o}, Rune and Visser, Ute and DeAngelis, Donald L.},
+  title   = {A Standard Protocol for Describing Individual-Based and Agent-Based Models},
+  journal = {Ecological Modelling},
+  volume  = {198},
+  number  = {1--2},
+  pages   = {115--126},
+  year    = {2006},
+  doi     = {10.1016/j.ecolmodel.2006.04.023},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2006.04.023},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; 28 authors confirmed). The original ODD
+             (Overview, Design concepts, Details) protocol — the community's answer to the
+             communication and replication crisis in agent/individual-based modeling. Central to
+             the review's verification/replication theme and the standardization debate.}
+}
+
+@article{Grimm2010ODD,
+  author  = {Grimm, Volker and Berger, Uta and DeAngelis, Donald L. and Polhill, J. Gary and Giske, Jarl and Railsback, Steven F.},
+  title   = {The ODD Protocol: A Review and First Update},
+  journal = {Ecological Modelling},
+  volume  = {221},
+  number  = {23},
+  pages   = {2760--2768},
+  year    = {2010},
+  doi     = {10.1016/j.ecolmodel.2010.08.019},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2010.08.019},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; first three authors confirmed, et al.). First
+             revision of ODD after four years of use; documents adoption and remaining ambiguities.
+             Evidence that model documentation standardization is an active, contested engineering
+             problem, not a solved one.}
+}
+
+@article{Grimm2020ODD,
+  author  = {Grimm, Volker and Railsback, Steven F. and Vincenot, Christian E. and Berger, Uta and Gallagher, Cara and DeAngelis, Donald L. and Edmonds, Bruce and Ge, Jiaqi and Giske, Jarl and Groeneveld, J{\"u}rgen and Johnston, Alice S. A. and Milles, Alexander and Nabe-Nielsen, Jacob and Polhill, J. Gary and Radchuk, Viktoriia and Rohw{\"a}der, Marie-Sophie and Stillman, Richard A. and Th{\'e}le, Jan C. and Ayll{\'o}n, Daniel},
+  title   = {The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {23},
+  number  = {2},
+  pages   = {7},
+  year    = {2020},
+  doi     = {10.18564/jasss.4259},
+  url     = {https://doi.org/10.18564/jasss.4259},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; JASSS 23(2):7). The current ODD (second
+             update), explicitly framing itself around CLARITY and REPLICATION. The most recent
+             community standard for making an agent-based model describable and reproducible;
+             load-bearing for the verification/replication theme and the review's claim that ODD
+             addresses model-DESCRIPTION, not agent-PRIVILEGE.}
+}
+
+@article{Axtell1996Docking,
+  author  = {Axtell, Robert and Axelrod, Robert and Epstein, Joshua M. and Cohen, Michael D.},
+  title   = {Aligning Simulation Models: A Case Study and Results},
+  journal = {Computational and Mathematical Organization Theory},
+  volume  = {1},
+  number  = {2},
+  pages   = {123--141},
+  year    = {1996},
+  doi     = {10.1007/BF01299065},
+  url     = {https://doi.org/10.1007/BF01299065},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The "docking" study: re-implementing one
+             model on another platform to test whether results ALIGN. The origin of the
+             replication/alignment methodology and the honest recognition that agent-based results
+             can be platform- and implementation-dependent. Central to the replication debate.}
+}
+
+@article{EdmondsHales2003,
+  author  = {Edmonds, Bruce and Hales, David},
+  title   = {Replication, Replication and Replication: Some Hard Lessons from Model Alignment},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {6},
+  number  = {4},
+  pages   = {11},
+  year    = {2003},
+  url     = {https://www.jasss.org/6/4/11.html},
+  note    = {PRIMARY, VERIFIED (2026-08-27, JASSS 6(4):11 article page). Independently re-implements
+             a published ABM and finds the original's conclusions did not fully survive — the
+             sharpest statement that publication of ABM results without independent replication is
+             unsafe. Load-bearing for the review's verification/replication theme and its argument
+             that ABM's reliability rests on process discipline, not on any per-agent guarantee.}
+}
+
+% ===========================================================================
+% 3. IN-BROWSER / SANDBOXED EXECUTION SUBSTRATE — SES (Layer A) and the wasm
+%    Component Model / WIT (Layer B)
+%    (verbatim from Projects/CapabilityArchitecture/references/bibliography.bib)
+% ===========================================================================
+
+@misc{EndoSESGuide,
+  author       = {{Agoric / endojs}},
+  title        = {SES Guide: lockdown, harden, Compartment (Hardened JavaScript)},
+  howpublished = {endojs/endo},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/docs/guide.md},
+  note         = {DOCS. Verbatim POLA: "By default, Compartments receive no ambient authority.
+                  They are created without host-provided APIs (for example no fetch)." Grounds Layer A.}
+}
+
+@misc{Ses,
+  author       = {{Agoric / endojs}},
+  title        = {SES (Secure ECMAScript) — package README},
+  howpublished = {endojs/endo, packages/ses},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/README.md},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "SES runs atop an ES6-compliant
+                  platform"; requires "an implementation of JavaScript conforming to ECMAScript 262 as
+                  of 2021, providing no unspecified embedding host behavior"; "ses occludes the stack
+                  on V8 and SpiderMonkey" (SpiderMonkey supported). NO-EVAL PATH: __syncModuleFunctor__
+                  "is an optional function that if present is used instead of the evaluation of the
+                  __syncModuleProgram__ string ... intended to be used in environments where eval is
+                  not available." Notes XS "has a distinct Hardened JavaScript implementation."
+                  Grounds F2/F3/F4. Distinct from EndoSESGuide (lockdown/harden guide).}
+}
+
+@misc{WasmComponentModelWIT,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: WIT (world, interface, resource, own/borrow)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/design/wit.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). Discharges [CM-SPEC] for the
+                  interface layer: resource = "a handle to some entity that exists outside of the
+                  component ... Components can pass resources to each other via a handle"; own/borrow
+                  ("when a resource type name is wrapped with borrow<...>, it stands for a 'borrowed'
+                  resource ... the owner of an owned resource drops that resource, the resource is
+                  destroyed"); world = "a set of imports and exports"; interface = "a named set of
+                  types and functions". Grounds S2 (unforgeable handles) + S3 (pass a handle, not the
+                  object) in 04-wasm-metalanguage-investigation.md.}
+}
+
+@misc{ComponentizeJS,
+  author       = {{Bytecode Alliance}},
+  title        = {ComponentizeJS: JavaScript to WebAssembly Component},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/ComponentizeJS},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "Componentization of
+                  JavaScript ... involves embedding the JS runtime engine into the component itself"
+                  (~8MB) using StarlingMonkey; componentize() "takes as input a JavaScript source
+                  file and a WebAssembly Component WIT World, and outputs a WebAssembly Component
+                  binary with the same interface." disableFeatures: [stdio, random, clocks, http,
+                  fetch-event]. Runtime eval stance UNDOCUMENTED on the page (UNVERIFIED). Grounds F1.}
+}
+
+@misc{WasmComponentIntro,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Introduction (WASI 0.2 as WIT definitions)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/introduction.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "WASI 0.2.0 is a stable set of
+                  WIT definitions that components can target." Grounds the precise claim (WASI 0.2 =
+                  WIT-defined, component-targeting); doc 04's stronger "built on the Component Model"
+                  is softened to this WIT-based phrasing (PARTIAL on the fetched page).}
+}
+
+% --- Added 2026-10-30 for 06-analytics-applications-for-baseagent.md. Entries below this line up to the
+
+% "new" marker are copied VERBATIM from the named project bibliographies (already verified there). ---
+
+% copied verbatim from Projects/ABMFrameworks/references/bibliography.bib
+@inproceedings{Collier2020Repast4Py,
+  author    = {Collier, Nicholson T. and Ozik, Jonathan and Tatara, Eric R.},
+  title     = {Experiences in Developing a Distributed Agent-Based Modeling Toolkit with {Python}},
+  booktitle = {2020 IEEE/ACM 9th Workshop on Python for High-Performance and Scientific Computing (PyHPC)},
+  pages     = {1--12},
+  publisher = {IEEE},
+  year      = {2020},
+  doi       = {10.1109/PyHPC51966.2020.00006},
+  url       = {https://doi.org/10.1109/PyHPC51966.2020.00006},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: PyHPC 2020, pp.1-12, IEEE). The
+               Repast4Py paper: a Python distributed-ABM toolkit over Repast HPC concepts, using
+               mpi4py, Numba, NumPy, and the Python C API to reach large HPC resources. Same
+               partition-for-scale model as Repast HPC; no agent-confinement layer. Docs:
+               https://repast.github.io/repast4py.site/index.html}
+}
+
+
+% copied verbatim from Projects/ABMFrameworks/references/bibliography.bib
+@article{Taillandier2019GAMA,
+  author  = {Taillandier, Patrick and Gaudou, Benoit and Grignard, Arnaud and Huynh, Quang-Nghi
+             and Marilleau, Nicolas and Caillou, Philippe and Philippon, Damien and Drogoul, Alexis},
+  title   = {Building, Composing and Experimenting Complex Spatial Models with the {GAMA} Platform},
+  journal = {GeoInformatica},
+  volume  = {23},
+  number  = {2},
+  pages   = {299--322},
+  year    = {2019},
+  doi     = {10.1007/s10707-018-00339-6},
+  url     = {https://doi.org/10.1007/s10707-018-00339-6},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: GeoInformatica 23(2):299-322; online
+             2018-12-23) + RESOLVER-303 (Springer landing -> IdP). GAMA 1.8: the GAML modeling
+             language and first-class GIS/spatial support (multi-level, spatially explicit models).
+             The reference for the spatially-explicit/GIS axis. Agents are GAML species instances on
+             a shared scheduler; no per-agent authority or sandbox model.}
+}
+
+
+% copied verbatim from Projects/ABMBestPracticesAudit/references/bibliography.bib
+@article{Thiele2014Cookbook,
+  author  = {Thiele, Jan C. and Kurth, Winfried and Grimm, Volker},
+  title   = {Facilitating Parameter Estimation and Sensitivity Analysis of Agent-Based Models: A Cookbook Using {NetLogo} and {R}},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2014},
+  volume  = {17},
+  number  = {3},
+  pages   = {11},
+  url     = {https://www.jasss.org/17/3/11.html},
+  note    = {VERIFIED 2026-10-12 against the article page at jasss.org. No DOI.}
+}
+
+
+% copied verbatim from Projects/ABMBestPracticesAudit/references/bibliography.bib
+@article{tenBroeke2016SA,
+  author  = {ten Broeke, Guus and van Voorn, George and Ligtenberg, Arend},
+  title   = {Which Sensitivity Analysis Method Should {I} Use for My Agent-Based Model?},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2016},
+  volume  = {19},
+  number  = {1},
+  pages   = {5},
+  doi     = {10.18564/jasss.2857},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+
+% copied verbatim from Projects/ABMBestPracticesAudit/references/bibliography.bib
+@article{Grimm2014TRACE,
+  author  = {Grimm, Volker and Augusiak, Jacqueline and Focks, Andreas and Frank, B{\'e}atrice M. and Gabsi, Faten and Johnston, Alice S. A. and others},
+  title   = {Towards Better Modelling and Decision Support: Documenting Model Development, Testing, and Analysis Using {TRACE}},
+  journal = {Ecological Modelling},
+  year    = {2014},
+  volume  = {280},
+  pages   = {129--139},
+  doi     = {10.1016/j.ecolmodel.2014.01.018},
+  note    = {VERIFIED (Crossref API, 2026-10-12; author list truncated with "others").}
+}
+
+
+% copied verbatim from Projects/AgentHarnessExperiments/references/bibliography.bib
+@misc{park2023generative,
+  author       = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  title        = {Generative Agents: Interactive Simulacra of Human Behavior},
+  year         = {2023},
+  eprint       = {2304.03442},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.HC},
+  url          = {https://arxiv.org/abs/2304.03442},
+  note         = {PRIMARY (UIST 2023). ARXIV-VERIFIED 2026-09-01. Memory stream + reflection + planning architecture.}
+}
+
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@article{Kornhauser2009,
+  author  = {Kornhauser, Douglas and Wilensky, Uri and Rand, William},
+  title   = {Design Guidelines for Agent Based Model Visualization},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2009}, volume = {12}, number = {2}, pages = {1},
+  url     = {https://www.jasss.org/12/2/1.html},
+  note    = {VERIFIED (JASSS article page, title and authors, 2026-10-28); no DOI}
+}
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@inproceedings{Shneiderman1996,
+  author    = {Shneiderman, Ben},
+  title     = {The Eyes Have It: A Task by Data Type Taxonomy for Information Visualizations},
+  booktitle = {Proceedings 1996 IEEE Symposium on Visual Languages},
+  publisher = {IEEE}, year = {1996}, pages = {336--343},
+  doi       = {10.1109/VL.1996.545307},
+  note      = {VERIFIED (Crossref API, 2026-10-28); Crossref gives no issue date: the year is from the proceedings title; Crossref lists the author as "Shneiderman, B."}
+}
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@article{Lee2015,
+  author  = {Lee, Ju-Sung and Filatova, Tatiana and Ligmann-Zielinska, Arika and Hassani-Mahmooei, Behrooz and Stonedahl, Forrest and Lorscheid, Iris and Voinov, Alexey and Polhill, J. Gary and Sun, Zhanli and Parker, Dawn C.},
+  title   = {The Complexities of Agent-Based Modeling Output Analysis},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2015}, volume = {18}, number = {4}, pages = {4},
+  doi     = {10.18564/jasss.2897},
+  note    = {VERIFIED (Crossref API, 2026-10-12, reused from Projects/ABMBestPracticesAudit; re-checked 2026-10-28: Crossref lists all ten authors)}
+}
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@article{Hullman2015,
+  author  = {Hullman, Jessica and Resnick, Paul and Adar, Eytan},
+  title   = {Hypothetical Outcome Plots Outperform Error Bars and Violin Plots for Inferences about Reliability of Variable Ordering},
+  journal = {PLOS ONE},
+  year    = {2015}, volume = {10}, number = {11}, pages = {e0142444},
+  doi     = {10.1371/journal.pone.0142444},
+  note    = {VERIFIED (Crossref API, 2026-10-28)}
+}
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@article{Kale2019,
+  author  = {Kale, Alex and Nguyen, Francis and Kay, Matthew and Hullman, Jessica},
+  title   = {Hypothetical Outcome Plots Help Untrained Observers Judge Trends in Ambiguous Data},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2019}, volume = {25}, number = {1}, pages = {892--902},
+  doi     = {10.1109/TVCG.2018.2864909},
+  note    = {VERIFIED (Crossref API, 2026-10-28)}
+}
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@article{Heer2012,
+  author  = {Heer, Jeffrey and Shneiderman, Ben},
+  title   = {Interactive Dynamics for Visual Analysis},
+  journal = {Communications of the ACM},
+  year    = {2012}, volume = {55}, number = {4}, pages = {45--54},
+  doi     = {10.1145/2133806.2133821},
+  note    = {VERIFIED (Crossref API, 2026-10-28)}
+}
+
+% copied verbatim from Projects/AgenticCapital/integration/analytics-presentation-2026-10-28/references/bibliography.bib
+@article{Correll2014,
+  author  = {Correll, Michael and Gleicher, Michael},
+  title   = {Error Bars Considered Harmful: Exploring Alternate Encodings for Mean and Error},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2014}, volume = {20}, number = {12}, pages = {2142--2151},
+  doi     = {10.1109/TVCG.2014.2346298},
+  note    = {VERIFIED (Crossref API, 2026-10-28)}
+}
+
+% --- new: entries below were checked on 2026-10-30, papers against Crossref (api.crossref.org/works/<doi>),
+% documentation pages by fetching the URL (HTTP 200) and finding the named feature on the page. ---
+
+@article{Sedlmair2014VPSA,
+  author  = {Sedlmair, Michael and Heinzl, Christoph and Bruckner, Stefan and Piringer, Harald and M{\"o}ller, Torsten},
+  title   = {Visual Parameter Space Analysis: A Conceptual Framework},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {20},
+  number  = {12},
+  pages   = {2161--2170},
+  year    = {2014},
+  doi     = {10.1109/TVCG.2014.2346321},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@article{DorinGeard2014Viz,
+  author  = {Dorin, Alan and Geard, Nicholas},
+  title   = {The Practice of Agent-Based Model Visualization},
+  journal = {Artificial Life},
+  volume  = {20},
+  number  = {2},
+  pages   = {271--289},
+  year    = {2014},
+  doi     = {10.1162/artl_a_00129},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@book{Saltelli2008Primer,
+  author    = {Saltelli, Andrea and Ratto, Marco and Andres, Terry and Campolongo, Francesca and Cariboni, Jessica and Gatelli, Debora and Saisana, Michaela and Tarantola, Stefano},
+  title     = {Global Sensitivity Analysis: The Primer},
+  publisher = {Wiley},
+  address   = {Chichester},
+  year      = {2008},
+  doi       = {10.1002/9780470725184},
+  note      = {TEXTBOOK. XREF-VERIFIED 2026-10-30 (Crossref's issued date is 2007; the print edition is dated 2008).}
+}
+
+@article{HermanUsher2017SALib,
+  author  = {Herman, Jon and Usher, Will},
+  title   = {{SALib}: An Open-Source Python Library for Sensitivity Analysis},
+  journal = {Journal of Open Source Software},
+  volume  = {2},
+  number  = {9},
+  pages   = {97},
+  year    = {2017},
+  doi     = {10.21105/joss.00097},
+  note    = {SOFTWARE (peer-reviewed software paper). XREF-VERIFIED 2026-10-30.}
+}
+
+@article{Kwakkel2017EMA,
+  author  = {Kwakkel, Jan H.},
+  title   = {The Exploratory Modeling Workbench: An Open Source Toolkit for Exploratory Modeling, Scenario Discovery, and (Multi-Objective) Robust Decision Making},
+  journal = {Environmental Modelling \& Software},
+  volume  = {96},
+  pages   = {239--250},
+  year    = {2017},
+  doi     = {10.1016/j.envsoft.2017.06.054},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@article{BryantLempert2010,
+  author  = {Bryant, Benjamin P. and Lempert, Robert J.},
+  title   = {Thinking Inside the Box: A Participatory, Computer-Assisted Approach to Scenario Discovery},
+  journal = {Technological Forecasting and Social Change},
+  volume  = {77},
+  number  = {1},
+  pages   = {34--49},
+  year    = {2010},
+  doi     = {10.1016/j.techfore.2009.08.002},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@article{Reuillon2013OpenMOLE,
+  author  = {Reuillon, Romain and Leclaire, Mathieu and Rey-Coyrehourcq, S{\'e}bastien},
+  title   = {{OpenMOLE}, a Workflow Engine Specifically Tailored for the Distributed Exploration of Simulation Models},
+  journal = {Future Generation Computer Systems},
+  volume  = {29},
+  number  = {8},
+  pages   = {1981--1990},
+  year    = {2013},
+  doi     = {10.1016/j.future.2013.05.003},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@article{Wang2019Ensemble,
+  author  = {Wang, Junpeng and Hazarika, Subhashis and Li, Cheng and Shen, Han-Wei},
+  title   = {Visualization and Visual Analysis of Ensemble Data: A Survey},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {25},
+  number  = {9},
+  pages   = {2853--2872},
+  year    = {2019},
+  doi     = {10.1109/TVCG.2018.2853721},
+  note    = {SECONDARY (survey). XREF-VERIFIED 2026-10-30.}
+}
+
+@article{BrehmerMunzner2013,
+  author  = {Brehmer, Matthew and Munzner, Tamara},
+  title   = {A Multi-Level Typology of Abstract Visualization Tasks},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {19},
+  number  = {12},
+  pages   = {2376--2385},
+  year    = {2013},
+  doi     = {10.1109/TVCG.2013.124},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@inproceedings{StonedahlWilensky2011,
+  author    = {Stonedahl, Forrest and Wilensky, Uri},
+  title     = {Finding Forms of Flocking: Evolutionary Search in {ABM} Parameter-Spaces},
+  booktitle = {Multi-Agent-Based Simulation XI},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {61--75},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2011},
+  doi       = {10.1007/978-3-642-18345-4_5},
+  note      = {PRIMARY. XREF-VERIFIED 2026-10-30 (book title Multi-Agent-Based Simulation XI from Crossref; Crossref gives no LNCS volume number, so none is recorded).}
+}
+
+@article{Grimm2005POM,
+  author  = {Grimm, Volker and Revilla, Eloy and Berger, Uta and Jeltsch, Florian and Mooij, Wolf M. and Railsback, Steven F. and Thulke, Hans-Hermann and Weiner, Jacob and Wiegand, Thorsten and DeAngelis, Donald L.},
+  title   = {Pattern-Oriented Modeling of Agent-Based Complex Systems: Lessons from Ecology},
+  journal = {Science},
+  volume  = {310},
+  number  = {5750},
+  pages   = {987--991},
+  year    = {2005},
+  doi     = {10.1126/science.1116681},
+  note    = {PRIMARY. XREF-VERIFIED 2026-10-30.}
+}
+
+@misc{NetLogoBehaviorSpace,
+  author       = {{Center for Connected Learning and Computer-Based Modeling}},
+  title        = {{BehaviorSpace} Guide},
+  howpublished = {NetLogo User Manual},
+  url          = {https://docs.netlogo.org/behaviorspace.html},
+  note         = {DOCS. VERIFIED 2026-10-30 (HTTP 200). Living document.}
+}
+
+@misc{MesaVizAPI,
+  author       = {{Mesa Developers}},
+  title        = {Visualization ({SolaraViz}) and Batch Runner {API} Reference},
+  howpublished = {Mesa documentation},
+  url          = {https://mesa.readthedocs.io/latest/apis/visualization.html},
+  note         = {DOCS. VERIFIED 2026-10-30 (HTTP 200; batch runner at https://mesa.readthedocs.io/stable/apis/batchrunner.html). Living document.}
+}
+
+@misc{AgentsJLAPI,
+  author       = {{JuliaDynamics}},
+  title        = {{Agents.jl} {API}: {run!}, {ensemblerun!}, {paramscan}},
+  howpublished = {Agents.jl documentation (stable)},
+  url          = {https://juliadynamics.github.io/Agents.jl/stable/api/},
+  note         = {DOCS. VERIFIED 2026-10-30 (HTTP 200; ensemblerun! and paramscan found on the page). Living document.}
+}
+
+@misc{GAMAExploration,
+  author       = {{GAMA Platform}},
+  title        = {Exploration Methods},
+  howpublished = {GAMA Platform wiki},
+  url          = {https://gama-platform.org/wiki/ExplorationMethods},
+  note         = {DOCS. VERIFIED 2026-10-30 (HTTP 200; Sobol, Morris and stochanalyse found on the page). Living document.}
+}
+
+@misc{EMAWorkbenchDocs,
+  author       = {Kwakkel, Jan H. and {EMA Workbench contributors}},
+  title        = {Exploratory Modelling Workbench Documentation},
+  url          = {https://emaworkbench.readthedocs.io/en/latest/},
+  note         = {DOCS. VERIFIED 2026-10-30 (HTTP 200). Living document.}
+}
+
+% ---- Added 2026-10-31 for 07-garden-ux-research-program.md. DOIs checked against the Crossref API on 2026-10-31;
+% ---- web sources checked by fetching the page (HTTP 200) or, where noted, by search listing only.
+
+@inproceedings{Miller1981Menus,
+  author    = {Miller, Dwight P.},
+  title     = {The Depth/Breadth Tradeoff in Hierarchical Computer Menus},
+  booktitle = {Proceedings of the Human Factors Society Annual Meeting},
+  volume    = {25}, number = {1}, pages = {296--300}, year = {1981},
+  doi       = {10.1177/107118138102500179},
+  note      = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{Kiger1984,
+  author  = {Kiger, John I.},
+  title   = {The Depth/Breadth Trade-off in the Design of Menu-Driven User Interfaces},
+  journal = {International Journal of Man-Machine Studies},
+  volume  = {20}, number = {2}, pages = {201--213}, year = {1984},
+  doi     = {10.1016/S0020-7373(84)80018-8},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@inproceedings{LarsonCzerwinski1998,
+  author    = {Larson, Kevin and Czerwinski, Mary},
+  title     = {Web Page Design: Implications of Memory, Structure and Scent for Information Retrieval},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '98)},
+  pages     = {25--32}, year = {1998}, publisher = {ACM},
+  doi       = {10.1145/274644.274649},
+  note      = {VERIFIED (Crossref API search, 2026-10-31; Crossref title "Web page design", pages 25-32).}
+}
+
+@misc{Porter2003ThreeClick,
+  author       = {Porter, Joshua},
+  title        = {Testing the Three-Click Rule},
+  howpublished = {User Interface Engineering (UIE) article, 16 April 2003; republished by Center Centre},
+  year         = {2003},
+  url          = {https://articles.centercentre.com/?p=17},
+  note         = {PRACTITIONER STUDY, not peer reviewed. Checked 2026-10-31 by search listing (title, author, date); a direct fetch of the URL failed that day. Use as evidence about the rule, not as a controlled result.}
+}
+
+@article{PirolliCard1999,
+  author  = {Pirolli, Peter and Card, Stuart},
+  title   = {Information Foraging},
+  journal = {Psychological Review},
+  volume  = {106}, number = {4}, pages = {643--675}, year = {1999},
+  doi     = {10.1037/0033-295X.106.4.643},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{Hick1952,
+  author  = {Hick, W. E.},
+  title   = {On the Rate of Gain of Information},
+  journal = {Quarterly Journal of Experimental Psychology},
+  volume  = {4}, number = {1}, pages = {11--26}, year = {1952},
+  doi     = {10.1080/17470215208416600},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@inproceedings{Furnas1986,
+  author    = {Furnas, George W.},
+  title     = {Generalized Fisheye Views},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '86)},
+  pages     = {16--23}, year = {1986}, publisher = {ACM},
+  doi       = {10.1145/22627.22342},
+  note      = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{Cockburn2009,
+  author  = {Cockburn, Andy and Karlson, Amy and Bederson, Benjamin B.},
+  title   = {A Review of Overview+Detail, Zooming, and Focus+Context Interfaces},
+  journal = {ACM Computing Surveys},
+  volume  = {41}, number = {1}, pages = {1--31}, year = {2009},
+  doi     = {10.1145/1456650.1456652},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{SegelHeer2010,
+  author  = {Segel, Edward and Heer, Jeffrey},
+  title   = {Narrative Visualization: Telling Stories with Data},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  volume  = {16}, number = {6}, pages = {1139--1148}, year = {2010},
+  doi     = {10.1109/TVCG.2010.179},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{CarrollCarrithers1984,
+  author  = {Carroll, John M. and Carrithers, Caroline},
+  title   = {Training Wheels in a User Interface},
+  journal = {Communications of the ACM},
+  volume  = {27}, number = {8}, pages = {800--806}, year = {1984},
+  doi     = {10.1145/358198.358218},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{WoodBrunerRoss1976,
+  author  = {Wood, David and Bruner, Jerome S. and Ross, Gail},
+  title   = {The Role of Tutoring in Problem Solving},
+  journal = {Journal of Child Psychology and Psychiatry},
+  volume  = {17}, number = {2}, pages = {89--100}, year = {1976},
+  doi     = {10.1111/j.1469-7610.1976.tb00381.x},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{Sweller1988,
+  author  = {Sweller, John},
+  title   = {Cognitive Load During Problem Solving: Effects on Learning},
+  journal = {Cognitive Science},
+  volume  = {12}, number = {2}, pages = {257--285}, year = {1988},
+  doi     = {10.1207/s15516709cog1202_4},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{Kalyuga2003,
+  author  = {Kalyuga, Slava and Ayres, Paul and Chandler, Paul and Sweller, John},
+  title   = {The Expertise Reversal Effect},
+  journal = {Educational Psychologist},
+  volume  = {38}, number = {1}, pages = {23--31}, year = {2003},
+  doi     = {10.1207/S15326985EP3801_4},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@article{Gee2003,
+  author  = {Gee, James Paul},
+  title   = {What Video Games Have to Teach Us about Learning and Literacy},
+  journal = {Computers in Entertainment},
+  volume  = {1}, number = {1}, year = {2003}, publisher = {ACM},
+  doi     = {10.1145/950566.950595},
+  note    = {VERIFIED (Crossref API search, 2026-10-31). The article version; the book of the same title (Palgrave Macmillan, 2003) is the long form.}
+}
+
+@article{Gee2005,
+  author  = {Gee, James Paul},
+  title   = {Learning by Design: Good Video Games as Learning Machines},
+  journal = {E-Learning and Digital Media},
+  volume  = {2}, number = {1}, pages = {5--16}, year = {2005},
+  doi     = {10.2304/elea.2005.2.1.5},
+  note    = {VERIFIED (Crossref API, 2026-10-31).}
+}
+
+@inproceedings{SauroDumas2009,
+  author    = {Sauro, Jeff and Dumas, Joseph S.},
+  title     = {Comparison of Three One-Question, Post-Task Usability Questionnaires},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '09)},
+  pages     = {1599--1608}, year = {2009}, publisher = {ACM},
+  doi       = {10.1145/1518701.1518946},
+  note      = {VERIFIED (Crossref API, 2026-10-31).}
+}
+}
+
+@book{Lynch1960,
+  author    = {Lynch, Kevin},
+  title     = {The Image of the City},
+  publisher = {MIT Press}, address = {Cambridge, MA}, year = {1960},
+  url       = {https://openlibrary.org/works/OL4477193W},
+  note      = {BOOK, no DOI. Record checked on Open Library 2026-10-31 (author Kevin Lynch, first published 1960, MIT Press among publishers). Used only for the method of eliciting a drawn mental map, not for any finding.}
+}
+
+@misc{Robinson2015Eurogamer,
+  author       = {Robinson, Martin},
+  title        = {Video: Miyamoto on How Nintendo Made Mario's Most Iconic Level},
+  howpublished = {Eurogamer, 7 September 2015 (video interview with Shigeru Miyamoto)},
+  year         = {2015},
+  url          = {https://www.eurogamer.net/video-miyamoto-on-how-nintendo-made-marios-most-iconic-level},
+  note         = {PRIMARY (designer interview, journalism). Page HTTP 200 on 2026-10-31. Quotes in 07 are taken from Kerr 2015's transcription, which cites this video.}
+}
+
+@misc{Kerr2015,
+  author       = {Kerr, Chris},
+  title        = {How Miyamoto Built Super Mario Bros.' Legendary World 1-1},
+  howpublished = {Game Developer (Gamasutra), 8 September 2015},
+  year         = {2015},
+  url          = {https://www.gamedeveloper.com/design/how-miyamoto-built-i-super-mario-bros-i-legendary-world-1-1},
+  note         = {SECONDARY (trade press, quoting Robinson2015Eurogamer). Fetched 2026-10-31.}
+}
+
+@misc{IwataAsksNSMBWiiV2,
+  author       = {Iwata, Satoru and Tezuka, Takashi and Nakago, Toshihiko},
+  title        = {Iwata Asks: New Super Mario Bros. Wii, Volume 2, Part 5: Applying a Single Idea to Both Land and Sky},
+  howpublished = {Nintendo, Iwata Asks interview series},
+  year         = {2009},
+  url          = {https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-New-Super-Mario-Bros-Wii/Volume-2/5-Applying-A-Single-Idea-To-Both-Land-And-Sky/5-Applying-A-Single-Idea-To-Both-Land-And-Sky-233080.html},
+  note         = {PRIMARY (designer interview, publisher-hosted). Fetched 2026-10-31. Year from the game's 2009 release; the page shows no date in the fetched text, to be confirmed. Participants as named on the page.}
+}
+
+@misc{Nutt2012Hayashida,
+  author       = {Nutt, Christian},
+  title        = {The Secret to Mario Level Design},
+  howpublished = {Game Developer (Gamasutra), 13 April 2012 (interview with Koichi Hayashida)},
+  year         = {2012},
+  url          = {https://www.gamedeveloper.com/design/the-secret-to-i-mario-i-level-design},
+  note         = {PRIMARY (designer interview, trade press). Fetched 2026-10-31.}
+}
+
+@misc{Parkin2017Zelda,
+  author       = {Parkin, Simon},
+  title        = {The Dazzling Reinvention of Zelda},
+  howpublished = {The New Yorker, 8 March 2017},
+  year         = {2017},
+  url          = {https://www.newyorker.com/tech/elements/the-dazzling-reinvention-of-zelda},
+  note         = {SECONDARY (journalism quoting Miyamoto). Byline, date and the quoted sentence checked by fetching the page on 2026-10-31. The original occasion of Miyamoto's remark is not given there.}
+}

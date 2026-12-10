@@ -1,0 +1,6 @@
+Security review result for the bounded third-attempt diagnostic retry:
+PASS for at most one additional four-chain retry per setting still failing after
+the preplanned retry, using 6,000 warmup and 2,000 retained draws, unique recorded
+seeds, unchanged likelihood and priors, and local RStan only. Retain all attempts;
+no further retry loop is cleared. This is execution-scope clearance, not scientific
+approval of the model or priors.

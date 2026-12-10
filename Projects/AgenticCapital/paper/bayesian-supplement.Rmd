@@ -1,0 +1,492 @@
+---
+title: "Supplementary Bayesian Analyses: Stateless LLM Traders in a Continuous Double Auction"
+author:
+  - James Caton
+  - John Schuler
+  - Kevin Vallier
+date: "November 8, 2026"
+output:
+  pdf_document:
+    latex_engine: xelatex
+    number_sections: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+paper_repo_root <- normalizePath(getwd(), mustWork = TRUE)
+repeat {
+  helper_path <- file.path(paper_repo_root, "Projects", "AgenticCapital", "paper", "paper_table.R")
+  if (file.exists(helper_path)) break
+  parent <- dirname(paper_repo_root)
+  if (identical(parent, paper_repo_root)) stop("Cannot locate shared paper table helper.")
+  paper_repo_root <- parent
+}
+source(helper_path, local = TRUE)
+```
+
+*LLM-generated presentation pending author review. This supplement accompanies manuscript.Rmd.
+It preserves the recovered Bayesian results, post-data choices and predictive limitations separately
+from the primary classifications. It follows the glossary in the manuscript's Appendix A.1.*
+
+## Supplement S1. Secondary Bayesian methods and results
+
+### S1.1 Methods
+
+**BEGIN LLM-GENERATED BAYESIAN METHODS UPDATE (initial update 2026-11-06; C6 addition 2026-11-07; pending author review).**
+
+The [secondary analysis plan](../experiment1/plan/bayesian_analysis_plan_v1.md) retains one
+hierarchical Normal specification per LLM and outcome, with run-level observations, partially pooled parameterization
+means and separate within-parameterization standard deviations. Efficiency and absolute price error are fitted
+separately; no pooling across LLMs or outcomes is introduced. Pilot runs and other cohorts are excluded;
+price error is conditional on a run trading. Prior A is weakly informative and Prior B is control-informed.
+Both priors are retained: their between-parameterization scale priors differ (efficiency: half-Normal scales 0.50
+and 0.05; price error: 5 and 3), while their other specified priors are shared. Contrasts use paired
+parameterization means from the same posterior draw. The tables report marginal posterior means and equal-tailed
+95% credible intervals; these are not simultaneous intervals or Bonferroni-adjusted confidence intervals.
+
+The [recovered analysis handoff](../Statistics/bayesian-report-2026-11-06/SOURCE_HANDOFF.md)
+records 16 unweighted fits: four LLMs, two outcomes and two priors. A chain is a sequence of posterior
+draws produced by the sampler. R-hat compares variation within and between chains; values near one
+indicate agreement. Effective sample size (ESS) expresses the information in correlated draws as an
+approximate number of independent draws; bulk ESS concerns the central posterior distribution.
+Divergences and hits on the maximum tree depth flag potential sampling problems. These diagnostics
+assess the computation, while predictive checks ask whether the fitted specification describes the
+data. Each fit used four chains with 2,000
+warmup iterations and 2,000 retained draws per chain. Its selected fits passed the monitored-parameter
+criteria (maximum R-hat 1.00456; minimum bulk ESS 1178.54), with zero divergences and three tree-depth
+hits across two fits. These are recorded sampler diagnostics, not evidence that the likelihood or pooling
+assumptions adequately describe the data. The original raw draws and full fit metadata were not
+recovered. Supplement S3 reports a separate fresh reproduction with retained local draws and newly
+computed diagnostics; it does not replace the original summaries above.
+
+The [dated disclosure](../Statistics/bayesian-report-2026-11-06/SOURCE_AMBIGUITY_DISCLOSURE.md)
+records removal of the erroneous failure-rate likelihood weighting after data collection: its formula
+and amended interpretation were inconsistent. The frozen plan and script remain unchanged; this
+resolution must not be represented as unambiguously preregistered. Outcome-specific parameterization selection and
+the efficiency-equivalence family C1/C3/C7 and price-equivalence family C2/C4 were also clarified after
+data collection. Joint probabilities are computed within an LLM/outcome fit, not across all outcomes
+or LLMs; no Bayesian Bonferroni adjustment is imposed and no frequentist familywise-error guarantee is
+claimed for the posterior threshold. Marginal intervals alone do not recover those joint probabilities.
+
+Bayesian C6 uses a joint event specified after data collection on 6 November:
+`D = {e_L < 0.10, r_L < 0.10, e_L < e_ZIU, r_L < r_ZIU}`, where `e` denotes exposure rate and
+`r` realized-loss rate. The decision requires the strict posterior threshold `P(D | data) > 0.95`.
+A joint run-record Dirichlet-process specification and six regularizer candidates were specified on
+7 November. Each planned run is one record; legal denominator patterns `(0,0)`, `(1,0)`, and `(1,1)`
+leave undefined rates undefined. Exposure and realized-loss rates share run weights within pattern
+`(1,1)`, preserving their observed pairing. Each LLM cohort is fitted separately against its
+hash-verified symmetric ZI-U comparator. This post-data sensitivity is distinct from the recovered
+hierarchical Normal analysis and its frozen script. The [joint specification proposal](../Statistics/bayesian-report-2026-11-06/C6_MODEL_PROPOSAL.md)
+records the development of the specification; the dated specification and outputs are in
+[`Statistics/bayesian-c6-dp-2026-11-07/`](../Statistics/bayesian-c6-dp-2026-11-07/).
+The six candidates vary DP concentration `alpha` (0.5, 1, or 4), denominator-pattern base mass
+(`1/3` for each legal pattern or `(0.05, 0.05, 0.90)`), and endpoint mass `epsilon` (0.05, 0.10, or
+0.20) as listed in the [prior grid](../Statistics/bayesian-c6-dp-2026-11-07/approved_prior_grid.csv).
+For each defined rate the base measure is
+`h_epsilon = epsilon*delta_0 + epsilon*delta_1 + (1 - 2*epsilon)*Uniform(0,1)`.
+The defined-pattern-heavy candidate is explicitly a post-data, data-informed sensitivity, not a
+neutral default; the candidates are regularizers, not objective priors.
+All four inequalities are evaluated together in each joint posterior draw. The fit supports `D` for
+Gemma 4 31B, Gemini 3.1 Flash Lite and Jev 1.13 across all six candidates; it does not establish `D`
+for GPT-4o-mini or GPT-6-luna. These are post-data posterior findings under the specified assumptions, with no frequentist familywise
+guarantee. A separate post-data sensitivity
+compares logit-scale regularizers for bounded efficiency; Supplement S4 reports those fits, which do not
+alter the recovered Bayesian summaries or primary Bonferroni analysis. The separate fresh reproduction preserves the Normal likelihood and prior constants;
+grouped-likelihood and exact-target checks support its computational refinements. Its posterior
+predictive checks reveal distributional mismatch (Supplement S3), so clean sampler diagnostics do not
+establish adequacy of the statistical specification. Existing primary temperature-zero and collapse qualifications are reported
+with the primary labels; no separate Bayesian temperature-zero fit or posterior collapse-bound
+calculation is supplied by these summaries. The separate logistic-Normal sensitivity is reported in
+Supplement S4. Supplement S2 reports the completed prior-predictive checks, executed after data collection;
+these must be distinguished from posterior predictive validation. The additional post-data
+decision-level analysis has now been computed from the supplied journals and is reported in
+Section 4.5 and Appendix C; its local reconstruction checks do not constitute a replay under the original framework wheels.
+
+**END LLM-GENERATED BAYESIAN METHODS UPDATE.**
+
+### S1.2 Results
+
+**BEGIN LLM-GENERATED BAYESIAN RESULTS UPDATE (initial update 2026-11-06; C6 addition 2026-11-07; all prose, reporting code and
+generated tables in this block are LLM-generated presentation of recovered artifacts, pending author review).**
+
+The [recovered numerical summary](../Statistics/bayesian-report-2026-11-06/all_available_comparisons.csv)
+and [four-page comparison figure](../Statistics/bayesian-report-2026-11-06/all-models-all-comparisons.pdf)
+cover GPT-4o-mini, Gemma 4 31B at DeepInfra, Gemini 3.1 Flash Lite and Jev 1.13 under both priors.
+GPT-6-luna was not fitted in this recovered Bayesian package. The
+[recovery manifest](../Statistics/bayesian-report-2026-11-06/recovery_manifest.json) records its source
+commit and file hashes. The table below selects the six named marginal contrasts C1–C5/C7; its
+efficiency differences are multiplied by 100 and reported in **percentage points**, and its price-error
+differences remain in **price units**. C1–C5 are LLM minus ZI-C; C7 is Tier B minus Tier A. Higher
+efficiency and lower price error are favorable; for C7, positive values favor Tier B.
+
+```{r recovered-bayesian-contrasts, results='asis'}
+# LLM-generated presentation code; reads recovered summaries, not posterior draws.
+bayes_root <- normalizePath(getwd(), mustWork = TRUE)
+repeat {
+  bayes_csv <- file.path(bayes_root, "Projects", "AgenticCapital", "Statistics",
+                         "bayesian-report-2026-11-06", "all_available_comparisons.csv")
+  if (file.exists(bayes_csv)) break
+  parent <- dirname(bayes_root)
+  if (identical(parent, bayes_root)) stop("Cannot locate recovered Bayesian comparison CSV.")
+  bayes_root <- parent
+}
+bayes <- read.csv(bayes_csv, stringsAsFactors = FALSE, check.names = FALSE)
+bayes_models <- c("gpt-4o-mini", "gemma-4-31b-it-deepinfra", "gemini-3.1-flash-lite", "jev-1.13")
+bayes_codes <- c("C1", "C2", "C3", "C4", "C5", "C7")
+required <- c("model", "prior", "outcome", "code", "mean", "lo", "hi", "scope", "draws")
+if (!all(required %in% names(bayes)) || nrow(bayes) != 136L ||
+    !setequal(unique(bayes$model), bayes_models) || !setequal(unique(bayes$prior), c("A", "B"))) {
+  stop("Unexpected recovered Bayesian summary schema or coverage.")
+}
+bayes_selected <- bayes[bayes$code %in% bayes_codes, ]
+expected_keys <- as.vector(outer(as.vector(outer(bayes_models, c("A", "B"), paste)), bayes_codes, paste))
+observed_keys <- paste(bayes_selected$model, bayes_selected$prior, bayes_selected$code)
+numeric_summary <- as.matrix(bayes_selected[c("mean", "lo", "hi")])
+if (nrow(bayes_selected) != 48L || anyDuplicated(observed_keys) ||
+    !setequal(observed_keys, expected_keys) || any(!is.finite(numeric_summary)) ||
+    any(bayes_selected$lo > bayes_selected$hi) || any(bayes_selected$draws != 8000) ||
+    any(bayes_selected$scope != "EXISTING_COMPARISON") ||
+    any(bayes_selected$outcome != ifelse(bayes_selected$code %in% c("C1", "C3", "C7"), "eff", "abs_err"))) {
+  stop("Incomplete or invalid recovered C1-C5/C7 summaries.")
+}
+bayes_selected <- bayes_selected[order(match(bayes_selected$model, bayes_models),
+                                      match(bayes_selected$code, bayes_codes), bayes_selected$prior), ]
+display_scale <- ifelse(bayes_selected$outcome == "eff", 100, 1)
+bayes_table <- data.frame(
+  Model = bayes_selected$model, Contrast = bayes_selected$code, Prior = bayes_selected$prior,
+  Units = ifelse(bayes_selected$outcome == "eff", "percentage points", "price units"),
+  `Posterior mean` = sprintf("%.3f", bayes_selected$mean * display_scale),
+  `Marginal 95% CrI` = sprintf("[%.3f, %.3f]", bayes_selected$lo * display_scale,
+                              bayes_selected$hi * display_scale), check.names = FALSE
+)
+cat("\n**LLM-generated Bayesian marginal summary (pending author review).**\n\n")
+print(paper_table(bayes_table, row.names = FALSE))
+cat("\n\nSource: `Statistics/bayesian-report-2026-11-06/all_available_comparisons.csv`; 8,000 draws per fit.\n")
+```
+
+The recovered CSV supplies marginal means and intervals, not marginal threshold probabilities or
+joint-event draws. It cannot support a newly recomputed probability table or simultaneous verdict.
+Monte Carlo standard error (MCSE) measures numerical uncertainty from using a finite set of draws;
+it is distinct from posterior uncertainty about the contrast. The handoff reports a specific
+Monte Carlo qualification for Gemini C1: P(materially lower) was
+0.947625 under A (MCSE 0.002703) and 0.952875 under B (MCSE 0.002663). Both estimates lie within
+two MCSE of the strict 0.95 decision threshold; their nominal threshold difference is not a stable
+classification or established prior sensitivity. These probabilities are quoted from the handoff,
+not recalculated from the recovered marginal intervals.
+
+For C5, the handoff records passing activity and dispersion safeguards for all four LLMs and matching
+Bayesian classifications across priors: GPT-4o-mini and Jev "adds materially", Gemma "adds", and
+Gemini "subtracts" at grid spacing 5. Gemini's primary bootstrap classification remains "unresolved";
+its finer-grid point estimate reverses direction. Jev's spacing-1 point estimate remains negative but
+is smaller in magnitude than the five-price-unit C5 materiality margin. These 30-run finer-grid
+diagnostics are not independent Bayesian replications, and neither analysis overrides the other.
+
+For C8, the handoff records zero qualifying events in 8,000 shared posterior draws for every model/prior
+combination, for simultaneous superiority over TAKE, ZIP, ZIP-posted, ZIP-tuned and GD at both zero
+and 0.02 efficiency margins. This supports the recorded conclusion "not shown" under either margin;
+zero sampled events is not proof of an exactly zero posterior probability. It establishes neither
+equivalence nor inferiority to every control. The controls differ in information and memory; their
+individual comparisons do not replace the all-five event.
+
+**Post-data joint-DP C6 sensitivity.** The specified post-data event is evaluated using 100,000 posterior draws
+per model/prior combination for five current LLM cohorts and their matched symmetric ZI-U comparators.
+Across the six candidate regularizers, estimated `P(D | data)` ranges from 0.99872 to 0.99998 for
+Gemma 4 31B, 0.99995 to 1.00000 for Gemini 3.1 Flash Lite, and 0.98351 to 0.99923 for Jev 1.13.
+Each candidate's 95% Monte Carlo lower bound exceeds 0.95 for these three cohorts. For GPT-4o-mini
+and GPT-6-luna, zero of 100,000 sampled draws met `D` under every candidate; the corresponding 95%
+Monte Carlo upper bound is below 0.00004. This is not an exact zero posterior probability and does not
+identify which component of the joint event failed. The separate rate-specific post-data lower
+bound in main Section 4.1 places GPT-4o-mini's realized-loss mean above the 10% tolerance. Across all 30 fits, no draw was numerically ambiguous and the
+maximum posterior-mean truncation interval width was `2.3e-13`.
+
+| Model | Estimated `P(D | data)` range across six priors | 95% Monte Carlo envelope | Result under six candidates |
+|---|---:|---:|---|
+| GPT-4o-mini | 0/100,000 events for every prior | 0 to <0.00004 | Not established |
+| Gemma 4 31B | 0.99872–0.99998 | 0.99848–0.999998 | Supported under all six |
+| Gemini 3.1 Flash Lite | 0.99995–1.00000 | 0.99988–1.00000 | Supported under all six |
+| Jev 1.13 | 0.98351–0.99923 | 0.98270–0.99939 | Supported under all six |
+| GPT-6-luna | 0/100,000 events for every prior | 0 to <0.00004 | Not established |
+
+The four inequalities are evaluated together within each posterior draw. This fit is post-data and
+exploratory, and provides no frequentist familywise guarantee. The near-zero posterior probability supports failure of at least one of `D`'s four conditions under
+this specification. It does not by itself locate that failure in the 10% realized-loss tolerance;
+rate-specific evidence must be consulted separately. See the full
+[30-row posterior summary](../Statistics/bayesian-c6-dp-2026-11-07/posterior_summary.csv),
+[computation checks](../Statistics/bayesian-c6-dp-2026-11-07/computation_self_checks.csv), and
+[run manifest](../Statistics/bayesian-c6-dp-2026-11-07/run_manifest.json). The original recovered
+posterior archive and its marginal CSV do not supply these joint-DP draws. Supplement S3 reports joint
+events and predictive checks from a separate fresh Normal reproduction. Its predictive mismatch leaves
+concerns about the statistical specification unresolved. The separate
+post-data logistic-Normal sensitivity is reported in Supplement S4. The primary temperature-zero and
+collapse checks are reported with the saved primary labels in Section 4.2 and Appendix B; the Bayesian fits do not estimate
+temperature-zero posteriors or a separate posterior collapse scenario. The completed exploratory decision-level calculations appear in the
+main-text Section 4.5 and remain pending independent and author review. Supplement S2's prior-predictive
+reporting has its own diagnostic scope. The Bayesian marginal results and their reported joint events
+remain distinct from the primary parameterization labels and are not combined into one cross-outcome verdict.
+
+**END LLM-GENERATED BAYESIAN RESULTS UPDATE.**
+
+
+
+---
+
+## Supplement S2. Prior-predictive checks
+
+**BEGIN LLM-GENERATED PRIOR-PREDICTIVE APPENDIX (2026-11-06; prose, reporting code and
+generated table pending author review).**
+
+The [prior-predictive package](../Statistics/bayesian-report-2026-11-06/prior-predictive/README.md)
+implements the planned prior check under the frozen, untruncated Normal likelihood and Priors A/B.
+Execution and plotting choices were made on 6 November, after data collection; these checks were not
+executed before collection. No observed outcomes or posterior fits enter them. Each of 100,000
+independent draws samples a new hierarchy, one new parameterization mean and one new run outcome; this marginal
+prediction for a new parameterization and run is not a joint contrast-family prediction. The loss-share check assesses
+the specified realized-loss prior only and does not assess the separate joint-DP specification or priors for the post-data Bayesian C6 event.
+
+```{r prior-predictive-summary, results='asis'}
+# LLM-generated presentation code; uses the recovered-Bayesian chunk's located repository root.
+prior_csv <- file.path(bayes_root, "Projects", "AgenticCapital", "Statistics",
+                      "bayesian-report-2026-11-06", "prior-predictive", "prior_predictive_summary.csv")
+if (!file.exists(prior_csv)) stop("Missing prior-predictive summary CSV.")
+prior_summary <- read.csv(prior_csv, stringsAsFactors = FALSE, check.names = FALSE)
+prior_required <- c("outcome", "prior", "draws", "support_check", "outside_checked_support", "outside_mcse")
+if (!all(prior_required %in% names(prior_summary)) || nrow(prior_summary) != 6L ||
+    !setequal(paste(prior_summary$outcome, prior_summary$prior),
+              as.vector(outer(c("eff", "abs_err", "loss_share"), c("A", "B"), paste))) ||
+    any(prior_summary$draws != 100000) ||
+    any(!is.finite(prior_summary$outside_checked_support)) ||
+    any(prior_summary$outside_checked_support < 0 | prior_summary$outside_checked_support > 1) ||
+    any(!is.finite(prior_summary$outside_mcse)) || any(prior_summary$outside_mcse < 0)) {
+  stop("Unexpected prior-predictive summary coverage or values.")
+}
+prior_table <- data.frame(
+  Outcome = prior_summary$outcome, Prior = prior_summary$prior,
+  `Checked support` = prior_summary$support_check, Draws = prior_summary$draws,
+  `Outside support (%)` = sprintf("%.2f", 100 * prior_summary$outside_checked_support),
+  `MCSE (percentage points)` = sprintf("%.3f", 100 * prior_summary$outside_mcse),
+  check.names = FALSE
+)
+cat("\n**LLM-generated prior-predictive support table (pending author review).**\n\n")
+print(paper_table(prior_table, row.names = FALSE))
+```
+
+The untruncated Normal specification assigns substantial prior-predictive mass outside the outcomes' natural
+support. For efficiency and realized-loss share, the check includes both ends of [0,1]; for absolute
+price error it checks only negative values and does not assess the grid-dependent upper bound.
+The six figures show parameterization-mean and run-outcome distributions:
+[efficiency A](../Statistics/bayesian-report-2026-11-06/prior-predictive/eff_prior_A.pdf),
+[efficiency B](../Statistics/bayesian-report-2026-11-06/prior-predictive/eff_prior_B.pdf),
+[price error A](../Statistics/bayesian-report-2026-11-06/prior-predictive/abs_err_prior_A.pdf),
+[price error B](../Statistics/bayesian-report-2026-11-06/prior-predictive/abs_err_prior_B.pdf),
+[realized-loss share A](../Statistics/bayesian-report-2026-11-06/prior-predictive/loss_share_prior_A.pdf)
+and [realized-loss share B](../Statistics/bayesian-report-2026-11-06/prior-predictive/loss_share_prior_B.pdf).
+The plots display the central 99% on their axes; all draws enter the summaries without truncation.
+These results diagnose implications of the frozen specification. They neither establish the statistical specification's adequacy against the data
+nor automatically authorize changing that specification or accepting final classifications.
+The [manifest](../Statistics/bayesian-report-2026-11-06/prior-predictive/manifest.json) records provenance.
+
+**END LLM-GENERATED PRIOR-PREDICTIVE APPENDIX.**
+
+---
+
+## Supplement S3. Fresh Normal reproduction and predictive checks
+
+**BEGIN LLM-GENERATED NORMAL-REPRODUCTION APPENDIX (prose, code and generated tables
+pending author review).**
+
+The [fresh reproduction](../Statistics/bayesian-report-2026-11-06/normal-reproduction/README.md)
+uses verified current-cohort inputs and the unchanged unweighted Normal likelihood and Prior A/B
+constants. This is a new RStan execution, separate from the recovered original CmdStanR analysis.
+Sixteen first attempts, eight longer-warmup retries and six exact-target centered refinements were
+retained separately. Selection used diagnostics only: eight first attempts, two retries and six centered
+refinements were selected, with no concatenation of attempts. These post-data computational refinements
+are not newly attributed preregistered rejection criteria. The 64-parameterization grouped/run-level likelihood
+checks and 144 fixed-parameter centered/noncentered target checks passed; no likelihood or prior was changed.
+
+```{r fresh-normal-reproduction, results='asis'}
+# LLM-generated reporting code; reads separately identified fresh-reproduction outputs.
+fresh_dir <- file.path(bayes_root, "Projects", "AgenticCapital", "Statistics",
+                       "bayesian-report-2026-11-06", "normal-reproduction")
+fresh_selection <- read.csv(file.path(fresh_dir, "selection.csv"), stringsAsFactors = FALSE)
+fresh_pp <- read.csv(file.path(fresh_dir, "selected_predictive_checks.csv"), stringsAsFactors = FALSE)
+fresh_events <- read.csv(file.path(fresh_dir, "event_probabilities.csv"), stringsAsFactors = FALSE)
+if (nrow(fresh_selection) != 16L || nrow(fresh_pp) != 128L || nrow(fresh_events) != 176L ||
+    any(!fresh_selection$both_priors_clean) ||
+    any(!fresh_selection$selected_attempt %in% c("first", "retry", "third")) ||
+    anyDuplicated(fresh_selection[c("model", "outcome", "prior")]) ||
+    any(!is.finite(fresh_pp$predictive_outside_natural_support)) ||
+    any(!is.finite(fresh_pp$ppc_skew_upper))) stop("Unexpected fresh-reproduction coverage.")
+fresh_fit_rows <- list()
+for (i in seq_len(nrow(fresh_selection))) {
+  s <- fresh_selection[i, ]
+  prefix <- paste0(s$selected_attempt, "_")
+  rhat <- s[[paste0(prefix, "max_rhat")]]
+  ess <- s[[paste0(prefix, "min_bulk_ess")]]
+  divergences <- s[[paste0(prefix, "divergences")]]
+  depth_hits <- s[[paste0(prefix, "depth_hits")]]
+  bfmi <- s[[paste0(prefix, "min_bfmi")]]
+  p <- fresh_pp[fresh_pp$model == s$model & fresh_pp$outcome == s$outcome & fresh_pp$prior == s$prior, ]
+  if (!all(is.finite(c(rhat, ess, divergences, depth_hits, bfmi))) ||
+      rhat >= 1.01 || ess <= 400 || divergences != 0 || depth_hits != 0 || bfmi < .2 ||
+      nrow(p) != if (s$outcome == "eff") 10L else 6L) stop("Invalid selected fit or parameterization coverage.")
+  fresh_fit_rows[[i]] <- data.frame(
+    Model = s$model, Outcome = s$outcome, Prior = s$prior,
+    Attempt = if (s$selected_attempt == "third") "centered" else s$selected_attempt,
+    `Max R-hat` = sprintf("%.4f", rhat), `Min bulk ESS` = sprintf("%.1f", ess),
+    `Max outside support (%)` = sprintf("%.3f", 100 * max(p$predictive_outside_natural_support)),
+    `Extreme skew tails / parameterizations` = paste0(sum(p$ppc_skew_upper < .025 | p$ppc_skew_upper > .975), "/", nrow(p)),
+    check.names = FALSE
+  )
+}
+cat("\n**LLM-generated selected-fit and predictive-check summary (fresh reproduction; pending author review).**\n\n")
+print(paper_table(do.call(rbind, fresh_fit_rows), row.names = FALSE))
+joint_events <- fresh_events[grepl("_joint_equivalence|^C8_all_five", fresh_events$event), ]
+if (nrow(joint_events) != 32L || any(joint_events$draws != 8000) ||
+    anyDuplicated(joint_events[c("model", "outcome", "prior", "event")]) ||
+    any(!is.finite(joint_events$probability)) ||
+    any(joint_events$probability < 0 | joint_events$probability > 1) ||
+    any(joint_events$constant_indicator & !is.na(joint_events$mcse))) {
+  stop("Unexpected fresh joint-event summaries.")
+}
+joint_table <- data.frame(
+  Model = joint_events$model, Prior = joint_events$prior, Event = joint_events$event,
+  Probability = formatC(joint_events$probability, format = "g", digits = 6L),
+  MCSE = ifelse(is.na(joint_events$mcse), "unavailable (constant indicator)",
+                formatC(joint_events$mcse, format = "g", digits = 4L)), check.names = FALSE
+)
+cat("\n\n**LLM-generated joint-event table (fresh reproduction; pending author review).**\n\n")
+print(paper_table(joint_table, row.names = FALSE))
+cat(sprintf("\n\nDescriptive skew-tail flags: %d of %d checks by parameterization and prior fall outside [0.025, 0.975]; maximum predicted natural-support violation: %.3f%%.\n",
+            sum(fresh_pp$ppc_skew_upper < .025 | fresh_pp$ppc_skew_upper > .975), nrow(fresh_pp),
+            100 * max(fresh_pp$predictive_outside_natural_support)))
+```
+
+All 16 selected chain sets have zero divergences and tree-depth hits; their maximum R-hat is
+1.00714 and minimum bulk ESS is 866.55. Yet 91 of 128 skew-tail checks by parameterization and prior lie outside
+[0.025, 0.975], and the largest posterior-predictive natural-support violation is approximately
+11.593%. The 128 rows are checks by LLM, outcome, parameterization and prior, including reused control blocks across
+LLM-specific fits; they are not independent tests or 128 distinct experimental parameterizations. These are descriptive
+diagnostics, not calibrated p-values or a familywise rejection test. The largest support violation
+concerns a Normal prediction for a new run in a control parameterization; it is neither an LLM failure probability
+nor an estimate of bias in a contrast.
+The predictive checks use 1,000 replicated datasets per parameterization; support probabilities are averaged
+analytically over posterior draws. Efficiency checks both ends of [0,1]; price error checks only
+negative values, not the grid-dependent upper bound. The mismatch between observed skewness and the
+Normal predictive distribution, together with mass outside natural support, prevents treating clean
+sampling as validation of the statistical specification. Supplement S4 reports the post-data
+logistic-Normal sensitivity; it is exploratory and does not establish improved adequacy of the statistical specification.
+
+The joint table uses shared draws within each outcome fit. Its equivalence families C1/C3/C7
+(margin 0.02) and C2/C4 (margin 2) were specified after data collection; C8 requires all five
+informed controls at each of the two disclosed margins. No cross-outcome or cross-model joint event
+is estimated. Zero or one sampled indicator proportions are Monte Carlo estimates, not exact posterior
+certainty. Their MCSE is unavailable when every sampled indicator is identical, and is displayed that way.
+The [48 fresh marginal summaries](../Statistics/bayesian-report-2026-11-06/normal-reproduction/marginal_contrasts.csv)
+and [176 event summaries](../Statistics/bayesian-report-2026-11-06/normal-reproduction/event_probabilities.csv)
+remain separately labeled and do not overwrite the original table or supply final qualified parameterization labels.
+Complete arrays for all 30 attempts remain in local gitignored scratch; the
+[archive manifest](../Statistics/bayesian-report-2026-11-06/normal-reproduction/posterior_archive_manifest.json)
+records paths and hashes, not portable copies of the arrays. The separate post-data joint-DP C6 fit
+and its results are reported in Supplement S1; they are not part of this Normal reproduction and do not
+alter its diagnostics or the frozen analysis.
+
+**END LLM-GENERATED NORMAL-REPRODUCTION APPENDIX.**
+
+## Supplement S4. Post-data logistic-Normal efficiency sensitivity
+
+**BEGIN LLM-GENERATED LOGISTIC-NORMAL SENSITIVITY APPENDIX (methods, interpretation, code and
+generated table pending author review).**
+
+This post-data sensitivity compares several regularizing priors for efficiency
+on the logit scale. It is separate from the recovered Bayesian analysis, the fresh Normal reproduction,
+and the primary frequentist Bonferroni analysis. It supplies no new Bonferroni result and does not
+change the registered analysis. Exact efficiency observations at 0 and 1 are retained as point-mass
+categories; only strict-interior observations are logit transformed. Within each model's ten selected
+parameterizations, interior logit outcomes follow a hierarchical logistic-Normal specification with global location
+`nu ~ Normal(0, 2)`, parameterization locations `eta_c = nu + tau*z_c`, `z_c ~ Normal(0, 1)`,
+`tau ~ HalfNormal(s_tau)`, and parameterization scales `sigma_c ~ HalfNormal(s_sigma)`. The nine crossed settings
+`s_tau, s_sigma in {0.5, 1, 2}` were fit under each of two endpoint priors,
+`Dirichlet(0.5, 9, 0.5)` and `Dirichlet(1, 18, 1)`, for 72 fits total. Both endpoint priors have
+expected probability 0.05 at zero and 0.05 at one; this sensitivity varies concentration, not expected
+endpoint mass. The ten parameterizations are partially pooled within each model despite spanning different LLM
+conditions and control strategies. The continuous interior specification approximates the finite ratio grid used
+to record efficiency; neither exchangeability nor this approximation is established by this analysis.
+
+The estimand is unconditional mean efficiency, including its endpoint masses:
+`p_1 + p_interior * E[logit^{-1}(X_c)]`. C1 is LS-B minus symmetric ZI-C; C3 is LT-B minus steep
+ZI-C; C7 is LS-B minus LS-A within the same LLM. A positive contrast favors the first term. The six
+control blocks recur across the four separate LLM fits, so their estimates are not independent across
+models. The prior-predictive check used 25,000 draws per parameterization and scenario. Prior means center near 0.50
+with broad tails. At `n=1000`, expected endpoint counts are 50 per boundary; the 97.5th-percentile
+count ranges from about 228–246 under the weaker endpoint prior and 173–183 under the tighter one.
+The sample-mean bands use a Normal approximation, not generated datasets; this check documents prior
+implications and does not establish adequacy of the statistical specification.
+
+The energy Bayesian fraction of missing information (E-BFMI) is an additional diagnostic of energy
+exploration in Hamiltonian Monte Carlo sampling; low values can indicate inefficient exploration.
+Like the other sampler diagnostics, it does not establish predictive adequacy.
+
+All 72 selected fits pass the final sampler gate: maximum R-hat 1.00842, minimum bulk ESS 981.31,
+zero divergences, zero hits at the configured tree-depth cap, and minimum E-BFMI 0.74089. The selected fits comprise 40 first
+attempts, 13 longer-warmup attempts and 19 targeted higher-`adapt_delta` attempts. The initial retry
+seed formula reused some neighboring configurations' primary seeds, which may correlate Monte Carlo
+error across prior settings; exact attempt seeds are retained in the report package, and the 19 targeted
+retry seeds were unique and disjoint. This seed issue did not change the target or posterior summaries.
+
+Across the 18 settings per LLM and contrast, GPT-4o-mini and Jev have consistently negative C1/C3
+contrasts, with 95% credible intervals below the −2 percentage-point margin. Gemini's C1/C3 contrasts
+are consistently negative; C3 remains beyond −2 points, while C1 lies close to that margin. For Gemma,
+C1 remains near zero, while C3 is positive by approximately 1.15–1.49 points but its posterior mass
+crosses zero and the ±2-point margin. C7 is near-equivalent for GPT-4o-mini, and strongly positive for
+Gemma, Gemini and Jev. These are conditional posterior summaries under the post-data statistical specification
+and priors, not frequentist significance claims or revised primary classifications.
+
+```{r logistic-normal-sensitivity, results='asis'}
+# LLM-generated reporting code; reads verified sensitivity outputs only.
+logit_dir <- file.path(bayes_root, "Projects", "AgenticCapital", "Statistics",
+                       "bayesian-report-2026-11-06", "logistic-normal-sensitivity")
+logit_ranges <- read.csv(file.path(logit_dir, "prior_sensitivity_ranges.csv"), stringsAsFactors = FALSE)
+logit_contrasts <- read.csv(file.path(logit_dir, "contrast_summaries.csv"), stringsAsFactors = FALSE)
+logit_cells <- read.csv(file.path(logit_dir, "cell_efficiency_summaries.csv"), stringsAsFactors = FALSE)
+logit_diag <- read.csv(file.path(logit_dir, "diagnostics.csv"), stringsAsFactors = FALSE)
+logit_prior_pp <- read.csv(file.path(logit_dir, "prior_predictive_cells.csv"), stringsAsFactors = FALSE)
+if (nrow(logit_ranges) != 12L || any(logit_ranges$fit_settings != 18L) ||
+    nrow(logit_contrasts) != 216L || nrow(logit_cells) != 720L ||
+    nrow(logit_diag) != 72L || any(!logit_diag$selected_clean) ||
+    nrow(logit_prior_pp) != 720L || max(logit_diag$max_rhat) >= 1.01 ||
+    min(logit_diag$min_bulk_ess) <= 400 || sum(logit_diag$divergences) != 0 ||
+    sum(logit_diag$tree_depth_hits) != 0 || min(logit_diag$min_ebfmi) < .2 ||
+    anyDuplicated(logit_ranges[c("model", "contrast")])) {
+  stop("Unexpected logistic-Normal sensitivity coverage or diagnostics.")
+}
+pp <- function(a, b) sprintf("%.2f to %.2f", 100*a, 100*b)
+prob <- function(a, b) sprintf("%.3f to %.3f", a, b)
+logit_table <- data.frame(
+  Model = logit_ranges$model,
+  Contrast = logit_ranges$contrast,
+  `Posterior mean range (pp)` = mapply(pp, logit_ranges$mean_min, logit_ranges$mean_max),
+  `Envelope of 95% CrIs (pp)` = mapply(function(a,b) sprintf("[%.2f, %.2f]",100*a,100*b),
+      logit_ranges$q025_min, logit_ranges$q975_max),
+  `P(|delta| < 2 pp)` = mapply(prob, logit_ranges$equivalence_probability_min, logit_ranges$equivalence_probability_max),
+  `P(delta < -2 pp)` = mapply(prob, logit_ranges$p_below_minus_002_min, logit_ranges$p_below_minus_002_max),
+  `P(delta > +2 pp)` = mapply(prob, logit_ranges$p_above_plus_002_min, logit_ranges$p_above_plus_002_max),
+  check.names = FALSE
+)
+cat("**LLM-generated prior-sensitivity range table; pending author review. Each range spans 18 prior settings.**\n\n")
+print(paper_table(logit_table, row.names = FALSE))
+cat(sprintf("\n\nThe table spans %d final fits, with maximum R-hat %.5f, minimum bulk ESS %.1f, zero divergences, zero tree-depth hits, and minimum E-BFMI %.4f.\n",
+            nrow(logit_diag), max(logit_diag$max_rhat), min(logit_diag$min_bulk_ess), min(logit_diag$min_ebfmi)))
+```
+
+This is a prior sensitivity analysis, not a posterior-predictive validation. The endpoint-prior mean,
+global-location prior, pooling across parameterizations and continuous approximation remain fixed. Bayesian C6
+was fitted separately using the specified post-data joint-DP specification; those results are reported in
+Supplement S1 and are not part of this logistic-Normal sensitivity. See the
+[analysis package](../Statistics/bayesian-report-2026-11-06/logistic-normal-sensitivity/README.md)
+for full diagnostics, scripts, output files, hashes and retained-draw locations.
+
+**END LLM-GENERATED LOGISTIC-NORMAL SENSITIVITY APPENDIX.**
+
+
+---
+

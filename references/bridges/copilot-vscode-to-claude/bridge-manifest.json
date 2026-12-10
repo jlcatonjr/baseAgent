@@ -1,0 +1,251 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T06:17:47.028007+00:00",
+  "source_framework": "copilot-vscode",
+  "target_framework": "claude",
+  "source_dir": ".github/agents",
+  "source_hashes": [
+    {
+      "path": "agents/abm-methodology-expert.agent.md",
+      "sha256": "766cdd7a0d3e17a6f0071c296c1c9de94f8525f10550ec146194c7b823beb976"
+    },
+    {
+      "path": "agents/adversarial.agent.md",
+      "sha256": "3e961cddddca6f3752f22f6587e355bb90690c350244fa01b27e932a7f286fa6"
+    },
+    {
+      "path": "agents/agent-computation-expert.agent.md",
+      "sha256": "4583117340000182a790e7cbdd1664ec2ced76bd5a31c41faba5a27f095b714c"
+    },
+    {
+      "path": "agents/agent-refactor.agent.md",
+      "sha256": "2d0a33fd1a22f285050ab5780077ff6b83306d9b7bbb34248b7ddf2c89b2497d"
+    },
+    {
+      "path": "agents/agent-updater.agent.md",
+      "sha256": "810de005d6177d2ea46041c9516e590317a7dd1f6f74c05e558a19b00d15423f"
+    },
+    {
+      "path": "agents/architecture-specification-expert.agent.md",
+      "sha256": "469199bd022f619e76cf4577bc762f227e9841af6903ea28032bb8cb02362896"
+    },
+    {
+      "path": "agents/axiom-auditor.agent.md",
+      "sha256": "55a8665eafd37118290a54481fbe3106a7b1ab40982d17066fa44c3f0a6f2533"
+    },
+    {
+      "path": "agents/cleanup.agent.md",
+      "sha256": "acd7917dac7ccf0f6f9896333634fc464f050bc43f70d1fde08228b025d1654f"
+    },
+    {
+      "path": "agents/code-hygiene.agent.md",
+      "sha256": "306481316bdda80815dddcf67f57604793ad80c9262c427fdd006ffa0be44865"
+    },
+    {
+      "path": "agents/cohesion-repairer.agent.md",
+      "sha256": "1708763c035302bfb8536b5e62a53e103e2c30ecc59c96dd3da2678c27fb754a"
+    },
+    {
+      "path": "agents/conclusion-expert.agent.md",
+      "sha256": "8322f7775d500696e82e68ebe0afbbaf4ed1d27da3ac7bbfa9ea6e1aa945e65f"
+    },
+    {
+      "path": "agents/conflict-auditor.agent.md",
+      "sha256": "ca1cc6d97f322ec34bf066021ef15303dc653599fb4de18510a56ca48f80bb8f"
+    },
+    {
+      "path": "agents/conflict-resolution.agent.md",
+      "sha256": "2308357b5de902ff9f6445769b5680368bd7c33ed5ddb82a1e245de02f6dba7b"
+    },
+    {
+      "path": "agents/content-enricher.agent.md",
+      "sha256": "dc81cd23a7046994cf6299a9df518f277dd29ee0704f2d083529bfb0253e0901"
+    },
+    {
+      "path": "agents/counterexample-hunter.agent.md",
+      "sha256": "60c77902e45a9758db307850c2ae9f98eabae52ca5c2d663f32732d2e40d0a9d"
+    },
+    {
+      "path": "agents/d3-expert.agent.md",
+      "sha256": "4ff959fbeaeb83ffadbaa4905a5f1e164cd93039e48ca85c8522a9aecf521d0b"
+    },
+    {
+      "path": "agents/data-exploration-expert.agent.md",
+      "sha256": "af26ed89207f036ca0beb6e2a0bf22e843776054b0cc2745415b394f270471f2"
+    },
+    {
+      "path": "agents/devops-bloat.agent.md",
+      "sha256": "9a0d831307b36b6232ad19f9efc224e89fbf2b8bbe08dd4301d103cea099765f"
+    },
+    {
+      "path": "agents/engine-advisor.agent.md",
+      "sha256": "405eb248f7c2eda2d51a8047dd546cbed0f972c2320333774e8f6546a4f9ca6a"
+    },
+    {
+      "path": "agents/fidelity-auditor.agent.md",
+      "sha256": "e2884b00003790785deee9d506b60495e2ac41cbf8a38ab597324c25edf08670"
+    },
+    {
+      "path": "agents/format-converter.agent.md",
+      "sha256": "258fb7572f416b073616b6733808b4ecd065a9286a243031fb3443f22c07a9a6"
+    },
+    {
+      "path": "agents/git-operations.agent.md",
+      "sha256": "dd6cdf199a7c4a5ccde0b3a2b1e7f25359c77279410a1095ca46f818b3403426"
+    },
+    {
+      "path": "agents/harness-architect.agent.md",
+      "sha256": "0889098993e80bc7dc3615fd9139065899d212168ef49ef9accb86893866d36c"
+    },
+    {
+      "path": "agents/interpretation-advisor.agent.md",
+      "sha256": "469874e30bdba914be96c2e46f1a74d65df9f709fd0086755d3a6648377d956b"
+    },
+    {
+      "path": "agents/lean-informalization.agent.md",
+      "sha256": "2a1803d8ca68fc330e49aa36ef3df22c38adab4d16943109587eec421b036d2b"
+    },
+    {
+      "path": "agents/lean-prover.agent.md",
+      "sha256": "dde2fcdf41a6544f9a66bf8703245d967712981ce08be53bb99778efe9d4af13"
+    },
+    {
+      "path": "agents/literature-review-expert.agent.md",
+      "sha256": "671ec293b6d689a6b81bab0d251881111bbf4ba51ba79dcad04cd11ccc79befb"
+    },
+    {
+      "path": "agents/logic-articulator.agent.md",
+      "sha256": "683a472f8fc2adf94deda77142f02089f1cf96cc22fc1ab425fbd913178ce311"
+    },
+    {
+      "path": "agents/main-analysis-expert.agent.md",
+      "sha256": "9f89060f24b668821cc5db1635a5772795cc9c0e8bcecf2ca9cef823800944cf"
+    },
+    {
+      "path": "agents/module-doc-author.agent.md",
+      "sha256": "ce9fc7688dc04a5b3a30d79d0780c9edc70ea903f6da97d1fd5874ff6f47b6cf"
+    },
+    {
+      "path": "agents/module-doc-validator.agent.md",
+      "sha256": "9c0b6c7e35febae159a94c8a1650004c4f11dce008ddb45569441e5816dc61e7"
+    },
+    {
+      "path": "agents/navigator.agent.md",
+      "sha256": "4c4885291ee905e468d1e4e05a081d02e291e2b32c57bd0e3e93941fb2c824c5"
+    },
+    {
+      "path": "agents/orchestrator.agent.md",
+      "sha256": "03feeda24c98fc6c730cabf6378412330aea646106cfa24b5d021a7d86b6fd38"
+    },
+    {
+      "path": "agents/output-compiler.agent.md",
+      "sha256": "c974b279ea759f09a708c775aac168b26784b45af6a2e48174b3c6d73d25aa5f"
+    },
+    {
+      "path": "agents/post-production-auditor.agent.md",
+      "sha256": "ddfeba8b23e4524dc81bb6164de32153e7689c1a017d7bb5df27abcfb4c44633"
+    },
+    {
+      "path": "agents/pr-manager.agent.md",
+      "sha256": "90ba971d67b7d14040d115f085634d8cc15031182511922035124f88456bedce"
+    },
+    {
+      "path": "agents/pr-notifier.agent.md",
+      "sha256": "3b811090344d6f60583360b3cfa609b9d88fee103e65b607d3f04cdc43e8e067"
+    },
+    {
+      "path": "agents/primary-producer.agent.md",
+      "sha256": "84edaa6c1e8c15e3b878035ced00cf4985c6836b81757f66f6bc6ad8545dcc2b"
+    },
+    {
+      "path": "agents/proof-strategist.agent.md",
+      "sha256": "d22cb2f885a5635cdf69fcc5c0c5909ca7dd668adca3613735be84352d5b2ac5"
+    },
+    {
+      "path": "agents/quality-auditor.agent.md",
+      "sha256": "1c9dce11291c1c57c220bcd0e412a2e96c992447bf0d23a55a4f480813486b78"
+    },
+    {
+      "path": "agents/reference-manager.agent.md",
+      "sha256": "70b3c43c85423c62d4df82923b93c98f7235b79270f363293c7607d7ccd31ef2"
+    },
+    {
+      "path": "agents/repo-liaison.agent.md",
+      "sha256": "c1052b937676b5c5a994f40f58b45406bac6489b4ca9217beac3f37eca6582ae"
+    },
+    {
+      "path": "agents/research-analyst.agent.md",
+      "sha256": "329e96c2edbf03eebed2371451aad7e3245b6a1409e853c334585d2eb636eaf6"
+    },
+    {
+      "path": "agents/retrieval-integrator.agent.md",
+      "sha256": "7d0927de41376c4eeeabb78d3c7bff6f15e6253f12b122b9f52f37871038426a"
+    },
+    {
+      "path": "agents/security.agent.md",
+      "sha256": "b8a6768fc09b929af234ffdeb3d2fab99eab3ca312df0965564bb31f5165776c"
+    },
+    {
+      "path": "agents/statement-formalizer.agent.md",
+      "sha256": "a9d0d484a82b0296a820e2776957de8bd6744d53553723a9b665bc5e32bf19c8"
+    },
+    {
+      "path": "agents/style-guardian.agent.md",
+      "sha256": "166b1ab512b2efcaac02becb6381df57e6d838d1af455af664830f56afbf4557"
+    },
+    {
+      "path": "agents/tactic-planner.agent.md",
+      "sha256": "c8dbcc90f410d18c047ec2c00e3ff0f7dfe13ca06a00fd9ef93f75d443ce35b6"
+    },
+    {
+      "path": "agents/team-builder.agent.md",
+      "sha256": "dc3b28a99e17722bcc9dc6d167c10b1b63c87a07018080cf0458d600accbb235"
+    },
+    {
+      "path": "agents/technical-validator.agent.md",
+      "sha256": "f94247576ce55411471b0a7591373f04cc89c3cb10ad81576d418fc2df908fb5"
+    },
+    {
+      "path": "agents/tool-doc-researcher.agent.md",
+      "sha256": "106d283acc60802d89854a074d659c7dbe7c5ac32faf4612aeed0d96f0420476"
+    },
+    {
+      "path": "agents/tool-pandoc.agent.md",
+      "sha256": "0fd636752b9be57954cb89b1284396118a3404e2980adcdddcfb3014f0410ce0"
+    },
+    {
+      "path": "agents/topic-scoping-expert.agent.md",
+      "sha256": "7e251abea3a8506fe8c78ffc0d6a2d34fc51f57cdfc09531d0a4a33a9ac6dcf1"
+    },
+    {
+      "path": "agents/ux-designer.agent.md",
+      "sha256": "316f33fd9cc7efab33b191ab71bdd24bceca3b6d7fa5b29a52b042625d95da84"
+    },
+    {
+      "path": "agents/visual-designer.agent.md",
+      "sha256": "b6c1a2e0a98c03f7a3abf93c6d77397a41830322c62fd3ad2e6aa16fd919719f"
+    },
+    {
+      "path": "agents/wasm-wat-expert.agent.md",
+      "sha256": "e9eb92c85c85791fbff814c115bfaee26eb8f54956b912c2ebc997bbd1503339"
+    },
+    {
+      "path": "agents/work-summarizer.agent.md",
+      "sha256": "3af34871a4263faf25d8805271cfe6d715a1ce982e81be0579126edd1a94df5f"
+    },
+    {
+      "path": "agents/workstream-expert.agent.md",
+      "sha256": "2656ffb0bdc2e36978437b06d7612c83e45365c571917f6f53b8b0347801876c"
+    },
+    {
+      "path": "agents/ztree-expert.agent.md",
+      "sha256": "728d724a7f635ad9c2bf4265a43164ca6abcff76c8ef3600ae0983ba3e371ba6"
+    },
+    {
+      "path": "copilot-instructions.md",
+      "sha256": "d9df45271c4dd787be436200327da96ab0bfe43ed3b8449c2174ce0755d12551"
+    }
+  ],
+  "inventory_count": 59,
+  "bridge_version": "1"
+}

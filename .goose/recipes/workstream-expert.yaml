@@ -1,0 +1,34 @@
+version: "1.0.0"
+title: "workstream-expert"
+description: "Parametric workstream-expert subagent; takes a component slug and loads the corresponding canonical brief."
+instructions: |
+  # Workstream Expert (parametric, bridged)
+
+  This subagent stands in for N component-specific Workstream Expert agents in the canonical copilot-vscode source. Each invocation must include a `component` slug identifying which brief to load.
+
+  **On invocation:**
+
+  1. Read the canonical brief at `.github/agents/<component>-expert.agent.md`.
+  2. Follow every constraint and protocol stated in that body.
+  3. Translate Copilot-runtime affordances (chat-mode invocations, etc.) to the equivalent Claude tool surface (Read/Edit/Bash/Agent).
+  4. Treat the brief as authoritative; the stub adds no policy of its own.
+
+  Drift detection: the bridge maintains per-brief SHA-256 provenance separately; if a brief changes, re-emit the bridge.
+
+  > **Projection grant note (agentteams):** this recipe's `extensions` bind when Goose runs it directly (`goose run --recipe`). Run as a `delegate`, it gets the delegating session's extensions instead, narrowed only by the `extensions` argument the delegator passes. Stay within your declared tools either way.
+# agentteams-declared-tools: agent, read, search
+extensions:
+  - type: platform
+    name: summon
+    available_tools: [load]
+  - type: stdio
+    name: "agentteams_readfs"
+    cmd: "python3"
+    args:
+      - "-I"
+      - "-S"
+      - "scripts/goose-readfs-mcp.py"
+      - "--root"
+      - "."
+    timeout: 300
+    available_tools: [read_file, list_dir, find, grep, stat]

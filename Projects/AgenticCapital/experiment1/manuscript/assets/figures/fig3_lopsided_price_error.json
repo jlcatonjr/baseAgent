@@ -1,0 +1,6 @@
+{
+  "id": "fig3",
+  "kind": "lopsided_price_error",
+  "caption": "Figure 3: Mean absolute price error in the lopsided market (distance from 32.5 midpoint).",
+  "note": "Lower bars indicate prices closer to competitive equilibrium (32–33); dashed vertical reference marks the 5-unit materiality improvement threshold relative to zero-intelligence traders (Table 7)."
+}

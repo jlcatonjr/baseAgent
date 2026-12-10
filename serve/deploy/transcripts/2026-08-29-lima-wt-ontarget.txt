@@ -1,0 +1,20 @@
+baseAgent wasmtime WT resource limits — captured ON-TARGET transcript
+target: Lima VM (baseagent-vm), Ubuntu 25.10, Linux 6.17.0-40-generic aarch64
+toolchain: rustc/cargo 1.98.0, wasmtime crate 48.0.1, wasmtime CLI 48.0.1
+date: 2026-08-29
+runner: serve/deploy/linux-e2e/ (cargo build --release; component-host with fuel+StoreLimits)
+
+[A] baseline — real component under wasmtime (host OS):
+A normal:  step-alive=true backend-calls=1 (mediated ask reached host backend)
+B revoked: step-alive=true backend-calls=0 (mediation refused -> backend NOT reached)
+RESULT: real C component under wasmtime OK — world-binding valid, mediation enforced, backend a host closure, agent ran under fuel+memory limits.
+
+[B] INSIDE Layer-C — network-namespace (no egress) + cgroup MemoryMax=512M:
+A normal:  step-alive=true backend-calls=1 (mediated ask reached host backend)
+B revoked: step-alive=true backend-calls=0 (mediation refused -> backend NOT reached)
+RESULT: real C component under wasmtime OK — world-binding valid, mediation enforced, backend a host closure, agent ran under fuel+memory limits.
+
+ON-TARGET WT-FUEL GATE GREEN
+ON-TARGET WT-MEMORY GATE GREEN
+memory:bomb-contained = true
+Fuel exhaustion traps runaway guest; StoreLimits contains memory-bomb; host survives.

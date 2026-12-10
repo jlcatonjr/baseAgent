@@ -1,0 +1,17 @@
+{
+  "//": "Throwaway prototype manifest (05 §4 target 1). NOT a baseAgent package. Pins the two npm",
+  "//eval": "tools the operator installs OUT-OF-BAND to componentize the SES module. Nothing here",
+  "//guardrail": "is built in the confined agent session; @0.0.x signals 'sketch', not release.",
+  "name": "ses-lockdown-component-prototype",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "OPERATOR-OOB probe: does SES lockdown()/harden() run inside a componentize-js/StarlingMonkey WASM component?",
+  "dependencies": {
+    "ses": "^1.x"
+  },
+  "devDependencies": {
+    "@bytecodealliance/componentize-js": "^0.x",
+    "@bytecodealliance/jco": "^1.x"
+  }
+}

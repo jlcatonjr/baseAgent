@@ -1,0 +1,22 @@
+<div class="imported-table-block">
+  <p class="table-caption no-number">Table 2: The traders.</p>
+  <table class="results-table">
+    <tbody>
+      <tr class="panel-header"><td colspan="5" class="left">A. Agents</td></tr>
+      <tr><th class="left">Agent</th><th class="left">Model</th><th class="left">Provider</th><th class="center">Temperature</th><th class="left">Reply</th></tr>
+      <tr><td class="left">GPT-4o-mini</td><td class="left">GPT-4o-mini</td><td class="left">OpenAI</td><td class="center">1</td><td class="left">Chat reply</td></tr>
+      <tr><td class="left">Gemma</td><td class="left">Gemma 4 31B</td><td class="left">DeepInfra</td><td class="center">1</td><td class="left">Chat reply</td></tr>
+      <tr><td class="left">Gemini</td><td class="left">Gemini 3.1 Flash Lite</td><td class="left">Google Vertex</td><td class="center">1</td><td class="left">Chat reply</td></tr>
+      <tr><td class="left">Jev</td><td class="left">Jev 1.13</td><td class="left">TypeSafe</td><td class="center">Not applicable</td><td class="left">Choice and option probabilities</td></tr>
+      <tr><td class="left">Luna</td><td class="left">GPT-6-luna</td><td class="left">OpenAI</td><td class="center">Not sent</td><td class="left">Chat reply</td></tr>
+      <tr class="panel-header"><td colspan="5" class="left">B. Benchmark traders</td></tr>
+      <tr><th class="left">Trader</th><th class="left" colspan="2">Quoting rule</th><th class="left" colspan="2">Source</th></tr>
+      <tr><td class="left">Zero-intelligence</td><td class="left" colspan="2">Picks at random from prices at which it cannot lose</td><td class="left" colspan="2">Gode and Sunder (1993)</td></tr>
+      <tr><td class="left">Unconstrained random</td><td class="left" colspan="2">Picks at random from all prices</td><td class="left" colspan="2">Gode and Sunder (1993)</td></tr>
+      <tr><td class="left">Greedy order-taker</td><td class="left" colspan="2">Takes any profitable standing offer; otherwise quotes at random</td><td class="left" colspan="2">—</td></tr>
+      <tr><td class="left">Gjerstad–Dickhaut trader</td><td class="left" colspan="2">Forms beliefs about which quotes will be accepted</td><td class="left" colspan="2">Gjerstad and Dickhaut (1998)</td></tr>
+      <tr><td class="left">Learning traders (three variants)</td><td class="left" colspan="2">Learn a profit margin from the quotes they see</td><td class="left" colspan="2">Cliff and Bruten (1997)</td></tr>
+    </tbody>
+  </table>
+  <p class="table-note no-number"><em>Note:</em> All agents were reached through OpenRouter. Requests for the four chat agents were pinned to the provider shown, with no fallback; Jev’s went to its only endpoint, TypeSafe’s. Jev’s decisions interface accepts no sampling settings so that no temperature could be set. Agents keep no memory between turns. Luna’s provider default is 1, but its effective temperature is unverified. The greedy order-taker, the Gjerstad–Dickhaut trader, and the three learning traders are the five informed benchmarks in comparison 8 (Table 4).</p>
+</div>

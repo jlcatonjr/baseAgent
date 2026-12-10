@@ -1,0 +1,3 @@
+artifacts/
+js/node_modules
+host-rust/target/

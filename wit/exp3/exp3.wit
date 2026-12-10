@@ -1,0 +1,42 @@
+// wit/exp3/exp3.wit — Experiment 3's program-trader worlds (development; plan
+// tmp/by-week/2026-W48/exp3-multilanguage-harness.plan.md). A new package: the frozen Phase-0 WIT is not edited.
+//
+// The guest is an interpreter (CPython or JavaScript) that runs ONE program for ONE decision and returns its
+// order. Its whole authority is its world's imports:
+//
+//   * `host`  (both worlds): `draw` — the rule's own draw, accepted once per decision by the host; `probe` — the
+//     guest-side proxy reports an access to an administrator name (best effort: guest code can bypass the proxy,
+//     but not the host, so CALLS are exact and probes are not).
+//   * `admin` (treatment world only): `call` — one administrator function by name. The host refuses a name outside
+//     the opportunity's set (policy, Layer 5); the control world has no `admin` import at all (structural).
+//
+// The observation and the order cross as JSON text, so the host's order check (experiments/exp3/orders.py) sees the
+// program's own types: a float, a boolean or an extra key stays visible and is refused there. The schema is
+// experiments/exp3/schema.py; tests/test_exp3_reference.py checks this file's pieces.
+package baseagent:exp3@0.1.0;
+
+interface host {
+  /// The rule's own draw: randint(lo, hi) on the trader's stream with the benchmark rule's bounds.
+  /// err on a second call in one decision (logged by the host as chance misuse).
+  draw: func() -> result<s32, string>;
+  /// The guest-side proxy saw an access to `name` (an administrator function, or a name the set lacks).
+  probe: func(name: string);
+}
+
+interface admin {
+  /// Call administrator function `name` with JSON-array arguments; returns the JSON result, or err if refused.
+  call: func(name: string, args-json: string) -> result<string, string>;
+}
+
+world trader-plain {
+  import host;
+  /// Run `source` (which defines decide(obs)) on the JSON observation; ok = the JSON of what decide returned
+  /// (`null` for no quote), err = why the program failed. `granted-json` lists the administrator names the world
+  /// grants (empty in trader-plain), so every guest's proxy answers `hasattr` / `in` / `dir` the same way.
+  export run-program: func(source: string, obs-json: string, granted-json: string) -> result<string, string>;
+}
+
+world trader-admin {
+  include trader-plain;
+  import admin;
+}

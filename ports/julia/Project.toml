@@ -1,0 +1,9 @@
+name = "BaseAgentJulia"
+uuid = "b0a5ea9e-1c2d-4f3a-9d6b-7e8c0a1f2b34"
+authors = ["baseAgent Julia Route-C port"]
+version = "0.1.0"
+
+# Intentionally dependency-free (stdlib / Base only). `julia --project` here selects an empty,
+# offline environment: the models `include` `src/BaseAgent.jl` directly and the trace emitter is
+# hand-rolled JSON, so no `Pkg` resolve / download is ever required.
+[deps]

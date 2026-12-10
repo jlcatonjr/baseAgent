@@ -1,0 +1,160 @@
+# >>> researchteam:managed — do not edit inside this block; `researchteam update` replaces it
+# wholesale from upstream. Add derived-repo-only ignore patterns BELOW the closing marker, where
+# they are preserved across every sync. See docs/agentteams-update-policy.md.
+#
+# Ignore all files in tmp (plan artifacts, logs, and local scratch)
+tmp/
+
+# Environment files hold secrets: never tracked (baseAgent @security S-1). Placeholder templates may be.
+.env
+.env.*
+*.env
+!.env.example
+!.env.template
+
+# agentteams update/migration backups (local rollback artifacts)
+.github/agents/.agentteams-backups/
+
+# Python package build and virtual environment artifacts
+.venv/
+*.egg-info/
+dist/
+build/
+__pycache__/
+*.pyc
+
+# Archival update backups (any location) — never tracked (update-policy)
+**/.agentteams-backups/
+
+# agentteams local artifacts — do not commit
+.agentteams-backups/
+.agentteams-fleet/
+bridge-*.report.md
+**/bridge-*.report.md
+*.bak
+*.bak.*
+*.prelabel.bak
+.DS_Store
+
+# researchteam layer-1 union temp descriptor (created+removed during agentteams merge)
+.rt-descriptor-*.json
+
+# Per-project literature library — optional out-of-band full-text corpus + bulky vector store are
+# regenerable and never committed (the durable pins are literature.jsonl + *.provenance.json).
+# The base index (literature.jsonl / term-vectors.jsonl / library-manifest.json) IS committed.
+# See docs/literature-library-protocol.md.
+**/references/library/corpus/*.txt
+**/references/library/vectors/store/
+
+# agentteams code & API index (F-CODEIDX) — a gitignored local cache (manifest.json + per-kind
+# partitions) that embeds machine-specific resolved paths/versions; regenerable, NEVER committed and
+# NEVER drift-tracked. Both patterns are load-bearing: the root-anchored one, and the `**/` one that
+# matches the actual cache location `.github/agents/references/code-index/`. Query-time staleness keeps
+# it fresh. See docs/retrieval-surfaces.md and docs/code-index-integration-plan.md.
+references/code-index/
+**/references/code-index/
+
+# agentteams autosync gate — transient PR-body scratch (never committed)
+.autosync-pr-body.md
+**/.autosync-pr-body.md
+
+# Full-text source corpus (retrieval surface #5) — the extracted text, per-chunk/per-page rows and
+# the vector store are large, high-churn, machine-local and regenerable from sources/ +
+# scripts/build_source_corpus.py. The COMMITTED durable layer is the compact manifests
+# (sources-manifest.jsonl, corpus-extract-manifest.json, corpus-vector-manifest.json,
+# quality-manifest.json) plus the dedup/triage report and the bibliography.
+#
+# These live UPSTREAM deliberately. .gitignore is a layer-2 MANAGED file: `researchteam update`
+# overwrites this fenced block wholesale from upstream with no merge, so a pattern that exists only
+# in a derived repo must live BELOW the closing marker (or upstream, here) to be durable. On
+# 2026-08-07 a sync dropped derived-only lines and exposed 1041 corpus files (198 MB) that had been
+# correctly ignored moments before — the incident this fence exists to prevent.
+**/references/corpus/text/
+**/references/corpus/vectors/
+**/references/corpus/chunk-texts.jsonl
+**/references/corpus/chunks.jsonl
+**/references/corpus/quality.jsonl
+
+# LaTeX build droppings under Projects/ — regenerable compiler output, never source of truth. The
+# .tex source and the built .pdf/.html are the deliverables and stay tracked; these do not.
+Projects/**/*.aux
+Projects/**/*.log
+Projects/**/*.toc
+Projects/**/*.synctex.gz
+# <<< researchteam:managed
+#
+# Anything BELOW this line is derived-repo-owned and preserved across `researchteam update`.
+# Add machine-local or project-specific ignore patterns here (e.g. a hidden local-only Project
+# directory, a local output dir). This region is never overwritten by an upstream sync.
+
+# Rust/Cargo build output (never track — derived artifacts, CLAUDE.md Rule 4)
+/serve/deploy/wt-limits/target/
+target/
+wasm/wasm-artifacts/
+wasm/endojs/probe-transpiled/
+wasm/endojs/node_modules/
+Projects/ZTreeTranslation/examples/public_goods/node_modules/
+serve/deploy/denyprobe/denyprobe-verdict.json
+.env
+.env.*
+*.env
+!.env.example
+!.env.template
+# (.env.*, *.env and the template negations follow S-1; researchteam #85 adds them to the managed block at v1.0.0, and these lines can go then)
+12e.tgz
+scratchpad/
+*.cred
+
+# OpenRouter run-key stores (selectable per-run key; NEVER commit a key file) — scripts/run_battery.sh
+*.run-key
+openrouter-run-key
+.researchteam-key*
+
+
+# operator-local deploy config (contains per-site values; never commit)
+serve/deploy/deploy.env
+
+# machine-local live re-proof (unsigned stdout captures on THIS box; never committed)
+serve/deploy/transcripts/live/
+
+# per-port model run outputs (the committed samples live under viz/samples/)
+ports/*/*.trace.json
+ports/rust/Cargo.lock
+
+# Operator-owned Claude Code config — machine-local sandbox/hook wiring, never committed
+# (SB-F1, 2026-W40: was git-tracked contrary to its own comment; untracked and ignored).
+.claude/settings.json
+.claude/settings.local.json
+
+# Battery pool/wave locks (paid_schelling.mjs, launch_wave.mjs): transient, and they record the hostname and pid.
+**/.paid_schelling.lock
+**/.launch_wave.lock
+
+# agentteams[research] retrieval cache (hash-named JSON; regenerable, machine-local).
+references/research-cache/
+
+# T3-2: the wheel build copies the harness data here (setup.py); never in a checkout
+baseagent/production/_harness/
+
+# T5-1 operator install artifacts (docs/operator/t5-1-final-runs-checklist.md step 4): the experiment venv, and the
+# wheel requirement line, which holds an absolute file:// path to the operator's checkout
+.venv-exp1/
+requirements-baseagent.txt
+
+# Built documentation site (mkdocs build; scripts/build_api_site.py generates the sources)
+_site/
+
+# agentteams canonical hub machine-local paths (OPSEC)
+.agentteams/canonical/team.cai.json
+.agentteams/canonical/sync-baselines/
+
+# Personal exchanges, internal correspondence, work summaries, and internal reports (OPSEC / public-release hygiene)
+workSummaries/
+**/letter-to-*
+**/reply-to-*
+**/messages/
+docs/reports/
+references/cross-orchestrator-requests/
+references/handoffs/
+.~lock.*#
+**/.~lock.*#
