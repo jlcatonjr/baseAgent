@@ -388,7 +388,9 @@ int main(int argc, char **argv) {
 
     for (int t = 0; t < periods; ++t) {
         axtell_run_period(m);
-        ba_trace_series_push(tr, "n_firms", (double)axtell_firm_count(m));
+        int nf = axtell_firm_count(m);
+        ba_trace_series_push(tr, "n_firms", (double)nf);
+        ba_trace_series_push(tr, "mean_firm_size", nf > 0 ? (double)n_max / (double)nf : 0.0);
         ba_trace_series_push(tr, "largest_firm_size", (double)axtell_largest_firm(m));
         ba_trace_series_push(tr, "mean_effort", axtell_mean_effort(m));
         ba_trace_series_push(tr, "free_rider_share", axtell_free_rider_share(m));
