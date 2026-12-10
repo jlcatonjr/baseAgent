@@ -117,9 +117,9 @@ class _MeteredBackend:
         self.total_calls += 1
         meta = getattr(reply, "meta", None) or {}
         usage = meta.get("usage") or {}
-        st["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
-        st["completion_tokens"] += int(usage.get("completion_tokens") or 0)
-        cost = float(meta.get("cost_usd") or meta.get("total_cost") or 0.0)
+        st["prompt_tokens"] += int(meta.get("prompt_tokens") or usage.get("prompt_tokens") or 0)
+        st["completion_tokens"] += int(meta.get("completion_tokens") or usage.get("completion_tokens") or 0)
+        cost = float(meta.get("cost") or meta.get("cost_usd") or meta.get("total_cost") or 0.0)
         st["settled_usd"] += cost
         self.total_usd += cost
         return reply
