@@ -149,9 +149,13 @@ _site/
 .agentteams/canonical/sync-baselines/
 
 # Personal exchanges, internal correspondence, work summaries, and internal reports (OPSEC / public-release hygiene)
+Projects-private/
 workSummaries/
 **/letter-to-*
 **/reply-to-*
+**/reply-from-*
+**/note-to-*
+**/brief-to-*
 **/messages/
 docs/reports/
 references/cross-orchestrator-requests/

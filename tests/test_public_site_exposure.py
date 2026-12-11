@@ -57,6 +57,7 @@ PATTERNS = {
     "name: Kevin": r"\bKevin\b",
     "name: Vallier": r"\bVallier\b",
     "name: Schuler": r"\bSchuler\b",
+    "path: Projects-private/": r"Projects-private/",
     "path: Projects/": r"Projects/",
     "path: tmp/": r"(?<![\w-])tmp/",
     "path: .claude/": r"\.claude/",

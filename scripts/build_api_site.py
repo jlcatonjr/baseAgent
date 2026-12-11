@@ -841,7 +841,7 @@ _ROLES = [
 ]
 # Every repository `references/` path (handoffs, pin evidence, releases, bridges, the security logs) is internal on the
 # changelog page. It is wider than the site-wide denylist, which allows the analytics guide's `references/releases/`.
-_INTERNAL = r"(?:Projects/|tmp/|\.claude/|references/|workSummaries/)"
+_INTERNAL = r"(?:Projects-private/|Projects/|tmp/|\.claude/|references/|workSummaries/)"
 _DECISION = r"D(?!3\b)\d{1,3}"          # a decision id; D3 is the library
 _DECISIONS = [
     (rf"\s*\({_DECISION}(?:,\s*{_DECISION})*\)", ""),                                 # " (D73)"
