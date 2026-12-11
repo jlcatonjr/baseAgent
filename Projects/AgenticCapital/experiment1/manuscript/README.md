@@ -28,7 +28,7 @@ Prototype of a paper-agnostic, bidirectional academic publishing pipeline (`HTML
 ```text
 Projects/agentic-markets-manuscript/
 ├── assets/
-│   ├── bibliography/references.{json,bib}   # 42 Chicago Author-Date entries
+│   ├── bibliography/references.{json,bib}   # 46 Chicago Author-Date entries
 │   ├── figures/{exp1_explorer_data,fig1..3}.json
 │   └── tables/table1..9.json                # All 9 structured table specs
 ├── notes/

@@ -1,6 +1,8 @@
 """Automated test suite for `manuscript_pipeline` bidirectional HTML <-> LaTeX -> PDF."""
 from __future__ import annotations
 
+import json
+import re
 import shutil
 import subprocess
 import sys
@@ -11,6 +13,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
+from manuscript_pipeline.assets import AssetCompiler  # noqa: E402
 from manuscript_pipeline import (  # noqa: E402
     BlockquoteBlock,
     CodeSpan,
@@ -289,6 +292,28 @@ class TestBidirectionalRoundTrip(unittest.TestCase):
                 "We propose a portable harness that lets us compare",
                 tex_path.read_text(encoding="utf-8"),
             )
+
+    def test_bibliography_json_and_bib_parity(self) -> None:
+        bib_dir = PROJECT_ROOT / "assets" / "bibliography"
+        json_keys = [
+            e["key"] for e in json.loads((bib_dir / "references.json").read_text(encoding="utf-8"))["entries"]
+        ]
+        bib_keys = re.findall(r"@\w+\{([^,]+),", (bib_dir / "references.bib").read_text(encoding="utf-8"))
+        self.assertEqual(json_keys, bib_keys)
+
+    def test_bibliography_parity_guard_rejects_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp) / "manuscript"
+            for sub in ("assets", "web"):
+                shutil.copytree(PROJECT_ROOT / sub, tmp_root / sub)
+            bib_path = tmp_root / "assets" / "bibliography" / "references.bib"
+            bib_text = bib_path.read_text(encoding="utf-8")
+            # Drop the first entry to simulate references.json / references.bib drift
+            drifted = re.sub(r"@\w+\{agrawal2025,.*?\n\}\n", "", bib_text, count=1, flags=re.S)
+            bib_path.write_text(drifted, encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                AssetCompiler(tmp_root).compile_all()
+            self.assertIn("agrawal2025", str(ctx.exception))
 
 
 if __name__ == "__main__":
