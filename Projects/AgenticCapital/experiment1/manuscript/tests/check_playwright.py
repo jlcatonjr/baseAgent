@@ -3,7 +3,7 @@
 
 Verifies:
   1. Zero console errors / zero page errors.
-  2. All 9 tables, 42 bibliography entries, sidebar links, and interactive explorer load dynamically.
+  2. All 9 tables, 46 bibliography entries, sidebar links, and interactive explorer load dynamically.
   3. The `.interactive-toolbar` is HIDDEN above the vertical range of impacted tables/charts (Abstract),
      PINNED & VISIBLE while scrolling through the impacted range (Table 2 through Table 9 + Explorer),
      and HIDDEN again once scrolled past the bottom of the last impacted table (if below range).

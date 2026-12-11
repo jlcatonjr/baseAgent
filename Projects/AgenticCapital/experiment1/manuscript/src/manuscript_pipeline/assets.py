@@ -95,6 +95,8 @@ class AssetCompiler:
 
         # 2. Bibliography
         bib_json_path = self.assets_dir / "bibliography" / "references.json"
+        bib_raw = self.assets_dir / "bibliography" / "references.bib"
+        bib_spec = None
         if bib_json_path.exists():
             bib_spec = json.loads(bib_json_path.read_text(encoding="utf-8"))
             bib_html = self._render_bibliography_html(bib_spec)
@@ -103,8 +105,9 @@ class AssetCompiler:
             (self.dist_dir / bib_rel).write_text(bib_html, encoding="utf-8")
             (self.dist_dir / "bibliography/references.tex").write_text(bib_tex, encoding="utf-8")
             bundle[bib_rel] = bib_html
-        bib_raw = self.assets_dir / "bibliography" / "references.bib"
         if bib_raw.exists():
+            if bib_spec is not None:
+                self._validate_bibliography_parity(bib_spec, bib_raw.read_text(encoding="utf-8"))
             shutil.copyfile(bib_raw, self.dist_dir / "bibliography" / "references.bib")
 
         # 3. Figures & Interactive Explorer data
@@ -331,6 +334,19 @@ class AssetCompiler:
     # -----------------------------------------------------------------------
     # Bibliography Renderers
     # -----------------------------------------------------------------------
+    @staticmethod
+    def _validate_bibliography_parity(bib_spec: dict, bib_raw_text: str) -> None:
+        json_keys = [e["key"] for e in bib_spec.get("entries", [])]
+        bib_keys = re.findall(r"@\w+\{([^,]+),", bib_raw_text)
+        if json_keys != bib_keys:
+            missing_in_bib = sorted(set(json_keys) - set(bib_keys))
+            extra_in_bib = sorted(set(bib_keys) - set(json_keys))
+            raise ValueError(
+                "Bibliography parity failure between references.json and references.bib: "
+                f"missing_in_bib={missing_in_bib}, extra_in_bib={extra_in_bib}, "
+                f"json_count={len(json_keys)}, bib_count={len(bib_keys)}"
+            )
+
     def _render_bibliography_html(self, bib_spec: dict) -> str:
         lines = ['<div class="imported-bibliography-block">']
         for entry in bib_spec["entries"]:
