@@ -1,0 +1,5 @@
+step_id,title,status,verification
+1,Verify zero origin/main tracked matches for new ignore patterns,done,git ls-tree -r --name-only origin/main returned 0 matches
+2,Update .gitignore below researchteam managed marker,done,Added Projects-private/ and correspondence patterns
+3,Update public site exposure test and changelog internal-path pattern,done,Updated PATTERNS in tests/test_public_site_exposure.py and _INTERNAL in scripts/build_api_site.py
+4,Run public site exposure test suite and git check-ignore verification,done,git check-ignore matched .gitignore and test_public_site_exposure assertions passed
