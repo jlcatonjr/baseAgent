@@ -12,12 +12,18 @@
 #   5. dry-run gate: runs `exp2_confirmatory.py` without `--live`, checks exit 0, extracts `plan_sha256`,
 #      and refuses if the dry run reports `not ready:`;
 #   6. `CHECK_ONLY=1` stops after all checks with zero spend;
-#   7. confirmation (`ASSUME_YES=1` supported per operator decision 2026-10-19, logged to
+#   7. server mode (`EXP2_HOST=server`; the PI's approval of 12 Dec 2026, recorded in DEVIATIONS.md Deviation 6):
+#      on a DigitalOcean VM, which has no battery and does not sleep, checks 2 and 3 are replaced by a check that
+#      the machine is a DigitalOcean droplet (`/sys/class/dmi/id/sys_vendor` = `DigitalOcean`), and the launcher
+#      requires `EXP2_EXPECT_PLAN` (64 hex) and refuses unless the dry run prints exactly that plan_sha256. Every
+#      other gate is unchanged. Unset, or any other value than `server`, keeps the laptop checks;
+#   8. confirmation (`ASSUME_YES=1` supported per operator decision 2026-10-19, logged to
 #      `tmp/operator/assume-yes.log`, `/dev/tty` required) before `exec`ing the live run under the sleep assertion.
 #
 # Usage (from your own terminal, never an agent session):
 #   [CHECK_ONLY=1] [ASSUME_YES=1] [EXP2_PYTHON=/abs/path/to/python] \
 #     /bin/bash -p scripts/operator/run-exp2-confirmatory.sh --blocks 1-175
+#   on the droplet: EXP2_HOST=server EXP2_EXPECT_PLAN=<64 hex> [CHECK_ONLY=1] ... --blocks 54-212
 #
 # `--live` is refused in arguments: this script adds `--live` last, only after every check and confirmation.
 # The runner itself enforces the cryptographic/wheel identity gate (`identity.require_confirmatory_exp2`) and
@@ -36,6 +42,13 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export GIT_TERMINAL_PROMPT=0
 
 ASSUME_YES="${ASSUME_YES:-}"; CHECK_ONLY="${CHECK_ONLY:-}"
+EXP2_HOST="${EXP2_HOST:-}"; EXP2_EXPECT_PLAN="${EXP2_EXPECT_PLAN:-}"
+[[ "$EXP2_HOST" == "" || "$EXP2_HOST" == server ]] || die "EXP2_HOST must be 'server' or unset"
+if [[ "$EXP2_HOST" == server ]]; then
+  [[ "$EXP2_EXPECT_PLAN" =~ ^[0-9a-f]{64}$ ]] || die "EXP2_HOST=server requires EXP2_EXPECT_PLAN (the approved 64-hex plan_sha256)"
+else
+  [[ -z "$EXP2_EXPECT_PLAN" ]] || die "EXP2_EXPECT_PLAN is used only with EXP2_HOST=server"
+fi
 [[ "$ASSUME_YES" == "" || "$ASSUME_YES" == 1 ]] || die "ASSUME_YES must be 1 or unset"
 [[ "$CHECK_ONLY" == "" || "$CHECK_ONLY" == 1 ]] || die "CHECK_ONLY must be 1 or unset"
 
@@ -84,7 +97,20 @@ RUNNER="$REPO/Projects/AgenticCapital/experiment2/sim/exp2_confirmatory.py"
 # ---- 1. mains power and sleep-assertion capability (§12 item 3, §13 item 1) ----------------------------------------
 OS="$(/usr/bin/uname -s)"
 SLEEP_CMD=()
+if [[ "$EXP2_HOST" == server ]]; then
+  OS="server-$OS"
+fi
 case "$OS" in
+  server-Linux)
+    VENDOR_FILE=/sys/class/dmi/id/sys_vendor
+    [[ -r "$VENDOR_FILE" ]] || die "server mode: cannot read $VENDOR_FILE; cannot verify a DigitalOcean VM"
+    VENDOR="$(/bin/cat "$VENDOR_FILE")"
+    [[ "$VENDOR" == "DigitalOcean" ]] || die "server mode: not a DigitalOcean VM (sys_vendor: '$VENDOR')"
+    printf 'power: server mode, DigitalOcean VM verified (sys_vendor %s); no battery or sleep on this host\n' "$VENDOR"
+    ;;
+  server-*)
+    die "server mode runs only on Linux (got '${OS#server-}')"
+    ;;
   Darwin)
     [[ -x /usr/bin/pmset ]] || die "/usr/bin/pmset not found; cannot verify mains power"
     BATT_OUT="$(/usr/bin/pmset -g batt 2>&1)" || die "pmset -g batt failed: $BATT_OUT"
@@ -145,6 +171,9 @@ PLAN_LINES="$(printf '%s\n' "$DRY_OUT" | /usr/bin/awk '/^plan_sha256 [0-9a-f]{64
 [[ "$(printf '%s\n' "$PLAN_LINES" | /usr/bin/grep -c .)" == 1 ]] \
   || die "dry run did not print exactly one valid 64-hex plan_sha256"
 PLAN_SHA="$PLAN_LINES"
+if [[ "$EXP2_HOST" == server && "$PLAN_SHA" != "$EXP2_EXPECT_PLAN" ]]; then
+  die "server mode: the dry run's plan_sha256 $PLAN_SHA is not the approved $EXP2_EXPECT_PLAN"
+fi
 printf 'dry run: OK (plan_sha256 %s)\n' "$PLAN_SHA"
 
 check_only_stop "start live Experiment 2 confirmatory run (plan ${PLAN_SHA:0:12})"
@@ -168,4 +197,4 @@ os.ftruncate(fd, 0)
 os.write(fd, f"pid={os.getpid()}\n".encode())
 res = subprocess.run(cmd)
 sys.exit(res.returncode)
-' "$LOCK_FILE" "${SLEEP_CMD[@]}" "$PY" "$RUNNER" --blocks "$BLOCKS_VAL" --live
+' "$LOCK_FILE" ${SLEEP_CMD[@]+"${SLEEP_CMD[@]}"} "$PY" "$RUNNER" --blocks "$BLOCKS_VAL" --live
