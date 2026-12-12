@@ -157,7 +157,10 @@ finally:
     os.close(fd)
 ' "$LOCK_FILE" || die "another Experiment 2 runner holds lock $LOCK_FILE"
 
-BUSY="$(/bin/ps -axo pid=,command= | /usr/bin/grep -E '(^|[ /])(experiments/exp2/(comprehension_pilot|card_screen|throughput_probe)\.py|exp2_(pilot|confirmatory)\.py|ac_sim_exp2\.py)([ ]|$)' | /usr/bin/grep -v grep || true)"
+[[ -x /bin/ps ]] || die "/bin/ps not found; cannot check for another Experiment 2 runner"
+PS_OUT="$(/bin/ps -axo pid=,command=)" || die "/bin/ps failed; cannot check for another Experiment 2 runner"
+[[ -n "$PS_OUT" ]] || die "/bin/ps listed no processes; cannot check for another Experiment 2 runner"
+BUSY="$(printf '%s\n' "$PS_OUT" | /usr/bin/grep -E '(^|[ /])(experiments/exp2/(comprehension_pilot|card_screen|throughput_probe)\.py|exp2_(pilot|confirmatory)\.py|ac_sim_exp2\.py)([ ]|$)' | /usr/bin/grep -v grep || true)"
 [[ -z "$BUSY" ]] || die "another Experiment 2 runner is active: $BUSY"
 printf 'guard: no other Experiment 2 runner active (lock %s available)\n' "$LOCK_FILE"
 
@@ -168,7 +171,7 @@ printf '%s\n' "$DRY_OUT"
 if printf '%s\n' "$DRY_OUT" | /usr/bin/grep -q '^not ready:'; then
   die "dry run reported plan not ready"
 fi
-PLAN_LINES="$(printf '%s\n' "$DRY_OUT" | /usr/bin/awk '/^plan_sha256 [0-9a-f]{64}$/ {print $2}')"
+PLAN_LINES="$(printf '%s\n' "$DRY_OUT" | /usr/bin/grep -E '^plan_sha256 [0-9a-f]{64}$' | /usr/bin/cut -d' ' -f2 || true)"   # grep -E, not awk: mawk lacks {n}
 [[ "$(printf '%s\n' "$PLAN_LINES" | /usr/bin/grep -c .)" == 1 ]] \
   || die "dry run did not print exactly one valid 64-hex plan_sha256"
 PLAN_SHA="$PLAN_LINES"

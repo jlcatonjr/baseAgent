@@ -84,4 +84,15 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - (b) No automatic restart: the container runs with `--rm --restart=no`, with no supervisor. After a full stop, the runner's prior-stop gate also refuses until the PI rules, because the approval's `resume_after_stop` names only Deviation 4's digest.
   - (c) This entry is the record.
 - **Reviews:** `@security` CONDITIONAL PASS on the launcher change and server kit (row `2026-12-12T11:30:00Z`; its key-handling fixes (1)–(2) are applied in the kit); `@code-hygiene` CONDITIONAL PASS (its header and docstring fixes are applied).
-- **Open before the first server run:** the server dry run reproducing `d71aa900…` (date and output to be added here).
+- **Server dry run, 2026-12-12 (the PI's request):**
+  - **Droplet:** `baseagent-exp2`, `s-2vcpu-4gb`, NYC3, created 2026-12-12. Its SSH host key was pinned after the operator compared fingerprints in the DigitalOcean web console.
+  - **Image:** `baseagent-exp2:1.3.0`, built on the droplet from `python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d` (multi-platform index). The wheel was installed with its hash checked; `pip freeze` shows only `baseagent @ …#sha256=13a9a71b…` and `pip==24.2`, and Python is 3.12.7.
+  - **Checkout:** a full clone at `c84c93b2fc5e513f0e116e25b0f7f3898fdbb633` (the merge of PR #5), confirmed to be on `origin/main`.
+  - **Dry run in the container:** `shape_sha256 45ed8193b044a594d1c7684636191a18605a17e9af9cd41216f1a5afed44304c`, `plan_sha256 d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b`. No key was read and no call made. The host reports `DigitalOcean`.
+  - It reproduces the approved plan.
+- **Launcher fix found by the server check run, 2026-12-12:** the first server-mode check run stopped, failing closed, because the container's `awk` (mawk 1.3.4) does not support `{64}`, so the launcher could not read the plan hash. The same run showed that `/bin/ps` was missing, so the launcher's process-scan guard had silently passed; its lock-file guard still held. Commit `1863749fd8278904d135b018755cb3e95fb2ab4b` reads the hash with `grep -E` and makes the launcher refuse when `/bin/ps` is missing. The image now installs `procps`. No key was read and no call made.
+- **Open before the first server run:**
+  - the server's own OpenRouter key, from the PI;
+  - the hand-over of the ledger and journals;
+  - the launcher's server-mode check run;
+  - the `@security` PASS row.
