@@ -1,0 +1,7 @@
+step,agent,action,inputs,outputs,status,notes
+1,orchestrator,Dry-run plans 1-175 and 1-212,v1.3.0 wheel venv,plan hashes,done,504a97a2 reproduced; 1-212 = b7580b77 worst case $6938.12 cap total $8225.60
+2,orchestrator,Endpoint drift check (D5-08),check_snapshot_drift.py,report,done,0 blocking; 5 advisory unpinned
+3,orchestrator,Copy journals 504a97a22721 -> b7580b770597,tmp/exp2-confirmatory/journals,copied folder,done,diff -rq identical; summary digest a24190ea
+4,orchestrator,Log Deviation 2,stop history,registration/DEVIATIONS.md,done,draft pending PI ceiling ruling
+5,orchestrator,Letter to PI: ceiling ruling and new hash,findings,Projects-private letter,done,
+6,security;operator,Update EXP2-APPROVED.json and security row; merge; launch,PI ruling,EXP2-APPROVED.json;security-decisions.log.csv,pending,blocked on PI ruling
