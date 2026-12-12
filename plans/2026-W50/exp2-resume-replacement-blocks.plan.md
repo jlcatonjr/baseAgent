@@ -22,6 +22,7 @@ All hashes come from dry runs on the pinned v1.3.0 wheel (`13a9a71b…`), with n
   - $67.0094 settled;
   - 57 reservations never settled, at most $0.0541;
   - **$67.06 committed** in all.
+  - **Reconciled with OpenRouter (12 Dec):** the account shows $60.10 this week. The difference is 7,946 calls with no reported cost, booked at their reservation ($7.31). The 347,925 costed calls sum to $59.70, within $0.41 of the account (rounding of a weekly figure).
 - **Endpoint check:** 0 blocking drifts.
 - **Stops:** three, abandoning blocks 13–24, 29–41 and 42–53. Complete: 1–12 and 25–28.
 - **Summaries count one invocation only.** `summary.json`'s `complete` and `comparison_blocks` count only the blocks run in that invocation. No code joins blocks across invocations or plans, so both options need a join script before launch.
