@@ -90,6 +90,7 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - **Checkout:** a full clone at `c84c93b2fc5e513f0e116e25b0f7f3898fdbb633` (the merge of PR #5), confirmed to be on `origin/main`.
   - **Dry run in the container:** `shape_sha256 45ed8193b044a594d1c7684636191a18605a17e9af9cd41216f1a5afed44304c`, `plan_sha256 d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b`. No key was read and no call made. The host reports `DigitalOcean`.
   - It reproduces the approved plan.
+- **Launcher fix found by the server check run, 2026-12-12:** the first server-mode check run stopped, failing closed, because the container's `awk` (mawk 1.3.4) does not support `{64}`, so the launcher could not read the plan hash. The same run showed that `/bin/ps` was missing, so the launcher's process-scan guard had silently passed; its lock-file guard still held. Commit `1863749fd8278904d135b018755cb3e95fb2ab4b` reads the hash with `grep -E` and makes the launcher refuse when `/bin/ps` is missing. The image now installs `procps`. No key was read and no call made.
 - **Open before the first server run:**
   - the server's own OpenRouter key, from the PI;
   - the hand-over of the ledger and journals;
