@@ -1,0 +1,15 @@
+{
+  "result": "pass",
+  "host": "rust",
+  "os": "Darwin",
+  "os_version": "26.7.3",
+  "date": "2026-12-12T19:10:53+00:00",
+  "outside": "env=allowed net=allowed read=allowed write=allowed",
+  "inside": "env=denied net=denied read=denied write=denied",
+  "harness": "parity=True tcp_contained=True loop_trapped=True",
+  "mac_escape_tests": {
+    "fail": 0,
+    "untrusted": 0
+  },
+  "note": "macOS profile is (allow default): a pass means these four probes are denied, not full confinement"
+}
