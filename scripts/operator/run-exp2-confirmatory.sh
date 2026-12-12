@@ -158,7 +158,9 @@ finally:
 ' "$LOCK_FILE" || die "another Experiment 2 runner holds lock $LOCK_FILE"
 
 [[ -x /bin/ps ]] || die "/bin/ps not found; cannot check for another Experiment 2 runner"
-BUSY="$(/bin/ps -axo pid=,command= | /usr/bin/grep -E '(^|[ /])(experiments/exp2/(comprehension_pilot|card_screen|throughput_probe)\.py|exp2_(pilot|confirmatory)\.py|ac_sim_exp2\.py)([ ]|$)' | /usr/bin/grep -v grep || true)"
+PS_OUT="$(/bin/ps -axo pid=,command=)" || die "/bin/ps failed; cannot check for another Experiment 2 runner"
+[[ -n "$PS_OUT" ]] || die "/bin/ps listed no processes; cannot check for another Experiment 2 runner"
+BUSY="$(printf '%s\n' "$PS_OUT" | /usr/bin/grep -E '(^|[ /])(experiments/exp2/(comprehension_pilot|card_screen|throughput_probe)\.py|exp2_(pilot|confirmatory)\.py|ac_sim_exp2\.py)([ ]|$)' | /usr/bin/grep -v grep || true)"
 [[ -z "$BUSY" ]] || die "another Experiment 2 runner is active: $BUSY"
 printf 'guard: no other Experiment 2 runner active (lock %s available)\n' "$LOCK_FILE"
 
