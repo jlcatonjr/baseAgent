@@ -272,3 +272,56 @@ def test_confirm_launches_live_under_sleep_assertion(tmp_path: pathlib.Path) -> 
     assert "LIVE RUN" in out
     lines = log.read_text().strip().splitlines()
     assert lines == ["['--blocks', '1-175']", "['--blocks', '1-175', '--live']"]
+
+
+# ---- server mode (EXP2_HOST=server; PI approval of 12 Dec 2026, Deviation 6) ----------------------------------------
+def _is_digitalocean() -> bool:
+    p = pathlib.Path("/sys/class/dmi/id/sys_vendor")
+    return p.is_file() and p.read_text().strip() == "DigitalOcean"
+
+
+def test_server_mode_env_is_validated(tmp_path: pathlib.Path) -> None:
+    repo = _make_repo(tmp_path)
+    script = str(repo / "scripts/operator/run-exp2-confirmatory.sh")
+    for extra, msg in (
+        ({"EXP2_HOST": "cloud"}, "EXP2_HOST must be 'server' or unset"),
+        ({"EXP2_HOST": "server"}, "requires EXP2_EXPECT_PLAN"),
+        ({"EXP2_HOST": "server", "EXP2_EXPECT_PLAN": "abc"}, "requires EXP2_EXPECT_PLAN"),
+        ({"EXP2_EXPECT_PLAN": PLAN}, "used only with EXP2_HOST=server"),
+    ):
+        rc, out = _run_pty(["/bin/bash", "-p", script, "--blocks", "54-212"], env=_clean_env({"CHECK_ONLY": "1", **extra}))
+        assert rc != 0 and msg in out, (extra, out)
+
+
+@pytest.mark.skipif(_is_digitalocean(), reason="this host is a DigitalOcean VM")
+def test_server_mode_refuses_off_digitalocean(tmp_path: pathlib.Path) -> None:
+    repo = _make_repo(tmp_path)
+    log = tmp_path / "runner.log"
+    rc, out = _run_pty(
+        ["/bin/bash", "-p", str(repo / "scripts/operator/run-exp2-confirmatory.sh"), "--blocks", "54-212"],
+        env=_clean_env({"CHECK_ONLY": "1", "EXP2_HOST": "server", "EXP2_EXPECT_PLAN": PLAN,
+                        "FAKE_RUNNER_LOG": str(log)}),
+    )
+    assert rc != 0, out
+    assert "not a DigitalOcean VM" in out or "runs only on Linux" in out or "cannot read" in out, out
+    assert not log.exists()                          # refused before the dry run
+
+
+@pytest.mark.skipif(not _is_digitalocean(), reason="needs a DigitalOcean VM")
+def test_server_mode_refuses_unexpected_plan(tmp_path: pathlib.Path) -> None:
+    repo = _make_repo(tmp_path)
+    rc, out = _run_pty(
+        ["/bin/bash", "-p", str(repo / "scripts/operator/run-exp2-confirmatory.sh"), "--blocks", "54-212"],
+        env=_clean_env({"CHECK_ONLY": "1", "EXP2_HOST": "server", "EXP2_EXPECT_PLAN": "d" * 64}),
+    )
+    assert rc != 0 and "is not the approved" in out, out
+
+
+@pytest.mark.skipif(not _is_digitalocean(), reason="needs a DigitalOcean VM")
+def test_server_mode_check_only_passes_with_expected_plan(tmp_path: pathlib.Path) -> None:
+    repo = _make_repo(tmp_path)
+    rc, out = _run_pty(
+        ["/bin/bash", "-p", str(repo / "scripts/operator/run-exp2-confirmatory.sh"), "--blocks", "54-212"],
+        env=_clean_env({"CHECK_ONLY": "1", "EXP2_HOST": "server", "EXP2_EXPECT_PLAN": PLAN}),
+    )
+    assert rc == 0 and "DigitalOcean VM verified" in out and "CHECK_ONLY: every check passed" in out, out
