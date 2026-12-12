@@ -11,7 +11,9 @@ What it reads, per block folder `block-<n>` of each plan's journal folder:
   * each LLM arm's `<arm>.jsonl` (labels `LC-*`, `LU-*`; only LLM arms are journaled): only the `k` field of its
     last line, compared with `end`;
   * `summaries.jsonl`: only each invocation's `plan_sha256` and per-block `status`, as a cross-check.
-It never reads a reply, an order, a price, a trade, a wealth or a ledger amount.
+It never reads a reply, an order, a price, a trade, a wealth or a ledger amount. (The last line of a journal is parsed
+as JSON to get its `k`, so the `end` record's other fields are decoded in memory; none is read, kept or printed.)
+The plan id given on the command line must be the plan_sha256's first 12 characters (the journal folder's name).
 
 A block is `closed` when every LLM arm in its schedule has a journal whose last record is `end`. The plain arms write
 no journal, so they are not checked here; where an invocation wrote a summary, its recorded status must agree, and a
@@ -128,7 +130,9 @@ def scan(plan_id, blocks, jd):
                 rec = json.loads(ln)
             except ValueError:
                 continue
-            for k, v in ((rec.get('status') or {}) if isinstance(rec, dict) else {}).items():
+            if not (isinstance(rec, dict) and str(rec.get('plan_sha256', '')).startswith(plan_id)):
+                continue                                  # another plan's summary: not this plan's statuses
+            for k, v in (rec.get('status') or {}).items():
                 recorded[int(k)] = v
     for b, v in sorted(recorded.items()):
         if status.get(b) not in (None, v):

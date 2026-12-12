@@ -40,7 +40,7 @@ def test_refusals(tmp_path):
     make_block(a, 9, ARMS)                          # outside the plan
     make_block(a, 2, ARMS)
     make_block(b, 2, ARMS, named=3)                 # ran under both plans; schedule names another block
-    (a / 'summaries.jsonl').write_text(json.dumps({'status': {'1': 'abandoned'}}) + '\n')
+    (a / 'summaries.jsonl').write_text(json.dumps({'plan_sha256': 'a' * 64, 'status': {'1': 'abandoned'}}) + '\n')
     _, errors = J.join([('a', [1, 2], a), ('b', [2, 3], b)], {'a': [5]})
     text = ' '.join(errors)
     assert 'both ran blocks 2' in text and 'in summaries.jsonl' in text and 'outside' in text and 'names block 3' in text and 'expected 5' in text

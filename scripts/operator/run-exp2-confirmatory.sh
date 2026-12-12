@@ -16,7 +16,8 @@
 #      on a DigitalOcean VM, which has no battery and does not sleep, checks 2 and 3 are replaced by a check that
 #      the machine is a DigitalOcean droplet (`/sys/class/dmi/id/sys_vendor` = `DigitalOcean`), and the launcher
 #      requires `EXP2_EXPECT_PLAN` (64 hex) and refuses unless the dry run prints exactly that plan_sha256. Every
-#      other gate is unchanged. Unset, or any other value than `server`, keeps the laptop checks;
+#      other gate is unchanged. Unset keeps the laptop checks; any other value stops. The plan-match and DigitalOcean
+#      success paths are tested only on a DigitalOcean VM (no test override of the vendor file, by design);
 #   8. confirmation (`ASSUME_YES=1` supported per operator decision 2026-10-19, logged to
 #      `tmp/operator/assume-yes.log`, `/dev/tty` required) before `exec`ing the live run under the sleep assertion.
 #
@@ -179,10 +180,11 @@ printf 'dry run: OK (plan_sha256 %s)\n' "$PLAN_SHA"
 check_only_stop "start live Experiment 2 confirmatory run (plan ${PLAN_SHA:0:12})"
 
 # ---- 4. confirmation and live launch under held sleep assertion + flock --------------------------------------------
-ask "Start LIVE Experiment 2 confirmatory run (plan ${PLAN_SHA:0:12}) under held sleep assertion?" \
+HOLD="under held sleep assertion"; [[ "$EXP2_HOST" == server ]] && HOLD="on the DigitalOcean VM (no sleep assertion needed)"
+ask "Start LIVE Experiment 2 confirmatory run (plan ${PLAN_SHA:0:12}) ${HOLD}?" \
   || die "operator declined"
 
-printf '== launching LIVE confirmatory run under held sleep assertion and lock %s\n' "$LOCK_FILE"
+printf '== launching LIVE confirmatory run %s, lock %s\n' "$HOLD" "$LOCK_FILE"
 exec "$PY" -c '
 import fcntl, os, subprocess, sys
 lock_path = sys.argv[1]

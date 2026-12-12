@@ -15,22 +15,68 @@ This file records post-freeze deviations and sequence departures for Experiment 
 
 ---
 
-## Deviation 2: Confirmatory stops, abandoned blocks and replacement blocks 176–212 (D4-03, X19)
 
-- **Date recorded:** 2026-12-11 (drafted; final once the PI rules on the ceiling below)
-- **Plan stopped:** `plan_sha256` `504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60` (blocks 1–175, v1.3.0 wheel).
-- **Stops**, reconstructed from the block folders' creation times and the operator launch log. Only the third wrote a summary; the first two processes ended without one, so their cause is recorded as an unrecorded process end (operator reports laptop disconnects):
+Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60` (blocks 1–175, v1.3.0 wheel). They are reconstructed from the block folders' creation times and the operator launch log. Only the third stop wrote a `summary.json`. The first two processes ended without one, so their cause is recorded as an unrecorded process end; the operator reports laptop disconnects. Abandoned blocks are not rerun and count for no family. Complete at the third stop: blocks 1–12 and 25–28 (16 blocks).
 
-| Stop | Invocation started (UTC) | Last block activity (local, EST) | Cause | Blocks abandoned |
-|---|---|---|---|---|
-| 1 | 2026-12-08 00:51 | 2026-12-08 14:05 | Process ended without a summary (local disconnect) | 13–24 (12) |
-| 2 | 2026-12-08 23:04 | 2026-12-09 18:58 | Process ended without a summary (local disconnect) | 29–41 (13) |
-| 3 | 2026-12-10 06:04 | 2026-12-10 19:10 (halt) | `identity.require_confirmatory_exp2` halted at `49/LC-V`: the v1.4.0 history rewrite left the run's commit `a2f3ec99` off `origin/main`. No breach, no cap hit (`breaches: []`, `capped: false`) | 42–53 (12) |
+---
 
-  Two later launches (2026-12-11 13:50Z and 14:14Z) were refused by the prior-stop gate, as designed, and ran no block.
-- **Complete blocks at the stop:** 1–12 and 25–28 (16). **Abandoned:** 37 (13–24, 29–53); they are not rerun and count for no family.
-- **Replacement (the PI's ruling of 11 December 2026, under D4-03 section 9):** the 37 abandoned blocks are replaced by blocks 176–212, with `resume_after_stop` = `a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5` (the sha256 of the stopped plan's `summary.json`). *Which plan resumes is pending the PI's choice:*
-  - **(A) blocks 54–212**: `plan_sha256` `d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b`, `shape_sha256` `45ed8193b044a594d1c7684636191a18605a17e9af9cd41216f1a5afed44304c`. Code ceiling $6,169.20 (worst case $5,203.59), so at most $6,236.21 with the $67.01 already spent, within $6,790.00. The analysis joins this plan's journals with blocks 1–12 and 25–28 of `504a97a2…`.
-  - **(B) blocks 1–212**: `plan_sha256` `b7580b770597e212f0792b716b4f941af8dffbc8112763a7c038cb094159074c`, `shape_sha256` `baacc5e4d719bcedc0ee28c12c4ea3f2979293c1df2dfe43f65e1c2ff3f895de`. The journals and ledger are keyed to the plan hash, so the stopped plan's journals were copied byte-identical to `journals/b7580b770597/` (the original is kept) and blocks 1–53 are skipped as on disk. Code ceiling $8,225.60 (worst case $6,938.12) in a new ledger scope, so $6,790.00 would be held only by a manual stop.
-- **Endpoint check (D5-08), 2026-12-11:** `check_snapshot_drift.py --pinned openai/gpt-6-luna` found 0 blocking drifts (frozen 2026-11-03; pinned endpoint `openai`). Five advisory changes on unpinned providers. The resume is not refused.
+## Deviation 2: Stop 1, blocks 13–24 abandoned
+
+- **Date recorded:** 2026-12-11. **Invocation started:** 2026-12-08 00:51 UTC. **Last block activity:** 2026-12-08 14:05 EST.
+- **Cause:** the process ended without a summary (local disconnect).
+- **Abandoned:** blocks 13–24 (12). Replaced under Deviation 5.
+
+---
+
+## Deviation 3: Stop 2, blocks 29–41 abandoned
+
+- **Date recorded:** 2026-12-11. **Invocation started:** 2026-12-08 23:04 UTC. **Last block activity:** 2026-12-09 18:58 EST.
+- **Cause:** the process ended without a summary (local disconnect).
+- **Abandoned:** blocks 29–41 (13). Replaced under Deviation 5.
+
+---
+
+## Deviation 4: Stop 3, blocks 42–53 abandoned (full stop)
+
+- **Date recorded:** 2026-12-11. **Invocation started:** 2026-12-10 06:04 UTC. **Halt:** 2026-12-10 19:10 EST, at `49/LC-V`.
+- **Cause:** `identity.require_confirmatory_exp2` halted the run because the v1.4.0 history rewrite left the run's commit `a2f3ec99` off `origin/main`. There was no breach and no cap hit (`breaches: []`, `capped: false`).
+- **Stop digest:** the sha256 of `journals/504a97a22721/summary.json` is `a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5`.
+- **Abandoned:** blocks 42–53 (12). Replaced under Deviation 5.
+- Two later launches (2026-12-11 13:50Z and 14:14Z) were refused by the prior-stop gate, as designed, and ran no block.
 - **Pause (D5-06, D5-07):** the run is paused from 2026-12-10 19:10 EST until the resume. The PI gave his word to resume past 24 hours. The pause is flagged for the drift analysis.
+
+---
+
+## Deviation 5: Replacement blocks 176–212, run as a separate plan of blocks 54–212 (D4-03, X19)
+
+- **Date recorded:** 2026-12-12.
+- **Rulings:**
+  - On 11 December 2026 the PI ruled under D4-03 section 9 to replace the 37 abandoned blocks (13–24, 29–53) with blocks 176–212.
+  - On 12 December 2026 he approved option A (`Projects-private/AgenticCapital/integration/reply-from-kevin-2026-12-12-exp2-option-a-and-server.md`).
+- **What runs is the registered plan.** The blocks that run, and their seeds, are those of the registered design: the 16 complete blocks of `504a97a2…` plus blocks 54–212.
+- **Why a separate plan:** blocks 54–212 run as a separate plan only so that the code enforces the cap. The confirmatory ledger is scoped to the plan hash, so a separate plan gets a fresh ledger whose code-enforced ceiling covers only the remaining blocks.
+  - `plan_sha256` `d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b`, `shape_sha256` `45ed8193b044a594d1c7684636191a18605a17e9af9cd41216f1a5afed44304c`, computed on the pinned v1.3.0 wheel.
+  - Code-enforced ceiling: $6,169.20 (worst case $5,203.59).
+  - With the $67.06 committed under `504a97a2…`, the total is at most $6,236.26, inside the $6,790.00 cap.
+- **Prior-stop check:** the new plan's journal folder holds no stop, so the runner's own prior-stop gate cannot see Deviation 4. To carry that check, `plan/EXP2-APPROVED.json` records `resume_after_stop` = `a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5` with the new hash, under its own `@security` row.
+- **Join:** `summary.json` counts only the blocks of one invocation. The analysis therefore joins this plan's journals with blocks 1–12 and 25–28 of `504a97a2…` using `experiments/exp2/join_confirmatory.py`. The script was tested on statuses only (D9) and committed before the first live call, at commit `3af170a610f8d134eb804ccef21e1bc34acf0dfb` (tests `tests/test_exp2_join_confirmatory.py`; on the stopped plan it reproduces Deviations 2–4: closed 1–12 and 25–28, abandoned 13–24 and 29–53).
+- **Withdrawn hash:** an earlier draft gave `d669c7b6…` for this plan. That hash was not computed on the pinned wheel and is wrong; it is withdrawn, as is the PI's acceptance of it. The alternative considered, a single plan of blocks 1–212 (`b7580b77…`), was not chosen.
+- **Endpoint check (D5-08), 2026-12-11:** `check_snapshot_drift.py --pinned openai/gpt-6-luna` found 0 blocking drifts (frozen 2026-11-03; pinned endpoint `openai`) and five advisory changes on unpinned providers. The resume is not refused.
+
+---
+
+## Deviation 6: The resume runs on a DigitalOcean droplet, not the operator's laptop
+
+- **Date recorded:** 2026-12-12, before any run on the server. *Draft: its open items are completed before the first server run.*
+- **Ruling:** on 12 December 2026 the PI approved a DigitalOcean Basic `s-2vcpu-4gb` droplet in NYC3 at $24.00 a month for the rest of Experiment 2 (one month; more needs his separate approval). The reason is that stops 1 and 2 (Deviations 2–3) were laptop disconnects.
+- **What changes:** only the host.
+  - The plan, wheel (`13a9a71b…`), Python (3.12.7), journals and ledger are the same.
+  - The run uses a container built from `python:3.12.7-slim` pinned by digest. The container holds only pip 24.2 and the hash-pinned wheel; a full clone of the repository at the approved commit is mounted into it.
+  - The ledger and journals are moved, not copied: the laptop's copy is set aside after an sha256 comparison of every file, so only one ledger accrues spend.
+- **Launcher:** the registration's mains-power and sleep requirements (§12 item 3, §13 item 1) are laptop checks. In server mode (`EXP2_HOST=server`, commit `3b10aa4186fb65220906ee03efb00cf9798eab46`), the launcher replaces them with a check that the host is a DigitalOcean VM. It also refuses unless the dry run prints the approved `plan_sha256` `d71aa900…`. Every other gate is unchanged.
+- **The PI's conditions:**
+  - (a) The server has its own OpenRouter key, not a copy of the laptop's, with a credit limit of at most $6,722.94. The hand-over script checks the limit with OpenRouter and refuses the laptop key.
+  - (b) No automatic restart: the container runs with `--rm --restart=no`, with no supervisor. After a full stop, the runner's prior-stop gate also refuses until the PI rules, because the approval's `resume_after_stop` names only Deviation 4's digest.
+  - (c) This entry is the record.
+- **Reviews:** `@security` CONDITIONAL PASS on the launcher change and server kit (row `2026-12-12T11:30:00Z`; its key-handling fixes (1)–(2) are applied in the kit); `@code-hygiene` CONDITIONAL PASS (its header and docstring fixes are applied).
+- **Open before the first server run:** the server dry run reproducing `d71aa900…` (date and output to be added here).

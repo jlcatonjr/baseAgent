@@ -101,21 +101,28 @@
   "python": "3.12.7",
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
-  "plan_sha256": "504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60",
-  "security_row": "2026-12-07T17:30:00Z",
-  "date": "2026-12-07",
+  "plan_sha256": "d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b",
+  "security_row": "2026-12-12T10:40:23Z",
+  "date": "2026-12-12",
   "approvers": [
     {
       "name": "PI",
       "person": "Kevin Vallier",
-      "date": "2026-12-07",
-      "basis": "Written D26 approval of 7 December 2026 approving Experiment 2 confirmatory battery (blocks 1-175) on v1.3.0 under plan_sha256 504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60 with cap $6,790.00 (worst case $5,727.22), confirmed by independent dry-run on the published v1.3.0 wheel; ratified D5-19 to D5-22 and six section 12 departures (incl. departure 4 per #584); confirmed X9 card-screen order departure logged in registration/DEVIATIONS.md (reply-from-kevin-2026-12-07-exp2-confirmatory-d26.md)."
+      "date": "2026-12-12",
+      "basis": "Written approval of 12 December 2026 of option A: blocks 54-212 as a separate plan, plan_sha256 d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b (shape 45ed8193b044a594d1c7684636191a18605a17e9af9cd41216f1a5afed44304c), code-enforced ceiling $6,169.20, at most $6,236.26 with the $67.06 committed, inside the $6,790.00 cap; resume_after_stop a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5; replacement blocks 176-212 under D4-03 (ruling of 11 December 2026); withdraws acceptance of d669c7b6 (reply-from-kevin-2026-12-12-exp2-option-a-and-server.md)."
     },
     {
       "name": "operator",
       "person": "James Caton",
-      "date": "2026-12-07",
-      "basis": "Signed and published v1.3.0 (30f7c651b27a16f419ddab7f35e4378e0b95b754, tag object 3c0cada7cb221093d43960c6da24dcd6beb12ab8); built offline hash-pinned wheel baseagent-1.3.0-py3-none-any.whl (sha256 13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d) in Python 3.12.7; completed live X9 card screen on 6 December 2026 (0 breaches, $0.0414 settled); verified dry-run plan_sha256 504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60 and cleared @security live-spend row 2026-12-07T17:30:00Z."
+      "date": "2026-12-12",
+      "basis": "Dry run on the hash-pinned v1.3.0 wheel (13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d), Python 3.12.7, gives plan_sha256 d71aa900... and reproduces 504a97a2... for blocks 1-175; stop digest a24190ea... verified; D5-08 endpoint check 0 blocking; join script committed at 3af170a610f8d134eb804ccef21e1bc34acf0dfb (Deviation 5)."
     }
-  ]
+  ],
+  "resume_after_stop": "a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5",
+  "supersedes": {
+    "plan_sha256": "504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60",
+    "security_row": "2026-12-07T17:30:00Z",
+    "date": "2026-12-07",
+    "note": "Blocks 1-175 plan, stopped 2026-12-10 (Deviations 2-4); its 16 closed blocks are kept and joined (Deviation 5)."
+  }
 }
