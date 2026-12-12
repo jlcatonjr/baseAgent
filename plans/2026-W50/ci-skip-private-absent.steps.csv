@@ -1,0 +1,5 @@
+step,agent,action,inputs,outputs,status,notes
+1,orchestrator,Skip private-input tests when inputs absent,tests/test_exp3_gates.py; figures/dags/tests/*,edited tests,done,G2 field checks still run
+2,orchestrator,Regenerate API site,scripts/build_api_site.py,references.bib copy,done,--check passes
+3,orchestrator,Run affected tests,,72 passed 4 skipped,done,
+4,git-operations,Open PR to main and wait for CI,,PR,pending,merge needs operator approval
