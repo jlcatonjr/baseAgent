@@ -26,6 +26,7 @@ All hashes come from dry runs on the pinned v1.3.0 wheel (`13a9a71b…`), with n
 - **Stops:** three, abandoning blocks 13–24, 29–41 and 42–53. Complete: 1–12 and 25–28.
 - **Summaries count one invocation only.** `summary.json`'s `complete` and `comparison_blocks` count only the blocks run in that invocation. No code joins blocks across invocations or plans, so both options need a join script before launch.
 - **Mains power is not registered.** The mains-power and sleep checks belong only to the launcher (`run-exp2-confirmatory.sh`). A cloud VM or container has no `Mains` supply, so a reviewed server mode is needed. `REGISTRATION_SPEC_DRAFT.md` must not be edited, because it is hashed into the plan (`_gate_files`).
+- **Container test (local, 2026-12-11):** the image (python:3.12.7-slim digest `sha256:60d9996b…`, pip 24.2, the wheel only) reproduces `d71aa900…` and `504a97a2…` from a full clone of `63b0a186` when the container runs as the clone's owner. From a git worktree mount the code identity's `harness_head` is `None` and the hash differs (`2986d480…`), so the server must use a full clone and `--user` matching its owner.
 - **The approved environment** is Python 3.12.7, pip 24.2, and the wheel installed from a `#sha256=` URL (which records `archive_info.hashes`), with no other dependencies.
 
 ## Steps (see the steps CSV)
