@@ -142,7 +142,7 @@ case "$OS" in
     ;;
 esac
 
-# ---- 2. one-runner guard (machine-local flock + ps defense-in-depth) -----------------------------------------------
+# ---- 2. one-runner guard (machine-local flock + process-list defense-in-depth) -----------------------------------------------
 LOCK_FILE="${EXP2_LOCK_FILE:-$MAIN/tmp/operator/exp2-runner.lock}"
 /bin/mkdir -p "$(/usr/bin/dirname "$LOCK_FILE")"
 "$PY" -c '
@@ -157,9 +157,26 @@ finally:
     os.close(fd)
 ' "$LOCK_FILE" || die "another Experiment 2 runner holds lock $LOCK_FILE"
 
-[[ -x /bin/ps ]] || die "/bin/ps not found; cannot check for another Experiment 2 runner"
-PS_OUT="$(/bin/ps -axo pid=,command=)" || die "/bin/ps failed; cannot check for another Experiment 2 runner"
-[[ -n "$PS_OUT" ]] || die "/bin/ps listed no processes; cannot check for another Experiment 2 runner"
+# Process list: macOS uses its own (BSD) /bin/ps; Linux reads /proc directly, so the runner image needs no procps
+# (Debian bookworm's procps carries CVE-2023-4016, unfixed there; operator decision 2026-12-12).
+list_processes() {
+  if [[ "$(/usr/bin/uname -s)" == Darwin ]]; then
+    /bin/ps -axo pid=,command=
+  else
+    [[ -r /proc/1/cmdline ]] || return 1
+    # /proc mounted with hidepid or subset=pid would silently hide other users' runners: refuse (@security, 2026-12-12)
+    /usr/bin/grep -qE '^[^ ]+ [^ ]+ [^ ]+ [^ ]+ /proc .*(hidepid=([1-9]|invisible|noaccess)|subset=pid)' /proc/self/mountinfo \
+      && return 1
+    local d cmd
+    for d in /proc/[0-9]*; do
+      cmd="$(/usr/bin/tr '\0' ' ' < "$d/cmdline" 2>/dev/null)" || continue
+      [[ -n "$cmd" ]] && printf '%s %s\n' "${d#/proc/}" "$cmd"
+    done
+    return 0
+  fi
+}
+PS_OUT="$(list_processes)" || die "could not list processes; cannot check for another Experiment 2 runner"
+[[ -n "$PS_OUT" ]] || die "the process list was empty; cannot check for another Experiment 2 runner"
 BUSY="$(printf '%s\n' "$PS_OUT" | /usr/bin/grep -E '(^|[ /])(experiments/exp2/(comprehension_pilot|card_screen|throughput_probe)\.py|exp2_(pilot|confirmatory)\.py|ac_sim_exp2\.py)([ ]|$)' | /usr/bin/grep -v grep || true)"
 [[ -z "$BUSY" ]] || die "another Experiment 2 runner is active: $BUSY"
 printf 'guard: no other Experiment 2 runner active (lock %s available)\n' "$LOCK_FILE"
