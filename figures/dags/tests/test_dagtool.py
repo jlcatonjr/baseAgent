@@ -117,6 +117,10 @@ if __name__ == "__main__":
 
 
 def test_evidence_at_a_revision():
+    import subprocess
+    import pytest
+    if subprocess.run(["git", "rev-parse", "-q", "--verify", "v0.1.0^{commit}"], capture_output=True).returncode:
+        pytest.skip("tag v0.1.0 not present (public repository history starts at v1.4.0)")
     errs = []
     D.check_evidence({"path": "baseagent/model.py", "rev": "v0.1.0", "lines": "49", "expect": "random.Random(seed)"},
                      "n", errs)

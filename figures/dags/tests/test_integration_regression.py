@@ -11,9 +11,13 @@ import json
 import pathlib
 import re
 
+import pytest
+
 REPO = pathlib.Path(__file__).resolve().parents[3]
 MATRIX = REPO / "Projects/AgenticCapital/integration/baseagent-integration-review-2026-10-12/data/integration-matrix.json"
 PLAN = REPO / "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data"
+# The integration data is private (collaborator correspondence) and is not in the public repository.
+pytestmark = pytest.mark.skipif(not MATRIX.exists(), reason="private integration data not present in this checkout")
 DEPTH = {"native": 3, "adapted": 2, "parallel": 1, "unused": 0, "hosted": -1}
 # Reviewed 2026-10-12 at harness-a12-v5 (integration review; I1-integration-now).
 BASELINE = {"C-01": 3, "C-02": 3, "C-03": 2, "C-04": 2, "C-05": 3, "C-06": 1, "C-07": 3, "C-08": 2, "C-09": 2,
