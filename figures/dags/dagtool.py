@@ -137,6 +137,22 @@ def _ranges(spec: str, n: int) -> list[tuple[int, int]]:
     return out
 
 
+# Inputs the public repository leaves out on purpose: the private integration data, and tags from before the public
+# history (v1.4.0). Evidence citing them is reported as unavailable, not as drift; where present it is checked in full.
+PRIVATE_PREFIXES = ("Projects/AgenticCapital/integration/",)
+UNAVAILABLE: list[str] = []
+
+
+def _unavailable(path: str, rev: str | None) -> bool:
+    if rev:
+        if not _REV_RE.fullmatch(rev):
+            return False
+        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "-q", "--verify", f"{rev}^{{commit}}"],
+                           capture_output=True)
+        return r.returncode != 0
+    return path.startswith(PRIVATE_PREFIXES) and not (REPO / path).exists()
+
+
 def check_evidence(ev: dict, where: str, errors: list[str], strict: bool = False) -> None:
     path = ev.get("path")
     if not path:
@@ -155,6 +171,9 @@ def check_evidence(ev: dict, where: str, errors: list[str], strict: bool = False
         if len(ev.get("expect") or "") < 6:
             errors.append(f"{where}: curated evidence needs an `expect` string of at least 6 characters ({path})")
     lines = _lines_of(path, rev)
+    if lines is None and _unavailable(path, rev):
+        UNAVAILABLE.append(f"{where}: {path}" + (f" at {rev}" if rev else ""))
+        return                                        # private or pre-v1.4.0 input: absent from the public repo
     if lines is None:
         errors.append(f"{where}: file {path} not found" + (f" at {rev}" if rev else ""))
         return

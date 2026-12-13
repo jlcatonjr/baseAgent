@@ -46,8 +46,10 @@ def check() -> int:
                 missing.append(rel)
                 continue
             h.update(rel.encode()); h.update(f.read_bytes())
-        status = "UNREACHABLE" if missing else ("FRESH" if h.hexdigest() == prov["inputs_sha256"] else "STALE")
-        bad += status != "FRESH"
+        private = bool(missing) and all(m.startswith(("Projects/AgenticCapital/integration/",)) for m in missing)
+        status = ("PRIVATE" if private else "UNREACHABLE") if missing else (
+            "FRESH" if h.hexdigest() == prov["inputs_sha256"] else "STALE")
+        bad += status not in ("FRESH", "PRIVATE")      # PRIVATE: inputs the public repository leaves out on purpose
         print(f"{status:11s} {spec['id']}" + (f"  missing: {missing}" if missing else ""))
     sys.path.insert(0, str(HERE))
     import dagtool
@@ -66,6 +68,9 @@ def check() -> int:
         elif dotp.read_text() != dagtool.to_dot(spec):
             bad += 1
             print(f"{'DOT-DIFFERS':11s} {gid}")
+    from collections import Counter
+    for src, n in sorted(Counter(u.split(": ", 1)[1] for u in dagtool.UNAVAILABLE).items()):
+        print(f"{'UNAVAILABLE':11s} {src}  (cited by {n} nodes/edges; not in the public repository)")
     if not bad:
         print("all graphs fresh, valid and rendered from their current specs")
     return bad
