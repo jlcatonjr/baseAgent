@@ -4,5 +4,5 @@
 # and scripts/check_toolchain.py (SessionStart hook, researchteam doctor). Bump only after a green sync.
 researchteam=jlcatonjr/researchteam@a55767b13c70b63d537d6720de7e0373e6dacbbd
 researchteam.tag=v1.4.2
-agentteams=jlcatonjr/agentteams@5c2d1ac7e18bfbc7b1801f86428c67078c830659
-agentteams.tag=v1.4.5
+agentteams=jlcatonjr/agentteams@d616ea9ef8146d5aa69fa8fa531025316baa041c
+agentteams.tag=v1.5.3
