@@ -72,7 +72,7 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
 
 ## Deviation 6: The resume runs on a DigitalOcean droplet, not the operator's laptop
 
-- **Date recorded:** 2026-12-12, before any run on the server. *Draft: its open items are completed before the first server run.*
+- **Date recorded:** 2026-12-12, before any run on the server; completed 2026-12-14 after state handover and `@security` PASS.
 - **Ruling:** on 12 December 2026 the PI approved a DigitalOcean Basic `s-2vcpu-4gb` droplet in NYC3 at $24.00 a month for the rest of Experiment 2 (one month; more needs his separate approval). The reason is that stops 1 and 2 (Deviations 2–3) were laptop disconnects.
 - **What changes:** only the host.
   - The plan, wheel (`13a9a71b…`), Python (3.12.7), journals and ledger are the same.
@@ -92,8 +92,7 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - It reproduces the approved plan.
 - **Launcher fix found by the server check run, 2026-12-12:** the first server-mode check run stopped, failing closed, because the container's `awk` (mawk 1.3.4) does not support `{64}`, so the launcher could not read the plan hash. The same run showed that `/bin/ps` was missing, so the launcher's process-scan guard had silently passed; its lock-file guard still held. Commit `1863749fd8278904d135b018755cb3e95fb2ab4b` reads the hash with `grep -E` and makes the launcher refuse when `/bin/ps` is missing. The image now installs `procps`. No key was read and no call made.
 - **procps removed, 2026-12-12:** the Rule S-10 check found that Debian bookworm's `procps` (2:4.0.2-3) carries CVE-2023-4016, a `ps` heap overflow that Debian leaves unfixed in bookworm ("Minor issue", no DSA). By the operator's decision the image no longer installs `procps`, and on Linux the launcher builds its process list from `/proc/<pid>/cmdline`; macOS keeps its own BSD `ps`. The new list was checked in the runner image on the droplet: a stand-in `exp2_confirmatory.py` process was detected, and nothing was found once it stopped. The change is commit `326b16246d75aa6ce5e519dcee9ff4aaebb9e298`; it also refuses to start if `/proc` is mounted with `hidepid` or `subset=pid`, which would hide other users' processes. The runner container's `/proc` has neither. The plan, the design and the caps are unchanged.
-- **Open before the first server run:**
-  - the server's own OpenRouter key, from the PI;
-  - the hand-over of the ledger and journals;
-  - the launcher's server-mode check run;
-  - the `@security` PASS row.
+- **Hand-over completed, 2026-12-14T00:17Z:**
+  - The PI's distinct server OpenRouter key was verified against OpenRouter (credit limit `$1,000 <= $6,722.94`, distinct from the laptop key) and written to the droplet's gitignored `.env` (mode `0600`).
+  - The hash-pinned wheel (`13a9a71b…`), ledger, and journals (`summary.json` stop digest `a24190ea…`) were transferred and sha256-verified on the droplet; the laptop copy was moved aside (`tmp/exp2-confirmatory.handed-to-server-20261214T0017Z`) so only the droplet's ledger accrues spend.
+  - `@security` verified all conditions of `2026-12-12T10:40:23Z` and recorded full `PASS` row `2026-12-14T01:00:00Z` in `references/security-decisions.log.csv`; `EXP2-APPROVED.json` `security_row` is repointed to `2026-12-14T01:00:00Z`.

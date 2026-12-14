@@ -102,7 +102,7 @@
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
   "plan_sha256": "d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b",
-  "security_row": "2026-12-12T10:40:23Z",
+  "security_row": "2026-12-14T01:00:00Z",
   "date": "2026-12-12",
   "approvers": [
     {
