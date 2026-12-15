@@ -1,0 +1,27 @@
+version: "1.0.0"
+title: "baseAgent GitHub Watcher — Phase 1 Dev & Remediation"
+description: "Bounded development and CI remediation recipe run as a separate low-privilege macOS user."
+model: "z-ai/glm-5.3"
+provider: "openrouter"
+max_turns: 12
+max_cost_usd: 0.50
+parameters:
+  - key: event_json
+    input_type: string
+    requirement: required
+    description: "Sanitized GitHub event payload from an allowlisted collaborator."
+  - key: branch_name
+    input_type: string
+    requirement: required
+    description: "Target watcher/* branch name."
+instructions: |
+  You are running as a separate low-privilege user with an isolated clone of jlcatonjr/baseAgent.
+  You have no GitHub tokens, no SSH agent, and no access to the operator's home directory or Keychain.
+  Work only on branch {{ branch_name }}. Never touch governance, agent, workflow, hook, key, or lock files.
+  Run the relevant unit tests and output a JSON summary with keys:
+    - "status": "READY_FOR_PR" or "ESCALATE"
+    - "summary": concise PR description
+    - "tests_run": list of commands executed
+prompt: |
+  Implement the requested fix or remediation on branch {{ branch_name }} for:
+  {{ event_json }}

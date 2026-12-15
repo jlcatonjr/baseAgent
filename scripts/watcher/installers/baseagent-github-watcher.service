@@ -1,0 +1,14 @@
+# Shipped as a file only. Installed exclusively by an IM operator script.
+# The operator install script substitutes __BASEAGENT_REPO_DIR__ with the absolute
+# checkout path on the target host (kept S-8 clean in git).
+[Unit]
+Description=baseAgent hourly GitHub watcher (Phase 1)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__BASEAGENT_REPO_DIR__
+ExecStart=/usr/bin/env python3 __BASEAGENT_REPO_DIR__/scripts/watcher/baseagent_watcher.py
+UnsetEnvironment=GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN SSH_AUTH_SOCK
+PrivateTmp=true
+NoNewPrivileges=true

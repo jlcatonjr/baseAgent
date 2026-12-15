@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Shipped as a file only. Installed exclusively by an IM operator script.
+     The operator install script substitutes __BASEAGENT_REPO_DIR__ with the absolute
+     checkout path on the target host (kept S-8 clean in git). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.baseagent.github-watcher</string>
+  <key>WorkingDirectory</key>
+  <string>__BASEAGENT_REPO_DIR__</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/env</string>
+    <string>python3</string>
+    <string>__BASEAGENT_REPO_DIR__/scripts/watcher/baseagent_watcher.py</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>GH_TOKEN</key>
+    <string></string>
+    <key>GITHUB_TOKEN</key>
+    <string></string>
+  </dict>
+</dict>
+</plist>
