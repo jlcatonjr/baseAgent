@@ -7,13 +7,19 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. Release `1.4.0`
 is the first public release of baseAgent.
 
-## [1.4.1] - 2026-12-14
+## [1.4.1] - 2026-12-15
 
 Patch release of baseAgent (`1.4.1`) on the `1.4` line, consolidating post-`1.4.0` API Explorer and
 documentation improvements, the C-port trace fix, Experiment 1 bibliography parity, Experiment 2
-server-mode hardening, and the `agentteams v1.5.3` security pin update.
+server-mode hardening, the `agentteams v1.5.3` security pin update, and the Phase 1 hourly GitHub
+watcher.
 
 ### Added
+- **Hourly GitHub watcher, Phase 1** (#13): portable `mkdir` lock with stale-PID recovery, watermarks,
+  zero-token fast path, numeric-ID collaborator allowlist, kill switch (`STOP` + decisions-log `HALT`),
+  deterministic `fleet-agent` App executor, draft-only outbox with operator `SEND` confirmation,
+  bounded `z-ai/glm-5.3` dev/remediation recipe, and shipped-as-files-only `launchd`/`systemd` units
+  (`scripts/watcher/`).
 - **API Explorer `Manuscripts` tab & top-of-`README.md` quick links**: integrated multi-manuscript reader
   tab (`#/manuscripts`) with two-round UX, WCAG 2.2 AA, and code-hygiene audit revisions, plus a
   Material-style sun/moon theme toggle button (`docs_src/explorer/`).
