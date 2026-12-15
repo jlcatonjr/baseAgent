@@ -11,7 +11,7 @@ from __future__ import annotations
 OWN_SIDE = {"buyer": "bid", "seller": "ask"}
 
 
-def check_order(order, *, role: str, ceiling: int):
+def check_order(order, *, role: str, ceiling: int, allowed_prices: frozenset[int] | None = None):
     """Return ("quote", price), ("none", None) or ("illegal", reason)."""
     if order is None:
         return "none", None
@@ -27,4 +27,6 @@ def check_order(order, *, role: str, ceiling: int):
         return "illegal", "price not an int"
     if not 1 <= price <= ceiling:
         return "illegal", "price outside [1, ceiling]"
+    if allowed_prices is not None and price not in allowed_prices:
+        return "illegal", "price not on allowed grid"
     return "quote", price
