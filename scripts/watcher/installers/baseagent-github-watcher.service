@@ -1,0 +1,11 @@
+# Shipped as a file only. Installed exclusively by an IM operator script.
+[Unit]
+Description=baseAgent hourly GitHub watcher (Phase 1)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env python3 scripts/watcher/baseagent_watcher.py
+UnsetEnvironment=GH_TOKEN GITHUB_TOKEN
+PrivateTmp=true
+NoNewPrivileges=true
