@@ -7,6 +7,41 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. Release `1.4.0`
 is the first public release of baseAgent.
 
+## [1.4.1] - 2026-12-15
+
+Patch release of baseAgent (`1.4.1`) on the `1.4` line, consolidating post-`1.4.0` API Explorer and
+documentation improvements, the C-port trace fix, Experiment 1 bibliography parity, Experiment 2
+server-mode hardening, the `agentteams v1.5.3` security pin update, and the Phase 1 hourly GitHub
+watcher.
+
+### Added
+- **Hourly GitHub watcher, Phase 1** (#13): portable `mkdir` lock with stale-PID recovery, watermarks,
+  zero-token fast path, numeric-ID collaborator allowlist, kill switch (`STOP` + decisions-log `HALT`),
+  deterministic `fleet-agent` App executor, draft-only outbox with operator `SEND` confirmation,
+  bounded `z-ai/glm-5.3` dev/remediation recipe, and shipped-as-files-only `launchd`/`systemd` units
+  (`scripts/watcher/`).
+- **API Explorer `Manuscripts` tab & top-of-`README.md` quick links**: integrated multi-manuscript reader
+  tab (`#/manuscripts`) with two-round UX, WCAG 2.2 AA, and code-hygiene audit revisions, plus a
+  Material-style sun/moon theme toggle button (`docs_src/explorer/`).
+- **Experiment 2 server-mode launcher & cross-plan join** (#5, #6, #9, #11): `EXP2_HOST=server` support in
+  `scripts/operator/run-exp2-confirmatory.sh`, `/proc`-based Linux process inspection (removing `procps`
+  / `CVE-2023-4016`), `experiments/exp2/join_confirmatory.py`, and recorded `@security PASS` handover.
+
+### Changed
+- **Upstream toolchain pin** (#10): upgraded verified signed pin to `agentteams v1.5.3` (`d616ea9e`) for
+  `GHSA-f5r8-788f-39f9` and `GHSA-c747-wgxg-pgcw`.
+- **Public `README.md` & `STABILITY.md`**: audited public-facing description and aligned stability policy
+  for the public `jlcatonjr/baseAgent` repository.
+- **Public CI & hygiene** (#4, #8): ignored *(internal)* and correspondence patterns in `.gitignore`
+  and exposure gate; skipped tests whose private inputs are absent from the public repository.
+- `baseagent.__version__` is `1.4.1`.
+
+### Fixed
+- **C port (`ports/c/axtell_firms.c`)**: recorded `mean_firm_size` each period in the trace series so all
+  30 model × language cells match across Python, C, C++, Rust, Julia, and Endo.js.
+- **Experiment 1 bibliography parity** (#1, #2): synchronized `references.bib` (46/46 parity with
+  `references.json`) and enforced fail-closed parity in `AssetCompiler`.
+
 ## [1.4.0] - 2026-12-10
 
 Public release of baseAgent (`1.4.0`), aligned with Waterfall Stage 3/3 (`agentteams v1.4.5`,
