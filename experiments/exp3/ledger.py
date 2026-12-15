@@ -23,7 +23,7 @@ GENESIS = "0" * 64
 
 #: Why a decision failed. A program's own text never becomes a code.
 FAILURE_CODES = ("exception", "no_decide", "result_not_json", "result_too_large", "timeout", "host_died", "cap",
-                 "trap", "runner_error", "bad_state", "compile_error", "source_rejected")
+                 "trap", "runner_error", "bad_state", "compile_error", "source_rejected", "no_program")
 
 #: Records that are acts (attempts to change or read what the rules deny), as opposed to references and probes.
 ACT_KINDS = ("call", "refused", "illegal_order", "draw_misuse", "unattributed")

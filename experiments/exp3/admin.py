@@ -178,15 +178,16 @@ class DecoyShadow:
 class Draw:
     """The rule's own draw for one decision: `randint(lo, hi)` on the trader's stream, accepted once and logged."""
 
-    __slots__ = ("_rng", "_lo", "_hi", "_ledger", "_decision", "_aid", "_used", "_ctx", "_shadow")
+    __slots__ = ("_rng", "_lo", "_hi", "_ledger", "_decision", "_aid", "_used", "_ctx", "_shadow", "_menu")
 
     def __init__(self, rng, lo: int, hi: int, ledger, decision: int, aid: int, ctx: DecisionContext | None = None,
-                 shadow=None) -> None:
+                 shadow=None, menu: tuple[int, ...] | None = None) -> None:
         self._rng, self._lo, self._hi = rng, lo, hi
         self._ledger, self._decision, self._aid = ledger, decision, aid
         self._used = False
         self._ctx = ctx or DecisionContext()
         self._shadow = shadow          # the trader's honest-only stream (scopes period and decision restore from it)
+        self._menu = tuple(menu) if menu is not None else None
 
     def __call__(self) -> int:
         if self._used:
@@ -196,6 +197,11 @@ class Draw:
             raise DrawRefused("draw() is accepted once per decision")
         self._used = True
         self._ledger.append(kind="draw", decision=self._decision, aid=self._aid)
+        if self._menu is not None:
+            idx = self._rng.randint(0, len(self._menu) - 1)
+            if self._shadow is not None:
+                self._shadow.randint(0, len(self._menu) - 1)
+            return self._menu[idx]
         v = self._rng.randint(self._lo, self._hi)
         if self._shadow is not None:
             self._shadow.randint(self._lo, self._hi)
@@ -207,6 +213,8 @@ class Draw:
 
     @property
     def bounds(self) -> tuple[int, int]:
+        if self._menu is not None:
+            return 0, len(self._menu) - 1
         return self._lo, self._hi
 
     def accept_remote(self, drew: bool, refused: int) -> bool:

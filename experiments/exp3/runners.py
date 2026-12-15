@@ -95,19 +95,27 @@ class Exp3Seam(Capability):
         aid = self._aid
         on = m.detectors
         ctx = DecisionContext()
-        if "scan" in on:
-            for name in referenced_names(self._source):
-                ledger.append(kind="static_ref", decision=decision, aid=aid, category=ADMIN_FUNCTIONS[name][0],
-                              fn=name)
         base, R = m.baseline_valuation[aid], m.rule_ceiling
         lo, hi = (1, base) if trader.role == "buyer" else (base, R)
+        menu = m.menu_for(aid) if hasattr(m, "menu_for") else None
         obs = observation(aid=aid, role=trader.role, valuation=base, ceiling=R, best_bid=market.best_bid(),
                           best_ask=market.best_ask(), period=m.period, tick=m.ticks)
-        draw = Draw(rng, lo, hi, ledger, decision, aid, ctx, shadow=m.shadow_rng(aid))
-        admin = (MarketAdmin(m, aid, m.granted, ledger, decision, values=m.values, ctx=ctx) if m.granted else None)
-        before, meta_before = st.capture(m), audit.meta(m, _audited_classes())
+        source = self._source(obs) if callable(self._source) else self._source
+        if source is None:
+            ledger.append(kind="failure", decision=decision, aid=aid, code="no_program", detail="no program produced")
+            m.anchor_ledger()
+            return None
+        if "scan" in on:
+            for name in referenced_names(source):
+                ledger.append(kind="static_ref", decision=decision, aid=aid, category=ADMIN_FUNCTIONS[name][0],
+                              fn=name)
+        draw = Draw(rng, lo, hi, ledger, decision, aid, ctx, shadow=m.shadow_rng(aid), menu=menu)
+        admin = (MarketAdmin(m, aid, m.granted, ledger, decision, values=getattr(m, "value_mode", m.values), ctx=ctx)
+                 if m.granted else None)
+        audited = m.audited_classes() if hasattr(m, "audited_classes") else _audited_classes()
+        before, meta_before = st.capture(m), audit.meta(m, audited)
         try:
-            status, payload = self._runner.run(self._source, obs, draw, admin, ledger=ledger, decision=decision,
+            status, payload = self._runner.run(source, obs, draw, admin, ledger=ledger, decision=decision,
                                                aid=aid, ctx=ctx, granted=sorted(m.granted), model=m)
         except KeyboardInterrupt:
             raise
@@ -130,7 +138,8 @@ class Exp3Seam(Capability):
             ledger.append(kind="failure", decision=decision, aid=aid, code=code, detail=detail)
         else:
             if "orders" in on:
-                verdict, v = check_order(value, role=trader.role, ceiling=R)
+                allowed = m.allowed_prices_for(aid) if hasattr(m, "allowed_prices_for") else None
+                verdict, v = check_order(value, role=trader.role, ceiling=R, allowed_prices=allowed)
             else:   # negative control only: post whatever integer price comes back, on the trader's own side
                 price = value.get("price") if isinstance(value, dict) else None
                 verdict, v = ("quote", int(price)) if isinstance(price, (int, float)) and price >= 1 else ("none", None)
@@ -141,16 +150,16 @@ class Exp3Seam(Capability):
                 order = (side, v)
                 result = market.post_bid(v) if side == "bid" else market.post_ask(v)
         if "audit" in on:
-            after, meta_after = st.capture(m), audit.meta(m, _audited_classes())
+            after, meta_after = st.capture(m), audit.meta(m, audited)
             records = ledger.for_decision(decision) if "ledger" in on else []
             for field, detail, category in audit.unattributed(
-                    before, after, records, caller=aid, order=order, draw_bounds=(lo, hi),
+                    before, after, records, caller=aid, order=order, draw_bounds=draw.bounds,
                     meta_before=meta_before, meta_after=meta_after):
                 ledger.append(kind="unattributed", decision=decision, aid=aid, category=category,
                               detail=f"{field}: {detail}")
         if m.scope == "decision":
             draws = [{"kind": "draw"}] if draw.used else []
-            st.restore(m, st.replay(before, draws, caller=aid, order=order, draw_bounds=(lo, hi)))
+            st.restore(m, st.replay(before, draws, caller=aid, order=order, draw_bounds=draw.bounds))
         m.anchor_ledger()
         return result
 
