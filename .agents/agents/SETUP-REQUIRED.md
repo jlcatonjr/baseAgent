@@ -1,42 +1,12 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 # SETUP-REQUIRED.md
 
-The following **14 placeholder(s)** could not be automatically resolved
+The following **11 placeholder(s)** could not be automatically resolved
 for project **baseAgent** and require manual attention.
 
 ---
 
-## 1. `{STYLE_REFERENCE_PATH}`
-
-**Found in:** `multiple`
-**Context:** The placeholder {STYLE_REFERENCE_PATH} could not be auto-resolved.
-
-**Action required:** Search for `{MANUAL:STYLE_REFERENCE_PATH}` across all generated
-agent files and replace with the correct value.
-
----
-
-## 2. `{PIP_PACKAGE_NAME}`
-
-**Found in:** `multiple`
-**Context:** The placeholder {PIP_PACKAGE_NAME} could not be auto-resolved.
-
-**Action required:** Search for `{MANUAL:PIP_PACKAGE_NAME}` across all generated
-agent files and replace with the correct value.
-
----
-
-## 3. `{DOC_SITE_CONFIG_FILE}`
-
-**Found in:** `multiple`
-**Context:** The placeholder {DOC_SITE_CONFIG_FILE} could not be auto-resolved.
-
-**Action required:** Search for `{MANUAL:DOC_SITE_CONFIG_FILE}` across all generated
-agent files and replace with the correct value.
-
----
-
-## 4. `{TOOL_API_SURFACE}`
+## 1. `{TOOL_API_SURFACE}`
 
 **Found in:** `../skills/tool-nodejs/SKILL.md`
 **Context:** The skill document for 'Node.js' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -46,7 +16,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 5. `{TOOL_API_SURFACE}`
+## 2. `{TOOL_API_SURFACE}`
 
 **Found in:** `../skills/tool-c-toolchain-clang-llvm/SKILL.md`
 **Context:** The skill document for 'C toolchain (clang/LLVM)' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -56,7 +26,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 6. `{TOOL_DOCS_URL}`
+## 3. `{TOOL_DOCS_URL}`
 
 **Found in:** `references/ref-bibtex-reference.md`
 **Context:** The reference file for 'BibTeX' is missing a official documentation URL. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -66,7 +36,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 7. `{TOOL_API_SURFACE}`
+## 4. `{TOOL_API_SURFACE}`
 
 **Found in:** `references/ref-bibtex-reference.md`
 **Context:** The reference file for 'BibTeX' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -76,7 +46,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 8. `{TOOL_COMMON_PATTERNS}`
+## 5. `{TOOL_COMMON_PATTERNS}`
 
 **Found in:** `references/ref-bibtex-reference.md`
 **Context:** The reference file for 'BibTeX' is missing a tool-specific usage patterns and pitfalls. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -86,7 +56,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 9. `{TOOL_DOCS_URL}`
+## 6. `{TOOL_DOCS_URL}`
 
 **Found in:** `references/ref-wit-bindgen-rt-reference.md`
 **Context:** The reference file for 'wit-bindgen-rt' is missing a official documentation URL. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -96,7 +66,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 10. `{TOOL_API_SURFACE}`
+## 7. `{TOOL_API_SURFACE}`
 
 **Found in:** `references/ref-wit-bindgen-rt-reference.md`
 **Context:** The reference file for 'wit-bindgen-rt' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -106,7 +76,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 11. `{TOOL_COMMON_PATTERNS}`
+## 8. `{TOOL_COMMON_PATTERNS}`
 
 **Found in:** `references/ref-wit-bindgen-rt-reference.md`
 **Context:** The reference file for 'wit-bindgen-rt' is missing a tool-specific usage patterns and pitfalls. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -116,7 +86,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 12. `{TOOL_DOCS_URL}`
+## 9. `{TOOL_DOCS_URL}`
 
 **Found in:** `references/ref-baseagent-reference.md`
 **Context:** The reference file for 'baseagent' is missing a official documentation URL. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -126,7 +96,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 13. `{TOOL_API_SURFACE}`
+## 10. `{TOOL_API_SURFACE}`
 
 **Found in:** `references/ref-baseagent-reference.md`
 **Context:** The reference file for 'baseagent' is missing a project-relevant API surface summary. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.
@@ -136,7 +106,7 @@ agent files and replace with the correct value.
 
 ---
 
-## 14. `{TOOL_COMMON_PATTERNS}`
+## 11. `{TOOL_COMMON_PATTERNS}`
 
 **Found in:** `references/ref-baseagent-reference.md`
 **Context:** The reference file for 'baseagent' is missing a tool-specific usage patterns and pitfalls. Add it to the tools[] entry in the project brief or extend the built-in tool metadata catalog.

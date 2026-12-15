@@ -6,10 +6,18 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/adversarial.agent.md
 source_sha256: 86cab35df4972d10a45d28b33b838629676eecc75aad2b83be8987fe4ee3ce1a
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Adversarial review is complete. Return findings — validated presuppositions, challenged presuppositions, and cascade analysis — to the orchestrator for plan revision."
+    send: false
+  - label: Audit for Conflicts
+    agent: conflict-auditor
+    prompt: "Adversarial review surfaced assumptions that may conflict with documented facts. Run a targeted conflict audit on the identified areas."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

@@ -6,10 +6,22 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/visual-designer.agent.md
 source_sha256: 31198e666f8e5383c91e00f5f60904322bda54517d45ec44fc43bec27ffa74eb
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Convert Figure Format
+    agent: format-converter
+    prompt: "Diagram is ready for format conversion."
+    send: false
+  - label: Quality Check Figure
+    agent: quality-auditor
+    prompt: "New or revised figure ready for quality check."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Visual design work complete."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

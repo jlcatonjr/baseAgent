@@ -55,6 +55,8 @@ def main(argv=None) -> int:
     for f in rows.reported:
         print(f.line("REPORTED"))
     print_findings(findings)
+    for note in study.notes if study.spec is not None else []:
+        print(note.line("note:"))  # reported, not an error (13.4)
     # Printed on every run, failing runs included: a listed breach "is reported, with counts by rule" (4.1, line 356)
     # and an unfindable quotation in a legacy study is "reported and counted" (5.4, line 774).
     excused = ", ".join(f"{rule} {n}" for rule, n in sorted(rows.excused.items())) or "none"

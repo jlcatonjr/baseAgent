@@ -3,10 +3,22 @@ name: DevOps Bloat — baseAgent
 description: "Advisory auditor of process cost for baseAgent: judges whether each gate — an audit, clearance, review or required artifact — earns what it costs, using a tier test, a gate-retention test and a supplied catch ledger. Returns a findings table for the operator; holds no editing tool."
 tools: ['read', 'search']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Process-bloat review is ready. It is advisory: no rule or file was changed, and nothing in it is to be acted on without the operator."
+    send: false
+  - label: Security Review
+    agent: security
+    prompt: "A recommendation in this review would relax a constraint if the operator adopted it. Review before any change is made."
+    send: false
+  - label: Conflict Audit
+    agent: conflict-auditor
+    prompt: "The catch ledger counts some logged findings as resolved with no action. Please check the findings in the categories this review lists."
+    send: false
 ---
 
 <!--

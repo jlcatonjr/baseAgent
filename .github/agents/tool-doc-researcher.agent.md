@@ -3,10 +3,18 @@ name: Tool Documentation Researcher — ResearchTeam
 description: "Locates and verifies official documentation, API surfaces, and usage patterns for tools in ResearchTeam that are missing metadata"
 tools: ['read', 'search', 'retrieval']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Update Brief and Generated Docs
+    agent: agent-updater
+    prompt: "Tool documentation research complete. Populate findings into project brief and affected agent files."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Tool documentation research complete."
+    send: false
 ---
 
 <!--

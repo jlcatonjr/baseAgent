@@ -249,7 +249,7 @@ instructions: |
     known vulnerability, no OSV `MAL-*` entry) and Rule S-9's identity check. Everything else in
     the change stays under both rules
   - ⚠️ **First-party toolchain group — the 14-day cooldown does not apply** to releases of these
-    repositories: `jlcatonjr/agentteams`, `jlcatonjr/researchteam`, `jlcatonjr/mathagents`, `jlcatonjr/agenticstats`. A repository is named here only when the operator's signed toolchain-group
+    repositories: none for this project, so the cooldown applies to every release. A repository is named here only when the operator's signed toolchain-group
     file (`.agentteams/toolchain-group.json`; the constitution's "First-party toolchain group") covers this workspace, or, during migration,
     a signed per-repository decision still does; in a workspace without decision signing, the brief's
     `s10_cooldown_exempt_repos` names them. A brief edit alone exempts nothing in a governed workspace (see the constitution).

@@ -93,12 +93,60 @@ Commands:
                 Roll the final codes of a current survey-finalize output up to the author, by each
                 outcome's rule, into <path> with a provenance record.
   survey-frame <project> <final file> --out <frame> --passages <path>
-               [--change-id <id> --date <date> --reason <text> --results-seen yes|no]
+               [--registry <path>] [--change-id <id> --date <date> --reason <text> --results-seen yes|no]
                 Write the frame of a passage or work study, its passage list and (with not-on-question)
                 its dropped list, from a current survey-finalize output, each with a provenance record;
                 refuses in an author study, and unless the frame-change log ends with this frame's entry:
                 without the change arguments it prints the entry needed; with them it appends the entry in
                 the same write, and replaces its own earlier frame and lists at the same paths.
+                --registry (version 2 study only) also writes the passage registry (JSON Lines, contract
+                13.6) in the same write; refused in a version 1 study.
+  survey-explorer <project> <final file> --rollup <rollup file> --out <dir>
+                Project a passage or work study's evidence, registry and current rollup to the
+                bibliography explorer's input tables at contract 1.1 (persons.csv, evidence.csv,
+                codes.csv in <dir>, each with a provenance record), reading the project's explorer.json
+                there; refuses, writing nothing, where the projection would have to guess.
+  survey-enumerate <project> <enumeration id> [--date <date> (--candidates <file>
+               (--method <text> [--queries <text>] | --closed-list)) [--note <text>]]
+                Without --date, report the enumeration's stopping rule from its log; writes nothing.
+                With --date, record one round in the log (needs gate S0): the candidates come from
+                <file> (one id per line). exhaustive-corpus is met only by a round survey-queryplan
+                recorded over the current plan and corpus (checked for consistency, not re-run).
+                Refuses, writing nothing, a round with no candidates.
+  survey-queryplan <project> <enumeration id> (--date <date> [--note <text>] | --verify [--strict])
+               [--time-limit <seconds>]
+                Run the enumeration's JSON query plan over the local text store and record the round
+                (a run record beside the log, and one log row); needs gate S0 to cover and clear the
+                plan in every study version. --verify re-runs the plan and compares it with the
+                recorded rounds; writes nothing. --strict (with --verify) also fails when S0 is not
+                checked or a round is not re-run, as CI runs it. Refuses, writing nothing, a run with no candidates.
+  survey-packets <project> --pass A|B --out <dir>
+                Build a blind coding packet for one pass (needs gate S5) into <dir>, an existing folder
+                inside the study's folder, as packet-<hash>.jsonl with a provenance record: the units
+                that pass has not coded and their evidence, never another pass, note, adjudication,
+                rollup or agreement figure, and never a person-level row.
+  survey-quotecheck <project>
+                Re-find each quotation of the evidence file at its locus in the local text store, or in
+                the context of its fetch receipt already in the repository; say per quotation whether
+                the match needed the wider fold, and report suspected splices. Fetches nothing: a row
+                with no receipt is marked as needing one, and fails the run in a counted tier
+                of a draft or active study. Writes nothing; exit 1 when a counted
+                quotation is not re-found (reported only in a legacy study).
+  survey-fetch <project> [--network] [--limit N]  |  survey-fetch <project> --scan
+                Fetch the page of each evidence row that cites a fetch receipt and has none, and write
+                its receipt (4.4). Without --network a dry run: prints what it would fetch, writes
+                nothing. With --network: https only, hosts from the fetch_hosts allow-list (a version 2
+                field), gate S0 CLEARED, robots.txt obeyed, at most N rows (default 50, at most 500).
+                Never overwrites a receipt; keeps no page. --scan checks the receipts for secrets,
+                machine detail and injected instructions before they are committed (offline).
+  briefing-ingest <store> <briefing.json> [--as-of DATE]
+                Add one topic's briefing (dated external claims) to a gitignored briefing library;
+                replaces that topic's earlier records and prunes expired ones. Refuses a tracked store.
+  briefing-check <store> [--as-of DATE]
+                Integrity gate for a briefing library: TRACKED/SCHEMA/STALE/CEILING are DEFECTs (exit 1);
+                EXPIRED is advisory. See docs/literature-library-protocol.md (Briefing records).
+  briefing-query <store> "<terms>" [-k N] [--as-of DATE]
+                Lexical candidates among unexpired briefing claims (NAVIGATION only, NOT evidence).
   code-query "<terms>" [--code-kind local|api|doc|all] [--code-query-k N]
                 Retrieval surface #2 (agentteams code & API index) — ranked candidates for
                 "where is this function / which API does this script call". NAVIGATION ONLY, not
@@ -228,6 +276,15 @@ command_library_build() {
     python3 scripts/build_literature_library.py "$@"
   else
     echo "Literature-library builder not found at scripts/build_literature_library.py" >&2
+    exit 1
+  fi
+}
+
+command_briefing() {
+  if [[ -f "scripts/briefing_library.py" ]]; then
+    python3 scripts/briefing_library.py "$@"
+  else
+    echo "Briefing library not found at scripts/briefing_library.py" >&2
     exit 1
   fi
 }
@@ -403,6 +460,42 @@ case "$cmd" in
   survey-frame)
     shift
     command_survey survey_frame.py "$@"
+    ;;
+  survey-explorer)
+    shift
+    command_survey survey_explorer.py "$@"
+    ;;
+  survey-enumerate)
+    shift
+    command_survey survey_enumerate.py "$@"
+    ;;
+  survey-queryplan)
+    shift
+    command_survey survey_queryplan.py "$@"
+    ;;
+  survey-packets)
+    shift
+    command_survey survey_packets.py "$@"
+    ;;
+  survey-quotecheck)
+    shift
+    command_survey survey_quotecheck.py "$@"
+    ;;
+  survey-fetch)
+    shift
+    command_survey survey_fetch.py "$@"
+    ;;
+  briefing-ingest)
+    shift
+    command_briefing ingest "$@"
+    ;;
+  briefing-check)
+    shift
+    command_briefing check "$@"
+    ;;
+  briefing-query)
+    shift
+    command_briefing query "$@"
     ;;
   code-query)
     shift

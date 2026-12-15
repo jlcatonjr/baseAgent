@@ -3,10 +3,14 @@ name: Navigator — ResearchTeam
 description: "Repository structure navigation, project map maintenance, file location lookups, and dependency queries for ResearchTeam"
 tools: ['read', 'search', 'execute']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Navigation query is complete. Here are the structural findings."
+    send: false
 ---
 
 <!--

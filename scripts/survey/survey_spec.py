@@ -26,6 +26,11 @@ PLUGIN_ATTR = "^[A-Za-z_][A-Za-z0-9_]*$"
 PERIOD_NUMBER = "^[1-9][0-9]*$"
 MIXED = "mixed"  # the reserved output code (4.2)
 DEFAULT_MISSING = "NE"
+#: The contract versions a study may declare (13.1): "0" and "1" are read under sections 1 to 12, "2" with section 13.
+SCHEMA_VERSIONS = ("1", "0", "2")
+V2 = "2"
+#: Top-level keys that only a version 2 study may hold (13.1): in a version 1 study each is an unknown key (section 3).
+V2_ONLY_KEYS = ("engine_pin", "fetch_hosts")
 
 
 # --------------------------------------------------------------------------- the shape DSL
@@ -141,7 +146,7 @@ DEFS = {
 }
 
 STUDY = Obj({
-    "schema_version": R(Str(enum=("1", "0"))),
+    "schema_version": R(Str(enum=SCHEMA_VERSIONS)),
     "id": R(Str(pattern=SLUG)),
     "title": R(NONEMPTY),
     "question": R(NONEMPTY),
@@ -222,6 +227,8 @@ STUDY = Obj({
         "post_steps": O(Arr(PathStr())),
     })),
     "analysis": O(AnyObject()),
+    "engine_pin": O(PathStr()),  # version 2 only (13.4); an unknown key in a version 1 study (13.1)
+    "fetch_hosts": O(PathStr()),  # version 2 only (13.10): survey-fetch's host allow-list, covered by gate S0
     "signoffs": R(Obj({
         "ledger": R(STR),
         "gates": R(MapOf(Ref("Gate"), key_enum=GATES)),
@@ -427,7 +434,8 @@ SEMANTIC_RULES = (
     ("reader-missing", 122, "evidence.format plugin without evidence.reader"),
     ("reader-unexpected", 122, "evidence.reader when evidence.format is not plugin (contract silent; refused)"),
     ("file-missing", 217, "a referenced input file that does not exist, unless status is draft"),
-    ("not-covered-s0", 220, "a plug-in, bucket table, vocabulary file or stop-words file not covered by gate S0"),
+    ("not-covered-s0", 220, "a plug-in, bucket table, vocabulary file or stop-words file not covered by gate S0; in a "
+                            "version 2 study, also a query plan (operator ruling, 2026-12-12)"),
     ("legacy-exceptions-status", 224, "evidence.legacy_exceptions in a study that is not legacy"),
     ("legacy-exceptions-uncovered", 224, "evidence.legacy_exceptions naming a file that no gate covers"),
     ("post-step-uncovered", 226, "a post_steps file that no gate covers"),
@@ -435,6 +443,24 @@ SEMANTIC_RULES = (
     ("covers-missing", 227, "a covers path that does not exist, unless status is draft"),
     ("covers-not-file", 803, "a covers path that is not a regular file (cannot be hashed; contract silent)"),
 )
+
+#: The checks version 2 adds to the specification (13.4), in a version 2 study only: (id, contract section, what it
+#: checks). Kept apart from SEMANTIC_RULES, which are version 1's; the generated schema names both.
+V2_RULES = (
+    ("engine-pin-path", "13.4", "an engine_pin whose path breaks rule 1.6"),
+    ("engine-pin-missing", "13.4", "an engine_pin file that does not exist, unless status is draft"),
+    ("engine-pin-no-s6", "13.4", "an engine_pin in a study that declares no gate S6"),
+    ("engine-pin-uncovered", "13.4", "an engine_pin that gate S6 does not cover (judged on resolved paths)"),
+    ("author-unit-key", "13.13", "in an author study, unit.attribution, unit.passage_attributes, unit.rollup_by, "
+                                 "unit.rollup_types or unit.exclude_from_rollup (each is defined over attribution "
+                                 "units, which an author study has not)"),
+)
+#: The ``unit`` keys an author study declares none of (13.13): each is defined over attribution units.
+AUTHOR_REFUSED_UNIT_KEYS = ("attribution", "passage_attributes", "rollup_by", "rollup_types", "exclude_from_rollup")
+#: Version 2's note (13.4): an engine_pin covered by a gate other than S6 as well. Reported, never an error.
+ENGINE_PIN_OTHER_GATE = "engine-pin-other-gate"
+#: A gate that covers a file in the receipts folder (operator ruling Q5a, 2026-12-12). Reported, never an error.
+RECEIPTS_COVERED = "receipts-covered"
 
 #: Paths that may be absent because a stage writes them or they start empty (section 3, line 218).
 MAY_BE_ABSENT = (
@@ -455,6 +481,14 @@ MUST_BE_S0 = (
     re.compile(r"^/vocabulary/forbidden$"),
     re.compile(r"^/identity/stop_words$"),
 )
+#: What gate S0 must also cover in a version 2 study only (operator ruling, 2026-12-12; docs/survey-toolkit.md 13.8):
+#: a declared query plan, the enumeration stage's input that 6.1 has S0 clear. Versions 0 and 1 are unchanged.
+MUST_BE_S0_V2 = (
+    re.compile(r"^/enumerations/\d+/query_plan$"),
+    re.compile(r"^/fetch_hosts$"),  # 13.10 (operator ruling, 2026-12-12; fetch note, Q2 and SN-4)
+)
+#: Why a version 2 addition other than a query plan must be covered by S0, for the finding's message.
+_S0_V2_WHY = {"/fetch_hosts": "; survey-fetch's host allow-list, in version 2 (13.10; operator ruling, 2026-12-12)"}
 
 
 def _outcome_codes(o: dict):
@@ -624,6 +658,8 @@ class Study:
     spec: dict | None
     findings: list = field(default_factory=list)
     paths: dict = field(default_factory=dict)  # JSON pointer -> ResolvedPath
+    #: What is reported but is not an error (13.4: an engine pin a gate other than S6 also covers).
+    notes: list = field(default_factory=list)
 
     @property
     def study_rel(self) -> str:
@@ -678,18 +714,91 @@ def load_study(project: str, repo_root: Path) -> Study:
         return study
     shape, declared = [], []
     check_shape(STUDY, spec, "", shape, declared)
+    shape += version_refusals(spec, declared)
     study.findings += [Finding(f.rule, f"{spec_rel}#{f.where or '/'}", f.message) for f in shape]
     if shape:
         return study
     study.spec = spec
     for ptr, value in declared:
         rp, errs = resolve_path(value, study.study_rel, repo_root, f"{spec_rel}#{ptr}")
+        if ptr == ENGINE_PIN:  # 13.4: the report shows engine-pin-path for any breach of rule 1.6
+            errs = [Finding("engine-pin-path", f.where, f"{f.message} [{f.rule}]") for f in errs]
         study.findings += errs
         if rp is not None:
             study.paths[ptr] = rp
     study.findings += [Finding(f.rule, f"{spec_rel}#{f.where}", f.message) for f in check_semantics(spec)]
     study.findings += check_files(study)
+    if is_v2(spec):
+        errors, notes = check_engine_pin(study)
+        study.findings += errors
+        study.notes += notes
+        study.findings += [Finding(f.rule, f"{spec_rel}#{f.where}", f.message) for f in check_author_unit(spec)]
+    study.notes += receipts_covered_notes(study)
     return study
+
+
+def is_v2(spec: dict) -> bool:
+    """Whether a (shape-valid) specification declares contract version 2 (13.1)."""
+    return spec.get("schema_version") == V2
+
+
+def is_author_frame(spec: dict) -> bool:
+    """Whether a (shape-valid) specification is a version 2 author study, whose rollup, frame and explorer projection
+    13.13 defines. In an author study of any other version those stages refuse (open point 2)."""
+    return is_v2(spec) and spec["unit"]["kind"] == "author"
+
+
+def check_author_unit(spec: dict) -> list[Finding]:
+    """A version 2 author study declares none of :data:`AUTHOR_REFUSED_UNIT_KEYS` (13.13): each is defined over
+    attribution units, and an author study has no attribution file (``author-unit-key``)."""
+    if not is_author_frame(spec):
+        return []
+    return [Finding("author-unit-key", f"/unit/{key}", f"unit.{key} is defined over attribution units; an author "
+                    f"study has none, so it declares no unit.{key} (13.13)")
+            for key in AUTHOR_REFUSED_UNIT_KEYS if key in spec["unit"]]
+
+
+def version_refusals(spec, declared: list) -> list[Finding]:
+    """What version 2 adds, refused in a study of another version (13.1): each version 2 key is an unknown key, as
+    section 3 makes any key it does not name. Its path is dropped from *declared*, so nothing resolves it."""
+    if not isinstance(spec, dict) or spec.get("schema_version") == V2:
+        return []
+    out = []
+    for key in V2_ONLY_KEYS:
+        if key in spec:
+            out.append(Finding("unknown-key", f"/{key}", f"{q(key)} is not a field in a study whose schema_version is "
+                               f"{q(spec.get('schema_version'))}; it is a version 2 field (13.1)"))
+            declared[:] = [(ptr, v) for ptr, v in declared if ptr != f"/{key}"]
+    return out
+
+
+ENGINE_PIN = "/engine_pin"
+
+
+def check_engine_pin(study: Study) -> tuple:
+    """A version 2 study's declared engine pin (13.4): ``(errors, notes)``. The file is never opened or parsed; only
+    where it is and which gate covers it are checked. Rule 1.6 is checked where every path is resolved
+    (``engine-pin-path``); here: the file exists unless the study is a draft (``engine-pin-missing``), gate S6 is
+    declared (``engine-pin-no-s6``) and covers it, judged on resolved paths (``engine-pin-uncovered``). Another gate
+    covering it as well is a note, not an error."""
+    rp = study.paths.get(ENGINE_PIN)
+    if rp is None:  # not declared, or its path broke rule 1.6 (already reported)
+        return [], []
+    errors, notes = [], []
+    where = f"{study.spec_rel}#{ENGINE_PIN}"
+    if not os.path.exists(rp.real) and study.spec["status"] != "draft":
+        errors.append(Finding("engine-pin-missing", where, f"{q(rp.declared)} does not exist (13.4)"))
+    gates = study.spec["signoffs"]["gates"]
+    if "S6" not in gates:
+        errors.append(Finding("engine-pin-no-s6", where, "the study declares engine_pin but no gate S6 (13.4)"))
+    elif rp.identity not in study.covered("S6"):
+        errors.append(Finding("engine-pin-uncovered", where, f"gate S6's covers does not list {q(rp.declared)} "
+                              "(13.4; judged on resolved paths, rule 1.6)"))
+    others = [g for g in gates if g != "S6" and rp.identity in study.covered(g)]
+    if others:
+        notes.append(Finding(ENGINE_PIN_OTHER_GATE, where, f"{q(rp.declared)} is also covered by gate(s) "
+                             f"{', '.join(others)}, which every engine release will then un-clear (13.4; section 3)"))
+    return errors, notes
 
 
 def check_files(study: Study) -> list[Finding]:
@@ -698,6 +807,9 @@ def check_files(study: Study) -> list[Finding]:
     spec, draft = study.spec, study.spec["status"] == "draft"
     where = lambda ptr: f"{study.spec_rel}#{ptr}"  # noqa: E731
     for ptr, rp in study.paths.items():
+        if ptr == ENGINE_PIN:
+            continue  # its own checks (13.4): check_engine_pin
+
         exists = os.path.exists(rp.real)  # a dangling link names nothing
         if _COVERS.match(ptr):
             if not exists and not draft:
@@ -709,10 +821,13 @@ def check_files(study: Study) -> list[Finding]:
         if not exists and not draft and not any(p.match(ptr) for p in MAY_BE_ABSENT):
             out.append(Finding("file-missing", where(ptr), f"{q(rp.declared)} does not exist"))
     s0 = study.covered("S0")
+    must = MUST_BE_S0 + (MUST_BE_S0_V2 if spec.get("schema_version") == V2 else ())
     for ptr, rp in study.paths.items():
-        if any(p.match(ptr) for p in MUST_BE_S0) and rp.identity not in s0:
+        if any(p.match(ptr) for p in must) and rp.identity not in s0:
             out.append(Finding("not-covered-s0", where(ptr), f"{q(rp.declared)} must be covered by gate S0 "
-                               "(section 3; 5.1, 5.3)"))
+                               "(section 3; 5.1, 5.3)" + ("" if any(p.match(ptr) for p in MUST_BE_S0) else
+                                                         _S0_V2_WHY.get(ptr, "; a query plan, in version 2 (6.1; "
+                                                                        "operator ruling, 2026-12-12)"))))
     any_gate = set().union(*(study.covered(g) for g in spec["signoffs"]["gates"])) if spec["signoffs"]["gates"] \
         else set()
     rp = study.paths.get("/evidence/legacy_exceptions")
@@ -722,6 +837,21 @@ def check_files(study: Study) -> list[Finding]:
     for ptr, rp in study.paths.items():
         if ptr.startswith("/frame_rules/post_steps/") and rp.identity not in any_gate:
             out.append(Finding("post-step-uncovered", where(ptr), f"{q(rp.declared)} is covered by no gate (4.5)"))
+    return out
+
+
+def receipts_covered_notes(study: Study) -> list[Finding]:
+    """A gate whose ``covers`` lists a file in the receipts folder (operator ruling Q5a, 2026-12-12; fetch note,
+    section 4): every fetch would then un-clear it. Reported, never an error."""
+    rp = study.paths.get("/evidence/receipts")
+    if rp is None:
+        return []
+    out = []
+    for ptr, cov in study.paths.items():
+        if _COVERS.match(ptr) and inside(cov.real, rp.real):
+            out.append(Finding(RECEIPTS_COVERED, f"{study.spec_rel}#{ptr}", f"{q(cov.declared)} is in the receipts "
+                               "folder, where survey-fetch writes; every fetch would un-clear the gate (operator "
+                               "ruling, 2026-12-12)"))
     return out
 
 

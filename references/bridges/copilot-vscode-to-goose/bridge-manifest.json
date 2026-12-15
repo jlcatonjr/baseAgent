@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-10T06:17:52.752866+00:00",
+  "generated_at": "2026-12-15T23:22:22.436775+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "goose",
   "source_dir": ".github/agents",
@@ -11,7 +11,7 @@
     },
     {
       "path": "agents/adversarial.agent.md",
-      "sha256": "3e961cddddca6f3752f22f6587e355bb90690c350244fa01b27e932a7f286fa6"
+      "sha256": "9a47adb1636b68c3682548a941b3e5eea441adf72d5be4c34067f1ec0c5b4405"
     },
     {
       "path": "agents/agent-computation-expert.agent.md",
@@ -19,51 +19,51 @@
     },
     {
       "path": "agents/agent-refactor.agent.md",
-      "sha256": "2d0a33fd1a22f285050ab5780077ff6b83306d9b7bbb34248b7ddf2c89b2497d"
+      "sha256": "cae82add0896184997762f9a1d9bf10a56a0bf18f3ae964e484a3340d5458565"
     },
     {
       "path": "agents/agent-updater.agent.md",
-      "sha256": "810de005d6177d2ea46041c9516e590317a7dd1f6f74c05e558a19b00d15423f"
+      "sha256": "c9ee478fb3a674e483ac40c31046ae2aed7fe4af8a23318c7562e1c779e218ba"
     },
     {
       "path": "agents/architecture-specification-expert.agent.md",
-      "sha256": "469199bd022f619e76cf4577bc762f227e9841af6903ea28032bb8cb02362896"
+      "sha256": "71e0d6eb1864a929a10156092792883da1bb19d9c4ff89dbb0c3bf2a7d955d91"
     },
     {
       "path": "agents/axiom-auditor.agent.md",
-      "sha256": "55a8665eafd37118290a54481fbe3106a7b1ab40982d17066fa44c3f0a6f2533"
+      "sha256": "987105ef216b45465af532ee762d959256ef8b20d75a6c22dfa6f5e55a4d13df"
     },
     {
       "path": "agents/cleanup.agent.md",
-      "sha256": "acd7917dac7ccf0f6f9896333634fc464f050bc43f70d1fde08228b025d1654f"
+      "sha256": "14f90a7aea93d3828cb14ec13ab6e4fd5c7e4d21ed9b31da46a3cced2f4f9245"
     },
     {
       "path": "agents/code-hygiene.agent.md",
-      "sha256": "306481316bdda80815dddcf67f57604793ad80c9262c427fdd006ffa0be44865"
+      "sha256": "a9dede5d8cf22d09495d5fa3ac0b86b24a563d875a9998f7b08e4ba404cc7935"
     },
     {
       "path": "agents/cohesion-repairer.agent.md",
-      "sha256": "1708763c035302bfb8536b5e62a53e103e2c30ecc59c96dd3da2678c27fb754a"
+      "sha256": "449639eaaa7388a605caa6f450f9cdab9721456c3b1a3bf0c9e5304130e83aa7"
     },
     {
       "path": "agents/conclusion-expert.agent.md",
-      "sha256": "8322f7775d500696e82e68ebe0afbbaf4ed1d27da3ac7bbfa9ea6e1aa945e65f"
+      "sha256": "5b9655513b01f00c2658e74064631d22711ba7d58245c7d7fde3337314587120"
     },
     {
       "path": "agents/conflict-auditor.agent.md",
-      "sha256": "ca1cc6d97f322ec34bf066021ef15303dc653599fb4de18510a56ca48f80bb8f"
+      "sha256": "60ca867fce6b8e3b98b8c6c0baab998b8c8616f3f4b2805e84c759adfea1ab9d"
     },
     {
       "path": "agents/conflict-resolution.agent.md",
-      "sha256": "2308357b5de902ff9f6445769b5680368bd7c33ed5ddb82a1e245de02f6dba7b"
+      "sha256": "3195daa38571df40386fa45621cd1e725c6628fb4d3710f6c4cdb709208702cf"
     },
     {
       "path": "agents/content-enricher.agent.md",
-      "sha256": "dc81cd23a7046994cf6299a9df518f277dd29ee0704f2d083529bfb0253e0901"
+      "sha256": "30638eb9e405f04293ab9b1fa806cd347314f5e1af379f51532e73d3fa3abb13"
     },
     {
       "path": "agents/counterexample-hunter.agent.md",
-      "sha256": "60c77902e45a9758db307850c2ae9f98eabae52ca5c2d663f32732d2e40d0a9d"
+      "sha256": "877ee31b57ad313a8958b3c1f85bb86290427bc6558e4770fc6ba2e284948c59"
     },
     {
       "path": "agents/d3-expert.agent.md",
@@ -75,23 +75,23 @@
     },
     {
       "path": "agents/devops-bloat.agent.md",
-      "sha256": "9a0d831307b36b6232ad19f9efc224e89fbf2b8bbe08dd4301d103cea099765f"
+      "sha256": "2a0ef8674dc528d51a5ce2a7e5cf2f726f3540fc1a694c275168eab78fc599bb"
     },
     {
       "path": "agents/engine-advisor.agent.md",
-      "sha256": "405eb248f7c2eda2d51a8047dd546cbed0f972c2320333774e8f6546a4f9ca6a"
+      "sha256": "f38b71768b961b9443aa7dbff267fbdc8dc72fe6bc9c352f14540455666733dd"
     },
     {
       "path": "agents/fidelity-auditor.agent.md",
-      "sha256": "e2884b00003790785deee9d506b60495e2ac41cbf8a38ab597324c25edf08670"
+      "sha256": "b361fff313a4c4c6f5e1b7da4abeaadd3f095389fae4bf318db6c03cc38608d1"
     },
     {
       "path": "agents/format-converter.agent.md",
-      "sha256": "258fb7572f416b073616b6733808b4ecd065a9286a243031fb3443f22c07a9a6"
+      "sha256": "0105111e9907235355859716ad1dd55266ae9bd29acbf23e3f8b4ad630f3b952"
     },
     {
       "path": "agents/git-operations.agent.md",
-      "sha256": "dd6cdf199a7c4a5ccde0b3a2b1e7f25359c77279410a1095ca46f818b3403426"
+      "sha256": "589ab47db1dabb74b004d5e0ded9c4c180828efd50df33f5ff42d58eddee993c"
     },
     {
       "path": "agents/harness-architect.agent.md",
@@ -107,19 +107,19 @@
     },
     {
       "path": "agents/lean-prover.agent.md",
-      "sha256": "dde2fcdf41a6544f9a66bf8703245d967712981ce08be53bb99778efe9d4af13"
+      "sha256": "133535cefa1f1a7d31f84bb21ce58f3f06d099ad1265b4673918c98592f1da8c"
     },
     {
       "path": "agents/literature-review-expert.agent.md",
-      "sha256": "671ec293b6d689a6b81bab0d251881111bbf4ba51ba79dcad04cd11ccc79befb"
+      "sha256": "951ff5b089938342cf3ac4110f69a46cff5464b08a2ac78889c4ca882db7a693"
     },
     {
       "path": "agents/logic-articulator.agent.md",
-      "sha256": "683a472f8fc2adf94deda77142f02089f1cf96cc22fc1ab425fbd913178ce311"
+      "sha256": "b42097b1764023c7c1e766e6e94a40096965b3af981af0f4166943931115e711"
     },
     {
       "path": "agents/main-analysis-expert.agent.md",
-      "sha256": "9f89060f24b668821cc5db1635a5772795cc9c0e8bcecf2ca9cef823800944cf"
+      "sha256": "9775380132fa80a8c5671192630f6549732f4d307bebee4ecc2d493fe5e6d765"
     },
     {
       "path": "agents/module-doc-author.agent.md",
@@ -131,15 +131,15 @@
     },
     {
       "path": "agents/navigator.agent.md",
-      "sha256": "4c4885291ee905e468d1e4e05a081d02e291e2b32c57bd0e3e93941fb2c824c5"
+      "sha256": "61d47d17c2463cb2e679d15f48b40ba35b1e8b9efb4abe8b1c10370ba569d424"
     },
     {
       "path": "agents/orchestrator.agent.md",
-      "sha256": "03feeda24c98fc6c730cabf6378412330aea646106cfa24b5d021a7d86b6fd38"
+      "sha256": "86c4d96886650c687db66b6b72751922c543d2aeffac5ffef3b8a1ed6bc64709"
     },
     {
       "path": "agents/output-compiler.agent.md",
-      "sha256": "c974b279ea759f09a708c775aac168b26784b45af6a2e48174b3c6d73d25aa5f"
+      "sha256": "441e0b347be23bf86e0bb0807f54e8b5fbbbbd1950ec71cfdf85f4090599b6e0"
     },
     {
       "path": "agents/post-production-auditor.agent.md",
@@ -147,35 +147,35 @@
     },
     {
       "path": "agents/pr-manager.agent.md",
-      "sha256": "90ba971d67b7d14040d115f085634d8cc15031182511922035124f88456bedce"
+      "sha256": "f74685336509e85780bdfbf88112b4faee1aa0ab1a68afa16d078b0bb86270ae"
     },
     {
       "path": "agents/pr-notifier.agent.md",
-      "sha256": "3b811090344d6f60583360b3cfa609b9d88fee103e65b607d3f04cdc43e8e067"
+      "sha256": "26a8d2abac4dfaa13c9eb0a019e3f6200537111c2a46c9152ffcf670af703de2"
     },
     {
       "path": "agents/primary-producer.agent.md",
-      "sha256": "84edaa6c1e8c15e3b878035ced00cf4985c6836b81757f66f6bc6ad8545dcc2b"
+      "sha256": "2c227876ee9418a6c7890bb959d21f22b002504270de102a0fbd4f87e39aa919"
     },
     {
       "path": "agents/proof-strategist.agent.md",
-      "sha256": "d22cb2f885a5635cdf69fcc5c0c5909ca7dd668adca3613735be84352d5b2ac5"
+      "sha256": "fc4ff1b76d24db40b2c783ac0f616b4c4f552c72986e611881d1b44e5360641a"
     },
     {
       "path": "agents/quality-auditor.agent.md",
-      "sha256": "1c9dce11291c1c57c220bcd0e412a2e96c992447bf0d23a55a4f480813486b78"
+      "sha256": "566552ff236e9afdabb5fc878dbac774ee7b3ab65af2111ad71db2c5915f0074"
     },
     {
       "path": "agents/reference-manager.agent.md",
-      "sha256": "70b3c43c85423c62d4df82923b93c98f7235b79270f363293c7607d7ccd31ef2"
+      "sha256": "9fdb8f92130a597ae3956d9f6fa7eb184ec217fe55bc8c44caf1eadfb41da324"
     },
     {
       "path": "agents/repo-liaison.agent.md",
-      "sha256": "c1052b937676b5c5a994f40f58b45406bac6489b4ca9217beac3f37eca6582ae"
+      "sha256": "339b5cb7dd5b81d41e691bf2195828779d9b0a4f4907189d8142073656b3e94a"
     },
     {
       "path": "agents/research-analyst.agent.md",
-      "sha256": "329e96c2edbf03eebed2371451aad7e3245b6a1409e853c334585d2eb636eaf6"
+      "sha256": "f72c7f2d0644d25abdc1bcd4ef6eec8c9827f51eff63d0f03e2440bd53b187e3"
     },
     {
       "path": "agents/retrieval-integrator.agent.md",
@@ -183,11 +183,11 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "b8a6768fc09b929af234ffdeb3d2fab99eab3ca312df0965564bb31f5165776c"
+      "sha256": "837801370b14adc9669b100db5c575236260b877ae13bc3b3a00ca824afe2bb3"
     },
     {
       "path": "agents/statement-formalizer.agent.md",
-      "sha256": "a9d0d484a82b0296a820e2776957de8bd6744d53553723a9b665bc5e32bf19c8"
+      "sha256": "b9562d0fa89517c439c43136b7ea7cb28aa761b07faa686a100cf8587f6437cf"
     },
     {
       "path": "agents/style-guardian.agent.md",
@@ -195,7 +195,7 @@
     },
     {
       "path": "agents/tactic-planner.agent.md",
-      "sha256": "c8dbcc90f410d18c047ec2c00e3ff0f7dfe13ca06a00fd9ef93f75d443ce35b6"
+      "sha256": "94fe9b376b0c8c97d53a5b256b79a0584f0624fd762b7fd7de765513f24fca94"
     },
     {
       "path": "agents/team-builder.agent.md",
@@ -203,11 +203,11 @@
     },
     {
       "path": "agents/technical-validator.agent.md",
-      "sha256": "f94247576ce55411471b0a7591373f04cc89c3cb10ad81576d418fc2df908fb5"
+      "sha256": "fbec85e6ac02b9409b4f8fb8389dda728bcbb3429889902985e7d44c315e13e4"
     },
     {
       "path": "agents/tool-doc-researcher.agent.md",
-      "sha256": "106d283acc60802d89854a074d659c7dbe7c5ac32faf4612aeed0d96f0420476"
+      "sha256": "cc161881743ed25487d24ee917ad6579bf1da4937ef9b52b7097b1e81e4fdf82"
     },
     {
       "path": "agents/tool-pandoc.agent.md",
@@ -215,7 +215,7 @@
     },
     {
       "path": "agents/topic-scoping-expert.agent.md",
-      "sha256": "7e251abea3a8506fe8c78ffc0d6a2d34fc51f57cdfc09531d0a4a33a9ac6dcf1"
+      "sha256": "48fe0f547c49c24e0a9f8397af4024a97118a586e5f0643a34031f229334f194"
     },
     {
       "path": "agents/ux-designer.agent.md",
@@ -223,7 +223,7 @@
     },
     {
       "path": "agents/visual-designer.agent.md",
-      "sha256": "b6c1a2e0a98c03f7a3abf93c6d77397a41830322c62fd3ad2e6aa16fd919719f"
+      "sha256": "fb15ac61eb1e881cb08261b6d531de4eed9bf2f4b97eb40a1b70ce47dd3d4972"
     },
     {
       "path": "agents/wasm-wat-expert.agent.md",
@@ -231,7 +231,7 @@
     },
     {
       "path": "agents/work-summarizer.agent.md",
-      "sha256": "3af34871a4263faf25d8805271cfe6d715a1ce982e81be0579126edd1a94df5f"
+      "sha256": "7e98fbbbc2be668e715071f4372e554a5acc7d449c2f36cb410ab0d6b35cd496"
     },
     {
       "path": "agents/workstream-expert.agent.md",
@@ -243,7 +243,7 @@
     },
     {
       "path": "copilot-instructions.md",
-      "sha256": "d9df45271c4dd787be436200327da96ab0bfe43ed3b8449c2174ce0755d12551"
+      "sha256": "9b59caf03f2c351ced8292617240f37b82e78f630889a63a3c48d5b394e94bfc"
     }
   ],
   "inventory_count": 59,

@@ -15,6 +15,7 @@
 | `agent-updater` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `architecture-specification-expert` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `axiom-auditor` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
+| `bridge-orchestrator` | — | — | ✓ | — | — | — |
 | `cleanup` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `code-hygiene` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `cohesion-repairer` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -68,7 +69,7 @@
 | `workstream-expert` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 | `ztree-expert` | ✓ | ✓ | ✓ | ✓ | ✓ | — |
 
-## Gaps (22 of 59 agents)
+## Gaps (23 of 60 agents)
 
 ### `abm-methodology-expert` — missing on antigravity
 
@@ -93,6 +94,10 @@
 - goose: developer, analyze, agentteams_readfs — may write and run commands (assume so)
 - codex: sandbox_mode=read-only — no file writes (read-only sandbox); may still run commands
 - grok: Read, Grep, Glob, Bash — may write and run commands (assume so)
+
+### `bridge-orchestrator` — missing on claude, copilot, codex, grok, antigravity
+
+- goose: developer — may write and run commands (assume so)
 
 ### `counterexample-hunter` — missing on antigravity
 

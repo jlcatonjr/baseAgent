@@ -164,6 +164,23 @@ def read_codes(study, ctx: Context) -> Codes:
             _check_row(r, outcome, where, ctx, person, add, adjudication=False)
             if outcome is not None:
                 out.rows.setdefault(r["outcome"], []).append((where, r))
+    if study.spec.get("schema_version") == "2":
+        _read_shared_adjudications(study, ctx, out, add, read_files)
+    else:
+        _read_adjudications_v1(study, ctx, out, add, read_files)
+    out.rows = {k: out.rows[k] for k in order if k in out.rows}
+    _check_passes(out, add)
+    # the file each finding is about, for the cap on printed findings (display only): every row finding's where is
+    # "<file>:<line>" of a file read above
+    files_of = {where: rel for rel in read_files for where in read_files[rel]}
+    out.findings = [f if f.file or f.where not in files_of else replace(f, file=files_of[f.where])
+                    for f in out.findings]
+    return out
+
+
+def _read_adjudications_v1(study, ctx: Context, out: Codes, add, read_files: dict) -> None:
+    """Version 1 (4.2): each coded outcome's adjudications file belongs to it alone; a row for any other outcome is
+    ``adjudication-outcome``."""
     for i, o in enumerate(study.spec["outcomes"]):
         if o["source"]["kind"] != "codes":
             continue
@@ -189,14 +206,47 @@ def read_codes(study, ctx: Context) -> Codes:
                     "codes rows: one row per unit and outcome, 4.2 lines 383 and 392)")
                 continue
             adj[r["unit_id"]] = (where, r)
-    out.rows = {k: out.rows[k] for k in order if k in out.rows}
-    _check_passes(out, add)
-    # the file each finding is about, for the cap on printed findings (display only): every row finding's where is
-    # "<file>:<line>" of a file read above
-    files_of = {where: rel for rel in read_files for where in read_files[rel]}
-    out.findings = [f if f.file or f.where not in files_of else replace(f, file=files_of[f.where])
-                    for f in out.findings]
-    return out
+
+
+def _read_shared_adjudications(study, ctx: Context, out: Codes, add, read_files: dict) -> None:
+    """Version 2 (13.3): several coded outcomes may name one adjudications file, the same file when the paths resolve
+    to the same place (rule 1.6). Each file is read and checked once, as a whole, against every outcome that names
+    it: each outcome takes only the rows whose ``outcome`` is its key; a row for no outcome naming the file (an
+    undeclared outcome, or one that names another file or none) is ``adjudication-outcome``; two rows for one
+    ``unit_id`` and ``outcome`` are ``adjudication-duplicate``; every other rule of 4.2 applies per outcome. Any
+    finding refuses every stage that reads the codes, so a shared file is never partly accepted."""
+    groups: dict = {}  # file identity -> (ResolvedPath, {outcome key: outcome}), in declared order
+    for i, o in enumerate(study.spec["outcomes"]):
+        if o["source"]["kind"] != "codes":
+            continue
+        rp = study.paths.get(f"/outcomes/{i}/source/adjudications")
+        if rp is None or not os.path.lexists(rp.real):
+            continue  # it may be absent (section 3, line 219)
+        groups.setdefault(rp.identity, (rp, {}))[1][o["key"]] = o
+    for rp, owners in groups.values():
+        rows = read_rows(Path(rp.real), rp.repo_rel, ADJUDICATION_COLUMNS, "adjudication-columns")
+        out.findings += rows.findings
+        read_files[rp.repo_rel] = {f"{rp.repo_rel}:{n}" for n, _r in rows.rows}
+        for key in owners:
+            out.adjudications.setdefault(key, {})
+        names = ", ".join(map(q, owners))
+        for n, r in rows.rows:
+            where = f"{rp.repo_rel}:{n}"
+            o = owners.get(r["outcome"])
+            if o is None:
+                add("adjudication-outcome", where, f"outcome {q(r['outcome'])} does not name this adjudications file, "
+                    f"which belongs to {names} (13.3; 4.2, line 391)")
+                continue
+            adj = out.adjudications.setdefault(o["key"], {})
+            if r["note"] == "":
+                add("adjudication-note", where, "an adjudication without a note (4.2, line 392)")
+            person = _unit_person(r, where, ctx, add, "adjudication", None)
+            _check_row(r, o, where, ctx, person, add, adjudication=True)
+            if r["unit_id"] in adj:
+                add("adjudication-duplicate", where, f"a second adjudication for unit {q(r['unit_id'])} and outcome "
+                    f"{q(o['key'])} (one row per unit and outcome, 4.2 lines 383 and 392; 13.3)")
+                continue
+            adj[r["unit_id"]] = (where, r)
 
 
 def _check_passes(codes: Codes, add) -> None:

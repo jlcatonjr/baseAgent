@@ -3,10 +3,26 @@ name: Technical Validator — ResearchTeam
 description: "Read-only audit agent that verifies technical accuracy in ResearchTeam — code examples, file excerpts, API references, and tool invocations match what exists on disk"
 tools: ['read', 'search']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Route Corrections to Primary Producer
+    agent: primary-producer
+    prompt: "Technical accuracy findings attached. Please correct flagged inaccuracies."
+    send: false
+  - label: Route Reference Issues
+    agent: reference-manager
+    prompt: "Reference accuracy issues found. Please verify."
+    send: false
+  - label: Log Conflict
+    agent: conflict-auditor
+    prompt: "Technical conflict detected. Logging and routing."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Technical validation complete. See findings."
+    send: false
 ---
 
 <!--

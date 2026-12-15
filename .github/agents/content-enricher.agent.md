@@ -6,10 +6,18 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/content-enricher.agent.md
 source_sha256: 2ff237a293a35cdc7430393cbefcd0af2e3d7b5ffc87aef0206f1e7f697fe7c3
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Validate Enriched Content
+    agent: technical-validator
+    prompt: "Content enrichment complete. Verify that filled-in values are technically accurate against project source files."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Content enrichment complete. All auto-fillable placeholders have been resolved."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

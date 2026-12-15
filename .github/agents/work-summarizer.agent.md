@@ -6,10 +6,26 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/work-summarizer.agent.md
 source_sha256: d596ef235fcd72bc76a2e57609bbfae2228c92896e3128ca03c903cdad86c655
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Verify Summary Accuracy
+    agent: technical-validator
+    prompt: "Work summary drafted. Verify factual claims (paths, hashes, counts) against on-disk state and git history."
+    send: false
+  - label: Run Adversarial Audit
+    agent: adversarial
+    prompt: "Work summary drafted. Run a presupposition and cascade-risk audit before finalization."
+    send: false
+  - label: Run Conflict Audit
+    agent: conflict-auditor
+    prompt: "Work summary drafted. Run a consistency audit against authority sources."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Work summary reporting complete. See workSummaries/."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

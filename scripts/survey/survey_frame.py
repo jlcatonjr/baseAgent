@@ -1,10 +1,17 @@
-"""``survey-frame <project> <final file> --out <frame> --passages <path>`` and, to record a change,
+"""``survey-frame <project> <final file> --out <frame> [--passages <path>]`` (``--passages`` required in a passage or
+work study, refused in a version 2 author study, 13.13) and, to record a change,
 ``--change-id <id> --date <date> --reason <text> --results-seen yes|no`` (contract section 7, line 935; 4.7, 4.4,
 4.5): write the frame of a passage or work study, its passage list and, where the study declares ``not-on-question``,
 its dropped list, each with a provenance record beside it.
 
-- It refuses in an author study (4.7, line 580), and where a bucketer is a plug-in (line 639, open point 6), the
-  identity source is a vantage module, or the evidence is in a plug-in format (code this version does not load).
+- In a version 2 author study (13.13) it writes the frame of one cell per registry person (``survey_cells.
+  build_persons``) and, where the study declares ``not-on-question``, its dropped list; there are no attribution
+  units, so ``--passages`` and ``--registry`` are refused there and neither is written (``frame-author-outputs``).
+  An exclusion rule other than ``not-on-question`` is refused in an author study's frame, as 4.7 defines no other
+  over cells (``frame-exclude-rule``; not ruled, the tool's choice). In an author study of any other version it
+  refuses (4.7; open point 2).
+- It refuses where a bucketer is a plug-in (line 639, open point 6), the identity source is a vantage module, or the
+  evidence is in a plug-in format (code this version does not load).
 - ``--out`` takes the frame's full path, which ends in ``.csv``; the dropped list is that path with ``.csv`` replaced
   by ``.dropped.csv`` (4.7, line 643; operator ruling A, "Replace .csv"). With the rule declared it is written even
   when nothing is dropped (its header only); without the rule, a dropped list at that path is refused.
@@ -21,6 +28,9 @@ its dropped list, each with a provenance record beside it.
 - Since the log's last entry names the frame being written, the command replaces its own earlier frame, passage list
   and dropped list at the same paths (operator ruling B3); a file with no record of this tool's beside it is
   refused. Every other command keeps refusing to write over an output with other bytes (D2, D5).
+- With ``--registry <path>`` (version 2 only, 13.6; refused in a version 1 study with ``passage-registry-version``),
+  the passage registry is written too, with its record ``<path>.provenance.json``, in the same guarded write: built
+  and checked with the frame, and on any breach no output of the run is written (``survey_passage_registry``).
 - Post-steps (4.5) are not run by this version: a study that declares any is refused once each step file's path and
   the gate that covers it have been checked (a blocking gate not cleared refuses, rule 1.7 and 6.1).
 - The records list gates S5 and S6 (lines 569, 653), every file read, and the legacy exceptions. An existing output
@@ -40,19 +50,24 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
 
-from survey_cells import DROPPED_COLUMNS, PASSAGE_COLUMNS, build, drops_not_on_question, quoted_csv  # noqa: E402
+from survey_cells import (  # noqa: E402
+    DROPPED_COLUMNS, NOT_ON_QUESTION, PASSAGE_COLUMNS, build, build_persons, drops_not_on_question, quoted_csv,
+)
 from survey_changelog import check_frame, frame_sha256, needed_entry, read_log  # noqa: E402
 from survey_core import (  # noqa: E402
-    Finding, SurveyUsageError, parse_args, print_findings, q, read_capped, reason, safe, sha256_bytes, unsafe_chars,
-    usage_exit,
+    Finding, SurveyUsageError, fold_path, parse_args, print_findings, q, read_capped, reason, refuse, safe,
+    sha256_bytes, unsafe_chars, usage_exit,
 )
 from survey_evidence import COLUMNS as EVIDENCE_COLUMNS  # noqa: E402
-from survey_final import locate_in_study, merged_persons  # noqa: E402
+from survey_final import locate_in_study, merged_persons, registry_persons  # noqa: E402
 from survey_finalize import load_final, overrides_bytes, write_outputs  # noqa: E402
 from survey_gates import REFUSES, require_gate  # noqa: E402
 from survey_identity import identity_refusals  # noqa: E402
-from survey_provenance import ABSENT, MAX_INPUT_BYTES, gate_entries, make_record, record_bytes  # noqa: E402
-from survey_spec import load_study  # noqa: E402
+from survey_passage_registry import build_registry, check_registry, registry_bytes  # noqa: E402
+from survey_provenance import (  # noqa: E402
+    ABSENT, MAX_INPUT_BYTES, gate_entries, make_record, record_bytes, record_rel,
+)
+from survey_spec import V2, is_author_frame, load_study  # noqa: E402
 from survey_tables import check_table_bytes, rows_from_bytes  # noqa: E402
 
 PROG = "survey_frame.py"
@@ -61,39 +76,41 @@ TOOL = "survey-frame"
 #: of the same stage, and a record lists "each gate the stage depends on" (line 569).
 GATES = ("S5", "S6")
 CHANGE_FLAGS = ("--change-id", "--date", "--reason", "--results-seen")
+#: The passage registry's flag (13.6, version 2 only). Like every output flag it needs --passages (required outside a version 2 author study, 13.13).
+REGISTRY_FLAG = "--registry"
+USAGE = (f"usage: {PROG} [--root DIR] <project> <final file> --out <frame> [--passages <path>] "
+         "[--registry <path>] [--change-id <id> --date <date> --reason <text> --results-seen yes|no]\n"
+         "--passages is required in a passage or work study; in a version 2 author study --passages and --registry "
+         "are refused (13.13)")
 
-
-def refuse(msg: str) -> int:
-    print(safe(f"REFUSED: {msg}"))
-    return 1
 
 
 def parse(argv: list) -> tuple:
-    """``(root, project, final file, frame, passages, change)``, where *change* is None or the author's facts for a
-    frame-change entry: all four change arguments, or none (operator ruling B)."""
+    """``(root, project, final file, frame, passages, change, registry)``, where *change* is None or the author's facts
+    for a frame-change entry: all four change arguments, or none (operator ruling B); *registry* is the passage
+    registry's path or None (13.6). *passages* is None when ``--passages`` is not given: :func:`main` requires it
+    except in a version 2 author study (13.13), where it is refused."""
     args = list(argv)
-    usage = (f"usage: {PROG} [--root DIR] <project> <final file> --out <frame> --passages <path> "
-             "[--change-id <id> --date <date> --reason <text> --results-seen yes|no]")
     found = {}
-    for flag in ("--out", "--passages", *CHANGE_FLAGS):
-        if flag in CHANGE_FLAGS and flag not in args:
+    for flag in ("--out", "--passages", REGISTRY_FLAG, *CHANGE_FLAGS):
+        if (flag in CHANGE_FLAGS or flag in (REGISTRY_FLAG, "--passages")) and flag not in args:
             continue
         if args.count(flag) != 1 or args.index(flag) == len(args) - 1:
-            raise SurveyUsageError(usage)
+            raise SurveyUsageError(USAGE)
         i = args.index(flag)
         found[flag] = args[i + 1]
         del args[i:i + 2]
     given = [f for f in CHANGE_FLAGS if f in found]
     if given and len(given) != len(CHANGE_FLAGS):
-        raise SurveyUsageError(f"{usage}\nthe change arguments go together: {', '.join(CHANGE_FLAGS)}")
+        raise SurveyUsageError(f"{USAGE}\nthe change arguments go together: {', '.join(CHANGE_FLAGS)}")
     change = None
     if given:
         if found["--results-seen"] not in ("yes", "no"):
-            raise SurveyUsageError(f"{usage}\n--results-seen is yes or no")
+            raise SurveyUsageError(f"{USAGE}\n--results-seen is yes or no")
         change = {"id": found["--change-id"], "date": found["--date"], "reason": found["--reason"],
                   "results_seen": found["--results-seen"] == "yes"}
     root, project, extra = parse_args(args, PROG, ("final file",))
-    return root, project, extra[0], found["--out"], found["--passages"], change
+    return root, project, extra[0], found["--out"], found.get("--passages"), change, found.get(REGISTRY_FLAG)
 
 
 def dropped_path(frame_rel: str) -> str | None:
@@ -105,6 +122,15 @@ def dropped_path(frame_rel: str) -> str | None:
 def unsupported(study) -> list:
     """What this version does not load in a frame, each refused (fail closed)."""
     out = list(identity_refusals(study))
+    if is_author_frame(study.spec):
+        # Not ruled; the tool's choice: 4.7 defines no exclusion rule over cells but not-on-question, and section 3's
+        # check of that (exclude-rule-cells) covers passage and work studies only; a rule the frame cannot apply is
+        # refused rather than passed over.
+        for i, e in enumerate(study.spec["frame_rules"]["exclude"]):
+            if e["rule"] != NOT_ON_QUESTION:
+                out.append(Finding("frame-exclude-rule", f"{study.spec_rel}#/frame_rules/exclude/{i}/rule",
+                                   f"{q(e['rule'])} is not defined over cells (4.7); an author study's frame applies "
+                                   "not-on-question only (13.13)"))
     for i, a in enumerate(study.spec["attributes"]):
         if a["bucketer"]["kind"] == "plugin":
             out.append(Finding("frame-plugin-bucketer", f"{study.spec_rel}#/attributes/{i}/bucketer",
@@ -156,17 +182,35 @@ def check_post_steps(study) -> list:
 
 def main(argv=None) -> int:
     try:
-        root, project, final_arg, out_arg, passages_arg, change = parse(sys.argv[1:] if argv is None else argv)
+        root, project, final_arg, out_arg, passages_arg, change, registry_arg = parse(
+            sys.argv[1:] if argv is None else argv)
         study = load_study(project, root)
+        # --passages is required, except in a version 2 author study, which has no passage list (13.13).
+        if passages_arg is None and not (study.spec is not None and study.ok and is_author_frame(study.spec)):
+            raise SurveyUsageError(USAGE)
     except SurveyUsageError as exc:
         return usage_exit(exc)
     if study.spec is None or not study.ok:
         print_findings(study.findings)
         return refuse(f"{study.spec_rel} is malformed; nothing was written")
     spec = study.spec
-    if spec["unit"]["kind"] not in ("passage", "work"):
+    author = is_author_frame(spec)
+    if registry_arg is not None and spec["schema_version"] != V2:
+        print_findings([Finding("passage-registry-version", f"{study.spec_rel}#/schema_version",
+                                f"--registry is given for a study whose schema_version is {q(spec['schema_version'])}; "
+                                "the passage registry is a version 2 output (13.1, 13.6)")])
+        return refuse("the passage registry is not written for this study; nothing was written")
+    if spec["unit"]["kind"] not in ("passage", "work") and not author:
         return refuse("an author study's frame is not part of version 1, and the frame tool refuses to run in one "
-                      "(4.7, lines 579-580; open point 2)")
+                      "(4.7; open point 2; a version 2 author study has a frame, 13.13)")
+    if author:
+        given = [flag for flag, arg in (("--passages", passages_arg), (REGISTRY_FLAG, registry_arg)) if arg is not None]
+        if given:
+            print_findings([Finding("frame-author-outputs", f"{study.spec_rel}#/unit/kind",
+                                    f"{' and '.join(given)} given in an author study, which has no attribution units: "
+                                    "there is no passage list and no passage registry (13.13)")])
+            return refuse("an author study's frame writes no passage list and no passage registry; nothing was "
+                          "written")
     stops = unsupported(study)
     if stops:
         print_findings(stops)
@@ -176,7 +220,7 @@ def main(argv=None) -> int:
         print_findings(steps)
         return refuse("the study's post-steps cannot be run (4.5); nothing was written")
     out, errors = locate_in_study(study, out_arg, "output")
-    passages, p_errors = locate_in_study(study, passages_arg, "output")
+    passages, p_errors = locate_in_study(study, passages_arg, "output") if passages_arg is not None else (None, [])
     if errors or p_errors:
         print_findings(errors + p_errors)
         return refuse("a path is not allowed; nothing was written")
@@ -189,7 +233,16 @@ def main(argv=None) -> int:
         return refuse(f"{q(dropped_rel)} is there, but the study does not declare not-on-question, so this build "
                       "writes no dropped list, and one from an earlier build would stand beside a frame it does not "
                       "describe (ruling A); remove it first; nothing was written")
-    outs = [out.repo_rel, passages.repo_rel] + ([dropped_rel] if rule is not None else [])
+    outs = [out.repo_rel] + ([passages.repo_rel] if passages is not None else []) + \
+        ([dropped_rel] if rule is not None else [])
+    registry_rel = None
+    if registry_arg is not None:
+        registry_rel, reg_findings = registry_path(study, registry_arg, outs + [study.paths[
+            "/frame_rules/change_log"].repo_rel])
+        if reg_findings:
+            print_findings(reg_findings)
+            return refuse("the passage registry's path is not allowed (13.6); nothing was written")
+        outs.append(registry_rel)
     loaded, code = load_final(root, study, final_arg, outs)
     if loaded is None:
         return code
@@ -207,10 +260,27 @@ def main(argv=None) -> int:
     if merge_findings:
         print_findings(merge_findings)
         return refuse("the overrides file's merges cannot be read; nothing was written")
-    built = build(spec, loaded.rows, loaded.attribution, evidence, tables, persons)
+    if author:
+        registry_ids, reg_findings = registry_persons(study, loaded.data)
+        if reg_findings:
+            print_findings(reg_findings)
+            return refuse("the registry cannot be read, and an author study's cells are its persons (13.13); nothing "
+                          "was written")
+        built = build_persons(spec, loaded.rows, registry_ids, evidence, tables, persons)
+    else:
+        built = build(spec, loaded.rows, loaded.attribution, evidence, tables, persons)
     if built.findings:
         print_findings(built.findings)
         return refuse("a cell breaks the frame's checks (4.7, lines 651-652); nothing was written")
+    registry = None
+    if registry_rel is not None:  # built and checked with the frame, before anything is written (13.6)
+        objects = build_registry(spec, loaded.attribution, evidence, loaded.rows,
+                                 {d["unit_id"] for d in built.dropped}, built.author_of)
+        reg_findings = check_registry(spec, objects, evidence, registry_rel)
+        if reg_findings:
+            print_findings(reg_findings)
+            return refuse("the passage registry breaks its checks (13.6); nothing was written")
+        registry = registry_bytes(objects)
     frame = quoted_csv(built.columns, built.rows)
     passage_bytes = quoted_csv(PASSAGE_COLUMNS, built.passages)
     # The frame-change log: read, hashed and guarded like every input; the frame must be its last entry's.
@@ -249,9 +319,12 @@ def main(argv=None) -> int:
     guards = dict(loaded.guards)
     guards[log_rp.repo_rel] = sha256_bytes(log_data) if log_data is not None else None
     gates = gate_entries(study, GATES)
-    outputs = [(out.repo_rel, frame), (passages.repo_rel, passage_bytes)]
+    outputs = [(out.repo_rel, frame)] + ([(passages.repo_rel, passage_bytes)] if passages is not None else [])
     if rule is not None:
         outputs.append((dropped_rel, quoted_csv(DROPPED_COLUMNS, built.dropped)))
+    if registry is not None:
+        # its record is <registry>.provenance.json: the frame's inputs and gates S5 and S6 (13.6, 4.6)
+        outputs.append((registry_rel, registry))
     items = [(rel, data, record_bytes(make_record(study, rel, TOOL, inputs, gates, plugins=[],
                                                   legacy_exceptions=loaded.exceptions))) for rel, data in outputs]
     # The log's last entry names this frame (checked above, after this run's append if any), so the command may
@@ -261,9 +334,26 @@ def main(argv=None) -> int:
     code = write_outputs(root, study, items, guards, TOOL, replace=True, unrecorded=unrecorded)
     if code == 0:
         dropped_note = f"; dropped: {len(built.dropped)} cell(s)" if rule is not None else ""
-        print(safe(f"frame: {len(built.rows)} cell(s); passage list: {len(built.passages)} row(s){dropped_note}; "
-                   f"frame_sha256 {sha}"))
+        registry_note = f"; passage registry: {len(registry.splitlines())} passage(s)" if registry is not None else ""
+        passage_note = f"; passage list: {len(built.passages)} row(s)" if passages is not None else ""
+        print(safe(f"frame: {len(built.rows)} cell(s){passage_note}{dropped_note}{registry_note}; frame_sha256 {sha}"))
     return code
+
+
+def registry_path(study, declared: str, others: list) -> tuple:
+    """The passage registry's path (13.6): ``(repository-relative path, [])`` or ``(None, findings)``, each finding
+    ``passage-registry-path``. It follows rule 1.6 and lies inside the study's folder like every output of the command,
+    and is not the same file as another output of the run (*others*: the frame, the passage list, the dropped list
+    and the frame-change log) or any of their records, compared as the write compares names."""
+    where = f"{REGISTRY_FLAG} {q(declared)}"
+    rp, errors = locate_in_study(study, declared, "output")
+    if errors:
+        return None, [Finding("passage-registry-path", where, f"{f.message} [{f.rule}]") for f in errors]
+    taken = {fold_path(p) for o in others for p in (o, record_rel(o))}
+    if {fold_path(rp.repo_rel), fold_path(record_rel(rp.repo_rel))} & taken:
+        return None, [Finding("passage-registry-path", where, f"{q(rp.repo_rel)} or its record is the same file as "
+                              "another output of the run (13.6)")]
+    return rp.repo_rel, []
 
 
 def appended_log(entries: list, log_data: bytes | None, rel: str, sha: str, units: list, change: dict) -> tuple:

@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import os
 import sys
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,27 +33,24 @@ sys.dont_write_bytecode = True
 from survey_attribution import columns as attribution_columns  # noqa: E402
 from survey_codes import CODES_COLUMNS, coded_outcomes  # noqa: E402
 from survey_core import (  # noqa: E402
-    SurveyUsageError, load_json_strict, parse_args, print_findings, q, read_capped, reason, safe, sha256_bytes,
-    symlink_components, usage_exit,
+    SurveyUsageError, fold_path, load_json_strict, parse_args, print_findings, q, read_capped, reason, refuse, safe,
+    sha256_bytes, symlink_components, usage_exit,
 )
 from survey_evidence import check_row_files  # noqa: E402
-from survey_final import csv_bytes, finalise, locate_in_study, study_units  # noqa: E402
+from survey_final import (  # noqa: E402
+    csv_bytes, finalise, locate_in_study, registry_persons, roll_up, roll_up_persons, study_units,
+)
 from survey_provenance import (  # noqa: E402
     ABSENT, MAX_INPUT_BYTES, SUFFIX, WriteRefused, check_current, check_output_target, check_record_shape,
     gate_entries, make_record, record_bytes, record_rel, write_all,
 )
-from survey_spec import load_study  # noqa: E402
+from survey_spec import is_author_frame, load_study  # noqa: E402
 from survey_tables import rows_from_bytes  # noqa: E402
 
 PROG = "survey_finalize.py"
 TOOL = "survey-finalize"
 #: The gates the final codes' record lists (operator decision D6).
 GATES = ("S5",)
-
-
-def refuse(msg: str) -> int:
-    print(safe(f"REFUSED: {msg}"))
-    return 1
 
 
 def input_paths(study) -> list:
@@ -133,10 +129,9 @@ def write_outputs(root: Path, study, items: list, guards: dict, tool: str = TOOL
     - *unrecorded* is ``(path, bytes, own pointer)``: one declared file written with no record of its own (the
       frame-change log, operator ruling B2). It passes the same output checks, its declared pointer allowed; the
       caller guards it with the bytes it read, so a change on disk since then refuses the write."""
-    fold = lambda p: unicodedata.normalize("NFC", p).casefold()  # noqa: E731
-    named = [fold(p) for out_rel, _d, _r in items for p in (out_rel, record_rel(out_rel))]
+    named = [fold_path(p) for out_rel, _d, _r in items for p in (out_rel, record_rel(out_rel))]
     if unrecorded is not None:
-        named.append(fold(unrecorded[0]))
+        named.append(fold_path(unrecorded[0]))
     if len(set(named)) != len(named):
         return refuse("two of the outputs, or an output and a record, are the same path; nothing was written")
     guards = dict(guards)
@@ -245,10 +240,9 @@ def load_final(root: Path, study, final_arg: str, out_rels: list) -> tuple:
         print_findings(errors)
         return None, refuse("a path is not allowed; nothing was written")
     final_rec = record_rel(final.repo_rel)
-    fold = lambda p: unicodedata.normalize("NFC", p).casefold()  # noqa: E731
-    mine = {fold(final.repo_rel), fold(final_rec)}
+    mine = {fold_path(final.repo_rel), fold_path(final_rec)}
     for out_rel in out_rels:
-        if {fold(out_rel), fold(record_rel(out_rel))} & mine:
+        if {fold_path(out_rel), fold_path(record_rel(out_rel))} & mine:
             return None, refuse(f"the output {q(out_rel)} or its record would be the final file {q(final.repo_rel)} or "
                                 "its record; nothing was written")
     links = symlink_components(root, final_rec)
@@ -291,14 +285,30 @@ def load_final(root: Path, study, final_arg: str, out_rels: list) -> tuple:
         print(safe(f"reported: the record of {q(final.repo_rel)} does not match its inputs; a draft study runs the "
                    "stage all the same (4.6, line 568)"))
     final_rows, _sha = rows_from_bytes(final_data, final.repo_rel, CODES_COLUMNS, "codes-columns")
-    att_rp = study.paths["/unit/attribution/file"]
-    att_rows, _sha = rows_from_bytes(keep.get(att_rp.repo_rel, b""), att_rp.repo_rel, attribution_columns(study.spec),
-                                     "attribution-columns")
-    if final_rows.findings or att_rows.findings:
-        print_findings(final_rows.findings + att_rows.findings)
+    # An author study has no attribution file (13.13): its attribution is empty.
+    att_rp = study.paths.get("/unit/attribution/file")
+    attribution, att_findings = {}, []
+    if att_rp is not None:
+        att_rows, _sha = rows_from_bytes(keep.get(att_rp.repo_rel, b""), att_rp.repo_rel,
+                                         attribution_columns(study.spec), "attribution-columns")
+        attribution, att_findings = {r["unit_id"]: r for _n, r in att_rows.rows}, att_rows.findings
+    if final_rows.findings or att_findings:
+        print_findings(final_rows.findings + att_findings)
         return None, refuse("an input is malformed; nothing was written")
-    return CurrentFinal(final.repo_rel, [r for _n, r in final_rows.rows], {r["unit_id"]: r for _n, r in att_rows.rows},
-                        keep, inputs, guards, exceptions), 0
+    return CurrentFinal(final.repo_rel, [r for _n, r in final_rows.rows], attribution, keep, inputs, guards,
+                        exceptions), 0
+
+
+def study_rollup(study, loaded: CurrentFinal, persons: dict):
+    """The rollup of the study's final codes (``survey_final.Rolled``), shared by ``survey-rollup`` and
+    ``survey-explorer``: a version 2 author study's (13.13, over the registry's persons, parsed from the bytes
+    :func:`load_final` hashed), or a passage or work study's (4.2, read through the merges, *persons*)."""
+    if is_author_frame(study.spec):
+        registry, findings = registry_persons(study, loaded.data)
+        rolled = roll_up_persons(study, loaded.rows, registry)
+        rolled.findings = findings + rolled.findings
+        return rolled
+    return roll_up(study, loaded.rows, loaded.attribution, persons)
 
 
 def overrides_bytes(study, loaded: CurrentFinal) -> bytes | None:
@@ -309,7 +319,7 @@ def overrides_bytes(study, loaded: CurrentFinal) -> bytes | None:
 
 def is_record_name(rel: str) -> bool:
     """Whether a path is named as a provenance record (case and normalisation folded, as a file system may)."""
-    return unicodedata.normalize("NFC", rel).casefold().endswith(SUFFIX)
+    return fold_path(rel).endswith(SUFFIX)
 
 
 def compute_final(study) -> tuple:

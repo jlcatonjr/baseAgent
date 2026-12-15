@@ -33,8 +33,8 @@ if str(HERE) not in sys.path:
 sys.dont_write_bytecode = True
 
 from survey_core import (  # noqa: E402
-    Finding, SurveyUsageError, file_identity, parse_args, print_findings, q, read_capped, reason, resolve_path, safe,
-    sha256_bytes, symlink_components, unsafe_chars, usage_exit,
+    Finding, SurveyUsageError, file_identity, parse_args, print_findings, q, read_capped, reason, refuse, resolve_path,
+    safe, sha256_bytes, symlink_components, unsafe_chars, usage_exit,
 )
 from survey_evidence import COLUMNS, REGISTRY_COLUMNS, check_row_files, current_breaches  # noqa: E402
 from survey_identity import plan_registry  # noqa: E402
@@ -45,11 +45,6 @@ from survey_spec import load_study  # noqa: E402
 from survey_tables import MAX_CSV_BYTES, rows_from_bytes  # noqa: E402
 
 PROG = "survey_rows.py"
-
-
-def refuse(msg: str) -> int:
-    print(safe(f"REFUSED: {msg}"))
-    return 1
 
 
 def _norm(path: str) -> str:

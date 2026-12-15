@@ -3,10 +3,18 @@ name: Conflict Resolution — ResearchTeam
 description: "Makes ACCEPT/REJECT/REVISE decisions on conflicts flagged by the conflict auditor in ResearchTeam"
 tools: ['read', 'edit', 'search']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Conflict resolution is complete. Review decisions and route corrections."
+    send: false
+  - label: Update Agent Docs
+    agent: agent-updater
+    prompt: "Conflict resolutions may require agent documentation updates."
+    send: false
 ---
 
 <!--

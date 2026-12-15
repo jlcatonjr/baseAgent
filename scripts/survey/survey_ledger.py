@@ -279,7 +279,7 @@ def header_problem(header: list) -> str:
         parts.append("repeated " + ", ".join(q(c) for c in repeated))
     if not parts:
         return ""
-    return ("the header must hold exactly agentteams 1.3.0's sign-off log columns, each once, in any order (6.2): "
+    return ("the header must hold exactly the 24 sign-off log columns, each once, in any order (6.2): "
             + "; ".join(parts))
 
 
