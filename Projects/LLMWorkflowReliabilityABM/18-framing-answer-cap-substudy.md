@@ -255,8 +255,7 @@ is the one described in §3.3: refusals under the CDA role, and sentences rather
   - **Screens recorded.** llama's official Experiment 1 screens are recorded on Kevin's branch
     `agentic-capital-experiment1-roster-proposal` (`ab360a5`), at `harness-a12-v2`: core (T=1) 15 unusable in 240,
     failed (cutoff 6); temperature-zero 1 in 240, passed.
-  - **Kevin asked.** His reply to report #19 §9 Q3, by email to Jim, says: "yes, please release report #18 before spec
-    v3.2 records the excluded models."
+  - **Kevin asked** for the release before spec v3.2 records the excluded models (report #19 §9 Q3).
   - Jim approved the release.
 - **Integrity.** Every result file and this report's sealed text match `SEALED.sha256`, committed while they were
   sealed: `f16dcab` first, then `3150a99`, which holds the hashes of addendum 1 and of this report's final sealed text. The encrypted backup
