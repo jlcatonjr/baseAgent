@@ -337,8 +337,7 @@ consistency with the spec and sealing terms. Changes:
 
 ## 11. Decisions and later evidence (v3, 2 October)
 
-1. **Kevin's reply.** Saved verbatim in [`19b-kevin-reply-2026-10-02.md`](19b-kevin-reply-2026-10-02.md). He accepts
-   the roster (no change to the prompts, the parser or the pass rule) and revisions R1, R2, R3 and R5.
+1. **Kevin's decisions.** He accepts the roster (no change to the prompts, the parser or the pass rule) and revisions R1, R2, R3 and R5.
 2. **Q1, the §5 caveat:** not for Experiment 1. Thinking models under the structured-output fix are worth testing
    as later work, and spec v3.2 will name it as future work. The design note is report #20
    ([`20-structured-output-thinking-models-design.md`](20-structured-output-thinking-models-design.md), draft).
