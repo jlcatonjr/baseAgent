@@ -234,6 +234,9 @@ class _GatewayModelBackend:
         self.delegations = 0
         self.prompt_tokens = 0
         self.completion_tokens = 0
+        self.reported_models: set = set()
+        self.reported_providers: set = set()
+        self.seeded_calls = 0
         self.latencies: list[float] = []
 
     def answer(self, prompt: str) -> Reply:
@@ -257,6 +260,9 @@ class _GatewayModelBackend:
         self.delegations += int(meta.get("delegations", 0))
         self.prompt_tokens += int(meta.get("prompt_tokens", 0))
         self.completion_tokens += int(meta.get("completion_tokens", 0))
+        self.reported_models.update(meta.get("reported_models") or ())
+        self.reported_providers.update(meta.get("reported_providers") or ())
+        self.seeded_calls += int(meta.get("seeded_calls", 0))
         return Reply(str(res.value), meta=meta)
 
 
@@ -441,6 +447,7 @@ EMPTY_MEASURES = {
     "trader0_surplus_per_period": [], "trader_surplus": [], "llm_decisions": 0, "no_decisions": 0,
     "infra_no_decisions": 0, "fallback_decisions": 0, "outer_calls": 0, "usable_calls": 0, "gateway_errors": 0,
     "internal_calls": 0, "delegations": 0, "prompt_tokens": 0, "completion_tokens": 0, "settled_microusd": 0,
+    "reported_models": [], "reported_providers": [], "seeded_calls": 0,
     "settled_usd": 0.0, "mean_latency_s": None, "stops": [],
 }
 
@@ -505,6 +512,8 @@ def _run_one(*, arm: str, seed: int, rep: int, gw: Gateway, ctx: dict, attempt: 
         "delegations": backend.delegations,
         "prompt_tokens": backend.prompt_tokens,
         "completion_tokens": backend.completion_tokens,
+        "reported_models": sorted(backend.reported_models), "reported_providers": sorted(backend.reported_providers),
+        "seeded_calls": backend.seeded_calls,
         "settled_microusd": settled,
         "settled_usd": settled / 1_000_000,
         "mean_latency_s": statistics.fmean(backend.latencies) if backend.latencies else None,

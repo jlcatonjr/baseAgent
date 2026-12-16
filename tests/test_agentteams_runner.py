@@ -606,3 +606,38 @@ class TestExecutionModesAndABMIntegration(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_reported_model_provider_and_seeds_are_recorded():
+    """E-LLM-01 (Exp 4 §2.3): each sealed sub-call records the model and served provider the reply reports, and the
+    runner's roll-up keeps their sets and counts the seeded sub-calls."""
+    import types
+    from augment.backends.reply import Reply
+    from augment.backends.agentteams_runner import AgentTeamsRunnerBackend
+    profile = {"provider": "testprov", "slug": "test-org/test-model", "max_tokens": 64,
+               "seed_policy": {"rule": "call-identity-v1-int31"}}
+
+    def transport(url, raw, headers, key, timeout_s):
+        assert headers.get("X-OpenRouter-Metadata") == "enabled"
+        return 200, json.dumps({
+            "id": "gen-1", "model": "test-org/test-model",
+            "openrouter_metadata": {"attempts": [{"provider": "TestProv", "status": 200}]},
+            "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "1"}}],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 1, "cost": 0.0001},
+        }).encode()
+    be = MultiTurnChatBackend(profile, snapshot=_make_snapshot(support_tools=False, tier_floor=10000),
+                              key="sk-test", transport=transport)
+    be.bind_run(7)
+    with be.call_identity(0, 0, 1):
+        r = be.answer_messages([{"role": "system", "content": "s"}, {"role": "user", "content": "q"}],
+                               expected_system="s")
+    assert r.meta["model"] == "test-org/test-model" and r.meta["provider"] == "TestProv"
+    assert isinstance(r.meta["seed"], int)
+
+    fake = types.SimpleNamespace(_config={"mode": "one", "accounting": {"budget_unit": "outer"}},
+                                 _team_profile_sha256=None)
+    unseeded = Reply("2", meta={"model": "test-org/test-model", "provider": "Other"})
+    roll = AgentTeamsRunnerBackend._rollup_meta(fake, [r, r, unseeded], delegations=0)
+    assert roll["reported_models"] == ["test-org/test-model"]
+    assert roll["reported_providers"] == ["Other", "TestProv"]
+    assert roll["seeded_calls"] == 2

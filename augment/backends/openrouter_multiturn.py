@@ -531,6 +531,13 @@ class MultiTurnChatBackend:
             meta["team_profile_sha256"] = self._team_profile_sha256
         if seed is not None:
             meta["seed"] = seed
+        # The model and provider the reply reports (E-LLM-01): the served provider from openrouter_metadata (the
+        # request carries METADATA_HEADER), as the chat backend records it; omitted when unreported.
+        served = OR.served_provider(data)
+        if isinstance(served, str) and served:
+            meta["provider"] = served
+        if isinstance(data.get("model"), str) and data.get("model"):
+            meta["model"] = data["model"]
 
         for fk in ("finish_reason", "native_finish_reason"):
             fv = ch0.get(fk)
