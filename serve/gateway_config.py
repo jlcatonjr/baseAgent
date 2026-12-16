@@ -81,8 +81,13 @@ def _validate_agentteams_runner_in_gateway(runner_cfg: dict, b: dict, cfg: dict,
         sid = b.get("secret_id") or inner.get("secret_id")
         if not isinstance(sid, str) or not NAME.match(sid):
             raise GatewayConfigError(f"{what}.backend: sealed inner_backend requires a plain secret_id")
-        if isinstance(inner["profile"], dict) and inner["profile"].get("seed_policy") is not None:
-            raise GatewayConfigError(f"{what}.backend: seed_policy is refused in gateway mode")
+        sp = inner["profile"].get("seed_policy") if isinstance(inner["profile"], dict) else None
+        if sp is not None:
+            # Allowed since the gateway binds a run seed and per-call identity (Gateway.bind_run / call_identity,
+            # 2026-12-16). Only a known per-call rule; the sealed backend still refuses any call made without them.
+            from augment.backends.openrouter import SEED_RULES
+            if not isinstance(sp, dict) or set(sp) != {"rule"} or sp["rule"] not in SEED_RULES:
+                raise GatewayConfigError(f"{what}.backend: seed_policy must be {{'rule': one of {sorted(SEED_RULES)}}}")
 
 
 def load_agentteams_runner_config(b: dict, base_dir: str) -> dict:

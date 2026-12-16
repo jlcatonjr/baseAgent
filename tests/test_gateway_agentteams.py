@@ -284,3 +284,31 @@ class TestGatewayAgentTeamsPhase2(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _sealed_gateway_cfg(root, seed_policy):
+    from serve.gateway_config import validate_config  # noqa: F401  (imported by the caller too)
+    sums_sha, rdir = _build_canonical_export(root)
+    rc = _runner_cfg(sums_sha, rdir)
+    profile = {"provider": "testprov", "slug": "test-org/test-model", "max_tokens": 64}
+    if seed_policy is not None:
+        profile["seed_policy"] = seed_policy
+    rc["inner_backend"] = {"kind": "sealed", "backend_kind": "chat", "profile": profile,
+                           "secret_id": "openrouter_api_key"}
+    cfg = _gateway_cfg(root, {"kind": "agentteams", "runner_config": rc, "reservation_multiplier": 4})
+    cfg["secrets"] = {"provider": "systemd-creds", "directory": str(root / "creds")}
+    return cfg
+
+
+def test_gateway_seed_policy_accepts_known_rules_and_refuses_the_rest():
+    """2026-12-16: the gateway binds a run seed and call identity, so a known per-call seed rule is accepted;
+    anything else is still refused at configuration time."""
+    import pytest
+    from serve.gateway_config import GatewayConfigError, validate_config
+    for rule in ("call-identity-v1", "call-identity-v1-int31"):
+        with tempfile.TemporaryDirectory() as td:
+            validate_config(_sealed_gateway_cfg(pathlib.Path(td), {"rule": rule}))
+    for bad in ({"rule": "made-up"}, {"rule": "call-identity-v1", "extra": 1}, "call-identity-v1"):
+        with tempfile.TemporaryDirectory() as td:
+            with pytest.raises(GatewayConfigError):          # the schema refuses first; the validator too
+                validate_config(_sealed_gateway_cfg(pathlib.Path(td), bad))
