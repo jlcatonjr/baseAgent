@@ -69,6 +69,10 @@ EXP4_MAX_TOKENS = 1024                       # the one field changed from the ma
 LLM_TRADER = 0                               # Trader 0: the buyer with value 110
 CONFIRMATORY_SEEDS = range(20270101, 20270131)
 PILOT_SEEDS = range(20270201, 20270203)
+# Proof of concept (operator's own key, 16 Dec 2026): seeds outside both registered ranges and a small per-arm cap; any
+# periods x turns. Nothing it records enters a registered analysis; every row says so (`proof_of_concept`).
+POC_SEEDS = range(20279901, 20279906)
+POC_MAX_CAP_USD = 1.00
 DEFAULT_SEED = CONFIRMATORY_SEEDS[0]
 DEFAULT_REPLICATIONS = len(CONFIRMATORY_SEEDS)
 CALL_COST_MICROUSD = 1_000                   # the gateway's per-call reservation unit
@@ -418,6 +422,7 @@ def _now() -> str:
 def _base_row(*, arm: str, seed: int, rep: int, ctx: dict) -> dict:
     return {
         "schema": ROW_SCHEMA, "arm": arm, "seed": seed, "rep": rep, "mode": ctx["mode"], "pilot": ctx["pilot"],
+        "proof_of_concept": ctx.get("proof_of_concept", False),
         "model": ctx["profile"]["slug"], "provider": ctx["profile"]["provider"], "profile": ctx["profile"],
         "profile_sent": ctx["mode"] == "live", "inner_backend": "sealed" if ctx["mode"] == "live" else "scripted",
         "plan_sha256": ctx["plan_sha256"], "harness_commit": ctx["harness"]["commit"],
@@ -592,12 +597,17 @@ def check_live(args: argparse.Namespace, arms: tuple[str, ...], seeds: list[int]
     """Every live-mode refusal, all before the key is read and before any gateway exists."""
     if len(arms) != 1:
         raise Refused(f"live mode runs exactly one arm per invocation (got {len(arms)}: {', '.join(arms)})")
-    allowed = PILOT_SEEDS if args.pilot else CONFIRMATORY_SEEDS
+    if args.pilot and args.proof_of_concept:
+        raise Refused("--pilot and --proof-of-concept are exclusive")
+    allowed = POC_SEEDS if args.proof_of_concept else PILOT_SEEDS if args.pilot else CONFIRMATORY_SEEDS
     bad = [s for s in seeds if s not in allowed]
     if bad:
-        raise Refused(f"seeds {bad[0]}..{bad[-1]} are outside {allowed[0]}-{allowed[-1]} "
-                      f"({'live pilot' if args.pilot else 'confirmatory; pass --pilot for the live pilot range'})")
-    if not args.pilot and (args.periods, args.turns) != (spec["periods"], spec["turns"]):
+        kind = ("proof of concept" if args.proof_of_concept else "live pilot" if args.pilot
+                else "confirmatory; pass --pilot for the live pilot range")
+        raise Refused(f"seeds {bad[0]}..{bad[-1]} are outside {allowed[0]}-{allowed[-1]} ({kind})")
+    if args.proof_of_concept and args.cap_usd is not None and args.cap_usd > POC_MAX_CAP_USD:
+        raise Refused(f"a proof-of-concept arm's cap is at most ${POC_MAX_CAP_USD:.2f}")
+    if not (args.pilot or args.proof_of_concept) and (args.periods, args.turns) != (spec["periods"], spec["turns"]):
         raise Refused(f"confirmatory runs use {spec['periods']} periods x {spec['turns']} turns "
                       f"(got {args.periods} x {args.turns})")
     if not args.plan_sha256:
@@ -620,6 +630,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--turns", type=int, default=None, help="default: Experiment 2's quote_turns_per_period")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--pilot", action="store_true", help="live pilot: seeds 20270201-20270202 only")
+    parser.add_argument("--proof-of-concept", action="store_true",
+                        help="live proof of concept: seeds 20279901-20279905 only, cap <= $1.00 per arm")
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--provider", default=None, help="must equal the manifest profile's provider if given")
     parser.add_argument("--cap-usd", type=float, default=None, help="this arm's cap (offline default 2.00)")
@@ -663,7 +675,7 @@ def main(argv: list[str] | None = None) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     log = RunLog(out_dir)
     log.check_compatible(mode=args.mode, model=profile["slug"], plan_sha256=args.plan_sha256)
-    ctx = {"mode": args.mode, "pilot": bool(args.pilot), "profile": profile, "plan_sha256": args.plan_sha256,
+    ctx = {"mode": args.mode, "pilot": bool(args.pilot), "proof_of_concept": bool(args.proof_of_concept), "profile": profile, "plan_sha256": args.plan_sha256,
            "harness": harness_commit(), "spec": spec, "periods": args.periods, "turns": args.turns,
            "cap_microusd": int(round(cap_usd * 1_000_000))}
     renders = {"clone": _build_canonical_team(out_dir, include_delegate=False, rel_dir="renders/cda-clone"),

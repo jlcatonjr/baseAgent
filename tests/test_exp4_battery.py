@@ -242,6 +242,14 @@ def _live(tmp_path, *extra):
     (["--arms", "one", "--plan-sha256", SHA], "explicit --cap-usd"),
     (["--arms", "one", "--pilot", "--seed", "20270201", "--replications", "2", "--periods", "1", "--cap-usd", "1",
       "--plan-sha256", SHA], "OPENROUTER_API_KEY must be set"),   # every gate passes; only the key is missing
+    (["--arms", "one", "--proof-of-concept", "--seed", "20270201", "--cap-usd", "0.5", "--replications", "1",
+      "--plan-sha256", SHA], "outside 20279901-20279905 (proof of concept)"),
+    (["--arms", "one", "--proof-of-concept", "--seed", "20279901", "--cap-usd", "1.5", "--replications", "1",
+      "--plan-sha256", SHA], "at most $1.00"),
+    (["--arms", "one", "--proof-of-concept", "--pilot", "--seed", "20279901", "--cap-usd", "0.5",
+      "--replications", "1", "--plan-sha256", SHA], "exclusive"),
+    (["--arms", "one", "--proof-of-concept", "--seed", "20279901", "--replications", "1", "--periods", "1",
+      "--turns", "3", "--cap-usd", "0.5", "--plan-sha256", SHA], "OPENROUTER_API_KEY must be set"),
 ])
 def test_live_refusals_come_before_the_key(tmp_path, monkeypatch, capsys, extra, why):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)     # never set here; every refusal precedes the read
