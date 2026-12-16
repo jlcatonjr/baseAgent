@@ -1,6 +1,0 @@
-step,agent,action,inputs,outputs,status,notes
-1,orchestrator,Copy prep plans and re-run launcher to the private repository,feat/agentteams-runner-live-pilot,Projects-private experiment4/prep-2026-12,done,
-2,orchestrator,Port five battery and pilot scripts to a branch off main,same branch,feat/exp4-prep-port,done,offline smoke tests pass
-3,git-operations,Open PR into main,branch,PR,pending,
-4,git-operations,Delete the public prep branch,operator confirmation,,pending,remote delete; ask first
-5,abm-methodology-expert,Draft Experiment 4 design and pre-registration with analysis plan,prep records,draft (private),pending,discloses that prep outcomes were seen

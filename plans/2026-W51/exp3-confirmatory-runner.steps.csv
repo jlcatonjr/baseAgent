@@ -1,7 +1,0 @@
-step,agent,action,inputs,outputs,status,notes,depends_on
-1,orchestrator,Write run_wave.py with fail-closed gates and manifest core profiles,locked plan; approvals; llm_uniformity.json,experiments/exp3/run_wave.py,done,No live call,
-2,orchestrator,Write tests for gates profiles seeds caps call identity and resume,run_wave.py,tests/test_exp3_run_wave.py,done,10 passed,1
-3,orchestrator,Dry run fills digests via keyless shadow backend,run_wave.py,dry-run records,done,Digests identical across runs,1
-4,orchestrator,Dry runs on real lock and approvals for Luna Gemma Gemini and Haiku,private records,scratch outputs (deleted),done,Haiku refused (no manifest entry),3
-5,orchestrator,Run the full Experiment 3 test suite,tests/test_exp3*.py,test log,done,145 passed 152 skipped,2
-6,git-operations,Commit push and open a PR to main,branch,PR,pending,Merge only on the operator's picker approval naming PR and head,5

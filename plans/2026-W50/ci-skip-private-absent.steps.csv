@@ -1,6 +1,0 @@
-step,agent,action,inputs,outputs,status,notes
-1,orchestrator,Skip private-input tests when inputs absent,tests/test_exp3_gates.py; figures/dags/tests/*,edited tests,done,G2 field checks still run
-2,orchestrator,Regenerate API site,scripts/build_api_site.py,references.bib copy,done,--check passes
-3,orchestrator,Run affected tests,,72 passed 4 skipped,done,
-4,orchestrator,DAG check: private or pre-v1.4.0 inputs reported as unavailable; rebuild stale A1 A2 A5,figures/dags/*,build_all --check rc=0,done,a missing tag now counts as unavailable not drift
-5,git-operations,Open PR to main and wait for CI,,PR,pending,merge needs operator approval

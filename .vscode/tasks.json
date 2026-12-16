@@ -122,42 +122,6 @@
       "detail": "AGENTTEAMS"
     },
     {
-      "label": "script: run_agentteams_cda_battery",
-      "type": "shell",
-      "command": "bash scripts/run_agentteams_cda_battery.sh",
-      "group": "none",
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": [],
-      "detail": "AGENTTEAMS"
-    },
-    {
-      "label": "script: run_agentteams_cda_full_battery",
-      "type": "shell",
-      "command": "bash scripts/run_agentteams_cda_full_battery.sh",
-      "group": "none",
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": [],
-      "detail": "AGENTTEAMS"
-    },
-    {
-      "label": "script: run_agentteams_runner_pilot",
-      "type": "shell",
-      "command": "bash scripts/run_agentteams_runner_pilot.sh",
-      "group": "none",
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": [],
-      "detail": "AGENTTEAMS"
-    },
-    {
       "label": "script: run_battery",
       "type": "shell",
       "command": "bash scripts/run_battery.sh",

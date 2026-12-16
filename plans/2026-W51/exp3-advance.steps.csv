@@ -1,7 +1,0 @@
-step,agent,action,inputs,outputs,status,notes,depends_on
-1,orchestrator,Port the 10 exp3 code files and the build-script fix to a branch off dev/main,feat/exp3-g3-kevin-cda-driver,branch feat/exp3-wave1-port,done,code only; no records,
-2,orchestrator,Run the exp3 tests on the port branch,branch,test output,done,135 passed 152 skipped (wasm builds absent);,1
-3,git-operations,Push the branch and open a PR into dev/main,branch,PR,pending,merge needs the operator,2
-4,orchestrator,Copy approvals and the frozen pre-registration into the private repository,old branch,Projects-private experiment3 records,done,byte-identical; check sha256,
-5,abm-methodology-expert,Draft the Wave 1 analysis plan without reading outcomes,pre-registration; runs.jsonl field names only,ANALYSIS_PLAN_WAVE1 draft (private),pending,disclosure of post-hoc timing,
-6,orchestrator,Draft the letter to Kevin asking him to approve the plan,draft plan,letter draft (private),pending,no outcome counts,5
