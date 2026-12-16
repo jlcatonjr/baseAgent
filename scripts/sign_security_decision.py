@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import os
+import subprocess
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -81,6 +82,15 @@ def main() -> int:
         from agentteams.cli.security_gate import check_clearance
     except ImportError:
         print("agentteams is not importable in this interpreter (run `researchteam doctor`).", file=sys.stderr)
+        return 1
+    # The frozen-key audit (OD10, 2026-11-21) runs before any row is written; it fails closed (exit 1 or 2 stops here).
+    audit = Path(__file__).resolve().parent / "operator" / "frozen-key-audit.sh"
+    try:
+        audit_rc = subprocess.run(["/bin/bash", "-p", str(audit)], check=False, timeout=600).returncode
+    except subprocess.TimeoutExpired:
+        audit_rc = 2   # a hung audit is a refusal, never a pass
+    if audit_rc != 0:
+        print("the frozen-key audit did not pass; refusing to sign (see its output above).", file=sys.stderr)
         return 1
     if not args.log.exists() or args.log.parent.name != "references":
         print(f"decisions log not found at <agents-dir>/references/: {args.log}", file=sys.stderr)
