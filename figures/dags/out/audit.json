@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 2,
-   "dot_sha256": "9bdbcf634ed6a11755c55a45c060e0b539037291af3948778e78adac979d475d",
+   "dot_sha256": "d13307e7c5c0cc6ed5f44a4f665bf7a9d718a46e464f2d3487b19782bfe7fb76",
    "edges": 39,
    "errors": [],
    "level": "architecture",
@@ -226,13 +226,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "dcb887785054b6f74ad2821ab1f38e12c574633943a0f95c8ac53e116b5a63b4",
+    "inputs_sha256": "3ae6b58116fbe1f6e3f8d9abbd009ef787ec896a0f287a618da17410d0cb6657",
     "kind": "extracted"
    },
-   "sha256": "2731a82ebe2663735ea8444c3389a1b341c60ff38b187e0cab3a5eb50de4dbe0",
+   "sha256": "252a04a0c40782ecb3a423be6f2a4e51420c15de02b8cc7689d7796b8ee8f0d3",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "5545729d2a165c262438579ce2a0e8bca7057552576fa49eb1710dc9df818dad",
+   "svg_sha256": "6cd82f1e77264de1a63dcdf7e3b21fcfc6af0f91d951fdb8967bda51f9640306",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -306,10 +306,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "00d94c8bccaedf3361170347ed58e4e2209497dadded2efc70b11877750577de",
+    "inputs_sha256": "288f6f946d0a1fbba18ea70daac553d77c217e9203e1f1f11c5be1f85e10f096",
     "kind": "extracted"
    },
-   "sha256": "e5cb5a5e78506a381ace72a767efeb04cd92ea5ba1429d38c6e16d39bb3dd844",
+   "sha256": "a97fbb450001fdd118457e7ca22d1738f20fb5422aaf63b998f66267ac10571c",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "ff8e12c71988d6b22e951880549ac94c93b64f638e4dce71d2a7b4fa7acaf6b1",
@@ -535,10 +535,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "348150ffa703366696b5b2ecf280b02fca05ce945e4c34d2ea87fa73a1fd3295",
+    "inputs_sha256": "083ee9c4e58e2600d0dd86b68112b57c6666bae8669dc58d26293e5c448b0a84",
     "kind": "extracted"
    },
-   "sha256": "a626a5bbabb77ea270f5f95af1c0db3c482b1a496339504a78dca61c19fb1b93",
+   "sha256": "d6b7a6d74dcfc9690f315499a1220f0c31d5dd961075203d4a18e39839f191e2",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "c19f38ab58317201da88c361eb6b31b64689ea7ad1f963e19aaf702e036eed71",
