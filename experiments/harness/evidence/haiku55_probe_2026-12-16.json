@@ -1,0 +1,203 @@
+{
+  "slug": "anthropic/claude-haiku-5.5",
+  "endpoint_pin": "anthropic",
+  "snapshot_file": "anthropic__claude-haiku-5.5.endpoints.json",
+  "snapshot_sha256": "ee9e850edac29128a581f06a7b4403ed882a9355968a16a4b283f315f6054b4b",
+  "snapshot_fetched_at": "2026-12-16T09:19:07Z",
+  "supported_parameters_by_endpoint": {
+    "google-vertex/global": [
+      "include_reasoning",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "stop",
+      "structured_outputs",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ],
+    "claude-on-aws": [
+      "include_reasoning",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "stop",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ],
+    "azure/global": [
+      "include_reasoning",
+      "max_completion_tokens",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "stop",
+      "structured_outputs",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ],
+    "anthropic": [
+      "include_reasoning",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "stop",
+      "structured_outputs",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ],
+    "amazon-bedrock": [
+      "include_reasoning",
+      "max_tokens",
+      "reasoning",
+      "reasoning_effort",
+      "response_format",
+      "stop",
+      "tool_choice",
+      "tools",
+      "verbosity"
+    ]
+  },
+  "probes": [
+    {
+      "probe": "P1 reasoning enabled false",
+      "sent": {
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "at": "2026-12-16T09:19:07Z",
+      "http": 200,
+      "provider": "Anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "finish": "stop",
+      "prompt_tokens": 26,
+      "completion_tokens": 5,
+      "reasoning_tokens": 0,
+      "reasoning_field_present": false,
+      "content_chars": 4,
+      "cost": 5.1e-06
+    },
+    {
+      "probe": "P2 reasoning effort none",
+      "sent": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "at": "2026-12-16T09:19:08Z",
+      "http": 200,
+      "provider": "Anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "finish": "stop",
+      "prompt_tokens": 26,
+      "completion_tokens": 5,
+      "reasoning_tokens": 0,
+      "reasoning_field_present": false,
+      "content_chars": 4,
+      "cost": 5.1e-06
+    },
+    {
+      "probe": "P3 reasoning omitted",
+      "sent": {},
+      "at": "2026-12-16T09:19:09Z",
+      "http": 200,
+      "provider": "Anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "finish": "stop",
+      "prompt_tokens": 28,
+      "completion_tokens": 5,
+      "reasoning_tokens": 0,
+      "reasoning_field_present": false,
+      "content_chars": 4,
+      "cost": 5.3e-06
+    },
+    {
+      "probe": "P4 reasoning enabled false + verbosity medium",
+      "sent": {
+        "reasoning": {
+          "enabled": false
+        },
+        "verbosity": "medium"
+      },
+      "at": "2026-12-16T09:19:09Z",
+      "http": 200,
+      "provider": "Anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "finish": "stop",
+      "prompt_tokens": 26,
+      "completion_tokens": 5,
+      "reasoning_tokens": 0,
+      "reasoning_field_present": false,
+      "content_chars": 4,
+      "cost": 5.1e-06
+    },
+    {
+      "probe": "P5 temperature 1.0 (expect refusal)",
+      "sent": {
+        "reasoning": {
+          "enabled": false
+        },
+        "temperature": 1.0
+      },
+      "at": "2026-12-16T09:19:10Z",
+      "http": 404,
+      "error": "{\"error\":{\"message\":\"No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"code\":404,\"metadata\":{\"routing_funnel\":[{\"step\":\"Initial Endpoints\",\"endpoint_count\":10},{\"step\":\"Filter by Re"
+    },
+    {
+      "probe": "P6 seed 1 (expect refusal)",
+      "sent": {
+        "reasoning": {
+          "enabled": false
+        },
+        "seed": 1
+      },
+      "at": "2026-12-16T09:19:10Z",
+      "http": 404,
+      "error": "{\"error\":{\"message\":\"No endpoints found that can handle the requested parameters. To learn more about provider routing, visit: https://openrouter.ai/docs/guides/routing/provider-selection\",\"code\":404,\"metadata\":{\"routing_funnel\":[{\"step\":\"Initial Endpoints\",\"endpoint_count\":10},{\"step\":\"Filter by Re"
+    },
+    {
+      "probe": "P7 hard prompt, reasoning omitted",
+      "sent": {},
+      "at": "2026-12-16T09:19:27Z",
+      "provider": "Anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "finish": "stop",
+      "prompt_tokens": 81,
+      "completion_tokens": 121,
+      "reasoning_tokens": 114,
+      "reasoning_field_present": true,
+      "cost": 6.86e-05
+    },
+    {
+      "probe": "P8 hard prompt, reasoning enabled false",
+      "sent": {
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "at": "2026-12-16T09:19:28Z",
+      "provider": "Anthropic",
+      "model": "anthropic/claude-haiku-5.5",
+      "finish": "stop",
+      "prompt_tokens": 79,
+      "completion_tokens": 149,
+      "reasoning_tokens": 0,
+      "reasoning_field_present": false,
+      "cost": 8.24e-05
+    }
+  ],
+  "total_cost_usd": 0.000172,
+  "committed_snapshot": {
+    "file": "augment/backends/snapshots/anthropic__claude-haiku-5.5.endpoints.json",
+    "sha256": "a388c99715030e04ab92291fed4838b22270ec56799bdb1b097253e51b0b401f",
+    "note": "The same fetch (identical 'response' and 'fetched_at'), re-saved with the snapshots directory's 'note' field and formatting; snapshot_sha256 above is the probe's own copy, which is not committed."
+  }
+}

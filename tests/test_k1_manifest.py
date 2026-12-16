@@ -114,8 +114,10 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           # baseAgent 0.2.4 (Jim Caton, 21 Oct 2026): gemini-3.1-flash-lite replaces gemini-2.5-flash-lite
           ("gemini-3.1-flash-lite", "google-vertex/global"),
           # baseAgent 0.2.8 (Kevin's proposal of 26 Oct 2026, agreed 3 Nov 2026): core only, no t0 (no temperature)
-          ("gpt-6-luna", "openai")}
-CORE_ONLY = {"gpt-6-luna"}
+          ("gpt-6-luna", "openai"),
+          # post-1.4.0 (Kevin's ruling of 16 Dec 2026; Jim Caton, 16 Dec 2026): core only, no t0 (no temperature)
+          ("claude-haiku-5.5", "anthropic")}
+CORE_ONLY = {"gpt-6-luna", "claude-haiku-5.5"}
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
 EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
@@ -142,12 +144,12 @@ def test_a_null_temperature_leaves_lunas_request_unchanged():
 def test_committed_manifest_passes():
     """The real gate: the committed manifest passes under the code-reviewed pin, with no failure at all."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
-    assert v == {"ok": True, "failures": [], "entries": 25}
+    assert v == {"ok": True, "failures": [], "entries": 26}
 
 
 def test_the_fixture_passes_as_if_the_policy_were_approved():
     v = U.check_manifest(FIXTURE, approved_policy_sha256=FIXTURE_PIN)
-    assert v == {"ok": True, "failures": [], "entries": 25}
+    assert v == {"ok": True, "failures": [], "entries": 26}
 
 
 def test_no_honoured_row_reads_pending(committed):
@@ -660,6 +662,9 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
         manifest["policy_exceptions"] = [{"parameter": "seed_policy", "provider_names": ["Anthropic"],
                                           "reason": "R12: we need to be able to use Anthropic", "approver": "Jim",
                                           "date": "2026-09-30"}]
+    else:                                              # post-1.4.0: the committed claude-haiku-5.5 seed exception goes too
+        manifest["policy_exceptions"] = [e for e in manifest["policy_exceptions"]
+                                         if not (e["parameter"] == "seed_policy" and "Anthropic" in e["provider_names"])]
     return d
 
 
@@ -903,7 +908,8 @@ def test_the_committed_policy_equals_the_former_framework_tables(manifest, commi
     pol = _policy(manifest)
     assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic, "top_k": {gem, gem31},
                               "frequency_penalty": {gem, gem31}, "presence_penalty": {gem, gem31},
-                              "top_p": {("Amazon Bedrock", "anthropic/")}}
+                              "top_p": {("Amazon Bedrock", "anthropic/"),
+                                        ("Anthropic", "anthropic/claude-haiku-5.5")}}   # post-1.4.0: exact slug, core only
     v3 = [r for r in committed["allowed_exceptions"]["rules"] if r["provider_name"] == "Google AI Studio"]
     assert {r["parameter"]: r["decision"] for r in v3} == {
         "top_k": "AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026)",
@@ -911,7 +917,7 @@ def test_the_committed_policy_equals_the_former_framework_tables(manifest, commi
         "presence_penalty": "AC-G1b option (b) (Jim Caton, 4 Oct 2026)"}
     assert all(r["slug_rule"] == gem[1] for r in v3)                      # exact slugs only
     assert not any(r["provider_name"] in ("OpenAI", "Nebius") for r in committed["allowed_exceptions"]["rules"])
-    assert pol["scoped"] == {"top_p": ("t0",)}
+    assert pol["scoped"] == {"top_p": {"Amazon Bedrock": ("t0",), "Anthropic": ("core",)}}   # post-1.4.0: per provider
     assert not any(hasattr(M, n) for M in (U, UM) for n in ("POLICY_EXCEPTIONS_ALLOWED", "POLICY_EXCEPTIONS_SCOPE"))
 
 
@@ -1174,7 +1180,7 @@ def test_every_seeded_chat_entry_uses_the_int31_seed_rule(committed):
     keeps call-identity-v1, which the int31 rule compares equal to."""
     chat = [e for e in committed["models"] if e["backend"] == "chat"]
     seeded = [e for e in chat if "seed_policy" in e["profile"]]
-    assert {e["model"] for e in chat if e not in seeded} == {"claude-haiku-4.5"}
+    assert {e["model"] for e in chat if e not in seeded} == {"claude-haiku-4.5", "claude-haiku-5.5"}   # R12
     assert {e["model"] for e in seeded} >= {"gpt-4o-mini", "gemma-3-27b-it", "llama-3.1-8b", "mistral-nemo",
                                             "mistral-small-3.2-24b-instruct"} | V3_MODELS
     for e in seeded:
@@ -1231,7 +1237,7 @@ def test_v3_rows_are_approved_under_ac_g1_and_ac_g1b(committed):
     exc = {e["parameter"]: e for e in committed["policy_exceptions"] if e["provider_names"] == ["Google AI Studio"]}
     assert set(exc) == {"top_k", "frequency_penalty", "presence_penalty"}
     assert [e for e in committed["policy_exceptions"] if e["provider_names"] not in (["Google AI Studio"], ["Google"],
-                                                                                     ["Amazon Bedrock"])] == []
+                                                                                     ["Amazon Bedrock"], ["Anthropic"])] == []
     for par in ("frequency_penalty", "presence_penalty"):
         e = exc[par]
         assert e["value"] == UM.UNDOCUMENTED and e["approver"] == JIM_B and "conditions" not in e
@@ -1461,3 +1467,46 @@ def test_v028_gpt6luna_is_core_only_and_sends_no_sampling_parameter(committed):
     assert all(fixed[p]["approver"].startswith("Jim Caton, 3 Nov 2026") for p in set(fixed) - {"temperature"})
     assert not any("gpt-6-luna" in r["slug_rule"] for r in committed["allowed_exceptions"]["rules"])
     assert "OpenAI" in {r["provider_name"] for r in committed["reasoning_reporting"]}
+
+
+# ------------------------------------------------------------------------------------------ post-1.4.0 per-provider scope
+def _haiku55_top_p(manifest):
+    return next(x for x in manifest["policy_exceptions"]
+                if x["parameter"] == "top_p" and x["provider_names"] == ["Anthropic"])
+
+
+def test_per_provider_scope_admits_haiku55_core_and_keeps_r20_t0_only(manifest):
+    """post-1.4.0 (16 Dec 2026): top_p is scoped per provider: t0 on Amazon Bedrock (R20), core on Anthropic (haiku 5.5)."""
+    assert repinned(manifest) == []
+    _haiku55_top_p(manifest)["conditions"] = ["t0"]                      # haiku 5.5's deviation cannot move to t0
+    assert has(repinned(manifest), "a top_p exception must be scoped to exactly conditions ['core']")
+
+
+def test_per_provider_scope_cannot_widen_r20(manifest):
+    _top_p_exc(manifest)["conditions"] = ["core", "t0"]                  # R20 stays t0-only on Amazon Bedrock
+    assert has(repinned(manifest), "a top_p exception must be scoped to exactly conditions ['t0']")
+
+
+def test_a_provider_without_its_own_scope_fails_closed(manifest):
+    manifest["allowed_exceptions"]["condition_scoped"] = {"top_p": {"Amazon Bedrock": ["t0"]}}
+    assert has(repinned(manifest), "each provider of a top_p exception needs its own scope")
+    _haiku55_top_p(manifest)["provider_names"] = ["Anthropic", "Amazon Bedrock"]
+    manifest["allowed_exceptions"]["condition_scoped"] = {"top_p": {"Amazon Bedrock": ["t0"], "Anthropic": ["core"]}}
+    assert has(repinned(manifest), "one exception's providers must share it")
+
+
+@pytest.mark.parametrize("scope", [{}, {"Anthropic": []}, {"": ["core"]}, {"Anthropic": ["core", "core"]}])
+def test_a_malformed_per_provider_scope_allows_nothing(manifest, scope):
+    manifest["allowed_exceptions"]["condition_scoped"] = {"top_p": scope}
+    fs = repinned(manifest)
+    assert has(fs, "allowed_exceptions.condition_scoped.top_p", "must map each provider_name")
+    assert has(fs, "no policy exception is allowed for 'top_p'")
+
+
+def test_the_haiku55_top_p_rule_is_exact_slug(manifest):
+    """The deviation binds the exact slug: another anthropic/ model at Anthropic gets no top_p exception from it."""
+    r = next(x for x in manifest["allowed_exceptions"]["rules"]
+             if x["parameter"] == "top_p" and x["provider_name"] == "Anthropic")
+    assert r["slug_rule"] == "anthropic/claude-haiku-5.5"
+    r["slug_rule"] = "anthropic/claude-haiku-4.5"
+    assert has(repinned(manifest), "claude-haiku-5.5/core", "top_p is neither sent")

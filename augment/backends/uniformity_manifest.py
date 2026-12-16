@@ -294,6 +294,10 @@ def _check_policy(manifest: dict, fail) -> dict:
     if not isinstance(scoped_in, dict):
         fail(f"{where}.condition_scoped: must be an object")
     else:
+        def _conds_ok(conds) -> bool:
+            return isinstance(conds, list) and bool(conds) and all(isinstance(x, str) and x for x in conds) \
+                and len(set(conds)) == len(conds)
+
         for par, conds in scoped_in.items():
             cw = f"{where}.condition_scoped.{par}"
             if par not in STANDARD_PARAMS:
@@ -301,9 +305,20 @@ def _check_policy(manifest: dict, fail) -> dict:
                 continue
             # Shape only: a scoped exception must match these names exactly, and `_scope` already refuses an
             # exception naming an unknown condition, so an unknown name here can never be satisfied (fail-closed).
-            if not isinstance(conds, list) or not conds or not all(isinstance(x, str) and x for x in conds) \
-                    or len(set(conds)) != len(conds):
-                fail(f"{cw}: must be a non-empty list of distinct condition names")
+            # Two forms: a list scopes every exception for the parameter; an object maps a provider_name to the
+            # scope of that provider's exceptions (post-1.4.0, 16 Dec 2026: top_p is t0-only on Amazon Bedrock (R20) and
+            # core-only on Anthropic for claude-haiku-5.5). In the object form an exception naming a provider with
+            # no scope fails (`_index_exceptions`), so the object can only narrow, never widen.
+            if isinstance(conds, dict):
+                if not conds or not all(_nonempty(k) and _conds_ok(v) for k, v in conds.items()):
+                    fail(f"{cw}: must map each provider_name to a non-empty list of distinct condition names")
+                    allowed.pop(par, None)
+                    continue
+                scoped[par] = {k: tuple(v) for k, v in conds.items()}
+                continue
+            if not _conds_ok(conds):
+                fail(f"{cw}: must be a non-empty list of distinct condition names (or an object of such lists "
+                     "keyed by provider_name)")
                 allowed.pop(par, None)          # malformed: the parameter's exceptions can then never be valid
                 continue
             scoped[par] = tuple(conds)
@@ -625,7 +640,16 @@ def _index_exceptions(manifest: dict, conditions: dict, policy: dict, fail) -> d
             fail(f"{where}: 'date' must be an ISO date")
         scope = _scope(e, where, conditions, fail)
         if par in scoped:
-            want = set(scoped[par])
+            sc = scoped[par]
+            if isinstance(sc, dict):
+                per = {tuple(sorted(sc[n])) if n in sc else None for n in names}
+                if None in per or len(per) != 1:
+                    fail(f"{where}: each provider of a {par} exception needs its own scope in "
+                         "allowed_exceptions.condition_scoped, and one exception's providers must share it")
+                    continue
+                want = set(per.pop())
+            else:
+                want = set(sc)
             if scope != want:
                 fail(f"{where}: a {par} exception must be scoped to exactly conditions {sorted(want)}")
                 continue

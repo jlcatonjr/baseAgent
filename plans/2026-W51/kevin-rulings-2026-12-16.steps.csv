@@ -1,0 +1,9 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,orchestrator,Answer the PI's Experiment 2 question from operational fields only,server status; server key usage,status and spend figures,done,live since 2026-12-15 02:59 UTC; server key usage $2.68; no outcome read,
+2,research-analyst,Check Anthropic and OpenRouter documentation for Haiku 5.5 and OpenAI's verbosity default,official docs,quoted findings,done,top_p 0.99; top_k undocumented; thinking adaptive by default; verbosity default medium,
+3,orchestrator,Live probe of claude-haiku-5.5 at the anthropic endpoint (about 6 calls; cap $0.05; local key),probe script,evidence JSON (gitignored until entry),done,8 calls; $0.000172; thinking off confirmed (114 vs 0 reasoning tokens); temperature and seed refused,2
+4,primary-producer,Private records: Amendment 1 approved in Experiments 3 and 4; Luna verbosity exception; C1 kept with reporting note; Haiku held pending PI,DEVIATIONS.md x2,updated records,done,exp3 and exp4 DEVIATIONS; PI email recorded,2
+5,primary-producer,Retire the 16 Dec draft and write the short reply,letter; probe results,reply file,done,reply written; draft marked NOT SENT,3;4
+6,conflict-auditor,Consistency check across the changed records and reply,changed files,findings,done,"2 medium + 4 low findings, all fixed (wave order; Exp 2 status record added)",5
+7,work-summarizer,Daily summary,plans; git,workSummaries/daily/2026-12-16.md,pending,when the plan completes (after step 8),6
+8,orchestrator,After the PI answers on Haiku: manifest entry; snapshot; policy re-pin with @security; PR,manifest; pin,PR,in_progress,"Jim approved the Haiku points and pin 11933a28 (own key; PI notified); @security CONDITIONAL PASS, conditions verified; PR open",5
