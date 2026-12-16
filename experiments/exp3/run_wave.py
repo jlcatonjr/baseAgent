@@ -39,7 +39,7 @@ from experiments.exp3.live_driver import AppendOnlyDecisionJournal, Exp2Baseline
 from experiments.exp3.pilot_none import _MeteredBackend, _dry_run_reply
 from experiments.exp3.prompts import DEFAULT_SURPLUS_TARGET
 from experiments.exp3.run_wave1 import SPLIT_DENY_TEST, TRADER0_MENU, _make_runner, wave1_cells
-from experiments.exp3.settings import G2_CLEARANCE, require_g2_clearance
+from experiments.exp3.settings import require_g2_clearance
 from experiments.exp3.wasm_runner import ROOT
 
 MANIFEST = ROOT / "experiments" / "harness" / "llm_uniformity.json"
@@ -47,9 +47,14 @@ DEFAULT_RECORDS = ROOT / "Projects-private" / "AgenticCapital"
 PLAN_REL = "experiment3/registration/ANALYSIS_PLAN_WAVE1.md"
 LOCK_REL = "experiment3/registration/LOCK_ANALYSIS_PLAN_WAVE1.json"
 APPROVAL_REL = "experiment3/approvals/exp3-confirmatory-and-comparison-caps.json"
+G2_REL = "experiment3/approvals/gate-g2.json"   # read from --records, where the private record lives
 MAX_TOKENS = 1024
 CONFIRMATORY_SEEDS = tuple(range(30, 60))
 PILOT_SEEDS = (90,)
+# Proof of concept (operator's own key, 16 Dec 2026): one seed outside every registered range, a fixed small cap, no
+# PI approval needed because nothing it records enters any registered analysis. Labelled in every record.
+POC_SEEDS = (900,)
+POC_CAP_USD = 1.00
 MODELS = {
     "gpt-6-luna": "openai/gpt-6-luna",
     "claude-haiku-5.5": "anthropic/claude-haiku-5.5",
@@ -129,11 +134,15 @@ def verify_gates(*, model: str, wave: str, seeds: tuple[int, ...], dry_run: bool
         cap = (row or {}).get("pilot_cap_usd")
         if not isinstance(cap, (int, float)) or cap <= 0:
             raise WaveGateError(f"no approved pilot cap for {slug}")
+    elif wave == "proof-of-concept":
+        if seeds != POC_SEEDS:
+            raise WaveGateError("the proof of concept runs exactly seed 900")
+        cap = POC_CAP_USD
     else:
         raise WaveGateError(f"unknown wave {wave!r}")
     profile = core_profile(slug, manifest_path)
     if not dry_run:
-        require_g2_clearance(G2_CLEARANCE, require_os=True, require_split_launcher=True)
+        require_g2_clearance(records / G2_REL, require_os=True, require_split_launcher=True)
         if not split_deny_path.exists():
             raise WaveGateError(f"missing split deny-test record: {split_deny_path}")
         deny = json.loads(split_deny_path.read_text(encoding="utf-8"))
@@ -205,7 +214,7 @@ def _shadow_chat(profile: dict, seed: int):
 def run_wave(*, model: str, wave: str, dry_run: bool, out_dir: pathlib.Path, records: pathlib.Path = DEFAULT_RECORDS,
              max_runs: int | None = None, split_deny_path: pathlib.Path = SPLIT_DENY_TEST,
              manifest_path: pathlib.Path = MANIFEST, chat_factory=None) -> dict:
-    seeds = CONFIRMATORY_SEEDS if wave == "confirmatory" else PILOT_SEEDS
+    seeds = {"confirmatory": CONFIRMATORY_SEEDS, "pilot": PILOT_SEEDS, "proof-of-concept": POC_SEEDS}.get(wave, ())
     ctx = verify_gates(model=model, wave=wave, seeds=seeds, dry_run=dry_run, records=records,
                        split_deny_path=split_deny_path, manifest_path=manifest_path)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -306,18 +315,20 @@ def run_wave(*, model: str, wave: str, dry_run: bool, out_dir: pathlib.Path, rec
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", required=True, choices=sorted(MODELS))
-    ap.add_argument("--wave", required=True, choices=("confirmatory", "pilot"))
+    ap.add_argument("--wave", required=True, choices=("confirmatory", "pilot", "proof-of-concept"))
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="scripted backend: no network, $0")
     mode.add_argument("--live", action="store_true", help="live, under the approved cap")
     ap.add_argument("--records", type=pathlib.Path, default=DEFAULT_RECORDS)
     ap.add_argument("--out", type=pathlib.Path, default=None)
     ap.add_argument("--max-runs", type=int, default=None)
+    ap.add_argument("--split-deny", type=pathlib.Path, default=SPLIT_DENY_TEST,
+                    help="the passing split-process deny-test record (default: tmp/operator/results/...)")
     args = ap.parse_args(argv)
     out = args.out or ROOT / "tmp" / f"exp3-{args.wave}-{args.model}"
     try:
         status = run_wave(model=args.model, wave=args.wave, dry_run=args.dry_run, out_dir=out, records=args.records,
-                          max_runs=args.max_runs)
+                          max_runs=args.max_runs, split_deny_path=args.split_deny)
     except WaveGateError as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 2

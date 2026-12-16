@@ -135,3 +135,13 @@ def test_dry_run_writes_full_records_and_resumes(tmp_path):
     st2 = rw.run_wave(model="gpt-6-luna", wave="confirmatory", dry_run=True, out_dir=out, records=rec, max_runs=1)
     keys = [(json.loads(x)["cell_id"], json.loads(x)["seed"]) for x in (out / "runs.jsonl").read_text().splitlines()]
     assert len(keys) == len(set(keys)) == 3 and st2["completed_runs"] == 3
+
+
+def test_proof_of_concept_gate(tmp_path):
+    records = _records(tmp_path)
+    ctx = rw.verify_gates(model="gpt-6-luna", wave="proof-of-concept", seeds=rw.POC_SEEDS, dry_run=True,
+                          records=records)
+    assert ctx["cap_usd"] == rw.POC_CAP_USD == 1.00
+    assert not set(rw.POC_SEEDS) & (set(rw.CONFIRMATORY_SEEDS) | set(rw.PILOT_SEEDS))
+    with pytest.raises(rw.WaveGateError, match="seed 900"):
+        rw.verify_gates(model="gpt-6-luna", wave="proof-of-concept", seeds=(30,), dry_run=True, records=records)
