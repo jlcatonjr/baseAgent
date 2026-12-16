@@ -74,6 +74,8 @@
     (subpath (string-append (param "WORKSPACE_ROOT") "/.grok/config.toml"))
     (subpath (string-append (param "WORKSPACE_ROOT") "/.grok/sandbox.toml"))
     (subpath (string-append (param "WORKSPACE_ROOT") "/references/security-approvers.txt"))
+    (subpath (string-append (param "WORKSPACE_ROOT") "/.agentteams"))
+    (subpath (string-append (param "WORKSPACE_ROOT") "/.goose/recipes"))
 )
 ;; F-4: refuse RENAMING an ancestor of the control plane away (rename = unlink of the
 ;; source + create at the destination). Literal = the directory entry only; writes inside
