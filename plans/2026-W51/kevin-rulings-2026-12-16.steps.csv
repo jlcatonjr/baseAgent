@@ -6,4 +6,4 @@ step,agent,action,inputs,outputs,status,notes,depends_on
 5,primary-producer,Retire the 16 Dec draft and write the short reply,letter; probe results,reply file,done,reply written; draft marked NOT SENT,3;4
 6,conflict-auditor,Consistency check across the changed records and reply,changed files,findings,done,"2 medium + 4 low findings, all fixed (wave order; Exp 2 status record added)",5
 7,work-summarizer,Daily summary,plans; git,workSummaries/daily/2026-12-16.md,pending,when the plan completes (after step 8),6
-8,orchestrator,After the PI answers on Haiku: manifest entry; snapshot; policy re-pin with @security; PR,manifest; pin,PR,pending,held until the PI rules,5
+8,orchestrator,After the PI answers on Haiku: manifest entry; snapshot; policy re-pin with @security; PR,manifest; pin,PR,in_progress,"Jim approved the Haiku points and pin 11933a28 (own key; PI notified); @security CONDITIONAL PASS, conditions verified; PR open",5

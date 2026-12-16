@@ -84,10 +84,28 @@ and provider "OpenAI" already has its `reasoning_reporting` row. Operator approv
 this pin change). Previous pin: 9c2f7a7bb178c25f2dc8fd82fdd9edb34f953f2c7603ae718796dd9a2b221925. @security review of
 all three blocks: see references/security-decisions.log.csv (0.2.8 policy-pin row), recorded before the commit.
 
+post-1.4.0 (16 Dec 2026): `allowed_exceptions` and `provider_fixed` change; `reasoning_reporting` is
+unchanged. anthropic/claude-haiku-5.5 at anthropic joins as an Experiment 3 comparison model, condition core only
+(Kevin Vallier's ruling of 16 Dec 2026: added on the proposed terms, each unaccepted parameter provider-set with its
+documented source and a seed exception like Haiku 4.5's; Projects-private record
+AgenticCapital/integration/kevin-reply-2026-12-16-rulings-amendment-1.md). Its endpoint lists no sampling parameter and
+no seed. Four `provider_fixed` rows: temperature 1.0 (Anthropic's documented default), frequency_penalty and
+presence_penalty 0 (documented "Ignored", as R17 counts them for Haiku 4.5), and top_k 0 under the absent-sampler rule
+(AC-G1b; Anthropic documents top_k as not supported on Claude 4.7 and later, with no value). `allowed_exceptions`: one
+new rule, top_p for provider "Anthropic" and the exact slug anthropic/claude-haiku-5.5, for Anthropic's documented
+fixed top_p 0.99 (a recorded deviation from the standard's 1, like gemini's top_k 64); `condition_scoped` becomes
+per-provider for top_p ({"Amazon Bedrock": ["t0"], "Anthropic": ["core"]}: R20 unchanged, the new exception core-only),
+which the checker accepts since this change (`uniformity_manifest._check_policy`); the approver line and date move to
+2026-12-16. Seed and min_p use R12/R17's existing Anthropic rows. Live probe:
+experiments/harness/evidence/haiku55_probe_2026-12-16.json. Operator approval: Jim Caton, 16 Dec 2026 (the entry, the
+top_p deviation, the top_k basis and this pin change; Kevin notified in the reply of 16 Dec 2026). Previous pin:
+fd3313f87da305dc7e6cae04a9d1d44d06214253139a3ba512cb1b1389025a14. @security review of all three blocks: see
+references/security-decisions.log.csv (post-1.4.0 policy-pin row), recorded before the commit.
+
 RULE: changing APPROVED_POLICY_SHA256 is a policy change. It needs the operator's explicit approval AND an
 `@security` review of ALL THREE policy blocks (`allowed_exceptions`, `reasoning_reporting` and `provider_fixed`),
 recorded before the commit. Never re-pin merely to make a failing check pass. (Rewording any block's `note`, or any
 row's approver or source, also changes the hash and needs the same review.)
 """
 
-APPROVED_POLICY_SHA256 = "fd3313f87da305dc7e6cae04a9d1d44d06214253139a3ba512cb1b1389025a14"
+APPROVED_POLICY_SHA256 = "11933a286f0f7cc0b8b1b5ab90fc1eb7fa87cf804a8ab61a0a50a8b89aed975b"

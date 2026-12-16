@@ -731,6 +731,30 @@
       "params_digest": "f03f9eb801367b7aa7c8afd3b791f2c9d46ad3f85c6e02fecfdb2892aee7b3e9",
       "context_digest": "1f326bad9263c278a8e9c72a7c7d695844217158030a8c98b371eb4295242456",
       "note": "0.2.8 (Kevin Vallier's proposal of 26 Oct 2026, agreed 3 Nov 2026): pinned to openai (closed weights), condition core only. Sends reasoning {effort: none}, at most 8 output tokens and seed rule call-identity-v1-int31 (uniform for the v3 chat profiles); sends no sampling parameter, because the openai endpoint for this slug lists none of temperature, top_p, frequency_penalty, presence_penalty, top_k or min_p, and the request goes with require_parameters. All six are provider_fixed rows equal to the core standard: temperature 1, top_p 1 and the penalties 0 as documented in OpenAI's OpenAPI spec (commit 73e5f9e0), top_k and min_p under the absent-sampler rule (AC-G1b). No t0 entry: Luna takes no temperature. With require_parameters, OpenRouter refused temperature 0.0 and 1.0 for this slug at openai (HTTP 404, \"No endpoints found that can handle the requested parameters\"; Kevin's check of 3 Nov 2026), so Luna runs at OpenAI's documented default and has no temperature-zero cells (the temperature caveat Kevin agreed to on 3 Nov 2026). Probe evidence experiments/harness/evidence/gpt6luna_probes_2026-11-03.json (sha256 a22e823bc9f3c683…), Kevin's exploratory checks on the reliability screen's 240 prompts from his own account: 26 Oct, reasoning effort none: 0 reasoning tokens on 240 of 240 replies (effort minimal reasoned on all 240); 2 Nov, max_tokens 8 and effort none: 240 of 240 answered and usable, 0 reasoning tokens, 5 output tokens per reply, every call served by OpenAI. Entry: Jim Caton, 3 Nov 2026 (Kevin Vallier's proposal of 26 Oct 2026, agreed 3 Nov 2026). 0.2.9: the profile states temperature null, as claude-haiku-4.5's core profile does, because the configuration's profile_keys require the key and the 0.2.8 entry left it out, so a market run's manifest refused it (Kevin Vallier's report of 3 Nov 2026). The request and both digests are unchanged: temperature is still not sent."
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "anthropic/claude-haiku-5.5",
+      "endpoint": "anthropic",
+      "open_weights": false,
+      "snapshot": {
+        "file": "anthropic__claude-haiku-5.5.endpoints.json",
+        "sha256": "a388c99715030e04ab92291fed4838b22270ec56799bdb1b097253e51b0b401f"
+      },
+      "profile": {
+        "provider": "anthropic",
+        "slug": "anthropic/claude-haiku-5.5",
+        "temperature": null,
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "9f99d7a1d3ff6994f6680ae6aa14855aca00398194d246bd354ceb1590d76fde",
+      "context_digest": "80ce1fc6312e5bb6115fd935995ba05415384c1f2b6838139bf1e66838ea9284",
+      "note": "excluded from Experiment 1 (an Experiment 3 comparison model only; not in the Experiment 1 roster or pricing). post-1.4.0 (16 Dec 2026; Kevin Vallier's ruling of 16 Dec 2026): pinned to anthropic (closed weights), condition core only. Sends reasoning {enabled: false} and at most 8 output tokens (Experiment 3 overrides max_tokens to 1024); sends no sampling parameter and no seed, because the anthropic endpoint lists none of temperature, top_p, top_k, frequency_penalty, presence_penalty, min_p or seed (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z)), and Anthropic documents that Claude 4.7 and later reject temperature, top_p and top_k. Provider-fixed rows: temperature 1.0 (documented), the penalties 0 (documented 'Ignored', as R17 counts them for Haiku 4.5), top_k 0 (absent-sampler rule, AC-G1b). Policy exceptions: seed_policy and min_p under R12/R17's Anthropic rows; top_p = 0.99, Anthropic's documented fixed value, a recorded deviation from the standard's 1 (like gemini's top_k 64), scoped to core. Thinking is adaptive and on by default on Haiku 5.5; the live probe of 16 Dec 2026 (experiments/harness/evidence/haiku55_probe_2026-12-16.json) shows reasoning {enabled: false} turns it off at this endpoint (114 reasoning tokens with reasoning unset, 0 with it off, on the same prompt), and that temperature and seed are refused here with require_parameters (HTTP 404). verbosity (Anthropic's output_config.effort) is accepted and not sent; Anthropic documents its default as medium for Haiku 5.5 (https://platform.claude.com/docs/en/build-with-claude/effort). No t0 entry: temperature cannot be sent."
     }
   ],
   "provider_fixed": [
@@ -1005,6 +1029,42 @@
       "source": "AkashML, API reference, Create chat completion (https://akashml.com/docs/api-reference/openai/post-v1-chat-completions): no 'min_p' parameter (checked 2026-10-06); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The akashml/fp8 endpoint lists no 'min_p' (snapshot meta-llama__llama-3.3-70b-instruct.endpoints.json (sha256 43cd9729374d6f60…, fetched 2026-10-06T17:05:47Z))",
       "approver": "Jim Caton (operator, 6 Oct 2026); Kevin Vallier (the endpoint move, min_p under the absent-sampler rule, 6 Oct 2026, kevin-status-and-questions-2026-10-06.md §6, e30027e)",
       "date": "2026-10-06"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "endpoint": "anthropic",
+      "parameter": "temperature",
+      "value": 1.0,
+      "source": "Anthropic, API migration guide for version 2026-10-21 (https://platform.claude.com/docs/en/api/migration-2026-10-21, checked 2026-12-16): \"Without these parameters, a request samples with their defaults, including a `temperature` of 1.0\"; Anthropic's Haiku 5.5 overview: \"Omit `temperature`, `top_p`, and `top_k`.\" (https://platform.claude.com/docs/en/models/haiku-5-5/overview); not sent, because the anthropic endpoint lists no 'temperature' (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z))",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "endpoint": "anthropic",
+      "parameter": "frequency_penalty",
+      "value": 0,
+      "source": "Anthropic, OpenAI SDK compatibility: frequency_penalty \"Ignored\" (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk, checked 2026-12-16); counted as a documented 0, as R17 counts it for claude-haiku-4.5; not sent, because the anthropic endpoint lists no 'frequency_penalty' (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z))",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "endpoint": "anthropic",
+      "parameter": "presence_penalty",
+      "value": 0,
+      "source": "Anthropic, OpenAI SDK compatibility: presence_penalty \"Ignored\" (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk, checked 2026-12-16); counted as a documented 0, as R17 counts it for claude-haiku-4.5; not sent, because the anthropic endpoint lists no 'presence_penalty' (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z))",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
+    },
+    {
+      "model": "claude-haiku-5.5",
+      "endpoint": "anthropic",
+      "parameter": "top_k",
+      "value": 0,
+      "source": "Anthropic, Working with the Messages API: \"The `temperature`, `top_p`, and `top_k` sampling parameters are not supported on Claude 4.7 and later models\" (https://platform.claude.com/docs/en/build-with-claude/working-with-messages, checked 2026-12-16), and no value is documented for top_k; absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting for the model, the sampler is taken as not applied, i.e. the standard's 0 (off); not sent, because the anthropic endpoint lists no 'top_k' (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z))",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
     }
   ],
   "policy_exceptions": [
@@ -1105,12 +1165,44 @@
       "date": "2026-10-21",
       "value": 64,
       "source": "Google Cloud, Gemini 3.1 Flash-Lite model page, technical specifications: \"Temperature: 0.0-2.0 (default 1.0) topP: 0.0-1.0 (default 0.95) topK: 64 (fixed)\" (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-1-flash-lite, checked 2026-10-21); this is the Vertex documentation, the endpoint pinned here"
+    },
+    {
+      "parameter": "seed_policy",
+      "provider_names": [
+        "Anthropic"
+      ],
+      "reason": "R12 (the Anthropic seed carve-out), applied to claude-haiku-5.5 at Anthropic as Kevin Vallier's ruling of 16 Dec 2026 directs ('a seed exception like the one we approved for Haiku 4.5'). Claude takes no seed parameter; the anthropic endpoint lists no 'seed' (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z)); the live probe of 16 Dec 2026 was refused with HTTP 404 when a seed was sent with require_parameters (experiments/harness/evidence/haiku55_probe_2026-12-16.json)",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
+    },
+    {
+      "parameter": "min_p",
+      "provider_names": [
+        "Anthropic"
+      ],
+      "reason": "R17, applied to claude-haiku-5.5 at Anthropic: Claude has no min_p parameter (https://platform.claude.com/docs/en/api/messages/create) and the endpoint lists none (snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z))",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
+    },
+    {
+      "parameter": "top_p",
+      "provider_names": [
+        "Anthropic"
+      ],
+      "conditions": [
+        "core"
+      ],
+      "value": 0.99,
+      "source": "Anthropic, OpenAI SDK compatibility (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk, checked 2026-12-16): \"Claude 4.7 and later models and Claude Mythos Preview return a 400 error for any value other than `0.99`, the default, so omit it.\"",
+      "reason": "claude-haiku-5.5 at Anthropic cannot be sent top_p (the endpoint lists none: snapshot anthropic__claude-haiku-5.5.endpoints.json (sha256 a388c99715030e04…, fetched 2026-12-16T09:19:07Z)), and Anthropic documents 0.99 as its fixed value, which DIFFERS from the standard's 1: a recorded deviation from A2's untruncated sampling, like gemini's top_k 64, not presented as conforming. Scoped to core; exact-slug rule",
+      "approver": "Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026",
+      "date": "2026-12-16"
     }
   ],
   "allowed_exceptions": {
-    "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4 as manifest data; since the post-merge @adversarial B2 fix this block is honoured only when the sha256 of the policy blocks' canonical JSON equals APPROVED_POLICY_SHA256 in the code-reviewed experiments/harness/uniformity_policy_pin.py, so editing it here without re-approving that pin allows no exception). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11). P3 harness-a12-v3, approved: AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026) admits google/gemini-2.5-flash-lite on Google AI Studio with top_k = Google's documented fixed 64 recorded as a deviation (not the standard's 0); AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) records gemini's frequency_penalty and presence_penalty, whose Google AI Studio defaults are undocumented, as deviations the same way. AC-G1b's absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied, the standard's off) turns every setting a provider's API does not have into a provider_fixed row equal to the standard: OpenAI top_k and min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p (qwen3-30b-a3b-instruct-2507), Google min_p (gemini-2.5-flash-lite). R18 (top_k and min_p for gpt-4o-mini on OpenAI, Jim 2026-09-30) is therefore WITHDRAWN as a policy exception, so every OpenAI model rests on the same documented basis; gpt-4.1-mini's documented penalties (0, OpenAI's OpenAPI spec) are provider_fixed rows too (AC-G1 item 1).",
-    "approver": "Jim (2026-09-30: R12, R17, R20); Kevin Vallier (AC-G1 item 2(a), 3 Oct 2026, email via Jim Caton: gemini's top_k 64, a recorded deviation); Jim Caton (AC-G1b option (b), 4 Oct 2026: gemini's undocumented frequency_penalty and presence_penalty, recorded deviations, and the absent-sampler rule that retires R18; Kevin notified c1252ae, objection window to 6 Oct 2026); Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md): gemini-3.1-flash-lite @ Google (google-vertex/global) takes gemini-2.5-flash-lite's recorded deviations (top_k 64, the undocumented penalties)",
-    "date": "2026-10-21",
+    "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4 as manifest data; since the post-merge @adversarial B2 fix this block is honoured only when the sha256 of the policy blocks' canonical JSON equals APPROVED_POLICY_SHA256 in the code-reviewed experiments/harness/uniformity_policy_pin.py, so editing it here without re-approving that pin allows no exception). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11). P3 harness-a12-v3, approved: AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026) admits google/gemini-2.5-flash-lite on Google AI Studio with top_k = Google's documented fixed 64 recorded as a deviation (not the standard's 0); AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) records gemini's frequency_penalty and presence_penalty, whose Google AI Studio defaults are undocumented, as deviations the same way. AC-G1b's absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied, the standard's off) turns every setting a provider's API does not have into a provider_fixed row equal to the standard: OpenAI top_k and min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p (qwen3-30b-a3b-instruct-2507), Google min_p (gemini-2.5-flash-lite). R18 (top_k and min_p for gpt-4o-mini on OpenAI, Jim 2026-09-30) is therefore WITHDRAWN as a policy exception, so every OpenAI model rests on the same documented basis; gpt-4.1-mini's documented penalties (0, OpenAI's OpenAPI spec) are provider_fixed rows too (AC-G1 item 1). post-1.4.0 (16 Dec 2026): condition_scoped may map a parameter to a per-provider scope; top_p is t0-only on Amazon Bedrock (R20, unchanged) and core-only on Anthropic (claude-haiku-5.5's documented fixed 0.99).",
+    "approver": "Jim (2026-09-30: R12, R17, R20); Kevin Vallier (AC-G1 item 2(a), 3 Oct 2026, email via Jim Caton: gemini's top_k 64, a recorded deviation); Jim Caton (AC-G1b option (b), 4 Oct 2026: gemini's undocumented frequency_penalty and presence_penalty, recorded deviations, and the absent-sampler rule that retires R18; Kevin notified c1252ae, objection window to 6 Oct 2026); Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md): gemini-3.1-flash-lite @ Google (google-vertex/global) takes gemini-2.5-flash-lite's recorded deviations (top_k 64, the undocumented penalties); Jim Caton, 16 Dec 2026, under Kevin Vallier's ruling of 16 Dec 2026 (claude-haiku-5.5 added on the proposed terms: each unaccepted parameter provider-set with its documented source; a seed exception like Haiku 4.5's); Kevin notified in the reply of 16 Dec 2026: claude-haiku-5.5 @ Anthropic (anthropic) takes R12/R17's Anthropic rows (seed, min_p) and one new rule, top_p for the exact slug at core only (Anthropic's documented 0.99)",
+    "date": "2026-12-16",
     "rules": [
       {
         "parameter": "seed_policy",
@@ -1177,19 +1269,30 @@
         "provider_name": "Google",
         "slug_rule": "google/gemini-3.1-flash-lite",
         "decision": "Jim Caton, 21 Oct 2026 (gemini-2.5-flash-lite replaced: Projects/AgenticCapital/integration/report-to-kevin-2026-10-21-gemini-replacement.md); the same recorded deviation as gemini-2.5-flash-lite's"
+      },
+      {
+        "parameter": "top_p",
+        "provider_name": "Anthropic",
+        "slug_rule": "anthropic/claude-haiku-5.5",
+        "decision": "Jim Caton, 16 Dec 2026 (claude-haiku-5.5's documented fixed top_p 0.99, a recorded deviation, core only; Kevin Vallier's ruling of 16 Dec 2026, Kevin notified)"
       }
     ],
     "condition_scoped": {
-      "top_p": [
-        "t0"
-      ]
+      "top_p": {
+        "Amazon Bedrock": [
+          "t0"
+        ],
+        "Anthropic": [
+          "core"
+        ]
+      }
     }
   },
   "modeler_blessing": [],
   "coverage": {
     "python ChatBackend/JevBackend": "covered: seal (message structure included), digests (K1 X1-X3); check_manifest and assert_session (K1 X4-X5) cover the chat entries of this manifest only",
     "jev (typesafe/jev-1.13)": "NOT in this manifest: a declared condition (decisions API, no sampling parameters); check_manifest and assert_session do not cover it; the K2 preflight records its digests",
-    "node makeChatBackend strictProfile": "request parameters match the Python ChatBackend (tests/test_request_parity_py_node.py, K1 X6) and the profile VALUES are range-checked; NO endpoint-snapshot check, NO supported_parameters check and NO seal on the node side; it does NOT implement the call-identity-v1-int31 seed rule and refuses those profiles (fail-closed). Since AC-G1 item 4 every seeded chat entry is on that rule, so the manifest entries inside the parity check are exactly the unseeded claude-haiku-4.5 core and t0 entries (the test asserts that set), plus the test's synthetic profiles, which exercise the call-identity-v1 seed path; every seeded entry is Python only",
+    "node makeChatBackend strictProfile": "request parameters match the Python ChatBackend (tests/test_request_parity_py_node.py, K1 X6) and the profile VALUES are range-checked; NO endpoint-snapshot check, NO supported_parameters check and NO seal on the node side; it does NOT implement the call-identity-v1-int31 seed rule and refuses those profiles (fail-closed). Since AC-G1 item 4 every seeded chat entry is on that rule, so the manifest entries inside the parity check are exactly the unseeded claude-haiku-4.5 core and t0 entries and the unseeded claude-haiku-5.5 core entry (the test asserts that set), plus the test's synthetic profiles, which exercise the call-identity-v1 seed path; every seeded entry is Python only",
     "node battery default path": "NOT covered: frozen byte-identical for battery reproducibility (golden test)",
     "declared_outside": [
       {"slug": "typesafe/jev-1.13", "backend": "jev", "conditions": ["core"]}

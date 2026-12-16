@@ -151,7 +151,8 @@ INT31 = {"rule": "call-identity-v1-int31"}
 # AC-G1 item 4: every seeded chat entry is on the int31 rule, which Node strictProfile refuses, so the manifest entries
 # inside this parity check are exactly the unseeded ones. Asserted (test_the_covered_manifest_set_is_exact) so that the
 # manifest part of the check can never silently become empty or change.
-COVERED = {"claude-haiku-4.5/core", "claude-haiku-4.5/t0"}
+COVERED = {"claude-haiku-4.5/core", "claude-haiku-4.5/t0",
+           "claude-haiku-5.5/core"}             # post-1.4.0: unseeded too (R12), core only
 
 
 def _cases():
