@@ -266,6 +266,7 @@ def run_wave(*, model: str, wave: str, dry_run: bool, out_dir: pathlib.Path, rec
                             seed=seed, programs={TRADER0: provider}, runner=runner, opportunity=cell["opportunity"],
                             values="real", scope="run", program_source=program_source, launcher=launcher,
                             launcher_result_path=split_deny_path if launcher == "on" else None,
+                            g2_clearance_path=records / G2_REL,
                             grid_only_orders=False)
                         period_recs = m.run_exp3_periods(EXP2_PERIODS)
                         ledger_recs, ledger_ok = m.ledger.records(), m.ledger_ok()
