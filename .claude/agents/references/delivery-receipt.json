@@ -1,11 +1,11 @@
 {
   "artifact_type": "delivery-receipt",
   "receipt_schema_version": "1.0",
-  "delivered_at": "2026-12-15T23:21:32Z",
+  "delivered_at": "2026-12-16T10:22:06Z",
   "project_name": "baseAgent",
   "framework": "claude",
-  "manifest_fingerprint": "6fe1fa4d6d115a31",
+  "manifest_fingerprint": "17f565acc5df639f",
   "fingerprint_algo_version": 2,
   "output_dir": ".claude/agents",
-  "agentteams_version": "1.6.0"
+  "agentteams_version": "1.6.1"
 }
