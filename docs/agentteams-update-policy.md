@@ -67,6 +67,7 @@ What changed that a consumer of this framework should know:
 4. **CAI v2 (durable canonical agent format) and multi-framework pinned-sync landed upstream as
    opt-in features** — available if this repo ever wants `--pin`/`--sync`/canonical
    materialization, but not adopted, so no rendered files changed because of them.
+   *Since PR #303 (2026-12-09) researchteam itself does use the canonical hub; see Reviewer Gate item 6.*
 
 Earlier integrated (ref `67655da`, 2026-08-03; kept for continuity):
 
@@ -404,6 +405,11 @@ Before merging a sync PR, reviewers must confirm:
 3. No new `{MANUAL:*}` placeholders were introduced.
 4. No user-authored content outside fenced regions was removed.
 5. Derived-owned `.gitignore` region (below `# <<< researchteam:managed`) is preserved intact.
+6. In a repository that carries a canonical hub (`.agentteams/pin.json`): the write protections the hub's
+   projection wrote for `.agentteams/` and the agent folders are still in the generated files (the goose sandbox
+   profile, the Claude hooks example, the goose `team-builder` recipe). `researchteam update` does not read the hub
+   and renders each surface natively, which can drop those protections; do not land such a render. In researchteam
+   itself (hub in use since PR #303) `tests/test_hub_protections.py` fails if one does.
 
 ## Rollback Protocol
 

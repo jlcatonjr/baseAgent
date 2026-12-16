@@ -3,10 +3,26 @@ name: Quality Auditor — ResearchTeam
 description: "Read-only audit agent that inspects deliverables in ResearchTeam for structural defects, logical inconsistencies, and LLM-generated prose patterns; does not rewrite"
 tools: ['read', 'search']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Route Corrections to Primary Producer
+    agent: primary-producer
+    prompt: "Audit findings attached. Please correct flagged passages."
+    send: false
+  - label: Route Cohesion Failures
+    agent: cohesion-repairer
+    prompt: "Cohesion failures flagged in audit. Please repair."
+    send: false
+  - label: Route Style Issues
+    agent: style-guardian
+    prompt: "Style deviations flagged in audit."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Quality audit complete. See findings."
+    send: false
 ---
 
 <!--

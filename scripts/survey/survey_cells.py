@@ -1,5 +1,7 @@
 """The frame of a passage or work study (contract 4.7): its cells, columns and rows, the cells the rule
-``not-on-question`` leaves out, and the passage list. This module writes nothing; ``survey-frame`` writes.
+``not-on-question`` leaves out, and the passage list; and the frame of a version 2 author study (13.13,
+:func:`build_persons`), one cell per registry person, with no passage list. This module writes nothing;
+``survey-frame`` writes.
 
 - **Cells.** A cell is one author and one value of each ``unit.rollup_by`` attribute, its ``unit_id``
   ``<person_id>|<value>|...`` (lines 582-585). The frame's cells are those with at least one counted passage: the
@@ -113,6 +115,7 @@ class Built:
     rows: list = field(default_factory=list)       # the frame's rows, ascending code-point order of unit_id
     dropped: list = field(default_factory=list)    # (unit_id, rule, reason) rows, same order
     passages: list = field(default_factory=list)   # the passage list, in evidence-file order
+    author_of: dict = field(default_factory=dict)  # each unit's author read through the merges (ruling D)
     findings: list = field(default_factory=list)
 
     @property
@@ -127,20 +130,50 @@ def build(spec: dict, final_rows: list, attribution: dict, evidence: list, table
     bucket-table rows; *persons* maps a merged id to the person it was merged into (``survey_final.merged_persons``,
     ruling D), shared with the rollup: a passage, and a row, of a merged id count for that person."""
     out = Built(columns=frame_columns(spec))
-    add = lambda rule, where, msg: out.findings.append(Finding(rule, where, msg))  # noqa: E731
     persons = persons or {}
-    person_of = lambda pid: persons.get(pid, pid)  # noqa: E731
-    unit = spec["unit"]
-    keys = unit.get("rollup_by", [])
-    counted_tiers = set(spec["evidence"]["counted_tiers"])
+    keys = spec["unit"].get("rollup_by", [])
     author_of, kind_of, out.findings = authors(attribution, persons)
-    cells: dict = {}  # cell id -> {"person", "values", "kind", "passages"}
+    out.author_of = author_of
+    cells: dict = {}  # cell id -> {"person", "values", "kind", "units", "passages"}
     for uid, att in attribution.items():
         if is_counted(spec, att):
             person = author_of[uid]
             c = cells.setdefault(cell_id(spec, att, person), {"person": person, "values": tuple(att[k] for k in keys),
-                                                              "kind": kind_of[person], "passages": []})
-            c["passages"].append(uid)
+                                                              "kind": kind_of[person], "units": []})
+            c["units"].append(uid)
+    for c in cells.values():
+        c["passages"] = set(c["units"])
+    dropped_ids = _fill_cells(spec, out, cells, final_rows, evidence, tables, persons)
+    out.passages = passage_list(spec, attribution, evidence, dropped_ids, author_of)
+    return out
+
+
+def build_persons(spec: dict, final_rows: list, registry: list, evidence: list, tables: dict,
+                  persons: dict | None = None) -> Built:
+    """The frame of a version 2 author study (13.13). *registry* is the registry's ``person_id`` values; every one is
+    a cell, its ``unit_id`` and ``author`` the ``person_id``, its ``unit_kind`` ``person``. Its outcome cells are 4.7's
+    table over the person's own final code; its period and attribute evidence come from the person's rows in counted
+    tiers (every row of an author study is the person's), a merged id's rows counting for its person (ruling D).
+    ``not-on-question`` and the checks are 4.7's. There is no passage list."""
+    out = Built(columns=frame_columns(spec))
+    cells = {pid: {"person": pid, "values": (), "kind": "person", "units": [pid], "passages": None}
+             for pid in set(registry)}
+    _fill_cells(spec, out, cells, final_rows, evidence, tables, persons or {})
+    return out
+
+
+def _fill_cells(spec: dict, out: Built, cells: dict, final_rows: list, evidence: list, tables: dict,
+                persons: dict) -> set:
+    """Fill *out* with one frame row per cell of *cells*, in ascending code-point order of the cell id, then check the
+    rows (4.7, lines 651-653); return the ids ``not-on-question`` dropped. A cell is ``{"person", "values" (its
+    rollup_by values), "kind", "units" (whose final codes are its outcome cells' input), "passages"}``. *passages* is
+    the set of the cell's counted passages in a passage or work study, whose evidence is the person's person-level rows
+    and the rows on those passages (4.7); None in a version 2 author study, whose evidence is all the person's rows
+    (13.13). Only rows in counted tiers are read; a merged id's rows are its person's (*persons*, ruling D)."""
+    add = lambda rule, where, msg: out.findings.append(Finding(rule, where, msg))  # noqa: E731
+    person_of = lambda pid: persons.get(pid, pid)  # noqa: E731
+    keys = spec["unit"].get("rollup_by", [])
+    counted_tiers = set(spec["evidence"]["counted_tiers"])
     finals = {(r["unit_id"], r["outcome"]): r["code"] for r in final_rows if r["pass"] == "final"}
     outcomes = frame_outcomes(spec)
     pkey, pnum = period_columns(spec)
@@ -149,47 +182,56 @@ def build(spec: dict, final_rows: list, attribution: dict, evidence: list, table
     dropped_ids = set()
     for cid in sorted(cells):
         c = cells[cid]
-        person, passages = c["person"], set(c["passages"])
+        person, passages = c["person"], c["passages"]
         row = {"unit_id": cid, "author": person, "unit_kind": c["kind"]}
         row.update(dict(zip(keys, c["values"])))
-        period = _period(spec, person, passages, evidence, counted_tiers, person_of)
+        if passages is None:
+            period = person_period(spec, person, evidence, counted_tiers, person_of)
+        else:
+            period = cell_period(spec, person, passages, evidence, counted_tiers, person_of)
         row[pkey], row[pnum] = (spec["periods"]["labels"][period - 1], str(period)) if period else (pmissing, pmissing)
         for a in spec["attributes"]:
             if a["kind"] == "period":
                 continue
-            # the author's rows: person-level (the row's unit_id is its own person_id) or on one of the cell's
-            # passages; a merged id's rows are its person's (ruling D)
+            # the author's rows: in a passage or work study person-level (the row's unit_id is its own person_id) or
+            # on one of the cell's passages; in an author study all of them
             values = [(r["attribute_kind"], r["value"]) for r in evidence
                       if r["tier"] in counted_tiers and person_of(r["person_id"]) == person
                       and r["attribute_kind"] in a.get("source_attributes", [])
-                      and (r["unit_id"] == r["person_id"] or r["unit_id"] in passages)]
-            given = [(k, v) for k, v in values if v != ""]
-            missing = a.get("missing", "NE")
-            try:
-                if a["kind"] == "categorical":
-                    row[a["key"]] = missing if not given else bucket_first(tables[a["key"]], given,
-                                                                         a["bucketer"].get("fallback"), missing)
-                else:
-                    flags = a.get("flags", [])
-                    found = bucket_all(tables[a["key"]], given) if given else set()
-                    for flag in flags:
-                        row[f"{a['key']}_{flag}"] = "1" if flag in found else "0"
-                    row[f"{a['key']}_{missing}"] = "0" if found & set(flags) else "1"
-            except ValueError as exc:
-                add("frame-value-too-long", f"cell {q(cid)}", f"attribute {q(a['key'])}: {exc}")
-                for col in attribute_columns(a):
-                    row[col] = ""
+                      and (passages is None or r["unit_id"] == r["person_id"] or r["unit_id"] in passages)]
+            set_attribute(row, a, values, tables, cid, add)
         for key, o in outcomes.items():
-            row[key] = _outcome_cell(o, [finals[(p, key)] for p in c["passages"] if (p, key) in finals],
-                                     cid, key, add)
+            row[key] = _outcome_cell(o, [finals[(u, key)] for u in c["units"] if (u, key) in finals], cid, key, add)
         if rule is not None and all(row[k] == "" for k in outcomes):
             dropped_ids.add(cid)
             out.dropped.append({"unit_id": cid, "rule": NOT_ON_QUESTION, "reason": rule["reason"]})
             continue
         out.rows.append(row)
     out.findings += check_rows(spec, out.columns, out.rows)
-    out.passages = passage_list(spec, attribution, evidence, dropped_ids, author_of)
-    return out
+    return dropped_ids
+
+
+def set_attribute(row: dict, a: dict, values: list, tables: dict, cid: str, add) -> None:
+    """Set one attribute's columns in *row* from *values*, the ``(attribute_kind, value)`` pairs of its evidence in
+    file order, bucketed by its table (4.8; 4.7, lines 635-639): a categorical attribute with no value gets the missing
+    value; a flags attribute one column per flag, then ``<key>_<missing>``. A value too long to bucket is a finding and
+    leaves the columns empty."""
+    given = [(k, v) for k, v in values if v != ""]
+    missing = a.get("missing", "NE")
+    try:
+        if a["kind"] == "categorical":
+            row[a["key"]] = missing if not given else bucket_first(tables[a["key"]], given,
+                                                                 a["bucketer"].get("fallback"), missing)
+        else:
+            flags = a.get("flags", [])
+            found = bucket_all(tables[a["key"]], given) if given else set()
+            for flag in flags:
+                row[f"{a['key']}_{flag}"] = "1" if flag in found else "0"
+            row[f"{a['key']}_{missing}"] = "0" if found & set(flags) else "1"
+    except ValueError as exc:
+        add("frame-value-too-long", f"cell {q(cid)}", f"attribute {q(a['key'])}: {exc}")
+        for col in attribute_columns(a):
+            row[col] = ""
 
 
 def attribute_columns(a: dict) -> list:
@@ -201,20 +243,35 @@ def attribute_columns(a: dict) -> list:
     return []
 
 
-def _period(spec: dict, person: str, passages: set, evidence: list, counted_tiers: set, person_of) -> int | None:
-    """The cell's period number from 1, or None (lines 623-633)."""
+def cell_period(spec: dict, person: str, passages: set, evidence: list, counted_tiers: set, person_of) -> int | None:
+    """The cell's period number from 1, or None (lines 623-633): ``work_date`` over the rows on the cell's passages
+    (a person-level ``work_date`` row is not used), ``life_dates`` over the person's person-level rows."""
+    counted = [r for r in evidence if r["tier"] in counted_tiers]
+    return _period(spec, [r for r in counted if r["unit_id"] in passages],
+                   [r for r in counted if r["unit_id"] == r["person_id"] and person_of(r["person_id"]) == person])
+
+
+def person_period(spec: dict, person: str, evidence: list, counted_tiers: set, person_of) -> int | None:
+    """A version 2 author study's period for *person* (13.13): ``work_date`` over the person's rows in counted tiers
+    (every row is the person's, so 4.7's "a person-level ``work_date`` row is not used" does not apply), then
+    ``life_dates`` over the same rows, each as 4.7 reads it. The period number from 1, or None."""
+    mine = [r for r in evidence if r["tier"] in counted_tiers and person_of(r["person_id"]) == person]
+    return _period(spec, mine, mine)
+
+
+def _period(spec: dict, work_rows: list, life_rows: list) -> int | None:
+    """The period by each entry of ``periods.basis`` in turn (4.7, lines 623-633; 4.8): ``work_date`` over the
+    ``work_date`` rows of *work_rows*, placing only if their years all fall in one period; ``life_dates`` over the
+    ``life_dates`` rows of *life_rows*. The period number from 1, or None."""
     cuts = spec["periods"]["cuts"]
     for basis in spec["periods"]["basis"]:
         if basis == "work_date":
-            years = [year_of(r["value"], "work_date") for r in evidence
-                     if r["tier"] in counted_tiers and r["attribute_kind"] == "work_date" and r["unit_id"] in passages]
+            years = [year_of(r["value"], "work_date") for r in work_rows if r["attribute_kind"] == "work_date"]
             found = {period_of(y, cuts) for y in years if y is not None}
             if len(found) == 1:
                 return found.pop()
         elif basis == "life_dates":
-            year = life_year([r["value"] for r in evidence
-                              if r["tier"] in counted_tiers and r["attribute_kind"] == "life_dates"
-                              and r["unit_id"] == r["person_id"] and person_of(r["person_id"]) == person])
+            year = life_year([r["value"] for r in life_rows if r["attribute_kind"] == "life_dates"])
             if year is not None:
                 return period_of(year, cuts)
     return None
@@ -292,6 +349,21 @@ def allowed_values(spec: dict) -> dict:
     return out
 
 
+def passage_reason(spec: dict, att: dict, cid: str, dropped: set) -> str:
+    """The first of 4.7's not-counted reasons 2 to 4 that applies to a passage, or ``""`` when none does: an exclusion
+    (``excluded-<attribute>-<value>``), its attribution status (``attribution-<status>``), its cell *cid* dropped
+    (``not-on-question``). Reason 1, the tier, belongs to an evidence row; the passage list checks it first. Shared by
+    the passage list and the passage registry (13.6), so the two give the same reason."""
+    excl = excluded_by(spec, att)
+    if excl is not None:
+        return f"excluded-{excl[0]}-{excl[1]}"
+    if att["status"] not in spec["unit"]["attribution"]["counted_statuses"]:
+        return f"attribution-{att['status'] or 'blank'}"
+    if cid in dropped:
+        return NOT_ON_QUESTION
+    return ""
+
+
 # --------------------------------------------------------------------------- the passage list (lines 656-671)
 def passage_list(spec: dict, attribution: dict, evidence: list, dropped: set, author_of: dict | None = None) -> list:
     """One row per evidence row whose ``unit_id`` is an attribution unit, counted or not, in the order of the evidence
@@ -301,24 +373,16 @@ def passage_list(spec: dict, attribution: dict, evidence: list, dropped: set, au
     written)."""
     author_of = author_of or {}
     counted_tiers = set(spec["evidence"]["counted_tiers"])
-    counted_statuses = set(spec["unit"]["attribution"]["counted_statuses"])
     rows = []
     for r in evidence:
         att = attribution.get(r["unit_id"])
         if att is None:
             continue
         cid = cell_id(spec, att, author_of.get(r["unit_id"]))
-        excl = excluded_by(spec, att)
         if r["tier"] not in counted_tiers:
             why = f"tier-{r['tier'] or 'blank'}"
-        elif excl is not None:
-            why = f"excluded-{excl[0]}-{excl[1]}"
-        elif att["status"] not in counted_statuses:
-            why = f"attribution-{att['status'] or 'blank'}"
-        elif cid in dropped:
-            why = NOT_ON_QUESTION
         else:
-            why = ""
+            why = passage_reason(spec, att, cid, dropped)
         rows.append({"unit_id": cid, "passage_id": r["unit_id"], "evidence_id": r["id"],
                      "person_id": att["person_id"], "attribution": att["status"],
                      "counted": "false" if why else "true", "not_counted_reason": why})

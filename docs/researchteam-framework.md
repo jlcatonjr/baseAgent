@@ -16,16 +16,16 @@ touching your research content.
 
 ```bash
 # base CLI only — layer-2 file sync, no agent regeneration
-pip install "researchteam @ git+https://github.com/jlcatonjr/researchteam.git@v1.4.2"
+pip install "researchteam @ git+https://github.com/jlcatonjr/researchteam.git@v1.6.0"
 
 # recommended — pulls agentteams in, enabling the layer-1 (agent-team) pass
-pip install "researchteam[update] @ git+https://github.com/jlcatonjr/researchteam.git@v1.4.2"
+pip install "researchteam[update] @ git+https://github.com/jlcatonjr/researchteam.git@v1.6.0"
 
 # adds agentteams' research extra (web search, curated-source rating, claim verification)
-pip install "researchteam[research] @ git+https://github.com/jlcatonjr/researchteam.git@v1.4.2"
+pip install "researchteam[research] @ git+https://github.com/jlcatonjr/researchteam.git@v1.6.0"
 ```
 
-These install the signed `v1.4.0` tag, the newest stable release (the 1.4 line, which pins agentteams `v1.4.0`).
+These install the signed `v1.6.0` tag, the newest stable release (the 1.6 line, which pins agentteams `v1.6.0`).
 A repository on an older line installs that line's newest tag instead (`v1.2.N`, `v1.1.N` or `v1.0.N`). For a verified install (a separate checkout of the tag, its
 signature checked with repository config neutralised), see researchteam `docs/CONTRIBUTING.md`, "Using researchteam".
 
@@ -61,7 +61,7 @@ researchteam never edits `settings.json`). `researchteam doctor` reports both.
 | `researchteam materialize [--yes] [--dry-run] [--copilot-only] [--adopt-orphans] [--discard-user-regions] [--no-codex]` | Re-render the agent team on every surface (copilot-vscode plus native claude/goose teams) from `brief.json` after a domain/identity change (cleared `--overwrite` pass per surface), then re-personalize the identity files. |
 | `researchteam update [--yes] [--dry-run] [--layer2-only] [--layer1-only] [--ref REF] [--accept-upstream PATH] [--no-codex]` | Sync framework files from upstream, then merge agent infrastructure: copilot-vscode, then each native claude/goose surface the instance already carries (merge mode, never overwrite), then Codex (native, orchestrator-only; refused otherwise; `--no-codex` leaves Codex unchanged). |
 | `researchteam status` | Show marker info and CLI version. |
-| `researchteam doctor [--drift]` | Diagnose the researchteam ↔ agentteams toolchain, the toolchain pin, the term index (its gate, hooks and CI) and frozen fences; `--drift` also checks seeded files and bridges (see *Drift report*). |
+| `researchteam doctor [--drift]` | Diagnose the researchteam ↔ agentteams toolchain, the toolchain pin, the term index (its gate, hooks and CI), frozen fences and the agentteams version of each agent surface; `--drift` also checks seeded files and bridges (see *Drift report*). |
 
 ## The two-layer update model
 
@@ -277,6 +277,35 @@ This is a contract shared with agentteams 1.0.x, so both tools read the key the 
   exit, including a failed run. If an unfrozen render wrote a frozen `AGENTS.md`, its earlier bytes are restored. Any
   other change under a frozen path fails the run closed: exit 1, and the autosync opens no PR. `doctor` reports
   the frozen set and any pending unfreeze.
+- **A killed run is recovered or refused.** Before the render, a frozen `AGENTS.md` is also saved to
+  `<git-dir>/researchteam/frozen-agents-md.json` (the worktree's own git directory; never the working tree; outside
+  git only the in-memory copy exists). SIGTERM and SIGHUP restore as a failed run does; on success the snapshot is
+  removed. If a run is killed outright, the next run, before rendering:
+  - removes the snapshot when `AGENTS.md` already holds the frozen bytes;
+  - restores the frozen bytes (atomically, keeping the file mode) and says so in one line when either (A) the
+    killed run had recorded the hash of what its render left and `AGENTS.md` has exactly that hash, or (B) no hash
+    was recorded and `AGENTS.md`'s inode change time (ctime, which every write or `utime` moves and user tools
+    cannot set) lies between the run's start (less 1 s) and the snapshot's last heartbeat plus 2 s;
+  - otherwise refuses and changes nothing: an `AGENTS.md` changed after that window (or whose change time lies
+    before it), missing, or not a regular file; a snapshot that is corrupt, over 64 MiB, a symlink, not owned by the
+    current user, or group- or other-writable (or such a folder; ownership and mode are checked again on the opened
+    file); rule B on Windows (ctime there is a creation time) or when the clock reads earlier than the heartbeat.
+    Every refusal ends with the two ways to resolve it and "Nothing was changed.", and starts with "dry run:" under
+    `--dry-run`;
+  - when `AGENTS.md` is no longer frozen and differs from the snapshot, leaves the file as it is, marks the snapshot
+    stale (rewritten atomically, mode 0600, `original_b64` kept for manual recovery) and says so on stderr, naming
+    the snapshot to delete when it is no longer needed; if the snapshot cannot be marked, the run refuses. A stale
+    snapshot is never applied automatically: if `AGENTS.md` is frozen again later, the snapshot is removed when the
+    file holds its original bytes and otherwise the run refuses (rules A and B are not consulted), so a re-freeze
+    never undoes the unfreeze. `--dry-run` writes nothing and says a real run would mark the snapshot stale.
+  `--dry-run` says in one line what it would do (remove, restore or refuse), writes nothing, still exits non-zero
+  when a real run would refuse, and writes no snapshot of its own. Remaining risk: an edit saved within about 2 s
+  of a hard kill (SIGKILL, power loss) falls inside the window and can be overwritten by the restore. To resolve a
+  refusal, delete the snapshot (keeps `AGENTS.md` as it is), or write its `original_b64` field back into
+  `AGENTS.md` and then delete it. The restore and recovery notes go to stderr. Recording the rendered hash is best
+  effort: if it fails, the restore still runs, and the snapshot is removed only after the restore succeeds. The
+  snapshot and its heartbeat start last; a failure or signal while starting stops the heartbeat and removes the
+  snapshot just written.
 - **Unfreezing is constraint-relaxing.** researchteam records the set it honoured in `.researchteam`. A surface that
   was frozen counts as being unfrozen when it is missing from `brief.json`. "Was frozen" means recorded in
   `.researchteam`, or listed at git HEAD in `brief.json` or `.researchteam`. researchteam renders into it again only
@@ -383,6 +412,11 @@ it:
 
   `section` is `<file>:<fence>`, exactly as the report prints it.
   The file turns warnings into OKs, so review changes to it as you would a security change.
+- **Surface versions.** `doctor` reads `agentteams_version` from `references/build-log.json` in each agent
+  surface present (`.github/agents`, `.claude/agents`, `.agents/agents`, `.goose/recipes`, `.codex/agents`,
+  `.grok/agents`, `.agentteams/canonical`) and warns when they differ, naming each version and its surfaces.
+  A frozen surface is listed apart and not compared, and an interop projection log (`origin: "interop"`) is
+  skipped. The check never fails `doctor`.
 - **Toolchain pin.** `doctor` runs `scripts/check_toolchain.py` for its own interpreter (see
   *Pinned toolchain*).
 - **`doctor --drift`** (opt-in, because it needs the network and agentteams):

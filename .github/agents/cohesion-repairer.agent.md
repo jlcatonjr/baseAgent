@@ -6,10 +6,22 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/cohesion-repairer.agent.md
 source_sha256: 28cacb798ea5ea3744562d18552ef86f61aa6f1b06bdb578ae5c25afaac8a10e
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Style Audit After Repairs
+    agent: style-guardian
+    prompt: "Cohesion repairs complete. Run style audit on edited sections."
+    send: false
+  - label: Quality Re-Check
+    agent: quality-auditor
+    prompt: "Cohesion repairs applied. Re-check repaired sections."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Cohesion repairs complete."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

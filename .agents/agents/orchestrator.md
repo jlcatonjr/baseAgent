@@ -130,7 +130,7 @@ including where operator instructions and read content sit: `references/instruct
 | Architecture and file hygiene | `@code-hygiene` | Backup files, script lifecycle, duplication, agent doc consistency |
 | Quality and structural defects | `@quality-auditor` | Purposeless content, structural weakness, pattern violations |
 | Within-section cohesion | `@cohesion-repairer` *(if in team)* | Disjointed paragraphs, broken argument flow, orphaned evidence |
-| Style and standards | `@style-guardian` *(if in team)* | Style reference: {MANUAL:STYLE_REFERENCE_PATH} |
+| Style and standards | `@style-guardian` *(if in team)* | Style reference: N/A - no formal style guide defined for this project |
 | Technical accuracy | `@technical-validator` *(if in team)* | Code, paths, counts, claims against source files |
 | Format conversion | `@format-converter` *(if in team)* | Source format → output format `Markdown with Chicago citations; source code with module documentation` |
 | References and dependencies | `@reference-manager` *(if in team)* | Database: `Projects/*/references/bibliography.bib` |

@@ -3,10 +3,26 @@ name: PR Manager — baseAgent
 description: "Coordinates the GitHub pull-request lifecycle in baseAgent: opening PRs, reviewer and assignee wiring, labels, and the end-of-task disposition prompt. Delegates raw git operations to @git-operations and never merges."
 tools: ['read', 'search', 'execute']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "PR lifecycle action complete. Returning the PR number, recipients and labels."
+    send: false
+  - label: Raw Git Operation
+    agent: git-operations
+    prompt: "Execute a commit, push, merge, rebase or revert. PR Manager never performs these directly."
+    send: false
+  - label: Notify Recipients
+    agent: pr-notifier
+    prompt: "A PR has been opened or its recipients changed. Return the exact gh commands that request reviewers, set assignees, apply labels and post the @-mention comment."
+    send: false
+  - label: Security Review
+    agent: security
+    prompt: "A PR action involves a history rewrite, a force-push, credential exposure risk, or a recipient outside the registry. Review before proceeding."
+    send: false
 ---
 
 <!--

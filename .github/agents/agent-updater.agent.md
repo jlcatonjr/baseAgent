@@ -6,10 +6,26 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/agent-updater.agent.md
 source_sha256: d69e5774ae01ecbf177b41f9913123d2c408502650ff170367542eb3fe23eeb5
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Refactor Agent Docs
+    agent: agent-refactor
+    prompt: "Documentation has been updated. Check for reference extraction opportunities and spec compliance."
+    send: false
+  - label: Run Adversarial Review
+    agent: adversarial
+    prompt: "Documentation has been updated. Challenge the repository change census, docs/API impact decision, and any newly synchronized assumptions before closeout."
+    send: false
+  - label: Run Conflict Audit
+    agent: conflict-auditor
+    prompt: "Documentation has been updated. Run a conflict audit to verify consistency."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Agent documentation has been synchronized with project changes."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

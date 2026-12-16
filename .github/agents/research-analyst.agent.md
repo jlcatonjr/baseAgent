@@ -3,10 +3,22 @@ name: Research Analyst — ResearchTeam
 description: "Orchestrates the optional agentteams[research] runtime library in ResearchTeam — web search, reputable-source rating, and dual-lens claim verification"
 tools: ['read', 'edit', 'search', 'execute']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Technical Validation
+    agent: technical-validator
+    prompt: "Verify factual claims this research produced against the cited evidence."
+    send: false
+  - label: Adversarial Review
+    agent: adversarial
+    prompt: "Challenge the assumptions behind a research finding or a 'survived' verdict."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Research task complete."
+    send: false
 ---
 
 <!--

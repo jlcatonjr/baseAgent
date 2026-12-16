@@ -3,10 +3,18 @@ name: PR Notifier — baseAgent
 description: "Prepares the notification when a PR is opened in baseAgent: the reviewers, assignees, labels and one @-mention comment, as exact gh commands for @pr-manager to run. Recipients come only from CODEOWNERS or the recipient registry. Has no shell."
 tools: ['read', 'search']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to PR Manager
+    agent: pr-manager
+    prompt: "Notification prepared. Returning the PR number, the recipients, any skipped, and the exact gh commands to run."
+    send: false
+  - label: Security Review
+    agent: security
+    prompt: "A requested recipient is not in CODEOWNERS or the recipient registry. Validate before notifying."
+    send: false
 ---
 
 <!--

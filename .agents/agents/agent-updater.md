@@ -51,7 +51,7 @@ Use `references/github-workflows-merge.reference.md` when repository updates inv
 |---------------------|-----------------|
 | `Projects/*` | `@conflict-auditor`, `@primary-producer`, `@style-guardian`, `@navigator` |
 | `Projects/*/references/bibliography.bib` | `@reference-manager`, `@primary-producer`, `@conflict-auditor`, `@navigator`, `@cleanup` |
-| `{MANUAL:STYLE_REFERENCE_PATH}` | `@style-guardian`, `@cleanup` |
+| `N/A - no formal style guide defined for this project` | `@style-guardian`, `@cleanup` |
 | `.agents/agents/references/*` | All agents that reference that file |
 | `.github/workflows/*` | `@technical-validator`, `@orchestrator` (release/process docs impact) |
 | `copilot-instructions.md` | All agents |
@@ -135,7 +135,7 @@ For batch runs across multiple repos, use `batch_update.py` (or an equivalent sc
 
 **Pre-run security assertion** — Before executing any batch run, assert in the run log or script output: (a) backup will be created for each target, (b) `--update --merge` (never `--update --overwrite`) will be used, (c) operator has reviewed the dry-run output. This satisfies the Rule S-2 Infrastructure Exception Pathway conditions required by `@security`.
 
-**No batch commit until the operator has reviewed the results CSV and all WARN entries.**
+**Single upfront approval default (multi-repository / mass / wave operator scripts)** — Multi-repository and wave update operator scripts default to a **single upfront operator confirmation** covering the full wave (render + commit + push + PR creation on update branches) for clean `OK` targets, rather than prompting per repository or per phase. Existing guardrails remain in effect per `references/sandbox-handoff.reference.md` §3: agent-session refusal, interactive TTY, fail-closed input/SHA-256/CLI version verification before the confirmation prompt, holding `WARN`/`REVIEW` or `ERROR` targets for operator review of the results CSV and deleted lines, and separate live operator approval per merge into `main` or `release/*`.
 
 ## Update Compatibility Infrastructure Maintenance
 

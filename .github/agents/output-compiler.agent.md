@@ -6,10 +6,22 @@ bridge: copilot-vscode-to-claude
 effort: medium
 source: .github/agents/output-compiler.agent.md
 source_sha256: 07897818bf0566f3fd551cd2ac70b81de798701fb6538226c566b3e2ec190cb2
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Convert Missing Components
+    agent: format-converter
+    prompt: "Component needs conversion before assembly. Convert first."
+    send: false
+  - label: Validate Technical Accuracy
+    agent: technical-validator
+    prompt: "Validate technical accuracy before final assembly."
+    send: false
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Final output assembly complete."
+    send: false
 ---
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->

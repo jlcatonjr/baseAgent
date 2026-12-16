@@ -65,6 +65,19 @@ exits 2 and prints no PASS, and a project that cites sources with no `.bib` foun
 | `DEFECT` | `[DUP]` `[META]` `[LINK]` `[REFURL]` `[NOBIB]` | duplicate key; entry with no title, or no author **and** no editor; entry with **no source link** (no `url` and no `doi`); a **reference-list entry that embeds no URL** (the link in the `.bib` must also appear in the end-of-document entry); deliverables that **cite sources but have no `.bib`** to check them against | blocks (exit 1); `CITATION_INTEGRITY_ADVISORY=1` downgrades to exit 0 |
 | `NEEDS-REVIEW` | `[CU]` `[RM]` `[PE]` `[META]` `[URL]` `[DOI]` `[STRUCT]` | in-text cite with no backing; `## References` entry absent from `.bib`; uncited entry; missing year; malformed-looking locator; missing reference list, or no `.bib` when nothing is cited | advisory only — never changes the exit code |
 
+What the advisory matchers read as a citation, for `[CU]`, `[RM]` and `[PE]`: author-date groups with one
+or more authors (`(Example 2001)`, `(Example and Sample 2001)`, `(Example & Sample 2001)`,
+`(Example, Sample, and Other 2001)`, `(Example et al. 2001)`, and the narrative forms `Example et al. (2001)`
+and `Example (2001)` at the start of a line), every author named in such a group, surnames with non-ASCII
+letters (`Künsch`, `Ørsted`), reference-list entries with or without a bullet or number, and Pandoc keys
+(`[@key]`, `[see @key, p. 3]`, `@key`), which mark the entry with exactly that key as cited. The results do not
+depend on the locale. Only the project's top-level deliverables are read; set
+`CITATION_INTEGRITY_SUBDIR_CITES=1` to let `.md` files in its subdirectories also count as citing an entry for
+`[PE]`. That reading skips the project's `references/` and every directory the project search skips
+(`.agentteams-backups`, `.git`, `plans`, `JSModules`, `cssfiles`, `node_modules`), so a backup copy cannot mark an
+entry cited. These wider matchers never feed a `DEFECT`: `[NOBIB]` and `[REFURL]` keep their own
+matching, so a change in what counts as cited cannot change what blocks.
+
 The detector is a **stateless stdout scanner**: it does not write `conflict-log.csv`. Its code tags
 map onto the `@conflict-auditor` taxonomy so consolidation is mechanical — `[CU]→CU`, `[RM]→RM`,
 `[PE]→PE`, and a `[CU]`/`[RM]` that a human confirms as a real unsupported claim escalates to `FU`

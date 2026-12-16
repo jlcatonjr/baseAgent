@@ -7,10 +7,23 @@ that project had its S0 and S5 gates signed and had run a stage that writes evid
 ruling, 2026-11-21: enumeration alone was not enough). What the freeze changed is listed in section 12.
 Open point 1 (the per-study log's folder and the HALT rule, 6.2) was settled on 2026-11-24; nothing version 1
 fixed was changed.
-From here a change to a shape, rule or command is a new version of this contract, not an edit. No survey
-tool is implemented in researchteam yet; the bibliography explorer's contract 1.1 (section 10, step 2)
-is, since 2026-11-20. The contract ships in researchteam 1.3.0 (operator ruling, 2026-11-19); the tools are
+From here a change to a shape, rule or command is a new version of this contract, not an edit. The survey
+tools of steps A to D (part 1) and F are implemented, first released in researchteam 1.4.0; steps E, G and H
+are not yet (status note of 2026-12-11; no rule is changed by it). Step G's offline parts `survey-enumerate` (rounds
+recorded by hand and `--closed-list`), `survey-packets` and `survey-quotecheck` are implemented, not yet in a release;
+the query-plan runner, held by operator ruling on 2026-12-12, was released from that hold the same day by the ruling
+"build both in parallel" after its design note merged, and is implemented as `survey-queryplan`, not yet in a release;
+the fetcher, `survey-fetch`, which writes fetch receipts, is implemented as
+`docs/design/survey-fetch-receipts.design-note.md` was ruled on 2026-12-12, not yet in a release (13.10) (status note
+of 2026-12-12; operator rulings: "Offline parts now; fetch as a design note", the runner held, then "build both in
+parallel"; no rule is changed by it). The bibliography explorer's contract 1.1
+(section 10, step 2) is implemented since 2026-11-20. The contract ships in researchteam 1.3.0 (operator ruling, 2026-11-19); the tools are
 planned for the minor release after it (operator ruling, 2026-11-23).
+
+**Version 2: text of 2026-12-11; the survey tools implement 13.1 to 13.4, 13.6, 13.8, 13.10 and 13.13 (13.13 not yet in a release); 13.5's refusal is unchanged (status note; no rule changed).** Section 13 records version 2 (operator rulings,
+2026-12-11) as changes against the numbered sections of version 1. Sections 1 to 12 are version 1's text and
+still govern every study whose `schema_version` is `"1"` or `"0"`. Every point of section 13 is ruled
+(2026-12-11); none is marked "PROPOSED" any longer.
 
 A *position survey* answers a question of the form "what did the people in this frame hold about X, and
 on what evidence". The toolkit is the reusable part of running one: a study specification, the row
@@ -19,7 +32,7 @@ implementation in a derived repository, whose project-specific parts stay there.
 
 Sections: 1 rules; 2 what the toolkit owns; 3 the study specification; 4 row files; 5 plug-ins; 6 gates
 and sign-offs; 7 commands and CI; 8 agents; 9 relation to the bibliography explorer; 10 delivery and
-order of work; 11 open points; 12 what the freeze changed. Bucket tables are 4.8.
+order of work; 11 open points; 12 what the freeze changed; 13 version 2. Bucket tables are 4.8.
 
 ## 1. Rules that hold everywhere
 
@@ -36,7 +49,10 @@ order of work; 11 open points; 12 what the freeze changed. Bucket tables are 4.8
 5. **Deterministic.** The same inputs give byte-identical outputs. Outputs carry no timestamp. A log row
    carries the date its author gives it; a tool does not read the clock to fill one in. Two exceptions: a
    fetch receipt (4.4), whose fetch time is a fact about the fetch, and the date in a sign-off request,
-   which is a field of `agentteams`.
+   which is a field of `agentteams`. The module that writes receipts, `scripts/survey/survey_fetch.py`, is the
+   named exemption for receipts (operator ruling, 2026-12-12). The clock test names two exemptions: it and the
+   query-plan runner's launcher, `scripts/survey/survey_plan_launch.py`, which holds a run's wall-clock limit
+   (section 7). `survey_fetch.py` is also the only survey module that opens a network connection.
 6. **Paths stay in the repository.** A path in the specification is relative to the study's folder, or
    to the repository root when it starts with `repo:`. An absolute path, a `..` segment, or a path that
    resolves outside the repository through a link is an error, in a draft as much as in an active study.
@@ -219,7 +235,8 @@ labels. A level set has at least one level, and each `exclude_from_rollup` list 
   `identity.overrides`, `evidence.receipts`, an outcome's `adjudications`;
 - a plug-in (a reader, a bucketer or the vantage module), a bucket table (4.8), the `vocabulary.forbidden`
   file or the `identity.stop_words` file that is not covered by gate S0 (5.1, 5.3). Coverage is judged on resolved
-  paths (rule 1.6);
+  paths (rule 1.6). (Status note: in a version 2 study S0 must also cover a declared query plan, 13.8, and the
+  `fetch_hosts` allow-list, 13.10);
 - evidence that cites a fetch receipt when `evidence.receipts` is not declared;
 - `evidence.legacy_exceptions` in a study whose `status` is not `legacy`, or naming a file that no gate
   covers;
@@ -458,6 +475,25 @@ candidates is refused and not logged: it found nothing, so it cannot count towar
 | `closed-list` | one round is recorded that went through the whole list |
 | `legacy-unrecorded` | always, and it is allowed only in a `legacy` study: it records that no log was kept |
 
+(Status note, 2026-12-12; no rule changed.) The enumeration log is not signed. `survey-enumerate` checks its form
+and its arithmetic, refuses a `closed-list` row unless the enumeration declares `seeds`, its `candidates` is the
+number of distinct seeds and every id in its `new_ids` is a seed, and refuses any row whose `method` begins
+`query-plan` unless it is a round the query-plan runner recorded. A hand edit that keeps that form is not detected: the log is not tamper-evident, and what it records
+is only as trustworthy as the repository's history of the file.
+
+(Status note, 2026-12-12, the query-plan runner; design note `docs/design/survey-query-plan-runner.design-note.md`,
+ruled that day.) `survey-queryplan` records a round that ran the whole query plan over the corpus. It writes a run
+record beside the log, `<log stem>.<enumeration>.r<round>.query-plan.json`, and one row whose `method` is exactly
+`query-plan plan-sha256:<hex> corpus-sha256:<hex> record-sha256:<hex>`. A row with that prefix is accepted only
+when its `method` matches that pattern in full (64 lower-case hex characters per hash), its record exists at the
+path built from the enumeration's slug and the round number, has the named hash, names the enumeration's
+`query_plan` as its plan, and agrees with the row's hashes, `candidates` and `new_ids`. `exhaustive-corpus` is met
+by such a round whose plan and corpus hashes equal the current plan's and corpus listing's; this is checked for
+consistency, not re-run, and is reported so. A record and row forged together by direct file edit pass that check;
+`survey-queryplan --verify` re-runs the plan and finds them; CI runs it as `--verify --strict` over every study in
+`Projects/` whose enumeration declares a query plan (the `survey sign-off` job of `.github/workflows/tests.yml`). A run with no
+candidates is refused as above: no record, no row, its counts printed only (operator ruling, 2026-12-12).
+
 **Frame-change log** (`frame_rules.change_log`; JSON Lines), one entry per change to the frame:
 
 ```
@@ -484,7 +520,10 @@ reason, wayback, receipt_id`
 without spaces (rule 1.10). `context` is at most about 100 characters each side of the quote, with
 whitespace collapsed. `sha256`, `context` and `wayback` are absent when the fetch failed; `context` is
 absent for a response that is not text; `wayback` is absent when no archive copy was asked for. The fetched
-page itself is cached only in a folder the repository ignores, and is never committed.
+page itself is cached only in a folder the repository ignores, and is never committed. (Status note, 2026-12-12:
+receipts are written by `survey-fetch` (13.10). No cache is kept: the page is held in memory for one fetch and
+discarded, and the receipt's `sha256` is the record (operator ruling Q8a); no archive copy is asked for, so `wayback`
+is always absent (Q6a). No rule is changed by this note.)
 
 **Identity files:**
 
@@ -543,6 +582,9 @@ written. A post-step adds columns to the frame and does nothing else.
   reference implementation). While that gate is blocking and not cleared, the frame build refuses to run
   the step.
 
+What the tool does today, in every version: it does not run post-steps. A study that declares any is refused
+and no frame is written (13.5).
+
 ### 4.6 What every output records
 
 Several rules above say an output "records" something: a gate's state and mode, a plug-in's version, the
@@ -577,7 +619,7 @@ a reader has a **provenance record**:
 The frame is the table an analysis reads: one row per cell, with its background attributes and its
 outcomes. The frame builder writes it from the final codes, the attribution file, the evidence and the
 specification. This section fixes the frame of a passage or work study. An author study's frame is not
-part of version 1, and the frame tool refuses to run in one.
+part of version 1, and the frame tool refuses to run in one (version 2 defines it: 13.13).
 
 **Cells.** A *cell* is one author (a person or a collective) and one value of each attribute in
 `unit.rollup_by`. Its `unit_id` is `<person_id>|<value>|...`, in the order `rollup_by` gives; with no
@@ -779,6 +821,17 @@ corpus refuses to run when it is not declared; there is no default location.
   first project found such spans in its first run and repaired each by hand to a single column.
   Whoever writes a quotation reads it at the locus (section 8); the re-finder does not stand in for that.
 
+**The re-finder's wider comparison.** This paragraph adds to 5.4 and changes no
+sentence above or in rule 1.10. Rule 1.10's fold stays as it is, because receipt ids and quotation hashes are
+computed with it. To decide only whether a quotation occurs at its locus, the re-finder compares with rule 1.10's
+fold first and, where that does not match, with a wider fold: rule 1.10's fold, then the long s (U+017F) made `s`
+(operator ruling, 2026-12-12: the long s is a separate comparison fold), and, not ruled (the tool's choice), `æ` made `ae`, `œ` made `oe`, and the Latin presentation-form ligatures U+FB00 to U+FB06 made `ff`, `fi`, `fl`, `ffi`,
+`ffl`, `st` and `st`. It reports, for each quotation, whether the match needed the wider fold. The wider fold is used
+for nothing else, with one exception (amended by operator ruling, 2026-12-12): the query-plan runner searches each
+locus in the wider fold as a second reading and counts the hits found only there separately, per query and per
+pattern, in its run record. A fetch receipt's `found` stays on rule 1.10's fold. A suspected splice across interleaved columns may be reported beside a quotation that was found;
+a quotation that is not a substring of its locus under one of the two folds is never accepted.
+
 ## 6. Gates and sign-offs
 
 ### 6.1 Gates
@@ -928,15 +981,25 @@ Bridge commands, each taking a project:
 | `survey-registry` | builds the identity registry; lists candidates; applies recorded overrides |
 | `survey-rows` | checks a batch of evidence rows and merges it into the evidence file, renewing the registry's record or refusing where it could not (4.1, 4.4) |
 | `survey-enumerate` | records an enumeration round; reports the stopping rule (needs S0) |
+| `survey-queryplan` | runs an enumeration's query plan over the corpus and records the round (needs S0 to cover and clear the plan); `--verify` re-runs and compares |
 | `survey-packets` | builds blind coding packets for passes A and B (needs S5) |
 | `survey-agreement` | reports agreement between passes A and B |
 | `survey-finalize` | writes final codes, fail-closed (4.2) |
 | `survey-rollup` | rolls final codes up to the author |
-| `survey-frame` | writes the frame of a passage or work study, and its passage list (4.7). It refuses in an author study |
+| `survey-frame` | writes the frame of a passage or work study, and its passage list (4.7). It refuses in a version 1 author study (a version 2 author study's frame: 13.13) |
 | `survey-quotecheck` | re-finds each quotation at its locus or against its fetch receipt |
+| `survey-fetch` | writes the fetch receipts a row cites and lacks; a dry run without `--network`; needs S0 cleared (13.10) |
 
 A later version may add commands. The explorer projection (section 9) and the query-plan runner
-get theirs when those tools are written.
+get theirs when those tools are written. (Status, 2026-12-11: the projection is written, as
+`survey-explorer`, for explorer contract 1.1. Status, 2026-12-12: the query-plan runner is written, as
+`survey-queryplan`, to the design note `docs/design/survey-query-plan-runner.design-note.md` and its rulings of that
+day. It requires gate S0 to be declared, to cover the query plan and to be `CLEARED` in every study version
+(stricter than other gated stages: a `build-only` S0 and a legacy study's undeclared S0 are refused too), and it
+reads the plan's bytes once, checks them against S0's cleared manifest and parses those bytes. Its matching runs in
+a child process under a wall-clock limit held by a separate launcher module, one of the two exemptions the clock test names (the other is `survey_fetch.py`, 13.10)
+(rule 1.5 is otherwise unchanged); a killed run writes nothing. No rule is changed by these notes beyond 4.4's
+status note and 5.4's amendment.)
 
 **CI.** `survey-validate` fails the build on any error. Gate state is *reported* and never fails a pull
 request: an unsigned gate is the normal state while work is being prepared. A malformed manifest or
@@ -973,16 +1036,87 @@ The explorer displays people, evidence and sources; the toolkit produces them. T
   them as they are; they are never folded into `via` or `audit`. A project must take the explorer's
   exporter and component at 1.1 or later before it projects rows that have a `reported` basis: a 1.0
   exporter refuses the columns, and showing a reported statement without saying so would misstate it.
-- **Codes:** the explorer's `codes.csv` is one row per person and code key. It is generated from the rollup, never
+- **Codes:** the explorer's `codes.csv` is one row per person and code key, and, for a study that declares
+  `unit.rollup_by`, per split (9.1, rule 7). It is generated from the rollup, never
   written by hand; `established` is false for the outcome's `missing` value.
 - **Persons:** display names come from the registry, which is also what writes the explorer's
   `persons.csv`.
-- **Passages:** the passage list of 4.7 is what a later explorer contract (1.2, not yet written) is to
-  read in order to show, under a cell, the passages behind it and why any was not counted. Until that
-  contract exists the list is an output with no reader in researchteam, and its columns are fixed here.
+- **Passages:** the passage list of 4.7 is what explorer contract 1.2 reads as `passages.csv` to show, under
+  each piece of evidence, the passages behind it and why any was not counted. Its columns are fixed here;
+  the projection writes it as 9.1, rule 11 says.
 
 The projection is toolkit code: it is written in researchteam with the row tools (section 10, step 5),
 not in each project.
+
+### 9.1 Rules of the projection (operator ruling, 2026-12-11)
+
+The points above leave six things unsaid. The operator ruled them on 2026-12-11, as `survey-explorer`
+implements them for explorer contract 1.1. They add to this section and change nothing above.
+
+1. **`explorer.json` is the project's file.** The projection does not write it. It reads the file from the
+   output folder and lists it among each record's inputs (4.6); a missing file, or one that is not a JSON
+   object, is refused.
+2. **Tiers must agree.** Each tier the study declares must be in the explorer's `vocab.tiers`, with
+   `establishes` equal to whether the study counts that tier. Otherwise the projection refuses
+   (`explorer-tier`, `explorer-tier-establishes`): a mismatch would change what the explorer shows as
+   established.
+3. **Periods are matched by label and years.** A survey period maps to the established explorer period with
+   the same label, whose years must equal the survey's cuts (4.8). A person no year places goes to the
+   explorer's single unestablished period. No match or more than one match, different years, or, when some
+   person is unplaced, no single unestablished period, is refused (`explorer-period`, `explorer-period-years`,
+   `explorer-period-unplaced`). A person's period is worked
+   out by the frame's rule (4.7).
+4. **A merged id's evidence is its person's.** Evidence for an id that the overrides merge is written under
+   the person it was merged into, as the rollup and the frame already count it.
+5. **`mixed` is established.** A rolled-up `mixed` value is written with `established` true, and its
+   `evidence_ids` are the evidence of that person's final rows for the outcome, on counted passages, that
+   hold a level code (NA codes and the missing value left out). For any other established value the ids are
+   those of the same rows whose code is that value; the missing value has none. `<outcome>__types` has no explorer 1.1 column and is
+   not carried.
+6. **The records list gate S5**, the gate of the final codes and the rollup. As for the rollup, the gate's
+   state is recorded and not enforced.
+
+The operator ruled five more on 2026-12-12, which `survey-explorer` implements for explorer contract 1.2.
+They change rule 5's last sentence only in that 1.2's `codes.csv` has `split` and `rollup_rule`.
+
+7. **Split rows (operator ruling, 2026-12-12).** A study that declares `unit.rollup_by` is projected: each
+   rollup row gives one code per outcome, with `split` written as `key=value`; several keys are joined with
+   `;` in the order `unit.rollup_by` declares them. A study without `rollup_by` writes an empty `split`.
+8. **`rollup_rule` (operator ruling, 2026-12-12)** holds the outcome's declared rollup rule name and is
+   written on every rolled-up code row of that outcome, not only on `mixed`.
+9. **A split row's evidence (operator ruling, 2026-12-12)** is rule 5 restricted to that person's counted
+   passages with that split value.
+10. **The attribution map (operator ruling, 2026-12-12).** The study's own statuses (4.3 `status`) are mapped
+    to the explorer's `secure`, `disputed`, `spurious` by `attribution_map` in the project's `explorer.json`
+    (`{ <status>: <one of the three> }`; explorer contract section 3). A stray entry is an error in both tools:
+    a value outside the three is refused (`explorer-attribution-map`), and the map must cover the study's
+    attribution statuses: a declared status (`unit.attribution.statuses`) or a status a written row would
+    carry that the map does not hold is refused (`explorer-attribution-unmapped`), and so is a key that is not
+    a declared status (`explorer-attribution-map-key`).
+    Not ruled; the tool's choice: the map is required wherever `attribution` is written, and identity is not
+    assumed, even for a study whose statuses are already the three values. Not ruled; the tool's choice:
+    without the map no `attribution` is written (`evidence.csv` has no `attribution` column and
+    `passages.csv` is not written), and if a `passages.csv` or its provenance record from an earlier run is
+    in the output folder, the run is refused before any write (`explorer-passages-stale`): the stale file must
+    be removed by the user, and the tool never deletes it.
+11. **Passages, `counted` and merged ids (operator ruling, 2026-12-12).** With the map, the projection writes
+    `passages.csv`: the passage list of 4.7 (its seven columns, as `survey-frame` builds it), with a merged
+    `person_id` written as the person it was merged into, as rule 4 does for evidence, and `attribution`
+    mapped. `evidence.csv` carries `counted` and `not_counted_reason` from the same passage list
+    (`passage_reason`), and `attribution` through the map. The person check is kept, with the projection
+    mapping merged ids. Not ruled; the tool's choice: a person-level row, which the passage list does not
+    list, leaves the three empty; a passage whose author differs from its evidence row's person is refused
+    (`explorer-passage-person`), as the explorer would refuse it; and the frame's refusals (a bucket table
+    that cannot be read, a cell that breaks the frame's checks) apply even without a map, since the passage
+    list is built with the frame. Not ruled by the operator; the tool's fail-closed choice: a split value
+    (rule 7) that contains `;` or `=` is refused before any write (`explorer-split-value`), since the split
+    string could not be read back unambiguously.
+
+Among its other refusals (the command's own description lists them all), the projection refuses, and writes
+nothing, for a version 1 author study (version 2: 13.13), and for an evidence row that
+the explorer would reject (an empty value; neither `source_id` nor `citation`). It also refuses a rollup that
+is not current, a registry person with no `author_kind` (`explorer-person-kind`), and an established code
+with no evidence (`explorer-code-evidence`).
 
 ## 10. Delivery and order of work
 
@@ -1049,12 +1183,17 @@ compared with the text before it merged; its signed gates stay valid.
 Still open:
 
 2. **An author study's frame.** Version 1 fixes the frame of a passage or work study only (4.7).
-3. **Explorer contract 1.2.** The reader of the passage list (section 9).
+   Taken into version 2 (operator ruling, 2026-12-15; 13.13). It stays open for a version 1 study.
+3. **Explorer contract 1.2.** Settled on 2026-12-12: explorer contract 1.2 reads the passage list as
+   `passages.csv` (9.1, rules 7 to 11). What remains open here is only what 9.1 marks "not ruled; the
+   tool's choice". The passage registry (13.6) stays a separate output and is not an explorer input.
 4. **A counted unit with no final code.** The frame writes an empty cell for it, as for "not applicable"
    (4.7). Whether that should stop the build, or be reported apart, is open: a study coded in rounds
    builds frames while some units are not yet coded.
 5. **A checkable engine pin.** A pin file is named inside the opaque `analysis` object, so no toolkit
    check sees it (section 3). A declared field would let the validator require that S6 covers it.
+   Taken into version 2 (operator ruling S7a, 2026-12-11); the field is `engine_pin` (13.4; operator ruling, 2026-12-11).
+   It stays open for a version 1 study.
 6. **Frame rules over cells, plug-in bucketers in a frame, and `merges`.** Version 1 defines only
    `not-on-question` for a passage or work frame, refuses a plug-in bucketer there, and
    carries an outcome's `merges` without saying which tool applies them.
@@ -1115,3 +1254,586 @@ S6 signing and must be taken before any study with another missing value uses th
 - In the frame tool: it writes `NE` wherever 4.7 says "the missing value" of an attribute or the period,
   and ignores a table bucketer's `fallback`, where version 1 reads the attribute's `missing` and the
   declared `fallback`.
+
+## 13. Version 2
+
+**Status: text of 2026-12-11. The survey tools implement 13.1 to 13.4, 13.6, 13.8 and 13.10, not yet in a release; 13.5's
+refusal is unchanged (status note; no rule changed).** Operator rulings of 2026-12-11 (recorded in
+`plans/2026-W50/orthodoxllm-survey-toolkit-completion.plan.md`, fourth and fifth progress entries, and in
+`docs/design/survey-explorer-contract-1.2.design-note.md`, section "Rulings", C7). Each change below is a
+delta against a numbered section of version 1; what this section does not change, version 2 takes from
+sections 1 to 12 as written. Every point below is ruled by the operator: points 1 to 3 on 2026-12-11 (the registry's two attribution fields
+after the consuming team's comments on the draft), points 4 and 5 on 2026-12-12.
+
+What version 2 changes:
+
+| # | Change | Sections | Ruled |
+|---|---|---|---|
+| 1 | A passage-registry output, written by `survey-frame` (13.6) | 2, 4.6, 4.7, 7 | 2026-12-11 (C7) |
+| 2 | Several outcomes may share one adjudications file, guarded (13.3) | 4.2 | 2026-12-11 (S1a) |
+| 3 | A declared, checkable analysis-engine pin, taking up open point 5 (13.4) | 3, 6.1, 11 | 2026-12-11 (S7a) |
+| 4 | Gate S0 must cover a declared query plan (13.8) | 3, 6.1 | 2026-12-12 |
+| 5 | A `fetch_hosts` allow-list, covered by gate S0, for `survey-fetch` (13.10) | 3, 4.4, 6.1, 7 | 2026-12-12 (fetch note Q2) |
+| 6 | An author study's frame, taking up open point 2 (13.13) | 4.2, 4.7, 9 | 2026-12-15 (author-frame note Q1) |
+
+The passage registry is the change that makes this a new version: it is a new survey output, which under
+the rule at the head of this document is not an edit to version 1.
+
+Not in version 2:
+
+- **Running post-steps** (4.5). Ruled deferred on 2026-11-26 and again on 2026-12-11. See 13.5.
+- **Explorer contracts 1.2 and 1.3.** They are the explorer's own contract and version line (section 9), not
+  this one.
+- Open points 3, 4, 6 and 7 are unchanged.
+
+### 13.1 Declaring version 2, and versions side by side
+
+**Ruled (operator, 2026-12-11).** A study declares version 2 with `"schema_version": "2"`. The
+validator accepts `"0"`, `"1"` and `"2"`. `"0"` and `"1"` are read under sections 1 to 12, exactly as now;
+`"2"` is read under sections 1 to 12 with the changes of this section. Anything that writes a new
+specification writes `"2"` once the version 2 tools are released; until then it writes `"1"`.
+
+- Every tool reads each study by its own `schema_version`. One repository may hold version 1 and version 2
+  studies side by side; one study's version changes nothing in how another is read.
+- What version 2 adds is refused in a version 1 study: the key `engine_pin` (13.4) is an unknown key, so an
+  error (section 3); the `--registry` flag of `survey-frame` (13.6) is refused with `passage-registry-version` and
+  nothing is written; each row of a shared adjudications file that belongs to another outcome is `adjudication-outcome`, as in 4.2
+  (13.3).
+- A manifest (6.1) and a provenance record (4.6) carry the study's `schema_version`, as now. A record
+  written for one version is not current for a study of another: the specification is one of its inputs (4.6), and
+  `survey-finalize` and the identity-registry check also compare the record's `schema_version` with the
+  specification's (what the tools do today; not part of the ruling).
+
+### 13.2 Moving a signed version 1 study to version 2
+
+**Ruled (operator, 2026-12-11):** a study moves by editing its own `study.json`, `schema_version` from
+`"1"` (or `"0"`) to `"2"`, plus any version 2 field it takes up (`engine_pin`). No tool rewrites a
+specification. What follows from version 1's own rules, and the operator accepted with the ruling:
+
+- **Every signed gate un-clears.** Every manifest lists the specification first and carries
+  `schema_version` (6.1). Changing the specification changes every gate's manifest hash, so every gate is
+  `UNCLEARED` until the operator signs the new manifests. This is the effect of any edit to `study.json`
+  (compare section 3 on an engine pin kept there).
+- **The signed rows are not altered.** A sign-off holds for exactly the manifest bytes it names (6.2). The
+  old rows stay in the per-study log as the record of what was cleared under version 1; they do not name the
+  new manifests, so they clear nothing after the move. Nothing in this contract requires keeping or removing
+  the old manifest files.
+- **Every output is not built.** The specification is an input of every output, and each record carries the
+  old `schema_version` (4.6). The next stage treats each output as not built and refuses, except in a
+  `draft` study, until the earlier stage runs again under version 2.
+- **The data do not change.** No row shape changes in version 2, so the evidence, attribution, codes and
+  adjudication files carry over byte for byte. A study that wants one shared adjudications file (13.3) makes
+  that edit itself, which changes files its gates cover.
+
+What this text cannot tell: whether the operator wants a lighter path, for example a signed statement that
+two manifests differ only in `schema_version`. Version 1 has none, and this text proposes none.
+
+### 13.3 A shared adjudications file (change to 4.2)
+
+In a version 2 study several outcomes may name the same adjudications file. Two `source.adjudications`
+values name the same file when they resolve to the same place (rule 1.6). For version 2 only, these rules
+replace the sentence of 4.2 "The file is the one the outcome's `source.adjudications` names":
+
+- **Each outcome reads only its own rows**, the rows whose `outcome` is that outcome's `key`. Rows for
+  another outcome that names the same file are not read by this one and are not errors for it.
+- **A row whose `outcome` is not the key of an outcome that names the file is an error**, as the version 1
+  tool already reports it: rule id `adjudication-outcome` (the id is the tool's; 4.2 does not name it). A row for an outcome that is declared but names another adjudications file,
+  or none, is such a row.
+- **Duplicates stay errors**: two rows for the same `unit_id` and `outcome`, rule id
+  `adjudication-duplicate`, as the version 1 tool reports it (4.2 does not name the id).
+- Every other rule of 4.2 on adjudications applies per outcome, to that outcome's rows.
+- **Ruled (operator, 2026-12-11):** the file is checked once, as a whole, against every outcome that
+  names it. A file that fails, fails for each of them, so a shared file is never partly accepted.
+
+In a version 1 study 4.2 is unchanged, and so is the tool: the file belongs to the one outcome that names it,
+and the tool reports every row whose `outcome` is not that outcome's key as `adjudication-outcome`.
+
+### 13.4 A declared engine pin (change to section 3 and 6.1; closes open point 5 for a version 2 study)
+
+**Ruled (operator, 2026-12-11):** the field and its checks. A new optional top-level key of
+`study.json`:
+
+```
+  "engine_pin"?: path                                  // version 2 only; the analysis-engine pin file
+```
+
+- The file's content is the analysis engine's, as now (section 3, operator ruling 2026-11-22). The toolkit
+  does not read or parse it; it checks only where it is and which gate covers it.
+- It is optional. A study that keeps its pin inside `analysis` declares no `engine_pin`, and nothing is
+  checked, as in version 1. `analysis` may also name the same file; the toolkit does not compare the two.
+
+Each of these is an error (the rule id is what the report shows):
+
+| Rule id | Breach |
+|---|---|
+| `engine-pin-path` | the path breaks rule 1.6 |
+| `engine-pin-missing` | the file does not exist, unless `status` is `draft` |
+| `engine-pin-no-s6` | the study declares `engine_pin` but no gate S6 |
+| `engine-pin-uncovered` | gate S6's `covers` does not list the file (judged on resolved paths, rule 1.6) |
+
+**Ruled (operator, 2026-12-11):** another gate may cover the file as well; the validator reports that as a note, not an error, because a pin
+covered by S0 or S5 un-clears that gate at every engine release, which is what the separate file exists to
+avoid (section 3). 6.1's S6 row already names the pin file; version 2 makes that coverage checked.
+
+### 13.5 Post-steps: what the tool does (4.5's definition kept; its "runs each step" not implemented)
+
+Section 4.5 still defines post-steps; version 2 neither removes the definition nor implements it. 4.5's
+sentence "The frame build runs each step" describes the deferred design, not any tool: no version runs a step. For a
+study that declares `frame_rules.post_steps`, `survey-frame` does this, in version 1 and version 2 alike:
+
+- it checks each step's path (rule 1.6; inside the study's folder; no symbolic link; a regular file) and the
+  gates that cover it, and reports `post-step-place`, `post-step-file`, `post-step-uncovered` or `post-step-gate`;
+- where all of those pass, it reports `post-steps-unavailable`: running post-steps is not available;
+- in every case it exits non-zero and writes no frame, passage list, dropped list or passage registry.
+
+A study that needs a frame therefore declares no post-steps. Should a study ever need them, the operator has
+noted that the form to design is a verify-only one. That design is not part of version 2.
+
+### 13.6 The passage registry (new output)
+
+A separate output of `survey-frame`, beside the passage list, read by another team's page build. It has its
+own schema id and version (ruled, C7; the values ruled on 2026-12-11):
+
+- schema id `researchteam.passage-registry`, version `1.0`;
+- JSON Lines, UTF-8: one object per unit of the attribution file (called a passage below), one per line;
+- written only when the command is given `--registry <path>` (the flag's name ruled, 2026-12-11) together with
+  `--passages`; refused in a version 1 study (`passage-registry-version`) and in an author study (in version 2, which
+  has an author study's frame, the registry and the passage list are refused there, 13.13).
+
+**Which passages.** **Ruled (operator, 2026-12-11):** one object for every unit of the attribution
+file (4.3), counted or not, and whether or not any evidence row names it, so that a reader can tell "no such
+passage" from "a passage not counted". The passage list (4.7) has one row per evidence row instead; the two
+are different outputs and neither replaces the other.
+
+**Where its version is carried.** **Ruled (operator, 2026-12-11):** in every object, as the fields
+`schema` and `schema_version`, not in a header record. Reasons: the ruling says one object per passage, and a
+header line would be an object that is not a passage; each line can be read, filtered or split on its own
+without losing its version; a reader checks one shape, not two. The cost is about sixty bytes a line.
+
+**Fields.** **Ruled (operator, 2026-12-11), and sent to the consuming team for comment before any tool is
+built:** the whole list. Every value comes from a file
+`survey-frame` already reads; the last column names it. No field is included that has no source.
+
+| Field | Type | Required | Value | Source |
+|---|---|---|---|---|
+| `schema` | string | yes | `"researchteam.passage-registry"` | constant |
+| `schema_version` | string | yes | `"1.0"` | constant |
+| `passage_id` | string | yes | the passage's own unit id | attribution file, `unit_id` (4.3) |
+| `unit_id` | string | yes | the cell the passage belongs to, or would belong to if counted (4.7) | as the passage list's `unit_id`: the attribution row and `unit.rollup_by`, with the author read through the overrides' merges (as the frame tool does under ruling D; 4.7 does not state it) |
+| `person_id` | string | yes | the attributed author | attribution file, `person_id` |
+| `author_kind` | string | yes | `person` or a declared collective kind | attribution file, `author_kind` |
+| `work` | string | no | as given; absent when the cell is empty | attribution file, `work` |
+| `locator` | string | no | as given; absent when empty | attribution file, `locator` |
+| `attribution` | string | yes | the study's own status, as given, not mapped to explorer values | attribution file, `status` |
+| `passage_attributes` | object | yes | `{ key: level code }`, one entry per `unit.passage_attributes` key; `{}` when none is declared | attribution file, one column per key |
+| `counted` | boolean | yes | JSON `true` or `false`: the passage is one of its cell's counted passages (4.7) and the cell is in the frame | attribution status, `unit.exclude_from_rollup`, the dropped list |
+| `not_counted_reason` | string | when `counted` is false | the first that applies of reasons 2 to 4 of 4.7 (`excluded-<attribute>-<value>`, `attribution-<status>`, `not-on-question`); absent when `counted` is true | as for the passage list |
+| `codes` | object | yes | `{ outcome key: final code }` for each outcome whose source is `codes` and that has a `final` row for the passage, the code as written (level code, NA code or `missing` value); `{}` when there is none | final codes file (4.2), rows whose `unit_id` is the passage |
+| `attribution_basis` | string | no | as given; absent when the cell is empty | attribution file, `basis` (4.3) |
+| `attribution_note` | string | no | as given; absent when the cell is empty | attribution file, `note` (4.3) |
+| `evidence_ids` | array of strings | yes | the ids of the evidence rows whose `unit_id` is the passage, in the order of the evidence file; `[]` when there is none | evidence file, `id` and `unit_id` (4.1) |
+
+Notes on the fields:
+
+- Reason 1 of 4.7 (`tier-<tier>`) is not a passage reason: a tier belongs to an evidence row, and one passage
+  may have rows in several tiers. Per-row tiers stay in the passage list.
+- `codes` holds final codes only. Passes A and B, adjudications and the rollup are not in the registry.
+- **No source, so not included:** `quote`, `lang`, `label`, `value`, `tier`, `basis`, `reporter` and
+  `citation` as passage fields. A quote, value, tier, basis, reporter and citation exist only per evidence
+  row (4.1), and a passage may have several or none; a reader reaches them through `evidence_ids`. No survey
+  file records a language or a label. A field with no source needs a new input first, which is a further
+  version.
+- `attribution_basis` and `attribution_note` carry the attribution file's own `basis` and `note` columns
+  (ruled by the operator on 2026-12-11, after the consuming team asked for them). They are about the
+  attribution, not about any evidence row.
+
+**How it is written.** **Ruled (operator, 2026-12-11):** byte-stable under rule 1.5.
+
+- Objects in ascending code-point order of `passage_id`.
+- Each object as canonical JSON, as a manifest is (6.1): keys sorted, no whitespace, UTF-8, non-ASCII
+  characters written as themselves (what the manifest writer does; 6.1 does not state it); one LF after each object, the last included; no blank line.
+  (Note for readers, no rule changed: a value may hold U+2028 or U+2029 as itself. A reader splits on the LF byte, not on Unicode line separators.)
+- An optional field with no value is left out, never written as `null` or `""`.
+- No timestamp and no hash of the registry itself.
+
+**Provenance** (4.6). The registry is not one JSON document, so its record is a file beside it,
+`<registry>.provenance.json`, written in the same run: `tool` `survey-frame`, the study's `schema_version`
+(`"2"`), the frame's `inputs` (each as read) and gates S5 and S6, as the frame's record lists (4.7). The
+registry's own schema id and version are in its objects, not in the record.
+
+**Checks before writing.** The registry is built and checked with the frame, before anything is written. On
+any breach no output of the run is written (frame, passage list, dropped list, registry), and the breaches
+are listed. Rule ids (ruled, 2026-12-11):
+
+The ids begin `passage-registry-` because the tools already use `registry-*` ids for the identity registry of 4.4 (`registry-columns`,
+`registry-person`).
+`--registry` without `--passages` is a usage error, as `--passages` is already required.
+
+| Rule id | Breach |
+|---|---|
+| `passage-registry-version` | `--registry` given for a study whose `schema_version` is not `"2"` |
+| `passage-registry-path` | the registry's path breaks rule 1.6, or is the same file as another output of the run |
+| `passage-registry-duplicate` | two objects with the same `passage_id` |
+| `passage-registry-field` | an object with a missing required field, an extra field, or a value of the wrong type |
+| `passage-registry-reason` | `not_counted_reason` absent when `counted` is false, or present when it is true |
+| `passage-registry-code` | a code in `codes` that is not a level code, an NA code or the `missing` value of its outcome |
+| `passage-registry-evidence` | an id in `evidence_ids` that the evidence file does not hold |
+
+The tool meets these by construction; the checks exist so that a fault in the tool refuses rather than
+writes.
+
+**What a clean registry means.** Rule 1.9 applies: it is well-formed and agrees with the files it was built
+from. It does not say that a code is right or that a passage is correctly attributed.
+
+**Section 7.** `survey-frame` gains `--registry <path>`. No other command changes.
+
+### 13.7 Not settled by this text
+
+- Where the status map of explorer contract 1.2 (C1) is declared. That is the explorer's contract.
+- Gaps 3 to 7 and 9 of issue #243. None is taken into version 2.
+- How the consuming team's page build checks the registry's version (by major number, as the explorer does,
+  or exactly). Its contract is its own; this text fixes only what researchteam writes.
+
+### 13.8 A declared query plan is covered by gate S0 (change to section 3 and 6.1)
+
+**Operator ruling, 2026-12-12.** In a version 2 study, gate S0's `covers` must list the file each
+`enumerations[].query_plan` names (judged on resolved paths, rule 1.6); where it does not, the validator reports
+`not-covered-s0`, the rule section 3 already uses for the other files S0 must cover. 6.1 has S0 clear the files the
+specification declares before enumeration runs, and the query plan is that stage's input. Versions 0 and 1 are
+unchanged: their query plan is not part of this check.
+
+### 13.9 Step G's offline tools: not ruled; the tool's choices (status note, 2026-12-12; no rule changed)
+
+`survey-enumerate`, `survey-packets` and `survey-quotecheck` make these choices where the contract is silent.
+None is an operator ruling; each is listed so that it can be ruled.
+
+- `survey-enumerate`: a `method` beginning `query-plan` is reserved for the runner: refused by hand, and in the log
+  accepted only for a round the runner recorded (4.4's status note; the acceptance rule itself is ruled).
+- `survey-enumerate`: `new_share` is rounded half up to four decimals.
+- `survey-enumerate`: `--date` is free text; it is checked only to be non-empty and one line.
+- `survey-enumerate`: the candidates file must lie inside the study's folder (the rule decision D2 sets for
+  outputs, applied to this input).
+- `survey-enumerate`: the log must be byte for byte in the form the tool writes (every cell quoted, LF, nothing
+  else); any other form is refused.
+- The validator: version 2's S0 check of a query plan (13.8) reports the existing id `not-covered-s0`.
+- `survey-packets`: a packet's file name is a hash of its bytes.
+- `survey-packets`: each evidence row in a packet carries every column of 4.1 but `unit_id`, so `note`, `audit` and
+  `reporter` are included.
+- `survey-packets`: `--out` must name a folder that already exists.
+- `survey-packets`: a pass with nothing left to code writes nothing and exits 0.
+- `survey-packets`: an author study is refused.
+- `survey-quotecheck`: a row in a counted tier with no receipt to read fails the run (`quote-not-found`, exit 1) in
+  a `draft` or `active` study (fail closed).
+- `survey-quotecheck`: a receipt re-finds a quotation only when its `found` is `true` and the quotation occurs in
+  its `context`.
+- `survey-quotecheck`: the fetched page cached in an ignored folder is not read.
+- `survey-quotecheck`: a splice is flagged only when every match crosses a line break in the stored text.
+- `survey-quotecheck`: a locus whose work file is missing counts as not re-found.
+- `survey-quotecheck`: evidence in a plug-in format is refused.
+- The text store: a blank line and a `locus_id` given twice in one file are errors; a line ending in CR LF is read as
+  LF.
+- The wider comparison's ligatures: `æ`, `œ` and U+FB00 to U+FB06 (the long s alone is ruled, 2026-12-12).
+
+`survey-queryplan` makes these choices where the design note of 2026-12-12 and its rulings are silent. Each is not
+ruled; the tool's choice.
+
+- It is its own command, `survey-queryplan`, not a flag of `survey-enumerate`.
+- Two caps the note names without a value: a locus over 1 MiB of UTF-8 is refused, and a run that reads more than
+  1 GiB of text and works files in all is refused. A plan file and a works file are read under 16 MiB each.
+- The wall-clock limit is 3600 seconds by default, `--time-limit <seconds>` (1 to 604800) to change it. The child is
+  started as `python -I -B` with an empty environment.
+- A pattern's subset is read strictly where the note's table is open: a top-level `|` is refused (write a group);
+  `{m}`, `{,n}` and `{m,}` are refused (write `{m,m}`, `{0,n}`); a group's alternative may be empty; inside a class
+  only a character, a backslash and a punctuation character, `\w`, `\d` and `\s` are allowed; `\b` is allowed
+  inside a group, but a lookaround inside a group is refused (it is a group, and groups are not nested); any
+  quantifier on `\b` is refused; an unescaped `]` or `}` outside a class is refused. A literal equals its own fold
+  when folding it between two letters leaves it unchanged.
+- A query's `language` is checked as three lower-case letters; a query with no `language` key runs on every work.
+- `corpus.works` is read when any query has a language or the candidate is an author, and then for every work that
+  has a text file, not only those that matched, so that the corpus listing does not depend on the hits; a works file
+  with no text file is not read. A missing works file is refused, not read as a work with no language. A work's
+  language is its `stored_language`, else its `language`; an empty or `null` value is read as absent.
+- In the text folder only `<slug>.jsonl` files are read; a `.jsonl` file whose stem is not a slug is refused, and any
+  other file is not read.
+- A locus candidate is checked as `<work slug>#p<N>`; a work or author candidate as a slug. A matched work whose
+  author is missing or not a slug refuses the run.
+- The wider reading is searched only where it differs from the standard one. The two readings are labelled
+  `standard` and `wider` in the record.
+- The run record carries, beside the note's fields, `kind` (`survey-query-plan-run`), `version` (`"1"`),
+  `enumeration`, `round` and `candidate`, and its `fold` names the readings and the Unicode database version. Counts
+  are per query and per pattern: loci matched, works matched, and loci matched only in the wider reading. The plan
+  hash is the SHA-256 of the plan's bytes as read (no line-ending change); a file's hash in the listing is the same.
+  A record is read back under the toolkit's input cap (64 MiB), as the log is.
+- A file already at a round's record path is refused unless its bytes are exactly this run's record (the trace of an
+  interrupted run with the same inputs, which the next run completes).
+- The new row is checked against the record in memory before anything is written; the record is written before the
+  row, in one guarded write whose guards are the specification, the plan, the log, the record path, S0's manifest
+  file and every text and works file read.
+- A component of S0's manifest path is checked for a symbolic link only where the ledger folder resolves.
+- The child reloads the specification and refuses (`query-plan-child`) when its bytes or the plan's differ from what
+  the parent checked. Its error output is discarded (it may hold paths); its working folder is the scripts folder.
+  The time limit is whole seconds only.
+- An enumeration whose stopping rule is `legacy-unrecorded` is refused, as `survey-enumerate` refuses a round for it.
+- Gate S0's cover of the plan is reported by the runner as `query-plan-not-covered` in a version 0 or 1 study; in a
+  version 2 study the validator's own `not-covered-s0` (13.8) refuses the study first.
+- `--verify` writes nothing and does not require S0 to run. Where S0 is `CLEARED`, a record's `s0` must equal S0's
+  current cleared manifest hash, or be an earlier S0 manifest that verifies now from the archive (13.12, ruled
+  2026-12-13), and S0's current manifest must list the plan's current bytes, else the round fails; where S0's
+  state is anything else (agentteams absent, for example), the output says "S0 not checked" and a matching round is
+  reported with that caveat, never as a plain match. It exits 0 when the log has no query-plan round. It re-runs only
+  when some round names the current plan; a round naming an earlier plan or corpus is reported as not re-run and
+  does not fail it. The Unicode version recorded is kept in the comparison and reported when it differs. It is to be
+  run in CI before any freeze.
+- `--verify --strict` (plan row S2qv) also fails (exit 1) when S0 is not checked and when any query-plan round is
+  not re-run because it names an earlier plan or corpus; a log with no query-plan round still exits 0. A round
+  verified under an earlier S0 (13.12) counts as verified under `--strict`, with its own label. CI runs it,
+  in the `survey sign-off` job where agentteams is installed, for every enumeration with a `query_plan` in every
+  `Projects/*/study.json`; an unreadable specification fails the job.
+- `exhaustive-corpus`, when the current plan or corpus cannot be read or does not load, is reported not met with the
+  reason.
+- The counting harness in the tests bounds the steps from one start by the branch product times one more than the
+  pattern's width (atoms and zero-width elements along the longest path).
+
+### 13.10 Fetch receipts and the `fetch_hosts` allow-list (change to section 3, 4.4, 6.1 and 7)
+
+**Operator rulings, 2026-12-12** (`docs/design/survey-fetch-receipts.design-note.md`, section "Rulings", Q1 to Q8,
+the wider fold and the clock; @security's conditions SN-1 to SN-14, binding by Q7a). The note governs where this
+summary is shorter.
+
+- **The field.** A version 2 study may declare `"fetch_hosts": path`, the operator's host allow-list. It is a version
+  2 key: in a study of another version it is an unknown key, an error (13.1). Gate S0 must cover it (judged on
+  resolved paths, rule 1.6); where it does not, the validator reports `not-covered-s0`. It must exist unless `status`
+  is `draft`.
+- **The file.** One JSON object, `{"hosts": [{"host": string, "terms_of_use": string}]}`, no other key. Each host is
+  written lower-case and IDNA-encoded, with no wildcard, port or trailing dot, and is not an IP literal; it is matched
+  exactly, never by suffix. `terms_of_use` records the operator's judgement on the site's terms of use (SN-14).
+- **The command.** `survey-fetch <project>` writes the receipts of 4.4. It fetches only with `--network`; without it
+  it is a dry run that writes nothing. It runs only when gate S0 is `CLEARED`: an S0 whose `enforce` is `build-only`
+  does not let it run uncleared, and a `legacy` study with S0 undeclared does not run either (stricter than 6.1).
+- **What it fetches.** Only the `url` of an evidence row whose quotation cites a receipt (5.4) that is not in
+  `evidence.receipts`. It never writes a `locator`, a quotation, a URL or any evidence cell (rule 1.3); a row with no
+  locator cites nothing and is not fetched (Q1a).
+- **The receipt.** `found` uses rule 1.10's fold, not 5.4's wider fold. A receipt is never overwritten (Q4a); no gate
+  covers receipts, and the validator notes a gate whose `covers` lists a file in the receipts folder
+  (`receipts-covered`, Q5a). No archive copy (Q6a) and no cache (Q8a).
+- **Rule 1.5.** `survey_fetch.py` is a named exemption (with the runner's launcher, section 7): it reads the clock, for
+  `fetched_at` and its deadlines.
+- **Hidden HTML text (operator ruling, 2026-12-12; the design note's open point).** Besides the content of `script`,
+  `style` and `template`, the text of HTML a reader obviously does not see is dropped before the quotation is looked
+  for: `noscript`, an element with the `hidden` attribute, with `aria-hidden="true"`, or with an inline `style` holding
+  `display:none` or `visibility:hidden` (white space and case ignored), and everything inside such an element. No CSS
+  file is read. **The limit that remains:** text hidden by a CSS class or rule, by off-screen positioning, by
+  clipping, by a zero size or by a colour is still read, so a quotation may be `found` in text no reader sees.
+  (Implementation, @security's confirming read of 2026-12-12: each removed stretch is replaced by a separator,
+  U+FFFC, and the quotation is looked for in each stretch between separators, so it is never found across removed
+  text; a child's own `visibility:visible` shows it again, as in CSS; a start tag that closes an open `p` in HTML
+  closes it here too, but only when no element between that `p` and the tag is skipped, hidden by its own attributes,
+  a formatting element (`a`, `b`, `big`, `code`, `em`, `font`, `i`, `nobr`, `s`, `small`, `strike`, `strong`, `tt`,
+  `u`) or an HTML scope element (`applet`, `button`, `caption`, `html`, `marquee`, `object`, `table`, `td`, `th`,
+  `template`; SVG and MathML are not modelled); otherwise the `p` stays open, erring toward hiding; `display:none` and `visibility` are matched as whole declarations only.)
+  (Follow-up S2fl, @security's advisories on PR #329, 2026-12-13; the tool's reading of HTML's rules, not a new
+  ruling.) **Elements whose text is not rendered** are dropped too: `iframe`, `noembed` and `noframes` (raw text
+  elements a browser never shows: an iframe shows its `src` document, the other two are fallbacks for features every
+  browser has, and HTML's rendering rules give them `display: none`) and `title` wherever it is (the head's title,
+  `display: none`; a `title` start tag in the body is a head element to HTML's parser). `xmp` is kept: it is a raw
+  text element that is rendered, as preformatted text, and a tag inside it is kept as text. No tag inside a raw text
+  or RCDATA element (`script`, `style`, `noscript`, `iframe`, `noembed`, `noframes`, `xmp`, `title`, `textarea`) is
+  read as markup, whatever Python's version. **SVG:** inside `svg` (not inside its `foreignObject`), `desc`,
+  `title`, `script` and `style` are dropped, and the presentation attributes `display="none"` and `visibility="hidden"` (or `collapse`)
+  hide as their inline-style forms do; an inline `visibility` overrides the attribute, as in CSS. Outside `svg` those
+  attributes and a `desc` mean nothing. An HTML start tag that HTML's foreign-content rules break out of `svg` (`b`,
+  `div`, `p`, `span`, `table` and the rest of that list; `font` with `color`, `face` or `size`) closes the open SVG
+  elements first, as a browser does, so text a browser shows after a hidden `svg` is kept; inside `foreignObject`,
+  `desc` and `title` nothing breaks out. **Mis-nested tags:** formatting elements (the list above) are kept on HTML's
+  list of active formatting elements; one that another element's end tag closed is re-created before the next text
+  with its own attributes, so a hidden one stays hidden and the end of a hidden region takes no visible text with it;
+  a mis-nested end tag of one runs one pass of HTML's adoption agency, in which a clone of the formatting element,
+  with its attributes, is put inside the furthest block, so the text after the end tag stays hidden; an end tag stops where HTML's does (at a special
+  element, or at the edge of its scope), so a stray end tag cannot end a hidden region early. Where the model is
+  simplified it errs toward hiding. **Bounds:** past 10,000 open elements, or once scanning the open elements has
+  cost 20 million steps, the rest of the page is treated as hidden, so a hostile page parses in linear time and the
+  bound errs toward hiding.
+- **The deadline (SN-7).** The 30 s deadline is enforced at the socket: before every receive and send, the time left
+  is checked and the wait is at most 10 s or the time left, so the status line, headers, 1xx responses, chunk framing
+  and trailers are all inside it.
+
+### 13.11 `survey-fetch`: not ruled; the tool's choices (status note, 2026-12-12; no rule changed)
+
+`survey-fetch` makes these choices where the design note and its rulings are silent, or where the note only
+proposes. None is an operator ruling; each is listed so that it can be ruled.
+
+- **Proposed numbers and words.** The row limit's default 50 and maximum 500, and the words of the closed `reason`
+  list (`ok`, `not-found`, `http-error`, `too-large`, `not-text`, `encoding-refused`, `host-refused`,
+  `address-refused`, `redirect-refused`, `timeout`, `tls-error`, `robots-refused`), are the design note's proposals
+  (section 2), not rulings. SN-7 requires a default and a maximum, and SN-12 a closed list. The tool adds one word,
+  `parse-error`: a text page whose decoding, HTML parsing or context extraction raised; its receipt keeps `status`,
+  `content_type` and `sha256`, with `found` false and no `context`, and no error text is kept or printed. Any other
+  failure inside the tool for one row is a `fetch-error` finding (exit 1), no receipt is written, and the run goes on
+  to the scan.
+- A stored or shown URL (`final_url`, a refused redirect target) is empty when its host is not a host name the
+  allow-list rules accept (control characters, DEL, C1 characters, spaces, an IP literal) or the result is not
+  printable ASCII.
+- Hidden text: the start tags that close an open `p` are those of the HTML parsing rule for `p` (address, article,
+  aside, blockquote, details, dialog, div, dl, fieldset, figcaption, figure, footer, form, h1 to h6, header, hgroup,
+  hr, main, menu, nav, ol, p, pre, section, table, ul), applied to the nearest open `p`; no other implied end tag is
+  modelled. `visibility:collapse` counts as hidden. The separator is U+FFFC. The adoption agency is simplified (one
+  pass of its outer loop: the formatting element's clone stays open inside the furthest block until that block
+  closes, where a browser's second pass closes it at once, so text after the end tag inside the furthest block is
+  hidden; HTML's bookmark is not modelled), the end tags `</p>` and `</br>` do not break out of `svg`, and an SVG
+  `display="none"` hides even where an inline style gives another `display`; each simplification errs toward
+  hiding. The depth and work bounds (10,000 and 20 million) are the tool's choice. At most three alike entries are kept on the list of active formatting elements (HTML's rule), and
+  table cells, captions, `applet`, `object`, `marquee` and `template` mark it as HTML does.
+- **The temporary file.** A receipt is written to `.<receipt id>.<16 hex>.tmp` first; it is removed on every path
+  out, a failed write or link and an interruption included. When it cannot be removed, the run prints its name and
+  says to delete it (S-4); it is never a receipt and nothing reads it. Only a process killed outright leaves one
+  unreported.
+- The allow-list's form (13.10's "The file") and its field name `terms_of_use`; the allow-list's shape is checked by
+  `survey-fetch`, not by `survey-validate`. It is read with the toolkit's strict JSON reader (no duplicate key, no
+  `NaN` or `Infinity`, no nesting too deep to read).
+- Host names are normalised with Python's IDNA 2003 codec; a label with an underscore, a trailing dot or a wildcard is
+  refused.
+- The field is a version 2 key (a new specification field is a new contract version; the note names no version).
+- The receipts folder must already exist; the tool does not create it.
+- A missing evidence file is read as no rows.
+- Rows that share a receipt id (the same URL and folded quotation) are fetched once; the others are reported as
+  sharing it.
+- A row whose URL is refused before any network act (not `https`, not port 443, userinfo, an IP literal, a host not
+  on the allow-list, a URL that is not printable ASCII or cannot be parsed) gets no receipt: the line gives a fixed
+  word, never the URL, and nothing is written. Every refusal after a network act (a DNS answer, robots.txt, the page)
+  is written as a receipt.
+- **A temporary failure is permanent.** A `timeout`, `tls-error`, `http-error` (a 5xx included), `address-refused` or
+  `robots-refused` receipt is never overwritten (Q4a): to fetch that row again, a person deletes the receipt (S-4).
+- A host is resolved once per run, and every request of the run to it, robots.txt and redirect hops included, goes
+  to that checked address; every address returned must be global unicast, and the first is used. A failed lookup is
+  `address-refused`.
+- A relative `Location` is resolved against the URL that returned it; a `Location` that cannot be parsed, or a
+  redirect past the fifth, is `redirect-refused`. For `redirect-refused`, `status` is the 3xx that was refused and
+  `final_url` the stripped refused target. A 3xx with no `Location` is `http-error` with that status.
+- `https://<host>/robots.txt` is the one URL the tool makes. It is parsed as UTF-8 whatever its content type. A
+  robots.txt redirect to another host or one that cannot be parsed, a `Content-Encoding` on it, a failure, or any
+  status but 200 and 4xx refuses the host for the run.
+- `--limit` counts rows fetched and robots.txt fetches; redirect hops count with their row. A row recorded
+  `address-refused` or `robots-refused` uses up one unit too.
+- Only status 200 is read; any other is `http-error` with its status.
+- **Status `0`** is written for a transport failure with no response (`timeout`, `tls-error`, `http-error`), for
+  `address-refused` and for `robots-refused`.
+- **`content_type` `not-text`** is written for any type outside the list, for every failure with no response, and
+  also after a 200 whose body was not taken: `too-large`, `encoding-refused`, `timeout` while reading.
+- A `not-text` response's body is not read, so its receipt has no `sha256`.
+- **`context` is absent** when the fetch failed, when the type is not text, when the quotation is not found
+  (`not-found`), and when it is found but the matched span cannot be mapped back to the text (a lower-cased final
+  sigma: `found` stays true). Otherwise it is the matched span and 100 characters each side, white space collapsed.
+- The body is decoded with the `Content-Type` charset when it names a text encoding a page can be in; a bytes or
+  str codec (`zlib`, `base64`, `hex`, `rot13`), `idna`, `punycode`, `unicode_escape`, `raw_unicode_escape`, an
+  unknown name, or a decoding error (the `undefined` codec raises on any input) falls back to UTF-8. The charset is never sniffed from the page.
+- HTML text: every tag but common inline ones is a word boundary; an element left open hides or shows to the end of
+  the page as it was opened.
+- Headers sent: the fixed `User-Agent` `survey-fetch/1` (robots.txt is matched against `survey-fetch`), `Accept:
+  text/html, text/plain`, `Accept-Encoding: identity` and `Connection: close`.
+- A stored URL is capped at 2048 characters, a URL taken from a row at 8192, a path shown on standard output at 200.
+- `fetched_at` of a failed fetch is the time the attempt ended.
+- A receipt is written to a temporary file `.<receipt id>.<16 hex>.tmp` of the tool's own, then hard-linked to its
+  name (which fails if the name exists) and the temporary name removed. A run killed between the two leaves the
+  temporary file behind; nothing reads it, and a person may delete it.
+- The scan before commit (SN-10) runs after every fetch and on its own with `--scan`. It reports the pattern class,
+  never the text, and exits 1; the receipt stays written for a person to review. It reads the fetched fields,
+  `context` and `final_url`. Its patterns are a short fixed list for S-1 (private keys, common token forms, an
+  assigned secret), S-8 (home paths, RFC 1918 addresses, hardware addresses, this machine's home path and host name)
+  and S-5 (the phrases Rule S-5 lists; "act as", on that list, is common in prose and may give false positives).
+  `--scan` reads only files named `<24 hex>.json`; one that cannot be read, is not a regular file, is over the receipt
+  size cap, or is not a JSON object is a finding. Files are opened without following a link or blocking on a FIFO.
+- **Exit codes.** A dry run exits 0, or 1 when the study, the receipts folder, the allow-list or the evidence file
+  cannot be used; an uncleared S0 is reported in a dry run, not refused. A `--network` run exits 0 when every row was
+  handled, whatever the fetches' reasons, and 1 on a refusal, a write failure or a scan finding. `--scan` exits 1 on
+  any finding. A usage error exits 2.
+
+### 13.12 The S0 manifest archive, and verifying a round under an earlier S0 (change to 6.2 and 13.9)
+
+**Operator rulings, 2026-12-13** (`docs/design/survey-s0-manifest-archive.design-note.md`: Q1 adopt, Q2 counts under
+`--strict` with its own label, Q3 inside the ledger folder, Q4 no backfill; @security's six conditions in its
+section 3a are binding). The note governs where this summary is shorter.
+
+- **The archive.** `survey-manifest <project> S0` also writes the manifest's exact bytes to
+  `<ledger folder>/manifests/S0/sha256-<hash>.json`, where `<hash>` is the SHA-256 of those bytes. The file is
+  created exclusively (`O_EXCL`, no symbolic link followed, the two folders created as plain directories). A file
+  already there with the same bytes is left as it is; one with other bytes, or a symbolic link on the way, refuses
+  the command before anything is written. The archive copy is written before the request file is replaced, so a
+  failure leaves the old request intact. The command never rewrites or deletes an archive file. Only gate S0 is
+  archived. Manifests signed before this change are not archived (Q4).
+- **Append-only in git.** `scripts/survey/check_manifest_archive.py` (CI, the `survey sign-off` job) fails when a
+  tracked file under any `manifests/S0/` folder is modified, deleted, renamed or has its type changed relative to
+  `HEAD^1` (a pull request's base, or the previous `main`), and when an added file there is not named
+  `sha256-<64 lower-case hex>.json` or does not hash to its name. A change to that check, or a pull request that
+  deletes an archive file, needs a `@security` PASS naming those paths.
+- **Verifying an earlier S0.** Where S0 is `CLEARED` for its current manifest and that manifest lists the plan's
+  current bytes, `survey-queryplan --verify` accepts a round whose record's `s0` is not the current hash only when
+  all of these hold now: `s0` is 64 lower-case hex digits (checked before any path is built); the archive file is
+  read through no symbolic link, under the manifest cap, hashes to `s0`, is a well-formed manifest of gate S0 of
+  this project, lists the specification first, and lists the plan with the hash a manifest gives the bytes the round
+  ran; no family HALT binds gate S0 (else `UNAVAILABLE`, as for the current manifest) and no HALT row in the ledger
+  log names exactly `survey-signoff/S0/<study id>`, any action under that scope, or the archived action (a HALT on a
+  longer study id does not bind; a retraction is not counted; the tool's choice); and the sign-off of
+  `survey-signoff/S0/<study id>:sha256-<s0>` verifies by `verify_signoff` with the archive file as the request: the
+  tools' own rules on the deciding row (a retired or unknown key, an author off the list, a HALT or a non-PASS
+  fails) and agentteams' check, the file in both snapshots. The re-run must then give the stored record byte for
+  byte.
+- **Output.** Such a round prints `re-run; the record matches (verified under earlier S0 sha256-<s0>)`, always with
+  that label, under `--strict` too, where it counts as verified (Q2). A check that cannot be made (`UNAVAILABLE`,
+  agentteams absent for example) prints `S0 not checked for earlier S0 sha256-<s0>` and is never reported as a
+  match; `--strict` fails on it. Any other failure fails the round, as a record whose `s0` is not the current hash
+  failed before.
+
+### 13.13 An author study's frame (change to 4.2 and 4.7; takes up open point 2 for a version 2 study)
+
+**Operator ruling, 2026-12-15** (`docs/design/survey-author-study-frame.design-note.md`, Q1 Option B; `author_kind`
+is `person`). It applies only to a study whose `schema_version` is `"2"` and whose `unit.kind` is `"author"`. In a
+version 1 or `"0"` author study, `survey-rollup`, `survey-frame` and `survey-explorer` refuse as before, and open
+point 2 stays open there.
+
+In an author study the unit is the person: a codes row's `unit_id` is its `person_id` (4.2), and there is no
+attribution file. The specification therefore declares none of `unit.attribution`, `unit.passage_attributes`,
+`unit.rollup_by`, `unit.rollup_types` or `unit.exclude_from_rollup`; each is defined over attribution units, and
+the validator refuses it in an author study.
+
+- **Rollup (4.2).** One row per person and outcome whose source is `codes` and whose rollup is not `none`, from
+  that person's single `final` row. `counted_statuses` and `exclude_from_rollup` do not apply. An NA code or the
+  `missing` value gives `missing`, as 4.2 skips them. A person with no `final` row for any outcome is not in the
+  rollup, and the tool reports how many registry persons that is. The output has 4.2's columns; `author_kind` is
+  `person`.
+- **Cells (4.7).** One cell per registry person. Its `unit_id` and `author` are the `person_id`; there are no
+  `rollup_by` columns. `unit_kind` is `person`: this version has no author-metadata file, so a collective author
+  cannot be declared in an author study.
+- **Outcome cells (4.7).** 4.7's table, read over the person's own `final` code for the outcome: none or an NA
+  code gives an empty cell, the `missing` value gives `missing`, a level code gives itself.
+- **The period (4.7).** `work_date`: the person's evidence rows in counted tiers whose `attribute_kind` is
+  `work_date`. In an author study every row is the person's, so 4.7's "a person-level `work_date` row is not
+  used" does not apply. Then `life_dates`, as 4.7. A person no basis places gets the missing value.
+- **Attribute evidence (4.7).** The person's evidence rows in counted tiers whose `attribute_kind` is one of the
+  attribute's `source_attributes`, in the order of the evidence file, bucketed as 4.7 says.
+- **Not on the question, writing and checks (4.7).** Unchanged: `not-on-question` drops a cell whose outcome
+  columns are all empty into `<frame>.dropped.csv`; the frame is written and checked as 4.7 says; its
+  provenance record lists gates S5 and S6.
+- **No passage list and no passage registry.** There are no attribution units, so `survey-frame` refuses
+  `--passages` and `--registry` (13.6) in an author study and writes neither.
+- **Explorer (section 9).** `persons.csv` gives every registry person the kind `person` (its `kind` column); `codes.csv` comes
+  from the rollup above; `evidence.csv` is the person's rows, as for any study. `passages.csv` is not written,
+  even where `explorer.json` declares `attribution_map`.
+
+### 13.14 An author study's frame: not ruled; the tool's choices (status note, 2026-12-15; no rule changed)
+
+Where 13.13, 4.2 and 4.7 leave a point open, the tools choose as follows. Each can be changed by a ruling.
+
+- **Exclusion rules.** `survey-frame` refuses a `frame_rules.exclude` rule other than `not-on-question` in an author
+  study (`frame-exclude-rule`), as no other rule is defined over cells (4.7).
+- **Merged identities.** Evidence rows filed under an id merged into another person count for that person, as in
+  a passage or work study's frame.
+- **Rollup codes.** A `final` code that is not a level code, an NA code or the outcome's `missing` value is refused
+  (`rollup-code`).
+- **An outcome a person lacks.** Where a person in the rollup has a `final` row for some outcomes but not another,
+  the rollup writes that outcome's `missing` value for it, as 4.2 does for an author whose codes are all skipped.
+- **Explorer.** `attribution_map` is not read in an author study, so `evidence.csv` has no attribution value and
+  its `counted` and `not_counted_reason` cells are empty. A leftover `passages.csv` in `--out` is refused
+  (`explorer-passages-stale`). A person's period in `persons.csv` follows 13.13's period rule.
+- **Coverage.** `survey-finalize` already refuses unless every registry person has a final code for every outcome,
+  so the rollup command does not meet a person with no `final` row through that path. The rule of 13.13 is kept
+  in the rollup itself, which reports the count.

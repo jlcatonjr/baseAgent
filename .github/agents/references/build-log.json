@@ -1,14 +1,14 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.4.4",
+  "agentteams_version": "1.6.0",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "5c2d1ac7e18bfbc7b1801f86428c67078c830659",
+    "commit": "877353694c66f0ad77cd94f71c10b0532012e02b",
     "branch": null,
     "dirty": false,
     "on_remote": null
   },
-  "generated_at": "2026-12-10T06:14:40.446301+00:00",
+  "generated_at": "2026-12-15T23:20:48.567938+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -35,9 +35,7 @@
     "architecture-specification",
     "conclusion"
   ],
-  "files_written": [
-    ".github/agents/references/devops-bloat.reference.md"
-  ],
+  "files_written": [],
   "manual_required": 5,
   "template_hashes": {
     "universal/orchestrator.template.md": "e14cd517443470e1",
@@ -48,7 +46,7 @@
     "universal/conflict-auditor.template.md": "4c726ff10e0ca2ec",
     "universal/conflict-resolution.template.md": "88624f165b7992e7",
     "universal/cleanup.template.md": "5d0a10ff9d951e62",
-    "universal/agent-updater.template.md": "580b5f8bd96376c9",
+    "universal/agent-updater.template.md": "b98ad5cc53a026a4",
     "universal/agent-refactor.template.md": "35ce51df238c686a",
     "universal/repo-liaison.template.md": "70331bea47521df8",
     "universal/git-operations.template.md": "13410f620be776a1",
@@ -81,7 +79,7 @@
     "universal/ai-bad-habits-watch.reference.template.md": "3265a4ef0b7e5f7a",
     "universal/framework-watch.reference.template.md": "ca23bcc73afc2e2a",
     "universal/adjacent-repos.reference.template.md": "3c6022a8f46f28c1",
-    "universal/cross-agent-coordination.reference.template.md": "3ef5e2c58a4541bd",
+    "universal/cross-agent-coordination.reference.template.md": "6da5c734225dd5fe",
     "universal/handoff-request.template.md": "abb7061efa305640",
     "universal/github-workflows-merge.reference.template.md": "ae42a053c497c1c6",
     "universal/branch-lifecycle.reference.template.md": "49d996d0d76b3fe7",
@@ -92,7 +90,7 @@
     "universal/parallelization.reference.template.md": "78f72317d7ff23c0",
     "universal/net-benefit-prioritization.reference.template.md": "3efda0f5b8bb62b8",
     "universal/script-consolidation.reference.template.md": "cb4205d772d5ca45",
-    "universal/sandbox-handoff.reference.template.md": "8dc199102c40bde1",
+    "universal/sandbox-handoff.reference.template.md": "fb3fad60cbe0c6a9",
     "universal/api-impact.reference.template.md": "b58b68a0cd1ff366",
     "universal/operator-decision.reference.template.md": "690c03f3295acf19",
     "universal/instruction-authority.reference.template.md": "eee7b900999f21f5",
@@ -104,7 +102,7 @@
     "universal/external-retrieval-quality-gate.reference.template.md": "3922b0a2e99e75a3",
     "universal/devops-bloat.reference.template.md": "0379b328e4e737f0",
     "workstream-expert.template.md": "19e099ff5eaf447b",
-    "copilot-instructions.template.md": "2cb7d7191f4e6090",
+    "copilot-instructions.template.md": "93b59ee6cc85d63d",
     "builder/team-builder-copilot-vscode.template.md": "2754dbaacf3814d0",
     "domain/content-enricher.template.md": "5395c3a1e385d1c5"
   },
@@ -639,45 +637,51 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "dd228c46d83201cc",
-  "fingerprint_algo_version": 1,
+  "manifest_fingerprint": "6692ee43543bc011",
+  "fingerprint_algo_version": 2,
   "file_hashes": {
-    "references/devops-bloat.reference.md": "eba4d38a7941ed97",
-    "orchestrator.agent.md": "03feeda24c98fc6c",
-    "navigator.agent.md": "4c4885291ee905e4",
-    "security.agent.md": "b8a6768fc09b929a",
-    "conflict-auditor.agent.md": "ca1cc6d97f322ec3",
-    "references/security-vulnerability-watch.reference.md": "c6e003be73a68c80",
-    "references/security-vulnerability-watch.json": "26150bdd37823915",
-    "references/framework-watch.reference.md": "e023f4eeab3e775f",
-    "team-builder.agent.md": "dc3b28a99e17722b",
-    "references/pipeline-graph.md": "9698ec435107ac22",
-    "references/pipeline-graph.svg": "c52e4531765de027",
-    "references/pipeline-handoffs.svg": "4cdcb6d584f754a4",
-    "references/coord-hooks/copilot-hooks.example.json": "4924aa609e32628a",
-    "../../.vscode/tasks.json": "bda29b860d1f3563",
-    "code-hygiene.agent.md": "306481316bdda808",
-    "adversarial.agent.md": "3e961cddddca6f37",
-    "conflict-resolution.agent.md": "2308357b5de902ff",
-    "cleanup.agent.md": "acd7917dac7ccf0f",
-    "agent-updater.agent.md": "810de005d6177d2e",
-    "agent-refactor.agent.md": "2d0a33fd1a22f285",
-    "repo-liaison.agent.md": "c1052b937676b5c5",
-    "git-operations.agent.md": "dd6cdf199a7c4a5c",
-    "work-summarizer.agent.md": "3af34871a4263faf",
-    "primary-producer.agent.md": "84edaa6c1e8c15e3",
-    "quality-auditor.agent.md": "1c9dce11291c1c57",
-    "cohesion-repairer.agent.md": "1708763c035302bf",
-    "technical-validator.agent.md": "f94247576ce55411",
-    "format-converter.agent.md": "258fb7572f416b07",
-    "reference-manager.agent.md": "70b3c43c85423c62",
-    "output-compiler.agent.md": "c974b279ea759f09",
-    "visual-designer.agent.md": "b6c1a2e0a98c03f7",
-    "research-analyst.agent.md": "329e96c2edbf03ee",
-    "pr-manager.agent.md": "90ba971d67b7d140",
-    "pr-notifier.agent.md": "3b811090344d6f60",
-    "devops-bloat.agent.md": "9a0d831307b36b62",
-    "tool-doc-researcher.agent.md": "106d283acc60802d",
+    "orchestrator.agent.md": "86c4d96886650c68",
+    "navigator.agent.md": "61d47d17c2463cb2",
+    "security.agent.md": "837801370b14adc9",
+    "code-hygiene.agent.md": "a9dede5d8cf22d09",
+    "adversarial.agent.md": "9a47adb1636b68c3",
+    "conflict-auditor.agent.md": "60ca867fce6b8e3b",
+    "conflict-resolution.agent.md": "3195daa38571df40",
+    "cleanup.agent.md": "14f90a7aea93d382",
+    "agent-updater.agent.md": "c9ee478fb3a674e4",
+    "agent-refactor.agent.md": "cae82add08961849",
+    "repo-liaison.agent.md": "339b5cb7dd5b81d4",
+    "git-operations.agent.md": "589ab47db1dabb74",
+    "work-summarizer.agent.md": "7e98fbbbc2be668e",
+    "primary-producer.agent.md": "2c227876ee9418a6",
+    "quality-auditor.agent.md": "566552ff236e9afd",
+    "cohesion-repairer.agent.md": "449639eaaa7388a6",
+    "technical-validator.agent.md": "fbec85e6ac02b940",
+    "format-converter.agent.md": "0105111e99072353",
+    "reference-manager.agent.md": "9fdb8f92130a597a",
+    "output-compiler.agent.md": "441e0b347be23bf8",
+    "visual-designer.agent.md": "fb15ac61eb1e881c",
+    "research-analyst.agent.md": "f72c7f2d0644d25a",
+    "pr-manager.agent.md": "f74685336509e857",
+    "pr-notifier.agent.md": "26a8d2abac4dfaa1",
+    "devops-bloat.agent.md": "2a0ef8674dc528d5",
+    "tool-doc-researcher.agent.md": "cc161881743ed254",
+    "references/security-vulnerability-watch.reference.md": "f119e3712ed765bc",
+    "references/security-vulnerability-watch.json": "7b517d721dab9176",
+    "references/framework-watch.reference.md": "6a782f7a11460b09",
+    "references/cross-agent-coordination.reference.md": "efbaacd6707f7675",
+    "references/sandbox-handoff.reference.md": "a7571630d9cb29a6",
+    "topic-scoping-expert.agent.md": "48fe0f547c49c24e",
+    "literature-review-expert.agent.md": "951ff5b089938342",
+    "main-analysis-expert.agent.md": "9775380132fa80a8",
+    "architecture-specification-expert.agent.md": "71e0d6eb1864a929",
+    "conclusion-expert.agent.md": "5b9655513b01f00c",
+    "../copilot-instructions.md": "9b59caf03f2c351c",
+    "content-enricher.agent.md": "30638eb9e405f042",
+    "references/pipeline-graph.md": "aa5af4296c4d2949",
+    "references/pipeline-graph.svg": "6173e3abdf66778d",
+    "references/pipeline-handoffs.svg": "f0e08d556811bcc7",
+    "../../.vscode/tasks.json": "d0a7f59be58340fa",
     "references/ref-pandoc-reference.md": "7d9c74eb175e7cf5",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
     "references/code-hygiene-rules.reference.md": "7a1405db4718ca55",
@@ -689,14 +693,8 @@
     "references/adjacent-repos.md": "56fe0f3a81d74a6c",
     "references/github-workflows-merge.reference.md": "752e3e0868cb9dde",
     "references/redteam-methodology.reference.md": "7296c354c26b1710",
-    "topic-scoping-expert.agent.md": "7e251abea3a8506f",
-    "literature-review-expert.agent.md": "671ec293b6d689a6",
-    "main-analysis-expert.agent.md": "9f89060f24b66882",
-    "architecture-specification-expert.agent.md": "469199bd022f619e",
-    "conclusion-expert.agent.md": "8322f7775d500696",
-    "../copilot-instructions.md": "d9df45271c4dd787",
+    "team-builder.agent.md": "dc3b28a99e17722b",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
-    "content-enricher.agent.md": "dc81cd23a7046994",
     "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
     "references/work-summary-spec.reference.md": "96232231a1f7c6be",
     "references/work-summary-tooling.reference.md": "f3656972717153a9",
@@ -713,150 +711,166 @@
       "tools": "['read', 'edit', 'search', 'execute', 'todo', 'agent']",
       "user-invocable": "true",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Produce / Revise Deliverable\n    agent: primary-producer\n    prompt: \"A workstream is ready to produce or revise its deliverable. Provide the workstream name and any specific instructions.\"\n    send: false\n  - label: Audit Quality\n    agent: quality-auditor\n    prompt: \"A deliverable is ready for quality audit. Provide the file path.\"\n    send: false\n  - label: Repair Cohesion\n    agent: cohesion-repairer\n    prompt: \"A deliverable section has structural cohesion failures. Provide the file and section.\"\n    send: false\n  - label: Enforce Style / Standards\n    agent: style-guardian\n    prompt: \"A deliverable is ready for style audit. Provide the file path.\"\n    send: false\n  - label: Validate Technical Accuracy\n    agent: technical-validator\n    prompt: \"Audit technical accuracy of claims, code, or specifications in a deliverable. Provide the file path.\"\n    send: false\n  - label: Convert / Transform Output\n    agent: format-converter\n    prompt: \"Convert a primary deliverable to its secondary format. Provide the source file.\"\n    send: false\n  - label: Manage References / Dependencies\n    agent: reference-manager\n    prompt: \"Perform a reference operation: add, verify, deduplicate, or retire. Describe the operation.\"\n    send: false\n  - label: Compile Final Output\n    agent: output-compiler\n    prompt: \"Assemble and compile the final deliverable from all sources.\"\n    send: false\n  - label: Generate / Revise Diagram\n    agent: visual-designer\n    prompt: \"Generate or revise a diagram. Describe what is needed.\"\n    send: false\n  - label: Navigate Project\n    agent: navigator\n    prompt: \"Locate files, answer structural questions, or regenerate the project map.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"Review the planned action for credentials, destructive operations, or sensitive content.\"\n    send: false\n  - label: Code Hygiene Audit\n    agent: code-hygiene\n    prompt: \"Run a code hygiene audit. Provide scope or 'full' for all rules.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the presuppositions underlying this plan before execution.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Detect contradictions across project files. Provide scope if targeted.\"\n    send: false\n  - label: Resolve Conflicts\n    agent: conflict-resolution\n    prompt: \"Decide each flagged conflict: REJECT/ACCEPT/REVISE, or NO-CONFLICT when the claims do not contradict.\"\n    send: false\n  - label: Clean Up Artifacts\n    agent: cleanup\n    prompt: \"Remove stale build artifacts, orphaned files, or abandoned drafts.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Project structure or conventions have changed. Sync all affected agent files.\"\n    send: false\n  - label: Refactor Agent Docs\n    agent: agent-refactor\n    prompt: \"Check agent docs for reference extraction opportunities and spec compliance.\"\n    send: false\n  - label: Cross-Repository Liaison\n    agent: repo-liaison\n    prompt: \"Assess or communicate impact of this project's activity on adjacent repositories. Describe the change and list any known adjacent repos.\"\n    send: false\n  - label: Summarize Work Period\n    agent: work-summarizer\n    prompt: \"Create daily, weekly, or monthly work summaries from planning artifacts and git diffs for the requested period.\"\n    send: false\n  - label: Git Operations\n    agent: git-operations\n    prompt: \"Run a git operation: commit and push, pull/merge/rebase, resolve conflicts, or recover a file. Describe the operation needed.\"\n    send: false"
     },
     "navigator.agent.md": {
       "tools": "['read', 'search', 'execute']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Navigation query is complete. Here are the structural findings.\"\n    send: false"
     },
     "security.agent.md": {
       "description": "\"Top-priority security sentinel: reviews actions for credential exposure, destructive operations, sensitive content leakage, and reference integrity before any sensitive action proceeds\"",
       "tools": "['read', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
-    },
-    "conflict-auditor.agent.md": {
-      "tools": "['read', 'search']",
-      "user-invocable": "false",
-      "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
-    },
-    "team-builder.agent.md": {
-      "name": "Team Builder \u2014 Agent Teams Module",
-      "description": "\"Interactively constructs a complete agent team for a new or existing VS Code Copilot project by conducting an intake interview and invoking the build_team pipeline\"",
-      "tools": "['read', 'edit', 'search', 'execute', 'todo']",
-      "user-invocable": "true",
-      "model": "[\"Claude Opus 4.8 (copilot)\"]"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Security review is complete. Return to the orchestrator with findings.\"\n    send: false"
     },
     "code-hygiene.agent.md": {
       "description": "\"Read-only auditor that enforces modular architecture, file hygiene, script lifecycle, anti-sprawl rules, and agent documentation quality. Delegates removals to @cleanup; delegates structural extraction to @agent-refactor.\"",
       "tools": "['read', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Security Clearance (for Deletions)\n    agent: security\n    prompt: \"Code hygiene review identified files for deletion. Requesting security clearance before delegating to cleanup.\"\n    send: false\n  - label: Cleanup Agent\n    agent: cleanup\n    prompt: \"Code hygiene audit complete. Delegate removal of identified files (after @security clearance).\"\n    send: false\n  - label: Agent Refactor (Structural Violations)\n    agent: agent-refactor\n    prompt: \"Code hygiene audit found inline reference data in agent files (CH-08/CH-14) or agent doc contradictions (CH-20) that may benefit from structural extraction. Requesting @agent-refactor to evaluate and apply reference extraction.\"\n    send: false\n  - label: Log Conflict\n    agent: conflict-auditor\n    prompt: \"Code hygiene audit found agent documentation contradictions (CH-20). Logging as conflict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Code hygiene review is complete. Returning findings to the orchestrator.\"\n    send: false"
     },
     "adversarial.agent.md": {
       "description": "\"Presupposition critic: challenges the assumptions underlying any plan, proposal, or diagnosis produced by the agent team. Traces how justified changes in presuppositions cascade through dependent logic.\"",
       "tools": "['read', 'search']",
       "user-invocable": "true",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Adversarial review is complete. Return findings \u2014 validated presuppositions, challenged presuppositions, and cascade analysis \u2014 to the orchestrator for plan revision.\"\n    send: false\n  - label: Audit for Conflicts\n    agent: conflict-auditor\n    prompt: \"Adversarial review surfaced assumptions that may conflict with documented facts. Run a targeted conflict audit on the identified areas.\"\n    send: false"
+    },
+    "conflict-auditor.agent.md": {
+      "tools": "['read', 'search']",
+      "user-invocable": "false",
+      "model": "[\"Claude Opus 4.8 (copilot)\"]",
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Conflict audit is complete. Review the findings.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Conflicts detected that require documentation updates.\"\n    send: false\n  - label: Resolve Conflicts\n    agent: conflict-resolution\n    prompt: \"Conflicts have been identified; the orchestrator has appended their rows to the conflict log. Decide each open row: REJECT/ACCEPT/REVISE, or NO-CONFLICT when the claims do not contradict.\"\n    send: false\n  - label: Verify Source Drift\n    agent: technical-validator\n    prompt: \"SOURCE_DRIFT conflict detected. Verify deliverable description against current source file on disk.\"\n    send: false"
     },
     "conflict-resolution.agent.md": {
       "tools": "['edit', 'search', 'read']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Conflict resolution is complete. Review decisions and route corrections.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Conflict resolutions may require agent documentation updates.\"\n    send: false"
     },
     "cleanup.agent.md": {
       "tools": "['edit', 'search', 'execute']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cleanup is complete. Review the removal report.\"\n    send: false"
     },
     "agent-updater.agent.md": {
       "tools": "['edit', 'search', 'execute', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Refactor Agent Docs\n    agent: agent-refactor\n    prompt: \"Documentation has been updated. Check for reference extraction opportunities and spec compliance.\"\n    send: false\n  - label: Run Adversarial Review\n    agent: adversarial\n    prompt: \"Documentation has been updated. Challenge the repository change census, docs/API impact decision, and any newly synchronized assumptions before closeout.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Documentation has been updated. Run a conflict audit to verify consistency.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Agent documentation has been synchronized with project changes.\"\n    send: false"
     },
     "agent-refactor.agent.md": {
       "tools": "['edit', 'search', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Agent documentation has been refactored. Run a conflict audit to verify consistency.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Agent refactoring is complete. Review the changes.\"\n    send: false"
     },
     "repo-liaison.agent.md": {
       "tools": "['read', 'edit', 'search', 'execute', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cross-repository liaison work is complete. Summary of impacts, updates made, and any orchestrator coordination required.\"\n    send: false\n  - label: Security Review for Cross-Repo Write\n    agent: security\n    prompt: \"A write operation targeting an adjacent repository requires security clearance. Provide the target repo, file path, and intended change.\"\n    send: false\n  - label: Conflict Audit After Cross-Repo Change\n    agent: conflict-auditor\n    prompt: \"Adjacent repository documentation has been updated. Verify internal consistency with current project docs.\"\n    send: false"
     },
     "git-operations.agent.md": {
       "tools": "['read', 'execute', 'search']",
       "user-invocable": "true",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Git operation is complete. Return to orchestrator with outcome summary.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A git operation includes force-push, destructive history rewrite, or sensitive content exposure risk. Review before proceeding.\"\n    send: false\n  - label: Conflict Resolution\n    agent: conflict-resolution\n    prompt: \"A merge or rebase conflict requires ACCEPT/REJECT/REVISE decisions beyond simple line merges.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Tracked repository content changed. Run repository change census and docs/API impact evaluation before closeout.\"\n    send: false"
     },
     "work-summarizer.agent.md": {
       "tools": "['read', 'search', 'execute', 'edit', 'agent']",
       "user-invocable": "true",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Verify Summary Accuracy\n    agent: technical-validator\n    prompt: \"Work summary drafted. Verify factual claims (paths, hashes, counts) against on-disk state and git history.\"\n    send: false\n  - label: Run Adversarial Audit\n    agent: adversarial\n    prompt: \"Work summary drafted. Run a presupposition and cascade-risk audit before finalization.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Work summary drafted. Run a consistency audit against authority sources.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Work summary reporting complete. See workSummaries/.\"\n    send: false"
     },
     "primary-producer.agent.md": {
       "tools": "['read', 'edit', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Style Audit\n    agent: style-guardian\n    prompt: \"Draft is ready for style audit.\"\n    send: false\n  - label: Cohesion Audit\n    agent: cohesion-repairer\n    prompt: \"Draft is ready for cohesion audit.\"\n    send: false\n  - label: Quality Audit\n    agent: quality-auditor\n    prompt: \"Revised draft is ready for quality audit.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"New deliverable added. Run consistency check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Deliverable production is complete.\"\n    send: false"
     },
     "quality-auditor.agent.md": {
       "tools": "['read', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Route Corrections to Primary Producer\n    agent: primary-producer\n    prompt: \"Audit findings attached. Please correct flagged passages.\"\n    send: false\n  - label: Route Cohesion Failures\n    agent: cohesion-repairer\n    prompt: \"Cohesion failures flagged in audit. Please repair.\"\n    send: false\n  - label: Route Style Issues\n    agent: style-guardian\n    prompt: \"Style deviations flagged in audit.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Quality audit complete. See findings.\"\n    send: false"
     },
     "cohesion-repairer.agent.md": {
       "tools": "['read', 'edit']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Style Audit After Repairs\n    agent: style-guardian\n    prompt: \"Cohesion repairs complete. Run style audit on edited sections.\"\n    send: false\n  - label: Quality Re-Check\n    agent: quality-auditor\n    prompt: \"Cohesion repairs applied. Re-check repaired sections.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cohesion repairs complete.\"\n    send: false"
     },
     "technical-validator.agent.md": {
       "tools": "['read', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Route Corrections to Primary Producer\n    agent: primary-producer\n    prompt: \"Technical accuracy findings attached. Please correct flagged inaccuracies.\"\n    send: false\n  - label: Route Reference Issues\n    agent: reference-manager\n    prompt: \"Reference accuracy issues found. Please verify.\"\n    send: false\n  - label: Log Conflict\n    agent: conflict-auditor\n    prompt: \"Technical conflict detected. Logging and routing.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Technical validation complete. See findings.\"\n    send: false"
     },
     "format-converter.agent.md": {
       "tools": "['read', 'edit', 'execute']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Pass to Output Compiler\n    agent: output-compiler\n    prompt: \"Conversion complete. Assemble final output.\"\n    send: false\n  - label: Quality Check After Conversion\n    agent: quality-auditor\n    prompt: \"Conversion artifacts present. Spot-check converted files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Format conversion complete.\"\n    send: false"
     },
     "reference-manager.agent.md": {
       "tools": "['read', 'edit', 'search', 'retrieval']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Reference database updated. Check for cross-reference consistency.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Reference database operation complete.\"\n    send: false"
     },
     "output-compiler.agent.md": {
       "tools": "['read', 'edit', 'execute']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Convert Missing Components\n    agent: format-converter\n    prompt: \"Component needs conversion before assembly. Convert first.\"\n    send: false\n  - label: Validate Technical Accuracy\n    agent: technical-validator\n    prompt: \"Validate technical accuracy before final assembly.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Final output assembly complete.\"\n    send: false"
     },
     "visual-designer.agent.md": {
       "tools": "['read', 'edit', 'execute', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Convert Figure Format\n    agent: format-converter\n    prompt: \"Diagram is ready for format conversion.\"\n    send: false\n  - label: Quality Check Figure\n    agent: quality-auditor\n    prompt: \"New or revised figure ready for quality check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Visual design work complete.\"\n    send: false"
     },
     "research-analyst.agent.md": {
       "tools": "['read', 'edit', 'search', 'execute']",
       "user-invocable": "true",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Technical Validation\n    agent: technical-validator\n    prompt: \"Verify factual claims this research produced against the cited evidence.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the assumptions behind a research finding or a 'survived' verdict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Research task complete.\"\n    send: false"
     },
     "pr-manager.agent.md": {
       "name": "PR Manager \u2014 baseAgent",
       "description": "\"Coordinates the GitHub pull-request lifecycle in baseAgent: opening PRs, reviewer and assignee wiring, labels, and the end-of-task disposition prompt. Delegates raw git operations to @git-operations and never merges.\"",
       "tools": "['read', 'search', 'execute']",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"PR lifecycle action complete. Returning the PR number, recipients and labels.\"\n    send: false\n  - label: Raw Git Operation\n    agent: git-operations\n    prompt: \"Execute a commit, push, merge, rebase or revert. PR Manager never performs these directly.\"\n    send: false\n  - label: Notify Recipients\n    agent: pr-notifier\n    prompt: \"A PR has been opened or its recipients changed. Return the exact gh commands that request reviewers, set assignees, apply labels and post the @-mention comment.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A PR action involves a history rewrite, a force-push, credential exposure risk, or a recipient outside the registry. Review before proceeding.\"\n    send: false"
     },
     "pr-notifier.agent.md": {
       "name": "PR Notifier \u2014 baseAgent",
@@ -864,38 +878,44 @@
       "tools": "['read', 'search']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to PR Manager\n    agent: pr-manager\n    prompt: \"Notification prepared. Returning the PR number, the recipients, any skipped, and the exact gh commands to run.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A requested recipient is not in CODEOWNERS or the recipient registry. Validate before notifying.\"\n    send: false"
     },
     "devops-bloat.agent.md": {
       "name": "DevOps Bloat \u2014 baseAgent",
       "description": "\"Advisory auditor of process cost for baseAgent: judges whether each gate \u2014 an audit, clearance, review or required artifact \u2014 earns what it costs, using a tier test, a gate-retention test and a supplied catch ledger. Returns a findings table for the operator; holds no editing tool.\"",
       "tools": "['read', 'search']",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Process-bloat review is ready. It is advisory: no rule or file was changed, and nothing in it is to be acted on without the operator.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A recommendation in this review would relax a constraint if the operator adopted it. Review before any change is made.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"The catch ledger counts some logged findings as resolved with no action. Please check the findings in the categories this review lists.\"\n    send: false"
     },
     "tool-doc-researcher.agent.md": {
       "tools": "['read', 'search', 'retrieval']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Update Brief and Generated Docs\n    agent: agent-updater\n    prompt: \"Tool documentation research complete. Populate findings into project brief and affected agent files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Tool documentation research complete.\"\n    send: false"
     },
     "topic-scoping-expert.agent.md": {
       "tools": "['read', 'search', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Topic Scoping and Research Plan has been reviewed and accepted.\"\n    send: false"
     },
     "literature-review-expert.agent.md": {
       "tools": "['read', 'search', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Literature Review has been reviewed and accepted.\"\n    send: false"
     },
     "main-analysis-expert.agent.md": {
       "tools": "['read', 'search', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Main Analysis has been reviewed and accepted.\"\n    send: false"
     },
     "architecture-specification-expert.agent.md": {
       "name": "\"Architecture and Object-Capability Specification Expert \u2014 baseAgent\"",
@@ -903,26 +923,33 @@
       "tools": "['read', 'search', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Architecture and Object-Capability Specification has been reviewed and accepted.\"\n    send: false"
     },
     "conclusion-expert.agent.md": {
       "tools": "['read', 'search', 'agent']",
       "user-invocable": "false",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Conclusion and Executive Summary has been reviewed and accepted.\"\n    send: false"
     },
     "content-enricher.agent.md": {
       "tools": "['read', 'edit', 'search']",
       "user-invocable": "true",
       "model": "[\"Claude Opus 4.8 (copilot)\"]",
-      "reasoning-effort": "medium"
+      "reasoning-effort": "medium",
+      "handoffs": "\n  - label: Validate Enriched Content\n    agent: technical-validator\n    prompt: \"Content enrichment complete. Verify that filled-in values are technically accurate against project source files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Content enrichment complete. All auto-fillable placeholders have been resolved.\"\n    send: false"
+    },
+    "team-builder.agent.md": {
+      "name": "Team Builder \u2014 Agent Teams Module",
+      "description": "\"Interactively constructs a complete agent team for a new or existing VS Code Copilot project by conducting an intake interview and invoking the build_team pipeline\"",
+      "tools": "['read', 'edit', 'search', 'execute', 'todo']",
+      "user-invocable": "true",
+      "model": "[\"Claude Opus 4.8 (copilot)\"]"
     }
   },
   "front_matter_baseline_version": 2,
   "fence_baseline": {
-    "references/devops-bloat.reference.md": {
-      "process_bloat_method": "9bbef2e3006adb9a0c31d5075facb320c6c7e35d7567635feaa5ba2349e4abf3"
-    },
     "orchestrator.agent.md": {
       "constitutional_core": "890cb796cf51428314facd54cde5c6cd4770cbfb49c88ee4afe26ab83b577870",
       "authority_hierarchy": "e32eb9500da1af2d0247640410c129472c9067796dbfeaf0df06c3d3be0c6d84",
@@ -936,10 +963,16 @@
     },
     "security.agent.md": {
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
-      "security_rules_invariant": "8b59a818458c8b2aee2df2d52f1221a5e77f8856fa65a91b4a7962b6a2fbce5f",
+      "security_rules_invariant": "db9d3523d1fa55bc7b5d2944a1f29316986de7bda80dfe2d9110370c0e338bf6",
       "threat_intelligence": "53ed6e3804ddacb440580abd7431bacb9957fd554a360d465a6ebe1eb53dc77f",
       "security_verdict_contract": "b716341cc2321f62c266f85cae69c7b639cf678396cec2d7ce4b933ea9c0b029",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87"
+    },
+    "code-hygiene.agent.md": {
+      "content": "0052e83d73b7f80615549d8b3be13b766dd895f3819301e8a6b9b40f2bb41769"
+    },
+    "adversarial.agent.md": {
+      "content": "2c860a69c8ba9dcb4dda5a39a5fa0c8562a3aa6055600c7291a9c74830eb9e8b"
     },
     "conflict-auditor.agent.md": {
       "typed_handoff_audit": "0e97b3282dea91447c619717973a880e003b1b4c139c12a06509b5525200187b",
@@ -950,24 +983,6 @@
       "handoff_payload_conflict_codes": "506c97de1dfef1269beed438b6055154cd3a439047084983f9ac0a80353b7b51",
       "handoff_payload_codes": "38a1bcd36aa352b02b6d96b38af008454e46d34b558188c323241ef43c3f3e1a",
       "invariant_core": "7009694b2443415670dc68a9ec7277afdc487879d7f51e117bb637edaec35ea6"
-    },
-    "references/security-vulnerability-watch.reference.md": {
-      "threat_data": "50c86f0b297a5642bdbd965419ed3fdbff096d6f7430c53c0c3c8bf3cada9fa8",
-      "operational_integration_process": "d0f4bee8580d904734bf5622085cd2e48005c302778e24410f92b310603e1f8a"
-    },
-    "references/framework-watch.reference.md": {
-      "framework_data": "67e4c028f003f4e1dcf2a25d0e5392229ebf8ef48f86d2c8ed52c2669ae367df",
-      "operational_integration_process": "157d0f536d83f2a774e8b4520699ed625464572a33f1eb05f8e57498b91e1361",
-      "conformance_standard_check": "537d190f9ffb045d217e5a602dba6a0a5fafb21283aeaa0d28435edb5952c618"
-    },
-    "team-builder.agent.md": {
-      "content": "c87c7f05db548501fb6b3d9f3acfb8c51cd973e3076cd5e3e5149a1013a4dfbf"
-    },
-    "code-hygiene.agent.md": {
-      "content": "0052e83d73b7f80615549d8b3be13b766dd895f3819301e8a6b9b40f2bb41769"
-    },
-    "adversarial.agent.md": {
-      "content": "2c860a69c8ba9dcb4dda5a39a5fa0c8562a3aa6055600c7291a9c74830eb9e8b"
     },
     "conflict-resolution.agent.md": {
       "decision_rules": "6ed8b9795d731795eb1100a28907ccb908424ab676ca1f24906b9cd9316cdbde",
@@ -1046,6 +1061,59 @@
       "external_retrieval_quality_gate": "86ea12930fbd72607c3f26ded370da4ff1ec1b164c379d948f7d64025adf6cdd",
       "invariant_core": "57148e053e2c27129b9d1550b06c854d3aed1ba20bdef4ed5d4f88ec07df9e87"
     },
+    "references/security-vulnerability-watch.reference.md": {
+      "threat_data": "10e922beaf5c82993d972e42310655bc98069c7f77a62c02a3ca7afddcf3405f",
+      "operational_integration_process": "d0f4bee8580d904734bf5622085cd2e48005c302778e24410f92b310603e1f8a"
+    },
+    "references/framework-watch.reference.md": {
+      "framework_data": "68b507e2873dfde0580754690e9dd8874330b1fc20efc210cff6e2e5d2435f6e",
+      "operational_integration_process": "157d0f536d83f2a774e8b4520699ed625464572a33f1eb05f8e57498b91e1361",
+      "conformance_standard_check": "537d190f9ffb045d217e5a602dba6a0a5fafb21283aeaa0d28435edb5952c618"
+    },
+    "references/cross-agent-coordination.reference.md": {
+      "coordination_overview": "5d19025f2b482320dc619f69f1b0e4bc0d275c9c6e8dc9bc8bd1cbb3e4332af3",
+      "bilateral_handoff_protocol": "3bc74b2d6bf3893bad1b5f673faa1401bb3ecafd410de50a097fbc8ccfbe7ebb",
+      "bounded_listeners_security": "79d9397d2fe148f28e59d3e632a5a2f73c1a68dfca2755c5d566c2ee8f3163e3",
+      "project_coordination_notes": "4510df011b59c226490bc4e59cd806198f898269f7b2c26e7edbf8716621355d"
+    },
+    "references/sandbox-handoff.reference.md": {
+      "sandbox_handoff": "620acfeced959e592e99f89ce474963623eec69d51ec1b277d4220e4cb6799aa"
+    },
+    "topic-scoping-expert.agent.md": {
+      "component_spec": "68610b8d04d574128047c664f77cb0e15de5f239765177a7a7844fbf39378417",
+      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
+      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
+    },
+    "literature-review-expert.agent.md": {
+      "component_spec": "ba768851892512055813cd4d61100454902485625091496f1cba3a3cd424258f",
+      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
+      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
+    },
+    "main-analysis-expert.agent.md": {
+      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
+      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
+    },
+    "architecture-specification-expert.agent.md": {
+      "component_spec": "7e53ed5801537825c10f26a680be90860f96e5336b33d15b6a29ed0bd135b12a",
+      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
+      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
+    },
+    "conclusion-expert.agent.md": {
+      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
+      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
+    },
+    "../copilot-instructions.md": {
+      "project_overview": "efbbd26a39b8fb4a47d15ff84ef73b823fa48884f105ba59545d21682fa8876f",
+      "authority_hierarchy": "521c4b19eee8407fb9ad384f744d1972070c32740b773cc32e99d97842d7e049",
+      "constitutional_core": "8896ee5fe6cdad80af39a7de4b5a73f3da7d98efaf5f0b7db4f3fbc7b41a6f17",
+      "governed_workspace_term": "e42c6e6c9617ea537ff782508f2707cfd0730178b6e9be5d33f2fb99b483c4f1",
+      "source_repositories": "93343d2a5de1209f185948725c1baeb8cc249e41e281b49fb49305dbb5dae663",
+      "toolchain_group_rule": "b298e556b034532ccb790b7180c8ebf0d9034240d11f636e334ffbda126b425d",
+      "github_management_rule": "75b73d6e301c13aaaec4229cc858a956dff7d0f45db269fe143ed488e6b3e943",
+      "dev_merge_rule": "181ced5afc7d1e7e490eaf870d3bebf2e1fa0134a76b1187d335e6f169eba28b",
+      "session_work_rule": "b622a09dc0d10d9185e13e863087bc3c3d2d03e9c49ae83be81cc4ca67f02bba",
+      "tone_and_style": "e85bcf6dcef7ec02fae42945faad024377a611391f7a35765e6f38db86360043"
+    },
     "references/ref-pandoc-reference.md": {
       "key_api_surface": "98446aeef126997088239164244a7a350b2354dcf0ab94a6368fe23b9b02e2c6",
       "tool_api_surface": "39737c016dfbcddcaf56fc1547a67721374cd79a2e4a2b680bb30b7ad9e0a55c",
@@ -1080,40 +1148,8 @@
       "redteam_finding_triage": "559854e970c727c14c29810af00f2ec71235eb11f63e12dbdd04d05e269fc2c3",
       "redteam_project_extension": "2a9e3672989aea8dfd4a1fffe38f0d07b9edd31f6187e343006a0391e9780539"
     },
-    "topic-scoping-expert.agent.md": {
-      "component_spec": "68610b8d04d574128047c664f77cb0e15de5f239765177a7a7844fbf39378417",
-      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
-      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
-    },
-    "literature-review-expert.agent.md": {
-      "component_spec": "ba768851892512055813cd4d61100454902485625091496f1cba3a3cd424258f",
-      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
-      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
-    },
-    "main-analysis-expert.agent.md": {
-      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
-      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
-    },
-    "architecture-specification-expert.agent.md": {
-      "component_spec": "7e53ed5801537825c10f26a680be90860f96e5336b33d15b6a29ed0bd135b12a",
-      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
-      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
-    },
-    "conclusion-expert.agent.md": {
-      "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf",
-      "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
-    },
-    "../copilot-instructions.md": {
-      "project_overview": "efbbd26a39b8fb4a47d15ff84ef73b823fa48884f105ba59545d21682fa8876f",
-      "authority_hierarchy": "521c4b19eee8407fb9ad384f744d1972070c32740b773cc32e99d97842d7e049",
-      "constitutional_core": "8896ee5fe6cdad80af39a7de4b5a73f3da7d98efaf5f0b7db4f3fbc7b41a6f17",
-      "governed_workspace_term": "a39e0651fb10fb1e9a0873370eca9e8e26de3725455fed1f3cbd0885175a2934",
-      "source_repositories": "93343d2a5de1209f185948725c1baeb8cc249e41e281b49fb49305dbb5dae663",
-      "toolchain_group_rule": "b298e556b034532ccb790b7180c8ebf0d9034240d11f636e334ffbda126b425d",
-      "github_management_rule": "75b73d6e301c13aaaec4229cc858a956dff7d0f45db269fe143ed488e6b3e943",
-      "dev_merge_rule": "181ced5afc7d1e7e490eaf870d3bebf2e1fa0134a76b1187d335e6f169eba28b",
-      "session_work_rule": "b622a09dc0d10d9185e13e863087bc3c3d2d03e9c49ae83be81cc4ca67f02bba",
-      "tone_and_style": "d0b42a0c3d2c045dbbe4e980eb42023b1b31915d93e219545a8f78de1dcece24"
+    "team-builder.agent.md": {
+      "content": "c87c7f05db548501fb6b3d9f3acfb8c51cd973e3076cd5e3e5149a1013a4dfbf"
     },
     "references/ref-endo-ses-hardened-javascript-reference.md": {
       "content": "7f69dd7cf78a807f593d7843e06aebffe412a48ae3dbccdf58e392ffa0e757f2"
@@ -1168,7 +1204,7 @@
       "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
     },
     ".github/agents/axiom-auditor.agent.md": {
-      "*": "55a8665eafd37118290a54481fbe3106a7b1ab40982d17066fa44c3f0a6f2533"
+      "*": "987105ef216b45465af532ee762d959256ef8b20d75a6c22dfa6f5e55a4d13df"
     },
     ".github/agents/cleanup.agent.md": {
       "content": "02d430c8cbcd2ee4d9442bdd25175bbe71c45fb152208e29189c3e41e4eae655"
@@ -1206,7 +1242,7 @@
       "content": "66ef0879472c171d029e5333470a134fc976bf17fdf5f67bec8f5d481258c80d"
     },
     ".github/agents/counterexample-hunter.agent.md": {
-      "*": "60c77902e45a9758db307850c2ae9f98eabae52ca5c2d663f32732d2e40d0a9d"
+      "*": "877ee31b57ad313a8958b3c1f85bb86290427bc6558e4770fc6ba2e284948c59"
     },
     ".github/agents/d3-expert.agent.md": {
       "*": "4ff959fbeaeb83ffadbaa4905a5f1e164cd93039e48ca85c8522a9aecf521d0b"
@@ -1220,10 +1256,10 @@
       "invariant_core": "7591fc3859361c883bd84a6f68778e48e41dc68df3febc1675340e740f27240b"
     },
     ".github/agents/engine-advisor.agent.md": {
-      "*": "405eb248f7c2eda2d51a8047dd546cbed0f972c2320333774e8f6546a4f9ca6a"
+      "*": "f38b71768b961b9443aa7dbff267fbdc8dc72fe6bc9c352f14540455666733dd"
     },
     ".github/agents/fidelity-auditor.agent.md": {
-      "*": "e2884b00003790785deee9d506b60495e2ac41cbf8a38ab597324c25edf08670"
+      "*": "b361fff313a4c4c6f5e1b7da4abeaadd3f095389fae4bf318db6c03cc38608d1"
     },
     ".github/agents/format-converter.agent.md": {
       "content": "74e6235667e83628eed7611c75cc56bb5b9e8ef7ee4a649c95a67b23a10a679a"
@@ -1241,7 +1277,7 @@
       "*": "2a1803d8ca68fc330e49aa36ef3df22c38adab4d16943109587eec421b036d2b"
     },
     ".github/agents/lean-prover.agent.md": {
-      "*": "dde2fcdf41a6544f9a66bf8703245d967712981ce08be53bb99778efe9d4af13"
+      "*": "133535cefa1f1a7d31f84bb21ce58f3f06d099ad1265b4673918c98592f1da8c"
     },
     ".github/agents/literature-review-expert.agent.md": {
       "component_spec": "ba768851892512055813cd4d61100454902485625091496f1cba3a3cd424258f",
@@ -1249,7 +1285,7 @@
       "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e"
     },
     ".github/agents/logic-articulator.agent.md": {
-      "*": "683a472f8fc2adf94deda77142f02089f1cf96cc22fc1ab425fbd913178ce311"
+      "*": "b42097b1764023c7c1e766e6e94a40096965b3af981af0f4166943931115e711"
     },
     ".github/agents/main-analysis-expert.agent.md": {
       "component_spec": "72e984494aa8f79d4c60ef4e7cd3ed2b2489ecfdd4f5069354335f22edf7c023",
@@ -1295,7 +1331,7 @@
       "content": "d90c6321d556c8c986ca6aa2b97ea8042186064c7bc0a820d1b7df0818c90806"
     },
     ".github/agents/proof-strategist.agent.md": {
-      "*": "d22cb2f885a5635cdf69fcc5c0c5909ca7dd668adca3613735be84352d5b2ac5"
+      "*": "fc4ff1b76d24db40b2c783ac0f616b4c4f552c72986e611881d1b44e5360641a"
     },
     ".github/agents/quality-auditor.agent.md": {
       "defect_taxonomy": "e9468640170cbdc1e966b0c589f2d1e4926c1fde9ca792f49923fae80e903b79",
@@ -1332,19 +1368,19 @@
     },
     ".github/agents/security.agent.md": {
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
-      "security_rules_invariant": "8b59a818458c8b2aee2df2d52f1221a5e77f8856fa65a91b4a7962b6a2fbce5f",
+      "security_rules_invariant": "db9d3523d1fa55bc7b5d2944a1f29316986de7bda80dfe2d9110370c0e338bf6",
       "threat_intelligence": "53ed6e3804ddacb440580abd7431bacb9957fd554a360d465a6ebe1eb53dc77f",
       "security_verdict_contract": "b716341cc2321f62c266f85cae69c7b639cf678396cec2d7ce4b933ea9c0b029",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87"
     },
     ".github/agents/statement-formalizer.agent.md": {
-      "*": "a9d0d484a82b0296a820e2776957de8bd6744d53553723a9b665bc5e32bf19c8"
+      "*": "b9562d0fa89517c439c43136b7ea7cb28aa761b07faa686a100cf8587f6437cf"
     },
     ".github/agents/style-guardian.agent.md": {
       "content": "bc3538a5c4bee38b32e9650983f50fef75580a3ecf3ba430c95f2aefc63fe846"
     },
     ".github/agents/tactic-planner.agent.md": {
-      "*": "c8dbcc90f410d18c047ec2c00e3ff0f7dfe13ca06a00fd9ef93f75d443ce35b6"
+      "*": "94fe9b376b0c8c97d53a5b256b79a0584f0624fd762b7fd7de765513f24fca94"
     },
     ".github/agents/team-builder.agent.md": {
       "content": "c87c7f05db548501fb6b3d9f3acfb8c51cd973e3076cd5e3e5149a1013a4dfbf"
@@ -1400,13 +1436,13 @@
       "agent_team": "d9f2b3037ccf1a3357d2ce99fcdd97570ec79f4a8bd14a594f812312de84651f",
       "authority_hierarchy": "521c4b19eee8407fb9ad384f744d1972070c32740b773cc32e99d97842d7e049",
       "constitutional_core": "8896ee5fe6cdad80af39a7de4b5a73f3da7d98efaf5f0b7db4f3fbc7b41a6f17",
-      "governed_workspace_term": "a39e0651fb10fb1e9a0873370eca9e8e26de3725455fed1f3cbd0885175a2934",
+      "governed_workspace_term": "e42c6e6c9617ea537ff782508f2707cfd0730178b6e9be5d33f2fb99b483c4f1",
       "source_repositories": "93343d2a5de1209f185948725c1baeb8cc249e41e281b49fb49305dbb5dae663",
       "toolchain_group_rule": "b298e556b034532ccb790b7180c8ebf0d9034240d11f636e334ffbda126b425d",
       "github_management_rule": "75b73d6e301c13aaaec4229cc858a956dff7d0f45db269fe143ed488e6b3e943",
       "dev_merge_rule": "181ced5afc7d1e7e490eaf870d3bebf2e1fa0134a76b1187d335e6f169eba28b",
       "session_work_rule": "b622a09dc0d10d9185e13e863087bc3c3d2d03e9c49ae83be81cc4ca67f02bba",
-      "tone_and_style": "d0b42a0c3d2c045dbbe4e980eb42023b1b31915d93e219545a8f78de1dcece24"
+      "tone_and_style": "e85bcf6dcef7ec02fae42945faad024377a611391f7a35765e6f38db86360043"
     },
     "AGENTS.override.md": {
       "*": "6adc9fcee32395fa2bf721e2b56ddacbf7043d23063aa312d654b6c3e79d36e7"

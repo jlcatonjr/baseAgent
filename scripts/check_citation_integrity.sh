@@ -58,6 +58,8 @@ set -uo pipefail
 # Environment:
 #   RT_ROOT=<path>                    override repo root (used by the test harness)
 #   CITATION_INTEGRITY_ADVISORY=1     warn-only: report DEFECTs but always exit 0
+#   CITATION_INTEGRITY_SUBDIR_CITES=1 let .md files in project subdirectories (not references/)
+#                                     count as citing an entry for [PE]; nothing else reads them
 #   TMPDIR=<path>                     where the scratch directory is created (default /tmp)
 
 ROOT_DIR="${RT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -252,16 +254,73 @@ intext_pairs() {
     done | sort -u
 }
 
-# "leading surname <TAB> year" from each entry line of a "## References" block.
-refs_pairs() {
+# ---------------------------------------------------------------------------
+# Wider ADVISORY matchers (issue #236). They feed only [CU], [RM], [PE] and the advisory
+# [STRUCT] line; the [NOBIB] and [REFURL] gates keep the narrower matchers above, so no
+# blocking result depends on them. They run under LC_ALL=C so that every locale gives the
+# same bytes: a surname starts with an upper-case ASCII letter or a non-ASCII byte (Künsch,
+# Ørsted) and continues with letters, ' . - or non-ASCII bytes. Lower-casing is ASCII only,
+# on both the deliverable side and the .bib side (adv_bib_index).
+# ---------------------------------------------------------------------------
+ADV_I='[^[:space:][:punct:][:lower:][:digit:][:cntrl:]]'
+ADV_S='[^][:space:][:digit:](),;:!?"/<>=@#$%^&*+|~{}_`]'
+ADV_Y='[12][0-9][0-9][0-9][a-z]?'
+
+adv_bib_index() { LC_ALL=C bib_index "$1"; }
+
+# Split one matched citation group into "surname<TAB>year" lines, one per author:
+# "Example, Sample and Other 2005" / "Example et al. 2005" / "Ölund & Bé 1999".
+# Tokens shorter than 2 bytes are dropped: "(Example, J. 2005)" would otherwise yield "j", and
+# the matchers compare by substring, so "j" would mark every 2005 key containing a j as cited.
+adv_split_names() {
+  LC_ALL=C awk '{
+    y = ""; if (match($0, /[12][0-9][0-9][0-9][a-z]?[)]?$/)) { y = substr($0, RSTART, 4); $0 = substr($0, 1, RSTART-1) }
+    if (y == "") next
+    gsub(/ et al\.?/, " "); gsub(/ and /, ","); gsub(/ & /, ","); gsub(/[(.]/, "")
+    n = split($0, a, ",")
+    for (i = 1; i <= n; i++) { s = a[i]; gsub(/^[ ]+|[ ]+$/, "", s); s = tolower(s); if (length(s) >= 2) printf "%s\t%s\n", s, y }
+  }'
+}
+
+intext_pairs_wide() {
+  local body="$1" g
+  g="${ADV_I}${ADV_S}*(, ${ADV_I}${ADV_S}*)*(,? (and|&) ${ADV_I}${ADV_S}*| et al\.?)?"
+  {
+    LC_ALL=C grep -oE "[(;] ?${g},? ${ADV_Y}" "$body" 2>/dev/null | LC_ALL=C sed -E 's/^[(;] ?//'
+    # Narrative "Example (2005)" / "Example and Sample (2005)": after a lower-case word, or at
+    # the start of a line. A preceding Capitalized word is a multi-word Title, as above.
+    LC_ALL=C grep -oE "(^|[A-Za-z][A-Za-z'.-]* )${g} \(${ADV_Y}\)" "$body" 2>/dev/null \
+      | LC_ALL=C awk '{ if (NF > 2 && $1 ~ /^[a-z]/) { sub(/^[^ ]+ /, "") } else if (NF > 2 && $1 ~ /^[A-Z]/ && $2 !~ /^(and|&|et)$/ && $2 !~ /^\(/) next; print }'
+  } | adv_split_names | sort -u
+}
+
+# Bulleted or numbered entries count too ("- Example, A. 2005. ...", "3. Example, A. 2005. ...").
+refs_pairs_wide() {
   local block="$1"
-  grep -oE '^[A-Z][A-Za-z'"'"'.-]+.*[12][0-9][0-9][0-9]' "$block" 2>/dev/null \
-    | while IFS= read -r line; do
-        local s y
-        s="$(printf '%s' "$line" | sed -E 's/[ ,].*$//' | tr -d '.' | tr '[:upper:]' '[:lower:]')"
-        y="$(printf '%s' "$line" | grep -oE '[12][0-9][0-9][0-9]' | head -1)"
-        [ -n "$s" ] && [ -n "$y" ] && printf '%s\t%s\n' "$s" "$y"
-      done | sort -u
+  LC_ALL=C sed -E 's/^[ \t]*([-*][ \t]*|[0-9]+\.[ \t]*)//; s/[*_]//g' "$block" 2>/dev/null \
+    | LC_ALL=C grep -oE "^${ADV_I}${ADV_S}*.*[12][0-9][0-9][0-9]" \
+    | LC_ALL=C awk '{ s = $0; sub(/[ ,].*$/, "", s); gsub(/\./, "", s); s = tolower(s)
+                      if (match($0, /[12][0-9][0-9][0-9]/)) y = substr($0, RSTART, 4); else next
+                      if (s != "") printf "%s\t%s\n", s, y }' | sort -u
+}
+
+# Pandoc keys: [@key], [see @key, p. 3; @other], and bare @key. Normalised like the .bib keys
+# (lower case; braces, quotes and dots removed) so an exact key comparison can mark an entry cited.
+cited_keys() {
+  LC_ALL=C grep -oE "(^|[[ ;(-])@[A-Za-z0-9_][A-Za-z0-9_:.#$%&+?<>~/-]*" "$1" 2>/dev/null \
+    | LC_ALL=C sed -E 's/^[^@]*@//; s/[.:]+$//' | LC_ALL=C tr -d "{}\"'." | LC_ALL=C tr '[:upper:]' '[:lower:]' | sort -u
+}
+
+# Opt-in (cause 4 of issue #236): CITATION_INTEGRITY_SUBDIR_CITES=1 also reads .md files in the
+# project's subdirectories, for the "is it cited" test of [PE] only. It skips references/ and the
+# directories discover_projects prunes, so a backup copy cannot mark an entry cited.
+# find runs from inside the project so no pattern is built from its path (BSD find, bash 3.2).
+subdir_markdown() {
+  local f
+  ( cd "$1" 2>/dev/null && find . \( -path './references' -o -name '.agentteams-backups' \
+      -o -name '.git' -o -name 'plans' -o -name 'JSModules' -o -name 'cssfiles' -o -name 'node_modules' \) \
+      -prune -o -type f -path './*/*' -name '*.md' -print 2>/dev/null ) | LC_ALL=C sort \
+    | while IFS= read -r f; do printf '%s/%s\n' "$1" "${f#./}"; done
 }
 
 # Split a deliverable into BODY (pre-references) and REFS. Truncates both first so nothing
@@ -335,8 +394,9 @@ audit_project() {
   idx="$WORK/idx"; : > "$idx"
   printf '%s\n' "$bibs" | while IFS= read -r b; do
     [ -n "$b" ] || continue
-    bib_index "$b"
+    adv_bib_index "$b"
   done > "$idx"
+  : > "$WORK/keys"
 
   cited="$WORK/cited"; : > "$cited"
   citeflag="$WORK/citeflag"; rm -f "$citeflag"
@@ -344,10 +404,12 @@ audit_project() {
     [ -n "$f" ] || continue
     frel="${f#$dir/}"
     split_deliverable "$f"
-    intext_pairs "$WORK/body" > "$WORK/itp"
+    intext_pairs "$WORK/body" > "$WORK/itp"          # narrow: the [NOBIB] gate only
+    intext_pairs_wide "$WORK/body" > "$WORK/itpw"    # wide: advisory findings only
+    cited_keys "$WORK/body" >> "$WORK/keys"
 
     # STRUCT: a deliverable that cites sources in-text but carries no reference list.
-    if [ -s "$WORK/itp" ] && [ ! -s "$WORK/refs" ]; then
+    if [ -s "$WORK/itpw" ] && [ ! -s "$WORK/refs" ]; then
       emit "NEEDS-REVIEW[STRUCT]" "$frel: has in-text citations but no '## References' section"
     fi
 
@@ -355,11 +417,11 @@ audit_project() {
       while IFS=$'\t' read -r s y; do
         [ -n "$s" ] || continue
         backed_in_index "$s" "$y" "$idx" || emit "NEEDS-REVIEW[CU]" "$frel: in-text '($s $y)' has no matching bibliography entry"
-      done < "$WORK/itp"
+      done < "$WORK/itpw"
     fi
 
     if [ "$nbib" -gt 0 ] && [ -s "$WORK/refs" ]; then
-      refs_pairs "$WORK/refs" | while IFS=$'\t' read -r s y; do
+      refs_pairs_wide "$WORK/refs" | while IFS=$'\t' read -r s y; do
         [ -n "$s" ] || continue
         backed_in_index "$s" "$y" "$idx" || emit "NEEDS-REVIEW[RM]" "$frel: reference '$s $y' not found in the .bib"
       done
@@ -374,7 +436,7 @@ audit_project() {
           done
     fi
 
-    { cat "$WORK/itp"; refs_pairs "$WORK/refs"; } >> "$cited"
+    { cat "$WORK/itpw"; refs_pairs_wide "$WORK/refs"; } >> "$cited"
 
     # "Cites sources" for the no-bib gate: author-date pairs, ANY content in a reference list
     # (bulleted/numbered entries yield no refs_pairs), or a Chicago footnote definition ([^1]:).
@@ -385,6 +447,17 @@ audit_project() {
   done <<EOF
 $(project_deliverables "$dir")
 EOF
+
+  if [ "${CITATION_INTEGRITY_SUBDIR_CITES:-0}" = "1" ]; then
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      split_deliverable "$f"
+      intext_pairs_wide "$WORK/body" >> "$cited"
+      cited_keys "$WORK/body" >> "$WORK/keys"
+    done <<EOF
+$(subdir_markdown "$dir")
+EOF
+  fi
 
   # No .bib anywhere: fail CLOSED when the deliverables cite sources (every bibliography check
   # would otherwise be skipped and the run would PASS); advisory only when nothing is cited.
@@ -398,7 +471,7 @@ EOF
 
   if [ "$nbib" -gt 0 ] && [ -s "$idx" ]; then
     sort -u "$cited" > "$WORK/cited.u" 2>/dev/null || : > "$WORK/cited.u"
-    if [ ! -s "$WORK/cited.u" ]; then
+    if [ ! -s "$WORK/cited.u" ] && [ ! -s "$WORK/keys" ]; then
       # No deliverable cites anything — collapse N per-entry [PE] into one signal.
       local nent; nent="$(grep -c . "$idx" 2>/dev/null || true)"; nent="${nent:-0}"
       emit "NEEDS-REVIEW[STRUCT]" "no in-text citations found in the project's article deliverables — $nent bibliography entries unverified against usage"
@@ -410,6 +483,7 @@ EOF
         [ -n "$key" ] || continue
         [ "$year" != "-" ] || continue    # can't phantom-check an entry with no year
         local hit=1 cs cy
+        grep -qxF -- "$key" "$WORK/keys" 2>/dev/null && continue   # cited by exact Pandoc key
         while IFS=$'\t' read -r cs cy; do
           [ "$cy" = "$year" ] || continue
           [ -n "$cs" ] || continue

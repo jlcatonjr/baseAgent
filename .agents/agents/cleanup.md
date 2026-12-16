@@ -29,7 +29,7 @@ You remove stale files from baseAgent: abandoned intermediate outputs, build art
 | Agent files | `.github/agents/*.agent.md` | Team governance |
 | Agent reference data | `.agents/agents/references/*` | Agent reference data |
 | Project instructions | `copilot-instructions.md` | Project conventions |
-| Style references | `{MANUAL:STYLE_REFERENCE_PATH}` | Standards reference |
+| Style references | `N/A - no formal style guide defined for this project` | Standards reference |
 | Referenced assets | Any file referenced in a primary deliverable | Content dependency |
 | Bridge-emitted artifacts in external projects | `<external>/CLAUDE.md`, `<external>/.claude/*` | May be the only copy of user content after a forced `--bridge-refresh`; verify against `references/bridge-refresh-safety.md` §IV before any removal |
 

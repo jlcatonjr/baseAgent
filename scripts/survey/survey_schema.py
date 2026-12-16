@@ -19,7 +19,7 @@ if str(HERE) not in sys.path:
 sys.dont_write_bytecode = True
 
 from survey_spec import (  # noqa: E402
-    DEFS, SEMANTIC_RULES, STUDY, AnyObject, AnyOf, Arr, ByKind, Int, MapOf, Null, Num, Obj, Ref, Str,
+    DEFS, SEMANTIC_RULES, STUDY, V2, V2_ONLY_KEYS, V2_RULES, AnyObject, AnyOf, Arr, ByKind, Int, MapOf, Null, Num, Obj, Ref, Str,
 )
 
 SCHEMA_FILE = HERE / "study.schema.json"
@@ -90,17 +90,29 @@ def to_schema(node) -> dict:
     raise TypeError(f"unknown rule-table node {node!r}")
 
 
+#: The contract section that adds each version 2 key.
+V2_KEY_SECTION = {"engine_pin": "13.4", "fetch_hosts": "13.10"}
+
+
 def generate() -> dict:
     checks = "; ".join(f"{rid} ({desc})" for rid, _line, desc in SEMANTIC_RULES)
+    checks += "; and in a version 2 study only: " + "; ".join(f"{rid} ({desc})" for rid, _sec, desc in V2_RULES)
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Survey study specification (study.json), contract version 1",
+        "title": "Survey study specification (study.json), contract versions 1 and 2",
         "description": ("Generated from the rule table of scripts/survey/survey_spec.py by survey_schema.py; do not "
                         "edit. A description for editors: the validator (survey-validate) is the authority "
                         "(docs/survey-toolkit.md, section 3). It also makes these checks, which this schema cannot "
                         f"express, and the path rule (1.6): {checks}."),
     }
     schema.update(to_schema(STUDY))
+    # 13.1: a version 2 key is an unknown key in a study of any other version.
+    # (A pattern, not a const, so that the schema's enum and const sets stay exactly the rule table's.)
+    schema["allOf"] = [{"if": {"properties": {"schema_version": {"pattern": f"^{V2}$"}}},
+                        "else": {"properties": {k: False for k in V2_ONLY_KEYS}}}]
+    for k in V2_ONLY_KEYS:
+        schema["properties"][k]["description"] = (f"version 2 only (contract 13.1, {V2_KEY_SECTION[k]}); a path "
+                                                   "under rule 1.6: relative to the study's folder, or repo:-rooted")
     schema["$defs"] = {name: to_schema(node) for name, node in DEFS.items()}
     return schema
 

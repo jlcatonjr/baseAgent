@@ -872,6 +872,8 @@ sub_recipes:
     path: "./tactic-planner.yaml"
   - name: "tool_doc_researcher"
     path: "./tool-doc-researcher.yaml"
+  - name: "tool_pandoc"
+    path: "./tool-pandoc.yaml"
   - name: "topic_scoping_expert"
     path: "./topic-scoping-expert.yaml"
   - name: "ux_designer"

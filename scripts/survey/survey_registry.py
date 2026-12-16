@@ -22,7 +22,7 @@ if str(HERE) not in sys.path:
 sys.dont_write_bytecode = True
 
 from survey_core import (  # noqa: E402
-    SurveyUsageError, parse_args, print_findings, read_capped, reason, safe, usage_exit,
+    SurveyUsageError, parse_args, print_findings, read_capped, reason, refuse, safe, usage_exit,
 )
 from survey_identity import (  # noqa: E402
     candidates, identity_refusals, plan_registry, project_persons, read_overrides, read_stop_words,
@@ -31,11 +31,6 @@ from survey_provenance import WriteRefused, check_output_target, write_all  # no
 from survey_spec import load_study  # noqa: E402
 
 PROG = "survey_registry.py"
-
-
-def refuse(msg: str) -> int:
-    print(safe(f"REFUSED: {msg}"))
-    return 1
 
 
 def prepare(root: Path, project: str):

@@ -3,10 +3,26 @@ name: Conflict Auditor — ResearchTeam
 description: "Detects logical conflicts across deliverables, agent documentation, reference files, and source material in ResearchTeam"
 tools: ['read', 'search']
 effort: medium
-
 user-invocable: false
 model: ["Claude Opus 4.8 (copilot)"]
 reasoning-effort: medium
+handoffs:
+  - label: Return to Orchestrator
+    agent: orchestrator
+    prompt: "Conflict audit is complete. Review the findings."
+    send: false
+  - label: Update Agent Docs
+    agent: agent-updater
+    prompt: "Conflicts detected that require documentation updates."
+    send: false
+  - label: Resolve Conflicts
+    agent: conflict-resolution
+    prompt: "Conflicts have been identified; the orchestrator has appended their rows to the conflict log. Decide each open row: REJECT/ACCEPT/REVISE, or NO-CONFLICT when the claims do not contradict."
+    send: false
+  - label: Verify Source Drift
+    agent: technical-validator
+    prompt: "SOURCE_DRIFT conflict detected. Verify deliverable description against current source file on disk."
+    send: false
 ---
 
 <!--
