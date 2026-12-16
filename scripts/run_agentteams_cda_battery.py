@@ -216,8 +216,9 @@ class _GatewayModelBackend:
     the gateway's error class here, so the battery classes the decision as an infrastructure event, never as the
     LLM's choice."""
 
-    def __init__(self, gw: Gateway, handle: str, aid: str) -> None:
+    def __init__(self, gw: Gateway, handle: str, aid: str, *, seeded: bool = False) -> None:
         self._gw = gw
+        self._seeded = seeded               # seed_policy: each dispatch runs under call identity (Trader 0, 0, n)
         self._handle = handle
         self._aid = aid
         self._oid = 0
@@ -235,9 +236,12 @@ class _GatewayModelBackend:
         self._oid += 1
         self.calls += 1
         t0 = time.perf_counter()
-        res = self._gw.dispatch(
-            {"session": self._handle, "aid": self._aid, "oid": self._oid, "ps": f"t{self._oid}", "prompt": prompt}
-        )
+        req = {"session": self._handle, "aid": self._aid, "oid": self._oid, "ps": f"t{self._oid}", "prompt": prompt}
+        if self._seeded:                    # as Experiment 3's runner: one identity per outer call, kept on retry
+            with self._gw.call_identity(self._handle, LLM_TRADER, 0, self._oid):
+                res = self._gw.dispatch(req)
+        else:
+            res = self._gw.dispatch(req)
         self.latencies.append(time.perf_counter() - t0)
         if not res.is_ok:
             self.errors += 1
@@ -439,7 +443,10 @@ EMPTY_MEASURES = {
 def _run_one(*, arm: str, seed: int, rep: int, gw: Gateway, ctx: dict, attempt: int) -> dict:
     row = _base_row(arm=arm, seed=seed, rep=rep, ctx=ctx)
     row["prior_partial_attempts"] = attempt - 1
-    backend = _GatewayModelBackend(gw, f"cda-{arm}-handle", f"cda-{arm}-{seed}-a{attempt}")
+    seeded = ctx["profile"].get("seed_policy") is not None
+    backend = _GatewayModelBackend(gw, f"cda-{arm}-handle", f"cda-{arm}-{seed}-a{attempt}", seeded=seeded)
+    if seeded:                              # per-call seeds derive from (run seed, Trader 0, 0, call number)
+        gw.bind_run(f"cda-{arm}-handle", seed)
     calls_log = _scripted_calls(gw)
     log0 = len(calls_log) if calls_log is not None else 0
     spend0 = int(gw._spend)
@@ -597,14 +604,11 @@ def check_live(args: argparse.Namespace, arms: tuple[str, ...], seeds: list[int]
         raise Refused("live mode needs --plan-sha256 (the locked pre-registration's sha256)")
     if args.cap_usd is None:
         raise Refused("live mode needs an explicit --cap-usd for the arm")
-    if profile.get("seed_policy") is not None:
-        # GAP (pre-registration §2.3): with a seed_policy the sealed multi-turn backend needs a bound run seed and a
-        # per-call identity (bind_run + call_identity), and the gateway path binds neither, so every call would be
-        # refused before the provider. Fail closed here rather than drop a manifest field.
-        raise Refused("the manifest profile sets seed_policy "
-                      f"{profile['seed_policy']}, but the gateway path does not bind a run seed or call identity "
-                      "(augment/backends/openrouter_multiturn.py _seed_for_substep); every live call would be refused. "
-                      "This is a recorded harness gap; it needs a gateway change or a logged deviation")
+    if profile.get("seed_policy") is None:
+        # The manifest's Luna core profile sets seed_policy (call-identity-v1-int31); the gateway now binds the run
+        # seed (Gateway.bind_run) and each call's identity (Gateway.call_identity). A profile without one would run
+        # unseeded, contrary to the pre-registration's sampling standard: refuse.
+        raise Refused("the live profile has no seed_policy; the pre-registration requires per-call seeds")
 
 
 def main(argv: list[str] | None = None) -> int:

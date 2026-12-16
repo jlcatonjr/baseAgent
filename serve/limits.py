@@ -15,6 +15,7 @@ synchronous in-process call, and threads cannot be killed. What this module hone
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FTimeout
+import contextvars
 import threading
 
 from augment.manager import ModelBackend
@@ -51,7 +52,9 @@ class TimeoutBackend:
     def answer(self, prompt: str) -> str:
         if self._cancel_event is not None:
             self._cancel_event.clear()
-        fut = self._pool.submit(self._backend.answer, prompt)
+        # The worker runs in the caller's context (a copy), so context-local state such as a sealed backend's bound
+        # per-call identity (seed_policy) reaches the call; without it the backend refuses (fail-closed).
+        fut = self._pool.submit(contextvars.copy_context().run, self._backend.answer, prompt)
         try:
             return fut.result(timeout=self._timeout)
         except _FTimeout:

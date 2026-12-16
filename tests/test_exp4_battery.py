@@ -241,7 +241,7 @@ def _live(tmp_path, *extra):
     (["--arms", "one", "--cap-usd", "1"], "plan-sha256"),
     (["--arms", "one", "--plan-sha256", SHA], "explicit --cap-usd"),
     (["--arms", "one", "--pilot", "--seed", "20270201", "--replications", "2", "--periods", "1", "--cap-usd", "1",
-      "--plan-sha256", SHA], "seed_policy"),
+      "--plan-sha256", SHA], "OPENROUTER_API_KEY must be set"),   # every gate passes; only the key is missing
 ])
 def test_live_refusals_come_before_the_key(tmp_path, monkeypatch, capsys, extra, why):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)     # never set here; every refusal precedes the read
@@ -258,9 +258,9 @@ def test_confirmatory_defaults():
     assert list(B.PILOT_SEEDS) == [20270201, 20270202]
 
 
-def test_seed_policy_gap_is_real_on_the_runner_path(tmp_path):
-    """Documents the gap `check_live` guards: with the manifest's seed_policy, the sealed runner refuses a call when no
-    run seed / call identity is bound, and the gateway path binds neither. No transport is reached."""
+def test_unbound_seed_policy_is_refused_before_the_transport(tmp_path):
+    """The sealed runner refuses a seed_policy call when no run seed / call identity is bound: no transport is
+    reached. The battery binds both through the gateway (Gateway.bind_run / call_identity)."""
     sha, rdir = B._build_canonical_team(tmp_path, include_delegate=False, rel_dir="renders/cda-clone")
     cfg = B._runner_config(arm="one", sums_sha=sha, render_dir=rdir, mode="live", profile=B.live_profile(),
                            replies=None)
@@ -270,3 +270,59 @@ def test_seed_policy_gap_is_real_on_the_runner_path(tmp_path):
     be = AgentTeamsRunnerBackend(cfg, base_dir=tmp_path, key="not-a-key", transport=no_transport)
     with pytest.raises(OR.ProfileMismatch, match="seed_policy"):
         be.answer("bid?")
+
+
+def test_bound_seed_policy_reaches_the_transport_with_a_seed(tmp_path):
+    """With the run seed and call identity bound, the sealed runner sends the call, carrying an int31 seed that is
+    the same for the same identity and differs for the next call number. The fake transport stops the call."""
+    sha, rdir = B._build_canonical_team(tmp_path, include_delegate=False, rel_dir="renders/cda-clone")
+    cfg = B._runner_config(arm="one", sums_sha=sha, render_dir=rdir, mode="live", profile=B.live_profile(),
+                           replies=None)
+    sent = []
+
+    class _Stop(Exception):
+        pass
+
+    def capture(*a, **k):
+        body = next((x for x in list(a) + list(k.values()) if isinstance(x, (bytes, str)) and b'"seed"' in
+                     (x if isinstance(x, bytes) else x.encode())), None)
+        assert body is not None, "no request body carrying a seed reached the transport"
+        sent.append(json.loads(body)["seed"])
+        raise _Stop()
+    be = AgentTeamsRunnerBackend(cfg, base_dir=tmp_path, key="not-a-key", transport=capture)
+    be.bind_run(20270201)
+    for n in (1, 1, 2):
+        with be.call_identity(B.LLM_TRADER, 0, n):
+            with pytest.raises(Exception):
+                be.answer("bid?")
+    assert len(sent) >= 3
+    assert all(isinstance(x, int) and 0 <= x < 2 ** 31 for x in sent)
+    assert sent[0] == sent[1] != sent[-1]
+
+
+def test_adapter_dispatches_each_call_under_its_identity():
+    """The battery's adapter wraps every dispatch in Gateway.call_identity(handle, Trader 0, 0, n), n = 1, 2, ..."""
+    import contextlib
+
+    class FakeGw:
+        def __init__(self):
+            self.seen, self.current = [], None
+
+        @contextlib.contextmanager
+        def call_identity(self, handle, agent, period, n):
+            self.current = (handle, agent, period, n)
+            yield
+            self.current = None
+
+        def dispatch(self, req):
+            self.seen.append(self.current)
+            from augment.manager import Ask
+            return Ask.ok("bid 50")
+    gw = FakeGw()
+    a = B._GatewayModelBackend(gw, "h", "aid", seeded=True)
+    a.answer("p")
+    a.answer("p")
+    assert gw.seen == [("h", B.LLM_TRADER, 0, 1), ("h", B.LLM_TRADER, 0, 2)]
+    gw2 = FakeGw()
+    B._GatewayModelBackend(gw2, "h", "aid").answer("p")
+    assert gw2.seen == [None]
