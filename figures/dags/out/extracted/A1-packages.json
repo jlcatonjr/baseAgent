@@ -492,7 +492,7 @@
   {
    "evidence": [
     {
-     "lines": "76",
+     "lines": "77",
      "path": "serve/llm_gateway.py"
     }
    ],
@@ -922,7 +922,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "5250037ead703f3e9121c93d37a737f020639d77f5759eb1d61d42d9fca4f86c",
+  "inputs_sha256": "dcb887785054b6f74ad2821ab1f38e12c574633943a0f95c8ac53e116b5a63b4",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

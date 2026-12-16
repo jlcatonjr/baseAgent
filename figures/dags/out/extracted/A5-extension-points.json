@@ -198,7 +198,7 @@
   {
    "evidence": [
     {
-     "lines": "114",
+     "lines": "115",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -209,7 +209,7 @@
   {
    "evidence": [
     {
-     "lines": "101",
+     "lines": "102",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -789,7 +789,7 @@
    "evidence": [
     {
      "expect": "class CDAMarketModel",
-     "lines": "114",
+     "lines": "115",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -802,7 +802,7 @@
    "evidence": [
     {
      "expect": "class CDATrace",
-     "lines": "101",
+     "lines": "102",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -1414,7 +1414,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "bc790d11800cd4b122be022625310a484930471025bf5d2fcfeb89c211cc8dfc",
+  "inputs_sha256": "348150ffa703366696b5b2ecf280b02fca05ce945e4c34d2ea87fa73a1fd3295",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
