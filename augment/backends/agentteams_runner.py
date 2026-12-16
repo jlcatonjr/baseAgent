@@ -838,6 +838,12 @@ class AgentTeamsRunnerBackend:
 
         if usage_invalid:
             meta["usage_invalid"] = sorted(usage_invalid)
+        # What the provider reported, and how many sub-calls carried a per-call seed (sealed inner backend only).
+        for src, dst in (("model", "reported_models"), ("provider", "reported_providers")):
+            got = sorted({str((r.meta or {})[src]) for r in replies if (r.meta or {}).get(src)})
+            if got:
+                meta[dst] = got
+        meta["seeded_calls"] = sum(1 for r in replies if (r.meta or {}).get("seed") is not None)
         return meta
 
     def _maybe_write_transcript(self, record: dict[str, Any]) -> None:

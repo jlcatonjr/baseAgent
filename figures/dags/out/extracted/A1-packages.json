@@ -492,7 +492,7 @@
   {
    "evidence": [
     {
-     "lines": "76",
+     "lines": "77",
      "path": "serve/llm_gateway.py"
     }
    ],
@@ -509,7 +509,7 @@
     }
    ],
    "from": "serve",
-   "label": "15",
+   "label": "16",
    "rel": "imports",
    "to": "cycle:augment+augment.backends"
   }
@@ -922,7 +922,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "5250037ead703f3e9121c93d37a737f020639d77f5759eb1d61d42d9fca4f86c",
+  "inputs_sha256": "3ae6b58116fbe1f6e3f8d9abbd009ef787ec896a0f287a618da17410d0cb6657",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

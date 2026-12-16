@@ -26,8 +26,9 @@ Information hook (composition sentence shared by the metaplan, P3 and P4): P4 st
 treatment)`; P3 owns `information.py` only and never edits `model.py`. The treatment is recorded in the trace
 metadata.
 
-LLM tier (opt-in, default OFF; mirrors `ZIMarketModel`). With `llm_agents` set (True, 1, or a fraction for a
-Bernoulli draw per trader from the model RNG) and an injected `backend`, selected traders are built as
+LLM tier (opt-in, default OFF; mirrors `ZIMarketModel`). With `llm_agents` set (True, 1, a fraction for a
+Bernoulli draw per trader from the model RNG, or a set/frozenset of trader ids naming exactly the LLM traders, with no
+draw: Experiment 4's `frozenset({0})`) and an injected `backend`, selected traders are built as
 `llm_agent_cls` (default the harness's `LLMTrader`; P3 passes its informed trader here, P4 does not import it) and
 endowed with a mediated model handle `CapabilityManager(backend).grant(aid, budget=llm_budget)` — their only added
 authority. `llm_agents` without a backend fails closed. With `llm_agents` off, selection makes no RNG draw, so
@@ -241,6 +242,11 @@ class CDAMarketModel(Model):
                 raise ValueError(f"strategy {s} learns from CDA shout events and is not defined for the call market")
         self.strategy_names = names
         self._strategy_params = strategy_params or {}
+        if isinstance(llm_agents, (set, frozenset)):     # named LLM traders: every id must be a trader of this market
+            bad = [a for a in llm_agents if isinstance(a, bool) or not isinstance(a, int) or not 0 <= a < n]
+            if bad:
+                raise ValueError(f"llm_agents: unknown trader ids {sorted(map(repr, bad))}; expected ints in 0..{n - 1}")
+            llm_agents = frozenset(llm_agents)
 
         # LLM tier — OPT-IN, default OFF. Fail closed if set without an injected backend (as ZIMarketModel).
         self._llm_agents, self._llm_budget, self._llm_agent_cls = llm_agents, llm_budget, llm_agent_cls
@@ -293,6 +299,8 @@ class CDAMarketModel(Model):
         """False/0 -> no draw (the model RNG stream is untouched); True/1 -> all LLM; a fraction -> Bernoulli, from
         the model stream (`llm_membership="main"`) or the trader's own `("llm", aid)` substream ("substream")."""
         llm = self._llm_agents
+        if isinstance(llm, (set, frozenset)):          # a set of ids (Experiment 4): exactly those traders; no draw
+            return aid in llm
         if llm is False or llm is None or llm == 0:
             return False
         if llm is True or llm == 1:
@@ -550,7 +558,8 @@ class CDAMarketModel(Model):
         strategy counts, the market's parameters and equilibrium, and the period-rule, stop and membership options
         (`menu_order` and `llm_seam` only when not the default). `trace()` records it."""
         return dict(institution=self.institution, information=self.information,
-                    llm_agents=self._llm_agents if isinstance(self._llm_agents, (bool, int, float)) else True,
+                    llm_agents=(sorted(self._llm_agents) if isinstance(self._llm_agents, frozenset) else
+                                self._llm_agents if isinstance(self._llm_agents, (bool, int, float)) else True),
                     strategies=dict(Counter(self.strategy_names)), Q=self.Q,
                     k=str(self.k) if self.institution == "call" else None,
                     price_pair=self.price_pair if self.institution == "call" else None,

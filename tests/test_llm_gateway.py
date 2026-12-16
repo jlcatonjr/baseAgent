@@ -592,3 +592,55 @@ def test_new_handle_prints_a_handle_and_its_digest():
                        text=True, env=dict(os.environ, PYTHONPATH=REPO))
     out = json.loads(r.stdout)
     assert LG.handle_sha256(out["handle"]) == out["handle_sha256"]
+
+
+# ------------------------------------------------------------------------------------------- seed identity (Exp 4)
+import contextlib as _ctxlib
+import contextvars as _cv
+
+_IDENT = _cv.ContextVar("test_seed_ident", default=None)
+
+
+class _SeededFake:
+    """Stands in for a sealed backend with a seed_policy: answers with the run seed and the context-local identity
+    it sees, which reaches it only if TimeoutBackend runs the call in the caller's context."""
+
+    def __init__(self):
+        self.run_seed = None
+
+    def bind_run(self, run_seed):
+        self.run_seed = run_seed
+
+    @_ctxlib.contextmanager
+    def call_identity(self, agent_id, period, call_number):
+        tok = _IDENT.set((agent_id, period, call_number))
+        try:
+            yield
+        finally:
+            _IDENT.reset(tok)
+
+    def answer(self, prompt):
+        return f"{self.run_seed}|{_IDENT.get()}"
+
+
+def test_seed_identity_reaches_the_backend_through_the_timeout_pool(tmp, started):
+    gw = started(_cfg(tmp, [_live("run-a", HANDLE_A)]), backend_factory=lambda spec, load_key: _SeededFake())
+    gw.bind_run(HANDLE_A, 20270101)
+
+    def dispatch(oid):                     # in process, as the Experiment 4 battery calls it
+        return gw.dispatch({"session": HANDLE_A, "aid": 1, "oid": oid, "ps": f"t{oid}", "prompt": "p"})
+    with gw.call_identity(HANDLE_A, 0, 0, 3):
+        r = dispatch(1)
+    assert r.is_ok and r.value == "20270101|(0, 0, 3)"
+    assert dispatch(2).value == "20270101|None"                      # outside the context: no identity leaks
+    with gw.call_identity(HANDLE_A, 0, 0, 4):
+        assert _ask(gw, HANDLE_A, 1, 3, "p").value == "20270101|None"  # a socket client cannot carry one in
+    with pytest.raises(ValueError):
+        gw.bind_run("no-such-handle", 1)
+
+
+def test_seed_identity_refused_for_a_backend_without_seeds(tmp, started):
+    gw = started(_cfg(tmp, [_live("run-a", HANDLE_A)]),
+                 backend_factory=lambda spec, load_key: ScriptedBackend(lambda p: "ok"))
+    with pytest.raises(ValueError, match="takes no run seed"):
+        gw.bind_run(HANDLE_A, 1)

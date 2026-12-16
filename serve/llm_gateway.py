@@ -54,6 +54,7 @@ Entry point (the configuration file is the only input; there is no key argument)
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hmac
 import json
 import logging
@@ -216,11 +217,12 @@ def _open_store(path: str):
 # ------------------------------------------------------------------------------------------------ sessions
 class _Session:
     __slots__ = ("name", "mode", "digest", "manager", "caveats", "agent_budget", "budget", "lock", "access",
-                 "recording", "reservation_multiplier")
+                 "recording", "reservation_multiplier", "backend")
 
     def __init__(self, spec: dict) -> None:
         self.name, self.mode, self.digest = spec["name"], spec["mode"], spec["handle_sha256"]
         self.manager = None                 # a replay session has none: no backend is reachable from it
+        self.backend = None                 # the live backend itself, only for bind_run / call_identity
         self.caveats = None
         self.agent_budget = spec.get("agent_budget")
         self.budget = spec.get("budget")
@@ -321,6 +323,7 @@ class Gateway:
                 caveats += [deny_substring(x) for x in cav.get("deny_substring", ())]
                 if "prompt_prefix" in cav:
                     caveats.append(prompt_prefix(cav["prompt_prefix"]))
+                s.backend = backend
                 s.caveats = CaveatSet(*caveats)
                 s.manager = PersistentCapabilityManager(
                     TimeoutBackend(backend, timeout_s=self.limits["timeout_s"], max_workers=max_workers,
@@ -377,6 +380,30 @@ class Gateway:
     def _revoked(self, s: _Session, aid) -> bool:
         # read the durable store on every request, so an offline `revoke` reaches a running gateway at once
         return SESSION_TOKEN in self.store.revoked_tokens(s.name) or _id_key(aid) in self.store.revoked_agents(s.name)
+
+    # -- seed identity (seed_policy) --------------------------------------------------------------------------------
+    def _seeded_backend(self, handle: str):
+        s = self._lookup(handle)
+        if s is None or s.backend is None:
+            raise ValueError("unknown or non-live session")
+        if not (hasattr(s.backend, "bind_run") and hasattr(s.backend, "call_identity")):
+            raise ValueError(f"session {s.name}: its backend takes no run seed")
+        return s
+
+    def bind_run(self, handle: str, run_seed) -> None:
+        """Bind one run's seed on a live session's backend, so a profile with a seed_policy derives each call's seed
+        from it. Passes identity only: it grants no authority and changes no budget, cap or caveat."""
+        s = self._seeded_backend(handle)
+        s.backend.bind_run(run_seed)
+        self.audit.record("-", "bind-run", session=s.name, run_seed=str(run_seed))
+
+    @contextlib.contextmanager
+    def call_identity(self, handle: str, agent_id, period: int, call_number: int):
+        """Context for one dispatch: the backend derives this call's seed from (run seed, agent, period, call number).
+        Context-local, so it reaches the call through `TimeoutBackend`'s copied context and nothing else."""
+        s = self._seeded_backend(handle)
+        with s.backend.call_identity(agent_id, period, call_number):
+            yield
 
     # -- one request ------------------------------------------------------------------------------------------------
     def _lookup(self, handle: str):
