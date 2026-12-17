@@ -1,9 +1,9 @@
 {
   "item": "EXP2",
-  "config_sha256": "ada60bfe2c07550aaa91018ed8d934a9dbf81b5d0824139d7e8ebb6b8aa0122d",
+  "config_sha256": "1f7b5fc1fe7aac5afec8655248e28695c0daf443109751ae557d801f226837e6",
   "framework_commit": "30f7c651b27a16f419ddab7f35e4378e0b95b754",
-  "wheel_sha256": "13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d",
-  "simulation_code": "d60944829e23e614a70ebdcacbf786c8d4f34a34b00a9d2f09928a2c9c3e0d98",
+  "wheel_sha256": "7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb",
+  "simulation_code": "b0e2c7bc5a4cd0591f7772e24a4ba7964c64495c206366a8018328e21d769948",
   "card_pins": {
     "LC-0": {
       "seam": "cda.zi.choose",
@@ -101,28 +101,28 @@
   "python": "3.12.7",
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
-  "plan_sha256": "d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b",
-  "security_row": "2026-12-14T01:00:00Z",
-  "date": "2026-12-12",
+  "plan_sha256": "1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9",
+  "security_row": "2026-12-17T04:33:44Z",
+  "date": "2026-12-16",
   "approvers": [
     {
       "name": "PI",
       "person": "Kevin Vallier",
-      "date": "2026-12-12",
-      "basis": "Written approval of 12 December 2026 of option A: blocks 54-212 as a separate plan, plan_sha256 d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b (shape 45ed8193b044a594d1c7684636191a18605a17e9af9cd41216f1a5afed44304c), code-enforced ceiling $6,169.20, at most $6,236.26 with the $67.06 committed, inside the $6,790.00 cap; resume_after_stop a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5; replacement blocks 176-212 under D4-03 (ruling of 11 December 2026); withdraws acceptance of d669c7b6 (reply-from-kevin-2026-12-12-exp2-option-a-and-server.md)."
+      "date": "2026-12-16",
+      "basis": "Written ruling (X19, D4-03) to stop now and restart on the changed ledger: blocks 66-224, 159 blocks, plan_sha256 1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9. Blocks 54-65 are abandoned and not rerun; 213-224 replace them. Their partial records are kept, labelled as abandoned (Deviation 7)."
     },
     {
       "name": "operator",
       "person": "James Caton",
-      "date": "2026-12-12",
-      "basis": "Dry run on the hash-pinned v1.3.0 wheel (13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d), Python 3.12.7, gives plan_sha256 d71aa900... and reproduces 504a97a2... for blocks 1-175; stop digest a24190ea... verified; D5-08 endpoint check 0 blocking; join script committed at 3af170a610f8d134eb804ccef21e1bc34acf0dfb (Deviation 5)."
+      "date": "2026-12-16",
+      "basis": "Blocks 66-224 as a separate plan, plan_sha256 1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9 (shape ce59a769857bdfb1c2dce847da7b6c6bdda24e848ecf851b85c626d8cdc53795): the same 159 blocks, worst case $5,203.59 and code-enforced ceiling $6,169.20 as the plan it replaces. The same setup with the earlier wheel reproduces d71aa900... for blocks 54-212 (Deviation 7)."
     }
   ],
   "resume_after_stop": "a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5",
   "supersedes": {
-    "plan_sha256": "504a97a227219a745d6818420de172ec1f2449a4fa891d573d0d28ad7a20bd60",
-    "security_row": "2026-12-07T17:30:00Z",
-    "date": "2026-12-07",
-    "note": "Blocks 1-175 plan, stopped 2026-12-10 (Deviations 2-4); its 16 closed blocks are kept and joined (Deviation 5)."
+    "plan_sha256": "d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b",
+    "security_row": "2026-12-14T01:00:00Z",
+    "date": "2026-12-12",
+    "note": "Blocks 54-212 plan, stopped for the spend-ledger change (Deviation 7); none of its blocks had closed when the change was prepared. Before it: 504a97a2... (blocks 1-175), whose 16 closed blocks are kept and joined (Deviation 5)."
   }
 }

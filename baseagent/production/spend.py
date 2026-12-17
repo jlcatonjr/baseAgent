@@ -122,32 +122,84 @@ class RunLedger:
         self.path, self.scope, self.plan_total, self.cap_for = pathlib.Path(path), scope, float(plan_total), cap_for
         self.permit = permit or Permit()
         self._lock = threading.Lock()            # beside flock, for platforms where flock is per process (E2-13)
+        self._reset_cache()
 
-    def _read(self, f):
-        f.seek(0)
-        reserved, settled, keys = {}, {}, {}
-        for n, line in enumerate(f, 1):
+    def _reset_cache(self) -> None:
+        self._ino = None
+        self._pos = 0
+        self._lines = 0
+        self._reserved: dict[str, float] = {}
+        self._settled: dict[str, float] = {}
+        self._keys: dict[str, str] = {}
+        self._key_totals: dict[str, float] = {}
+        self._scope_total = 0.0
+
+    def _sync(self, f) -> None:
+        st = os.fstat(f.fileno())
+        if self._ino != st.st_ino or st.st_size < self._pos:
+            self._reset_cache()
+            self._ino = st.st_ino
+        f.seek(self._pos)
+        scope_prefix = f'{self.scope}/'
+        while True:
+            pos_before = f.tell()
+            line = f.readline()
+            if not line:
+                break
+            n = self._lines + 1
             try:
                 r = json.loads(line)
                 kind, i, usd = r['kind'], r['id'], r['usd']
             except (ValueError, KeyError, TypeError):
+                f.seek(pos_before)
                 raise Refused(f'{self.path.name}: line {n} is malformed (the ledger is append-only)') from None
             if kind == 'reserve':
-                reserved[i] = usd
-                keys[i] = r.get('key', '')
+                k = r.get('key', '')
+                if i in self._reserved:
+                    old_k = self._keys[i]
+                    old_val = self._settled.get(i, self._reserved[i])
+                    if old_k.startswith(scope_prefix):
+                        self._key_totals[old_k] = self._key_totals.get(old_k, 0.0) - old_val
+                        self._scope_total -= old_val
+                self._reserved[i] = usd
+                self._keys[i] = k
+                if k.startswith(scope_prefix):
+                    eff = self._settled.get(i, usd)
+                    self._key_totals[k] = self._key_totals.get(k, 0.0) + eff
+                    self._scope_total += eff
             elif kind == 'settle':
-                settled[i] = usd
+                prev_settled = self._settled.get(i)
+                self._settled[i] = usd
+                if i in self._reserved:
+                    k = self._keys[i]
+                    if k.startswith(scope_prefix):
+                        old_val = self._reserved[i] if prev_settled is None else prev_settled
+                        delta = usd - old_val
+                        self._key_totals[k] = self._key_totals.get(k, 0.0) + delta
+                        self._scope_total += delta
             else:
+                f.seek(pos_before)
                 raise Refused(f'{self.path.name}: line {n} has an unknown kind {kind!r}')
-        return reserved, settled, keys
+            self._lines = n
+            self._pos = f.tell()
+
+    def _read(self, f):
+        self._sync(f)
+        return self._reserved, self._settled, self._keys
 
     def _spent(self, reserved, settled, keys, prefix):
         return committed({i: u for i, u in reserved.items() if keys[i].startswith(prefix)}, settled)
 
+    def _run_total(self, prefix):
+        """The committed spend of every key that starts with `prefix`, as a full read computed it: run `b1/LC-0` also
+        counts `b1/LC-0-M`, so a run whose name starts another's is capped a little early, never late."""
+        return sum(v for k, v in self._key_totals.items() if k.startswith(prefix))
+
     def committed_for(self, run_key: str) -> float:
+        prefix = f'{self.scope}/{run_key}'
         with self._lock, _locked(self.path) as f:
-            r, s, k = self._read(f)
-        return self._spent(r, s, k, f'{self.scope}/{run_key}')
+            self._sync(f)
+            return self._run_total(prefix)
 
     def reserve(self, usd: float, run_key: str, what: str) -> str:
         if not _usd(usd):
@@ -157,12 +209,12 @@ class RunLedger:
             raise Refused(f'run {run_key}: no positive cap')
         key = f'{self.scope}/{run_key}'
         with self._lock, _locked(self.path) as f:
-            r, s, k = self._read(f)
-            run_have = self._spent(r, s, k, key)
+            self._sync(f)
+            run_have = self._run_total(key)
             if over_cap(run_have, usd, cap):
                 raise Refused(f'STOP: run {run_key}: committed ${run_have:.6f} + ${usd:.6f} would pass its '
                               f'${cap:.2f} cap')
-            plan_have = self._spent(r, s, k, f'{self.scope}/')
+            plan_have = self._scope_total
             if over_cap(plan_have, usd, self.plan_total):
                 raise Refused(f'STOP: the plan: committed ${plan_have:.6f} + ${usd:.6f} would pass its '
                               f'${self.plan_total:.2f} total')
