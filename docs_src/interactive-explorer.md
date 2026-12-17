@@ -1,9 +1,11 @@
-# API explorer
+# Interactive Web App & API Explorer
 
-[Open the explorer :material-arrow-right:](explorer/index.html){ .md-button .md-button--primary }
+[Open the unified landing app :material-arrow-right:](index.md){ .md-button .md-button--primary }
+[Open the classic explorer](explorer/index.html){ .md-button }
 
-The explorer is one page that runs entirely in your browser: nothing is sent to a server. It has four views, and each
-opens with a four-row strip (Question, What runs, How to read it, Try next).
+The site root (`/`, authored in `docs_src/landing/`) subsumes both the `baseAgent` API entry and the interactive explorer into one zero-external-request browser application with dark/light themes, a `⌘K` / `/` command palette, and inline glossary tooltips. The standalone classic explorer remains preserved at `explorer/index.html`. Both run entirely in your browser: nothing is sent to a server.
+
+The unified app organizes everything into five hash-routed views (`#/overview`, `#/models`, `#/endowments`, `#/api`, `#/manuscripts`), with shared live simulation state between the Overview hero stage and the full Models Lab.
 
 ## What runs
 
@@ -12,8 +14,8 @@ copy of `ports/endojs/` (the core, five models, their `genetics.mjs` helper and 
 The page only draws what a model reports through its public accessors.
 
 The page loads SES first and calls `lockdown()`, as the viz app does, so every capability a model mints is
-`harden()`ed (frozen). The status line on the Endowments and Models views says whether that happened. If SES fails to load, the page says so and runs
-unhardened.
+`harden()`ed (frozen). The topbar status indicator (`SES // LOCKED`) confirms whether lockdown succeeded; if SES fails
+to load, the indicator switches to `UNHARDENED` and the page runs unhardened.
 
 ## API browser
 
@@ -26,24 +28,26 @@ index lists exactly the names the [stability policy](stability.md) makes public.
 This view answers one question: what can an agent reach, and what happens when it reaches for something it was not
 given? You choose the agent in one of two ways.
 
-- **A sandbox agent.** The page builds an agent `a1` and grants it any of `rng`, `locale` and `model`. Reaching for a
-  name that was not granted throws `CapabilityError`, with the message the core produces. "Augment" returns a new,
-  larger endowment and leaves the original unchanged. The `model` handle is a stand-in the page makes, and is labelled
-  so: the Endo.js port has no `CapabilityManager`.
-- **An agent from a model.** The view shows a real agent of the run the Models view shows; its own Model menu
-  names that model, and picking another starts it there (the tabs share one run, so switching tabs keeps the model):
-  its capabilities, and what each read-only method returns now. Only methods on a fixed read-only list are called (for
-  example a census's counts, a market's best bid), and the agent's `rng` is never called, so looking never changes
-  the run. Augmenting is offered only on sandbox agents.
+- **A sandbox agent.** The page builds an agent `a1` and grants it any of `rng`, `locale` (scoped `LocaleView` with
+  `expose: ['kind']`, plus an optional raw 1.0.1 `LocaleView` toggle to test the 1.1+ refusal when paired with an
+  augmentation), and `model`. Reaching for a name that was not granted throws `CapabilityError`, with the message the
+  core produces. `endowment.augmented({model})` returns a new, larger endowment and leaves the original unchanged, and
+  `peek()` proves that the private capability map is closure-captured and frozen under SES. The `model` handle is a
+  stand-in the page makes, and is labelled so: the Endo.js port has no `CapabilityManager`.
+- **An agent from a model.** The view loads a real agent from the active run in the Models view by agent ID (the tabs
+  share one live run, so switching tabs keeps the model): its capabilities, and what each read-only method returns now.
+  Only methods on a fixed read-only list are called (for example a census's counts, a market's best bid), and the
+  agent's `rng` is never called, so looking never changes the run. Augmenting is offered only on sandbox agents.
 
-So the Endowments view interacts with the models by reading, with one exception: picking another model in its Model
-menu starts that model in the Models view with default settings, replacing the run there. Looking never changes a run,
-and the sandbox agent is never placed in one. The inspector in the Models view links
-here with the agent already chosen.
+So the Endowments view interacts with the active model by reading only (looking never changes a run, and the sandbox
+agent is never placed in one). The inspector in the Models view links directly here (`Open in Endowments →`) with the
+selected agent already loaded. *(The preserved Classic Explorer at `explorer/index.html` also offers a model selector
+inside its Endowments tab.)*
 
 ## Models
 
-Choose a model from the menu; the URL records the model and any setting you changed, so a link reopens the same run.
+Choose a model from the menu (or the Overview hero stage); **Copy link to run** encodes the active model and current
+settings into a shareable `#/models/<id>?...` URL that hydrates the same configuration on load.
 
 | Model | Question | Steps by |
 |---|---|---|
@@ -58,13 +62,14 @@ Each model shows:
 - **its settings**, which rebuild the run when changed;
 - **Step, Play and Reset to defaults**: Step calls the model's own `step()` once (for the markets and firms, one
   period); Reset to defaults restores the default settings and starts a new run;
-- **the world**: a grid of agents, a resource field, the market's trades with the competitive price, or a table of
-  firms. Click an agent, or move with the arrow keys and press Enter, to inspect it;
+- **the world / monitor**: spatial dot worlds for Schelling, Sugarscape, and Sugarscape DGA (click an agent, or move
+  with the arrow keys and press Enter, to inspect it); a dual SVG market monitor for ZI traders (transaction prices vs.
+  competitive equilibrium $p^*$ and induced supply/demand step schedules); and a dual firm monitor for Axtell firms
+  (rank-size distribution curve and top-10 headcount bars);
 - **the agent inspector**: the agent's state, its endowment with each read-only method's current value, and its
   reach for the grid refused, as an agent's own code would see it;
-- **the series**: one small chart per measure, each with its own axis, and the same numbers as a table. A measure the
-  page computes rather than the model (for example the Gini of Sugarscape's sugar, or ZI's per-period efficiency) is
-  marked so in the status line.
+- **the series**: live sparklines per measure and an accessible `<details>` data table twin (`Show series as accessible
+  data table`).
 
 The [CDA market](models/cda-market.md) has no view here. Its v15 version has an Endo.js port (`ports/endojs/cda_v15/`),
 but the explorer does not run it yet.
