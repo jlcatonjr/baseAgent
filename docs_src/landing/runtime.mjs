@@ -20,7 +20,7 @@ export const BASE_CONFIG = Object.freeze({
 });
 
 export const HONEST_CEILING_TEXT =
-  "In Python, least authority is enforced by the object graph and augment.CapabilityManager logic — not a runtime security boundary (reflection can reach around it), and plain-agent endowment lookups have not been benchmarked. In 1.0.1, raw LocaleView.neighbours() returned agent objects; from 1.1, minting with expose= returns read-only facets, the raw default warns as deprecated, and an Endowment refuses to pair an augmentation with a raw view (facets become the default in 2.0). For untrusted augmented agents in production, the operator must add a runtime confinement layer: an SES compartment (as in the Endo.js port running on this page), a WebAssembly component, or a Linux-verified OS sandbox.";
+  "In Python, least authority is enforced by the object graph and augment.CapabilityManager logic — not a runtime security boundary (reflection can reach around it), and plain-agent endowment lookups have not been benchmarked. In 1.0.1, raw LocaleView.neighbours() returned agent objects; from 1.1, minting with expose= returns read-only facets, the raw default warns as deprecated, and an Endowment refuses to pair an augmentation with a raw view (facets become the default in 2.0). In a mixed model, every LocaleView must pass expose= so a plain agent cannot traverse a raw neighbour reference to an augmented agent's handle. For untrusted augmented agents in production, the operator must add a runtime confinement layer: an SES compartment (as in the Endo.js port running on this page), a WebAssembly component, or a Linux-verified OS sandbox.";
 
 export const GLOSSARY = {
   "POLA": "Principle of Least Authority: an agent can affect only what is reachable from its endowment. Asking for anything not granted raises CapabilityError.",
@@ -272,70 +272,76 @@ export const AUDIENCES = {
     id: "abm",
     label: "ABM Modeller",
     tagline: "Coming from NetLogo, Mesa, MASON, Repast, or Agents.jl",
-    summary: "Ordinary object-oriented agents with state and step(), scheduled by one capability-blind scheduler — plus explicit endowments showing exactly what each agent can see and do.",
-    snippet: `from baseagent import Agent, Endowment, Model, RandomActivation
+    summary: "Write ordinary OOP agents with state and step(), scheduled by one capability-blind scheduler, with grids, seeded RNG substreams, Model.collect metrics, and six reference models. Each agent's Endowment makes its influence explicit (within the two 1.x limits: LocaleView requires expose= for read-only facets, and Python reflection can reach around the object graph). Plain agents hold no LLM capability and pay no LLM-mediation cost.",
+    snippet: `from baseagent import Agent
 
 class Trader(Agent):
     def step(self):
-        rng = self.cap("rng")        # granted at construction
-        market = self.cap("market")  # scoped handle, no model back-ref
-        market.submit_bid(rng.integers(10, 50))`,
+        rng = self.cap("rng")        # RNGStream wrapping stdlib random
+        market = self.cap("market")  # MarketHandle, no model back-ref
+        market.post_bid(rng.randint(10, 50))`,
     nextLinks: [
       { label: "Run Sugarscape live", action: "model:sugarscape" },
       { label: "Test Endowments", action: "view:endowments" },
       { label: "Install & first model", href: "./getting-started/" },
+      { label: "ABM modellers path", href: "./who-is-it-for/#abm-modellers" },
     ]
   },
   econ: {
     id: "econ",
     label: "LLM Economist",
-    tagline: "Running mixed plain + LLM-trader experiments",
-    summary: "Mix cheap zero-intelligence or algorithmic traders with budgeted, caveated LLM agents. Experiment 1's control runs reproduce to an exact trace hash; its LLM arms can be re-run under the runbook (not reproduced bit-for-bit to a trace hash).",
-    snippet: `from augment import CapabilityManager, CaveatSet, max_calls, max_prompt_len
+    tagline: "Running mixed plain + LLM-trader market experiments",
+    summary: "baseagent.markets.cda ships three institutions (harness, kevin_cda, call), rule-based strategies (ZI-C, ZI-U, TAKE, ZIP, GD), information treatments as capabilities, and an opt-in LLM tier with ScriptedBackend for offline testing. Experiment 1's control runs reproduce exactly to a trace hash; its LLM arms can be re-run under the runbook (not reproduced bit-for-bit to a trace hash).",
+    snippet: `from augment import CapabilityManager, CaveatSet, ScriptedBackend, max_prompt_len
 
-mgr = CapabilityManager(backend)
+mgr = CapabilityManager(ScriptedBackend(["bid 42"]))
 handle = mgr.grant(
     "llm_7",
     budget=25,
-    caveats=CaveatSet(max_calls(25), max_prompt_len(2000)),
+    caveats=CaveatSet(max_prompt_len(2000)),
 )
 # Agent holds only handle — never the backend or another agent's budget.`,
     nextLinks: [
       { label: "Run ZI Traders live", action: "model:zi" },
       { label: "Read Exp 1 Manuscript", action: "view:manuscripts" },
-      { label: "Augmented tier docs", href: "./augmented-tier/" },
+      { label: "Tutorial: ZI vs LLM", href: "./tutorial/" },
+      { label: "LLM experiments path", href: "./who-is-it-for/#llm-experiments" },
     ]
   },
   ztree: {
     id: "ztree",
     label: "Experimental Economist (z-Tree)",
-    tagline: "Translating lab markets & institutions into reproducible code",
-    summary: "Separate market institutions (CDA, call market), information treatments, and agent strategies cleanly. Every decision crosses an explicit capability boundary and structured trace.",
+    tagline: "Translating z-Tree treatments into reproducible agent-based models",
+    summary: "ZTreeTranslation (a contributor guide in the repository, not a packaged API) shows how to translate human-subject z-Tree treatments into POLA-endowed agents across C, C++, Rust, Python, Julia, JS, and Endo.js/SES. Semantic claims are pinned to the z-Tree 4.1 manual (worked examples: public-goods game and contracts-table double auction; verification against a live z-Tree installation has not been run).",
     snippet: `from baseagent.markets.cda import CDAMarketModel
-from baseagent.markets.cda.information import mint_exp1
 
-# Information treatments are capabilities minted by the authority root:
-info_cap = mint_exp1(model, trader, tier="A")  # tier "A" or "B"
-# Traders without info_cap cannot inspect order book state.`,
+# Example: endowment-scoped information treatments in baseagent.markets.cda
+# "exp1:A" grants private valuation + rules only; "exp1:B" adds order-book access.
+model = CDAMarketModel(
+    seed=42, institution="kevin_cda", information="exp1:B"
+)`,
     nextLinks: [
+      { label: "Run ZI Traders live", action: "model:zi" },
       { label: "Browse markets.cda API", action: "api:baseagent.markets.cda" },
-      { label: "Run Axtell Firms live", action: "model:axtell" },
+      { label: "Concepts", href: "./concepts/" },
       { label: "Who is it for (z-Tree)", href: "./who-is-it-for/#ztree" },
     ]
   },
   ocap: {
     id: "ocap",
     label: "OCap / Security Researcher",
-    tagline: "Evaluating POLA, confused-deputy safety, and confinement",
-    summary: "Test real SES-hardened Endo.js endowments, closure encapsulation via peek(), immutable augmented(), and 1.1+ raw-LocaleView + augmentation refusal live in this browser.",
+    tagline: "Evaluating POLA, confused-deputy safety, and confinement layers",
+    summary: "Inspect every security property alongside its enforcing layer, strength, and tests. Augmented agents never hold the LLM backend (confused-deputy safe in mixed populations provided every LocaleView uses expose=), ModelAccess is bound to one agent id, caveats only narrow, and revoke() fails closed (enforced by logic in Python; runtime confinement requires an operator-built SES, WebAssembly, or Linux-verified OS sandbox).",
     snippet: `// Real Endo.js under SES lockdown() running in this page:
-const end = model.endow({ rng, locale }); // facet-safe expose: ['kind']
+const locale = makeLocaleView(grid, pos, { expose: ["kind"] });
+const end = model.endow({ rng, locale });
 const a1 = new Agent("a1", end);
 a1.cap("grid"); // -> throws CapabilityError
 // Python enforces via object graph; runtime confinement needs SES/WASM/OS.`,
     nextLinks: [
       { label: "Open Endowment Lab", action: "view:endowments" },
       { label: "Security model", href: "./security-model/" },
+      { label: "Security researchers path", href: "./who-is-it-for/#security" },
       { label: "Stability & Honest Ceiling", href: "./stability/#honest-ceiling" },
     ]
   }
@@ -500,6 +506,46 @@ export function agentAtCell(run, gx, gy) {
     return run.cells().find((c) => c.x === gx && c.y === gy && c.aid !== undefined) || null;
   }
   return null;
+}
+
+export function describeCellAt(run, engineId, gx, gy) {
+  if (!run || !run.spatial) return null;
+  const cells = typeof run.cells === "function" ? run.cells() : [];
+  const cell = cells.find((c) => c.x === gx && c.y === gy) || null;
+  const hit = agentAtCell(run, gx, gy);
+
+  if (engineId === "schelling") {
+    if (!cell || cell.aid === undefined) {
+      return { title: `Cell (${gx}, ${gy})`, body: "Empty cell" };
+    }
+    const status = cell.flag ? "Unsatisfied (wants to move)" : "Satisfied";
+    return {
+      title: `Agent #${cell.aid} · Cell (${gx}, ${gy})`,
+      body: `Group ${(cell.group || 0) + 1} · ${status}`
+    };
+  }
+  if (engineId === "sugarscape") {
+    const sugar = cell ? fmtNum(cell.sugar, 1) : "0";
+    if (!hit) return { title: `Cell (${gx}, ${gy})`, body: `Sugar field: ${sugar}` };
+    const info = typeof run.inspect === "function" ? run.inspect(hit.aid) : null;
+    const rows = info?.rows ? info.rows.filter(([k]) => k !== "cell").slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(" · ") : "";
+    return {
+      title: `Agent #${hit.aid} · Cell (${gx}, ${gy})`,
+      body: `Cell sugar: ${sugar}${rows ? " | " + rows : ""}`
+    };
+  }
+  if (engineId === "dga") {
+    const sugar = cell ? fmtNum(cell.sugar, 1) : "0";
+    const spice = cell ? fmtNum(cell.spice, 1) : "0";
+    if (!hit) return { title: `Cell (${gx}, ${gy})`, body: `Sugar: ${sugar} · Spice: ${spice}` };
+    const info = typeof run.inspect === "function" ? run.inspect(hit.aid) : null;
+    const rows = info?.rows ? info.rows.filter(([k]) => k !== "cell").slice(0, 3).map(([k, v]) => `${k}: ${v}`).join(" · ") : "";
+    return {
+      title: `Agent #${hit.aid} · Cell (${gx}, ${gy})`,
+      body: `Cell (${sugar} sugar, ${spice} spice)${rows ? " | " + rows : ""}`
+    };
+  }
+  return { title: `Cell (${gx}, ${gy})`, body: hit ? `Agent #${hit.aid}` : "Empty" };
 }
 
 /**
@@ -702,12 +748,14 @@ export function renderNonSpatialHtml(run, engineId) {
 
     const dots = recent.map((t, i) => {
       const x = pl + (recent.length > 1 ? (i / (recent.length - 1)) * iw : iw / 2);
-      return `<circle cx="${x.toFixed(1)}" cy="${py(t.price).toFixed(1)}" r="3" fill="var(--accent)" opacity="0.92"><title>Period ${t.period}, trade #${t.k + 1}: price ${t.price}</title></circle>`;
+      const diff = cePrice !== null ? ` (${t.price >= cePrice ? "+" : ""}${fmtNum(t.price - cePrice, 1)} vs p*)` : "";
+      return `<circle cx="${x.toFixed(1)}" cy="${py(t.price).toFixed(1)}" r="3.6" fill="var(--accent)" opacity="0.92" style="cursor:pointer;" data-viz-title="Period ${t.period} · Trade #${t.k + 1}" data-viz-body="Price: ${esc(t.price)}${esc(diff)}"><title>Period ${t.period}, trade #${t.k + 1}: price ${t.price}</title></circle>`;
     }).join("");
 
     const ceY = cePrice !== null ? py(cePrice) : null;
     const ceLine = ceY !== null
       ? `<line x1="${pl}" y1="${ceY.toFixed(1)}" x2="${w - pr}" y2="${ceY.toFixed(1)}" stroke="var(--ok)" stroke-dasharray="5 4" stroke-width="1.5"/>
+         <line x1="${pl}" y1="${ceY.toFixed(1)}" x2="${w - pr}" y2="${ceY.toFixed(1)}" stroke="transparent" stroke-width="10" style="cursor:help;" data-viz-title="Competitive Equilibrium" data-viz-body="CE price p* = ${esc(fmtNum(cePrice, 1))}, quantity q* = ${esc(fmtNum(ceQty, 0))}"/>
          <text x="${w - pr}" y="12" text-anchor="end" font-size="10" font-family="var(--mono)" fill="var(--ok)">CE p* = ${fmtNum(cePrice, 1)} (q* = ${fmtNum(ceQty, 0)})</text>`
       : "";
 
@@ -730,7 +778,7 @@ export function renderNonSpatialHtml(run, engineId) {
     const demandPath = stepPath(buyers);
     const supplyPath = stepPath(sellers);
     const eqDot = cePrice !== null && ceQty !== null
-      ? `<circle cx="${qx(ceQty).toFixed(1)}" cy="${spy(cePrice).toFixed(1)}" r="4" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5"/>`
+      ? `<circle cx="${qx(ceQty).toFixed(1)}" cy="${spy(cePrice).toFixed(1)}" r="4.8" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5" style="cursor:help;" data-viz-title="Equilibrium Intersection" data-viz-body="p* = ${esc(fmtNum(cePrice, 1))} · q* = ${esc(fmtNum(ceQty, 0))} units"/>`
       : "";
 
     return `<div style="display:grid;gap:0.75rem;">
@@ -744,19 +792,19 @@ export function renderNonSpatialHtml(run, engineId) {
         ${ceLine}
         ${recent.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="1.2" opacity="0.45" points="${tradeLinePts}"/>` : ""}
         ${dots || `<text x="${w / 2}" y="${pt + ih / 2 + 4}" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--muted)">Press Step or Play to execute market periods</text>`}
-        <text x="${w / 2}" y="${h - 6}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--muted)">Trade sequence (recent ${recent.length})</text>
+        <text x="${w / 2}" y="${h - 6}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--muted)">Trade sequence (recent ${recent.length}) · hover points for details</text>
       </svg>
 
       <svg viewBox="0 0 ${sw} ${sh}" class="nonspatial-svg" role="img" aria-label="Market supply and demand step schedules">
         <text x="${spl}" y="11" font-size="10" font-family="var(--mono)" fill="var(--muted)">INDUCED SUPPLY &amp; DEMAND SCHEDULE</text>
         <line x1="${spl}" y1="${spt + sih}" x2="${sw - spr}" y2="${spt + sih}" stroke="var(--border-strong)"/>
         <line x1="${spl}" y1="${spt}" x2="${spl}" y2="${spt + sih}" stroke="var(--border-strong)"/>
-        ${demandPath ? `<path d="${demandPath}" fill="none" stroke="var(--ok)" stroke-width="2"/>` : ""}
-        ${supplyPath ? `<path d="${supplyPath}" fill="none" stroke="var(--err)" stroke-width="2"/>` : ""}
+        ${demandPath ? `<path d="${demandPath}" fill="none" stroke="var(--ok)" stroke-width="2"/><path d="${demandPath}" fill="none" stroke="transparent" stroke-width="10" style="cursor:help;" data-viz-title="Induced Demand (${buyers.length} buyers)" data-viz-body="Private valuations from ${esc(buyers[0] ?? '—')} down to ${esc(buyers.at(-1) ?? '—')}"/>` : ""}
+        ${supplyPath ? `<path d="${supplyPath}" fill="none" stroke="var(--err)" stroke-width="2"/><path d="${supplyPath}" fill="none" stroke="transparent" stroke-width="10" style="cursor:help;" data-viz-title="Induced Supply (${sellers.length} sellers)" data-viz-body="Private costs from ${esc(sellers[0] ?? '—')} up to ${esc(sellers.at(-1) ?? '—')}"/>` : ""}
         ${eqDot}
         <text x="${sw - spr - 115}" y="11" text-anchor="end" font-size="9.5" font-family="var(--mono)" fill="var(--ok)">Demand (${buyers.length})</text>
         <text x="${sw - spr}" y="11" text-anchor="end" font-size="9.5" font-family="var(--mono)" fill="var(--err)">Supply (${sellers.length})</text>
-        <text x="${sw / 2}" y="${sh - 6}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--muted)">Quantity (units)</text>
+        <text x="${sw / 2}" y="${sh - 6}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--muted)">Quantity (units) · hover curves for reservation values</text>
       </svg>
     </div>`;
   }
@@ -779,14 +827,18 @@ export function renderNonSpatialHtml(run, engineId) {
       ? `${pl},${pt + ih} ${pts} ${(pl + iw).toFixed(1)},${pt + ih}`
       : "";
 
+    const totalPop = allFirms.reduce((s, f) => s + (f.size || 0), 0) || 1;
     const barsHtml = topFirms.length
       ? `<div class="firms-bars" role="list" aria-label="Top firms by headcount">
-          ${topFirms.map((f, idx) => `
-            <div class="firm-row" role="listitem">
+          ${topFirms.map((f, idx) => {
+            const pct = ((f.size / totalPop) * 100).toFixed(1);
+            return `
+            <div class="firm-row" role="listitem" style="cursor:help;" data-viz-title="Rank #${idx + 1} · Firm F${esc(f.firm)}" data-viz-body="${esc(f.size)} agents (${pct}% of ${totalPop} total)">
               <span class="mono">#${idx + 1} · F${esc(f.firm)}</span>
               <div class="firm-track"><i style="width:${Math.max(4, (f.size / maxS) * 100)}%"></i></div>
               <span class="mono" style="text-align:right">${esc(f.size)} agents</span>
-            </div>`).join("")}
+            </div>`;
+          }).join("")}
         </div>`
       : `<p class="mono" style="color:var(--muted);font-size:0.82rem;margin:0;">Press Step or Play to form firms.</p>`;
 
@@ -802,12 +854,13 @@ export function renderNonSpatialHtml(run, engineId) {
         ${sample.slice(0, 20).map((f, i) => {
           const x = pl + (sample.length > 1 ? (i / (sample.length - 1)) * iw : iw / 2);
           const y = pt + ih - (f.size / maxS) * ih;
-          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="var(--accent)"><title>Rank ${i + 1} (Firm ${f.firm}): ${f.size} agents</title></circle>`;
+          const pct = ((f.size / totalPop) * 100).toFixed(1);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="var(--accent)" style="cursor:pointer;" data-viz-title="Rank #${i + 1} · Firm F${esc(f.firm)}" data-viz-body="${esc(f.size)} agents (${pct}% of population)"><title>Rank ${i + 1} (Firm ${f.firm}): ${f.size} agents</title></circle>`;
         }).join("")}
-        <text x="${w / 2}" y="${h - 6}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--muted)">Firm rank (1 = largest, showing top ${sample.length})</text>
+        <text x="${w / 2}" y="${h - 6}" text-anchor="middle" font-size="9.5" font-family="var(--mono)" fill="var(--muted)">Firm rank (1 = largest, top ${sample.length}) · hover points for details</text>
       </svg>
       <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:0.65rem 0.8rem;">
-        <div class="mono" style="font-size:0.72rem;color:var(--muted);margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.06em;">Top 10 Firms by Headcount</div>
+        <div class="mono" style="font-size:0.72rem;color:var(--muted);margin-bottom:0.45rem;text-transform:uppercase;letter-spacing:0.06em;">Top 10 Firms by Headcount (hover rows for share)</div>
         ${barsHtml}
       </div>
     </div>`;
@@ -816,7 +869,7 @@ export function renderNonSpatialHtml(run, engineId) {
   return `<p style="color:var(--muted)">Model active.</p>`;
 }
 
-export function renderSparklineSvg(values, color = "var(--accent)", label = "") {
+export function renderSparklineSvg(values, color = "var(--accent)", label = "", unit = "", timeUnit = "step") {
   const w = 180, h = 44, pad = 4;
   if (!values || values.length < 2) {
     return `<svg viewBox="0 0 ${w} ${h}" class="spark" role="img" aria-label="${esc(label)}"><line x1="${pad}" y1="${h / 2}" x2="${w - pad}" y2="${h / 2}" stroke="var(--border)" stroke-dasharray="3 3"/></svg>`;
@@ -829,7 +882,9 @@ export function renderSparklineSvg(values, color = "var(--accent)", label = "") 
     const y = h - pad - ((v - min) / span) * (h - pad * 2);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ");
-  return `<svg viewBox="0 0 ${w} ${h}" class="spark" role="img" aria-label="${esc(label)}: min ${fmtNum(min, 2)}, max ${fmtNum(max, 2)}, latest ${fmtNum(nums.at(-1), 2)}">
+  const encoded = nums.map((v) => Number(v.toFixed(4))).join(",");
+  return `<svg viewBox="0 0 ${w} ${h}" class="spark" style="cursor:crosshair;" data-spark-label="${esc(label)}" data-spark-unit="${esc(unit)}" data-spark-tunit="${esc(timeUnit)}" data-spark-vals="${encoded}" role="img" aria-label="${esc(label)}: min ${fmtNum(min, 2)}, max ${fmtNum(max, 2)}, latest ${fmtNum(nums.at(-1), 2)}">
+    <rect x="0" y="0" width="${w}" height="${h}" fill="transparent"/>
     <polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
   </svg>`;
 }

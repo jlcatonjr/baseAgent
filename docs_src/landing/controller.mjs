@@ -3,7 +3,7 @@
 import {
   ENGINES, ENGINE_ORDER, describeEndowment, DOCS_NAV, AUDIENCES, GLOSSARY, HONEST_CEILING_TEXT, BASE_CONFIG,
   WASM_SCENARIOS, WASM_NODES, WASM_WALKTHROUGH, WASM_RECALL_QUIZ,
-  loadApiData, realmStatus, esc, fmtNum, agentAtCell,
+  loadApiData, realmStatus, esc, fmtNum, agentAtCell, describeCellAt,
   createSandboxAgent, augmentSandboxAgent, peekEndowment, reachCapability,
   drawSpatialModel, bindSpatialKeyboard, modelLegendHtml, renderNonSpatialHtml,
   renderSparklineSvg, renderSeriesTableHtml, renderSymbolDetailHtml, parseExplorerHash
@@ -43,6 +43,7 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
   function showView(v, pushHash = true) {
     if (!VIEWS.includes(v)) v = "overview";
     VIEWS.forEach((id) => { const el = $(`#view-${id}`); if (el) el.hidden = id !== v; });
+    if ($("#viz-tip")) $("#viz-tip").hidden = true;
     $$(".mode-nav button").forEach((b) => {
       if (b.dataset.view === v) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
@@ -165,6 +166,7 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
     sim.id = ENGINES[id] ? id : "schelling";
     const eng = ENGINES[sim.id];
     const defaults = Object.fromEntries(eng.params.map((p) => [p.key, p.default]));
+    if (sim.id === "dga") defaults.split = true;
     sim.params = overrideParams ? { ...defaults, ...overrideParams } : defaults;
     sim.run = eng.create(sim.params);
     sim.history = Object.fromEntries(eng.series.map((s) => [s.name, []]));
@@ -214,15 +216,74 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
     });
   }
 
+  const vizTip = $("#viz-tip");
+  function showVizTip(clientX, clientY, title, body) {
+    if (!vizTip) return;
+    vizTip.innerHTML = `<b>${esc(title)}</b>${esc(body)}`;
+    vizTip.hidden = false;
+    const tw = vizTip.offsetWidth || 260;
+    const th = vizTip.offsetHeight || 64;
+    const left = Math.min(window.innerWidth - tw - 12, Math.max(12, clientX + 14));
+    const top = clientY + 16 + th > window.innerHeight ? Math.max(12, clientY - th - 12) : clientY + 16;
+    vizTip.style.left = `${left}px`;
+    vizTip.style.top = `${top}px`;
+  }
+  function hideVizTip() { if (vizTip) vizTip.hidden = true; }
+
+  function bindVizDelegation(container) {
+    if (!container || container.dataset.vizBound) return;
+    container.dataset.vizBound = "1";
+    container.addEventListener("mousemove", (ev) => {
+      const spark = ev.target.closest?.("svg[data-spark-vals]");
+      if (spark) {
+        const vals = spark.dataset.sparkVals.split(",").map(Number);
+        if (vals.length >= 2) {
+          const r = spark.getBoundingClientRect();
+          const frac = Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width)));
+          const idx = Math.round(frac * (vals.length - 1));
+          const min = Math.min(...vals), max = Math.max(...vals);
+          const u = spark.dataset.sparkUnit ? ` ${spark.dataset.sparkUnit}` : "";
+          showVizTip(ev.clientX, ev.clientY,
+            `${spark.dataset.sparkLabel} · ${spark.dataset.sparkTunit} ${idx}`,
+            `Value: ${fmtNum(vals[idx], 3)}${u} (min ${fmtNum(min, 2)}, max ${fmtNum(max, 2)})`);
+          return;
+        }
+      }
+      const el = ev.target.closest?.("[data-viz-title]");
+      if (el) {
+        showVizTip(ev.clientX, ev.clientY, el.dataset.vizTitle, el.dataset.vizBody || "");
+        return;
+      }
+      if (!ev.target.closest?.("canvas")) hideVizTip();
+    });
+    container.addEventListener("mouseleave", hideVizTip);
+  }
+  bindVizDelegation($("#hero-world-slot"));
+  bindVizDelegation($("#m-world"));
+  bindVizDelegation($("#m-series"));
+
   function renderWorldInto(slot, allowSelect) {
     if (!slot) return;
     if (sim.run.spatial) {
       let c = slot.querySelector("canvas");
       if (!c) {
-        slot.innerHTML = `<canvas class="sim-canvas"></canvas>`;
+        slot.innerHTML = `<canvas class="sim-canvas" style="cursor:${allowSelect ? "pointer" : "crosshair"};"></canvas>`;
         c = slot.querySelector("canvas");
+        c.addEventListener("mousemove", (ev) => {
+          if (!sim.run?.spatial) return;
+          const r = c.getBoundingClientRect();
+          const gx = Math.max(0, Math.min(sim.run.spatial.width - 1, Math.floor(((ev.clientX - r.left) / r.width) * sim.run.spatial.width)));
+          const gy = Math.max(0, Math.min(sim.run.spatial.height - 1, Math.floor(((ev.clientY - r.top) / r.height) * sim.run.spatial.height)));
+          const info = describeCellAt(sim.run, sim.id, gx, gy);
+          if (info) {
+            const hint = allowSelect && agentAtCell(sim.run, gx, gy) ? " · Click to inspect" : "";
+            showVizTip(ev.clientX, ev.clientY, info.title, `${info.body}${hint}`);
+          }
+        });
+        c.addEventListener("mouseleave", hideVizTip);
         if (allowSelect) {
           c.addEventListener("click", (ev) => {
+            hideVizTip();
             const r = c.getBoundingClientRect();
             const gx = Math.floor(((ev.clientX - r.left) / r.width) * sim.run.spatial.width);
             const gy = Math.floor(((ev.clientY - r.top) / r.height) * sim.run.spatial.height);
@@ -260,7 +321,7 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
       const colors = ["var(--accent)", "var(--ok)", "var(--warn)", "var(--err)"];
       $("#m-series").innerHTML = eng.series.map((s, i) => {
         const arr = sim.history[s.name] || [];
-        return `<div class="spark-card"><header><span>${esc(s.label)}</span><strong class="mono">${fmtNum(arr.at(-1), 3)}</strong></header>${renderSparklineSvg(arr, colors[i % colors.length], s.label)}</div>`;
+        return `<div class="spark-card"><header><span>${esc(s.label)}</span><strong class="mono">${fmtNum(arr.at(-1), 3)}</strong></header>${renderSparklineSvg(arr, colors[i % colors.length], s.label, s.unit || "", eng.timeUnit)}</div>`;
       }).join("");
       $("#m-series-table").innerHTML = renderSeriesTableHtml(eng, sim.history);
     }
