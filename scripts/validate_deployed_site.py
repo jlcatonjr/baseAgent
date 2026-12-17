@@ -85,10 +85,51 @@ with sync_playwright() as p:
     check("API Browser Endo.js counterpart", "Endo.js counterpart:" in page.locator("#api-detail").inner_text())
     page.screenshot(path=str(OUT / "05_deployed_api_browser.png"))
 
-    # Manuscripts & Light mode & Mobile 390px
+    # Manuscripts & WASM Sandbox Visualizer & Light mode & Mobile 390px
     page.click('.mode-nav button[data-view="manuscripts"]')
     check("Manuscripts Exp 1 visible", "Stateless AI Traders" in page.locator("#ms-cards").inner_text())
+    check("Manuscripts uses doc-link taxonomy (no pill links)", page.locator("#ms-cards a.btn").count() == 0 and page.locator("#ms-cards a.doc-link").count() >= 1)
+
+    # Interactive WASM Sandbox Visualizer: zero-drift dock, zero SVG overlaps, unobstructed click, action taxonomy
     page.click('.mode-nav button[data-view="overview"]')
+    page.wait_for_selector("#wasm-dock-row .dock-btn")
+    page.locator("#sec-wasm-arch").scroll_into_view_if_needed()
+    page.wait_for_timeout(150)
+
+    def _dock_rects():
+        return page.evaluate("""() => Array.from(document.querySelectorAll('#wasm-dock-row .dock-btn')).map(b => {
+            const r = b.getBoundingClientRect();
+            return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        })""")
+
+    base_r = _dock_rects()
+    max_dx = max_dy = 0
+    tip_hidden = True
+    for nid in ("model", "endowment", "wasm", "guest", "capmgr", "tools", "ports"):
+        page.locator(f'#wasm-dock-row [data-dock-node="{nid}"]').click()
+        page.wait_for_timeout(60)
+        if not page.evaluate("() => document.getElementById('gloss-tip').hidden"):
+            tip_hidden = False
+        for a, b in zip(base_r, _dock_rects()):
+            max_dx = max(max_dx, abs(a["x"] - b["x"]), abs(a["w"] - b["w"]))
+            max_dy = max(max_dy, abs(a["y"] - b["y"]), abs(a["h"] - b["h"]))
+
+    svg_overlaps = page.evaluate("""() => {
+        const boxes = Array.from(document.querySelectorAll('#wasm-svg .w-node:not(.w-sandbox) rect')).map(r => r.getBoundingClientRect());
+        const labels = Array.from(document.querySelectorAll('#wasm-svg .w-elabel')).map(t => ({ text: t.textContent, r: t.getBoundingClientRect() }));
+        return labels.filter(l => boxes.some(b => !(l.r.right < b.left || l.r.left > b.right || l.r.bottom < b.top || l.r.top > b.bottom))).map(l => l.text);
+    }""")
+    page.locator('#wasm-dock-row [data-dock-node="guest"]').click()
+    page.mouse.move(10, 10)
+    page.wait_for_timeout(150)
+    check("WASM dock zero pixel drift", max_dx == 0 and max_dy == 0, f"dx={max_dx}, dy={max_dy}")
+    check("WASM tooltip hidden after click", tip_hidden)
+    check("WASM SVG zero edge-label overlaps", len(svg_overlaps) == 0, str(svg_overlaps))
+    check("WASM inspector separates app buttons vs doc links",
+          page.locator("#wasm-node-detail .action-group-app button").count() >= 1
+          and page.locator("#wasm-node-detail .action-group-docs a.doc-link").count() >= 1)
+    page.screenshot(path=str(OUT / "08_deployed_wasm_sandbox.png"))
+
     page.click("#theme-toggle")
     page.wait_for_timeout(150)
     page.screenshot(path=str(OUT / "06_deployed_light_mode.png"))

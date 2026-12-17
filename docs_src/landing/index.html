@@ -368,13 +368,15 @@ input[type="range"] { accent-color: var(--accent); }
 
   <!-- VIEW 1: OVERVIEW -->
   <section id="view-overview" class="view">
-    <div class="hero">
+    <div class="hero" id="sec-what-is" aria-labelledby="what-is-h">
       <div>
-        <span class="meta-label">00 // Object-Capability Agent-Based Modelling</span>
-        <h1 tabindex="-1">Every agent reaches only what its model granted it.</h1>
+        <span class="meta-label">00 // What is baseAgent?</span>
+        <h1 id="what-is-h" tabindex="-1">Every agent reaches only what its model granted it.</h1>
         <p class="lede">
-          Every agent holds an immutable <dfn data-term="endowment">endowment</dfn> minted by the <dfn data-term="authority root">authority root</dfn>.
-          Run thousands of cheap plain ABM agents alongside budgeted, potentially adversarial <dfn data-term="augmented tier">LLM-augmented agents</dfn> in one simulation.
+          <strong>baseAgent</strong> is an agent-based-modelling (ABM) framework where every agent is first an ordinary object with state and <code>step()</code> (as in NetLogo, Mesa, MASON, Repast, and Agents.jl)—with no global registry and no back-reference to the model.
+        </p>
+        <p class="lede" style="font-size:0.95rem;margin-top:-0.55rem;">
+          Each agent reaches only its <dfn data-term="endowment">endowment</dfn> minted by the <dfn data-term="authority root">authority root</dfn>. An LLM or Goose harness is an optional, revocable capability: plain agents pay no LLM-mediation or confinement cost provided their interactions stay off the mediated boundary.
         </p>
         <div class="hero-cta">
           <button type="button" class="btn primary" data-go="models">Launch Models Lab →</button>
@@ -382,7 +384,7 @@ input[type="range"] { accent-color: var(--accent); }
           <button type="button" class="btn" data-go="endowments">Endowment Sandbox</button>
         </div>
         <div class="install-bar">
-          <code><span class="prompt">$</span>pip install -e . &nbsp;# Python 3.11+, 0 deps</code>
+          <code><span class="prompt">$</span>pip install -e . &nbsp;# Python 3.11+, 0 deps (checkout)</code>
           <button type="button" class="btn sm" id="copy-install">Copy</button>
         </div>
 
@@ -429,32 +431,65 @@ input[type="range"] { accent-color: var(--accent); }
       </div>
     </div>
 
-    <section class="sec">
+    <section class="sec" id="sec-who-is" aria-labelledby="who-is-h">
       <div class="sec-head">
         <div>
-          <span class="meta-label">01 // Architecture Guarantees</span>
-          <h2>Three properties, and where each is enforced</h2>
+          <span class="meta-label">01 // Who is baseAgent for?</span>
+          <h2 id="who-is-h">Four audiences, four starting paths</h2>
+          <p>Four kinds of user come to baseAgent with different questions. Select your role to see what baseAgent offers, a minimal working snippet, and where to jump next.</p>
+        </div>
+      </div>
+      <div class="aud-tabs" id="a-aud-tabs" role="group" aria-label="Select audience"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="a-aud-title"></h3>
+          <p id="a-aud-summary"></p>
+          <div id="a-aud-links" style="margin-top:0.35rem;"></div>
+        </div>
+        <pre><code id="a-aud-code"></code></pre>
+      </div>
+      <div class="ceiling-banner" style="margin-top:1.1rem;">
+        <strong>When not to use baseAgent //</strong> Ready as-is for modelling with trusted agents; <strong>do not</strong> deploy the Python reference implementation as-is as a production safety boundary against untrusted agents (runtime confinement requires an operator-built SES, WebAssembly, or Linux-verified OS sandbox, and two limits are permanent: prompt contents reach the LLM endpoint and the host is the trust root). Consider another tool if you need a PyPI wheel (install is from a checkout or signed tag), bit-for-bit identical RNG streams across different language ports, or side-channel protection (timing, memory, CPU exhaustion).
+        <div class="action-group-docs" style="margin-top:0.55rem;padding-top:0.55rem;">
+          <span class="docs-label">More paths</span>
+          <a class="doc-link" href="./who-is-it-for/#when-not">When not to use baseAgent ↗</a>
+          <a class="doc-link" href="./who-is-it-for/#contributing">Contributors &amp; porters ↗</a>
+          <a class="doc-link" href="./faq/">FAQ ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="sec-guarantees" aria-labelledby="guarantees-h">
+      <div class="sec-head">
+        <div>
+          <span class="meta-label">02 // Architecture Guarantees</span>
+          <h2 id="guarantees-h">Three properties, and where each is enforced</h2>
         </div>
       </div>
       <div class="bento-3">
         <article class="bento-cell">
-          <span class="meta-label" style="margin:0;">01 / SECURE (<dfn data-term="POLA">POLA</dfn>)</span>
+          <span class="meta-label" style="margin:0;">SECURE (<dfn data-term="POLA">POLA</dfn>)</span>
           <h3>Least Authority &amp; No <dfn data-term="confused deputy">Confused Deputy</dfn></h3>
-          <p>An agent reaches only its <code>Endowment</code>. Augmented agents hold a <code>ModelAccess</code> handle bound to their own agent id and budget — never the backend.</p>
+          <p>An agent reaches only its <code>Endowment</code>. Augmented agents hold a <code>ModelAccess</code> handle bound to their own agent id and budget—never the backend (enforced by logic in Python; see Honest Ceiling below).</p>
         </article>
         <article class="bento-cell">
-          <span class="meta-label" style="margin:0;">02 / EFFICIENT</span>
+          <span class="meta-label" style="margin:0;">EFFICIENT</span>
           <h3>Zero LLM Overhead on Plain Agents</h3>
-          <p>One capability-blind scheduler runs plain and augmented agents together. Plain agents pay no LLM mediation or confinement cost (endowment lookups themselves have not been benchmarked).</p>
+          <p>One capability-blind scheduler runs plain and augmented agents together. Plain agents pay no LLM mediation or confinement cost provided their interactions stay off the mediated boundary (endowment lookups themselves have not been benchmarked).</p>
         </article>
         <article class="bento-cell">
-          <span class="meta-label" style="margin:0;">03 / FLEXIBLE</span>
+          <span class="meta-label" style="margin:0;">FLEXIBLE</span>
           <h3>À La Carte, Narrowable &amp; Revocable</h3>
           <p>Mix rule-based and LLM agents freely. <dfn data-term="caveat">Caveats</dfn> (<code>max_calls</code>, <code>max_prompt_len</code>) only narrow authority; revocation fails closed on the next call.</p>
         </article>
       </div>
       <div class="ceiling-banner">
-        <strong>Honest Ceiling //</strong> <span id="a-ceiling-text"></span> See <a href="./stability/#honest-ceiling">Stability</a> and <a href="./who-is-it-for/#when-not">When not to use baseAgent</a>.
+        <strong>Honest Ceiling //</strong> <span id="a-ceiling-text"></span>
+        <div class="action-group-docs" style="margin-top:0.55rem;padding-top:0.55rem;">
+          <span class="docs-label">Read doc page</span>
+          <a class="doc-link" href="./stability/#honest-ceiling">Stability → Honest ceiling ↗</a>
+          <a class="doc-link" href="./known-limitations/">Known limitations ↗</a>
+        </div>
       </div>
     </section>
 
@@ -462,7 +497,7 @@ input[type="range"] { accent-color: var(--accent); }
     <section class="sec" id="sec-wasm-arch" aria-labelledby="wasm-arch-h">
       <div class="sec-head">
         <div>
-          <span class="meta-label">02 // Interactive Confinement &amp; Capability Architecture</span>
+          <span class="meta-label">03 // Interactive Confinement &amp; Capability Architecture</span>
           <h2 id="wasm-arch-h">How the <dfn data-term="WASM sandbox">WASM Sandbox</dfn> Secures an Agent</h2>
           <p>Walk through the architecture one step at a time, or switch to free exploration to inspect any node, protocol, and live lab link.</p>
         </div>
@@ -589,24 +624,6 @@ input[type="range"] { accent-color: var(--accent); }
         <aside id="wasm-node-detail" class="panel" aria-live="polite"></aside>
       </div>
       <div id="wasm-recall-box" class="panel" style="margin-top:1.1rem;" hidden></div>
-    </section>
-
-    <section class="sec">
-      <div class="sec-head">
-        <div>
-          <span class="meta-label">03 // Entry Paths</span>
-          <h2>Who baseAgent is for</h2>
-        </div>
-      </div>
-      <div class="aud-tabs" id="a-aud-tabs" role="group" aria-label="Select audience"></div>
-      <div class="grid-2">
-        <div class="card">
-          <h3 id="a-aud-title"></h3>
-          <p id="a-aud-summary"></p>
-          <div id="a-aud-links" style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.35rem;"></div>
-        </div>
-        <pre><code id="a-aud-code"></code></pre>
-      </div>
     </section>
   </section>
 
@@ -762,6 +779,7 @@ input[type="range"] { accent-color: var(--accent); }
 </main>
 
 <div id="gloss-tip" class="gloss-tip" role="tooltip" hidden></div>
+<div id="viz-tip" class="gloss-tip" style="pointer-events:none;max-width:290px;" role="tooltip" hidden></div>
 
 <div id="cmd-backdrop" class="cmd-backdrop" hidden>
   <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick jump command palette">
