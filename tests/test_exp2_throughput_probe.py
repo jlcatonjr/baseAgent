@@ -402,14 +402,14 @@ def test_the_live_path_builds_clients_inside_the_scope(R):
 # Re-recorded for the PI's D5-19 threshold (1 Dec 2026): llm.breach_policy halt_share and halt_min, and the rule text.
 # PILOT_PINNED and CONF_PINNED re-recorded for v1.3.0 harness population (7 Dec 2026): experiment2_v0.json's
 # `harness` block now carries the signed v1.3.0 tag/commit/wheel/python; CONF_SHAPE is unchanged.
-PILOT_PINNED = "eaaa21ec5d9038803a723cbf9a95f63241ed30edfbf1706e57f96dfbc8486890"
+PILOT_PINNED = "b34bc93f2e566c5f8e0fb13eb8b9a6d5be37c804dcd4b26a62637b1d8301de15"
 # All three re-recorded for the final registration (EP6b, 1 Dec 2026): the registration (a confirmatory gate source),
 # the configuration's version and settings note, and the driver's breach texts (STOPPING_RULES).
 # CONF_SHAPE and CONF_PINNED re-recorded for the PI's timing correction (1 Dec 2026, #584): the registration (a
 # confirmatory gate source) corrects §12 item 4's timing of D5-18 and adds a dated correction note; no setting, count
 # or rule changes, and no approved plan pinned the old hash (before the PI's D26). PILOT_PINNED is unchanged.
-CONF_SHAPE = "7d9d3432ef92c816cef7e5fbbc25bac6368c1e3dab892a2ebf440f1296188356"
-CONF_PINNED = "f6daa56e540dcb3d5c1b90dabd0e5b67788cafbfd3f3b72dcc5bd4329cea0701"
+CONF_SHAPE = "440d89a0ea04ec6e4cb6b6fd00d9a3ed4a27b1f78ab0568b5ef82317a982303a"
+CONF_PINNED = "34936ac00ed6f5e6e5e7d29514e35c2d71a98d874fb22cf95802601e86c45e63"
 
 
 def test_the_pilot_and_confirmatory_plans_are_unchanged_apart_from_the_code_identity(R):

@@ -12,7 +12,7 @@
     "install": "installed",
     "wheel": {
       "file": "baseagent-1.3.0-py3-none-any.whl",
-      "sha256": "13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d",
+      "sha256": "7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb",
       "check": "identity.require_verified_v02 (called by identity.require_paid_exp2): the installed commit is this commit, every framework file of the identity matches RECORD, and direct_url.json archive_info.hashes.sha256 is this sha256"
     },
     "python": "3.12.7",

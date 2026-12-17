@@ -96,3 +96,30 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - The PI's distinct server OpenRouter key was verified against OpenRouter (credit limit `$1,000 <= $6,722.94`, distinct from the laptop key) and written to the droplet's gitignored `.env` (mode `0600`).
   - The hash-pinned wheel (`13a9a71b…`), ledger, and journals (`summary.json` stop digest `a24190ea…`) were transferred and sha256-verified on the droplet; the laptop copy was moved aside (`tmp/exp2-confirmatory.handed-to-server-20261214T0017Z`) so only the droplet's ledger accrues spend.
   - `@security` verified all conditions of `2026-12-12T10:40:23Z` and recorded full `PASS` row `2026-12-14T01:00:00Z` in `references/security-decisions.log.csv`; `EXP2-APPROVED.json` `security_row` is repointed to `2026-12-14T01:00:00Z`.
+
+---
+
+## Deviation 7: The spend ledger is read incrementally; blocks 54–65 are abandoned and 66–224 run as a separate plan
+
+- **Date recorded:** 2026-12-16, before the restart. The time of the stop and the final list of abandoned blocks are added after it.
+- **Why:** before every model call the spend ledger re-read its whole file, which took about 6.5 seconds of processor time per call and held all 48 workers to about 540 calls an hour. At that pace the battery would not finish within the approved month.
+- **The change:** `baseagent/production/spend.py` now reads only the lines added since its last read. It reads the whole file again if the file was replaced or has shrunk, and refuses a malformed line as before.
+  - Earlier wheel: `13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d`.
+  - New wheel: `7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb`.
+  - Besides `spend.py`, the two wheels differ only in their own list of file hashes (`RECORD`). The new wheel is v1.3.0 plus this one file, and still names the v1.3.0 commit.
+  - The source is `baseagent/production/spend.py` in the commit that adds this entry, byte for byte the wheel's copy.
+- **Tests before the change (asked for by the PI):** with 8 processes writing at once, the old and the new ledger allowed the same number of reservations before the cap in all six cases tried, and in 400 decisions made one at a time they never differed. These include runs whose names overlap: the ledger counts `LC-0-M`'s spend towards `LC-0`'s cap as well, and the change keeps that. A first version of the change did not; it was found in review and never ran in Experiment 2.
+- **The PI's approval (16 December 2026)** covers the ledger change and asked for it after blocks 54–57 had finished, so that no block runs on two versions of the wheel. After 44 hours those blocks had finished 101 of their 240 trading periods, and waiting would not give a clean boundary, because when a run ends its worker starts one in a later block.
+- **The PI's ruling on the stop (X19), 16 December 2026:** the PI ruled in writing that Experiment 2 may be stopped now and restarted on the changed ledger, on the plan below: blocks 66–224, 159 blocks, plan `1273201d…`. This replaces the PI's earlier condition to pause after blocks 54–57. The ruling has two conditions:
+  - Blocks 54–65 are abandoned and not rerun, and 213–224 replace them under D4-03, so that no block runs on both versions.
+  - The partial records of the abandoned blocks are kept, labelled as abandoned.
+- **The stop:** the run will be stopped with blocks 54–65 open. All 12 will then be abandoned and not rerun, so no block runs on two versions of the wheel.
+- **Records of the abandoned blocks:** nothing is deleted. Their journals and the ledger stay where they were written, with a sha256 list made at the stop. `abandoned-blocks.json`, beside the journals, names each block and labels it abandoned. The analysis does not use these blocks.
+- **Replacement blocks:** 213–224 replace 54–65 one for one, numbered after the plan's last block, as the registration provides now that the PI has ruled on the resume (D4-03). Their seeds follow from their numbers by the registered rule.
+- **What was known at the decision:** only timing and the counts of calls, periods and finished runs. No outcome was read.
+- **The new plan:** blocks 66–224, 159 blocks as before. `plan_sha256` `1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9`, `shape_sha256` `ce59a769857bdfb1c2dce847da7b6c6bdda24e848ecf851b85c626d8cdc53795`.
+  - Worst case $5,203.59 and code-enforced ceiling $6,169.20, both unchanged.
+  - The earlier plans' committed spend still counts towards the $6,790.00 cap. The restart script adds it to the new ceiling and refuses if the total is higher.
+- **What does not change:** the simulation code, model, prompts, cards, sampling, per-run caps, concurrency, Python version, server and key.
+- **Calls run faster from here,** by roughly ten times. Provider error rates are watched after the restart, and a noticeable rise is reported to the PI before anything else is changed (the PI's condition 4).
+- **Join:** the analysis joins three plans: 1–12 and 25–28 of `504a97a2…`, any closed block of `d71aa900…`, and `1273201d…`. The script takes any number of plans.

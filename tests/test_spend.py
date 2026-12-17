@@ -175,3 +175,75 @@ def test_reservation_ids_are_random(tmp_path):
     L = _ledger(tmp_path, caps={"b1/LC-0": 100.0}, total=100.0)
     ids = {L.reserve(0.01, "b1/LC-0", "r") for _ in range(50)}
     assert len(ids) == 50
+
+
+def test_run_ledger_incremental_sync_equivalence_and_fail_closed(tmp_path):
+    """Incremental RunLedger reads stay bit-for-bit equivalent to full re-reads and fail closed on tampering."""
+    import json
+    from baseagent.production import spend as SP
+
+    p = tmp_path / "ledger.jsonl"
+    with p.open("w") as fh:
+        for i in range(200):
+            fh.write(json.dumps({"kind": "reserve", "id": f"old{i}", "key": "oldscope/b1/LC-0", "usd": 0.01, "what": "x"}) + "\n")
+            fh.write(json.dumps({"kind": "settle", "id": f"old{i}", "usd": 0.002}) + "\n")
+
+    led = SP.RunLedger(p, scope="newscope", plan_total=10.0, cap_for=lambda k: 5.0)
+    for i in range(20):
+        rk = f"b{i % 4}/LC-0"
+        rid = led.reserve(0.05, rk, "test")
+        if i % 2 == 0:
+            led.settle(rid, 0.01, 0.05)
+
+    fresh = SP.RunLedger(p, scope="newscope", plan_total=10.0, cap_for=lambda k: 5.0)
+    for b in range(4):
+        rk = f"b{b}/LC-0"
+        assert abs(led.committed_for(rk) - fresh.committed_for(rk)) < 1e-12
+    assert abs(led._scope_total - fresh.committed_for("")) < 1e-12
+
+    # Fail closed on malformed appended line (without advancing offset past it)
+    with p.open("a") as fh:
+        fh.write("{malformed\n")
+    for _ in range(2):
+        try:
+            led.reserve(0.01, "b0/LC-0", "bad")
+            raise AssertionError("expected Refused on malformed line")
+        except SP.Refused:
+            pass
+
+    # Reset cache cleanly on truncation/replacement
+    p.write_text("")
+    assert led.committed_for("b0/LC-0") == 0.0
+    led.reserve(0.05, "b0/LC-0", "after_trunc")
+    assert abs(led.committed_for("b0/LC-0") - 0.05) < 1e-12
+
+
+def test_the_incremental_ledger_decides_as_a_full_read_does_when_run_names_overlap(tmp_path):
+    """Run `b1/LC-0` is a prefix of `b1/LC-0-M`. A full read summed a run by its key's prefix, so the first also counted
+    the second; each decision here is compared with that rule, computed afresh from the file."""
+    import random
+    rnd, path = random.Random(7), tmp_path / "ledger.jsonl"
+    led = SP.RunLedger(path, scope="p", plan_total=9.0, cap_for=lambda k: 1.0)
+    keys = [f"b{b}/{c}" for b in (1, 2) for c in ("LC-0", "LC-0-M", "LC-R", "LC-R-M", "LU-0")] + ["b10/LC-0", "b1"]
+
+    def full(prefix):
+        rows = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+        settled = {r["id"]: r["usd"] for r in rows if r["kind"] == "settle"}
+        return sum(settled.get(r["id"], r["usd"]) for r in rows
+                   if r["kind"] == "reserve" and r["key"].startswith(prefix))
+
+    refused = 0
+    for _ in range(900):
+        k, usd = rnd.choice(keys), round(rnd.uniform(0.005, 0.05), 4)
+        want = not (SP.over_cap(full(f"p/{k}"), usd, 1.0) or SP.over_cap(full("p/"), usd, 9.0))
+        try:
+            rid = led.reserve(usd, k, "t")
+        except SP.Refused:
+            assert not want, k
+            refused += 1
+            continue
+        assert want, k
+        if rnd.random() < 0.7:
+            led.settle(rid, usd * rnd.random(), usd)
+        assert led.committed_for(k) == pytest.approx(full(f"p/{k}"), abs=1e-9)
+    assert refused > 50

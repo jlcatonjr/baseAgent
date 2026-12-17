@@ -185,7 +185,7 @@ def test_the_counted_configuration_is_still_refused_without_its_harness():
                for p in skel["script"]["pins"].values())
     assert skel["spend_cap_usd_per_run"] == 7.5
     assert skel["harness"]["commit"] == "30f7c651b27a16f419ddab7f35e4378e0b95b754"
-    assert skel["harness"]["wheel"]["sha256"] == "13a9a71b639dd947ab36e28cef1ad6ffa22e3d95c7d3b759e5e813d98a42b89d"
+    assert skel["harness"]["wheel"]["sha256"] == "7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb"
     assert skel["harness"]["python"] == "3.12.7"
     assert skel["harness"]["approval"]["required_approvers"] == ROLES
     assert skel["harness"]["approval"]["signature_keys"] == {}                       # D5-13: origin/main only

@@ -1414,7 +1414,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "2019c2c367c13c9503a9da2af27d333440d44c6eb3624c769ab0c812fa798bee",
+  "inputs_sha256": "3563c829a89be2e7703b44d8910df831e51ea2ae6caab637d698d26c915f9c1f",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
