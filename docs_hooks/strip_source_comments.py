@@ -20,7 +20,14 @@ def on_page_content(html, page, config, files):
 
 
 def on_post_build(config):
-    bib = Path(config["site_dir"]) / "references.bib"
+    site_dir = Path(config["site_dir"])
+    bib = site_dir / "references.bib"
     if bib.is_file():
         text = bib.read_text(encoding="utf-8")
         bib.write_text(BIB_SOURCE_LINE.sub('', text), encoding="utf-8")
+    # Promote the unified interactive landing app (docs_src/landing/index.html) to the site root,
+    # then remove the duplicate _site/landing/index.html (its root-relative URLs only resolve at /).
+    landing = site_dir / "landing" / "index.html"
+    if landing.is_file():
+        (site_dir / "index.html").write_text(landing.read_text(encoding="utf-8"), encoding="utf-8")
+        landing.unlink()

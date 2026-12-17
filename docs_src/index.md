@@ -98,8 +98,7 @@ reference implementation is not yet a safety boundary for untrusted agents in pr
   visualizing.
 - **[Reference](api-reference/index.md)**: every public name, the command-line checks, the trace format, the WIT
   interface and a glossary.
-- **[API explorer](interactive-explorer.md)**: search the API, inspect endowments, run five of the six models in your
-browser (all but the CDA market), and browse registered research manuscripts.
+- **[Interactive Web App & API Explorer](interactive-explorer.md)**: the unified site landing app (`/` — with `⌘K` / `/` quick-jump, live SES capability proof, five in-browser Endo.js models including spatial dot worlds and live market/firm monitors, searchable 22-module API browser, and registered manuscripts) plus the preserved [Classic Explorer](explorer/index.html).
 - **[Manuscripts](manuscripts/index.md)**: interactive HTML readers, PDFs, and LaTeX sources for research papers built on baseAgent (also exposed in `docs_src/explorer/api.json`).
 - **[Stability](stability.md)**: what is public, what is not, and the version policy; and the
   [known limitations](known-limitations.md).
