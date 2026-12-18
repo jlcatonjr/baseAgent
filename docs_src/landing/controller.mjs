@@ -2,7 +2,7 @@
 
 import {
   ENGINES, ENGINE_ORDER, describeEndowment, DOCS_NAV, AUDIENCES, GLOSSARY, HONEST_CEILING_TEXT, BASE_CONFIG,
-  WASM_SCENARIOS, WASM_NODES, WASM_WALKTHROUGH, WASM_RECALL_QUIZ,
+  WASM_SCENARIOS, WASM_NODES, WASM_WALKTHROUGH, WASM_RECALL_QUIZ, MODEL_BIBLIOGRAPHIES, BIB_STANDARDS,
   loadApiData, realmStatus, esc, fmtNum, agentAtCell, describeCellAt,
   createSandboxAgent, augmentSandboxAgent, peekEndowment, reachCapability,
   drawSpatialModel, bindSpatialKeyboard, modelLegendHtml, renderNonSpatialHtml,
@@ -183,6 +183,11 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
     $("#m-legend").innerHTML = modelLegendHtml(sim.id);
     $("#m-aid").value = sim.selectedAid;
     $("#e-model-name").textContent = eng.label;
+    const bib = MODEL_BIBLIOGRAPHIES[sim.id];
+    const bibCount = bib ? bib.founding.length + bib.substantive.length : 0;
+    if ($("#hero-bib-btn")) $("#hero-bib-btn").textContent = `Bibliography (${bibCount})`;
+    if ($("#m-bib-btn")) $("#m-bib-btn").textContent = `Bibliography (${bibCount})`;
+    if ($("#m-bib-hint") && bib) $("#m-bib-hint").textContent = `Founding: ${bib.shortFounding}`;
 
     renderParams(eng);
     redrawAllModels();
@@ -645,7 +650,7 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.55rem;">
             <span class="meta-label" style="margin:0;color:var(--accent);">STEP ${s.step} OF ${WASM_WALKTHROUGH.length}</span>
             <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
-              <span class="meta-tag">Terms first:</span>
+              <span class="meta-tag">Key terms</span>
               ${s.terms.map((t) => `<dfn data-term="${esc(t)}" style="font-size:0.82rem;">${esc(t)}</dfn>`).join(" · ")}
             </div>
           </div>
@@ -656,8 +661,8 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
             <div style="display:flex;gap:0.45rem;">
               ${guidedStepIdx > 0 ? `<button type="button" class="btn sm" id="wasm-prev">← Back</button>` : ""}
               ${!isLast
-                ? `<button type="button" class="btn sm primary" id="wasm-next">Next: Step ${s.step + 1} →</button>`
-                : `<button type="button" class="btn sm primary" id="wasm-to-recall">Try 1-tap check ↓</button>`}
+                ? `<button type="button" class="btn sm primary" id="wasm-next">Step ${s.step + 1} →</button>`
+                : `<button type="button" class="btn sm primary" id="wasm-to-recall">Open boundary check ↓</button>`}
             </div>
           </div>
         `;
@@ -683,8 +688,8 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
       if (!wasmRecallBox) return;
       wasmRecallBox.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
-          <span class="meta-label" style="margin:0;color:var(--accent);">1-TAP RECALL CHECK</span>
-          <span class="meta-tag">Test your mental model</span>
+          <span class="meta-label" style="margin:0;color:var(--accent);">BOUNDARY CHECK</span>
+          <span class="meta-tag">Confinement and mediation</span>
         </div>
         <p style="margin:0 0 0.7rem;font-weight:500;font-size:0.92rem;">${esc(WASM_RECALL_QUIZ.question)}</p>
         <div style="display:grid;gap:0.45rem;" id="wasm-quiz-opts">
@@ -881,6 +886,73 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
     const al = $("#global-alert");
     if (al) { al.hidden = false; al.textContent = `API index unavailable: ${err.message}`; }
   });
+
+  // Model Bibliography Modal
+  const bibBack = $("#bib-backdrop");
+  const bibTabs = $("#bib-tabs");
+  const bibBody = $("#bib-body");
+  const bibTitle = $("#bib-title");
+  let bibTrigger = null;
+
+  function renderBibModal(engineId) {
+    const id = MODEL_BIBLIOGRAPHIES[engineId] ? engineId : "schelling";
+    const bib = MODEL_BIBLIOGRAPHIES[id];
+    if (bibTitle) bibTitle.textContent = `${bib.title} — Literature & Sources`;
+    if (bibTabs) {
+      bibTabs.innerHTML = ENGINE_ORDER.map((eid) => {
+        const b = MODEL_BIBLIOGRAPHIES[eid];
+        return `<button type="button" data-bib-eid="${esc(eid)}" aria-pressed="${eid === id}">${esc(b.title)}</button>`;
+      }).join("");
+      $$("#bib-tabs button").forEach((btn) => btn.addEventListener("click", () => renderBibModal(btn.dataset.bibEid)));
+    }
+    const renderCard = (item, isFounding) => `
+      <article class="bib-item${isFounding ? " founding" : ""}">
+        <div class="bib-badges">
+          <span class="bib-badge${isFounding ? " accent" : ""}">${esc(item.delta)}</span>
+          <span class="bib-badge">${esc(item.tier)}</span>
+        </div>
+        <div class="bib-cite"><strong>${esc(item.authors)} (${esc(item.year)}).</strong> &ldquo;${esc(item.title)}.&rdquo; <em>${esc(item.venue)}</em>.</div>
+        <p class="bib-note">${esc(item.note)}</p>
+        <div style="margin-top:0.15rem;">
+          <a class="doc-link" href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.linkLabel)} ↗</a>
+        </div>
+      </article>`;
+    if (bibBody) {
+      bibBody.innerHTML = `
+        <section>
+          <span class="meta-label" style="margin:0 0 0.5rem;color:var(--accent);">1 // Founding Work (${bib.founding.length})</span>
+          <div style="display:grid;gap:0.65rem;">${bib.founding.map((x) => renderCard(x, true)).join("")}</div>
+        </section>
+        <section>
+          <span class="meta-label" style="margin:0 0 0.5rem;">2 // Substantive Follow-On Literature (${bib.substantive.length})</span>
+          <div style="display:grid;gap:0.65rem;">${bib.substantive.map((x) => renderCard(x, false)).join("")}</div>
+        </section>
+        <details class="table-twin" style="margin-top:0.2rem;">
+          <summary>Literature Selection &amp; Quality Standards (${BIB_STANDARDS.length} criteria)</summary>
+          <ol class="bib-std-list">${BIB_STANDARDS.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+        </details>
+      `;
+    }
+  }
+  function openBibModal(triggerEl) {
+    bibTrigger = triggerEl || document.activeElement;
+    hideVizTip();
+    renderBibModal(sim.id);
+    if (bibBack) {
+      bibBack.hidden = false;
+      $("#bib-close")?.focus();
+    }
+  }
+  function closeBibModal() {
+    if (!bibBack || bibBack.hidden) return;
+    bibBack.hidden = true;
+    if (bibTrigger && typeof bibTrigger.focus === "function") bibTrigger.focus();
+  }
+  $("#hero-bib-btn")?.addEventListener("click", (e) => openBibModal(e.currentTarget));
+  $("#m-bib-btn")?.addEventListener("click", (e) => openBibModal(e.currentTarget));
+  $("#bib-close")?.addEventListener("click", closeBibModal);
+  bibBack?.addEventListener("click", (e) => { if (e.target === bibBack) closeBibModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bibBack && !bibBack.hidden) closeBibModal(); });
 
   // Boot & Sanitized Hash Deep-Link Hydration
   initModel("schelling");

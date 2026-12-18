@@ -20,81 +20,81 @@ export const BASE_CONFIG = Object.freeze({
 });
 
 export const HONEST_CEILING_TEXT =
-  "In Python, least authority is enforced by the object graph and augment.CapabilityManager logic — not a runtime security boundary (reflection can reach around it), and plain-agent endowment lookups have not been benchmarked. In 1.0.1, raw LocaleView.neighbours() returned agent objects; from 1.1, minting with expose= returns read-only facets, the raw default warns as deprecated, and an Endowment refuses to pair an augmentation with a raw view (facets become the default in 2.0). In a mixed model, every LocaleView must pass expose= so a plain agent cannot traverse a raw neighbour reference to an augmented agent's handle. For untrusted augmented agents in production, the operator must add a runtime confinement layer: an SES compartment (as in the Endo.js port running on this page), a WebAssembly component, or a Linux-verified OS sandbox.";
+  "In Python, least authority is enforced by object-graph logic rather than a runtime boundary, and a test shipped in the repository demonstrates how reflection can reach around it. When a model mixes plain and LLM-augmented agents, every LocaleView must be minted with expose= so that a plain agent cannot reach an LLM handle through a neighbor (a requirement beside any LLM capability since 1.1, and the default in 2.0). Rule-based runs reproduce from a seed within a single port and Python minor version, whereas LLM runs can be re-executed under their runbook but do not replay to a trace hash. Across language ports, hash-for-hash stream equivalence is verified only for the v15 continuous double-auction market across five native ports and a WASI build.";
 
 export const GLOSSARY = {
-  "POLA": "Principle of Least Authority: an agent can affect only what is reachable from its endowment. Asking for anything not granted raises CapabilityError.",
-  "endowment": "The immutable set of capabilities granted to an agent at construction. augmented() returns a new endowment and never mutates the original.",
-  "authority root": "The Model instance that owns the simulation world and mints every capability handed downward to agents. Agents hold no back-reference to the model.",
-  "confused deputy": "A security flaw where a privileged component misuses its authority on behalf of an untrusted caller. Augmented agents hold only a ModelAccess handle bound to their own id and budget, never the LLM backend.",
-  "caveat": "A narrowing restriction attached to a ModelAccess handle (e.g., max_prompt_len, max_calls, expires_after_tick). Caveats only narrow; revocation takes effect on the next call and fails closed.",
-  "SES lockdown": "Hardened JavaScript's lockdown() freezes realm intrinsics before framework code loads so minted capabilities are tamper-proof via harden().",
-  "augmented tier": "Optional LLM or Goose harness capability granted à la carte. Plain agents hold none and pay zero LLM-mediation or confinement cost, provided their interactions stay off the mediated boundary.",
-  "WASM sandbox": "Layer B confinement: compiles an augmented agent to a WebAssembly Component bound to the augmented-agent WIT world (Wasmtime 48). The LLM backend and host filesystem are absent from the guest instance; the host validates every request.",
-  "WIT": "WebAssembly Interface Types (wit/baseagent-abm.wit): language-neutral contract defining plain-agent, firm-agent, and augmented-agent worlds and their capability imports.",
-  "no ambient inheritance": "Agents do not inherit their Model's privileges or ambient globals. Authority flows strictly downward through explicit Endowment grants; calling the model never leaks the model's authority.",
-  "tools": "External LLM or Goose harness tools live outside the WASM sandbox and are reached only through mediated ModelAccess / GatewayClient handles with budgets and caveats."
+  "POLA": "Under the Principle of Least Authority, an agent can affect only what is reachable from its explicit endowment, and any request for an ungranted capability raises CapabilityError.",
+  "endowment": "An endowment is the immutable map of capabilities granted to an agent at construction. Calling augmented() returns a new endowment without mutating the original grant.",
+  "authority root": "The Model instance serves as the authority root by owning the simulation state and minting every capability passed downward to agents, none of which hold a back-reference to the model.",
+  "confused deputy": "A confused deputy arises when a privileged component misuses its authority on behalf of an untrusted caller. Augmented agents hold a ModelAccess handle bound to their own identifier and budget rather than the LLM backend, a property demonstrated by named tests (though mixed models also require expose= on every LocaleView).",
+  "caveat": "A caveat is a restriction attached to a ModelAccess handle (such as max_prompt_len, max_calls, or expires_after_tick). Caveats can only narrow an existing handle, while revocation takes effect on the next call and fails closed.",
+  "SES lockdown": "Hardened JavaScript's lockdown() freezes realm intrinsics before framework code loads, ensuring that capabilities frozen with harden() cannot be mutated by their holders.",
+  "augmented tier": "The augmented tier provides optional LLM or Goose-harness capabilities granted to selected agents. Because plain agents hold no augmentation handle, their steps bypass CapabilityManager and incur no LLM-mediation or sandbox overhead (though endowment-lookup overhead in Python has not been benchmarked).",
+  "WASM sandbox": "In Layer B confinement, an augmented agent is compiled to a WebAssembly Component bound to the augmented-agent WIT world and executed inside a deployer-built Wasmtime host (compiled WASM artifacts are not shipped in the repository). Because the LLM backend and host filesystem are absent from guest memory, every external action must pass host validation.",
+  "WIT": "WebAssembly Interface Types (wit/baseagent-abm.wit) define the language-neutral interface contract separating the plain-agent, firm-agent, and augmented-agent worlds by their capability imports.",
+  "no ambient inheritance": "Authority flows strictly downward from the Model through explicit Endowment grants, so agents do not inherit their model's privileges or ambient globals when invoking granted handles.",
+  "tools": "External LLM endpoints and Goose tool harnesses sit outside the sandbox boundary and are reachable only through mediated ModelAccess and GatewayClient handles subject to budgets and caveats."
 };
 
 export const WASM_WALKTHROUGH = [
   {
     step: 1,
-    title: "No ambient inheritance: authority flows downward only",
+    title: "Downward authority through explicit endowments",
     terms: ["authority root", "endowment", "no ambient inheritance"],
-    body: "Unlike classic OOP ABMs where agents hold `self.model` and inherit ambient access to the whole world, `Model` mints an immutable `Endowment` at construction. Asking for anything outside it throws `CapabilityError`.",
+    body: "Whereas traditional object-oriented ABMs hand each agent a `self.model` reference with ambient access to the simulation, baseAgent has `Model` mint an immutable `Endowment` for each agent at construction. Requesting any capability outside that grant raises `CapabilityError`.",
     scenario: "plain",
     focusNode: "endowment",
-    nextTeaser: "Next: wrap an LLM-driven agent inside the WASM sandbox."
+    nextTeaser: "Step 2 examines how a deployer-built WebAssembly host isolates an untrusted LLM agent."
   },
   {
     step: 2,
-    title: "Layer B: the WASM Component Sandbox isolates untrusted guests",
+    title: "WebAssembly component isolation for untrusted LLM agents (Layer B)",
     terms: ["WASM sandbox", "WIT"],
-    body: "An LLM-augmented agent is compiled to a WebAssembly Component bound to `augmented-agent` in `wit/baseagent-abm.wit` (Wasmtime 48). The host checks every move, read, and market post; the LLM backend and host OS are absent from the guest's memory.",
+    body: "An LLM-augmented agent can be compiled to a WebAssembly Component bound to the `augmented-agent` world in `wit/baseagent-abm.wit` and run inside a deployer-built Wasmtime harness (compiled WASM builds are not distributed in the repository). Because the LLM backend and host operating system are absent from guest memory, the host validates every spatial query and market action before state changes occur.",
     scenario: "wasm",
     focusNode: "wasm",
-    nextTeaser: "Next: see what happens when a prompt-injected agent tries to escape or steal budget."
+    nextTeaser: "Step 3 traces how mediated handles block prompt-injected escape attempts and cross-agent budget spend."
   },
   {
     step: 3,
-    title: "Complete mediation: tools & LLMs live outside the sandbox",
+    title: "Mediated LLM and tool calls outside the guest boundary",
     terms: ["confused deputy", "caveat", "tools"],
-    body: "A prompt-injected guest cannot bypass `CapabilityManager` or spend another agent's budget. Every LLM or Goose tool call crosses `ModelAccess` (with narrowing `CaveatSet` and fail-closed `revoke()`) through `GatewayClient`.",
+    body: "Within a WebAssembly component, a prompt-injected guest cannot bypass `CapabilityManager` or spend another agent's budget (whereas in plain Python this separation is architectural logic rather than a runtime boundary). Every LLM or Goose tool request passes through `ModelAccess` to `CapabilityManager`, which enforces narrowing `CaveatSet` rules and fail-closed `revoke()` checks before calling a backend such as `GatewayClient`.",
     scenario: "attack",
     focusNode: "capmgr",
-    nextTeaser: "Next: compare how WASM, Endo.js/SES, Rust, and Python enforce the same WIT contract."
+    nextTeaser: "Step 4 compares how WebAssembly, Endo.js under SES, Rust, and Python realize the shared WIT contract."
   },
   {
     step: 4,
-    title: "One WIT contract across WASM, Endo.js/SES, Rust, and Python",
+    title: "One WIT interface across language ports and confinement layers",
     terms: ["SES lockdown", "POLA"],
-    body: "Every port implements `baseagent-abm.wit`: **WASM** isolates guest instances (Layer B), **Endo.js/SES** hardens closures in Compartments (Layer A, running live here), **Rust** checks ownership at compile time, and **Python** uses object-graph discipline backed by OS Layer C.",
+    body: "Each port follows `baseagent-abm.wit` with its own enforcement mechanism. A deployer-built Wasmtime host isolates guest component memory (Layer B), while Endo.js under SES freezes capability closures with `harden()` in this page (Layer A) and Rust enforces ownership at compile time. Python enforces capability scope through object-graph structure and can be paired with a deployer-built operating-system sandbox (Layer C, verified on Linux).",
     scenario: "ports",
     focusNode: "ports",
-    nextTeaser: "Ready: test your intuition with a 1-tap check below, or explore any node freely."
+    nextTeaser: "Answer the check below to test how these boundaries interact, or switch to free exploration."
   }
 ];
 
 export const WASM_RECALL_QUIZ = {
-  question: "Quick check: a prompt-injected guest inside the WASM sandbox tries to read the LLM API key or spend another agent's budget. What stops it?",
+  question: "Suppose a prompt-injected guest inside a WebAssembly component attempts to read the LLM API key or spend another agent's budget. Which mechanism prevents it?",
   options: [
     {
       id: "a",
-      label: "The WASM instance has no backend/host access, and ModelAccess binds each call to one agent ID + budget",
+      label: "Guest memory excludes the backend and host OS, while ModelAccess binds each handle to a single agent identifier and budget",
       correct: true,
-      feedback: "Correct. Layer B (WASM Component) removes the backend and filesystem from guest memory, while CapabilityManager binds every ModelAccess handle to one agent ID, budget, and CaveatSet (confused-deputy safe)."
+      feedback: "Correct. Layer B component isolation keeps the backend and filesystem out of guest memory, while CapabilityManager binds each ModelAccess handle to one agent identifier, budget, and CaveatSet (a confused-deputy property demonstrated by named tests)."
     },
     {
       id: "b",
-      label: "Python's __slots__ blocks reflection inside the same process",
+      label: "Python's __slots__ prevents reflection within the host process",
       correct: false,
-      feedback: "Not quite—that's the Honest Ceiling. In a single Python process, reflection can reach around __slots__ (`test_honest_ceiling_reflection_can_reach_backend_in_python`). Runtime isolation requires Layer A (SES), Layer B (WASM), or Layer C (OS)."
+      feedback: "Incorrect. Within a single Python process, reflection can reach around __slots__, as demonstrated by `test_honest_ceiling_reflection_can_reach_backend_in_python`. Runtime isolation against untrusted code requires an external boundary such as SES (Layer A), a WebAssembly component host (Layer B), or an operating-system sandbox (Layer C)."
     },
     {
       id: "c",
-      label: "Plain ABM agents are also sandboxed in WASM to prevent leaks",
+      label: "Plain rule-based agents also run inside WebAssembly sandboxes to block leaks",
       correct: false,
-      feedback: "Not quite. Plain agents hold no LLM capability and pay zero WASM/confinement overhead—their limit is their endowment (fast native path)."
+      feedback: "Incorrect. Plain agents hold no LLM capability and therefore bypass both the LLM checkpoint and any runtime sandbox, operating directly against their endowments (whose lookup overhead has not been benchmarked)."
     }
   ]
 };
@@ -103,23 +103,23 @@ export const WASM_SCENARIOS = {
   wasm: {
     id: "wasm",
     label: "WASM Sandbox (Layer B)",
-    summary: "An LLM-augmented agent runs inside an isolated WebAssembly Component bound to wit/baseagent-abm.wit (augmented-agent world). The host validates every move/read/post; the LLM backend and host OS are physically absent from the guest instance.",
+    summary: "An LLM-augmented agent runs inside a deployer-built WebAssembly Component host bound to the augmented-agent world in wit/baseagent-abm.wit. Because the LLM backend and host operating system are absent from the guest instance, every spatial read or market order must clear host validation.",
     activeNodes: ["model", "endowment", "wasm", "guest", "capmgr", "tools"],
     activeEdges: ["e-model-endow", "e-endow-guest", "e-guest-capmgr", "e-capmgr-tools"],
     blockedEdges: ["e-attack-inherit", "e-attack-direct"]
   },
   plain: {
     id: "plain",
-    label: "Plain Agent (Fast Path)",
-    summary: "A plain ABM agent holds only { rng, locale, market } in the plain-agent WIT world. It holds no model-access import and pays zero LLM mediation or sandbox confinement cost.",
+    label: "Plain Agent (No LLM Checkpoint)",
+    summary: "A plain rule-based agent operates in the plain-agent WIT world with only simulation capabilities such as rng, locale, or market. Because its world omits the model-access import, it bypasses both the LLM checkpoint and any sandbox boundary.",
     activeNodes: ["model", "endowment", "guest", "ports"],
     activeEdges: ["e-model-endow", "e-endow-guest"],
     blockedEdges: []
   },
   attack: {
     id: "attack",
-    label: "Prompt-Injection / Escape Blocked",
-    summary: "A prompt-injected guest tries to (1) inherit Model authority, (2) bypass CapabilityManager to call the LLM/tools directly, or (3) spend another agent's budget. All three fail closed at the WASM sandbox, Endowment, and CapabilityManager boundaries.",
+    label: "Prompt-Injection Refusal",
+    summary: "When a prompt-injected guest attempts to inherit Model authority, call the LLM backend directly, or spend another agent's budget, the API blocks each path because the agent holds no model reference and its ModelAccess handle is bound to a single agent identifier and budget without exposing the backend. Because Python reflection can still reach around those objects (as a shipped test demonstrates), runtime enforcement against untrusted code requires a deployer-built WebAssembly, SES, or operating-system sandbox.",
     activeNodes: ["wasm", "guest", "capmgr", "endowment"],
     activeEdges: ["e-guest-capmgr"],
     blockedEdges: ["e-attack-inherit", "e-attack-direct"]
@@ -127,7 +127,7 @@ export const WASM_SCENARIOS = {
   ports: {
     id: "ports",
     label: "Multi-Port Stack (WASM · Endo.js · Rust)",
-    summary: "One WIT contract (baseagent-abm.wit) realized across languages: Wasmtime 48 Component isolation (Layer B), Endo.js SES Compartments & harden() (Layer A), Rust compile-time ownership (ports/rust/), Python object-graph discipline, and Linux OS confinement (Layer C).",
+    summary: "The language ports follow a common WIT contract (baseagent-abm.wit) across distinct enforcement mechanisms: component isolation in a deployer-built Wasmtime harness (Layer B), closure hardening under Endo.js and SES (Layer A), compile-time ownership in Rust (ports/rust/), and object-graph discipline in Python (optionally wrapped in a deployer-built Linux operating-system sandbox at Layer C).",
     activeNodes: ["wasm", "ports", "endowment", "capmgr"],
     activeEdges: ["e-model-endow", "e-endow-guest", "e-guest-capmgr"],
     blockedEdges: []
@@ -242,37 +242,497 @@ export const WASM_NODES = {
   }
 };
 
+export const BIB_STANDARDS = [
+  "Each model's founding bibliography separates the initial conceptual introduction from the canonical spatial or algorithmic formalization and the primary empirical benchmark.",
+  "Every follow-on entry must contribute a specific analytical advance (such as a formal proof, an empirical test, an independent replication, or a boundary critique), excluding passing citations.",
+  "Follow-on selections prioritize peer-reviewed journal articles, refereed conference proceedings, and academic monographs, while canonical working papers and technical reports carry explicit tier labels.",
+  "Every DOI was checked against its title, publication year, and venue at compilation, while works without a DOI link to stable institutional archives (JSTOR, JASSS, Brookings, HPE Labs, IFAAMAS, or the authors' repository archive for the provisional DGA working paper).",
+  "Each model's bibliography includes studies that test boundary conditions or identify where the founding result breaks down.",
+  "Selections span early methodological consolidation and subsequent extensions across independent research groups.",
+  "Repository-curated entries record their provenance, flagging working papers co-authored by project contributors alongside independent peer-reviewed literature."
+];
+
+export const MODEL_BIBLIOGRAPHIES = {
+  schelling: {
+    title: "Schelling Segregation",
+    shortFounding: "Schelling (1969, 1971)",
+    founding: [
+      {
+        authors: "Schelling, Thomas C.",
+        year: 1969,
+        title: "Models of Segregation",
+        venue: "The American Economic Review 59 (2): 488–493",
+        tier: "Peer-reviewed",
+        delta: "Founding",
+        linkLabel: "JSTOR 1823701",
+        url: "https://www.jstor.org/stable/1823701",
+        note: "Schelling introduces the tipping and bounded-neighborhood models in which pronounced aggregate sorting emerges even when individuals hold only mild preferences against local minority status."
+      },
+      {
+        authors: "Schelling, Thomas C.",
+        year: 1971,
+        title: "Dynamic Models of Segregation",
+        venue: "The Journal of Mathematical Sociology 1 (2): 143–186",
+        tier: "Peer-reviewed",
+        delta: "Canonical spatial formulation",
+        linkLabel: "DOI: 10.1080/0022250X.1971.9989794",
+        url: "https://doi.org/10.1080/0022250X.1971.9989794",
+        note: "This paper develops the two-dimensional checkerboard lattice, tolerance schedules, and local threshold movement rules implemented in baseAgent's Schelling engine."
+      }
+    ],
+    substantive: [
+      {
+        authors: "Clark, William A. V.",
+        year: 1991,
+        title: "Residential Preferences and Neighborhood Racial Segregation: A Test of the Schelling Segregation Model",
+        venue: "Demography 28 (1): 1–19",
+        tier: "Peer-reviewed",
+        delta: "Empirical test",
+        linkLabel: "DOI: 10.2307/2061333",
+        url: "https://doi.org/10.2307/2061333",
+        note: "Using multi-city U.S. survey responses, Clark tests Schelling's threshold schedule and finds that empirical own-group preferences produce marked residential segregation even when households accept integrated neighborhoods."
+      },
+      {
+        authors: "Zhang, Junfu",
+        year: 2004,
+        title: "Residential Segregation in an All-Integrationist World",
+        venue: "Journal of Economic Behavior & Organization 54 (4): 533–550",
+        tier: "Peer-reviewed",
+        delta: "Formal proof",
+        linkLabel: "DOI: 10.1016/j.jebo.2003.03.005",
+        url: "https://doi.org/10.1016/j.jebo.2003.03.005",
+        note: "Zhang recasts residential sorting as a stochastic evolutionary game with endogenous housing prices and proves that segregation remains the unique stochastically stable state even when all agents prefer integration."
+      },
+      {
+        authors: "Bruch, Elizabeth E., and Robert D. Mare",
+        year: 2006,
+        title: "Neighborhood Choice and Neighborhood Change",
+        venue: "American Journal of Sociology 112 (3): 667–709",
+        tier: "Peer-reviewed",
+        delta: "Empirical + ABM extension",
+        linkLabel: "DOI: 10.1086/507856",
+        url: "https://doi.org/10.1086/507856",
+        note: "By pairing discrete-choice mobility estimates from survey data with spatial simulations, Bruch and Mare show that continuous preference functions alter aggregate sorting dynamics relative to Schelling's step threshold."
+      },
+      {
+        authors: "Fossett, Mark",
+        year: 2006,
+        title: "Ethnic Preferences, Social Distance Dynamics, and Residential Segregation: Theoretical Explorations Using Simulation Analysis",
+        venue: "Journal of Mathematical Sociology 30 (3–4): 185–273",
+        tier: "Peer-reviewed",
+        delta: "Multi-group extension",
+        linkLabel: "DOI: 10.1080/00222500500544052",
+        url: "https://doi.org/10.1080/00222500500544052",
+        note: "Fossett generalizes the checkerboard lattice to multi-ethnic populations subject to housing-market constraints and status differences, testing how neighborhood radius and mobility rules affect equilibrium segregation."
+      },
+      {
+        authors: "Vinković, Dejan, and Alan Kirman",
+        year: 2006,
+        title: "A Physical Analogue of the Schelling Model",
+        venue: "Proceedings of the National Academy of Sciences 103 (51): 19261–19265",
+        tier: "Peer-reviewed",
+        delta: "Formal analysis",
+        linkLabel: "DOI: 10.1073/pnas.0609371103",
+        url: "https://doi.org/10.1073/pnas.0609371103",
+        note: "The discrete Schelling lattice is mapped onto a continuous physical surface-tension analog that accounts for cluster coarsening and phase separation."
+      },
+      {
+        authors: "Pancs, Romans, and Nicolaas J. Vriend",
+        year: 2007,
+        title: "Schelling's Spatial Proximity Model of Segregation Revisited",
+        venue: "Journal of Public Economics 91 (1–2): 1–24",
+        tier: "Peer-reviewed",
+        delta: "Critique / boundary",
+        linkLabel: "DOI: 10.1016/j.jpubeco.2006.03.008",
+        url: "https://doi.org/10.1016/j.jpubeco.2006.03.008",
+        note: "Analytical proofs and simulation runs demonstrate that stark segregation persists even when agents hold strictly single-peaked preferences centered on 50/50 neighborhood integration."
+      }
+    ]
+  },
+  sugarscape: {
+    title: "Sugarscape",
+    shortFounding: "Epstein & Axtell (1996)",
+    founding: [
+      {
+        authors: "Epstein, Joshua M., and Robert L. Axtell",
+        year: 1996,
+        title: "Growing Artificial Societies: Social Science from the Bottom Up",
+        venue: "Brookings Institution Press / The MIT Press (Ch. 2, ISBN 9780262550253)",
+        tier: "Book",
+        delta: "Founding",
+        linkLabel: "DOI: 10.7551/mitpress/3374.001.0001",
+        url: "https://doi.org/10.7551/mitpress/3374.001.0001",
+        note: "Chapter 2 introduces the baseline Sugarscape environment, combining a regrowing resource field (rule G) with heterogeneous agent vision and metabolism (rule M) to generate carrying capacity and skewed wealth distributions."
+      }
+    ],
+    substantive: [
+      {
+        authors: "Axtell, Robert, Robert Axelrod, Joshua M. Epstein, and Michael D. Cohen",
+        year: 1996,
+        title: "Aligning Simulation Models: A Case Study and Results",
+        venue: "Computational and Mathematical Organization Theory 1 (2): 123–141",
+        tier: "Peer-reviewed",
+        delta: "Replication / docking",
+        linkLabel: "DOI: 10.1007/BF01299065",
+        url: "https://doi.org/10.1007/BF01299065",
+        note: "By re-implementing Axelrod's cultural dissemination model on Sugarscape, the authors establish model-alignment ('docking') methods and show how spatial ABMs can depend on subtle scheduling and tie-breaking choices."
+      },
+      {
+        authors: "Epstein, Joshua M.",
+        year: 1999,
+        title: "Agent-Based Computational Models and Generative Social Science",
+        venue: "Complexity 4 (5): 41–60",
+        tier: "Peer-reviewed",
+        delta: "Methodological foundation",
+        linkLabel: "DOI: 10.1002/(SICI)1099-0526(199905/06)4:5<41::AID-CPLX9>3.0.CO;2-F",
+        url: "https://doi.org/10.1002/(SICI)1099-0526(199905/06)4:5<41::AID-CPLX9>3.0.CO;2-F",
+        note: "Epstein articulates the methodological program of generative social science ('if you didn't grow it, you didn't explain it'), drawing on Sugarscape's emergent wealth skew and carrying capacity as primary examples."
+      },
+      {
+        authors: "Axtell, Robert L., Joshua M. Epstein, Jeffrey S. Dean, et al.",
+        year: 2002,
+        title: "Population Growth and Collapse in a Multiagent Model of the Kayenta Anasazi in Long House Valley",
+        venue: "Proceedings of the National Academy of Sciences 99 (suppl. 3): 7275–7279",
+        tier: "Peer-reviewed",
+        delta: "Empirical extension",
+        linkLabel: "DOI: 10.1073/pnas.092080799",
+        url: "https://doi.org/10.1073/pnas.092080799",
+        note: "The Artificial Anasazi study adapts Sugarscape's spatial resource-harvesting rules to paleoclimatic and archaeological records from Long House Valley to evaluate demographic growth, settlement clustering, and collapse."
+      },
+      {
+        authors: "Lansing, J. Stephen",
+        year: 2002,
+        title: "'Artificial Societies' and the Social Sciences",
+        venue: "Artificial Life 8 (3): 279–292",
+        tier: "Peer-reviewed",
+        delta: "Critique / assessment",
+        linkLabel: "DOI: 10.1162/106454602320991864",
+        url: "https://doi.org/10.1162/106454602320991864",
+        note: "Lansing examines Epstein and Axtell's artificial-society program and identifies where bottom-up spatial simulation complements or departs from closed-form social theory."
+      },
+      {
+        authors: "Bigbee, Anthony, Claudio Cioffi-Revilla, and Sean Luke",
+        year: 2007,
+        title: "Replication of Sugarscape Using MASON",
+        venue: "Agent-Based Approaches in Economic and Social Complex Systems IV (Springer): 183–190",
+        tier: "Peer-reviewed",
+        delta: "Cross-platform replication",
+        linkLabel: "DOI: 10.1007/978-4-431-71307-4_20",
+        url: "https://doi.org/10.1007/978-4-431-71307-4_20",
+        note: "An independent replication of Sugarscape in MASON surfaces underspecified implementation details (including tie-breaking, activation order, and growback timing) and tests which aggregate regularities remain invariant."
+      },
+      {
+        authors: "Izquierdo, Luis R., Segismundo S. Izquierdo, José Manuel Galán, and José Ignacio Santos",
+        year: 2009,
+        title: "Techniques to Understand Computer Simulations: Markov Chain Analysis",
+        venue: "Journal of Artificial Societies and Social Simulation 12 (1): 6",
+        tier: "Peer-reviewed",
+        delta: "Formal analysis & boundary",
+        linkLabel: "JASSS 12/1/6",
+        url: "https://www.jasss.org/12/1/6.html",
+        note: "Representing Sugarscape foraging and starvation as a finite-state Markov chain reveals how strict versus weak boundary inequalities (sugar <= 0 versus sugar < 0) alter long-run survival."
+      }
+    ]
+  },
+  dga: {
+    title: "Sugarscape with Trade (DGA)",
+    shortFounding: "Epstein & Axtell (1996, Ch. 4) · Johnson et al. (2025)",
+    founding: [
+      {
+        authors: "Epstein, Joshua M., and Robert L. Axtell",
+        year: 1996,
+        title: "Growing Artificial Societies: Social Science from the Bottom Up (Ch. 4: Sugar and Spice)",
+        venue: "Brookings Institution Press / The MIT Press (ISBN 9780262550253)",
+        tier: "Book",
+        delta: "Founding exchange substrate",
+        linkLabel: "DOI: 10.7551/mitpress/3374.001.0001",
+        url: "https://doi.org/10.7551/mitpress/3374.001.0001",
+        note: "Chapter 4 adds a second resource (spice), Cobb-Douglas welfare, reservation prices derived from marginal rates of substitution, and local bilateral exchange (rule T)."
+      },
+      {
+        authors: "Johnson, Zachary, James Lee Caton Jr., Dragan Miljkovic, and Veeshan Rayamajhee",
+        year: 2025,
+        title: "The Market Algorithm as Distributed Genetic Algorithm",
+        venue: "Working Paper, North Dakota State University (provisional)",
+        tier: "Working paper",
+        delta: "DGA formulation · project-author provenance",
+        linkLabel: "NDSU Sugarscape Archive",
+        url: "https://github.com/zacharyejohnson/Academics/tree/main/Sugarscape",
+        note: "Building on Chapter 4 bilateral exchange, this working paper introduces heritable trading parameters (target ratio γ, reproduction threshold θ, and mutation rate r) alongside social herding to model market exchange as a distributed genetic algorithm."
+      }
+    ],
+    substantive: [
+      {
+        authors: "Alchian, Armen A.",
+        year: 1950,
+        title: "Uncertainty, Evolution, and Economic Theory",
+        venue: "Journal of Political Economy 58 (3): 211–221",
+        tier: "Peer-reviewed",
+        delta: "Evolutionary foundation",
+        linkLabel: "DOI: 10.1086/256940",
+        url: "https://doi.org/10.1086/256940",
+        note: "Alchian grounds economic selection in realized survival and imitation rather than individual profit maximization, providing the theoretical basis for the DGA model's non-optimizing breeds and herding rules."
+      },
+      {
+        authors: "Holland, J. H.",
+        year: 1962,
+        title: "Outline for a Logical Theory of Adaptive Systems",
+        venue: "Journal of the ACM 9 (3): 297–314",
+        tier: "Peer-reviewed",
+        delta: "GA foundation",
+        linkLabel: "DOI: 10.1145/321127.321128",
+        url: "https://doi.org/10.1145/321127.321128",
+        note: "Holland sets out the formal structure of population-level adaptive search and genetic operators that underlies the distributed genetic-algorithm interpretation of decentralized trade."
+      },
+      {
+        authors: "Booker, L. B., D. E. Goldberg, and J. H. Holland",
+        year: 1989,
+        title: "Classifier Systems and Genetic Algorithms",
+        venue: "Artificial Intelligence 40 (1–3): 235–282",
+        tier: "Peer-reviewed",
+        delta: "Classifier-system extension",
+        linkLabel: "DOI: 10.1016/0004-3702(89)90050-7",
+        url: "https://doi.org/10.1016/0004-3702(89)90050-7",
+        note: "Classifier systems combine genetic search with local credit assignment among rule-governed agents, clarifying how bounded traders can evolve heritable exchange rules through local survival."
+      },
+      {
+        authors: "Axtell, Robert",
+        year: 2005,
+        title: "The Complexity of Exchange",
+        venue: "The Economic Journal 115 (504): F193–F210",
+        tier: "Peer-reviewed",
+        delta: "Formal exchange analysis",
+        linkLabel: "DOI: 10.1111/j.1468-0297.2005.01001.x",
+        url: "https://doi.org/10.1111/j.1468-0297.2005.01001.x",
+        note: "Axtell generalizes decentralized bilateral exchange to interaction graphs and analyzes its computational complexity, transient price dispersion, and non-Walrasian convergence without a central auctioneer."
+      },
+      {
+        authors: "Felin, Teppo, Stuart Kauffman, Roger Koppl, and Giuseppe Longo",
+        year: 2014,
+        title: "Economic Opportunity and Evolution: Beyond Landscapes and Bounded Rationality",
+        venue: "Strategic Entrepreneurship Journal 8 (4): 269–282",
+        tier: "Peer-reviewed",
+        delta: "Evolutionary critique",
+        linkLabel: "DOI: 10.1002/sej.1184",
+        url: "https://doi.org/10.1002/sej.1184",
+        note: "The authors challenge fixed-landscape optimization in evolutionary economics, a critique reflected in the contrast between static Cobb-Douglas traders and open-ended evolving behavioral breeds."
+      },
+      {
+        authors: "Bowles, Samuel, Alan Kirman, and Rajiv Sethi",
+        year: 2017,
+        title: "Retrospectives: Friedrich Hayek and the Market Algorithm",
+        venue: "Journal of Economic Perspectives 31 (3): 215–230",
+        tier: "Peer-reviewed",
+        delta: "Market-algorithm synthesis",
+        linkLabel: "DOI: 10.1257/jep.31.3.215",
+        url: "https://doi.org/10.1257/jep.31.3.215",
+        note: "This retrospective interprets Hayek's dispersed-knowledge argument as a distributed market algorithm executed through local bilateral trades, connecting Austrian price theory to the DGA model."
+      }
+    ]
+  },
+  zi: {
+    title: "Zero-Intelligence Traders",
+    shortFounding: "Gode & Sunder (1993)",
+    founding: [
+      {
+        authors: "Gode, Dhananjay K., and Shyam Sunder",
+        year: 1993,
+        title: "Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality",
+        venue: "Journal of Political Economy 101 (1): 119–137",
+        tier: "Peer-reviewed",
+        delta: "Founding",
+        linkLabel: "DOI: 10.1086/261868",
+        url: "https://doi.org/10.1086/261868",
+        note: "Gode and Sunder introduce unconstrained (ZI-U) and budget-constrained (ZI-C) zero-intelligence traders in a continuous double auction, showing that market rules and a no-loss constraint produce near-complete allocative efficiency without individual optimization."
+      }
+    ],
+    substantive: [
+      {
+        authors: "Gode, Dhananjay K., and Shyam Sunder",
+        year: 1997,
+        title: "What Makes Markets Allocationally Efficient?",
+        venue: "The Quarterly Journal of Economics 112 (2): 603–630",
+        tier: "Peer-reviewed",
+        delta: "Formal decomposition",
+        linkLabel: "DOI: 10.1162/003355397555307",
+        url: "https://doi.org/10.1162/003355397555307",
+        note: "This follow-on analysis decomposes residual inefficiency under ZI-C trading into extra-marginal transactions, path dependence in trade order, and unexecuted intra-marginal surplus."
+      },
+      {
+        authors: "Cliff, Dave, and Janet Bruten",
+        year: 1997,
+        title: "Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments",
+        venue: "Technical Report HPL-97-91, Hewlett-Packard Laboratories",
+        tier: "Technical report",
+        delta: "Critique & ZIP extension",
+        linkLabel: "HPE Labs Archive PDF",
+        url: "https://www.labs.hpe.com/techreports/97/HPL-97-91.pdf",
+        note: "After showing that ZI-C transaction prices fail to converge when supply and demand schedules are asymmetric, Cliff and Bruten introduce adaptive Zero-Intelligence-Plus (ZIP) margin updates that restore convergence."
+      },
+      {
+        authors: "Gjerstad, S., and J. Dickhaut",
+        year: 1998,
+        title: "Price Formation in Double Auctions",
+        venue: "Games and Economic Behavior 22 (1): 1–29",
+        tier: "Peer-reviewed",
+        delta: "Belief-based GD extension",
+        linkLabel: "DOI: 10.1006/game.1997.0576",
+        url: "https://doi.org/10.1006/game.1997.0576",
+        note: "Belief-based (GD) traders estimate bid and ask acceptance probabilities from recent order history, producing rapid price convergence to competitive equilibrium in double auctions."
+      },
+      {
+        authors: "Brewer, Paul J., Maria Huang, Brad Nelson, and Charles R. Plott",
+        year: 2002,
+        title: "On the Behavioral Foundations of the Law of Supply and Demand: Human Convergence and Robot Randomness",
+        venue: "Experimental Economics 5 (3): 179–208",
+        tier: "Peer-reviewed",
+        delta: "Experimental human-vs-ZI test",
+        linkLabel: "DOI: 10.1023/A:1020871917917",
+        url: "https://doi.org/10.1023/A:1020871917917",
+        note: "Laboratory experiments compare human subjects against ZI-C robots under asymmetric and shifting schedules to separate institutional discipline from strategic adaptation."
+      },
+      {
+        authors: "Farmer, J. Doyne, Paolo Patelli, and Ilija I. Zovko",
+        year: 2005,
+        title: "The Predictive Power of Zero Intelligence in Financial Markets",
+        venue: "Proceedings of the National Academy of Sciences 102 (6): 2254–2259",
+        tier: "Peer-reviewed",
+        delta: "Empirical financial validation",
+        linkLabel: "DOI: 10.1073/pnas.0409157102",
+        url: "https://doi.org/10.1073/pnas.0409157102",
+        note: "Zero-intelligence order-flow equations estimated on London Stock Exchange limit-order books account for observed bid-ask spreads and price-diffusion rates."
+      },
+      {
+        authors: "Ladley, Daniel",
+        year: 2012,
+        title: "Zero Intelligence in Economics and Finance",
+        venue: "The Knowledge Engineering Review 27 (2): 273–289",
+        tier: "Peer-reviewed",
+        delta: "Comparative benchmark synthesis",
+        linkLabel: "DOI: 10.1017/S0269888912000173",
+        url: "https://doi.org/10.1017/S0269888912000173",
+        note: "Ladley surveys two decades of zero-intelligence market research across continuous double auctions, call markets, and limit-order books, comparing ZI-C against ZIP, GD, and human subjects."
+      }
+    ]
+  },
+  axtell: {
+    title: "Axtell Firms",
+    shortFounding: "Axtell (1999)",
+    founding: [
+      {
+        authors: "Axtell, Robert L.",
+        year: 1999,
+        title: "The Emergence of Firms in a Population of Agents: Local Increasing Returns, Unstable Nash Equilibria, and Power Law Size Distributions",
+        venue: "Working Paper No. 3, Center on Social and Economic Dynamics, Brookings Institution (SFI WP 99-03-019)",
+        tier: "Working paper",
+        delta: "Founding",
+        linkLabel: "Brookings Permalink",
+        url: "https://www.brookings.edu/articles/the-emergence-of-firms-in-a-population-of-agents-local-increasing-returns-unstable-nash-equilibria-and-power-law-size-distributions/",
+        note: "Axtell formulates an endogenous firm-formation model in which agents with Cobb-Douglas income-leisure preferences sort into teams under local increasing returns and equal-sharing free-riding, generating power-law firm-size distributions."
+      }
+    ],
+    substantive: [
+      {
+        authors: "Axtell, Robert L.",
+        year: 2001,
+        title: "Zipf Distribution of U.S. Firm Sizes",
+        venue: "Science 293 (5536): 1818–1820",
+        tier: "Peer-reviewed",
+        delta: "Empirical Zipf benchmark",
+        linkLabel: "DOI: 10.1126/science.1062081",
+        url: "https://doi.org/10.1126/science.1062081",
+        note: "U.S. Census Bureau microdata establish that empirical firm sizes follow a Zipf power law across six orders of magnitude, providing the target distribution for Axtell's agent-based firm model."
+      },
+      {
+        authors: "Delli Gatti, Domenico, Corrado Di Guilmi, Edoardo Gaffeo, Gianfranco Giulioni, Mauro Gallegati, and Antonio Palestrini",
+        year: 2005,
+        title: "A New Approach to Business Fluctuations: Heterogeneous Interacting Agents, Scaling Laws and Financial Fragility",
+        venue: "Journal of Economic Behavior & Organization 56 (4): 489–512",
+        tier: "Peer-reviewed",
+        delta: "Macro-credit extension",
+        linkLabel: "DOI: 10.1016/j.jebo.2003.10.012",
+        url: "https://doi.org/10.1016/j.jebo.2003.10.012",
+        note: "Incorporating credit networks and balance-sheet fragility into agent-based firm dynamics reproduces power-law firm sizes alongside tent-shaped growth rates and aggregate output fluctuations."
+      },
+      {
+        authors: "Bottazzi, Giulio, and Angelo Secchi",
+        year: 2006,
+        title: "Explaining the Distribution of Firm Growth Rates",
+        venue: "RAND Journal of Economics 37 (2): 235–256",
+        tier: "Peer-reviewed",
+        delta: "Empirical growth-rate constraint",
+        linkLabel: "DOI: 10.1111/j.1756-2171.2006.tb00014.x",
+        url: "https://doi.org/10.1111/j.1756-2171.2006.tb00014.x",
+        note: "Bottazzi and Secchi derive a stochastic micro-mechanism for Laplace (tent-shaped) firm growth-rate distributions and variance scaling that constrains empirical calibration of firm-dynamics ABMs."
+      },
+      {
+        authors: "Gabaix, Xavier",
+        year: 2011,
+        title: "The Granular Origins of Aggregate Fluctuations",
+        venue: "Econometrica 79 (3): 733–772",
+        tier: "Peer-reviewed",
+        delta: "Analytical macro proof",
+        linkLabel: "DOI: 10.3982/ECTA8769",
+        url: "https://doi.org/10.3982/ECTA8769",
+        note: "Gabaix proves that when firm sizes follow Axtell's heavy-tailed Zipf distribution, idiosyncratic shocks to large firms do not cancel out in the aggregate and instead drive macroeconomic fluctuations."
+      },
+      {
+        authors: "Guerrero, Omar A., and Robert L. Axtell",
+        year: 2013,
+        title: "Employment Growth through Labor Flow Networks",
+        venue: "PLoS ONE 8 (5): e60808",
+        tier: "Peer-reviewed",
+        delta: "Empirical network extension",
+        linkLabel: "DOI: 10.1371/journal.pone.0060808",
+        url: "https://doi.org/10.1371/journal.pone.0060808",
+        note: "Finnish employer-employee microdata are used to embed Axtell's firm-formation mechanism in empirical labor-flow networks and test worker-mobility dynamics."
+      },
+      {
+        authors: "Axtell, Robert L.",
+        year: 2016,
+        title: "120 Million Agents Self-Organize into 6 Million Firms: A Model of the U.S. Private Sector",
+        venue: "Proceedings of AAMAS '16: 806–816",
+        tier: "Refereed conference",
+        delta: "1:1 U.S. scale-up",
+        linkLabel: "IFAAMAS Proceedings PDF",
+        url: "https://www.ifaamas.org/Proceedings/aamas2016/pdfs/p806.pdf",
+        note: "Axtell scales the 1999 team-production model to 120 million worker agents and 6 million firms, matching U.S. empirical distributions for firm size, firm age, job tenure, and labor flows."
+      }
+    ]
+  }
+};
+
 export const DOCS_NAV = [
   { group: "Get started", items: [
-    { label: "Who is baseAgent for", href: "./who-is-it-for/", desc: "Four audiences, tailored paths, and when not to use baseAgent." },
-    { label: "Install & first model", href: "./getting-started/", desc: "pip install -e . (Python 3.11+, zero runtime deps) and a minimal endowed model." },
-    { label: "Tutorial: ZI vs LLM traders", href: "./tutorial/", desc: "Build a double-auction study comparing rule-based and LLM traders." },
-    { label: "FAQ", href: "./faq/", desc: "Install, versions, LLMs, cost, languages, related frameworks, Experiment 1." },
+    { label: "Who is baseAgent for", href: "./who-is-it-for/", desc: "Guidance by research role, recommended starting paths, and cases where baseAgent is the wrong tool." },
+    { label: "Install & first model", href: "./getting-started/", desc: "Editable installation from a Git checkout or signed tag (Python 3.11+ with zero runtime dependencies, not distributed on PyPI) and a minimal endowed model." },
+    { label: "Tutorial: ZI vs LLM traders", href: "./tutorial/", desc: "Walkthrough of a continuous double-auction study comparing zero-intelligence and LLM traders." },
+    { label: "FAQ", href: "./faq/", desc: "Answers on installation, version pins, LLM costs, language ports, related ABM frameworks, and Experiment 1." },
   ]},
   { group: "How it works & Models", items: [
-    { label: "Architecture", href: "./architecture/", desc: "The pieces, one step of a run, and where each rule is enforced." },
-    { label: "Concepts", href: "./concepts/", desc: "Agents, endowments, the model as authority root, schedulers, space." },
-    { label: "The augmented tier", href: "./augmented-tier/", desc: "LLM capabilities, caveats, budgets, and fail-closed revocation." },
-    { label: "Security model", href: "./security-model/", desc: "What least authority protects against, confinement layers, and limits." },
-    { label: "Six Reference Models", href: "./models/", desc: "Schelling, Sugarscape, Sugarscape DGA, ZI Traders, CDA Market, Axtell Firms." },
-    { label: "Guides", href: "./guides/", desc: "Writing a model, designing capabilities, script harness, reproducibility, porting, visualizing." },
-    { label: "Ports", href: "./ports/", desc: "Python reference, Endo.js/SES browser baseline, C bare-metal port, WIT." },
+    { label: "Architecture", href: "./architecture/", desc: "Core modules, the execution sequence of a simulation step, and which layer enforces each constraint." },
+    { label: "Concepts", href: "./concepts/", desc: "Agents, endowments, the model as authority root, capability-blind scheduling, and spatial views." },
+    { label: "The augmented tier", href: "./augmented-tier/", desc: "Opt-in LLM handles, narrowing caveats, per-agent budgets, and fail-closed call-time revocation." },
+    { label: "Security model", href: "./security-model/", desc: "Threat assumptions, confused-deputy separation, external confinement layers, and permanent limits." },
+    { label: "Six Reference Models", href: "./models/", desc: "Implementations of Schelling segregation, Sugarscape, Sugarscape with trade (DGA), ZI traders, the CDA market, and Axtell firms." },
+    { label: "Guides", href: "./guides/", desc: "Practical guides covering model construction, capability design, the script harness, reproducibility, porting, and visualization." },
+    { label: "Ports", href: "./ports/", desc: "The Python reference package, the browser Endo.js/SES port, native ports in C, C++, Rust, and Julia, and the shared WIT and trace specifications." },
   ]},
   { group: "Reference & Project", items: [
-    { label: "Full API Reference (MkDocs)", href: "./api-reference/", desc: "Static multi-page reference for all 22 public modules." },
-    { label: "Glossary, WIT, CLI & Schemas", href: "./reference/glossary/", desc: "Glossary, command-line checks, script-card contract, trace format, JSON schemas." },
-    { label: "Stability & Honest Ceiling", href: "./stability/", desc: "Public surface policy, deprecation rules, and security boundaries." },
-    { label: "Known limitations", href: "./known-limitations/", desc: "Python reflection ceiling, LocaleView facets, OS sandbox Linux verification." },
-    { label: "Classic Explorer", href: "./explorer/index.html", desc: "Standalone 4-view Endo.js explorer (legacy route preserved)." },
+    { label: "Full API Reference (MkDocs)", href: "./api-reference/", desc: "Static multi-page reference covering all 22 versioned public modules." },
+    { label: "Glossary, WIT, CLI & Schemas", href: "./reference/glossary/", desc: "Terminology definitions, command-line verification tools, the script-card contract, and JSON trace schemas." },
+    { label: "Stability & Honest Ceiling", href: "./stability/", desc: "Semantic-versioning commitments, deprecation policy, and the boundary between architectural logic and runtime sandboxing." },
+    { label: "Known limitations", href: "./known-limitations/", desc: "Details on Python reflection, LocaleView neighbor facets, and Linux-only verification of the OS sandbox wrapper." },
+    { label: "Classic Explorer", href: "./explorer/index.html", desc: "Standalone four-view Endo.js simulation explorer preserved at its original route." },
   ]}
 ];
 
 export const AUDIENCES = {
   abm: {
     id: "abm",
-    label: "ABM Modeller",
+    label: "ABM Modeler",
     tagline: "Coming from NetLogo, Mesa, MASON, Repast, or Agents.jl",
-    summary: "Write ordinary OOP agents with state and step(), scheduled by one capability-blind scheduler, with grids, seeded RNG substreams, Model.collect metrics, and six reference models. Each agent's Endowment makes its influence explicit (within the two 1.x limits: LocaleView requires expose= for read-only facets, and Python reflection can reach around the object graph). Plain agents hold no LLM capability and pay no LLM-mediation cost.",
+    summary: "You write ordinary agents with state and step(), supported by spatial grids, seeded random substreams, metric collection, and six canonical reference models. The plain modeling path is complete and tested, while each agent's Endowment makes explicit which parts of the world it can touch (though endowment-lookup overhead in Python has not been benchmarked). Within the 1.x series, neighbor views require expose= beside any LLM capability, and Python reflection can reach around endowments inside a single process.",
     snippet: `from baseagent import Agent
 
 class Trader(Agent):
@@ -282,17 +742,18 @@ class Trader(Agent):
         market.post_bid(rng.randint(10, 50))`,
     nextLinks: [
       { label: "Run Sugarscape live", action: "model:sugarscape" },
-      { label: "Test Endowments", action: "view:endowments" },
+      { label: "Open Endowments Lab", action: "view:endowments" },
       { label: "Install & first model", href: "./getting-started/" },
-      { label: "ABM modellers path", href: "./who-is-it-for/#abm-modellers" },
+      { label: "ABM modelers path", href: "./who-is-it-for/#abm-modellers" },
     ]
   },
   econ: {
     id: "econ",
     label: "LLM Economist",
-    tagline: "Running mixed plain + LLM-trader market experiments",
-    summary: "baseagent.markets.cda ships three institutions (harness, kevin_cda, call), rule-based strategies (ZI-C, ZI-U, TAKE, ZIP, GD), information treatments as capabilities, and an opt-in LLM tier with ScriptedBackend for offline testing. Experiment 1's control runs reproduce exactly to a trace hash; its LLM arms can be re-run under the runbook (not reproduced bit-for-bit to a trace hash).",
-    snippet: `from augment import CapabilityManager, CaveatSet, ScriptedBackend, max_prompt_len
+    tagline: "Running mixed rule-based and LLM-trader market experiments",
+    summary: "In baseAgent, the capability grant itself serves as an experimental treatment variable. The baseagent.markets.cda package provides three double-auction institutions, standard rule-based strategies (ZI-C, ZI-U, TAKE, ZIP, and GD), information treatments delivered as capabilities, and an opt-in LLM tier with an offline ScriptedBackend. Rule-based arms reproduce to a trace hash from pinned releases, whereas LLM arms can be re-executed under the runbook but do not replay identically.",
+    snippet: `from augment import CapabilityManager, CaveatSet, max_prompt_len
+from augment.sealed import ScriptedBackend
 
 mgr = CapabilityManager(ScriptedBackend(["bid 42"]))
 handle = mgr.grant(
@@ -311,15 +772,21 @@ handle = mgr.grant(
   ztree: {
     id: "ztree",
     label: "Experimental Economist (z-Tree)",
-    tagline: "Translating z-Tree treatments into reproducible agent-based models",
-    summary: "ZTreeTranslation (a contributor guide in the repository, not a packaged API) shows how to translate human-subject z-Tree treatments into POLA-endowed agents across C, C++, Rust, Python, Julia, JS, and Endo.js/SES. Semantic claims are pinned to the z-Tree 4.1 manual (worked examples: public-goods game and contracts-table double auction; verification against a live z-Tree installation has not been run).",
-    snippet: `from baseagent.markets.cda import CDAMarketModel
+    tagline: "Translating z-Tree human-subject treatments into agent-based models",
+    summary: "ZTreeTranslation is a contributor-level guide in the repository (rather than a packaged Python module) that maps z-Tree 4.1 tables and stages onto endowed agents across C, C++, Rust, Python, Julia, JavaScript, and Endo.js under SES. It works through a public-goods game and a contracts-table double auction, though its mappings have not yet been tested against a live z-Tree installation.",
+    snippet: `# z-Tree subject -> baseAgent agent (sketch; see the
+# ZTreeTranslation guide in the repository)
+from baseagent import Agent, Model
 
-# Example: endowment-scoped information treatments in baseagent.markets.cda
-# "exp1:A" grants private valuation + rules only; "exp1:B" adds order-book access.
-model = CDAMarketModel(
-    seed=42, institution="kevin_cda", information="exp1:B"
-)`,
+class Subject(Agent):
+    def step(self):
+        rng = self.cap("rng")                # the only grant
+        self.contribution = rng.randint(0, 20)  # scripted policy stand-in
+
+m = Model(seed=1)
+for i in range(4):
+    m.add(Subject(i, m.endow(rng=m.rng_substream(i))))
+m.run(10)`,
     nextLinks: [
       { label: "Run ZI Traders live", action: "model:zi" },
       { label: "Browse markets.cda API", action: "api:baseagent.markets.cda" },
@@ -330,16 +797,16 @@ model = CDAMarketModel(
   ocap: {
     id: "ocap",
     label: "OCap / Security Researcher",
-    tagline: "Evaluating POLA, confused-deputy safety, and confinement layers",
-    summary: "Inspect every security property alongside its enforcing layer, strength, and tests. Augmented agents never hold the LLM backend (confused-deputy safe in mixed populations provided every LocaleView uses expose=), ModelAccess is bound to one agent id, caveats only narrow, and revoke() fails closed (enforced by logic in Python; runtime confinement requires an operator-built SES, WebAssembly, or Linux-verified OS sandbox).",
+    tagline: "Evaluating least authority, confused-deputy separation, and confinement layers",
+    summary: "The documentation pairs each security claim with its enforcing layer and the named tests that exercise it. Augmented agents hold a ModelAccess handle bound to a single agent identifier and budget rather than the LLM backend, with caveats that only narrow authority and fail-closed revocation on the next call. Confused-deputy separation is demonstrated by tests rather than formally proven (and requires expose= on every LocaleView in mixed models), while runtime confinement against untrusted code requires a deployer-built SES, WebAssembly, or operating-system sandbox rather than plain Python alone.",
     snippet: `// Real Endo.js under SES lockdown() running in this page:
-const locale = makeLocaleView(grid, pos, { expose: ["kind"] });
-const end = model.endow({ rng, locale });
-const a1 = new Agent("a1", end);
-a1.cap("grid"); // -> throws CapabilityError
-// Python enforces via object graph; runtime confinement needs SES/WASM/OS.`,
+const model = new Model(42), grid = new Grid(5, 5, true);
+const a1 = new Agent("a1"); grid.place(a1, [2, 2]);
+const locale = makeLocaleView(grid, a1, 1, true, 1, { expose: ["kind"] });
+a1.endowment = model.endow({ rng: model.rngSubstream("a1"), locale });
+a1.cap("grid"); // -> throws CapabilityError`,
     nextLinks: [
-      { label: "Open Endowment Lab", action: "view:endowments" },
+      { label: "Open Endowments Lab", action: "view:endowments" },
       { label: "Security model", href: "./security-model/" },
       { label: "Security researchers path", href: "./who-is-it-for/#security" },
       { label: "Stability & Honest Ceiling", href: "./stability/#honest-ceiling" },
@@ -436,7 +903,7 @@ export function augmentSandboxAgent(sb) {
       ok: false,
       errorName: err?.name || "Error",
       message: err?.message || String(err),
-      pyEquiv: 'endowment.augmented(model=handle)  # raises TypeError if already held or paired with raw LocaleView'
+      pyEquiv: 'endowment.augmented(model=handle)  # raises ValueError if "model" is already held or a raw LocaleView is present'
     };
   }
 }
@@ -450,7 +917,7 @@ export function peekEndowment(endowment) {
     frozen,
     names,
     summary: `Object.keys(endowment) → [${keys.join(", ")}] · Object.isFrozen → ${frozen} · Private map is closure-captured. names(): [${names.join(", ") || "none"}].`,
-    pyEquiv: "endowment.names()  # Python __slots__ + MappingProxyType (logic, not a runtime VM boundary)"
+    pyEquiv: "endowment.names()  # Python: __slots__ + a private dict copy (discipline, not a runtime boundary)"
   };
 }
 
