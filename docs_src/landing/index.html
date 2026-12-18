@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>baseAgent — Object-Capability Agent-Based Modelling</title>
-<meta name="description" content="baseAgent: POLA-enforcing agent-based modelling framework. Live Endo.js simulations under SES lockdown, endowment sandbox, 22-module API browser, and research manuscripts.">
+<title>baseAgent — Agent-based modeling with explicit capability grants</title>
+<meta name="description" content="baseAgent is a dependency-free agent-based modeling framework in which every agent reaches only the capabilities its model granted it, with optional budgeted and revocable LLM agents.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2309090b'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23f59e0b'/%3E%3C/svg%3E">
 <script src="./explorer/ses.umd.js"></script>
 <script>
@@ -326,6 +326,23 @@ input[type="range"] { accent-color: var(--accent); }
 .cmd-list button:hover, .cmd-list button[aria-selected="true"] { background: var(--bg-hover); color: var(--text); }
 .kbd { font: 500 0.7rem/1 var(--mono); padding: 0.16rem 0.4rem; border: 1px solid var(--border-strong); border-radius: 5px; color: var(--muted); }
 
+/* Model Bibliography Modal */
+.bib-backdrop { position: fixed; inset: 0; z-index: 105; background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 1.25rem; }
+.bib-modal { width: min(820px, 100%); max-height: 86vh; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 28px 70px rgba(0,0,0,0.65); }
+.bib-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.bib-tabs { padding: 0.65rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0.35rem; background: var(--code-bg); }
+.bib-tabs button { background: transparent; border: 1px solid var(--border); color: var(--text-2); padding: 0.32rem 0.7rem; border-radius: 999px; font: 500 0.78rem/1 var(--sans); cursor: pointer; }
+.bib-tabs button[aria-pressed="true"] { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-ink); }
+.bib-body { padding: 1.1rem 1.25rem 1.35rem; overflow-y: auto; display: grid; gap: 1rem; }
+.bib-item { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; display: grid; gap: 0.38rem; }
+.bib-item.founding { border-left: 3px solid var(--accent); }
+.bib-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.bib-badge { font: 600 0.68rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; padding: 0.18rem 0.48rem; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); }
+.bib-badge.accent { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); background: var(--accent-soft); }
+.bib-cite { font-size: 0.88rem; color: var(--text); line-height: 1.48; }
+.bib-note { font-size: 0.82rem; color: var(--text-2); line-height: 1.48; margin: 0; }
+.bib-std-list { margin: 0.55rem 0 0; padding-left: 1.15rem; display: grid; gap: 0.35rem; font-size: 0.81rem; color: var(--text-2); line-height: 1.48; }
+
 .foot { max-width: 1320px; margin: 0 auto; padding: 1.75rem 1.5rem 3.5rem; border-top: 1px solid var(--border); color: var(--muted); font: 0.82rem/1.5 var(--mono); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
 
 @media (max-width: 960px) {
@@ -370,18 +387,18 @@ input[type="range"] { accent-color: var(--accent); }
   <section id="view-overview" class="view">
     <div class="hero" id="sec-what-is" aria-labelledby="what-is-h">
       <div>
-        <span class="meta-label">00 // What is baseAgent?</span>
-        <h1 id="what-is-h" tabindex="-1">Every agent reaches only what its model granted it.</h1>
+        <span class="meta-label">00 // Purpose and Architecture</span>
+        <h1 id="what-is-h" tabindex="-1">Agent-based modeling with explicit capability grants</h1>
         <p class="lede">
-          <strong>baseAgent</strong> is an agent-based-modelling (ABM) framework where every agent is first an ordinary object with state and <code>step()</code> (as in NetLogo, Mesa, MASON, Repast, and Agents.jl)—with no global registry and no back-reference to the model.
+          <strong>baseAgent</strong> is a dependency-free agent-based modeling framework built so that the standard ABM workflow (agents as ordinary objects with state and <code>step()</code>, a shared scheduler, seeded randomness, and recorded traces, as in NetLogo, Mesa, MASON, Repast, and Agents.jl) still holds when some agents are language models that may act adversarially. By construction, an agent holds no back-reference to the model and reaches only its <dfn data-term="endowment">endowment</dfn>, the capabilities the model granted it.
         </p>
         <p class="lede" style="font-size:0.95rem;margin-top:-0.55rem;">
-          Each agent reaches only its <dfn data-term="endowment">endowment</dfn> minted by the <dfn data-term="authority root">authority root</dfn>. An LLM or Goose harness is an optional, revocable capability: plain agents pay no LLM-mediation or confinement cost provided their interactions stay off the mediated boundary.
+          Researchers can therefore run many inexpensive rule-based agents alongside a few budgeted and revocable LLM agents within one inspectable model whose rule-based runs reproduce from a seed. For modeling with trusted code, the framework is complete and tested. When a model includes untrusted agents, baseAgent supplies the access-control logic while the deployer supplies the runtime sandbox (Hardened JavaScript under SES, a WebAssembly component host, or an operating-system sandbox).
         </p>
         <div class="hero-cta">
           <button type="button" class="btn primary" data-go="models">Launch Models Lab →</button>
           <button type="button" class="btn" data-go="api">Browse 22-Module API</button>
-          <button type="button" class="btn" data-go="endowments">Endowment Sandbox</button>
+          <button type="button" class="btn" data-go="endowments">Endowments Lab</button>
         </div>
         <div class="install-bar">
           <code><span class="prompt">$</span>pip install -e . &nbsp;# Python 3.11+, 0 deps (checkout)</code>
@@ -390,7 +407,7 @@ input[type="range"] { accent-color: var(--accent); }
 
         <div class="proof-box" aria-label="Live SES capability proof">
           <div class="proof-head">
-            <h2>Live SES Capability Proof // ports/endojs</h2>
+            <h2>Capability lookup on agent a1 // Endo.js under <dfn data-term="SES lockdown">SES</dfn></h2>
             <span class="meta-tag" style="margin:0;">a1 = { rng, locale }</span>
           </div>
           <div class="proof-body">
@@ -401,7 +418,7 @@ input[type="range"] { accent-color: var(--accent); }
               <button type="button" class="btn sm" data-hero-cap="model">cap("model") ✕</button>
             </div>
             <div id="hero-proof-out" class="proof-out" role="status" aria-live="polite">
-              $ select a call to invoke the live SES-hardened Endo.js Endowment…
+              $ select a capability call (a1 holds only rng and locale)
             </div>
           </div>
         </div>
@@ -426,7 +443,10 @@ input[type="range"] { accent-color: var(--accent); }
         </div>
         <div class="stage-foot">
           <span class="mono" style="font-size:0.74rem;">ports/endojs/ · shared live state</span>
-          <button type="button" class="btn sm" data-go="models">Inspect agents &amp; params →</button>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn sm" id="hero-bib-btn">Bibliography</button>
+            <button type="button" class="btn sm" data-go="models">Inspect agents &amp; params →</button>
+          </div>
         </div>
       </div>
     </div>
@@ -434,9 +454,9 @@ input[type="range"] { accent-color: var(--accent); }
     <section class="sec" id="sec-who-is" aria-labelledby="who-is-h">
       <div class="sec-head">
         <div>
-          <span class="meta-label">01 // Who is baseAgent for?</span>
-          <h2 id="who-is-h">Four audiences, four starting paths</h2>
-          <p>Four kinds of user come to baseAgent with different questions. Select your role to see what baseAgent offers, a minimal working snippet, and where to jump next.</p>
+          <span class="meta-label">01 // Audiences and Scope</span>
+          <h2 id="who-is-h">Starting paths by research role</h2>
+          <p>Every user works from the same core: plain agents with explicit endowments, seeded reproducible runs, zero runtime dependencies, and documented operational limits. Because the LLM tier is opt-in, plain models carry none of its machinery.</p>
         </div>
       </div>
       <div class="aud-tabs" id="a-aud-tabs" role="group" aria-label="Select audience"></div>
@@ -449,7 +469,7 @@ input[type="range"] { accent-color: var(--accent); }
         <pre><code id="a-aud-code"></code></pre>
       </div>
       <div class="ceiling-banner" style="margin-top:1.1rem;">
-        <strong>When not to use baseAgent //</strong> Ready as-is for modelling with trusted agents; <strong>do not</strong> deploy the Python reference implementation as-is as a production safety boundary against untrusted agents (runtime confinement requires an operator-built SES, WebAssembly, or Linux-verified OS sandbox, and two limits are permanent: prompt contents reach the LLM endpoint and the host is the trust root). Consider another tool if you need a PyPI wheel (install is from a checkout or signed tag), bit-for-bit identical RNG streams across different language ports, or side-channel protection (timing, memory, CPU exhaustion).
+        <strong>When not to use baseAgent //</strong> The Python package is ready for modeling with trusted code that you wrote, but it is not a runtime security boundary against untrusted agents unless you pair it with a sandbox of your own (Hardened JavaScript under SES, a WebAssembly component host, or an operating-system sandbox verified on Linux). Even inside a sandbox, prompt text still reaches the configured LLM endpoint and the host remains trusted. You should also look elsewhere if you require installation from PyPI (baseAgent is public on GitHub under Apache-2.0 and installs from a checkout or signed tag), identical random streams across language ports outside the v15 continuous double-auction market, or protection against timing and resource side channels.
         <div class="action-group-docs" style="margin-top:0.55rem;padding-top:0.55rem;">
           <span class="docs-label">More paths</span>
           <a class="doc-link" href="./who-is-it-for/#when-not">When not to use baseAgent ↗</a>
@@ -462,25 +482,25 @@ input[type="range"] { accent-color: var(--accent); }
     <section class="sec" id="sec-guarantees" aria-labelledby="guarantees-h">
       <div class="sec-head">
         <div>
-          <span class="meta-label">02 // Architecture Guarantees</span>
-          <h2 id="guarantees-h">Three properties, and where each is enforced</h2>
+          <span class="meta-label">02 // Architectural Properties and Enforcement</span>
+          <h2 id="guarantees-h">Capability grants, plain-agent execution, and call-time mediation</h2>
         </div>
       </div>
       <div class="bento-3">
         <article class="bento-cell">
-          <span class="meta-label" style="margin:0;">SECURE (<dfn data-term="POLA">POLA</dfn>)</span>
-          <h3>Least Authority &amp; No <dfn data-term="confused deputy">Confused Deputy</dfn></h3>
-          <p>An agent reaches only its <code>Endowment</code>. Augmented agents hold a <code>ModelAccess</code> handle bound to their own agent id and budget—never the backend (enforced by logic in Python; see Honest Ceiling below).</p>
+          <span class="meta-label" style="margin:0;">LEAST AUTHORITY (<dfn data-term="POLA">POLA</dfn>)</span>
+          <h3>Explicit endowments and mediated LLM handles</h3>
+          <p>Each agent reaches only the capabilities in its <code>Endowment</code>, while an LLM-augmented agent holds a <code>ModelAccess</code> handle bound to its own identifier and budget rather than the backend itself. Named tests demonstrate this <dfn data-term="confused deputy">confused-deputy</dfn> separation as a design property rather than a formal proof, and in Python it rests on object-graph logic (see Honest Ceiling below).</p>
         </article>
         <article class="bento-cell">
-          <span class="meta-label" style="margin:0;">EFFICIENT</span>
-          <h3>Zero LLM Overhead on Plain Agents</h3>
-          <p>One capability-blind scheduler runs plain and augmented agents together. Plain agents pay no LLM mediation or confinement cost provided their interactions stay off the mediated boundary (endowment lookups themselves have not been benchmarked).</p>
+          <span class="meta-label" style="margin:0;">EXECUTION PATH (ARGUED, NOT BENCHMARKED)</span>
+          <h3>Direct scheduling for plain agents</h3>
+          <p>A single capability-blind scheduler activates rule-based and LLM-augmented agents alike. Because plain agents hold no augmentation handle, their steps bypass the LLM checkpoint and any sandbox boundary, though the overhead of dictionary lookups on their endowments has not been benchmarked.</p>
         </article>
         <article class="bento-cell">
-          <span class="meta-label" style="margin:0;">FLEXIBLE</span>
-          <h3>À La Carte, Narrowable &amp; Revocable</h3>
-          <p>Mix rule-based and LLM agents freely. <dfn data-term="caveat">Caveats</dfn> (<code>max_calls</code>, <code>max_prompt_len</code>) only narrow authority; revocation fails closed on the next call.</p>
+          <span class="meta-label" style="margin:0;">ATTENUATION AND REVOCATION</span>
+          <h3>Mixed populations with narrowing caveats</h3>
+          <p>A single model can combine rule-based agents with LLM-augmented agents whose handles carry <dfn data-term="caveat">caveats</dfn> (such as <code>max_calls</code> and <code>max_prompt_len</code>). Caveats can only narrow an existing grant, while revocation takes effect on the next call and fails closed.</p>
         </article>
       </div>
       <div class="ceiling-banner">
@@ -497,9 +517,9 @@ input[type="range"] { accent-color: var(--accent); }
     <section class="sec" id="sec-wasm-arch" aria-labelledby="wasm-arch-h">
       <div class="sec-head">
         <div>
-          <span class="meta-label">03 // Interactive Confinement &amp; Capability Architecture</span>
-          <h2 id="wasm-arch-h">How the <dfn data-term="WASM sandbox">WASM Sandbox</dfn> Secures an Agent</h2>
-          <p>Walk through the architecture one step at a time, or switch to free exploration to inspect any node, protocol, and live lab link.</p>
+          <span class="meta-label">03 // Runtime Confinement Architecture</span>
+          <h2 id="wasm-arch-h">Confining untrusted LLM agents with a <dfn data-term="WASM sandbox">WASM sandbox</dfn></h2>
+          <p>baseAgent implements the capability and mediation logic in code, while whoever deploys untrusted agents supplies the runtime boundary (such as a WebAssembly component host, Hardened JavaScript under SES, or a Linux operating-system sandbox).</p>
         </div>
         <div class="aud-tabs" style="margin:0;" role="group" aria-label="Exploration mode">
           <button type="button" id="wasm-mode-guided" aria-pressed="true">Guided walkthrough (4 steps)</button>
@@ -631,9 +651,9 @@ input[type="range"] { accent-color: var(--accent); }
   <section id="view-models" class="view" hidden>
     <div class="sec-head">
       <div>
-        <span class="meta-label">LIVE EXECUTION // ENDO.JS UNDER <dfn data-term="SES lockdown">SES LOCKDOWN</dfn></span>
+        <span class="meta-label">MODELS // LIVE IN YOUR BROWSER</span>
         <h2 tabindex="-1">Live Models Lab</h2>
-        <p>Runs 5 of 6 reference models locally (<a href="./models/cda-market/">CDA market</a> not yet wired into this explorer). Click or use arrow keys + Enter on spatial grids; non-spatial models (ZI Traders, Axtell Firms) show live market &amp; firm distribution monitors.</p>
+        <p>This browser workspace runs five of the six reference models locally through the Endo.js port (the <a href="./models/cda-market/">continuous double-auction market</a> is not yet wired into the browser runner). You can click or use the arrow keys and Enter to inspect cells on spatial grids, while non-spatial models (Zero-Intelligence Traders and Axtell Firms) display live price schedules and firm-size distributions.</p>
       </div>
       <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
         <label for="m-select" class="meta-tag">Model</label>
@@ -656,6 +676,10 @@ input[type="range"] { accent-color: var(--accent); }
         <span class="meta-label" style="margin-bottom:0.5rem;">WORLD / MONITOR</span>
         <div class="legend-bar" id="m-legend" style="margin-bottom:0.55rem;"></div>
         <div id="m-world"></div>
+        <div style="margin-top:0.85rem;padding-top:0.7rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <span id="m-bib-hint" class="mono" style="font-size:0.74rem;color:var(--muted);"></span>
+          <button type="button" class="btn sm" id="m-bib-btn">Bibliography</button>
+        </div>
       </div>
       <div class="panel">
         <span class="meta-label" style="margin-bottom:0.5rem;">READ-ONLY AGENT INSPECTOR</span>
@@ -679,9 +703,9 @@ input[type="range"] { accent-color: var(--accent); }
   <section id="view-endowments" class="view" hidden>
     <div class="sec-head">
       <div>
-        <span class="meta-label">CAPABILITY BOUNDARY // SES LOCKDOWN</span>
-        <h2 tabindex="-1">Endowment &amp; CapabilityError Sandbox</h2>
-        <p>Test real SES-hardened <code>Agent</code>, <code>endowment.augmented()</code>, closure <code>peek()</code>, and 1.1+ raw-<code>LocaleView</code> refusal.</p>
+        <span class="meta-label">ENDOWMENTS // LIVE UNDER <dfn data-term="SES lockdown">SES</dfn></span>
+        <h2 tabindex="-1">Endowments Lab</h2>
+        <p>Construct sandbox agent <code>a1</code> with a chosen subset of capabilities (or load an agent from the active simulation) and request ungranted names to observe <code>CapabilityError</code> in live SES-hardened Endo.js. The controls also exercise non-mutating expansion via <code>endowment.augmented()</code> and closure inspection via <code>peek()</code>, together with the version 1.1 rule that refuses a raw <code>LocaleView</code> when an endowment holds an LLM capability.</p>
       </div>
     </div>
     <div class="grid-2">
@@ -695,7 +719,7 @@ input[type="range"] { accent-color: var(--accent); }
         <div id="e-sandbox-opts" style="display:grid;gap:0.45rem;margin-bottom:0.85rem;">
           <label><input type="checkbox" id="g-rng" checked> <code>rng</code> — private seeded RNG stream</label>
           <label><input type="checkbox" id="g-locale" checked> <code>locale</code> — scoped <code>LocaleView</code> (<code>expose: ['kind']</code>)</label>
-          <label><input type="checkbox" id="g-raw-locale"> Raw 1.0.1 <code>LocaleView</code> (triggers 1.1+ refusal if augmented)</label>
+          <label><input type="checkbox" id="g-raw-locale"> Raw <code>LocaleView</code> (refused beside an LLM capability)</label>
           <label><input type="checkbox" id="g-model"> <code>model</code> — LLM stand-in handle</label>
           <div><button type="button" class="btn primary sm" id="e-construct">Construct Agent a1</button></div>
         </div>
@@ -732,8 +756,9 @@ input[type="range"] { accent-color: var(--accent); }
   <section id="view-api" class="view" hidden>
     <div class="sec-head">
       <div>
-        <span class="meta-label">PUBLIC SURFACE // STABILITY.MD</span>
+        <span class="meta-label">API // 22 PUBLIC MODULES</span>
         <h2 tabindex="-1">Public API Browser</h2>
+        <p>Search the 22 public modules that <code>STABILITY.md</code> covers under semantic versioning.</p>
       </div>
       <a class="btn sm" href="./api-reference/">Static MkDocs Reference ↗</a>
     </div>
@@ -769,8 +794,9 @@ input[type="range"] { accent-color: var(--accent); }
   <section id="view-manuscripts" class="view" hidden>
     <div class="sec-head">
       <div>
-        <span class="meta-label">SCHOLARSHIP &amp; GUIDES</span>
-        <h2 tabindex="-1">Manuscripts &amp; Documentation</h2>
+        <span class="meta-label">MANUSCRIPTS // PAPERS &amp; GUIDES</span>
+        <h2 tabindex="-1">Manuscripts and Documentation</h2>
+        <p>Working papers that use baseAgent as their experimental harness appear below alongside an index of the technical documentation.</p>
       </div>
     </div>
     <div id="ms-cards" class="grid-2" style="margin-bottom:1.5rem;"></div>
@@ -780,6 +806,20 @@ input[type="range"] { accent-color: var(--accent); }
 
 <div id="gloss-tip" class="gloss-tip" role="tooltip" hidden></div>
 <div id="viz-tip" class="gloss-tip" style="pointer-events:none;max-width:290px;" role="tooltip" hidden></div>
+
+<div id="bib-backdrop" class="bib-backdrop" hidden>
+  <div id="bib-modal" class="bib-modal" role="dialog" aria-modal="true" aria-labelledby="bib-title">
+    <div class="bib-head">
+      <div>
+        <span class="meta-label" style="margin:0 0 0.2rem;color:var(--accent);">FOUNDING &amp; SUBSTANTIVE LITERATURE</span>
+        <h2 id="bib-title" style="margin:0;font-size:1.15rem;">Model Bibliography</h2>
+      </div>
+      <button type="button" class="btn sm" id="bib-close" aria-label="Close bibliography">Close (Esc)</button>
+    </div>
+    <div class="bib-tabs" id="bib-tabs" role="group" aria-label="Switch model bibliography"></div>
+    <div class="bib-body" id="bib-body"></div>
+  </div>
+</div>
 
 <div id="cmd-backdrop" class="cmd-backdrop" hidden>
   <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick jump command palette">
