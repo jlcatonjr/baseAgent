@@ -3,7 +3,7 @@
   "config_sha256": "1f7b5fc1fe7aac5afec8655248e28695c0daf443109751ae557d801f226837e6",
   "framework_commit": "30f7c651b27a16f419ddab7f35e4378e0b95b754",
   "wheel_sha256": "7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb",
-  "simulation_code": "e85c684e523aecf7f7cfa4790bf9ca8edb4b38a8c90ff5cbca3bcaa2efc0df08",
+  "simulation_code": "45ef7d298d5ed4a494d2b89eccd69c01e6dbbdf119c8fd45a132c31111cdc21d",
   "card_pins": {
     "LC-0": {
       "seam": "cda.zi.choose",
