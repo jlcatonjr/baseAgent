@@ -694,7 +694,7 @@ def _run_arm(block, d, seed, pos, label, llm_client_for, namespace='confirmatory
 
 
 def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', periods=None, retries=1,
-               world='symmetric', gate=None, run_extra=None, workers=1, blocks_in_flight=1):
+               world='symmetric', gate=None, run_extra=None, workers=1, blocks_in_flight=1, retain_traces=True):
     """E2-13 (X19 as amended, X26, X27; DESIGN-E2-13.md §10): the blocks of a plan, up to `blocks_in_flight` open at
     once and up to `workers` runs at a time. Blocks open in plan order; a block's schedule is written before its first
     run, and the gate allows the opening under its own lock (no block opens while draining or stopped). A free worker
@@ -752,6 +752,11 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
             twin = plain_twin(_arm_of(label)) if ':' in label else None
             if twin is not None and out[label] is not None and out.get(twin) is not None:
                 control_matches_twin(out[label], out[twin])
+        if not retain_traces:
+            for r in out.values():
+                if isinstance(r, dict):
+                    r['events'] = None
+                    r['prompts'] = None
         status[b] = 'closed'
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -786,6 +791,9 @@ def run_blocks(blocks, llm_client_for, journal_dir, namespace='confirmatory', pe
                 for f in done:
                     inflight.discard(f)
                     (b, _d, _seed, _pos, label), res, exc, late = f.result()
+                    if not retain_traces and isinstance(res, dict) and label in CFG['cells']:
+                        res['events'] = None
+                        res['prompts'] = None
                     results[b][label] = res
                     if late:
                         late_blocks.add(b)                   # a run of the block was still going at the full stop
@@ -2599,7 +2607,7 @@ def confirmatory_run(p, key, journal_dir=None):
                              world=p['world'], gate=gate, run_extra=dict(extra, workers=conf['workers'],
                                                                          blocks_in_flight=conf['blocks_in_flight']),
                              retries=CONFIRMATORY_RETRIES, workers=conf['workers'],
-                             blocks_in_flight=conf['blocks_in_flight'])     # the pool joins inside the scope (S6)
+                             blocks_in_flight=conf['blocks_in_flight'], retain_traces=False)     # the pool joins inside the scope (S6)
             stop = gate.final
         except Exception as e:                                 # noqa: BLE001  (recorded, then re-raised)
             stop = gate.final or f'{type(e).__name__}: {e}'

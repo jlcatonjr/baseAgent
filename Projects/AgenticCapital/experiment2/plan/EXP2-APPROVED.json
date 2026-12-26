@@ -101,28 +101,28 @@
   "python": "3.12.7",
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
-  "plan_sha256": "1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9",
-  "security_row": "2026-12-17T04:33:44Z",
-  "date": "2026-12-16",
+  "plan_sha256": "a0c9d4d0f3ef29bd8006a91f1dcdaecb014c5f85b83a29f699596597f961c7bf",
+  "security_row": "2026-12-26T05:30:00Z",
+  "date": "2026-12-25",
   "approvers": [
     {
       "name": "PI",
       "person": "Kevin Vallier",
-      "date": "2026-12-16",
-      "basis": "Written ruling (X19, D4-03) to stop now and restart on the changed ledger: blocks 66-224, 159 blocks, plan_sha256 1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9. Blocks 54-65 are abandoned and not rerun; 213-224 replace them. Their partial records are kept, labelled as abandoned (Deviation 7)."
+      "date": "2026-12-25",
+      "basis": "Written ruling of 25 December 2026 approving the retain_traces=False memory fix in ac_sim_exp2.py (wheel 7c97c966... unchanged) and Plan 4 (blocks 102-236, 135 blocks, plan_sha256 a0c9d4d0f3ef29bd8006a91f1dcdaecb014c5f85b83a29f699596597f961c7bf, worst case $4,418.14, ceiling $5,238.00) under the same $6,790.00 cap; blocks 90-101 preserved and labelled abandoned; pause flagged for drift analysis (Deviation 8)."
     },
     {
       "name": "operator",
       "person": "James Caton",
-      "date": "2026-12-16",
-      "basis": "Blocks 66-224 as a separate plan, plan_sha256 1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9 (shape ce59a769857bdfb1c2dce847da7b6c6bdda24e848ecf851b85c626d8cdc53795): the same 159 blocks, worst case $5,203.59 and code-enforced ceiling $6,169.20 as the plan it replaces. The same setup with the earlier wheel reproduces d71aa900... for blocks 54-212 (Deviation 7)."
+      "date": "2026-12-25",
+      "basis": "Verified retain_traces=False via byte-for-byte journal equivalence test (13 files identical, all events/prompts freed in RAM) and zero-spend Plan 4 dry-run on public/main 3e144561 reproducing plan_sha256 a0c9d4d0f3ef29bd8006a91f1dcdaecb014c5f85b83a29f699596597f961c7bf (shape 7af6f097ae6c17866f36f7dc68256f709107da281ee054bfbea8989148ebed6c)."
     }
   ],
   "resume_after_stop": "a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5",
   "supersedes": {
-    "plan_sha256": "d71aa9000e1317012f32a63f18628e999f5c3c7f497db553c294206fb469fc8b",
-    "security_row": "2026-12-14T01:00:00Z",
-    "date": "2026-12-12",
-    "note": "Blocks 54-212 plan, stopped for the spend-ledger change (Deviation 7); none of its blocks had closed when the change was prepared. Before it: 504a97a2... (blocks 1-175), whose 16 closed blocks are kept and joined (Deviation 5)."
+    "plan_sha256": "1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9",
+    "security_row": "2026-12-17T04:33:44Z",
+    "date": "2026-12-16",
+    "note": "Plan 3 (blocks 66-224), terminated by Linux OOM killer on 2026-12-18 04:34:17 UTC after completing 24 blocks (66-89); 12 open blocks (90-101) preserved and labelled abandoned (Deviation 8)."
   }
 }

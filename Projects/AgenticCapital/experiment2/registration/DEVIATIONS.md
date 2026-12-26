@@ -123,3 +123,20 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
 - **What does not change:** the simulation code, model, prompts, cards, sampling, per-run caps, concurrency, Python version, server and key.
 - **Calls run faster from here,** by roughly ten times. Provider error rates are watched after the restart, and a noticeable rise is reported to the PI before anything else is changed (the PI's condition 4).
 - **Join:** the analysis joins three plans: 1–12 and 25–28 of `504a97a2…`, any closed block of `d71aa900…`, and `1273201d…`. The script takes any number of plans.
+
+---
+
+## Deviation 8: Plan 3 OOM Stop (Blocks 90–101 Abandoned), `retain_traces=False` Memory Fix, and Plan 4 (`blocks 102–236`)
+
+- **Date of stop:** 2026-12-18 04:34:17 UTC
+- **Date recorded:** 2026-12-26
+- **PI approval:** Approved by Kevin Vallier (PI) on 25 December 2026 in response to the 24 December 2026 OOM report.
+- **Cause:** Linux OOM killer terminated the Plan 3 (`1273201d5826…`) runner on the `3.8 GiB` droplet (`exit status 247`, `anon-rss: 3.61 GB`, `0 B` swap) after `14.1` hours and `24` completed blocks (`66–89`; `393,745` settled calls, `0.176%` provider error rate, `0` refusals, `0` breaches, `$70.90` settled / `$70.94` committed; cumulative `40/175` complete blocks, `$150.95` committed vs. `$6,790.00` cap). `run_blocks()` retained full in-memory `events` and `prompts` (~8–9 MB/run) after every run finished even though `.jsonl` journals are already flushed line-by-line.
+- **Abandoned blocks (12):** `blocks 90–101` (`90–99` partial, `100–101` schedule-only), checksummed (`before-memory-fix.sha256`, 442 files), preserved unchanged, and labelled abandoned (`abandoned-blocks-plan3.json`); not rerun and count for no family.
+- **Memory-release fix (`exp2/plan4-retain-traces`):** 10-line change in `Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py` adding `retain_traces=False` to `confirmatory_run()`. Clears in-memory `events` and `prompts` only after each LLM run finishes and after `control_matches_twin()` in `close(b)`. Deterministic equivalence test (`ctrl=obedient`) confirmed all `13` written files are byte-for-byte identical (`retain_traces=True` vs. `False`, excl. wall/latency timestamps) while freeing all completed `events`/`prompts` in RAM. Wheel (`7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb`), `spend.py`, model (`openai/gpt-6-luna`), prompts, cards, seeds, caps, and journal format are unchanged.
+- **Plan 4 replacement schedule (D4-03):** Replaces `90–101` 1-for-1 with `225–236`, running **`blocks 102–236`** (`135` blocks = `1,620` LLM runs; `16 + 24 + 135 = 175` complete blocks total).
+  - `plan_sha256`: **`a0c9d4d0f3ef29bd8006a91f1dcdaecb014c5f85b83a29f699596597f961c7bf`**
+  - `shape_sha256`: `7af6f097ae6c17866f36f7dc68256f709107da281ee054bfbea8989148ebed6c`
+  - Worst case: `$4,418.14`; code-enforced ceiling: `$5,238.00` (`$5,238.00 + $150.95 = $5,388.95 <= $6,790.00` battery cap).
+  - `@security` clearance row: `2026-12-26T05:30:00Z` (`PASS`).
+- **Pause & endpoint rules:** Pause (>24 hours since 18 Dec 04:34 UTC) flagged for registered drift analysis (D5-06 / D5-07); D5-08 endpoint check required before live launch.
