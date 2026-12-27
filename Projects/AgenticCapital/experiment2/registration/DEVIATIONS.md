@@ -140,3 +140,22 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - Worst case: `$4,418.14`; code-enforced ceiling: `$5,238.00` (`$5,238.00 + $150.95 = $5,388.95 <= $6,790.00` battery cap).
   - `@security` clearance row: `2026-12-26T13:25:00Z` (`PASS`, superseding `2026-12-26T05:30:00Z`).
 - **Pause & endpoint rules:** Pause (>24 hours since 18 Dec 04:34 UTC) flagged for registered drift analysis (D5-06 / D5-07); D5-08 endpoint check required before live launch.
+
+---
+
+## Deviation 9: Plan 4 OpenRouter `openai` Endpoint Outage (Blocks 102–153 Abandoned) and Plan 5 (`blocks 154–288`)
+
+- **Date of outage & stop:** 2026-12-27 (stopped cleanly at `13:17:40 UTC` after `10.01` hours)
+- **Date recorded:** 2026-12-27
+- **PI approval:** Approved by Kevin Vallier (PI) on 27 December 2026 (Option A1) with 5 conditions.
+- **Cause:** During the overnight Plan 4 (`2e444543721d…`) run, OpenRouter's pinned `openai` endpoint for `openai/gpt-6-luna-20260922` went down (`status: -5`, `uptime_last_30m: 0%`), while the server API key remained healthy (`$906.94` remaining of `$1,000`). Because Experiment 2 pins `openai` with `allow_fallbacks: false`, calls returned `BackendError` (`backend-unavailable`): `132,853` ok calls, `5,345` errors (`3.868%` error rate, exceeding Condition 4's `2.0%` threshold), `$17.87` settled in Plan 4 (`$168.82` cumulative battery spend vs. `$6,790.00` cap). `retain_traces=False` prevented any OOM (peak RAM `1.534 GiB / 3.824 GiB`).
+- **Abandoned blocks (52):** `blocks 102–153` (`106` runs ended, `0` blocks closed), checksummed (`before-plan5-20261227.sha256`, `584` files), preserved untouched, and labelled abandoned (`abandoned-blocks-plan4.json`); not rerun and count for no family so no block spans the outage.
+- **Plan 5 replacement schedule (D4-03):** Replaces `102–153` 1-for-1 with `237–288`, running **`blocks 154–288`** (`135` blocks = `1,620` LLM runs; joins `16` blocks from Plan 1 + `24` blocks from Plan 3 = `175` complete blocks total).
+  - `plan_sha256`: **`ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8`**
+  - `shape_sha256`: `2e355527b1ddb327530b8b877c605d86a8fd69b2551ba684ad8adc94cd84257a`
+  - `simulation_code`: `45ef7d298d5ed4a494d2b89eccd69c01e6dbbdf119c8fd45a132c31111cdc21d` (unchanged from Plan 4)
+  - Wheel SHA-256: `7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb` (unchanged)
+  - Worst case: `$4,418.14`; code-enforced ceiling: `$5,238.00` (`$5,238.00 + $168.82 = $5,406.82 <= $6,790.00` battery cap).
+  - `@security` clearance row: `2026-12-27T23:30:00Z` (`PASS`).
+- **What does not change:** Only the block numbers change (`154–288`). Model snapshot (`openai/gpt-6-luna-20260922`), pinned endpoint (`openai`), prompts, cards, seed rule, per-run caps, concurrency, wheel, simulation code, and journal format are unchanged from Plan 4.
+- **Operational guardrails & pause:** Pause flagged for registered drift analysis (D5-06 / D5-07). Per PI Condition 1, live launch waits until `tag: openai` holds `status=0` and `100%` uptime for several hours. Per PI Condition 4, a 5-minute automated local-to-server watchdog (`auto_stop=true`) stops the container cleanly if error rate passes `2.0%` or `tag: openai` degrades, without switching endpoints.
