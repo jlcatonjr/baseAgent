@@ -101,28 +101,28 @@
   "python": "3.12.7",
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
-  "plan_sha256": "2e444543721d0a27db922d119695022fffbc1dc0f1a8b690fc9f39d5ebe6c21c",
-  "security_row": "2026-12-26T13:25:00Z",
-  "date": "2026-12-25",
+  "plan_sha256": "ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8",
+  "security_row": "2026-12-27T23:30:00Z",
+  "date": "2026-12-27",
   "approvers": [
     {
       "name": "PI",
       "person": "Kevin Vallier",
-      "date": "2026-12-25",
-      "basis": "Written ruling of 25 December 2026 approving the retain_traces=False memory fix in ac_sim_exp2.py (wheel 7c97c966... unchanged) and Plan 4 (blocks 102-236, 135 blocks, plan_sha256 2e444543721d0a27db922d119695022fffbc1dc0f1a8b690fc9f39d5ebe6c21c, worst case $4,418.14, ceiling $5,238.00) under the same $6,790.00 cap; blocks 90-101 preserved and labelled abandoned; pause flagged for drift analysis (Deviation 8)."
+      "date": "2026-12-27",
+      "basis": "Written ruling of 27 December 2026 approving Option A1 / Plan 5 (blocks 154-288, 135 blocks, plan_sha256 ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8, worst case $4,418.14, ceiling $5,238.00) under the same $6,790.00 cap; Plan 4 blocks 102-153 preserved untouched and labelled abandoned after OpenRouter openai endpoint outage; zero change to model snapshot, pinned endpoint, prompts, seeds rule, caps, concurrency, wheel, or simulation code (Deviation 9)."
     },
     {
       "name": "operator",
       "person": "James Caton",
-      "date": "2026-12-25",
-      "basis": "Verified retain_traces=False via byte-for-byte journal equivalence test (13 files identical, all events/prompts freed in RAM) and zero-spend Plan 4 dry-run inside pinned baseagent-exp2:1.3.0-ledger at public/main 3f866d52 reproducing plan_sha256 2e444543721d0a27db922d119695022fffbc1dc0f1a8b690fc9f39d5ebe6c21c (shape 7af6f097ae6c17866f36f7dc68256f709107da281ee054bfbea8989148ebed6c, simulation_code e85c684e523aecf7f7cfa4790bf9ca8edb4b38a8c90ff5cbca3bcaa2efc0df08)."
+      "date": "2026-12-27",
+      "basis": "Verified zero-spend Plan 5 (--blocks 154-288) dry-run inside pinned baseagent-exp2:1.3.0-ledger at public/main d8d531eb reproducing plan_sha256 ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8 (shape 2e355527b1ddb327530b8b877c605d86a8fd69b2551ba684ad8adc94cd84257a, simulation_code 45ef7d298d5ed4a494d2b89eccd69c01e6dbbdf119c8fd45a132c31111cdc21d, wheel 7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb); checksummed 584 Plan 4 files in before-plan5-20261227.sha256 and labelled blocks 102-153 abandoned."
     }
   ],
   "resume_after_stop": "a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5",
   "supersedes": {
-    "plan_sha256": "1273201d58265909cc9436e9e6ee44bf643393f71aca0885e60d48197d963da9",
-    "security_row": "2026-12-17T04:33:44Z",
-    "date": "2026-12-16",
-    "note": "Plan 3 (blocks 66-224), terminated by Linux OOM killer on 2026-12-18 04:34:17 UTC after completing 24 blocks (66-89); 12 open blocks (90-101) preserved and labelled abandoned (Deviation 8)."
+    "plan_sha256": "2e444543721d0a27db922d119695022fffbc1dc0f1a8b690fc9f39d5ebe6c21c",
+    "security_row": "2026-12-26T13:25:00Z",
+    "date": "2026-12-26",
+    "note": "Plan 4 (blocks 102-236), stopped cleanly on 2026-12-27 after OpenRouter pinned openai endpoint outage (status=-5, uptime=0%, err_rate=3.868% > 2% Condition 4 threshold); 52 open blocks (102-153, 0 closed) preserved untouched and labelled abandoned (Deviation 9)."
   }
 }
