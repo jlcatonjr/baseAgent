@@ -174,9 +174,9 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - Watchdog (`scripts/operator/server_watchdog.py`) now polls `https://openrouter.ai/api/v1/credits` for the account-wide prepaid balance (warn `< $50`, critical/stop-eligible `< $15`) and flags any `InsufficientCreditsError` journal entry as stop-eligible `CRITICAL`.
   - Runner (`Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py`, `_wrap_402_client`) now reports OpenRouter `HTTP 402` as its own exception class (`InsufficientCreditsError`) rather than generic `BackendError`. Zero change to normal `HTTP 200` execution, model snapshot, provider (`openai`), prompts, seeds, caps, concurrency, reasoning setting, `retain_traces=False`, wheel, or journal records.
 - **Plan 6 replacement schedule (D4-03):** Replaces `203–214` 1-for-1 with `289–300`, running **`blocks 215–300`** (`86` blocks = `1,032` LLM runs; joins `16` blocks from Plan 1 + `24` blocks from Plan 3 + `49` blocks from Plan 5 = `175` complete blocks total, all on the single pinned `openai` provider).
-  - `plan_sha256`: **`27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8`**
+  - `plan_sha256`: **`ce1687300a1c583d330d467c1762681f51a66d25f8992df2653efbc26c45e105`** (reproduced inside pinned `baseagent-exp2:1.3.0-ledger` at `public/main` `a15226a6`; supersedes checkout-computed `27bbd957…` from PR #31)
   - `shape_sha256`: `f5a5686a75289930c51368add0afa393ce5b4424c888fa00c965a85f278ec68b`
-  - `simulation_code`: `b4f42a4e249e75afa2492514b9ccc4e8ede59071eb290d872fe63d02ea3b5f47`
+  - `simulation_code`: `f38860fc532ba0355488514464f9407633f87885a479e1cce586ef853774240c`
   - Wheel SHA-256: `7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb` (unchanged)
   - Worst case: **`$2,814.52`** (`<= $2,815.00`, PI Condition 4); code-enforced ceiling: `$3,336.80` (`$3,336.80 + $281.94 = $3,618.74 <= $6,790.00` battery cap).
-  - `@security` clearance row: `2026-12-29T02:50:00Z` (`PASS`).
+  - `@security` clearance row: `2026-12-29T03:45:00Z` (`PASS`, updating `2026-12-29T02:50:00Z` to installed-container `plan_sha256` `ce168730…`).
