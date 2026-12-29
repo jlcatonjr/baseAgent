@@ -2057,6 +2057,30 @@ def pilot_scope(p, periods):
         PILOT_SCOPE = None
 
 
+class InsufficientCreditsError(RuntimeError):
+    """HTTP 402 / OpenRouter account credits exhausted (reported as its own error, not BackendError)."""
+
+
+def _wrap_402_client(cl):
+    """Report OpenRouter HTTP 402 as InsufficientCreditsError rather than generic BackendError (PI Plan 6 Cond. 3)."""
+    be = getattr(cl, 'backend', None)
+    orig = getattr(be, 'answer', None)
+    if orig is None:
+        return cl
+
+    def _answer(prompt, **kw):
+        try:
+            return orig(prompt, **kw)
+        except Exception as exc:
+            s = str(exc)
+            if 'HTTP 402' in s or 'API error 402' in s or 'Insufficient credits' in s:
+                raise InsufficientCreditsError(s) from None
+            raise
+
+    be.answer = _answer
+    return cl
+
+
 def _llm_cell_factory(plan, key, permit=None):
     """The client of each LLM cell, from its own profile (the hashed configuration's; never from run_info), which
     must be the plan's."""
@@ -2066,7 +2090,7 @@ def _llm_cell_factory(plan, key, permit=None):
         prof = cell_profile(label)
         if prof != plan['profiles'][plan['cell_settings'][label]]:
             raise RuntimeError(f'cell {label}: its profile differs from the plan\'s')
-        return LR.client_for(prof, key=key, permit=permit).for_run()
+        return _wrap_402_client(LR.client_for(prof, key=key, permit=permit).for_run())
     return for_label
 
 

@@ -159,3 +159,24 @@ Deviations 2–4 record the three stops of the confirmatory plan `504a97a227219a
   - `@security` clearance row: `2026-12-27T23:30:00Z` (`PASS`).
 - **What does not change:** Only the block numbers change (`154–288`). Model snapshot (`openai/gpt-6-luna-20260922`), pinned endpoint (`openai`), prompts, cards, seed rule, per-run caps, concurrency, wheel, simulation code, and journal format are unchanged from Plan 4.
 - **Operational guardrails & pause:** Pause flagged for registered drift analysis (D5-06 / D5-07). Per PI Condition 1, live launch waits until `tag: openai` holds `status=0` and `100%` uptime for several hours. Per PI Condition 4, a 5-minute automated local-to-server watchdog (`auto_stop=true`) stops the container cleanly if error rate passes `2.0%` or `tag: openai` degrades, without switching endpoints.
+
+
+---
+
+## Deviation 10: Plan 5 OpenRouter Account Credits Exhausted (`HTTP 402`, Blocks 203–214 Abandoned) and Plan 6 (`blocks 215–300`)
+
+- **Date of stop:** 2026-12-28 (credits exhausted at `21:05 UTC`; container stopped cleanly at `23:14 UTC` after `20.0` clean hours)
+- **Date recorded:** 2026-12-28
+- **PI approval:** Approved by Kevin Vallier (PI) on 28 December 2026 (`$500` OpenRouter account credit added at ~19:50 EST) with 5 conditions.
+- **Cause (explicitly NOT an `openai` outage):** During Plan 5 (`ca690c3185d7…`), the pinned `openai` endpoint ran cleanly for `20.0` hours (`00:57–21:00 UTC`), closing **`49` blocks (`154–202`; cumulative `89/175` complete blocks)** at **`0.0048%` provider error rate** (`704,976` ok / `34` errors), flat RAM (`1.25–1.57 GiB / 3.824 GiB`, confirming `retain_traces=False`), and `$113.12` settled (`$281.94` cumulative battery spend vs. `$6,790.00` cap). At `21:05 UTC`, the **OpenRouter account's prepaid credit balance reached `$0.00`** (`HTTP 402: Insufficient credits`, `limit_source: openrouter_credits`), even though the server API key's per-key limit still showed `$793.82` remaining. Because the `v1.3.0` OpenRouter adapter mapped `HTTP 402` to `BackendError`, the stop was initially investigated as a provider error until a pre-launch probe revealed `HTTP 402`.
+- **Abandoned blocks (12):** `blocks 203–214` (in-flight at `21:05 UTC`), checksummed (`plan5-stop-20261228.sha256`), preserved untouched, and labelled abandoned under D4-03; not rerun and count for no family.
+- **Condition 3 observability fixes (pre-launch):**
+  - Watchdog (`scripts/operator/server_watchdog.py`) now polls `https://openrouter.ai/api/v1/credits` for the account-wide prepaid balance (warn `< $50`, critical/stop-eligible `< $15`) and flags any `InsufficientCreditsError` journal entry as stop-eligible `CRITICAL`.
+  - Runner (`Projects/AgenticCapital/experiment2/sim/ac_sim_exp2.py`, `_wrap_402_client`) now reports OpenRouter `HTTP 402` as its own exception class (`InsufficientCreditsError`) rather than generic `BackendError`. Zero change to normal `HTTP 200` execution, model snapshot, provider (`openai`), prompts, seeds, caps, concurrency, reasoning setting, `retain_traces=False`, wheel, or journal records.
+- **Plan 6 replacement schedule (D4-03):** Replaces `203–214` 1-for-1 with `289–300`, running **`blocks 215–300`** (`86` blocks = `1,032` LLM runs; joins `16` blocks from Plan 1 + `24` blocks from Plan 3 + `49` blocks from Plan 5 = `175` complete blocks total, all on the single pinned `openai` provider).
+  - `plan_sha256`: **`27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8`**
+  - `shape_sha256`: `f5a5686a75289930c51368add0afa393ce5b4424c888fa00c965a85f278ec68b`
+  - `simulation_code`: `b4f42a4e249e75afa2492514b9ccc4e8ede59071eb290d872fe63d02ea3b5f47`
+  - Wheel SHA-256: `7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb` (unchanged)
+  - Worst case: **`$2,814.52`** (`<= $2,815.00`, PI Condition 4); code-enforced ceiling: `$3,336.80` (`$3,336.80 + $281.94 = $3,618.74 <= $6,790.00` battery cap).
+  - `@security` clearance row: `2026-12-29T02:50:00Z` (`PASS`).

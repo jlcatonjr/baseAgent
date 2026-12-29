@@ -3,7 +3,7 @@
   "config_sha256": "1f7b5fc1fe7aac5afec8655248e28695c0daf443109751ae557d801f226837e6",
   "framework_commit": "30f7c651b27a16f419ddab7f35e4378e0b95b754",
   "wheel_sha256": "7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb",
-  "simulation_code": "45ef7d298d5ed4a494d2b89eccd69c01e6dbbdf119c8fd45a132c31111cdc21d",
+  "simulation_code": "b4f42a4e249e75afa2492514b9ccc4e8ede59071eb290d872fe63d02ea3b5f47",
   "card_pins": {
     "LC-0": {
       "seam": "cda.zi.choose",
@@ -101,28 +101,28 @@
   "python": "3.12.7",
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
-  "plan_sha256": "ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8",
-  "security_row": "2026-12-27T23:30:00Z",
-  "date": "2026-12-27",
+  "plan_sha256": "27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8",
+  "security_row": "2026-12-29T02:50:00Z",
+  "date": "2026-12-28",
   "approvers": [
     {
       "name": "PI",
       "person": "Kevin Vallier",
-      "date": "2026-12-27",
-      "basis": "Written ruling of 27 December 2026 approving Option A1 / Plan 5 (blocks 154-288, 135 blocks, plan_sha256 ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8, worst case $4,418.14, ceiling $5,238.00) under the same $6,790.00 cap; Plan 4 blocks 102-153 preserved untouched and labelled abandoned after OpenRouter openai endpoint outage; zero change to model snapshot, pinned endpoint, prompts, seeds rule, caps, concurrency, wheel, or simulation code (Deviation 9)."
+      "date": "2026-12-28",
+      "basis": "Written ruling of 28 December 2026 approving Plan 6 (blocks 215-300, 86 blocks, plan_sha256 27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8, worst case $2,814.52 <= $2,815, ceiling $3,336.80) on the same pinned openai provider (allow_fallbacks=false) under the same $6,790.00 cap after adding $500 OpenRouter account credit; Plan 5 blocks 203-214 preserved untouched and labelled abandoned under D4-03 after HTTP 402 account credit exhaustion; Condition 3 satisfied via watchdog /api/v1/credits balance check and InsufficientCreditsError 402 reporting wrapper (Deviation 10)."
     },
     {
       "name": "operator",
       "person": "James Caton",
-      "date": "2026-12-27",
-      "basis": "Verified zero-spend Plan 5 (--blocks 154-288) dry-run inside pinned baseagent-exp2:1.3.0-ledger at public/main d8d531eb reproducing plan_sha256 ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8 (shape 2e355527b1ddb327530b8b877c605d86a8fd69b2551ba684ad8adc94cd84257a, simulation_code 45ef7d298d5ed4a494d2b89eccd69c01e6dbbdf119c8fd45a132c31111cdc21d, wheel 7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb); checksummed 584 Plan 4 files in before-plan5-20261227.sha256 and labelled blocks 102-153 abandoned."
+      "date": "2026-12-28",
+      "basis": "Verified Plan 6 (--blocks 215-300) plan_sha256 27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8 (shape f5a5686a75289930c51368add0afa393ce5b4424c888fa00c965a85f278ec68b, simulation_code b4f42a4e249e75afa2492514b9ccc4e8ede59071eb290d872fe63d02ea3b5f47, wheel 7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb); added /api/v1/credits balance check and InsufficientCreditsError 402 handling (13/13 watchdog tests pass); stopped Plan 5 cleanly with 49 closed blocks (154-202, cumulative 89/175) and blocks 203-214 untouched/abandoned."
     }
   ],
   "resume_after_stop": "a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5",
   "supersedes": {
-    "plan_sha256": "2e444543721d0a27db922d119695022fffbc1dc0f1a8b690fc9f39d5ebe6c21c",
-    "security_row": "2026-12-26T13:25:00Z",
-    "date": "2026-12-26",
-    "note": "Plan 4 (blocks 102-236), stopped cleanly on 2026-12-27 after OpenRouter pinned openai endpoint outage (status=-5, uptime=0%, err_rate=3.868% > 2% Condition 4 threshold); 52 open blocks (102-153, 0 closed) preserved untouched and labelled abandoned (Deviation 9)."
+    "plan_sha256": "ca690c3185d720ba5d8b89b4aff2d7959a36466711de07f9df979bf3016549c8",
+    "security_row": "2026-12-27T23:30:00Z",
+    "date": "2026-12-27",
+    "note": "Plan 5 (blocks 154-288), stopped cleanly on 2026-12-28 after OpenRouter account prepaid credits reached $0.00 (HTTP 402, not an openai outage); 49 blocks (154-202) cleanly closed at 0.0048% pre-402 error rate and 12 in-flight blocks (203-214) preserved untouched and labelled abandoned (Deviation 10)."
   }
 }
