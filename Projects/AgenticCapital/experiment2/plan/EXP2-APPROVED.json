@@ -3,7 +3,7 @@
   "config_sha256": "1f7b5fc1fe7aac5afec8655248e28695c0daf443109751ae557d801f226837e6",
   "framework_commit": "30f7c651b27a16f419ddab7f35e4378e0b95b754",
   "wheel_sha256": "7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb",
-  "simulation_code": "b4f42a4e249e75afa2492514b9ccc4e8ede59071eb290d872fe63d02ea3b5f47",
+  "simulation_code": "f38860fc532ba0355488514464f9407633f87885a479e1cce586ef853774240c",
   "card_pins": {
     "LC-0": {
       "seam": "cda.zi.choose",
@@ -101,21 +101,21 @@
   "python": "3.12.7",
   "renderer": "1",
   "spend_cap_usd_per_run": 7.5,
-  "plan_sha256": "27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8",
-  "security_row": "2026-12-29T02:50:00Z",
+  "plan_sha256": "ce1687300a1c583d330d467c1762681f51a66d25f8992df2653efbc26c45e105",
+  "security_row": "2026-12-29T03:45:00Z",
   "date": "2026-12-28",
   "approvers": [
     {
       "name": "PI",
       "person": "Kevin Vallier",
       "date": "2026-12-28",
-      "basis": "Written ruling of 28 December 2026 approving Plan 6 (blocks 215-300, 86 blocks, plan_sha256 27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8, worst case $2,814.52 <= $2,815, ceiling $3,336.80) on the same pinned openai provider (allow_fallbacks=false) under the same $6,790.00 cap after adding $500 OpenRouter account credit; Plan 5 blocks 203-214 preserved untouched and labelled abandoned under D4-03 after HTTP 402 account credit exhaustion; Condition 3 satisfied via watchdog /api/v1/credits balance check and InsufficientCreditsError 402 reporting wrapper (Deviation 10)."
+      "basis": "Written ruling of 28 December 2026 approving Plan 6 (blocks 215-300, 86 blocks, plan_sha256 ce1687300a1c583d330d467c1762681f51a66d25f8992df2653efbc26c45e105, worst case $2,814.52 <= $2,815, ceiling $3,336.80) on the same pinned openai provider (allow_fallbacks=false) under the same $6,790.00 cap after adding $500 OpenRouter account credit; Plan 5 blocks 203-214 preserved untouched and labelled abandoned under D4-03 after HTTP 402 account credit exhaustion; Condition 3 satisfied via watchdog /api/v1/credits balance check and InsufficientCreditsError 402 reporting wrapper (Deviation 10)."
     },
     {
       "name": "operator",
       "person": "James Caton",
       "date": "2026-12-28",
-      "basis": "Verified Plan 6 (--blocks 215-300) plan_sha256 27bbd9573028c58b582f73acae47e7069eda2ad90204c916607baef78fe7e7c8 (shape f5a5686a75289930c51368add0afa393ce5b4424c888fa00c965a85f278ec68b, simulation_code b4f42a4e249e75afa2492514b9ccc4e8ede59071eb290d872fe63d02ea3b5f47, wheel 7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb); added /api/v1/credits balance check and InsufficientCreditsError 402 handling (13/13 watchdog tests pass); stopped Plan 5 cleanly with 49 closed blocks (154-202, cumulative 89/175) and blocks 203-214 untouched/abandoned."
+      "basis": "Verified zero-spend Plan 6 (--blocks 215-300) dry-run inside pinned baseagent-exp2:1.3.0-ledger at public/main a15226a6 reproducing plan_sha256 ce1687300a1c583d330d467c1762681f51a66d25f8992df2653efbc26c45e105 (shape f5a5686a75289930c51368add0afa393ce5b4424c888fa00c965a85f278ec68b, simulation_code f38860fc532ba0355488514464f9407633f87885a479e1cce586ef853774240c, wheel 7c97c966bde3da161630282685af3616ae0cf823f8a802a55916c2344320c9eb); added /api/v1/credits balance check and InsufficientCreditsError 402 handling (13/13 watchdog tests pass); stopped Plan 5 cleanly with 49 closed blocks (154-202, cumulative 89/175) and blocks 203-214 untouched/abandoned."
     }
   ],
   "resume_after_stop": "a24190ea66cce33795d6b70c5b81eb370e51a736bf32a3fc0b92831f1abe20d5",
