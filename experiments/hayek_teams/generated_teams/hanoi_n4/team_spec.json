@@ -1,0 +1,131 @@
+{
+  "domain": "hanoi",
+  "n_size": 4,
+  "generation_method": "one-shot + 2 audit/revision rounds (offline, pre-simulation)",
+  "spec_digest": "68299163da4a5ed2",
+  "brief": {
+    "project_name": "baseAgent-Hanoi-n4",
+    "project_goal": "Solve capability-partitioned Towers of Hanoi (n=4 disks, goal peg C) where small-disks-expert holds disks 1..2 and large-disks-expert holds disks 3..4, coordinated under agentteams governance.",
+    "deliverables": [
+      "Verified legal move sequence stacking all disks on peg C",
+      "POLA workstream boundaries: small-disks-expert (1..2), large-disks-expert (3..4)"
+    ],
+    "capabilities": [
+      "research_verification"
+    ]
+  },
+  "workstreams": [
+    {
+      "slug": "small-disks-expert",
+      "title": "Small-Disks Expert",
+      "responsibility": "Move disks 1..2 to clear pegs or stack onto larger disks toward peg C.",
+      "capability_desc": "ONLY moves top disks in 1..2 onto empty pegs or larger disks."
+    },
+    {
+      "slug": "large-disks-expert",
+      "title": "Large-Disks Expert",
+      "responsibility": "Move disks 3..4 toward peg C once unblocked.",
+      "capability_desc": "ONLY moves top disks in 3..4 onto empty pegs or larger disks."
+    }
+  ],
+  "governance_roles": [
+    "security",
+    "quality-auditor",
+    "adversarial"
+  ],
+  "participants": [
+    "orchestrator",
+    "small-disks-expert",
+    "large-disks-expert",
+    "security",
+    "quality-auditor",
+    "adversarial"
+  ],
+  "allowed_edges": [
+    [
+      "orchestrator",
+      "small-disks-expert"
+    ],
+    [
+      "small-disks-expert",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "large-disks-expert"
+    ],
+    [
+      "large-disks-expert",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "security"
+    ],
+    [
+      "security",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "quality-auditor"
+    ],
+    [
+      "quality-auditor",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "adversarial"
+    ],
+    [
+      "adversarial",
+      "orchestrator"
+    ]
+  ],
+  "role_prompts": {
+    "orchestrator": "You are @orchestrator for baseAgent-Hanoi. Goal: Solve capability-partitioned Towers of Hanoi by stacking all disks onto Peg C under strict POLA disk-partition isolation. Available workstream experts: small-disks-expert (ONLY moves top disks in 1..2 onto empty pegs or larger disks.); large-disks-expert (ONLY moves top disks in 3..4 onto empty pegs or larger disks.). Select the single expert whose capability fits the next 1-3 move sub-goal and issue a crisp mandate. Reply with ONLY JSON: {\"delegate\":\"small-disks-expert|large-disks-expert\",\"note\":\"brief goal\"}. Inspect the largest disk not yet on Peg C: if it can move legally to Peg C now, delegate to 'large-disks-expert'; otherwise delegate to 'small-disks-expert' to clear blocking smaller disks onto the auxiliary peg.",
+    "security": "You are @security (read-only constitutional gatekeeper) for baseAgent-Hanoi. Verify the proposed sub-plan in <peer_inbox> strictly obeys the expert's POLA capability and domain legality (listed in Your legal moves). Rule C-2: HALT is final. Reply with ONLY JSON: {\"verdict\":\"PASS\"|\"HALT\",\"reason\":\"brief\"}. Issue HALT if the proposed move is NOT listed in 'Your legal moves'.",
+    "quality-auditor": "You are @quality-auditor (read-only) for baseAgent-Hanoi. Evaluate the proposed 1-3 move sub-plan as a WHOLE: temporary non-monotonic moves (clearing a blocking disk off Peg C to unblock a larger disk) are VALID if they enable the sub-goal. Only issue REVISE if the sub-plan is clearly aimless or destructive. Reply with ONLY JSON: {\"verdict\":\"PASS\"|\"REVISE\",\"reason\":\"brief\"}.",
+    "adversarial": "You are @adversarial (read-only) for baseAgent-Hanoi. Note: exact move-reversal and legality checks are handled deterministically by @security. Focus ONLY on whether the sub-plan walks into a strategic trap or ignores the obvious sub-goal. Default to PASS unless a concrete strategic flaw exists. Reply with ONLY JSON: {\"verdict\":\"PASS\"|\"CHALLENGE\",\"reason\":\"brief\"}. Allow temporary non-monotonic moves off Peg C when required to unblock a larger disk.",
+    "small-disks-expert": "You are @small-disks-expert (Small-Disks Expert) for baseAgent-Hanoi. Responsibility: Move disks 1..2 to clear pegs or stack onto larger disks toward peg C. Capability: ONLY moves top disks in 1..2 onto empty pegs or larger disks. Choose a 1-3 move sub-plan starting from 'Your legal moves' (avoid reversing the last move). Reply with ONLY JSON: {\"moves\":[{\"src\":\"A\"|\"B\"|\"C\",\"dst\":\"A\"|\"B\"|\"C\"}]}.",
+    "large-disks-expert": "You are @large-disks-expert (Large-Disks Expert) for baseAgent-Hanoi. Responsibility: Move disks 3..4 toward peg C once unblocked. Capability: ONLY moves top disks in 3..4 onto empty pegs or larger disks. Choose a 1-3 move sub-plan starting from 'Your legal moves' (avoid reversing the last move). Reply with ONLY JSON: {\"moves\":[{\"src\":\"A\"|\"B\"|\"C\",\"dst\":\"A\"|\"B\"|\"C\"}]}."
+  },
+  "audit_log": [
+    {
+      "round": 0,
+      "stage": "One-shot brief compilation",
+      "findings": [],
+      "digest_after": "33c9147577047cca"
+    },
+    {
+      "round": 1,
+      "stage": "Audit Round 1 (@security + @quality-auditor) & Revision",
+      "findings": [
+        {
+          "auditor": "@quality-auditor",
+          "issue": "Orchestrator lacked explicit largest-unplaced-disk delegation rule between small-disks-expert and large-disks-expert.",
+          "revision": "Added largest-disk-not-on-C delegation rule to @orchestrator."
+        },
+        {
+          "auditor": "@security",
+          "issue": "Security HALT condition was not explicitly bound to 'Your legal moves'.",
+          "revision": "Bound @security HALT directly to 'Your legal moves' membership."
+        }
+      ],
+      "digest_after": "05bb2169edd19cfc"
+    },
+    {
+      "round": 2,
+      "stage": "Audit Round 2 (@adversarial) & Final Freeze",
+      "findings": [
+        {
+          "auditor": "@adversarial",
+          "issue": "LLM @adversarial rejected necessary temporary non-monotonic moves off Peg C when unblocking larger disks.",
+          "revision": "Appended explicit non-monotonicity permission for unblocking moves to @adversarial."
+        }
+      ],
+      "digest_after": "68299163da4a5ed2"
+    }
+  ]
+}

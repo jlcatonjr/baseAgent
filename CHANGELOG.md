@@ -4,6 +4,29 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. Release `1.4.0`
 is the first public release of baseAgent.
 
+## [1.4.2] - 2026-12-30
+
+Patch release of baseAgent (`1.4.2`) on the `1.4` line, adding POLA-partitioned multi-agent planning
+benchmarks (Baum's 4-Stack Colored Blocks World and Capability-Partitioned Towers of Hanoi), adopting
+upstream `agentteams v1.7.11+` `message_bus` governance and `auto_governance.Verdict`, and updating
+toolchain pins to `agentteams v1.7.13` and `researchteam v1.8.0`.
+
+### Added
+- **POLA-partitioned planning benchmarks (`models/blocks_world.py`, `models/hanoi.py`)**:
+  - Baum's 4-Stack Colored Blocks World on `baseagent`'s POLA core (`BlocksWorldReadView`, attenuated and
+    revocable `BlocksWorldMoveCap`, `NativeBlocksWorldSolver`).
+  - Capability-Partitioned Random-Start Towers of Hanoi (`HanoiReadView`, disk-partitioned `HanoiDiskCap`,
+    exact `O(n)` `NativeHanoiSolver`).
+- **Multi-agent team harness (`experiments/hayek_teams/`, `tests/test_hayek_teams.py`)**:
+  - 7-arm evaluation runner (`native-rule`, `solo`, `flat-team`, `hier-team`, `hayek-auction`,
+    `agentteams-auto`, `agentteams-auto-double-audit`) adopting upstream `agentteams.message_bus`
+    (`TopologyPolicy`, `BusLimits`, `BusLimitError`, `TickBarrier`, `drain_inbox()`, `frame_untrusted()`,
+    `export_messages()`) and `agentteams.auto_governance.Verdict`.
+  - Fail-closed confused-deputy validation in `orchestrator_only_writes` mode, structured halt/truncation
+    accounting, and SHA-256-verified frozen team specs (`blocks_world_n5`, `hanoi_n3`, `hanoi_n4`).
+- **Toolchain pins (`toolchain.lock`)**: bumped to SSH-signed `agentteams v1.7.13` (`d529e60296d8`) and
+  `researchteam v1.8.0` (`0cef50bfce29`).
+
 ## [1.4.1] - 2026-12-15
 
 Patch release of baseAgent (`1.4.1`) on the `1.4` line, consolidating post-`1.4.0` API Explorer and

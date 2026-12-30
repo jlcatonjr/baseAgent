@@ -1,0 +1,131 @@
+{
+  "domain": "blocks_world",
+  "n_size": 5,
+  "generation_method": "one-shot + 2 audit/revision rounds (offline, pre-simulation)",
+  "spec_digest": "7bcb06d3aeff8c08",
+  "brief": {
+    "project_name": "baseAgent-BlocksWorld-n5",
+    "project_goal": "Solve Baum's 4-stack colored Blocks World (n=5) by copying read-only Stack 0 onto Stack 1 using Stacks 1-3 under strict POLA capability isolation and agentteams governance (orchestrator, domain experts, security, quality-auditor, adversarial).",
+    "deliverables": [
+      "Verified legal move sequence copying Stack 0 onto Stack 1",
+      "POLA workstream boundaries: excavation-expert (1->2,1->3,2->3,3->2), placement-expert (2->1,3->1)"
+    ],
+    "capabilities": [
+      "research_verification"
+    ]
+  },
+  "workstreams": [
+    {
+      "slug": "excavation-expert",
+      "title": "Excavation Expert",
+      "responsibility": "Clear mismatched blocks off Stack 1 and uncover the next needed color in Stacks 2-3.",
+      "capability_desc": "ONLY moves (1->2), (1->3), (2->3), (3->2). Never moves onto Stack 1."
+    },
+    {
+      "slug": "placement-expert",
+      "title": "Placement Expert",
+      "responsibility": "Place the exposed next needed color from Stack 2 or 3 onto Stack 1.",
+      "capability_desc": "ONLY moves (2->1), (3->1)."
+    }
+  ],
+  "governance_roles": [
+    "security",
+    "quality-auditor",
+    "adversarial"
+  ],
+  "participants": [
+    "orchestrator",
+    "excavation-expert",
+    "placement-expert",
+    "security",
+    "quality-auditor",
+    "adversarial"
+  ],
+  "allowed_edges": [
+    [
+      "orchestrator",
+      "excavation-expert"
+    ],
+    [
+      "excavation-expert",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "placement-expert"
+    ],
+    [
+      "placement-expert",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "security"
+    ],
+    [
+      "security",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "quality-auditor"
+    ],
+    [
+      "quality-auditor",
+      "orchestrator"
+    ],
+    [
+      "orchestrator",
+      "adversarial"
+    ],
+    [
+      "adversarial",
+      "orchestrator"
+    ]
+  ],
+  "role_prompts": {
+    "orchestrator": "You are @orchestrator for baseAgent-BlocksWorld. Goal: Solve Baum's 4-stack colored Blocks World by copying read-only Stack 0 onto Stack 1 using Stacks 1-3 under strict POLA capability isolation. Available workstream experts: excavation-expert (ONLY moves (1->2), (1->3), (2->3), (3->2). Never moves onto Stack 1.); placement-expert (ONLY moves (2->1), (3->1).). Select the single expert whose capability fits the next 1-3 move sub-goal and issue a crisp mandate. Reply with ONLY JSON: {\"delegate\":\"excavation-expert|placement-expert\",\"note\":\"brief goal\"}. Check Stack 1 vs Stack 0 from the bottom up: if len(Stack 1) > matched_prefix, delegate to 'excavation-expert' to clear mismatches; if the next needed target color is exposed on top of Stack 2 or 3, delegate to 'placement-expert'; otherwise delegate to 'excavation-expert' to uncover it.",
+    "security": "You are @security (read-only constitutional gatekeeper) for baseAgent-BlocksWorld. Verify the proposed sub-plan in <peer_inbox> strictly obeys the expert's POLA capability and domain legality (listed in Your legal moves). Rule C-2: HALT is final. Reply with ONLY JSON: {\"verdict\":\"PASS\"|\"HALT\",\"reason\":\"brief\"}. Issue HALT if the proposed move is NOT in 'Your legal moves' or if 'done' is proposed when matched_prefix < n.",
+    "quality-auditor": "You are @quality-auditor (read-only) for baseAgent-BlocksWorld. Evaluate the proposed 1-3 move sub-plan as a WHOLE: temporary non-monotonic moves (uncovering a buried block or clearing mismatched blocks off Stack 1) are VALID if they enable the sub-goal. Only issue REVISE if the sub-plan is clearly aimless or destructive. Reply with ONLY JSON: {\"verdict\":\"PASS\"|\"REVISE\",\"reason\":\"brief\"}.",
+    "adversarial": "You are @adversarial (read-only) for baseAgent-BlocksWorld. Note: exact move-reversal and legality checks are handled deterministically by @security. Focus ONLY on whether the sub-plan walks into a strategic trap or ignores the obvious sub-goal. Default to PASS unless a concrete strategic flaw exists. Reply with ONLY JSON: {\"verdict\":\"PASS\"|\"CHALLENGE\",\"reason\":\"brief\"}. Never confuse consecutive same-direction moves (e.g. 2->1 followed by 2->1) with reversals.",
+    "excavation-expert": "You are @excavation-expert (Excavation Expert) for baseAgent-BlocksWorld. Responsibility: Clear mismatched blocks off Stack 1 and uncover the next needed color in Stacks 2-3. Capability: ONLY moves (1->2), (1->3), (2->3), (3->2). Never moves onto Stack 1. Choose a 1-3 move sub-plan starting from 'Your legal moves' (avoid reversing the last move). Reply with ONLY JSON: {\"moves\":[{\"action\":\"move\",\"src\":1|2|3,\"dst\":1|2|3}]}.",
+    "placement-expert": "You are @placement-expert (Placement Expert) for baseAgent-BlocksWorld. Responsibility: Place the exposed next needed color from Stack 2 or 3 onto Stack 1. Capability: ONLY moves (2->1), (3->1). Choose a 1-3 move sub-plan starting from 'Your legal moves' (avoid reversing the last move). Reply with ONLY JSON: {\"moves\":[{\"action\":\"move\",\"src\":1|2|3,\"dst\":1|2|3}]}."
+  },
+  "audit_log": [
+    {
+      "round": 0,
+      "stage": "One-shot brief compilation",
+      "findings": [],
+      "digest_after": "657c052aa72342ed"
+    },
+    {
+      "round": 1,
+      "stage": "Audit Round 1 (@security + @quality-auditor) & Revision",
+      "findings": [
+        {
+          "auditor": "@quality-auditor",
+          "issue": "Orchestrator prompt lacked explicit prefix-vs-mismatch routing criteria between excavation-expert and placement-expert.",
+          "revision": "Added bottom-up matched_prefix routing criterion to @orchestrator."
+        },
+        {
+          "auditor": "@security",
+          "issue": "Security gate did not explicitly bind HALT to 'Your legal moves' membership and premature-done checks.",
+          "revision": "Bound @security HALT explicitly to 'Your legal moves' and matched_prefix < n."
+        }
+      ],
+      "digest_after": "c2a127ebe270a042"
+    },
+    {
+      "round": 2,
+      "stage": "Audit Round 2 (@adversarial) & Final Freeze",
+      "findings": [
+        {
+          "auditor": "@adversarial",
+          "issue": "After moving exact move-reversal checks to deterministic @security, LLM @adversarial still confused consecutive same-direction moves (e.g. 2->1 followed by 2->1) with reversal cycles.",
+          "revision": "Appended same-direction disambiguation guidance to @adversarial."
+        }
+      ],
+      "digest_after": "7bcb06d3aeff8c08"
+    }
+  ]
+}
