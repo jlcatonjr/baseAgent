@@ -1,0 +1,11 @@
+{
+  "project_name": "baseAgent-BlocksWorld-n5",
+  "project_goal": "Solve Baum's 4-stack colored Blocks World (n=5) by copying read-only Stack 0 onto Stack 1 using Stacks 1-3 under strict POLA capability isolation and agentteams governance (orchestrator, domain experts, security, quality-auditor, adversarial).",
+  "deliverables": [
+    "Verified legal move sequence copying Stack 0 onto Stack 1",
+    "POLA workstream boundaries: excavation-expert (1->2,1->3,2->3,3->2), placement-expert (2->1,3->1)"
+  ],
+  "capabilities": [
+    "research_verification"
+  ]
+}

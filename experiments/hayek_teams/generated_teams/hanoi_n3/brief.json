@@ -1,0 +1,11 @@
+{
+  "project_name": "baseAgent-Hanoi-n3",
+  "project_goal": "Solve capability-partitioned Towers of Hanoi (n=3 disks, goal peg C) where small-disks-expert holds disks 1..1 and large-disks-expert holds disks 2..3, coordinated under agentteams governance.",
+  "deliverables": [
+    "Verified legal move sequence stacking all disks on peg C",
+    "POLA workstream boundaries: small-disks-expert (1..1), large-disks-expert (2..3)"
+  ],
+  "capabilities": [
+    "research_verification"
+  ]
+}
