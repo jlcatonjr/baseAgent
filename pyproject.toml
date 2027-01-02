@@ -43,11 +43,11 @@ classifiers = [
 # and to check that each shipped schema is a valid Draft 2020-12 schema.
 dev = ["pytest", "build", "jsonschema>=4.18"]
 # The mathAgents proof harness (Lean gates, dossier pipeline, pipeline agents) for the Projects/AgenticCapital
-# instance. From the public github.com/jlcatonjr/mathAgents over HTTPS (no credentials). Pinned to v1.4.0: the tag's
-# peeled commit 9b568375 (tag object be734896, signed by the release key SHA256:IPdnLwlF…; evidence
-# references/pin-evidence/2026-12-10-waterfall-v140-pins.md), a SHA, since a tag can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
+# instance. From the public github.com/jlcatonjr/mathAgents over HTTPS (no credentials). Pinned to v1.5.0: the tag's
+# peeled commit 75dec76e (tag object 01e17936, signed by the release key SHA256:IPdnLwlF…), a SHA, since a tag
+# can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
 # Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
-proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@9b568375f0f1e0955b70c40323002d2e9f5ed002"]
+proofs = ["mathagents @ git+https://github.com/jlcatonjr/mathAgents.git@75dec76e4360761676c98eabd8168c644f0b6187"]
 
 [tool.setuptools.dynamic]
 version = {attr = "baseagent._version.__version__"}

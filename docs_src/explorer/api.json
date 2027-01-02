@@ -1,6 +1,6 @@
 {
  "schema": "baseagent-api-reference/v1",
- "version": "1.4.2",
+ "version": "1.4.3",
  "repo": "https://github.com/jlcatonjr/baseAgent",
  "groups": [
   {
@@ -557,7 +557,7 @@
      "kind": "constant",
      "defined_in": "baseagent._version",
      "source": "baseagent/_version.py",
-     "signature": " = \"1.4.2\"",
+     "signature": " = \"1.4.3\"",
      "doc": "The package version (single source: `baseagent/_version.py`).",
      "summary": "The package version (single source: `baseagent/_version.py`)."
     }

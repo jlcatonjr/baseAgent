@@ -28,6 +28,7 @@
   --primary-ink: #09090b;
   --accent: #f59e0b;
   --accent-soft: rgba(245, 158, 11, 0.12);
+  --accent-text: #f59e0b; /* accent used as text: 4.5:1 or better on the panel and soft-accent backgrounds */
   --ok: #34d399;
   --ok-soft: rgba(52, 211, 153, 0.12);
   --err: #fb7185;
@@ -56,6 +57,7 @@
   --primary-ink: #ffffff;
   --accent: #b45309;
   --accent-soft: rgba(180, 83, 9, 0.09);
+  --accent-text: #92400e;
   --ok: #047857;
   --ok-soft: rgba(4, 120, 87, 0.09);
   --err: #be123c;
@@ -119,7 +121,7 @@ dfn { font-style: normal; border-bottom: 1.5px dotted var(--accent); cursor: hel
 .global-alert { background: var(--err-soft); border: 1px solid var(--err); color: var(--err); padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1.25rem; font-size: 0.88rem; }
 
 .hero {
-  position: relative;
+  position: relative; overflow-x: clip; /* the ::after glow sits at right:-49px; clip it, not the page */
   display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 3rem; align-items: start;
   padding: 2.1rem 0 3.1rem; border-bottom: 1px solid var(--border);
 }
@@ -135,6 +137,12 @@ dfn { font-style: normal; border-bottom: 1.5px dotted var(--accent); cursor: hel
 .hero .lede { font-size: 1.05rem; color: var(--text-2); max-width: 52ch; margin: 0 0 1.45rem; line-height: 1.6; }
 
 .hero-cta { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.45rem; }
+.hero-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: -0.35rem 0 1.2rem; }
+.hero-paths p { margin: 0; font-size: 0.89rem; line-height: 1.5; color: var(--text-2); }
+.hero-path-h { font: 600 0.80rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); margin: 0 0 0.3rem; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--accent-text); }
+@media (max-width: 560px) { .hero-paths { grid-template-columns: 1fr; } }
 .btn {
   display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.62rem 1.2rem;
   border-radius: 999px; font: 500 0.86rem/1 var(--sans); border: 1px solid var(--border-strong);
@@ -352,6 +360,167 @@ input[type="range"] { accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Why baseAgent 3-tab workbench (Obsidian Signal) */
+#view-why .panel { min-width: 0; max-width: 100%; }
+#view-why .meta-label { font-size: 0.80rem; line-height: 1.3; }
+#view-why .sec-head p { font-size: 1.067rem; line-height: 1.6; max-width: 68ch; }
+.why-subtabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.2rem; }
+.why-subtabs button {
+  background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-2);
+  padding: 0.58rem 1.05rem; min-height: 38px; border-radius: 999px; font: 500 0.933rem/1.2 var(--sans); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem; transition: border-color 120ms ease, background 120ms ease;
+}
+.why-subtabs button:hover { color: var(--text); border-color: var(--border-strong); }
+.why-subtabs button[aria-selected="true"] { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-ink); font-weight: 600; }
+.why-subtabs .why-sub-num { font: 600 0.80rem/1 var(--mono); }
+
+.why-modes-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.1rem; align-items: start; }
+.why-fm-rail { display: grid; gap: 0.5rem; }
+.why-fm-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; width: 100%;
+  text-align: left; padding: 0.82rem 0.95rem; border-radius: 10px;
+  background: var(--bg-panel); border: 1px solid var(--border); color: var(--text);
+  cursor: pointer; font: inherit; transition: border-color 120ms ease, background 120ms ease;
+}
+.why-fm-btn:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+.why-fm-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+.why-fm-top { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.4rem; }
+.why-fm-code { font: 600 0.80rem/1.2 var(--mono); color: var(--accent-text); letter-spacing: 0.04em; }
+.why-fm-cnt { font: 500 0.80rem/1.2 var(--mono); color: var(--muted); }
+.why-fm-title { font-size: 1.00rem; font-weight: 600; line-height: 1.35; }
+
+.why-cluster-detail { display: grid; gap: 0.95rem; }
+.why-cd-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.why-cd-head h3 { margin: 0; font-size: 1.40rem; line-height: 1.25; letter-spacing: -0.02em; }
+.why-tier-inline { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.why-problem { margin: 0; color: var(--text-2); font-size: 1.067rem; line-height: 1.65; max-width: 68ch; }
+.why-standout { margin: 0; border-left: 3px solid var(--accent); padding-left: 0.95rem; color: var(--text); font-size: 1.067rem; line-height: 1.65; max-width: 68ch; }
+.why-prose { margin: 0; color: var(--text-2); font-size: 1.067rem; line-height: 1.65; max-width: 68ch; }
+
+.why-cmp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.why-cmp-cell { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; padding: 0.78rem 0.9rem; }
+.why-cmp-note { margin: 0.4rem 0 0; font-size: 0.867rem; color: var(--muted); }
+.why-cmp-cell p { margin: 0.25rem 0 0; font-size: 0.933rem; color: var(--text-2); line-height: 1.5; }
+.why-cmp-base { border-color: var(--border-strong); background: var(--bg-hover); }
+.why-cmp-base p { color: var(--text); }
+
+.why-inline-sec { border-top: 1px solid var(--border); padding-top: 0.9rem; display: grid; gap: 0.65rem; }
+.why-inline-hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.why-ip-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.why-ip-pill {
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-2);
+  padding: 0.45rem 0.75rem; min-height: 36px; border-radius: 8px; font: 500 0.867rem/1.35 var(--sans);
+  cursor: pointer; text-align: left; transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+.why-ip-pill:hover { border-color: var(--border-strong); color: var(--text); }
+.why-ip-pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.why-inline-feat {
+  background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 10px;
+  padding: 1rem 1.1rem; display: grid; gap: 0.75rem;
+}
+.why-ip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+.why-ip-head h4 { margin: 0; font-size: 1.1rem; line-height: 1.3; }
+.why-ip-body { display: grid; gap: 0.55rem; }
+.why-ip-foot { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding-top: 0.25rem; }
+
+.why-res-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.why-chip-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+.why-jump-chip {
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-2);
+  padding: 0.4rem 0.7rem; min-height: 36px; border-radius: 7px; font: 500 0.867rem/1.3 var(--sans);
+  cursor: pointer; text-align: left; transition: border-color 120ms ease, color 120ms ease;
+}
+.why-jump-chip:hover { border-color: var(--accent); color: var(--text); }
+.why-res-chip { font-family: var(--mono); font-size: 0.867rem; }
+.why-cd-foot { display: flex; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.85rem; align-items: center; }
+
+.why-tcode { font: 600 0.80rem/1.2 var(--mono); letter-spacing: 0.03em; white-space: nowrap; }
+.why-tcode.tier-public { color: var(--ok); }
+.why-tcode.tier-exp { color: var(--accent-text); }
+.why-tcode.tier-outside { color: var(--text); }
+.why-tcode.tier-internal { color: var(--muted); }
+.why-tcode.tier-repo { color: var(--text-2); }
+
+.why-cat-banner {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem;
+  background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px;
+  padding: 0.65rem 0.9rem; margin-bottom: 1rem; font-size: 0.933rem;
+}
+.why-banner-msg { color: var(--text); }
+.why-cat-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.6rem; }
+.why-cat-filters .field { min-width: 0; }
+.why-cat-filters select, #why-q { width: 100%; max-width: 100%; min-width: 0; font-size: 0.933rem; }
+.why-tier-bar { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.65rem; }
+.why-tier-chip {
+  background: transparent; border: 1px solid var(--border); color: var(--text-2);
+  padding: 0.36rem 0.6rem; min-height: 36px; border-radius: 7px; font: 500 0.867rem/1.2 var(--sans);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+}
+.why-tier-chip[aria-pressed="true"] { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text); }
+.why-tier-chip[aria-pressed="false"] { opacity: 0.45; }
+
+.why-index-list { list-style: none; margin: 0.65rem 0 0; padding: 0; max-height: 500px; overflow-y: auto; border-top: 1px solid var(--border); }
+.why-idx-empty { padding: 1rem 0.6rem; color: var(--muted); font-size: 0.933rem; }
+.why-idx-btn {
+  width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem;
+  background: transparent; border: 0; border-bottom: 1px solid var(--border); color: var(--text-2);
+  padding: 0.62rem 0.7rem; text-align: left; cursor: pointer; font: 500 0.933rem/1.4 var(--sans);
+}
+.why-idx-btn:hover { background: var(--bg-hover); color: var(--text); }
+.why-idx-btn[aria-selected="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+.why-idx-name { min-width: 0; }
+.why-idx-id { font: 600 0.80rem/1.2 var(--mono); color: var(--muted); margin-right: 0.3rem; }
+
+.why-feat-detail { display: grid; gap: 0.95rem; align-content: start; min-height: 440px; }
+.why-fd-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.why-feat-detail h3 { margin: 0; font-size: 1.40rem; line-height: 1.25; letter-spacing: -0.02em; }
+.why-fd-qual { margin: -0.4rem 0 0; font-size: 0.933rem; color: var(--muted); }
+.why-contract-strip {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.65rem 0.85rem; font-size: 0.933rem; line-height: 1.5; color: var(--text-2);
+}
+.why-fd-meaning { display: grid; gap: 0.85rem; }
+.why-fd-section { display: grid; gap: 0.2rem; }
+.why-fd-substance { margin: 0; font-size: 1.067rem; line-height: 1.65; color: var(--text); max-width: 68ch; }
+.why-fd-value-box {
+  border-left: 3px solid var(--accent); background: var(--accent-soft);
+  padding: 0.7rem 0.95rem; border-radius: 0 8px 8px 0; display: grid; gap: 0.2rem;
+}
+.why-fd-value { margin: 0; font-size: 1.067rem; line-height: 1.65; color: var(--text); max-width: 68ch; }
+.why-fd-block pre { margin-top: 0.3rem; font-size: 0.867rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.why-fd-arch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+
+.why-ceil-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.why-ceil-pill {
+  background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-2);
+  padding: 0.42rem 0.82rem; min-height: 36px; border-radius: 999px; font: 500 0.867rem/1.2 var(--mono); cursor: pointer;
+}
+.why-ceil-pill[aria-pressed="true"] { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-ink); font-weight: 600; }
+.why-ceil-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr); gap: 1.1rem; align-items: start; }
+.why-res-list { display: grid; gap: 0.75rem; }
+.why-res-item { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.88rem 1rem; }
+.why-res-hit { border-color: var(--accent); background: var(--accent-soft); }
+.why-res-top { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.55rem; }
+.why-res-id { font: 700 0.867rem/1.2 var(--mono); color: var(--accent-text); }
+.why-res-top h3 { margin: 0; font-size: 1.00rem; line-height: 1.35; }
+.why-res-cols { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 0.85rem; }
+.why-res-cols p { margin: 0.25rem 0 0; font-size: 0.933rem; color: var(--text-2); line-height: 1.55; }
+.why-res-lbl { font: 600 0.80rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.why-res-ok { color: var(--ok); }
+.why-res-warn { color: var(--accent-text); }
+
+.why-op-list { margin: 0.55rem 0 0; padding-left: 1.3rem; display: grid; gap: 0.85rem; }
+.why-op-list li { font-size: 0.933rem; color: var(--text-2); line-height: 1.55; }
+.why-op-list li strong { display: block; color: var(--text); font-size: 1.00rem; margin-bottom: 0.15rem; }
+
+.why-table { width: 100%; border-collapse: collapse; font-size: 0.867rem; line-height: 1.45; }
+.why-table th, .why-table td { text-align: left; vertical-align: top; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.why-table thead th { background: var(--bg-panel); font: 600 0.80rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+@media (max-width: 960px) {
+  .why-modes-grid, .why-cmp-grid, .why-fd-arch, .why-ceil-grid, .why-res-cols, .why-cat-filters { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -368,6 +537,7 @@ input[type="range"] { accent-color: var(--accent); }
     </a>
     <nav class="mode-nav" aria-label="Workspace views">
       <button type="button" data-view="overview" aria-current="page">Overview</button>
+      <button type="button" data-view="why">Why baseAgent</button>
       <button type="button" data-view="models">Models</button>
       <button type="button" data-view="endowments">Endowments</button>
       <button type="button" data-view="api">API</button>
@@ -381,6 +551,8 @@ input[type="range"] { accent-color: var(--accent); }
 </header>
 
 <main id="main" class="wrap" tabindex="-1">
+  <!-- the page's h1 on every view but Overview, which has its own visible h1 (controller.mjs showView) -->
+  <h1 id="page-h1" class="sr-only" hidden>baseAgent</h1>
   <div id="global-alert" class="global-alert" role="alert" hidden></div>
 
   <!-- VIEW 1: OVERVIEW -->
@@ -399,6 +571,16 @@ input[type="range"] { accent-color: var(--accent); }
           <button type="button" class="btn primary" data-go="models">Launch Models Lab →</button>
           <button type="button" class="btn" data-go="api">Browse 22-Module API</button>
           <button type="button" class="btn" data-go="endowments">Endowments Lab</button>
+        </div>
+        <div class="hero-paths">
+          <div>
+            <h2 class="hero-path-h">Who it's for</h2>
+            <p>ABM modellers, economists running LLM-trader experiments, experimental economists coming from z-Tree, and security and object-capability researchers. <button type="button" class="link-btn" data-scroll-to="sec-who-is">Starting paths by role ↓</button></p>
+          </div>
+          <div>
+            <h2 class="hero-path-h">How to use it</h2>
+            <p>Run a model or test an agent's capabilities in this page, then install the Python package from a checkout (below).</p>
+          </div>
         </div>
         <div class="install-bar">
           <code><span class="prompt">$</span>pip install -e . &nbsp;# Python 3.11+, 0 deps (checkout)</code>
@@ -641,7 +823,7 @@ input[type="range"] { accent-color: var(--accent); }
           </svg>
         </div>
 
-        <aside id="wasm-node-detail" class="panel" aria-live="polite"></aside>
+        <div id="wasm-node-detail" class="panel" aria-live="polite"></div>
       </div>
       <div id="wasm-recall-box" class="panel" style="margin-top:1.1rem;" hidden></div>
     </section>
@@ -801,6 +983,83 @@ input[type="range"] { accent-color: var(--accent); }
     </div>
     <div id="ms-cards" class="grid-2" style="margin-bottom:1.5rem;"></div>
     <div id="docs-grid" class="grid-3"></div>
+  </section>
+
+  <!-- VIEW 6: WHY BASEAGENT -->
+  <section id="view-why" class="view" hidden>
+    <div class="sec-head">
+      <div>
+        <span class="meta-label">ARCHITECTURE &amp; POSITIONING // 42 FEATURES · 8 DOMAINS · 5 CLUSTERS</span>
+        <h2 tabindex="-1">Why baseAgent for LLM-Integrated ABMs</h2>
+        <p>Start with a failure mode (01) to inspect its core mechanisms inline, drill into the full 42-feature catalog (02), or check what baseAgent does not enforce (03).</p>
+      </div>
+    </div>
+
+    <div id="why-subtabs" class="why-subtabs" role="tablist" aria-label="Why baseAgent sections">
+      <button type="button" role="tab" id="why-st-modes" data-subtab="modes" aria-controls="why-panel-modes" aria-selected="true" tabindex="0"><span class="why-sub-num">01</span> Failure Modes (5)</button>
+      <button type="button" role="tab" id="why-st-catalog" data-subtab="catalog" aria-controls="why-panel-catalog" aria-selected="false" tabindex="-1"><span class="why-sub-num">02</span> Feature Explorer (42)</button>
+      <button type="button" role="tab" id="why-st-ceiling" data-subtab="ceiling" aria-controls="why-panel-ceiling" aria-selected="false" tabindex="-1"><span class="why-sub-num">03</span> Honest Ceiling (9 limits, 5 risks)</button>
+    </div>
+
+    <!-- Sub-panel 1: Failure Modes diagnostic workbench -->
+    <div id="why-panel-modes" role="tabpanel" aria-labelledby="why-st-modes">
+      <div class="why-modes-grid">
+        <div id="why-fm-list" class="why-fm-rail" role="tablist" aria-orientation="vertical" aria-label="LLM-ABM failure modes"></div>
+        <div id="why-cluster-detail" class="panel why-cluster-detail" role="tabpanel"></div>
+      </div>
+    </div>
+
+    <!-- Sub-panel 2: Feature Explorer master-detail split pane -->
+    <div id="why-panel-catalog" role="tabpanel" aria-labelledby="why-st-catalog" hidden>
+      <div id="why-cat-banner" class="why-cat-banner" hidden></div>
+      <div class="api-grid">
+        <div class="panel">
+          <div class="field" style="margin-bottom:0.55rem;">
+            <label for="why-q">Search 42 features, modules, or symbols</label>
+            <input id="why-q" type="search" autocomplete="off" placeholder="script, NO_QUOTE, WASM, drift, facets…">
+          </div>
+          <div class="why-cat-filters">
+            <div class="field">
+              <label for="why-dom-sel">Domain</label>
+              <select id="why-dom-sel"></select>
+            </div>
+            <div class="field">
+              <label for="why-cluster-sel">Failure mode</label>
+              <select id="why-cluster-sel"></select>
+            </div>
+          </div>
+          <div id="why-tiers" class="why-tier-bar" role="group" aria-label="Filter by stability tier"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="why-count" class="mono" role="status" aria-live="polite" style="font-size:0.80rem;color:var(--muted);"></span>
+            <button type="button" class="btn sm" id="why-reset" disabled>Reset</button>
+          </div>
+          <ul id="why-index-list" class="why-index-list" role="listbox" aria-label="baseAgent features"></ul>
+        </div>
+        <article id="why-feat-detail" class="panel why-feat-detail"></article>
+      </div>
+      <details id="why-table-details" class="table-twin">
+        <summary>Show filtered features as accessible data table</summary>
+        <div class="table-scroll" style="max-height:320px;">
+          <table class="why-table">
+            <caption class="sr-only">Filtered baseAgent features</caption>
+            <thead><tr><th>Domain</th><th>Feature</th><th>Stability</th><th>Clusters</th><th>What it does</th><th>Why it matters</th></tr></thead>
+            <tbody id="why-table-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <!-- Sub-panel 3: Honest Ceiling workbench -->
+    <div id="why-panel-ceiling" role="tabpanel" aria-labelledby="why-st-ceiling" hidden>
+      <div id="why-ceil-filters" class="why-ceil-bar" role="group" aria-label="Filter known limits by failure mode"></div>
+      <div class="why-ceil-grid">
+        <div id="why-res-list" class="why-res-list"></div>
+        <div class="panel">
+          <span class="meta-label">REMAINING OPERATIONAL &amp; EPISTEMIC RISKS (5)</span>
+          <ol id="why-op-risks" class="why-op-list"></ol>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 

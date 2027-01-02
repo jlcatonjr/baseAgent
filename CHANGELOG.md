@@ -4,6 +4,28 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. Release `1.4.0`
 is the first public release of baseAgent.
 
+## [1.4.3] - 2027-01-01
+
+Patch release of baseAgent (`1.4.3`) on the `1.4` line, adding the Why baseAgent view, merging the classic
+explorer into one page with six views, and moving the toolchain to `agentteams v1.8.0` and `mathAgents v1.5.0`.
+
+### Added
+- **Why baseAgent view (`docs_src/explorer/why-data.mjs`, `why.js`, `docs_src/landing/why-view.mjs`)**: a tab on the
+  landing app and in the classic explorer that explains what baseAgent is for.
+  - One shared catalogue of 42 features across 8 architectural domains, each tagged with its stability tier.
+  - Five failure modes of LLM-integrated agent-based models (`FM-1` to `FM-5`) mapped to the positioning clusters
+    `C-1` to `C-5`, a table of nine known limits (`R-1` to `R-9`), and five operating risks.
+  - Every API link in the catalogue is checked against the generated `api.json`.
+- **One classic explorer with six views**: API browser, Endowments, Models, Manuscripts, Message Bus, Why baseAgent.
+  The end-to-end harness checks every view's heading, the Manuscripts links, deep links and the theme toggle, and runs
+  axe on all six views in both themes.
+
+### Changed
+- **Toolchain pins (`toolchain.lock`, `pyproject.toml`)**: SSH-signed `agentteams v1.8.0` (`89fcbb52214d`); the
+  `proofs` extra pins the signed `mathAgents v1.5.0` release (`75dec76e4360`); `researchteam` stays at `v1.8.0`.
+- **Lean gates CI (`.github/workflows/lean-gates.yml`)**: the workflow no longer restores a shared `actions/cache`,
+  so every run builds from the pinned toolchain.
+
 ## [1.4.2] - 2026-12-30
 
 Patch release of baseAgent (`1.4.2`) on the `1.4` line, adding POLA-partitioned multi-agent planning

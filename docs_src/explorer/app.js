@@ -1,11 +1,12 @@
-// baseAgent API explorer. Four views, hash-routed: #/api[/module[/name]], #/endowments[?from=<model>:<aid>],
-// #/models/<id>[?<params>], #/manuscripts[/<slug>]. The views run the vendored Endo.js core and models (./endojs/, a byte-identical copy of
+// baseAgent API explorer. Six views, hash-routed: #/api[/module[/name]], #/endowments[?from=<model>:<aid>],
+// #/models/<id>[?<params>], #/manuscripts[/<slug>], #/bus, #/why[?cluster=<id>&domain=<id>]. The views run the vendored Endo.js core and models (./endojs/, a byte-identical copy of
 // ports/endojs that scripts/build_api_site.py writes and checks), under SES lockdown() when it loads (see index.html).
 
 import { Agent, Model, Grid, CapabilityError, maybeHarden, markAugmentation } from "./endojs/core/index.mjs";
 import { ENGINES, ENGINE_ORDER, READ_ONLY } from "./endojs/engines.mjs";
 import { $, $$, esc, fmtInt, fmtRead, showTip, hideTip, strip, statusLine } from "./ui.js";
 import * as models from "./models.js";
+import * as why from "./why.js";
 
 // ---------------------------------------------------------------------------------------------- theme
 const THEME_KEY = "baseagent-explorer-theme";
@@ -51,8 +52,8 @@ function applyTheme(v, persist = true) {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 
 // ---------------------------------------------------------------------------------------------- routing
-const VIEWS = ["api", "endowments", "models", "manuscripts"];
-const TITLES = { api: "API browser", endowments: "Endowments", models: "Models", manuscripts: "Manuscripts" };
+const VIEWS = ["api", "endowments", "models", "manuscripts", "bus", "why"];
+const TITLES = { api: "API browser", endowments: "Endowments", models: "Models", manuscripts: "Manuscripts", bus: "Message Bus", why: "Why baseAgent" };
 let lastView = null;
 function safeDecode(seg) {
   try { return decodeURIComponent(seg); } catch { return seg; }
@@ -86,6 +87,7 @@ function route() {
   if (view === "models") models.redraw();
   if (view === "endowments") endowments.show(new URLSearchParams(query).get("from"));
   if (view === "manuscripts") manuscriptsView.render(parts[1] || null);
+  if (view === "why") why.show(query);
   document.title = `${TITLES[view]} · baseAgent API explorer`;
   return view;
 }
@@ -477,6 +479,19 @@ const endowments = {
   },
 };
 
+// ---------------------------------------------------------------------------------------------- Message Bus
+const bus = {
+  init() {
+    $("#bus-head").innerHTML = `<h2 id="bus-h">Message Bus</h2>
+      <p class="lede">Provider-agnostic cross-repository coordination via <code>agentteams-coord</code> (<code>v1.7.7</code>): post-quantum E2EE envelopes, <code>write_policy == "orchestrator-only"</code> enforcement, fail-closed <code>false</code>/<code>false</code> kill switches, and Experiment 5 real-bus hardening.</p>
+      ${strip({ question: "How does baseAgent coordinate across repositories without breaking POLA or confinement?",
+        runs: "Nothing in the browser: a reference view of the host-side <code>agentteams-coord</code> Maildir bus architecture.",
+        read: "Review the three panels below for transport cryptography, write-policy guards, and the five-stage message lifecycle.",
+        next: "Switch to <a href=\"#/endowments\">Endowments</a> to test capability isolation, or <a href=\"#/api\">API browser</a> for <code>augment.gateway_client</code> and <code>augment.sealed</code>." })}
+      ${statusLine({ runs: "reference architecture (no live bus I/O in browser)", standin: "none", computed: "nothing" })}`;
+  },
+};
+
 // ---------------------------------------------------------------------------------------------- Manuscripts view
 function safeRelHref(p) {
   if (!p || typeof p !== "string") return "";
@@ -553,6 +568,8 @@ const manuscriptsView = {
 // ---------------------------------------------------------------------------------------------- boot
 endowments.init();
 models.init();
+bus.init();
+why.init();
 // read-only test hook: lets the end-to-end harness compare the page's runs with Node runs of the same modules
 window.__explorer = Object.freeze({ realm: () => globalThis.__realm ?? null, models: models.testHook });
 fetch("api.json")

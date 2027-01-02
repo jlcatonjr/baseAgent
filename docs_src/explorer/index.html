@@ -22,13 +22,15 @@
   <div class="brand">
     <h1>baseAgent API explorer</h1>
     <span class="version" id="version">loading…</span>
-    <p class="lede top-lede">Four views: look up a public name, test what an agent may reach, run a model, and read research manuscripts. <a href="../reference/glossary/">Terms</a></p>
+    <p class="lede top-lede">Six views: look up a public name, test what an agent may reach, run a model, read research manuscripts, inspect the Message Bus architecture, and explore why baseAgent fits LLM-integrated ABMs. <a href="../reference/glossary/">Terms</a></p>
   </div>
   <nav aria-label="Explorer views" class="tabs">
     <a href="#/api" data-view="api">API browser</a>
     <a href="#/endowments" data-view="endowments">Endowments</a>
     <a href="#/models" data-view="models">Models</a>
     <a href="#/manuscripts" data-view="manuscripts">Manuscripts</a>
+    <a href="#/bus" data-view="bus">Message Bus</a>
+    <a href="#/why" data-view="why">Why baseAgent</a>
   </nav>
   <div class="top-right">
     <a href="../" class="doclink">Documentation</a>
@@ -215,6 +217,108 @@
     </details>
     <div id="manuscripts-alert" class="ms-alert" role="alert" hidden></div>
     <div id="manuscripts-list" class="ms-grid"></div>
+  </section>
+
+  <!-- ===================================================================== Message Bus -->
+  <section id="view-bus" class="view" aria-labelledby="bus-h" hidden>
+    <div id="bus-head"></div>
+    <div class="end-grid">
+      <section class="panel" aria-labelledby="bus-proto-h">
+        <h3 id="bus-proto-h">1. Provider-agnostic cross-repo bus</h3>
+        <p class="hint"><code>baseAgent</code> integrates the neutral <code>agentteams-coord</code> Maildir bus
+          (<code>~/.agentteams/bus/</code>, pinned to <code>agentteams v1.7.7</code>) so collaborating repositories
+          exchange structured handoffs without cross-repository tree writes.</p>
+        <ul class="bus-list">
+          <li><strong>Atomic queue states:</strong> Envelopes transition <code>new/</code> &rarr; <code>cur/</code> &rarr; <code>done/</code> under bounded claim leases with explicit dead-letter bounce handling.</li>
+          <li><strong>Post-quantum E2EE (<code>enc_version=3</code>):</strong> Hybrid KEM (<code>x25519-mlkem768</code> + <code>aes-256-gcm</code>) paired with <code>ML-DSA-87</code> signatures and per-team keyrings.</li>
+          <li><strong>SHA-256-pinned pointer reads:</strong> Large handoff documents stay in the sender's repository and are read read-only with exact digest verification (<code>coord_read_pointer</code>).</li>
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="bus-guard-h">
+        <h3 id="bus-guard-h">2. Orchestrator-only guard &amp; kill switches</h3>
+        <p class="hint">Every peer envelope is stamped Tier-6 inert data by default: content never self-certifies
+          authority and never bypasses confinement.</p>
+        <ul class="bus-list">
+          <li><strong><code>write_policy == "orchestrator-only"</code>:</strong> Automatic enforcement keeps subagents and confined workers read-only; state-changing writes stay on the orchestrator boundary.</li>
+          <li><strong>Fail-closed <code>false</code>/<code>false</code> kill switches:</strong> Autonomous execution and direct mutation default off; only cryptographically verified operator-signed management directives authorize scoped actions.</li>
+          <li><strong>OS-sandboxed reception:</strong> Framework-agnostic Mode 2B worker and six-gate operator-gated handoff pipeline preserve least-authority boundaries across hosts.</li>
+        </ul>
+      </section>
+    </div>
+    <section class="panel" aria-labelledby="bus-hardening-h">
+      <h3 id="bus-hardening-h">3. Real-bus hardening &amp; E2EE verification (Experiment 5 harness)</h3>
+      <p class="hint">Real-bus hardening (PR #678) exercises live Maildir enqueue, bounded-lease claim/reclaim,
+        <code>enc_version=3</code> decryption, and signature verification under the augmented tier without weakening
+        POLA isolation between plain and LLM-augmented agents.</p>
+      <ol class="bus-flow" aria-label="Message Bus lifecycle stages">
+        <li><span class="bus-step">1. Enqueue</span><span>Sender encrypts payload (<code>x25519-mlkem768</code> + <code>ML-DSA-87</code>) and writes an atomic <code>0o600</code> JSON envelope to <code>new/</code>.</span></li>
+        <li><span class="bus-step">2. Claim</span><span>Receiver atomically claims the highest-priority envelope into <code>cur/</code> with a bounded lease.</span></li>
+        <li><span class="bus-step">3. Verify</span><span>Fail-closed authority check confirms whether an operator-signed directive is present; otherwise content stays Tier-6 inert data.</span></li>
+        <li><span class="bus-step">4. Read pointer</span><span>Optional handoff artifact is fetched read-only (<code>O_NOFOLLOW</code>) only if its SHA-256 matches the envelope digest.</span></li>
+        <li><span class="bus-step">5. Ack &amp; reply</span><span>Receiver moves the envelope to <code>done/</code> and enqueues a signed completion reply on the bus.</span></li>
+      </ol>
+    </section>
+  </section>
+
+  <!-- ===================================================================== Why baseAgent -->
+  <section id="view-why" class="view" aria-labelledby="why-h" hidden>
+    <div id="why-head"></div>
+
+    <section class="panel" aria-labelledby="why-diag-h">
+      <h3 id="why-diag-h">1. LLM-ABM failure modes &amp; the five positioning clusters</h3>
+      <p class="hint">Select a recurring LLM-ABM failure mode (<code>FM-1</code>–<code>FM-5</code>) to see the baseAgent feature cluster (<code>C-1</code>–<code>C-5</code>) that addresses it, how its design differs from the usual ABM and LLM-agent approach, and which known limits still apply.</p>
+      <div id="why-fm-list" class="why-fm-list" role="group" aria-label="LLM-ABM failure modes"></div>
+      <article id="why-cluster-detail" class="why-cluster-detail" aria-live="polite"></article>
+    </section>
+
+    <section class="panel" aria-labelledby="why-inv-h">
+      <h3 id="why-inv-h">2. Complete feature inventory (8 domains, 5 stability tiers)</h3>
+      <p class="hint">Filter every enumerated feature across <code>baseagent/</code>, <code>augment/</code>, <code>models/</code>, <code>ports/</code>, <code>wasm/</code>, <code>sandbox/</code>, <code>serve/</code>, <code>viz/</code>, <code>analytics/</code>, and <code>agentteams-coord</code>.</p>
+      <div class="why-filters">
+        <div class="field">
+          <label for="why-q">Search features, modules, or symbols</label>
+          <input id="why-q" type="search" autocomplete="off" placeholder="e.g. script, NO_QUOTE, WASM, drift, facets">
+        </div>
+        <div class="field">
+          <label for="why-dom-sel">Domain</label>
+          <select id="why-dom-sel"></select>
+        </div>
+        <div class="field">
+          <label for="why-cluster-sel">Positioning cluster</label>
+          <select id="why-cluster-sel"></select>
+        </div>
+      </div>
+      <fieldset id="why-tiers" class="why-tiers"></fieldset>
+      <div class="count-row">
+        <p id="why-count" role="status" aria-live="polite"></p>
+        <button type="button" id="why-reset" disabled>Reset filters</button>
+      </div>
+      <div id="why-cards" class="why-cards"></div>
+      <details class="table-twin why-table-twin">
+        <summary>Show filtered features as a table</summary>
+        <div class="table-scroll">
+          <table id="why-table">
+            <caption class="visually-hidden">Filtered baseAgent features</caption>
+            <thead><tr><th>Domain</th><th>Feature</th><th>Stability</th><th>Clusters</th><th>Modules / Symbols</th><th>Summary</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="why-res-h">
+      <h3 id="why-res-h">3. Honest ceiling: known limits &amp; remaining risks</h3>
+      <p id="why-res-note" class="hint"></p>
+      <div class="table-scroll why-res-wrap">
+        <table class="why-res-table">
+          <caption class="visually-hidden">baseAgent known limits (honest ceiling)</caption>
+          <thead><tr><th>ID</th><th>Layer / Component</th><th>What it enforces</th><th>What it does not enforce</th></tr></thead>
+          <tbody id="why-res-body"></tbody>
+        </table>
+      </div>
+      <h4 class="why-subh">Remaining operational &amp; epistemic risks in LLM-integrated ABMs</h4>
+      <ol id="why-op-risks" class="bus-list"></ol>
+    </section>
   </section>
 </main>
 

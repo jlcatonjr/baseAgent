@@ -5,7 +5,10 @@
 
 The site root (`/`, authored in `docs_src/landing/`) subsumes both the `baseAgent` API entry and the interactive explorer into one zero-external-request browser application with dark/light themes, a `⌘K` / `/` command palette, and inline glossary tooltips. The standalone classic explorer remains preserved at `explorer/index.html`. Both run entirely in your browser: nothing is sent to a server.
 
-The unified app organizes everything into five hash-routed views (`#/overview`, `#/models`, `#/endowments`, `#/api`, `#/manuscripts`), with shared live simulation state between the Overview hero stage and the full Models Lab.
+The unified app organizes everything into six hash-routed views (`#/overview`, `#/why`, `#/models`, `#/endowments`, `#/api`, `#/manuscripts`), with shared live simulation state between the Overview hero stage and the full Models Lab.
+
+The classic explorer has six views (API browser, Endowments, Models, Manuscripts, Message Bus and Why baseAgent),
+and each opens with a four-row strip (Question, What runs, How to read it, Try next).
 
 ## What runs
 
@@ -80,6 +83,20 @@ Lists every research manuscript registered in `docs_src/manuscripts/manifest.jso
 with links to open each paper's interactive HTML reader, compiled PDF, and LaTeX source where available. Direct links
 of the form `explorer/index.html#/manuscripts/<slug>` highlight and scroll to a specific manuscript. Nothing runs in
 this view.
+
+## Message Bus
+
+A reference view of the host-side `agentteams-coord` Maildir bus that collaborating repositories use to exchange
+structured handoffs: its transport cryptography, its write-policy guards and the five stages of a message's life.
+Nothing runs in this view: the browser does no bus I/O.
+
+## Why baseAgent
+
+An interactive, audited catalog of all 42 baseAgent features across 8 architectural domains, paired with a failure-mode
+diagnostic (`FM-1`–`FM-5` → positioning clusters `C-1`–`C-5`) and an honest-ceiling table of known limits (`R-1`–`R-9`). Filter
+features by domain, cluster, search term, and canonical stability tier (`Public / SemVer`, `Experimental`,
+`Outside SemVer`, `Internal / Not covered`, `Repository / Operator`), and jump directly into the corresponding symbols
+in the API browser, the Endowments lab, the live Models view, or the Message Bus view. Nothing runs in this view.
 
 !!! info "Limits"
     The explorer runs only the Endo.js port. The Python reference is documented in the API browser but not executed,
