@@ -1,12 +1,12 @@
 # Known limitations
 
 What baseAgent does not do yet, or does differently from what you might expect. The public surface, the version
-policy and the honest ceiling are in [Stability](stability.md); the security limits are in
+policy and the known boundary are in [Stability](stability.md); the security limits are in
 [Security model](security-model.md). This page collects the rest, with where each is tracked.
 
 ## The framework
 
-- **POLA in Python is discipline, not a runtime boundary.** See [Stability](stability.md), "Honest ceiling", and
+- **POLA in Python is discipline, not a runtime boundary.** See [Stability](stability.md), "Known boundary", and
   [Security model](security-model.md).
 - **`LocaleView.neighbours()` returns agent objects by default.** Facets (`expose=`) are opt-in in 1.1, every
   in-repository model uses them, and the object default is deprecated; facets become the default in 2.0

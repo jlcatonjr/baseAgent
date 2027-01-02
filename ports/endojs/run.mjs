@@ -2,7 +2,7 @@
 // writes conforming `baseagent-trace/v1` documents to viz/samples/. This is the IN-SESSION validated
 // path: `node ports/endojs/run.mjs`.
 //
-// HONEST CEILING: this path exercises the MODEL LOGIC and the POLA closure-capture discipline. It is
+// KNOWN BOUNDARY: this path exercises the MODEL LOGIC and the POLA closure-capture discipline. It is
 // NOT the SES runtime boundary — that is authored in ./harden.mjs and is OPERATOR-OOB (needs
 // `npm install ses`; SES-on-StarlingMonkey UNVERIFIED per doc 05 §F3). Guardrail: plain-agent models
 // only — no real LLM, no wasm.

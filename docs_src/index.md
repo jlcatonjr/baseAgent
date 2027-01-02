@@ -69,8 +69,8 @@ within the two 1.x limits under *Least authority*.
 
 These guarantees have a ceiling: in Python they are discipline plus trust, not a runtime boundary, and the
 reference implementation is not yet a safety boundary for untrusted agents in production. See
-[Stability → Honest ceiling](stability.md#honest-ceiling) and [When not to use baseAgent](who-is-it-for.md#when-not).
-<!-- source: STABILITY.md:142-150 ("## Honest ceiling", slug honest-ceiling); docs/baseAgentForBeginners/production-readiness-report.md:193-199 -->
+[Stability → Known boundary](stability.md#known-boundary) and [When not to use baseAgent](who-is-it-for.md#when-not).
+<!-- source: STABILITY.md:142-150 ("## Known boundary", slug known-boundary); docs/baseAgentForBeginners/production-readiness-report.md:193-199 -->
 
 ## Three properties, and where each comes from
 

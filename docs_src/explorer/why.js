@@ -1,5 +1,5 @@
 // why.js: the classic explorer's "Why baseAgent" view: failure-mode diagnostic, 5 positioning clusters, the
-// 42-feature inventory with stability-tier filters, and the honest-ceiling table. The catalogue itself lives in
+// 42-feature inventory with stability-tier filters, and the known-boundary table. The catalogue itself lives in
 // ./why-data.mjs, shared with the landing workbench; this file only renders it. Zero network beyond the explorer's
 // own api.json (used to turn a bare symbol into its #/api/<module>/<name> route), SES-safe.
 
@@ -210,11 +210,11 @@ export function init() {
   const head = $("#why-head");
   if (!head) return;
   head.innerHTML = `<h2 id="why-h">Why baseAgent</h2>
-    <p class="lede">Every agent in baseAgent is first a fast, POLA-bounded ABM object; LLM access is an optional, revocable, budgeted, code-grounded, falsifiable capability. Explore all ${FEATURES.length} features across 8 domains, see which feature clusters address five recurring LLM-ABM failure modes, and review the honest ceiling.</p>
+    <p class="lede">Every agent in baseAgent is first a fast, POLA-bounded ABM object; LLM access is an optional, revocable, budgeted, code-grounded, falsifiable capability. Explore all ${FEATURES.length} features across 8 domains, see which feature clusters address five recurring LLM-ABM failure modes, and review the known boundary.</p>
     ${strip({
       question: "What features does baseAgent ship, and which of them address the recurring failure modes of LLM-integrated ABMs?",
       runs: "Nothing in the browser: an interactive, audited feature catalog and failure-mode diagnostic grounded in <code>STABILITY.md</code> and the source tree.",
-      read: "Pick an LLM-ABM failure mode (<code>FM-1</code>–<code>FM-5</code>) to inspect its cluster, filter the 42-feature inventory by domain or stability tier, and check the honest-ceiling table below.",
+      read: "Pick an LLM-ABM failure mode (<code>FM-1</code>–<code>FM-5</code>) to inspect its cluster, filter the 42-feature inventory by domain or stability tier, and check the known-boundary table below.",
       next: "Click <strong>FM-1 &rarr; C-1</strong> then follow <em>Try Endowment Lab</em> into <a href=\"#/endowments\">Endowments</a>, or filter the inventory to <code>Experimental</code> to inspect the Script Harness.",
     })}
     ${statusLine({ runs: "audited static catalog (<code>STABILITY.md</code> &amp; source tree; zero network)", standin: "none", computed: "client-side filtering and cross-highlighting" })}`;

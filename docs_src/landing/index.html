@@ -672,7 +672,7 @@ input[type="range"] { accent-color: var(--accent); }
         <article class="bento-cell">
           <span class="meta-label" style="margin:0;">LEAST AUTHORITY (<dfn data-term="POLA">POLA</dfn>)</span>
           <h3>Explicit endowments and mediated LLM handles</h3>
-          <p>Each agent reaches only the capabilities in its <code>Endowment</code>, while an LLM-augmented agent holds a <code>ModelAccess</code> handle bound to its own identifier and budget rather than the backend itself. Named tests demonstrate this <dfn data-term="confused deputy">confused-deputy</dfn> separation as a design property rather than a formal proof, and in Python it rests on object-graph logic (see Honest Ceiling below).</p>
+          <p>Each agent reaches only the capabilities in its <code>Endowment</code>, while an LLM-augmented agent holds a <code>ModelAccess</code> handle bound to its own identifier and budget rather than the backend itself. Named tests demonstrate this <dfn data-term="confused deputy">confused-deputy</dfn> separation as a design property rather than a formal proof, and in Python it rests on object-graph logic (see Known Boundary below).</p>
         </article>
         <article class="bento-cell">
           <span class="meta-label" style="margin:0;">EXECUTION PATH (ARGUED, NOT BENCHMARKED)</span>
@@ -686,10 +686,10 @@ input[type="range"] { accent-color: var(--accent); }
         </article>
       </div>
       <div class="ceiling-banner">
-        <strong>Honest Ceiling //</strong> <span id="a-ceiling-text"></span>
+        <strong>Known Boundary //</strong> <span id="a-ceiling-text"></span>
         <div class="action-group-docs" style="margin-top:0.55rem;padding-top:0.55rem;">
           <span class="docs-label">Read doc page</span>
-          <a class="doc-link" href="./stability/#honest-ceiling">Stability → Honest ceiling ↗</a>
+          <a class="doc-link" href="./stability/#known-boundary">Stability → Known boundary ↗</a>
           <a class="doc-link" href="./known-limitations/">Known limitations ↗</a>
         </div>
       </div>
@@ -818,7 +818,7 @@ input[type="range"] { accent-color: var(--accent); }
               <text x="28" y="344" font-size="12.5" font-weight="600">Multi-Port &amp; Confinement Enforcement Stack (one WIT contract · baseagent-trace/v1)</text>
               <text x="28" y="366" class="w-sub">Layer A: Endo.js / SES (closures + lockdown + harden + Compartment) · Layer B: WASM / Wasmtime 48 (instance isolation)</text>
               <text x="28" y="384" class="w-sub">Rust (ports/rust): compile-time ownership + Result reach · Python: object graph · Layer C: Linux OS confine-run.sh</text>
-              <text x="28" y="402" class="w-badge">CLICK TO COMPARE ENFORCEMENT BOUNDARIES &amp; HONEST CEILING</text>
+              <text x="28" y="402" class="w-badge">CLICK TO COMPARE ENFORCEMENT BOUNDARIES &amp; KNOWN BOUNDARY</text>
             </g>
           </svg>
         </div>
@@ -998,7 +998,7 @@ input[type="range"] { accent-color: var(--accent); }
     <div id="why-subtabs" class="why-subtabs" role="tablist" aria-label="Why baseAgent sections">
       <button type="button" role="tab" id="why-st-modes" data-subtab="modes" aria-controls="why-panel-modes" aria-selected="true" tabindex="0"><span class="why-sub-num">01</span> Failure Modes (5)</button>
       <button type="button" role="tab" id="why-st-catalog" data-subtab="catalog" aria-controls="why-panel-catalog" aria-selected="false" tabindex="-1"><span class="why-sub-num">02</span> Feature Explorer (42)</button>
-      <button type="button" role="tab" id="why-st-ceiling" data-subtab="ceiling" aria-controls="why-panel-ceiling" aria-selected="false" tabindex="-1"><span class="why-sub-num">03</span> Honest Ceiling (9 limits, 5 risks)</button>
+      <button type="button" role="tab" id="why-st-ceiling" data-subtab="ceiling" aria-controls="why-panel-ceiling" aria-selected="false" tabindex="-1"><span class="why-sub-num">03</span> Known Boundary (9 limits, 5 risks)</button>
     </div>
 
     <!-- Sub-panel 1: Failure Modes diagnostic workbench -->
@@ -1049,7 +1049,7 @@ input[type="range"] { accent-color: var(--accent); }
       </details>
     </div>
 
-    <!-- Sub-panel 3: Honest Ceiling workbench -->
+    <!-- Sub-panel 3: Known Boundary workbench -->
     <div id="why-panel-ceiling" role="tabpanel" aria-labelledby="why-st-ceiling" hidden>
       <div id="why-ceil-filters" class="why-ceil-bar" role="group" aria-label="Filter known limits by failure mode"></div>
       <div class="why-ceil-grid">

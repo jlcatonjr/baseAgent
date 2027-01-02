@@ -66,7 +66,7 @@ model granted it. This page shows how the pieces fit, where each rule is enforce
 
 | Layer | What holds the line | Strength |
 |---|---|---|
-| Python core and models | The object graph: an agent holds no reference it was not given | Discipline plus trust: reflection can reach around it ([Stability](stability.md), "Honest ceiling") |
+| Python core and models | The object graph: an agent holds no reference it was not given | Discipline plus trust: reflection can reach around it ([Stability](stability.md), "Known boundary") |
 | Endo.js core | Capabilities are closures, `harden()`ed once SES `lockdown()` has run; unhardened if SES fails to load | Closure state is unreachable by reflection; the confinement boundary for an agent is an SES `Compartment` (Layer A) ([Security model](security-model.md)) |
 | Other ports (C, C++, Rust, Julia) | Each checks moves and reach in its own idiom | Rust: a `Result` the caller must handle; C++ and Julia: exceptions; C: return codes, an API contract only ([Ports](ports.md)) |
 | WebAssembly hosts | The host checks every request a guest makes | Host-side validation; isolation is the WebAssembly sandbox's (V8; shown under wasmtime 48) ([Security model](security-model.md)) |

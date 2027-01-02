@@ -65,7 +65,7 @@ def test_authorized_request_flows_through_the_whole_stack():
     ask = gw.handle("cred-1", "tenantA", "agentA", "hello world")
     assert ask.is_ok                                   # gateway→mt→app-host→broker→adapter→transport
     assert transport.calls == [("https://llm.test/v1", "hello world", FAKE_SECRET)]  # secret reached wire
-    # the adapter holds NO credential slot — the secret was per-call, never parked (honest ceiling)
+    # the adapter holds NO credential slot — the secret was per-call, never parked (known boundary)
     assert not hasattr(adapter, "_credential") and "_credential" not in getattr(adapter, "__slots__", ())
 
 

@@ -15,7 +15,7 @@
 // (authority root) is model-owned and defined HERE, never in the core. The firm-view is a HARDENED
 // closure — `registry`+`owner` are captured and unreachable by reflection (SES: census._registry is
 // undefined from outside), so this is the strongest POLA of any port (a runtime boundary, not just
-// discipline). Honest ceiling: the SES boundary needs `npm i ses` (operator-OOB); `node` validates
+// discipline). Known boundary: the SES boundary needs `npm i ses` (operator-OOB); `node` validates
 // the model logic + the closure-capture discipline.
 
 import { Agent, Model, RandomActivation, Trace, maybeHarden } from "../core/index.mjs";

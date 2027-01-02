@@ -3,8 +3,8 @@
 The runnable *logic* of baseAgent's augmented/confined tier, built ON the frozen public core
 (`baseagent/`) without modifying it — which is itself the proof of doc-01 T-A4 (an agent is
 augmented by adding one capability, never by changing the base class). The OS/WASM confinement
-layers (B/C) that make the mediation *unforgeable* are operator-OOB; see `manager.py`'s honest
-ceiling and `README.md`.
+layers (B/C) that make the mediation *unforgeable* are operator-OOB; see `manager.py`'s known
+boundary and `README.md`.
 """
 from .manager import Ask, AskError, CapabilityManager, ModelAccess, ModelBackend
 from .caveat import (

@@ -1,7 +1,7 @@
 """Acceptance gates for the production-shaped SecretProviders (serve/secrets_providers.py, OP2 / A2).
 
 These prove the Vault and systemd-creds providers' cooperative-path behaviour — inject, fail-closed,
-rotation, revocation — AND, per the serve/ convention, their honest ceiling: the mandated
+rotation, revocation — AND, per the serve/ convention, their known boundary: the mandated
 reflection-bypass test shows the secret IS reachable in-process, so nothing here implies an address-space
 guarantee the app tier cannot provide (that is W8 / OP4, operator-OOB, ABSENT in-session).
 
@@ -184,7 +184,7 @@ def test_systemd_creds_empty_file_fails_closed(tmp_path):
 
 # == MANDATED BYPASS / NEGATIVE TEST — the providers are NOT a boundary in-process ==================
 def test_secret_is_reachable_by_reflection():
-    """The honest ceiling: a secret resolved through a production-shaped provider is STILL in the agent's
+    """The known boundary: a secret resolved through a production-shaped provider is STILL in the agent's
     address space. An in-process adversary reaches it by reflection through the broker, the provider, the
     fake transport's store, and the backend — none of which the app tier can prevent. Address-space
     exclusion (W8) needs Layers B/C (per-tenant WASM/OS, OP4), ABSENT here. This provider is

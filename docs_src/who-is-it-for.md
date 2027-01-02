@@ -113,7 +113,7 @@ confinement layer the operator builds: an SES compartment, a WebAssembly compone
 2. [Architecture](architecture.md)
 3. [The augmented tier](augmented-tier.md)
 4. [Ports](ports.md): where each language enforces least authority
-5. [Stability → Honest ceiling](stability.md#honest-ceiling) and [Known limitations](known-limitations.md)
+5. [Stability → Known boundary](stability.md#known-boundary) and [Known limitations](known-limitations.md)
 
 ## Contributing { #contributing }
 
@@ -136,7 +136,7 @@ baseAgent has two uses, and the safety properties of one do not carry over to th
 | Status | Built and tested | Built: the logic tier (`augment/`: mediation, caveats) and the application tier (`serve/`: persistence, egress mediation, budgets, an audit ledger; from a checkout only, not covered by the public surface). The enforcing runtime is the operator's build |
 <!-- source: docs/modeling-vs-production.md:14, :41-45; STABILITY.md:100 (serve/ not packaged, not covered) -->
 
-**For modelling with trusted agents,** use it as it is. The honest ceiling does not matter there: "in Python, POLA here
+**For modelling with trusted agents,** use it as it is. The known boundary does not matter there: "in Python, POLA here
 is **discipline plus trust, not a runtime boundary**", and that is acceptable when you wrote the agents.
 <!-- source: STABILITY.md:144-145; docs/modeling-vs-production.md:26-29 -->
 

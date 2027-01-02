@@ -32,7 +32,7 @@ and CANNOT reach the model — it acts only through the handle it was granted. T
 book) and the `MarketHandle` capability are defined HERE, not in `baseagent/`, so this example never
 edits the frozen core (avoids conflicts with sibling model builders).
 
-Honest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —
+Known boundary (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —
 plain agents are trusted modeler code. Nothing here claims otherwise.
 
 Script mode (experimental since 1.2): `ZIMarketModel(..., llm_prompt="script", llm_script={...})` hands each LLM

@@ -54,7 +54,7 @@ The mode, and the ses version when used, are written to stderr. The outputs are 
   - All 44,000 runs and 132 streams passed, with 0 mismatches, in 105 s on 16 shards.
   - The market handle and RNG objects are frozen, and assigning a method throws. `Array.prototype` is frozen.
 - **Under the harness.** The harness runs `--no-ses`, so plain Node.
-- **Honest ceiling.** Plain Node gives POLA by closure capture plus discipline; its intrinsics are not frozen.
+- **Known boundary.** Plain Node gives POLA by closure capture plus discipline; its intrinsics are not frozen.
   SES-on-StarlingMonkey (the Wasm packaging route) is not attempted here.
 
 ## Authority

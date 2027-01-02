@@ -84,7 +84,7 @@ def test_replaced_swaps_only_held_names():
         assert "'rng'" in str(e) and "augmented()" in str(e)
 
 
-def test_honest_ceiling_pola_is_discipline_not_boundary():
+def test_known_boundary_pola_is_discipline_not_boundary():
     """Doc 01 §2: in Python, plain-agent POLA rests on discipline+trust, NOT a runtime boundary.
     We DEMONSTRATE the non-guarantee: a hostile agent can reach past its endowment via reflection.
     The framework does not claim to catch this — plain agents are trusted; the augmented tier gets
@@ -100,5 +100,5 @@ if __name__ == "__main__":
     test_runs_and_is_deterministic()
     test_pola_unendowed_capability_raises()
     test_augmentation_is_a_monotonic_grant()
-    test_honest_ceiling_pola_is_discipline_not_boundary()
-    print("core: 4/4 tests PASS (runnable, deterministic, POLA-by-name, augmentation, honest-ceiling)")
+    test_known_boundary_pola_is_discipline_not_boundary()
+    print("core: 4/4 tests PASS (runnable, deterministic, POLA-by-name, augmentation, known-boundary)")

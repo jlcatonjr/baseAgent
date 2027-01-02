@@ -809,7 +809,7 @@ try {
       }
       if (fids.length !== 42) fail(W, `${fids.length} features listed`);
     });
-    await step(pg, o.log, `${W}: honest ceiling and its filter`, async () => {
+    await step(pg, o.log, `${W}: known boundary and its filter`, async () => {
       await pg.evaluate(() => { location.hash = "#/why?tab=ceiling"; }); await pg.waitForTimeout(150);
       const n = await pg.$$eval("#why-res-list > [id^='why-res-R-']", (e) => e.length);
       const r = await pg.$$eval("#why-op-risks > li", (e) => e.length);

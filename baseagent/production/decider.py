@@ -553,7 +553,7 @@ class SealView:
     """The production layer's view of a sealed backend in endowment custody: what it asks of the seal itself (the digests
     assert_session checks, the run seed, the call identity, the pinned endpoint, whether it is Jev), and no `answer`.
     The client holding it can bind the seal but cannot call the model; only the traders' handles can. Discipline, not a
-    runtime boundary (augment/manager.py's honest ceiling): the view keeps the backend in a private slot."""
+    runtime boundary (augment/manager.py's known boundary): the view keeps the backend in a private slot."""
     __slots__ = ('_b', 'is_jev')
 
     def __init__(self, backend):

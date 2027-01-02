@@ -58,7 +58,7 @@ non-"none" treatment for a plain `LLMTrader` (which would never read the views) 
 Institutions: the history is read from the public event log, which the ``"harness"`` and ``"kevin_cda"``
 institutions publish; the ``"call"`` market publishes no events, so its histories are empty.
 
-Honest ceiling (as `baseagent/capability.py` states): in Python these views are discipline, not a runtime
+Known boundary (as `baseagent/capability.py` states): in Python these views are discipline, not a runtime
 boundary. Each view's public methods return only public data or data about the holder itself; the underlying
 market and schedule remain reachable through private attributes. A real boundary is the WASM or SES tier.
 

@@ -1,7 +1,7 @@
 // why-view.mjs — Interactive 3-tab "Why baseAgent" workbench for the unified Obsidian Signal landing app.
 // Tab 1: Failure Modes (FM-1..FM-5 -> C-1..C-5) with inline feature preview
 // Tab 2: Feature Explorer (42 features, 8 domains) master-detail split pane
-// Tab 3: Honest Ceiling (9 known limits, 5 operational risks) with cluster filter
+// Tab 3: Known Boundary (9 limits, 5 operational risks) with cluster filter
 // Zero network, zero external dependencies, SES-safe.
 
 import {
@@ -473,7 +473,7 @@ export function mountWhyView({ $, $$, esc, onJumpApi, onJumpModel, onJumpView })
     if ($("#why-table-details")?.open) renderTableTwin(list);
   }
 
-  // ---- Tab 3: Honest Ceiling (known limits + operational risks) ----
+  // ---- Tab 3: Known Boundary (limits + operational risks) ----
   function renderCeiling() {
     const bar = $("#why-ceil-filters");
     const opts = [{ id: "all", label: `All (${LIMITS.length})` }, ...CLUSTERS.map((c) => ({ id: c.id, label: `${c.id} (${c.limits.length})` }))];

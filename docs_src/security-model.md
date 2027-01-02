@@ -38,7 +38,7 @@ caretaker pattern Miller (2006) describes (§9.3).
 ## The confinement layers
 
 The library's checks are logic; what makes them unforgeable is a layer around the agent, named as in the capability
-architecture (`augment/README.md`, "Honest ceiling"):
+architecture (`augment/README.md`, "Known boundary"):
 
 - **Layer A**: the agent as an SES `Compartment` (Endo.js), with no ambient authority.
 - **Layer B**: the agent's code as a WebAssembly component; the backend is not in its instance.
@@ -49,9 +49,9 @@ A plain agent needs none of them; an augmented agent whose model may be adversar
 ## What it does not protect against
 
 - **Code in the same Python process.** In Python, least authority is discipline plus trust: a test shows reflection
-  reaching a handle's backend (`tests/test_augment.py`, `test_honest_ceiling_reflection_can_reach_backend_in_python`).
+  reaching a handle's backend (`tests/test_augment.py`, `test_known_boundary_reflection_can_reach_backend_in_python`).
   The boundary that makes the backend unreachable is outside the library: an SES compartment, a WebAssembly component,
-  or an OS sandbox around the process (`augment/README.md`, "Honest ceiling"; [Stability](stability.md)).
+  or an OS sandbox around the process (`augment/README.md`, "Known boundary"; [Stability](stability.md)).
 - **Plain agents are not confined.** A plain agent holds no LLM capability, so nothing mediates it: that is what
   keeps it fast. Its limit is its endowment, not a sandbox.
 - **Side channels and resources.** Timing, memory and CPU exhaustion are not part of the capability rules.

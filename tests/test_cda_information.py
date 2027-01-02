@@ -4,7 +4,7 @@ Treatment grammar, placebo (no perturbation), manipulation check (scripted backe
 retention, golden prompt fragments, the silent-null-treatment guard, and end-to-end runs of `InformedLLMTrader`
 inside `CDAMarketModel`'s LLM tier. Zero spend: every backend is a scripted stub.
 
-Honest ceiling: Python confinement is discipline, not a runtime boundary (`baseagent/capability.py`). The
+Known boundary: Python confinement is discipline, not a runtime boundary (`baseagent/capability.py`). The
 authority-surface test checks what the views' PUBLIC methods return; the market and schedule stay reachable
 through private attributes, and a real boundary is the WASM or SES tier.
 """

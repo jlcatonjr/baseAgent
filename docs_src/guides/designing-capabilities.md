@@ -9,7 +9,7 @@ shows four patterns the model can define, how to narrow one, and how to test tha
 Subclass [`Capability`](../api-reference/baseagent.md#capability), give it `__slots__` and private fields, and expose
 one method per thing the agent needs to do. The base class has no methods: a capability grants exactly what its own
 methods expose. In Python, private fields are discipline, not a boundary; see
-[the honest ceiling](../concepts.md#the-honest-ceiling).
+[the known boundary](../concepts.md#the-known-boundary).
 
 ## The census pattern: counts, not neighbours
 

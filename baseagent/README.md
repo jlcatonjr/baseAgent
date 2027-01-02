@@ -42,7 +42,7 @@ whole world) and each reproducing its textbook emergent result:
 `experiments/agenticcapital_production/`) are aliases of the same modules (`baseagent/_alias.py`); `models/` keeps no
 `__init__.py` (PEP 420; `STABILITY.md`).
 
-## Honest ceiling (doc 01 §2 / §8)
+## Known boundary (doc 01 §2 / §8)
 
 In Python, plain-agent POLA is **discipline + trust, not a runtime boundary**: a hostile agent could
 reflect past its endowment (`gc`, `__closure__`, private slots). The framework does **not** claim to

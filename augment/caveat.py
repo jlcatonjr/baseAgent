@@ -19,7 +19,7 @@ Realized here, validatable in-session:
     outside the fragment is ever evaluated, doc 13 §6.1).
   * **Call-time revocation** by token id (a revocation set read on every call, doc 06).
 
-NOT realized here (operator-OOB, the honest ceiling — docs 07 §8 / 13):
+NOT realized here (operator-OOB, the known boundary — docs 07 §8 / 13):
   * **This authors NO Datalog engine and NO policy language.** It is a pinned finite check-set, not
     a general evaluator. The real system pins a *decidable fragment of Datalog* inside the existing
     `biscuit-auth` evaluator (author none) — that dependency is a network install the sandbox blocks.

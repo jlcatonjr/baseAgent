@@ -9,7 +9,7 @@ A trader endowed with a `ShoutFeed` may (a) subscribe one listener, which the ma
 public `ShoutEvent`, and (b) read the public event log. It cannot submit orders (that is `MarketHandle`), read
 the model-side quote or trade records, or learn any trader's identity or valuation: `ShoutEvent` carries none.
 
-Honest ceiling (as `baseagent/capability.py` states): in Python this is discipline, not a runtime boundary; the
+Known boundary (as `baseagent/capability.py` states): in Python this is discipline, not a runtime boundary; the
 underlying object is reachable through private attributes.
 
 ## Public names
