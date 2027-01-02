@@ -20,7 +20,7 @@ It realizes the **enforcement site and its policy**, in-process, validatable in-
   * **Confused-deputy safety.** A handle is bound to one `agent_id`; agent B's handle cannot spend
     agent A's budget or borrow A's authority — the manager attributes every call to the bound id.
 
-HONEST CEILING (doc 01 §2 / §8, doc 03 Layers B/C — the part that is OPERATOR-OOB here):
+KNOWN BOUNDARY (doc 01 §2 / §8, doc 03 Layers B/C — the part that is OPERATOR-OOB here):
 In Python this mediation is **discipline + policy, not a runtime boundary**. The handle keeps the
 manager in a private slot, but reflection (`gc`, `object.__getattribute__`) could still reach
 `handle._manager._backend`. The *real* boundary — where the agent's code runs in a separate WASM

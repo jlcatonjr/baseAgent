@@ -93,7 +93,7 @@ Nothing runs in this view: the browser does no bus I/O.
 ## Why baseAgent
 
 An interactive, audited catalog of all 42 baseAgent features across 8 architectural domains, paired with a failure-mode
-diagnostic (`FM-1`–`FM-5` → positioning clusters `C-1`–`C-5`) and an honest-ceiling table of known limits (`R-1`–`R-9`). Filter
+diagnostic (`FM-1`–`FM-5` → positioning clusters `C-1`–`C-5`) and a known-boundary table of limits (`R-1`–`R-9`). Filter
 features by domain, cluster, search term, and canonical stability tier (`Public / SemVer`, `Experimental`,
 `Outside SemVer`, `Internal / Not covered`, `Repository / Operator`), and jump directly into the corresponding symbols
 in the API browser, the Endowments lab, the live Models view, or the Message Bus view. Nothing runs in this view.

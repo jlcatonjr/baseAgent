@@ -19,7 +19,7 @@ export const BASE_CONFIG = Object.freeze({
   repoUrl: "https://github.com/jlcatonjr/baseAgent"
 });
 
-export const HONEST_CEILING_TEXT =
+export const KNOWN_BOUNDARY_TEXT =
   "In Python, least authority is enforced by object-graph logic rather than a runtime boundary, and a test shipped in the repository demonstrates how reflection can reach around it. When a model mixes plain and LLM-augmented agents, every LocaleView must be minted with expose= so that a plain agent cannot reach an LLM handle through a neighbor (a requirement beside any LLM capability since 1.1, and the default in 2.0). Rule-based runs reproduce from a seed within a single port and Python minor version, whereas LLM runs can be re-executed under their runbook but do not replay to a trace hash. Across language ports, hash-for-hash stream equivalence is verified only for the v15 continuous double-auction market across five native ports and a WASI build.";
 
 export const GLOSSARY = {
@@ -88,7 +88,7 @@ export const WASM_RECALL_QUIZ = {
       id: "b",
       label: "Python's __slots__ prevents reflection within the host process",
       correct: false,
-      feedback: "Incorrect. Within a single Python process, reflection can reach around __slots__, as demonstrated by `test_honest_ceiling_reflection_can_reach_backend_in_python`. Runtime isolation against untrusted code requires an external boundary such as SES (Layer A), a WebAssembly component host (Layer B), or an operating-system sandbox (Layer C)."
+      feedback: "Incorrect. Within a single Python process, reflection can reach around __slots__, as demonstrated by `test_known_boundary_reflection_can_reach_backend_in_python`. Runtime isolation against untrusted code requires an external boundary such as SES (Layer A), a WebAssembly component host (Layer B), or an operating-system sandbox (Layer C)."
     },
     {
       id: "c",
@@ -202,7 +202,7 @@ export const WASM_NODES = {
     tip: "Single mediation site holding the LLM backend. Mints per-agent ModelAccess handles with budgets, narrowing CaveatSets, and fail-closed revocation.",
     detail: "An augmented agent never holds `ModelBackend`—only a `ModelAccess` caretaker handle bound to its own agent id and spend budget. One agent's handle cannot spend another's (confused-deputy safe). `CaveatSet` restrictions (`max_calls`, `max_prompt_len`, `deny_substring`, `expires_after_tick`) only narrow authority, and `revoke()` fails closed on the next call.",
     protocols: ["augment.CapabilityManager", "ModelAccess", "CaveatSet", "Call-time revocation"],
-    ceiling: "In a single Python process without Layer A/B/C confinement, reflection can reach a handle's backend (`test_honest_ceiling_reflection_can_reach_backend_in_python`).",
+    ceiling: "In a single Python process without Layer A/B/C confinement, reflection can reach a handle's backend (`test_known_boundary_reflection_can_reach_backend_in_python`).",
     related: ["wasm", "guest", "tools", "endowment"],
     explore: [
       { label: "Inspect CapabilityManager API", action: "api:CapabilityManager" },
@@ -237,7 +237,7 @@ export const WASM_NODES = {
     explore: [
       { label: "Ports comparison", href: "./ports/" },
       { label: "Porting guide", href: "./guides/porting/" },
-      { label: "Stability & Honest Ceiling", href: "./stability/#honest-ceiling" }
+      { label: "Stability & Known Boundary", href: "./stability/#known-boundary" }
     ]
   }
 };
@@ -721,7 +721,7 @@ export const DOCS_NAV = [
   { group: "Reference & Project", items: [
     { label: "Full API Reference (MkDocs)", href: "./api-reference/", desc: "Static multi-page reference covering all 22 versioned public modules." },
     { label: "Glossary, WIT, CLI & Schemas", href: "./reference/glossary/", desc: "Terminology definitions, command-line verification tools, the script-card contract, and JSON trace schemas." },
-    { label: "Stability & Honest Ceiling", href: "./stability/", desc: "Semantic-versioning commitments, deprecation policy, and the boundary between architectural logic and runtime sandboxing." },
+    { label: "Stability & Known Boundary", href: "./stability/", desc: "Semantic-versioning commitments, deprecation policy, and the boundary between architectural logic and runtime sandboxing." },
     { label: "Known limitations", href: "./known-limitations/", desc: "Details on Python reflection, LocaleView neighbor facets, and Linux-only verification of the OS sandbox wrapper." },
     { label: "Classic Explorer", href: "./explorer/index.html", desc: "Standalone four-view Endo.js simulation explorer preserved at its original route." },
   ]}
@@ -809,7 +809,7 @@ a1.cap("grid"); // -> throws CapabilityError`,
       { label: "Open Endowments Lab", action: "view:endowments" },
       { label: "Security model", href: "./security-model/" },
       { label: "Security researchers path", href: "./who-is-it-for/#security" },
-      { label: "Stability & Honest Ceiling", href: "./stability/#honest-ceiling" },
+      { label: "Stability & Known Boundary", href: "./stability/#known-boundary" },
     ]
   }
 };

@@ -650,14 +650,14 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "00600eb257706fd5eb1b7bc5c6309cc78e60a91d84abadcb957ca178994670b7",
+  "inputs_sha256": "24dd727f3e2ce08f4977becefc572b0777a46df5a17ab46e17540ddce4a5d8b3",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
  "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.12.7",
+  "python": "3.13.16",
   "runs": [
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=120,seed=1,exchange=True)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=150,seed=2,exchange=True,reproduction=True)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"

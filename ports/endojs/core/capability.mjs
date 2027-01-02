@@ -12,7 +12,7 @@
 // There is no ambient registry and no `model` back-reference — capabilities flow strictly downward
 // from the model (the authority root) to each agent.
 //
-// HONEST CEILING (doc 01 §2/§8): closure capture protects each capability's *own* internals, but the
+// KNOWN BOUNDARY (doc 01 §2/§8): closure capture protects each capability's *own* internals, but the
 // grant-only discipline across the whole realm (no prototype pollution, no ambient globals) is only
 // a RUNTIME guarantee under SES lockdown() (core/harden.mjs). On the plain-node path it is
 // discipline + closure capture, not the SES boundary. Plain agents are trusted modeler code.

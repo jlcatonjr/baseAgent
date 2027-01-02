@@ -1,6 +1,6 @@
 """Acceptance gates for serve/deploy/alert_binding.py (RB2 / A6 — reference AlertBinder).
 
-These prove the reference behaviour AND its honest ceiling: the binder subscribes OP5's `AlertRule`
+These prove the reference behaviour AND its known boundary: the binder subscribes OP5's `AlertRule`
 DEFINITIONS (imported from `serve.telemetry`, never redefined here) onto an INJECTED fake telemetry
 stream and fires alerts to an INJECTED fake sink. It fires when a rule's windowed peak meets threshold,
 stays silent below threshold, respects the window boundary, and is fail-closed on an unknown signal or a

@@ -4,6 +4,19 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. Release `1.4.0`
 is the first public release of baseAgent.
 
+## [1.4.4] - 2027-01-02
+
+Patch release of baseAgent (`1.4.4`) on the `1.4` line: wording only, no behaviour change.
+
+### Changed
+- **Wording: "Known boundary"**: the section that states what least authority does not guarantee (in Python it is
+  discipline plus trust, not a runtime boundary) is now called "Known boundary" everywhere: the Stability, Concepts,
+  Security model, Known limitations, Who it is for and landing pages, the classic explorer's Why view, the API
+  reference (from the docstrings it is built from), the Endo.js port, and test docstrings. Its anchors are now
+  `#known-boundary` (Stability) and `#the-known-boundary` (Concepts), and every link was updated; two tests were
+  renamed to match (`test_known_boundary_reflection_can_reach_backend_in_python`,
+  `test_known_boundary_pola_is_discipline_not_boundary`).
+
 ## [1.4.3] - 2027-01-01
 
 Patch release of baseAgent (`1.4.3`) on the `1.4` line, adding the Why baseAgent view, merging the classic

@@ -1,7 +1,7 @@
 // Production controller for the unified baseAgent landing page (docs_src/landing/controller.mjs).
 
 import {
-  ENGINES, ENGINE_ORDER, describeEndowment, DOCS_NAV, AUDIENCES, GLOSSARY, HONEST_CEILING_TEXT, BASE_CONFIG,
+  ENGINES, ENGINE_ORDER, describeEndowment, DOCS_NAV, AUDIENCES, GLOSSARY, KNOWN_BOUNDARY_TEXT, BASE_CONFIG,
   WASM_SCENARIOS, WASM_NODES, WASM_WALKTHROUGH, WASM_RECALL_QUIZ, MODEL_BIBLIOGRAPHIES, BIB_STANDARDS,
   loadApiData, realmStatus, esc, fmtNum, agentAtCell, describeCellAt,
   createSandboxAgent, augmentSandboxAgent, peekEndowment, reachCapability,
@@ -34,7 +34,7 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
   }
 
   const ceilingEl = $("#a-ceiling-text");
-  if (ceilingEl) ceilingEl.textContent = HONEST_CEILING_TEXT;
+  if (ceilingEl) ceilingEl.textContent = KNOWN_BOUNDARY_TEXT;
   const realmEl = $("#realm-pill");
   if (realmEl) realmEl.textContent = realmStatus();
 

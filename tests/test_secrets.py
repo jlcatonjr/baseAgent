@@ -1,7 +1,7 @@
 """Acceptance gates for the app-tier secrets broker (serve/secrets.py, OP2 / A2 reference).
 
-These prove the broker's cooperative-path behaviour AND — per the serve/ convention — its honest
-ceiling: the mandated reflection-bypass test shows the secret IS reachable in-process, so nothing here
+These prove the broker's cooperative-path behaviour AND — per the serve/ convention — its known
+boundary: the mandated reflection-bypass test shows the secret IS reachable in-process, so nothing here
 implies an address-space guarantee the app tier cannot provide. No credential-shaped literal is
 committed; fake secrets are built at runtime.
 """
@@ -121,7 +121,7 @@ def test_no_auth_hook_fails_closed(monkeypatch):
 
 # == MANDATED BYPASS / NEGATIVE TEST — the broker is NOT a boundary in-process ======================
 def test_secret_is_reachable_by_reflection(monkeypatch):
-    """The honest ceiling: a secret resolved into this process is in the agent's address space. An
+    """The known boundary: a secret resolved into this process is in the agent's address space. An
     in-process adversary reaches it by reflection through the broker/provider — the broker prevents
     accidental logging, not an attacker. Address-space exclusion (W8) needs Layers B/C, ABSENT here.
     Mirrors tests/test_serve.py::test_egress_is_bypassable_by_reflection."""
@@ -152,7 +152,7 @@ def test_auth_path_passes_secret_per_call_no_shared_state(monkeypatch):
 
 
 def test_set_credential_fallback_shares_mutable_state(monkeypatch):
-    """Honest-ceiling demonstration (finding #2): the set_credential fallback stores the credential on
+    """Known-boundary demonstration (finding #2): the set_credential fallback stores the credential on
     the SHARED inner, so a later different-secret call overwrites it. Under concurrency this is a TOCTOU
     credential-bleed; the safe path is `auth` (above) or `require_auth`."""
     monkeypatch.setenv("SECRET_a", "AAA"); monkeypatch.setenv("SECRET_b", "BBB")

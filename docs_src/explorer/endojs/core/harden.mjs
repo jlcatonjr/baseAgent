@@ -7,7 +7,7 @@
 // plain-node path there is no SES, so `globalThis.harden` is undefined and this shim is the
 // IDENTITY function.
 //
-// HONEST CEILING (doc 01 §2, doc 05 §F2/F3): on the plain-node path POLA rests on JS *closure
+// KNOWN BOUNDARY (doc 01 §2, doc 05 §F2/F3): on the plain-node path POLA rests on JS *closure
 // capture* (a capability's private state lives in a closure variable that no reflection can reach —
 // genuinely stronger than Python's slot sealing, which `gc`/`__dict__` can still pierce) PLUS
 // language discipline. It is NOT the SES runtime boundary: without lockdown() the shared

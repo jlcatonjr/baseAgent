@@ -50,7 +50,7 @@ inside the existing `biscuit-auth` evaluator (a network install the sandbox bloc
 rule-free, which is *not* the termination proof over the pinned Datalog fragment with rules
 (doc 13 §6.1), the actual open obligation.
 
-## Honest ceiling — what is real here, and what is operator-OOB
+## Known boundary — what is real here, and what is operator-OOB
 
 **Real and validated in-session:** the enforcement *logic and policy* every confinement layer must
 run at the site — mediation ordering, call-time revocation, budget, fail-closed defaults,

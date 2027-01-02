@@ -18,7 +18,7 @@ The three gates (a claim that "an LLM tier reproduced a result" must pass all th
                  recognition but not a generic optimizer's priors, so an "informed by understanding"
                  claim must out-perform a competent blind optimizer, not merely random variation).
 
-Honest ceiling: passing all three is NECESSARY, NOT SUFFICIENT — it drives residual doubt to human
+Known boundary: passing all three is NECESSARY, NOT SUFFICIENT — it drives residual doubt to human
 review, it does not prove a mechanism valid. Fail-closed doctrine: an unmet gate blocks the claim.
 """
 from __future__ import annotations

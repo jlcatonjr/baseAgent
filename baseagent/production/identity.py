@@ -421,7 +421,7 @@ def require_verified_v02(code_id, recompute, declared_commit=None, declared_whee
 # A local commit is not proof of the operator's approval (any agent can commit locally; @security, T5-1 review), so the
 # artifact must also show its provenance (approval_provenance), one of:
 #   * origin/main: the last commit that touched it is an ancestor of origin/main and the file there is the same blob
-#     (it reached main by the reviewed merge path). Honest ceiling: origin/main is a local ref, refreshed by `git fetch`;
+#     (it reached main by the reviewed merge path). Known boundary: origin/main is a local ref, refreshed by `git fetch`;
 #     whoever can rewrite the local repository can move it, as with the checkout itself (STABILITY.md);
 #   * signature: Jim's Ed25519 signature (`signature`: {"scheme": "ed25519", "key_id", "value": base64}) over the
 #     canonical JSON of the record without `signature`, verified against a verify key that the configuration names and

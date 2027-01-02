@@ -132,7 +132,7 @@ def test_tenants_have_separate_budgets():
 # == MANDATED BYPASS / NEGATIVE TESTS — the controls are NOT a boundary in-process ==================
 def test_egress_is_bypassable_by_reflection():
     """The app-tier egress filter blocks a secret on the cooperative path — but an in-process agent can
-    reach the raw backend by reflection and egress the same secret freely. This is the honest ceiling:
+    reach the raw backend by reflection and egress the same secret freely. This is the known boundary:
     serve/ is not a network boundary. Mirrors test_augment.py's reflection-reaches-backend test."""
     be = EchoBackend()
     h = AppTierHost(be)

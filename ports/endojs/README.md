@@ -73,7 +73,7 @@ Component packaging route additionally needs the SES no-eval precompiled path
 - **`harden()` where SES is present.** `core/harden.mjs`'s `maybeHarden` is the identity on the
   plain-node path and the real SES `harden` under lockdown — the same core source runs both ways.
 
-### Honest ceiling
+### Known boundary
 
 - **Plain-node POLA is discipline + closure capture, NOT the SES runtime boundary.** Closure capture
   protects each capability's *own* state, but without `lockdown()` the shared intrinsics/prototypes

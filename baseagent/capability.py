@@ -5,7 +5,7 @@ capabilities the model chose to grant it — and it can reach *only* what that e
 is no global registry, no ambient `model` back-reference; authority is exactly the closure of the
 endowment (doc 01 §2, §3).
 
-HONEST CEILING (doc 01 §2, made concrete here): in Python this POLA is **discipline + trust, not a
+KNOWN BOUNDARY (doc 01 §2, made concrete here): in Python this POLA is **discipline + trust, not a
 runtime boundary**. A hostile or buggy agent could reach past its endowment via reflection
 (`gc`, `__closure__`, module globals). The framework does *not* claim to catch that — plain agents
 are trusted (modeler-authored) code, which is exactly why the *augmented* (untrusted LLM) tier gets

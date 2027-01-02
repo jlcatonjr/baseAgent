@@ -7,7 +7,7 @@
 //  DOCUMENTED SES layer; the validated path is ./run.mjs (plain node, no SES).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 //
-// WHAT SES ADDS OVER THE PLAIN-NODE PATH (doc 05 §F2, doc 01 §2 honest-ceiling):
+// WHAT SES ADDS OVER THE PLAIN-NODE PATH (doc 05 §F2, doc 01 §2 known-boundary):
 //   * `lockdown()` freezes ALL shared intrinsics/prototypes of the realm → no prototype pollution,
 //     no monkey-patching Array/Object/Function out from under a capability. This is the runtime
 //     boundary the plain-node path LACKS: there, POLA is closure capture + language discipline only.

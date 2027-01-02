@@ -90,7 +90,7 @@ def test_confused_deputy_one_handle_cannot_spend_anothers_budget():
     assert m.remaining_budget("a") == 0
 
 
-def test_honest_ceiling_reflection_can_reach_backend_in_python():
+def test_known_boundary_reflection_can_reach_backend_in_python():
     """DEMONSTRATES the non-guarantee (doc 01 §8): in Python the handle is discipline, not a runtime
     boundary — reflection reaches the backend the layer stack (B/C, OOB) would put out of reach."""
     m = CapabilityManager(EchoBackend())

@@ -1,6 +1,6 @@
 """Acceptance gates for serve/telemetry.py (OP5 / A6 reference exporter + hooks + alert-rule defs).
 
-These prove the reference behaviour AND its honest ceiling: the exporter ships only what the durable
+These prove the reference behaviour AND its known boundary: the exporter ships only what the durable
 ledger recorded, once each, fail-closed on a sink failure; the OTel-shaped hooks are no-ops observed only
 by shape; the alert-rule defs are DATA validated by a fail-closed gate (RB2 binds them live, OOB). Nothing
 here is a live collector, and no test asserts a residual is closed. No secret-shaped literal is committed;

@@ -224,10 +224,10 @@ no runner opens a network connection or starts a subprocess; `drift --live` make
 
 `requires-python = ">=3.11"` (the lowest version verified).
 
-## Honest ceiling
+## Known boundary
 
-In Python, POLA here is **discipline plus trust, not a runtime boundary** (`augment/README.md`, "Honest
-ceiling"): an agent reaches only its endowment by construction of the object graph, but Python cannot stop code
+In Python, POLA here is **discipline plus trust, not a runtime boundary** (`augment/README.md`, "Known
+boundary"): an agent reaches only its endowment by construction of the object graph, but Python cannot stop code
 that chooses to reach around it. One known exception in the object graph itself: `LocaleView.neighbours()` returns
 neighbouring agent objects, whose `endowment` is a public attribute, so a holder of a raw `LocaleView` can reach their
 capabilities (within their own minted bounds) and replace their endowment. A view minted with `expose` (1.1) returns

@@ -41,7 +41,7 @@ reproduction-fitness / output-shaping vector. If a downstream consumer mis-trust
 that is the consumer's boundary to defend. Flagged so the GA/RL tier monitors it; not clamped away here
 because `temperature=0` is a legitimate setting.
 
-Honest ceiling. In Python the capability boundary is discipline, not unforgeability (see `augment/README`).
+Known boundary. In Python the capability boundary is discipline, not unforgeability (see `augment/README`).
 This module raises the bar it *can* raise — field-identity allowlisting and load-time schema validation —
 and leaves the unforgeable-boundary work to the SES/WASM/OS layer stack, exactly as the S1/S2/S10 tiers do.
 """

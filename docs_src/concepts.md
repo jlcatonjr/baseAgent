@@ -97,7 +97,7 @@ The Endo.js Schelling model grants a *census* that answers with same-kind and ot
 cells, the same-kind share at a candidate cell, and a move. Neighbour objects never reach the agent, and its moves are
 bounded by the locale it wraps. You can inspect that endowment in the [explorer](explorer/index.html#/models/schelling).
 
-## The honest ceiling
+## The known boundary
 
 In Python, POLA is **discipline plus trust, not a runtime boundary**. An agent reaches only its endowment by
 construction of the object graph, but Python cannot stop code that chooses to reach around it, for example through
