@@ -8,6 +8,7 @@ import {
   drawSpatialModel, bindSpatialKeyboard, modelLegendHtml, renderNonSpatialHtml,
   renderSparklineSvg, renderSeriesTableHtml, renderSymbolDetailHtml, parseExplorerHash
 } from "./runtime.mjs";
+import { mountWhyView, CLUSTERS as WHY_CLUSTERS } from "./why-view.mjs";
 
 export function mountLanding({ defaultTheme = "dark" } = {}) {
   const $ = (s) => document.querySelector(s);
@@ -39,10 +40,11 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
 
   const sim = { id: "schelling", params: {}, run: null, history: {}, selectedAid: 0, cursor: null, timer: null };
 
-  const VIEWS = ["overview", "models", "endowments", "api", "manuscripts"];
+  const VIEWS = ["overview", "why", "models", "endowments", "api", "manuscripts"];
   function showView(v, pushHash = true) {
     if (!VIEWS.includes(v)) v = "overview";
     VIEWS.forEach((id) => { const el = $(`#view-${id}`); if (el) el.hidden = id !== v; });
+    const pageH1 = $("#page-h1"); if (pageH1) pageH1.hidden = v === "overview";
     if ($("#viz-tip")) $("#viz-tip").hidden = true;
     $$(".mode-nav button").forEach((b) => {
       if (b.dataset.view === v) b.setAttribute("aria-current", "page");
@@ -59,6 +61,13 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
     if (h) h.focus({ preventScroll: true });
   }
   $$(".mode-nav button").forEach((b) => b.addEventListener("click", () => showView(b.dataset.view)));
+  // in-page jumps within Overview: a #fragment link would be read as a route, so these are buttons
+  $$("[data-scroll-to]").forEach((el) => el.addEventListener("click", () => {
+    const target = document.getElementById(el.dataset.scrollTo);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    const h = target.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }));
   $$("[data-go]").forEach((el) => el.addEventListener("click", (e) => {
     e.preventDefault();
     showView(el.dataset.go);
@@ -456,6 +465,11 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
     showView("api");
   }
   const baseCmdItems = [
+    { label: "Why baseAgent: Feature Catalog & LLM-ABM Positioning", tag: "why", run: () => showView("why") },
+    ...WHY_CLUSTERS.map((c) => ({
+      label: `${c.fmId} → ${c.id}: ${c.title}`, tag: "cluster",
+      run: () => { whyView.selectCluster(c.id); showView("why"); }
+    })),
     ...ENGINE_ORDER.map((id) => ({ label: `Model: ${ENGINES[id].label}`, tag: "model", run: () => { initModel(id); showView("models"); } })),
     { label: "Endowment & CapabilityError Lab", tag: "SES", run: () => showView("endowments") },
     { label: "Overview", tag: "home", run: () => showView("overview") },
@@ -955,10 +969,19 @@ export function mountLanding({ defaultTheme = "dark" } = {}) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bibBack && !bibBack.hidden) closeBibModal(); });
 
   // Boot & Sanitized Hash Deep-Link Hydration
+  const whyView = mountWhyView({
+    $, $$, esc,
+    onJumpApi: (q) => jumpToApiQuery(q),
+    onJumpModel: (id) => { initModel(id); showView("models"); },
+    onJumpView: (v) => showView(v),
+  });
   initModel("schelling");
   constructSandbox();
   function applyHash() {
     const h = parseExplorerHash("overview");
+    if (h.view === "why" && h.query) {
+      whyView.applyQuery(h.query);
+    }
     if (h.view === "models" && h.parts[1] && ENGINES[h.parts[1]]) {
       const paramDefs = Object.fromEntries(ENGINES[h.parts[1]].params.map((p) => [p.key, p]));
       const qp = {};

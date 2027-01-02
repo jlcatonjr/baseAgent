@@ -75,12 +75,6 @@ jobs:
       - name: Install the pinned mathagents package (the proofs extra)
         run: python -m pip install ".[proofs]"
 
-      - name: Cache the Lean toolchain
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
-        with:
-          path: ~/.elan/toolchains
-          key: elan-${{ runner.os }}-${{ hashFiles('Projects/AgenticCapital/lean/lean-toolchain') }}
-
       - name: Install elan (pinned, SHA-256-verified installer; same pin as mathAgents' install_lean.sh)
         run: |
           ELAN_TAG="v4.2.4"

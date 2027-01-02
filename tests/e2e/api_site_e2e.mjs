@@ -22,7 +22,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../..");
@@ -484,6 +484,126 @@ try {
     await page.click("#models-step");
     if ((await page.$$eval("#firm-table tbody tr", (r) => r.length)) < 1) fail("axtell", "no firm rows");
   });
+  // ================================================================================== 3b. Why baseAgent (explorer)
+  // The catalogue is ./why-data.mjs, shared with the landing page: 42 features, 5 clusters, 9 known limits, 5 risks.
+  const whyCounts = async () => page.evaluate(() => ({
+    text: document.getElementById("why-count").textContent,
+    cards: document.querySelectorAll("#why-cards .why-card").length,
+    empty: !!document.querySelector("#why-cards .empty"),
+    reset: document.getElementById("why-reset").disabled,
+  }));
+  const whyShown = (c) => Number((/Showing (\d+) of/.exec(c.text) || [])[1]);
+  await step(page, log, "why (explorer): defaults", async () => {
+    await page.evaluate(() => { location.hash = "#/why"; }); await page.waitForTimeout(150);
+    if (!(await visible(page, "#view-why"))) fail("why (explorer): defaults", "view not shown");
+    const c = await whyCounts();
+    if (whyShown(c) !== 42 || c.cards !== 42) fail("why (explorer): defaults", `count ${c.text} / cards ${c.cards} != 42`);
+    if (!c.reset) fail("why (explorer): defaults", "Reset enabled at defaults");
+    const n = await page.evaluate(() => [document.querySelectorAll("#why-fm-list .why-fm-btn").length,
+      document.querySelectorAll("#why-res-body tr").length, document.querySelectorAll("#why-op-risks li").length]);
+    if (n.join() !== "5,9,5") fail("why (explorer): defaults", `failure modes / limits / risks = ${n.join(" / ")}, expected 5 / 9 / 5`);
+  });
+  await step(page, log, "why (explorer): filters, empty state, reset", async () => {
+    await page.fill("#why-q", "WASM"); await page.waitForTimeout(80);
+    let c = await whyCounts();
+    if (!(whyShown(c) > 0 && whyShown(c) < 42) || c.cards !== whyShown(c)) fail("why (explorer): search", `WASM -> ${c.text}, ${c.cards} cards`);
+    if (c.reset) fail("why (explorer): search", "Reset disabled with a search");
+    await page.fill("#why-q", "no-such-feature-zz"); await page.waitForTimeout(80);
+    c = await whyCounts();
+    if (whyShown(c) !== 0 || !c.empty) fail("why (explorer): empty state", `${c.text}; empty message ${c.empty}`);
+    await page.click("#why-reset"); await page.waitForTimeout(80);
+    c = await whyCounts();
+    if (whyShown(c) !== 42 || !c.reset || (await page.inputValue("#why-q")) !== "") fail("why (explorer): reset", `after Reset: ${c.text}, Reset disabled ${c.reset}`);
+    await page.selectOption("#why-dom-sel", "D-3"); await page.waitForTimeout(80);
+    const d3 = whyShown(await whyCounts());
+    const dom = await page.$$eval("#why-cards .why-dom-tag", (e) => e.map((x) => x.textContent.slice(0, 3)));
+    if (!(d3 > 0 && d3 < 42) || dom.some((d) => d !== "D-3")) fail("why (explorer): domain", `D-3 -> ${d3}; tags ${[...new Set(dom)]}`);
+    await page.click("#why-reset");
+    await page.selectOption("#why-cluster-sel", "C-2"); await page.waitForTimeout(80);
+    const c2 = whyShown(await whyCounts());
+    if (!(c2 > 0 && c2 < 42)) fail("why (explorer): cluster", `C-2 -> ${c2}`);
+    await page.click("#why-reset");
+    for (const cb of await page.$$('#why-tiers input[name="why-tier"]')) await cb.uncheck();
+    c = await whyCounts();
+    if (whyShown(c) !== 0 || !c.empty) fail("why (explorer): tiers", `all tiers off -> ${c.text}`);
+    await page.click("#why-reset");
+  });
+  await step(page, log, "why (explorer): each failure mode shows its own cluster", async () => {
+    const seen = new Set();
+    for (const id of ["C-1", "C-2", "C-3", "C-4", "C-5"]) {
+      await page.click(`#why-fm-list [data-cluster="${id}"]`); await page.waitForTimeout(40);
+      const h = await page.$eval("#why-cluster-detail h4", (e) => e.textContent);
+      if (!h.startsWith(id + ":")) fail("why (explorer): cluster", `${id} shows "${h}"`);
+      const hits = await page.$$eval("#why-res-body tr.why-res-hit", (r) => r.length);
+      if (hits < 1) fail("why (explorer): cluster", `${id} highlights no known limit`);
+      seen.add(h);
+    }
+    if (seen.size !== 5) fail("why (explorer): cluster", "clusters repeat");
+  });
+  await step(page, log, "why (explorer): every link resolves", async () => {
+    const hrefs = [...new Set(await page.$$eval("#view-why a[href^='#/']", (as) => as.map((a) => a.getAttribute("href"))))];
+    const mods = new Map(ref.modules.map((m) => [m.module, new Set(m.symbols.map((x) => x.name))]));
+    for (const h of hrefs) {
+      const [seg, mod, name] = h.slice(2).split("?")[0].split("/").map(decodeURIComponent);
+      if (seg === "api") {
+        if (!mod) continue;   // the API browser itself
+        if (!mods.has(mod) || (name && !mods.get(mod).has(name))) fail("why (explorer): links", `${h}: no such public name`);
+      } else if (!["endowments", "models", "manuscripts", "bus", "why"].includes(seg)) fail("why (explorer): links", `${h}: no such view`);
+      if (seg === "models") {
+        await page.evaluate((x) => { location.hash = x; }, h); await page.waitForTimeout(150);
+        if (!(await visible(page, "#view-models"))) fail("why (explorer): links", `${h}: Models did not open`);
+        await page.evaluate(() => { location.hash = "#/why"; }); await page.waitForTimeout(100);
+      }
+    }
+    if (hrefs.length < 20) fail("why (explorer): links", `only ${hrefs.length} distinct links`);
+    // the shared catalogue: every API action names a public module or symbol, every view action a real view
+    const data = await import(pathToFileURL(path.join(SITE, "explorer/why-data.mjs")).href);
+    const names = new Set([...mods.keys(), ...[...mods.values()].flatMap((x) => [...x])]);
+    const views = new Set(["api", "endowments", "models", "bus", "why", "overview", "manuscripts"]);
+    for (const x of [...data.FEATURES, ...data.CLUSTERS]) for (const a of x.actions) {
+      if (a.kind === "api" && !names.has(a.value)) fail("why: catalogue", `${x.id}: API action "${a.value}" is not a public name`);
+      if (a.kind === "view" && !views.has(a.value)) fail("why: catalogue", `${x.id}: no view "${a.value}"`);
+    }
+  });
+  await step(page, log, "why (explorer): deep link selects cluster and domain", async () => {
+    await page.evaluate(() => { location.hash = "#/why?cluster=C-3&domain=D-5"; }); await page.waitForTimeout(150);
+    const h = await page.$eval("#why-cluster-detail h4", (e) => e.textContent);
+    const d = await page.inputValue("#why-dom-sel");
+    if (!h.startsWith("C-3:") || d !== "D-5") fail("why (explorer): deep link", `cluster "${h}", domain "${d}"`);
+    await page.click("#why-reset");
+  });
+  // ================================================================================== 3c. Manuscripts (explorer)
+  await step(page, log, "manuscripts (explorer): cards and links resolve", async () => {
+    await page.evaluate(() => { location.hash = "#/manuscripts"; }); await page.waitForTimeout(150);
+    if (!(await visible(page, "#view-manuscripts"))) fail("manuscripts", "view not shown");
+    const want = (ref.manuscripts || []).length;
+    const cards = await page.$$eval("#manuscripts-list .ms-card", (c) => c.map((x) => x.id));
+    if (want < 1 || cards.length !== want) fail("manuscripts", `${cards.length} cards for ${want} registered manuscripts`);
+    const hrefs = await page.$$eval("#manuscripts-list .ms-actions a", (as) => as.map((a) => a.href));
+    if (hrefs.length < want) fail("manuscripts", `only ${hrefs.length} reader/PDF/TeX links`);
+    for (const h of hrefs) {
+      const r = await page.request.get(h);
+      if (r.status() !== 200) fail("manuscripts: links", `${h} -> ${r.status()}`);
+    }
+  });
+  await step(page, log, "manuscripts (explorer): deep link and unknown slug", async () => {
+    const slug = (ref.manuscripts || [])[0]?.slug;
+    await page.evaluate((s) => { location.hash = `#/manuscripts/${s}`; }, slug); await page.waitForTimeout(150);
+    if (!(await page.$(`#ms-${slug}.is-target`))) fail("manuscripts: deep link", `#ms-${slug} not marked as the target`);
+    await page.evaluate(() => { location.hash = "#/manuscripts/no-such-paper-zz"; }); await page.waitForTimeout(150);
+    const alert = await page.$eval("#manuscripts-alert", (a) => (a.hidden ? "" : a.textContent));
+    if (!alert.includes("no-such-paper-zz")) fail("manuscripts: unknown slug", `alert "${alert}"`);
+  });
+  await step(page, log, "every nav view opens with its heading", async () => {
+    const views = await page.$$eval("nav a[data-view]", (as) => as.map((a) => a.dataset.view));
+    if (views.join() !== "api,endowments,models,manuscripts,bus,why") fail("nav", `views ${views.join()}`);
+    for (const v of views) {
+      await page.evaluate((x) => { location.hash = `#/${x}`; }, v); await page.waitForTimeout(150);
+      if (!(await visible(page, `#view-${v}`))) fail("nav", `#view-${v} not shown for #/${v}`);
+      const h2 = await page.$eval(`#view-${v}`, (s) => s.querySelector("h2")?.textContent.trim() || "");
+      if (!h2) fail("nav", `#view-${v} has no h2`);
+    }
+  });
   await step(page, log, "theme toggle", async () => {
     for (const [expected, nextLabel] of [["dark", "Switch to light mode"], ["light", "Switch to dark mode"]]) {
       await page.click("#theme");
@@ -493,7 +613,7 @@ try {
       if (label !== nextLabel) fail("theme", `toggle expected aria-label=${nextLabel}, got ${label}`);
     }
   });
-  if (AXE) for (const v of ["api", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell"]) {
+  if (AXE) for (const v of ["api", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell", "manuscripts", "bus", "why"]) {
     await page.evaluate((h) => { location.hash = h; }, `#/${v}`); await page.waitForTimeout(250);
     if (v === "endowments") { await page.check("#src-sandbox"); await page.click("#construct"); await page.click("#reach"); }
     if (v.startsWith("models/")) { await page.click("#models-step"); await page.waitForTimeout(150); }
@@ -522,7 +642,7 @@ try {
 
   // ================================================================================== 5. reflow, dark, axe dark
   for (const [width, scheme] of [[320, "light"], [400, "light"], [1280, "light"], [400, "dark"], [1280, "dark"]]) {
-    for (const v of ["api", "api/augment.sealed/sealed_backend", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell"]) {
+    for (const v of ["api", "api/augment.sealed/sealed_backend", "endowments", "models/schelling", "models/dga", "models/zi", "models/axtell", "manuscripts", "bus", "why"]) {
       const o = await open(browser, `${EXPLORER}#/${v}`, { width, scheme });
       if (v.startsWith("models/")) await o.page.waitForFunction(() => window.__explorer?.models?.t() === 0);
       const where = `${scheme} ${width}px #/${v}`;
@@ -568,7 +688,10 @@ try {
       const r = await fetch(l.to); if (r.status !== 200) fail("doc links", `${l.from} -> ${l.to} ${r.status}`);
       continue;
     }
-    if (l.hash && !anchorsOf.get(l.to).has(decodeURIComponent(l.hash))) fail("doc links", `${l.from} -> ${l.to}#${l.hash}: no such anchor`);
+    // the landing page routes with #/<view>[...]: such a link needs a #view-<view> section, not an anchor
+    const route = l.hash?.startsWith("/") ? "view-" + decodeURIComponent(l.hash).slice(1).split(/[/?]/)[0] : null;
+    if (route && !anchorsOf.get(l.to).has(route)) fail("doc links", `${l.from} -> ${l.to}#${l.hash}: no #${route} view`);
+    else if (l.hash && !route && !anchorsOf.get(l.to).has(decodeURIComponent(l.hash))) fail("doc links", `${l.from} -> ${l.to}#${l.hash}: no such anchor`);
   }
   steps.push(`docs: ${seen.size} pages, ${linkChecks.length} links`);
 
@@ -582,13 +705,25 @@ try {
     const o = await open(browser, BASE, { width: 1280 });
     const r = await o.page.evaluate(() => {
       const fold = window.innerHeight;
-      const hs = [...document.querySelectorAll("article h1, article h2")].map((h) => ({ t: h.textContent.trim(), y: h.getBoundingClientRect().top }));
+      // MkDocs pages put headings in <article>; the landing app (the site root) in its Overview view
+      const hs = [...document.querySelectorAll("article h1, article h2, #view-overview h1, #view-overview h2")].map((h) => ({ t: h.textContent.trim(), y: h.getBoundingClientRect().top }));
       return { hs, fold };
     });
     await o.ctx.close();
     const above = r.hs.filter((h) => h.y < r.fold).map((h) => h.t.toLowerCase());
     if (!above.some((t) => t.includes("who"))) fail("home: first screen", `no "who" heading above the fold: ${JSON.stringify(above)}`);
     if (!above.some((t) => t.includes("use"))) fail("home: first screen", `no "use it" heading above the fold: ${JSON.stringify(above)}`);
+  });
+  await entryStep("home: the who-it's-for jump lands on the role paths", async () => {
+    const o = await open(browser, BASE, { width: 1280 });
+    const btn = await o.page.$('[data-scroll-to="sec-who-is"]');
+    if (!btn) { fail("home: who jump", "no jump to the role paths"); await o.ctx.close(); return; }
+    const before = await o.page.evaluate(() => location.hash);
+    await btn.click(); await o.page.waitForTimeout(700);
+    const r = await o.page.evaluate(() => ({ focus: document.activeElement?.id, hash: location.hash,
+      top: document.getElementById("who-is-h").getBoundingClientRect().top, overview: !document.getElementById("view-overview").hidden }));
+    if (r.focus !== "who-is-h" || r.hash !== before || !r.overview || r.top < 0 || r.top > 450) fail("home: who jump", JSON.stringify(r));
+    drain("home: who jump", o.log); await o.ctx.close();
   });
   await entryStep("who-is-it-for: one route per audience, and a when-not section", async () => {
     const o = await open(browser, BASE + "who-is-it-for/");
@@ -606,12 +741,104 @@ try {
       if (width === 1280 && scheme === "light") {        // keyboard: the first Tab reaches the skip link, and focus shows
         await o.page.keyboard.press("Tab");
         const f = await o.page.evaluate(() => { const a = document.activeElement; const cs = a && getComputedStyle(a);
-          return { skip: !!a?.matches(".md-skip"), outline: cs ? parseFloat(cs.outlineWidth) || 0 : 0, shadow: cs?.boxShadow || "none" }; });
+          return { skip: !!a?.matches(".md-skip, .skip"), outline: cs ? parseFloat(cs.outlineWidth) || 0 : 0, shadow: cs?.boxShadow || "none" }; });
         if (!f.skip) fail(where, "the first Tab does not reach the skip link");
         if (f.outline < 2 && f.shadow === "none") fail(where, `the focused skip link shows no visible focus (${JSON.stringify(f)})`);
       }
       await o.ctx.close();
       steps.push(where);
+    }
+  }
+
+  // ================================================================================== 8. Why baseAgent (landing page)
+  // The site root's Why workbench: three sub-tabs over the catalogue shared with the explorer (docs_src/explorer/why-data.mjs).
+  {
+    const o = await open(browser, BASE + "#/why");
+    const pg = o.page;
+    const W = "why (landing)";
+    const count = async () => pg.$eval("#why-count", (e) => e.textContent);
+    const shownOf = async () => Number((/^(\d+) of 42/.exec(await count()) || [])[1]);
+    const sub = async (t) => { await pg.click(`#why-st-${t}`); await pg.waitForTimeout(200); };
+    await step(pg, o.log, `${W}: opens from a deep link`, async () => {
+      if (!(await visible(pg, "#view-why"))) fail(W, "#/why did not open the view");
+      const n = await pg.$$eval("#why-fm-list [role=tab]", (e) => e.length);
+      if (n !== 5) fail(W, `${n} failure modes, expected 5`);
+    });
+    await step(pg, o.log, `${W}: failure modes select their cluster`, async () => {
+      for (const id of ["C-1", "C-2", "C-3", "C-4", "C-5"]) {
+        await pg.click(`#why-tab-${id}`); await pg.waitForTimeout(40);
+        const h = await pg.$eval("#why-cluster-detail h3", (e) => e.textContent);
+        if (!h.startsWith(id + ":")) fail(W, `${id} shows "${h}"`);
+      }
+      await pg.focus("#why-tab-C-5"); await pg.keyboard.press("ArrowDown");
+      const f = await pg.evaluate(() => document.activeElement?.id);
+      if (f === "why-tab-C-5") fail(W, "arrow keys do not move between failure modes");
+    });
+    await step(pg, o.log, `${W}: catalogue filters, empty state, reset`, async () => {
+      await sub("catalog");
+      if ((await shownOf()) !== 42) fail(W, `defaults: ${await count()}`);
+      if (!(await pg.$eval("#why-reset", (b) => b.disabled))) fail(W, "Reset enabled at defaults");
+      const rows = async () => pg.$$eval("#why-index-list [data-fid]", (e) => e.length);
+      if ((await rows()) !== 42) fail(W, `${await rows()} feature rows at defaults`);
+      await pg.fill("#why-q", "WASM"); await pg.waitForTimeout(80);
+      const w = await shownOf();
+      if (!(w > 0 && w < 42) || (await rows()) !== w) fail(W, `WASM -> ${await count()}, ${await rows()} rows`);
+      await pg.fill("#why-q", "no-such-feature-zz"); await pg.waitForTimeout(80);
+      if ((await shownOf()) !== 0 || !(await pg.$eval("#why-index-list", (e) => e.innerText)).includes("No matching")) fail(W, "no empty state");
+      await pg.click("#why-reset"); await pg.waitForTimeout(80);
+      if ((await shownOf()) !== 42 || !(await pg.$eval("#why-reset", (b) => b.disabled))) fail(W, `after Reset: ${await count()}`);
+      await pg.selectOption("#why-dom-sel", "D-6"); await pg.waitForTimeout(80);
+      const d = await shownOf(); if (!(d > 0 && d < 42)) fail(W, `D-6 -> ${await count()}`);
+      await pg.click("#why-reset");
+      await pg.click('#why-tiers [data-tier="Public / SemVer"]'); await pg.waitForTimeout(80);
+      const t = await shownOf(); if (!(t > 0 && t < 42)) fail(W, `Public tier off -> ${await count()}`);
+      await pg.click("#why-reset");
+    });
+    await step(pg, o.log, `${W}: every feature's API action finds its name`, async () => {
+      const fids = await pg.$$eval("#why-index-list [data-fid]", (e) => e.map((x) => x.dataset.fid));
+      for (const fid of fids) {
+        await pg.evaluate((q) => { location.hash = q; }, `#/why?feature=${fid}`); await pg.waitForTimeout(60);
+        const acts = await pg.$$eval('#why-feat-detail [data-why-kind="api"]', (b) => b.map((x) => x.dataset.whyAct));
+        for (const a of acts) {
+          await pg.click(`#why-feat-detail [data-why-kind="api"][data-why-act="${a}"]`); await pg.waitForTimeout(60);
+          const hit = await pg.evaluate((q) => [...document.querySelectorAll("#api-list .mono")].some((e) => e.textContent === q) ||
+            [...document.querySelectorAll("#api-list .mod-hdr")].some((e) => e.textContent.startsWith(q + " (")), a);
+          if (!(await visible(pg, "#view-api")) || !hit) fail(W, `${fid}: API action "${a}" finds nothing`);
+          await pg.evaluate((q) => { location.hash = q; }, `#/why?feature=${fid}`); await pg.waitForTimeout(60);
+        }
+      }
+      if (fids.length !== 42) fail(W, `${fids.length} features listed`);
+    });
+    await step(pg, o.log, `${W}: honest ceiling and its filter`, async () => {
+      await pg.evaluate(() => { location.hash = "#/why?tab=ceiling"; }); await pg.waitForTimeout(150);
+      const n = await pg.$$eval("#why-res-list > [id^='why-res-R-']", (e) => e.length);
+      const r = await pg.$$eval("#why-op-risks > li", (e) => e.length);
+      if (n !== 9 || r !== 5) fail(W, `${n} known limits / ${r} risks, expected 9 / 5`);
+      const btn = await pg.$$("#why-ceil-filters button");
+      if (btn.length !== 6) fail(W, `${btn.length} ceiling filters, expected All + 5`);
+      await btn[2]?.click(); await pg.waitForTimeout(80);
+      const f = await pg.$$eval("#why-res-list > [id^='why-res-R-']", (e) => e.length);
+      if (!(f > 0 && f < 9)) fail(W, `filtered ceiling shows ${f}`);
+    });
+    await step(pg, o.log, `${W}: deep links`, async () => {
+      for (const [q, tab] of [["cluster=C-2", "modes"], ["feature=F-33", "catalog"], ["residual=R-6", "ceiling"], ["domain=D-6", "catalog"], ["tab=ceiling", "ceiling"]]) {
+        const d = await open(browser, BASE + "#/why?" + q);
+        const sel = await d.page.$eval("#why-subtabs [aria-selected=true]", (b) => b.dataset.subtab).catch(() => null);
+        if (!(await visible(d.page, "#view-why")) || sel !== tab) fail(W, `#/why?${q} opened sub-tab ${sel}, expected ${tab}`);
+        drain(`${W}: deep link ${q}`, d.log); await d.ctx.close();
+      }
+    });
+    drain(W, o.log); await o.ctx.close();
+    for (const [scheme, width] of [["light", 320], ["light", 400], ["dark", 400], ["light", 1280], ["dark", 1280]]) {
+      const v = await open(browser, BASE + "#/why", { width, scheme });
+      for (const t of ["modes", "catalog", "ceiling"]) {
+        await v.page.click(`#why-st-${t}`); await v.page.waitForTimeout(250);   // past the tab's 120 ms transition
+        const where = `${W} ${scheme} ${width} ${t}`;
+        await overflow(v.page, where);
+        if (width === 1280) await axe(v.page, `axe ${where}`);
+        steps.push(where);
+      }
+      drain(`${W} ${scheme} ${width}`, v.log); await textInvariants(v.page, `${W} ${scheme} ${width}`); await v.ctx.close();
     }
   }
 } catch (e) {

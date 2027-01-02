@@ -104,7 +104,7 @@ def test_errors_hierarchy():
 
 # ------------------------------------------------------------------------------------------ version
 def test_version_single_source():
-    assert _version.__version__ == "1.4.2"
+    assert _version.__version__ == "1.4.3"
     assert baseagent.__version__ is _version.__version__
     text = (REPO / "pyproject.toml").read_text()
     assert re.search(r'^dynamic\s*=\s*\["version"\]', text, re.M)

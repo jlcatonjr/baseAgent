@@ -98,7 +98,7 @@ reference implementation is not yet a safety boundary for untrusted agents in pr
   visualizing.
 - **[Reference](api-reference/index.md)**: every public name, the command-line checks, the trace format, the WIT
   interface and a glossary.
-- **[Interactive Web App & API Explorer](interactive-explorer.md)**: the unified site landing app (`/` — with `⌘K` / `/` quick-jump, live SES capability proof, five in-browser Endo.js models including spatial dot worlds and live market/firm monitors, searchable 22-module API browser, and registered manuscripts) plus the preserved [Classic Explorer](explorer/index.html).
+- **[Interactive Web App & API Explorer](interactive-explorer.md)**: the unified site landing app (`/` — with `⌘K` / `/` quick-jump, live SES capability proof, five in-browser Endo.js models including spatial dot worlds and live market/firm monitors, searchable 22-module API browser, registered manuscripts, and the Why baseAgent view) plus the preserved [Classic Explorer](explorer/index.html).
 - **[Manuscripts](manuscripts/index.md)**: interactive HTML readers, PDFs, and LaTeX sources for research papers built on baseAgent (also exposed in `docs_src/explorer/api.json`).
 - **[Stability](stability.md)**: what is public, what is not, and the version policy; and the
   [known limitations](known-limitations.md).
@@ -108,5 +108,5 @@ reference implementation is not yet a safety boundary for untrusted agents in pr
 
 ## Status
 
-`baseAgent` **v1.4.0** is publicly available at [github.com/jlcatonjr/baseAgent](https://github.com/jlcatonjr/baseAgent)
+`baseAgent` is publicly available at [github.com/jlcatonjr/baseAgent](https://github.com/jlcatonjr/baseAgent)
 under the Apache-2.0 license. See [Stability](stability.md) for the public API surface and version policy.
